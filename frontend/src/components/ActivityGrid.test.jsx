@@ -123,13 +123,16 @@ describe('activity grid', () => {
     expect(host.querySelector('[data-testid="ag-detail-total"]').textContent).toBe('12 activities, 140 points');
   });
 
-  it('scrolls sideways on a phone and never on the page; the shades use the brand purple token', () => {
+  it('scrolls sideways on a phone and never on the page; PR D1: the squares are green, an empty day light grey', () => {
     const css = readFileSync(join(__dirname, '../styles/activity.css'), 'utf8');
     expect(css).toMatch(/\.ag-scroll \{[^}]*overflow-x: auto/);
     expect(css).toMatch(/\.ag \{[^}]*width: max-content/);
-    expect(css).toMatch(/\.ag-cell\[data-level="1"\] \{[^}]*var\(--accent\)/);
-    expect(css).toMatch(/\.ag-cell\[data-level="4"\] \{ background: var\(--accent\)/);
-    expect(css).toMatch(/\.ag-cell \{[^}]*background: var\(--sunken\)/);
+    expect(css).toMatch(/\.ag-cell\[data-level="1"\] \{ background: #9be9a8;/);
+    expect(css).toMatch(/\.ag-cell\[data-level="2"\] \{ background: color-mix\(in srgb, #9be9a8 \d+%, #30a14e\);/);
+    expect(css).toMatch(/\.ag-cell\[data-level="3"\] \{ background: color-mix\(in srgb, #9be9a8 \d+%, #30a14e\);/);
+    expect(css).toMatch(/\.ag-cell\[data-level="4"\] \{ background: #30a14e;/);
+    expect(css).toMatch(/\.ag-cell \{[^}]*background: #ebedf0;/); // empty: light grey
+    expect(css).not.toMatch(/\.ag-cell[^{]*\{[^}]*var\(--accent\)/); // no purple left
   });
 });
 

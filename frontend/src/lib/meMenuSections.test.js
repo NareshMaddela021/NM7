@@ -123,16 +123,15 @@ describe('drop-down sections: open and closed', () => {
   });
 });
 
-describe('the new Learning items', () => {
-  it('Contests and Prompt challenges are On in Learning for both roles, at their real pages', () => {
+describe('PR D1: Contests and Prompt challenges are Practice cards, not menu items', () => {
+  it('Learning holds Courses, Learning paths, Practice, Company prep and Code playground; the old pages still open', () => {
     expect(ME_NAV.find(([k]) => k === 'contests')[1]).toBe('/me/practice/contests');
-    expect(ME_NAV.find(([k]) => k === 'promptchallenges')[1]).toBe('/me/practice/prompt-challenges');
+    expect(ME_NAV.find(([k]) => k === 'promptchallenges')[1]).toBe('/me/practice/prompts?tab=challenges');
     for (const student of [false, true]) {
-      const learning = meGroups(student).find(([g]) => g === 'Learning')[1];
-      expect(learning).toEqual(expect.arrayContaining(['contests', 'promptchallenges']));
-      expect(learning.indexOf('contests')).toBe(learning.indexOf('practice') + 1);
+      expect(meGroups(student).find(([g]) => g === 'Learning')[1]).toEqual(['courses', 'learn', 'practice', 'prep', 'playground']);
       const shown = keys(mergeMenu(meGroups(student), null, null, OPTS));
-      expect(shown).toEqual(expect.arrayContaining(['contests', 'promptchallenges']));
+      expect(shown).not.toContain('contests');
+      expect(shown).not.toContain('promptchallenges');
     }
   });
 });

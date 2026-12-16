@@ -373,7 +373,7 @@ function PaidPricing({ goPlan, t }) {
             <span className="row g8" style={{ alignItems: 'center', flexWrap: 'wrap' }}><strong>{t('pricing.pass.title', { price: inr(PLANS.annual_pass.price) })}</strong><span className="badge b-success">{t('pricing.pass.badge')}</span></span>
             <span className="small muted">{t('pricing.pass.text')}</span>
           </span>
-          {off ? soon() : <Link to="/me?pass=1" className="btn btn-ink">{t('pricing.pass.cta')}</Link>}
+          {off ? soon() : <Link to="/me/orders?tab=upgrade&pass=1" className="btn btn-ink">{t('pricing.pass.cta')}</Link>}
         </div>
       )}
       <div className="card row between g12" data-testid="home-linkedin-pack" style={{ alignItems: 'center', flexWrap: 'wrap' }}>

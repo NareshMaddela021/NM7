@@ -1,12 +1,32 @@
-// "My readiness" card strings (Plan C, college placement readiness). English only for now: Telugu and Hindi are left
+// "Placement readiness" card strings (Plan C, college placement readiness; PR D1: the name used everywhere, and the
+// Home block's strings, rd.home.* and rd.next.*). English only for now: Telugu and Hindi are left
 // empty on purpose (hidden until translated), and a missing string falls back to English, like the other card
 // string files (collegeAutoStrings.js). They live here, not in src/i18n/pages.json, so they load only with the card.
 import { translate } from '../../lib/i18n';
 
 export const RD_STRINGS = {
   en: {
-    'rd.title': 'My readiness',
-    'rd.sub': 'Your placement readiness from your practice, resume and interview prep. Recent work (the last 60 days) counts more.',
+    'rd.title': 'Placement readiness',
+    'rd.sub': 'Your Placement readiness from your practice, resume and interview prep. Recent work (the last 60 days) counts more.',
+    'rd.home.sub': 'One score from Coding, SQL, Aptitude, Resume and Interview.',
+    'rd.home.score': 'Placement readiness score',
+    'rd.home.noScore': 'Your score appears once 3 of the 5 parts have a score. Practise a little in each.',
+    'rd.home.next': 'Next step: {thing}',
+    'rd.home.weakest': 'Your weakest part is {part}.',
+    'rd.home.details': 'See details',
+    'rd.home.level': 'Level',
+    'rd.home.health': 'Resume health',
+    'rd.home.match': 'Job match',
+    'rd.home.matchLine': 'Compare your resume with a job you want and see what is missing.',
+    'rd.home.matchGo': 'Check a job match',
+    'rd.home.skill': 'Skill check',
+    'rd.home.points': 'Points',
+    'rd.home.more': 'Everything about your Placement readiness',
+    'rd.next.coding': 'Practise coding',
+    'rd.next.sql': 'Practise SQL',
+    'rd.next.aptitude': 'Practise aptitude',
+    'rd.next.resume': 'Improve your resume score',
+    'rd.next.interview': 'Practise an interview',
     'rd.overall': 'Overall',
     'rd.noData': 'Not enough data yet',
     'rd.noDataHelp': 'Practise a little more in this area and a score will appear.',

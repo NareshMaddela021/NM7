@@ -2,6 +2,7 @@
 // others see, only with "Show my activity" on) and in the expert's view of a shared Job Profile. The "Activity streak"
 // counts days with at least one practice activity; it is not the Daily practice streak (all 5 items done), which
 // stays on the Daily practice page. Nothing while loading, on an error or in the preview build.
+import { useLinkOff } from './menuContext';
 import { Link } from 'react-router-dom';
 import ActivityGrid from '../../components/ActivityGrid';
 import { IcSpark } from '../../components/icons';
@@ -42,12 +43,13 @@ export function HowPoints({ cap = 300 }) {
 
 /** The card: stats, the grid with tap details, how points work. `compact` drops the practice link and the rules. */
 export function ActivityCardView({ d, title = 'My practice activity', compact = false, testid = 'home-activity' }) {
+  const linkOff = useLinkOff(); // PR D1: no Practice link while Admin has Practice Off
   if (!d?.stats || !d?.grid) return null;
   return (
     <section className="card stack g12" aria-label={title} data-testid={testid}>
       <div className="row between g8">
         <strong className="row g8"><IcSpark size={16} />{title}</strong>
-        {!compact && <Link to="/me/practice" className="small">Practice</Link>}
+        {!compact && !linkOff('/me/practice') && <Link to="/me/practice" className="small">Practice</Link>}
       </div>
       <ActivityStats stats={d.stats} />
       <ActivityGrid grid={d.grid} />

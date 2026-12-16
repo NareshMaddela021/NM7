@@ -59,7 +59,7 @@ test('thumbnails: one label, no page-break text; job links are web links only; f
   const long = Array.from({ length: 30 }, (_, i) => `Built dashboard number ${i} for the regional sales team, cutting the weekly reporting time for 12 managers from five hours to thirty minutes`).join('\n');
   await api(page, `/api/me/resumes/${r.id}`, { method: 'PATCH', body: JSON.stringify({ data: { ...r.data, exp: [{ company: 'Northwind', role: 'Analyst', description: long }] } }) });
 
-  for (const path of ['/me', '/me/resumes']) {
+  for (const path of ['/me/resumes']) { // PR D1: the current resume card is on My resumes, not Home
     await page.goto(path);
     const thumb = page.getByRole('img', { name: `Preview of ${r.name} resume` }).first();
     await expect(thumb).toBeVisible();
@@ -99,7 +99,7 @@ test('thumbnails: one label, no page-break text; job links are web links only; f
   await expect(page.getByLabel('Email', { exact: true })).toHaveCSS('cursor', 'not-allowed');
 
   // titles
-  for (const [path, title] of [['/me/messages', 'Messages · Nm7'], ['/me/launch', 'Career Launch · Nm7'], ['/me/learn', 'Learning paths · Nm7'], ['/me/practice', 'Practice · Nm7'], ['/me/upgrade', 'Upgrade & add-ons · Nm7']]) {
+  for (const [path, title] of [['/me/messages', 'Messages · Nm7'], ['/me/launch', 'Career Launch · Nm7'], ['/me/learn', 'Learning paths · Nm7'], ['/me/practice', 'Practice · Nm7'], ['/me/orders?tab=upgrade', 'Payments & orders · Nm7']]) {
     await page.goto(path);
     await expect(page).toHaveTitle(title);
   }

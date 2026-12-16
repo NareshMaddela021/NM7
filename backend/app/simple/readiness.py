@@ -42,10 +42,10 @@ PATHS = {
     "resume": "/builder",
     "score": "/me/ats",
     "linkedin": "/linkedin",
-    "interview": "/me/ats",
+    "interview": "/me/interviews",  # PR D1: interview practice (was the ATS page)
     "skills": "/builder",
     "roles": "/me/auto-apply/v2",
-    "certs": "/me/certificates",
+    "certs": "/me/progress?tab=certificates",  # PR D1: Certificates is a tab of My progress
     "feedback": "/me/feedback",  # Phase 6 S6: recent interview feedback to work on (no points; a pointer)
 }
 TOP_SKILLS = 8

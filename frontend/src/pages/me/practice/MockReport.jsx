@@ -259,7 +259,7 @@ export default function MockReport() {
   if (report?.status === 'running') return <Navigate to={`/me/practice/mock/attempt/${encodeURIComponent(id)}`} replace />;
   return (
     <div className="stack g16">
-      <Link className="px-back" to="/me/practice/mock"><IcArrowLeft size={16} />Mock company tests</Link>
+      <Link className="px-back" to="/me/prep#mock-tests"><IcArrowLeft size={16} />Company prep</Link>
       <MeHead title="Mock test report" sub="Practice results are only for you; they never count as a verified score." />
       {!mockAvailable() ? <NotAvailable />
         : err ? <p className="px-note bad" role="alert">{err}</p>
@@ -272,7 +272,7 @@ export default function MockReport() {
         </section>
       )}
       <div className="px-actions">
-        <Link className="btn btn-signal" to="/me/practice/mock">Take a test again</Link>
+        <Link className="btn btn-signal" to="/me/prep#mock-tests">Take a test again</Link>
       </div>
     </div>
   );

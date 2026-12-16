@@ -76,7 +76,7 @@ function usePayNow() {
   return [st, start];
 }
 
-export function OrdersList() {
+export function OrdersList({ head = true }) {
   const me = useMe();
   useExpertOrders();
   const pm = usePayMode();
@@ -100,7 +100,7 @@ export function OrdersList() {
   }, [asked, me.loading, me.orders, pm]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
-      <MeHead title="My orders" sub="Every order, its status and its invoices." right={<Link to="/" className="btn btn-outline">New order</Link>} />
+      {head && <MeHead title="My orders" sub="Every order, its status and its invoices." right={<Link to="/" className="btn btn-outline">New order</Link>} />}
       {orders.length > 0 && (
         <div className="mgrid-3 acc-stats">
           <Stat label="Orders" value={orders.length} />
@@ -198,7 +198,7 @@ export function OrderDetail() {
   const [redoText, setRedoText] = useState('');
   const [cancelling, setCancelling] = useState(false);
   const raw = me.orders.find((o) => o.id === id);
-  if (!raw) return <><MeHead title="Order not found" /><Link to="/me/orders">Back to my orders</Link></>;
+  if (!raw) return <><MeHead title="Order not found" /><Link to="/me/orders">Back to Payments & orders</Link></>;
   const o = orderView(raw);
   if (!o.paidAt) return <WaitingOrder o={o} justPaid={!!navState?.justPaid} />;
   const cd = o.live && o.deadline ? countdown(o.deadline) : null;

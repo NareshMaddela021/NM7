@@ -1,12 +1,12 @@
 // My resumes: several resumes, view / share / duplicate / rename / delete, versions (auto-saves + expert drafts),
 // compare, restore. "New resume" asks how to start (NewResume.jsx).
 import { lazy, Suspense, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Dialog, useToast } from '../../components/ui';
-import { useMe, openInBuilder, addResume, updateResume, deleteResume, restoreVersion, expertDrafts, retentionLeft } from '../../lib/customerStore';
+import { activeResume, useMe, openInBuilder, addResume, updateResume, deleteResume, restoreVersion, expertDrafts, retentionLeft } from '../../lib/customerStore';
 import { useExpertOrders } from '../../lib/expertStore';
 import { atsScore } from '../../lib/atsScore';
-import { MeHead } from './MeLayout';
+import { MeHead, useLinkOff } from './MeLayout';
 import ShareResume from '../../components/ShareResume';
 import { ResumeThumb, downloadResume, templateName, ago, fmtWhen } from './shared';
 import { Chip } from './kit';
@@ -43,6 +43,29 @@ function Versions({ r, onClose }) {
   );
 }
 
+/** "Do this next" for the resume being edited (moved from Home, PR D1): fix it below 60, else apply. */
+export function ResumeNextStep({ onEdit }) {
+  const me = useMe();
+  const linkOff = useLinkOff();
+  const r = activeResume(me);
+  if (!r) return null;
+  const score = atsScore(r.data).score;
+  if (score < 60) {
+    return (
+      <div className="card-ink row between g16" data-testid="me-banner" data-state="fix">
+        <div className="stack g4"><span className="mono" style={{ opacity: 0.75, fontSize: 12 }}>DO THIS NEXT</span><strong style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 600 }}>Your resume scores {score}/100. Fix a few things to reach 60, then apply.</strong></div>
+        <button type="button" className="btn btn-signal btn-lg" onClick={() => onEdit(r.id)}>Fix my resume</button>
+      </div>
+    );
+  }
+  return (
+    <div className="card row between g16" data-testid="me-banner" data-state="ready">
+      <strong style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 600 }}>Your resume is ready. Time to apply.</strong>
+      {!linkOff('/me/find-jobs') && <Link to="/me/find-jobs" className="btn btn-signal btn-lg">Find jobs</Link>}
+    </div>
+  );
+}
+
 export default function MeResumes() {
   const me = useMe();
   useExpertOrders();
@@ -61,6 +84,7 @@ export default function MeResumes() {
     <>
       <MeHead title="My resumes" sub="Keep a resume per job type. The builder edits the one marked “Editing now”."
         right={<><ShareResume testid="resumes-share" /><button type="button" className="btn btn-signal" onClick={() => setCreating(true)} data-testid="new-resume-open">New resume</button></>} />
+      <ResumeNextStep onEdit={edit} />
       <Suspense fallback={null}><AiPlaceLesson place="resumes" /></Suspense>
       <ul className="rz-grid" aria-label="My resumes">
         {me.resumes.map((r) => {
