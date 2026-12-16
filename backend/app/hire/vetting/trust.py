@@ -45,7 +45,9 @@ from app.core.db import (
     EXCEL_TASKS,
     GIT_TASKS,
     HIRE_PROFILES,
+    LESSON_NOTES,
     LESSON_PROGRESS,
+    LESSON_STEPS,
     MEMBERSHIPS,
     MOCK_ATTEMPTS,
     PRACTICE_API_SANDBOX,
@@ -593,6 +595,12 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         "courseQuizzes": [
             _clean(x, ("_id", "user_id")) async for x in db[COURSE_QUIZZES].find({"user_id": uid})
         ],  # nm7 Courses: chapter quiz results (best score, tries, when passed)
+        "courseLessonSteps": [
+            _clean(x, ("_id", "user_id")) async for x in db[LESSON_STEPS].find({"user_id": uid})
+        ],  # nm7 Courses: the 6 lesson steps done (quiz scores, assignment checks)
+        "courseNotes": [
+            _clean(x, ("_id", "user_id")) async for x in db[LESSON_NOTES].find({"user_id": uid})
+        ],  # nm7 Courses: My notes on each lesson
         "practiceApiSandbox": [
             _clean(x, ("_id", "user_id")) async for x in db[PRACTICE_API_SANDBOX].find({"user_id": uid})
         ],  # nm7 Courses (web): my practice API sandbox (the made-up data I changed)

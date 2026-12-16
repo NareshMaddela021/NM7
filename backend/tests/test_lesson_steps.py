@@ -1,0 +1,173 @@
+"""nm7 Courses, the 6-step lesson (PR L1), with no database (runs with `pytest --noconftest`): lesson_extras.json is in
+step with the frontend extras files; which steps a lesson has (Watch only with a video, the extras steps only with
+content); the Quiz marked on the server and done once all 5 are answered; the Assignment done only when every check
+passed; Practise needs a solved problem; a lesson with extras completes only when its steps are done; a lesson
+finished before stays finished and its 5 points are never given twice; My notes (save, list, delete, owner only); the
+DPDP lines (retention, erase, Download my data). Fake people only."""
+
+import json
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from app.core.db import CODING_PROGRESS, COLLECTIONS, LESSON_NOTES, LESSON_PROGRESS, LESSON_STEPS, POINTS_LEDGER
+from app.core.errors import ApiError
+from app.lessons import catalog as C
+from app.lessons import router as L
+from app.lessons import steps as S
+from app.trust import retention as R
+from tests.points_fakedb import FakeDB
+
+UID = "u-fake-steps"
+AUTH = SimpleNamespace(user=SimpleNamespace(id=UID))
+OTHER = SimpleNamespace(user=SimpleNamespace(id="u-fake-other"))
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def solve(db, pid: str, uid: str = UID) -> None:
+    db[CODING_PROGRESS].docs[f"{uid}:{pid}"] = {"_id": f"{uid}:{pid}", "user_id": uid, "pid": pid, "solved": True}
+
+
+def test_the_server_copy_matches_the_frontend_extras_files():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "lesson_extras_script", ROOT / "backend" / "scripts" / "lesson_extras.py"
+    )
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    have = (ROOT / "backend" / "app" / "lessons" / "lesson_extras.json").read_text(encoding="utf-8")
+    assert have == mod.text(), "run: cd backend && uv run python scripts/lesson_extras.py"
+    for lesson in json.loads(have)["lessons"]:
+        assert C.course_of(lesson), f"{lesson} is not a live lesson"
+
+
+def test_which_steps_a_lesson_has():
+    assert S.applicable("sql-1-1") == ["understand", "cheatsheet", "quiz", "practise", "assignment"]
+    assert S.applicable("sql-2-1") == ["understand", "practise"]  # no extras yet: Coming soon, skipped
+    assert "watch" not in S.applicable("sql-1-1")  # no video
+    assert len(S.extras_of("sql-1-1")["quiz"]) == 5
+
+
+async def test_a_step_the_lesson_does_not_have_is_refused():
+    db = FakeDB()
+    for lesson, step in (("sql-2-1", "quiz"), ("sql-1-1", "watch"), ("sql-1-1", "nope")):
+        with pytest.raises(ApiError) as e:
+            await S.save_step(lesson, step, S.StepIn(), AUTH, db)
+        assert e.value.status == 409 and e.value.code == "no_step"
+    with pytest.raises(ApiError) as e:
+        await S.save_step("sql-99-9", "understand", S.StepIn(), AUTH, db)
+    assert e.value.status == 404
+
+
+async def test_quiz_is_marked_here_and_done_once_answered():
+    db = FakeDB()
+    key = S.extras_of("sql-3-2")["quiz"]
+    wrong = [(a + 1) % 4 for a in key]
+    r = await S.save_step("sql-3-2", "quiz", S.StepIn(answers=[*key[:3], *wrong[3:]]), AUTH, db)
+    assert r["marked"] == {"results": [True, True, True, False, False], "right": 3, "total": 5}
+    assert "quiz" in r["steps"] and r["quiz"] == {"best": 3, "tries": 1, "last": [True, True, True, False, False]}
+    r = await S.save_step("sql-3-2", "quiz", S.StepIn(answers=key), AUTH, db)
+    assert r["quiz"]["best"] == 5 and r["quiz"]["tries"] == 2
+    r = await S.save_step("sql-3-2", "quiz", S.StepIn(answers=wrong), AUTH, db)
+    assert r["quiz"]["best"] == 5 and r["marked"]["right"] == 0  # the best score is kept
+    with pytest.raises(ApiError) as e:
+        await S.save_step("sql-3-2", "quiz", S.StepIn(answers=key[:4]), AUTH, db)
+    assert e.value.status == 422
+    assert not db[POINTS_LEDGER].docs  # steps give no points of their own
+
+
+async def test_assignment_is_done_only_when_every_check_passed():
+    db = FakeDB()
+    n = S.extras_of("sql-1-1")["checks"]
+    r = await S.save_step("sql-1-1", "assignment", S.StepIn(results=[True] * (n - 1) + [False]), AUTH, db)
+    assert "assignment" not in r["steps"] and r["assignment"]["passed"] is False
+    r = await S.save_step("sql-1-1", "assignment", S.StepIn(results=[True] * n), AUTH, db)
+    assert "assignment" in r["steps"] and r["assignment"] == {"passed": True, "results": [True] * n, "tries": 2}
+    r = await S.save_step("sql-1-1", "assignment", S.StepIn(results=[False] * n), AUTH, db)
+    assert "assignment" in r["steps"] and r["assignment"]["passed"] is True  # once done, it stays done
+    with pytest.raises(ApiError) as e:
+        await S.save_step("sql-1-1", "assignment", S.StepIn(results=[True]), AUTH, db)
+    assert e.value.status == 422
+
+
+async def test_practise_needs_a_solved_problem():
+    db = FakeDB()
+    with pytest.raises(ApiError) as e:
+        await S.save_step("sql-2-1", "practise", S.StepIn(), AUTH, db)
+    assert e.value.code == "practice_first"
+    solve(db, C.PRACTICE["sql-2-1"][1])
+    assert (await S.save_step("sql-2-1", "practise", S.StepIn(), AUTH, db))["steps"] == ["practise"]
+
+
+async def test_a_lesson_with_extras_completes_only_when_its_steps_are_done():
+    db = FakeDB()
+    solve(db, C.PRACTICE["sql-3-2"][0])
+    with pytest.raises(ApiError) as e:
+        await L.finish("sql-3-2", L.DoneIn(), AUTH, db)
+    assert e.value.code == "steps_first" and e.value.extra["missing"] == ["cheatsheet", "quiz", "assignment"]
+    await S.save_step("sql-3-2", "cheatsheet", S.StepIn(), AUTH, db)
+    await S.save_step("sql-3-2", "quiz", S.StepIn(answers=[0, 0, 0, 0, 0]), AUTH, db)  # any score: all answered
+    with pytest.raises(ApiError) as e:
+        await L.finish("sql-3-2", L.DoneIn(), AUTH, db)
+    assert e.value.extra["missing"] == ["assignment"]
+    await S.save_step("sql-3-2", "assignment", S.StepIn(results=[True] * 4), AUTH, db)
+    r = await L.finish("sql-3-2", L.DoneIn(), AUTH, db)
+    assert r["first"] is True and r["points"] == 5
+    assert (await L.finish("sql-3-2", L.DoneIn(), AUTH, db))["points"] == 0  # 5 points once
+    mine = await L.mine(AUTH, db)
+    assert set(mine["steps"]["sql-3-2"]) == {"cheatsheet", "quiz", "assignment"}
+
+
+async def test_a_lesson_without_extras_keeps_the_old_rule():
+    db = FakeDB()
+    solve(db, C.PRACTICE["sql-2-1"][0])
+    assert (await L.finish("sql-2-1", L.DoneIn(), AUTH, db))["points"] == 5
+
+
+async def test_existing_progress_is_kept_and_never_paid_twice():
+    """A lesson finished before its extras arrived stays finished (nothing is rewritten) and gives 0 again."""
+    db = FakeDB()
+    db[LESSON_PROGRESS].docs[f"{UID}:sql-1-1"] = {"_id": f"{UID}:sql-1-1", "user_id": UID, "course": "sql",
+                                                  "lesson": "sql-1-1", "done_at": None, "tries": 0}  # fmt: skip
+    db[POINTS_LEDGER].docs[f"{UID}:lesson:sql-1-1"] = {"_id": f"{UID}:lesson:sql-1-1", "user_id": UID, "points": 5}
+    before = json.dumps(db[LESSON_PROGRESS].docs, default=str)
+    r = await L.finish("sql-1-1", L.DoneIn(), AUTH, db)  # no steps done: still fine, it was complete
+    assert r["first"] is False and r["points"] == 0
+    assert "sql-1-1" in (await L.mine(AUTH, db))["done"]
+    assert json.loads(before)[f"{UID}:sql-1-1"]["tries"] == db[LESSON_PROGRESS].docs[f"{UID}:sql-1-1"]["tries"]
+    assert not db[LESSON_STEPS].docs  # nothing written for it
+
+
+async def test_state_and_notes_are_the_owners():
+    db = FakeDB()
+    await S.save_step("sql-1-1", "understand", S.StepIn(), AUTH, db)
+    r = await S.save_note("sql-1-1", S.NoteIn(text="  WHERE before ORDER BY.  "), AUTH, db)
+    assert r["note"]["text"] == "WHERE before ORDER BY." and isinstance(r["note"]["updatedAt"], int)
+    await S.save_note("sql-3-2", S.NoteIn(text="Join on student_id"), AUTH, db)
+    st = await S.state("sql-1-1", AUTH, db)
+    assert st["steps"] == ["understand"] and st["note"]["text"] == "WHERE before ORDER BY."
+    assert st["applicable"] == S.applicable("sql-1-1")
+    notes = (await S.my_notes(AUTH, db))["notes"]
+    assert {n["lesson"] for n in notes} == {"sql-1-1", "sql-3-2"} and all(n["course"] == "sql" for n in notes)
+    other = await S.state("sql-1-1", OTHER, db)
+    assert other["steps"] == [] and other["note"] is None and (await S.my_notes(OTHER, db))["notes"] == []
+    assert (await S.save_note("sql-1-1", S.NoteIn(text="   "), AUTH, db))["note"] is None  # empty deletes
+    assert f"{UID}:sql-1-1" not in db[LESSON_NOTES].docs
+    with pytest.raises(ValueError):
+        S.NoteIn(text="x" * (S.NOTE_MAX + 1))
+    with pytest.raises(ApiError):
+        await S.save_note("sql-99-9", S.NoteIn(text="x"), AUTH, db)
+
+
+def test_dpdp_retention_erase_and_export():
+    for key, coll in (("course_steps", LESSON_STEPS), ("course_notes", LESSON_NOTES)):
+        dt = R.TYPES[key]
+        assert dt.collection == coll and dt.days == 1095 and dt.field == "updated_at"
+        assert coll in COLLECTIONS
+    app = ROOT / "backend" / "app"
+    erase = (app / "me" / "erase.py").read_text(encoding="utf-8")
+    assert "LESSON_STEPS" in erase and "LESSON_NOTES" in erase
+    trust = (app / "hire" / "vetting" / "trust.py").read_text(encoding="utf-8")
+    assert "courseLessonSteps" in trust and "courseNotes" in trust

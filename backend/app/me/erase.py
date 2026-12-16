@@ -68,7 +68,9 @@ from app.core.db import (
     JOINING_REPORTS,
     JOININGS,
     LEARN_PROGRESS,
+    LESSON_NOTES,
     LESSON_PROGRESS,
+    LESSON_STEPS,
     LINKEDIN,
     LINKEDIN_PACKS,
     MEMBERSHIPS,
@@ -177,6 +179,10 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
     out["basics_checkpoints"] = await gone(BASICS_CHECKPOINTS, mine)  # Nm7 Practice: Programming basics checkpoints
     out["course_lessons"] = await gone(LESSON_PROGRESS, mine)  # nm7 Courses: lessons finished
     out["course_quizzes"] = await gone(COURSE_QUIZZES, mine)  # nm7 Courses: chapter quiz results
+    out["course_steps"] = await gone(
+        LESSON_STEPS, mine
+    )  # nm7 Courses: lesson steps done (quiz scores, assignment checks)
+    out["course_notes"] = await gone(LESSON_NOTES, mine)  # nm7 Courses: My notes on each lesson
     out["practice_api_sandbox"] = await gone(PRACTICE_API_SANDBOX, mine)  # nm7 Courses (web): my practice API sandbox
     out["api_practice"] = await gone(API_PRACTICE, mine)  # nm7 Courses (web): API practice tasks solved
     out["excel_tasks"] = await gone(EXCEL_TASKS, mine)  # nm7 Practice, Excel: formulas and solved tasks

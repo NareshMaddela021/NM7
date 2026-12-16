@@ -1,0 +1,67 @@
+{
+  "lesson": "sql-1-1",
+  "cheatSheet": {
+    "keyPoints": [
+      "An app never opens the database itself. It sends a request to a server.",
+      "The server turns the request into SQL and sends it to the database.",
+      "The database returns rows; the server sends them to the app as JSON, and the app draws them as cards.",
+      "A SELECT only reads. The table is the same after it runs.",
+      "A page shows a copy from the moment it asked. It sees new rows only when it asks again."
+    ],
+    "syntax": [
+      { "code": "SELECT title, city FROM jobs;", "note": "Read two columns of every row." },
+      { "code": "SELECT * FROM jobs WHERE city = 'Pune';", "note": "Keep only the rows where the test is true." },
+      { "code": "SELECT id, title FROM jobs ORDER BY id LIMIT 4;", "note": "Sort the rows, then keep the first 4." },
+      { "code": "SELECT ... FROM ... WHERE ... ORDER BY ... LIMIT ...;", "note": "The order the parts are written in." }
+    ],
+    "mistakes": [
+      { "mistake": "Writing WHERE after ORDER BY or LIMIT.", "fix": "WHERE always comes right after FROM: SELECT, FROM, WHERE, ORDER BY, LIMIT." },
+      { "mistake": "Expecting a page to show a new row on its own.", "fix": "The page has a copy. It shows new rows only after it asks the server again (for example on refresh)." },
+      { "mistake": "Thinking a SELECT changes or sorts the table.", "fix": "SELECT only reads. ORDER BY sorts the result you get back, not the stored table." }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "You open Jobs for you in an app. Who sends the SQL query to the database?",
+      "options": ["The app on your phone", "The server", "The database itself", "Your internet provider"],
+      "answer": 1,
+      "explain": "The app only sends a request to the server. The server writes the SQL, sends it to the database and passes the rows back."
+    },
+    {
+      "q": "What does a SELECT do to the table it reads?",
+      "options": ["Removes the rows it returns", "Sorts the stored table for next time", "Nothing: it only reads the rows", "Adds a copy of each row"],
+      "answer": 2,
+      "explain": "SELECT is a read. The table has the same rows in the same place after it runs; only your result is sorted or filtered."
+    },
+    {
+      "q": "Which order is right for the parts of a query?",
+      "options": ["SELECT, WHERE, FROM, LIMIT, ORDER BY", "FROM, SELECT, LIMIT, WHERE, ORDER BY", "SELECT, FROM, LIMIT, WHERE, ORDER BY", "SELECT, FROM, WHERE, ORDER BY, LIMIT"],
+      "answer": 3,
+      "explain": "The parts are written as SELECT, FROM, WHERE, ORDER BY, LIMIT. Any other order is a syntax error."
+    },
+    {
+      "q": "A new job is added to the table after your page loaded. When do you see it?",
+      "options": ["When the page asks the server again", "At once, without asking", "Never on this phone", "Only after the database restarts"],
+      "answer": 0,
+      "explain": "The page holds a copy of the rows from when it asked. It sees the new job only when it sends a new request, for example on refresh."
+    },
+    {
+      "q": "Which query gives every job in Pune?",
+      "options": ["SELECT Pune FROM jobs;", "SELECT * FROM jobs WHERE city = 'Pune';", "SELECT * FROM Pune;", "SELECT * FROM jobs ORDER BY 'Pune';"],
+      "answer": 1,
+      "explain": "WHERE city = 'Pune' keeps only the rows whose city is Pune. The text value goes in single quotes."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "The app's Well paid jobs page needs the title and lpa of every job that pays more than 7 LPA, highest pay first. For the same pay, show the lower id first.",
+    "starter": "SELECT title, lpa\nFROM jobs;",
+    "solution": "SELECT title, lpa\nFROM jobs\nWHERE lpa > 7\nORDER BY lpa DESC, id;",
+    "checks": [
+      { "label": "Returns two columns: title and lpa", "type": "columns", "columns": ["title", "lpa"] },
+      { "label": "Keeps only the 4 jobs that pay more than 7 LPA", "type": "rowCount", "n": 4 },
+      { "label": "Filters the rows with WHERE", "type": "uses", "pattern": "\\bwhere\\b" },
+      { "label": "Highest pay first, the lower id first for the same pay", "type": "result", "ordered": true }
+    ]
+  }
+}

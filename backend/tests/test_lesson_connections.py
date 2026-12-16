@@ -20,6 +20,7 @@ from app.lessons import overrides as O
 from app.lessons import router as L
 from app.seek import daily
 from app.trust import retention as R
+from tests.lesson_helpers import do_checked_steps
 from tests.points_fakedb import FakeDB
 
 UID = "u-fake-k3"
@@ -152,6 +153,7 @@ async def test_a_hidden_lesson_disappears_and_keeps_progress(audited):
     db = FakeDB()
     pid = C.PRACTICE["sql-1-1"][0]  # a lesson is done once one of its practice problems is solved
     db[CODING_PROGRESS].docs[f"{UID}:{pid}"] = {"_id": f"{UID}:{pid}", "user_id": UID, "pid": pid, "solved": True}
+    await do_checked_steps(db, AUTH, "sql-1-1")  # PR L1: its Cheat sheet, Quiz and Assignment
     await L.finish("sql-1-1", L.DoneIn(tries=1), AUTH, db)
     await A.save("sql-1-1", A.LessonIn(hidden=True), None, db, ADMIN)
     assert (await L.overrides(AUTH, db))["hidden"] == ["sql-1-1"]

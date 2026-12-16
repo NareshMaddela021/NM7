@@ -1,7 +1,7 @@
 """nm7 Courses: my lesson progress (the lessons are frontend data; app/lessons/catalog.py knows the live ids).
 
   GET  /api/me/lessons                    {done: {lesson: ms}, courses: {course: {done, live, total, finished}},
-                                          pointsPerLesson}
+                                          pointsPerLesson, steps: {lesson: [the 6-step lesson's steps done]}}
   GET  /api/me/lessons/overrides          what Admin -> Practice -> Courses lays over the lesson files
                                           (app/lessons/overrides.py): {hidden: [lesson], text: {lesson: {path: words}}}
                                           (no personal data; the same for everyone)
@@ -13,7 +13,10 @@
                                           practice_first otherwise, the first time only). The first time
                                           gives 5 practice points (app/seek/points.py on_lesson: source "lesson",
                                           one award per lesson ever) and counts as an activity for the streak and the
-                                          activity grid. Repeats save nothing new and give 0.
+                                          activity grid. Repeats save nothing new and give 0. Since PR L1 a
+                                          lesson with a Cheat sheet, Quiz or Assignment also needs those steps
+                                          done first (app/lessons/steps.py; 409 steps_first {missing}); a lesson
+                                          finished before stays finished (grandfathered on read).
                                           -> {first, points, courses}. A hidden lesson is refused (404) like an
                                           unknown one; progress on it is kept.
   POST /api/me/lessons/quizzes/{quiz} {answers: [5 option indices]}
@@ -59,6 +62,7 @@ from app.lessons import catalog as C
 from app.lessons import excel as X
 from app.lessons import gittasks as G
 from app.lessons import overrides as O
+from app.lessons import steps as S
 from app.me.service import ms
 from app.seek import points
 from app.seek import points_rules as P
@@ -119,7 +123,7 @@ async def mine(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     certs = {c: {**v, "showOnJobProfile": show} for c, v in certificates(done, quizzes).items()}
     return {"done": {k: ms(v) for k, v in done.items()}, "courses": C.progress(set(done)), "pointsPerLesson": P.LESSON,
             "quizzes": {q: quiz_view(d) for q, d in quizzes.items()}, "pointsPerQuiz": P.COURSE_QUIZ,
-            "certificates": certs}  # fmt: skip
+            "certificates": certs, "steps": await S.steps_map(db, uid)}  # fmt: skip
 
 
 class QuizIn(CamelModel):
@@ -196,6 +200,11 @@ async def finish(lesson: str, body: DoneIn, auth: CustomerAuth, db: DB) -> dict[
     before = await db[LESSON_PROGRESS].find_one({"_id": _id}, {"_id": 1})
     if before is None and not await solved_practice(db, uid, lesson):
         raise ApiError(409, "practice_first", "Solve one of this lesson's 3 practice problems first.")
+    # PR L1: a lesson with a Cheat sheet, Quiz or Assignment completes only once those are done too (steps.py).
+    # A lesson already complete (a lesson_progress record) stays complete: nothing new is asked of it.
+    missing = await S.missing_steps(db, uid, lesson) if before is None else []
+    if missing:
+        raise ApiError(409, "steps_first", "Finish every step of this lesson first.", extra={"missing": missing})
     await db[LESSON_PROGRESS].update_one(
         {"_id": _id},
         {
