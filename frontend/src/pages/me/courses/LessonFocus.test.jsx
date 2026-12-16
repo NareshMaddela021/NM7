@@ -22,6 +22,13 @@ const auth = { user: null };
 vi.mock('../../../lib/auth', () => ({ useAuth: () => auth }));
 vi.mock('./TryIt', () => ({ default: () => <div data-testid="tryit-mock"><textarea data-testid="try-text" /></div> }));
 vi.mock('./Practise', () => ({ default: () => <div data-testid="practise-mock" /> }));
+// These tests cover the page with and without extras as they were in PR L1, when only SQL 1.1 and 3.2 had them; keep
+// that so here. Every SQL lesson has its extras since PR L5-SQL (checked in lib/lessons/extras and LessonSteps.test).
+vi.mock('../../../lib/lessons/extras', async (real) => {
+  const x = await real();
+  const L1 = ['sql-1-1', 'sql-3-2'];
+  return { ...x, hasExtrasFile: (c, id) => L1.includes(id) && x.hasExtrasFile(c, id), loadExtras: (c, id) => (L1.includes(id) ? x.loadExtras(c, id) : Promise.resolve(null)) };
+});
 
 const { default: LessonPage } = await import('./LessonPage');
 const { BODY_CLASS, FOCUS_KEY, TYPING, focusKey, typingIn, useFitHeight } = await import('./lessonFocus');
