@@ -68,7 +68,7 @@ afterEach(() => {
 });
 
 describe('full screen on one lesson of every course', () => {
-  it.each(ONE_PER_COURSE)('%s (%s): every step with Next, then Try it and Practise from the switch', async (course, id, tryId) => {
+  it.each(ONE_PER_COURSE)('%s (%s): every step with Next, then the other steps from the switch', async (course, id, tryId) => {
     localStorage.setItem('nm7-lesson-steps-v1', JSON.stringify({ [id]: { watched: true, tried: true } })); // Try it and Practise open
     await act(async () => {
       root.render(
@@ -82,7 +82,7 @@ describe('full screen on one lesson of every course', () => {
     expect(Element.prototype.requestFullscreen.mock.instances[0]).toBe(q('cx-fs-host'));
     await ready('[data-testid="cx-fs2"]');
     await ready('[data-testid="practise-mock"]'); // a lesson with Try it right opens on Practise
-    await click('cx-seg-watch');
+    await click('cx-seg-understand');
     await ready('[data-testid="cx-fs2"] [data-testid="cx-label"]');
     const n = document.querySelectorAll('.cx-fs2-dot').length;
     expect(n).toBeGreaterThanOrEqual(3);
@@ -96,17 +96,32 @@ describe('full screen on one lesson of every course', () => {
         await click('cx-next');
       }
     }
-    expect(q('cx-to-try').textContent).toBe('Next: Try it');
+    const extras = course === 'sql'; // sql-1-1 has its Cheat sheet, Quiz and Assignment (PR L1); the others: Coming soon
+    expect(q('cx-to-next').textContent).toBe(extras ? 'Next: Cheat sheet' : 'Next: Practise');
     expect(document.fullscreenElement).toBe(q('cx-fs-host'));
-    await click('cx-seg-try');
-    expect(q('cx-fs2').dataset.part).toBe('try');
-    await ready(`[data-testid="cx-fs2-mid"] [data-testid="${tryId}"]`);
-    expect(q('cx-v2-back').textContent).toBe('Back: Step through');
+    expect(q('cx-seg-watch').getAttribute('aria-disabled')).toBe('true'); // no video
+    if (extras) {
+      await click('cx-to-next');
+      await ready('[data-testid="cx-fs2-mid"] [data-testid="ls-cheat"]');
+      expect(q('cx-v2-next').textContent).toBe('Next: Quiz');
+      await click('cx-v2-next');
+      await ready('[data-testid="cx-fs2-mid"] [data-testid="ls-quiz"]');
+    } else {
+      expect(q('cx-seg-cheatsheet').getAttribute('aria-disabled')).toBe('true');
+      expect(q('cx-seg-cheatsheet').title).toBe('Cheat sheet: Coming soon');
+    }
     await click('cx-seg-practise');
     expect(q('cx-fs2').dataset.part).toBe('practise');
+    await ready(`[data-testid="cx-fs2-mid"] [data-testid="${tryId}"]`);
     await ready('[data-testid="practise-mock"]');
-    expect(q('cx-v2-back').textContent).toBe('Back: Try it');
+    expect(q('cx-v2-back').textContent).toBe(extras ? 'Back: Quiz' : 'Back: Understand');
+    if (extras) {
+      await click('cx-v2-next');
+      expect(q('cx-fs2').dataset.part).toBe('assignment');
+      await ready('[data-testid="cx-fs2-mid"] [data-testid="ls-asg"]');
+    }
     expect(q('cx-v2-next-lesson').textContent).toMatch(/^Next lesson: /);
+    await ready('[data-testid="cx-fs2-mid"] [data-testid="ls-notes"]'); // My notes, in full screen too
     expect(q('cx-fs2-top')).not.toBeNull();
     expect(document.fullscreenElement).toBe(q('cx-fs-host')); // never left full screen
     expect(errors).toEqual([]);

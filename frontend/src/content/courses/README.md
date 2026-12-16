@@ -14,7 +14,7 @@ against the lesson's own tables, so everything a step shows is checked.
 | Engine (pure: states, frames, checks) | `src/lib/lessons/engine.js` (+ `engine.test.js`) |
 | Watch player rules (Next, chips, Guess, Play all) | `src/lib/lessons/player.js` (+ `player.test.js`) |
 | Course list, lesson loading, Try it hints | `src/lib/lessons/index.js` |
-| My progress (browser side) | `src/lib/lessons/store.js` |
+| My progress (browser side) | `src/lib/lessons/store.js`, the 6 steps and My notes `src/lib/lessons/stepStore.js` |
 | Page words (English, Telugu and Hindi drafts) | `src/lib/lessons/strings.js` |
 | Pages | `src/pages/me/courses/` (`CoursesHome`, `CoursePage`, `LessonPage`, `Scene`, `TryIt`, `Practise`), `src/styles/courses.css` |
 | Routes | `/me/courses`, `/me/courses/:course`, `/me/courses/:course/:lesson` (`src/App.jsx`) |
@@ -22,6 +22,9 @@ against the lesson's own tables, so everything a step shows is checked.
 | Server's list of live lessons | `backend/app/lessons/catalog.py` `LESSONS` (a test compares it with the files) |
 | Progress data | MongoDB `lesson_progress`, `_id = user:lesson` (retention `course_lessons`, erase, Download my data) |
 | Points | source `lesson` in `backend/app/seek/points_rules.py` (5 per lesson, once), `points.on_lesson` |
+
+Every lesson has 6 steps (Watch, Understand, Cheat sheet, Quiz, Practise, Assignment). The Cheat sheet, Quiz and
+Assignment of a lesson live in its extras file: see [EXTRAS.md](EXTRAS.md).
 
 To add a lesson: write its JSON file, add its id to `catalog.py` `LESSONS` (chapters 4 to 10 are the `K2_LESSONS`
 block) and its 3 practice ids to `PRACTICE`, run the tests.

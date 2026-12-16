@@ -7,7 +7,7 @@ import { runSql } from '../../../../lib/sql/run';
 import { setupSql } from '../../../../lib/lessons/engine';
 import PracticeEditor from '../../practice/problem/PracticeEditor';
 import CodeEditor from '../../../playground/CodeEditor';
-import { ResultTable, TRY_DATABASES } from '../TryIt';
+import { ResultTable, TRY_DATABASES } from '../ResultTable';
 
 const STATUS_KEY = { timeout: 'cx.timeout', loadfail: 'cx.loadfail', stopped: 'cx.stopped' };
 const asTable = (x) => ({ columns: x.columns.map((c) => c[0]), rows: x.rows });

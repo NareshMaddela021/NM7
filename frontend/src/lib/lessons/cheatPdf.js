@@ -1,10 +1,12 @@
 // nm7 Courses, Download all cheat sheets (PR L2, the course page): one PDF per chapter with the cheat sheet of every
 // lesson in it that has one (key points, syntax lines with their notes, Common mistakes and their fixes), made in this
-// browser from the same lesson extras the lesson page shows (lib/lessons/extras, content/courses/EXTRAS.md). This file
-// and the PDF writer (jspdf) load only when Download is pressed; the course page never carries them.
+// browser from the same lesson extras the lesson page shows (lib/lessons/extras, content/courses/EXTRAS.md), laid out
+// like the lesson's own Cheat sheet PDF (lib/lessons/extras/cheatPdf.js) but flowing over as many pages as the chapter
+// needs. This file and the PDF writer (jspdf) load only when Download is pressed; the course page never carries them.
 import { jsPDF as JsPDF } from 'jspdf';
 import { loadExtras } from './extras';
 import { chapterSheets } from './overview';
+import { saveBlob } from '../fileDownload';
 
 const W = 595; const H = 842; const M = 48; const TEXT_W = W - 2 * M;
 
@@ -46,7 +48,7 @@ export function writeChapterPdf(course, ch, sheets) {
     lines('Common mistakes', { size: 11, style: 'bold', gap: 2 });
     for (const m of cs.mistakes || []) {
       lines(`- ${m.mistake}`, { indent: 8, gap: 1 });
-      lines(`Instead: ${m.fix}`, { indent: 18, color: [70, 70, 70], gap: 3 });
+      lines(`Fix: ${m.fix}`, { indent: 18, color: [21, 128, 61], gap: 3 });
     }
     y += 10;
   }
@@ -67,11 +69,5 @@ export async function chapterCheatSheets(course, ch, { load = loadExtras } = {})
   return { blob: writeChapterPdf(course, ch, sheets).output('blob'), file: pdfName(course, ch), count: sheets.length };
 }
 
-/** Saves a blob as a file in the browser. */
-export function saveFile(blob, file) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = file; a.rel = 'noopener';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 30_000);
-}
+/** Saves the PDF in the browser (lib/fileDownload). */
+export const saveFile = (blob, file) => saveBlob(blob, file);

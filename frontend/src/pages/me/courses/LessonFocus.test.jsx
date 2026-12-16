@@ -39,7 +39,7 @@ const ready = async (sel) => {
   }
   if (!document.querySelector(sel)) throw new Error(`the page never showed ${sel}`);
 };
-const show = async (path = '/me/courses/sql/sql-1-2') => {
+const show = async (path = '/me/courses/sql/sql-1-2', sel = '[data-testid="cx-label"]') => {
   await act(async () => {
     root.render(
       <MemoryRouter initialEntries={[path]}>
@@ -47,7 +47,7 @@ const show = async (path = '/me/courses/sql/sql-1-2') => {
       </MemoryRouter>,
     );
   });
-  await ready('[data-testid="cx-label"]');
+  await ready(sel);
 };
 const nowStep = () => document.querySelector('.cx-chip[aria-current="step"]')?.dataset.testid;
 // shown by the real rules: read on a fresh copy in the same place (happy-dom keeps an element's computed style until
@@ -250,15 +250,13 @@ describe('Keys', () => {
   });
 
   it('the arrows do nothing outside Step through', async () => {
-    localStorage.setItem('nm7-lesson-steps-v1', JSON.stringify({ 'sql-1-2': { watched: true } })); // Try it is open
-    await show();
-    await click('cx-part-try');
-    await ready('[data-testid="tryit-mock"]');
+    localStorage.setItem('nm7-lesson-steps-v1', JSON.stringify({ 'sql-1-2': { watched: true } })); // it opens on Practise (Try it)
+    await show('/me/courses/sql/sql-1-2', '[data-testid="tryit-mock"]');
     await key('ArrowRight');
     await key('ArrowRight');
     await key('f', q('try-text')); // typing in Try it
     expect(document.body.classList.contains(BODY_CLASS)).toBe(false);
-    await click('cx-part-watch');
+    await click('cx-part-understand');
     expect(nowStep()).toBe('cx-chip-1');
   });
 });

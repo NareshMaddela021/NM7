@@ -141,7 +141,7 @@ export default function MeLearn() {
   const { user } = useAuth();
   return (
     <div className="stack g16" data-testid="me-learn">
-      <MeHead title={TITLE} sub={SUBTITLE} />
+      <MeHead title={TITLE} sub={SUBTITLE} purpose />
       {LIVE && !role && user?.activeRole === 'student' && <ResumeCard user={user} role="student" />}
       {LIVE && !role && user?.activeRole === 'student' && <Suspense fallback={null}><SetupChecklist /></Suspense>}
       {role ? <Path key={role} role={role} /> : <LearnHome />}

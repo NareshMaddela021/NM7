@@ -41,7 +41,7 @@ beforeEach(() => {
   window.matchMedia = (m) => ({ matches: m.includes('max-width: 899px') && phone, media: m, addEventListener() {}, removeEventListener() {} });
 });
 afterEach(() => { act(() => root.unmount()); host.remove(); document.body.innerHTML = ''; vi.useRealTimers(); });
-async function mount(url = '/me/orders') {
+async function mount(url = '/me/messages') { // PR D1: an Overview page, so no drop-down opens for it
   host = document.createElement('div');
   document.body.appendChild(host);
   root = createRoot(host);
@@ -49,7 +49,8 @@ async function mount(url = '/me/orders') {
     root.render(
       <MemoryRouter initialEntries={[url]}>
         <Routes><Route path="/me" element={<MeLayout />}>
-          <Route path="orders" element={<MeHead title="My orders" />} />
+          <Route path="orders" element={<MeHead title="Payments & orders" />} />
+          <Route path="messages" element={<MeHead title="Messages" />} />
           <Route path="practice" element={<MeHead title="Practice" />} />
           <Route path="practice/contests" element={<MeHead title="Contests" />} />
           <Route path="practice/prompt-challenges" element={<MeHead title="Prompt challenges" />} />
@@ -172,12 +173,18 @@ describe('drop-down sections', () => {
     expect(JSON.parse(localStorage.getItem(OPEN_KEY)).seeker.desk).toBeUndefined();
   });
 
-  it('the section of the page the person is on opens; Contests is lit there, not Practice', async () => {
+  it('the section of the page the person is on opens; on Contests (a Practice card now) Practice is lit', async () => {
     await mount('/me/practice/contests');
     expect(btn('desk', 'Learning').getAttribute('aria-expanded')).toBe('true'); // Admin: starts closed
     const lit = [...side().querySelectorAll('a[aria-current="page"]')].map((a) => a.textContent);
-    expect(lit).toEqual(['Contests']);
-    expect(body('desk', 'Learning').textContent).toContain('Prompt challenges');
+    expect(lit).toEqual(['Practice']);
+    expect(body('desk', 'Learning').textContent).not.toContain('Prompt challenges');
+  });
+
+  it('on a page that became a tab, its page is lit and its section opens', async () => {
+    await mount('/me/orders?tab=payments');
+    expect(btn('desk', 'More').getAttribute('aria-expanded')).toBe('true');
+    expect([...side().querySelectorAll('a[aria-current="page"]')].map((a) => a.textContent)).toEqual(['Payments & orders']);
   });
 
   it('works when this browser’s storage is blocked', async () => {

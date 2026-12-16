@@ -50,53 +50,14 @@ export async function finishLesson(id, tries = 0) {
   return { first, points: 0 };
 }
 
-/* ---------- PR L1: the 6-step lesson and My notes (backend app/lessons/steps.py) ---------- */
-
-const STEPS_KEY = 'nm7-lesson-6steps-v1'; // the preview build only (no API): { lesson: { steps: [], note } }
-const stepsLocal = {
-  get: () => { try { const v = JSON.parse(localStorage.getItem(STEPS_KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; } },
-  set: (v) => { try { localStorage.setItem(STEPS_KEY, JSON.stringify(v)); } catch { /* ignore */ } },
-};
-
-/** The preview build's steps per lesson ({ lesson: [steps done] }), like GET /api/me/lessons steps (the step dots). */
+/** The preview build's steps per lesson ({ lesson: [steps done] }), like GET /api/me/lessons steps (the course page's
+ *  step dots). stepStore.js keeps them in this browser under this key. */
+const STEPS_KEY = 'nm7-lesson-6steps-v1';
 function localSteps() {
-  return Object.fromEntries(Object.entries(stepsLocal.get()).filter(([, v]) => Array.isArray(v?.steps)).map(([k, v]) => [k, v.steps]));
-}
-
-/** A lesson's saved steps and note: { steps: [names], quiz, assignment, note: { text, updatedAt } | null }. */
-export async function loadLessonState(id) {
-  if (LIVE) return http(`/api/me/lessons/${encodeURIComponent(id)}/state`);
-  const l = stepsLocal.get()[id] || {};
-  return { steps: Array.isArray(l.steps) ? l.steps : [], quiz: null, assignment: null, note: l.note || null };
-}
-
-/** Record a step done (quiz: { answers }, assignment: { results }). -> the lesson's state ({ steps, ... }). On the
- *  server the quiz is marked against its key and Practise needs a solved problem; the preview keeps it here. */
-export async function saveStep(id, step, body = {}) {
-  if (LIVE) return http(`/api/me/lessons/${encodeURIComponent(id)}/steps/${encodeURIComponent(step)}`, { method: 'POST', body });
-  const all = stepsLocal.get();
-  const l = all[id] || {};
-  const passed = step !== 'assignment' || (Array.isArray(body.results) && body.results.length > 0 && body.results.every(Boolean));
-  const steps = Array.isArray(l.steps) ? l.steps : [];
-  const next = passed && !steps.includes(step) ? [...steps, step] : steps;
-  stepsLocal.set({ ...all, [id]: { ...l, steps: next } });
-  return { steps: next, quiz: null, assignment: null };
-}
-
-/** Save My notes on a lesson (empty deletes them). -> { note: { text, updatedAt } | null }. */
-export async function saveNote(id, text) {
-  if (LIVE) return http(`/api/me/lessons/${encodeURIComponent(id)}/note`, { method: 'PUT', body: { text } });
-  const all = stepsLocal.get();
-  const clean = String(text || '').trim();
-  const note = clean ? { text: clean, updatedAt: Date.now() } : null;
-  stepsLocal.set({ ...all, [id]: { ...(all[id] || {}), note } });
-  return { note };
-}
-
-/** All my notes, newest first: [{ lesson, course, text, updatedAt }] (My progress). */
-export async function loadNotes() {
-  if (LIVE) return (await http('/api/me/lessons/notes')).notes || [];
-  return Object.entries(stepsLocal.get()).filter(([, v]) => v?.note?.text)
-    .map(([lesson, v]) => ({ lesson, course: lesson.split('-')[0], ...v.note }))
-    .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  try {
+    const v = JSON.parse(localStorage.getItem(STEPS_KEY) || '{}');
+    return Object.fromEntries(Object.entries(v && typeof v === 'object' ? v : {}).filter(([, x]) => Array.isArray(x?.steps)).map(([k, x]) => [k, x.steps]));
+  } catch {
+    return {};
+  }
 }

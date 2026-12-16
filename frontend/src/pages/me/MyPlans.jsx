@@ -1,5 +1,5 @@
 // Plans from my college (Plan C, C3): 14-day catch-up plans a college assigned (C4 adds drive prep sprints, same
-// shape, kind "sprint"). On Home inside "My readiness" (PlanList, from GET /api/me/readiness `plans`) and on Daily
+// shape, kind "sprint"). On My progress inside "Placement readiness" (PlanList, from GET /api/me/readiness `plans`) and on Daily
 // practice (PlanToday, GET /api/me/readiness/plans: today's task of each active plan). Progress is worked out on the
 // server from what the student already does; nothing to tick here. Every link is an nm7 page.
 import { useEffect, useState } from 'react';
@@ -62,7 +62,7 @@ function Plan({ p, t, today }) {
   );
 }
 
-/** The plans area of "My readiness" (pure). `today`: the server's IST day (YYYY-MM-DD). */
+/** The plans area of "Placement readiness" (pure). `today`: the server's IST day (YYYY-MM-DD). */
 export function PlanList({ plans, today, lang = 'en' }) {
   const t = rt(lang);
   if (!plans?.length) return <span className="small muted">{t('rd.plansNone')}</span>;

@@ -1,13 +1,27 @@
-// My progress (Phase 6, S10). While searching: this week's real numbers (applications, interviews, skills verified,
+// My progress (Phase 6, S10). PR D1: one page with tabs My progress and Certificates (?tab=certificates; the old
+// /me/certificates opens it). It also holds what left Home: the full Placement readiness card (skills, points, where
+// they came from, plans from the college, sharing), "What do the scores mean?" and links to the pages that left the
+// menu (Skill checks, Internships & projects, Career Launch, Guidance, Offer checker, Interview feedback, Find my
+// role), each hidden while Admin has it Off. While searching: this week's real numbers (applications, interviews, skills verified,
 // readiness change) and an honest, kind message. After joining a job: a first-90-days checklist (week 1, month 1,
 // month 3), probation tips, and check-ins on day 7 and day 30 ("Is the job what was promised?"); a "No" goes to Nm7
 // privately, and reports from more than one person lower that company's trust score.
-import { useEffect, useState } from 'react';
+// My lesson notes (PR L1): the notes written on nm7 Courses lessons, listed under the week (courses/MyLessonNotes.jsx,
+// its own chunk).
+import { Suspense, lazy, useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { http } from '../../services/http';
-import { MeHead } from './MeLayout';
+import { LIVE } from '../../lib/auth';
+import { MeHead, useLinkOff, usePageOff } from './MeLayout';
+import PageTabs, { pickTab } from './PageTabs';
+import MeCertificates from './MeCertificates';
+import { ScoresExplained } from './homeParts';
 import { Bar, Chip, Empty, MeCard, Skel, Stat } from './kit';
 import '../../styles/me-work.css';
 import { IcArrowUp, IcCheck } from '../../components/icons';
+import { lazyRetry } from '../../lib/chunks';
+
+const MyLessonNotes = lazy(lazyRetry(() => import('./courses/MyLessonNotes')));
 
 const PROBLEMS = [['salary', 'Pay is lower than promised'], ['role', 'The work is different'], ['hours', 'Hours are longer'], ['location', 'A different place'], ['fee', 'Asked to pay a deposit or fee'], ['safety', "I don't feel safe"], ['other', 'Something else']];
 export const problemText = (k) => (PROBLEMS.find(([x]) => x === k) || [k, k])[1];
@@ -154,7 +168,53 @@ function Joined({ j: start }) {
   );
 }
 
+const ReadinessCard = lazy(() => import('./ReadinessCard')); // Placement readiness in full, its own chunk
+
+/** Pages that are no longer menu items but still part of the job search: [key, to, name, line]. */
+export const MORE_TOOLS = [
+  ['skills', '/me/skill-checks', 'Skill checks', 'A short test and a real-work task: pass both for a Skill verified badge.'],
+  ['programs', '/me/programs', 'Internships & projects', 'Programs that give you real work to show.'],
+  ['launch', '/me/launch', 'Career Launch', 'Your step-by-step plan from resume to offer.'],
+  ['guidance', '/me/guidance', 'Guidance', 'Ask a mentor about your next step.'],
+  ['offercheck', '/me/offer-check', 'Offer checker', 'Check an offer letter before you sign.'],
+  ['feedback', '/me/feedback', 'Interview feedback', 'What companies said after your interviews.'],
+  ['roles', '/me/roles', 'Find my role', 'Roles that fit your degree and skills.'],
+];
+
+/** Links to the pages that left the menu (PR D1), without the ones Admin switched Off. */
+export function MoreTools() {
+  const off = usePageOff();
+  const linkOff = useLinkOff();
+  const tools = MORE_TOOLS.filter(([k, to]) => !off(k) && !linkOff(to));
+  if (!tools.length) return null;
+  return (
+    <section className="mcard stack g8" aria-labelledby="pr-tools-h" data-testid="pr-tools">
+      <h2 className="mcard-title" id="pr-tools-h">More for your job search</h2>
+      <ul className="stack g8" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+        {tools.map(([k, to, name, line]) => (
+          <li key={k} className="stack g2"><Link to={to} data-testid={`pr-tool-${k}`}><strong>{name}</strong></Link><span className="xs muted">{line}</span></li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** My progress: the page with its tabs. */
 export default function MeProgress() {
+  const [params] = useSearchParams();
+  const off = usePageOff();
+  const tabs = [{ id: 'progress', text: 'My progress', to: '/me/progress' }, ...(off('certificates') ? [] : [{ id: 'certificates', text: 'Certificates', to: '/me/progress?tab=certificates' }])];
+  const tab = pickTab(tabs, params.get('tab'));
+  return (
+    <div className="stack g16">
+      <MeHead title="My progress" sub="Real numbers from your week, your Placement readiness, your certificates and help for your first 90 days in a new job." />
+      <PageTabs label="My progress" tabs={tabs} value={tab} testid="progress-tabs" />
+      {tab === 'certificates' ? <MeCertificates head={false} /> : <ProgressTab />}
+    </div>
+  );
+}
+
+function ProgressTab() {
   const [d, setD] = useState(null);
   const [f, setF] = useState(null);
   const [err, setErr] = useState('');
@@ -164,22 +224,29 @@ export default function MeProgress() {
     e.preventDefault(); setErr('');
     try { await http('/api/me/progress/joined', { method: 'POST', body: f }); setF(null); load(); } catch (x) { setErr(x.message); }
   };
-  if (!d) return <div className="stack g16"><MeHead title="My progress" />{err ? <p className="error" role="alert">{err}</p> : <Skel cards={2} label="Loading your progress" />}</div>;
+  const extras = (
+    <>
+      {LIVE && <Suspense fallback={null}><ReadinessCard /></Suspense>}
+      <ScoresExplained />
+      <MoreTools />
+    </>
+  );
+  if (!d) return <div className="stack g16">{err ? <p className="error" role="alert">{err}</p> : <Skel cards={2} label="Loading your progress" />}{extras}</div>;
   const w = d.week;
   const addBtn = <button type="button" className={`btn ${d.joined.length ? 'btn-outline' : 'btn-signal'}`} onClick={() => setF({ company: '', role: '', joinDate: '' })} data-testid="pr-add">I joined a job</button>;
   return (
     <div className="stack g16" data-testid="me-progress">
-      <MeHead title="My progress" sub="Real numbers from your week, and help for your first 90 days in a new job." />
       <section className="mcard" aria-label="This week" data-testid="pr-week">
         <header className="mcard-h"><span className="mcard-ic" aria-hidden="true"><IcArrowUp /></span><span className="mcard-ht"><h2 className="mcard-title">This week</h2><span className="mcard-sub">Counted from what you did on Nm7 in the last 7 days.</span></span></header>
         <div className="mgrid-3 wk-stats">
           <Stat label="Applications" value={w.applications} testid="pr-apps" />
           <Stat label="Interviews" value={w.interviews} />
           <Stat label="Skills verified" value={w.skillsVerified.length} sub={w.skillsVerified.length ? w.skillsVerified.join(', ') : undefined} />
-          <Stat label="Readiness" value={`${w.readiness}%`} sub={w.readinessChange ? `${w.readinessChange > 0 ? '+' : ''}${w.readinessChange} this week` : undefined} tone={w.readinessChange > 0 ? 'ok' : w.readinessChange < 0 ? 'warn' : undefined} />
+          <Stat label="Job readiness" value={`${w.readiness}%`} sub={w.readinessChange ? `${w.readinessChange > 0 ? '+' : ''}${w.readinessChange} this week` : undefined} tone={w.readinessChange > 0 ? 'ok' : w.readinessChange < 0 ? 'warn' : undefined} />
         </div>
         <p className="wk-message" data-testid="pr-message">{d.message}</p>
       </section>
+      <Suspense fallback={null}><MyLessonNotes /></Suspense>
       {d.joined.map((j) => <Joined key={j.id} j={j} />)}
       {!f ? (d.joined.length ? <div>{addBtn}</div> : (
         <Empty shape="handshake" tint="seeker" title="Started a new job?" action={addBtn}>Add it here for a first-90-days checklist, probation tips and check-ins on day 7 and day 30.</Empty>
@@ -194,6 +261,7 @@ export default function MeProgress() {
           <div className="mrow g8"><button type="submit" className="btn btn-signal" data-testid="pr-save">Save</button><button type="button" className="btn btn-outline" onClick={() => setF(null)}>Cancel</button></div>
         </MeCard>
       )}
+      {extras}
     </div>
   );
 }
