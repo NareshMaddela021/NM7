@@ -120,7 +120,7 @@ describe('Admin > Setup > Dashboard menu', () => {
     const menu = resolveMenu(meGroups(true), null, OPTS);
     act(() => root.render(createElement(MenuPreview, { menu })));
     expect([...$('dm-preview-tabs').querySelectorAll('li')].map((l) => l.textContent)).toEqual(['Home', 'Orders', 'Resumes', 'Applications', 'More']);
-    expect($('dm-preview-phone').textContent).not.toContain('My orders'); // in the bar, not in the sheet
+    expect($('dm-preview-phone').textContent).not.toContain('Payments & orders'); // in the bar, not in the sheet
   });
 
   it('the live preview shows renames (also in the phone bar), new sections and items, outside links with the icon, and New until its end date', () => {
