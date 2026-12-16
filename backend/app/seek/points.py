@@ -235,6 +235,30 @@ async def on_quiz(db, uid: str, quiz: str, at: datetime | None = None) -> int:
         return 0
 
 
+async def on_grand(db, uid: str, chapter: str, at: datetime | None = None) -> int:
+    """An nm7 Courses grand assignment passed (app/lessons/exams.py): 10, once per chapter ever (source "lesson", item
+    "grand:<chapter>"). It counts for the activity streak and the grid like any award."""
+    try:
+        got = await award(db, uid, "lesson", f"grand:{chapter}", P.GRAND, at)
+        await _after(db, uid, "lesson")
+        return got
+    except Exception:  # noqa: BLE001
+        log.exception("points: grand assignment")
+        return 0
+
+
+async def on_exam(db, uid: str, course: str, at: datetime | None = None) -> int:
+    """An nm7 Courses course exam passed (app/lessons/exams.py): 25, once per course ever (source "lesson", item
+    "exam:<course>"; a later try can never pass again, and the ledger key makes a repeat a no-op)."""
+    try:
+        got = await award(db, uid, "lesson", f"exam:{course}", P.COURSE_EXAM, at)
+        await _after(db, uid, "lesson")
+        return got
+    except Exception:  # noqa: BLE001
+        log.exception("points: course exam")
+        return 0
+
+
 async def on_answer(db, uid: str, qid: str, at: datetime | None = None) -> int:
     """An aptitude or technical multiple-choice practice answer marked right."""
     try:

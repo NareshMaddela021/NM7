@@ -1,4 +1,5 @@
-// Phase 6 S8: /verify/<number>, the public check for an internship or live-project certificate. English, Telugu and
+// Phase 6 S8: /verify/<number>, the public check for an internship or live-project certificate, and (nm7 Courses L3)
+// a course certificate by its verify code (kind "course": passed the course exam). English, Telugu and
 // Hindi (verify.*).
 import { PageArt } from '../components/PageHero';
 import { useEffect, useState } from 'react';
@@ -24,7 +25,9 @@ export default function Verify() {
         {d && (
           <section className="card stack g8" data-testid="verify-ok">
             <strong className="row g4" style={{ alignItems: 'center' }}><IcCheckCircle size={18} style={{ color: 'var(--success)' }} />{t('verify.ok')}</strong>
-            <p style={{ margin: 0 }}>{t('verify.line', { name: d.name, title: d.title, company: d.company, from: d.from, to: d.to })}</p>
+            <p style={{ margin: 0 }} data-kind={d.kind === 'course' ? 'course' : undefined}>{d.kind === 'course'
+              ? t('verify.course', { name: d.name, title: d.title, percent: d.percent, pass: d.passMark, date: d.date })
+              : t('verify.line', { name: d.name, title: d.title, company: d.company, from: d.from, to: d.to })}</p>
             <span className="xs muted">{t('verify.number', { n: d.number })}</span>
           </section>
         )}

@@ -29,8 +29,10 @@
                                               certificates}
 
 GET also returns quizzes {quiz: {passed, best, tries}} and certificates {course: {earned, at, lessons, quizzes,
-showOnJobProfile}}. A course certificate is earned with every planned lesson done and every chapter quiz passed; it is
-worked out from those records (nothing more is stored) and appears on the Job Profile only when the student turns on
+showOnJobProfile, rule}}. A course certificate is earned with every planned lesson done and every chapter quiz passed;
+it is worked out from those records (nothing more is stored). PR L3: a course with an exam bank is earned by passing its
+course exam instead (app/lessons/exams.py: rule "exam", with the verify code); one earned the old way before the exam
+went live stays valid and appears on the Job Profile only when the student turns on
 "Show my course certificates" (privacy.courseCert, off by default; app/work/router.py).
 
 Owner only: every read and write is the signed-in person's own. Free for every student.
@@ -59,6 +61,7 @@ from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import now
 from app.lessons import catalog as C
+from app.lessons import exams as EX
 from app.lessons import excel as X
 from app.lessons import gittasks as G
 from app.lessons import overrides as O
@@ -95,18 +98,21 @@ async def shows_certificate(db, uid: str) -> bool:
     return bool(((doc or {}).get("privacy") or {}).get("course_cert"))
 
 
-def certificates(done: dict[str, Any], quizzes: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+def certificates(done: dict[str, Any], quizzes: dict[str, dict[str, Any]],
+                 exam: dict[str, dict[str, Any]] | None = None) -> dict[str, dict[str, Any]]:  # fmt: skip
+    """PR L3: a course with an exam bank is earned by passing its exam (EX.merge_certificate: then also code,
+    verifyUrl, percent; rule "exam"); the others keep the old rule (rule "lessons")."""
     passed = {q: d.get("passed_at") for q, d in quizzes.items() if d.get("passed")}
     out = {}
     for c in C.LESSONS:
-        cert = C.certificate(c, done, passed)
+        cert = EX.merge_certificate(c, C.certificate(c, done, passed), (exam or {}).get(c))
         out[c] = {**cert, "at": ms(cert["at"]) if cert["at"] else None}
     return out
 
 
 async def certificates_of(db, uid: str) -> dict[str, dict[str, Any]]:
     """Every course's certificate for the Job Profile (the caller checks the switch)."""
-    return certificates(await done_map(db, uid), await quiz_docs(db, uid))
+    return certificates(await done_map(db, uid), await quiz_docs(db, uid), await EX.exam_certs(db, uid))
 
 
 async def finished(db, uid: str, course: str) -> bool:
@@ -120,7 +126,8 @@ async def mine(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     done = await done_map(db, uid)
     quizzes = await quiz_docs(db, uid)
     show = await shows_certificate(db, uid)
-    certs = {c: {**v, "showOnJobProfile": show} for c, v in certificates(done, quizzes).items()}
+    exam = await EX.exam_certs(db, uid)
+    certs = {c: {**v, "showOnJobProfile": show} for c, v in certificates(done, quizzes, exam).items()}
     return {"done": {k: ms(v) for k, v in done.items()}, "courses": C.progress(set(done)), "pointsPerLesson": P.LESSON,
             "quizzes": {q: quiz_view(d) for q, d in quizzes.items()}, "pointsPerQuiz": P.COURSE_QUIZ,
             "certificates": certs, "steps": await S.steps_map(db, uid)}  # fmt: skip
@@ -154,7 +161,7 @@ async def take_quiz(quiz: str, body: QuizIn, auth: CustomerAuth, db: DB) -> dict
     quizzes = await quiz_docs(db, uid)
     return {**m, "first": bool(first), "points": got, "key": [q["answer"] for q in key], "why": [q["why"] for q in key],
             "quizzes": {q: quiz_view(d) for q, d in quizzes.items()},
-            "certificates": certificates(await done_map(db, uid), quizzes)}  # fmt: skip
+            "certificates": certificates(await done_map(db, uid), quizzes, await EX.exam_certs(db, uid))}  # fmt: skip
 
 
 @me.get("/overrides")
