@@ -10,7 +10,7 @@ export const VIEW_LABELS = { jobseeker: 'Job seeker', student: 'Student', expert
 /** The words on the banner: "You are viewing as Student (admin preview)". */
 export function bannerText(view) {
   if (!view) return '';
-  if (view.demo) {
+  if (view.mode === 'demo') {
     const how = view.readOnly ? 'read-only' : 'admin preview';
     return view.role === 'college' ? `Demo data: you are viewing Demo College as its coordinator (${how})` : `Demo data: you are viewing ${view.label}, a made-up student of Demo College (${how})`;
   }

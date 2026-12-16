@@ -2,7 +2,7 @@
 //   Free plan: tiles only, with the upgrade note; Drive: funnel, ATS bands, top missing items, skills, weekly progress,
 //   roll list upload (matched to members who joined), "who's missing" tabs, reminder, mark needs changes, CSV;
 //   a student's edit shows on the next refresh; no sideways scroll on a phone.
-//   Admin: the demo college (Create / reset), its dashboard (48 students, 12 not joined), marked Demo.
+//   Admin: the demo college (Create / reset), its dashboard (30 students, 6 not joined), marked Demo.
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { API, PASSWORD, adminLogin, apiMember, email, login, seed } from './helpers.mjs';
@@ -129,12 +129,12 @@ test('admin: the demo college, its dashboard, marked Demo', async ({ page }) => 
   await page.getByTestId('demo-org').getByRole('button', { name: 'Create / reset demo' }).click();
   await expect(page.getByRole('heading', { name: 'Placement dashboard' })).toBeVisible();
   const dash = page.getByTestId('placement');
-  await expect(dash.getByTestId('pl-joined')).toContainText('48');
-  await expect(dash.getByTestId('pl-joined')).toContainText('of 60 on the roll list');
+  await expect(dash.getByTestId('pl-joined')).toContainText('30');
+  await expect(dash.getByTestId('pl-joined')).toContainText('of 36 on the roll list');
   await dash.getByRole('tab', { name: /Not joined/ }).click();
-  await expect(dash.getByTestId('pl-missing-table').getByRole('row')).toHaveCount(13);
+  await expect(dash.getByTestId('pl-missing-table').getByRole('row')).toHaveCount(7);
   await page.getByRole('button', { name: 'Back to the organization' }).click();
-  await expect(page.getByRole('heading', { name: 'Demo Engineering College' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Demo College' })).toBeVisible();
   await page.goto('/admin/orgs');
-  await expect(page.getByRole('row', { name: /Demo Engineering College/ }).getByText('Demo', { exact: true })).toBeVisible();
+  await expect(page.getByRole('row', { name: /Demo College/ }).getByText('Demo', { exact: true })).toBeVisible();
 });

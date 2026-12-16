@@ -99,7 +99,8 @@ describe('demo script', () => {
 describe('Demo data banner', () => {
   it('words demo views and knows the demo college pages', () => {
     expect(bannerText({ mode: 'demo', role: 'college', label: 'College', readOnly: true, demo: true })).toBe('Demo data: you are viewing Demo College as its coordinator (read-only)');
-    expect(bannerText({ mode: 'persona', role: 'college', label: 'College', readOnly: false, demo: true })).toBe('Demo data: you are viewing Demo College as its coordinator (admin preview)');
+    // Switch to -> College view (the demo coordinator, admin preview): the usual words, with the Demo data tag on the banner
+    expect(bannerText({ mode: 'persona', role: 'college', label: 'College', readOnly: false, demo: true })).toBe('You are viewing as College (admin preview)');
     expect(isDemoPath('/org/demo-engineering-college/test-hall')).toBe(true);
     expect(isDemoPath('/org/demo-engineering-college')).toBe(true);
     expect(isDemoPath('/org/real-college/dashboard')).toBe(false);

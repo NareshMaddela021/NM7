@@ -65,6 +65,7 @@ from app.core.db import (
 )
 from app.core.security import hash_password, new_token
 from app.core.time import IST, now
+from app.orgs import demo_story
 from app.orgs.service import consent_text
 
 ORG_ID = "demo-engineering-college"
@@ -79,6 +80,13 @@ GROUPS = (
     ("demo-ece-2027", "B.Tech 2027 · ECE (demo)", "DEMOECE27", "ECE", 14, 17),
 )
 STUDENTS = sum(g[4] for g in GROUPS)
+
+
+def student_ids() -> list[str]:
+    """Every demo student's account id (fixed UUIDs, app/orgs/demo_story.py student_id), in roll order."""
+    return [demo_story.student_id(g[3], i + 1) for g in GROUPS for i in range(g[4])]
+
+
 FIRST = ("Aarav Ananya Arjun Bhavya Chaitanya Deepika Divya Farhan Gautham Harini Ishaan Jahnavi Karthik Kavya Lakshmi "
          "Manish Meera Naveen Nikhil Pooja Pranav Priya Rahul Rekha Rohit Sahana Sai Sandeep Shreya Siddharth Sneha "
          "Srinivas Swathi Tanvi Tejas Varun Vidya Vikram Yamini Zoya").split()  # fmt: skip
@@ -163,7 +171,6 @@ def _resume(rng: random.Random, name: str, branch: str, email: str, quality: int
 async def remove_demo(db: AsyncDatabase) -> int:
     """Deletes the demo organization and every demo student (and what they own). Returns how many students."""
     from app.jobs import demo_jobs
-    from app.orgs import demo_story
 
     # only this demo's own people (the college's students, coordinator, reviewer, alumni: ...@demo.nm7.invalid); the
     # other demos' made-up people (Hire in 60 minutes, the student demos) are theirs to reset. Ids are read in small
@@ -218,8 +225,6 @@ CHUNK = 200
 
 
 def _story_people(uids: list) -> tuple:
-    from app.orgs import demo_story
-
     return demo_story.by_people(uids)
 
 
@@ -345,7 +350,7 @@ async def create_demo(db: AsyncDatabase, actor_id: str | None = None, seed: int 
             if i >= joined:
                 continue  # on the roll list, hasn't joined yet
             quality = rng.choices([0, 1, 2, 3], weights=[2, 3, 3, 2])[0]
-            uid = f"demo-u-{branch.lower()}-{i + 1:03d}"
+            uid = demo_story.student_id(branch, i + 1)
             user = User(id=uid, email=email, name=name, role="customer", password_hash=pw,
                         email_verified_at=t, created_at=t - timedelta(days=rng.randint(10, 55)))  # fmt: skip
             # D3: shown on the demo college's own leaderboard (only demo people ever see that board)
@@ -434,7 +439,6 @@ async def create_demo(db: AsyncDatabase, actor_id: str | None = None, seed: int 
     _demo_coordinator(docs, pw)
     _demo_stories(docs, members)
     _demo_readiness(docs, members, seed)
-    from app.orgs import demo_story
 
     demo_story.seed(docs, members, seed)  # D3: practice, a course, Test hall, the hiring drive, the featured student
     docs[COLLEGE_GROUPS].append(

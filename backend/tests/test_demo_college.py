@@ -299,7 +299,7 @@ async def test_demo_view_never_opens_a_real_person(owner, admin_client, make_cli
         r = await owner.post(f"{V}/demo", json={"view": "student", "userId": uid})
         assert r.status_code == 404 and r.json()["error"]["code"] == "not_demo", uid
     # a demo person who later stops being demo can't be held open either (checked on every request)
-    pick = "demo-u-ece-002"
+    pick = S.student_id("ece", 2)
     assert (await owner.post(f"{V}/demo", json={"view": "student", "userId": pick})).status_code == 200
     assert (await me(owner))["id"] == pick
     await db[USERS].update_one({"_id": pick}, {"$set": {"demo": False}})

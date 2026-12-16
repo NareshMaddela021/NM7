@@ -68,7 +68,7 @@ async def test_reset_then_open_as_coordinator_shows_the_demo_college(admin_clien
         assert r.json()["students"] == demo.STUDENTS and r.json()["recruiterPath"].startswith("/recruiter/")
     assert await db[ORGANIZATIONS].count_documents({"_id": ORG_ID, "demo": True}) == 1
     assert await db[MEMBERSHIPS].count_documents({"org_id": ORG_ID}) == demo.STUDENTS == 30
-    assert await db[RESUMES].count_documents({"user_id": {"$regex": "^demo-u-"}}) > 20
+    assert await db[RESUMES].count_documents({"user_id": {"$in": demo.student_ids()}}) > 20
     assert await db[ROLL_LISTS].count_documents({"org_id": ORG_ID}) == 2
     assert await db[USERS].count_documents({"email": {"$regex": r"@demo\.nm7\.invalid$"}, "demo": True}) == 36
     assert await db[ORG_STAFF].count_documents({"org_id": ORG_ID}) == 2

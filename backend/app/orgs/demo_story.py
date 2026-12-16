@@ -20,6 +20,7 @@ people and demo colleges. Same data every time: one fixed random seed, dates rel
 """
 
 import random
+import uuid
 from collections import defaultdict
 from datetime import datetime, timedelta
 from datetime import time as dtime
@@ -42,7 +43,15 @@ from app.core.db import (
 from app.core.time import IST, now
 
 ORG_ID = "demo-engineering-college"  # app/orgs/demo.py ORG_ID (not imported: demo.py imports this module)
-FEATURED_ID = "demo-u-cse-001"  # the student whose journey the demo script follows
+
+
+def student_id(branch: str, n: int) -> str:
+    """A demo student's account id: a fixed UUID (account ids are UUIDs, and the read-only student view shows the
+    account as it is) made from "demo-u-cse-001" and so on, the same on every reset."""
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"nm7-demo:demo-u-{branch.lower()}-{n:03d}"))
+
+
+FEATURED_ID = student_id("cse", 1)  # the student whose journey the demo script follows
 TEST_ID = "demo-test-tcs-nqt"
 TEST_NAME = "TCS NQT-style mock (demo)"
 DRIVE_ID = "demo-hiring-drive"

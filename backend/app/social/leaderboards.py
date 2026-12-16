@@ -318,7 +318,7 @@ async def my_board(
     base: dict[str, Any] = {"period": period, "start": per.start, "end": per.end, "hidden": not RK.shown(u),
                             "consentText": RK.CONSENT_TEXT, "rows": [], "me": None, "total": 0, "branches": [],
                             "years": [], "filters": {"branch": None, "year": None}, "lastWeek": None}  # fmt: skip
-    mine = await my_membership(db, uid, demo_ok=auth.user.demo)
+    mine = await my_membership(db, uid, demo_ok=bool(getattr(auth.user, "demo", False)))
     if not mine:
         return {**base, "state": "no_college", "college": None}
     m, o = mine

@@ -24,6 +24,7 @@ from app.core.db import (
 )
 from app.core.time import now
 from app.me.erase import erase_user_data
+from app.orgs import demo as college_demo
 from app.orgs.scope import Scope
 from app.seek import points_rules as P
 from app.seek.mock.engine import bank
@@ -219,7 +220,7 @@ async def test_demo_college_has_readiness_in_every_band(db):
 
     await demo.create_demo(db)
     latest = {}
-    async for d in db[READINESS_DAYS].find({"user_id": {"$regex": "^demo-u-"}}).sort("day", 1):
+    async for d in db[READINESS_DAYS].find({"user_id": {"$in": college_demo.student_ids()}}).sort("day", 1):
         latest[d["user_id"]] = d
     assert len(latest) == demo.STUDENTS == 30
     bands = {R.band(d["overall"])[0] for d in latest.values()}
@@ -232,4 +233,4 @@ async def test_demo_college_has_readiness_in_every_band(db):
     assert years == set(demo.DEMO_BATCHES) == {2027}  # D3: CSE 2027 and ECE 2027
     assert await db[MEMBERSHIPS].count_documents({"org_id": demo.ORG_ID}) == 30
     await demo.remove_demo(db)
-    assert await db[READINESS_DAYS].count_documents({"user_id": {"$regex": "^demo-u-"}}) == 0
+    assert await db[READINESS_DAYS].count_documents({"user_id": {"$in": college_demo.student_ids()}}) == 0
