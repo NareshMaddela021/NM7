@@ -1,6 +1,8 @@
-// Payments & refunds, and Upgrade & add-ons.
+// Payments & orders (PR D1: one page, one menu item, /me/orders): tabs Orders (?tab= none), Payments & refunds
+// (?tab=payments) and Upgrade (?tab=upgrade). The old addresses /me/payments and /me/upgrade open their tab
+// (lib/movedPages.js). The Upgrade tab also holds the Career Pass (moved from Home; /me?pass=1 opens it here).
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useFlow } from '../../lib/flow';
 import { useToast } from '../../components/ui';
 import { useMe, payments, orderView, buyAddon, upgradeOrder, getMe } from '../../lib/customerStore';
@@ -8,8 +10,10 @@ import { useExpertOrders } from '../../lib/expertStore';
 import { PLANS, ADDONS, PROMISES, RESUME_PLANS, inr, upgradePrice, pricesShown } from '../../lib/pricing';
 import { COMING_SOON, buyPack, packStatus } from '../../lib/linkedin/pack';
 import { PAY_SOON, payErrorLine, usePayMode } from '../../lib/payMode';
-import { MeHead } from './MeLayout';
-import { PayDialog } from './MeOrders';
+import { MeHead, usePageOff } from './MeLayout';
+import { OrdersList, PayDialog } from './MeOrders';
+import PageTabs, { pickTab } from './PageTabs';
+import PassOffer, { PassActive } from '../../components/PassOffer';
 import { downloadInvoice, fmtDay } from './shared';
 import { Chip, Empty, MeCard, Stat } from './kit';
 import '../../styles/me-account.css';
@@ -18,7 +22,7 @@ import { IcCheck, IcRefresh } from '../../components/icons';
 /** A plan's short text as a list of points (its own words, split at commas, "+" and "and"). */
 const points = (blurb) => blurb.split(/,\s*|\s\+\s|\s+and\s+/).map((x) => x.trim()).filter(Boolean).map((x) => x[0].toUpperCase() + x.slice(1));
 
-export function MePayments() {
+export function MePayments({ head = true }) {
   const me = useMe();
   const toast = useToast();
   const rows = payments(me);
@@ -26,7 +30,7 @@ export function MePayments() {
   const refunded = rows.filter((r) => r.kind === 'refund').reduce((t, r) => t - r.amount, 0);
   return (
     <>
-      <MeHead title="Payments & refunds" sub={`All payments go through ${PROMISES.paymentProvider}. Prices include GST.`} />
+      {head && <MeHead title="Payments & refunds" sub={`All payments go through ${PROMISES.paymentProvider}. Prices include GST.`} />}
       <div className="mgrid-3 acc-stats">
         <Stat label="Paid" value={inr(paid)} sub={`${rows.filter((r) => r.kind === 'payment').length} payments`} />
         <Stat label="Refunded" value={inr(refunded)} sub={refunded ? 'to your original payment method' : 'no refunds'} tone={refunded ? 'ok' : undefined} />
@@ -61,7 +65,7 @@ export function MePayments() {
   );
 }
 
-export function MeUpgrade() {
+export function MeUpgrade({ head = true }) {
   const me = useMe();
   useExpertOrders();
   const toast = useToast();
@@ -77,7 +81,7 @@ export function MeUpgrade() {
   if (!pricesShown()) {
     return (
       <>
-        <MeHead title="Upgrade & add-ons" sub="Nothing to buy right now: everything for job seekers is free for now." />
+        {head && <MeHead title="Upgrade & add-ons" sub="Nothing to buy right now: everything for job seekers is free for now." />}
         <MeCard as="section" label="Free for now" icon={<IcCheck />} title="Free for now" sub="AI features have a fair daily limit per person, so they stay free for everyone.">
           <ul className="mplan-feat" data-testid="up-free">{['PDF and Word downloads', 'Every template', 'AI line fixes and the live ATS score', 'Cover letters and share links', 'Tailor, Interview and LinkedIn packs'].map((x) => <li key={x}>{x}</li>)}</ul>
           <Link to="/me/builder" className="btn btn-signal" style={{ alignSelf: 'flex-start' }}>Open the builder</Link>
@@ -88,7 +92,7 @@ export function MeUpgrade() {
   }
   return (
     <>
-      <MeHead title="Upgrade & add-ons" sub={o ? `For your active order ${o.id}. Pay only the difference.` : 'Add-ons work with an order in progress.'} />
+      {head && <MeHead title="Upgrade & add-ons" sub={o ? `For your active order ${o.id}. Pay only the difference.` : 'Add-ons work with an order in progress.'} />}
       <div className="mgrid acc-plans">
         {RESUME_PLANS.map((id) => PLANS[id]).map((p) => {
           const mine = o?.plan === p.id;
@@ -156,5 +160,48 @@ function PackCard() {
         : st.onSale ? <button type="button" className="btn btn-signal" onClick={buy} disabled={busy}>{busy ? 'Waiting for your payment…' : `Buy ${inr(st.price)}`}</button>
           : <span className="btn btn-outline" aria-disabled="true" style={{ opacity: 0.7, cursor: 'not-allowed' }}>{COMING_SOON}</span>}
     </section>
+  );
+}
+
+/** The tabs of Payments & orders: [id, text, the former menu item whose Admin switch still hides it]. */
+export const MONEY_TABS = [['orders', 'Orders', ''], ['payments', 'Payments & refunds', 'payments'], ['upgrade', 'Upgrade', 'upgrade']];
+
+/** "Do this next" for an order that waits for the person (moved from Home): the first one with an action. */
+function NextOrderStep() {
+  const me = useMe();
+  const orders = me.orders.map(orderView);
+  const next = orders.filter((o) => o.live).find((o) => o.action) || orders.find((o) => o.action);
+  if (!next?.action) return null;
+  return (
+    <div className="card-ink row between g16" data-testid="order-next">
+      <div className="stack g4">
+        <span className="mono" style={{ opacity: 0.75, fontSize: 12 }}>DO THIS NEXT · {next.id}</span>
+        <strong style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 600 }}>{next.action.text}</strong>
+      </div>
+      <Link to={next.action.to} className="btn btn-signal btn-lg">{next.action.cta}</Link>
+    </div>
+  );
+}
+
+/** Payments & orders: the page with its tabs. */
+export function MeMoneyPage() {
+  const [params] = useSearchParams();
+  const off = usePageOff();
+  const tabs = MONEY_TABS.filter(([, , k]) => !k || !off(k)).map(([id, text]) => ({ id, text, to: id === 'orders' ? '/me/orders' : `/me/orders?tab=${id}` }));
+  const tab = pickTab(tabs, params.get('tab'));
+  return (
+    <>
+      <MeHead title="Payments & orders" sub="Your orders, payments, refunds and invoices, and upgrades, in one place." right={tab === 'orders' ? <Link to="/" className="btn btn-outline">New order</Link> : null} />
+      <PageTabs label="Payments & orders" tabs={tabs} value={tab} testid="money-tabs" />
+      {tab === 'orders' && <><NextOrderStep /><OrdersList head={false} /></>}
+      {tab === 'payments' && <MePayments head={false} />}
+      {tab === 'upgrade' && (
+        <>
+          <PassActive />
+          {params.get('pass') === '1' && <PassOffer />}
+          <MeUpgrade head={false} />
+        </>
+      )}
+    </>
   );
 }

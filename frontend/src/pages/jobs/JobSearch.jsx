@@ -26,6 +26,21 @@ import { JobCard, JobPreview } from './Jobs';
 import SearchBox from './SearchBox';
 import { searchStrings } from './searchStrings';
 import './jobSearch.css';
+import PageTabs from '../me/PageTabs';
+import { useLinkOff } from '../me/menuContext';
+
+/** PR D1: inside the dashboard, Jobs is one page with tabs All jobs, For you (?sort=match) and Saved (?saved=1); a
+ * tab whose old menu item Admin switched Off is left out. */
+export function jobTabs(base, params, t, linkOff = () => false) {
+  const all = [
+    { id: 'all', to: base, text: t('jobs.tabs.all') },
+    { id: 'foryou', to: `${base}?sort=match`, text: t('jobs.tabs.foryou') },
+    { id: 'saved', to: `${base}?saved=1`, text: t('jobs.tabs.saved') },
+  ];
+  const tabs = all.filter((x) => x.id === 'all' || !linkOff(`/me/find-jobs${x.to.slice(base.length)}`));
+  const value = params.get('saved') === '1' ? 'saved' : params.get('sort') === 'match' ? 'foryou' : 'all';
+  return { tabs, value: tabs.some((x) => x.id === value) ? value : 'all' };
+}
 
 /** The same job (title and company) in more places: one card, with each other place's own page. */
 function Places({ job, s }) {
@@ -288,6 +303,7 @@ export function JobsList() {
   const side = useMedia(SIDE_MQ);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const dash = useInDash(); // inside the dashboard (/me/find-jobs): MeLayout shows the top bar, the menu and no footer
+  const linkOff = useLinkOff();
   const base = useJobsBase();
   const builder = useBuilderPath();
   usePageMeta({ title: t('jobs.meta.title'), description: t('jobs.meta.desc'), path: '/jobs' });
@@ -414,6 +430,7 @@ export function JobsList() {
           <LangSwitch t={t} lang={lang} />
           <PageArt shape="briefcase" />
         </div>
+        {dash && user && (() => { const jt = jobTabs(base, params, t, linkOff); return <PageTabs label={t('jobs.tabs.label')} tabs={jt.tabs} value={jt.value} testid="jobs-tabs" />; })()}
         {/* signed-in job seekers: companies hiring on Nm7 first, on the plain feed (not over a search or filters) */}
         {user?.role === 'customer' && listView && !anyFilter && <HiringLane />}
 
@@ -462,7 +479,7 @@ export function JobsList() {
             {anyFilter && listView && <button type="button" className="link-btn" onClick={() => { ownQ.current = ''; setQ(''); setParams({}); }}>{t('jobs.clear')}</button>}
             {listView && <button type="button" className="link-btn" onClick={copy}>{s('js.copy')}</button>}
             {listView && anyFilter && (user ? <button type="button" className="link-btn" onClick={() => setSaving(true)} data-testid="save-search-open">{s('js.save')}</button> : <Link to={signinNext}>{s('js.saveSignin')}</Link>)}
-            {user && !showSaved && <Link to={`${base}?saved=1`}>{t('jobs.savedLink', { n: savedState.count })}</Link>}
+            {user && !showSaved && !(dash && linkOff('/me/find-jobs?saved=1')) && <Link to={`${base}?saved=1`}>{t('jobs.savedLink', { n: savedState.count })}</Link>}
             {user && <Link to={`${base}?searches=1`}>{s('js.savedTitle')}</Link>}
             {user && showSaved && <Link to={base}>{t('jobs.allJobs')}</Link>}
           </span>

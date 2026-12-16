@@ -8,7 +8,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { IcArrowLeft, IcChevronRight } from '../../../components/icons';
 import { coursePath, courseById, lessonPath } from '../../../lib/lessons';
 import { loadIntro } from '../../../lib/lessons/extras/intros';
-import { saveStep } from '../../../lib/lessons/store';
+import { saveStep } from '../../../lib/lessons/stepStore';
 import { setMark } from '../../../lib/lessons/marks';
 import { hasQuiz } from '../../../lib/lessons/quiz';
 import { useCourseT } from '../../../lib/lessons/strings';

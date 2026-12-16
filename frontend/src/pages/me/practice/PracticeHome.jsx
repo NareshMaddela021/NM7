@@ -8,9 +8,16 @@
 // (lib/practiceCards.js). Card names follow the Dashboard menu editor (Admin's shortcut names, else its defaults).
 // Contests: the Weekly Coding Contest (ContestsHome.jsx), with the 10-minute site notice above the cards when a
 // contest I registered for is about to start. Tracks with no page yet (unbuilt: true) stay hidden (SHOW_UNBUILT).
-import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+// PR D1: Contests stays a card here (no longer a menu item); Prompt practice and Prompt challenges are one track,
+// Prompts (/me/practice/prompts, tabs Quick drills and Real-work challenges); Mock company tests moved into Company
+// prep (each company pack shows its mocks; /me/practice/mock opens Company prep). A card whose page Admin switched Off
+// is left out. The college's test hall tests (TestHallCard) moved here from Home.
+import { Suspense, lazy, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MeHead, useMeMenu } from '../MeLayout';
+import { MeHead, useLinkOff, useMeMenu } from '../MeLayout';
+import { LIVE } from '../../../lib/auth';
+
+const TestHallCard = lazy(() => import('../TestHallCard')); // PR D1: tests from my college's test hall (was on Home)
 import { IcArrowRight, IcCheck, IcClock, IcFlame, IcSearch, IcShare } from '../../../components/icons';
 import { LEVELS, LEVEL_NAME, PLANNED, PROBLEMS, filterProblems, lastWeek, problemById, streak, todaysChallenge } from '../../../lib/coding';
 import { useCoding } from '../../../lib/codingStore';
@@ -24,11 +31,8 @@ import { countOf } from '../../../lib/format';
 import { aptLive, TOTAL_QUESTIONS as APT_TOTAL } from '../../../lib/aptitude';
 import { useAptitude } from '../../../lib/aptitude/store';
 import { DAILY_PATH, useDaily } from '../../../lib/daily';
-import { historyByTest } from '../../../lib/mock';
-import { listTests, mockAvailable } from '../../../lib/mock/api';
 import { BASICS_SINCE, BASICS_TO, basicsProgress, cardName, codingSolvedCount, dailyStrip, isNewCard, orderCards, STREAKS, weekGoalText } from '../../../lib/practiceCards';
 import { PATH as LEADERBOARD_PATH } from '../../../lib/leaderboard';
-import { PROMPT_CHALLENGES_PATH } from '../../../lib/promptChallenges/links';
 import LIVE_ROLES_FILE from '../../../content/promptChallenges/roles.json';
 import { IcTrophy } from '../../../components/icons';
 import CollegeContestsCard from './CollegeContestsCard';
@@ -37,6 +41,8 @@ import '../../../styles/practice.css';
 
 const ShareCardSheet = lazy(() => import('../../../components/ShareCardSheet'));
 
+/** What this page is for (PR D1: one line on Courses, Learning paths, Practice and Company prep). */
+export const PURPOSE = 'Practise coding, SQL, aptitude and more for placement tests and interviews. Free.';
 /** Turn on to show the tracks that have no page yet (unbuilt: true) as Coming soon cards again. */
 export const SHOW_UNBUILT = false;
 
@@ -51,10 +57,8 @@ export const ALL_TRACKS = [
   { id: 'sql', name: 'SQL & data', line: 'Write SQL on practice tables and check your answer.', to: SQL_LIVE ? '/me/practice/sql' : undefined, course: { text: 'New to SQL? Take the course', to: COURSE_TO } },
   { id: 'aptitude', name: 'Placement aptitude', line: 'Numbers, reasoning, verbal, pseudocode and technical questions like the ones in campus tests.', to: aptLive() ? '/me/practice/aptitude' : undefined },
   { id: 'contests', name: 'Contests', line: 'A free coding contest every Sunday, 8:00 to 9:30 pm IST, with a live leaderboard.', to: '/me/practice/contests' },
-  { id: 'mock', name: 'Mock company tests', line: 'Full practice tests in the pattern companies use for hiring.', to: '/me/practice/mock' },
   { id: 'excel', name: 'Excel', line: 'Write real formulas on small sheets: references, functions and lookups, checked cell by cell.', to: '/me/practice/excel', course: { text: 'New to Excel? Take the course', to: '/me/courses/excel' } },
-  { id: 'prompts', name: 'Prompt practice', line: 'Choose the better prompt, add the missing instruction, fix a weak one. Short tasks, checked on nm7.', to: '/me/practice/prompts', course: { text: 'New to AI? Take the course', to: '/me/courses/ai' } }, // Courses I2
-  { id: 'prompt-challenges', name: 'Prompt challenges', line: 'Write prompts for real work tasks, see the exact token count and check them against a checklist. No AI needed.', to: PROMPT_CHALLENGES_PATH },
+  { id: 'prompts', name: 'Prompts', line: 'Quick drills (choose the better prompt, fix a weak one) and real-work challenges (write prompts for real tasks, checked against a checklist). No AI needed.', to: '/me/practice/prompts', course: { text: 'New to AI? Take the course', to: '/me/courses/ai' } }, // Courses I2 + Prompt challenges, one track (PR D1)
 ];
 
 /** The tracks shown on Practice home, in their default order (before "Revise basics" may move basics to the end). */
@@ -254,23 +258,8 @@ function Track({ t }) {
   );
 }
 
-/** My best mock test score in % (null: none finished), from GET /api/me/mock (live only). */
-function useBestMock() {
-  const [best, setBest] = useState(null);
-  useEffect(() => {
-    if (!mockAvailable()) return undefined;
-    let on = true;
-    listTests().then((r) => {
-      const pcts = historyByTest(r?.attempts).map((g) => g.best?.pct).filter((n) => Number.isFinite(n));
-      if (on) setBest(pcts.length ? Math.max(...pcts) : null);
-    }, () => {});
-    return () => { on = false; };
-  }, []);
-  return best;
-}
-
 /** The cards with names, tags and my progress, in order. Pure apart from its inputs (tested through the page). */
-export function practiceCards({ menu, solved = [], aptSolved = 0, bestMock = null, today, basicsTopics = BASICS_TOPICS, checkpoints = {} }) {
+export function practiceCards({ menu, solved = [], aptSolved = 0, today, basicsTopics = BASICS_TOPICS, checkpoints = {}, off = () => false }) {
   const basics = basicsProgress(basicsTopics, solved, checkpoints);
   const codingSolved = codingSolvedCount(solved, (id) => !!problemById(id), basics.ids);
   const sqlSolved = new Set(solved.filter((id) => sqlTopicOfId(id))).size;
@@ -280,13 +269,11 @@ export function practiceCards({ menu, solved = [], aptSolved = 0, bestMock = nul
     coding: { pct: codingTotal ? Math.round((codingSolved / codingTotal) * 100) : 0, progress: `${en(codingSolved)} of ${en(codingTotal)} solved · ${en(PLANNED)} problems` },
     sql: { progress: `${en(sqlSolved)} of ${en(SQL_TOTAL)} solved` },
     excel: { progress: 'Easy, Medium and Hard tasks on a live sheet' },
-    'prompt-challenges': { progress: `${LIVE_ROLES.length} roles, 50 challenges each; reach 90 for 10 points` },
     aptitude: { progress: `${en(aptSolved)} of ${en(APT_TOTAL)} solved` },
     contests: { progress: 'Weekly Coding Contest: 4 problems, 90 minutes' },
-    prompts: { progress: '60 tasks in 3 kinds, 2 points each' },
-    mock: { progress: bestMock === null ? 'No test taken yet' : `Best score ${bestMock}%` },
+    prompts: { progress: `60 quick drills · ${LIVE_ROLES.length} roles of real-work challenges` },
   };
-  const cards = TRACKS.map((t) => ({ ...t, ...(t.to ? extra[t.id] : {}), name: cardName(menu, t.to || '', t.name) }));
+  const cards = TRACKS.filter((t) => !t.to || !off(t.to)).map((t) => ({ ...t, ...(t.to ? extra[t.id] : {}), name: cardName(menu, t.to || '', t.name) }));
   return orderCards(cards, { codingSolved, basicsAllDone: basics.allDone });
 }
 
@@ -295,18 +282,19 @@ export default function PracticeHome() {
   const rm = useRoadmaps();
   const apt = useAptitude();
   const daily = useDaily();
-  const bestMock = useBestMock();
   const menu = useMeMenu();
+  const linkOff = useLinkOff();
   const solved = useMemo(() => new Set(c.solved), [c.solved]);
   const challenge = todaysChallenge(c.today);
   const aptSolved = Object.values(apt.topics || {}).reduce((n, t) => n + (Number(t?.solved) || 0), 0);
   const pb = useBasics();
-  const cards = practiceCards({ menu, solved: c.solved, aptSolved, bestMock, today: c.today, checkpoints: pb.checkpoints });
+  const cards = practiceCards({ menu, solved: c.solved, aptSolved, today: c.today, checkpoints: pb.checkpoints, off: linkOff });
   return (
     <div className="stack g20">
-      <MeHead title="Practice" sub="Practice for interviews, tests and contests, all in one place, free." />
+      <MeHead title="Practice" sub={PURPOSE} purpose />
       {c.error && <p className="error" role="alert">{c.error}</p>}
       <ContestNotice />
+      {LIVE && <Suspense fallback={null}><TestHallCard /></Suspense>}
       <DailyStrip d={daily.data} />
       <div className="px-top">
         <Today problem={challenge} solved={challenge ? solved.has(challenge.id) : false} />

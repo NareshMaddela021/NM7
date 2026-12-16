@@ -1,0 +1,49 @@
+// PR L1: the 6-step SQL lesson on a phone (390 x 700) never scrolls sideways, on the page, in full screen and in focus
+// mode: every open step (Understand, Cheat sheet, Quiz, Practise, Assignment) is checked. `npm run test:e2e` (dev
+// server, signed in as the preview's sample student; no API, so step progress stays in this browser). Fake data only.
+import { expect, test } from '@playwright/test';
+
+test.use({ viewport: { width: 390, height: 700 } });
+
+const STEPS = ['watch', 'understand', 'cheatsheet', 'quiz', 'practise', 'assignment'];
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('asuraa-session-v1')) localStorage.setItem('asuraa-session-v1', JSON.stringify({ userId: 'u-sai', at: Date.now() }));
+  });
+  await page.goto('/me/courses/sql/sql-3-2');
+  await expect(page.getByTestId('ls-bar')).toBeVisible({ timeout: 45_000 });
+});
+
+async function noSidewaysScroll(page, where) {
+  const { scroll, view } = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, view: window.innerWidth }));
+  expect(scroll, where).toBeLessThanOrEqual(view);
+}
+
+test('6-step lesson at 390px: no sideways scroll on any step, in full screen or in focus mode', async ({ page }) => {
+  const open = [];
+  for (const k of STEPS) {
+    const b = page.getByTestId(`cx-part-${k}`);
+    await expect(b).toBeVisible();
+    if ((await b.getAttribute('aria-disabled')) === 'true') continue;
+    open.push(k);
+    await b.click();
+    await page.waitForTimeout(300);
+    await noSidewaysScroll(page, `page, ${k}`);
+  }
+  expect(open).toEqual(['understand', 'cheatsheet', 'quiz', 'practise', 'assignment']);
+  await expect(page.getByTestId('cx-part-assignment')).toHaveAttribute('aria-current', 'step');
+  await expect(page.getByTestId('ls-asg')).toBeVisible({ timeout: 30_000 });
+
+  await page.getByTestId('cx-focus').first().click();
+  await noSidewaysScroll(page, 'focus mode');
+  await page.getByTestId('cx-focus').first().click();
+
+  await page.getByTestId('cx-full').first().click();
+  await expect(page.getByTestId('cx-fs2-seg')).toBeVisible({ timeout: 15_000 });
+  for (const k of open) {
+    await page.getByTestId(`cx-seg-${k}`).click();
+    await page.waitForTimeout(300);
+    await noSidewaysScroll(page, `full screen, ${k}`);
+  }
+});

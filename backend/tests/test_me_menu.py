@@ -305,9 +305,9 @@ async def test_menu_editor_move_to_section_is_audited(client, outbox, db, admin_
     owner = await admin_client("owner")
     moved = {
         "groups": [
-            ["Overview", ["home", "orders", "messages"]],
-            ["Manual apply", ["findjobs", "matches", "savedjobs", "jobs"]],
-            ["Jobs automation", ["auto", "autoresults", "integrations", "alerts", "hire"]],
+            ["Overview", ["home", "profile", "messages"]],
+            ["Manual apply", ["findjobs", "jobs"]],  # PR D1: shown as Jobs
+            ["Jobs automation", ["auto", "integrations", "alerts", "hire"]],
             ["More", ["settings", "help"]],
         ],
         "hidden": [],

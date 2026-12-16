@@ -233,8 +233,8 @@ export const READY_PATHS = { resume: '/me/simple/resume', score: '/me/simple/fix
 // More: plain words, no icons (a list of 15 icons is decoration, not help)
 export const MORE = [
   ['resumes', '/me/resumes'], ['profile', '/me/profile'], ['ats', '/me/ats'], ['auto', '/me/auto-apply/v2'],
-  ['covers', '/me/covers'], ['certs', '/me/certificates'], ['orders', '/me/orders'], ['messages', '/me/messages'],
-  ['share', '/me/share'], ['groups', '/me/groups'], ['payments', '/me/payments'], ['settings', '/me/settings'], ['help', '/me/help'], ['hire', '/me/simple/hire'], ['playground', '/playground'],
+  ['covers', '/me/covers'], ['certs', '/me/progress?tab=certificates'], ['orders', '/me/orders'], ['messages', '/me/messages'],
+  ['share', '/me/share'], ['groups', '/me/groups'], ['payments', '/me/orders?tab=payments'], ['settings', '/me/settings'], ['help', '/me/help'], ['hire', '/me/simple/hire'], ['playground', '/playground'],
 ];
 
 

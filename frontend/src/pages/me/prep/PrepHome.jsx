@@ -2,7 +2,9 @@
 // how many sections its test has, when nm7 last checked the pattern and my progress. A letter badge only: no company
 // logos, and the "Not affiliated with these companies" note. Signed-in only (inside the dashboard), free.
 // The packs come from GET /api/me/prep (backend/app/prep): the file's defaults with Admin's changes.
-import { useEffect, useState } from 'react';
+// PR D1: Mock company tests live here now (#mock-tests: the tests and my attempts, below the packs; each pack also
+// shows its own mocks), and the page says in one line what it is for.
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
 import { Bar, Skel } from '../kit';
@@ -11,6 +13,8 @@ import { useLang } from '../../../lib/i18n';
 import { listPacks, minutesText, prepAvailable } from '../../../lib/prep';
 import { pt } from './prepStrings';
 import '../../../styles/prep.css';
+
+const MockTests = lazy(() => import('../practice/MockHome').then((m) => ({ default: m.MockTests })));
 
 /** The company's letter in a plain badge (never a logo). */
 export function Letter({ p }) {
@@ -55,13 +59,18 @@ export default function PrepHome() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="stack g20">
-      <MeHead title={t('pp.title')} sub={t('pp.sub')} />
+      <MeHead title={t('pp.title')} sub={t('pp.sub')} purpose />
       <p className="small muted row g8 pp-note" data-testid="pp-note"><IcInfo size={16} />{d?.note || t('pp.note')}</p>
       {!prepAvailable() ? <p className="small muted" data-testid="pp-preview">{t('pp.preview')}</p>
         : err ? <p className="px-note bad" role="alert">{t('pp.loadError')} {err}</p>
           : !d ? <Skel cards={3} />
             : d.packs.length === 0 ? <p className="small muted">{t('pp.none')}</p>
               : <PackCards packs={d.packs} t={t} />}
+      <section id="mock-tests" className="stack g12" aria-labelledby="pp-mock-h" style={{ scrollMarginTop: 90 }} data-testid="pp-mock-tests">
+        <h2 className="mcard-title" id="pp-mock-h">Mock company tests</h2>
+        <p className="small muted" style={{ margin: 0 }}>Full timed tests in the pattern companies use for campus hiring, with a report after. Free.</p>
+        <Suspense fallback={null}><MockTests /></Suspense>
+      </section>
     </div>
   );
 }
