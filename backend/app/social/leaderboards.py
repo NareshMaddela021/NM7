@@ -134,14 +134,17 @@ async def _accounts(db, uids) -> dict[str, dict[str, Any]]:
     return out
 
 
-def _live_college(o: dict[str, Any] | None) -> bool:
-    return bool(o) and o.get("type") == "college" and o.get("status", "active") == "active" and not o.get("demo")
+def _live_college(o: dict[str, Any] | None, demo_ok: bool = False) -> bool:
+    """A real, active college. The demo college (app/orgs/demo.py) only with demo_ok: its own made-up students see
+    its board in a demo; it is never in the all-colleges ranking, the weekly snapshots or anyone real's board."""
+    return (bool(o) and o.get("type") == "college" and o.get("status", "active") == "active"
+            and (demo_ok or not o.get("demo")))  # fmt: skip
 
 
-async def college_entries(db, org_id: str | None) -> list[Entry]:
+async def college_entries(db, org_id: str | None, demo_ok: bool = False) -> list[Entry]:
     """The college board's entries (ranking.entries): verified, consented, approved members, shown accounts."""
     o = org_id and await db[ORGANIZATIONS].find_one({"_id": org_id}, {"name": 1, "type": 1, "status": 1, "demo": 1})
-    if not _live_college(o):
+    if not _live_college(o, demo_ok):
         return []
     q = {"org_id": org_id, "left_at": None, "consent.given": True,
          **IP.verified_query(await IP.invited_membership_ids(db, org_id))}  # fmt: skip
@@ -170,7 +173,14 @@ async def practice_points(db, uids: list[str], per: Period) -> dict[str, int]:
 
 Loader = Callable[[Any, str | None], Awaitable[list[Entry]]]
 Source = Callable[[Any, list[str], Period], Awaitable[dict[str, int]]]
-SCOPES: dict[str, Loader] = {"college": college_entries}
+
+
+async def demo_college_entries(db, org_id: str | None) -> list[Entry]:
+    """D3: the demo college's own board (only a demo student of it ever asks for this scope)."""
+    return await college_entries(db, org_id, demo_ok=True)
+
+
+SCOPES: dict[str, Loader] = {"college": college_entries, "demo_college": demo_college_entries}
 SOURCES: dict[str, Source] = {"practice": practice_points}
 # Sources whose points belong to one scope (a contest's scores): they are called with scope=... as well
 SCOPED: set[str] = set()
@@ -214,14 +224,15 @@ async def _still_shown(db, uids: list[str]) -> set[str]:
     return {u for u, d in users.items() if RK.active_account(d) and RK.shown(d)}
 
 
-async def my_membership(db, uid: str) -> tuple[dict[str, Any], dict[str, Any]] | None:
-    """My college membership (joined with consent, approved, not left) and its college: a verified one first."""
+async def my_membership(db, uid: str, demo_ok: bool = False) -> tuple[dict[str, Any], dict[str, Any]] | None:
+    """My college membership (joined with consent, approved, not left) and its college: a verified one first. The
+    demo college counts only for a demo person (demo_ok)."""
     q = {"user_id": uid, "left_at": None, "consent.given": True, "approval": {"$nin": ["pending", "rejected"]}}
     ms_ = await IP.apply_invites(db, await db[MEMBERSHIPS].find(q).to_list(None))
     if not ms_:
         return None
     orgs = {o["_id"]: o async for o in db[ORGANIZATIONS].find({"_id": {"$in": [m["org_id"] for m in ms_]}})}
-    pairs = [(m, orgs[m["org_id"]]) for m in ms_ if _live_college(orgs.get(m["org_id"]))]
+    pairs = [(m, orgs[m["org_id"]]) for m in ms_ if _live_college(orgs.get(m["org_id"]), demo_ok)]
     if not pairs:
         return None
     pairs.sort(key=lambda p: (RK.eligible_member(p[0]), p[0].get("joined_at") or now()), reverse=True)
@@ -307,14 +318,14 @@ async def my_board(
     base: dict[str, Any] = {"period": period, "start": per.start, "end": per.end, "hidden": not RK.shown(u),
                             "consentText": RK.CONSENT_TEXT, "rows": [], "me": None, "total": 0, "branches": [],
                             "years": [], "filters": {"branch": None, "year": None}, "lastWeek": None}  # fmt: skip
-    mine = await my_membership(db, uid)
+    mine = await my_membership(db, uid, demo_ok=auth.user.demo)
     if not mine:
         return {**base, "state": "no_college", "college": None}
     m, o = mine
     college = {"id": o["_id"], "name": o["name"]}
     if not RK.eligible_member(m):
         return {**base, "state": "unverified", "college": college}
-    scope = Scope("college", o["_id"])
+    scope = Scope("demo_college" if o.get("demo") else "college", o["_id"])
     es, pts = await ranked(db, scope, per)
     f = Filters(branch=(branch or "").strip() or None, year=_int(year))
     hide = await blocked_with(db, uid)

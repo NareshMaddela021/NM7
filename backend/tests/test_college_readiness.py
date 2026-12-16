@@ -221,7 +221,7 @@ async def test_demo_college_has_readiness_in_every_band(db):
     latest = {}
     async for d in db[READINESS_DAYS].find({"user_id": {"$regex": "^demo-u-"}}).sort("day", 1):
         latest[d["user_id"]] = d
-    assert len(latest) == 48
+    assert len(latest) == demo.STUDENTS == 30
     bands = {R.band(d["overall"])[0] for d in latest.values()}
     skill_bands = {R.band(v)[0] for d in latest.values() for v in d["scores"].values()}
     assert {"ready", "on_track", "building", "starting", "no_data"} <= bands | skill_bands
@@ -229,7 +229,7 @@ async def test_demo_college_has_readiness_in_every_band(db):
     per = await db[READINESS_DAYS].count_documents({"user_id": next(iter(latest))})
     assert per == len(demo.READINESS_DAYS_BACK)  # 8 weeks of history for the trend
     years = {m["academic"]["year"] async for m in db[MEMBERSHIPS].find({"org_id": demo.ORG_ID})}
-    assert years == set(demo.DEMO_BATCHES)  # a mix of batches for the batch / year filter
-    assert await db[MEMBERSHIPS].count_documents({"org_id": demo.ORG_ID}) == 48
+    assert years == set(demo.DEMO_BATCHES) == {2027}  # D3: CSE 2027 and ECE 2027
+    assert await db[MEMBERSHIPS].count_documents({"org_id": demo.ORG_ID}) == 30
     await demo.remove_demo(db)
     assert await db[READINESS_DAYS].count_documents({"user_id": {"$regex": "^demo-u-"}}) == 0

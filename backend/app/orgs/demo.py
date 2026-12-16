@@ -1,8 +1,13 @@
-"""The demo organization: "Demo Engineering College", with made-up students, for testing and sales demos.
+"""The demo organization: "Demo College", with 30 made-up students (CSE 2027 and ECE 2027), for testing and sales demos.
 
     python -m app.cli demo-org            # create it, or reset it to the starting data
     python -m app.cli demo-org --remove   # delete it and everything in it
     Admin console (Owner): Organizations → "Demo organization" → Create / reset, Remove
+    Admin console: Demo college (/admin/demo-college): Reset, Open demo (college view / student view), the demo script
+
+Plan DEMO-READY (D3) adds what a 10-minute demo needs (app/orgs/demo_story.py): practice activity and a course for
+every student, a finished TCS NQT-style mock in Test hall, a hiring drive with a made-up company at every funnel stage,
+the college's leaderboard, and one featured student whose journey (course, practice, readiness) climbs over 8 weeks.
 
 Everything it makes is marked `demo: true` (the organization and every student account) and is left out of real
 numbers: admin dashboard customer counts, the customers list, paid-organization counts and renewals. Demo students
@@ -13,7 +18,8 @@ Speed (27 Nov: "Reset and open as coordinator" took ~40 s on the live server, ~2
 another, each a network hop to the database, plus four slow password hashes): every record is built in memory first
 (a few hundred small documents, well under 1 MB) and written with one insert_many per collection, a few collections at
 a time; the deletes run a few at a time too, still in id batches (the 512 MB server). One unusable password hash is
-shared by every demo account. About 30 round trips in all, so a reset takes a few seconds.
+shared by every demo account. About 30 round trips in all, so a reset takes a few seconds. D3 (more collections, a
+few thousand small records): the writes go in one client-level bulk write where the server allows it (_insert_all).
 """
 
 import asyncio
@@ -64,12 +70,15 @@ from app.orgs.service import consent_text
 ORG_ID = "demo-engineering-college"
 # The demo coordinator (Admin → Organizations → "Reset and open as coordinator"): a fixed UUID (account ids are UUIDs)
 COORDINATOR_ID = "d5cb15ab-e885-59d8-8bef-4cdc74a64177"
-ORG_NAME = "Demo Engineering College"
+ORG_NAME = "Demo College"
 EMAIL_DOMAIN = "demo.nm7.invalid"
+# D3: 30 students in all (16 CSE, 14 ECE), all passing out in 2027; a few more on each roll list have not joined yet
+BATCH = 2027
 GROUPS = (
-    ("demo-cse-2026", "B.Tech 2026 · CSE (demo)", "DEMOCSE26", "CSE", 28, 34),
-    ("demo-ece-2026", "B.Tech 2026 · ECE (demo)", "DEMOECE26", "ECE", 20, 26),
+    ("demo-cse-2027", "B.Tech 2027 · CSE (demo)", "DEMOCSE27", "CSE", 16, 19),
+    ("demo-ece-2027", "B.Tech 2027 · ECE (demo)", "DEMOECE27", "ECE", 14, 17),
 )
+STUDENTS = sum(g[4] for g in GROUPS)
 FIRST = ("Aarav Ananya Arjun Bhavya Chaitanya Deepika Divya Farhan Gautham Harini Ishaan Jahnavi Karthik Kavya Lakshmi "
          "Manish Meera Naveen Nikhil Pooja Pranav Priya Rahul Rekha Rohit Sahana Sai Sandeep Shreya Siddharth Sneha "
          "Srinivas Swathi Tanvi Tejas Varun Vidya Vikram Yamini Zoya").split()  # fmt: skip
@@ -109,7 +118,7 @@ def _resume(rng: random.Random, name: str, branch: str, email: str, quality: int
             "name": name,
             "email": email,
             "phone": "+91 90000 00000" if quality else "",
-            "headline": f"B.Tech {branch} 2026" if quality else "",
+            "headline": f"B.Tech {branch} {BATCH}" if quality else "",
             "location": "Demo City",
         },  # fmt: skip
         "summary": (
@@ -124,8 +133,8 @@ def _resume(rng: random.Random, name: str, branch: str, email: str, quality: int
                 "institution": ORG_NAME,
                 "degree": "B.Tech",
                 "field": "Computer Science" if branch == "CSE" else "Electronics and Communication",
-                "from": "2022-08",
-                "to": "2026-05",
+                "from": f"{BATCH - 4}-08",
+                "to": f"{BATCH}-05",
                 "grade": f"{rng.choice([6.8, 7.4, 7.9, 8.3, 8.8, 9.1])} CGPA" if quality >= 1 else "",
             }
         ],  # fmt: skip
@@ -154,6 +163,7 @@ def _resume(rng: random.Random, name: str, branch: str, email: str, quality: int
 async def remove_demo(db: AsyncDatabase) -> int:
     """Deletes the demo organization and every demo student (and what they own). Returns how many students."""
     from app.jobs import demo_jobs
+    from app.orgs import demo_story
 
     # only this demo's own people (the college's students, coordinator, reviewer, alumni: ...@demo.nm7.invalid); the
     # other demos' made-up people (Hire in 60 minutes, the student demos) are theirs to reset. Ids are read in small
@@ -197,6 +207,7 @@ async def remove_demo(db: AsyncDatabase) -> int:
         (ORG_GROUPS, {"org_id": ORG_ID}),
         (READINESS_PLANS, {"org_id": ORG_ID}),  # Plan C (C3): plans staff tried on the demo college
         (READINESS_REMINDERS, {"org_id": ORG_ID}),
+        *demo_story.BY_ORG,  # D3: Test hall, the hiring drive (only this demo college's records)
         (ORGANIZATIONS, {"_id": ORG_ID}),
     )
     await _few_at_a_time([demo_jobs.remove(db), *(db[coll].delete_many(q) for coll, q in rest)])
@@ -204,6 +215,14 @@ async def remove_demo(db: AsyncDatabase) -> int:
 
 
 CHUNK = 200
+
+
+def _story_people(uids: list) -> tuple:
+    from app.orgs import demo_story
+
+    return demo_story.by_people(uids)
+
+
 Docs = defaultdict[str, list[dict[str, Any]]]  # collection → the records a reset writes to it
 AT_ONCE = 6  # database calls in flight at once during a reset (each holds one pooled connection)
 
@@ -219,6 +238,27 @@ async def _few_at_a_time(calls: Iterable[Awaitable[Any]]) -> list[Any]:
     return list(await asyncio.gather(*(one(c) for c in calls)))
 
 
+async def _insert_all(db: AsyncDatabase, docs: Docs) -> None:
+    """Every record of a reset in one client-level bulk write (MongoDB 8.0+, like Atlas): a round trip or two instead
+    of one per collection (D3 added a few collections). Where the server can't (older MongoDB), one insert_many per
+    collection, a few at a time, as before. Nothing is written when the server refuses the command itself."""
+    from pymongo import InsertOne
+    from pymongo.errors import InvalidOperation, OperationFailure
+
+    filled = [(coll, rows) for coll, rows in docs.items() if rows]
+    try:
+        await db.client.bulk_write(
+            [InsertOne(row, namespace=f"{db.name}.{coll}") for coll, rows in filled for row in rows], ordered=False
+        )
+        return
+    except InvalidOperation:  # the server is older than 8.0: pymongo refuses before sending anything
+        pass
+    except OperationFailure as e:
+        if e.code not in (59, 115):  # CommandNotFound, CommandNotSupported: nothing was written
+            raise
+    await _few_at_a_time(db[coll].insert_many(rows) for coll, rows in filled)
+
+
 async def _remove_people(db: AsyncDatabase, uids: list) -> None:
     await _few_at_a_time(
         db[coll].delete_many(q)
@@ -227,6 +267,7 @@ async def _remove_people(db: AsyncDatabase, uids: list) -> None:
             (LINKEDIN, {"_id": {"$in": uids}}),
             (MEMBERSHIPS, {"user_id": {"$in": uids}}),
             (READINESS_DAYS, {"user_id": {"$in": uids}}),  # Plan C: the seeded readiness snapshots
+            *_story_people(uids),  # D3: their practice days, points and course lessons
             (USERS, {"_id": {"$in": uids}, "demo": True}),
         )
     )
@@ -298,7 +339,7 @@ async def create_demo(db: AsyncDatabase, actor_id: str | None = None, seed: int 
                 if name not in names_used:
                     names_used.add(name)
                     break
-            roll = f"26{branch}{i + 1:03d}"
+            roll = f"{BATCH % 100}{branch}{i + 1:03d}"
             email = f"{name.lower().replace(' ', '.')}@{EMAIL_DOMAIN}"
             roll_rows.append({"name": name, "roll": roll, "branch": branch, "email": email})
             if i >= joined:
@@ -307,7 +348,8 @@ async def create_demo(db: AsyncDatabase, actor_id: str | None = None, seed: int 
             uid = f"demo-u-{branch.lower()}-{i + 1:03d}"
             user = User(id=uid, email=email, name=name, role="customer", password_hash=pw,
                         email_verified_at=t, created_at=t - timedelta(days=rng.randint(10, 55)))  # fmt: skip
-            docs[USERS].append({**user.to_mongo(), "demo": True})
+            # D3: shown on the demo college's own leaderboard (only demo people ever see that board)
+            docs[USERS].append({**user.to_mongo(), "demo": True, "leaderboard_show": True})
             has_resume = rng.random() > 0.12
             rid = f"demo-r-{uid}"
             updated = t - timedelta(days=rng.randint(0, 40), hours=rng.randint(0, 20))
@@ -322,6 +364,7 @@ async def create_demo(db: AsyncDatabase, actor_id: str | None = None, seed: int 
                         "data": _resume(rng, name, branch, email, quality),
                         "created_at": updated - timedelta(days=5),
                         "updated_at": updated,
+                        "demo": True,  # left out of real numbers (Admin → Daily numbers "resumes")
                     }  # fmt: skip
                 )
             if quality >= 2 and rng.random() < 0.6:
@@ -345,6 +388,14 @@ async def create_demo(db: AsyncDatabase, actor_id: str | None = None, seed: int 
                     "updated_at": joined_at,
                     "joined_at": joined_at,
                     "approval": approval,
+                    # D3: verified by the college's code, so the college leaderboard lists them (demo board only)
+                    "college": {
+                        "method": "code",
+                        "status": "verified",
+                        "branch": branch,
+                        "year": BATCH,
+                        "at": joined_at,
+                    },
                     "review_status": review,
                     "review_note": "Add a project with a result (a number)." if review == "needs_changes" else "",
                     "reviewed_at": t - timedelta(days=rng.randint(0, 20)) if review != "none" else None,
@@ -355,7 +406,7 @@ async def create_demo(db: AsyncDatabase, actor_id: str | None = None, seed: int 
                     "academic": {
                         "cgpa": round(marks.uniform(5.6, 9.6), 2),
                         "backlogs": marks.choices([0, 0, 0, 0, 1, 2])[0],
-                        "year": 2026,
+                        "year": BATCH,
                         "tenth": round(marks.uniform(62, 97), 1),
                         "twelfth": round(marks.uniform(58, 96), 1),
                         "verified_at": t - timedelta(days=3) if marks.random() < 0.5 else None,
@@ -383,6 +434,9 @@ async def create_demo(db: AsyncDatabase, actor_id: str | None = None, seed: int 
     _demo_coordinator(docs, pw)
     _demo_stories(docs, members)
     _demo_readiness(docs, members, seed)
+    from app.orgs import demo_story
+
+    demo_story.seed(docs, members, seed)  # D3: practice, a course, Test hall, the hiring drive, the featured student
     docs[COLLEGE_GROUPS].append(
         {
             "_id": "demo-college-group",
@@ -400,7 +454,7 @@ async def create_demo(db: AsyncDatabase, actor_id: str | None = None, seed: int 
             # the demo recruiter's account (no code: the address is made up), so My drives opens from the shortcut
             issue_session(db, f"recruiter@{EMAIL_DOMAIN}", "Demo Recruiter"),
             demo_jobs.seed(db),  # 30 demo jobs: admin and tests only, never on the public job pages
-            *(db[coll].insert_many(rows) for coll, rows in docs.items() if rows),
+            _insert_all(db, docs),
         ]
     )
     recruiter_path = f"/recruiter/{token}#s={session}&a={written[0]}"
@@ -730,10 +784,10 @@ def _demo_stories(docs: Docs, members: list[dict]) -> None:
         )  # fmt: skip
 
 
-# Plan C: a mix of batches (passing years) for the batch / year filter, without adding students. No random numbers
-# are used, so the rest of the demo data stays exactly as before. Only current and later years: a passing year before
-# this one would make the student a past batch (app/college/alumni.py).
-DEMO_BATCHES = (2026, 2027, 2028)
+# Plan C set each student's passing year here (it was a mix of years); D3 makes the demo one batch, CSE 2027 and
+# ECE 2027. No random numbers are used, so the rest of the demo data stays the same. Only current and later years: a
+# passing year before this one would make the student a past batch (app/college/alumni.py).
+DEMO_BATCHES = (BATCH,)  # D3: CSE 2027 and ECE 2027 only
 
 
 def _demo_batches(members: list[dict]) -> None:

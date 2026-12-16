@@ -26,6 +26,20 @@ describe('view banner', () => {
     expect(out).toContain('is-ro');
     expect(bannerText(null)).toBe('');
   });
+  it('shows "Demo data" on every demo view (D3), student and college', () => {
+    const student = renderToStaticMarkup(<ViewBanner view={{ mode: 'demo', role: 'student', label: 'Aarav Reddy', readOnly: true, demo: true }} />);
+    expect(student).toContain('data-testid="demo-data-banner"');
+    expect(student).toContain('Demo data');
+    expect(student).toContain('Aarav Reddy, a made-up student of Demo College (read-only)');
+    expect(student).toContain('left out of every real report');
+    expect(student).toContain('is-demo');
+    expect(student).not.toContain('private details are hidden');
+    const college = renderToStaticMarkup(<ViewBanner view={{ mode: 'demo', role: 'college', label: 'College', readOnly: true, demo: true }} />);
+    expect(college).toContain('Demo College as its coordinator (read-only)');
+    expect(college).toContain('demo-data-banner');
+    // a real person's read-only view never says demo
+    expect(renderToStaticMarkup(<ViewBanner view={{ mode: 'readonly', role: 'user', label: 'Sai', readOnly: true }} />)).not.toContain('Demo data');
+  });
 });
 
 describe('switch to list', () => {

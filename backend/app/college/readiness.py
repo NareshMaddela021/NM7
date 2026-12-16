@@ -390,17 +390,33 @@ async def sharing_colleges(db, uid: str) -> list[str]:
     return sorted({o.get("name") or "" async for o in db[ORGANIZATIONS].find(q, {"name": 1})} - {""})
 
 
+async def _demo_snapshot(db, user) -> dict[str, Any] | None:
+    """The latest seeded snapshot of a demo student (None for everyone else, and for demo people without one)."""
+    if not user.demo:
+        return None
+    d = await db[READINESS_DAYS].find_one({"user_id": user.id, "demo": True}, sort=[("day", -1)])
+    if not d:
+        return None
+    v = R.snapshot_view(d)
+    v.pop("day", None)
+    v["streak"]["best"] = v["streak"]["current"]
+    return v
+
+
 @me.get("")
 async def mine(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     from app.college import sprints
 
     uid = auth.user.id
-    res = (await compute(db, [uid]))[uid]
     colleges = await sharing_colleges(db, uid)
     from app.college import plans
 
+    # D3: a demo college's made-up student shows the seeded snapshot (app/orgs/demo_story.py), so the student's card
+    # and what the demo college sees for them agree; everyone real is worked out now from their own records
+    snap = await _demo_snapshot(db, auth.user)
+    view = snap if snap is not None else R.view((await compute(db, [uid]))[uid])
     return {
-        **R.view(res),
+        **view,
         "today": P.ist_day(now()),
         "sharing": {"shared": bool(colleges), "colleges": colleges},
         "plans": await plans.student_plans(db, uid)

@@ -54,7 +54,7 @@ async def test_reset_is_a_few_round_trips_not_one_per_record(db, slow_network, h
     t = time.perf_counter()
     out = await demo.create_demo(db, "admin-1")
     took = time.perf_counter() - t
-    assert out["students"] == 48
+    assert out["students"] == demo.STUDENTS
     assert slow_network["n"] <= 60, slow_network["n"]  # was ~290
     assert hashes["n"] == 1  # one unusable hash for every demo account (was four, ~64 MB of memory each)
     assert took < 6, f"reset took {took:.1f} s"  # ~0.5 s; the old one-by-one writes took over 11 s here
@@ -65,12 +65,12 @@ async def test_reset_then_open_as_coordinator_shows_the_demo_college(admin_clien
     for _ in range(2):  # a second reset is clean: same data, no duplicate keys
         r = await owner.post("/api/admin/demo-org")
         assert r.status_code == 200, r.text
-        assert r.json()["students"] == 48 and r.json()["recruiterPath"].startswith("/recruiter/")
+        assert r.json()["students"] == demo.STUDENTS and r.json()["recruiterPath"].startswith("/recruiter/")
     assert await db[ORGANIZATIONS].count_documents({"_id": ORG_ID, "demo": True}) == 1
-    assert await db[MEMBERSHIPS].count_documents({"org_id": ORG_ID}) == 48
-    assert await db[RESUMES].count_documents({"user_id": {"$regex": "^demo-u-"}}) > 30
+    assert await db[MEMBERSHIPS].count_documents({"org_id": ORG_ID}) == demo.STUDENTS == 30
+    assert await db[RESUMES].count_documents({"user_id": {"$regex": "^demo-u-"}}) > 20
     assert await db[ROLL_LISTS].count_documents({"org_id": ORG_ID}) == 2
-    assert await db[USERS].count_documents({"email": {"$regex": r"@demo\.nm7\.invalid$"}, "demo": True}) == 54
+    assert await db[USERS].count_documents({"email": {"$regex": r"@demo\.nm7\.invalid$"}, "demo": True}) == 36
     assert await db[ORG_STAFF].count_documents({"org_id": ORG_ID}) == 2
     assert await db[DRIVES].count_documents({"org_id": ORG_ID}) == 1
     assert await db[OFFERS].count_documents({"org_id": ORG_ID}) > 10

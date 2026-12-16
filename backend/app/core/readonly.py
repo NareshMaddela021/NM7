@@ -1,4 +1,5 @@
-"""Read-only mode for Admin → Customers → "View as this user (read-only)" (app/auth/views.py, mode "readonly").
+"""Read-only mode for Admin → Customers → "View as this user (read-only)" (app/auth/views.py, mode "readonly"),
+and for D3's demo view (mode "demo": the demo college's made-up people; read-only the same way, nothing masked).
 
 Enforced on the server, before and around every route, so no page or forgotten endpoint can change anything:
 
@@ -195,7 +196,7 @@ class ReadOnlyGuard:
         except Exception:  # the database is down: let the route answer (it fails the same way)
             log.exception("read-only check failed")
             v = None
-        if not v or v.get("mode") != "readonly":
+        if not v or v.get("mode") not in ("readonly", "demo"):
             return await self.app(scope, receive, send)
         method, path = scope["method"], scope["path"]
         if method not in SAFE and (method, path) not in ALLOW:
@@ -204,8 +205,10 @@ class ReadOnlyGuard:
             await send({"type": "http.response.body", "body": body})
             return None
         token = READ_ONLY.set((method, path) not in ALLOW)
+        # D3's demo view (made-up people only): read-only the same way, but nothing to mask and its reports open
+        masked = v.get("mode") == "readonly" and (method, path) not in ALLOW
         try:
-            await self.app(scope, receive, _Masker(send) if (method, path) not in ALLOW else send)
+            await self.app(scope, receive, _Masker(send) if masked else send)
         finally:
             READ_ONLY.reset(token)
         return None
