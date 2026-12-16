@@ -212,6 +212,9 @@ const CollegeInviteJoin = lazy(() => import('./pages/org/CollegeInviteJoin')); /
 const OrgHome = named(portal, 'OrgHome');
 const PortalLayout = named(portal, 'PortalLayout');
 const PortalGroups = named(portal, 'PortalGroups');
+const PortalIndex = named(portal, 'PortalIndex'); // D2: /org/:id opens Dashboard (#og-… links open Students & groups)
+const PortalReports = named(portal, 'PortalReports'); // D2: Reports (PDF, CSV, NAAC / NIRF numbers)
+const PortalPrepPacks = named(portal, 'PortalPrepPacks'); // D2: Company prep packs (drive prep sprints)
 const PortalResumes = named(portal, 'PortalResumes');
 const PortalPlacement = named(portal, 'PortalPlacement');
 const PortalDashboard = named(portal, 'PortalDashboard');
@@ -727,8 +730,11 @@ export default function App() {
         <Route path="/partner" element={C(<PartnerHome />)} />
         <Route path="/org" element={C(<OrgHome />)} />
         <Route path="/org/:orgId" element={C(<PortalLayout />)}>
-          <Route index element={<PortalGroups />} />
+          <Route index element={<PortalIndex />} />
           <Route path="dashboard" element={<PortalPlacement />} />
+          <Route path="students" element={<PortalGroups />} />
+          <Route path="reports" element={<PortalReports />} />
+          <Route path="prep-packs" element={<PortalPrepPacks />} />
           <Route path="resumes" element={<PortalResumes />} />
           <Route path="groups/:groupId" element={<PortalDashboard />} />
           <Route path="kiosks" element={<PortalKiosks />} />
