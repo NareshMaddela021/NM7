@@ -39,11 +39,14 @@ from app.core.db import (
     AUTO_ITEMS,
     BASICS_CHECKPOINTS,
     COLLEGE_REQUESTS,
+    COURSE_CERTIFICATES,
+    COURSE_EXAM_ATTEMPTS,
     COURSE_QUIZZES,
     DAILY_PROGRESS,
     DB,
     EXCEL_TASKS,
     GIT_TASKS,
+    GRAND_ASSIGNMENTS,
     HIRE_PROFILES,
     LESSON_NOTES,
     LESSON_PROGRESS,
@@ -601,6 +604,16 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         "courseNotes": [
             _clean(x, ("_id", "user_id")) async for x in db[LESSON_NOTES].find({"user_id": uid})
         ],  # nm7 Courses: My notes on each lesson
+        "courseExamAttempts": [
+            _clean(x, ("_id", "user_id", "seed")) async for x in db[COURSE_EXAM_ATTEMPTS].find({"user_id": uid})
+        ],  # nm7 Courses: course exam tries (the questions I got, my answers, score, time)
+        "courseGrandAssignments": [
+            _clean(x, ("_id", "user_id")) async for x in db[GRAND_ASSIGNMENTS].find({"user_id": uid})
+        ],  # nm7 Courses: grand assignments (my last query, the checks, when passed)
+        "courseCertificates": [
+            {**_clean(x, ("user_id",)), "verifyCode": x["_id"]}
+            async for x in db[COURSE_CERTIFICATES].find({"user_id": uid})
+        ],  # nm7 Courses: course certificates (verify code, course, date, score)
         "practiceApiSandbox": [
             _clean(x, ("_id", "user_id")) async for x in db[PRACTICE_API_SANDBOX].find({"user_id": uid})
         ],  # nm7 Courses (web): my practice API sandbox (the made-up data I changed)

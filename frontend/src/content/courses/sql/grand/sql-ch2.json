@@ -1,0 +1,30 @@
+{
+  "chapter": "sql-ch2",
+  "title": "Orders that need a call",
+  "engine": "sql",
+  "prompt": "A tiffin service keeps its orders in one table. The team calls every order that is still waiting for payment (status 'unpaid') and is worth 200 rupees or more, and every order with no phone number saved yet (phone is NULL), whatever its status. Return the id and customer of those orders, sorted by id.",
+  "tables": [
+    {
+      "name": "orders",
+      "columns": [["id", "INTEGER"], ["customer", "TEXT"], ["amount", "INTEGER"], ["status", "TEXT"], ["phone", "TEXT"]],
+      "rows": [
+        [1, "Lakshmi", 250, "unpaid", "98480 11111"],
+        [2, "Farhan", 120, "unpaid", "98480 22222"],
+        [3, "Meera", 300, "paid", null],
+        [4, "Tenzin", 200, "unpaid", "98480 33333"],
+        [5, "Joseph", 180, "paid", "98480 44444"],
+        [6, "Anita", 90, "unpaid", null],
+        [7, "Gurpreet", 420, "paid", "98480 55555"]
+      ]
+    }
+  ],
+  "starter": "SELECT id, customer\nFROM orders\nWHERE status = 'unpaid' AND amount >= 200 OR phone = NULL\nORDER BY id;",
+  "solution": "SELECT id, customer\nFROM orders\nWHERE (status = 'unpaid' AND amount >= 200) OR phone IS NULL\nORDER BY id;",
+  "checks": [
+    { "label": "Returns two columns: id and customer", "type": "columns", "columns": ["id", "customer"] },
+    { "label": "Finds a missing phone with IS NULL (never = NULL)", "type": "uses", "pattern": "\\bis\\s+null\\b" },
+    { "label": "No = NULL anywhere", "type": "avoids", "pattern": "=\\s*null\\b" },
+    { "label": "Exactly 4 orders to call", "type": "rowCount", "n": 4 },
+    { "label": "The right orders, sorted by id", "type": "result", "ordered": true }
+  ]
+}

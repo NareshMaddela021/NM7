@@ -1,7 +1,12 @@
-"""nm7 Courses (PR L1): writes app/lessons/lesson_extras.json from the frontend's lesson extras files
+"""nm7 Courses (PR L1, L3): writes app/lessons/lesson_extras.json from the frontend's lesson extras files
 (frontend/src/content/courses/<course>/extras/<lesson>.json) and lesson files (a lesson's video). The server keeps only
 what it needs to check the 6 steps: which steps a lesson has, the Quiz's right options (to mark the answers), and how
 many checks the Assignment has. tests/test_lesson_steps.py fails when the file is out of date.
+
+PR L3: also writes app/lessons/course_tests.json, the course exam banks (content/courses/<course>/exam.json) and the
+grand assignments (content/courses/<course>/grand/<chapter>.json) whole: the server sends their questions without the
+answers and checks them itself (app/lessons/exams.py); no browser code imports these files.
+tests/test_course_exams.py fails when it is out of date.
 
     cd backend && uv run python scripts/lesson_extras.py
 """
@@ -13,6 +18,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CONTENT = ROOT / "frontend" / "src" / "content" / "courses"
 OUT = ROOT / "backend" / "app" / "lessons" / "lesson_extras.json"
+TESTS_OUT = ROOT / "backend" / "app" / "lessons" / "course_tests.json"
+TESTS_NOTE = (
+    "nm7 Courses (L3): written by backend/scripts/lesson_extras.py from the frontend exam banks and grand assignments "
+    "(do not edit by hand). The server alone reads it: questions go to the browser without their answers."
+)
 ENGINES = ("sql",)  # the Assignment engines the lesson page can check (frontend lib/lessons/extras ASSIGNMENT_ENGINES)
 NOTE = (
     "nm7 Courses, the 6-step lesson: written by backend/scripts/lesson_extras.py from the frontend extras files "
@@ -44,6 +54,25 @@ def text() -> str:
     return json.dumps(build(), indent=2, ensure_ascii=False) + "\n"
 
 
+def build_tests() -> dict:
+    exams: dict[str, dict] = {}
+    grand: dict[str, dict] = {}
+    for f in sorted(CONTENT.glob("*/exam.json")):
+        course = f.parent.name
+        title = json.loads((f.parent / "course.json").read_text(encoding="utf-8"))["title"]
+        x = json.loads(f.read_text(encoding="utf-8"))
+        exams[course] = {"title": title, "settings": x["settings"], "questions": x["questions"]}
+    for f in sorted(CONTENT.glob("*/grand/*.json"), key=lambda p: (p.parent.parent.name, p.stem)):
+        x = json.loads(f.read_text(encoding="utf-8"))
+        grand[f.stem] = {"course": f.parent.parent.name, **x}
+    return {"_note": TESTS_NOTE, "exams": exams, "grand": grand}
+
+
+def tests_text() -> str:
+    return json.dumps(build_tests(), indent=1, ensure_ascii=False) + "\n"
+
+
 if __name__ == "__main__":
     OUT.write_text(text(), encoding="utf-8")
-    sys.stdout.write(f"wrote {OUT.relative_to(ROOT)}\n")
+    TESTS_OUT.write_text(tests_text(), encoding="utf-8")
+    sys.stdout.write(f"wrote {OUT.relative_to(ROOT)} and {TESTS_OUT.relative_to(ROOT)}\n")

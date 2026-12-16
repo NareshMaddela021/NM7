@@ -8,6 +8,7 @@ import { MeHead } from './MeLayout';
 import { Bar, Chip, Empty, MeCard, Skel, Stat } from './kit';
 import '../../styles/me-work.css';
 import { IcArrowUp, IcCheck } from '../../components/icons';
+import MyCourseCerts from './MyCourseCerts'; // nm7 Courses (L3): my course certificates, verify codes and share links
 
 const PROBLEMS = [['salary', 'Pay is lower than promised'], ['role', 'The work is different'], ['hours', 'Hours are longer'], ['location', 'A different place'], ['fee', 'Asked to pay a deposit or fee'], ['safety', "I don't feel safe"], ['other', 'Something else']];
 export const problemText = (k) => (PROBLEMS.find(([x]) => x === k) || [k, k])[1];
@@ -180,6 +181,7 @@ export default function MeProgress() {
         </div>
         <p className="wk-message" data-testid="pr-message">{d.message}</p>
       </section>
+      <MyCourseCerts />
       {d.joined.map((j) => <Joined key={j.id} j={j} />)}
       {!f ? (d.joined.length ? <div>{addBtn}</div> : (
         <Empty shape="handshake" tint="seeker" title="Started a new job?" action={addBtn}>Add it here for a first-90-days checklist, probation tips and check-ins on day 7 and day 30.</Empty>

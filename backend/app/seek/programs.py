@@ -14,7 +14,8 @@ Students:
   POST /api/me/programs/{aid}/submit {link | text}
   POST /api/me/programs/{aid}/resume                  adds the suggested entry to my resume (only when I confirm)
 Public:
-  GET  /api/public/certificates/{token}               the verification page's data
+  GET  /api/public/certificates/{token}               the verification page's data (also nm7 Courses certificates,
+                                                      by their verify code: app/lessons/exams.py)
   GET  /api/public/certificates/{token}.pdf           the completion certificate (made on the server)
 Admin ("companies"):
   GET  /api/admin/programs?flagged=1 · POST /api/admin/programs/{pid}/review {approve}
@@ -399,7 +400,17 @@ async def cert_pdf(token: str, db: DB) -> Response:
 
 @certs.get("/{token}")
 async def cert_check(token: str, db: DB) -> dict[str, Any]:
-    return {**await cert_data(db, token), "valid": True}
+    """An internship or live-project certificate, else (PR L3) an nm7 Courses certificate by its verify code
+    (app/lessons/exams.py verify: kind "course")."""
+    try:
+        return {**await cert_data(db, token), "valid": True}
+    except ApiError:
+        from app.lessons import exams as EX  # only for this check
+
+        course = await EX.verify(db, token) if re.fullmatch(r"[A-Za-z0-9_-]{8,20}", token or "") else None
+        if course:
+            return {**course, "valid": True}
+        raise
 
 
 # --- admin --------------------------------------------------------------------------------------------------------
