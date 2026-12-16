@@ -4,8 +4,8 @@ sharing, left or were rejected never count, are never assigned or emailed); assi
 (Owners and coordinators only, Activity log, the email notice once, quiet hours, demo colleges never emailed);
 department coordinator scoping (server-side), viewers and the permission switch; "Behind on <course>" in the at-risk
 list, the student card and the Dashboard numbers; the student's side (Home and the locked chapters, without losing
-progress); Placement readiness from the 6-step lessons and the course exam without double counting; the exam points
-hook; Download my data, erase and retention.
+progress); Placement readiness from the 6-step lessons and the course exam without double counting (L3's
+exam shape); Download my data, erase and retention.
 
 Seeded (tests.test_college_dashboard.seeded via tests.test_college_coordinators.college): g1: Student s0 (2026,
 CSE, Overall 80), Student s1 (2027, ECE, 35), s2-s4 not sharing (stopped, left, rejected); g2: Student t0 (2026,
@@ -30,7 +30,6 @@ from app.core.db import (
 from app.core.time import IST, now
 from app.lessons import catalog as C
 from app.me.erase import erase_user_data
-from app.seek import points
 from app.seek import points_rules as P
 from app.trust import retention as RT
 from tests.conftest import PASSWORD
@@ -299,21 +298,20 @@ async def test_readiness_from_lessons_and_exam_without_double_counting(owner, ma
     u = uids[0]
     for x in SQL[:6]:
         await stepped(db, u, x, best=4, passed=True)
-    await db[R.EXAM_COLLECTION].insert_one({"user_id": u, "course": "sql", "pct": 92, "passed": True,
-                                            "finished_at": now()})  # fmt: skip
+
+    def exam(pct, passed):  # L3's shape (app/lessons/exams.py)
+        return {"user_id": u, "course": "sql", "score": {"earned": pct, "total": 100, "percent": pct, "passed": passed},
+                "passed": passed, "submitted_at": now()}  # fmt: skip
+
+    await db[R.EXAM_COLLECTION].insert_one(exam(92, True))
+    await db[R.EXAM_COLLECTION].insert_one({"user_id": u, "course": "sql", "submitted_at": None})  # still running
     one = (await RD.compute(db, [u]))[u]["skills"]["sql"]
     assert one["sources"]["course_lessons"] == 90 and one["sources"]["course_exams"] == 92
     assert one["score"] is not None  # 6 lessons x 2 + 1 exam x 5 units: enough for SQL
     # the same exam stored twice, and a failed retry: the score does not move
-    await db[R.EXAM_COLLECTION].insert_many([
-        {"user_id": u, "course": "sql", "pct": 92, "passed": True, "finished_at": now()},
-        {"user_id": u, "course": "sql", "pct": 50, "passed": False, "finished_at": now()},
-    ])  # fmt: skip
+    await db[R.EXAM_COLLECTION].insert_many([exam(92, True), exam(50, False)])
     assert (await RD.compute(db, [u]))[u]["skills"]["sql"] == one
-    # the exam's points: once per course ever, through one hook; a 6-step quiz or assignment gives none
-    assert await points.on_course_exam(db, u, "sql") == P.COURSE_EXAM
-    assert await points.on_course_exam(db, u, "sql") == 0
-    assert await db[POINTS_LEDGER].count_documents({"user_id": u, "item": "exam:sql"}) == 1
+    # a 6-step quiz or assignment gives no points of its own (the exam's points are L3's, once per course)
     assert await db[POINTS_LEDGER].count_documents({"user_id": u, "item": {"$regex": "^sql-"}}) == 0
 
 

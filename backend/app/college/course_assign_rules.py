@@ -174,15 +174,20 @@ def quiz_pct(doc: dict[str, Any]) -> float | None:
 
 
 def exam_result(doc: dict[str, Any]) -> dict[str, Any] | None:
-    """THE adapter for L3's exam tries: {course, pct, passed, at} or None (not finished / no score). Reads `pct`,
-    `score_pct`, `result.pct` or score/max, `passed` (else pct >= EXAM_PASS) and finished_at / submitted_at."""
+    """THE adapter for L3's exam tries: {course, pct, passed, at} or None (not finished / no score). L3
+    (app/lessons/exams.py, collection course_exam_attempts) stores `score: {earned, total, percent, passed}`, `passed`
+    and `submitted_at` (None while the try is running). Older or other shapes are read too: `pct`, `score_pct`,
+    `result.pct` or score/max, `passed` (else pct >= EXAM_PASS) and finished_at / submitted_at."""
     if doc.get("status") not in (None, "finished", "submitted", "passed", "failed"):
         return None
+    if "submitted_at" in doc and doc["submitted_at"] is None:
+        return None  # L3: a try still running (or never handed in)
     res = doc.get("result") if isinstance(doc.get("result"), dict) else {}
+    sc = doc.get("score") if isinstance(doc.get("score"), dict) else {}
     pct = next(
         (
             v
-            for v in (doc.get("pct"), doc.get("score_pct"), res.get("pct"))
+            for v in (sc.get("percent"), doc.get("pct"), doc.get("score_pct"), res.get("pct"))
             if isinstance(v, int | float) and not isinstance(v, bool)
         ),
         None,
@@ -194,7 +199,7 @@ def exam_result(doc: dict[str, Any]) -> dict[str, Any] | None:
     course = doc.get("course") or res.get("course")
     if pct is None or not course:
         return None
-    passed = doc.get("passed", res.get("passed"))
+    passed = doc.get("passed", sc.get("passed", res.get("passed")))
     at = next(
         (
             v

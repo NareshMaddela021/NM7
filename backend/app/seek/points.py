@@ -235,19 +235,6 @@ async def on_quiz(db, uid: str, quiz: str, at: datetime | None = None) -> int:
         return 0
 
 
-async def on_course_exam(db, uid: str, course: str, at: datetime | None = None) -> int:
-    """An nm7 course exam passed (L3 calls this; PR L4): 25, once per course ever (source "lesson", item
-    "exam:<course>", so a second pass or a retry is a no-op). The exam's score feeds Placement readiness separately
-    (readiness_rules.exam_items), never as points."""
-    try:
-        got = await award(db, uid, "lesson", f"exam:{course}", P.COURSE_EXAM, at)
-        await _after(db, uid, "lesson")
-        return got
-    except Exception:  # noqa: BLE001
-        log.exception("points: course exam")
-        return 0
-
-
 async def on_answer(db, uid: str, qid: str, at: datetime | None = None) -> int:
     """An aptitude or technical multiple-choice practice answer marked right."""
     try:

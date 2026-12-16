@@ -145,6 +145,11 @@ def test_exam_adapter_reads_l3_tries_whatever_the_field_names():
     assert R.exam_result({"course": "dsa", "score": 45, "max": 50, "submitted_at": t})["pct"] == 90.0
     assert R.exam_result({"course": "sql", "status": "running", "pct": 90}) is None  # not finished
     assert R.exam_result({"course": "sql"}) is None and R.exam_result({"pct": 90}) is None
+    # L3's own shape (app/lessons/exams.py): score {earned, total, percent, passed}; submitted_at None while running
+    l3 = {"course": "sql", "score": {"earned": 18, "total": 20, "percent": 90, "passed": True}, "passed": True}
+    assert R.exam_result({**l3, "submitted_at": t}) == {"course": "sql", "pct": 90.0, "passed": True, "at": t}
+    assert R.exam_result({**l3, "submitted_at": None}) is None
+    assert R.exam_result({"course": "sql", "submitted_at": None}) is None
 
 
 # ---------- at risk and the Dashboard ----------
