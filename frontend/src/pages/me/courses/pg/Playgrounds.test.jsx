@@ -8,6 +8,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ct } from '../../../../lib/lessons/strings';
+import { PLAYGROUND_STRINGS } from '../../../../lib/lessons/playgroundStrings';
+import { translate } from '../../../../lib/i18n';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 vi.mock('../../../../services/http', () => ({ LIVE: false, http: vi.fn() }));
@@ -25,7 +27,8 @@ const { default: xl21 } = await import('../../../../content/courses/excel/lesson
 const { default: git21 } = await import('../../../../content/courses/git/lessons/git-2-1.json');
 const { default: web21 } = await import('../../../../content/courses/web/lessons/web-2-1.json');
 
-const t = ct('en');
+const base = ct('en');
+const t = (k, v) => (k.startsWith('pg.') ? translate('en', k, v, PLAYGROUND_STRINGS) : base(k, v)); // as PlaygroundPanel passes it
 const Editor = ({ files, onChange }) => <textarea data-testid="editor-stub" value={files[0].text} onChange={(e) => onChange(files[0].name, e.target.value)} />;
 let host; let root;
 const q = (id) => host.querySelector(`[data-testid="${id}"]`);

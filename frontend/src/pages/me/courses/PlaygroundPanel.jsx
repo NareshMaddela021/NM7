@@ -11,6 +11,8 @@ import { IcColumns, IcX } from '../../../components/icons';
 import { useMedia } from '../../../lib/useMedia';
 import { lazyRetry } from '../../../lib/chunks';
 import { PG_WIDTH, clampWidth, playgroundKind, readPg, savePg, widthAt } from '../../../lib/lessons/playground';
+import { PLAYGROUND_STRINGS } from '../../../lib/lessons/playgroundStrings';
+import { translate, useLang } from '../../../lib/i18n';
 
 export const PG_WIDE = '(min-width: 1024px)';
 
@@ -21,6 +23,12 @@ const BODIES = {
   web: lazy(lazyRetry(() => import('./pg/WebPlayground'))),
   git: lazy(lazyRetry(() => import('./pg/GitPlayground'))),
 };
+
+/** The page's (key, vars) => text with the playground's own words (pg.*) added. */
+export function usePgT(t) {
+  const [, lang] = useLang();
+  return (k, v) => (k.startsWith('pg.') ? translate(lang, k, v, PLAYGROUND_STRINGS) : t(k, v));
+}
 
 /** The playground's state on one lesson page: { kind, mode: 'none' | 'side' | 'hidden' | 'tab', width, tab, ... }. */
 export function usePlayground(lesson) {
@@ -41,7 +49,8 @@ export const lessonPane = (pg) => (pg.mode === 'tab'
   : {});
 
 /** In the lesson toolbar (computers): Hide playground / Show playground. */
-export function PlaygroundToggle({ pg, t }) {
+export function PlaygroundToggle({ pg, t: pageT }) {
+  const t = usePgT(pageT);
   if (pg.mode !== 'side' && pg.mode !== 'hidden') return null;
   const on = pg.mode === 'side';
   return (
@@ -52,7 +61,8 @@ export function PlaygroundToggle({ pg, t }) {
 }
 
 /** Phones: Lesson | Playground tabs above the lesson. */
-export function PlaygroundTabs({ pg, t }) {
+export function PlaygroundTabs({ pg, t: pageT }) {
+  const t = usePgT(pageT);
   if (pg.mode !== 'tab') return null;
   const tab = (id, label) => (
     <button type="button" role="tab" id={`pg-tab-${id}`} aria-selected={pg.tab === id} aria-controls={id === 'lesson' ? 'cx-main' : 'pg-panel'} className="pg-tab" onClick={() => pg.setTab(id)} data-testid={`pg-tab-${id}`}>{label}</button>
@@ -61,7 +71,8 @@ export function PlaygroundTabs({ pg, t }) {
 }
 
 /** The divider (computers) and the playground itself: beside the lesson, or the Playground tab's page on phones. */
-export function PlaygroundSide({ pg, lesson, t }) {
+export function PlaygroundSide({ pg, lesson, t: pageT }) {
+  const t = usePgT(pageT);
   const side = pg.mode === 'side';
   if (!side && !(pg.mode === 'tab' && pg.tab === 'playground')) return null;
   const Body = BODIES[pg.kind];

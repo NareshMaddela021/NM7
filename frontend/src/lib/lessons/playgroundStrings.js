@@ -1,5 +1,5 @@
-// nm7 Courses, PR L2: the words of the lesson page's side playground (PlaygroundPanel.jsx, pg/), merged into
-// lib/lessons/strings.js COURSE_STRINGS. Telugu and Hindi are drafts for the main labels only (the rest falls back to
+// nm7 Courses, PR L2: the words of the lesson page's side playground (PlaygroundPanel.jsx usePgT, pg/). They load with
+// the lesson page only, not with every Courses page. Telugu and Hindi are drafts for the main labels only (the rest falls back to
 // English) and NEED NATIVE REVIEW; like the rest of the Courses pages they show only while Admin -> Settings -> "Show
 // Telugu and Hindi" is on (off by default).
 export const PLAYGROUND_STRINGS = {
