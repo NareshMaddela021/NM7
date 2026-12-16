@@ -119,7 +119,7 @@ describe('Admin > Setup > Dashboard menu', () => {
   it('the phone preview shows the bottom bar and the More sheet', () => {
     const menu = resolveMenu(meGroups(true), null, OPTS);
     act(() => root.render(createElement(MenuPreview, { menu })));
-    expect([...$('dm-preview-tabs').querySelectorAll('li')].map((l) => l.textContent)).toEqual(['Home', 'Orders', 'Resumes', 'Jobs', 'More']);
+    expect([...$('dm-preview-tabs').querySelectorAll('li')].map((l) => l.textContent)).toEqual(['Home', 'Orders', 'Resumes', 'Applications', 'More']);
     expect($('dm-preview-phone').textContent).not.toContain('My orders'); // in the bar, not in the sheet
   });
 
@@ -143,7 +143,7 @@ describe('Admin > Setup > Dashboard menu', () => {
     expect($('dm-item-practice').textContent).toBe('Practice zone'); // its New tag ended on 1 December
     expect($('dm-item-x_mock01').textContent).toBe('Mock testsNew');
     expect($('dm-item-x_gov001').querySelector('svg[aria-label="Opens another website"]')).not.toBeNull();
-    expect([...$('dm-preview-tabs').querySelectorAll('li')].map((l) => l.textContent)).toEqual(['Home', 'Orders', 'CV studio', 'Jobs', 'More']);
+    expect([...$('dm-preview-tabs').querySelectorAll('li')].map((l) => l.textContent)).toEqual(['Home', 'Orders', 'CV studio', 'Applications', 'More']);
   });
 
   it('Preview as student shows what a student sees; Copy from the other role fills the editor', async () => {
@@ -189,7 +189,7 @@ describe('Admin > Setup > Dashboard menu', () => {
     expect($('mm-off-resumes').disabled).toBe(true);
     expect($('mm-resumes').hasAttribute('data-off')).toBe(true);
     expect($('dm-preview-computer').textContent).not.toContain('Resume tools');
-    expect([...$('dm-preview-tabs').querySelectorAll('li')].map((l) => l.textContent)).toEqual(['Home', 'Orders', 'Jobs', 'More']);
+    expect([...$('dm-preview-tabs').querySelectorAll('li')].map((l) => l.textContent)).toEqual(['Home', 'Orders', 'Applications', 'More']);
     // Undo steps back one change at a time
     await click($('menu-undo'));
     expect($('mg-off-Resume-tools').getAttribute('aria-checked')).toBe('true');

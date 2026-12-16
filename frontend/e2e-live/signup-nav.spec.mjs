@@ -7,6 +7,12 @@
 import { expect, test } from '@playwright/test';
 import { PASSWORD, email, login, seed } from './helpers.mjs';
 
+/** Opens the menu's More section (PR D1: it starts closed) when it is closed. */
+async function openMore(page, device) {
+  const btn = page.getByTestId(`me-sec-btn-${device}-More`);
+  if ((await btn.getAttribute('aria-expanded')) === 'false') await btn.click();
+}
+
 const SIZES = [['desktop', { viewport: { width: 1280, height: 900 } }], ['phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }]];
 
 const HERO = [
@@ -119,6 +125,7 @@ for (const [label, opts] of SIZES) {
         if (label === 'desktop') {
           // desktop: no bottom bar, the side menu is unchanged
           await expect(tabs).toBeHidden();
+          await openMore(page, 'desk'); // PR D1: Payments & orders is in More, a drop-down that starts closed
           await expect(side.getByRole('link', { name: 'Payments & orders' })).toBeVisible();
           await expect(side.getByRole('link', { name: 'Auto Apply', exact: true })).toBeVisible(); // not Auto Apply results
           return;
@@ -128,6 +135,7 @@ for (const [label, opts] of SIZES) {
         await noSideScroll(page);
         await tabs.getByRole('button', { name: 'More' }).click();
         let more = page.getByRole('dialog', { name: 'More' });
+        await openMore(page, 'phone'); // PR D1: Payments & orders is in the More section, which starts closed
         await expect(more.getByRole('link', { name: 'Payments & orders' })).toBeVisible();
         await expect(more.getByRole('link', { name: 'Auto Apply', exact: true })).toHaveCount(0); // Auto Apply results is another link
         await more.getByRole('link', { name: 'Payments & orders' }).click();

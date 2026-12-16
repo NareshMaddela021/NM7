@@ -5,7 +5,11 @@
 // (where points came from, plans from the college, sharing) is on My progress. Also "What do the scores mean?" (on My
 // progress now). Links to a page Admin switched Off are left out (menuContext.js).
 import { Suspense, lazy, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { activeResume, openInBuilder, useMe } from '../../lib/customerStore';
+import { atsScore } from '../../lib/atsScore';
+import { useJobProfile } from '../../lib/profileStore';
+import { profileCompleteness } from '../../lib/jobProfile';
 import { LIVE } from '../../lib/auth';
 import { http } from '../../services/http';
 import { useLang } from '../../lib/i18n';
@@ -166,5 +170,31 @@ export function ScoresExplained({ score, profilePct }) {
         <li><strong>Profile complete{profilePct != null && <>: {profilePct}%</>}</strong>: how much of your Job Profile is filled in. The builder’s “Sections filled” is the same idea for one resume. A full resume can still score low if hiring systems can’t read it well.</li>
       </ul>
     </details>
+  );
+}
+
+/** Block 1's first step for a new person (no orders, resume under 60): set up the Job Profile (while under 40%
+ * filled), else build or upload a resume. Nothing for anyone further on: their next step is on My resumes. */
+export function GetStarted() {
+  const me = useMe();
+  const nav = useNavigate();
+  const jp = useJobProfile();
+  const linkOff = useLinkOff();
+  const r = activeResume(me);
+  if (me.orders.length > 0 || !r || atsScore(r.data).score >= 60) return null;
+  const edit = () => { openInBuilder(r.id); nav('/me/builder', { state: { open: 'build' } }); };
+  const setUp = jp.available && jp.data && profileCompleteness(jp.data).pct < 40 && !linkOff('/me/profile');
+  const kicker = <span className="mono" style={{ opacity: 0.75, fontSize: 12 }}>GET STARTED</span>;
+  const big = { fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 600 };
+  return setUp ? (
+    <div className="card-ink row between g16" data-testid="home-start" data-state="profile">
+      <div className="stack g4">{kicker}<strong style={big}>Set up your Job Profile (3 min)</strong><span className="small" style={{ opacity: 0.8 }}>Fill it once: every resume and cover letter starts from it.</span></div>
+      <span className="row g8"><Link to="/me/profile" className="btn btn-signal btn-lg">Set up my Job Profile</Link><button type="button" className="btn btn-outline btn-lg" style={{ background: 'transparent', color: 'inherit' }} onClick={edit}>Open the builder</button></span>
+    </div>
+  ) : (
+    <div className="card-ink row between g16" data-testid="home-start" data-state="resume">
+      <div className="stack g4">{kicker}<strong style={big}>Build your resume, or upload your old one and we will rebuild it</strong></div>
+      <span className="row g8"><button type="button" className="btn btn-signal btn-lg" onClick={edit}>Open the builder</button><Link to="/" className="btn btn-outline btn-lg" style={{ background: 'transparent', color: 'inherit' }}>Free scan</Link></span>
+    </div>
   );
 }

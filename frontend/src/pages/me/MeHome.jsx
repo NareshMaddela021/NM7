@@ -1,4 +1,4 @@
-// My dashboard Home (PR D1: 6 blocks). 1 Hi and Today's set; 2 Placement readiness (one score, its five parts and the
+// My dashboard Home (PR D1: 6 blocks). 1 Hi and Today's set (and a new person's first step); 2 Placement readiness (one score, its five parts and the
 // weakest part as the next step; Level, Resume health, Job match, Skill check and Points under "See details"); 3
 // Continue your course; 4 Practice activity (the green squares); 5 Jobs for you (3); 6 Applications and the Auto
 // Apply summary. Everything else that was on Home lives on its own page now (the PR lists where): no feature is gone.
@@ -18,7 +18,7 @@ import { stageCount, useBoardSaved } from './savedJobs';
 import DailyChip from './practice/DailyChip'; // Daily practice: "Today's set: N/5"
 import HomeCourseSkeleton from './courses/HomeCourseSkeleton'; // the course card's skeleton while its chunk and progress load
 import { useLinkOff, usePageOff } from './menuContext';
-import { PlacementReadiness } from './homeParts';
+import { GetStarted, PlacementReadiness } from './homeParts';
 import '../../styles/me-home.css';
 
 const ActivityCard = lazy(() => import('./ActivityCard')); // practice points: stats and the activity grid, own chunk
@@ -68,6 +68,7 @@ export default function MeHome() {
           <div className="stack g4"><span className="kicker">My dashboard</span><h1 className="display me-h1">Hi {first}</h1></div>
         </div>
         {live && !linkOff('/me/practice/daily') && <DailyChip />}
+        <GetStarted />
       </section>
       <PlacementReadiness />
       {live && !off('courses') && <Suspense fallback={<HomeCourseSkeleton />}><ContinueCourse /></Suspense>}

@@ -59,7 +59,7 @@ test('thumbnails: one label, no page-break text; job links are web links only; f
   const long = Array.from({ length: 30 }, (_, i) => `Built dashboard number ${i} for the regional sales team, cutting the weekly reporting time for 12 managers from five hours to thirty minutes`).join('\n');
   await api(page, `/api/me/resumes/${r.id}`, { method: 'PATCH', body: JSON.stringify({ data: { ...r.data, exp: [{ company: 'Northwind', role: 'Analyst', description: long }] } }) });
 
-  for (const path of ['/me', '/me/resumes']) {
+  for (const path of ['/me/resumes']) { // PR D1: the current resume card is on My resumes, not Home
     await page.goto(path);
     const thumb = page.getByRole('img', { name: `Preview of ${r.name} resume` }).first();
     await expect(thumb).toBeVisible();
