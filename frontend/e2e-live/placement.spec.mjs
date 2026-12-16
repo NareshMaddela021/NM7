@@ -63,7 +63,7 @@ for (const [label, opts] of SIZES) {
     test('placement dashboard: Free tiles, then Drive: charts, roll list, who’s missing, reminder, needs changes, CSV', async ({ page, browser, playwright }) => {
       const { org, c, ctx, asha, balaApi } = await setup(page, browser, playwright, label);
       await c.goto(`/org/${org.id}`);
-      await c.getByRole('navigation', { name: 'Organization' }).getByRole('link', { name: 'Dashboard' }).click();
+      await c.getByRole('navigation', { name: 'College menu' }).getByRole('link', { name: 'Dashboard' }).click();
       await expect(c).toHaveURL(new RegExp(`/org/${org.id}/dashboard$`));
       const dash = c.getByTestId('placement');
       await expect(dash.getByTestId('pl-joined')).toContainText('2');
@@ -113,7 +113,7 @@ for (const [label, opts] of SIZES) {
       await expect(dash.getByTestId('pl-ats')).toContainText('0 under 60');
       expect(await c.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(opts.viewport.width);
       // the activity log has the roll list upload
-      await c.getByRole('navigation', { name: 'Organization' }).getByRole('link', { name: 'Activity' }).click();
+      await c.getByRole('navigation', { name: 'College menu' }).getByRole('link', { name: 'Activity' }).click();
       await expect(c.getByText(actionWords('roll_list_upload')).first()).toBeVisible(); // plain words (Batch E item 48)
       await ctx.close();
     });
