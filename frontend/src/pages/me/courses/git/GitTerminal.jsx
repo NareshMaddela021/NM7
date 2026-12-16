@@ -4,7 +4,7 @@
 // tracker follow every command; errors are written to help (committing on main when the task says branch first is
 // called out as the common mistake); Hint gives the rule for the last mistake. When the task has a practice GitHub,
 // a second tab shows it (HubPanel.jsx). Up and down bring back earlier commands; Reset starts the task again.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { IcCheck, IcCheckCircle, IcDot, IcGlobe, IcHelp, IcRefresh, IcSpark } from '../../../../components/icons';
 import { HUB_ADDRESS, hubAct } from '../../../../lib/lessons/git/hub';
 import { currentBranch, run, writeFile } from '../../../../lib/lessons/git/model';
@@ -27,6 +27,7 @@ export default function GitTerminal({ task, t, onSolved, solvedBefore = false })
   const reported = useRef(false);
   const screen = useRef(null);
   const field = useRef(null);
+  const inputId = `gx-input${useId().replace(/:/g, '')}`; // two terminals on a page (Try it and the side playground)
   const ctx = useMemo(() => ({ history, start }), [history, start]);
   const done = useMemo(() => goalsDone(task, world, ctx), [task, world, ctx]);
   const allDone = done.length > 0 && done.every(Boolean);
@@ -78,18 +79,20 @@ export default function GitTerminal({ task, t, onSolved, solvedBefore = false })
 
   return (
     <div className="gx-term-wrap" data-testid="gx-term">
-      <section className="gx-goals" aria-labelledby="gx-goals-h">
-        <h3 className="gx-cap" id="gx-goals-h">{t('gx.goals')}</h3>
-        <ol>
-          {(task.goals || []).map((g, k) => (
-            <li key={k} data-done={done[k] || undefined} data-testid={`gx-goal-${k}`}>
-              <span className="gx-goal-ic">{done[k] ? <IcCheck size={14} label={t('cx.doneMark')} /> : <IcDot size={14} />}</span>
-              <span>{g.text}{g.cmd && <> <code>{g.cmd}</code></>}</span>
-            </li>
-          ))}
-        </ol>
-        {(allDone || solvedBefore) && <p className="cx-feedback cx-feedback-right" role="status" data-testid="gx-solved"><IcCheckCircle size={18} /><span>{t('gx.allDone')}</span></p>}
-      </section>
+      {task.goals?.length > 0 && (
+        <section className="gx-goals" aria-labelledby="gx-goals-h">
+          <h3 className="gx-cap" id="gx-goals-h">{t('gx.goals')}</h3>
+          <ol>
+            {(task.goals || []).map((g, k) => (
+              <li key={k} data-done={done[k] || undefined} data-testid={`gx-goal-${k}`}>
+                <span className="gx-goal-ic">{done[k] ? <IcCheck size={14} label={t('cx.doneMark')} /> : <IcDot size={14} />}</span>
+                <span>{g.text}{g.cmd && <> <code>{g.cmd}</code></>}</span>
+              </li>
+            ))}
+          </ol>
+          {(allDone || solvedBefore) && <p className="cx-feedback cx-feedback-right" role="status" data-testid="gx-solved"><IcCheckCircle size={18} /><span>{t('gx.allDone')}</span></p>}
+        </section>
+      )}
       {world.hub && (
         <div className="row g8 gx-tabs" role="tablist" aria-label={t('gx.where')}>
           <button type="button" role="tab" aria-selected={tab === 'term'} className="btn btn-ghost" onClick={() => setTab('term')} data-testid="gx-tab-term">{t('gx.terminal')}</button>
@@ -110,8 +113,8 @@ export default function GitTerminal({ task, t, onSolved, solvedBefore = false })
                 )))}
               </div>
               <form className="gx-term-input" onSubmit={submit}>
-                <label className="gx-prompt" htmlFor="gx-input">{prompt}</label>
-                <input id="gx-input" ref={field} className="gx-term-field" value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={onKey}
+                <label className="gx-prompt" htmlFor={inputId}>{prompt}</label>
+                <input id={inputId} ref={field} className="gx-term-field" value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={onKey}
                   autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-label={t('gx.typeHere')} data-testid="gx-input" />
                 <button type="submit" className="btn btn-ink gx-run" data-testid="gx-run">{t('gx.run')}</button>
               </form>

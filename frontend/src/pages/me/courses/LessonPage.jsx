@@ -51,6 +51,10 @@
 // runs the step's commands on the simulated Git (lib/lessons/git/play.js; git/GitScene.jsx draws the command bar, the
 // commit graph, the file box and the repository tracker); Try it is the safe practice terminal (git/GitTryIt.jsx);
 // Practise is 3 Git practice tasks in the same terminal, saved to the account (lib/lessons/git/store.js).
+// The side playground (PR L2, PlaygroundPanel.jsx): on computers the matching playground (SQL editor, coding editor,
+// Excel sheet, request tester, Git terminal; none for Aptitude and AI basics) sits right of the lesson, can be resized
+// and hidden (remembered in this browser); on phones it is a tab next to the lesson. Focus mode keeps it; full screen
+// shows the lesson alone.
 import { Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { IcArrowLeft, IcArrowRight, IcCheck, IcCheckCircle, IcChevronRight, IcClock, IcFlame, IcFocus, IcLock, IcMaximize, IcPause, IcPlay, IcRefresh, IcStar, IcUndo, IcX } from '../../../components/icons';
@@ -75,6 +79,7 @@ import AptNewWords from './apt/NewWords';
 import useAptSolved from './apt/useAptSolved';
 import LessonSide from './LessonSide';
 import LessonInfoPanel, { LessonInfoButton, useLessonInfo } from './LessonInfoPanel';
+import { PlaygroundSide, PlaygroundTabs, PlaygroundToggle, lessonPane, usePlayground } from './PlaygroundPanel';
 import { typingIn, useFitHeight, useFocusMode, useLessonFullscreen } from './lessonFocus';
 import '../../../styles/courses.css';
 import '../../../styles/practice.css'; // the shared code editor's box rules (Try it), on the lesson page itself
@@ -419,6 +424,7 @@ function Lesson({ lesson, course, fsHost }) {
   const solvedHere = lesson.practice.filter((id) => solvedList.includes(id));
   const head = useRef(null);
   const info = useLessonInfo(); // the Lesson info panel (LessonInfoPanel.jsx)
+  const pg = usePlayground(lesson); // the side playground (PR L2)
   // Focus mode, Full screen and the keys (lessonFocus.js); a browser without full screen gets focus mode instead
   const uid = useAuth().user?.id;
   const [focus, setFocus] = useFocusMode(uid);
@@ -431,6 +437,7 @@ function Lesson({ lesson, course, fsHost }) {
   };
   const { hide: hideInfo } = info;
   useEffect(() => { if (focus) hideInfo(); }, [focus, hideInfo]); // the lesson takes the full width; Lesson info opens again from its button
+  useEffect(() => { if (pg.mode === 'side') hideInfo(); }, [pg.mode, hideInfo]); // the playground takes the right; Lesson info opens again from its button
   const keys = useRef(null);
   keys.current = { p, part, focus, overlay: info.open && !info.wide, fallback: fsHost.fallback, leaveFallback: () => fsHost.setFallback(false) };
   useEffect(() => {
@@ -521,7 +528,7 @@ function Lesson({ lesson, course, fsHost }) {
     );
   }
   return (
-    <div className="stack g16 cx-page" ref={head} data-info={info.open ? 'open' : 'closed'} data-focus={focus ? 'on' : undefined}>
+    <div className="stack g16 cx-page" ref={head} data-info={info.open ? 'open' : 'closed'} data-focus={focus ? 'on' : undefined} data-pg={pg.mode}>
       <header className="cx-lesson-head">
         <nav aria-label={t('cx.crumbs')}>
           <ol className="cx-crumbs" data-testid="cx-crumbs">
@@ -549,6 +556,7 @@ function Lesson({ lesson, course, fsHost }) {
             <button type="button" className="btn btn-outline cx-tool" onClick={screen.toggle} data-testid="cx-full">
               <IcMaximize size={16} /><span>{t('cx.fullScreen')}</span>
             </button>
+            <PlaygroundToggle pg={pg} t={t} />
             <LessonInfoButton info={info} t={t} />
           </div>
         </div>
@@ -566,8 +574,9 @@ function Lesson({ lesson, course, fsHost }) {
           ))}
         </ol>
       </nav>
-      <div className="cx-layout">
-        <div className="cx-main stack g16">
+      <PlaygroundTabs pg={pg} t={t} />
+      <div className="cx-layout" data-pg={pg.mode}>
+        <div className="cx-main stack g16" {...lessonPane(pg)}>
           {part === 'video' && <VideoPart lesson={lesson} t={t} />}
           {part === 'watch' && (
             <>
@@ -594,6 +603,7 @@ function Lesson({ lesson, course, fsHost }) {
           </div>
           {after === 'practise' && !bar.practise.open && <p className="xs muted cx-wait" data-testid="cx-practise-locked">{t('cx.practiseLocked')}</p>}
         </div>
+        <PlaygroundSide pg={pg} lesson={lesson} t={t} />
         <LessonInfoPanel info={info} t={t}>
           <LessonSide course={course} lesson={lesson} done={progress.done} stepsDone={stepsDone} stepsTotal={CORE_PARTS.length} quizzes={progress.quizzes} t={t} />
         </LessonInfoPanel>

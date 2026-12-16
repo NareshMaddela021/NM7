@@ -25,15 +25,15 @@ export function loadOverrides() {
 export function resetOverrides() { overrides = null; setOverrides(null); }
 
 /** { loading, error, done: { lessonId: ms }, quizzes: { quizId: { passed, best, tries } }, certificates: { course:
- *  { earned, at, lessons, quizzes, showOnJobProfile } }, reload }. Waits for the overrides too, so hidden lessons are
+ *  { earned, at, lessons, quizzes, showOnJobProfile } }, steps: { lessonId: [the 6-step lesson's steps done] }, reload }. Waits for the overrides too, so hidden lessons are
  *  never shown. */
 export function useLessons() {
   // loading until the account's progress arrives: the pages show a skeleton, never "0 of 60" and Start first (the
   // preview build reads this browser at once)
   const [state, setState] = useState(() => (LIVE ? { loading: true, error: '', done: {}, quizzes: {}, certificates: {} } : { loading: false, error: '', done: local.get().done || {}, quizzes: {}, certificates: {} }));
   const load = useCallback(() => {
-    if (!LIVE) { setState({ loading: false, error: '', done: local.get().done || {} }); return; }
-    Promise.all([http('/api/me/lessons'), loadOverrides()]).then(([r]) => setState({ loading: false, error: '', done: r.done || {}, quizzes: r.quizzes || {}, certificates: r.certificates || {} }),
+    if (!LIVE) { setState({ loading: false, error: '', done: local.get().done || {}, steps: localSteps() }); return; }
+    Promise.all([http('/api/me/lessons'), loadOverrides()]).then(([r]) => setState({ loading: false, error: '', done: r.done || {}, quizzes: r.quizzes || {}, certificates: r.certificates || {}, steps: r.steps || {} }),
       (e) => setState((s) => ({ ...s, loading: false, error: e.message })));
   }, []);
   useEffect(load, [load]);
@@ -57,6 +57,11 @@ const stepsLocal = {
   get: () => { try { const v = JSON.parse(localStorage.getItem(STEPS_KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; } },
   set: (v) => { try { localStorage.setItem(STEPS_KEY, JSON.stringify(v)); } catch { /* ignore */ } },
 };
+
+/** The preview build's steps per lesson ({ lesson: [steps done] }), like GET /api/me/lessons steps (the step dots). */
+function localSteps() {
+  return Object.fromEntries(Object.entries(stepsLocal.get()).filter(([, v]) => Array.isArray(v?.steps)).map(([k, v]) => [k, v.steps]));
+}
 
 /** A lesson's saved steps and note: { steps: [names], quiz, assignment, note: { text, updatedAt } | null }. */
 export async function loadLessonState(id) {
