@@ -13,10 +13,12 @@ function read() {
   } catch { return {}; }
 }
 
-/** { watched, tried, tries } for a lesson (false / 0 when not saved). tries: Try it runs before the right one. */
+/** { watched, tried, tries, topic, intro } for a lesson (false / 0 when not saved). tries: Try it runs before the right
+ *  one; topic and intro: the reading steps (PR L6-SQL), kept here too so they show as read at once. */
 export function getMarks(id) {
   const m = read()[storedId(id)] || {};
-  return { watched: m.watched === true, tried: m.tried === true, tries: Number.isInteger(m.tries) && m.tries >= 0 ? m.tries : 0 };
+  return { watched: m.watched === true, tried: m.tried === true, tries: Number.isInteger(m.tries) && m.tries >= 0 ? m.tries : 0,
+    topic: m.topic === true, intro: m.intro === true };
 }
 
 /** Save `watched` and/or `tried` (true only: a step once done stays done) and `tries` (a whole number). */
