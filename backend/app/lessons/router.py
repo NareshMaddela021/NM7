@@ -40,6 +40,7 @@ can choose 90 days to 5 years), erased with the account (app/me/erase.py) and in
 college's own students, with its rules).
 """
 
+from datetime import datetime
 from typing import Any
 
 from fastapi import APIRouter
@@ -54,6 +55,7 @@ from app.core.db import (
     DB,
     JOB_PROFILES,
     LESSON_PROGRESS,
+    SETTINGS,
 )
 from app.core.errors import ApiError
 from app.core.schemas import CamelModel
@@ -95,18 +97,39 @@ async def shows_certificate(db, uid: str) -> bool:
     return bool(((doc or {}).get("privacy") or {}).get("course_cert"))
 
 
-def certificates(done: dict[str, Any], quizzes: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+async def mark_added(db) -> None:
+    """At server start (app/main.py startup_work): the first start with a lesson added to a finished course
+    (C.ADDED_LATER) stores that moment (UTC) as the lesson's go-live; later starts leave it as it is ($setOnInsert)."""
+    for lesson, key in C.ADDED_LATER.items():
+        t = now()
+        await db[SETTINGS].update_one({"_id": key}, {"$setOnInsert": {"lesson": lesson, "at": t, "created_at": t}},
+                                      upsert=True)  # fmt: skip
+
+
+async def added_times(db) -> dict[str, datetime]:
+    """{lesson: when it went live} for the C.ADDED_LATER lessons with a stored time."""
+    out = {}
+    for lesson, key in C.ADDED_LATER.items():
+        at = ((await db[SETTINGS].find_one({"_id": key})) or {}).get("at")
+        if isinstance(at, datetime):
+            out[lesson] = at
+    return out
+
+
+def certificates(done: dict[str, Any], quizzes: dict[str, dict[str, Any]],
+                 added: dict[str, datetime] | None = None) -> dict[str, dict[str, Any]]:  # fmt: skip
+    """added: added_times (a lesson added to a finished course is not asked of certificates done before it)."""
     passed = {q: d.get("passed_at") for q, d in quizzes.items() if d.get("passed")}
     out = {}
     for c in C.LESSONS:
-        cert = C.certificate(c, done, passed)
+        cert = C.certificate(c, done, passed, added)
         out[c] = {**cert, "at": ms(cert["at"]) if cert["at"] else None}
     return out
 
 
 async def certificates_of(db, uid: str) -> dict[str, dict[str, Any]]:
     """Every course's certificate for the Job Profile (the caller checks the switch)."""
-    return certificates(await done_map(db, uid), await quiz_docs(db, uid))
+    return certificates(await done_map(db, uid), await quiz_docs(db, uid), await added_times(db))
 
 
 async def finished(db, uid: str, course: str) -> bool:
@@ -120,7 +143,7 @@ async def mine(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     done = await done_map(db, uid)
     quizzes = await quiz_docs(db, uid)
     show = await shows_certificate(db, uid)
-    certs = {c: {**v, "showOnJobProfile": show} for c, v in certificates(done, quizzes).items()}
+    certs = {c: {**v, "showOnJobProfile": show} for c, v in certificates(done, quizzes, await added_times(db)).items()}
     return {"done": {k: ms(v) for k, v in done.items()}, "courses": C.progress(set(done)), "pointsPerLesson": P.LESSON,
             "quizzes": {q: quiz_view(d) for q, d in quizzes.items()}, "pointsPerQuiz": P.COURSE_QUIZ,
             "certificates": certs, "steps": await S.steps_map(db, uid)}  # fmt: skip
@@ -154,7 +177,7 @@ async def take_quiz(quiz: str, body: QuizIn, auth: CustomerAuth, db: DB) -> dict
     quizzes = await quiz_docs(db, uid)
     return {**m, "first": bool(first), "points": got, "key": [q["answer"] for q in key], "why": [q["why"] for q in key],
             "quizzes": {q: quiz_view(d) for q, d in quizzes.items()},
-            "certificates": certificates(await done_map(db, uid), quizzes)}  # fmt: skip
+            "certificates": certificates(await done_map(db, uid), quizzes, await added_times(db))}  # fmt: skip
 
 
 @me.get("/overrides")

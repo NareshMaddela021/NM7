@@ -74,17 +74,21 @@ def _utc(v: datetime) -> datetime:
     return v if v.tzinfo else v.replace(tzinfo=UTC)
 
 
-def certificate(course: str, done: dict[str, Any], passed: dict[str, Any]) -> dict[str, Any]:
+def certificate(course: str, done: dict[str, Any], passed: dict[str, Any],
+                added: dict[str, datetime] | None = None) -> dict[str, Any]:  # fmt: skip
     """{earned, at, lessons, quizzes}: every planned lesson done and every chapter quiz passed (never while lessons are
-    still to come). done: {lesson: done_at}, passed: {quiz: passed_at}; `at` is the latest of those times."""
+    still to come). done: {lesson: done_at}, passed: {quiz: passed_at}; `at` is the latest of those times. added:
+    {lesson: when it went live} for the ADDED_LATER lessons (router.added_times); a lesson with no stored time is
+    asked of everyone."""
     ids = LESSONS.get(course, ())
     quizzes = list(QUIZZES.get(course, {}).values())
     # PR L6-SQL: a lesson added to a finished course never takes a certificate away. A certificate whose every other
-    # lesson and quiz was done before the new lesson came (ADDED_LATER) stays earned without it.
-    late = {x: at for x, at in ADDED_LATER.items() if x in ids and x not in done}
+    # lesson and quiz was done before the new lesson went live (ADDED_LATER, its stored time) stays earned without it.
+    late = {x: at for x, at in (added or {}).items() if x in ADDED_LATER and x in ids and x not in done}
     need = [x for x in ids if x not in late]
     times = [v for v in [*(done.get(x) for x in need), *(passed.get(q) for q in quizzes)] if isinstance(v, datetime)]
-    before = bool(late) and len(times) == len(need) + len(quizzes) and all(_utc(v) < min(late.values()) for v in times)
+    start = min((_utc(v) for v in late.values()), default=None)
+    before = start is not None and len(times) == len(need) + len(quizzes) and all(_utc(v) < start for v in times)
     every = all(x in done for x in need) and all(q in passed for q in quizzes) and (not late or before)
     earned = len(ids) == PLANNED.get(course) and every
     return {"earned": bool(earned), "at": max(times) if earned and times else None, "lessons": PLANNED.get(course, 0),
@@ -763,10 +767,10 @@ QUIZZES["git"] = {f"git-ch{n}": f"git-q{n}" for n in range(1, 11)}
 # land on it. Keep in step with the frontend's lib/lessons/renumber.js (tests/test_lesson_renumber.py checks).
 STORED: dict[str, str] = {"sql-8-3": "sql-8-keys", "sql-8-4": "sql-8-3", "sql-8-5": "sql-8-4", "sql-8-6": "sql-8-5"}
 PUBLIC: dict[str, str] = {v: k for k, v in STORED.items()}
-# A lesson added to a course after its certificate could be earned, and from when (the day PR L6-SQL was made; set it
-# to the go-live day if that is much later): certificate() does not ask it of a certificate whose other lessons and
-# quizzes were all done before then.
-ADDED_LATER: dict[str, datetime] = {"sql-8-3": datetime(2026, 12, 16, tzinfo=UTC)}
+# A lesson added to a course after its certificate could be earned -> the settings doc that stores when it went live
+# (router.mark_added fills it at the first server start with the lesson, never overwrites it): certificate() does not
+# ask the lesson of a certificate whose other lessons and quizzes were all done before then.
+ADDED_LATER: dict[str, str] = {"sql-8-3": "sql_lesson_8_3_live_at"}
 
 
 def stored_id(lesson: str) -> str:

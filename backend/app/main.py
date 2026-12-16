@@ -278,6 +278,7 @@ async def startup_work(db) -> None:
     await ensure_indexes(db)  # collections + indexes; safe to run on every start
     await billing_migrate.run(db)  # Phase 4: existing organizations keep working (runs once)
     await nm7id.run_migration(db)  # PR U1: the permanent nm7 ID for accounts made before it (runs once, idempotent)
+    await lessons_router.mark_added(db)  # PR L6-SQL: when lesson 8.3 went live (stored once, never overwritten)
 
 
 async def after_start(get_db) -> None:

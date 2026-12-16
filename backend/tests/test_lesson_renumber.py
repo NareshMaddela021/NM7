@@ -9,7 +9,15 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from app.college import atrisk_rules as A
-from app.core.db import CODING_PROGRESS, LESSON_NOTES, LESSON_OVERRIDES, LESSON_PROGRESS, LESSON_STEPS, POINTS_LEDGER
+from app.core.db import (
+    CODING_PROGRESS,
+    LESSON_NOTES,
+    LESSON_OVERRIDES,
+    LESSON_PROGRESS,
+    LESSON_STEPS,
+    POINTS_LEDGER,
+    SETTINGS,
+)
 from app.lessons import catalog as C
 from app.lessons import overrides as O
 from app.lessons import router as L
@@ -111,17 +119,42 @@ def test_study_plan_tasks_name_the_lesson_they_meant():
     assert A.lesson_task(task)["title"] == "SQL course: lesson 8.3"
 
 
+LIVE = datetime(2026, 12, 20, 6, 0, tzinfo=UTC)  # the first server start with lesson 8.3 (any moment after OLD)
+
+
+async def test_lesson_8_3_go_live_is_stored_once_at_server_start(monkeypatch):
+    db = FakeDB()
+    monkeypatch.setattr(L, "now", lambda: LIVE)
+    await L.mark_added(db)
+    assert db[SETTINGS].docs["sql_lesson_8_3_live_at"]["at"] == LIVE
+    assert await L.added_times(db) == {"sql-8-3": LIVE}
+    monkeypatch.setattr(L, "now", lambda: LIVE + timedelta(days=5))
+    await L.mark_added(db)  # a later start (a redeploy) leaves it as it is
+    assert await L.added_times(db) == {"sql-8-3": LIVE}
+    assert list(db[SETTINGS].docs) == ["sql_lesson_8_3_live_at"]
+
+
+def test_server_start_stores_the_go_live_of_lesson_8_3():
+    main = (Path(__file__).resolve().parents[1] / "app/main.py").read_text(encoding="utf-8")
+    work = main.split("async def startup_work(db)", 1)[1].split("\nasync def ", 1)[0]
+    assert "await lessons_router.mark_added(db)" in work  # filled at go-live, by the server start
+
+
 def test_a_new_lesson_never_takes_a_certificate_away():
     ids = C.LESSONS["sql"]
+    added = {"sql-8-3": LIVE}
     passed = dict.fromkeys(C.QUIZZES["sql"].values(), OLD)
-    before = {x: OLD for x in ids if x != "sql-8-3"}  # all 60 old lessons, finished before 8.3 came
-    assert C.certificate("sql", before, passed)["earned"] is True
-    assert C.certificate("sql", before, passed)["lessons"] == 61
-    late = {**before, "sql-9-1": C.ADDED_LATER["sql-8-3"] + timedelta(days=3)}  # finished after: 8.3 is needed
-    assert C.certificate("sql", late, passed)["earned"] is False
-    assert C.certificate("sql", {**late, "sql-8-3": C.ADDED_LATER["sql-8-3"] + timedelta(days=4)}, passed)["earned"]
+    before = {x: OLD for x in ids if x != "sql-8-3"}  # all 60 old lessons, finished before 8.3 went live
+    assert C.certificate("sql", before, passed, added)["earned"] is True
+    assert C.certificate("sql", before, passed, added)["lessons"] == 61
+    just = {**before, "sql-9-1": LIVE - timedelta(seconds=1)}  # the last one a second before go-live: still kept
+    assert C.certificate("sql", just, passed, added)["earned"] is True
+    late = {**before, "sql-9-1": LIVE + timedelta(seconds=1)}  # finished after: 8.3 is needed
+    assert C.certificate("sql", late, passed, added)["earned"] is False
+    assert C.certificate("sql", {**late, "sql-8-3": LIVE + timedelta(days=1)}, passed, added)["earned"]
+    assert C.certificate("sql", before, passed)["earned"] is False  # no stored go-live: 8.3 is asked of everyone
     naive = {k: v.replace(tzinfo=None) for k, v in before.items()}  # Mongo hands back naive UTC times
-    assert C.certificate("sql", naive, {k: v.replace(tzinfo=None) for k, v in passed.items()})["earned"] is True
+    assert C.certificate("sql", naive, {k: v.replace(tzinfo=None) for k, v in passed.items()}, added)["earned"] is True
 
 
 def test_download_my_data_names_todays_lesson():
