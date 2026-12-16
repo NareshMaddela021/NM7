@@ -73,12 +73,13 @@ describe('dashboard menu links stay inside /me', () => {
     expect(to.savedjobs).toBe(`${ME_JOBS}?saved=1`);
   });
 
-  it('a student menu saved before keeps its items and hiding, and its jobs items open inside the dashboard', () => {
-    // a saved menu stores item keys only (findjobs, matches, savedjobs): the keys did not change, so nothing is un-hidden
-    const own = { groups: [['Manual apply', ['savedjobs', 'findjobs', 'jobs']]], hidden: ['matches'], tabs: ['home', 'findjobs'] };
+  it('a student menu saved before keeps its hiding; its old jobs items are tabs of Jobs, inside the dashboard', () => {
+    // PR D1: Jobs for you and Saved jobs are tabs of Jobs (findjobs); a menu saved with them takes the new layout
+    const own = { groups: [['Manual apply', ['savedjobs', 'findjobs', 'jobs']]], hidden: ['matches', 'hire'], tabs: ['home', 'savedjobs'] };
     const menu = mergeMenu(meGroups(true), own, null, { defaultTabs: ['home'] });
-    expect(menu.hidden).toContain('matches');
-    expect(toSaved(menu).groups.find(([g]) => g === 'Manual apply')[1].slice(0, 2)).toEqual(['savedjobs', 'findjobs']);
+    expect(menu.hidden).toEqual(['hire']);
+    expect(toSaved(menu).groups.find(([g]) => g === 'Manual apply')[1]).toEqual(['findjobs', 'jobs', 'hire']);
+    expect(menu.tabs).toEqual(['home', 'findjobs']);
     expect(navEntry(menu, ME_NAV, 'savedjobs').to).toBe(`${ME_JOBS}?saved=1`);
     expect(navEntry(menu, ME_NAV, 'findjobs').to).toBe(ME_JOBS);
   });
@@ -116,7 +117,7 @@ describe('every menu item and the top bar keep the dashboard layout (app router,
     await open(`${ME_JOBS}?sort=match`);
     expect(host.querySelector('[data-testid="jobs-page"]')).not.toBeNull();
     expect(host.querySelector('footer')).toBeNull();
-    expect(host.querySelector('a[aria-current="page"]')?.textContent).toContain('Jobs for you');
+    expect([...host.querySelectorAll('a[aria-current="page"]')].map((a) => a.textContent)).toEqual(expect.arrayContaining(['Jobs', 'For you'])); // PR D1: the Jobs item, and its For you tab
   }, 20000);
 });
 

@@ -2,7 +2,7 @@
 // buttons to each list, and this week's report with tips from real data. Shown on the dashboard and the Auto Apply
 // page once Auto Apply is set up. English, Telugu and Hindi (aa.sum.*).
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { OffLink as Link } from './menuContext'; // PR D1: a link to a page Admin switched Off is plain text
 import { useLang } from '../../lib/i18n';
 import { LIVE } from '../../lib/auth';
 import { http } from '../../services/http';

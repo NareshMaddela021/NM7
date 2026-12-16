@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 // Practice home: the Today's set strip on top (N of 5 done, the fire icon and Day N, Continue; All done today with
-// Share), the nine cards in order (Programming basics first with its tag and a 14-day New tag, then Coding practice,
-// SQL & data, Placement aptitude, Contests, Mock company tests, Excel, Prompt practice, Prompt challenges) with no 1-5 numbers and no Live badges, Coming soon kept,
+// Share), the seven cards in order (Programming basics first with its tag and a 14-day New tag, then Coding practice,
+// SQL & data, Placement aptitude, Contests, Excel, Prompts; PR D1: Mock company tests moved to Company prep and the two
+// prompt cards are one) with no 1-5 numbers and no Live badges, Coming soon kept,
 // "Revise basics" at the end after 20 coding problems, and card names from the Dashboard menu editor (renames show).
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -31,17 +32,19 @@ describe('Practice home cards', () => {
   it('keeps the unbuilt tracks in code, drops Daily practice from the cards and puts basics first', () => {
     expect(SHOW_UNBUILT).toBe(false);
     expect(ALL_TRACKS.filter((t) => t.unbuilt).map((t) => t.id)).toEqual([]);
-    expect(TRACKS.map((t) => t.id)).toEqual(['basics', 'coding', 'sql', 'aptitude', 'contests', 'mock', 'excel', 'prompts', 'prompt-challenges']);
+    expect(TRACKS.map((t) => t.id)).toEqual(['basics', 'coding', 'sql', 'aptitude', 'contests', 'excel', 'prompts']);
     expect(TRACKS.find((t) => t.id === 'contests').to).toBe('/me/practice/contests');
     expect(TRACKS.find((t) => t.id === 'basics').to).toBe(BASICS_TO);
-    expect(TRACKS.find((t) => t.id === 'mock').to).toBe('/me/practice/mock');
+    expect(TRACKS.find((t) => t.id === 'mock')).toBeUndefined(); // PR D1: in Company prep
+    expect(TRACKS.find((t) => t.id === 'prompts')).toMatchObject({ to: '/me/practice/prompts', name: 'Prompts' });
     expect(TRACKS.some((t) => 'n' in t)).toBe(false);
   });
 
-  it('renders the nine cards in order with no numbers and no Live badges', () => {
+  it('renders the seven cards in order with no numbers and no Live badges, under a line that says what the page is for', () => {
     const host = render(<PracticeHome />);
     const cards = cardsOf(host);
-    expect(cards.map((c) => c.dataset.testid)).toEqual(['px-track-basics', 'px-track-coding', 'px-track-sql', 'px-track-aptitude', 'px-track-contests', 'px-track-mock', 'px-track-excel', 'px-track-prompts', 'px-track-prompt-challenges']);
+    expect(cards.map((c) => c.dataset.testid)).toEqual(['px-track-basics', 'px-track-coding', 'px-track-sql', 'px-track-aptitude', 'px-track-contests', 'px-track-excel', 'px-track-prompts']);
+    expect(host.querySelector('[data-testid="page-purpose"]').textContent.length).toBeGreaterThan(20);
     // nm7 Courses: the SQL card has a second way in, next to the card (links never nest)
     const course = host.querySelector('[data-testid="px-course-sql"]');
     expect(course.textContent).toBe('New to SQL? Take the course');
@@ -64,8 +67,8 @@ describe('Practice home cards', () => {
     expect(cards[3].textContent).toContain('0 of 2,700 solved');
     expect(cards[4].getAttribute('href')).toBe('/me/practice/contests');
     expect(cards[4].textContent).toContain('every Sunday, 8:00 to 9:30 pm IST');
-    expect(cards[5].getAttribute('href')).toBe('/me/practice/mock');
-    expect(cards[5].textContent).toContain('No test taken yet');
+    expect(cards[6].textContent).toContain('Prompts');
+    expect(host.innerHTML).not.toContain('/me/practice/mock');
     expect(host.textContent).not.toContain('planned');
   });
 
@@ -77,18 +80,17 @@ describe('Practice home cards', () => {
   });
 
   it('shows each card with my own progress', () => {
-    const cards = practiceCards({ solved: [...fakeSolved(3), 'sql-joins-e1', 'sql-joins-e2'], aptSolved: 12, bestMock: 64, today: '2026-12-08' });
+    const cards = practiceCards({ solved: [...fakeSolved(3), 'sql-joins-e1', 'sql-joins-e2'], aptSolved: 12, today: '2026-12-08' });
     const by = Object.fromEntries(cards.map((c) => [c.id, c]));
     expect(by.coding.progress).toMatch(/^3 of /);
     expect(by.aptitude.progress).toBe('12 of 2,700 solved');
-    expect(by.mock.progress).toBe('Best score 64%');
     if (by.sql.progress) expect(by.sql.progress).toMatch(/^2 of /);
   });
 
   it('moves basics to the end as Revise basics after 20 coding problems', () => {
     expect(practiceCards({ solved: fakeSolved(19) })[0].id).toBe('basics');
     const cards = practiceCards({ solved: fakeSolved(20), today: '2026-12-08' });
-    expect(cards.map((c) => c.id)).toEqual(['coding', 'sql', 'aptitude', 'contests', 'mock', 'excel', 'prompts', 'prompt-challenges', 'basics']);
+    expect(cards.map((c) => c.id)).toEqual(['coding', 'sql', 'aptitude', 'contests', 'excel', 'prompts', 'basics']);
     expect(cards.at(-1)).toMatchObject({ name: 'Revise basics', tag: '', isNew: false });
   });
 
@@ -110,16 +112,16 @@ describe('Practice home cards', () => {
     delete almost[BASICS_TOPICS[24].id];
     expect(practiceCards({ checkpoints: almost })[0].id).toBe('basics');
     const cards = practiceCards({ checkpoints: all, today: '2026-12-08' });
-    expect(cards.map((c) => c.id)).toEqual(['coding', 'sql', 'aptitude', 'contests', 'mock', 'excel', 'prompts', 'prompt-challenges', 'basics']);
+    expect(cards.map((c) => c.id)).toEqual(['coding', 'sql', 'aptitude', 'contests', 'excel', 'prompts', 'basics']);
     expect(cards.at(-1)).toMatchObject({ name: 'Revise basics', progress: '25 of 25 topics done · 0 of 471 problems solved' });
   });
 
   it('names the cards after the Dashboard menu editor, so renames show', () => {
-    menuRef.current = { items: [{ key: 'x_abcd1', name: 'Python first steps', to: BASICS_TO, external: false }, { key: 'x_abcd2', name: 'Company tests', to: '/me/practice/mock', external: false }] };
+    menuRef.current = { items: [{ key: 'x_abcd1', name: 'Python first steps', to: BASICS_TO, external: false }, { key: 'x_abcd2', name: 'Sunday contests', to: '/me/practice/contests', external: false }] };
     const host = render(<PracticeHome />);
     const cards = cardsOf(host);
     expect(cards[0].querySelector('.px-card-title').textContent).toBe('Python first steps');
-    expect(cards[5].querySelector('.px-card-title').textContent).toBe('Company tests');
+    expect(cards[4].querySelector('.px-card-title').textContent).toBe('Sunday contests');
     expect(cards[1].querySelector('.px-card-title').textContent).toBe('Coding practice');
   });
 
@@ -204,5 +206,13 @@ describe('Streak names and the weekly goal', () => {
     expect(above.querySelector('[data-testid="px-week-text"]').textContent).toBe('Goal reached: 12 solved this week');
     expect(above.textContent).not.toContain('12 of 10');
     expect(above.textContent).not.toContain('more to reach');
+  });
+});
+
+describe('PR D1: Admin Off', () => {
+  it('a card whose page Admin switched Off is left out', () => {
+    const off = (to) => to.startsWith('/me/practice/contests');
+    expect(practiceCards({ off }).map((c) => c.id)).not.toContain('contests');
+    expect(practiceCards({}).map((c) => c.id)).toContain('contests');
   });
 });

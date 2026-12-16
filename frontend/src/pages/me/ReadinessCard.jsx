@@ -1,4 +1,4 @@
-// "My readiness" (Plan C, college placement readiness): the student's own card on the dashboard Home. It shows exactly
+// "Placement readiness" (Plan C, college placement readiness): the student's full card, on My progress (PR D1: Home shows the short block, homeParts.jsx). It shows exactly
 // what a college sees for this student (the five skill scores, Overall, points, activity streak and where points came
 // from), worked out on the server from things the student already does (GET /api/me/readiness, backend
 // app/college/readiness.py). One line says whether a college can see it: only while the student shares with it.
