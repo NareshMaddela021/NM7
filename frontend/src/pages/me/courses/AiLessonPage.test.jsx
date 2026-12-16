@@ -79,7 +79,7 @@ describe('the AI basics course', () => {
     await show('/me/courses/ai/ai-2-1', '[data-testid="cx-label"]');
     expect(q('ai-new-words').textContent).toContain('predict');
     expect(q('ai-phone')).not.toBeNull();
-    expect(q('cx-part-try').textContent).toContain('3 quick rounds');
+    expect(q('cx-part-practise').textContent).toContain('Try it and problems');
     await click('cx-next');
     await click('cx-next');
     expect(q('cx-label').textContent).toBe('Your guess');
@@ -94,9 +94,9 @@ describe('the AI basics course', () => {
     await click('cx-next');
     expect(q('dx-where').textContent).toContain('Phone keyboards');
     await click('cx-nav-next');
-    expect(q('ai-try')).not.toBeNull();
+    await ready('[data-testid="ai-try"]');
+    expect(q('ls-practise-sub').textContent).toContain('3 quick rounds');
     for (const w of ['attached', 'query', 'four']) { await click(`ai-opt-${w}`); await click('ai-next-round'); }
-    await click('cx-nav-next');
     await ready('[data-testid="cx-problem-apt-ai-literacy-e1"]');
     expect(q('cx-solve-apt-ai-literacy-e1').getAttribute('href')).toBe('/me/practice/aptitude/ai-literacy?q=apt-ai-literacy-e1');
     expect(store.finishLesson).not.toHaveBeenCalled();

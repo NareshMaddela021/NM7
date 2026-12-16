@@ -89,12 +89,12 @@ describe('Courses page', () => {
 });
 
 describe('the reference lesson', () => {
-  it('header: crumbs with Chapter 4, New words, a timed Try it', async () => {
+  it('header: crumbs with Chapter 4, New words, the step bar', async () => {
     await show(PATH);
     expect(host.querySelector('h1').textContent).toBe('Time and work: two people, one wall');
     expect([...q('cx-crumbs').querySelectorAll('li')].map((li) => li.textContent)).toEqual(['Courses', 'Aptitude, visually', 'Chapter 4', 'Lesson 1 of 4']);
     expect([...q('ax-newwords').querySelectorAll('dt')].map((d) => d.textContent)).toEqual(['Rate', 'Units of work', 'Total work']);
-    expect(q('cx-part-try').textContent).toBe('2Try it1 timed question');
+    expect(q('cx-part-practise').textContent).toBe('5PractiseTry it and problems');
     expect(q('cx-course-done').textContent).toBe('0 of 46 lessons');
   });
 
@@ -128,13 +128,12 @@ describe('the reference lesson', () => {
     expect(q('cx-recap')).toBeTruthy();
   });
 
-  it('Try it: the clock, averaged and added days get their own feedback, 6 shows the working and opens Practise', async () => {
+  it('Practise starts with Try it: the clock, averaged and added days get their own feedback, 6 shows the working', async () => {
     marks('aptitude-4-1', { watched: true });
-    await show(PATH);
-    await click('cx-nav-next');
+    await show(PATH, '[data-testid="ax-question"]'); // it opens on Practise, the first step not done
+    expect(q('ls-practise-sub').textContent).toContain('Try it: 1 timed question.');
     expect(q('ax-question').textContent).toContain('A can build a wall in 10 days');
     expect(q('ax-clock').textContent).toBe('0:00 of 0:45');
-    expect(q('cx-nav-next').disabled).toBe(true);
     await type('ax-input', '12.5');
     await click('ax-check');
     expect(q('ax-feedback').textContent).toContain('12.5 is the average of 10 and 15');
@@ -151,7 +150,6 @@ describe('the reference lesson', () => {
       'LCM(10, 15) = 30 units of work', 'A 30 / 10 = 3 a day, B 30 / 15 = 2 a day', 'Together 3 + 2 = 5 a day: 30 / 5 = 6 days',
     ]);
     expect(q('ax-clock')).toBeNull();
-    await click('cx-nav-next');
     await ready('[data-testid^="cx-solve-"]');
     expect(lesson.practice.map((id) => q(`cx-solve-${id}`).getAttribute('href'))).toEqual(lesson.practice.map((id) => `/me/practice/aptitude/time-work?q=${id}`));
     expect(q(`cx-problem-${lesson.practice[0]}`).textContent).toContain('Ravi can whitewash a classroom');

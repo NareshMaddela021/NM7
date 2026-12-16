@@ -1,24 +1,25 @@
 // nm7 Courses, the lesson's full screen layout (PR FS, a pilot on SQL Chapter 3; every lesson of every course since
 // PR FS-ALL). LessonPage.jsx shows it while a lesson is in full screen, or in focus mode when the browser refused full
 // screen; this file is its own chunk, fetched once a lesson is on screen.
-// - Top: a thin bar with the course > lesson breadcrumb, the 1 Step through | 2 Try it | 3 Practise switch (a locked
-//   part shows disabled with its reason in its title), Step x of y, Focus mode and Exit full screen.
-// - Middle (Step through): the step's words on the left and the scene on the right, with a divider between them
+// - Top: a thin bar with the course > lesson breadcrumb, the 6 steps switch (1 Watch | 2 Understand | 3 Cheat sheet |
+//   4 Quiz | 5 Practise | 6 Assignment, PR L1; a step the lesson does not have shows disabled with "No video" or
+//   "Coming soon" in its title), Step x of y, Focus mode and Exit full screen.
+// - Middle (Understand, the Step through): the step's words on the left and the scene on the right, with a divider between them
 //   (drag, Left / Right arrows while focused, double-click puts it back at 32%; 18 to 60% of the width). The scene is
 //   scaled to fit the space left (a transform worked out from its own size), so the page never scrolls: refit on every
 //   step, size change (ResizeObserver), divider move and full screen change. Phones: words above, scene under, no divider.
 // - Bottom: one pill of icon buttons: Back, Play all / Pause, Replay step, Next, then Smaller, Fit, Bigger for the
 //   scene (zoom 50 to 250% on top of the fit, Ctrl + mouse wheel too; drag the scene to move it when zoomed in; Fit
-//   puts both back). Step dots on the left. The last step's Next is "Next: Try it"; Try it and Practise show
-//   Back / Next between the parts, and Practise leads to the next lesson (across chapters), still in full screen; the
-//   course's last lesson offers Back to course instead (leaving the lesson page leaves full screen).
+//   puts both back). Step dots on the left. The last step's Next is "Next: <the next step>"; the other steps show
+//   Back / Next between them (and My notes), and the last one leads to the next lesson (across chapters), still in full
+//   screen; the course's last lesson offers Back to course instead (leaving the lesson page leaves full screen).
 // - Scenes measured in screen pixels (join lines, flying rows and pills, the DSA code panel's drag handle) divide by
 //   the scale (sceneScale.js). Dragging the zoomed scene never starts on a control inside it (a tab, a drag handle).
 // - The divider and the zoom are remembered per student in this browser (the key carries the account id; every read
 //   and write is wrapped, so a private window just doesn't remember).
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { IcArrowLeft, IcArrowRight, IcCheck, IcCheckCircle, IcChevronRight, IcFocus, IcLock, IcMaximize, IcMinimize, IcMinus, IcPause, IcPlay, IcPlus, IcRefresh, IcX } from '../../../components/icons';
+import { IcArrowLeft, IcArrowRight, IcCheck, IcCheckCircle, IcChevronRight, IcFocus, IcMaximize, IcMinimize, IcMinus, IcPause, IcPlay, IcPlus, IcRefresh, IcX } from '../../../components/icons';
 import { LABELS } from '../../../lib/lessons/engine';
 import { canBack, canNext, chips } from '../../../lib/lessons/player';
 import { coursePath, lessonPath } from '../../../lib/lessons';
@@ -269,8 +270,8 @@ export function FitStage({ view, refit, label, children }) {
 /* ---------- the layout ---------- */
 const lessonNo = (l) => (l ? `${l.chapter}.${l.n}` : '');
 
-function TopBar({ t, lesson, course, parts, part, bar, go, partName, stepText, focus, setFocus, full, onExit }) {
-  const lockedWhy = (k) => (k === 'try' ? t('cx.tryLocked') : k === 'practise' ? t('cx.practiseLocked') : '');
+function TopBar({ t, lesson, course, parts, part, bar, go, partName, missingName, stepText, focus, setFocus, full, onExit }) {
+  const lockedWhy = (k) => `${partName(k)}: ${missingName?.(k) || ''}`;
   return (
     <header className="cx-fs2-top" data-testid="cx-fs2-top">
       <nav aria-label={t('cx.crumbs')} className="cx-fs2-crumbs-nav">
@@ -321,10 +322,10 @@ function ZoomTools({ t, view }) {
   );
 }
 
-function WatchV2({ t, lesson, states, p, dispatch, useWatch, view, go, partName, watched, bar }) {
+function WatchV2({ t, lesson, states, p, dispatch, useWatch, view, go, partName, watched, nextPart }) {
   const { step, n, g, v, scene, guess } = useWatch({ lesson, states, p, dispatch, t });
   const last = p.step === n - 1;
-  const toTry = last && watched;
+  const toTry = last && watched && !!nextPart;
   return (
     <>
       <div className="cx-fs2-mid cx-fs2-split" style={{ '--cx-split': `${view.split}%` }} data-testid="cx-fs2-mid">
@@ -368,7 +369,7 @@ function WatchV2({ t, lesson, states, p, dispatch, useWatch, view, go, partName,
             : <Ib label={t('cx.playAll')} onClick={() => dispatch({ type: 'playAll' })} id="cx-playall"><IcPlay size={16} /></Ib>}
           <Ib label={t('cx.replay')} onClick={() => dispatch({ type: 'replay' })} id="cx-replay"><IcRefresh size={16} /></Ib>
           {toTry
-            ? <button type="button" className="btn btn-ink cx-fs2-next" onClick={() => go('try')} disabled={!bar.try?.open} data-testid="cx-to-try">{t('cx.nextTo', { s: partName('try') })}<IcArrowRight size={16} /></button>
+            ? <button type="button" className="btn btn-ink cx-fs2-next" onClick={() => go(nextPart)} data-testid="cx-to-next">{t('cx.nextTo', { s: partName(nextPart) })}<IcArrowRight size={16} /></button>
             : <Ib label={g && !v ? t('cx.answerFirst') : t('cx.nextStep')} ink onClick={() => dispatch({ type: 'next' })} disabled={!canNext(p, lesson)} id="cx-next"><IcArrowRight size={16} /></Ib>}
           <ZoomTools t={t} view={view} />
         </div>
@@ -378,11 +379,7 @@ function WatchV2({ t, lesson, states, p, dispatch, useWatch, view, go, partName,
   );
 }
 
-function PartV2({ t, part, parts, bar, go, partName, partEl, next, course }) {
-  const i = parts.indexOf(part);
-  const prev = parts[i - 1];
-  const after = parts[i + 1];
-  const locked = after && !bar[after].open;
+function PartV2({ t, go, partName, partEl, next, course, prevPart: prev, nextPart: after }) {
   return (
     <>
       <div className="cx-fs2-mid cx-fs2-part" data-testid="cx-fs2-mid">{partEl}</div>
@@ -391,9 +388,8 @@ function PartV2({ t, part, parts, bar, go, partName, partEl, next, course }) {
         <div className="cx-fs2-pill cx-fs2-partnav" data-testid="cx-fs2-pill">
           {prev && <button type="button" className="btn btn-outline" onClick={() => go(prev)} data-testid="cx-v2-back"><IcArrowLeft size={16} />{t('cx.backTo', { s: partName(prev) })}</button>}
           {after && (
-            <button type="button" className="btn btn-ink" aria-disabled={locked || undefined} title={locked ? (after === 'practise' ? t('cx.practiseLocked') : t('cx.tryLocked')) : undefined}
-              onClick={() => !locked && go(after)} data-testid="cx-v2-next">
-              {locked && <IcLock size={14} />}{t('cx.nextTo', { s: partName(after) })}<IcArrowRight size={16} />
+            <button type="button" className="btn btn-ink" onClick={() => go(after)} data-testid="cx-v2-next">
+              {t('cx.nextTo', { s: partName(after) })}<IcArrowRight size={16} />
             </button>
           )}
           {!after && (next
@@ -409,11 +405,11 @@ function PartV2({ t, part, parts, bar, go, partName, partEl, next, course }) {
 export default function LessonFullV2(props) {
   const { t, lesson, part, p, uid } = props;
   const view = useFs2View(uid);
-  const stepText = part === 'watch' ? t('cx.step', { n: p.step + 1, m: lesson.steps.length }) : '';
+  const stepText = part === 'understand' ? t('cx.step', { n: p.step + 1, m: lesson.steps.length }) : '';
   return (
     <div className="cx-fs2" data-testid="cx-fs2" data-part={part} data-full={props.full || undefined}>
       <TopBar {...props} stepText={stepText} />
-      {part === 'watch' ? <WatchV2 {...props} view={view} /> : <PartV2 {...props} />}
+      {part === 'understand' ? <WatchV2 {...props} view={view} /> : <PartV2 {...props} />}
     </div>
   );
 }
