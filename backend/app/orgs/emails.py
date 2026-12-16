@@ -108,6 +108,29 @@ def readiness_reminder(to: str, name: str, org_name: str, has_plan: bool, stop_u
     return Email(to, name or to, f"{org_name}: a little practice today?", text, html)
 
 
+def course_assigned(
+    to: str, name: str, org_name: str, course: str, deadline: str, weekly: bool, stop_url: str
+) -> Email:
+    """PR L4: the college gave the student's group an nm7 course with a deadline. Fixed words, no free text from staff;
+    the link opens the course (it is also on the student's Home)."""
+    s = get_settings()
+    url = f"{s.site_url}/me"
+    first = (name or "").split(" ")[0] or "there"
+    when = f"Finish it by {deadline}."
+    more = " Its chapters open week by week, so take them one at a time." if weekly else ""
+    text = (
+        f"Hi {first},\n\n{org_name} added the {course} course on Nm7 for your group. {when}{more}\n\n"
+        f"Your progress and the deadline are on your Home.\n\nOpen my Home: {url}\n\n"
+        f"Stop reminders from this group: {stop_url}\n\nNm7 · nm7.si"
+    )
+    html = (
+        f'<div style="{STYLE}"><p>Hi {escape(first)},</p><p><b>{escape(org_name)}</b> added the '
+        f"<b>{escape(course)}</b> course on Nm7 for your group. {escape(when)}{escape(more)}</p>"
+        "<p>Your progress and the deadline are on your Home.</p>" + _button(url, "Open my Home") + _stop(stop_url)
+    )
+    return Email(to, name or to, f"{org_name}: the {course} course, by {deadline}", text, html)
+
+
 def readiness_weekly(to: str, name: str, org_name: str, lines: list[str], url: str) -> Email:
     """Plan C (C5): the Monday readiness email to a college's Owner and coordinators who see every group. Counts,
     changes, top departments and the names (no scores) of top performers; no student's own numbers."""

@@ -11,7 +11,8 @@ today - 7), the last active day and the points earned this week.
 
 Numbers: students joined (the consenting students in the view) against the plan's member seats; active this week;
 average Overall readiness /100 (students with an Overall score) with its change over the week (the same students, now
-against a week ago); placement-ready (Overall 75+); at risk (Overall under 40, or inactive 7+ days); points this week.
+against a week ago); placement-ready (Overall 75+); at risk (Overall under 40, or inactive 7+ days, or behind on a
+course the college gave with a deadline, PR L4: the at-risk list's rule); points this week.
 
 Ready bar: one place per student, at risk first (under 40 or inactive 7+ days), then Ready 75+, Almost 60-74, Needs
 work 40-59; active students without an Overall score yet are "Not enough data" (shown neutrally).
@@ -100,8 +101,8 @@ def overall_on(snaps: list[dict[str, Any]], day: str) -> int | None:
 
 
 def facts(person: dict[str, Any], snap: dict[str, Any] | None, history: list[dict[str, Any]], live: dict[str, int],
-          today: str) -> dict[str, Any]:  # fmt: skip
-    """One student's numbers for the dashboard."""
+          today: str, behind: list[str] | None = None) -> dict[str, Any]:  # fmt: skip
+    """One student's numbers for the dashboard (behind: the courses they are behind on, PR L4)."""
     last = last_active(live, [*history, *([snap] if snap else [])], today)
     return {
         "user_id": person["user_id"],
@@ -112,12 +113,13 @@ def facts(person: dict[str, Any], snap: dict[str, Any] | None, history: list[dic
         "lastActive": last,
         "active": is_active(last, today),
         "weekPoints": week_points(live, snap, today),
+        "behind": list(behind or []),
     }
 
 
 def status(f: dict[str, Any]) -> str:
     o = f["overall"]
-    if not f["active"] or (o is not None and o < AT_RISK_BELOW):
+    if not f["active"] or (o is not None and o < AT_RISK_BELOW) or f.get("behind"):
         return "at_risk"
     if o is None:
         return "no_data"
@@ -214,10 +216,12 @@ def rules() -> dict[str, Any]:
 
 
 def dashboard(people: list[dict[str, Any]], snaps: dict[str, dict[str, Any]], history: dict[str, list[dict[str, Any]]],
-              live: dict[str, dict[str, int]], today: str, seats: int | None) -> dict[str, Any]:  # fmt: skip
+              live: dict[str, dict[str, int]], today: str, seats: int | None,
+              behind: dict[str, list[str]] | None = None) -> dict[str, Any]:  # fmt: skip
     """Everything the readiness parts show, for these (already filtered, consenting) students."""
-    fs = [facts(p, snaps.get(p["user_id"]), history.get(p["user_id"], []), live.get(p["user_id"], {}), today)
-          for p in people]  # fmt: skip
+    behind = behind or {}
+    fs = [facts(p, snaps.get(p["user_id"]), history.get(p["user_id"], []), live.get(p["user_id"], {}), today,
+                behind.get(p["user_id"])) for p in people]  # fmt: skip
     return {
         "numbers": numbers(fs, seats),
         "bar": bar(fs),

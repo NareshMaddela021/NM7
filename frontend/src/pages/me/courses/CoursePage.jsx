@@ -6,6 +6,8 @@
 // link, never a lock: the course opens anyway).
 // Until my progress arrives (lib/lessons/store useLessons loading) the bar, Continue, the chapter counts and the
 // certificate row show as skeletons: never "0 of 60" and Start before the real "1 of 60" and Continue.
+// PR L4: a college that gave this course with chapters opening week by week locks the chapters not open yet for its
+// students only: "Chapter N opens on <date>" (lib/lessons/locks). Lessons already finished stay open.
 import { Suspense, lazy, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
@@ -16,7 +18,9 @@ import { useCoding } from '../../../lib/codingStore';
 import { useCourseT } from '../../../lib/lessons/strings';
 import { POINTS_PER_QUIZ, certDate, hasQuiz, quizProgress } from '../../../lib/lessons/quiz';
 import { ContinueSkeleton, CourseProgress } from './CoursesHome';
+import { chapterOpensOn, lockedOn, opensText, useCourseLocks } from '../../../lib/lessons/locks';
 import '../../../styles/courses.css';
+import '../../../styles/college-courses.css';
 
 const BASICS_BASE = '/me/practice/basics'; // lib/basics BASICS_BASE (not imported: it brings the basics topics)
 const Quiz = lazy(() => import('./Quiz'));
@@ -32,6 +36,7 @@ export default function CoursePage() {
   const [taken, setTaken] = useState(null); // { quizzes, certificates } from a quiz just taken
   const myQuizzes = taken?.quizzes || quizzesIn || {};
   const coding = useCoding();
+  const locks = useCourseLocks();
   if (!course) {
     return (
       <div className="stack g12">
@@ -61,16 +66,18 @@ export default function CoursePage() {
         {course.chapters.map((ch) => {
           const p = progressOf(ch.lessons, done);
           const here = !loading && ch.lessons.some((l) => l.id === cur?.id);
+          const opens = chapterOpensOn(locks, course.id, ch.n);
           return (
             <details key={ch.id} className="mcard cx-chapter" open={here || undefined} data-testid={`cx-ch-${ch.n}`}>
               <summary>
                 <span className="cx-ch-n">{ch.n}</span>
-                <span className="cx-ch-t"><strong>{ch.title}</strong><span className="xs muted" data-testid={`cx-ch-${ch.n}-count`}>{loading ? t('cx.lessons', { n: p.total }) : `${p.done} of ${p.total}`}</span></span>
+                <span className="cx-ch-t"><strong>{ch.title}</strong><span className="xs muted" data-testid={`cx-ch-${ch.n}-count`}>{loading ? t('cx.lessons', { n: p.total }) : `${p.done} of ${p.total}`}</span>{opens && <span className="xs cc-lock" data-testid={`cx-ch-${ch.n}-opens`}><IcLock size={14} />{opensText(ch.n, opens)}</span>}</span>
               </summary>
               <ol className="cx-lessons">
                 {ch.lessons.map((l) => {
                   const isDone = !!done[l.id];
                   const isCur = !loading && l.id === cur?.id;
+                  const shut = l.live && lockedOn(locks, course.id, ch.n, l.id, done); // never a lesson already done
                   const inner = (
                     <>
                       <span className="cx-tick">{isDone ? <IcCheckCircle size={20} label="Done" /> : l.live ? <IcPlay size={16} /> : <IcLock size={16} />}</span>
@@ -81,7 +88,9 @@ export default function CoursePage() {
                   );
                   return (
                     <li key={l.id} data-done={isDone || undefined} data-current={isCur || undefined}>
-                      {l.live
+                      {shut
+                        ? <span className="cx-lesson cx-off cc-locked" data-testid={`cx-locked-${l.id}`}><span className="cx-tick"><IcLock size={16} /></span><span className="cx-l-t">{ch.n}.{l.n} {l.title}</span></span>
+                        : l.live
                         ? <Link className="cx-lesson" to={lessonPath(course.id, l.id)} aria-current={isCur ? 'step' : undefined} data-testid={`cx-lesson-${l.id}`}>{inner}</Link>
                         : <span className="cx-lesson cx-off">{inner}</span>}
                     </li>

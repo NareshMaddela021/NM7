@@ -16,6 +16,13 @@ Five skills, each 0-100, from records Nm7 already keeps (nothing new is asked of
              dashboard's 5 questions count too), skill checks (their score) and interview self-reviews (75 each: the
              student looked back at a real interview). Feedback from companies is never used to lower a score.
 
+nm7 Courses (L4): aptitude, coding and sql also count, for the course of each skill (COURSE_SKILL: SQL -> sql, DSA
+and Python basics -> coding, Aptitude -> aptitude), the 6-step lessons' Quiz and Assignment results (source
+"course_lessons": one item per lesson however often it was tried, the mean of the Quiz's best score and the
+Assignment, passed 100 or the share of its checks that passed) and the course exam (source "course_exams", L3: one
+item per course, the best try's score). These are other activities than the chapter quizzes (course_quizzes) and the
+lesson points, so nothing is counted twice: the same record read twice gives the same score.
+
 A contest counts as 40 for taking part plus up to 60 by rank (the share of the others who finished behind you), so
 taking part is always worth something.
 
@@ -66,15 +73,18 @@ FULL_UNITS = {k: 4 * v for k, v in MIN_UNITS.items()}
 
 SOURCE_WEIGHTS: dict[str, dict[str, float]] = {
     "aptitude": {"aptitude_practice": 1.0, "aptitude_tests": 1.0, "mock_tests": 1.5, "aptitude_quizzes": 1.0,
-                 "aptitude_contests": 1.0, "college_tests": 1.5},
+                 "aptitude_contests": 1.0, "college_tests": 1.5, "course_lessons": 1.0, "course_exams": 1.5},
     "coding": {"coding_practice": 1.5, "basics_practice": 1.0, "dsa_quizzes": 1.0, "coding_contests": 1.0,
-               "college_tests": 1.5},
-    "sql": {"sql_practice": 1.5, "sql_quizzes": 1.0, "sql_contests": 1.0, "college_tests": 1.5},
+               "college_tests": 1.5, "course_lessons": 1.0, "course_exams": 1.5},
+    "sql": {"sql_practice": 1.5, "sql_quizzes": 1.0, "sql_contests": 1.0, "college_tests": 1.5, "course_lessons": 1.0,
+            "course_exams": 1.5},
     "resume": {"ats": 2.0, "job_profile": 1.0, "linkedin": 1.0},
     "interview": {"interview_practice": 1.5, "skill_checks": 1.5, "interview_reviews": 0.5},
 }  # fmt: skip
 UNITS = {"answer": 1.0, "problem": 1.0, "test": 3.0, "mock": 5.0, "quiz": 2.0, "contest": 5.0, "skill_check": 3.0,
-         "review": 1.0, "state": 1.0, "college_test": 5.0}  # fmt: skip
+         "review": 1.0, "state": 1.0, "college_test": 5.0, "lesson": 2.0, "exam": 5.0}  # fmt: skip
+# L4: the readiness skill each nm7 course counts for (courses not here, like Excel or Git, count for no skill)
+COURSE_SKILL = {"sql": "sql", "dsa": "coding", "python": "coding", "aptitude": "aptitude"}
 
 SOLVED, TRIED, SAW_SOLUTION = 100.0, 20.0, 60.0
 CONTEST_BASE, CONTEST_RANK = 40.0, 60.0
@@ -243,6 +253,55 @@ def college_test_items(docs: list[dict[str, Any]], skill: str) -> list[Item]:
 def quiz_items(docs: list[dict[str, Any]], course: str) -> list[Item]:
     return [Item(100.0 * int(d.get("best") or 0) / QUIZ_QUESTIONS, _dt(d.get("updated_at") or d.get("created_at")),
                  UNITS["quiz"]) for d in docs if d.get("course") == course]  # fmt: skip
+
+
+def _course(lesson: str) -> str:
+    return str(lesson or "").split("-", 1)[0]
+
+
+def lesson_step_value(doc: dict[str, Any]) -> float | None:
+    """One 6-step lesson record (lesson_steps): the mean of the Quiz (best right / questions) and the Assignment
+    (passed: 100, else the share of the last try's checks that passed) it has; None when it has neither."""
+    parts = []
+    q = doc.get("quiz") or {}
+    if q and int(q.get("tries") or 0) > 0:
+        total = len(q.get("last") or []) or QUIZ_QUESTIONS
+        parts.append(100.0 * min(int(q.get("best") or 0), total) / total)
+    a = doc.get("assignment") or {}
+    if a and int(a.get("tries") or 0) > 0:
+        res = list(a.get("results") or [])
+        share = 100.0 * sum(1 for x in res if x is True) / len(res) if res else 0.0
+        parts.append(100.0 if a.get("passed") else share)
+    return sum(parts) / len(parts) if parts else None
+
+
+def lesson_step_items(docs: list[dict[str, Any]], skill: str) -> list[Item]:
+    """The 6-step lessons of the courses that count for this skill: one item per lesson (a record read twice still
+    counts once)."""
+    by: dict[str, dict[str, Any]] = {}
+    for d in docs:
+        lesson = str(d.get("lesson") or "")
+        if lesson and COURSE_SKILL.get(d.get("course") or _course(lesson)) == skill:
+            by[lesson] = d
+    out = []
+    for _, d in sorted(by.items()):
+        v = lesson_step_value(d)
+        if v is not None:
+            out.append(Item(v, _dt(d.get("updated_at") or d.get("created_at")), UNITS["lesson"]))
+    return out
+
+
+def exam_items(results: list[dict[str, Any]], skill: str) -> list[Item]:
+    """Course exams (L3, read through app/college/course_rules.exam_result): one item per course, the best try's
+    score (a try read twice, or many tries, still count once)."""
+    best: dict[str, dict[str, Any]] = {}
+    for r in results:
+        c = r.get("course") or ""
+        if COURSE_SKILL.get(c) != skill or not isinstance(r.get("pct"), int | float):
+            continue
+        if c not in best or r["pct"] > best[c]["pct"]:
+            best[c] = r
+    return [Item(float(r["pct"]), _dt(r.get("at")), UNITS["exam"]) for _, r in sorted(best.items())]
 
 
 def problem_value(doc: dict[str, Any], kind: str) -> float:

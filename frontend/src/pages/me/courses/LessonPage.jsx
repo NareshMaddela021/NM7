@@ -78,6 +78,7 @@ import LessonInfoPanel, { LessonInfoButton, useLessonInfo } from './LessonInfoPa
 import { typingIn, useFitHeight, useFocusMode, useLessonFullscreen } from './lessonFocus';
 import '../../../styles/courses.css';
 import '../../../styles/practice.css'; // the shared code editor's box rules (Try it), on the lesson page itself
+import ChapterGate from './ChapterGate'; // PR L4: a chapter my college opens later
 
 // Each course's own scene, Try it, Practise and player load only for that course's lessons (like the Excel sheet), so
 // the lesson page stays small: an SQL lesson never downloads the DSA, web, Aptitude or AI code, and the other way round.
@@ -352,7 +353,7 @@ export default function LessonPage() {
         <p className="mcard mcard-tight" role="alert">{t('cx.notHere')}</p>
       </div>
     );
-  } else body = <Lesson key={lesson.id} lesson={lesson} course={course} fsHost={{ ref: fsHostRef, fallback: fsFallback, setFallback: setFsFallback }} />;
+  } else body = <ChapterGate course={course} lesson={lesson}><Lesson key={lesson.id} lesson={lesson} course={course} fsHost={{ ref: fsHostRef, fallback: fsFallback, setFallback: setFsFallback }} /></ChapterGate>; // PR L4: week-by-week unlock
   return <div className="cx-fs-host" ref={fsHostRef} data-testid="cx-fs-host">{body}</div>; // display: contents until full screen
 }
 

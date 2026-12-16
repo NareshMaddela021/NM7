@@ -544,6 +544,7 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     secret keys, device hashes) are left out; they are not data about you a person can read."""
     from app.autoapply import sendcheck
     from app.college import bulk_invite as college_bulk_invite
+    from app.college import course_assign as college_courses
     from app.college import hiring_drives as college_hiring_drives
     from app.college import plans as readiness_plans
     from app.college import readiness
@@ -640,6 +641,7 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         "placementReadiness": await readiness.export(db, uid),  # Plan C: daily readiness snapshots (scores, points)
         "collegePlans": await readiness_plans.export(db, uid),  # Plan C (C3): plans from my college, reminder log
         "driveSprints": await college_sprints.export(db, uid),  # Plan C: drive prep sprints assigned to me, progress
+        "collegeCourses": await college_courses.export(db, uid),  # PR L4: courses my college gave me, progress
         "hiringDrives": await college_hiring_drives.export(db, uid),  # PR H: drives I opted in to, my stage
         "prepChecklists": await prep_packs.export(db, uid),  # Company prep packs: the checklist items I ticked
         "collegeWeeklyEmail": await college_reports.export(db, uid),  # Plan C (C5): my weekly readiness email choice
