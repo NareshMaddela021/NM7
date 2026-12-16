@@ -84,7 +84,7 @@ describe('Courses page', () => {
     progress.done = { 'sql-1-1': { at: 'x' }, 'sql-1-2': { at: 'x' } };
     await show('/me/courses');
     expect(q('cx-continue').getAttribute('href')).toBe('/me/courses/sql/sql-1-3');
-    expect(q('cx-card-sql').textContent).toContain('2 of 60');
+    expect(q('cx-card-sql').textContent).toContain('2 of 61');
   });
   it('shows Excel with Start on its first lesson and progress out of 49', async () => {
     await show('/me/courses');
@@ -163,7 +163,7 @@ describe('Lesson page: Watch', () => {
     expect(q('cx-label').textContent).toBe('Common mistake');
     expect(q('cx-next').disabled).toBe(true);
     expect(q('cx-recap')).toBeTruthy();
-    expect(q('cx-count').textContent).toBe('0 rows'); // = NULL: nothing comes back
+    expect(host.querySelector('.cx-watch [data-testid="cx-count"]').textContent).toBe('0 rows'); // = NULL: nothing comes back
     expect(q('cx-part-understand').hasAttribute('data-done')).toBe(true);
 
     expect(q('cx-nav-next').textContent).toBe('Next: Practise'); // no extras yet: Cheat sheet and Quiz are skipped
@@ -203,16 +203,19 @@ describe('Lesson page: the approved layout', () => {
     expect(q('cx-crumbs').querySelector('[aria-current="page"]').textContent).toBe('Lesson 3 of 7');
     expect([...q('cx-head-chips').children].map((c) => c.textContent)).toEqual(['Beginner', '5 min', '+5 points']);
     // the 6 steps, always in the same order; without a video or extras they show why and do not count
-    expect(q('cx-part-watch').textContent).toBe('1WatchNo video');
+    expect(q('cx-part-topic')).toBeNull(); // the topic intro is a step of the chapter's first lesson only
+    expect(q('cx-part-intro').textContent).toBe('1Introwhat it is, in a minute'); // the intro card (PR L6-SQL) comes first
+    expect(q('ix-card')).toBeTruthy();
+    expect(q('cx-part-watch').textContent).toBe('2WatchNo video');
     expect(q('cx-part-watch').getAttribute('aria-disabled')).toBe('true');
-    expect(q('cx-part-understand').textContent).toBe('2Understandstep through');
-    expect(q('cx-part-cheatsheet').textContent).toBe('3Cheat sheetComing soon');
-    expect(q('cx-part-quiz').textContent).toBe('4QuizComing soon');
-    expect(q('cx-part-practise').textContent).toBe('5PractiseTry it and problems');
-    expect(q('cx-part-assignment').textContent).toBe('6AssignmentComing soon');
+    expect(q('cx-part-understand').textContent).toBe('3Understandstep through');
+    expect(q('cx-part-cheatsheet').textContent).toBe('4Cheat sheetComing soon');
+    expect(q('cx-part-quiz').textContent).toBe('5QuizComing soon');
+    expect(q('cx-part-practise').textContent).toBe('6PractiseTry it and problems');
+    expect(q('cx-part-assignment').textContent).toBe('7AssignmentComing soon');
     expect(q('cx-part-guess')).toBeNull(); // Guess steps live inside Understand
-    expect(q('cx-steps-done').textContent).toBe('0 of 2 steps in this lesson');
-    expect(q('cx-course-done').textContent).toBe('2 of 60 lessons');
+    expect(q('cx-steps-done').textContent).toBe('0 of 3 steps in this lesson');
+    expect(q('cx-course-done').textContent).toBe('2 of 61 lessons');
     expect(q('cx-side-lessons').querySelectorAll('li')).toHaveLength(8); // 7 lessons and the quiz row
     expect(q('cx-side-sql-3-3').closest('li').hasAttribute('data-current')).toBe(true);
     expect(q('cx-side-sql-3-3').getAttribute('aria-current')).toBe('page');
@@ -220,9 +223,9 @@ describe('Lesson page: the approved layout', () => {
     expect(q('cx-side-sql-3-4').getAttribute('href')).toBe('/me/courses/sql/sql-3-4');
     expect(q('cx-side-quiz')).toBeTruthy();
     expect([...q('cx-keypoints').querySelectorAll('li')].map((li) => li.textContent)).toEqual(lesson33.keyPoints);
-    expect(q('cx-nav-back').getAttribute('href')).toBe('/me/courses/sql');
+    expect(q('cx-nav-back').textContent).toBe('Back: Intro'); // the intro card is the step before Understand
     expect(q('cx-nav-next').disabled).toBe(false); // Next always goes on, even before Step through is done
-    expect(q('ls-count').textContent).toContain('0 of 2 steps done');
+    expect(q('ls-count').textContent).toContain('0 of 3 steps done');
   });
 
   it('Practise is Try it and the problems; the lesson waits for a solved practice problem', async () => {
@@ -230,7 +233,7 @@ describe('Lesson page: the approved layout', () => {
     await show('/me/courses/sql/sql-3-3', '[data-testid="tryit-mock"]'); // it opens on the first step not done
     expect(q('cx-part-understand').hasAttribute('data-done')).toBe(true);
     expect(q('cx-part-practise').getAttribute('aria-current')).toBe('step');
-    expect(q('cx-steps-done').textContent).toBe('1 of 2 steps in this lesson');
+    expect(q('cx-steps-done').textContent).toBe('1 of 3 steps in this lesson');
     expect(q('tryit-mock')).toBeTruthy();
     expect(q('practise-mock').textContent).toBe(lesson33.practice.join(','));
     expect(q('cx-nav-next').textContent).toBe('Next lesson'); // the last step: Next always goes on
@@ -246,7 +249,7 @@ describe('Lesson page: the approved layout', () => {
   });
 
   it('back from a solved practice problem: the lesson completes once, with +5 points and the streak', async () => {
-    marks('sql-3-3', { watched: true, tried: true, tries: 2 });
+    marks('sql-3-3', { intro: true, watched: true, tried: true, tries: 2 }); // the intro card read too
     coding.solved = [lesson33.practice[1]];
     await show('/me/courses/sql/sql-3-3', '[data-testid="cx-complete"]');
     expect(store.finishLesson).toHaveBeenCalledTimes(1);
@@ -257,7 +260,7 @@ describe('Lesson page: the approved layout', () => {
     expect(q('cx-next-lesson').getAttribute('href')).toBe('/me/courses/sql/sql-3-4');
     expect(q('cx-back-course').textContent).toBe('Back to course');
     expect(q('cx-part-practise').getAttribute('data-done')).toBe('true');
-    expect(q('cx-steps-done').textContent).toBe('2 of 2 steps in this lesson');
+    expect(q('cx-steps-done').textContent).toBe('3 of 3 steps in this lesson');
   });
 
   it('chapter 4 and later: the right column lists the chapter with its quiz row, opened on the course page', async () => {
@@ -315,14 +318,14 @@ describe('Lesson page: Step through fits the step on screen', () => {
 });
 
 describe('Course pages: no wrong numbers while progress loads', () => {
-  it('the course page and the Courses list show skeletons, never "0 of 60" and Start, until progress arrives', async () => {
+  it('the course page and the Courses list show skeletons, never "0 of 61" and Start, until progress arrives', async () => {
     progress.loading = true;
     progress.done = { 'sql-1-1': { at: 'x' } }; // whatever is there while loading must not show
     try {
       await show('/me/courses/sql', '[data-testid="cx-progress-loading"]');
       expect(q('cx-continue')).toBeNull();
       expect(q('cx-continue-loading')).toBeTruthy();
-      expect(host.textContent).not.toMatch(/\d+ of 60 done/);
+      expect(host.textContent).not.toMatch(/\d+ of 61 done/);
       expect(q('cx-ch-1-count').textContent).toMatch(/lessons$/);
       expect(q('cx-cert-needs')).toBeNull();
       expect(host.querySelector('[data-current]')).toBeNull();
@@ -333,7 +336,7 @@ describe('Course pages: no wrong numbers while progress loads', () => {
       await show('/me/courses/sql', '[data-testid="cx-continue"]');
       expect(q('cx-progress-loading')).toBeNull();
       expect(q('cx-continue').textContent).toMatch(/^Continue/);
-      expect(host.textContent).toMatch(/1 of 60 done/);
+      expect(host.textContent).toMatch(/1 of 61 done/);
     } finally {
       progress.loading = false;
     }

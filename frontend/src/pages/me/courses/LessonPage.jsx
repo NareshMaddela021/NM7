@@ -7,6 +7,10 @@
 // gets a tick; every step that is there opens at any time, and Back / Next: <step> sit under each step (Next always
 // goes on; after the last step, Next lesson). The lesson completes (5 points once) only when every step it has is done;
 // a lesson completed before the 6 steps stays complete. Each step is recorded for the account (app/lessons/steps.py).
+// PR L6-SQL: before Watch, two reading steps where the lesson has them: Intro, the lesson intro card ("What is X?" in
+// about a minute, Intros.jsx) above the step bar, open until Got it; Topic, the chapter's topic intro, on the chapter's
+// first lesson only. Both count for completion. A lesson that moved (8.3 is now All types of keys) shows a short note
+// when its address was opened straight away.
 // My notes (LessonNotes.jsx) sit under every step. The right column (LessonSide.jsx): Your progress, the
 // chapter's lessons and quiz row, Key points, inside the Lesson info panel (LessonInfoPanel.jsx: opens and closes; a
 // column from 1200 px, a slide-over below). With it closed the lesson uses the full width.
@@ -65,9 +69,11 @@ import { useApiPractice } from '../../../lib/lessons/web/tester';
 import { usePracticePrefs } from '../../../lib/practicePrefs';
 import { XL_PLAYER } from '../../../lib/excel/play';
 import { PAUSE_MS, afterPlay, canBack, canNext, chips, initPlayer, playerReducer, verdict, watchDone } from '../../../lib/lessons/player';
-import { STEPS, applicableSteps, firstStep, lessonComplete, nextStep, prevStep, stepBar, stepCount, stepsDone } from '../../../lib/lessons/steps';
+import { applicableSteps, barSteps, firstStep, lessonComplete, nextStep, prevStep, stepBar, stepCount, stepsDone } from '../../../lib/lessons/steps';
 import { loadExtras } from '../../../lib/lessons/extras';
-import { POINTS_PER_LESSON, chapterOf, coursePath, courseById, lessonPath, nextLesson, withOverrides } from '../../../lib/lessons';
+import { loadLessonIntros } from '../../../lib/lessons/extras/intros';
+import { MOVED_HERE } from '../../../lib/lessons/moved';
+import { POINTS_PER_LESSON, chapterOf, coursePath, courseById, lessonInfo, lessonPath, nextLesson, withOverrides } from '../../../lib/lessons';
 import { loadLesson } from '../../../lib/lessons/load';
 import { finishLesson, loadOverrides, useLessons } from '../../../lib/lessons/store';
 import { loadLessonState, saveStep } from '../../../lib/lessons/stepStore';
@@ -108,6 +114,9 @@ const Practise = lazy(lazyRetry(() => import('./Practise')));
 const CheatSheet = lazy(lazyRetry(() => import('./CheatSheet')));
 const LessonQuiz = lazy(lazyRetry(() => import('./LessonQuiz')));
 const Assignment = lazy(lazyRetry(() => import('./Assignment')));
+// PR L6-SQL: the lesson intro card and the topic intro (Intros.jsx), their own chunk, only for a lesson that has one
+const LessonIntroCard = lazy(lazyRetry(() => import('./Intros').then((m) => ({ default: m.LessonIntroCard }))));
+const TopicIntroPart = lazy(lazyRetry(() => import('./Intros').then((m) => ({ default: m.TopicIntroPart }))));
 const LessonNotes = lazy(lazyRetry(() => import('./LessonNotes')));
 // Full screen (PR FS): its own chunk, fetched once a lesson is on screen (so going full screen does not wait).
 const loadFullV2 = () => import('./LessonFullV2');
@@ -326,9 +335,10 @@ function Watch({ lesson, states, p, dispatch, t }) {
 /** A step chip's words: the step's own title, or its label when a step has no title. */
 export const chipTitle = (step) => String(step?.title || '').trim() || LABELS[step?.label] || '';
 
-const PART_NAME = Object.fromEntries(STEPS.map((k) => [k, `ls.${k}`]));
+const PART_NAME = { topic: 'ix.topic', intro: 'ix.intro', ...Object.fromEntries(['watch', 'understand', 'cheatsheet', 'quiz', 'practise', 'assignment'].map((k) => [k, `ls.${k}`])) };
 /** A step's line under its name: what it is, or why it is not there ("No video", "Coming soon"). */
-const partSub = (k, missing) => (missing === 'novideo' ? 'ls.novideo' : missing ? 'ls.soon' : `ls.sub.${k}`);
+const READ_SUB = { topic: 'ix.subTopic', intro: 'ix.subIntro' };
+const partSub = (k, missing) => (missing === 'novideo' ? 'ls.novideo' : missing ? 'ls.soon' : READ_SUB[k] || `ls.sub.${k}`);
 /** Practise's own line: what its Try it is in this course, and what its problems are. */
 const TRY_SUB = { dsa: 'dx.subTry', excel: 'xl.subTry', web: 'wx.subTry', apt: 'ax.subTry', git: 'gx.subTry' };
 const trySub = (lesson) => (lesson.scene === 'ai' ? `ai.subTry.${lesson.tryIt?.type}` : TRY_SUB[lesson.scene] || 'cx.subTry');
@@ -350,8 +360,10 @@ export default function LessonPage() {
     let on = true;
     setLesson(undefined);
     if (courseId === 'excel') loadExcelScene().catch(() => {}); // the sheet drawing loads alongside the lesson file
-    Promise.all([loadLesson(courseId, lessonId), loadOverrides(), loadExtras(courseId, lessonId)])
-      .then(async ([l, , x]) => { if (l) await loadPlayer(l.scene); return [l, x]; }) // the course's own player, before the lesson shows
+    // the extras: Cheat sheet, Quiz, Assignment, and (PR L6-SQL) the intro card and the chapter's topic intro
+    const intros = loadLessonIntros(courseId, lessonId).catch(() => ({}));
+    Promise.all([loadLesson(courseId, lessonId), loadOverrides(), loadExtras(courseId, lessonId), intros])
+      .then(async ([l, , x, ix]) => { if (l) await loadPlayer(l.scene); return [l, ix?.lessonIntro || ix?.topicIntro ? { ...(x || {}), ...ix } : x]; }) // the course's own player, before the lesson shows
       .then(([l, x]) => { if (on) { setExtras(x); setLesson(withOverrides(l)); } }, () => on && setLesson(null)); // K3: hidden or edited by Admin
     return () => { on = false; };
   }, [courseId, lessonId]);
@@ -364,8 +376,24 @@ export default function LessonPage() {
         <p className="mcard mcard-tight" role="alert">{t('cx.notHere')}</p>
       </div>
     );
-  } else body = <Lesson key={lesson.id} lesson={lesson} extras={extras} course={course} fsHost={{ ref: fsHostRef, fallback: fsFallback, setFallback: setFsFallback }} />;
+  } else body = <><MovedNote lessonId={lesson.id} course={course} t={t} /><Lesson key={lesson.id} lesson={lesson} extras={extras} course={course} fsHost={{ ref: fsHostRef, fallback: fsFallback, setFallback: setFsFallback }} /></>;
   return <div className="cx-fs-host" ref={fsHostRef} data-testid="cx-fs-host">{body}</div>; // display: contents until full screen
+}
+
+/** PR L6-SQL: a lesson that moved (8.3 Foreign keys is now 8.4, ...): an old link or bookmark opens the lesson now at
+ *  that address, so a short note says where the old one went. Shown only when the page was opened straight from an
+ *  address (not by moving inside nm7). */
+function MovedNote({ lessonId, course, t }) {
+  const moved = MOVED_HERE[lessonId];
+  const now = moved && lessonInfo(course.id, moved.now);
+  const [direct] = useState(() => typeof window !== 'undefined' && (window.history.state?.idx ?? 0) === 0);
+  if (!now || !direct) return null;
+  return (
+    <p className="mcard mcard-tight small ix-moved" role="note" data-testid="ix-moved">
+      <span>{t('ix.moved', { was: moved.was, n: `${now.chapter}.${now.n}` })}</span>
+      <Link to={lessonPath(course.id, moved.now)}>{t('ix.movedGo', { was: moved.was })}</Link>
+    </p>
+  );
 }
 
 /** Step 1 Watch: a lesson's own video (served by nm7), only when its data has one. */
@@ -447,6 +475,7 @@ function Lesson({ lesson, extras, course, fsHost }) {
   };
   const [part, setPart] = useState(() => startAt(done0));
   const bar = stepBar({ lesson, extras, part, done });
+  const steps = barSteps(lesson, extras); // the 6 steps, after Topic and Intro where the lesson has them (PR L6-SQL)
   const count = stepCount(applicable, done);
   const next = nextLesson(course.id, lesson.id);
   const ch = chapterOf(course, lesson.chapter);
@@ -507,6 +536,15 @@ function Lesson({ lesson, extras, course, fsHost }) {
   }, [p, lesson]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (part === 'cheatsheet' && bar.cheatsheet.open && !saved.steps.includes('cheatsheet')) record('cheatsheet'); }, [part]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (done0.practise && !saved.loading && !saved.steps.includes('practise')) record('practise'); }, [done0.practise, saved.loading]); // eslint-disable-line react-hooks/exhaustive-deps
+  // PR L6-SQL: the reading steps. Got it on the intro card, "I've read this" on the topic intro: kept in this browser at
+  // once (marks.js) and recorded for the account
+  const [introOpen, setIntroOpen] = useState(null); // null: the card decides (open until read)
+  const introRef = useRef(null);
+  const markRead = (k) => {
+    setMark(lesson.id, { [k]: true });
+    setLocal((l) => (l[k] ? l : { ...l, [k]: true }));
+    if (!saved.steps.includes(k)) record(k);
+  };
   const watchedVideo = () => { if (bar.watch.open && !saved.steps.includes('watch')) record('watch'); };
   // once the account's steps arrive: open on the first step not done, unless a step was already picked
   const picked = useRef(false);
@@ -518,6 +556,8 @@ function Lesson({ lesson, extras, course, fsHost }) {
     picked.current = true;
     if (part === 'watch' && k !== 'watch') watchedVideo();
     setPart(k);
+    // the intro card sits above the step bar: Intro opens it there and scrolls to it
+    if (k === 'intro' && !v2) { setIntroOpen(true); (introRef.current || head.current)?.scrollIntoView?.({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' }); return; }
     if (!v2) head.current?.scrollIntoView?.({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' });
   };
   const onSolved = useCallback((n) => {
@@ -585,6 +625,8 @@ function Lesson({ lesson, extras, course, fsHost }) {
   );
   const partBody = (k) => {
     if (!bar[k].open) return soonEl(k);
+    if (k === 'topic') return <Wait h={480}><TopicIntroPart intro={extras.topicIntro} course={course} lesson={lesson} t={t} onStart={() => { markRead('topic'); go(after || 'understand'); }} /></Wait>;
+    if (k === 'intro') return v2 ? introCard(true) : <p className="small muted" data-testid="ix-above">{t('ix.above')}</p>;
     if (k === 'watch') return <VideoPart lesson={lesson} t={t} onEnded={watchedVideo} />;
     if (k === 'cheatsheet') return <Wait h={320}><CheatSheet lesson={lesson} course={course} sheet={extras.cheatSheet} t={t} /></Wait>;
     if (k === 'quiz') return <Wait h={280}><LessonQuiz quiz={extras.quiz} t={t} best={saved.quiz?.best} onFinished={(answers) => record('quiz', { answers }, { once: false })} /></Wait>;
@@ -599,13 +641,20 @@ function Lesson({ lesson, extras, course, fsHost }) {
     }
     return null;
   };
+  const introCard = (inV2) => extras?.lessonIntro && (
+    <Wait h={inV2 ? 240 : 64}>
+      <LessonIntroCard intro={extras.lessonIntro} course={course.id} read={!!done.intro} t={t}
+        open={inV2 ? true : introOpen ?? !done.intro} onToggle={inV2 ? undefined : setIntroOpen}
+        onRead={() => { markRead('intro'); setIntroOpen(false); if (part === 'intro') go(after || 'understand'); }} />
+    </Wait>
+  );
   const notesEl = !saved.loading && <Wait h={0}><LessonNotes lessonId={lesson.id} note={saved.note} t={t} onSaved={(note) => setSaved((s) => ({ ...s, note }))} /></Wait>;
   const partName = (k) => t(PART_NAME[k]);
   if (v2) {
     return (
       <Suspense fallback={<div className="cx-fs2" aria-busy="true" />}>
         <LessonFullV2 t={t} lesson={lesson} course={course} states={states} p={p} dispatch={dispatch} uid={uid}
-          parts={STEPS} part={part} bar={bar} go={go} partName={partName} next={next} prevPart={prev} nextPart={after}
+          parts={steps} part={part} bar={bar} go={go} partName={partName} next={next} prevPart={prev} nextPart={after}
           focus={focus} setFocus={setFocus} full={screen.full} onExit={exitV2} useWatch={useWatchParts}
           watched={watchDone(p, lesson)} missingName={(k) => t(partSub(k, bar[k].missing))}
           partEl={part === 'understand' ? null : <>{partBody(part)}{finishEl}{notesEl}</>} />
@@ -646,9 +695,10 @@ function Lesson({ lesson, extras, course, fsHost }) {
         </div>
       </header>
       {lesson.scene !== 'apt' && lesson.scene !== 'ai' && lesson.scene !== 'git' && lesson.newWords?.length > 0 && <Wait h={0}><NewWords words={lesson.newWords} t={t} /></Wait>}
+      {extras?.lessonIntro && <div ref={introRef} className="ix-card-slot">{introCard(false)}</div>}
       <nav className="cx-topbar ls-bar" aria-label={t('cx.lessonSteps')} data-testid="ls-bar">
-        <ol style={{ '--parts': STEPS.length }}>
-          {STEPS.map((k, n) => (
+        <ol style={{ '--parts': steps.length }}>
+          {steps.map((k, n) => (
             <li key={k}>
               <button type="button" data-state={bar[k].state} data-done={bar[k].done || undefined} aria-current={bar[k].state === 'now' ? 'step' : undefined}
                 aria-disabled={!bar[k].open || undefined} title={bar[k].open ? undefined : t(bar[k].missing === 'novideo' ? 'ls.novideoWhy' : 'ls.soonWhy')}

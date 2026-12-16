@@ -1,5 +1,5 @@
-// nm7 Courses, PR L6-SQL: the words of the topic intro page and the lesson intro card (merged into COURSE_STRINGS by
-// strings.js). Telugu and Hindi are AI drafts that NEED NATIVE REVIEW and show only while Admin turns them on.
+// nm7 Courses, PR L6-SQL: the words of the topic intro page and the lesson intro card (merged into the lesson page's
+// words by stepStrings.js, so the course page does not carry them; its Topic intro row words are in strings.js). Telugu and Hindi are AI drafts that NEED NATIVE REVIEW and show only while Admin turns them on.
 export const INTRO_STRINGS = {
   en: {
     'ix.topic': 'Topic',
@@ -31,9 +31,7 @@ export const INTRO_STRINGS = {
     'ix.pdfFailed': "The PDF couldn't be made. Try again.",
     'ix.topicOf': 'Topic intro, chapter {n}',
     'ix.notHere': "This topic intro isn't here.",
-    'ix.topicRow': 'Topic intro',
-    'ix.topicRowSub': 'Read before lesson {n}',
-    'ix.readFirst': 'Read the Topic and Intro steps too: the lesson completes once every step is done.',
+    'ix.above': 'The intro card is just above the steps. Read it, then press Got it.',
     'ix.moved': 'Chapter 8 has a new lesson 8.3, All types of keys. Looking for {was}? It is now lesson {n}.',
     'ix.movedGo': 'Open {was}',
     'ix.picture': 'Picture: tables, the matching rows and the result',
@@ -68,9 +66,7 @@ export const INTRO_STRINGS = {
     'ix.pdfFailed': 'PDF తయారు కాలేదు. మళ్లీ ప్రయత్నించండి.',
     'ix.topicOf': 'టాపిక్ పరిచయం, అధ్యాయం {n}',
     'ix.notHere': 'ఈ టాపిక్ పరిచయం ఇక్కడ లేదు.',
-    'ix.topicRow': 'టాపిక్ పరిచయం',
-    'ix.topicRowSub': 'పాఠం {n} ముందు చదవండి',
-    'ix.readFirst': 'టాపిక్ మరియు పరిచయం దశలు కూడా చదవండి: ప్రతి దశ అయ్యాకే పాఠం పూర్తవుతుంది.',
+    'ix.above': 'పరిచయ కార్డు దశల పైనే ఉంది. దాన్ని చదివి, అర్థమైంది నొక్కండి.',
     'ix.moved': 'అధ్యాయం 8 లో కొత్త పాఠం 8.3, అన్ని రకాల కీలు. {was} కోసం చూస్తున్నారా? అది ఇప్పుడు పాఠం {n}.',
     'ix.movedGo': '{was} తెరవండి',
     'ix.picture': 'చిత్రం: పట్టికలు, సరిపోయే వరుసలు మరియు ఫలితం',
@@ -105,9 +101,7 @@ export const INTRO_STRINGS = {
     'ix.pdfFailed': 'PDF नहीं बन सका। फिर से कोशिश करें।',
     'ix.topicOf': 'टॉपिक परिचय, अध्याय {n}',
     'ix.notHere': 'यह टॉपिक परिचय यहां नहीं है।',
-    'ix.topicRow': 'टॉपिक परिचय',
-    'ix.topicRowSub': 'पाठ {n} से पहले पढ़ें',
-    'ix.readFirst': 'टॉपिक और परिचय के कदम भी पढ़ें: हर कदम पूरा होने पर ही पाठ पूरा होता है।',
+    'ix.above': 'परिचय कार्ड कदमों के ठीक ऊपर है। उसे पढ़ें, फिर समझ गया दबाएं।',
     'ix.moved': 'अध्याय 8 में नया पाठ 8.3, सभी तरह की कीज़। {was} ढूंढ रहे हैं? वह अब पाठ {n} है।',
     'ix.movedGo': '{was} खोलें',
     'ix.picture': 'चित्र: टेबल, मिलती पंक्तियां और नतीजा',

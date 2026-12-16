@@ -10,6 +10,7 @@ import { courseById } from '../index';
 import { MAX_CARD_WORDS, validateLessonIntro, validatePicture, validateTopicIntro } from './introValidate';
 import { cardWords, chapterOpenedBy, hasIntroFile, loadIntro, loadLessonIntros } from './intros';
 import { pictureState } from './picture';
+import { TOPIC_COURSES } from './topicCourses';
 import { extrasParts } from './index';
 
 const require = createRequire(import.meta.url);
@@ -53,6 +54,11 @@ describe('SQL is complete', () => {
   it('every SQL lesson has an intro card (61)', () => {
     expect(SQL_COURSE.lessons).toHaveLength(61);
     for (const l of SQL_COURSE.lessons) expect(hasIntroFile('sql', l.id), l.id).toBe(true);
+  });
+  it('the course page lists Topic intro rows exactly for the courses whose every chapter has one', () => {
+    const full = [...new Set(FILES.filter((f) => f.topic).map((f) => f.course))]
+      .filter((id) => courseById(id).chapters.every((ch) => hasIntroFile(id, ch.id)));
+    expect([...TOPIC_COURSES].sort()).toEqual(full.sort());
   });
   it('every intro file belongs to a chapter or a planned lesson', () => {
     for (const f of FILES) {

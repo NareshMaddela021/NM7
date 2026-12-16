@@ -3,15 +3,16 @@
 // (course.json chapter.quiz opens the quiz dialog, Quiz.jsx; the certificate row shows what is left, or the earned
 // certificate with Share: a course share card through ShareCardSheet, kind "course"). Lessons not in the app yet say
 // Coming soon. DSA, visually suggests Programming basics first to a student with no coding solves yet (a note with a
-// link, never a lock: the course opens anyway).
+// link, never a lock: the course opens anyway). A chapter with a topic intro (PR L6-SQL) lists it first.
 // Until my progress arrives (lib/lessons/store useLessons loading) the bar, Continue, the chapter counts and the
 // certificate row show as skeletons: never "0 of 60" and Start before the real "1 of 60" and Continue.
 import { Suspense, lazy, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
-import { IcArrowLeft, IcArrowRight, IcCap, IcCheckCircle, IcLock, IcPlay, IcShare, IcStar } from '../../../components/icons';
+import { IcArrowLeft, IcArrowRight, IcBook, IcCap, IcCheckCircle, IcLock, IcPlay, IcShare, IcStar } from '../../../components/icons';
 import { courseById, currentLesson, lessonPath, progressOf } from '../../../lib/lessons';
 import { useLessons } from '../../../lib/lessons/store';
+import { TOPIC_COURSES } from '../../../lib/lessons/extras/topicCourses';
 import { useCoding } from '../../../lib/codingStore';
 import { useCourseT } from '../../../lib/lessons/strings';
 import { POINTS_PER_QUIZ, certDate, hasQuiz, quizProgress } from '../../../lib/lessons/quiz';
@@ -68,6 +69,7 @@ export default function CoursePage() {
                 <span className="cx-ch-t"><strong>{ch.title}</strong><span className="xs muted" data-testid={`cx-ch-${ch.n}-count`}>{loading ? t('cx.lessons', { n: p.total }) : `${p.done} of ${p.total}`}</span></span>
               </summary>
               <ol className="cx-lessons">
+                {TOPIC_COURSES.has(course.id) && ch.lessons[0] && <TopicRow course={course} ch={ch} read={!!done[ch.lessons[0].id]} t={t} />}
                 {ch.lessons.map((l) => {
                   const isDone = !!done[l.id];
                   const isCur = !loading && l.id === cur?.id;
@@ -111,6 +113,20 @@ export default function CoursePage() {
       )}
       {share && <Suspense fallback={null}><ShareCardSheet what={{ kind: 'course', item: course.id }} onClose={() => setShare(false)} /></Suspense>}
     </div>
+  );
+}
+
+/** PR L6-SQL: the chapter's topic intro, first in the chapter (read before its first lesson; it is a step of that
+ *  lesson). Ticked once that lesson is complete (the lesson page shows the Topic step itself ticked once read). */
+function TopicRow({ course, ch, read, t }) {
+  return (
+    <li data-done={read || undefined}>
+      <Link className="cx-lesson" to={`/me/courses/${course.id}/topic/${ch.id}`} data-testid={`cx-topic-${ch.n}`}>
+        <span className="cx-tick">{read ? <IcCheckCircle size={20} label="Done" /> : <IcBook size={16} />}</span>
+        <span className="cx-l-t">{t('ix.topicRow')}</span>
+        <span className="xs muted">{t('ix.topicRowSub', { n: `${ch.n}.${ch.lessons[0].n}` })}</span>
+      </Link>
+    </li>
   );
 }
 

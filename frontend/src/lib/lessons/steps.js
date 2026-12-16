@@ -44,8 +44,8 @@ export const applicableSteps = (lesson, extras) => ALL_STEPS.filter((k) => !step
 export function stepsDone({ lesson, p, saved = [], marks = {}, tried = false, solvedHere = 0, local = {} }) {
   const has = (k) => saved.includes(k) || !!local[k];
   return {
-    topic: has('topic'),
-    intro: has('intro'),
+    topic: has('topic') || !!marks.topic,
+    intro: has('intro') || !!marks.intro,
     watch: has('watch'),
     understand: has('understand') || !!marks.watched || (!!p && watchDone(p, lesson)),
     cheatsheet: has('cheatsheet'),
@@ -84,9 +84,11 @@ export function prevStep(k, lesson, extras) {
   return [...list].reverse().find((s) => ALL_STEPS.indexOf(s) < i) || null;
 }
 
-/** Where a lesson opens: the first applicable step not done (Understand when all are done or nothing is known). */
+/** Where a lesson opens: the first applicable step not done (Understand when all are done or nothing is known). The
+ *  reading steps are not where it opens: the intro card shows above the step bar, open until it is read, and the topic
+ *  intro opens from the course page before the chapter's first lesson (PR L6-SQL). */
 export function firstStep(lesson, extras, done) {
-  const list = applicableSteps(lesson, extras);
+  const list = applicableSteps(lesson, extras).filter((k) => !INTRO_STEPS.includes(k));
   return list.find((k) => !done[k]) || 'understand';
 }
 

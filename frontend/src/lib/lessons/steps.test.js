@@ -131,9 +131,9 @@ describe('PR L6-SQL: the Topic and Intro reading steps', () => {
     expect(lessonComplete(app, {}, true)).toBe(true); // grandfathered
     expect(stepCount(app, done)).toEqual({ done: 3, total: 4 });
   });
-  it('the lesson opens on the first one not done, and Next goes on from it', () => {
-    expect(firstStep(LESSON, FIRST, {})).toBe('topic');
-    expect(firstStep(LESSON, FIRST, { topic: true })).toBe('intro');
+  it('the lesson opens on the first of the 6 steps not done (the card shows above the bar), and Next goes on', () => {
+    expect(firstStep(LESSON, FIRST, {})).toBe('understand');
+    expect(firstStep(LESSON, FIRST, { understand: true })).toBe('practise');
     expect(nextStep('topic', LESSON, FIRST)).toBe('intro');
     expect(nextStep('intro', LESSON, FIRST)).toBe('understand');
     expect(prevStep('understand', LESSON, FIRST)).toBe('intro');

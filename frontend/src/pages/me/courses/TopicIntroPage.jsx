@@ -11,13 +11,13 @@ import { loadIntro } from '../../../lib/lessons/extras/intros';
 import { saveStep } from '../../../lib/lessons/stepStore';
 import { setMark } from '../../../lib/lessons/marks';
 import { hasQuiz } from '../../../lib/lessons/quiz';
-import { useCourseT } from '../../../lib/lessons/strings';
+import { useStepT } from '../../../lib/lessons/stepStrings';
 import { TopicIntroBody, useTopicPdf } from './Intros';
 import '../../../styles/courses.css';
 
 export default function TopicIntroPage() {
   const { course: courseId, chapter: chapterId } = useParams();
-  const t = useCourseT();
+  const t = useStepT();
   const navigate = useNavigate();
   const course = courseById(courseId);
   const chapter = course?.chapters.find((c) => c.id === chapterId) || null;
@@ -57,7 +57,7 @@ export default function TopicIntroPage() {
         <span className="small muted">{t('ix.topicOf', { n: chapter.n })}</span>
         <h1 className="display me-h1 cx-h1">{intro.name}</h1>
       </header>
-      <TopicIntroBody intro={intro} course={course} chapter={chapter} onStart={start} onPdf={download} pdf={pdf} quiz={hasQuiz(course.id, chapter.quiz)} t={t} />
+      <TopicIntroBody intro={intro} chapter={chapter} onStart={start} onPdf={download} pdf={pdf} quiz={hasQuiz(course.id, chapter.quiz)} t={t} />
     </div>
   );
 }

@@ -75,7 +75,7 @@ describe('Continue your course (Home)', () => {
   it('only once a lesson is done, with the next live lesson', () => {
     expect(draw(<ContinueCourseView done={{}} />).innerHTML).toBe('');
     const host = draw(<ContinueCourseView done={{ 'sql-1-1': 1 }} />);
-    expect($(host, 'home-course').textContent).toContain('SQL, step by step: 1 of 60 lessons done.');
+    expect($(host, 'home-course').textContent).toContain('SQL, step by step: 1 of 61 lessons done.');
     const to = $(host, 'home-course-go').getAttribute('href');
     expect(lessonInfo('sql', to.split('/').pop()).live).toBe(true);
   });
@@ -290,7 +290,7 @@ describe('Home course card: a skeleton until progress arrives', () => {
   it('then some done: Continue your course with the real count, no skeleton', () => {
     const host = draw(<HomeCourse loading={false} done={{ 'sql-1-1': 1, 'sql-1-2': 1 }} />);
     expect($(host, 'home-course-loading')).toBeNull();
-    expect($(host, 'home-course').textContent).toContain('2 of 60 lessons done');
+    expect($(host, 'home-course').textContent).toContain('2 of 61 lessons done');
     expect($(host, 'home-course-start')).toBeNull();
   });
   it('then all live lessons done: nothing at all', () => {

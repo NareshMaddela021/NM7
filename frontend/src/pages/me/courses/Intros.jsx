@@ -13,6 +13,7 @@ import { Link } from 'react-router-dom';
 import { IcArrowRight, IcBook, IcCheck, IcCheckCircle, IcChevronDown, IcDownload, IcStar } from '../../../components/icons';
 import { lessonInfo, lessonPath } from '../../../lib/lessons';
 import { pictureState } from '../../../lib/lessons/extras/picture';
+import { hasQuiz } from '../../../lib/lessons/quiz';
 import Scene from './Scene';
 import '../../../styles/course-intros.css';
 
@@ -94,7 +95,7 @@ export function LessonIntroCard({ intro, course, read, onRead, open: openIn, onT
 
 /** The topic intro. `chapter`: the course.json chapter (built: lessons with n, live, title); `onStart`: the button
  *  "I've read this, start lesson N.1" (records the Topic step, then opens the lesson); `onPdf`: Download as PDF. */
-export function TopicIntroBody({ intro, course, chapter, onStart, onPdf, pdf = 'idle', quiz = true, t }) {
+export function TopicIntroBody({ intro, chapter, onStart, onPdf, pdf = 'idle', quiz = true, t }) {
   const first = chapter.lessons[0];
   const n = `${chapter.n}.${first?.n || 1}`;
   return (
@@ -163,4 +164,20 @@ export function useTopicPdf(intro, course, chapter) {
     }
   };
   return [pdf, download];
+}
+
+/** The Topic step inside a chapter's first lesson: the same topic intro, its button records the step and goes on. */
+export function TopicIntroPart({ intro, course, lesson, onStart, t }) {
+  const chapter = course.chapters.find((c) => c.n === lesson.chapter) || null;
+  const [pdf, download] = useTopicPdf(intro, course, chapter);
+  if (!chapter) return null;
+  return (
+    <section className="stack g12" aria-labelledby="ix-topic-h" data-testid="ix-topic-part">
+      <header className="stack g4">
+        <span className="small muted">{t('ix.topicOf', { n: chapter.n })}</span>
+        <h2 className="mcard-title ix-h" id="ix-topic-h">{intro.name}</h2>
+      </header>
+      <TopicIntroBody intro={intro} chapter={chapter} onStart={onStart} onPdf={download} pdf={pdf} quiz={hasQuiz(course.id, chapter.quiz)} t={t} />
+    </section>
+  );
 }
