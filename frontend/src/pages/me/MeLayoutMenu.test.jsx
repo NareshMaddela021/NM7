@@ -123,7 +123,7 @@ describe('the /me menu with Admin’s names, sections and items', () => {
     expect(host.querySelector('[role="group"][aria-label="Learning"]').textContent).not.toContain('Contests'); // a Practice card now
     expect(labels).not.toContain('Code playground'); // still hidden by them
     expect(side().textContent).toContain('Mock tests'); // Admin's new item, in its own section
-    expect([...host.querySelectorAll('.me-tabs [data-tab]')].map((t) => t.textContent)).toEqual(['Home', 'Jobs']);
+    expect([...host.querySelectorAll('.me-tabs [data-tab]')].map((t) => t.textContent)).toEqual(['Home', 'Applications']); // PR D1: My applications; Jobs is the job search
   });
 });
 

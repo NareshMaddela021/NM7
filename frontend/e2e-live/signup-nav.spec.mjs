@@ -119,30 +119,30 @@ for (const [label, opts] of SIZES) {
         if (label === 'desktop') {
           // desktop: no bottom bar, the side menu is unchanged
           await expect(tabs).toBeHidden();
-          await expect(side.getByRole('link', { name: 'My orders' })).toBeVisible();
+          await expect(side.getByRole('link', { name: 'Payments & orders' })).toBeVisible();
           await expect(side.getByRole('link', { name: 'Auto Apply', exact: true })).toBeVisible(); // not Auto Apply results
           return;
         }
-        await expect(tabs.getByRole('link')).toHaveText([/Home$/, /Auto Apply$/, /Resumes$/, /Jobs$/]);
+        await expect(tabs.getByRole('link')).toHaveText([/Home$/, /Auto Apply$/, /Resumes$/, /Applications$/]);
         await expect(tabs.getByRole('link', { name: 'Auto Apply' })).toHaveAttribute('href', '/me/auto-apply/v2');
         await noSideScroll(page);
         await tabs.getByRole('button', { name: 'More' }).click();
         let more = page.getByRole('dialog', { name: 'More' });
-        await expect(more.getByRole('link', { name: 'My orders' })).toBeVisible();
+        await expect(more.getByRole('link', { name: 'Payments & orders' })).toBeVisible();
         await expect(more.getByRole('link', { name: 'Auto Apply', exact: true })).toHaveCount(0); // Auto Apply results is another link
-        await more.getByRole('link', { name: 'My orders' }).click();
+        await more.getByRole('link', { name: 'Payments & orders' }).click();
         await expect(page).toHaveURL(/\/me\/orders$/);
         await tabs.getByRole('link', { name: 'Auto Apply' }).click();
         await expect(page).toHaveURL(/\/me\/auto-apply\/v2$/);
 
-        // Admin turns Auto Apply off: the bar is as before, and My orders is not in More twice
+        // Admin turns Auto Apply off: the bar is as before, and Payments & orders is not in More twice
         seed('site-autoapply', 'off');
         await page.goto('/me/resumes');
-        await expect(tabs.getByRole('link')).toHaveText([/Home$/, /Orders$/, /Resumes$/, /Jobs$/]);
+        await expect(tabs.getByRole('link')).toHaveText([/Home$/, /Orders$/, /Resumes$/, /Applications$/]);
         await tabs.getByRole('button', { name: 'More' }).click();
         more = page.getByRole('dialog', { name: 'More' });
         await expect(more.getByRole('link', { name: 'Auto Apply', exact: true })).toBeVisible();
-        await expect(more.getByRole('link', { name: 'My orders' })).toHaveCount(0);
+        await expect(more.getByRole('link', { name: 'Payments & orders' })).toHaveCount(0);
       } finally {
         seed('site-autoapply', 'on');
       }

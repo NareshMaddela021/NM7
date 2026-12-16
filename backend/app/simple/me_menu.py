@@ -49,6 +49,13 @@ KEYS = frozenset(
         "settings", "help", "matches", "savedjobs", "autoresults", "alerts",
     }
 )  # fmt: skip
+# the keys that left the menu in PR D1 (frontend lib/meMenu.js D1_GONE): never "moved" in the audit
+D1_GONE = frozenset(
+    {
+        "matches", "savedjobs", "autoresults", "payments", "upgrade", "certificates", "contests", "promptchallenges",
+        "programs", "skills", "launch", "guidance", "offercheck", "feedback",
+    }
+)  # fmt: skip
 GROUPS = frozenset({"Overview", "Manual apply", "Jobs automation", "Resume tools", "Learning", "More"})
 # PR J split the Jobs section into Manual apply and Jobs automation. A menu saved before the split still names "Jobs";
 # it stays valid (an older open tab may still save it) and the browser lays it over the two new sections
@@ -574,7 +581,7 @@ def menu_changes(
         set(_by(n, "items", "key")) - set(_by(o, "items", "key")),
         set(_by(o, "items", "key")) - set(_by(n, "items", "key")),
     )
-    for k in sorted(set(so) & set(sn) - added - removed):
+    for k in sorted(set(so) & set(sn) - added - removed - D1_GONE):
         if so[k] != sn[k]:  # "Move to section": the section's id (an added section's s_xxxx id)
             add("move_item", k, so[k], sn[k])
     return out

@@ -10,6 +10,7 @@ import pytest
 from pydantic import ValidationError
 
 from app.simple.me_menu import (
+    D1_GONE,
     ITEM_NAME,
     KEYS,
     LEGACY_TARGETS,
@@ -291,3 +292,10 @@ def test_d1_old_shortcuts_to_moved_pages_are_kept_and_moved():
     assert target_issue("/me/certificates", False) == ""
     assert ok(items=[{**ITEM, "to": "/me/payments"}]).items[0].to == "/me/orders?tab=payments"
     assert ok(items=[{**ITEM, "to": "/me/practice/mock"}]).items[0].to == "/me/prep#mock-tests"
+
+
+def test_d1_gone_keys_match_the_frontend():
+    src = (FRONT / "lib" / "meMenu.js").read_text(encoding="utf-8")
+    line = src[src.index("export const D1_GONE = [") : src.index("];", src.index("export const D1_GONE = ["))]
+    assert set(re.findall(r"'([a-z]+)'", line)) == D1_GONE
+    assert D1_GONE <= KEYS
