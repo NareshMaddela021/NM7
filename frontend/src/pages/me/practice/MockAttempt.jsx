@@ -292,7 +292,7 @@ export default function MockAttempt({ codingProps }) {
   if (!view) {
     return (
       <div className="stack g16">
-        <Link className="px-back" to="/me/practice/mock"><IcArrowLeft size={16} />Mock company tests</Link>
+        <Link className="px-back" to="/me/prep#mock-tests"><IcArrowLeft size={16} />Company prep</Link>
         {err ? <p className="px-note bad" role="alert">{err}</p> : <p className="muted" role="status">Loading your test...</p>}
       </div>
     );

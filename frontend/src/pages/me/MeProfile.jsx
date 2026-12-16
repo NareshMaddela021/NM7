@@ -17,6 +17,12 @@ import LineEntries from '../builder/LineEntries';
 import { moveItem, removeItem, toggleItem } from '../builder/entries';
 import { HOBBY_IDEAS, STRENGTH_IDEAS } from '../builder/schema';
 import { MeHead } from './MeLayout';
+import { LIVE, useAuth } from '../../lib/auth';
+import ResumeCard from '../start/ResumeCard'; // PR D1: "Pick up where you left off" (was on Home)
+import LinkedInCard from './LinkedInCard'; // PR D1: was on Home
+
+const Understood = lazy(() => import('../start/Understood')); // PR D1: "What Nm7 understood", until closed (was on Home)
+const SetupChecklist = lazy(() => import('./SetupChecklist')); // PR D1: the profile setup checklist (was on Home)
 import Nm7Id from '../../components/Nm7Id';
 import ProfilePhoto from './ProfilePhoto';
 import AlwaysAsk from './AlwaysAsk'; // Auto Apply v2 A: the "Always ask me" answers (kept apart from the Job Profile data)
@@ -180,6 +186,7 @@ export function FillFaster({ onAdded }) {
 const HASH_IDS = Object.fromEntries(SECTIONS.map(([id]) => [id, `pf-${id}`]));
 
 export default function MeProfile() {
+  const { user } = useAuth();
   const pr = useJobProfile();
   const lv = useMyLevel(); // Vetting V1: the level chip next to the completeness
   const toast = useToast();
@@ -210,6 +217,9 @@ export default function MeProfile() {
     <>
       <MeHead title="Job Profile" sub="Your master career record. Start any resume from it, or fill a section of a resume with one click." right={<span className="xs muted" aria-live="polite">{pr.saving ? 'Saving…' : 'All changes saved'}</span>} />
       <Nm7Id compact />
+      {LIVE && user && <ResumeCard user={user} role={user.activeRole === 'student' ? 'student' : 'jobseeker'} />}
+      {LIVE && <Suspense fallback={null}><Understood /></Suspense>}
+      {LIVE && <Suspense fallback={null}><SetupChecklist /></Suspense>}
       <section className="mcard pf-hero" aria-label="Profile completeness">
         <ScoreRing value={pct} label="Profile complete" sub="%" size={120} good={80} fair={40} />
         <div className="mstack" style={{ gap: 8, flex: '1 1 260px' }}>
@@ -225,6 +235,7 @@ export default function MeProfile() {
         </div>
       </section>
       <ProfileCollege />
+      <div className="row g16" style={{ alignItems: 'stretch' }}><LinkedInCard /></div>
       <div className="pf-layout">
       <nav aria-label="Profile sections" className="pf-nav">
         <span className="mkicker pf-nav-h">Sections</span>

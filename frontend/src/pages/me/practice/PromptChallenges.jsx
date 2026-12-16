@@ -1,11 +1,14 @@
 // nm7 Practice, Prompt challenges: the roles (/me/practice/prompt-challenges: 15 job roles, the live ones with my
 // progress, the others Coming later) and one role's challenges (/me/practice/prompt-challenges/:role: Easy 20,
 // Medium 20, Hard 10, each with my best score). The challenge page is PromptChallenge.jsx. Free: no AI is called.
+// PR D1: the roles are the Real-work challenges tab of Practice > Prompts (/me/practice/prompts?tab=challenges, the
+// old address opens it); a role's page and its challenges keep their addresses.
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
 import { IcArrowLeft, IcArrowRight, IcCheckCircle, IcEdit } from '../../../components/icons';
-import { BASE, LEVELS, LEVEL_NAME, LIVE_ROLES, POINTS, ROLES, challengePath, loadRole, roleById, roleProgress, rolePath, useResults, useRole } from '../../../lib/promptChallenges';
+import { LEVELS, LEVEL_NAME, LIVE_ROLES, POINTS, ROLES, challengePath, loadRole, roleById, roleProgress, rolePath, useResults, useRole } from '../../../lib/promptChallenges';
+import { PROMPT_CHALLENGES_PATH } from '../../../lib/promptChallenges/links';
 import '../../../styles/prompt-challenges.css';
 
 const CHIP = { easy: 'mchip-ok', medium: 'mchip-warn', hard: 'mchip-bad' };
@@ -23,12 +26,20 @@ function useLiveFiles() {
 }
 
 export default function PromptChallenges() {
-  const files = useLiveFiles();
-  const { results } = useResults();
   return (
     <div className="stack g20" data-testid="pc-home">
       <MeHead title="Prompt challenges" sub={SUB} />
-      <section className="stack g12" aria-labelledby="pc-roles-h">
+      <ChallengeRoles />
+    </div>
+  );
+}
+
+/** The roles to pick from, with my progress (the Real-work challenges tab of Prompts). */
+export function ChallengeRoles() {
+  const files = useLiveFiles();
+  const { results } = useResults();
+  return (
+      <section className="stack g12" aria-labelledby="pc-roles-h" data-testid="pc-roles">
         <h2 className="mcard-title" id="pc-roles-h">Pick a role</h2>
         <ul className="pc-roles">
           {ROLES.map((r) => {
@@ -55,7 +66,6 @@ export default function PromptChallenges() {
           })}
         </ul>
       </section>
-    </div>
   );
 }
 
@@ -66,7 +76,7 @@ export function PromptRole() {
   const { file, error } = useRole(role);
   const { results } = useResults();
   const level = LEVELS.includes(params.get('level')) ? params.get('level') : 'all';
-  const back = <Link className="px-back" to={BASE} data-testid="pc-back"><IcArrowLeft size={16} />All roles</Link>;
+  const back = <Link className="px-back" to={PROMPT_CHALLENGES_PATH} data-testid="pc-back"><IcArrowLeft size={16} />All roles</Link>;
   if (file === undefined && !error) return <div className="stack g12">{back}<p className="muted" role="status">Loading the challenges...</p></div>;
   if (!file) {
     return (

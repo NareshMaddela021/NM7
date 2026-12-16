@@ -133,7 +133,7 @@ describe('the challenge data', () => {
 
 describe('links', () => {
   it('the AI basics "Prompting well" chapter links to Prompt challenges, other lessons do not', () => {
-    expect(practiseLink({ id: 'ai-3-2', course: 'ai', chapter: 3 })).toMatchObject({ to: '/me/practice/prompt-challenges' });
+    expect(practiseLink({ id: 'ai-3-2', course: 'ai', chapter: 3 })).toMatchObject({ to: '/me/practice/prompts?tab=challenges' });
     expect(practiseLink({ id: 'ai-3-5', course: 'ai' })).not.toBeNull();
     expect(practiseLink({ id: 'ai-2-1', course: 'ai', chapter: 2 })).toBeNull();
     expect(practiseLink({ id: 'sql-3-3', course: 'sql', chapter: 3 })).toBeNull();
