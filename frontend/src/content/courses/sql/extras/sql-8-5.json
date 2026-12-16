@@ -2,116 +2,144 @@
   "lesson": "sql-8-5",
   "cheatSheet": {
     "keyPoints": [
-      "BEGIN ... COMMIT makes several changes one unit: all of them happen or none do.",
-      "Until COMMIT, other connections still see the old values.",
-      "ROLLBACK, or a crash before COMMIT, undoes everything since BEGIN.",
-      "Without BEGIN, each statement is final on its own."
+      "An upsert inserts a row, or updates it when the key already exists, in one statement.",
+      "In SQLite and PostgreSQL: INSERT ... ON CONFLICT (key) DO UPDATE SET col = excluded.col.",
+      "excluded.col is the value you tried to insert.",
+      "INSERT OR REPLACE deletes and re-inserts the row, so its other old values are lost."
     ],
     "syntax": [
       {
-        "code": "BEGIN;\nUPDATE accounts SET balance = balance - 300 WHERE id = 2;\nUPDATE accounts SET balance = balance + 300 WHERE id = 1;\nCOMMIT;",
-        "note": "A transfer as one unit."
+        "code": "INSERT INTO stock (sku, qty)\nVALUES ('INK', 5)\nON CONFLICT (sku) DO UPDATE\nSET qty = qty + excluded.qty;",
+        "note": "Add to the stock, or make a new row."
       },
       {
-        "code": "ROLLBACK;",
-        "note": "Undo everything since BEGIN."
+        "code": "ON CONFLICT (sku) DO NOTHING",
+        "note": "Keep the old row as it is."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Doing a transfer as two separate statements.",
-        "fix": "A crash between them loses money. Wrap both in BEGIN ... COMMIT."
+        "mistake": "Using INSERT OR REPLACE to add to a count.",
+        "fix": "REPLACE throws the old value away. Use ON CONFLICT DO UPDATE."
       },
       {
-        "mistake": "Forgetting COMMIT.",
-        "fix": "Nothing is final until COMMIT. If the connection ends first, the changes are rolled back."
+        "mistake": "SET qty = excluded.qty when you want to add.",
+        "fix": "That overwrites. Write qty = qty + excluded.qty."
       }
     ]
   },
   "quiz": [
     {
-      "q": "What does a transaction promise?",
+      "q": "What is an upsert?",
       "options": [
-        "Each change is saved at once",
-        "The changes run faster",
-        "Nobody else can ever read the table",
-        "All of its changes happen, or none do"
-      ],
-      "answer": 3,
-      "explain": "That is what makes a transfer safe: never half done."
-    },
-    {
-      "q": "The app crashes after the first UPDATE, before COMMIT. What happens?",
-      "options": [
-        "The first change stays, and only the second is lost",
-        "Both changes are saved",
-        "The database rolls the change back",
-        "The table is deleted"
-      ],
-      "answer": 2,
-      "explain": "A transaction that never reached COMMIT is undone."
-    },
-    {
-      "q": "What does ROLLBACK do?",
-      "options": [
-        "Undoes only the last statement",
-        "Undoes every change since BEGIN",
-        "Saves the changes",
-        "Starts a new table"
-      ],
-      "answer": 1,
-      "explain": "ROLLBACK throws away the whole unit of work."
-    },
-    {
-      "q": "Without BEGIN, each UPDATE is...",
-      "options": [
-        "final on its own as soon as it runs",
-        "held until a COMMIT is written somewhere later",
-        "undone at the end",
-        "not allowed"
+        "Insert a row, or update it if the key is already there, in one statement",
+        "Update every row",
+        "Insert two copies of a row",
+        "Delete a row and then select what is left"
       ],
       "answer": 0,
-      "explain": "Each statement is its own small transaction."
+      "explain": "One statement handles both cases: new key or existing key."
     },
     {
-      "q": "Asha has 2000 and Ravi 500. She sends him 500 in a transaction. After COMMIT, what is their total?",
+      "q": "In ON CONFLICT (sku) DO UPDATE SET qty = qty + excluded.qty, what is excluded.qty?",
       "options": [
-        "2000",
-        "2500",
-        "3000"
+        "The qty already in the table",
+        "The qty of a deleted row",
+        "Always 0",
+        "The qty you tried to insert"
       ],
-      "answer": 1,
-      "explain": "Money moves; none is made or lost. The total stays 2500."
+      "answer": 3,
+      "explain": "excluded is the row the INSERT wanted to add; qty alone is the row already there."
+    },
+    {
+      "q": "INK has 4. INSERT INTO stock VALUES ('INK', 3) ON CONFLICT (sku) DO UPDATE SET qty = qty + excluded.qty. What is INK now?",
+      "options": [
+        "3",
+        "4",
+        "7"
+      ],
+      "answer": 2,
+      "explain": "The key exists, so the old 4 gets 3 added: 7."
+    },
+    {
+      "q": "INK has 4. INSERT OR REPLACE INTO stock VALUES ('INK', 3). What is INK now?",
+      "options": [
+        "3",
+        "4",
+        "7"
+      ],
+      "answer": 0,
+      "explain": "REPLACE deletes the old row and inserts the new one, so the 4 is lost."
+    },
+    {
+      "q": "Why can INSERT OR REPLACE lose data?",
+      "options": [
+        "It deletes the old row and inserts a new one, so the other old values are gone",
+        "It replaces every row of the table with the new one",
+        "It never saves anything",
+        "It changes the key"
+      ],
+      "answer": 0,
+      "explain": "Any column you did not give gets NULL or its default, not the old value."
     }
   ],
   "assignment": {
     "engine": "sql",
-    "prompt": "Ravi pays Asha back 200, and the bank charges Ravi a fee of 10 for it. Make all the changes in one transaction: Ravi loses 210 in all, Asha gains 200. Then show SELECT * FROM accounts. The starter forgets the fee and never commits.",
-    "starter": "BEGIN;\nUPDATE accounts SET balance = balance - 200 WHERE id = 2;\nUPDATE accounts SET balance = balance + 200 WHERE id = 1;\nSELECT * FROM accounts;",
-    "solution": "BEGIN;\nUPDATE accounts SET balance = balance - 200 WHERE id = 2;\nUPDATE accounts SET balance = balance + 200 WHERE id = 1;\nUPDATE accounts SET balance = balance - 10 WHERE id = 2;\nCOMMIT;\nSELECT * FROM accounts;",
+    "prompt": "Two deliveries arrive: 6 PEN (already in stock) and 5 TAPE (new). In one INSERT with ON CONFLICT, add both: PEN goes from 10 to 16 and TAPE gets a new row with 5. Then show SELECT * FROM stock ORDER BY sku. The starter replaces PEN's count.",
+    "starter": "INSERT OR REPLACE INTO stock (sku, qty)\nVALUES ('PEN', 6), ('TAPE', 5);\nSELECT * FROM stock ORDER BY sku;",
+    "solution": "INSERT INTO stock (sku, qty)\nVALUES ('PEN', 6), ('TAPE', 5)\nON CONFLICT (sku) DO UPDATE SET qty = qty + excluded.qty;\nSELECT * FROM stock ORDER BY sku;",
     "checks": [
       {
-        "label": "Ends with SELECT * FROM accounts",
+        "label": "Ends with SELECT * FROM stock",
         "type": "columns",
         "columns": [
-          "id",
-          "name",
-          "balance"
+          "sku",
+          "qty"
         ]
       },
       {
-        "label": "Starts with BEGIN",
+        "label": "Uses ON CONFLICT",
         "type": "uses",
-        "pattern": "\\bbegin\\b"
+        "pattern": "on\\s+conflict"
       },
       {
-        "label": "Ends the transaction with COMMIT",
-        "type": "uses",
-        "pattern": "\\bcommit\\b"
+        "label": "4 items after TAPE is added",
+        "type": "rowCount",
+        "n": 4
       },
       {
-        "label": "Asha 2200, Ravi 290",
-        "type": "result"
+        "label": "PEN 16 and a new TAPE row with 5",
+        "type": "result",
+        "ordered": true
+      }
+    ],
+    "tables": [
+      {
+        "name": "stock",
+        "columns": [
+          [
+            "sku",
+            "TEXT PRIMARY KEY"
+          ],
+          [
+            "qty",
+            "INTEGER"
+          ]
+        ],
+        "rows": [
+          [
+            "PEN",
+            10
+          ],
+          [
+            "INK",
+            4
+          ],
+          [
+            "PAD",
+            7
+          ]
+        ]
       }
     ]
   }

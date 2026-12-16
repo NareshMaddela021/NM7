@@ -1,0 +1,149 @@
+{
+  "lesson": "sql-8-6",
+  "cheatSheet": {
+    "keyPoints": [
+      "BEGIN ... COMMIT makes several changes one unit: all of them happen or none do.",
+      "Until COMMIT, other connections still see the old values.",
+      "ROLLBACK, or a crash before COMMIT, undoes everything since BEGIN.",
+      "Without BEGIN, each statement is final on its own."
+    ],
+    "syntax": [
+      {
+        "code": "BEGIN;\nUPDATE accounts SET balance = balance - 300 WHERE id = 2;\nUPDATE accounts SET balance = balance + 300 WHERE id = 1;\nCOMMIT;",
+        "note": "A transfer as one unit."
+      },
+      {
+        "code": "ROLLBACK;",
+        "note": "Undo everything since BEGIN."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Doing a transfer as two separate statements.",
+        "fix": "A crash between them loses money. Wrap both in BEGIN ... COMMIT."
+      },
+      {
+        "mistake": "Forgetting COMMIT.",
+        "fix": "Nothing is final until COMMIT. If the connection ends first, the changes are rolled back."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "What does a transaction promise?",
+      "options": [
+        "Each change is saved at once",
+        "The changes run faster",
+        "Nobody else can ever read the table",
+        "All of its changes happen, or none do"
+      ],
+      "answer": 3,
+      "explain": "That is what makes a transfer safe: never half done."
+    },
+    {
+      "q": "The app crashes after the first UPDATE, before COMMIT. What happens?",
+      "options": [
+        "The first change stays, and only the second is lost",
+        "Both changes are saved",
+        "The database rolls the change back",
+        "The table is deleted"
+      ],
+      "answer": 2,
+      "explain": "A transaction that never reached COMMIT is undone."
+    },
+    {
+      "q": "What does ROLLBACK do?",
+      "options": [
+        "Undoes only the last statement",
+        "Undoes every change since BEGIN",
+        "Saves the changes",
+        "Starts a new table"
+      ],
+      "answer": 1,
+      "explain": "ROLLBACK throws away the whole unit of work."
+    },
+    {
+      "q": "Without BEGIN, each UPDATE is...",
+      "options": [
+        "final on its own as soon as it runs",
+        "held until a COMMIT is written somewhere later",
+        "undone at the end",
+        "not allowed"
+      ],
+      "answer": 0,
+      "explain": "Each statement is its own small transaction."
+    },
+    {
+      "q": "Asha has 2000 and Ravi 500. She sends him 500 in a transaction. After COMMIT, what is their total?",
+      "options": [
+        "2000",
+        "2500",
+        "3000"
+      ],
+      "answer": 1,
+      "explain": "Money moves; none is made or lost. The total stays 2500."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "Ravi pays Asha back 200, and the bank charges Ravi a fee of 10 for it. Make all the changes in one transaction: Ravi loses 210 in all, Asha gains 200. Then show SELECT * FROM accounts. The starter forgets the fee and never commits.",
+    "starter": "BEGIN;\nUPDATE accounts SET balance = balance - 200 WHERE id = 2;\nUPDATE accounts SET balance = balance + 200 WHERE id = 1;\nSELECT * FROM accounts;",
+    "solution": "BEGIN;\nUPDATE accounts SET balance = balance - 200 WHERE id = 2;\nUPDATE accounts SET balance = balance + 200 WHERE id = 1;\nUPDATE accounts SET balance = balance - 10 WHERE id = 2;\nCOMMIT;\nSELECT * FROM accounts;",
+    "checks": [
+      {
+        "label": "Ends with SELECT * FROM accounts",
+        "type": "columns",
+        "columns": [
+          "id",
+          "name",
+          "balance"
+        ]
+      },
+      {
+        "label": "Starts with BEGIN",
+        "type": "uses",
+        "pattern": "\\bbegin\\b"
+      },
+      {
+        "label": "Ends the transaction with COMMIT",
+        "type": "uses",
+        "pattern": "\\bcommit\\b"
+      },
+      {
+        "label": "Asha 2200, Ravi 290",
+        "type": "result"
+      }
+    ],
+    "tables": [
+      {
+        "name": "accounts",
+        "columns": [
+          [
+            "id",
+            "INTEGER"
+          ],
+          [
+            "name",
+            "TEXT"
+          ],
+          [
+            "balance",
+            "INTEGER"
+          ]
+        ],
+        "rows": [
+          [
+            1,
+            "Asha",
+            2000
+          ],
+          [
+            2,
+            "Ravi",
+            500
+          ]
+        ]
+      }
+    ]
+  }
+}

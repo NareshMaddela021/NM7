@@ -2,115 +2,195 @@
   "lesson": "sql-8-4",
   "cheatSheet": {
     "keyPoints": [
-      "An upsert inserts a row, or updates it when the key already exists, in one statement.",
-      "In SQLite and PostgreSQL: INSERT ... ON CONFLICT (key) DO UPDATE SET col = excluded.col.",
-      "excluded.col is the value you tried to insert.",
-      "INSERT OR REPLACE deletes and re-inserts the row, so its other old values are lost."
+      "A foreign key (REFERENCES) says a column must match a row of another table.",
+      "An order that points at a customer who does not exist is an orphan.",
+      "Find orphans with LEFT JOIN ... WHERE parent.id IS NULL.",
+      "SQLite enforces foreign keys only after PRAGMA foreign_keys = ON; PostgreSQL and MySQL always do."
     ],
     "syntax": [
       {
-        "code": "INSERT INTO stock (sku, qty)\nVALUES ('INK', 5)\nON CONFLICT (sku) DO UPDATE\nSET qty = qty + excluded.qty;",
-        "note": "Add to the stock, or make a new row."
+        "code": "customer_id INTEGER REFERENCES customers(id)",
+        "note": "The rule, written on the column."
       },
       {
-        "code": "ON CONFLICT (sku) DO NOTHING",
-        "note": "Keep the old row as it is."
+        "code": "SELECT o.id\nFROM orders o\nLEFT JOIN customers c ON c.id = o.customer_id\nWHERE c.id IS NULL;",
+        "note": "Find the orphans."
+      },
+      {
+        "code": "PRAGMA foreign_keys = ON;",
+        "note": "Turn the check on in SQLite."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Using INSERT OR REPLACE to add to a count.",
-        "fix": "REPLACE throws the old value away. Use ON CONFLICT DO UPDATE."
+        "mistake": "Using an inner JOIN to find orphans.",
+        "fix": "An inner join drops them. Use LEFT JOIN and IS NULL."
       },
       {
-        "mistake": "SET qty = excluded.qty when you want to add.",
-        "fix": "That overwrites. Write qty = qty + excluded.qty."
+        "mistake": "Assuming SQLite checks foreign keys by default.",
+        "fix": "It does not until you turn the check on for the connection."
       }
     ]
   },
   "quiz": [
     {
-      "q": "What is an upsert?",
+      "q": "orders.customer_id REFERENCES customers(id) promises that...",
       "options": [
-        "Insert a row, or update it if the key is already there, in one statement",
-        "Update every row",
-        "Insert two copies of a row",
-        "Delete a row and then select what is left"
+        "every customer has at least one order",
+        "every order points to a customer that exists",
+        "customer_id is unique",
+        "orders are sorted by customer"
       ],
-      "answer": 0,
-      "explain": "One statement handles both cases: new key or existing key."
+      "answer": 1,
+      "explain": "A foreign key is a promise about the column that points: it must match a real row."
     },
     {
-      "q": "In ON CONFLICT (sku) DO UPDATE SET qty = qty + excluded.qty, what is excluded.qty?",
+      "q": "Order 4 has customer_id 9, and there is no customer 9. What is order 4 called?",
       "options": [
-        "The qty already in the table",
-        "The qty of a deleted row",
-        "Always 0",
-        "The qty you tried to insert"
+        "An orphan row",
+        "A duplicate",
+        "A primary key",
+        "A NULL row"
+      ],
+      "answer": 0,
+      "explain": "It points at a parent that does not exist."
+    },
+    {
+      "q": "How do you find orphan orders in any database?",
+      "options": [
+        "JOIN customers and keep the rows where c.id IS NULL",
+        "GROUP BY customer_id",
+        "WHERE customer_id = NULL",
+        "LEFT JOIN customers and keep the rows where c.id IS NULL"
       ],
       "answer": 3,
-      "explain": "excluded is the row the INSERT wanted to add; qty alone is the row already there."
+      "explain": "LEFT JOIN keeps every order; the ones with no customer have NULL on the customer side."
     },
     {
-      "q": "INK has 4. INSERT INTO stock VALUES ('INK', 3) ON CONFLICT (sku) DO UPDATE SET qty = qty + excluded.qty. What is INK now?",
+      "q": "Why could SQLite let order 4 in?",
       "options": [
-        "3",
-        "4",
-        "7"
+        "SQLite never stores numbers above 3",
+        "The order has no id",
+        "SQLite checks foreign keys only after PRAGMA foreign_keys = ON",
+        "Foreign keys only work on text columns, not numbers"
       ],
       "answer": 2,
-      "explain": "The key exists, so the old 4 gets 3 added: 7."
+      "explain": "Without the switch, SQLite stores the rule but does not enforce it."
     },
     {
-      "q": "INK has 4. INSERT OR REPLACE INTO stock VALUES ('INK', 3). What is INK now?",
+      "q": "With the check on, what happens to INSERT INTO orders VALUES (5, 7, 100) when there is no customer 7?",
       "options": [
-        "3",
-        "4",
-        "7"
+        "A customer 7 is created",
+        "It is refused: FOREIGN KEY constraint failed",
+        "It is saved as an orphan, with a warning",
+        "customer_id becomes NULL"
       ],
-      "answer": 0,
-      "explain": "REPLACE deletes the old row and inserts the new one, so the 4 is lost."
-    },
-    {
-      "q": "Why can INSERT OR REPLACE lose data?",
-      "options": [
-        "It deletes the old row and inserts a new one, so the other old values are gone",
-        "It replaces every row of the table with the new one",
-        "It never saves anything",
-        "It changes the key"
-      ],
-      "answer": 0,
-      "explain": "Any column you did not give gets NULL or its default, not the old value."
+      "answer": 1,
+      "explain": "With foreign keys on, a row that points nowhere is refused."
     }
   ],
   "assignment": {
     "engine": "sql",
-    "prompt": "Two deliveries arrive: 6 PEN (already in stock) and 5 TAPE (new). In one INSERT with ON CONFLICT, add both: PEN goes from 10 to 16 and TAPE gets a new row with 5. Then show SELECT * FROM stock ORDER BY sku. The starter replaces PEN's count.",
-    "starter": "INSERT OR REPLACE INTO stock (sku, qty)\nVALUES ('PEN', 6), ('TAPE', 5);\nSELECT * FROM stock ORDER BY sku;",
-    "solution": "INSERT INTO stock (sku, qty)\nVALUES ('PEN', 6), ('TAPE', 5)\nON CONFLICT (sku) DO UPDATE SET qty = qty + excluded.qty;\nSELECT * FROM stock ORDER BY sku;",
+    "prompt": "Clean up: delete every order whose customer does not exist, then show what is left with SELECT * FROM orders ORDER BY id. Do not type the orphan's number; check against the customers table. The starter deletes by the wrong column.",
+    "starter": "DELETE FROM orders\nWHERE id = 9;\nSELECT * FROM orders ORDER BY id;",
+    "solution": "DELETE FROM orders\nWHERE NOT EXISTS (\n  SELECT 1 FROM customers c\n  WHERE c.id = orders.customer_id\n);\nSELECT * FROM orders ORDER BY id;",
     "checks": [
       {
-        "label": "Ends with SELECT * FROM stock",
+        "label": "Ends with SELECT * FROM orders",
         "type": "columns",
         "columns": [
-          "sku",
-          "qty"
+          "id",
+          "customer_id",
+          "amount"
         ]
       },
       {
-        "label": "Uses ON CONFLICT",
+        "label": "Deletes from orders",
         "type": "uses",
-        "pattern": "on\\s+conflict"
+        "pattern": "delete\\s+from\\s+orders"
       },
       {
-        "label": "4 items after TAPE is added",
+        "label": "Checks against the customers table",
+        "type": "uses",
+        "pattern": "from\\s+customers"
+      },
+      {
+        "label": "3 orders are left",
         "type": "rowCount",
-        "n": 4
+        "n": 3
       },
       {
-        "label": "PEN 16 and a new TAPE row with 5",
+        "label": "Only the orphan order is gone",
         "type": "result",
         "ordered": true
+      }
+    ],
+    "tables": [
+      {
+        "name": "customers",
+        "columns": [
+          [
+            "id",
+            "INTEGER PRIMARY KEY"
+          ],
+          [
+            "name",
+            "TEXT"
+          ]
+        ],
+        "rows": [
+          [
+            1,
+            "Asha"
+          ],
+          [
+            2,
+            "Ravi"
+          ],
+          [
+            3,
+            "Meena"
+          ]
+        ]
+      },
+      {
+        "name": "orders",
+        "columns": [
+          [
+            "id",
+            "INTEGER PRIMARY KEY"
+          ],
+          [
+            "customer_id",
+            "INTEGER REFERENCES customers(id)"
+          ],
+          [
+            "amount",
+            "INTEGER"
+          ]
+        ],
+        "rows": [
+          [
+            1,
+            1,
+            450
+          ],
+          [
+            2,
+            3,
+            900
+          ],
+          [
+            3,
+            1,
+            300
+          ],
+          [
+            4,
+            9,
+            250
+          ]
+        ]
       }
     ]
   }
