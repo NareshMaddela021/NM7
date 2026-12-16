@@ -8,12 +8,16 @@
 // Admin mode (Admin > Setup > Dashboard menu, `admin`): rename sections and items with the pencil (the old name in grey,
 // "Reset name" back to nm7's), "Also use as the page heading", a "New" tag with an end date, add sections and items
 // (shortcuts to an nm7 page from the allow-list, or an https outside link with its tick), and remove the ones Admin
-// added (nm7's own items can only be hidden). Names are plain text and rendered as text only (lib/meMenu.js rules).
+// added (nm7's own items can only be switched Off). Names are plain text and rendered as text only (lib/meMenu.js rules).
+// PR MS (admin mode): every section has an On/Off switch (Overview always on, and a section holding Profile & settings
+// or Help & referral stays on) and a "Starts open / Starts closed" choice; every item has an On/Off switch instead of
+// Hide / Show. An Off item stays in its place, greyed; the items of an Off section are greyed and their switches locked.
+// Off means people don't see it anywhere, also people with a menu of their own (lib/meMenu.js applyOff, mergeMenu).
 import { useEffect, useRef, useState } from 'react';
 import { Icon, Spinner } from '../../components/ui';
 import { IcEdit, IcExternal, IcEye, IcEyeOff, IcPlus, IcTrash, IcUndo } from '../../components/icons';
 import {
-  FIRST_GROUP, ITEM_NAME, KEEP, LAST_GROUP, MAX_ITEMS, MAX_SECTIONS, MAX_TABS, MENU_ICONS, SECTION_ID, SECTION_NAME, TARGETS,
+  FIRST_GROUP, ITEM_NAME, KEEP, LAST_GROUP, DEFAULT_CLOSED, groupLocked, groupOff, setGroupOff, setStartClosed, MAX_ITEMS, MAX_SECTIONS, MAX_TABS, MENU_ICONS, SECTION_ID, SECTION_NAME, TARGETS,
   addItem, addSection, cleanName, groupLabel, groupOf, itemOf, menuIssues, moveGroup, moveItem, moveTo, nameIssue, newId, placeItem,
   pushHistory, removeItem, removeSection, renameGroup, renameItem, setHeading, setHidden, setNewUntil, setTab, startHistory, targetIssue,
   undoHistory, updateItem,
@@ -126,7 +130,10 @@ export default function MenuEditor({ initial, resetTo, nav, phone = false, busy 
   const [sectionName, setSectionName] = useState('');
   const [sectionErr, setSectionErr] = useState('');
   const issues = admin ? menuIssues(menu) : [];
-  const shown = (keys) => keys.filter((k) => !menu.hidden.includes(k));
+  // Admin sees every item in its place (Off ones greyed); a person's hidden items wait in the Hidden list below
+  const shown = (keys) => (admin ? keys : keys.filter((k) => !menu.hidden.includes(k)));
+  /** Admin's arrows step over nothing (Off items keep their place and can be moved too). */
+  const plainly = (fn) => (admin ? { ...fn({ ...menu, hidden: [] }), hidden: menu.hidden } : fn(menu));
   const names = menu.groups.map(([g]) => g);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
@@ -152,11 +159,12 @@ export default function MenuEditor({ initial, resetTo, nav, phone = false, busy 
   };
   const where = (m, k) => {
     const g = groupOf(m, k);
-    const keys = m.groups.find(([n]) => n === g)[1].filter((x) => !m.hidden.includes(x));
+    const keys = m.groups.find(([n]) => n === g)[1].filter((x) => admin || !m.hidden.includes(x));
     return `${label(k)} moved to position ${keys.indexOf(k) + 1} of ${keys.length} in ${groupLabel(m, g)}`;
   };
   const move = (k, d) => {
-    const next = moveItem(menu, k, d);
+    const next = plainly((m) => moveItem(m, k, d));
+    if (next.groups === menu.groups) return;
     if (!change(next, where(next, k))) return;
     focusLater(`mm-${k}-${d < 0 ? 'up' : 'down'}`); // keep the keyboard on the same arrow after the row moves
   };
@@ -170,9 +178,16 @@ export default function MenuEditor({ initial, resetTo, nav, phone = false, busy 
     if (change(next, `${gName(g)} section moved to position ${i + 1} of ${next.groups.length}`)) focusLater(`mg-${domId(g)}-${d < 0 ? 'up' : 'down'}`);
   };
   const hide = (k, on) => change(setHidden(menu, k, on), on ? `${label(k)} hidden. Find it under Hidden at the end` : `${label(k)} is back in the menu`);
+  const switchItem = (k, on) => change(setHidden(menu, k, !on), on ? `${label(k)} is On` : `${label(k)} is Off: nobody sees it in the menu, and its page still opens from a direct link`);
+  const switchGroup = (g, on) => change(setGroupOff(menu, g, !on), on ? `${gName(g)} section is On` : `${gName(g)} section is Off: it and its items are in nobody’s menu`);
+  const startClosed = (g, closed) => change(setStartClosed(menu, g, closed), closed ? `${gName(g)} starts closed` : `${gName(g)} starts open`);
   const tab = (k, on) => {
     const next = setTab(menu, k, on);
-    if (next === menu && on) { setSay({ text: `The bottom bar is full: Home and ${MAX_TABS - 1} more. Switch one off first.`, undo: false }); return; }
+    if (next === menu && on) {
+      const off = menu.hidden.includes(k) || (menu.offGroups || []).includes(groupOf(menu, k));
+      setSay({ text: off ? `${label(k)} is Off. Switch it On first.` : `The bottom bar is full: Home and ${MAX_TABS - 1} more. Switch one off first.`, undo: false });
+      return;
+    }
     change(next, on ? `${label(k)} added to the bottom bar` : `${label(k)} removed from the bottom bar`);
   };
   const reset = () => {
@@ -289,14 +304,17 @@ export default function MenuEditor({ initial, resetTo, nav, phone = false, busy 
       {menu.groups.map(([g, keys]) => {
         const gi = middle.indexOf(g);
         const list = shown(keys);
+        const gOff = admin && groupOff(menu, g);
+        const gLocked = admin && groupLocked(menu, g);
         return (
-          <section key={g} className="mm-group stack g4" aria-label={`${gName(g)} section`} data-testid={`mm-group-${domId(g)}`}>
+          <section key={g} className="mm-group stack g4" aria-label={`${gName(g)} section`} data-off={gOff || undefined} data-testid={`mm-group-${domId(g)}`}>
             <div className="row between g8 mm-group-h">
               <strong className="small">
                 {gName(g)}
                 {admin && menu.groupNames?.[g] && <span className="xs muted mm-was" data-testid={`mg-was-${domId(g)}`}> (was {g})</span>}
                 {admin && SECTION_ID.test(g) && <span className="xs muted mm-was"> (new section)</span>}
                 {list.length === 0 && <span className="xs muted mm-empty-tag"> (empty, hidden in the menu)</span>}
+                {admin && gOff && <span className="xs muted mm-empty-tag" data-testid={`mg-off-tag-${domId(g)}`}> (Off)</span>}
               </strong>
               <span className="entry-tools" role="group" aria-label={`${gName(g)} section controls`}>
                 {admin && <button type="button" className="btn btn-icon entry-btn" aria-label={`Rename the ${gName(g)} section`} onClick={() => setRenaming(renaming === `g:${g}` ? null : `g:${g}`)} data-testid={`mg-rename-${domId(g)}`}><IcEdit size={16} /></button>}
@@ -308,6 +326,23 @@ export default function MenuEditor({ initial, resetTo, nav, phone = false, busy 
                 </>}
               </span>
             </div>
+            {admin && (
+              <div className="row g8 mm-sec-tools" role="group" aria-label={`${gName(g)} section settings`}>
+                <button type="button" role="switch" aria-checked={!gOff} aria-label={`${gName(g)} section on`} className="btn btn-outline entry-switch" disabled={gLocked} onClick={() => switchGroup(g, gOff)} data-testid={`mg-off-${domId(g)}`}>
+                  <span aria-hidden="true" className="entry-track"><span className="entry-knob" /></span>
+                  <span aria-hidden="true" className="entry-switch-text">{gOff ? 'Off' : 'On'}</span>
+                </button>
+                {g === FIRST_GROUP ? <span className="xs muted">Always on and open</span> : (
+                  <label className="row g8 mm-check"><span className="xs muted">At first</span>
+                    <select className="input mm-input mm-start" value={(menu.closed || DEFAULT_CLOSED).includes(g) ? 'closed' : 'open'} onChange={(e) => startClosed(g, e.target.value === 'closed')} aria-label={`${gName(g)} section at first`} data-testid={`mg-start-${domId(g)}`}>
+                      <option value="open">Starts open</option>
+                      <option value="closed">Starts closed</option>
+                    </select>
+                  </label>
+                )}
+                {gLocked && g !== FIRST_GROUP && <span className="xs muted" data-testid={`mg-locked-${domId(g)}`}>Stays on: it holds an item that is always on</span>}
+              </div>
+            )}
             {admin && renaming === `g:${g}` && (
               <NameEdit id={`mg-name-${domId(g)}`} value={gName(g)} max={SECTION_NAME.max} label={`New name for the ${gName(g)} section`} check={checkSection(g)} onSave={(v) => saveGroupName(g, v)} onCancel={() => setRenaming(null)} />
             )}
@@ -320,8 +355,9 @@ export default function MenuEditor({ initial, resetTo, nav, phone = false, busy 
                 const renamed = !custom && menu.names?.[k];
                 const first = i === 0 || (i === 1 && list[0] === 'home');
                 const open = moving === k;
+                const kOff = admin && (gOff || menu.hidden.includes(k)) && !KEEP.includes(k);
                 return (
-                  <li key={k} className="mm-row" data-mm-key={k} data-dragging={dragging === k || undefined} data-testid={`mm-${k}`}>
+                  <li key={k} className="mm-row" data-mm-key={k} data-dragging={dragging === k || undefined} data-off={kOff || undefined} data-testid={`mm-${k}`}>
                     <div className="mm-line">
                       {fixed ? <span className="mm-grip" aria-hidden="true" /> : (
                         <span className="mm-grip" aria-hidden="true" title="Drag to move" data-testid={`mm-grip-${k}`} onPointerDown={(e) => onDown(e, k)} onPointerMove={onMove} onPointerUp={end} onPointerCancel={end} onContextMenu={(e) => e.preventDefault()}><Grip /></span>
@@ -346,7 +382,12 @@ export default function MenuEditor({ initial, resetTo, nav, phone = false, busy 
                             <span aria-hidden="true" className="entry-switch-text">Bar</span>
                           </button>
                         )}
-                        {!KEEP.includes(k) && <button type="button" className="btn btn-icon entry-btn" aria-label={`Hide ${label(k)}`} onClick={() => hide(k, true)} data-testid={`mm-hide-${k}`}><IcEyeOff size={16} /></button>}
+                        {admin ? (
+                          <button type="button" role="switch" aria-checked={!kOff} aria-label={`${label(k)} on`} className="btn btn-outline entry-switch" disabled={KEEP.includes(k) || gOff} title={KEEP.includes(k) ? 'Always on' : gOff ? 'Its section is Off' : undefined} onClick={() => switchItem(k, kOff)} data-testid={`mm-off-${k}`}>
+                            <span aria-hidden="true" className="entry-track"><span className="entry-knob" /></span>
+                            <span aria-hidden="true" className="entry-switch-text">{kOff ? 'Off' : 'On'}</span>
+                          </button>
+                        ) : !KEEP.includes(k) && <button type="button" className="btn btn-icon entry-btn" aria-label={`Hide ${label(k)}`} onClick={() => hide(k, true)} data-testid={`mm-hide-${k}`}><IcEyeOff size={16} /></button>}
                       </span>
                     </div>
                     {admin && editing === k && (
@@ -395,7 +436,7 @@ export default function MenuEditor({ initial, resetTo, nav, phone = false, busy 
         );
       })}
       {phone && <p className="xs muted" style={{ margin: 0 }}>Bottom bar: Home plus up to {MAX_TABS - 1} more ({menu.tabs.length - 1} chosen). More is always the last button.</p>}
-      {menu.hidden.length > 0 && (
+      {!admin && menu.hidden.length > 0 && (
         <section className="mm-group stack g4" aria-label="Hidden items" data-testid="mm-hidden">
           <strong className="small">Hidden</strong>
           <ul className="mm-list">
@@ -440,7 +481,7 @@ export default function MenuEditor({ initial, resetTo, nav, phone = false, busy 
               </div>
             </div>
           )}
-          <p className="xs muted" style={{ margin: 0 }}>nm7’s own items can only be hidden. Items and sections you add can be removed (a section once it is empty).</p>
+          <p className="xs muted" style={{ margin: 0 }}>nm7’s own items can only be switched Off. Items and sections you add can be removed (a section once it is empty).</p>
         </section>
       )}
       {issues.length > 0 && (

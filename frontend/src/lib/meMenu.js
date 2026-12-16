@@ -8,7 +8,9 @@
 //   the group when it is the last default item there; a group Nm7 adds later appears in its default place;
 // - unknown or stale keys (and duplicates) in a saved menu are ignored;
 // - items switched off by the site (`off`) are left out whatever the saved menu says;
-// - a group with nothing to show is left out of the menu (visibleGroups).
+// - a group with nothing to show is left out of the menu (visibleGroups);
+// - PR MS: what Admin switched Off (items, whole sections) is left out for everyone, also over a person's own menu, and
+//   hidden items are not listed anywhere in the menu (no "Hidden" group; Edit menu still shows them, to bring back).
 // Which saved menu counts (chooseSaved): the person's own > Admin's default for their role (Admin > Setup >
 // Dashboard menu) > none (Nm7's built-in order).
 // Phones: the bottom bar is Home + up to 3 more (More is always the last button).
@@ -88,7 +90,7 @@ export function upgradeSaved(defaults, saved) {
   return { ...saved, groups, hidden: inherit.length ? [...hidden, ...inherit] : saved.hidden };
 }
 
-/** The menu to show: groups (in order, each with its keys), the hidden keys (for the "Hidden" list) and the phone
+/** The menu to show: groups (in order, each with its keys), the hidden keys (left out of the menu; Edit menu lists them) and the phone
  * bottom bar. `defaults` is meGroups(student); `defaultTabs` is phoneTabs(flags); `off` are keys the site switched off
  * (left out everywhere); `noTab` are keys that may not sit in the bottom bar now (a site switch is off). */
 export function resolveMenu(defaults, saved, { defaultTabs = [], off = [], noTab = [] } = {}) {
@@ -203,7 +205,7 @@ export function setHidden(menu, k, hide) {
 export function setTab(menu, k, on) {
   if (k === 'home') return menu;
   if (!on) return { ...menu, tabs: menu.tabs.filter((x) => x !== k) };
-  if (menu.tabs.includes(k) || menu.tabs.length >= MAX_TABS || menu.hidden.includes(k)) return menu;
+  if (menu.tabs.includes(k) || menu.tabs.length >= MAX_TABS || menu.hidden.includes(k) || (menu.offGroups && itemOff(menu, k))) return menu;
   return { ...menu, tabs: [...menu.tabs, k] };
 }
 
@@ -274,6 +276,7 @@ export const TARGETS = [
   { to: '/me/practice/sql', label: 'Practice: SQL & data' },
   { to: '/me/practice/leaderboard', label: 'Practice: Leaderboard' },
   { to: '/me/practice/contests', label: 'Practice: Contests' },
+  { to: '/me/practice/prompt-challenges', label: 'Practice: Prompt challenges' },
   { to: '/me/prep', label: 'Company prep' },
   { to: '/me/playground', label: 'Code playground' },
   { to: '/me/offer-check', label: 'Offer checker' },
@@ -388,6 +391,8 @@ export function extrasOf(admin) {
     items,
     heading: uniq(arr(a.heading).filter((k) => typeof k === 'string')),
     newUntil: Object.fromEntries(Object.entries(isObj(a.newUntil) ? a.newUntil : {}).filter(([, v]) => validDate(v))),
+    offGroups: uniq(arr(a.offGroups).filter((g) => typeof g === 'string')),
+    closed: Array.isArray(a.closed) ? uniq(a.closed.filter((g) => typeof g === 'string')) : null, // null: nm7's default
   };
 }
 
@@ -419,18 +424,107 @@ export function upgradeExtras(defaults, ex) {
 }
 
 /**
- * The menu a person sees. `own`: their saved menu (null: none); `admin`: Admin's default for their role (null: none).
- * With a menu of their own they keep its order, hiding and bottom bar, and get Admin's names, sections and shortcuts:
- * a section or shortcut they have not seen yet goes to its default place (a new shortcut at the end of its section).
- * Without one they get Admin's default as it is. Returns resolveMenu's { groups, hidden, tabs } plus Admin's extras.
+ * Admin's default as Admin edits it (Admin > Setup > Dashboard menu): the layout with Admin's Off items still in place
+ * (`hidden`), the extras, `offGroups` (sections switched Off) and `closed` (sections that start closed).
  */
-export function mergeMenu(defaults, own, admin, opts = {}) {
+export function adminMenu(defaults, admin, opts = {}) {
   const a = isObj(admin) ? admin : null;
   const ex = upgradeExtras(defaults, extrasOf(a));
   const order = arr(a?.groups).map((g) => (Array.isArray(g) ? g[0] : null)).filter((g) => typeof g === 'string');
-  const menu = resolveMenu(withCustom(defaults, ex, order), isObj(own) ? own : a, opts);
-  return { ...menu, ...ex };
+  const menu = { ...resolveMenu(withCustom(defaults, ex, order), a, opts), ...ex };
+  const names = menu.groups.map(([g]) => g);
+  const offGroups = ex.offGroups.filter((g) => names.includes(g) && !groupLocked(menu, g));
+  const closed = (ex.closed || DEFAULT_CLOSED).filter((g) => names.includes(g) && g !== FIRST_GROUP);
+  return { ...menu, offGroups, closed };
 }
+
+/**
+ * The menu a person sees. `own`: their saved menu (null: none); `admin`: Admin's default for their role (null: none).
+ * With a menu of their own they keep its order, hiding and bottom bar, and get Admin's names, sections and shortcuts:
+ * a section or shortcut they have not seen yet goes to its default place (a new shortcut at the end of its section).
+ * Without one they get Admin's default as it is. PR MS: what Admin switched Off (items, and sections with everything
+ * in them) is left out for everyone, also for people with a menu of their own; an item a person moved into a section
+ * that is Off now goes back to its own section. Returns resolveMenu's { groups, hidden, tabs } (hidden: the person's
+ * own hidden items only) plus Admin's extras, `offGroups` and `closed`.
+ */
+export function mergeMenu(defaults, own, admin, opts = {}) {
+  const base = adminMenu(defaults, admin, opts);
+  if (!isObj(own)) return applyOff(base);
+  const a = isObj(admin) ? admin : null;
+  const ex = upgradeExtras(defaults, extrasOf(a));
+  const order = arr(a?.groups).map((g) => (Array.isArray(g) ? g[0] : null)).filter((g) => typeof g === 'string');
+  const defs = withCustom(defaults, ex, order);
+  const offG = new Set(base.offGroups);
+  const up = upgradeSaved(defs, own);
+  const mine = { ...up, groups: arr(up.groups).filter((g) => !(Array.isArray(g) && offG.has(g[0]))) };
+  const menu = resolveMenu(defs, mine, { ...opts, off: [...arr(opts.off), ...offKeysOf(base)] });
+  const groups = menu.groups.filter(([g]) => !offG.has(g));
+  const shown = new Set(groups.flatMap(([, keys]) => keys).filter((k) => !menu.hidden.includes(k)));
+  return { ...menu, ...ex, groups, tabs: resolveTabs(menu.tabs, shown), offGroups: base.offGroups, closed: base.closed };
+}
+
+/* ---------- PR MS: Admin's On/Off switches and the drop-down sections ----------
+ * Admin's default per role may also hold (checked again by the server, backend/app/simple/me_menu.py AdminMenu):
+ *   hidden: [key]        items Admin switched Off (left out for everyone, also people with a menu of their own)
+ *   offGroups: [group]   sections Admin switched Off, with everything in them. Overview is always on, and so is a
+ *                        section that holds Profile & settings or Help & referral (they can't be switched Off).
+ *   closed: [group]      sections that start closed in the person's menu (their first visit). Left out when it is
+ *                        nm7's default: More starts closed, the rest open. Overview is not a drop-down.
+ * The person's menu: each section except Overview is a drop-down; it stays open or closed until they click it again,
+ * several can be open at once, and their choice is remembered per device ('desk' or 'phone'): saved prefs
+ * (users.simple.menu_open, PUT /api/me/simple/prefs {menuOpen}) with this browser's copy as the fallback. A section
+ * they never clicked follows Admin's "Starts open / Starts closed"; the section of the page they are on opens. */
+export const DEFAULT_CLOSED = [LAST_GROUP];
+export const DEVICES = ['desk', 'phone'];
+
+/** A section whose switch can't be turned Off: Overview, and any section holding Home, Profile & settings or Help. */
+export const groupLocked = (menu, g) => g === FIRST_GROUP || !!menu.groups.find(([n]) => n === g)?.[1].some((k) => KEEP.includes(k));
+/** Is section `g` switched Off? */
+export const groupOff = (menu, g) => (menu.offGroups || []).includes(g);
+/** Every key that is Off: Admin's Off items and everything in a section that is Off (Home, Profile & settings and
+ * Help & referral never). */
+export const offKeysOf = (menu) => uniq([...menu.hidden, ...menu.groups.filter(([g]) => groupOff(menu, g)).flatMap(([, keys]) => keys)]).filter((k) => !KEEP.includes(k));
+/** Is item `k` Off (itself, or its section)? */
+export const itemOff = (menu, k) => offKeysOf(menu).includes(k);
+
+/** Admin's menu as people see it: Off sections and items left out (no "Hidden" list), and the bottom bar without them
+ * (Home stays first and fills the gap). */
+export function applyOff(menu) {
+  const off = new Set(offKeysOf(menu));
+  const groups = menu.groups.filter(([g]) => !groupOff(menu, g)).map(([g, keys]) => [g, keys.filter((k) => !off.has(k))]);
+  const shown = new Set(groups.flatMap(([, keys]) => keys));
+  return { ...menu, groups, hidden: [], tabs: resolveTabs(menu.tabs, shown) };
+}
+
+/** Admin: switch section `g` On or Off (Overview and a section holding Profile & settings or Help stay On). Its items
+ * leave the bottom bar while it is Off. */
+export function setGroupOff(menu, g, off) {
+  if (!menu.groups.some(([n]) => n === g) || (off && groupLocked(menu, g))) return menu;
+  const offGroups = off ? uniq([...(menu.offGroups || []), g]) : (menu.offGroups || []).filter((x) => x !== g);
+  const keys = menu.groups.find(([n]) => n === g)[1];
+  return { ...menu, offGroups, tabs: off ? menu.tabs.filter((k) => !keys.includes(k)) : menu.tabs };
+}
+
+/** Admin: section `g` starts closed (true) or open (false) in the person's menu. Overview is always open. */
+export function setStartClosed(menu, g, closed) {
+  if (g === FIRST_GROUP || !menu.groups.some(([n]) => n === g)) return menu;
+  const list = menu.closed || DEFAULT_CLOSED;
+  const next = closed ? uniq([...list, g]) : list.filter((x) => x !== g);
+  return { ...menu, closed: menu.groups.map(([n]) => n).filter((n) => next.includes(n)) };
+}
+
+/** A saved open / closed choice per section ({ group: true | false }); anything else is dropped. */
+export const cleanOpen = (v) => Object.fromEntries(Object.entries(isObj(v) ? v : {}).filter(([g, o]) => typeof g === 'string' && g.length <= 40 && typeof o === 'boolean').slice(0, 20));
+/** Is section `g` open? Overview always; else the person's own choice, else Admin's "Starts open / Starts closed". */
+export function isOpen(open, menu, g) {
+  if (g === FIRST_GROUP) return true;
+  if (isObj(open) && typeof open[g] === 'boolean') return open[g];
+  return !(menu.closed || DEFAULT_CLOSED).includes(g);
+}
+/** A click on section `g`'s header: open becomes closed and closed becomes open (other sections stay as they are). */
+export const toggleOpen = (open, menu, g) => (g === FIRST_GROUP ? open : { ...cleanOpen(open), [g]: !isOpen(open, menu, g) });
+/** The section of the page the person is on opens (the same object when it already is). */
+export const openHere = (open, menu, g) => (!g || isOpen(open, menu, g) ? open : { ...cleanOpen(open), [g]: true });
 
 /** A section's name: Admin's name, else nm7's. */
 export const groupLabel = (menu, g) => menu.sections?.find((s) => s.id === g)?.name || menu.groupNames?.[g] || g;
@@ -478,7 +572,8 @@ export function addSection(menu, id, name) {
 export function removeSection(menu, g) {
   const group = menu.groups.find(([n]) => n === g);
   if (!SECTION_ID.test(g) || !group || group[1].length) return menu;
-  return { ...menu, groups: menu.groups.filter(([n]) => n !== g), sections: (menu.sections || []).filter((s) => s.id !== g) };
+  const keep = (list) => (Array.isArray(list) ? list.filter((x) => x !== g) : list);
+  return { ...menu, groups: menu.groups.filter(([n]) => n !== g), sections: (menu.sections || []).filter((s) => s.id !== g), offGroups: keep(menu.offGroups), closed: keep(menu.closed) };
 }
 /** Add a shortcut at the end of its section. */
 export function addItem(menu, item) {
@@ -533,6 +628,7 @@ export function menuIssues(menu) {
   const ids = menu.groups.map(([g]) => g);
   if (ids.includes(FIRST_GROUP) && ids[0] !== FIRST_GROUP) out.push(`${groupLabel(menu, FIRST_GROUP)} stays first.`);
   if (ids.includes(LAST_GROUP) && ids[ids.length - 1] !== LAST_GROUP) out.push(`${groupLabel(menu, LAST_GROUP)} stays last.`);
+  (menu.offGroups || []).forEach((g) => { if (ids.includes(g) && groupLocked(menu, g)) out.push(`${groupLabel(menu, g)} holds an item that is always on, so it stays on. Move that item first.`); });
   if ((menu.sections || []).length > MAX_SECTIONS) out.push(`At most ${MAX_SECTIONS} new sections.`);
   if ((menu.items || []).length > MAX_ITEMS) out.push(`At most ${MAX_ITEMS} new items.`);
   Object.entries(menu.names || {}).forEach(([k, n]) => { const issue = nameIssue(n, ITEM_NAME); if (issue) out.push(`Item “${n || k}”: ${issue}`); });
@@ -557,6 +653,14 @@ export function toAdminSaved(menu) {
   if (heading.length) out.heading = heading;
   const newUntil = Object.fromEntries(Object.entries(menu.newUntil || {}).filter(([, d]) => validDate(d)));
   if (Object.keys(newUntil).length) out.newUntil = newUntil;
+  const names = menu.groups.map(([g]) => g);
+  const offGroups = names.filter((g) => groupOff(menu, g) && !groupLocked(menu, g));
+  if (offGroups.length) out.offGroups = offGroups;
+  if (Array.isArray(menu.closed)) {
+    const closed = names.filter((g) => g !== FIRST_GROUP && menu.closed.includes(g));
+    const nm7 = names.filter((g) => DEFAULT_CLOSED.includes(g));
+    if (closed.join() !== nm7.join()) out.closed = closed;
+  }
   return out;
 }
 /** Same menu for Admin (layout and extras)? */

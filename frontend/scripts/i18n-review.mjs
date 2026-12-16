@@ -34,6 +34,7 @@ export function pageOf(key, file) {
   if (key.startsWith('aa.link.')) return '/auto-apply/confirm (one-tap Approve / Skip link from Auto Apply emails)';
   if (key.startsWith('aa.')) return '/me/auto-apply (Auto Apply)';
   if (key.startsWith('pill.')) return 'Every /me page (status pill)';
+  if (key.startsWith('menu.sec.')) return 'Every /me page (menu sections: open and close)';
   if (key.startsWith('simple.')) return '/me/simple (Easy dashboard)';
   if (key.startsWith('und.')) return '/start/jobseeker/results and /me (What Nm7 understood card)';
   if (key.startsWith('onb.')) return '/start/jobseeker (one-screen onboarding after sign-up)';

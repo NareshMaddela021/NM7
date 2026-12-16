@@ -18,6 +18,13 @@ ignoring case), Overview stays first and More stays last, and a shortcut opens e
 allow-list, built from real routes) or, only with its "opens another website" tick, an https link. Names are stored
 HTML-escaped (and rendered as text only). A person's own menu may list Admin's sections and shortcuts by id (s_xxxx,
 x_xxxx); it never holds names or links of its own.
+
+PR MS (menu sections: switches and drop-downs): Admin's default may also switch whole sections Off (`offGroups`;
+Overview is always on, and so is a section that holds Profile & settings or Help & referral) and say which sections
+start closed in the person's menu (`closed`; left out: nm7's default, More closed and the rest open). Admin's `hidden`
+items are Off: the browser leaves them, and everything in an Off section, out for everyone, also for people with a
+menu of their own (lib/meMenu.js mergeMenu). The person's own open / closed choice per section and device is a small
+pref of its own (MenuOpenIn, users.simple.menu_open.<role>.<desk|phone>).
 """
 
 import html
@@ -34,7 +41,7 @@ from app.core.time import IST, now
 KEYS = frozenset(
     {
         "home", "orders", "messages", "resumes", "templates", "profile", "roles", "courses", "learn", "practice",
-        "prep", "playground",
+        "contests", "promptchallenges", "prep", "playground",
         "offercheck", "feedback", "programs", "guidance", "progress", "ats", "covers", "certificates", "findjobs",
         "jobs", "auto", "integrations", "hire", "skills", "share", "groups", "launch", "payments", "upgrade",
         "settings", "help", "matches", "savedjobs", "autoresults", "alerts",
@@ -47,6 +54,7 @@ GROUPS = frozenset({"Overview", "Manual apply", "Jobs automation", "Resume tools
 LEGACY_JOBS = "Jobs"
 # nm7's sections per role (frontend/src/pages/me/MeLayout.jsx meGroups; meMenu.test.js compares the two), so the audit
 # can say where an item was before Admin's first save moved it
+# fmt: off
 DEFAULT_GROUPS: dict[str, dict[str, str]] = {
     role: {k: g for g, keys in groups for k in keys}
     for role, groups in {
@@ -55,17 +63,20 @@ DEFAULT_GROUPS: dict[str, dict[str, str]] = {
             ("Manual apply", ("findjobs", "matches", "savedjobs", "jobs", "hire")),
             ("Jobs automation", ("auto", "autoresults", "integrations", "alerts")),
             ("Resume tools", ("resumes", "templates", "profile", "ats")),
-            ("Learning", ("courses", "skills", "practice", "prep", "playground", "learn", "programs")),
+            ("Learning", ("courses", "skills", "practice", "contests", "promptchallenges", "prep", "playground",
+                          "learn", "programs")),
         ],
         "student": [
             ("Overview", ("home", "orders", "messages")),
-            ("Learning", ("courses", "learn", "programs", "skills", "practice", "prep", "playground")),
+            ("Learning", ("courses", "learn", "programs", "skills", "practice", "contests", "promptchallenges", "prep",
+                          "playground")),
             ("Resume tools", ("resumes", "templates", "profile", "ats")),
             ("Manual apply", ("findjobs", "matches", "savedjobs", "jobs", "hire")),
             ("Jobs automation", ("auto", "autoresults", "integrations", "alerts")),
         ],
     }.items()
 }  # every other item (More) is in More
+# fmt: on
 AUTOMATION = frozenset({"auto", "autoresults", "integrations", "alerts"})  # the Jobs automation items
 MAX_KEYS = 60  # per list (33 items today)
 MAX_GROUPS = 10
@@ -99,7 +110,7 @@ TARGETS = frozenset(
         "/me/practice/mock", "/me/practice/daily", "/me/practice/aptitude/essay", "/me/practice/aptitude",
         "/me/practice/tests", "/me/practice/coding", "/me/practice/basics", "/me/practice/sql",
         "/me/practice/leaderboard",
-        "/me/practice/contests", "/me/prep",
+        "/me/practice/contests", "/me/practice/prompt-challenges", "/me/prep",
         "/me/playground", "/me/offer-check",
         "/me/feedback", "/me/programs", "/me/guidance", "/me/progress", "/me/ats", "/me/covers", "/me/certificates",
         "/me/find-jobs", "/me/find-jobs?experience=fresher", "/me/find-jobs?jobType=internship",
@@ -241,6 +252,24 @@ class MenuIn(CamelModel):
     saved: SavedMenu | None = None  # None: back to the default order
 
 
+MAX_OPEN = MAX_GROUPS + 10  # sections a person's open / closed choice may name (nm7's, a legacy one and Admin's)
+
+
+class MenuOpenIn(CamelModel):
+    """PR MS: which drop-down sections a person opened (true) or closed (false), per role and device."""
+
+    role: Literal["seeker", "student"]
+    device: Literal["desk", "phone"]
+    open: dict[str, bool] = Field(default_factory=dict, max_length=MAX_OPEN)
+
+    @field_validator("open")
+    @classmethod
+    def _open(cls, v: dict[str, bool]) -> dict[str, bool]:
+        if any(not is_group(g) for g in v):
+            raise ValueError("Unknown menu group.")
+        return v
+
+
 class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -295,6 +324,19 @@ class AdminMenu(SavedMenu):
     items: list[CustomItem] = Field(default_factory=list, max_length=MAX_ITEMS)
     heading: list[str] = Field(default_factory=list, max_length=len(KEYS))
     new_until: dict[str, str] = Field(default_factory=dict, max_length=MAX_KEYS)
+    off_groups: list[str] = Field(default_factory=list, max_length=MAX_GROUPS)  # PR MS: sections switched Off
+    closed: list[str] | None = Field(None, max_length=MAX_GROUPS)  # PR MS: start closed (None: nm7's default)
+
+    @field_validator("off_groups", "closed")
+    @classmethod
+    def _section_list(cls, v: list[str] | None) -> list[str] | None:
+        if v is None:
+            return v
+        if any(not is_group(g) or g == LEGACY_JOBS for g in v) or len(set(v)) != len(v):
+            raise ValueError("Unknown menu group.")
+        if FIRST_GROUP in v:
+            raise ValueError("Overview is always on and open.")
+        return v
 
     @field_validator("names")
     @classmethod
@@ -350,6 +392,14 @@ class AdminMenu(SavedMenu):
             raise ValueError("Overview stays first.")
         if LAST_GROUP in ids and ids[-1] != LAST_GROUP:
             raise ValueError("More stays last.")
+        for g in [*self.off_groups, *(self.closed or [])]:
+            if SECTION_ID.fullmatch(g) and g not in section_ids:
+                raise ValueError("Unknown menu group.")
+        # Profile & settings and Help & referral are always on: the section that holds them can't be switched Off
+        # (an item not listed in the groups is in its nm7 section: More for both)
+        where = {k: g for g, keys in self.groups for k in keys}
+        if any(where.get(k, LAST_GROUP) in self.off_groups for k in KEEP - {"home"}):
+            raise ValueError("A section that holds Profile & settings or Help & referral stays on.")
         # section names: each one its own, ignoring case (nm7's names count for the sections not renamed)
         labels = [self.group_names.get(g, g) for g in sorted(GROUPS)] + [s.name for s in self.sections]
         lower = [n.casefold() for n in labels]
@@ -372,6 +422,10 @@ class AdminMenu(SavedMenu):
             out["heading"] = heading
         if self.new_until:
             out["newUntil"] = dict(self.new_until)
+        if self.off_groups:
+            out["offGroups"] = list(self.off_groups)
+        if self.closed is not None:
+            out["closed"] = list(self.closed)
         return out
 
 
@@ -451,9 +505,10 @@ def sections_of(menu: dict[str, Any] | None, role: str | None = None) -> dict[st
 def menu_changes(
     old: dict[str, Any] | None, new: dict[str, Any] | None, role: str | None = None
 ) -> list[dict[str, Any]]:
-    """Every rename, add and remove between two saved defaults (and hide / show, links, page headings, New tags and
-    "Move to section"), each with its old and new value (None: nm7's original or not there). Names come back as plain
-    text. `role` gives nm7's own sections, so a move in Admin's first save (or back to nm7's original) is logged too."""
+    """Every rename, add and remove between two saved defaults (and items and sections switched Off or On, where a
+    section starts, links, page headings, New tags and "Move to section"), each with its old and new value (None:
+    nm7's original or not there). Names come back as plain text. `role` gives nm7's own sections, so a move in Admin's
+    first save (or back to nm7's original) is logged too."""
     o = old if isinstance(old, dict) else {}
     n = new if isinstance(new, dict) else {}
     out: list[dict[str, Any]] = []
@@ -494,6 +549,15 @@ def menu_changes(
     for k in sorted(set(a) | set(b)):
         if a.get(k) != b.get(k):
             add("new_tag", k, a.get(k), b.get(k))
+    fo, fn = set(o.get("offGroups") or []), set(n.get("offGroups") or [])
+    for k in sorted(fn - fo):
+        add("section_off", k, "on", "off")
+    for k in sorted(fo - fn):
+        add("section_on", k, "off", "on")
+    co = set(o["closed"]) if isinstance(o.get("closed"), list) else {LAST_GROUP}
+    cn = set(n["closed"]) if isinstance(n.get("closed"), list) else {LAST_GROUP}
+    for k in sorted(co ^ cn):
+        add("section_start", k, "closed" if k in co else "open", "closed" if k in cn else "open")
     po, pn = set(o.get("heading") or []), set(n.get("heading") or [])
     for k in sorted(po ^ pn):
         add("page_heading", k, k in po, k in pn)

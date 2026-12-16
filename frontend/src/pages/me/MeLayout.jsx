@@ -16,10 +16,11 @@ import { useMedia } from '../../lib/useMedia';
 import { isProblemPage, shownFolded } from '../../lib/practiceFit';
 import MenuEditor from './MenuEditor';
 import MoreSheet from './MoreSheet';
-import { IcArrowUp, IcBell, IcBolt, IcBook, IcBriefcase, IcBuilding, IcCap, IcChart, IcCheckCircle, IcClock, IcEdit, IcExternal, IcFile, IcFlag, IcGrid, IcHelp, IcHome, IcInfo, IcMenu, IcLink, IcMail, IcMonitor, IcMessage, IcPanelLeft, IcPlay, IcRefresh, IcRobot, IcScale, IcSearch, IcSettings, IcSpark, IcStar, IcSwap, IcTarget, IcThumb, IcTrend, IcUser, IcUsers, IcWallet } from '../../components/icons';
+import { IcArrowUp, IcBell, IcChevronDown, IcBolt, IcBook, IcBriefcase, IcBuilding, IcCap, IcChart, IcCheckCircle, IcClock, IcEdit, IcExternal, IcFile, IcFlag, IcGrid, IcHelp, IcHome, IcInfo, IcMenu, IcLink, IcMail, IcMonitor, IcMessage, IcPanelLeft, IcPlay, IcRefresh, IcRobot, IcScale, IcSearch, IcSettings, IcSpark, IcStar, IcSwap, IcTarget, IcThumb, IcTrophy, IcTrend, IcUser, IcUsers, IcWallet } from '../../components/icons';
 import { useSiteFlags } from '../../lib/siteFlags';
 import { phoneTabs } from '../../lib/meTabs';
-import { groupLabel, isNew, localToday, mergeMenu, pageHeading, sameMenu, toSaved, visibleGroups } from '../../lib/meMenu';
+import { FIRST_GROUP, groupLabel, isNew, isOpen, localToday, mergeMenu, openHere, pageHeading, sameMenu, toSaved, toggleOpen, visibleGroups } from '../../lib/meMenu';
+import { readOpenLocal, writeOpenLocal } from '../../lib/menuOpen';
 import { activeKeys, namedNav, navEntry } from './menuNav';
 import { AA_CHANGED } from './AutoSummaryCard';
 import { http } from '../../services/http';
@@ -40,6 +41,8 @@ export const ME_NAV = [
   ['courses', '/me/courses', 'Courses', IcMonitor], // nm7 Courses: animated lessons (SQL first)
   ['learn', '/me/learn', 'Learning paths', IcBook],
   ['practice', '/me/practice', 'Practice', IcEdit],
+  ['contests', '/me/practice/contests', 'Contests', IcTrophy], // PR MS: the weekly coding contests (Practice > Contests)
+  ['promptchallenges', '/me/practice/prompt-challenges', 'Prompt challenges', IcSpark], // PR MS: Practice > Prompt challenges
   ['prep', '/me/prep', 'Company prep', IcBuilding], // Company prep packs: a company's test pattern, 4-week plan, mocks, interview questions
   ['playground', '/me/playground', 'Code playground', IcPlay], // inside the dashboard (signed-in visitors of /playground are sent here)
   ['offercheck', '/me/offer-check', 'Offer checker', IcScale],
@@ -86,7 +89,7 @@ const AUTO_KEYS = ['auto', 'autoresults', 'integrations', 'alerts'];
 export function meGroups(student = false) {
   return student ? [
     ['Overview', ['home', 'orders', 'messages']],
-    ['Learning', ['courses', 'learn', 'programs', 'skills', 'practice', 'prep', 'playground']],
+    ['Learning', ['courses', 'learn', 'programs', 'skills', 'practice', 'contests', 'promptchallenges', 'prep', 'playground']],
     ['Resume tools', ['resumes', 'templates', 'profile', 'ats']],
     [MANUAL_GROUP, MANUAL_KEYS],
     [AUTO_GROUP, AUTO_KEYS],
@@ -96,7 +99,7 @@ export function meGroups(student = false) {
     [MANUAL_GROUP, MANUAL_KEYS],
     [AUTO_GROUP, AUTO_KEYS],
     ['Resume tools', ['resumes', 'templates', 'profile', 'ats']],
-    ['Learning', ['courses', 'skills', 'practice', 'prep', 'playground', 'learn', 'programs']],
+    ['Learning', ['courses', 'skills', 'practice', 'contests', 'promptchallenges', 'prep', 'playground', 'learn', 'programs']],
     [MORE_GROUP, MORE_KEYS],
   ];
 }
@@ -226,18 +229,42 @@ export default function MeLayout() {
   const groups = visibleGroups(menu);
   const lit = activeKeys(menu.groups.flatMap(([, keys]) => keys).map((k) => navEntry(menu, ME_NAV, k)), pathname, search, hash);
   const here = (k) => lit.has(k);
-  const moreKeys = groups.find(([g]) => g === MORE_GROUP)?.[1] || [];
-  // an empty section is left out of the menu; More stays while it holds the Hidden list
-  const navGroups = groups.some(([g]) => g === MORE_GROUP) || !menu.hidden.length ? groups : [...groups, [MORE_GROUP, []]];
-  const [moreOpen, setMoreOpen] = useState(() => moreKeys.some(here));
-  useEffect(() => { if (moreKeys.some(here)) setMoreOpen(true); }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+  // PR MS: every section but Overview is a drop-down. Open or closed stays until the person clicks it again, several
+  // can be open, and the choice is remembered per device ('desk': the side menu, 'phone': the More sheet) in their
+  // saved prefs, with this browser's copy as the fallback; a section they never clicked follows Admin's "Starts open /
+  // Starts closed" (lib/meMenu.js isOpen). Off sections and items are not in `groups` at all: no "Hidden" list.
+  const [opens, setOpens] = useState({}); // this visit's choices: { 'role.device': { group: open } }
+  const [loaded, setLoaded] = useState(false); // the saved prefs answered (or failed): only then open the page's section
+  const openSave = useRef({ timer: null, body: null });
+  const openOf = (device) => {
+    const key = `${role}.${device}`;
+    if (opens[key]) return opens[key];
+    const server = simple?.menuOpen?.[role]?.[device];
+    return server && typeof server === 'object' ? server : readOpenLocal(role, device) || {};
+  };
+  const setOpen = (device, next) => {
+    if (next === openOf(device)) return;
+    setOpens((o) => ({ ...o, [`${role}.${device}`]: next }));
+    writeOpenLocal(role, device, next);
+    // saved on the account a moment later (a few quick clicks are one save); this browser's copy is there at once
+    const q = openSave.current;
+    clearTimeout(q.timer);
+    q.body = { menuOpen: { role, device, open: next } };
+    q.timer = setTimeout(() => { const b = q.body; q.body = null; savePrefs(b).catch(() => {}); }, 800);
+  };
+  useEffect(() => () => { const q = openSave.current; clearTimeout(q.timer); if (q.body) savePrefs(q.body).catch(() => {}); }, []);
+  const toggle = (device, g) => setOpen(device, toggleOpen(openOf(device), menu, g));
+  const hereGroup = groups.find(([, keys]) => keys.some(here))?.[0];
+  const nowDevice = phoneMenu ? 'phone' : 'desk';
+  // the section of the page the person is on opens (and stays open until they close it)
+  useEffect(() => { if (loaded && hereGroup) setOpen(nowDevice, openHere(openOf(nowDevice), menu, hereGroup)); }, [loaded, hereGroup, nowDevice, pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { syncFromBuilder(); }, []);
   useEffect(() => { setMore(false); }, [pathname]);
   // the Easy dashboard (Phase 4): people whose dashboard is Simple land there; everyone can switch at the top
   const [t] = useLang();
   const go = useNavigate();
   usePageMeta(navMeta(pathname, namedNav(menu, ME_NAV), { home: '/me', generic: 'My dashboard', renamed: Object.keys(menu.names || {}) })); // the tab title: this page's name (Batch E item 46), Admin's name when renamed
-  useEffect(() => { loadSimple().then(setSimple, () => {}); }, []);
+  useEffect(() => { loadSimple().then((d) => { setSimple(d); setLoaded(true); }, () => setLoaded(true)); }, []);
   // Auto Apply's numbers for the Jobs automation status line (GET /api/me/auto-apply/summary, the person's own
   // records), again after an answer, an approval or "Add to Auto Apply"
   const [aa, setAa] = useState(null);
@@ -263,12 +290,6 @@ export default function MeLayout() {
       toast?.(e?.message ? `Menu not saved: ${e.message}` : 'Menu not saved. Please try again.');
     } finally { setSaving(false); }
   };
-  const hiddenLinks = (cls) => menu.hidden.length > 0 && (
-    <div className="me-group" role="group" aria-label="Hidden" data-testid="me-hidden">
-      <span className={`me-group-h ${cls}`} aria-hidden="true">Hidden</span>
-      {menu.hidden.map((k) => link(k))}
-    </div>
-  );
   const toSimple = async () => { try { await savePrefs({ mode: 'simple' }); } catch { /* open it anyway */ } go('/me/simple'); };
   // one menu link: Admin's name (as text), the "New" tag until its end date, and for an outside link a new tab with
   // rel="noopener noreferrer" and the small external-link icon
@@ -293,26 +314,39 @@ export default function MeLayout() {
   };
   // the Jobs automation section's status line: Auto Apply on with today's numbers, or Off with a Turn on link
   const statusLine = (g) => g === AUTO_GROUP && <AutoStatusLine d={aa} t={t} />;
-  const moreName = groupLabel(menu, MORE_GROUP);
+  // one section: Overview as a plain group; every other one a drop-down (a button with an arrow drawn as an SVG icon)
+  const section = (g, keys, device, headCls) => {
+    const name = groupLabel(menu, g);
+    if (g === FIRST_GROUP) {
+      return (
+        <div key={g} className="me-group" role="group" aria-label={name}>
+          <span className={`me-group-h ${headCls}`} aria-hidden="true">{name}</span>
+          {statusLine(g)}
+          {keys.map((k) => link(k))}
+        </div>
+      );
+    }
+    const open = isOpen(openOf(device), menu, g);
+    const id = `me-sec-${device}-${String(g).replace(/[^a-z0-9]+/gi, '-')}`;
+    return (
+      <div key={g} className="me-group me-sec" data-open={open} data-testid={`me-sec-${device}-${g}`}>
+        <button type="button" className="me-sec-btn" aria-expanded={open} aria-controls={id} title={t(open ? 'menu.sec.close' : 'menu.sec.open')} onClick={() => toggle(device, g)} data-testid={`me-sec-btn-${device}-${g}`}>
+          <span className="app-side-text">{name}</span><IcChevronDown size={16} className="me-sec-arrow" />
+        </button>
+        <div id={id} className="me-sec-body" role="group" aria-label={name} hidden={!open}>
+          {statusLine(g)}
+          {keys.map((k) => link(k))}
+        </div>
+      </div>
+    );
+  };
   return (
     <>
       <Header variant="me" left={<MenuButton phone={phoneMenu} folded={folded} onFold={fold} more={more} onMore={() => setMore(true)} />} right={<span className="row g8">{simple?.on && <button type="button" className="btn btn-outline" style={{ minHeight: 40 }} onClick={toSimple} data-testid="to-simple">{t('simple.switch.toSimple')}</button>}<Link to={ME_BUILDER} state={{ open: 'build' }} className="btn btn-outline hide-sm" style={{ minHeight: 40 }} data-testid="open-builder">Open builder</Link></span>} />
       <AppShell
         label="My dashboard" phone="none" storageKey={SIDE_KEY} folded={folded} onFold={fold} routeKey={pathname} className="me-shell has-tabs" sideClassName="me-side" mainClassName="stack g20"
         foot={<span className="xs muted">Signed in as <strong>{me.account.name}</strong></span>}
-        nav={navGroups.map(([g, keys]) => (g === MORE_GROUP ? (
-          <details key={g} className="me-group me-more" open={moreOpen} onToggle={(e) => setMoreOpen(e.currentTarget.open)} data-testid="me-more">
-            <summary className="admin-link" title={moreName}><IcGrid style={{ flex: 'none' }} /><span className="app-side-text">{moreName}</span></summary>
-            <div role="group" aria-label={moreName} className="me-group">{keys.map((k) => link(k))}</div>
-            {hiddenLinks('app-side-h')}
-          </details>
-        ) : (
-          <div key={g} className="me-group" role="group" aria-label={groupLabel(menu, g)}>
-            <span className="me-group-h app-side-h" aria-hidden="true">{groupLabel(menu, g)}</span>
-            {statusLine(g)}
-            {keys.map((k) => link(k))}
-          </div>
-        ))).concat(
+        nav={groups.map(([g, keys]) => section(g, keys, 'desk', 'app-side-h')).concat(
           <button key="edit-menu" type="button" className="admin-link me-edit-menu" title="Edit menu" onClick={() => openEdit(false)} data-testid="edit-menu"><IcEdit style={{ flex: 'none' }} /><span className="app-side-text">Edit menu</span></button>,
         )}
       >
@@ -337,14 +371,7 @@ export default function MeLayout() {
       {more && (
         <MoreSheet id={MORE_ID} onClose={() => setMore(false)} overlayStyle={{ alignItems: 'flex-end', padding: 0 }} panelStyle={{ borderRadius: '20px 20px 0 0', maxWidth: '100%', margin: 0, paddingBottom: 88, gap: 4 }}>
           <button type="button" className="admin-link me-edit-menu" onClick={() => openEdit(true)} data-testid="edit-menu-phone"><IcEdit style={{ flex: 'none' }} /><span>Edit menu</span></button>
-          {groups.map(([g, keys]) => keys.filter((k) => !TABS.includes(k)).length > 0 && (
-            <div key={g} className="me-group" role="group" aria-label={groupLabel(menu, g)}>
-              <span className="me-group-h" aria-hidden="true">{groupLabel(menu, g)}</span>
-              {statusLine(g)}
-              {keys.filter((k) => !TABS.includes(k)).map((k) => link(k))}
-            </div>
-          ))}
-          {hiddenLinks('')}
+          {groups.map(([g, keys]) => [g, keys.filter((k) => !TABS.includes(k))]).filter(([, keys]) => keys.length > 0).map(([g, keys]) => section(g, keys, 'phone', ''))}
         </MoreSheet>
       )}
       {edit && (
