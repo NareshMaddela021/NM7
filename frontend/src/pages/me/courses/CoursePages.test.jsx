@@ -2,10 +2,10 @@
 // nm7 Courses pages, rendered: the Courses page (SQL card with Continue, the later courses locked), the course page
 // (chapters, the lesson ticks, the quiz and certificate rows waiting for K2) and the lesson page's Watch rules on a
 // real lesson (step label, only reached chips clickable, Guess blocks Next until answered and says right or wrong,
-// Back, Start again, the recap and the Try it part once Watch is done), and the approved layout: breadcrumb and chips,
-// the step bar (Step through, Try it, Practise, no Video slot without a video), the right column (progress, the
-// chapter's lessons, Key points), Practise opening only after Try it is right, and the lesson completing only once a
-// practice problem is solved. Reduced motion is on, so every step shows its end state at once (the same steps, no
+// Back, Start again, the recap and Practise once Understand is done), and the approved layout: breadcrumb and chips,
+// the 6-step bar (Watch "No video", Understand, Cheat sheet, Quiz and Assignment "Coming soon" without extras,
+// Practise), the right column (progress, the chapter's lessons, Key points), Next always going on, and the lesson
+// completing only once a practice problem is solved. Reduced motion is on, so every step shows its end state at once (the same steps, no
 // movement) and no timers run.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
@@ -137,7 +137,7 @@ describe('Lesson page: Watch', () => {
     expect(chipWords.filter((w) => ['Concept', 'Result', 'Your guess', 'Common mistake'].includes(w))).toEqual([]);
     expect(new Set(chipWords).size).toBe(chipWords.length);
     expect(q('cx-back').disabled).toBe(true);
-    expect(q('cx-part-try').disabled).toBe(true);
+    expect(q('cx-part-practise').getAttribute('aria-disabled')).toBeNull(); // Next always goes on: nothing is locked
     expect(host.querySelectorAll('.cx-tbl, [data-testid="cx-scene"] [role="table"]').length).toBeGreaterThan(0);
 
     await click('cx-next');
@@ -164,13 +164,13 @@ describe('Lesson page: Watch', () => {
     expect(q('cx-next').disabled).toBe(true);
     expect(q('cx-recap')).toBeTruthy();
     expect(q('cx-count').textContent).toBe('0 rows'); // = NULL: nothing comes back
-    expect(q('cx-part-try').disabled).toBe(false);
+    expect(q('cx-part-understand').hasAttribute('data-done')).toBe(true);
 
-    expect(q('cx-nav-next').textContent).toBe('Next: Try it');
+    expect(q('cx-nav-next').textContent).toBe('Next: Practise'); // no extras yet: Cheat sheet and Quiz are skipped
     await click('cx-nav-next');
     expect(q('tryit-mock').textContent).toContain('have not submitted');
 
-    await click('cx-part-watch');
+    await click('cx-part-understand');
     await click('cx-restart');
     expect(q('cx-label').textContent).toBe('Concept');
     expect(q('cx-chip-6').disabled).toBe(false); // reached steps stay reachable
@@ -202,12 +202,16 @@ describe('Lesson page: the approved layout', () => {
     expect(crumbs).toEqual(['Courses', 'SQL, step by step', 'Chapter 3', 'Lesson 3 of 7']);
     expect(q('cx-crumbs').querySelector('[aria-current="page"]').textContent).toBe('Lesson 3 of 7');
     expect([...q('cx-head-chips').children].map((c) => c.textContent)).toEqual(['Beginner', '5 min', '+5 points']);
-    expect(q('cx-part-watch').textContent).toBe('1Step throughat your own pace');
-    expect(q('cx-part-try').textContent).toBe('2Try it1 small query');
-    expect(q('cx-part-practise').textContent).toBe('3Practise3 nm7 problems');
-    expect(q('cx-part-video')).toBeNull(); // no video in the lesson: nothing rendered
-    expect(q('cx-part-guess')).toBeNull(); // Guess steps live inside Step through
-    expect(q('cx-steps-done').textContent).toBe('0 of 3 steps in this lesson');
+    // the 6 steps, always in the same order; without a video or extras they show why and do not count
+    expect(q('cx-part-watch').textContent).toBe('1WatchNo video');
+    expect(q('cx-part-watch').getAttribute('aria-disabled')).toBe('true');
+    expect(q('cx-part-understand').textContent).toBe('2Understandstep through');
+    expect(q('cx-part-cheatsheet').textContent).toBe('3Cheat sheetComing soon');
+    expect(q('cx-part-quiz').textContent).toBe('4QuizComing soon');
+    expect(q('cx-part-practise').textContent).toBe('5PractiseTry it and problems');
+    expect(q('cx-part-assignment').textContent).toBe('6AssignmentComing soon');
+    expect(q('cx-part-guess')).toBeNull(); // Guess steps live inside Understand
+    expect(q('cx-steps-done').textContent).toBe('0 of 2 steps in this lesson');
     expect(q('cx-course-done').textContent).toBe('2 of 60 lessons');
     expect(q('cx-side-lessons').querySelectorAll('li')).toHaveLength(8); // 7 lessons and the quiz row
     expect(q('cx-side-sql-3-3').closest('li').hasAttribute('data-current')).toBe(true);
@@ -217,30 +221,27 @@ describe('Lesson page: the approved layout', () => {
     expect(q('cx-side-quiz')).toBeTruthy();
     expect([...q('cx-keypoints').querySelectorAll('li')].map((li) => li.textContent)).toEqual(lesson33.keyPoints);
     expect(q('cx-nav-back').getAttribute('href')).toBe('/me/courses/sql');
-    expect(q('cx-nav-next').disabled).toBe(true); // Step through not done yet
+    expect(q('cx-nav-next').disabled).toBe(false); // Next always goes on, even before Step through is done
+    expect(q('ls-count').textContent).toContain('0 of 2 steps done');
   });
 
-  it('Practise opens only after Try it is right, and the lesson waits for a solved practice problem', async () => {
+  it('Practise is Try it and the problems; the lesson waits for a solved practice problem', async () => {
     marks('sql-3-3', { watched: true });
-    await show('/me/courses/sql/sql-3-3');
-    expect(q('cx-part-watch').hasAttribute('data-done')).toBe(true);
-    expect(q('cx-part-practise').disabled).toBe(true);
-    await click('cx-nav-next');
+    await show('/me/courses/sql/sql-3-3', '[data-testid="tryit-mock"]'); // it opens on the first step not done
+    expect(q('cx-part-understand').hasAttribute('data-done')).toBe(true);
+    expect(q('cx-part-practise').getAttribute('aria-current')).toBe('step');
+    expect(q('cx-steps-done').textContent).toBe('1 of 2 steps in this lesson');
     expect(q('tryit-mock')).toBeTruthy();
-    expect(q('cx-nav-next').textContent).toBe('Next: Practise');
-    expect(q('cx-nav-next').disabled).toBe(true);
-    expect(q('cx-practise-locked')).toBeTruthy();
-    await click('tryit-right');
-    expect(q('cx-part-try').hasAttribute('data-done')).toBe(true);
-    expect(q('cx-nav-next').disabled).toBe(false);
-    expect(q('cx-steps-done').textContent).toBe('2 of 3 steps in this lesson');
-    await click('cx-nav-next');
     expect(q('practise-mock').textContent).toBe(lesson33.practice.join(','));
+    expect(q('cx-nav-next').textContent).toBe('Next lesson'); // the last step: Next always goes on
+    expect(q('cx-nav-next').getAttribute('href')).toBe('/me/courses/sql/sql-3-4');
+    await click('tryit-right');
+    expect(q('cx-part-practise').hasAttribute('data-done')).toBe(false); // a problem must be solved too
     expect(q('cx-complete')).toBeNull();
     expect(store.finishLesson).not.toHaveBeenCalled();
-    expect(q('cx-nav-next')).toBeNull(); // the last step
+    expect(q('cx-nav-back').textContent).toBe('Back: Understand');
     await click('cx-nav-back');
-    expect(q('tryit-mock')).toBeTruthy();
+    expect(q('cx-label')).toBeTruthy();
     expect(JSON.parse(localStorage.getItem('nm7-lesson-steps-v1'))['sql-3-3']).toMatchObject({ watched: true, tried: true, tries: 1 });
   });
 
@@ -256,7 +257,7 @@ describe('Lesson page: the approved layout', () => {
     expect(q('cx-next-lesson').getAttribute('href')).toBe('/me/courses/sql/sql-3-4');
     expect(q('cx-back-course').textContent).toBe('Back to course');
     expect(q('cx-part-practise').getAttribute('data-done')).toBe('true');
-    expect(q('cx-steps-done').textContent).toBe('3 of 3 steps in this lesson');
+    expect(q('cx-steps-done').textContent).toBe('2 of 2 steps in this lesson');
   });
 
   it('chapter 4 and later: the right column lists the chapter with its quiz row, opened on the course page', async () => {

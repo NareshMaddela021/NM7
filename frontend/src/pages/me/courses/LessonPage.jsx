@@ -1,8 +1,13 @@
 // nm7 Courses: one lesson (/me/courses/:course/:lesson), about 5 minutes. Header: the breadcrumb (Courses > the
 // course > Chapter N > Lesson n of m, n of m inside the chapter), the title and chips (level, minutes, +5 points).
-// The top step bar: Step through (at your own pace), Try it (1 small query), Practise (3 nm7 problems); each turns
-// green when done, and Back / Next: <step> sit under each step. A hidden first step, Video, is there only when the
-// lesson's data has a video (none yet: nothing is rendered). The right column (LessonSide.jsx): Your progress, the
+// The step bar (PR L1, the 6-step lesson, lib/lessons/steps.js): 1 Watch (the lesson's video; "No video" and skipped
+// without one), 2 Understand (Step through), 3 Cheat sheet (CheatSheet.jsx), 4 Quiz (LessonQuiz.jsx), 5 Practise (Try
+// it, then the lesson's 3 nm7 problems), 6 Assignment (Assignment.jsx). Cheat sheet, Quiz and Assignment come from the
+// lesson's extras file (content/courses/EXTRAS.md); without one they show "Coming soon" and do not count. A done step
+// gets a tick; every step that is there opens at any time, and Back / Next: <step> sit under each step (Next always
+// goes on; after the last step, Next lesson). The lesson completes (5 points once) only when every step it has is done;
+// a lesson completed before the 6 steps stays complete. Each step is recorded for the account (app/lessons/steps.py).
+// My notes (LessonNotes.jsx) sit under every step. The right column (LessonSide.jsx): Your progress, the
 // chapter's lessons and quiz row, Key points, inside the Lesson info panel (LessonInfoPanel.jsx: opens and closes; a
 // column from 1200 px, a slide-over below). With it closed the lesson uses the full width.
 // Step through: 4 to 7 animated steps (lib/lessons/engine.js plays them, lib/lessons/player.js decides what may happen):
@@ -17,12 +22,12 @@
 // its new part; earlier parts are shown at their end state. Each step has a label: Concept, Result, Your guess or
 // Common mistake. A Guess step blocks Next until it is answered and says right or wrong. prefers-reduced-motion shows the same
 // steps without movement.
-// Try it (once Step through is done): a tiny query in the SQL practice editor and runner (TryIt.jsx), checked against
-// the expected rows, with a hint for the common mistake. Right opens Practise.
-// Practise: 3 existing nm7 SQL problems on the topic, each with Solve (the normal SQL problem page). Once Try it is
-// right and at least 1 of them is solved, the lesson completes: 5 points once (backend app/lessons/router.py, which
-// checks the solve too), an activity for the streak and the grid. Step through and Try it are remembered in this
-// browser (lib/lessons/marks.js) so coming back from a problem page finds Practise still open.
+// Practise starts with Try it: a tiny query in the SQL practice editor and runner (TryIt.jsx), checked against the
+// expected rows, with a hint for the common mistake. Under it, 3 existing nm7 SQL problems on the topic, each with
+// Solve (the normal SQL problem page). Practise is done once Try it is right and at least 1 of them is solved; the
+// lesson's completion gives 5 points once (backend app/lessons/router.py, which checks the solve too), an activity for
+// the streak and the grid. Step through and Try it are remembered in this browser (lib/lessons/marks.js) so coming back
+// from a problem page finds Practise open.
 // DSA, visually (lesson.scene "dsa"): the same page and flow. Step through plays the lesson's recorded snapshots
 // (lib/lessons/dsa/play.js; DsaScene.jsx draws the stage, the code panel in Plain steps / Python / Java / C++ /
 // JavaScript starting in my coding language, the tracker and the race bar; a step's "Where it's used" box sits under
@@ -59,10 +64,13 @@ import { LABELS, buildStates, framesOf } from '../../../lib/lessons/engine';
 import { useApiPractice } from '../../../lib/lessons/web/tester';
 import { usePracticePrefs } from '../../../lib/practicePrefs';
 import { XL_PLAYER } from '../../../lib/excel/play';
-import { CORE_PARTS, PAUSE_MS, afterPlay, canBack, canNext, chips, initPlayer, lessonParts, playerReducer, topBar, verdict, watchDone } from '../../../lib/lessons/player';
+import { PAUSE_MS, afterPlay, canBack, canNext, chips, initPlayer, playerReducer, verdict, watchDone } from '../../../lib/lessons/player';
+import { STEPS, applicableSteps, firstStep, lessonComplete, nextStep, prevStep, stepBar, stepCount, stepsDone } from '../../../lib/lessons/steps';
+import { loadExtras } from '../../../lib/lessons/extras';
 import { POINTS_PER_LESSON, chapterOf, coursePath, courseById, lessonPath, nextLesson, withOverrides } from '../../../lib/lessons';
 import { loadLesson } from '../../../lib/lessons/load';
 import { finishLesson, loadOverrides, useLessons } from '../../../lib/lessons/store';
+import { loadLessonState, saveStep } from '../../../lib/lessons/stepStore';
 import { getMarks, setMark } from '../../../lib/lessons/marks';
 import { useCourseT } from '../../../lib/lessons/strings';
 import { useCoding } from '../../../lib/codingStore';
@@ -96,6 +104,11 @@ const AptTryIt = lazy(lazyRetry(() => import('./apt/AptTryIt')));
 const AiTryIt = lazy(lazyRetry(() => import('./AiTryIt')));
 const GitTryIt = lazy(lazyRetry(() => import('./git/GitTryIt')));
 const Practise = lazy(lazyRetry(() => import('./Practise')));
+// The 6-step lesson's own steps (PR L1): each its own chunk, loaded when that step opens
+const CheatSheet = lazy(lazyRetry(() => import('./CheatSheet')));
+const LessonQuiz = lazy(lazyRetry(() => import('./LessonQuiz')));
+const Assignment = lazy(lazyRetry(() => import('./Assignment')));
+const LessonNotes = lazy(lazyRetry(() => import('./LessonNotes')));
 // Full screen (PR FS): its own chunk, fetched once a lesson is on screen (so going full screen does not wait).
 const loadFullV2 = () => import('./LessonFullV2');
 const LessonFullV2 = lazy(lazyRetry(loadFullV2));
@@ -313,15 +326,13 @@ function Watch({ lesson, states, p, dispatch, t }) {
 /** A step chip's words: the step's own title, or its label when a step has no title. */
 export const chipTitle = (step) => String(step?.title || '').trim() || LABELS[step?.label] || '';
 
-const PART_NAME = { video: 'cx.video', watch: 'cx.stepThrough', try: 'cx.try', practise: 'cx.practise' };
-const PART_SUB = { video: 'cx.subVideo', watch: 'cx.subWatch', try: 'cx.subTry', practise: 'cx.subPractise' };
+const PART_NAME = Object.fromEntries(STEPS.map((k) => [k, `ls.${k}`]));
+/** A step's line under its name: what it is, or why it is not there ("No video", "Coming soon"). */
+const partSub = (k, missing) => (missing === 'novideo' ? 'ls.novideo' : missing ? 'ls.soon' : `ls.sub.${k}`);
+/** Practise's own line: what its Try it is in this course, and what its problems are. */
 const TRY_SUB = { dsa: 'dx.subTry', excel: 'xl.subTry', web: 'wx.subTry', apt: 'ax.subTry', git: 'gx.subTry' };
-const partSub = (lesson, k) => {
-  if (lesson.scene === 'ai' && k === 'try') return `ai.subTry.${lesson.tryIt?.type}`;
-  if (lesson.scene === 'ai' && k === 'practise') return 'ai.subPractise';
-  if (lesson.scene === 'git' && k === 'practise') return 'gx.subPractise';
-  return (k === 'try' && TRY_SUB[lesson.scene]) || PART_SUB[k];
-};
+const trySub = (lesson) => (lesson.scene === 'ai' ? `ai.subTry.${lesson.tryIt?.type}` : TRY_SUB[lesson.scene] || 'cx.subTry');
+const problemsSub = (lesson) => (lesson.scene === 'ai' ? 'ai.subPractise' : lesson.scene === 'git' ? 'gx.subPractise' : 'cx.subPractise');
 const LEVELS = ['beginner', 'intermediate', 'advanced'];
 
 export default function LessonPage() {
@@ -329,6 +340,7 @@ export default function LessonPage() {
   const t = useCourseT();
   const course = courseById(courseId);
   const [lesson, setLesson] = useState(undefined);
+  const [extras, setExtras] = useState(null); // the lesson's Cheat sheet, Quiz and Assignment (lib/lessons/extras), or none yet
   // Full screen is asked for on this wrapper, which stays while the next lesson loads, so Next lesson moves inside full
   // screen (Back to course leaves the page, and the browser leaves full screen with it). `fallback`: the browser
   // refused full screen, so the full screen layout shows in focus mode instead (kept across lessons too).
@@ -338,9 +350,9 @@ export default function LessonPage() {
     let on = true;
     setLesson(undefined);
     if (courseId === 'excel') loadExcelScene().catch(() => {}); // the sheet drawing loads alongside the lesson file
-    Promise.all([loadLesson(courseId, lessonId), loadOverrides()])
-      .then(async ([l]) => { if (l) await loadPlayer(l.scene); return l; }) // the course's own player, before the lesson shows
-      .then((l) => on && setLesson(withOverrides(l)), () => on && setLesson(null)); // K3: hidden or edited by Admin
+    Promise.all([loadLesson(courseId, lessonId), loadOverrides(), loadExtras(courseId, lessonId)])
+      .then(async ([l, , x]) => { if (l) await loadPlayer(l.scene); return [l, x]; }) // the course's own player, before the lesson shows
+      .then(([l, x]) => { if (on) { setExtras(x); setLesson(withOverrides(l)); } }, () => on && setLesson(null)); // K3: hidden or edited by Admin
     return () => { on = false; };
   }, [courseId, lessonId]);
   let body;
@@ -352,17 +364,17 @@ export default function LessonPage() {
         <p className="mcard mcard-tight" role="alert">{t('cx.notHere')}</p>
       </div>
     );
-  } else body = <Lesson key={lesson.id} lesson={lesson} course={course} fsHost={{ ref: fsHostRef, fallback: fsFallback, setFallback: setFsFallback }} />;
+  } else body = <Lesson key={lesson.id} lesson={lesson} extras={extras} course={course} fsHost={{ ref: fsHostRef, fallback: fsFallback, setFallback: setFsFallback }} />;
   return <div className="cx-fs-host" ref={fsHostRef} data-testid="cx-fs-host">{body}</div>; // display: contents until full screen
 }
 
-/** The hidden first step: a lesson's own video (served by nm7), shown only when its data has one. */
-function VideoPart({ lesson, t }) {
+/** Step 1 Watch: a lesson's own video (served by nm7), only when its data has one. */
+function VideoPart({ lesson, t, onEnded }) {
   const v = lesson.video;
   return (
     <section className="mcard cx-video" aria-labelledby="cx-video-h" data-testid="cx-video">
       <h2 className="mcard-title" id="cx-video-h">{v.title || t('cx.video')}</h2>
-      <video className="cx-video-el" controls preload="metadata" src={v.src} poster={v.poster || undefined}>
+      <video className="cx-video-el" controls preload="metadata" src={v.src} poster={v.poster || undefined} onEnded={onEnded}>
         {v.captions && <track kind="captions" src={v.captions} srcLang="en" label="English" default />}
       </video>
     </section>
@@ -389,16 +401,28 @@ function Complete({ t, points, next, course }) {
   );
 }
 
-function Lesson({ lesson, course, fsHost }) {
+/** The lesson's saved steps, quiz and assignment results and note (app/lessons/steps.py). Never fails: without it the
+ *  lesson still works from what this browser knows. */
+function useLessonState(id) {
+  const [st, setSt] = useState({ loading: true, steps: [], quiz: null, assignment: null, note: null });
+  useEffect(() => {
+    let on = true;
+    loadLessonState(id).then((r) => on && setSt({ loading: false, steps: r?.steps || [], quiz: r?.quiz || null, assignment: r?.assignment || null, note: r?.note || null }),
+      () => on && setSt((s) => ({ ...s, loading: false })));
+    return () => { on = false; };
+  }, [id]);
+  return [st, setSt];
+}
+
+function Lesson({ lesson, extras, course, fsHost }) {
   const t = useCourseT();
   const toast = useToast();
   const states = useMemo(() => playerOf(lesson).states(lesson), [lesson]);
   const [p, dispatch] = useReducer(useMemo(() => playerReducer(lesson), [lesson]), undefined, initPlayer);
   const marks = useMemo(() => getMarks(lesson.id), [lesson.id]);
-  const parts = lessonParts(lesson);
-  const [part, setPart] = useState(() => (marks.tried ? 'practise' : parts[0]));
+  const [saved, setSaved] = useLessonState(lesson.id);
+  const [local, setLocal] = useState({}); // steps done on this visit, once the server has them
   const [tried, setTried] = useState(marks.tried);
-  const [videoSeen, setVideoSeen] = useState(false);
   const tries = useRef(marks.tries || 0);
   const [save, setSave] = useState({ state: 'idle' }); // idle | saving | saved { points } | failed { msg }
   const progress = useLessons();
@@ -408,15 +432,25 @@ function Lesson({ lesson, course, fsHost }) {
   const gitTasks = useGitTasks(lesson.course === 'git'); // Git and GitHub basics: its Practise is Git tasks in the practice terminal
   const aptSolved = useAptSolved(lesson.scene === 'apt' || lesson.scene === 'ai' ? lesson.practice : null); // Aptitude, AI basics: Placement aptitude answers
   const solvedList = (lesson.course === 'git' ? gitTasks.solved : lesson.course === 'excel' ? excel.solved : lesson.scene === 'web' ? api.solved : lesson.scene === 'apt' || lesson.scene === 'ai' ? aptSolved : coding.solved) || [];
-  const wasDone = !!progress.done[lesson.id];
-  const watched = watchDone(p, lesson) || marks.watched;
+  const solvedHere = lesson.practice.filter((id) => solvedList.includes(id));
+  const wasDone = !!progress.done[lesson.id]; // complete before (also before the 6 steps): stays complete
+  const applicable = applicableSteps(lesson, extras);
+  const done0 = stepsDone({ lesson, p, saved: saved.steps, marks, tried, solvedHere: solvedHere.length, local });
+  // a lesson completed under the old rule had Step through and Practise (and its video) done
+  const done = wasDone ? { ...done0, watch: true, understand: true, practise: true } : done0;
+  const allDone = lessonComplete(applicable, done);
   const complete = wasDone || save.state === 'saved';
-  const bar = topBar({ p, lesson, part, watched, tried, complete, videoSeen });
-  const stepsDone = CORE_PARTS.filter((k) => bar[k].done).length;
+  // where the lesson opens: the first step not done; back from a practice problem (Try it done before), Practise
+  const startAt = (d) => {
+    const first = firstStep(lesson, extras, d);
+    return marks.tried && (!d.practise || (first === 'understand' && d.understand)) ? 'practise' : first;
+  };
+  const [part, setPart] = useState(() => startAt(done0));
+  const bar = stepBar({ lesson, extras, part, done });
+  const count = stepCount(applicable, done);
   const next = nextLesson(course.id, lesson.id);
   const ch = chapterOf(course, lesson.chapter);
   const level = LEVELS.includes(lesson.level) ? lesson.level : 'beginner';
-  const solvedHere = lesson.practice.filter((id) => solvedList.includes(id));
   const head = useRef(null);
   const info = useLessonInfo(); // the Lesson info panel (LessonInfoPanel.jsx)
   // Focus mode, Full screen and the keys (lessonFocus.js); a browser without full screen gets focus mode instead
@@ -444,17 +478,45 @@ function Lesson({ lesson, course, fsHost }) {
         if (k.fallback && !k.overlay && !document.querySelector('[role="dialog"]')) k.leaveFallback(); // the full screen layout in focus mode
         return;
       }
-      if (k.part !== 'watch') return;
+      if (k.part !== 'understand') return;
       if (e.key === 'ArrowRight' && canNext(k.p, lesson)) { e.preventDefault(); dispatch({ type: 'next' }); }
       else if (e.key === 'ArrowLeft' && canBack(k.p)) { e.preventDefault(); dispatch({ type: 'back' }); }
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [lesson, setFocus]);
-  useEffect(() => { if (watchDone(p, lesson)) setMark(lesson.id, { watched: true }); }, [p, lesson]);
+  // Recording a step for the account: once per visit. Cheat sheet, Quiz and Assignment count once the server has them
+  // (POST /done checks them there); Watch, Understand and Practise are recorded as they happen.
+  const sent = useRef({});
+  const record = useCallback(async (k, body, { once = true } = {}) => {
+    if (once && sent.current[k]) return null;
+    sent.current[k] = true;
+    try {
+      const r = await saveStep(lesson.id, k, body);
+      if (r?.steps) setSaved((s) => ({ ...s, steps: r.steps, quiz: r.quiz ?? s.quiz, assignment: r.assignment ?? s.assignment }));
+      if (r?.steps?.includes(k)) setLocal((l) => (l[k] ? l : { ...l, [k]: true }));
+      return r;
+    } catch (e) {
+      sent.current[k] = false;
+      if (e?.code !== 'practice_first') toast?.(t('ls.stepFailed'));
+      return null;
+    }
+  }, [lesson.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (watchDone(p, lesson)) { setMark(lesson.id, { watched: true }); if (!saved.steps.includes('understand')) record('understand'); }
+  }, [p, lesson]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (part === 'cheatsheet' && bar.cheatsheet.open && !saved.steps.includes('cheatsheet')) record('cheatsheet'); }, [part]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (done0.practise && !saved.loading && !saved.steps.includes('practise')) record('practise'); }, [done0.practise, saved.loading]); // eslint-disable-line react-hooks/exhaustive-deps
+  const watchedVideo = () => { if (bar.watch.open && !saved.steps.includes('watch')) record('watch'); };
+  // once the account's steps arrive: open on the first step not done, unless a step was already picked
+  const picked = useRef(false);
+  useEffect(() => {
+    if (!saved.loading && !picked.current) setPart(startAt(done));
+  }, [saved.loading]); // eslint-disable-line react-hooks/exhaustive-deps
   const go = (k) => {
     if (!bar[k]?.open) return;
-    if (part === 'video') setVideoSeen(true);
+    picked.current = true;
+    if (part === 'watch' && k !== 'watch') watchedVideo();
     setPart(k);
     if (!v2) head.current?.scrollIntoView?.({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' });
   };
@@ -471,16 +533,15 @@ function Lesson({ lesson, course, fsHost }) {
       if (r?.points) toast?.(`${t('cx.complete')}. ${t('cx.points', { n: r.points })}`);
       progress.reload?.();
     } catch (e) {
-      setSave({ state: 'failed', msg: e?.code === 'practice_first' ? t('cx.practiseFirst') : t('cx.saveFailed') });
+      setSave({ state: 'failed', msg: e?.code === 'practice_first' ? t('cx.practiseFirst') : e?.code === 'steps_first' ? t('ls.allSteps') : t('cx.saveFailed') });
     }
   }, [lesson.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  // the lesson completes once Try it is right and at least 1 of the 3 practice problems is solved
+  // the lesson completes once every step it has is done (lib/lessons/steps.js)
   useEffect(() => {
-    if (!wasDone && !progress.loading && tried && solvedHere.length > 0 && save.state === 'idle') finish();
-  }, [wasDone, progress.loading, tried, solvedHere.length, save.state, finish]);
-  const i = parts.indexOf(part);
-  const prev = parts[i - 1];
-  const after = parts[i + 1];
+    if (!wasDone && !progress.loading && allDone && save.state === 'idle') finish();
+  }, [wasDone, progress.loading, allDone, save.state, finish]);
+  const prev = prevStep(part, lesson, extras);
+  const after = nextStep(part, lesson, extras);
   // points shown in the completion box: given now, or earned before (a lesson's points are given once)
   const shownPoints = save.state === 'saved' ? save.points : wasDone ? POINTS_PER_LESSON : 0;
   const tryEl = <Wait h={260}>{lesson.scene === 'dsa'
@@ -496,9 +557,9 @@ function Lesson({ lesson, course, fsHost }) {
             : lesson.scene === 'git'
               ? <GitTryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />
               : <TryIt lesson={lesson} t={t} onSolved={onSolved} solved={tried} />}</Wait>;
-  const practiseEl = (
+  // the save line and the completion box: under the step that completed the lesson, or the last step
+  const finishEl = (
     <>
-      <Wait h={200}><Practise lesson={lesson} t={t} solved={solvedList} /></Wait>
       {save.state === 'saving' && <p className="small muted" role="status">{t('cx.saving')}</p>}
       {save.state === 'failed' && (
         <p className="cx-feedback cx-feedback-wrong" role="alert" data-testid="cx-save-failed">
@@ -506,17 +567,48 @@ function Lesson({ lesson, course, fsHost }) {
           <button type="button" className="btn btn-outline" onClick={finish}>{t('cx.retry')}</button>
         </p>
       )}
-      {complete && <Complete t={t} points={shownPoints} next={next} course={course} />}
+      {complete && (save.state === 'saved' || !after) && <Complete t={t} points={shownPoints} next={next} course={course} />}
     </>
   );
+  const practiseEl = (
+    <>
+      <p className="small muted ls-practise-sub" data-testid="ls-practise-sub">{t('cx.try')}: {t(trySub(lesson))}. {t('cx.practise')}: {t(problemsSub(lesson))}.</p>
+      {tryEl}
+      <Wait h={200}><Practise lesson={lesson} t={t} solved={solvedList} /></Wait>
+    </>
+  );
+  const soonEl = (k) => (
+    <section className="mcard mcard-tight ls-soon" role="status" data-testid={`ls-soon-${k}`}>
+      <strong>{t(PART_NAME[k])}</strong>
+      <span className="small muted">{t(bar[k].missing === 'novideo' ? 'ls.novideoWhy' : 'ls.soonWhy')}</span>
+    </section>
+  );
+  const partBody = (k) => {
+    if (!bar[k].open) return soonEl(k);
+    if (k === 'watch') return <VideoPart lesson={lesson} t={t} onEnded={watchedVideo} />;
+    if (k === 'cheatsheet') return <Wait h={320}><CheatSheet lesson={lesson} course={course} sheet={extras.cheatSheet} t={t} /></Wait>;
+    if (k === 'quiz') return <Wait h={280}><LessonQuiz quiz={extras.quiz} t={t} best={saved.quiz?.best} onFinished={(answers) => record('quiz', { answers }, { once: false })} /></Wait>;
+    if (k === 'practise') return practiseEl;
+    if (k === 'assignment') {
+      return (
+        <Wait h={320}>
+          <Assignment lesson={lesson} task={extras.assignment} t={t} passed={done.assignment} lastResults={saved.assignment?.results}
+            onChecked={(results) => record('assignment', { results }, { once: false })} />
+        </Wait>
+      );
+    }
+    return null;
+  };
+  const notesEl = !saved.loading && <Wait h={0}><LessonNotes lessonId={lesson.id} note={saved.note} t={t} onSaved={(note) => setSaved((s) => ({ ...s, note }))} /></Wait>;
+  const partName = (k) => t(PART_NAME[k]);
   if (v2) {
     return (
       <Suspense fallback={<div className="cx-fs2" aria-busy="true" />}>
         <LessonFullV2 t={t} lesson={lesson} course={course} states={states} p={p} dispatch={dispatch} uid={uid}
-          parts={parts} part={part} bar={bar} go={go} partName={(k) => t(PART_NAME[k])} next={next}
+          parts={STEPS} part={part} bar={bar} go={go} partName={partName} next={next} prevPart={prev} nextPart={after}
           focus={focus} setFocus={setFocus} full={screen.full} onExit={exitV2} useWatch={useWatchParts}
-          watched={watchDone(p, lesson)}
-          partEl={part === 'video' ? <VideoPart lesson={lesson} t={t} /> : part === 'try' ? tryEl : part === 'practise' ? practiseEl : null} />
+          watched={watchDone(p, lesson)} missingName={(k) => t(partSub(k, bar[k].missing))}
+          partEl={part === 'understand' ? null : <>{partBody(part)}{finishEl}{notesEl}</>} />
       </Suspense>
     );
   }
@@ -554,13 +646,15 @@ function Lesson({ lesson, course, fsHost }) {
         </div>
       </header>
       {lesson.scene !== 'apt' && lesson.scene !== 'ai' && lesson.scene !== 'git' && lesson.newWords?.length > 0 && <Wait h={0}><NewWords words={lesson.newWords} t={t} /></Wait>}
-      <nav className="cx-topbar" aria-label={t('cx.lessonSteps')}>
-        <ol style={{ '--parts': parts.length }}>
-          {parts.map((k, n) => (
+      <nav className="cx-topbar ls-bar" aria-label={t('cx.lessonSteps')} data-testid="ls-bar">
+        <ol style={{ '--parts': STEPS.length }}>
+          {STEPS.map((k, n) => (
             <li key={k}>
-              <button type="button" data-state={bar[k].state} data-done={bar[k].done || undefined} aria-current={bar[k].state === 'now' ? 'step' : undefined} disabled={!bar[k].open} onClick={() => go(k)} data-testid={`cx-part-${k}`}>
+              <button type="button" data-state={bar[k].state} data-done={bar[k].done || undefined} aria-current={bar[k].state === 'now' ? 'step' : undefined}
+                aria-disabled={!bar[k].open || undefined} title={bar[k].open ? undefined : t(bar[k].missing === 'novideo' ? 'ls.novideoWhy' : 'ls.soonWhy')}
+                onClick={() => go(k)} data-testid={`cx-part-${k}`}>
                 <span className="cx-part-n">{bar[k].done ? <IcCheck size={14} label={t('cx.doneMark')} /> : n + 1}</span>
-                <span className="cx-part-t"><span className="cx-part-l">{t(PART_NAME[k])}</span><span className="cx-part-s">{t(partSub(lesson, k))}</span></span>
+                <span className="cx-part-t"><span className="cx-part-l">{t(PART_NAME[k])}</span><span className="cx-part-s">{t(partSub(k, bar[k].missing))}</span></span>
               </button>
             </li>
           ))}
@@ -568,8 +662,7 @@ function Lesson({ lesson, course, fsHost }) {
       </nav>
       <div className="cx-layout">
         <div className="cx-main stack g16">
-          {part === 'video' && <VideoPart lesson={lesson} t={t} />}
-          {part === 'watch' && (
+          {part === 'understand' && (
             <>
               <Watch lesson={lesson} states={states} p={p} dispatch={dispatch} t={t} />
               {watchDone(p, lesson) && (
@@ -580,22 +673,23 @@ function Lesson({ lesson, course, fsHost }) {
               )}
             </>
           )}
-          {part === 'try' && tryEl}
-          {part === 'practise' && practiseEl}
+          {part !== 'understand' && partBody(part)}
+          {finishEl}
           <div className="cx-controls cx-stepnav" data-testid="cx-stepnav">
             {prev
-              ? <button type="button" className="btn btn-outline" onClick={() => go(prev)} data-testid="cx-nav-back"><IcArrowLeft size={16} />{t('cx.toCourse')}</button>
+              ? <button type="button" className="btn btn-outline" onClick={() => go(prev)} data-testid="cx-nav-back"><IcArrowLeft size={16} />{t('cx.backTo', { s: partName(prev) })}</button>
               : <Link className="btn btn-outline" to={coursePath(course.id)} data-testid="cx-nav-back"><IcArrowLeft size={16} />{t('cx.toCourse')}</Link>}
-            {after && (
-              <button type="button" className="btn btn-ink cx-next" onClick={() => go(after)} disabled={!bar[after].open} data-testid="cx-nav-next">
-                {t('cx.nextTo', { s: t(PART_NAME[after]) })}<IcArrowRight size={16} />
-              </button>
-            )}
+            {after
+              ? <button type="button" className="btn btn-ink cx-next" onClick={() => go(after)} data-testid="cx-nav-next">{t('cx.nextTo', { s: partName(after) })}<IcArrowRight size={16} /></button>
+              : next
+                ? <Link className="btn btn-ink cx-next" to={lessonPath(course.id, next.id)} data-testid="cx-nav-next">{t('ls.nextLesson')}<IcArrowRight size={16} /></Link>
+                : <Link className="btn btn-ink cx-next" to={coursePath(course.id)} data-testid="cx-nav-next">{t('cx.backCourse')}</Link>}
           </div>
-          {after === 'practise' && !bar.practise.open && <p className="xs muted cx-wait" data-testid="cx-practise-locked">{t('cx.practiseLocked')}</p>}
+          {!complete && <p className="xs muted" data-testid="ls-count">{t('ls.stepsDone', { d: count.done, n: count.total })}. {t('ls.allSteps')}</p>}
+          {notesEl}
         </div>
         <LessonInfoPanel info={info} t={t}>
-          <LessonSide course={course} lesson={lesson} done={progress.done} stepsDone={stepsDone} stepsTotal={CORE_PARTS.length} quizzes={progress.quizzes} t={t} />
+          <LessonSide course={course} lesson={lesson} done={progress.done} stepsDone={count.done} stepsTotal={count.total} quizzes={progress.quizzes} t={t} />
         </LessonInfoPanel>
       </div>
     </div>
