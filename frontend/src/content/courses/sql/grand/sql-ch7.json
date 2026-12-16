@@ -1,0 +1,37 @@
+{
+  "chapter": "sql-ch7",
+  "title": "Clean login report",
+  "engine": "sql",
+  "prompt": "Usernames were typed in different ways. For March 2026 only, show each user with the name cleaned to small letters and no spaces (user), their number of logins (logins) and how many of those were on a weekend, Saturday or Sunday (weekend). Sort by user.",
+  "tables": [
+    {
+      "name": "logins",
+      "columns": [
+        ["id", "INTEGER"],
+        ["username", "TEXT"],
+        ["at", "TEXT"]
+      ],
+      "rows": [
+        [1, " Asha", "2026-03-07 10:00"],
+        [2, "asha", "2026-03-08 09:30"],
+        [3, "RAVI ", "2026-03-09 18:00"],
+        [4, "ravi", "2026-03-14 20:15"],
+        [5, "Meena", "2026-03-10 08:45"],
+        [6, "ASHA", "2026-03-14 07:05"],
+        [7, "meena ", "2026-04-04 11:00"]
+      ]
+    }
+  ],
+  "starter": "SELECT username AS user, COUNT(*) AS logins, 0 AS weekend\nFROM logins\nGROUP BY username\nORDER BY user;",
+  "solution": "SELECT LOWER(TRIM(username)) AS user,\n  COUNT(*) AS logins,\n  SUM(CASE WHEN strftime('%w', at) IN ('0', '6') THEN 1 ELSE 0 END) AS weekend\nFROM logins\nWHERE strftime('%Y-%m', at) = '2026-03'\nGROUP BY LOWER(TRIM(username))\nORDER BY user;",
+  "checks": [
+    {
+      "label": "Returns three columns: user, logins, weekend",
+      "type": "columns",
+      "columns": ["user", "logins", "weekend"]
+    },
+    {"label": "Cleans the spaces with TRIM", "type": "uses", "pattern": "trim\\s*\\("},
+    {"label": "One row per real user: 3 rows", "type": "rowCount", "n": 3},
+    {"label": "The right counts for March, sorted by user", "type": "result", "ordered": true}
+  ]
+}

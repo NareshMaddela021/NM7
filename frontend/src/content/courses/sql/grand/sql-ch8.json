@@ -1,0 +1,61 @@
+{
+  "chapter": "sql-ch8",
+  "title": "Check the shop's day-end update",
+  "engine": "sql",
+  "prompt": "Tonight the shop runs its day-end update on items, whose primary key is sku: each row of deliveries is added with an upsert (a new sku becomes a new item, an old one gets the qty added), today's sales (day '2026-03-10') are taken off, and items that are not active (active = 0) are deleted. sales has the composite primary key (day, sku), so it can also hold other days. Before the update runs, check it: with one SELECT, show what items will look like afterwards, columns sku and qty, sorted by sku.",
+  "tables": [
+    {
+      "name": "items",
+      "columns": [
+        ["sku", "TEXT PRIMARY KEY"],
+        ["name", "TEXT"],
+        ["qty", "INTEGER"],
+        ["price", "INTEGER"],
+        ["active", "INTEGER"]
+      ],
+      "rows": [
+        ["PEN", "Gel pen", 40, 20, 1],
+        ["INK", "Ink bottle", 8, 60, 1],
+        ["PAD", "Note pad", 15, 45, 1],
+        ["CLIP", "Paper clip box", 30, 25, 0]
+      ]
+    },
+    {
+      "name": "deliveries",
+      "columns": [
+        ["sku", "TEXT"],
+        ["qty", "INTEGER"]
+      ],
+      "rows": [
+        ["INK", 12],
+        ["TAPE", 10]
+      ]
+    },
+    {
+      "name": "sales",
+      "columns": [
+        ["day", "TEXT"],
+        ["sku", "TEXT"],
+        ["qty", "INTEGER"]
+      ],
+      "rows": [
+        ["2026-03-09", "PEN", 4],
+        ["2026-03-10", "PEN", 5],
+        ["2026-03-10", "PAD", 2],
+        ["2026-03-09", "INK", 3]
+      ]
+    }
+  ],
+  "starter": "SELECT sku, qty\nFROM items\nWHERE active = 1\nORDER BY sku;",
+  "solution": "WITH skus AS (\n  SELECT sku FROM items WHERE active = 1\n  UNION\n  SELECT sku FROM deliveries\n)\nSELECT k.sku,\n  COALESCE((SELECT i.qty FROM items i WHERE i.sku = k.sku), 0)\n  + COALESCE((SELECT SUM(d.qty) FROM deliveries d WHERE d.sku = k.sku), 0)\n  - COALESCE((SELECT SUM(s.qty) FROM sales s WHERE s.sku = k.sku AND s.day = '2026-03-10'), 0) AS qty\nFROM skus k\nORDER BY k.sku;",
+  "checks": [
+    {
+      "label": "Returns two columns: sku and qty",
+      "type": "columns",
+      "columns": ["sku", "qty"]
+    },
+    {"label": "Takes off only today's sales", "type": "uses", "pattern": "'2026-03-10'"},
+    {"label": "4 items after the update: CLIP is gone and TAPE is new", "type": "rowCount", "n": 4},
+    {"label": "INK 20, PAD 13, PEN 35, TAPE 10", "type": "result", "ordered": true}
+  ]
+}

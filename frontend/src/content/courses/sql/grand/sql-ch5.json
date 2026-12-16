@@ -1,0 +1,39 @@
+{
+  "chapter": "sql-ch5",
+  "title": "Departments above the company average",
+  "engine": "sql",
+  "prompt": "Find the departments whose average salary is above the company's average salary. For each, show dept, avg_salary (rounded to the nearest whole number) and above_own_avg: how many people in that department earn more than their own department's average. Sort by dept. Use WITH to name your steps.",
+  "tables": [
+    {
+      "name": "employees",
+      "columns": [
+        ["id", "INTEGER"],
+        ["name", "TEXT"],
+        ["dept", "TEXT"],
+        ["salary", "INTEGER"]
+      ],
+      "rows": [
+        [1, "Asha", "Tech", 72000],
+        [2, "Ravi", "Tech", 64000],
+        [3, "Meena", "Tech", 50000],
+        [4, "Kiran", "Sales", 41000],
+        [5, "Divya", "Sales", 39000],
+        [6, "Imran", "Support", 30000],
+        [7, "Neha", "Support", 34000],
+        [8, "Arjun", "Sales", 61000]
+      ]
+    }
+  ],
+  "starter": "SELECT dept, AVG(salary) AS avg_salary\nFROM employees\nGROUP BY dept;",
+  "solution": "WITH d AS (\n  SELECT dept, AVG(salary) AS avg_salary\n  FROM employees\n  GROUP BY dept\n)\nSELECT d.dept, ROUND(d.avg_salary) AS avg_salary,\n  (SELECT COUNT(*) FROM employees e\n   WHERE e.dept = d.dept AND e.salary > d.avg_salary) AS above_own_avg\nFROM d\nWHERE d.avg_salary > (SELECT AVG(salary) FROM employees)\nORDER BY d.dept;",
+  "checks": [
+    {
+      "label": "Returns three columns: dept, avg_salary, above_own_avg",
+      "type": "columns",
+      "columns": ["dept", "avg_salary", "above_own_avg"]
+    },
+    {"label": "Names a step with WITH", "type": "uses", "pattern": "\\bwith\\b"},
+    {"label": "Only 1 department is above the company average", "type": "rowCount", "n": 1},
+    {"label": "The right department and numbers", "type": "result", "ordered": true}
+  ]
+}

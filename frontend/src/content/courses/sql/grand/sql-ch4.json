@@ -1,0 +1,40 @@
+{
+  "chapter": "sql-ch4",
+  "title": "City sales report",
+  "engine": "sql",
+  "prompt": "Make the city sales report: one row per city with delivered (number of delivered orders), revenue (total of delivered orders) and cancelled (number of cancelled orders). Keep only cities whose revenue is 1000 or more. Biggest revenue first.",
+  "tables": [
+    {
+      "name": "orders",
+      "columns": [
+        ["id", "INTEGER"],
+        ["city", "TEXT"],
+        ["status", "TEXT"],
+        ["amount", "INTEGER"]
+      ],
+      "rows": [
+        [1, "Pune", "delivered", 650],
+        [2, "Pune", "cancelled", 400],
+        [3, "Chennai", "delivered", 300],
+        [4, "Pune", "delivered", 520],
+        [5, "Kochi", "delivered", 1200],
+        [6, "Chennai", "cancelled", 900],
+        [7, "Chennai", "delivered", 450],
+        [8, "Kochi", "cancelled", 150],
+        [9, "Chennai", "delivered", 380]
+      ]
+    }
+  ],
+  "starter": "SELECT city, COUNT(*) AS delivered, SUM(amount) AS revenue\nFROM orders\nGROUP BY city\nORDER BY revenue DESC;",
+  "solution": "SELECT city,\n  SUM(CASE WHEN status = 'delivered' THEN 1 ELSE 0 END) AS delivered,\n  SUM(CASE WHEN status = 'delivered' THEN amount ELSE 0 END) AS revenue,\n  SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled\nFROM orders\nGROUP BY city\nHAVING SUM(CASE WHEN status = 'delivered' THEN amount ELSE 0 END) >= 1000\nORDER BY revenue DESC;",
+  "checks": [
+    {
+      "label": "Returns four columns: city, delivered, revenue, cancelled",
+      "type": "columns",
+      "columns": ["city", "delivered", "revenue", "cancelled"]
+    },
+    {"label": "Keeps the cities with HAVING", "type": "uses", "pattern": "\\bhaving\\b"},
+    {"label": "3 cities have revenue of 1000 or more", "type": "rowCount", "n": 3},
+    {"label": "The right numbers, biggest revenue first", "type": "result", "ordered": true}
+  ]
+}

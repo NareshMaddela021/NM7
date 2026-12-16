@@ -96,8 +96,8 @@ fails if one does). `cd backend && uv run python scripts/lesson_extras.py` copie
 
 | What | Where |
 |---|---|
-| A chapter's grand assignment | `content/courses/<course>/grand/<chapter id>.json` (SQL chapters 1 to 3 are the examples) |
-| A course's exam bank | `content/courses/<course>/exam.json` (none is live yet; the SQL bank comes with the SQL content) |
+| A chapter's grand assignment | `content/courses/<course>/grand/<chapter id>.json` (SQL: all 10 chapters) |
+| A course's exam bank | `content/courses/<course>/exam.json` (SQL: 50 questions, 36 multiple choice and 14 practical) |
 | The format, as made-up test data | `src/lib/lessons/exam/fixtures/sql-sample-bank.json` (tests only, never live) |
 | Rules and tests | `src/lib/lessons/extras/examValidate.js`, `exam.test.js`; backend `tests/test_course_exams.py` |
 | Server rules (paper, marks, time, tries) | `backend/app/lessons/exam_rules.py`, endpoints in `exams.py` |
