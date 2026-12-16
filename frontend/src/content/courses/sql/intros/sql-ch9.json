@@ -1,0 +1,168 @@
+{
+  "chapter": "sql-ch9",
+  "name": "Indexes and speed",
+  "what": "An index is a sorted copy of one or more columns that lets the database find rows without reading the whole table.",
+  "why": [
+    "Tables in real apps have lakhs or crores of rows.",
+    "Without an index, every search reads every row and pages get slow.",
+    "Too many indexes slow down every write, so you choose them with care."
+  ],
+  "example": "Logging in with your email takes a moment even with crores of users, because the users table has an index on email.",
+  "picture": {
+    "tables": [
+      {
+        "name": "users",
+        "columns": [
+          [
+            "id",
+            "INTEGER"
+          ],
+          [
+            "name",
+            "TEXT"
+          ],
+          [
+            "city",
+            "TEXT"
+          ]
+        ],
+        "rows": [
+          [
+            1,
+            "Asha",
+            "Pune"
+          ],
+          [
+            2,
+            "Ravi",
+            "Goa"
+          ],
+          [
+            3,
+            "Meena",
+            "Delhi"
+          ],
+          [
+            4,
+            "Kiran",
+            "Goa"
+          ]
+        ]
+      },
+      {
+        "name": "city_index",
+        "columns": [
+          [
+            "city",
+            "TEXT"
+          ],
+          [
+            "user_id",
+            "INTEGER"
+          ]
+        ],
+        "rows": [
+          [
+            "Delhi",
+            3
+          ],
+          [
+            "Goa",
+            2
+          ],
+          [
+            "Goa",
+            4
+          ],
+          [
+            "Pune",
+            1
+          ]
+        ]
+      }
+    ],
+    "sql": "SELECT name FROM users\nWHERE city = 'Goa'",
+    "result": {
+      "columns": [
+        "name"
+      ],
+      "rows": [
+        [
+          "Ravi"
+        ],
+        [
+          "Kiran"
+        ]
+      ]
+    },
+    "marks": [
+      {
+        "table": "city_index",
+        "rows": [
+          1,
+          2
+        ],
+        "as": "match"
+      }
+    ],
+    "links": [
+      [
+        [
+          "city_index",
+          1
+        ],
+        [
+          "users",
+          1
+        ]
+      ],
+      [
+        [
+          "city_index",
+          2
+        ],
+        [
+          "users",
+          3
+        ]
+      ]
+    ],
+    "caption": "The sorted index jumps to Goa and points at the 2 rows."
+  },
+  "types": [
+    {
+      "name": "Single-column index",
+      "line": "one column, sorted."
+    },
+    {
+      "name": "Composite index",
+      "line": "two or more columns, sorted by the first, then the next."
+    },
+    {
+      "name": "Unique index",
+      "line": "an index that also refuses repeats."
+    },
+    {
+      "name": "Query plan",
+      "line": "EXPLAIN QUERY PLAN shows SCAN (all rows) or SEARCH (by index)."
+    }
+  ],
+  "keywords": [
+    {
+      "word": "index",
+      "meaning": "a sorted copy of columns for fast lookups"
+    },
+    {
+      "word": "SCAN",
+      "meaning": "reading every row"
+    },
+    {
+      "word": "SEARCH",
+      "meaning": "jumping to rows with an index"
+    },
+    {
+      "word": "write cost",
+      "meaning": "the extra work each index adds to every change"
+    }
+  ]
+}

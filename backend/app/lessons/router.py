@@ -79,7 +79,7 @@ R.register(R.DataType("course_quizzes", "Courses: your chapter quiz results (bes
 
 
 async def done_map(db, uid: str) -> dict[str, Any]:
-    return {d["lesson"]: d.get("done_at") async for d in db[LESSON_PROGRESS].find({"user_id": uid})}
+    return {C.public_id(d["lesson"]): d.get("done_at") async for d in db[LESSON_PROGRESS].find({"user_id": uid})}
 
 
 async def quiz_docs(db, uid: str) -> dict[str, dict[str, Any]]:
@@ -196,7 +196,8 @@ async def finish(lesson: str, body: DoneIn, auth: CustomerAuth, db: DB) -> dict[
     if not course or lesson in await O.hidden_ids(db):
         raise ApiError(404, "not_found", "This lesson isn't here.")
     uid, t = auth.user.id, now()
-    _id = f"{uid}:{lesson}"
+    key = C.stored_id(lesson)  # PR L6-SQL: the id its records are saved under (catalog.STORED)
+    _id = f"{uid}:{key}"
     before = await db[LESSON_PROGRESS].find_one({"_id": _id}, {"_id": 1})
     if before is None and not await solved_practice(db, uid, lesson):
         raise ApiError(409, "practice_first", "Solve one of this lesson's 3 practice problems first.")
@@ -212,7 +213,7 @@ async def finish(lesson: str, body: DoneIn, auth: CustomerAuth, db: DB) -> dict[
             "$setOnInsert": {
                 "user_id": uid,
                 "course": course,
-                "lesson": lesson,
+                "lesson": key,
                 "done_at": t,
                 "tries": body.tries,
                 "created_at": t,
@@ -220,6 +221,6 @@ async def finish(lesson: str, body: DoneIn, auth: CustomerAuth, db: DB) -> dict[
         },
         upsert=True,
     )
-    got = await points.on_lesson(db, uid, lesson, t)  # once per lesson ever, never raises
+    got = await points.on_lesson(db, uid, key, t)  # once per lesson ever, never raises
     done = await done_map(db, uid)
     return {"first": before is None, "points": got, "courses": C.progress(set(done))}

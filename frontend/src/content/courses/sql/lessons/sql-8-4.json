@@ -3,37 +3,76 @@
   "course": "sql",
   "chapter": 8,
   "n": 4,
-  "title": "Upserts",
+  "title": "Foreign keys",
   "minutes": 5,
-  "topic": "interview",
-  "goal": "Insert a row, or update it if the key is already there, in one statement: an upsert.",
+  "topic": "joins",
+  "goal": "A foreign key says this column must point to a real row in another table. See an orphan row, find it, and why SQLite needs a switch.",
   "scene": "tables",
   "ordered": false,
   "tables": [
     {
-      "name": "stock",
+      "name": "customers",
       "columns": [
         [
-          "sku",
-          "TEXT PRIMARY KEY"
+          "id",
+          "INTEGER PRIMARY KEY"
         ],
         [
-          "qty",
+          "name",
+          "TEXT"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "Asha"
+        ],
+        [
+          2,
+          "Ravi"
+        ],
+        [
+          3,
+          "Meena"
+        ]
+      ]
+    },
+    {
+      "name": "orders",
+      "columns": [
+        [
+          "id",
+          "INTEGER PRIMARY KEY"
+        ],
+        [
+          "customer_id",
+          "INTEGER REFERENCES customers(id)"
+        ],
+        [
+          "amount",
           "INTEGER"
         ]
       ],
       "rows": [
         [
-          "PEN",
-          10
+          1,
+          1,
+          450
         ],
         [
-          "INK",
-          4
+          2,
+          3,
+          900
         ],
         [
-          "PAD",
-          7
+          3,
+          1,
+          300
+        ],
+        [
+          4,
+          9,
+          250
         ]
       ]
     }
@@ -41,22 +80,86 @@
   "steps": [
     {
       "label": "concept",
-      "title": "Deliveries arrive",
-      "text": "A stationery shop keeps one row per item, keyed by sku. When a delivery comes, an item already there should get more qty, and a new item should get a new row. A plain INSERT of PEN would stop: UNIQUE constraint failed: stock.sku.",
+      "title": "An arrow between tables",
+      "text": "orders.customer_id was declared REFERENCES customers(id): a foreign key. It promises that every order points to a customer that exists. These orders were copied in from an old system.",
       "actions": [
         {
           "type": "show",
-          "table": "stock"
+          "table": "customers"
         },
         {
-          "type": "type",
-          "sql": "INSERT INTO stock (sku, qty)\nVALUES ('PEN', 5)"
+          "type": "show",
+          "table": "orders"
+        }
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "Follow each arrow",
+      "text": "Follow each order to its customer. Orders 1 and 3 belong to Asha, order 2 to Meena. Order 4 points to customer 9, and there is no customer 9: it shakes. An order with no customer is an orphan.",
+      "actions": [
+        {
+          "type": "scan",
+          "table": "orders",
+          "row": 0,
+          "against": "customers",
+          "matches": [
+            0
+          ]
         },
+        {
+          "type": "scan",
+          "table": "orders",
+          "row": 1,
+          "against": "customers",
+          "matches": [
+            2
+          ]
+        },
+        {
+          "type": "scan",
+          "table": "orders",
+          "row": 2,
+          "against": "customers",
+          "matches": [
+            0
+          ]
+        },
+        {
+          "type": "scan",
+          "table": "orders",
+          "row": 3,
+          "against": "customers",
+          "matches": []
+        }
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Why was it let in?",
+      "text": "The column has a foreign key, yet order 4 is there.",
+      "actions": [
+        {
+          "type": "unmark"
+        }
+      ],
+      "guess": {
+        "question": "Why did SQLite accept order 4?",
+        "options": [
+          "Foreign keys are not checked unless switched on",
+          "Foreign keys only check UPDATE, not INSERT",
+          "Customer 9 was deleted later, which is always allowed"
+        ],
+        "answer": 0,
+        "right": "SQLite checks foreign keys only after PRAGMA foreign_keys = ON, once per connection. With it on, this INSERT would fail: FOREIGN KEY constraint failed. PostgreSQL and MySQL check them always.",
+        "wrong": "SQLite checks foreign keys only after PRAGMA foreign_keys = ON, once per connection, and the old system never switched it on. PostgreSQL and MySQL check them always."
+      },
+      "reveal": [
         {
           "type": "mark",
-          "table": "stock",
+          "table": "orders",
           "rows": [
-            0
+            3
           ],
           "as": "miss"
         }
@@ -64,17 +167,15 @@
     },
     {
       "label": "result",
-      "title": "ON CONFLICT DO UPDATE",
-      "text": "Add ON CONFLICT (sku) DO UPDATE. When the sku is already there, the INSERT turns into an UPDATE of that row. excluded.qty is the value you tried to insert, 5, so PEN goes from 10 to 15.",
-      "exec": "INSERT INTO stock (sku, qty)\nVALUES ('PEN', 5)\nON CONFLICT (sku)\nDO UPDATE SET qty = qty + excluded.qty",
+      "title": "Find the orphans",
+      "text": "Find orphans in any database with a LEFT JOIN: keep every order, and the ones whose customer side is NULL have no match. Order 4 is the only one.",
       "actions": [
         {
-          "type": "unmark",
-          "table": "stock"
+          "type": "unmark"
         },
         {
           "type": "type",
-          "sql": "INSERT INTO stock (sku, qty)\nVALUES ('PEN', 5)\nON CONFLICT (sku)\nDO UPDATE SET qty = qty + excluded.qty"
+          "sql": "SELECT o.id, o.customer_id, o.amount\nFROM orders o\nLEFT JOIN customers c ON c.id = o.customer_id\nWHERE c.id IS NULL"
         },
         {
           "type": "highlight",
@@ -84,196 +185,99 @@
           ]
         },
         {
-          "type": "set",
-          "table": "stock",
-          "row": 0,
-          "col": "qty",
-          "value": 15
-        }
-      ]
-    },
-    {
-      "label": "guess",
-      "title": "A new item",
-      "text": "Now the same statement for TAPE, 6 rolls. There is no TAPE row yet.",
-      "exec": "INSERT INTO stock (sku, qty)\nVALUES ('TAPE', 6)\nON CONFLICT (sku)\nDO UPDATE SET qty = qty + excluded.qty",
-      "actions": [
-        {
-          "type": "type",
-          "sql": "INSERT INTO stock (sku, qty)\nVALUES ('TAPE', 6)\nON CONFLICT (sku)\nDO UPDATE SET qty = qty + excluded.qty"
-        },
-        {
-          "type": "highlight",
-          "line": 1
-        },
-        {
-          "type": "hide",
-          "table": "stock"
-        },
-        {
           "type": "result",
           "columns": [
-            "sku",
-            "qty"
+            "id",
+            "customer_id",
+            "amount"
           ],
           "rows": [
             [
-              "PEN",
-              15
-            ],
-            [
-              "INK",
-              4
-            ],
-            [
-              "PAD",
-              7
+              4,
+              9,
+              250
             ]
           ]
         }
       ],
-      "guess": {
-        "question": "What happens?",
-        "options": [
-          "A new TAPE row with qty 6",
-          "An error: TAPE is not there",
-          "Nothing changes"
-        ],
-        "answer": 0,
-        "right": "No conflict, so it is a plain INSERT. One statement covers both cases.",
-        "wrong": "With no conflict it is a plain INSERT: a new TAPE row with 6. One statement covers both cases."
-      },
-      "reveal": [
-        {
-          "type": "emit",
-          "rows": [
-            [
-              "TAPE",
-              6
-            ]
-          ]
-        }
-      ],
-      "sql": "SELECT * FROM stock"
+      "sql": "SELECT o.id, o.customer_id, o.amount\nFROM orders o\nLEFT JOIN customers c ON c.id = o.customer_id\nWHERE c.id IS NULL"
     },
     {
-      "label": "mistake",
-      "title": "REPLACE is not UPDATE",
-      "text": "SQLite also has INSERT OR REPLACE. It looks similar but it deletes the old row and inserts a new one: INK becomes 3, not 4 + 3, and the row moves to the end. Any column you did not give would be lost too. To add to what is there, use ON CONFLICT DO UPDATE.",
-      "exec": "INSERT OR REPLACE INTO stock (sku, qty)\nVALUES ('INK', 3)",
+      "label": "result",
+      "title": "SQLite's own check",
+      "text": "SQLite can also list rows that break their foreign keys: PRAGMA foreign_key_check. It names the table, the row, and the table it should point to. Fix the data (add customer 9 or delete the order), then switch checking on so it cannot happen again.",
       "actions": [
-        {
-          "type": "type",
-          "sql": "INSERT OR REPLACE INTO stock (sku, qty)\nVALUES ('INK', 3)"
-        },
         {
           "type": "clearResult"
         },
         {
+          "type": "type",
+          "sql": "PRAGMA foreign_key_check"
+        },
+        {
           "type": "result",
           "columns": [
-            "sku",
-            "qty"
+            "table",
+            "rowid",
+            "parent",
+            "fkid"
           ],
           "rows": [
             [
-              "PEN",
-              15
-            ],
-            [
-              "PAD",
-              7
-            ],
-            [
-              "TAPE",
-              6
-            ],
-            [
-              "INK",
-              3
+              "orders",
+              4,
+              "customers",
+              0
             ]
           ]
-        },
-        {
-          "type": "mark",
-          "table": "result",
-          "rows": [
-            3
-          ],
-          "as": "stale"
         }
       ],
-      "sql": "SELECT * FROM stock"
-    },
-    {
-      "label": "concept",
-      "title": "Other databases",
-      "text": "PostgreSQL uses exactly this ON CONFLICT ... DO UPDATE form, with EXCLUDED. MySQL writes it INSERT ... ON DUPLICATE KEY UPDATE qty = qty + VALUES(qty). The idea is the same everywhere: the key decides insert or update.",
-      "actions": [
-        {
-          "type": "unmark",
-          "table": "result"
-        },
-        {
-          "type": "type",
-          "sql": "INSERT INTO stock (sku, qty)\nVALUES ('PAD', 2)\nON CONFLICT (sku)\nDO UPDATE SET qty = qty + excluded.qty"
-        }
-      ]
+      "sql": "PRAGMA foreign_key_check"
     }
   ],
   "recap": [
-    "An upsert inserts a row, or updates it when the key already exists.",
-    "SQLite and PostgreSQL: INSERT ... ON CONFLICT (key) DO UPDATE SET col = ... excluded.col.",
-    "INSERT OR REPLACE deletes and re-inserts: old values are lost."
+    "A foreign key (REFERENCES) says a column must match a row of another table.",
+    "Find orphans with LEFT JOIN ... WHERE parent.id IS NULL.",
+    "SQLite enforces foreign keys only after PRAGMA foreign_keys = ON; PostgreSQL and MySQL always do."
   ],
   "keyPoints": [
-    "An upsert inserts a row, or updates it when the key already exists, in one statement.",
-    "In SQLite and PostgreSQL: INSERT ... ON CONFLICT (key) DO UPDATE SET col = excluded.col.",
-    "INSERT OR REPLACE deletes and re-inserts the row, so its other old values are lost."
+    "A foreign key (REFERENCES) says a column must match a row of another table.",
+    "Find orphan rows with LEFT JOIN ... WHERE parent.id IS NULL.",
+    "SQLite enforces foreign keys only after PRAGMA foreign_keys = ON; PostgreSQL and MySQL always do."
   ],
   "tryIt": {
-    "task": "A delivery of 5 INK arrives. In one statement add it to the stock (INK should go from 4 to 9), then show the table with SELECT * FROM stock. The starter replaces instead of adding: run it, then fix it.",
-    "starter": "INSERT OR REPLACE INTO stock (sku, qty)\nVALUES ('INK', 5);\nSELECT * FROM stock;",
-    "solution": "INSERT INTO stock (sku, qty)\nVALUES ('INK', 5)\nON CONFLICT (sku) DO UPDATE SET qty = qty + excluded.qty;\nSELECT * FROM stock;",
+    "task": "List the id of every order whose customer does not exist. The query below uses the wrong join: run it, then fix it.",
+    "starter": "SELECT o.id\nFROM orders o\nJOIN customers c ON c.id = o.customer_id\nWHERE c.id IS NULL;",
+    "solution": "SELECT o.id\nFROM orders o\nLEFT JOIN customers c ON c.id = o.customer_id\nWHERE c.id IS NULL;",
     "hints": [
       {
         "when": {
-          "sql": "or\\s+replace"
+          "sql": "^(?![\\s\\S]*left\\s+join)"
         },
-        "text": "REPLACE deletes the old INK row and puts in a new one with 5, so the 4 already there is lost. Use ON CONFLICT (sku) DO UPDATE SET qty = qty + excluded.qty."
+        "text": "An inner JOIN keeps only orders that found a customer, so an orphan can never be in it. Use LEFT JOIN."
       },
       {
         "when": {
-          "result": "error"
+          "result": "empty"
         },
-        "text": "A plain INSERT is refused because INK is already there. Add ON CONFLICT (sku) DO UPDATE ..."
+        "text": "Nothing came back: the orphan was dropped by the join. Keep every order with LEFT JOIN."
       }
     ],
-    "hint": "INSERT ... ON CONFLICT (sku) DO UPDATE SET qty = qty + excluded.qty.",
+    "hint": "LEFT JOIN customers, then keep the rows where c.id IS NULL.",
     "expect": {
       "columns": [
-        "sku",
-        "qty"
+        "id"
       ],
       "rows": [
         [
-          "PEN",
-          10
-        ],
-        [
-          "INK",
-          9
-        ],
-        [
-          "PAD",
-          7
+          4
         ]
       ]
     }
   },
   "practice": [
-    "sql-interview-m15",
-    "sql-interview-m3",
-    "sql-interview-m2"
+    "sql-joins-e12",
+    "sql-joins-e13",
+    "sql-joins-e16"
   ]
 }

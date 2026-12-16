@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { LIVE, http } from '../../services/http';
 import { setOverrides } from './index';
+import { byPublicId, publicId, storedId } from './renumber';
 
 const KEY = 'nm7-lessons-v1';
 const local = {
@@ -30,9 +31,9 @@ export function resetOverrides() { overrides = null; setOverrides(null); }
 export function useLessons() {
   // loading until the account's progress arrives: the pages show a skeleton, never "0 of 60" and Start first (the
   // preview build reads this browser at once)
-  const [state, setState] = useState(() => (LIVE ? { loading: true, error: '', done: {}, quizzes: {}, certificates: {} } : { loading: false, error: '', done: local.get().done || {}, quizzes: {}, certificates: {} }));
+  const [state, setState] = useState(() => (LIVE ? { loading: true, error: '', done: {}, quizzes: {}, certificates: {} } : { loading: false, error: '', done: byPublicId(local.get().done), quizzes: {}, certificates: {} }));
   const load = useCallback(() => {
-    if (!LIVE) { setState({ loading: false, error: '', done: local.get().done || {} }); return; }
+    if (!LIVE) { setState({ loading: false, error: '', done: byPublicId(local.get().done) }); return; }
     Promise.all([http('/api/me/lessons'), loadOverrides()]).then(([r]) => setState({ loading: false, error: '', done: r.done || {}, quizzes: r.quizzes || {}, certificates: r.certificates || {} }),
       (e) => setState((s) => ({ ...s, loading: false, error: e.message })));
   }, []);
@@ -45,8 +46,9 @@ export async function finishLesson(id, tries = 0) {
   if (LIVE) return http(`/api/me/lessons/${encodeURIComponent(id)}/done`, { method: 'POST', body: { tries } });
   const l = local.get();
   const done = l.done || {};
-  const first = !done[id];
-  if (first) local.set({ ...l, done: { ...done, [id]: Date.now() } });
+  const key = storedId(id); // the preview keeps progress under the stored id too (renumber.js)
+  const first = !done[key];
+  if (first) local.set({ ...l, done: { ...done, [key]: Date.now() } });
   return { first, points: 0 };
 }
 
@@ -61,7 +63,7 @@ const stepsLocal = {
 /** A lesson's saved steps and note: { steps: [names], quiz, assignment, note: { text, updatedAt } | null }. */
 export async function loadLessonState(id) {
   if (LIVE) return http(`/api/me/lessons/${encodeURIComponent(id)}/state`);
-  const l = stepsLocal.get()[id] || {};
+  const l = stepsLocal.get()[storedId(id)] || {};
   return { steps: Array.isArray(l.steps) ? l.steps : [], quiz: null, assignment: null, note: l.note || null };
 }
 
@@ -70,11 +72,12 @@ export async function loadLessonState(id) {
 export async function saveStep(id, step, body = {}) {
   if (LIVE) return http(`/api/me/lessons/${encodeURIComponent(id)}/steps/${encodeURIComponent(step)}`, { method: 'POST', body });
   const all = stepsLocal.get();
-  const l = all[id] || {};
+  const key = storedId(id);
+  const l = all[key] || {};
   const passed = step !== 'assignment' || (Array.isArray(body.results) && body.results.length > 0 && body.results.every(Boolean));
   const steps = Array.isArray(l.steps) ? l.steps : [];
   const next = passed && !steps.includes(step) ? [...steps, step] : steps;
-  stepsLocal.set({ ...all, [id]: { ...l, steps: next } });
+  stepsLocal.set({ ...all, [key]: { ...l, steps: next } });
   return { steps: next, quiz: null, assignment: null };
 }
 
@@ -84,7 +87,8 @@ export async function saveNote(id, text) {
   const all = stepsLocal.get();
   const clean = String(text || '').trim();
   const note = clean ? { text: clean, updatedAt: Date.now() } : null;
-  stepsLocal.set({ ...all, [id]: { ...(all[id] || {}), note } });
+  const key = storedId(id);
+  stepsLocal.set({ ...all, [key]: { ...(all[key] || {}), note } });
   return { note };
 }
 
@@ -92,6 +96,6 @@ export async function saveNote(id, text) {
 export async function loadNotes() {
   if (LIVE) return (await http('/api/me/lessons/notes')).notes || [];
   return Object.entries(stepsLocal.get()).filter(([, v]) => v?.note?.text)
-    .map(([lesson, v]) => ({ lesson, course: lesson.split('-')[0], ...v.note }))
+    .map(([key, v]) => ({ lesson: publicId(key), course: key.split('-')[0], ...v.note }))
     .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 }

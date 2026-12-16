@@ -44,8 +44,10 @@ def test_the_server_copy_matches_the_frontend_extras_files():
 
 
 def test_which_steps_a_lesson_has():
-    assert S.applicable("sql-1-1") == ["understand", "cheatsheet", "quiz", "practise", "assignment"]
-    assert S.applicable("sql-2-1") == ["understand", "practise"]  # no extras yet: Coming soon, skipped
+    # PR L6-SQL: Topic (on a chapter's first lesson) and Intro come first where the lesson has them
+    assert S.applicable("sql-1-1") == ["topic", "intro", "understand", "cheatsheet", "quiz", "practise", "assignment"]
+    assert S.applicable("sql-2-2") == ["intro", "understand", "practise"]  # no extras yet: Coming soon, skipped
+    assert S.applicable("dsa-1-1") == ["understand", "practise"]  # no intros outside SQL yet
     assert "watch" not in S.applicable("sql-1-1")  # no video
     assert len(S.extras_of("sql-1-1")["quiz"]) == 5
 

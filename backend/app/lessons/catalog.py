@@ -10,13 +10,13 @@ ledger, source "lesson", item "quiz:<id>") and the course certificate (certifica
 done; shown on the Job Profile only when the student turns it on, like the Programming basics certificate)."""
 
 import json
-from datetime import datetime
+from datetime import UTC, datetime
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-# course -> its planned lessons in order (all 60 for SQL: frontend content/courses/sql/course.json), and the live ones
-PLANNED: dict[str, int] = {"sql": 60}
+# course -> its planned lessons in order (all 61 for SQL: frontend content/courses/sql/course.json), and the live ones
+PLANNED: dict[str, int] = {"sql": 61}
 LESSONS: dict[str, tuple[str, ...]] = {
     "sql": (
         "sql-1-1", "sql-1-2", "sql-1-3", "sql-1-4", "sql-1-5", "sql-1-6", "sql-1-7", "sql-1-8",
@@ -32,7 +32,7 @@ K2_LESSONS: dict[str, tuple[str, ...]] = {
         "sql-5-1", "sql-5-2", "sql-5-3", "sql-5-4", "sql-5-5", "sql-5-6",
         "sql-6-1", "sql-6-2", "sql-6-3", "sql-6-4", "sql-6-5", "sql-6-6",
         "sql-7-1", "sql-7-2", "sql-7-3", "sql-7-4", "sql-7-5",
-        "sql-8-1", "sql-8-2", "sql-8-3", "sql-8-4", "sql-8-5",
+        "sql-8-1", "sql-8-2", "sql-8-3", "sql-8-4", "sql-8-5", "sql-8-6",
         "sql-9-1", "sql-9-2", "sql-9-3", "sql-9-4",
         "sql-10-1", "sql-10-2", "sql-10-3", "sql-10-4", "sql-10-5",
     ),
@@ -70,13 +70,23 @@ def mark_quiz(answers: list[int], key: list[dict[str, Any]]) -> dict[str, Any]:
     return {"results": results, "right": right, "total": len(key), "passed": bool(key) and right >= QUIZ_PASS}
 
 
+def _utc(v: datetime) -> datetime:
+    return v if v.tzinfo else v.replace(tzinfo=UTC)
+
+
 def certificate(course: str, done: dict[str, Any], passed: dict[str, Any]) -> dict[str, Any]:
     """{earned, at, lessons, quizzes}: every planned lesson done and every chapter quiz passed (never while lessons are
     still to come). done: {lesson: done_at}, passed: {quiz: passed_at}; `at` is the latest of those times."""
     ids = LESSONS.get(course, ())
     quizzes = list(QUIZZES.get(course, {}).values())
-    earned = len(ids) == PLANNED.get(course) and all(x in done for x in ids) and all(q in passed for q in quizzes)
-    times = [v for v in [*(done.get(x) for x in ids), *(passed.get(q) for q in quizzes)] if isinstance(v, datetime)]
+    # PR L6-SQL: a lesson added to a finished course never takes a certificate away. A certificate whose every other
+    # lesson and quiz was done before the new lesson came (ADDED_LATER) stays earned without it.
+    late = {x: at for x, at in ADDED_LATER.items() if x in ids and x not in done}
+    need = [x for x in ids if x not in late]
+    times = [v for v in [*(done.get(x) for x in need), *(passed.get(q) for q in quizzes)] if isinstance(v, datetime)]
+    before = bool(late) and len(times) == len(need) + len(quizzes) and all(_utc(v) < min(late.values()) for v in times)
+    every = all(x in done for x in need) and all(q in passed for q in quizzes) and (not late or before)
+    earned = len(ids) == PLANNED.get(course) and every
     return {"earned": bool(earned), "at": max(times) if earned and times else None, "lessons": PLANNED.get(course, 0),
             "quizzes": len(quizzes)}  # fmt: skip
 
@@ -136,9 +146,10 @@ PRACTICE.update(
         "sql-7-5": ("sql-filtering-e20", "sql-strings-e7", "sql-aggregates-m6"),
         "sql-8-1": ("sql-interview-m2", "sql-interview-m3", "sql-interview-m15"),
         "sql-8-2": ("sql-interview-m15", "sql-interview-h6", "sql-interview-e4"),
-        "sql-8-3": ("sql-joins-e12", "sql-joins-e13", "sql-joins-e16"),
-        "sql-8-4": ("sql-interview-m15", "sql-interview-m3", "sql-interview-m2"),
-        "sql-8-5": ("sql-interview-m2", "sql-interview-m15", "sql-aggregates-h1"),
+        "sql-8-3": ("sql-interview-e4", "sql-interview-m3", "sql-interview-h6"),  # PR L6-SQL: All types of keys
+        "sql-8-4": ("sql-joins-e12", "sql-joins-e13", "sql-joins-e16"),
+        "sql-8-5": ("sql-interview-m15", "sql-interview-m3", "sql-interview-m2"),
+        "sql-8-6": ("sql-interview-m2", "sql-interview-m15", "sql-aggregates-h1"),
         "sql-9-1": ("sql-filtering-e2", "sql-filtering-e9", "sql-filtering-h1"),
         "sql-9-2": ("sql-filtering-m1", "sql-filtering-m11", "sql-windows-m3"),
         "sql-9-3": ("sql-interview-m15", "sql-filtering-m1", "sql-joins-e1"),
@@ -741,6 +752,31 @@ PRACTICE.update(
 LESSONS["git"] = tuple(sorted(dict.fromkeys(LESSONS["git"]), key=lambda x: tuple(int(n) for n in x.split("-")[1:])))
 QUIZZES["git"] = {f"git-ch{n}": f"git-q{n}" for n in range(1, 11)}
 # ---- end G3 ----
+
+
+# ---- PR L6-SQL: SQL chapter 8 got a new lesson 8.3, All types of keys, so Foreign keys, Upserts and Transactions
+# moved one place on (8.3 -> 8.4, 8.4 -> 8.5, 8.5 -> 8.6) and SQL has 61 lessons. Progress is kept by keeping the id
+# every record was saved under (its "stored" id) and translating at the edges: the API, the pages and every count use
+# the lesson ids of today (course.json), and the database keeps the ids it always had (nothing is rewritten). A moved
+# lesson is stored under its old id, so its finished record, steps, notes, admin words and 5 points (the ledger item)
+# move with it; the new lesson is stored under an id no lesson ever had, so it starts empty and old records can never
+# land on it. Keep in step with the frontend's lib/lessons/renumber.js (tests/test_lesson_renumber.py checks).
+STORED: dict[str, str] = {"sql-8-3": "sql-8-keys", "sql-8-4": "sql-8-3", "sql-8-5": "sql-8-4", "sql-8-6": "sql-8-5"}
+PUBLIC: dict[str, str] = {v: k for k, v in STORED.items()}
+# A lesson added to a course after its certificate could be earned, and from when (the day PR L6-SQL was made; set it
+# to the go-live day if that is much later): certificate() does not ask it of a certificate whose other lessons and
+# quizzes were all done before then.
+ADDED_LATER: dict[str, datetime] = {"sql-8-3": datetime(2026, 12, 16, tzinfo=UTC)}
+
+
+def stored_id(lesson: str) -> str:
+    """The id a lesson's records are saved under (its id of today for every lesson that never moved)."""
+    return STORED.get(lesson, lesson)
+
+
+def public_id(stored: str) -> str:
+    """The lesson id of today for a record's saved id."""
+    return PUBLIC.get(stored, stored)
 
 
 def course_of(lesson: str) -> str | None:

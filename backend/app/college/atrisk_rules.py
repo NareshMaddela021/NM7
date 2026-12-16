@@ -34,6 +34,7 @@ Daily practice set all done on that day. Progress = (tasks done + Daily practice
 from typing import Any
 
 from app.college import readiness_rules as R
+from app.lessons.catalog import public_id, stored_id
 from app.seek import points_rules as P
 
 AT_RISK_BELOW = 40
@@ -172,7 +173,7 @@ def _lessons(ctx: dict[str, Any], skill: str) -> list[dict[str, Any]]:
             "skill": skill,
             "type": "lesson",
             "course": course,
-            "ref": lid,
+            "ref": stored_id(lid),  # PR L6-SQL: saved like lesson progress, under the stored id (catalog.STORED)
             "title": f"{COURSE_NAME[course]} course: lesson {_lesson_label(lid)}",
             "path": f"/me/courses/{course}/{lid}",
         }
@@ -350,6 +351,18 @@ def plan_doc(
 # ---------- progress ----------
 
 
+def lesson_task(task: dict[str, Any]) -> dict[str, Any]:
+    """A lesson task as shown: its title and link worked out from its saved ref on read, so a plan made before SQL
+    chapter 8 was renumbered (PR L6-SQL) still names and opens the lesson it meant."""
+    if task.get("type") != "lesson" or not task.get("ref"):
+        return task
+    lid, course = public_id(task["ref"]), task.get("course") or ""
+    if lid == task["ref"] or course not in COURSE_NAME:
+        return task
+    title = f"{COURSE_NAME[course]} course: lesson {_lesson_label(lid)}"
+    return {**task, "title": title, "path": f"/me/courses/{course}/{lid}"}
+
+
 def task_done(task: dict[str, Any], k: int, facts: dict[str, Any], start: str) -> bool:
     """k: this task is the k-th of its type (and topic) in the plan. facts: what the student did (plans.activity)."""
     t = task.get("type")
@@ -382,7 +395,7 @@ def progress(plan: dict[str, Any], facts: dict[str, Any], today: str) -> dict[st
             ok = task_done(task, seen[key], facts, start)
             tasks_total += 1
             tasks_done += ok
-            items.append({**task, "done": ok})
+            items.append({**lesson_task(task), "done": ok})
         dd = d["day"] in daily_days
         daily_done += dd
         days_out.append({"n": d["n"], "day": d["day"], "dailyDone": dd, "tasks": items})

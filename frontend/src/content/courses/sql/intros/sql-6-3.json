@@ -1,0 +1,88 @@
+{
+  "lesson": "sql-6-3",
+  "name": "ROW_NUMBER, RANK and DENSE_RANK",
+  "definition": "Three ways to number rows in order; they differ only in what they do with a tie.",
+  "when": "When you need positions: first, second, third, with ties handled on purpose.",
+  "picture": {
+    "tables": [
+      {
+        "name": "scores",
+        "columns": [
+          [
+            "name",
+            "TEXT"
+          ],
+          [
+            "marks",
+            "INTEGER"
+          ]
+        ],
+        "rows": [
+          [
+            "Asha",
+            92
+          ],
+          [
+            "Ravi",
+            85
+          ],
+          [
+            "Meena",
+            85
+          ],
+          [
+            "Kiran",
+            70
+          ]
+        ]
+      }
+    ],
+    "sql": "SELECT name, marks,\n  ROW_NUMBER() OVER (ORDER BY marks DESC) AS rn,\n  RANK() OVER (ORDER BY marks DESC) AS rnk,\n  DENSE_RANK() OVER (ORDER BY marks DESC) AS dense\nFROM scores",
+    "result": {
+      "columns": [
+        "name",
+        "marks",
+        "rn",
+        "rnk",
+        "dense"
+      ],
+      "rows": [
+        [
+          "Asha",
+          92,
+          1,
+          1,
+          1
+        ],
+        [
+          "Ravi",
+          85,
+          2,
+          2,
+          2
+        ],
+        [
+          "Meena",
+          85,
+          3,
+          2,
+          2
+        ],
+        [
+          "Kiran",
+          70,
+          4,
+          4,
+          3
+        ]
+      ]
+    },
+    "caption": "Ravi and Meena tie: RANK skips 3, DENSE_RANK does not."
+  },
+  "example": "A contest page gives two students with the same score the same rank.",
+  "needs": [
+    "sql-6-1",
+    "sql-1-4"
+  ],
+  "usedIn": "Leaderboards, merit lists, second highest salary questions."
+}

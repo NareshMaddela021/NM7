@@ -177,8 +177,9 @@ def test_overrides_are_not_personal_data():
 
 
 async def _done(db, lesson: str, at: datetime, tries: int = 0):
-    db[LESSON_PROGRESS].docs[f"{UID}:{lesson}"] = {"_id": f"{UID}:{lesson}", "user_id": UID, "course": "sql",
-                                                   "lesson": lesson, "done_at": at, "tries": tries}  # fmt: skip
+    key = C.stored_id(lesson)  # saved as the server saves it (PR L6-SQL: catalog.STORED)
+    db[LESSON_PROGRESS].docs[f"{UID}:{key}"] = {"_id": f"{UID}:{key}", "user_id": UID, "course": "sql",
+                                                "lesson": key, "done_at": at, "tries": tries}  # fmt: skip
 
 
 async def test_todays_lesson_only_for_students_in_a_course():

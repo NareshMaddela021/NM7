@@ -9,7 +9,7 @@ against the lesson's own tables, so everything a step shows is checked.
 | What | Where |
 |---|---|
 | Course cards (Courses page) | `content/courses/courses.json`: `{courses: [{id, status: live \| next \| later, title, line}]}` |
-| A course's chapters and every planned lesson | `content/courses/<course>/course.json` (SQL: 10 chapters, 60 lessons) |
+| A course's chapters and every planned lesson | `content/courses/<course>/course.json` (SQL: 10 chapters, 61 lessons) |
 | Lessons | `content/courses/<course>/lessons/<id>.json` (a lesson is live when its file exists) |
 | Engine (pure: states, frames, checks) | `src/lib/lessons/engine.js` (+ `engine.test.js`) |
 | Watch player rules (Next, chips, Guess, Play all) | `src/lib/lessons/player.js` (+ `player.test.js`) |
@@ -176,7 +176,7 @@ course page.
 
 | Where | What | Code |
 |---|---|---|
-| A lesson's practice topic | `content/courses/sql/links.json` `topic` (all 60 lessons; a live lesson's own `topic` must match) | `src/lib/lessons/links.js` |
+| A lesson's practice topic | `content/courses/sql/links.json` `topic` (all 61 lessons; a live lesson's own `topic` must match) | `src/lib/lessons/links.js` |
 | SQL topic page | See how it works: the topic's live lessons | `TopicLessons` in `pages/me/courses/LessonLinks.jsx`, `SqlHome.jsx` |
 | Practice | SQL card: New to SQL? Take the course | `PracticeHome.jsx` (`course` on the track) |
 | SQL problem page | Review: lesson (the answer's idea on the problem's topic, `reviewLesson`); after 2 wrong Submits (lib/basics `wrongTries`) a suggestion under the editor | `SqlProblem.jsx` |

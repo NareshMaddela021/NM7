@@ -67,8 +67,10 @@ def merged(old: dict[str, str] | None, patch: dict[str, str]) -> dict[str, str]:
 
 async def all_overrides(db) -> dict[str, dict[str, Any]]:
     """{lesson: {hidden, text}} for every lesson with an override."""
+    from app.lessons.catalog import public_id  # PR L6-SQL: saved under the stored id, read as today's id
+
     return {
-        d["_id"]: {"hidden": bool(d.get("hidden")), "text": d.get("text") or {}}
+        public_id(d["_id"]): {"hidden": bool(d.get("hidden")), "text": d.get("text") or {}}
         async for d in db[LESSON_OVERRIDES].find({})
     }  # fmt: skip
 

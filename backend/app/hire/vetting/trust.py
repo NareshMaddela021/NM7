@@ -501,6 +501,13 @@ async def fairness(db: DB, _: AdminAuth("jobs"), days: int = 30) -> dict[str, An
 # --- DPDP: export and retention cleanup ---------------------------------------------------------------------------
 
 
+def _lesson_ids(doc: dict[str, Any]) -> dict[str, Any]:
+    """nm7 Courses records name the lesson by today's id (PR L6-SQL: saved under the stored id, catalog.STORED)."""
+    from app.lessons.catalog import public_id
+
+    return {**doc, "lesson": public_id(doc["lesson"])} if isinstance(doc.get("lesson"), str) else doc
+
+
 def _clean(doc: dict[str, Any] | None, drop: tuple[str, ...] = ()) -> Any:
     if doc is None:
         return None
@@ -590,16 +597,16 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
             _clean(x, ("_id", "user_id")) async for x in db[BASICS_CHECKPOINTS].find({"user_id": uid})
         ],  # Nm7 Practice: Programming basics checkpoints (badges)
         "courseLessons": [
-            _clean(x, ("_id", "user_id")) async for x in db[LESSON_PROGRESS].find({"user_id": uid})
+            _lesson_ids(_clean(x, ("_id", "user_id"))) async for x in db[LESSON_PROGRESS].find({"user_id": uid})
         ],  # nm7 Courses: lessons finished
         "courseQuizzes": [
             _clean(x, ("_id", "user_id")) async for x in db[COURSE_QUIZZES].find({"user_id": uid})
         ],  # nm7 Courses: chapter quiz results (best score, tries, when passed)
         "courseLessonSteps": [
-            _clean(x, ("_id", "user_id")) async for x in db[LESSON_STEPS].find({"user_id": uid})
+            _lesson_ids(_clean(x, ("_id", "user_id"))) async for x in db[LESSON_STEPS].find({"user_id": uid})
         ],  # nm7 Courses: the 6 lesson steps done (quiz scores, assignment checks)
         "courseNotes": [
-            _clean(x, ("_id", "user_id")) async for x in db[LESSON_NOTES].find({"user_id": uid})
+            _lesson_ids(_clean(x, ("_id", "user_id"))) async for x in db[LESSON_NOTES].find({"user_id": uid})
         ],  # nm7 Courses: My notes on each lesson
         "practiceApiSandbox": [
             _clean(x, ("_id", "user_id")) async for x in db[PRACTICE_API_SANDBOX].find({"user_id": uid})

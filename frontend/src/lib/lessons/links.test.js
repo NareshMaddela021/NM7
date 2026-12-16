@@ -24,7 +24,7 @@ const course = () => courseById('sql');
 afterEach(() => setOverrides(null));
 
 describe('the course plan links every lesson to a practice topic', () => {
-  it('links.json gives all 60 planned lessons a real SQL topic, and live lessons agree with it', () => {
+  it('links.json gives all 61 planned lessons a real SQL topic, and live lessons agree with it', () => {
     expect(Object.keys(LINKS.topic).sort()).toEqual([...PLANNED].sort());
     const topics = new Set(TOPICS.topics.map((t) => t.id));
     for (const [id, t] of Object.entries(LESSON_TOPIC)) expect(topics.has(t), id).toBe(true);
@@ -32,7 +32,7 @@ describe('the course plan links every lesson to a practice topic', () => {
   });
   it('a topic lists its planned lessons in order; only live ones are live', () => {
     const joins = topicLessons('joins');
-    expect(joins.map((l) => l.id)).toEqual(['sql-3-1', 'sql-3-2', 'sql-3-3', 'sql-3-4', 'sql-3-5', 'sql-3-6', 'sql-8-3', 'sql-10-2']); // Foreign keys, N+1 queries
+    expect(joins.map((l) => l.id)).toEqual(['sql-3-1', 'sql-3-2', 'sql-3-3', 'sql-3-4', 'sql-3-5', 'sql-3-6', 'sql-8-4', 'sql-10-2']); // Foreign keys (8.4 since PR L6-SQL), N+1 queries
     expect(joins.find((l) => l.id === 'sql-3-3')).toMatchObject({ live: true, to: '/me/courses/sql/sql-3-3', chapter: 3, n: 3, title: 'LEFT JOIN' });
     for (const l of joins) expect(l.live).toBe(!!lessonInfo('sql', l.id).live);
   });
@@ -77,7 +77,7 @@ describe('course progress connections', () => {
     const c = continueCourse({ 'sql-1-1': 1 });
     expect(c.lesson.id).not.toBe('sql-1-1');
     expect(c.lesson.live).toBe(true);
-    expect(c).toMatchObject({ done: 1, total: 60, course: { id: 'sql', to: '/me/courses/sql' } });
+    expect(c).toMatchObject({ done: 1, total: 61, course: { id: 'sql', to: '/me/courses/sql' } });
     const live = course().lessons.filter((l) => l.live).map((l) => l.id);
     expect(continueCourse(Object.fromEntries(live.map((id) => [id, 1])))).toBeNull();
   });

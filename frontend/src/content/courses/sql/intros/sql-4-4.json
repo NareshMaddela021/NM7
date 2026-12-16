@@ -1,0 +1,77 @@
+{
+  "lesson": "sql-4-4",
+  "name": "WHERE vs HAVING",
+  "definition": "WHERE drops rows before grouping; HAVING drops groups after.",
+  "when": "When a query has both a row rule and a group rule, and you must put each in its place.",
+  "picture": {
+    "tables": [
+      {
+        "name": "orders",
+        "columns": [
+          [
+            "customer",
+            "TEXT"
+          ],
+          [
+            "status",
+            "TEXT"
+          ],
+          [
+            "amount",
+            "INTEGER"
+          ]
+        ],
+        "rows": [
+          [
+            "Asha",
+            "delivered",
+            450
+          ],
+          [
+            "Ravi",
+            "cancelled",
+            1200
+          ],
+          [
+            "Asha",
+            "delivered",
+            300
+          ],
+          [
+            "Ravi",
+            "delivered",
+            500
+          ]
+        ]
+      }
+    ],
+    "sql": "SELECT customer, SUM(amount) AS total\nFROM orders WHERE status = 'delivered'\nGROUP BY customer HAVING SUM(amount) >= 700",
+    "result": {
+      "columns": [
+        "customer",
+        "total"
+      ],
+      "rows": [
+        [
+          "Asha",
+          750
+        ]
+      ]
+    },
+    "marks": [
+      {
+        "table": "orders",
+        "rows": [
+          1
+        ],
+        "as": "out"
+      }
+    ],
+    "caption": "The cancelled row goes first, then the small group goes."
+  },
+  "example": "Finance counts only delivered orders, then keeps customers who spent 700 or more.",
+  "needs": [
+    "sql-4-3"
+  ],
+  "usedIn": "Every report that filters rows and then totals."
+}

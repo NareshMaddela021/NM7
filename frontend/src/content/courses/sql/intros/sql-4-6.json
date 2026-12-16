@@ -1,0 +1,95 @@
+{
+  "lesson": "sql-4-6",
+  "name": "row explosion",
+  "definition": "Joining two lists to the same parent copies rows, so sums after that come out too big.",
+  "when": "Whenever one query joins a parent to two child tables and then adds up.",
+  "picture": {
+    "tables": [
+      {
+        "name": "customers",
+        "columns": [
+          [
+            "id",
+            "INTEGER"
+          ],
+          [
+            "name",
+            "TEXT"
+          ]
+        ],
+        "rows": [
+          [
+            1,
+            "Asha"
+          ]
+        ]
+      },
+      {
+        "name": "orders",
+        "columns": [
+          [
+            "customer_id",
+            "INTEGER"
+          ],
+          [
+            "amount",
+            "INTEGER"
+          ]
+        ],
+        "rows": [
+          [
+            1,
+            500
+          ],
+          [
+            1,
+            300
+          ]
+        ]
+      },
+      {
+        "name": "tickets",
+        "columns": [
+          [
+            "customer_id",
+            "INTEGER"
+          ],
+          [
+            "issue",
+            "TEXT"
+          ]
+        ],
+        "rows": [
+          [
+            1,
+            "Late"
+          ],
+          [
+            1,
+            "Refund"
+          ]
+        ]
+      }
+    ],
+    "sql": "SELECT c.name, SUM(o.amount) AS total\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nJOIN tickets t ON t.customer_id = c.id\nGROUP BY c.name",
+    "result": {
+      "columns": [
+        "name",
+        "total"
+      ],
+      "rows": [
+        [
+          "Asha",
+          1600
+        ]
+      ]
+    },
+    "caption": "800 really, but each order is counted once per ticket: 1600."
+  },
+  "example": "A report shows Asha spent 1600 when she spent 800, because she also has 2 support tickets.",
+  "needs": [
+    "sql-4-2",
+    "sql-3-2"
+  ],
+  "usedIn": "Dashboards that join orders and tickets or likes and comments."
+}
