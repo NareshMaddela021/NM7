@@ -124,7 +124,7 @@ export default function MeJobs() {
 
   return (
     <>
-      <MeHead title={who === 'auto' ? t('aa.results.title') : 'My applications'} sub={who === 'auto' ? t('aa.results.sub') : 'Track every job you apply to and which resume you sent. Job matches you save land here with their score.'} right={<span className="row g8">{!off('auto') && <Link to="/me/auto-apply/v2" className="btn btn-outline" data-testid="jobs-auto-apply">{t('aa.link')}</Link>}{who !== 'auto' && <button type="button" className="btn btn-signal" onClick={() => setEdit({})}>Add application</button>}</span>} />
+      <MeHead title="My applications" sub={who === 'auto' ? t('aa.results.sub') : 'Track every job you apply to and which resume you sent. Job matches you save land here with their score.'} right={<span className="row g8">{!off('auto') && <Link to="/me/auto-apply/v2" className="btn btn-outline" data-testid="jobs-auto-apply">{t('aa.link')}</Link>}{who !== 'auto' && <button type="button" className="btn btn-signal" onClick={() => setEdit({})}>Add application</button>}</span>} />
       <div className="row g8 mjobs-who" role="group" aria-label={t('jobs.by.label')} data-testid="jobs-who">
         <span className="xs muted">{t('jobs.by.label')}</span>
         {whoList.map((w) => (

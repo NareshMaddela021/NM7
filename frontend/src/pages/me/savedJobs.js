@@ -6,7 +6,7 @@ import { http } from '../../services/http';
 /** The jobs saved on the job board (GET /api/me/saved-jobs), [] until they load or when the request fails. */
 export function useBoardSaved() {
   const [items, setItems] = useState([]);
-  useEffect(() => { let on = true; http('/api/me/saved-jobs').then((r) => on && setItems(r.items || []), () => {}); return () => { on = false; }; }, []);
+  useEffect(() => { let on = true; http('/api/me/saved-jobs').then((r) => on && setItems(r?.items || []), () => {}); return () => { on = false; }; }, []);
   return items;
 }
 
