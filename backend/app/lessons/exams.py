@@ -28,8 +28,9 @@ Grand assignment (one per chapter: content/courses/<course>/grand/<chapter>.json
                                                passed, got (my rows), first, points}
 
 Certificate: for a course with an exam bank, passing the exam is what earns it (courses without one keep the old rule:
-every lesson and chapter quiz). A certificate earned the old way before the exam went live (settings.since) stays
-valid. A pass stores the certificate with a verify code (course_certificates); anyone with the code or the link
+every lesson and chapter quiz). A certificate earned the old way before the exam went live stays valid: the moment
+it went live is stored once per course (settings "course_exam_live_at.<course>", set by mark_live at the first server
+start with the course's exam bank, never overwritten); with no stored moment the exam counts as live. A pass stores the certificate with a verify code (course_certificates); anyone with the code or the link
 (/verify/<code>, app/seek/programs.py cert_check) sees the name, the course, the date and the score. It shows on the
 Job Profile only with "Show my course certificates" on (as before).
 
@@ -59,7 +60,7 @@ from app.auth.deps import CustomerAuth
 from app.contests import sqljudge as J
 from app.core import rate_limit
 from app.core.config import get_settings
-from app.core.db import COURSE_CERTIFICATES, COURSE_EXAM_ATTEMPTS, DB, GRAND_ASSIGNMENTS, USERS
+from app.core.db import COURSE_CERTIFICATES, COURSE_EXAM_ATTEMPTS, DB, GRAND_ASSIGNMENTS, SETTINGS, USERS
 from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import IST, now
@@ -103,13 +104,27 @@ def grand_task(chapter: str) -> dict[str, Any] | None:
     return (_tests().get("grand") or {}).get(chapter)
 
 
-def since(course: str) -> datetime | None:
-    """The day the course's exam went live (IST midnight): certificates earned the old way before it stay valid."""
-    b = bank(course)
-    if not b:
-        return None
-    y, m, d = (int(x) for x in b["settings"]["since"].split("-"))
-    return datetime(y, m, d, tzinfo=IST).astimezone(UTC)
+LIVE_AT = "course_exam_live_at"  # settings doc "course_exam_live_at.<course>": {at} when the course's exam went live
+
+
+async def mark_live(db) -> None:
+    """At server start (app/main.py startup_work): the first start with a course's exam bank stores that moment (UTC)
+    as the exam's go-live; later starts leave it as it is ($setOnInsert)."""
+    for course in exam_courses():
+        t = now()
+        await db[SETTINGS].update_one({"_id": f"{LIVE_AT}.{course}"},
+                                      {"$setOnInsert": {"course": course, "at": t, "created_at": t}}, upsert=True)  # fmt: skip
+
+
+async def live_times(db) -> dict[str, datetime]:
+    """{course: when its exam went live} for every course with an exam bank and a stored moment."""
+    out = {}
+    for course in exam_courses():
+        d = await db[SETTINGS].find_one({"_id": f"{LIVE_AT}.{course}"})
+        at = (d or {}).get("at")
+        if isinstance(at, datetime):
+            out[course] = at if at.tzinfo else at.replace(tzinfo=UTC)
+    return out
 
 
 def verify_url(code: str) -> str:
@@ -128,14 +143,17 @@ async def exam_certs(db, uid: str) -> dict[str, dict[str, Any]]:
     return {d["course"]: d async for d in db[COURSE_CERTIFICATES].find({"user_id": uid})}
 
 
-def merge_certificate(course: str, old: dict[str, Any], cert: dict[str, Any] | None) -> dict[str, Any]:
+def merge_certificate(course: str, old: dict[str, Any], cert: dict[str, Any] | None,
+                      live_at: datetime | None = None) -> dict[str, Any]:  # fmt: skip
     """The course's certificate as the pages see it. old: the old rule's {earned, at (datetime), lessons, quizzes}.
-    With an exam bank: earned by the exam pass, or the old way before the exam went live."""
+    With an exam bank: earned by the exam pass, or the old way before the exam went live (live_at, from live_times;
+    None: no stored moment, so the exam counts as live and no old-way certificate is kept)."""
     if not bank(course):
         return {**old, "rule": "lessons"}
     out = {**old, "rule": "exam", "passMark": X.PASS_MARK}
-    start = since(course)
-    kept = bool(old.get("earned")) and isinstance(old.get("at"), datetime) and start is not None and old["at"] < start
+    kept = (
+        bool(old.get("earned")) and isinstance(old.get("at"), datetime) and live_at is not None and old["at"] < live_at
+    )
     if cert:
         out.update({"earned": True, "at": cert["issued_at"], "code": cert["_id"], "verifyUrl": verify_url(cert["_id"]),
                     "percent": cert.get("percent")})  # fmt: skip

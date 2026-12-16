@@ -103,6 +103,11 @@ describe('the exam validator', () => {
     y.settings.mix[0].practical = 2; y.settings.mix[0].mcq = 4; // the pool has exactly 2 practical questions
     expect(validateBank(y, 'sql', ch).some((s) => s.startsWith('settings.mix[0].practical: needs more than 2'))).toBe(true);
   });
+  it('takes no go-live date: the server stores when the exam goes live', () => {
+    const x = good();
+    x.settings.since = '2027-01-01';
+    expect(validateBank(x, 'sql', ch)).toContain('settings.since: not used (the server stores when the exam goes live)');
+  });
   it('wants questions tagged with a real chapter, unique ids and known check types', () => {
     const x = good();
     x.questions[1].chapter = 'sql-ch99';

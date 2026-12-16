@@ -21,6 +21,7 @@ from app.core.db import (
     COURSE_EXAM_ATTEMPTS,
     GRAND_ASSIGNMENTS,
     POINTS_LEDGER,
+    SETTINGS,
     USERS,
 )
 from app.core.errors import ApiError
@@ -286,13 +287,34 @@ async def test_a_pass_gives_the_certificate_with_a_verify_code_and_points_once(c
     assert len(db[COURSE_CERTIFICATES].docs) == 1
 
 
-def test_old_certificates_stay_valid(clock):
-    before = {"earned": True, "at": datetime(2026, 12, 31, 12, 0, tzinfo=UTC), "lessons": 60, "quizzes": 10}
-    after = {**before, "at": datetime(2027, 1, 2, tzinfo=UTC)}
-    assert E.merge_certificate("sql", before, None)["earned"]  # earned the old way before the exam went live
-    assert not E.merge_certificate("sql", after, None)["earned"]  # after it, the exam is the rule
-    assert not E.merge_certificate("sql", {**before, "earned": False}, None)["earned"]
-    assert E.merge_certificate("dsa", after, None) == {**after, "rule": "lessons"}
+async def test_the_go_live_moment_is_stored_once_at_server_start(clock):
+    db = FakeDB()
+    await E.mark_live(db)  # the first start with the exam bank
+    assert db[SETTINGS].docs["course_exam_live_at.sql"]["at"] == T0
+    assert await E.live_times(db) == {"sql": T0}
+    clock.t = T0 + timedelta(days=3)
+    await E.mark_live(db)  # a later start (a redeploy) leaves it as it is
+    assert await E.live_times(db) == {"sql": T0}
+    assert list(db[SETTINGS].docs) == ["course_exam_live_at.sql"]  # one per course with a bank, nothing else
+
+
+async def test_old_certificates_stay_valid_only_from_before_the_exam_went_live(clock):
+    db = FakeDB()
+    await E.mark_live(db)
+    live = await E.live_times(db)
+    before = {"earned": True, "at": T0 - timedelta(minutes=1), "lessons": 60, "quizzes": 10}
+    after = {**before, "at": T0 + timedelta(minutes=1)}
+    assert E.merge_certificate("sql", before, None, live["sql"])["earned"]  # earned the old way before: stays valid
+    assert not E.merge_certificate("sql", after, None, live["sql"])["earned"]  # after it, the exam is the rule
+    assert not E.merge_certificate("sql", {**before, "earned": False}, None, live["sql"])["earned"]
+    assert not E.merge_certificate("sql", before, None, None)["earned"]  # no stored moment: the exam counts as live
+    assert E.merge_certificate("dsa", after, None, None) == {**after, "rule": "lessons"}
+
+
+def test_server_start_stores_the_go_live_moment():
+    main = (ROOT / "backend/app/main.py").read_text(encoding="utf-8")
+    work = main.split("async def startup_work(db)", 1)[1].split("\nasync def ", 1)[0]
+    assert "await lessons_exams.mark_live(db)" in work
 
 
 # ---------- grand assignments ----------
