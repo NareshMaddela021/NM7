@@ -19,10 +19,11 @@ import { ScoresExplained } from './homeParts';
 import { Bar, Chip, Empty, MeCard, Skel, Stat } from './kit';
 import '../../styles/me-work.css';
 import { IcArrowUp, IcCheck } from '../../components/icons';
-import MyCourseCerts from './MyCourseCerts'; // nm7 Courses (L3): my course certificates, verify codes and share links
 import { lazyRetry } from '../../lib/chunks';
 
 const MyLessonNotes = lazy(lazyRetry(() => import('./courses/MyLessonNotes')));
+// nm7 Courses (L3): my course certificates, verify codes and share links
+const MyCourseCerts = lazy(lazyRetry(() => import('./MyCourseCerts')));
 
 const PROBLEMS = [['salary', 'Pay is lower than promised'], ['role', 'The work is different'], ['hours', 'Hours are longer'], ['location', 'A different place'], ['fee', 'Asked to pay a deposit or fee'], ['safety', "I don't feel safe"], ['other', 'Something else']];
 export const problemText = (k) => (PROBLEMS.find(([x]) => x === k) || [k, k])[1];
@@ -247,7 +248,7 @@ function ProgressTab() {
         </div>
         <p className="wk-message" data-testid="pr-message">{d.message}</p>
       </section>
-      <MyCourseCerts />
+      <Suspense fallback={null}><MyCourseCerts /></Suspense>
       <Suspense fallback={null}><MyLessonNotes /></Suspense>
       {d.joined.map((j) => <Joined key={j.id} j={j} />)}
       {!f ? (d.joined.length ? <div>{addBtn}</div> : (

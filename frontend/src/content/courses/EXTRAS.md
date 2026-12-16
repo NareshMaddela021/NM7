@@ -130,7 +130,6 @@ and the `starter` must fail one: the tests run both in sql.js and again in the s
     "minutes": 75,
     "count": 30,
     "practicalMarks": 2,
-    "since": "2027-02-01",
     "mix": [{ "chapters": ["sql-ch1", "sql-ch2"], "mcq": 8, "practical": 2 }]
   },
   "questions": [
@@ -150,11 +149,12 @@ Rules (checked by the tests):
 - **settings**: `minutes` 60 to 90; `count` questions per paper; `mix`: rules of chapters with how many multiple-choice
   and practical questions each paper takes from them. The rules add up to `count`, no chapter is in two rules, every
   question's chapter is in one, and each rule's pool has more questions than it takes, so each try gets a different
-  mix (the questions used least in my earlier tries come first). `since`: the day the exam goes live.
+  mix (the questions used least in my earlier tries come first).
 - **Pass mark 85%** (marks x 100 >= 85 x total: 84.9% fails, 85.0% passes). **3 tries** in all, **24 hours** from the
   end of one to the start of the next, none after a pass. The server keeps the time: answers later than the deadline
   are refused and the try is submitted at its deadline. A failed try lists the chapters to revise (most wrong first).
   The right answers are never shown, not even after a try.
 - **Certificate**: for a course with an exam bank, passing the exam earns the course certificate, with a verify code
   (`/verify/<code>`); courses without one keep the old rule (every lesson and chapter quiz). A certificate earned the
-  old way before `since` stays valid. The pass gives 25 points (item `exam:<course>`, once per course ever).
+  old way before the exam went live stays valid: the server stores that moment at its first start with the course's
+  exam bank (settings `course_exam_live_at.<course>`, never overwritten), so no date goes in the bank. The pass gives 25 points (item `exam:<course>`, once per course ever).

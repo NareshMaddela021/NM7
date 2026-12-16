@@ -54,7 +54,7 @@ export function validateGrand(x, chapterId, chapterIds = []) {
   return [...bad, ...validateTask(x, 'grand')];
 }
 
-/** A course exam bank: { course, settings: { minutes, count, practicalMarks, since, mix }, questions }. */
+/** A course exam bank: { course, settings: { minutes, count, practicalMarks, mix }, questions }. */
 export function validateBank(x, course, chapterIds = []) {
   if (!x || typeof x !== 'object') return ['not an object'];
   const bad = [];
@@ -82,9 +82,9 @@ export function validateBank(x, course, chapterIds = []) {
   const s = x.settings || {};
   if (!int(s.minutes, MIN_MINUTES, MAX_MINUTES)) bad.push(`settings.minutes: ${MIN_MINUTES} to ${MAX_MINUTES}`);
   if (!int(s.practicalMarks, 1, 5)) bad.push('settings.practicalMarks: 1 to 5');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(s.since || '')) bad.push('settings.since: YYYY-MM-DD');
   if (!int(s.count, 10, BANK_MAX) || s.count >= qs.length) bad.push('settings.count: 10 or more, fewer than the bank');
   if (!list(s.mix)) bad.push('settings.mix: 1 or more rules');
+  if ('since' in s) bad.push('settings.since: not used (the server stores when the exam goes live)');
   const seen = new Set();
   let sum = 0;
   (s.mix || []).forEach((r, k) => {

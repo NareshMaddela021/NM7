@@ -99,20 +99,23 @@ async def shows_certificate(db, uid: str) -> bool:
 
 
 def certificates(done: dict[str, Any], quizzes: dict[str, dict[str, Any]],
-                 exam: dict[str, dict[str, Any]] | None = None) -> dict[str, dict[str, Any]]:  # fmt: skip
+                 exam: dict[str, dict[str, Any]] | None = None,
+                 live: dict[str, Any] | None = None) -> dict[str, dict[str, Any]]:  # fmt: skip
     """PR L3: a course with an exam bank is earned by passing its exam (EX.merge_certificate: then also code,
-    verifyUrl, percent; rule "exam"); the others keep the old rule (rule "lessons")."""
+    verifyUrl, percent; rule "exam"); the others keep the old rule (rule "lessons"). live: EX.live_times, when each
+    course's exam went live (an old-way certificate from before it stays valid)."""
     passed = {q: d.get("passed_at") for q, d in quizzes.items() if d.get("passed")}
     out = {}
     for c in C.LESSONS:
-        cert = EX.merge_certificate(c, C.certificate(c, done, passed), (exam or {}).get(c))
+        cert = EX.merge_certificate(c, C.certificate(c, done, passed), (exam or {}).get(c), (live or {}).get(c))
         out[c] = {**cert, "at": ms(cert["at"]) if cert["at"] else None}
     return out
 
 
 async def certificates_of(db, uid: str) -> dict[str, dict[str, Any]]:
     """Every course's certificate for the Job Profile (the caller checks the switch)."""
-    return certificates(await done_map(db, uid), await quiz_docs(db, uid), await EX.exam_certs(db, uid))
+    return certificates(await done_map(db, uid), await quiz_docs(db, uid), await EX.exam_certs(db, uid),
+                        await EX.live_times(db))  # fmt: skip
 
 
 async def finished(db, uid: str, course: str) -> bool:
@@ -127,7 +130,8 @@ async def mine(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     quizzes = await quiz_docs(db, uid)
     show = await shows_certificate(db, uid)
     exam = await EX.exam_certs(db, uid)
-    certs = {c: {**v, "showOnJobProfile": show} for c, v in certificates(done, quizzes, exam).items()}
+    live = await EX.live_times(db)
+    certs = {c: {**v, "showOnJobProfile": show} for c, v in certificates(done, quizzes, exam, live).items()}
     return {"done": {k: ms(v) for k, v in done.items()}, "courses": C.progress(set(done)), "pointsPerLesson": P.LESSON,
             "quizzes": {q: quiz_view(d) for q, d in quizzes.items()}, "pointsPerQuiz": P.COURSE_QUIZ,
             "certificates": certs, "steps": await S.steps_map(db, uid)}  # fmt: skip
@@ -161,7 +165,8 @@ async def take_quiz(quiz: str, body: QuizIn, auth: CustomerAuth, db: DB) -> dict
     quizzes = await quiz_docs(db, uid)
     return {**m, "first": bool(first), "points": got, "key": [q["answer"] for q in key], "why": [q["why"] for q in key],
             "quizzes": {q: quiz_view(d) for q, d in quizzes.items()},
-            "certificates": certificates(await done_map(db, uid), quizzes, await EX.exam_certs(db, uid))}  # fmt: skip
+            "certificates": certificates(await done_map(db, uid), quizzes, await EX.exam_certs(db, uid),
+                                         await EX.live_times(db))}  # fmt: skip
 
 
 @me.get("/overrides")
