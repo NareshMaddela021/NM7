@@ -6,6 +6,7 @@ import { Spinner } from './components/ui';
 import { prerendered } from './lib/blog/prerendered';
 import { useAuth, previewSignIn, previewUsers, tabRole, LIVE } from './lib/auth';
 import { dashRedirect } from './lib/dashPaths';
+import { MOVED, movedTo } from './lib/movedPages';
 import { RequireAuth } from './pages/auth/RequireAuth';
 import { applyMeta, currentMeta, usePageMeta } from './lib/meta';
 import { StaleBuildPage, isChunkError, lazyRetry, reloadOnce } from './lib/chunks';
@@ -122,7 +123,6 @@ const Contact = named(legal, 'Contact');
 const MeLayout = lazy(() => import('./pages/me/MeLayout'));
 const MeHome = lazy(() => import('./pages/me/MeHome'));
 const meOrders = () => import('./pages/me/MeOrders');
-const OrdersList = named(meOrders, 'OrdersList');
 const OrderDetail = named(meOrders, 'OrderDetail');
 const MeMessages = lazy(() => import('./pages/me/MeMessages'));
 const MeChallenge = lazy(() => import('./pages/me/MeChallenge')); // a friend challenge and "You vs friend"
@@ -130,7 +130,6 @@ const ShareCardPage = lazy(() => import('./pages/ShareCardPage')); // a public s
 const MeResumes = lazy(() => import('./pages/me/MeResumes'));
 const MeTemplates = lazy(() => import('./pages/me/MeTemplates')); // /me/templates: templates and ready resumes inside the dashboard
 const MeProfile = lazy(() => import('./pages/me/MeProfile'));
-const MeCertificates = lazy(() => import('./pages/me/MeCertificates'));
 const MeAts = lazy(() => import('./pages/me/MeAts'));
 const MeInterview = lazy(() => import('./pages/me/MeInterview'));
 const MeCovers = lazy(() => import('./pages/me/MeCovers'));
@@ -178,11 +177,9 @@ const MeExcel = lazy(() => import('./pages/me/practice/ExcelHome')); // Excel pr
 const MeExcelTask = lazy(() => import('./pages/me/practice/ExcelTask'));
 const MeGit = lazy(() => import('./pages/me/practice/GitHome')); // Git practice: tasks in the safe practice terminal (Courses G1)
 const MeGitTask = lazy(() => import('./pages/me/practice/GitTask'));
-const MePromptChallenges = lazy(() => import('./pages/me/practice/PromptChallenges')); // Prompt challenges: roles, a role's list
 const MePromptRole = lazy(() => import('./pages/me/practice/PromptChallenges').then((m) => ({ default: m.PromptRole })));
 const MePromptChallenge = lazy(() => import('./pages/me/practice/PromptChallenge')); // one challenge (the tokenizer loads only here)
 const MeDaily = lazy(() => import('./pages/me/practice/DailyHome')); // Daily practice: today's 5 items, streak
-const MeMock = lazy(() => import('./pages/me/practice/MockHome')); // Mock company tests: the tests and my attempts
 const MePrep = lazy(() => import('./pages/me/prep/PrepHome')); // Company prep packs (Learning > Company prep)
 const MePrepPack = lazy(() => import('./pages/me/prep/PrepPack')); // one pack: pattern, plan, mocks, interview, checklist
 const MeMockAttempt = lazy(() => import('./pages/me/practice/MockAttempt'));
@@ -206,8 +203,7 @@ const CompanyDrive = lazy(() => import('./pages/recruit/CompanyDrive')); // /rec
 const ShareRoute = lazy(() => import('./pages/recruit/Recruiter')); // /r/<name> resume links and /r/<token> recruiter links
 const MeLaunch = lazy(() => import('./pages/me/MeLaunch'));
 const meMoney = () => import('./pages/me/MeMoney');
-const MePayments = named(meMoney, 'MePayments');
-const MeUpgrade = named(meMoney, 'MeUpgrade');
+const MeMoneyPage = named(meMoney, 'MeMoneyPage'); // PR D1: Payments & orders, one page with tabs (/me/orders?tab=)
 const groups = () => import('./pages/org/Groups');
 const Join = named(groups, 'Join');
 const MeGroups = named(groups, 'MeGroups');
@@ -217,6 +213,9 @@ const CollegeInviteJoin = lazy(() => import('./pages/org/CollegeInviteJoin')); /
 const OrgHome = named(portal, 'OrgHome');
 const PortalLayout = named(portal, 'PortalLayout');
 const PortalGroups = named(portal, 'PortalGroups');
+const PortalIndex = named(portal, 'PortalIndex'); // D2: /org/:id opens Dashboard (#og-… links open Students & groups)
+const PortalReports = named(portal, 'PortalReports'); // D2: Reports (PDF, CSV, NAAC / NIRF numbers)
+const PortalPrepPacks = named(portal, 'PortalPrepPacks'); // D2: Company prep packs (drive prep sprints)
 const PortalResumes = named(portal, 'PortalResumes');
 const PortalPlacement = named(portal, 'PortalPlacement');
 const PortalDashboard = named(portal, 'PortalDashboard');
@@ -313,6 +312,13 @@ function DashRedirect({ children }) {
   if (to === 'wait') return null;
   if (to) return <Navigate to={to} replace state={loc.state} />;
   return children;
+}
+
+/** PR D1: an old dashboard address opens the page and tab that hold it now (lib/movedPages.js), with its query,
+ * #part and history state. */
+function Moved({ to }) {
+  const loc = useLocation();
+  return <Navigate to={movedTo(to, loc.search, loc.hash)} replace state={loc.state} />;
 }
 
 function OrderRedirect() {
@@ -627,12 +633,12 @@ export default function App() {
         </Route>
         <Route path="/me" element={C(<MeLayout />)}>
           <Route index element={<MeHome />} />
-          <Route path="orders" element={<OrdersList />} />
+          <Route path="orders" element={<MeMoneyPage />} />
           <Route path="orders/:id" element={<OrderDetail />} />
           <Route path="messages" element={<MeMessages />} />
           <Route path="challenge/:code" element={<MeChallenge />} />
           <Route path="profile" element={<MeProfile />} />
-          <Route path="certificates" element={<MeCertificates />} />
+          <Route path="certificates" element={<Moved to={MOVED['/me/certificates']} />} />
           <Route path="drive" element={<MeDrive />} />
           <Route path="alumni" element={<MeAlumni />} />
           <Route path="resumes" element={<MeResumes />} />
@@ -691,10 +697,10 @@ export default function App() {
           <Route path="practice/excel/:id" element={<MeExcelTask />} />
           <Route path="practice/git" element={<MeGit />} />
           <Route path="practice/git/:id" element={<MeGitTask />} />
-          <Route path="practice/prompt-challenges" element={<MePromptChallenges />} />
+          <Route path="practice/prompt-challenges" element={<Moved to={MOVED['/me/practice/prompt-challenges']} />} />
           <Route path="practice/prompt-challenges/:role" element={<MePromptRole />} />
           <Route path="practice/prompt-challenges/:role/:id" element={<MePromptChallenge />} />
-          <Route path="practice/mock" element={<MeMock />} />
+          <Route path="practice/mock" element={<Moved to={MOVED['/me/practice/mock']} />} />
           <Route path="practice/mock/report/:id" element={<MeMockReport />} />
           <Route path="prep" element={<MePrep />} />
           <Route path="prep/:id" element={<MePrepPack />} />
@@ -708,8 +714,8 @@ export default function App() {
           <Route path="share" element={<MeShare />} />
           <Route path="groups" element={<MeGroups />} />
           <Route path="launch" element={<MeLaunch />} />
-          <Route path="payments" element={<MePayments />} />
-          <Route path="upgrade" element={<MeUpgrade />} />
+          <Route path="payments" element={<Moved to={MOVED['/me/payments']} />} />
+          <Route path="upgrade" element={<Moved to={MOVED['/me/upgrade']} />} />
           <Route path="settings" element={<MeSettings />} />
           <Route path="help" element={<MeHelp />} />
         </Route>
@@ -737,8 +743,11 @@ export default function App() {
         <Route path="/partner" element={C(<PartnerHome />)} />
         <Route path="/org" element={C(<OrgHome />)} />
         <Route path="/org/:orgId" element={C(<PortalLayout />)}>
-          <Route index element={<PortalGroups />} />
+          <Route index element={<PortalIndex />} />
           <Route path="dashboard" element={<PortalPlacement />} />
+          <Route path="students" element={<PortalGroups />} />
+          <Route path="reports" element={<PortalReports />} />
+          <Route path="prep-packs" element={<PortalPrepPacks />} />
           <Route path="resumes" element={<PortalResumes />} />
           <Route path="groups/:groupId" element={<PortalDashboard />} />
           <Route path="kiosks" element={<PortalKiosks />} />

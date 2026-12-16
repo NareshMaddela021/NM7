@@ -127,7 +127,7 @@ function ByRole({ map, notify, onNotify, started, rec }) {
           )}
           {rec.roles.length > 0 && (
             <section className="stack g12" data-testid="lp-recommended">
-              <div className="stack g4"><h2 className="mcard-title">Recommended for you</h2>{rec.degreeLabel && <span className="small muted">Based on your {rec.degreeLabel} in your Job Profile</span>}</div>
+              <div className="stack g4"><h2 className="mcard-title">Recommended for you</h2>{rec.roleLabel ? <span className="small muted" data-testid="lp-rec-why">Based on the role you want: {rec.roleLabel}</span> : rec.degreeLabel && <span className="small muted" data-testid="lp-rec-why">Based on your {rec.degreeLabel} in your Job Profile</span>}</div>
               <Row roles={rec.roles} map={map} notify={notify} onNotify={onNotify} />
             </section>
           )}

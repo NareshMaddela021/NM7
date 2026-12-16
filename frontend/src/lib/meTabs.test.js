@@ -35,12 +35,14 @@ describe('side menu groups (Batch C items 23, 24)', async () => {
   it('the code playground link opens /me/playground, inside the dashboard', () => {
     expect(ME_NAV.find(([k]) => k === 'playground')[1]).toBe('/me/playground');
   });
-  it('students: learning, internships and skill checks first, then the resume, then jobs', () => {
-    const keys = meGroups(true).flatMap(([, k]) => k);
-    const at = (k) => keys.indexOf(k);
-    expect(at('learn')).toBeLessThan(at('programs'));
-    expect(at('programs')).toBeLessThan(at('skills'));
-    expect(at('skills')).toBeLessThan(at('resumes'));
-    expect(at('resumes')).toBeLessThan(at('jobs'));
+  it('PR D1: students and job seekers share one order, Overview, Jobs, Jobs automation, Resume tools, Learning, More', () => {
+    for (const student of [true, false]) {
+      expect(meGroups(student).map(([g]) => g)).toEqual(['Overview', 'Manual apply', 'Jobs automation', 'Resume tools', 'Learning', 'More']);
+      const keys = meGroups(student).flatMap(([, k]) => k);
+      const at = (k) => keys.indexOf(k);
+      expect(at('findjobs')).toBeLessThan(at('jobs'));
+      expect(at('jobs')).toBeLessThan(at('resumes'));
+      expect(at('resumes')).toBeLessThan(at('learn'));
+    }
   });
 });

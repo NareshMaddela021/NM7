@@ -157,6 +157,6 @@ describe('the AI course link', () => {
   it('the Prompting chapter\'s Practise step links to Prompt challenges', async () => {
     host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
     await act(async () => root.render(<MemoryRouter><PromptChallengesLink link={practiseLink({ id: 'ai-3-1', course: 'ai', chapter: 3 })} /></MemoryRouter>));
-    expect($('cx-prompt-challenges-link').getAttribute('href')).toBe('/me/practice/prompt-challenges');
+    expect($('cx-prompt-challenges-link').getAttribute('href')).toBe('/me/practice/prompts?tab=challenges');
   });
 });

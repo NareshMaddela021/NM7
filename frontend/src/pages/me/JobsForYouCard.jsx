@@ -2,7 +2,7 @@
 // plain reasons and View · Apply · Save, one big button to all jobs sorted by best match, and shortcuts to Saved jobs and My applications.
 // Without a resume it asks for one. Rules only; never a made-up "AI matches" count.
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { OffLink as Link } from './menuContext'; // PR D1: a link to a page Admin switched Off is plain text
 import { useLang } from '../../lib/i18n';
 import { jobsForYou, matchReasons, placeText } from '../../lib/jobBoard';
 import JobActions from '../../components/JobActions';

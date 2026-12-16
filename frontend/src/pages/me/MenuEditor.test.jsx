@@ -46,7 +46,7 @@ describe('Edit menu 2.0', () => {
     const p = mount();
     click($('mm-to-practice'));
     const list = $('mm-to-list-practice');
-    expect([...list.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Overview', 'Manual apply', 'Jobs automation', 'Resume tools', 'Learning (here now)', 'More', 'Close']);
+    expect([...list.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Overview', 'Jobs', 'Jobs automation', 'Resume tools', 'Learning (here now)', 'More', 'Close']);
     click($('mm-to-practice-Resume-tools'));
     expect(keysIn('Resume tools').at(-1)).toBe('practice');
     expect(keysIn('Learning')).not.toContain('practice');
@@ -85,10 +85,10 @@ describe('Edit menu 2.0', () => {
     mount();
     click($('mm-hide-covers'));
     expect($('mm-hidden-covers')).not.toBeNull();
-    expect(keysIn('More')).not.toContain('covers');
+    expect(keysIn('Resume tools')).not.toContain('covers');
     click($('mm-show-covers'));
     expect($('mm-hidden')).toBeNull();
-    expect(keysIn('More')).toContain('covers');
+    expect(keysIn('Resume tools')).toContain('covers');
   });
 
   it('Reset to default asks "Are you sure?" inline first; Cancel throws all changes away', () => {
@@ -109,7 +109,7 @@ describe('Edit menu 2.0', () => {
 
   it('an emptied section says it is hidden in the menu', () => {
     mount();
-    for (const k of ['resumes', 'templates', 'profile', 'ats']) { click($(`mm-to-${k}`)); click($(`mm-to-${k}-Manual-apply`)); }
+    for (const k of ['templates', 'resumes', 'ats', 'covers', 'share']) { click($(`mm-to-${k}`)); click($(`mm-to-${k}-Manual-apply`)); }
     expect(keysIn('Resume tools')).toEqual([]);
     expect($('mm-group-Resume-tools').textContent).toContain('empty, hidden in the menu');
   });
@@ -166,7 +166,7 @@ describe('Admin mode: names, sections and items', () => {
     type($('mg-name-Manual-apply'), 'Work');
     click($('mg-name-Manual-apply-save'));
     expect($('mm-group-Manual-apply').textContent).toContain('Work');
-    expect($('mg-was-Manual-apply').textContent).toBe(' (was Manual apply)');
+    expect($('mg-was-Manual-apply').textContent).toBe(' (was Jobs)'); // PR D1: the section id stays Manual apply
     click($('mg-reset-Manual-apply'));
     expect($('mg-was-Manual-apply')).toBeNull();
   });
@@ -217,13 +217,13 @@ describe('Admin mode: names, sections and items', () => {
     type($('ai-name'), 'Mock tests');
     type($('ai-icon'), 'book');
     type($('ai-section'), 'Learning');
-    expect([...$('ai-target').options].map((o) => o.value)).toEqual(expect.arrayContaining(['/me/practice/mock', '/me/practice/daily', '/me/find-jobs?experience=fresher']));
-    type($('ai-target'), '/me/practice/mock');
+    expect([...$('ai-target').options].map((o) => o.value)).toEqual(expect.arrayContaining(['/me/prep#mock-tests', '/me/practice/daily', '/me/find-jobs?experience=fresher']));
+    type($('ai-target'), '/me/prep#mock-tests');
     click($('ai-add'));
     expect(keysIn('Learning').at(-1)).toBe('x_test1');
     expect($('mm-x_test1').textContent).toContain('Mock tests');
     click($('menu-done'));
-    expect(p.onDone.mock.calls[0][0].items).toEqual([{ key: 'x_test1', name: 'Mock tests', icon: 'book', to: '/me/practice/mock', external: false, section: 'Learning' }]);
+    expect(p.onDone.mock.calls[0][0].items).toEqual([{ key: 'x_test1', name: 'Mock tests', icon: 'book', to: '/me/prep#mock-tests', external: false, section: 'Learning' }]);
     click($('mm-rename-x_test1'));
     click($('mm-remove-x_test1'));
     expect($('mm-x_test1')).toBeNull();
