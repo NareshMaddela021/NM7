@@ -1,0 +1,124 @@
+{
+  "lesson": "sql-6-5",
+  "cheatSheet": {
+    "keyPoints": [
+      "SUM(x) OVER (ORDER BY ...) gives a running total.",
+      "PARTITION BY starts the running total again for each group.",
+      "Rows that tie on the ORDER BY share one total.",
+      "Add a tie-breaker and ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW to add row by row."
+    ],
+    "syntax": [
+      {
+        "code": "SUM(amount) OVER (ORDER BY day) AS running",
+        "note": "The total so far."
+      },
+      {
+        "code": "SUM(amount) OVER (PARTITION BY store ORDER BY day)",
+        "note": "The total so far, per store."
+      },
+      {
+        "code": "SUM(amount) OVER (ORDER BY day, store\n  ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)",
+        "note": "Row by row, even on ties."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "One running total across groups that should be separate.",
+        "fix": "Add PARTITION BY store."
+      },
+      {
+        "mistake": "Surprise when tied rows show the same total.",
+        "fix": "By default ties are added together. Add a tie-breaker and ROWS."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "What does SUM(amount) OVER (ORDER BY day) give?",
+      "options": [
+        "The total of all days, the same number on every row",
+        "A running total: everything from the first day up to this row",
+        "The amount of the day before",
+        "One row per day"
+      ],
+      "answer": 1,
+      "explain": "With ORDER BY in the window, the window grows from the first row to the current one."
+    },
+    {
+      "q": "Pune sells 500, 300 and 700 on three days. What is its running total?",
+      "options": [
+        "500, 800, 1500",
+        "500, 300, 700",
+        "1500, 1500, 1500",
+        "500, 800, 1000"
+      ],
+      "answer": 0,
+      "explain": "Each day adds its amount to the total so far."
+    },
+    {
+      "q": "What does PARTITION BY store add to a running total?",
+      "options": [
+        "It adds the two stores together into one running total",
+        "It sorts by store only",
+        "Nothing",
+        "The total starts again for each store"
+      ],
+      "answer": 3,
+      "explain": "Each store gets its own running total."
+    },
+    {
+      "q": "Two rows share the same day and the window has only ORDER BY day. What happens?",
+      "options": [
+        "The first row gets its own total and the second adds to it",
+        "The query fails",
+        "Both rows get the same total, which includes both amounts",
+        "The second row is dropped"
+      ],
+      "answer": 2,
+      "explain": "By default the window takes in every row with the same day at once."
+    },
+    {
+      "q": "How do you make the total grow one row at a time, even on ties?",
+      "options": [
+        "Use GROUP BY day so each day gets one total",
+        "Add a tie-breaker to ORDER BY and ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW",
+        "Use DISTINCT",
+        "Use LAG to add the row before"
+      ],
+      "answer": 1,
+      "explain": "ROWS counts rows, not values, so each row adds only itself."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "Show each day with the total of both stores that day (daily) and the running total of those daily totals (running), in day order. The starter gives one row per store.",
+    "starter": "SELECT day, amount AS daily,\n  SUM(amount) OVER (ORDER BY day) AS running\nFROM sales\nORDER BY day;",
+    "solution": "WITH d AS (\n  SELECT day, SUM(amount) AS daily\n  FROM sales\n  GROUP BY day\n)\nSELECT day, daily,\n  SUM(daily) OVER (ORDER BY day) AS running\nFROM d\nORDER BY day;",
+    "checks": [
+      {
+        "label": "Returns three columns: day, daily, running",
+        "type": "columns",
+        "columns": [
+          "day",
+          "daily",
+          "running"
+        ]
+      },
+      {
+        "label": "Uses SUM ... OVER (ORDER BY ...)",
+        "type": "uses",
+        "pattern": "over\\s*\\(\\s*order\\s+by"
+      },
+      {
+        "label": "One row per day: 3 rows",
+        "type": "rowCount",
+        "n": 3
+      },
+      {
+        "label": "The right totals, in day order",
+        "type": "result",
+        "ordered": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "lesson": "sql-1-8",
+  "cheatSheet": {
+    "keyPoints": [
+      "Written order: SELECT, FROM, WHERE, ORDER BY, LIMIT.",
+      "Run order: FROM, WHERE, SELECT, ORDER BY, LIMIT.",
+      "WHERE tests the table's rows before SELECT picks the columns.",
+      "ORDER BY runs after SELECT, so it can use an alias.",
+      "LIMIT runs last, on the sorted rows."
+    ],
+    "syntax": [
+      {
+        "code": "SELECT title, pages\nFROM books\nWHERE genre = 'Fiction'\nORDER BY pages DESC\nLIMIT 2;",
+        "note": "Every part in its written place."
+      },
+      {
+        "code": "FROM, WHERE, SELECT, ORDER BY, LIMIT",
+        "note": "The order the database runs them in."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Writing LIMIT before ORDER BY.",
+        "fix": "The written order is fixed: ORDER BY first, then LIMIT."
+      },
+      {
+        "mistake": "Expecting LIMIT to pick rows before the sort.",
+        "fix": "LIMIT runs last: it keeps the first rows after sorting."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Which part of a query does the database run first?",
+      "options": [
+        "SELECT",
+        "FROM",
+        "WHERE",
+        "ORDER BY"
+      ],
+      "answer": 1,
+      "explain": "It needs the table before it can test rows or pick columns, so FROM runs first."
+    },
+    {
+      "q": "In what order are the parts run?",
+      "options": [
+        "FROM, WHERE, SELECT, ORDER BY, LIMIT",
+        "SELECT, FROM, WHERE, ORDER BY, LIMIT",
+        "FROM, SELECT, WHERE, LIMIT, ORDER BY",
+        "WHERE, FROM, SELECT, LIMIT, ORDER BY"
+      ],
+      "answer": 0,
+      "explain": "We write SELECT first, but the database runs FROM, then WHERE, then SELECT, then ORDER BY, then LIMIT."
+    },
+    {
+      "q": "Why can ORDER BY use an alias made in SELECT?",
+      "options": [
+        "ORDER BY runs before WHERE",
+        "Aliases are saved in the table",
+        "ORDER BY reads only the table",
+        "ORDER BY runs after SELECT"
+      ],
+      "answer": 3,
+      "explain": "By the time ORDER BY runs, SELECT has already made the alias."
+    },
+    {
+      "q": "A query has WHERE genre = 'Fiction' ORDER BY pages DESC LIMIT 2. Which rows does LIMIT keep?",
+      "options": [
+        "The first two rows of the table",
+        "Two books of any genre",
+        "The two longest Fiction books",
+        "The two shortest Fiction books"
+      ],
+      "answer": 2,
+      "explain": "WHERE keeps Fiction, ORDER BY puts the longest first, and LIMIT keeps the first two of those."
+    },
+    {
+      "q": "What happens if you write LIMIT 2 before ORDER BY pages?",
+      "options": [
+        "The rows are cut to 2 first, and then those 2 are sorted",
+        "A syntax error: the parts must be written in a fixed order",
+        "The same result as the right order",
+        "LIMIT is ignored"
+      ],
+      "answer": 1,
+      "explain": "The written order is fixed. LIMIT must come after ORDER BY."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "Show the title and pages of the two shortest Fiction books, shortest first. Call the pages column length and sort by that name. The starter has its parts in the wrong places.",
+    "starter": "SELECT title, pages AS length\nFROM books\nLIMIT 2\nWHERE genre = 'Fiction'\nORDER BY length;",
+    "solution": "SELECT title, pages AS length\nFROM books\nWHERE genre = 'Fiction'\nORDER BY length\nLIMIT 2;",
+    "checks": [
+      {
+        "label": "Returns two columns: title and length",
+        "type": "columns",
+        "columns": [
+          "title",
+          "length"
+        ]
+      },
+      {
+        "label": "Keeps 2 rows",
+        "type": "rowCount",
+        "n": 2
+      },
+      {
+        "label": "ORDER BY is written before LIMIT",
+        "type": "uses",
+        "pattern": "order\\s+by[\\s\\S]*\\blimit\\b"
+      },
+      {
+        "label": "The two shortest Fiction books, shortest first",
+        "type": "result",
+        "ordered": true
+      }
+    ]
+  }
+}

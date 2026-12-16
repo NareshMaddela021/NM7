@@ -1,0 +1,126 @@
+{
+  "lesson": "sql-2-4",
+  "cheatSheet": {
+    "keyPoints": [
+      "LIKE matches text against a pattern.",
+      "% matches any run of characters, even none.",
+      "_ matches exactly one character.",
+      "To match a real % or _, escape it: LIKE '%!_%' ESCAPE '!'."
+    ],
+    "syntax": [
+      {
+        "code": "WHERE name LIKE 'A%'",
+        "note": "Starts with A."
+      },
+      {
+        "code": "WHERE name LIKE '%r'",
+        "note": "Ends with r."
+      },
+      {
+        "code": "WHERE handle LIKE '____'",
+        "note": "Exactly four characters."
+      },
+      {
+        "code": "WHERE handle LIKE '%!_%' ESCAPE '!'",
+        "note": "Has a real underscore."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Using _ to look for an underscore.",
+        "fix": "_ is a wildcard. Escape it: LIKE '%!_%' ESCAPE '!'."
+      },
+      {
+        "mistake": "Writing = 'A%' instead of LIKE 'A%'.",
+        "fix": "= compares the exact text. Only LIKE reads % and _ as wildcards."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "What does % stand for in a LIKE pattern?",
+      "options": [
+        "Exactly one character",
+        "A real percent sign, and nothing else",
+        "Any run of characters, even none",
+        "Any digit"
+      ],
+      "answer": 2,
+      "explain": "% matches any number of characters, including zero. 'A%' is anything that starts with A."
+    },
+    {
+      "q": "What does _ stand for in a LIKE pattern?",
+      "options": [
+        "Any run of characters",
+        "Exactly one character",
+        "A space",
+        "An underscore only"
+      ],
+      "answer": 1,
+      "explain": "_ is a wildcard for exactly one character. '____' means exactly four characters."
+    },
+    {
+      "q": "Which pattern finds the names that end in r?",
+      "options": [
+        "LIKE '%r'",
+        "LIKE 'r%'",
+        "LIKE '_r'",
+        "LIKE '%r%'"
+      ],
+      "answer": 0,
+      "explain": "% first means anything before, then a final r. 'r%' starts with r; '%r%' has an r anywhere."
+    },
+    {
+      "q": "Why does LIKE '%_%' match every handle?",
+      "options": [
+        "% cancels the _",
+        "LIKE ignores _",
+        "Every handle has an underscore",
+        "_ is a wildcard for any one character"
+      ],
+      "answer": 3,
+      "explain": "'%_%' means at least one character, so every handle matches. Escape the _ to look for a real one."
+    },
+    {
+      "q": "Which WHERE finds handles with a real underscore in them?",
+      "options": [
+        "WHERE handle LIKE '%_%'",
+        "WHERE handle LIKE '%__%'",
+        "WHERE handle LIKE '%!_%' ESCAPE '!'",
+        "WHERE handle = '%_%'"
+      ],
+      "answer": 2,
+      "explain": "ESCAPE '!' makes the character after ! plain, so !_ is a real underscore."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "Show the name and handle of the users whose name starts with A and whose handle is exactly 6 characters long.",
+    "starter": "SELECT name, handle\nFROM users\nWHERE name LIKE 'A%';",
+    "solution": "SELECT name, handle\nFROM users\nWHERE name LIKE 'A%'\n  AND handle LIKE '______';",
+    "checks": [
+      {
+        "label": "Returns two columns: name and handle",
+        "type": "columns",
+        "columns": [
+          "name",
+          "handle"
+        ]
+      },
+      {
+        "label": "Uses six _ for exactly six characters",
+        "type": "uses",
+        "pattern": "like\\s*'_{6}'"
+      },
+      {
+        "label": "Keeps 2 users",
+        "type": "rowCount",
+        "n": 2
+      },
+      {
+        "label": "The right users",
+        "type": "result"
+      }
+    ]
+  }
+}

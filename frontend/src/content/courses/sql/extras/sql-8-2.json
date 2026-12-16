@@ -1,0 +1,122 @@
+{
+  "lesson": "sql-8-2",
+  "cheatSheet": {
+    "keyPoints": [
+      "PRIMARY KEY and UNIQUE refuse a value that is already in the table.",
+      "NOT NULL makes a value required; CHECK limits the allowed values.",
+      "A plain INSERT that breaks a rule stops with an error, and that row is not saved.",
+      "UNIQUE still allows many NULLs.",
+      "In SQLite, INSERT OR IGNORE skips the rows that break a rule and keeps the rest."
+    ],
+    "syntax": [
+      {
+        "code": "CREATE TABLE users (\n  id INTEGER PRIMARY KEY,\n  email TEXT NOT NULL UNIQUE,\n  age INTEGER CHECK (age >= 16)\n);",
+        "note": "Rules written on the table."
+      },
+      {
+        "code": "INSERT OR IGNORE INTO users VALUES\n  (4, 'kiran@mail.test', NULL, 20),\n  (5, 'divya@mail.test', NULL, 18);",
+        "note": "Skip the rows that break a rule."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Reusing an id that is taken.",
+        "fix": "A primary key must be unique. Use the next free id."
+      },
+      {
+        "mistake": "Expecting UNIQUE to block a second NULL.",
+        "fix": "NULL is unknown, so two NULLs are not equal. Add NOT NULL if the value is required."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "What does PRIMARY KEY on id refuse?",
+      "options": [
+        "Any id above 100",
+        "A NULL in the email or phone column",
+        "An id that is already in the table",
+        "Text in the email column"
+      ],
+      "answer": 2,
+      "explain": "A primary key names each row once, so a repeated id is refused."
+    },
+    {
+      "q": "What does email TEXT NOT NULL mean?",
+      "options": [
+        "The email must be unique",
+        "Every row must have an email",
+        "The email can be left out",
+        "The email is a number"
+      ],
+      "answer": 1,
+      "explain": "NOT NULL makes the value required. UNIQUE is a separate rule."
+    },
+    {
+      "q": "phone is UNIQUE and Ravi's phone is NULL. Can Divya also have a NULL phone?",
+      "options": [
+        "Yes: NULLs are not counted as equal",
+        "No: UNIQUE allows only one NULL",
+        "Only if she is older",
+        "Only with INSERT OR IGNORE"
+      ],
+      "answer": 0,
+      "explain": "NULL means unknown, so two unknown phones are not the same value."
+    },
+    {
+      "q": "The table has age CHECK (age >= 16). What happens to a plain INSERT with age 14?",
+      "options": [
+        "The age is changed to 16",
+        "It is saved with a warning",
+        "It is saved as NULL",
+        "It is refused with an error"
+      ],
+      "answer": 3,
+      "explain": "CHECK refuses any row where the test is false."
+    },
+    {
+      "q": "INSERT OR IGNORE adds three rows and one breaks a rule. What happens?",
+      "options": [
+        "No row goes in, because the whole INSERT is cancelled",
+        "All three go in",
+        "The good rows go in and the bad one is skipped",
+        "Only the first row goes in"
+      ],
+      "answer": 2,
+      "explain": "OR IGNORE skips just the refused row, with no error."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "Three people sign up at once: (4, 'kiran@mail.test', '98480', 20), (5, 'divya@mail.test', NULL, 18) and (6, 'neel@mail.test', '97000', 15). Add them in one INSERT OR IGNORE, so rows that break a rule are skipped, then show SELECT * FROM users ORDER BY id. The starter's plain INSERT stops with an error.",
+    "starter": "INSERT INTO users VALUES\n  (4, 'kiran@mail.test', '98480', 20),\n  (5, 'divya@mail.test', NULL, 18),\n  (6, 'neel@mail.test', '97000', 15);\nSELECT * FROM users ORDER BY id;",
+    "solution": "INSERT OR IGNORE INTO users VALUES\n  (4, 'kiran@mail.test', '98480', 20),\n  (5, 'divya@mail.test', NULL, 18),\n  (6, 'neel@mail.test', '97000', 15);\nSELECT * FROM users ORDER BY id;",
+    "checks": [
+      {
+        "label": "Ends with SELECT * FROM users",
+        "type": "columns",
+        "columns": [
+          "id",
+          "email",
+          "phone",
+          "age"
+        ]
+      },
+      {
+        "label": "Uses INSERT OR IGNORE",
+        "type": "uses",
+        "pattern": "or\\s+ignore"
+      },
+      {
+        "label": "Only Divya gets in: 4 users",
+        "type": "rowCount",
+        "n": 4
+      },
+      {
+        "label": "Kiran (phone taken) and Neel (under 16) are skipped",
+        "type": "result",
+        "ordered": true
+      }
+    ]
+  }
+}

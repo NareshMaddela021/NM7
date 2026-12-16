@@ -1,0 +1,117 @@
+{
+  "lesson": "sql-3-7",
+  "cheatSheet": {
+    "keyPoints": [
+      "EXISTS (subquery) is true when the subquery finds at least one row.",
+      "The subquery links to the outer row: WHERE o.customer_id = c.id.",
+      "EXISTS gives each outer row once, however many matches there are.",
+      "For never or none, use NOT EXISTS: NOT IN returns nothing when its list holds a NULL."
+    ],
+    "syntax": [
+      {
+        "code": "SELECT c.name\nFROM customers c\nWHERE EXISTS (\n  SELECT 1 FROM orders o\n  WHERE o.customer_id = c.id\n);",
+        "note": "Customers with at least one order."
+      },
+      {
+        "code": "WHERE NOT EXISTS ( ... )",
+        "note": "Customers with no order."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Using JOIN to ask a yes or no question.",
+        "fix": "A JOIN repeats the customer once per order. EXISTS gives each one once."
+      },
+      {
+        "mistake": "Using NOT IN on a column that can be NULL.",
+        "fix": "One NULL in the list makes NOT IN return nothing. Use NOT EXISTS."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "EXISTS (subquery) is true when...",
+      "options": [
+        "the subquery finds at least one row",
+        "the subquery finds exactly one row",
+        "the subquery finds no rows",
+        "the subquery returns the number 1"
+      ],
+      "answer": 0,
+      "explain": "EXISTS only asks: is there at least one row?"
+    },
+    {
+      "q": "Asha has two orders. How many times does she appear with WHERE EXISTS (her orders)?",
+      "options": [
+        "Twice",
+        "Three times",
+        "Not at all",
+        "Once"
+      ],
+      "answer": 3,
+      "explain": "EXISTS is a yes or no test on each customer, so each customer appears at most once."
+    },
+    {
+      "q": "One order has customer_id NULL. What does WHERE id NOT IN (SELECT customer_id FROM orders) return?",
+      "options": [
+        "Only the customers who never ordered",
+        "Every customer",
+        "No rows at all",
+        "An error"
+      ],
+      "answer": 2,
+      "explain": "With a NULL in the list, NOT IN is never true, so nothing comes back."
+    },
+    {
+      "q": "Which is the safe way to find the customers who never ordered?",
+      "options": [
+        "WHERE id NOT IN (SELECT customer_id FROM orders)",
+        "WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id)",
+        "WHERE id <> (SELECT customer_id FROM orders)",
+        "JOIN orders o ON o.customer_id <> c.id"
+      ],
+      "answer": 1,
+      "explain": "NOT EXISTS is not upset by a NULL customer_id. NOT IN is."
+    },
+    {
+      "q": "Why is SELECT 1 fine inside EXISTS?",
+      "options": [
+        "EXISTS only asks whether a row is found, not what is in it",
+        "1 means the first column",
+        "It limits the subquery to 1 row, so it runs faster",
+        "SQL requires the number 1 there"
+      ],
+      "answer": 0,
+      "explain": "The values the subquery picks are never used, so 1 is a short, clear choice."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "Show the names of the customers who have at least one order of 200 or more, each name once. The starter repeats a customer.",
+    "starter": "SELECT c.name\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nWHERE o.amount >= 200;",
+    "solution": "SELECT c.name\nFROM customers c\nWHERE EXISTS (\n  SELECT 1 FROM orders o\n  WHERE o.customer_id = c.id\n    AND o.amount >= 200\n);",
+    "checks": [
+      {
+        "label": "Returns one column: name",
+        "type": "columns",
+        "columns": [
+          "name"
+        ]
+      },
+      {
+        "label": "Uses EXISTS",
+        "type": "uses",
+        "pattern": "\\bexists\\b"
+      },
+      {
+        "label": "Each customer once: 2 rows",
+        "type": "rowCount",
+        "n": 2
+      },
+      {
+        "label": "The right customers",
+        "type": "result"
+      }
+    ]
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "lesson": "sql-9-3",
+  "cheatSheet": {
+    "keyPoints": [
+      "Every INSERT, UPDATE and DELETE also has to update every index on the table.",
+      "Indexes take space, so many of them make the database bigger and writes slower.",
+      "An index on (a, b) already serves searches on a alone, so a separate index on a is waste.",
+      "UNIQUE and PRIMARY KEY rules build indexes by themselves.",
+      "Index what slow queries filter, join or sort on, and check with EXPLAIN QUERY PLAN."
+    ],
+    "syntax": [
+      {
+        "code": "SELECT name FROM sqlite_master\nWHERE type = 'index' AND tbl_name = 'users';",
+        "note": "List the indexes on users."
+      },
+      {
+        "code": "DROP INDEX idx_city;",
+        "note": "Remove a redundant index."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Indexing every column just in case.",
+        "fix": "Each index slows every write. Add one when a real query needs it."
+      },
+      {
+        "mistake": "Keeping (city) next to (city, name).",
+        "fix": "The second already covers the first. Drop the shorter one."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "What extra work does every index add?",
+      "options": [
+        "Every SELECT gets slower, even ones that do not use it",
+        "The rows are copied twice a day",
+        "Every INSERT, UPDATE and DELETE must also update the index",
+        "Nothing: indexes are free"
+      ],
+      "answer": 2,
+      "explain": "Each index is a sorted copy that must stay in step with the table."
+    },
+    {
+      "q": "You have idx_city_name on (city, name). Is a separate index on (city) useful?",
+      "options": [
+        "Yes: each column needs its own index",
+        "No: (city, name) already serves searches by city",
+        "Yes: an index can hold only one column",
+        "Only for UPDATE"
+      ],
+      "answer": 1,
+      "explain": "The composite index is sorted by city first, so it can jump to a city."
+    },
+    {
+      "q": "Where does SQLite list the indexes of a table?",
+      "options": [
+        "In sqlite_master, with type = 'index'",
+        "In the table's first row",
+        "In a hidden column called index on every table",
+        "Nowhere: they are hidden"
+      ],
+      "answer": 0,
+      "explain": "sqlite_master is SQLite's own list of tables, indexes and more."
+    },
+    {
+      "q": "Where did the index sqlite_autoindex_users_1 come from?",
+      "options": [
+        "Someone ran CREATE INDEX on email by hand",
+        "Every table gets one per column",
+        "It is a backup",
+        "The UNIQUE rule on email built it by itself"
+      ],
+      "answer": 3,
+      "explain": "To check UNIQUE quickly, SQLite keeps an index on that column."
+    },
+    {
+      "q": "Which columns are worth indexing?",
+      "options": [
+        "Every column, so that any query can use one",
+        "Only the id",
+        "The ones slow queries filter, join or sort on",
+        "Only text columns"
+      ],
+      "answer": 2,
+      "explain": "An index pays off only when a real query uses it."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "The app finds users by city, and by city and name together. Create the one index that serves both, named idx_city_name, and no others. Then list the indexes on users with SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'users' ORDER BY name. The starter creates three.",
+    "starter": "CREATE INDEX idx_city ON users (city);\nCREATE INDEX idx_name ON users (name);\nCREATE INDEX idx_city_name ON users (city, name);\nSELECT name FROM sqlite_master\nWHERE type = 'index' AND tbl_name = 'users'\nORDER BY name;",
+    "solution": "CREATE INDEX idx_city_name ON users (city, name);\nSELECT name FROM sqlite_master\nWHERE type = 'index' AND tbl_name = 'users'\nORDER BY name;",
+    "checks": [
+      {
+        "label": "Creates idx_city_name on users (city, name)",
+        "type": "uses",
+        "pattern": "idx_city_name\\s+on\\s+users\\s*\\(\\s*city\\s*,\\s*name\\s*\\)"
+      },
+      {
+        "label": "Ends with the list of index names",
+        "type": "columns",
+        "columns": [
+          "name"
+        ]
+      },
+      {
+        "label": "Only 2 indexes: yours and the one UNIQUE made",
+        "type": "rowCount",
+        "n": 2
+      },
+      {
+        "label": "idx_city_name and sqlite_autoindex_users_1",
+        "type": "result",
+        "ordered": true
+      }
+    ]
+  }
+}

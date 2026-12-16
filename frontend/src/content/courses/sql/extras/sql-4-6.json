@@ -1,0 +1,113 @@
+{
+  "lesson": "sql-4-6",
+  "cheatSheet": {
+    "keyPoints": [
+      "Joining two lists to the same parent pairs every row of one with every row of the other.",
+      "2 orders and 2 tickets become 4 rows, so sums and counts come out too big.",
+      "One join to one list is safe.",
+      "Fix: aggregate each list on its own first, then join one row per key."
+    ],
+    "syntax": [
+      {
+        "code": "WITH o AS (\n  SELECT customer_id, COUNT(*) AS orders\n  FROM orders GROUP BY customer_id\n)\nSELECT c.name, o.orders\nFROM customers c\nJOIN o ON o.customer_id = c.id;",
+        "note": "Aggregate first, then join."
+      },
+      {
+        "code": "COUNT(DISTINCT t.id)",
+        "note": "Counts each ticket once, even when rows are copied."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Joining two child tables, then SUM or COUNT.",
+        "fix": "Look at the rows before GROUP BY. Aggregate each list first."
+      },
+      {
+        "mistake": "Trusting a total because the query ran.",
+        "fix": "Compare it with a simple query on one table, such as SELECT SUM(amount) FROM orders."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Asha has 2 orders and 2 tickets. Joining customers to both lists gives her how many rows?",
+      "options": [
+        "2",
+        "4",
+        "6"
+      ],
+      "answer": 1,
+      "explain": "Each of her 2 orders pairs with each of her 2 tickets: 2 x 2 = 4 rows."
+    },
+    {
+      "q": "Why does SUM(o.amount) grow after you also join tickets?",
+      "options": [
+        "SUM adds the ticket numbers too",
+        "Each order is copied once per ticket, so it is added more than once",
+        "The tickets table has an amount column that is added in",
+        "The join drops some orders"
+      ],
+      "answer": 1,
+      "explain": "The copies are real rows to SUM, so each amount is counted twice here."
+    },
+    {
+      "q": "What is the safe fix?",
+      "options": [
+        "Add up each list on its own first, then join one row per customer",
+        "Use AVG instead of SUM",
+        "Add ORDER BY",
+        "Use LEFT JOIN for the tickets so the orders are not copied"
+      ],
+      "answer": 0,
+      "explain": "Small results with one row per customer cannot multiply each other."
+    },
+    {
+      "q": "Is joining customers to orders alone safe for SUM(o.amount)?",
+      "options": [
+        "No: every join doubles the rows",
+        "Only with DISTINCT",
+        "Only with HAVING",
+        "Yes: each order appears once"
+      ],
+      "answer": 3,
+      "explain": "One list is fine. The trouble starts with a second list on the same parent."
+    },
+    {
+      "q": "Asha has 2 orders and 3 tickets. After joining both, what does COUNT(t.id) give for her?",
+      "options": [
+        "2",
+        "3",
+        "5",
+        "6"
+      ],
+      "answer": 3,
+      "explain": "2 x 3 = 6 rows, and every row has a ticket id, so the count is 6, not 3."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "Show each customer's name with their number of orders (orders) and number of tickets (tickets). Asha has 2 orders and 2 tickets; the starter says 4 and 4.",
+    "starter": "SELECT c.name, COUNT(o.id) AS orders, COUNT(t.id) AS tickets\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nJOIN tickets t ON t.customer_id = c.id\nGROUP BY c.name;",
+    "solution": "WITH o AS (\n  SELECT customer_id, COUNT(*) AS orders\n  FROM orders GROUP BY customer_id\n),\nt AS (\n  SELECT customer_id, COUNT(*) AS tickets\n  FROM tickets GROUP BY customer_id\n)\nSELECT c.name, o.orders, t.tickets\nFROM customers c\nJOIN o ON o.customer_id = c.id\nJOIN t ON t.customer_id = c.id;",
+    "checks": [
+      {
+        "label": "Returns three columns: name, orders, tickets",
+        "type": "columns",
+        "columns": [
+          "name",
+          "orders",
+          "tickets"
+        ]
+      },
+      {
+        "label": "One row per customer: 2 rows",
+        "type": "rowCount",
+        "n": 2
+      },
+      {
+        "label": "Real counts: Asha 2 and 2, Ravi 1 and 1",
+        "type": "result"
+      }
+    ]
+  }
+}

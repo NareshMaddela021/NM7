@@ -1,0 +1,120 @@
+{
+  "lesson": "sql-10-2",
+  "cheatSheet": {
+    "keyPoints": [
+      "N+1 is one query for a list, then one more query for each of its rows.",
+      "Every trip to the database adds waiting, so N+1 gets slower as the page grows.",
+      "Fix it with one JOIN, or with one IN (...) query for all the related rows.",
+      "Look for queries inside loops in your code."
+    ],
+    "syntax": [
+      {
+        "code": "SELECT o.id, c.name, o.amount\nFROM orders o\nJOIN customers c ON c.id = o.customer_id;",
+        "note": "One trip for the whole page."
+      },
+      {
+        "code": "SELECT id, name FROM customers\nWHERE id IN (1, 2, 3);",
+        "note": "Or: all the names in one second query."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "A query inside a loop over rows.",
+        "fix": "Fetch what the loop needs in one query before the loop."
+      },
+      {
+        "mistake": "Testing with 3 rows and calling it fast.",
+        "fix": "Try 50 or 500 rows; N+1 shows up only as the list grows."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "What is an N+1 problem?",
+      "options": [
+        "One query for a list, then one more query for each of its rows",
+        "A query that returns one row more than the page asked for",
+        "A table with N+1 columns",
+        "Adding 1 to every row"
+      ],
+      "answer": 0,
+      "explain": "1 query for the list plus N queries, one per row."
+    },
+    {
+      "q": "A page lists 50 orders, then asks for each customer's name one by one. How many trips to the database is that?",
+      "options": [
+        "1",
+        "2",
+        "50",
+        "51"
+      ],
+      "answer": 3,
+      "explain": "1 for the list and 50 for the names: 51 trips."
+    },
+    {
+      "q": "Why does N+1 get slow even when each query is instant?",
+      "options": [
+        "The database gets tired",
+        "Each query locks the whole table until the page has loaded",
+        "Every trip to the database adds waiting time",
+        "SQL is slow with numbers"
+      ],
+      "answer": 2,
+      "explain": "Most of the time is spent travelling, not in the query itself."
+    },
+    {
+      "q": "What is one fix?",
+      "options": [
+        "A loop in the code with one small query for each row",
+        "One JOIN that brings the names with the orders",
+        "Adding LIMIT 1 to every query",
+        "Using DISTINCT"
+      ],
+      "answer": 1,
+      "explain": "One query, one trip, every row already carries its name."
+    },
+    {
+      "q": "When a join is awkward, what else works?",
+      "options": [
+        "Two queries: the list, then all the related rows with WHERE id IN (...)",
+        "One query per row, but all sent at the same moment",
+        "Copying each customer name into every order row by hand",
+        "Using UNION ALL"
+      ],
+      "answer": 0,
+      "explain": "Two trips, whatever the size of the list."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "The customers page shows each customer's name with their number of orders and their total (columns name, orders, total), biggest total first, in one query. The starter is only the first query of an N+1 loop.",
+    "starter": "SELECT id, name\nFROM customers;",
+    "solution": "SELECT c.name, COUNT(*) AS orders, SUM(o.amount) AS total\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nGROUP BY c.name\nORDER BY total DESC;",
+    "checks": [
+      {
+        "label": "Returns three columns: name, orders, total",
+        "type": "columns",
+        "columns": [
+          "name",
+          "orders",
+          "total"
+        ]
+      },
+      {
+        "label": "Gets everything in one query with a JOIN",
+        "type": "uses",
+        "pattern": "\\bjoin\\b"
+      },
+      {
+        "label": "One row per customer: 3 rows",
+        "type": "rowCount",
+        "n": 3
+      },
+      {
+        "label": "The right counts and totals, biggest total first",
+        "type": "result",
+        "ordered": true
+      }
+    ]
+  }
+}

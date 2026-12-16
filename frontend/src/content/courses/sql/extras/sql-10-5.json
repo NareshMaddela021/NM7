@@ -1,0 +1,121 @@
+{
+  "lesson": "sql-10-5",
+  "cheatSheet": {
+    "keyPoints": [
+      "The work runs FROM and JOIN, WHERE, GROUP BY, HAVING, SELECT (with windows), ORDER BY, LIMIT.",
+      "To keep rows with no match, use LEFT JOIN and put tests on the right table in ON.",
+      "COUNT(column) gives 0 when there is no match; SUM gives NULL, so use COALESCE.",
+      "Windows run after grouping, so they can rank groups.",
+      "Build a big query one step at a time and check each step's rows."
+    ],
+    "syntax": [
+      {
+        "code": "SELECT s.name, COUNT(x.id) AS passed\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id AND x.score >= 50\nGROUP BY s.name;",
+        "note": "Every student, passes counted."
+      },
+      {
+        "code": "DENSE_RANK() OVER (ORDER BY COUNT(x.id) DESC) AS place",
+        "note": "Rank the groups."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "A WHERE on the right table after a LEFT JOIN.",
+        "fix": "It drops the students with no match. Put the test in ON."
+      },
+      {
+        "mistake": "SUM for a student with no rows.",
+        "fix": "It is NULL, not 0. Use COALESCE(SUM(...), 0)."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "What is the run order of a full query?",
+      "options": [
+        "SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT",
+        "FROM and JOIN, WHERE, GROUP BY, HAVING, SELECT (windows), ORDER BY, LIMIT",
+        "FROM, SELECT, WHERE, GROUP BY, ORDER BY, HAVING, LIMIT",
+        "FROM, WHERE, SELECT, GROUP BY, HAVING, LIMIT, ORDER BY"
+      ],
+      "answer": 1,
+      "explain": "Rows are found, filtered, grouped, filtered again, picked, sorted and cut, in that order."
+    },
+    {
+      "q": "After a LEFT JOIN, where should a test on the right table go to keep every left row?",
+      "options": [
+        "In ON",
+        "In WHERE",
+        "In HAVING",
+        "In ORDER BY"
+      ],
+      "answer": 0,
+      "explain": "WHERE runs after the join and would drop the rows with NULL."
+    },
+    {
+      "q": "Kiran has no submissions. After a LEFT JOIN, what does COUNT(x.id) give for him?",
+      "options": [
+        "1",
+        "NULL",
+        "He is not in the result",
+        "0"
+      ],
+      "answer": 3,
+      "explain": "COUNT of a column skips NULL, and his only row has NULL there."
+    },
+    {
+      "q": "Kiran has no submissions. After a LEFT JOIN, what does SUM(x.score) give for him?",
+      "options": [
+        "0",
+        "1",
+        "NULL, so wrap it: COALESCE(SUM(x.score), 0)",
+        "0, because SUM treats a missing value as nothing"
+      ],
+      "answer": 2,
+      "explain": "SUM of nothing but NULL is NULL. COALESCE turns it into 0."
+    },
+    {
+      "q": "Can a window function rank the groups made by GROUP BY?",
+      "options": [
+        "No: windows and GROUP BY cannot be mixed in one SELECT, so use two queries",
+        "Yes: windows run after grouping, so they can use aggregates like SUM(x.score)",
+        "Only with HAVING",
+        "Only inside a WITH step"
+      ],
+      "answer": 1,
+      "explain": "SELECT, and its windows, runs after GROUP BY, so each group is one row to rank."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "Rank every student by their total score, highest first (columns name, total, place). Students with no submissions must appear with a total of 0. Ties share a place with no gap after them. Sort by place, then name. The starter loses a student.",
+    "starter": "SELECT s.name, SUM(x.score) AS total,\n  DENSE_RANK() OVER (ORDER BY SUM(x.score) DESC) AS place\nFROM students s\nJOIN submissions x ON x.student_id = s.id\nGROUP BY s.name\nORDER BY place, s.name;",
+    "solution": "SELECT s.name, COALESCE(SUM(x.score), 0) AS total,\n  DENSE_RANK() OVER (ORDER BY COALESCE(SUM(x.score), 0) DESC) AS place\nFROM students s\nLEFT JOIN submissions x ON x.student_id = s.id\nGROUP BY s.name\nORDER BY place, s.name;",
+    "checks": [
+      {
+        "label": "Returns three columns: name, total, place",
+        "type": "columns",
+        "columns": [
+          "name",
+          "total",
+          "place"
+        ]
+      },
+      {
+        "label": "Keeps every student with LEFT JOIN",
+        "type": "uses",
+        "pattern": "left\\s+(outer\\s+)?join"
+      },
+      {
+        "label": "Every student: 4 rows",
+        "type": "rowCount",
+        "n": 4
+      },
+      {
+        "label": "The right totals and places, 0 for no submissions",
+        "type": "result",
+        "ordered": true
+      }
+    ]
+  }
+}

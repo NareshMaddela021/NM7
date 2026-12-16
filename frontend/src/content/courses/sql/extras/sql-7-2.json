@@ -1,0 +1,118 @@
+{
+  "lesson": "sql-7-2",
+  "cheatSheet": {
+    "keyPoints": [
+      "LAG(day) OVER (ORDER BY day) puts the previous date on each row.",
+      "julianday(a) - julianday(b) gives the number of days between two dates in SQLite.",
+      "A difference of 1 is the next day; above 1 is a break.",
+      "Filter the gaps in a later step (WITH), because a window cannot go in WHERE."
+    ],
+    "syntax": [
+      {
+        "code": "julianday(day) - julianday(LAG(day) OVER (ORDER BY day)) AS gap",
+        "note": "Days since the last study day."
+      },
+      {
+        "code": "WITH g AS ( ... )\nSELECT day, gap FROM g WHERE gap > 1;",
+        "note": "Only the breaks."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Subtracting dates stored as text.",
+        "fix": "Turn them into day numbers first with julianday."
+      },
+      {
+        "mistake": "Forgetting that the first row has no day before it.",
+        "fix": "Its gap is NULL. Use COALESCE if you need a number."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "What does LAG(day) OVER (ORDER BY day) put on each row?",
+      "options": [
+        "The next study day",
+        "The study day before it",
+        "The first study day",
+        "The number of days studied"
+      ],
+      "answer": 1,
+      "explain": "LAG reads the previous row in day order."
+    },
+    {
+      "q": "What is julianday('2026-03-06') - julianday('2026-03-03')?",
+      "options": [
+        "1",
+        "3",
+        "6"
+      ],
+      "answer": 1,
+      "explain": "julianday turns each date into a day number; the difference is 3 days."
+    },
+    {
+      "q": "A gap of 1 between two study days means...",
+      "options": [
+        "one day was missed between the two",
+        "the same day twice",
+        "a break of a week",
+        "they are back to back: no break"
+      ],
+      "answer": 3,
+      "explain": "The next day is 1 day later. Only a gap above 1 is a break."
+    },
+    {
+      "q": "Why is day - LAG(day) wrong in SQLite?",
+      "options": [
+        "Minus cannot be used next to a window function",
+        "LAG gives a number",
+        "Dates are text, and text minus text uses only the leading number, the year",
+        "It is right"
+      ],
+      "answer": 2,
+      "explain": "2026 minus 2026 is 0 for every row. julianday gives real day numbers."
+    },
+    {
+      "q": "How can you list the missing days themselves?",
+      "options": [
+        "Use LEAD instead of LAG, which shows the missing days",
+        "Build a calendar of every day with a recursive CTE and keep the days not in study",
+        "GROUP BY day",
+        "Use DISTINCT day"
+      ],
+      "answer": 1,
+      "explain": "A missing day has no row, so you need a list of all days to compare with."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "For each study day, show the day and how many days have passed since the previous study day (columns day and since), with 0 for the first day, in day order. The starter subtracts the dates as text.",
+    "starter": "SELECT day,\n  day - LAG(day) OVER (ORDER BY day) AS since\nFROM study\nORDER BY day;",
+    "solution": "SELECT day,\n  COALESCE(julianday(day) - julianday(LAG(day) OVER (ORDER BY day)), 0) AS since\nFROM study\nORDER BY day;",
+    "checks": [
+      {
+        "label": "Returns two columns: day and since",
+        "type": "columns",
+        "columns": [
+          "day",
+          "since"
+        ]
+      },
+      {
+        "label": "Turns dates into day numbers with julianday",
+        "type": "uses",
+        "pattern": "julianday"
+      },
+      {
+        "label": "Every study day: 6 rows",
+        "type": "rowCount",
+        "n": 6
+      },
+      {
+        "label": "The right number of days, 0 for the first, in day order",
+        "type": "result",
+        "ordered": true
+      }
+    ]
+  }
+}

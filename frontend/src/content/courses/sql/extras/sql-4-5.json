@@ -1,0 +1,114 @@
+{
+  "lesson": "sql-4-5",
+  "cheatSheet": {
+    "keyPoints": [
+      "COUNT(*) counts rows, NULLs included.",
+      "COUNT(column) counts only the values that are not NULL.",
+      "COUNT(DISTINCT column) counts different values, also skipping NULL.",
+      "SUM, AVG, MIN and MAX skip NULL too: AVG divides only by the rows that have a value."
+    ],
+    "syntax": [
+      {
+        "code": "SELECT COUNT(*), COUNT(rider), COUNT(DISTINCT rider)\nFROM orders;",
+        "note": "Rows, orders with a rider, different riders."
+      },
+      {
+        "code": "SELECT AVG(COALESCE(tip, 0))\nFROM orders;",
+        "note": "Average over every order, a missing tip as 0."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Using COUNT(*) to count filled-in values.",
+        "fix": "Name the column: COUNT(rider)."
+      },
+      {
+        "mistake": "Thinking AVG counts a NULL as 0.",
+        "fix": "AVG skips NULL. Use AVG(COALESCE(tip, 0)) when a missing tip means 0."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "COUNT(*) counts...",
+      "options": [
+        "values that are not NULL",
+        "different values",
+        "only numbers",
+        "rows, NULLs included"
+      ],
+      "answer": 3,
+      "explain": "COUNT(*) does not look inside the rows; every row counts."
+    },
+    {
+      "q": "COUNT(rider) skips...",
+      "options": [
+        "nothing",
+        "repeated riders",
+        "rows where rider is NULL",
+        "the first row"
+      ],
+      "answer": 2,
+      "explain": "Naming a column counts only the rows where it has a value."
+    },
+    {
+      "q": "The riders are Imran, NULL, Joseph, NULL, Imran. What is COUNT(DISTINCT rider)?",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "answer": 0,
+      "explain": "Different values, NULL skipped: Imran and Joseph, so 2."
+    },
+    {
+      "q": "The tips are 20, NULL, 40, NULL, 30. What is AVG(tip)?",
+      "options": [
+        "18",
+        "30",
+        "90"
+      ],
+      "answer": 1,
+      "explain": "AVG skips NULL: (20 + 40 + 30) / 3 = 30, not divided by 5."
+    },
+    {
+      "q": "How do you average the tip over all 5 orders, with a missing tip as 0?",
+      "options": [
+        "AVG(tip)",
+        "SUM(tip) / COUNT(tip)",
+        "COUNT(tip) / 5",
+        "AVG(COALESCE(tip, 0))"
+      ],
+      "answer": 3,
+      "explain": "COALESCE turns each missing tip into 0 first, so AVG divides by all 5 rows."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "In one row, show: orders (every order), with_tip (orders that have a tip), riders (how many different riders) and avg_tip (the average tip over all orders, with a missing tip counted as 0).",
+    "starter": "SELECT COUNT(*) AS orders,\n  COUNT(*) AS with_tip,\n  COUNT(rider) AS riders,\n  AVG(tip) AS avg_tip\nFROM orders;",
+    "solution": "SELECT COUNT(*) AS orders,\n  COUNT(tip) AS with_tip,\n  COUNT(DISTINCT rider) AS riders,\n  AVG(COALESCE(tip, 0)) AS avg_tip\nFROM orders;",
+    "checks": [
+      {
+        "label": "Returns four columns: orders, with_tip, riders, avg_tip",
+        "type": "columns",
+        "columns": [
+          "orders",
+          "with_tip",
+          "riders",
+          "avg_tip"
+        ]
+      },
+      {
+        "label": "Counts different riders with COUNT(DISTINCT ...)",
+        "type": "uses",
+        "pattern": "count\\s*\\(\\s*distinct"
+      },
+      {
+        "label": "The right four numbers",
+        "type": "result"
+      }
+    ]
+  }
+}

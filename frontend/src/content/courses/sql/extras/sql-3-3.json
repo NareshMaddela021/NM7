@@ -1,0 +1,119 @@
+{
+  "lesson": "sql-3-3",
+  "cheatSheet": {
+    "keyPoints": [
+      "LEFT JOIN keeps every row of the left table, the one written first.",
+      "A left row with no match gives one row with NULL in the right table's columns.",
+      "A left row with 2 matches gives 2 rows.",
+      "Find the rows with no match with WHERE right_column IS NULL."
+    ],
+    "syntax": [
+      {
+        "code": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id;",
+        "note": "Every student, with their submissions."
+      },
+      {
+        "code": "... WHERE x.id IS NULL;",
+        "note": "Only the students with no submission."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Using JOIN when rows with no match must stay.",
+        "fix": "An inner JOIN drops them. Use LEFT JOIN."
+      },
+      {
+        "mistake": "Writing WHERE x.problem = NULL.",
+        "fix": "= NULL is never true. Write IS NULL."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "students s LEFT JOIN submissions x. Which students are kept?",
+      "options": [
+        "Every student, matched or not",
+        "Only students with a submission",
+        "Only students with no submission",
+        "Only the first student"
+      ],
+      "answer": 0,
+      "explain": "LEFT JOIN keeps every row of the left table, students."
+    },
+    {
+      "q": "Ravi has no submission. What does his row show for x.problem?",
+      "options": [
+        "Empty text",
+        "0",
+        "His row is not there",
+        "NULL"
+      ],
+      "answer": 3,
+      "explain": "With no match, the right table's columns are filled with NULL."
+    },
+    {
+      "q": "Asha has 2 submissions and Ravi has none. How many rows do the two of them get?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 2,
+      "explain": "Asha gets one row per match (2) and Ravi gets one row with NULL (1): 3 rows."
+    },
+    {
+      "q": "How do you keep only the students with no submission?",
+      "options": [
+        "WHERE x.problem = NULL",
+        "WHERE x.problem IS NULL",
+        "WHERE s.name IS NULL",
+        "Use JOIN instead of LEFT JOIN"
+      ],
+      "answer": 1,
+      "explain": "Unmatched students have NULL on the submissions side. Test it with IS NULL."
+    },
+    {
+      "q": "In students s LEFT JOIN submissions x, which table is the left one?",
+      "options": [
+        "students: it is written first",
+        "submissions: it is written second",
+        "The bigger table",
+        "The one whose column comes first in ON"
+      ],
+      "answer": 0,
+      "explain": "The left table is the one before LEFT JOIN. Its rows are all kept."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "List every student with each problem they submitted (columns name and problem). Students with no submission must appear with NULL. Sort by name, then problem.",
+    "starter": "SELECT s.name, x.problem\nFROM students s\nJOIN submissions x\n  ON x.student_id = s.id\nORDER BY s.name, x.problem;",
+    "solution": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id\nORDER BY s.name, x.problem;",
+    "checks": [
+      {
+        "label": "Returns two columns: name and problem",
+        "type": "columns",
+        "columns": [
+          "name",
+          "problem"
+        ]
+      },
+      {
+        "label": "Uses LEFT JOIN",
+        "type": "uses",
+        "pattern": "left\\s+(outer\\s+)?join"
+      },
+      {
+        "label": "Every student, every submission: 5 rows",
+        "type": "rowCount",
+        "n": 5
+      },
+      {
+        "label": "Sorted by name, then problem",
+        "type": "result",
+        "ordered": true
+      }
+    ]
+  }
+}

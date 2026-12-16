@@ -1,0 +1,123 @@
+{
+  "lesson": "sql-4-2",
+  "cheatSheet": {
+    "keyPoints": [
+      "GROUP BY puts the rows into one bucket for each different value.",
+      "The aggregates run once per bucket; each bucket becomes one result row.",
+      "Put the grouped column in SELECT so each row says which bucket it is.",
+      "Without GROUP BY, the whole table is one bucket."
+    ],
+    "syntax": [
+      {
+        "code": "SELECT city, COUNT(*) AS orders\nFROM orders\nGROUP BY city;",
+        "note": "Orders per city."
+      },
+      {
+        "code": "SELECT customer, SUM(amount) AS total\nFROM orders\nGROUP BY customer\nORDER BY total DESC;",
+        "note": "Total per customer, biggest first."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Forgetting GROUP BY.",
+        "fix": "You get one row for the whole table. Add GROUP BY on the column you want one row for."
+      },
+      {
+        "mistake": "Grouping by the wrong column.",
+        "fix": "Group by what you want one row per: per customer means GROUP BY customer."
+      },
+      {
+        "mistake": "Selecting a column that is not grouped.",
+        "fix": "Every plain column in SELECT should also be in GROUP BY. Other databases refuse it."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "GROUP BY city puts the rows into...",
+      "options": [
+        "one bucket for each row, whatever its city",
+        "two buckets, always",
+        "one bucket for each different city",
+        "alphabetical order"
+      ],
+      "answer": 2,
+      "explain": "Each different value of the column gets its own bucket."
+    },
+    {
+      "q": "6 orders come from 3 customers. How many rows does GROUP BY customer give?",
+      "options": [
+        "1",
+        "3",
+        "6"
+      ],
+      "answer": 1,
+      "explain": "One row per bucket, and there is one bucket per customer: 3 rows."
+    },
+    {
+      "q": "With GROUP BY customer, what does SUM(amount) give?",
+      "options": [
+        "One total per customer",
+        "One total for the whole table",
+        "The amount of each order",
+        "The number of customers"
+      ],
+      "answer": 0,
+      "explain": "The aggregate runs once inside each bucket."
+    },
+    {
+      "q": "Why put customer in the SELECT next to COUNT(*)?",
+      "options": [
+        "COUNT needs it to work",
+        "It sorts the result by customer, A to Z",
+        "It removes repeats",
+        "So each row says which bucket it is"
+      ],
+      "answer": 3,
+      "explain": "Without it you would see the counts but not whose they are."
+    },
+    {
+      "q": "SELECT city, COUNT(*) FROM orders; has no GROUP BY. In SQLite it gives...",
+      "options": [
+        "one row per city, because city is in the SELECT",
+        "one row per order",
+        "one row, because all the orders form one bucket",
+        "no rows"
+      ],
+      "answer": 2,
+      "explain": "Without GROUP BY the whole table is one bucket, so one row. Other databases refuse the plain city column."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "Show each customer with their number of orders (orders) and their total amount (total), biggest total first. The starter groups by the wrong column.",
+    "starter": "SELECT customer, COUNT(*) AS orders, SUM(amount) AS total\nFROM orders\nGROUP BY city\nORDER BY total DESC;",
+    "solution": "SELECT customer, COUNT(*) AS orders, SUM(amount) AS total\nFROM orders\nGROUP BY customer\nORDER BY total DESC;",
+    "checks": [
+      {
+        "label": "Returns three columns: customer, orders, total",
+        "type": "columns",
+        "columns": [
+          "customer",
+          "orders",
+          "total"
+        ]
+      },
+      {
+        "label": "Groups by customer",
+        "type": "uses",
+        "pattern": "group\\s+by\\s+customer"
+      },
+      {
+        "label": "One row per customer: 3 rows",
+        "type": "rowCount",
+        "n": 3
+      },
+      {
+        "label": "The right numbers, biggest total first",
+        "type": "result",
+        "ordered": true
+      }
+    ]
+  }
+}

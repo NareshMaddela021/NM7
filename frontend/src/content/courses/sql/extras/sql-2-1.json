@@ -1,0 +1,118 @@
+{
+  "lesson": "sql-2-1",
+  "cheatSheet": {
+    "keyPoints": [
+      "WHERE tests each row on its own and keeps only the rows where the test is true.",
+      "Compare with =, <>, <, <=, > and >=.",
+      "A test on a NULL value is unknown, so that row is left out.",
+      "Check the edge value: < 12 leaves out 12, <= 12 keeps it.",
+      "Text values go in single quotes: WHERE name = 'Asha'."
+    ],
+    "syntax": [
+      {
+        "code": "SELECT name\nFROM tickets\nWHERE age < 12;",
+        "note": "Children under 12."
+      },
+      {
+        "code": "WHERE age <= 12",
+        "note": "12-year-olds included."
+      },
+      {
+        "code": "WHERE name = 'Asha'",
+        "note": "Text in single quotes."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Using < when the edge value should count.",
+        "fix": "Read the rule again: \"12 or under\" is <= 12."
+      },
+      {
+        "mistake": "Expecting a row with a missing value to pass.",
+        "fix": "A test on NULL is never true. You will ask for NULL rows by name later in this chapter."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "How does WHERE work?",
+      "options": [
+        "It looks at the whole table once and keeps it if any row passes",
+        "It tests each row on its own and keeps the rows where the test is true",
+        "It sorts the rows before keeping them",
+        "It removes columns from the result"
+      ],
+      "answer": 1,
+      "explain": "WHERE puts every row through the test, one at a time. Only rows where the answer is true go on."
+    },
+    {
+      "q": "Meena is exactly 12. Is she kept by WHERE age < 12?",
+      "options": [
+        "No: 12 < 12 is false",
+        "Yes: 12 is close enough",
+        "Yes: < includes the edge value",
+        "Only if there is no ORDER BY"
+      ],
+      "answer": 0,
+      "explain": "12 is not less than 12. To keep her, the test must be age <= 12."
+    },
+    {
+      "q": "Kiran's age is NULL. Is he kept by WHERE age < 12?",
+      "options": [
+        "Yes: NULL counts as 0, and 0 is less than 12",
+        "Yes: NULL passes every test",
+        "The query stops with an error",
+        "No: a test on NULL is unknown, so the row is left out"
+      ],
+      "answer": 3,
+      "explain": "NULL means no value. The database cannot say if it is under 12, so the row does not pass."
+    },
+    {
+      "q": "Which WHERE keeps the passengers aged 60 or more?",
+      "options": [
+        "WHERE age > 60",
+        "WHERE age => 60",
+        "WHERE age >= 60",
+        "WHERE 60 > age"
+      ],
+      "answer": 2,
+      "explain": "60 or more includes 60 itself, so use >=. The operator is written >= (not =>)."
+    },
+    {
+      "q": "Does WHERE age < 12 remove rows from the tickets table?",
+      "options": [
+        "Yes, for good",
+        "No: it only leaves them out of the result",
+        "Yes: the rows that fail are removed until the next query runs",
+        "Only the rows with NULL"
+      ],
+      "answer": 1,
+      "explain": "WHERE filters the result of a SELECT. The table keeps every row."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "The child fare is for passengers aged 12 or under. Show the name and fare of every passenger who gets it.",
+    "starter": "SELECT name, fare\nFROM tickets\nWHERE age < 12;",
+    "solution": "SELECT name, fare\nFROM tickets\nWHERE age <= 12;",
+    "checks": [
+      {
+        "label": "Returns two columns: name and fare",
+        "type": "columns",
+        "columns": [
+          "name",
+          "fare"
+        ]
+      },
+      {
+        "label": "Keeps the 2 passengers aged 12 or under",
+        "type": "rowCount",
+        "n": 2
+      },
+      {
+        "label": "The right passengers",
+        "type": "result"
+      }
+    ]
+  }
+}
