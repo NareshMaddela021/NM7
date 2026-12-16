@@ -249,11 +249,12 @@ function OpenSprint({ t, base, orgId, id, filters, options, packs, onBack, onCha
   );
 }
 
-/** Company prep packs a college can give as a sprint (pure): each with "Assign this pack". */
-export function PackPicks({ t, packs, onAssign }) {
+/** Company prep packs a college can give as a sprint (pure): each with "Assign this pack". `open`: shown open (the
+ * Company prep packs page, D2); on the Dashboard it starts closed. */
+export function PackPicks({ t, packs, onAssign, open = false }) {
   if (!packs?.length) return null;
   return (
-    <details className="sp-packs" data-testid="sp-packs">
+    <details className="sp-packs" data-testid="sp-packs" open={open}>
       <summary className="small">{t('sp.packsTitle')}</summary>
       <span className="xs muted">{t('sp.packsSub')}</span>
       <ul className="sp-pack-list">
@@ -269,7 +270,7 @@ export function PackPicks({ t, packs, onAssign }) {
 }
 
 /** The sprint section from the list answer `d` (pure, for tests): header, new-sprint form, list or empty state. */
-export function SprintsView({ d, t, orgId, open, form, onOpen, onNew, onAssign }) {
+export function SprintsView({ d, t, orgId, open, form, onOpen, onNew, onAssign, packsOpen = false }) {
   return (
     <section className="mcard sp" aria-label={t('sp.title')} data-testid="sp">
       <header className="mcard-h sp-h">
@@ -278,7 +279,7 @@ export function SprintsView({ d, t, orgId, open, form, onOpen, onNew, onAssign }
         {d.canManage && !open && !form && <button type="button" className="btn btn-signal btn-sm sp-new" onClick={onNew} data-testid="sp-new"><IcTarget size={16} />{t('sp.new')}</button>}
       </header>
       {form}
-      {d.canManage && !open && !form && onAssign && <PackPicks t={t} packs={d.packs} onAssign={onAssign} />}
+      {d.canManage && !open && !form && onAssign && <PackPicks t={t} packs={d.packs} onAssign={onAssign} open={packsOpen} />}
       {open || (d.sprints.length === 0 ? (
         <div className="sp-empty" data-testid="sp-empty"><IcUsers size={18} /><span className="small">{t('sp.none')} {d.canManage ? t('sp.noneManage') : t('sp.noneView')}</span></div>
       ) : <SprintList t={t} rows={d.sprints} orgId={orgId} onOpen={onOpen} behindAfter={d.rules?.behindAfter} />)}
@@ -287,8 +288,8 @@ export function SprintsView({ d, t, orgId, open, form, onOpen, onNew, onAssign }
 }
 
 /** The section on the Dashboard. base: /api/org/<id>; filters and options come from the readiness parts; links:
- * false hides the Drives page links (Nm7's console). */
-export default function CollegeSprints({ base, filters, options, links = true, lang = 'en' }) {
+ * false hides the Drives page links (Nm7's console); packsOpen: the packs list starts open (Company prep packs page). */
+export default function CollegeSprints({ base, filters, options, links = true, lang = 'en', packsOpen = false }) {
   const t = st(lang);
   const url = `${base}/sprints`;
   const list = useApi(url);
@@ -302,5 +303,5 @@ export default function CollegeSprints({ base, filters, options, links = true, l
   const packs = list.data.packs || [];
   const form = creating ? <SprintForm key={pack} t={t} base={url} filters={filters} options={options} rules={list.data.rules} packs={packs} pack={pack} onDone={(s) => { setCreating(false); list.reload(); setOpen(s.id); }} onCancel={() => setCreating(false)} /> : null;
   const detail = open ? <OpenSprint t={t} base={url} orgId={orgId} id={open} filters={filters} options={options} packs={packs} onBack={() => setOpen(null)} onChanged={list.reload} /> : null;
-  return <SprintsView d={list.data} t={t} orgId={orgId} open={detail} form={form} onOpen={setOpen} onNew={() => { setPack(''); setCreating(true); }} onAssign={(id) => { setPack(id); setCreating(true); }} />;
+  return <SprintsView d={list.data} t={t} orgId={orgId} open={detail} form={form} onOpen={setOpen} onNew={() => { setPack(''); setCreating(true); }} onAssign={(id) => { setPack(id); setCreating(true); }} packsOpen={packsOpen} />;
 }
