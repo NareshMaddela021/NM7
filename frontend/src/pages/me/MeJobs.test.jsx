@@ -59,9 +59,10 @@ describe('the card label follows the status', () => {
 describe('PR J: who applied (Me, Auto Apply, All)', () => {
   const mine = { ...base, id: 'm1', status: 'applied', company: 'Mine Co' };
   const auto = { ...base, id: 'a1', status: 'applied', company: 'Robo Co', origin: 'auto' };
-  it('filters by origin; Me is the default and an unknown value means Me', () => {
-    expect(whoOf(null)).toBe('me');
-    expect(whoOf('x')).toBe('me');
+  it('filters by origin; All is the default (PR D1) and an unknown value means All', () => {
+    expect(whoOf(null)).toBe('all');
+    expect(whoOf('x')).toBe('all');
+    expect(whoOf('me')).toBe('me');
     expect(whoOf('auto')).toBe('auto');
     expect(byWho([mine, auto], 'me')).toEqual([mine]);
     expect(byWho([mine, auto], 'auto')).toEqual([auto]);
@@ -69,14 +70,15 @@ describe('PR J: who applied (Me, Auto Apply, All)', () => {
   });
   it('My applications shows the person’s own, with counts on every choice; Auto Apply results shows Auto Apply’s', () => {
     apps = [mine, auto];
-    let html = page('/me/jobs');
+    let html = page('/me/jobs?by=me');
     expect(html).toContain('Mine Co');
     expect(html).not.toContain('Robo Co');
-    expect(html).toMatch(/data-testid="jobs-who-me"[^>]*>Me \(1\)</);
+    expect(html).toMatch(/data-testid="jobs-who-me"[^>]*>Applied by me \(1\)</);
     expect(html).toMatch(/data-testid="jobs-who-auto"[^>]*>Auto Apply \(1\)</);
     expect(html).toMatch(/data-testid="jobs-who-all"[^>]*>All \(2\)</);
     expect(html).toMatch(/aria-pressed="true"[^>]*data-testid="jobs-who-me"/);
     expect(html).not.toContain('data-testid="aa-results"');
+    expect(page('/me/jobs')).toMatch(/aria-pressed="true"[^>]*data-testid="jobs-who-all"/); // PR D1: All first
     html = page('/me/jobs?by=auto');
     expect(html).toContain('Robo Co');
     expect(html).not.toContain('Mine Co');

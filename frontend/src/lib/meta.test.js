@@ -7,7 +7,7 @@ describe('page titles', () => {
     const titles = new Set(ROUTE_META.map(([, t]) => t));
     expect(titles.size).toBe(ROUTE_META.length);
     expect(metaFor('/privacy')).toMatchObject({ title: 'Privacy policy', noindex: false });
-    expect(metaFor('/me/orders')).toMatchObject({ title: 'My orders', noindex: true });
+    expect(metaFor('/me/orders')).toMatchObject({ title: 'Payments & orders', noindex: true });
     expect(metaFor('/nope')).toMatchObject({ title: 'Page not found', noindex: true });
     expect(metaFor('/expert-terms')).toMatchObject({ title: 'Expert terms', noindex: false });
     expect(metaFor('/company-terms')).toMatchObject({ title: 'Terms for companies and colleges', noindex: false }); // not the private /company dashboard

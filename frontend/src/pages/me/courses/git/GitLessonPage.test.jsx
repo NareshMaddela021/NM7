@@ -89,7 +89,7 @@ describe('the Git and GitHub basics course', () => {
     expect(q('gx-graph').querySelectorAll('.gx-node')).toHaveLength(2);
     expect(q('gx-trk-head').textContent).toBe('main');
     expect(q('gx-site').textContent).toContain('Asha Reddy');
-    expect(q('cx-part-try').textContent).toContain('the practice terminal');
+    expect(q('cx-part-practise').textContent).toContain('Try it and problems');
     await click('cx-next');
     expect(q('gx-trk-branches').textContent).toBe('main, contact-page');
     await click('cx-next');
@@ -107,7 +107,8 @@ describe('the Git and GitHub basics course', () => {
     await click('cx-next');
     expect(q('cx-label').textContent).toBe('Common mistake');
     await click('cx-nav-next');
-    expect(q('gx-try')).not.toBeNull();
+    await ready('[data-testid="gx-try"]');
+    expect(q('ls-practise-sub').textContent).toContain('the practice terminal');
     // the common mistake first: committing on main
     await type('echo "<p>Contact: message me on nm7</p>" >> index.html');
     await type('git commit -am "Add contact"');
@@ -118,7 +119,6 @@ describe('the Git and GitHub basics course', () => {
     for (const line of ['git branch contact', 'git switch contact', 'echo "<p>Contact: message me on nm7</p>" >> index.html', 'git add index.html', 'git commit -m "Add contact line"']) await type(line);
     expect(q('gx-goal-3').getAttribute('data-done')).toBe('true');
     expect(q('gx-solved')).not.toBeNull();
-    await click('cx-nav-next');
     await ready('[data-testid="cx-problem-git-e19"]');
     expect(q('cx-solve-git-e19').getAttribute('href')).toBe('/me/practice/git/git-e19');
     expect(store.finishLesson).not.toHaveBeenCalled();

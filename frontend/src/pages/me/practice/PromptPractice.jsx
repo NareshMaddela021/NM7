@@ -4,7 +4,9 @@
 // and fix), the options and Check. The server marks the answer (lib/prompts.js answerTask; the browser has no answers):
 // right shows why and opens Next; wrong shows a hint and Try again. The prompting lessons of the course are linked
 // (only live ones). Every task and check is pre-written: no AI is called. English only, like the practice pages.
-import { useState } from 'react';
+// PR D1: Prompt practice and Prompt challenges are one track, Prompts: this page with tabs Quick drills (the tasks)
+// and Real-work challenges (?tab=challenges: the roles, PromptChallenges.jsx; the old address opens it).
+import { Suspense, lazy, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
 import { IcArrowLeft, IcArrowRight, IcBook, IcCheck, IcRefresh, IcX } from '../../../components/icons';
@@ -13,7 +15,16 @@ import { promptLessons } from '../../../lib/lessons/ai/links';
 import { coursePath } from '../../../lib/lessons';
 import { Level } from './PracticeHome';
 import { Options } from './aptitude/parts';
+import PageTabs from '../PageTabs';
+import { PROMPT_CHALLENGES_PATH } from '../../../lib/promptChallenges/links';
 import '../../../styles/practice.css';
+
+const ChallengeRoles = lazy(() => import('./PromptChallenges').then((m) => ({ default: m.ChallengeRoles })));
+/** The two tabs of Prompts. */
+export const PROMPT_TABS = [
+  { id: 'drills', to: PROMPTS_BASE, text: 'Quick drills' },
+  { id: 'challenges', to: PROMPT_CHALLENGES_PATH, text: 'Real-work challenges' },
+];
 
 const COURSE = 'ai';
 
@@ -29,6 +40,19 @@ export function PromptLessons({ kind, testid = 'pp-lessons' }) {
   );
 }
 
+function Prompts() {
+  const [params] = useSearchParams();
+  const tab = params.get('tab') === 'challenges' ? 'challenges' : 'drills';
+  return (
+    <div className="stack g16">
+      <Link className="px-back" to="/me/practice"><IcArrowLeft size={16} />Practice</Link>
+      <MeHead title="Prompts" sub={tab === 'challenges' ? `Write prompts for real work tasks, see the exact token count and check them against a checklist. No AI is used.` : `${TOTAL} short tasks: choose the better prompt, pick the missing instruction, fix the weak one. Checked on nm7, ${POINTS_PER_TASK} points each the first time.`} />
+      <PageTabs label="Prompts" tabs={PROMPT_TABS} value={tab} testid="prompt-tabs" />
+      {tab === 'challenges' ? <Suspense fallback={<p className="muted" role="status">Loading the challenges...</p>}><ChallengeRoles /></Suspense> : <TaskList />}
+    </div>
+  );
+}
+
 function TaskList() {
   const { answers, solved, error } = usePrompts();
   const [params, setParams] = useSearchParams();
@@ -36,8 +60,6 @@ function TaskList() {
   const shown = TASKS.filter((t) => kind === 'all' || t.kind === kind);
   return (
     <div className="stack g16">
-      <Link className="px-back" to="/me/practice"><IcArrowLeft size={16} />Practice</Link>
-      <MeHead title="Prompt practice" sub={`${TOTAL} short tasks: choose the better prompt, pick the missing instruction, fix the weak one. Checked on nm7, ${POINTS_PER_TASK} points each the first time.`} />
       <div className="stack g4">
         <span className="small" data-testid="pp-progress"><strong>{solved}/{TOTAL}</strong> solved</span>
         <span className="px-bar" role="progressbar" aria-valuenow={solved} aria-valuemin={0} aria-valuemax={TOTAL} aria-label="Prompt practice: solved"><span style={{ width: `${Math.round((solved / TOTAL) * 100)}%` }} /></span>
@@ -86,7 +108,7 @@ function Task({ task }) {
   const q = { options: task.options, answer: reply?.right ? reply.answer : -1 };
   return (
     <div className="stack g16">
-      <Link className="px-back" to={`${PROMPTS_BASE}?kind=${task.kind}`}><IcArrowLeft size={16} />Prompt practice</Link>
+      <Link className="px-back" to={`${PROMPTS_BASE}?kind=${task.kind}`}><IcArrowLeft size={16} />Prompts</Link>
       <article className="px-card ap-card" aria-labelledby="pp-title" data-testid="pp-question">
         <div className="ap-q-head">
           <h1 className="ap-q-title" id="pp-title">{KINDS[task.kind]}</h1>
@@ -125,12 +147,12 @@ function Task({ task }) {
 
 export default function PromptPractice() {
   const { id } = useParams();
-  if (!id) return <TaskList />;
+  if (!id) return <Prompts />;
   const task = taskById(id);
   if (!task) {
     return (
       <div className="stack g16">
-        <Link className="px-back" to={PROMPTS_BASE}><IcArrowLeft size={16} />Prompt practice</Link>
+        <Link className="px-back" to={PROMPTS_BASE}><IcArrowLeft size={16} />Prompts</Link>
         <p>This task isn&apos;t here. <Link to={PROMPTS_BASE}>See all tasks</Link></p>
       </div>
     );

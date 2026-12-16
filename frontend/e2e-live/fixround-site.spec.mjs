@@ -58,17 +58,19 @@ for (const [label, opts] of SIZES) {
       test.setTimeout(90_000);
       const me = await studentWith(page, label, WEAK, 'fxready');
       seed('paid-order', me, 'diy'); // a finished order with nothing to do: the case that used to say "ready"
-      await page.goto('/me');
+      await page.goto('/me/resumes'); // PR D1: the resume banner is on My resumes
       const banner = page.getByTestId('me-banner');
       await expect(banner).toHaveAttribute('data-state', 'fix'); // 16
       await expect(banner).toContainText('Fix a few things to reach 60');
       await expect(page.getByText('Your resume is ready. Time to apply.')).toHaveCount(0);
+      await page.goto('/me/progress'); // PR D1: "What do the scores mean?" is on My progress
       const why = page.getByTestId('scores-explained'); // 17
       await why.getByText('What do the scores mean?').click();
       await expect(why).toContainText('Resume score (ATS)');
-      await expect(why).toContainText('Job readiness');
+      await expect(why).toContainText('Placement readiness');
       await expect(why).toContainText('Profile complete'); // Batch C item 20: one profile number
-      await expect(page.getByTestId('readiness-card')).toContainText('Job readiness'); // the one main score
+      await page.goto('/me');
+      await expect(page.getByTestId('home-readiness')).toContainText('Placement readiness'); // the one main score
       await expect(page.getByTestId('me-widget-resume-ats-score')).toHaveCount(0);
       expect(await noSideScroll(page)).toBe(true);
     });

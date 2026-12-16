@@ -58,7 +58,7 @@ describe('Admin > Setup > Dashboard menu', () => {
     expect($('dm-undo')).toBeNull(); // nothing saved yet
   });
 
-  it('PR J: “Move to section” moves an nm7 item between Manual apply and Jobs automation, and the preview follows', async () => {
+  it('PR J: “Move to section” moves an nm7 item between Jobs (Manual apply) and Jobs automation, and the preview follows', async () => {
     act(() => root.render(createElement(DashboardMenuEditor, { data: DATA })));
     expect($('mm-to-hire').textContent).toBe('Move to section');
     await click($('mm-to-hire'));
@@ -66,7 +66,7 @@ describe('Admin > Setup > Dashboard menu', () => {
     const groups = [...$('dm-preview-computer').querySelectorAll('.dm-group')].map((g) => g.textContent);
     const auto = groups.find((g) => g.startsWith('Jobs automation'));
     expect(auto.endsWith('Ready to join')).toBe(true);
-    expect(groups.find((g) => g.startsWith('Manual apply'))).not.toContain('Ready to join');
+    expect(groups.find((g) => g.startsWith('Jobs') && !g.startsWith('Jobs automation'))).not.toContain('Ready to join'); // PR D1: Manual apply is shown as Jobs
     await click($('menu-done'));
     await code();
     const put = calls.find(([, o]) => o?.method === 'PUT');
@@ -119,8 +119,8 @@ describe('Admin > Setup > Dashboard menu', () => {
   it('the phone preview shows the bottom bar and the More sheet', () => {
     const menu = resolveMenu(meGroups(true), null, OPTS);
     act(() => root.render(createElement(MenuPreview, { menu })));
-    expect([...$('dm-preview-tabs').querySelectorAll('li')].map((l) => l.textContent)).toEqual(['Home', 'Orders', 'Resumes', 'Jobs', 'More']);
-    expect($('dm-preview-phone').textContent).not.toContain('My orders'); // in the bar, not in the sheet
+    expect([...$('dm-preview-tabs').querySelectorAll('li')].map((l) => l.textContent)).toEqual(['Home', 'Orders', 'Resumes', 'Applications', 'More']);
+    expect($('dm-preview-phone').textContent).not.toContain('Payments & orders'); // in the bar, not in the sheet
   });
 
   it('the live preview shows renames (also in the phone bar), new sections and items, outside links with the icon, and New until its end date', () => {
@@ -143,7 +143,7 @@ describe('Admin > Setup > Dashboard menu', () => {
     expect($('dm-item-practice').textContent).toBe('Practice zone'); // its New tag ended on 1 December
     expect($('dm-item-x_mock01').textContent).toBe('Mock testsNew');
     expect($('dm-item-x_gov001').querySelector('svg[aria-label="Opens another website"]')).not.toBeNull();
-    expect([...$('dm-preview-tabs').querySelectorAll('li')].map((l) => l.textContent)).toEqual(['Home', 'Orders', 'CV studio', 'Jobs', 'More']);
+    expect([...$('dm-preview-tabs').querySelectorAll('li')].map((l) => l.textContent)).toEqual(['Home', 'Orders', 'CV studio', 'Applications', 'More']);
   });
 
   it('Preview as student shows what a student sees; Copy from the other role fills the editor', async () => {
@@ -189,7 +189,7 @@ describe('Admin > Setup > Dashboard menu', () => {
     expect($('mm-off-resumes').disabled).toBe(true);
     expect($('mm-resumes').hasAttribute('data-off')).toBe(true);
     expect($('dm-preview-computer').textContent).not.toContain('Resume tools');
-    expect([...$('dm-preview-tabs').querySelectorAll('li')].map((l) => l.textContent)).toEqual(['Home', 'Orders', 'Jobs', 'More']);
+    expect([...$('dm-preview-tabs').querySelectorAll('li')].map((l) => l.textContent)).toEqual(['Home', 'Orders', 'Applications', 'More']);
     // Undo steps back one change at a time
     await click($('menu-undo'));
     expect($('mg-off-Resume-tools').getAttribute('aria-checked')).toBe('true');

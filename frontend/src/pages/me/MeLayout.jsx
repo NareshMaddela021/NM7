@@ -16,12 +16,13 @@ import { useMedia } from '../../lib/useMedia';
 import { isProblemPage, shownFolded } from '../../lib/practiceFit';
 import MenuEditor from './MenuEditor';
 import MoreSheet from './MoreSheet';
-import { IcArrowUp, IcBell, IcChevronDown, IcBolt, IcBook, IcBriefcase, IcBuilding, IcCap, IcChart, IcCheckCircle, IcClock, IcEdit, IcExternal, IcFile, IcFlag, IcGrid, IcHelp, IcHome, IcInfo, IcMenu, IcLink, IcMail, IcMonitor, IcMessage, IcPanelLeft, IcPlay, IcRefresh, IcRobot, IcScale, IcSearch, IcSettings, IcSpark, IcStar, IcSwap, IcTarget, IcThumb, IcTrophy, IcTrend, IcUser, IcUsers, IcWallet } from '../../components/icons';
+import { IcArrowUp, IcBell, IcChevronDown, IcBolt, IcBook, IcBriefcase, IcBuilding, IcCap, IcChart, IcCheckCircle, IcEdit, IcExternal, IcFile, IcFlag, IcGrid, IcHelp, IcHome, IcInfo, IcMenu, IcLink, IcMail, IcMonitor, IcMessage, IcPanelLeft, IcPlay, IcRefresh, IcRobot, IcScale, IcSearch, IcSettings, IcSpark, IcStar, IcSwap, IcTarget, IcThumb, IcTrophy, IcTrend, IcUser, IcUsers, IcWallet } from '../../components/icons';
 import { useSiteFlags } from '../../lib/siteFlags';
 import { phoneTabs } from '../../lib/meTabs';
-import { FIRST_GROUP, groupLabel, isNew, isOpen, localToday, mergeMenu, openHere, pageHeading, sameMenu, toSaved, toggleOpen, visibleGroups } from '../../lib/meMenu';
+import { D1_GONE, FIRST_GROUP, groupLabel, isNew, isOpen, localToday, mergeMenu, openHere, pageHeading, pageOff, sameMenu, toSaved, toggleOpen, visibleGroups } from '../../lib/meMenu';
 import { readOpenLocal, writeOpenLocal } from '../../lib/menuOpen';
-import { activeKeys, namedNav, navEntry } from './menuNav';
+import { activeKeys, keyOfPath, namedNav, navEntry } from './menuNav';
+import { OffContext } from './menuContext';
 import { AA_CHANGED } from './AutoSummaryCard';
 import { http } from '../../services/http';
 import { usePageMeta } from '../../lib/meta';
@@ -32,17 +33,17 @@ import '../../styles/me-kit.css';
 
 export const ME_NAV = [
   ['home', '/me', 'Home', IcHome],
-  ['orders', '/me/orders', 'My orders', IcClock],
+  ['orders', '/me/orders', 'Payments & orders', IcWallet], // PR D1: one page with tabs Orders, Payments & refunds, Upgrade
   ['messages', '/me/messages', 'Messages', IcMessage],
   ['resumes', '/me/resumes', 'My resumes', IcFile],
   ['templates', '/me/templates', 'Templates', IcGrid], // the templates and the ready resumes, inside the dashboard (picking one opens the builder)
-  ['profile', '/me/profile', 'Job Profile', IcUser],
+  ['profile', '/me/profile', 'Profile', IcUser], // the Job Profile
   ['roles', '/me/roles', 'Find my role', IcTarget],
   ['courses', '/me/courses', 'Courses', IcMonitor], // nm7 Courses: animated lessons (SQL first)
   ['learn', '/me/learn', 'Learning paths', IcBook],
   ['practice', '/me/practice', 'Practice', IcEdit],
-  ['contests', '/me/practice/contests', 'Contests', IcTrophy], // PR MS: the weekly coding contests (Practice > Contests)
-  ['promptchallenges', '/me/practice/prompt-challenges', 'Prompt challenges', IcSpark], // PR MS: Practice > Prompt challenges
+  ['contests', '/me/practice/contests', 'Contests', IcTrophy], // the weekly coding contests: a Practice card (PR D1: not a menu item)
+  ['promptchallenges', '/me/practice/prompts?tab=challenges', 'Prompt challenges', IcSpark], // PR D1: the Real-work challenges tab of Practice > Prompts
   ['prep', '/me/prep', 'Company prep', IcBuilding], // Company prep packs: a company's test pattern, 4-week plan, mocks, interview questions
   ['playground', '/me/playground', 'Code playground', IcPlay], // inside the dashboard (signed-in visitors of /playground are sent here)
   ['offercheck', '/me/offer-check', 'Offer checker', IcScale],
@@ -52,13 +53,13 @@ export const ME_NAV = [
   ['progress', '/me/progress', 'My progress', IcTrend],
   ['ats', '/me/ats', 'ATS & job match', IcChart],
   ['covers', '/me/covers', 'Cover letters', IcMail],
-  ['certificates', '/me/certificates', 'Certificates', IcCap],
-  ['findjobs', '/me/find-jobs', 'Find jobs', IcSearch], // the job board inside the dashboard (PR G: the same page as /jobs)
-  ['matches', '/me/find-jobs?sort=match', 'Jobs for you', IcSpark], // the job board, best match first (the matches page)
-  ['savedjobs', '/me/find-jobs?saved=1', 'Saved jobs', IcStar], // the jobs saved with Save on a job card
+  ['certificates', '/me/progress?tab=certificates', 'Certificates', IcCap], // PR D1: a tab of My progress
+  ['findjobs', '/me/find-jobs', 'Jobs', IcSearch], // the job board inside the dashboard (PR G: the same page as /jobs); PR D1: tabs All jobs, For you, Saved
+  ['matches', '/me/find-jobs?sort=match', 'Jobs for you', IcSpark], // PR D1: the For you tab of Jobs
+  ['savedjobs', '/me/find-jobs?saved=1', 'Saved jobs', IcStar], // PR D1: the Saved tab of Jobs
   ['jobs', '/me/jobs', 'My applications', IcBriefcase], // the applications the person sent (the Me filter)
   ['auto', '/me/auto-apply/v2', 'Auto Apply', IcRefresh],
-  ['autoresults', '/me/jobs?by=auto', 'Auto Apply results', IcRobot], // sent by Auto Apply, what needs you, what didn't go out
+  ['autoresults', '/me/jobs?by=auto', 'Auto Apply results', IcRobot], // PR D1: the Auto Apply filter of My applications
   ['integrations', '/me/integrations', 'Integrations', IcSwap],
   ['alerts', '/me/settings#job-alerts', 'Job alerts', IcBell], // the Job alerts part of Profile & settings
   ['hire', '/me/hire', 'Ready to join', IcBolt],
@@ -66,40 +67,34 @@ export const ME_NAV = [
   ['share', '/me/share', 'Share link', IcLink],
   ['groups', '/me/groups', 'My groups', IcUsers],
   ['launch', '/me/launch', 'Career Launch', IcFlag],
-  ['payments', '/me/payments', 'Payments & refunds', IcWallet],
-  ['upgrade', '/me/upgrade', 'Upgrade & add-ons', IcArrowUp],
-  ['settings', '/me/settings', 'Profile & settings', IcSettings],
+  ['payments', '/me/orders?tab=payments', 'Payments & refunds', IcWallet], // PR D1: a tab of Payments & orders
+  ['upgrade', '/me/orders?tab=upgrade', 'Upgrade & add-ons', IcArrowUp], // PR D1: a tab of Payments & orders
+  ['settings', '/me/settings', 'Settings', IcSettings],
   ['help', '/me/help', 'Help & referral', IcHelp],
 ];
-/** The side menu in a few groups and a folded "More" (Batch C items 23, 24; round P before). Every link of ME_NAV is
- * in exactly one group; the last group is "More". PR J: jobs are two sections, "Manual apply" (the person applies) and
- * "Jobs automation" (nm7 applies). Job seekers: Overview, Manual apply, Jobs automation, Resume tools, Learning, More.
- * Students keep learning and the resume first, then Manual apply, then Jobs automation. Both names can be changed in
- * Admin > Setup > Dashboard menu; a menu saved before the split is read as the two sections (lib/meMenu.js
- * upgradeSaved). backend/app/simple/me_menu.py DEFAULT_GROUPS keeps the same lists (meMenu.test.js compares them). */
-/** Pages that keep their ME_NAV entry (the tab title) but have no menu link: Find my role (/me/roles) still opens from
- * old links and the dashboard cards. */
-export const OFF_MENU = ['roles'];
-const MORE_KEYS = ['covers', 'share', 'certificates', 'launch', 'guidance', 'offercheck', 'feedback', 'progress', 'payments', 'upgrade', 'settings', 'help', 'groups'];
+/** The side menu (PR D1: one menu item per page). Every link of ME_NAV is in exactly one group, except OFF_MENU; the
+ * last group is "More". Sections: Overview (Home, Profile, Messages); Jobs (Jobs, My applications, Ready to join; its
+ * id stays "Manual apply" so saved menus and Admin's switches keep working, lib/meMenu.js GROUP_TITLE); Jobs
+ * automation; Resume tools; Learning; More. Job seekers and students get the same order (Admin > Setup > Dashboard menu
+ * keeps a menu per role). A menu saved before D1 is read as this layout (lib/meMenu.js upgradeSaved).
+ * backend/app/simple/me_menu.py DEFAULT_GROUPS keeps the same lists (meMenu.test.js compares them). */
+/** Pages that keep their ME_NAV entry (the tab title) but have no menu link: they are tabs or cards of another page
+ * now (lib/meMenu.js PAGE_OF) or open from My progress, and still open from a direct link. */
+export const OFF_MENU = ['roles', ...D1_GONE];
+const MORE_KEYS = ['progress', 'orders', 'settings', 'help', 'groups'];
 export const MORE_GROUP = 'More';
 export const MANUAL_GROUP = 'Manual apply';
 export const AUTO_GROUP = 'Jobs automation';
-const MANUAL_KEYS = ['findjobs', 'matches', 'savedjobs', 'jobs', 'hire'];
-const AUTO_KEYS = ['auto', 'autoresults', 'integrations', 'alerts'];
+const MANUAL_KEYS = ['findjobs', 'jobs', 'hire'];
+const AUTO_KEYS = ['auto', 'integrations', 'alerts'];
+// eslint-disable-next-line no-unused-vars
 export function meGroups(student = false) {
-  return student ? [
-    ['Overview', ['home', 'orders', 'messages']],
-    ['Learning', ['courses', 'learn', 'programs', 'skills', 'practice', 'contests', 'promptchallenges', 'prep', 'playground']],
-    ['Resume tools', ['resumes', 'templates', 'profile', 'ats']],
+  return [
+    ['Overview', ['home', 'profile', 'messages']],
     [MANUAL_GROUP, MANUAL_KEYS],
     [AUTO_GROUP, AUTO_KEYS],
-    [MORE_GROUP, MORE_KEYS],
-  ] : [
-    ['Overview', ['home', 'orders', 'messages']],
-    [MANUAL_GROUP, MANUAL_KEYS],
-    [AUTO_GROUP, AUTO_KEYS],
-    ['Resume tools', ['resumes', 'templates', 'profile', 'ats']],
-    ['Learning', ['courses', 'skills', 'practice', 'contests', 'promptchallenges', 'prep', 'playground', 'learn', 'programs']],
+    ['Resume tools', ['templates', 'resumes', 'ats', 'covers', 'share']],
+    ['Learning', ['courses', 'learn', 'practice', 'prep', 'playground']],
     [MORE_GROUP, MORE_KEYS],
   ];
 }
@@ -109,15 +104,16 @@ export const SECTION_ART = {
   'Overview': ['sphere', 'seeker'], 'Resume tools': ['resume', 'seeker'], [MANUAL_GROUP]: ['briefcase', 'seeker'],
   [AUTO_GROUP]: ['stopwatch', 'seeker'], 'Learning': ['cap', 'student'], [MORE_GROUP]: ['handshake', 'seeker'],
 };
-/** The page's section art: the menu item with the longest path that holds this page (the address's ?by= counts, so
- * Auto Apply results shows the Jobs automation art; a link to a part of a page, like Job alerts, never decides it). */
+/** The page's section art: the menu item with the longest path that holds this page (an address's query counts; a
+ * link to a part of a page, like Job alerts, never decides it; PR D1: only items in the menu, so a tab such as
+ * My applications' Auto Apply filter keeps its page's art). */
 export const artFor = (pathname, search = '') => {
   const here = (to) => {
     if (to.includes('#')) return false;
     const [p, q] = to.split('?');
     return (pathname === p || (p !== '/me' && pathname.startsWith(`${p}/`))) && (!q || new URLSearchParams(search).toString().split('&').includes(q));
   };
-  const hit = ME_NAV.filter(([, to]) => here(to)).sort((x, y) => y[1].length - x[1].length)[0];
+  const hit = ME_NAV.filter(([k, to]) => !OFF_MENU.includes(k) && here(to)).sort((x, y) => y[1].length - x[1].length)[0];
   const group = hit && ME_GROUPS.find(([, keys]) => keys.includes(hit[0]));
   return SECTION_ART[group?.[0]] || SECTION_ART.Overview;
 };
@@ -128,16 +124,19 @@ const HeadingContext = createContext(null);
  * home's cards). null outside the dashboard frame. */
 const MenuContext = createContext(null);
 export const useMeMenu = () => useContext(MenuContext);
+// PR D1: usePageOff / useLinkOff (menuContext.js): what Admin switched Off, for the pages inside this frame
+export { usePageOff, useLinkOff } from './menuContext';
 
-/** A dashboard page's header: title, line under it, buttons, and the section's small dotted shape (desktop only).
+/** A dashboard page's header: title, line under it (`purpose`: it says what the page is for, PR D1), buttons, and the
+ * section's small dotted shape (desktop only).
  * When Admin renamed this page's menu item and ticked "Also use as the page heading", the h1 is the new name. */
-export function MeHead({ title, sub, right }) {
+export function MeHead({ title, sub, right, purpose = false }) {
   const { pathname, search } = useLocation();
   const [shape, tint] = artFor(pathname, search);
   const heading = useContext(HeadingContext)?.(pathname);
   return (
     <div className="me-head">
-      <div className="stack g4 me-head-text"><h1 className="display me-h1">{heading || title}</h1>{sub && <span className="small muted">{sub}</span>}</div>
+      <div className="stack g4 me-head-text"><h1 className="display me-h1">{heading || title}</h1>{sub && <span className="small muted" data-testid={purpose ? 'page-purpose' : undefined}>{sub}</span>}</div>
       {right && <div className="row g8 me-head-right">{right}</div>}
       <span className="me-head-art" aria-hidden="true" data-tint={tint}><Still shape={shape} tint={tint} className="me-head-still" /></span>
     </div>
@@ -222,6 +221,8 @@ export default function MeLayout() {
   const adminDefault = simple?.menuDefault?.[role];
   // Admin's names, sections and shortcuts reach everyone; a person with their own menu keeps its order and hiding
   const menu = mergeMenu(defaults, simple?.menu?.[role], adminDefault, menuOpts);
+  // PR D1: the pages and cards inside leave out links to pages Admin switched Off
+  const offs = { pageOff: (k) => pageOff(menu, k), linkOff: (to) => pageOff(menu, keyOfPath(ME_NAV, to)) };
   const today = simple?.today || localToday(); // the "New" tag's end date: the server's date (this device's: display only)
   const [edit, setEdit] = useState(null); // { menu, phone } while the editor is open (nothing is saved until Done)
   const [saving, setSaving] = useState(false);
@@ -357,7 +358,7 @@ export default function MeLayout() {
             <button type="button" className="btn btn-outline" style={{ alignSelf: 'flex-start' }} onClick={reloadMe}>Try again</button>
           </div>
         )}
-        {!me.loading && <HeadingContext.Provider value={(p) => pageHeading(menu, ME_NAV, p)}><MenuContext.Provider value={menu}><Outlet /></MenuContext.Provider></HeadingContext.Provider>}
+        {!me.loading && <HeadingContext.Provider value={(p) => pageHeading(menu, ME_NAV, p)}><MenuContext.Provider value={menu}><OffContext.Provider value={offs}><Outlet /></OffContext.Provider></MenuContext.Provider></HeadingContext.Provider>}
       </AppShell>
       {/* phones: bottom tabs */}
       <nav aria-label="My dashboard (tabs)" className="me-tabs">

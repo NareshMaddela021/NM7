@@ -18,7 +18,7 @@ import { Icon, Spinner } from '../../components/ui';
 import { IcEdit, IcExternal, IcEye, IcEyeOff, IcPlus, IcTrash, IcUndo } from '../../components/icons';
 import {
   FIRST_GROUP, ITEM_NAME, KEEP, LAST_GROUP, DEFAULT_CLOSED, groupLocked, groupOff, setGroupOff, setStartClosed, MAX_ITEMS, MAX_SECTIONS, MAX_TABS, MENU_ICONS, SECTION_ID, SECTION_NAME, TARGETS,
-  addItem, addSection, cleanName, groupLabel, groupOf, itemOf, menuIssues, moveGroup, moveItem, moveTo, nameIssue, newId, placeItem,
+  GROUP_TITLE, addItem, addSection, cleanName, groupLabel, groupOf, itemOf, menuIssues, moveGroup, moveItem, moveTo, nameIssue, newId, placeItem,
   pushHistory, removeItem, removeSection, renameGroup, renameItem, setHeading, setHidden, setNewUntil, setTab, startHistory, targetIssue,
   undoHistory, updateItem,
 } from '../../lib/meMenu';
@@ -311,7 +311,7 @@ export default function MenuEditor({ initial, resetTo, nav, phone = false, busy 
             <div className="row between g8 mm-group-h">
               <strong className="small">
                 {gName(g)}
-                {admin && menu.groupNames?.[g] && <span className="xs muted mm-was" data-testid={`mg-was-${domId(g)}`}> (was {g})</span>}
+                {admin && menu.groupNames?.[g] && <span className="xs muted mm-was" data-testid={`mg-was-${domId(g)}`}> (was {GROUP_TITLE[g] || g})</span>}
                 {admin && SECTION_ID.test(g) && <span className="xs muted mm-was"> (new section)</span>}
                 {list.length === 0 && <span className="xs muted mm-empty-tag"> (empty, hidden in the menu)</span>}
                 {admin && gOff && <span className="xs muted mm-empty-tag" data-testid={`mg-off-tag-${domId(g)}`}> (Off)</span>}

@@ -86,7 +86,7 @@ describe('the /me menu with Admin’s names, sections and items', () => {
     expect(a.textContent).toContain('(opens another website)');
     // an nm7 shortcut stays a normal in-app link
     const mock = [...host.querySelectorAll('a')].find((l) => l.textContent.includes('Mock tests'));
-    expect(mock.getAttribute('href')).toBe('/me/practice/mock');
+    expect(mock.getAttribute('href')).toBe('/me/prep#mock-tests'); // PR D1: its old address is stored as the new one
     expect(mock.getAttribute('target')).toBeNull();
   });
 
@@ -119,46 +119,47 @@ describe('the /me menu with Admin’s names, sections and items', () => {
     await mount('/me/resumes', { groups: [['Learning', ['learn', 'practice', 'skills']]], hidden: ['playground'], tabs: ['home', 'jobs'] });
     const learning = host.querySelector('[role="group"][aria-label="Learning"]');
     const labels = [...learning.querySelectorAll('a')].map((a) => a.textContent);
-    expect(labels.slice(0, 7)).toEqual(['Courses', 'Learning paths', 'Practice zone', 'Contests', 'Prompt challenges', 'Company prep', 'Skill checks']); // Courses is new: first in its group; Company prep, Contests and Prompt challenges are new: after Practice, as in nm7's order
+    expect(labels).toEqual(['Courses', 'Learning paths', 'Practice zone', 'Company prep']); // PR D1: a menu saved before takes the new layout and keeps its hiding; Skill checks is on My progress now
+    expect(host.querySelector('[role="group"][aria-label="Learning"]').textContent).not.toContain('Contests'); // a Practice card now
     expect(labels).not.toContain('Code playground'); // still hidden by them
     expect(side().textContent).toContain('Mock tests'); // Admin's new item, in its own section
-    expect([...host.querySelectorAll('.me-tabs [data-tab]')].map((t) => t.textContent)).toEqual(['Home', 'Jobs']);
+    expect([...host.querySelectorAll('.me-tabs [data-tab]')].map((t) => t.textContent)).toEqual(['Home', 'Applications']); // PR D1: My applications; Jobs is the job search
   });
 });
 
-describe('PR J: Manual apply and Jobs automation in the /me menu', () => {
+describe('PR D1: Jobs and Jobs automation in the /me menu', () => {
   const linkFor = (label) => [...side().querySelectorAll('a')].find((a) => a.textContent === label);
-  it('shows both sections with Admin’s rename, and lights Auto Apply results (not My applications) on ?by=auto', async () => {
+  it('shows both sections with Admin’s rename; one item per page, so My applications is lit on any filter', async () => {
     await mount('/me/jobs?by=auto');
-    expect(host.querySelector('[role="group"][aria-label="Work"]')).not.toBeNull(); // Manual apply, renamed by Admin
+    expect(host.querySelector('[role="group"][aria-label="Work"]')).not.toBeNull(); // the Jobs section, renamed by Admin
     const auto = host.querySelector('[role="group"][aria-label="Jobs automation"]');
-    expect([...auto.querySelectorAll('a')].map((a) => a.textContent)).toEqual(['Auto Apply', 'Auto Apply results', 'Integrations', 'Job alerts']);
-    expect(linkFor('Auto Apply results').getAttribute('aria-current')).toBe('page');
-    expect(linkFor('Auto Apply results').className).toContain('active');
-    expect(linkFor('My applications').getAttribute('aria-current')).toBeNull();
+    expect([...auto.querySelectorAll('a')].map((a) => a.textContent)).toEqual(['Auto Apply', 'Integrations', 'Job alerts']);
+    expect(linkFor('My applications').getAttribute('aria-current')).toBe('page');
+    expect(linkFor('My applications').className).toContain('active');
     expect(linkFor('Job alerts').getAttribute('href')).toBe('/me/settings#job-alerts');
-    expect(linkFor('Saved jobs').getAttribute('href')).toBe('/me/find-jobs?saved=1');
-    expect(linkFor('Jobs for you').getAttribute('href')).toBe('/me/find-jobs?sort=match');
+    expect(linkFor('Jobs').getAttribute('href')).toBe('/me/find-jobs');
+    expect(linkFor('Saved jobs')).toBeUndefined(); // a tab of Jobs now
+    expect(linkFor('Jobs for you')).toBeUndefined();
+    expect(linkFor('Auto Apply results')).toBeUndefined(); // a filter of My applications now
   });
   it('lights My applications on /me/jobs', async () => {
     await mount('/me/jobs');
     expect(linkFor('My applications').getAttribute('aria-current')).toBe('page');
-    expect(linkFor('Auto Apply results').getAttribute('aria-current')).toBeNull();
   });
-  it('a menu saved before the split keeps its order and hiding', async () => {
+  it('a menu saved after the split keeps its order and hiding', async () => {
     await mount('/me/resumes', { groups: [['Jobs', ['hire', 'jobs', 'findjobs', 'integrations', 'auto']]], hidden: ['auto'], tabs: ['home', 'jobs'] });
     const manual = host.querySelector('[role="group"][aria-label="Work"]');
-    expect([...manual.querySelectorAll('a')].map((a) => a.textContent).slice(0, 3)).toEqual(['Ready to join', 'My applications', 'Find jobs']);
+    expect([...manual.querySelectorAll('a')].map((a) => a.textContent).slice(0, 3)).toEqual(['Ready to join', 'My applications', 'Jobs']);
     const auto = host.querySelector('[role="group"][aria-label="Jobs automation"]');
     const labels = [...auto.querySelectorAll('a')].map((a) => a.textContent);
-    expect(labels).toEqual(['Integrations', 'Job alerts']); // Auto Apply hidden by them, and its results with it
+    expect(labels).toEqual(['Integrations', 'Job alerts']); // Auto Apply hidden by them
     expect(host.querySelector('[data-testid="me-hidden"]')).toBeNull(); // PR MS: no Hidden list in the menu any more
-    expect(side().textContent).not.toContain('Auto Apply results');
   });
   it('the section art: Jobs automation has its own shape', () => {
-    expect(artFor('/me/jobs', '?by=auto')).toEqual(SECTION_ART['Jobs automation']);
+    expect(artFor('/me/jobs', '?by=auto')).toEqual(SECTION_ART['Manual apply']); // PR D1: a filter of My applications
     expect(artFor('/me/jobs', '')).toEqual(SECTION_ART['Manual apply']);
     expect(artFor('/me/integrations')).toEqual(SECTION_ART['Jobs automation']);
+    expect(artFor('/me/progress', '?tab=certificates')).toEqual(SECTION_ART.More);
     expect(artFor('/me/settings')).toEqual(SECTION_ART.More); // Job alerts (#job-alerts) doesn't take Settings' art
     expect(artFor('/me/jobs', '?by=all')).toEqual(SECTION_ART['Manual apply']);
     expect(SECTION_ART['Jobs automation'][0]).not.toBe(SECTION_ART['Manual apply'][0]);
