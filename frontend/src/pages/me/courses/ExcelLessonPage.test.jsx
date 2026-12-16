@@ -92,8 +92,8 @@ describe('the reference lesson: Absolute references', () => {
     await show('/me/courses/excel/excel-2-3', '[data-testid="cx-scene"]'); // the sheet drawing is a file of its own
     expect(host.querySelector('h1').textContent).toBe('Absolute references: lock a cell with $');
     expect([...q('cx-crumbs').querySelectorAll('li')].map((li) => li.textContent)).toEqual(['Courses', 'Excel for data analysts', 'Chapter 2', 'Lesson 3 of 5']);
-    expect(q('cx-part-try').textContent).toBe('2Try it1 live sheet');
-    expect(q('cx-part-practise').textContent).toBe('3Practise3 nm7 problems');
+    expect(q('cx-part-understand').textContent).toBe('2Understandstep through');
+    expect(q('cx-part-practise').textContent).toBe('5PractiseTry it and problems');
     expect(q('cx-course-done').textContent).toBe('0 of 49 lessons');
     expect([...q('cx-keypoints').querySelectorAll('li')].map((li) => li.textContent)).toEqual(lesson.keyPoints);
     expect(q('cx-scene').dataset.scene).toBe('excel');
@@ -145,11 +145,10 @@ describe('the reference lesson: Absolute references', () => {
     expect(cell('D4').dataset.mark).toBe('bad');
   });
 
-  it('Try it on the live sheet: the classic mistake gets its hint; $H$1 filled down is right and opens Practise', async () => {
+  it('Practise starts with Try it on the live sheet: the classic mistake gets its hint; $H$1 filled down is right', async () => {
     localStorage.setItem('nm7-lesson-steps-v1', JSON.stringify({ 'excel-2-3': { watched: true } }));
-    await show('/me/courses/excel/excel-2-3');
-    await click('cx-part-try');
-    await ready('[data-testid="xl-input"]');
+    await show('/me/courses/excel/excel-2-3', '[data-testid="xl-input"]'); // it opens on Practise, the first step not done
+    expect(q('ls-practise-sub').textContent).toBe('Try it: 1 live sheet. Practise: 3 nm7 problems.');
     expect(q('xl-input').value).toBe('=B2*C2*(1-H1)');
     await click('xl-check');
     expect(q('xl-result').textContent).toContain('Fill it to E6 first');
@@ -168,9 +167,7 @@ describe('the reference lesson: Absolute references', () => {
     await click('xl-check');
     expect(q('xl-result').dataset.ok).toBe('yes');
     expect(['E2', 'E3', 'E4', 'E5', 'E6'].map((a) => q('xl-livegrid').querySelector(`[data-cell="${a}"]`).textContent)).toEqual(['1,620', '1,215', '1,080', '2,700', '1,800']);
-    expect(q('cx-part-practise').disabled).toBe(false);
-    await click('cx-nav-next');
-    await ready('[data-testid="cx-solve-excel-e22"]');
+    await ready('[data-testid="cx-solve-excel-e22"]'); // the problems sit under Try it
     expect(q('cx-solve-excel-e22').getAttribute('href')).toBe('/me/practice/excel/excel-e22');
     expect(store.finishLesson).not.toHaveBeenCalled();
   });

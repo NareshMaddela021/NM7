@@ -1,6 +1,6 @@
 // Dashboard Home: a small "Today's set: N/5" chip that opens Daily practice. Nothing while loading, on an error or in
 // the preview build (the daily set lives on the server).
-import { Link } from 'react-router-dom';
+import { OffLink as Link } from '../menuContext'; // PR D1: a link to a page Admin switched Off is plain text
 import { IcCheck, IcTarget } from '../../../components/icons';
 import { DAILY_PATH, useDaily } from '../../../lib/daily';
 

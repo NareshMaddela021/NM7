@@ -1,7 +1,7 @@
 // Dashboard: "Resume health" — small things to fix, each with one button that opens the exact place, and a close (X) button to
 // dismiss it. The same alerts go out by email at most once every two weeks (switch off in Settings).
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { OffLink as Link } from './menuContext'; // PR D1: a link to a page Admin switched Off is plain text
 import { http, LIVE } from '../../services/http';
 import { IcX } from '../../components/icons';
 

@@ -42,11 +42,26 @@ describe('degree map', () => {
     expect(jobsFor('bba', 'hr').tech).toBe(false);
     DEGREES.forEach((d) => d.branches.forEach((b) => expect(jobsFor(d.id, b.id).core.length).toBe(b.core.length)));
   });
-  it('recommends 3 roles from the profile, the target role first', () => {
-    const r = recommend({ edu: [{ degree: 'B.Tech', field: 'ECE' }] }, 'AI Engineer');
-    expect(r.roles.map((x) => x.id)).toEqual(['ai-engineer', 'embedded-engineer', 'vlsi-engineer']);
+  it('recommends 3 roles from the degree when no role is wanted', () => {
+    const r = recommend({ edu: [{ degree: 'B.Tech', field: 'ECE' }] });
+    expect(r.roles.map((x) => x.id)).toEqual(['embedded-engineer', 'vlsi-engineer', 'telecom-engineer']);
     expect(r.degreeLabel).toBe('B.Tech ECE');
+    expect(r.roleLabel).toBe('');
     expect(recommend(null).roles).toEqual([]);
+  });
+  it('PR D1: suggestions match the role the person wants, not other roles of the degree', () => {
+    const r = recommend({ edu: [{ degree: 'B.Tech', field: 'ECE' }] }, 'AI Engineer');
+    expect(r.roles[0].id).toBe('ai-engineer');
+    expect(r.roles.map((x) => x.id)).not.toContain('embedded-engineer');
+    expect(r.roles.map((x) => x.id)).not.toContain('vlsi-engineer');
+    r.roles.forEach((x) => expect(searchRoles('AI Engineer')).toContain(x));
+    expect(r.roleLabel).toBe('AI Engineer');
+    // no target role set: the Job Profile headline's role counts
+    const h = recommend({ edu: [{ degree: 'B.Com', field: '' }], personal: { headline: 'Data Analyst · SQL, Excel' } });
+    expect(h.roles[0].id).toBe('data-analyst');
+    expect(h.roleLabel).toBe('Data Analyst');
+    // a role that matches nothing here: the degree's roles
+    expect(recommend({ edu: [{ degree: 'B.Tech', field: 'ECE' }] }, 'Zzzq Wxyv').roles[0].id).toBe('embedded-engineer');
   });
 });
 

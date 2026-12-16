@@ -21,12 +21,12 @@ const serverProfile = async (page) => (await api(page, '/api/me/job-profile')).d
 
 test('fill the Job Profile; it autosaves and survives a reload and another sign-in; phone and keyboard work', async ({ page, browser }) => {
   const mail = await signIn(page);
-  // the sidebar has it in the "Resume tools" group, between Templates and ATS & job match (round P groups)
+  // PR D1: the sidebar has it as Profile in Overview, between Home and Messages
   const nav = page.getByRole('navigation', { name: 'My dashboard', exact: true });
-  await expect(nav.getByRole('group', { name: 'Resume tools' }).getByRole('link', { name: /Job Profile/ })).toBeVisible();
-  const around = async () => { const n = await nav.getByRole('link').allInnerTexts(); const at = n.findIndex((x) => x.includes('Job Profile')); return at > 0 ? [n[at - 1], n[at + 1]].map((x) => x.replace(/^\W+/, '').trim()) : null; };
-  await expect.poll(around).toEqual(['Templates', 'ATS & job match']); // Templates sits between My resumes and Job Profile
-  await nav.getByRole('link', { name: /Job Profile/ }).click();
+  await expect(nav.getByRole('group', { name: 'Overview' }).getByRole('link', { name: /^\W*Profile$/ })).toBeVisible();
+  const around = async () => { const n = (await nav.getByRole('link').allInnerTexts()).map((x) => x.replace(/^\W+/, '').trim()); const at = n.indexOf('Profile'); return at > 0 ? [n[at - 1], n[at + 1]] : null; };
+  await expect.poll(around).toEqual(['Home', 'Messages']);
+  await nav.getByRole('link', { name: /^\W*Profile$/ }).click();
   await expect(page).toHaveURL(/\/me\/profile$/);
   await expect(page.getByRole('heading', { name: 'Job Profile', level: 1 })).toBeVisible();
   await expect(page.getByText(/Profile complete: \d+%/)).toBeVisible();

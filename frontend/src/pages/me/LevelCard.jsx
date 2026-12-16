@@ -3,7 +3,7 @@
 // missing step links to the page where it is done. "Still looking? Tap to confirm" (POST /api/me/hire/confirm) puts the
 // ready-now mark back for another week. Nothing shows until the level has loaded, or if it can't load.
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { OffLink as Link } from './menuContext'; // PR D1: a link to a page Admin switched Off is plain text
 import { http } from '../../services/http';
 import { vettingOn } from '../../lib/vettingAccess';
 import LevelBadge from '../../components/LevelBadge';

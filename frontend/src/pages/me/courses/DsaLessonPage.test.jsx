@@ -89,10 +89,9 @@ describe('a DSA lesson on the lesson page', () => {
     await show('/me/courses/dsa/dsa-1-1');
     expect(host.querySelector('h1').textContent).toBe('What an algorithm is');
     expect([...q('cx-crumbs').querySelectorAll('li')].map((li) => li.textContent)).toEqual(['Courses', 'DSA, visually', 'Chapter 1', 'Lesson 1 of 5']);
-    expect(q('cx-part-watch').textContent).toBe('1Step throughat your own pace');
-    expect(q('cx-part-try').textContent).toBe('2Try it1 small function');
-    expect(q('cx-part-practise').textContent).toBe('3Practise3 nm7 problems');
-    expect(q('cx-part-video')).toBeNull();
+    expect(q('cx-part-understand').textContent).toBe('2Understandstep through');
+    expect(q('cx-part-practise').textContent).toBe('5PractiseTry it and problems');
+    expect(q('cx-part-watch').textContent).toBe('1WatchNo video');
     expect(q('cx-course-done').textContent).toBe('1 of 83 lessons');
     expect([...q('cx-keypoints').querySelectorAll('li')].map((li) => li.textContent)).toEqual(lesson.keyPoints);
     expect(q('cx-scene').dataset.scene).toBe('dsa');
@@ -127,14 +126,12 @@ describe('a DSA lesson on the lesson page', () => {
     expect(q('dx-where')).toBeNull();
   });
 
-  it('Try it right opens Practise: 3 Coding practice problems; one solved completes the lesson', async () => {
+  it('Practise: Try it, then 3 Coding practice problems; one solved completes the lesson', async () => {
     marks('dsa-1-1', { watched: true });
-    await show('/me/courses/dsa/dsa-1-1');
-    await click('cx-nav-next');
+    await show('/me/courses/dsa/dsa-1-1', '[data-testid="codetry-mock"]'); // it opens on Practise, the first step not done
     expect(q('codetry-mock').textContent).toContain('find_first');
-    expect(q('cx-nav-next').disabled).toBe(true);
+    expect(q('ls-practise-sub').textContent).toBe('Try it: 1 small function. Practise: 3 nm7 problems.');
     await click('codetry-right');
-    await click('cx-nav-next');
     await ready('[data-testid^="cx-solve-"]');
     expect(lesson.practice.map((id) => q(`cx-solve-${id}`).getAttribute('href'))).toEqual(lesson.practice.map((id) => `/me/practice/coding/${id}`));
     expect(q(`cx-problem-${lesson.practice[0]}`).textContent).toContain('Find the first position');
