@@ -37,7 +37,9 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from app.core.schemas import CamelModel
 from app.core.time import IST, now
 
-# frontend/src/pages/me/MeLayout.jsx ME_NAV keys and meGroups names (keep in step when the menu gains an item)
+# frontend/src/pages/me/MeLayout.jsx ME_NAV keys and meGroups names (keep in step when the menu gains an item). PR D1:
+# some keys are no longer menu items (tabs or cards of another page now, MeLayout.jsx OFF_MENU); they stay valid here,
+# so a menu saved before D1 (and Admin's Off for them) is still accepted and read as the new layout in the browser.
 KEYS = frozenset(
     {
         "home", "orders", "messages", "resumes", "templates", "profile", "roles", "courses", "learn", "practice",
@@ -59,25 +61,23 @@ DEFAULT_GROUPS: dict[str, dict[str, str]] = {
     role: {k: g for g, keys in groups for k in keys}
     for role, groups in {
         "seeker": [
-            ("Overview", ("home", "orders", "messages")),
-            ("Manual apply", ("findjobs", "matches", "savedjobs", "jobs", "hire")),
-            ("Jobs automation", ("auto", "autoresults", "integrations", "alerts")),
-            ("Resume tools", ("resumes", "templates", "profile", "ats")),
-            ("Learning", ("courses", "skills", "practice", "contests", "promptchallenges", "prep", "playground",
-                          "learn", "programs")),
+            ("Overview", ("home", "profile", "messages")),
+            ("Manual apply", ("findjobs", "jobs", "hire")),
+            ("Jobs automation", ("auto", "integrations", "alerts")),
+            ("Resume tools", ("templates", "resumes", "ats", "covers", "share")),
+            ("Learning", ("courses", "learn", "practice", "prep", "playground")),
         ],
         "student": [
-            ("Overview", ("home", "orders", "messages")),
-            ("Learning", ("courses", "learn", "programs", "skills", "practice", "contests", "promptchallenges", "prep",
-                          "playground")),
-            ("Resume tools", ("resumes", "templates", "profile", "ats")),
-            ("Manual apply", ("findjobs", "matches", "savedjobs", "jobs", "hire")),
-            ("Jobs automation", ("auto", "autoresults", "integrations", "alerts")),
+            ("Overview", ("home", "profile", "messages")),
+            ("Manual apply", ("findjobs", "jobs", "hire")),
+            ("Jobs automation", ("auto", "integrations", "alerts")),
+            ("Resume tools", ("templates", "resumes", "ats", "covers", "share")),
+            ("Learning", ("courses", "learn", "practice", "prep", "playground")),
         ],
     }.items()
 }  # every other item (More) is in More
 # fmt: on
-AUTOMATION = frozenset({"auto", "autoresults", "integrations", "alerts"})  # the Jobs automation items
+AUTOMATION = frozenset({"auto", "integrations", "alerts"})  # the Jobs automation items
 MAX_KEYS = 60  # per list (33 items today)
 MAX_GROUPS = 10
 MAX_TABS = 4  # Home + 3
@@ -107,17 +107,19 @@ TARGETS = frozenset(
         "/me/learn",
         "/me/learn/data-analyst", "/me/learn/full-stack-developer", "/me/learn/software-tester",
         "/me/learn/ai-engineer", "/me/learn/cloud-engineer", "/me/learn/accountant", "/me/practice",
-        "/me/practice/mock", "/me/practice/daily", "/me/practice/aptitude/essay", "/me/practice/aptitude",
+        "/me/prep#mock-tests", "/me/practice/daily", "/me/practice/aptitude/essay", "/me/practice/aptitude",
         "/me/practice/tests", "/me/practice/coding", "/me/practice/basics", "/me/practice/sql",
         "/me/practice/leaderboard",
-        "/me/practice/contests", "/me/practice/prompt-challenges", "/me/prep",
+        "/me/practice/contests", "/me/practice/prompts", "/me/practice/prompts?tab=challenges", "/me/prep",
         "/me/playground", "/me/offer-check",
-        "/me/feedback", "/me/programs", "/me/guidance", "/me/progress", "/me/ats", "/me/covers", "/me/certificates",
+        "/me/feedback", "/me/programs", "/me/guidance", "/me/progress", "/me/ats", "/me/covers",
+        "/me/progress?tab=certificates", "/me/interviews",
         "/me/find-jobs", "/me/find-jobs?experience=fresher", "/me/find-jobs?jobType=internship",
         "/me/find-jobs?workType=remote", "/me/find-jobs?experience=fresher&workType=remote",
-        "/me/find-jobs?sort=match", "/me/find-jobs?saved=1", "/me/jobs", "/me/jobs?by=auto",
+        "/me/find-jobs?sort=match", "/me/find-jobs?saved=1", "/me/jobs", "/me/jobs?by=me", "/me/jobs?by=auto",
         "/me/auto-apply/v2", "/me/integrations", "/me/settings#job-alerts", "/me/hire",
-        "/me/skill-checks", "/me/share", "/me/groups", "/me/launch", "/me/payments", "/me/upgrade", "/me/settings",
+        "/me/skill-checks", "/me/share", "/me/groups", "/me/launch", "/me/orders?tab=payments",
+        "/me/orders?tab=upgrade", "/me/settings",
         "/me/help",
     }
 )  # fmt: skip
@@ -131,6 +133,12 @@ LEGACY_TARGETS: dict[str, str] = {
     "/jobs?experience=fresher&workType=remote": "/me/find-jobs?experience=fresher&workType=remote",
     "/jobs?sort=match": "/me/find-jobs?sort=match",
     "/jobs?saved=1": "/me/find-jobs?saved=1",
+    # PR D1: pages that became a tab of another page (frontend/src/lib/movedPages.js)
+    "/me/certificates": "/me/progress?tab=certificates",
+    "/me/payments": "/me/orders?tab=payments",
+    "/me/upgrade": "/me/orders?tab=upgrade",
+    "/me/practice/mock": "/me/prep#mock-tests",
+    "/me/practice/prompt-challenges": "/me/practice/prompts?tab=challenges",
 }
 # an outside link: https only, a plain host name (no user name or port), no spaces, quotes or < >
 HTTPS_LINK = re.compile(r"^https://[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+(?:[/?#][^\s\\<>\"'`]*)?$")

@@ -2,10 +2,11 @@
 // with follow-up reminders and simple stats. Applications sent on Nm7 move when the company moves them; the rest you move.
 // Opened: the company's site was opened from Nm7; the card asks "Did you apply?" until the person says so. The card's
 // label follows its status (label() below): a card moved back to Saved never says "Applied (outside Nm7)".
-// PR J: "Who applied" (?by=): Me (the default: My applications in the Manual apply section), Auto Apply (Auto Apply
-// results in the Jobs automation section: also today's numbers, what needs you and what didn't go out, from the Auto
-// Apply summary and items), or All. Each choice shows its count, so nothing is out of sight without a number.
-import { useState } from 'react';
+// PR J: "Who applied" (?by=). PR D1: My applications is one page with the filter All (the default), Applied by me
+// (?by=me) and Auto Apply (?by=auto: also today's numbers, what needs you and what didn't go out, from the Auto Apply
+// summary and items; the old Auto Apply results menu item). Each choice shows its count, so nothing is out of sight
+// without a number. The Auto Apply choice is left out while Admin has it Off. Campus hiring drives (was on Home).
+import { Suspense, lazy, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useLang } from '../../lib/i18n';
 import { Dialog, useToast } from '../../components/ui';
@@ -14,7 +15,10 @@ import { http } from '../../services/http';
 import { BarChart } from '../admin/AdminUI';
 import { Chip, Empty, MeCard, Pipeline, Stat } from './kit';
 import '../../styles/me-jobs.css';
-import { MeHead } from './MeLayout';
+import { MeHead, usePageOff } from './MeLayout';
+import { LIVE } from '../../lib/auth';
+
+const HiringDrivesCard = lazy(() => import('./HiringDrivesCard')); // PR D1: campus hiring drives to opt in to (was on Home)
 import { fmtShort, fmtDay } from './shared';
 import { webLink } from '../../lib/links';
 import { IcArrowLeft, IcArrowRight, IcBriefcase, IcCalendar, IcClip, IcClock, IcExternal } from '../../components/icons';
@@ -37,9 +41,9 @@ export function label(a, t) {
   if (a.channel === 'platform' && PLATFORM[a.platform]) return `Applied on ${PLATFORM[a.platform]}`;
   return a.sentEmail ? t('aa.items.sentByEmail') : CHANNEL[a.channel] || '';
 }
-/** Who applied (?by=): 'me' (the default), 'auto' or 'all'. */
-export const WHO = ['me', 'auto', 'all'];
-export const whoOf = (by) => (WHO.includes(by) ? by : 'me');
+/** Who applied (?by=): 'all' (the default), 'me' or 'auto'. */
+export const WHO = ['all', 'me', 'auto'];
+export const whoOf = (by) => (WHO.includes(by) ? by : 'all');
 /** The applications the filter shows: Auto Apply's carry origin "auto"; everything else the person sent or saved. */
 export const byWho = (apps, who) => (who === 'all' ? apps : apps.filter((a) => (a.origin === 'auto') === (who === 'auto')));
 
@@ -94,8 +98,11 @@ export default function MeJobs() {
   const [edit, setEdit] = useState(null);
   const [filter, setFilter] = useState(null);
   const [sp, setSp] = useSearchParams();
-  const who = whoOf(sp.get('by'));
-  const setWho = (w) => { const n = new URLSearchParams(sp); if (w === 'me') n.delete('by'); else n.set('by', w); setSp(n, { replace: true }); };
+  const off = usePageOff();
+  const whoList = WHO.filter((w) => w !== 'auto' || !off('autoresults'));
+  const asked = whoOf(sp.get('by'));
+  const who = whoList.includes(asked) ? asked : 'all';
+  const setWho = (w) => { const n = new URLSearchParams(sp); if (w === 'all') n.delete('by'); else n.set('by', w); setSp(n, { replace: true }); };
   const apps = byWho(me.apps, who);
   const stages = (a) => APP_STAGES.filter(([k]) => !LATER.includes(k) || a.status === k);
   const moveTo = (a, n) => setMe((s) => ({ apps: s.apps.map((x) => (x.id === a.id ? moved(x, n) : x)) }));
@@ -117,15 +124,16 @@ export default function MeJobs() {
 
   return (
     <>
-      <MeHead title={who === 'auto' ? t('aa.results.title') : 'My applications'} sub={who === 'auto' ? t('aa.results.sub') : 'Track every job you apply to and which resume you sent. Job matches you save land here with their score.'} right={<span className="row g8"><Link to="/me/auto-apply/v2" className="btn btn-outline" data-testid="jobs-auto-apply">{t('aa.link')}</Link>{who !== 'auto' && <button type="button" className="btn btn-signal" onClick={() => setEdit({})}>Add application</button>}</span>} />
+      <MeHead title={who === 'auto' ? t('aa.results.title') : 'My applications'} sub={who === 'auto' ? t('aa.results.sub') : 'Track every job you apply to and which resume you sent. Job matches you save land here with their score.'} right={<span className="row g8">{!off('auto') && <Link to="/me/auto-apply/v2" className="btn btn-outline" data-testid="jobs-auto-apply">{t('aa.link')}</Link>}{who !== 'auto' && <button type="button" className="btn btn-signal" onClick={() => setEdit({})}>Add application</button>}</span>} />
       <div className="row g8 mjobs-who" role="group" aria-label={t('jobs.by.label')} data-testid="jobs-who">
         <span className="xs muted">{t('jobs.by.label')}</span>
-        {WHO.map((w) => (
+        {whoList.map((w) => (
           <button key={w} type="button" className={`btn btn-sm ${who === w ? 'btn-ink' : 'btn-outline'}`} aria-pressed={who === w} onClick={() => { setFilter(null); setWho(w); }} data-testid={`jobs-who-${w}`}>
             {t(`jobs.by.${w}`, { n: byWho(me.apps, w).length + (w === 'auto' ? 0 : onBoard(me.apps, boardSaved).length) })}
           </button>
         ))}
       </div>
+      {LIVE && <Suspense fallback={null}><HiringDrivesCard /></Suspense>}
       {who === 'auto' && (
         <div className="maa-cols" data-testid="aa-results">
           <div className="maa-col"><AutoItems t={t} toast={toast} results /></div>

@@ -1,4 +1,4 @@
-// Profile -> Certificates: the certificate wallet. Upload a PDF / JPG / PNG (up to 10, 2 MB each after images are
+// My progress -> Certificates (PR D1: a tab of My progress, /me/progress?tab=certificates): the certificate wallet. Upload a PDF / JPG / PNG (up to 10, 2 MB each after images are
 // compressed here), with title, issuer, date and an optional credential link. One tap adds it to the resume's
 // Certifications. "Share certificates" (off by default) lets the college staff and invited recruiters who already
 // see the shared resume also open the certificates ticked here. Only the owner sees the files otherwise.
@@ -15,7 +15,7 @@ import { IcAlert, IcCap, IcSwap, IcX } from '../../components/icons';
 
 const blank = { title: '', issuer: '', date: '', link: '' };
 
-export default function MeCertificates() {
+export default function MeCertificates({ head = true }) {
   const toast = useToast();
   const me = useMe();
   const [st, setSt] = useState(null);
@@ -58,7 +58,7 @@ export default function MeCertificates() {
   const full = st && st.items.length >= MAX_FILES;
   return (
     <div className="mstack">
-      <MeHead title="Certificates" sub="Keep your course and internship certificates in one place. Add any of them to your resume in one tap." />
+      {head && <MeHead title="Certificates" sub="Keep your course and internship certificates in one place. Add any of them to your resume in one tap." />}
       <Nm7Id compact />
       <div className="mcard mcard-warn mcard-tight ct-note" role="note" data-testid="cert-id-warning"><span aria-hidden="true" className="ct-note-ic"><IcAlert /></span><span><strong>{ID_WARNING}</strong> Certificates only — your files stay private unless you share them.</span></div>
       {err && <p role="alert" className="error">{err}</p>}

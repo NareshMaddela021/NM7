@@ -1,5 +1,5 @@
 // My drive prep sprints (Plan C, C4): a plan my college gave me before a company's campus drive. On Home (the plans
-// area of the My readiness card, from GET /api/me/readiness `plans`) and in Daily practice (GET /api/me/sprints):
+// area of the Placement readiness card, from GET /api/me/readiness `plans`) and in Daily practice (GET /api/me/sprints):
 // today's task with a link to its Nm7 practice page, how much of the plan is done, past tasks to catch up on and the
 // next milestone; the whole plan folds open. Shown only while I share with that college; nothing in the preview build.
 import { useEffect, useState } from 'react';

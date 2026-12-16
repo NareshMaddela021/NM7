@@ -106,7 +106,8 @@ def test_allow_list_is_the_same_as_the_frontend():
     src = (FRONT / "lib" / "meMenu.js").read_text(encoding="utf-8")
     block = src[src.index("export const TARGETS = [") : src.index("];", src.index("export const TARGETS = ["))]
     assert set(re.findall(r"to: '([^']+)'", block)) == set(TARGETS)
-    for deep in ("/me/practice/mock", "/me/practice/daily", "/me/practice/aptitude/essay", "/me/practice/aptitude"):
+    deeps = ("/me/prep#mock-tests", "/me/practice/prompts?tab=challenges", "/me/interviews", "/me/practice/daily")
+    for deep in (*deeps, "/me/practice/aptitude/essay", "/me/practice/aptitude"):
         assert deep in TARGETS
     assert any(t.startswith("/me/learn/") for t in TARGETS)
     assert "/me/find-jobs?experience=fresher" in TARGETS
@@ -219,7 +220,10 @@ def test_menu_saved_before_the_split_stays_valid():
     for role, sections in DEFAULT_GROUPS.items():
         assert set(sections.values()) <= GROUPS, role
         assert {k for k, g in sections.items() if g == "Jobs automation"} == AUTOMATION
-        assert {"matches", "savedjobs", "autoresults", "alerts"} <= set(sections) <= KEYS
+        assert {"findjobs", "jobs", "hire", "alerts"} <= set(sections) <= KEYS
+        # PR D1: former items are no longer in a default section, but they stay valid keys (old menus still save)
+        assert not {"matches", "savedjobs", "autoresults", "contests", "promptchallenges"} & set(sections)
+        assert {"matches", "savedjobs", "autoresults", "contests", "promptchallenges"} <= KEYS
 
 
 # ---------- PR MS: section switches, "Starts open / Starts closed" and the person's open sections ----------
@@ -280,3 +284,10 @@ def test_open_sections_pref_rules():
     ):
         with pytest.raises(ValidationError):
             MenuOpenIn.model_validate(bad)
+
+
+def test_d1_old_shortcuts_to_moved_pages_are_kept_and_moved():
+    # PR D1: a shortcut saved with a page that became a tab still counts, and is stored as the tab
+    assert target_issue("/me/certificates", False) == ""
+    assert ok(items=[{**ITEM, "to": "/me/payments"}]).items[0].to == "/me/orders?tab=payments"
+    assert ok(items=[{**ITEM, "to": "/me/practice/mock"}]).items[0].to == "/me/prep#mock-tests"

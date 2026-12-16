@@ -196,15 +196,29 @@ export function profileEducation(profile) {
   return edu[0] || null;
 }
 
-/** 3 roles from the Job Profile: the target role first, then the degree's core and switch roles. */
+/** The role the person wants: the target role they set, else their Job Profile headline's role ("Data Analyst ·
+ * SQL, Excel" -> "Data Analyst"). */
+export function wantedRole(profile, targetRole = '') {
+  const t = String(targetRole || '').trim();
+  if (t) return t;
+  const head = String(profile?.personal?.headline || '').split(/[·|]/)[0].trim();
+  return head;
+}
+
+/** Up to 3 roles to suggest. PR D1: suggestions match the person's role: with a role they want (wantedRole) that
+ * matches roles here, only those roles (best match first); without one, or when nothing matches it, the Job Profile
+ * degree's core and switch roles. { roles, roleLabel (the role it is based on), degreeLabel, degree, branch }. */
 export function recommend(profile, targetRole = '') {
   const e = profileEducation(profile);
   const { degree, branch } = e ? degreeFrom(e.degree, e.field) : { degree: null, branch: null };
   const jobs = degree && branch ? jobsFor(degree, branch) : null;
-  const target = targetRole ? searchRoles(targetRole).slice(0, 1) : [];
+  const want = wantedRole(profile, targetRole);
+  const matched = want ? searchRoles(want).slice(0, 3) : [];
+  const degreeLabel = e ? [e.degree, e.field].filter(Boolean).join(' ') : '';
+  if (matched.length) return { roles: matched, roleLabel: want, degreeLabel: '', degree, branch };
   const out = [];
-  [...target, ...(jobs ? [...jobs.core, ...jobs.switch] : [])].forEach((r) => { if (r && !out.includes(r)) out.push(r); });
-  return { roles: out.slice(0, 3), degreeLabel: e ? [e.degree, e.field].filter(Boolean).join(' ') : '', degree, branch };
+  (jobs ? [...jobs.core, ...jobs.switch] : []).forEach((r) => { if (r && !out.includes(r)) out.push(r); });
+  return { roles: out.slice(0, 3), roleLabel: '', degreeLabel, degree, branch };
 }
 
 /* ---------- roadmap progress ---------- */

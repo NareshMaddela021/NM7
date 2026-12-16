@@ -58,7 +58,7 @@ describe('Admin > Setup > Dashboard menu', () => {
     expect($('dm-undo')).toBeNull(); // nothing saved yet
   });
 
-  it('PR J: “Move to section” moves an nm7 item between Manual apply and Jobs automation, and the preview follows', async () => {
+  it('PR J: “Move to section” moves an nm7 item between Jobs (Manual apply) and Jobs automation, and the preview follows', async () => {
     act(() => root.render(createElement(DashboardMenuEditor, { data: DATA })));
     expect($('mm-to-hire').textContent).toBe('Move to section');
     await click($('mm-to-hire'));
@@ -66,7 +66,7 @@ describe('Admin > Setup > Dashboard menu', () => {
     const groups = [...$('dm-preview-computer').querySelectorAll('.dm-group')].map((g) => g.textContent);
     const auto = groups.find((g) => g.startsWith('Jobs automation'));
     expect(auto.endsWith('Ready to join')).toBe(true);
-    expect(groups.find((g) => g.startsWith('Manual apply'))).not.toContain('Ready to join');
+    expect(groups.find((g) => g.startsWith('Jobs') && !g.startsWith('Jobs automation'))).not.toContain('Ready to join'); // PR D1: Manual apply is shown as Jobs
     await click($('menu-done'));
     await code();
     const put = calls.find(([, o]) => o?.method === 'PUT');
