@@ -2,92 +2,100 @@
   "lesson": "sql-9-1",
   "cheatSheet": {
     "keyPoints": [
-      "With no index, a filter reads every row: the plan says SCAN.",
-      "An index is a sorted copy of a column with pointers to its rows.",
-      "With an index the plan says SEARCH ... USING INDEX: it jumps to the matches.",
-      "An index changes no rows, only how fast they are found.",
-      "A function around the column, or LIKE with a leading %, cannot use the index."
+      "EXPLAIN QUERY PLAN before a query shows how SQLite would run it, without running it.",
+      "SCAN table: every row is read. SEARCH table USING INDEX: SQLite jumps to the matching rows.",
+      "An index is a sorted copy of one or more columns, with a pointer to each row.",
+      "CREATE INDEX name ON table (column) makes one. The answer of a query never changes, only how fast it comes.",
+      "A function on the column (UPPER(city)) or a calculation hides the index; compare the bare column."
     ],
     "syntax": [
       {
-        "code": "CREATE INDEX idx_users_city ON users (city);",
-        "note": "Build the index."
+        "code": "EXPLAIN QUERY PLAN\nSELECT name FROM customers\nWHERE city = 'Hyderabad';",
+        "note": "SCAN customers: no index yet."
       },
       {
-        "code": "EXPLAIN QUERY PLAN\nSELECT * FROM users WHERE city = 'Goa';",
-        "note": "See how SQLite will run it."
+        "code": "CREATE INDEX idx_customers_city ON customers (city);",
+        "note": "An index on city."
       },
       {
-        "code": "DROP INDEX idx_users_city;",
-        "note": "Remove it."
+        "code": "EXPLAIN QUERY PLAN\nSELECT name FROM customers\nWHERE city = 'Hyderabad';",
+        "note": "Now: SEARCH customers USING INDEX idx_customers_city (city=?)."
+      },
+      {
+        "code": "CREATE INDEX idx_customers_upper_city ON customers (UPPER(city));",
+        "note": "An index on an expression, for WHERE UPPER(city) = ..."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Wrapping the column: WHERE UPPER(city) = 'GOA'.",
-        "fix": "The index holds city, not UPPER(city). Compare the column as it is stored."
+        "mistake": "WHERE UPPER(city) = 'HYDERABAD' with an index on city.",
+        "fix": "The index is on city, not UPPER(city). Compare city = 'Hyderabad'."
       },
       {
-        "mistake": "Using LIKE '%oa' and expecting the index to help.",
-        "fix": "A leading % means any start, so the sorted order cannot help."
+        "mistake": "WHERE strftime('%m', ordered_on) = '03' with an index on ordered_on.",
+        "fix": "Use a range: ordered_on >= '2025-03-01' AND ordered_on < '2025-04-01'."
+      },
+      {
+        "mistake": "Expecting an index to change the result.",
+        "fix": "An index changes only the speed, never the rows."
       }
     ]
   },
   "quiz": [
     {
-      "q": "With no index on city, how does WHERE city = 'Goa' find the rows?",
+      "q": "What does SCAN orders in a plan mean?",
       "options": [
-        "It reads every row and tests each one",
-        "It jumps straight to the Goa rows",
-        "It reads only the first row",
-        "It asks the app"
-      ],
-      "answer": 0,
-      "explain": "Without an index the database has no idea where the Goa rows are."
-    },
-    {
-      "q": "What does SCAN users in a query plan mean?",
-      "options": [
-        "Only the matching rows are read",
-        "The table is being copied",
-        "An index is used",
-        "Every row of users is read"
-      ],
-      "answer": 3,
-      "explain": "SCAN is a full read from the first row to the last."
-    },
-    {
-      "q": "What is an index?",
-      "options": [
-        "A copy of the whole table",
-        "A list of the table's columns and their types",
-        "A sorted copy of a column with pointers to the rows",
-        "A backup of the database"
-      ],
-      "answer": 2,
-      "explain": "Like the index at the back of a book: sorted words, each with a page number."
-    },
-    {
-      "q": "Does CREATE INDEX change the rows a query returns?",
-      "options": [
-        "Yes: it sorts the rows of the table itself",
-        "No: the same rows, only found faster",
-        "Yes: it removes repeats",
-        "Only for the first query"
+        "SQLite uses an index",
+        "Every row of orders is read",
+        "The query failed",
+        "orders is empty"
       ],
       "answer": 1,
-      "explain": "An index changes how rows are found, never which rows match."
+      "explain": "SCAN reads the table from start to end."
     },
     {
-      "q": "Which WHERE cannot use an index on city?",
+      "q": "Which statement makes an index on orders (customer_id)?",
       "options": [
-        "WHERE UPPER(city) = 'GOA'",
-        "WHERE city = 'Goa'",
-        "WHERE city IN ('Goa', 'Pune')",
-        "WHERE city = 'Goa' AND id > 2"
+        "CREATE INDEX idx_orders_customer ON orders (customer_id)",
+        "ALTER TABLE orders ADD INDEX customer_id",
+        "INDEX orders BY customer_id",
+        "CREATE TABLE idx ON orders"
       ],
       "answer": 0,
-      "explain": "The index is sorted by city, not by UPPER(city), so it cannot jump."
+      "explain": "CREATE INDEX name ON table (column)."
+    },
+    {
+      "q": "There is an index on city. Which WHERE can use it?",
+      "options": [
+        "UPPER(city) = 'PUNE'",
+        "city || '' = 'Pune'",
+        "city = 'Pune'",
+        "LOWER(city) = 'pune'"
+      ],
+      "answer": 2,
+      "explain": "Only the bare column matches what the index holds."
+    },
+    {
+      "q": "What does adding an index do to the rows a query returns?",
+      "options": [
+        "Sorts them",
+        "Removes repeats",
+        "Adds a column",
+        "Nothing: only the speed changes"
+      ],
+      "answer": 3,
+      "explain": "An index is a helper for finding rows; the answer stays the same."
+    },
+    {
+      "q": "What does EXPLAIN QUERY PLAN SELECT ... do?",
+      "options": [
+        "Runs the query twice",
+        "Shows the plan without running the query",
+        "Makes an index",
+        "Shows the rows and the time"
+      ],
+      "answer": 1,
+      "explain": "It only describes the steps SQLite would take."
     }
   ]
 }

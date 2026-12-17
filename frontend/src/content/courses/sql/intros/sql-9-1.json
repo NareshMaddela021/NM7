@@ -1,15 +1,15 @@
 {
   "lesson": "sql-9-1",
-  "name": "an index",
-  "definition": "An index is a sorted copy of a column that lets the database jump straight to the matching rows.",
-  "when": "When a table is big and you often search one column, like email or city.",
+  "name": "How an index works",
+  "definition": "An index is a sorted copy of a column with a pointer to each row. SQLite can jump to the rows it needs (SEARCH) instead of reading the whole table (SCAN).",
+  "when": "When a big table is often searched by the same column: customers by city, orders by customer, a login by email.",
   "picture": {
     "tables": [
       {
-        "name": "users",
+        "name": "customers",
         "columns": [
           [
-            "id",
+            "customer_id",
             "INTEGER"
           ],
           [
@@ -24,109 +24,44 @@
         "rows": [
           [
             1,
-            "Asha",
-            "Pune"
-          ],
-          [
-            2,
-            "Ravi",
-            "Goa"
-          ],
-          [
-            3,
-            "Meena",
-            "Delhi"
+            "Rohan Mehta",
+            "Mumbai"
           ],
           [
             4,
-            "Kiran",
-            "Goa"
-          ]
-        ]
-      },
-      {
-        "name": "city_index",
-        "columns": [
-          [
-            "city",
-            "TEXT"
+            "Fatima Shaikh",
+            "Hyderabad"
           ],
           [
-            "user_id",
-            "INTEGER"
-          ]
-        ],
-        "rows": [
-          [
-            "Delhi",
-            3
-          ],
-          [
-            "Goa",
-            2
-          ],
-          [
-            "Goa",
-            4
-          ],
-          [
-            "Pune",
-            1
+            6,
+            "Lavanya Reddy",
+            "Hyderabad"
           ]
         ]
       }
     ],
-    "sql": "SELECT name FROM users\nWHERE city = 'Goa'",
+    "sql": "CREATE INDEX idx_customers_city ON customers (city);\nEXPLAIN QUERY PLAN\nSELECT name FROM customers\nWHERE city = 'Hyderabad'",
     "result": {
       "columns": [
-        "name"
+        "id",
+        "parent",
+        "notused",
+        "detail"
       ],
       "rows": [
         [
-          "Ravi"
-        ],
-        [
-          "Kiran"
+          3,
+          0,
+          62,
+          "SEARCH customers USING INDEX idx_customers_city (city=?)"
         ]
       ]
     },
-    "marks": [
-      {
-        "table": "city_index",
-        "rows": [
-          1,
-          2
-        ],
-        "as": "match"
-      }
-    ],
-    "links": [
-      [
-        [
-          "city_index",
-          1
-        ],
-        [
-          "users",
-          1
-        ]
-      ],
-      [
-        [
-          "city_index",
-          2
-        ],
-        [
-          "users",
-          3
-        ]
-      ]
-    ],
-    "caption": "The sorted index finds both Goa rows without reading every user."
+    "caption": "With the index, the plan is a SEARCH, not a SCAN."
   },
-  "example": "Logging in finds your account among crores of users at once, because email has an index.",
+  "example": "The shop looks up customers by city all day. An index on city lets each lookup jump to the right rows.",
   "needs": [
     "sql-2-1"
   ],
-  "usedIn": "Login by email, search by phone, any slow page on a big table."
+  "usedIn": "Lookups by email or phone, orders of one customer, joins on a key column."
 }

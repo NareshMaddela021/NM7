@@ -1,6 +1,7 @@
 {
   "lesson": "sql-9-1",
   "db": "shop",
+  "finished": true,
   "questions": [
     {
       "id": "sql-9-1-q1",
@@ -15,39 +16,57 @@
       "prompt": "Show how SQLite would run this query, without running it: SELECT * FROM orders WHERE customer_id = 9. Use EXPLAIN QUERY PLAN.",
       "examples": [
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "2 | 0 | 216 | SCAN orders",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "orders": [
+              12
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: SCAN orders, because no index is on customer_id.",
+          "input": "orders\norder_id | customer_id | ordered_on | status | payment_method | shipping_fee\n12 | 9 | 2025-05-18 | Cancelled | Cash on Delivery | 60",
+          "output": "id | parent | notused | detail\n2 | 0 | 216 | SCAN orders"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "2 | 0 | 216 | SCAN orders",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "orders": [
+              1,
+              2
+            ]
+          },
+          "why": "Order 12 is not even here; SQLite still plans to read every row: SCAN orders.",
+          "input": "orders\norder_id | customer_id | ordered_on | status | payment_method | shipping_fee\n1 | 1 | 2025-01-05 | Delivered | UPI | 0\n2 | 2 | 2025-01-12 | Delivered | Card | 40",
+          "output": "id | parent | notused | detail\n2 | 0 | 216 | SCAN orders"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "2 | 0 | 216 | SCAN orders",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "orders": [
+              5,
+              9,
+              12
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: with no index, every order is read.",
+          "input": "orders\norder_id | customer_id | ordered_on | status | payment_method | shipping_fee\n5 | 4 | 2025-02-14 | Cancelled | UPI | 0\n9 | 7 | 2025-04-02 | Delivered | Cash on Delivery | 60\n12 | 9 | 2025-05-18 | Cancelled | Cash on Delivery | 60",
+          "output": "id | parent | notused | detail\n2 | 0 | 216 | SCAN orders"
         }
       ],
       "hints": [
-        "Put EXPLAIN QUERY PLAN in front of the SELECT.",
-        "Read the detail column."
+        "Put EXPLAIN QUERY PLAN in front of the query.",
+        "Look at the detail column."
       ],
       "tutorial": {
         "steps": [
           "Write EXPLAIN QUERY PLAN.",
-          "Then the exact SELECT."
+          "Then the SELECT as given."
         ],
-        "why": "The plan tells you how the database will find the rows before you run anything heavy.",
-        "answer": "EXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 9;"
+        "why": "customer_id has no index, so the only way is to read every order and test it: SCAN.",
+        "answer": "EXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 9;"
       },
-      "solution": "EXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 9;",
+      "solution": "EXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 9;",
       "orderMatters": false,
       "starter": "SELECT *\nFROM orders;",
       "mistake": {
-        "sql": "SELECT * FROM orders WHERE customer_id = 9;",
-        "why": "This runs the query and returns orders, not the plan."
+        "sql": "SELECT * FROM orders\nWHERE customer_id = 9",
+        "why": "This runs the query and returns rows, not the plan."
       }
     },
     {
@@ -55,7 +74,7 @@
       "display": "9.1.2",
       "kind": "practice",
       "title": "Add an index and look again",
-      "level": "Medium",
+      "level": "Easy",
       "db": "shop",
       "tables": [
         "orders"
@@ -63,47 +82,193 @@
       "prompt": "Create an index named idx_orders_customer on orders (customer_id). Then show the plan for SELECT * FROM orders WHERE customer_id = 9.",
       "examples": [
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "3 | 0 | 61 | SEARCH orders USING INDEX idx_orders_customer (customer_id=?)",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "orders": [
+              12
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: SEARCH orders USING INDEX idx_orders_customer.",
+          "input": "orders\norder_id | customer_id | ordered_on | status | payment_method | shipping_fee\n12 | 9 | 2025-05-18 | Cancelled | Cash on Delivery | 60",
+          "output": "id | parent | notused | detail\n3 | 0 | 61 | SEARCH orders USING INDEX idx_orders_customer (customer_id=?)"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "3 | 0 | 61 | SEARCH orders USING INDEX idx_orders_customer (customer_id=?)",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "orders": [
+              1,
+              3,
+              11
+            ]
+          },
+          "why": "Rohan Mehta's orders: the plan still searches the index for customer 9.",
+          "input": "orders\norder_id | customer_id | ordered_on | status | payment_method | shipping_fee\n1 | 1 | 2025-01-05 | Delivered | UPI | 0\n3 | 1 | 2025-01-20 | Delivered | UPI | 0\n11 | 1 | 2025-05-01 | Delivered | Card | 0",
+          "output": "id | parent | notused | detail\n3 | 0 | 61 | SEARCH orders USING INDEX idx_orders_customer (customer_id=?)"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "3 | 0 | 61 | SEARCH orders USING INDEX idx_orders_customer (customer_id=?)",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "orders": []
+          },
+          "why": "Even an empty table gets the same plan: the index is there, so SEARCH.",
+          "input": "orders\norder_id | customer_id | ordered_on | status | payment_method | shipping_fee\n(no rows)",
+          "output": "id | parent | notused | detail\n3 | 0 | 61 | SEARCH orders USING INDEX idx_orders_customer (customer_id=?)"
         }
       ],
       "hints": [
-        "CREATE INDEX name ON table (column);",
-        "Use the exact index name, since it appears in the plan."
+        "CREATE INDEX name ON table (column).",
+        "Then EXPLAIN QUERY PLAN the query."
       ],
       "tutorial": {
         "steps": [
-          "CREATE INDEX idx_orders_customer ON orders (customer_id);",
-          "EXPLAIN QUERY PLAN SELECT * FROM orders WHERE customer_id = 9;"
+          "CREATE INDEX idx_orders_customer ON orders (customer_id).",
+          "EXPLAIN QUERY PLAN SELECT * FROM orders WHERE customer_id = 9."
         ],
-        "why": "An index is a sorted copy of the column, so SQLite can jump straight to customer 9.",
-        "answer": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 9;"
+        "why": "The index is sorted by customer_id, so SQLite can jump straight to customer 9: SEARCH with (customer_id=?).",
+        "answer": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 9;"
       },
-      "solution": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 9;",
+      "solution": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 9;",
       "orderMatters": false,
       "starter": "SELECT *\nFROM orders;",
       "mistake": {
-        "sql": "CREATE INDEX idx_orders_customer ON orders (ordered_on);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 9;",
-        "why": "An index on ordered_on does not help a search on customer_id: it still scans."
+        "sql": "CREATE INDEX idx_orders_customer ON orders (order_id);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 9",
+        "why": "An index on order_id does not help a search by customer_id: still SCAN."
+      }
+    },
+    {
+      "id": "sql-9-1-q5",
+      "display": "9.1.3",
+      "kind": "practice",
+      "title": "Look up a customer by email",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "customers"
+      ],
+      "prompt": "Logins look up customers by email. Create an index named idx_customers_email on customers (email), then return the name and city of the customer with email 'imran.sheikh@mail.example'.",
+      "examples": [
+        {
+          "rows": {
+            "customers": [
+              9
+            ]
+          },
+          "why": "Imran Sheikh has that email.",
+          "input": "customers\ncustomer_id | name | email | city\n9 | Imran Sheikh | imran.sheikh@mail.example | Mumbai",
+          "output": "name | city\nImran Sheikh | Mumbai"
+        },
+        {
+          "rows": {
+            "customers": [
+              1,
+              9
+            ]
+          },
+          "why": "Rohan Mehta has another email; only Imran Sheikh is returned.",
+          "input": "customers\ncustomer_id | name | email | city\n1 | Rohan Mehta | rohan.mehta@mail.example | Mumbai\n9 | Imran Sheikh | imran.sheikh@mail.example | Mumbai",
+          "output": "name | city\nImran Sheikh | Mumbai"
+        },
+        {
+          "rows": {
+            "customers": [
+              3,
+              4
+            ]
+          },
+          "why": "Nobody here has that email: no rows.",
+          "input": "customers\ncustomer_id | name | email | city\n3 | Aditya Rao | aditya.rao@mail.example | Bengaluru\n4 | Fatima Shaikh | fatima.shaikh@mail.example | Hyderabad",
+          "output": "name | city\n(no rows)"
+        }
+      ],
+      "hints": [
+        "The index does not change the answer, only the speed.",
+        "CREATE INDEX first, then the normal SELECT."
+      ],
+      "tutorial": {
+        "steps": [
+          "CREATE INDEX idx_customers_email ON customers (email).",
+          "SELECT name, city ... WHERE email = ..."
+        ],
+        "why": "Every login runs this lookup, so an index on email lets each one jump to the right row.",
+        "answer": "CREATE INDEX idx_customers_email ON customers (email);\nSELECT name, city FROM customers\nWHERE email = 'imran.sheikh@mail.example';"
+      },
+      "solution": "CREATE INDEX idx_customers_email ON customers (email);\nSELECT name, city FROM customers\nWHERE email = 'imran.sheikh@mail.example';",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "CREATE INDEX idx_customers_email ON customers (email);\nSELECT name, city FROM customers\nWHERE email = 'Imran.Sheikh@mail.example'",
+        "why": "= is exact about capitals, and the emails are stored in small letters, so no row matches."
+      }
+    },
+    {
+      "id": "sql-9-1-q4",
+      "display": "9.1.4",
+      "kind": "practice",
+      "title": "Find customers by city fast",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "customers"
+      ],
+      "prompt": "Create an index named idx_customers_city on customers (city), then show the plan for SELECT name FROM customers WHERE city = 'Hyderabad'.",
+      "examples": [
+        {
+          "rows": {
+            "customers": [
+              4,
+              6
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: SEARCH customers USING INDEX idx_customers_city (city=?).",
+          "input": "customers\ncustomer_id | name | city\n4 | Fatima Shaikh | Hyderabad\n6 | Lavanya Reddy | Hyderabad",
+          "output": "id | parent | notused | detail\n3 | 0 | 62 | SEARCH customers USING INDEX idx_customers_city (city=?)"
+        },
+        {
+          "rows": {
+            "customers": [
+              1
+            ]
+          },
+          "why": "No Hyderabad customer here, and the plan is still a SEARCH: it is made before any row is read.",
+          "input": "customers\ncustomer_id | name | city\n1 | Rohan Mehta | Mumbai",
+          "output": "id | parent | notused | detail\n3 | 0 | 62 | SEARCH customers USING INDEX idx_customers_city (city=?)"
+        },
+        {
+          "rows": {
+            "customers": [
+              3,
+              4,
+              11
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: a SEARCH on the city index.",
+          "input": "customers\ncustomer_id | name | city\n3 | Aditya Rao | Bengaluru\n4 | Fatima Shaikh | Hyderabad\n11 | Kiran Shetty | Bengaluru",
+          "output": "id | parent | notused | detail\n3 | 0 | 62 | SEARCH customers USING INDEX idx_customers_city (city=?)"
+        }
+      ],
+      "hints": [
+        "Index the column in the WHERE.",
+        "Look for SEARCH in the plan."
+      ],
+      "tutorial": {
+        "steps": [
+          "CREATE INDEX idx_customers_city ON customers (city).",
+          "EXPLAIN QUERY PLAN SELECT name FROM customers WHERE city = 'Hyderabad'."
+        ],
+        "why": "city = a value is exactly what a sorted list of cities can answer quickly.",
+        "answer": "CREATE INDEX idx_customers_city ON customers (city);\nEXPLAIN QUERY PLAN\nSELECT name FROM customers\nWHERE city = 'Hyderabad';"
+      },
+      "solution": "CREATE INDEX idx_customers_city ON customers (city);\nEXPLAIN QUERY PLAN\nSELECT name FROM customers\nWHERE city = 'Hyderabad';",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "CREATE INDEX idx_customers_city ON customers (city);\nEXPLAIN QUERY PLAN\nSELECT name FROM customers\nWHERE city <> 'Hyderabad'",
+        "why": "Not equal matches almost every row, so the index does not help: SCAN."
       }
     },
     {
       "id": "sql-9-1-q3",
-      "display": "9.1.3",
+      "display": "9.1.5",
       "kind": "practice",
       "title": "A function hides the index",
-      "level": "Hard",
+      "level": "Medium",
       "db": "shop",
       "tables": [
         "products"
@@ -111,87 +276,509 @@
       "prompt": "Create an index named idx_products_category on products (category). Then show the plan for SELECT * FROM products WHERE UPPER(category) = 'BOOKS'.",
       "examples": [
         {
-          "input": "The sample rows of products (open Show tables to see them).",
-          "output": "2 | 0 | 216 | SCAN products",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "products": [
+              1,
+              2
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: SCAN products, though the index exists.",
+          "input": "products\nproduct_id | name | category | brand | price | stock\n1 | Wireless Mouse | Electronics | Orbit | 699 | 120\n2 | USB-C Charger | Electronics | Orbit | 1299 | 80",
+          "output": "id | parent | notused | detail\n2 | 0 | 216 | SCAN products"
         },
         {
-          "input": "The sample rows of products (open Show tables to see them).",
-          "output": "2 | 0 | 216 | SCAN products",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "products": [
+              9,
+              10
+            ]
+          },
+          "why": "Any rows: UPPER(category) is not in the index, so SCAN.",
+          "input": "products\nproduct_id | name | category | brand | price | stock\n9 | Notebook Pack | Stationery | Saffron | 250 | 200\n10 | Ball Pen Box | Stationery | Saffron | 120 | 0",
+          "output": "id | parent | notused | detail\n2 | 0 | 216 | SCAN products"
         },
         {
-          "input": "The sample rows of products (open Show tables to see them).",
-          "output": "2 | 0 | 216 | SCAN products",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "products": [
+              4
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: SCAN products.",
+          "input": "products\nproduct_id | name | category | brand | price | stock\n4 | Cotton Kurta | Clothing | Kaveri | 899 | 60",
+          "output": "id | parent | notused | detail\n2 | 0 | 216 | SCAN products"
         }
       ],
       "hints": [
-        "Compare the plan with and without UPPER.",
-        "An index helps only when the column is used as it is."
+        "The index holds category as it is.",
+        "UPPER(category) is a new value for each row."
       ],
       "tutorial": {
         "steps": [
-          "CREATE INDEX idx_products_category ON products (category);",
-          "EXPLAIN QUERY PLAN SELECT * FROM products WHERE UPPER(category) = 'BOOKS';"
+          "Create the index.",
+          "EXPLAIN QUERY PLAN the query with UPPER."
         ],
-        "why": "Wrapping the column in a function changes the value, and the index only knows the plain values.",
-        "answer": "CREATE INDEX idx_products_category ON products (category);\nEXPLAIN QUERY PLAN\nSELECT * FROM products WHERE UPPER(category) = 'BOOKS';"
+        "why": "To find UPPER(category) = 'BOOKS', SQLite must work out UPPER for every row, so it reads them all.",
+        "answer": "CREATE INDEX idx_products_category ON products (category);\nEXPLAIN QUERY PLAN\nSELECT * FROM products\nWHERE UPPER(category) = 'BOOKS';"
       },
-      "solution": "CREATE INDEX idx_products_category ON products (category);\nEXPLAIN QUERY PLAN\nSELECT * FROM products WHERE UPPER(category) = 'BOOKS';",
+      "solution": "CREATE INDEX idx_products_category ON products (category);\nEXPLAIN QUERY PLAN\nSELECT * FROM products\nWHERE UPPER(category) = 'BOOKS';",
       "orderMatters": false,
       "starter": "SELECT *\nFROM products;",
       "mistake": {
-        "sql": "CREATE INDEX idx_products_category ON products (category);\nEXPLAIN QUERY PLAN\nSELECT * FROM products WHERE category = 'Books';",
-        "why": "Without UPPER the plan uses the index, which is a different plan."
+        "sql": "CREATE INDEX idx_products_category ON products (category);\nEXPLAIN QUERY PLAN\nSELECT * FROM products\nWHERE category = 'Books'",
+        "why": "This is the fixed query, which uses the index; the question asks for the plan with UPPER."
       }
     },
     {
-      "id": "sql-9-1-q4",
-      "display": "9.1.4",
-      "kind": "assignment",
-      "title": "Find customers by city fast",
+      "id": "sql-9-1-q6",
+      "display": "9.1.6",
+      "kind": "practice",
+      "title": "A date range the index can use",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Create idx_orders_date on orders (ordered_on). Return order_id and ordered_on of the orders placed in March 2025, by order_id, writing the WHERE as a range on the bare column (>= '2025-03-01' and < '2025-04-01') so the index can be used.",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              7,
+              8
+            ]
+          },
+          "why": "Both were placed in March 2025.",
+          "input": "orders\norder_id | ordered_on\n7 | 2025-03-08\n8 | 2025-03-19",
+          "output": "order_id | ordered_on\n7 | 2025-03-08\n8 | 2025-03-19"
+        },
+        {
+          "rows": {
+            "orders": [
+              6,
+              7,
+              9
+            ]
+          },
+          "why": "February 25 is before the range and April 2 after it. Only order 7 is in March.",
+          "input": "orders\norder_id | ordered_on\n6 | 2025-02-25\n7 | 2025-03-08\n9 | 2025-04-02",
+          "output": "order_id | ordered_on\n7 | 2025-03-08"
+        },
+        {
+          "rows": {
+            "orders": [
+              1,
+              2
+            ]
+          },
+          "why": "Both are from January: no rows.",
+          "input": "orders\norder_id | ordered_on\n1 | 2025-01-05\n2 | 2025-01-12",
+          "output": "order_id | ordered_on\n(no rows)"
+        }
+      ],
+      "hints": [
+        "A range on the bare column can use the index; strftime('%m', ordered_on) cannot.",
+        "< '2025-04-01' keeps every day of March, also March 31."
+      ],
+      "tutorial": {
+        "steps": [
+          "CREATE INDEX idx_orders_date ON orders (ordered_on).",
+          "WHERE ordered_on >= '2025-03-01' AND ordered_on < '2025-04-01'.",
+          "Sort by order_id."
+        ],
+        "why": "Dates as YYYY-MM-DD sort in time order, so a range on the column finds March in the sorted index without a function.",
+        "answer": "CREATE INDEX idx_orders_date ON orders (ordered_on);\nSELECT order_id, ordered_on FROM orders\nWHERE ordered_on >= '2025-03-01' AND ordered_on < '2025-04-01'\nORDER BY order_id;"
+      },
+      "solution": "CREATE INDEX idx_orders_date ON orders (ordered_on);\nSELECT order_id, ordered_on FROM orders\nWHERE ordered_on >= '2025-03-01' AND ordered_on < '2025-04-01'\nORDER BY order_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "CREATE INDEX idx_orders_date ON orders (ordered_on);\nSELECT order_id, ordered_on FROM orders\nWHERE strftime('%m', ordered_on) = '3'\nORDER BY order_id",
+        "why": "strftime gives '03', not '3', so no row matches; and the function hides the index too."
+      }
+    },
+    {
+      "id": "sql-9-1-q7",
+      "display": "9.1.7",
+      "kind": "practice",
+      "title": "Which column is worth an index",
       "level": "Medium",
       "db": "shop",
       "tables": [
         "customers"
       ],
-      "prompt": "Assignment: create an index named idx_customers_city on customers (city), then show the plan for SELECT name FROM customers WHERE city = 'Guntur'.",
+      "prompt": "An index helps most on a column with many different values. For city, state and joined_on of customers, return column_name and different_values (how many different values it has).",
       "examples": [
         {
-          "input": "The sample rows of customers (open Show tables to see them).",
-          "output": "3 | 0 | 62 | SEARCH customers USING INDEX idx_customers_city (city=?)",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "customers": [
+              1,
+              2
+            ]
+          },
+          "why": "Two cities but one state (Maharashtra), and two join dates.",
+          "input": "customers\ncustomer_id | city | state | joined_on\n1 | Mumbai | Maharashtra | 2023-01-14\n2 | Pune | Maharashtra | 2023-03-02",
+          "output": "column_name | different_values\ncity | 2\nstate | 1\njoined_on | 2"
         },
         {
-          "input": "The sample rows of customers (open Show tables to see them).",
-          "output": "3 | 0 | 62 | SEARCH customers USING INDEX idx_customers_city (city=?)",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "customers": [
+              4,
+              6
+            ]
+          },
+          "why": "Both are in Hyderabad, Telangana: only joined_on differs.",
+          "input": "customers\ncustomer_id | city | state | joined_on\n4 | Hyderabad | Telangana | 2023-06-25\n6 | Hyderabad | Telangana | 2023-10-30",
+          "output": "column_name | different_values\ncity | 1\nstate | 1\njoined_on | 2"
         },
         {
-          "input": "The sample rows of customers (open Show tables to see them).",
-          "output": "3 | 0 | 62 | SEARCH customers USING INDEX idx_customers_city (city=?)",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "customers": [
+              3,
+              5,
+              11
+            ]
+          },
+          "why": "Bengaluru twice, so 2 cities and 2 states; 3 join dates.",
+          "input": "customers\ncustomer_id | city | state | joined_on\n3 | Bengaluru | Karnataka | 2023-04-18\n5 | Delhi | Delhi | 2023-08-09\n11 | Bengaluru | Karnataka | 2024-11-03",
+          "output": "column_name | different_values\ncity | 2\nstate | 2\njoined_on | 3"
         }
       ],
       "hints": [
-        "CREATE INDEX first, then EXPLAIN QUERY PLAN.",
-        "Use the exact names given."
+        "COUNT(DISTINCT col) counts the different values.",
+        "One SELECT per column, joined with UNION ALL."
       ],
       "tutorial": {
         "steps": [
-          "CREATE INDEX idx_customers_city ON customers (city);",
-          "EXPLAIN QUERY PLAN SELECT name FROM customers WHERE city = 'Guntur';"
+          "SELECT 'city' AS column_name, COUNT(DISTINCT city) AS different_values FROM customers.",
+          "The same for state and joined_on.",
+          "Join them with UNION ALL."
         ],
-        "why": "Columns you filter on often are the ones worth indexing.",
-        "answer": "CREATE INDEX idx_customers_city ON customers (city);\nEXPLAIN QUERY PLAN\nSELECT name FROM customers WHERE city = 'Guntur';"
+        "why": "A search on a column with few values (like state) still matches many rows, so its index saves little; joined_on, with a value per row, gains most.",
+        "answer": "SELECT 'city' AS column_name, COUNT(DISTINCT city) AS different_values FROM customers\nUNION ALL\nSELECT 'state', COUNT(DISTINCT state) FROM customers\nUNION ALL\nSELECT 'joined_on', COUNT(DISTINCT joined_on) FROM customers;"
       },
-      "solution": "CREATE INDEX idx_customers_city ON customers (city);\nEXPLAIN QUERY PLAN\nSELECT name FROM customers WHERE city = 'Guntur';",
+      "solution": "SELECT 'city' AS column_name, COUNT(DISTINCT city) AS different_values FROM customers\nUNION ALL\nSELECT 'state', COUNT(DISTINCT state) FROM customers\nUNION ALL\nSELECT 'joined_on', COUNT(DISTINCT joined_on) FROM customers;",
       "orderMatters": false,
       "starter": "SELECT *\nFROM customers;",
       "mistake": {
-        "sql": "EXPLAIN QUERY PLAN\nSELECT name FROM customers WHERE city = 'Guntur';",
-        "why": "Without the index the plan is a SCAN."
+        "sql": "SELECT 'city' AS column_name, COUNT(city) AS different_values FROM customers\nUNION ALL\nSELECT 'state', COUNT(state) FROM customers\nUNION ALL\nSELECT 'joined_on', COUNT(joined_on) FROM customers",
+        "why": "COUNT(col) counts the filled rows, not the different values."
+      }
+    },
+    {
+      "id": "sql-9-1-q8",
+      "display": "9.1.8",
+      "kind": "practice",
+      "title": "A UNIQUE index keeps out a repeat phone",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "customers"
+      ],
+      "prompt": "Create a UNIQUE index idx_customers_phone on customers (phone). Then INSERT OR IGNORE two customers, giving customer_id, name and phone: (13, 'Rohit Verma', '9820011001') and (14, 'Neha Gupta', '9811011014'). Return customer_id and name of customers with customer_id above 12, by customer_id.",
+      "examples": [
+        {
+          "rows": {
+            "customers": [
+              1
+            ]
+          },
+          "why": "Rohan Mehta already has 9820011001, so Rohit Verma is skipped. Neha Gupta goes in.",
+          "input": "customers\ncustomer_id | name | phone\n1 | Rohan Mehta | 9820011001",
+          "output": "customer_id | name\n14 | Neha Gupta"
+        },
+        {
+          "rows": {
+            "customers": [
+              2,
+              3
+            ]
+          },
+          "why": "Nobody here has either phone, so both go in.",
+          "input": "customers\ncustomer_id | name | phone\n2 | Sneha Kulkarni | 9822011002\n3 | Aditya Rao | 9845011003",
+          "output": "customer_id | name\n13 | Rohit Verma\n14 | Neha Gupta"
+        },
+        {
+          "rows": {
+            "customers": [
+              1,
+              4
+            ]
+          },
+          "why": "Fatima Shaikh has no phone, which UNIQUE allows. Rohit Verma is still skipped.",
+          "input": "customers\ncustomer_id | name | phone\n1 | Rohan Mehta | 9820011001\n4 | Fatima Shaikh | NULL",
+          "output": "customer_id | name\n14 | Neha Gupta"
+        }
+      ],
+      "hints": [
+        "CREATE UNIQUE INDEX works like a UNIQUE rule.",
+        "OR IGNORE skips the row with a phone that is taken."
+      ],
+      "tutorial": {
+        "steps": [
+          "CREATE UNIQUE INDEX idx_customers_phone ON customers (phone).",
+          "INSERT OR IGNORE the two rows.",
+          "Select the ids above 12."
+        ],
+        "why": "A unique index both speeds up phone lookups and refuses a second row with the same phone.",
+        "answer": "CREATE UNIQUE INDEX idx_customers_phone ON customers (phone);\nINSERT OR IGNORE INTO customers (customer_id, name, phone)\nVALUES (13, 'Rohit Verma', '9820011001'), (14, 'Neha Gupta', '9811011014');\nSELECT customer_id, name FROM customers\nWHERE customer_id > 12\nORDER BY customer_id;"
+      },
+      "solution": "CREATE UNIQUE INDEX idx_customers_phone ON customers (phone);\nINSERT OR IGNORE INTO customers (customer_id, name, phone)\nVALUES (13, 'Rohit Verma', '9820011001'), (14, 'Neha Gupta', '9811011014');\nSELECT customer_id, name FROM customers\nWHERE customer_id > 12\nORDER BY customer_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "CREATE INDEX idx_customers_phone ON customers (phone);\nINSERT OR IGNORE INTO customers (customer_id, name, phone)\nVALUES (13, 'Rohit Verma', '9820011001'), (14, 'Neha Gupta', '9811011014');\nSELECT customer_id, name FROM customers\nWHERE customer_id > 12\nORDER BY customer_id",
+        "why": "A plain index allows repeats, so the copy of the phone goes in."
+      }
+    },
+    {
+      "id": "sql-9-1-q9",
+      "display": "9.1.9",
+      "kind": "practice",
+      "title": "An index on an expression",
+      "level": "Hard",
+      "db": "shop",
+      "tables": [
+        "customers"
+      ],
+      "prompt": "Searches type the city in capitals. Create an index named idx_customers_upper_city on customers (UPPER(city)), then show the plan for SELECT name FROM customers WHERE UPPER(city) = 'HYDERABAD'.",
+      "examples": [
+        {
+          "rows": {
+            "customers": [
+              4,
+              6
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: SEARCH ... USING INDEX idx_customers_upper_city (<expr>=?).",
+          "input": "customers\ncustomer_id | name | city\n4 | Fatima Shaikh | Hyderabad\n6 | Lavanya Reddy | Hyderabad",
+          "output": "id | parent | notused | detail\n3 | 0 | 61 | SEARCH customers USING INDEX idx_customers_upper_city (<expr>=?)"
+        },
+        {
+          "rows": {
+            "customers": [
+              1,
+              2
+            ]
+          },
+          "why": "No Hyderabad rows, same plan: the index holds UPPER(city), so SEARCH.",
+          "input": "customers\ncustomer_id | name | city\n1 | Rohan Mehta | Mumbai\n2 | Sneha Kulkarni | Pune",
+          "output": "id | parent | notused | detail\n3 | 0 | 61 | SEARCH customers USING INDEX idx_customers_upper_city (<expr>=?)"
+        },
+        {
+          "rows": {
+            "customers": [
+              6
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: the expression in the WHERE matches the expression in the index.",
+          "input": "customers\ncustomer_id | name | city\n6 | Lavanya Reddy | Hyderabad",
+          "output": "id | parent | notused | detail\n3 | 0 | 61 | SEARCH customers USING INDEX idx_customers_upper_city (<expr>=?)"
+        }
+      ],
+      "hints": [
+        "An index can hold an expression, not only a column.",
+        "The WHERE must use exactly the same expression."
+      ],
+      "tutorial": {
+        "steps": [
+          "CREATE INDEX idx_customers_upper_city ON customers (UPPER(city)).",
+          "EXPLAIN QUERY PLAN with WHERE UPPER(city) = 'HYDERABAD'."
+        ],
+        "why": "The index stores UPPER(city) for each row, sorted, so a search on UPPER(city) can jump in: <expr>=? in the plan.",
+        "answer": "CREATE INDEX idx_customers_upper_city ON customers (UPPER(city));\nEXPLAIN QUERY PLAN\nSELECT name FROM customers\nWHERE UPPER(city) = 'HYDERABAD';"
+      },
+      "solution": "CREATE INDEX idx_customers_upper_city ON customers (UPPER(city));\nEXPLAIN QUERY PLAN\nSELECT name FROM customers\nWHERE UPPER(city) = 'HYDERABAD';",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "CREATE INDEX idx_customers_upper_city ON customers (city);\nEXPLAIN QUERY PLAN\nSELECT name FROM customers\nWHERE UPPER(city) = 'HYDERABAD'",
+        "why": "An index on the bare city does not hold UPPER(city): SCAN."
+      }
+    },
+    {
+      "id": "sql-9-1-q10",
+      "display": "9.1.10",
+      "kind": "practice",
+      "title": "Top spenders, with an index for the join",
+      "level": "Hard",
+      "db": "shop",
+      "tables": [
+        "customers",
+        "orders",
+        "order_items"
+      ],
+      "prompt": "Create idx_items_order on order_items (order_id), which the join uses. Then return the 3 customers who spent the most on orders that were not cancelled: name and spent (the sum of quantity * unit_price). Most first; on a tie, by name.",
+      "examples": [
+        {
+          "rows": {
+            "customers": [
+              1
+            ],
+            "orders": [
+              1,
+              3,
+              11
+            ],
+            "order_items": [
+              1,
+              2,
+              4,
+              15
+            ]
+          },
+          "why": "Rohan Mehta: 699 + 500 + 2499 + 1796 = 5494.",
+          "input": "customers\ncustomer_id | name\n1 | Rohan Mehta\n\norders\norder_id | customer_id | status\n1 | 1 | Delivered\n3 | 1 | Delivered\n11 | 1 | Delivered\n\norder_items\norder_item_id | order_id | quantity | unit_price\n1 | 1 | 1 | 699\n2 | 1 | 2 | 250\n4 | 3 | 1 | 2499\n15 | 11 | 4 | 449",
+          "output": "name | spent\nRohan Mehta | 5494"
+        },
+        {
+          "rows": {
+            "customers": [
+              4,
+              9
+            ],
+            "orders": [
+              5,
+              12,
+              17
+            ],
+            "order_items": [
+              7,
+              16,
+              22,
+              23
+            ]
+          },
+          "why": "Orders 5 and 12 were cancelled. Fatima Shaikh spent 2648; Imran Sheikh nothing.",
+          "input": "customers\ncustomer_id | name\n4 | Fatima Shaikh\n9 | Imran Sheikh\n\norders\norder_id | customer_id | status\n5 | 4 | Cancelled\n12 | 9 | Cancelled\n17 | 4 | Delivered\n\norder_items\norder_item_id | order_id | quantity | unit_price\n7 | 5 | 1 | 1599\n16 | 12 | 1 | 2999\n22 | 17 | 1 | 2199\n23 | 17 | 1 | 449",
+          "output": "name | spent\nFatima Shaikh | 2648"
+        },
+        {
+          "rows": {
+            "customers": [
+              2,
+              3,
+              6
+            ],
+            "orders": [
+              2,
+              4,
+              7
+            ],
+            "order_items": [
+              3,
+              5,
+              6,
+              10
+            ]
+          },
+          "why": "Aditya Rao 3897, Lavanya Reddy 2199 and Sneha Kulkarni 899.",
+          "input": "customers\ncustomer_id | name\n2 | Sneha Kulkarni\n3 | Aditya Rao\n6 | Lavanya Reddy\n\norders\norder_id | customer_id | status\n2 | 2 | Delivered\n4 | 3 | Delivered\n7 | 6 | Delivered\n\norder_items\norder_item_id | order_id | quantity | unit_price\n3 | 2 | 1 | 899\n5 | 4 | 1 | 2999\n6 | 4 | 2 | 449\n10 | 7 | 1 | 2199",
+          "output": "name | spent\nAditya Rao | 3897\nLavanya Reddy | 2199\nSneha Kulkarni | 899"
+        }
+      ],
+      "hints": [
+        "The index is set up first; the answer is a normal query.",
+        "Join customers, orders and order_items, then GROUP BY the customer."
+      ],
+      "tutorial": {
+        "steps": [
+          "CREATE INDEX idx_items_order ON order_items (order_id).",
+          "Join the three tables and keep status <> 'Cancelled'.",
+          "SUM(quantity * unit_price) AS spent per customer.",
+          "Sort by spent DESC, name, and LIMIT 3."
+        ],
+        "why": "For each order the join looks up its items by order_id; the index turns each of those lookups into a SEARCH.",
+        "answer": "CREATE INDEX idx_items_order ON order_items (order_id);\nSELECT c.name, SUM(i.quantity * i.unit_price) AS spent\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nJOIN order_items i ON i.order_id = o.order_id\nWHERE o.status <> 'Cancelled'\nGROUP BY c.customer_id, c.name\nORDER BY spent DESC, c.name\nLIMIT 3;"
+      },
+      "solution": "CREATE INDEX idx_items_order ON order_items (order_id);\nSELECT c.name, SUM(i.quantity * i.unit_price) AS spent\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nJOIN order_items i ON i.order_id = o.order_id\nWHERE o.status <> 'Cancelled'\nGROUP BY c.customer_id, c.name\nORDER BY spent DESC, c.name\nLIMIT 3;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "CREATE INDEX idx_items_order ON order_items (order_id);\nSELECT c.name, SUM(i.unit_price) AS spent\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nJOIN order_items i ON i.order_id = o.order_id\nWHERE o.status <> 'Cancelled'\nGROUP BY c.customer_id, c.name\nORDER BY spent DESC, c.name\nLIMIT 3",
+        "why": "SUM(unit_price) forgets the quantity: two copies of a book count as one."
+      }
+    },
+    {
+      "id": "sql-9-1-q11",
+      "display": "Assignment 9.1",
+      "kind": "assignment",
+      "title": "Monthly sales on an indexed date",
+      "level": "Hard",
+      "db": "shop",
+      "tables": [
+        "orders",
+        "order_items"
+      ],
+      "prompt": "Create idx_orders_date on orders (ordered_on). For the first quarter of 2025 (a range on the bare column), return month (strftime('%Y-%m')), the number of orders not cancelled as orders and their sales (sum of quantity * unit_price), by month.",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              1,
+              2
+            ],
+            "order_items": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "January: 2 orders, 699 + 500 + 899 = 2098.",
+          "input": "orders\norder_id | ordered_on | status\n1 | 2025-01-05 | Delivered\n2 | 2025-01-12 | Delivered\n\norder_items\norder_item_id | order_id | quantity | unit_price\n1 | 1 | 1 | 699\n2 | 1 | 2 | 250\n3 | 2 | 1 | 899",
+          "output": "month | orders | sales\n2025-01 | 2 | 2098"
+        },
+        {
+          "rows": {
+            "orders": [
+              4,
+              5
+            ],
+            "order_items": [
+              5,
+              6,
+              7
+            ]
+          },
+          "why": "Order 5 was cancelled. February: 1 order worth 3897.",
+          "input": "orders\norder_id | ordered_on | status\n4 | 2025-02-03 | Delivered\n5 | 2025-02-14 | Cancelled\n\norder_items\norder_item_id | order_id | quantity | unit_price\n5 | 4 | 1 | 2999\n6 | 4 | 2 | 449\n7 | 5 | 1 | 1599",
+          "output": "month | orders | sales\n2025-02 | 1 | 3897"
+        },
+        {
+          "rows": {
+            "orders": [
+              7,
+              9
+            ],
+            "order_items": [
+              10,
+              13
+            ]
+          },
+          "why": "Order 9 is from April. March: 1 order of 2199.",
+          "input": "orders\norder_id | ordered_on | status\n7 | 2025-03-08 | Delivered\n9 | 2025-04-02 | Delivered\n\norder_items\norder_item_id | order_id | quantity | unit_price\n10 | 7 | 1 | 2199\n13 | 9 | 2 | 899",
+          "output": "month | orders | sales\n2025-03 | 1 | 2199"
+        }
+      ],
+      "hints": [
+        "The range on ordered_on can use the index; strftime only labels the month.",
+        "COUNT(DISTINCT order_id), because each order has several item rows."
+      ],
+      "tutorial": {
+        "steps": [
+          "CREATE INDEX idx_orders_date ON orders (ordered_on).",
+          "Join orders to order_items and keep the range and the status.",
+          "GROUP BY strftime('%Y-%m', ordered_on).",
+          "Count the orders and sum the sales, by month."
+        ],
+        "why": "The WHERE finds the quarter through the index; strftime only runs on the rows already found, to name the group.",
+        "answer": "CREATE INDEX idx_orders_date ON orders (ordered_on);\nSELECT strftime('%Y-%m', o.ordered_on) AS month,\n  COUNT(DISTINCT o.order_id) AS orders,\n  SUM(i.quantity * i.unit_price) AS sales\nFROM orders o\nJOIN order_items i ON i.order_id = o.order_id\nWHERE o.ordered_on >= '2025-01-01' AND o.ordered_on < '2025-04-01'\n  AND o.status <> 'Cancelled'\nGROUP BY month\nORDER BY month;"
+      },
+      "solution": "CREATE INDEX idx_orders_date ON orders (ordered_on);\nSELECT strftime('%Y-%m', o.ordered_on) AS month,\n  COUNT(DISTINCT o.order_id) AS orders,\n  SUM(i.quantity * i.unit_price) AS sales\nFROM orders o\nJOIN order_items i ON i.order_id = o.order_id\nWHERE o.ordered_on >= '2025-01-01' AND o.ordered_on < '2025-04-01'\n  AND o.status <> 'Cancelled'\nGROUP BY month\nORDER BY month;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "CREATE INDEX idx_orders_date ON orders (ordered_on);\nSELECT strftime('%Y-%m', o.ordered_on) AS month,\n  COUNT(o.order_id) AS orders,\n  SUM(i.quantity * i.unit_price) AS sales\nFROM orders o\nJOIN order_items i ON i.order_id = o.order_id\nWHERE o.ordered_on >= '2025-01-01' AND o.ordered_on < '2025-04-01'\n  AND o.status <> 'Cancelled'\nGROUP BY month\nORDER BY month",
+        "why": "COUNT(order_id) counts item rows, so an order with two items counts twice."
       }
     }
   ]
