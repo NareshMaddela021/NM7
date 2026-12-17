@@ -61,6 +61,7 @@ vi.mock('./sources', async (orig) => {
       const o = real.orderFromCatalog();
       o.chapters[0].lessons[2] = { ...o.chapters[0].lessons[2], badge: 'new' };
       o.chapters[1].lessons[0] = { ...o.chapters[1].lessons[0], badge: 'moved' };
+      fixtures.badges = [o.chapters[0].lessons[2].id, o.chapters[1].lessons[0].id];
       return real.validOrder({ ...o, startHere: real.START_HERE_DEFAULT });
     }),
     loadCourseQuestions: vi.fn(async (id) => fixtures.questions[id] || null),
@@ -188,9 +189,9 @@ describe('the course sidebar', () => {
     // ticks, type icons and the New / Moved badges on the lesson videos
     await click('cm-row-ch:1');
     expect(q('cm-item-sql-1-1:watch').getAttribute('data-done')).toBe('true');
-    expect(q('cm-item-sql-1-3:watch').getAttribute('data-done')).toBe(null);
-    expect(q('cm-badge-sql-1-3:watch').textContent).toBe('New');
-    expect(q('cm-badge-sql-2-1:watch').textContent).toBe('Moved');
+    expect(q(`cm-item-${fixtures.badges[0]}:watch`).getAttribute('data-done')).toBe(null);
+    expect(q(`cm-badge-${fixtures.badges[0]}:watch`).textContent).toBe('New');
+    expect(q(`cm-badge-${fixtures.badges[1]}:watch`).textContent).toBe('Moved');
     expect(q('cm-items-ch:1').querySelectorAll('.cm-type').length).toBe(ch1);
     // the exam row says Locked and opens to the locked Course exam item
     expect(q('cm-exam-locked').textContent).toBe('Locked');
