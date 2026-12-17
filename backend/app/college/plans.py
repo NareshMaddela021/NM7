@@ -119,7 +119,10 @@ async def context(db, uid: str) -> dict[str, Any]:
     from app.lessons import overrides as O
 
     ctx = content()
-    ctx["lessons_done"] = {d["lesson"] async for d in db[LESSON_PROGRESS].find({"user_id": uid}, {"lesson": 1})}
+    from app.lessons.catalog import public_id
+
+    rows = db[LESSON_PROGRESS].find({"user_id": uid}, {"lesson": 1})
+    ctx["lessons_done"] = {public_id(d["lesson"]) async for d in rows}
     ctx["lessons_hidden"] = await O.hidden_ids(db)
     q = {"user_id": uid, "$or": [{"solved": True}, {"solved_at": {"$ne": None}}]}
     ctx["solved"] = {d["pid"] async for d in db[CODING_PROGRESS].find(q, {"pid": 1}) if d.get("pid")}

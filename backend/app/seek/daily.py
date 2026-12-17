@@ -117,11 +117,11 @@ async def today_lesson(db, uid: str, day: str) -> dict[str, Any] | None:
     if not mine:
         return None
     start, _ = D.day_range(day)
-    before = {d["lesson"] async for d in db[LESSON_PROGRESS].find({"user_id": uid, "done_at": {"$lt": start}},
-                                                                  {"lesson": 1})}  # fmt: skip
-    done = {d["lesson"] for d in mine}
+    rows = db[LESSON_PROGRESS].find({"user_id": uid, "done_at": {"$lt": start}}, {"lesson": 1})
+    before = {C.public_id(d["lesson"]) async for d in rows}
+    done = {C.public_id(d["lesson"]) for d in mine}
     hidden = await O.hidden_ids(db)
-    for course in dict.fromkeys(d.get("course") or C.course_of(d["lesson"]) for d in mine):
+    for course in dict.fromkeys(d.get("course") or C.course_of(C.public_id(d["lesson"])) for d in mine):
         for lid in C.LESSONS.get(course or "", ()):
             if lid not in before and lid not in hidden:
                 return {"course": course, "id": lid, "done": lid in done}

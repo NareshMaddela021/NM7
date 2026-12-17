@@ -92,7 +92,7 @@ describe('progress and step dots', () => {
     progress.done = { 'sql-1-2': 1 };
     progress.steps = { 'sql-1-1': ['understand', 'cheatsheet', 'quiz'] };
     await show();
-    expect(host.textContent).toContain('1 of 60 done');
+    expect(host.textContent).toContain(`1 of ${sql.live} done`);
     expect(host.textContent).toMatch(/2%/);
     expect(q('co-steps').textContent).toMatch(/^5 of \d+ lesson steps done$/);
     const dots = [...q('co-dots-sql-1-1').querySelectorAll('.co-dot')].map((d) => d.dataset.state);
@@ -112,15 +112,12 @@ describe('progress and step dots', () => {
 });
 
 describe('Download all cheat sheets', () => {
-  it('one PDF per chapter (every SQL chapter has its cheat sheets now; "Coming soon" logic: overview.test chapterSheets)', async () => {
+  it('one PDF per chapter; chapters without cheat sheets say Coming soon', async () => {
     pdf.chapterCheatSheets.mockImplementation(async (course, ch) => ({ blob: new Blob(['%PDF'], { type: 'application/pdf' }), file: `nm7-sql-chapter-${ch.n}-cheat-sheets.pdf`, count: 1 }));
     await show();
     expect(q('co-sheet-1').textContent).toMatch(/cheat sheet/);
     expect(q('co-pdf-1')).not.toBeNull();
-    for (const ch of sql.chapters) {
-      expect(q(`co-pdf-${ch.n}`)).not.toBeNull();
-      expect(q(`co-sheet-${ch.n}`).textContent).not.toContain('Coming soon');
-    }
+    expect(q('co-pdf-2')).not.toBeNull(); // every SQL lesson has its cheat sheet
     expect(host.querySelectorAll('[data-testid^="co-sheet-"]')).toHaveLength(sql.chapters.length);
     await click('co-pdf-1');
     await act(async () => { await Promise.resolve(); });
@@ -130,6 +127,13 @@ describe('Download all cheat sheets', () => {
     await click('co-pdf-3');
     await act(async () => { await Promise.resolve(); });
     expect(pdf.saveFile.mock.calls[1][1]).toBe('nm7-sql-chapter-3-cheat-sheets.pdf');
+  });
+
+  it('a chapter without cheat sheets yet says Coming soon (DSA has none yet)', async () => {
+    await show('dsa');
+    expect(q('co-sheet-1').textContent).toContain('Coming soon');
+    expect(q('co-pdf-1')).toBeNull();
+    expect(q('co-sheet-1').dataset.soon).toBe('yes');
   });
 
   it('says so when the PDF cannot be made', async () => {

@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IcArrowRight, IcCap, IcCheckCircle, IcClock, IcShare, IcTarget, IcTrophy } from '../../../components/icons';
-import { certDate } from '../../../lib/lessons/quiz';
+import { certDate } from '../../../lib/lessons/quizLite';
 import { examPath, grandPath, loadExams, loadGrandList, whenText } from '../../../lib/lessons/exam';
 import { useExamT } from '../../../lib/lessons/exam/pageStrings';
 import { LIVE } from '../../../services/http';

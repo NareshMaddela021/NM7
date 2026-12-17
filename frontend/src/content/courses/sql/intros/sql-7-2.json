@@ -1,0 +1,58 @@
+{
+  "lesson": "sql-7-2",
+  "name": "finding gaps",
+  "definition": "Put each date next to the one before with LAG, measure the days between, and the big ones are gaps.",
+  "when": "When you look for breaks: missed days, a streak that ended.",
+  "picture": {
+    "tables": [
+      {
+        "name": "study",
+        "columns": [
+          [
+            "day",
+            "TEXT"
+          ]
+        ],
+        "rows": [
+          [
+            "2026-03-01"
+          ],
+          [
+            "2026-03-02"
+          ],
+          [
+            "2026-03-05"
+          ]
+        ]
+      }
+    ],
+    "sql": "SELECT day, julianday(day)\n  - julianday(LAG(day) OVER (ORDER BY day)) AS gap\nFROM study",
+    "result": {
+      "columns": [
+        "day",
+        "gap"
+      ],
+      "rows": [
+        [
+          "2026-03-01",
+          null
+        ],
+        [
+          "2026-03-02",
+          1.0
+        ],
+        [
+          "2026-03-05",
+          3.0
+        ]
+      ]
+    },
+    "caption": "A gap of 3 days before 5 March."
+  },
+  "example": "A study app shows the student where their daily streak broke.",
+  "needs": [
+    "sql-6-6",
+    "sql-7-1"
+  ],
+  "usedIn": "Streaks, missing invoice numbers, idle days of a machine."
+}

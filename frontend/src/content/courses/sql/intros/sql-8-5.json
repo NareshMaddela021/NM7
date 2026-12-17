@@ -1,0 +1,65 @@
+{
+  "lesson": "sql-8-5",
+  "name": "an upsert",
+  "definition": "An upsert inserts a row, or updates it if its key is already there, in one statement.",
+  "when": "When the same item may arrive again, like stock being restocked.",
+  "picture": {
+    "tables": [
+      {
+        "name": "stock",
+        "columns": [
+          [
+            "sku",
+            "TEXT PRIMARY KEY"
+          ],
+          [
+            "qty",
+            "INTEGER"
+          ]
+        ],
+        "rows": [
+          [
+            "PEN",
+            10
+          ],
+          [
+            "INK",
+            4
+          ]
+        ]
+      }
+    ],
+    "sql": "INSERT INTO stock (sku, qty) VALUES ('INK', 5)\nON CONFLICT (sku) DO UPDATE SET qty = qty + excluded.qty;\nSELECT * FROM stock",
+    "result": {
+      "columns": [
+        "sku",
+        "qty"
+      ],
+      "rows": [
+        [
+          "PEN",
+          10
+        ],
+        [
+          "INK",
+          9
+        ]
+      ]
+    },
+    "marks": [
+      {
+        "table": "stock",
+        "rows": [
+          1
+        ],
+        "as": "stale"
+      }
+    ],
+    "caption": "INK is already there, so its qty goes from 4 to 9."
+  },
+  "example": "A warehouse scans a delivery: new items are added, known items get more stock.",
+  "needs": [
+    "sql-8-4"
+  ],
+  "usedIn": "Stock counts, saving settings, daily totals that are updated many times."
+}

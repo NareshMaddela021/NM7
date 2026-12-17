@@ -42,12 +42,15 @@ describe('the lesson index (vite.config.js __NM7_LESSON_META__)', () => {
 const sql = courseById('sql');
 const l11 = sql.lessons.find((l) => l.id === 'sql-1-1');
 const l12 = sql.lessons.find((l) => l.id === 'sql-1-2');
+const dsa = courseById('dsa'); // no extras yet (every SQL lesson has them since PR L6-SQL extras)
+const d11 = dsa.lessons.find((l) => l.id === 'dsa-1-1');
+const hasExtras = (course, l) => existsSync(join(root, course.id, 'extras', `${l.id}.json`));
 
 describe('step dots', () => {
   it('a lesson with extras has 5 dots (no video: Watch is not there), one without has Understand and Practise', () => {
     expect(lessonDots(sql, l11).map((d) => d.has)).toEqual([false, true, true, true, true, true]);
-    // every SQL lesson has its extras now (PR L5), so "without" is a lesson given no extras
-    expect(lessonDots(sql, l12, [], false, {}).filter((d) => d.has).map((d) => d.step)).toEqual(['understand', 'practise']);
+    expect(hasExtras(dsa, d11)).toBe(false);
+    expect(lessonDots(dsa, d11).filter((d) => d.has).map((d) => d.step)).toEqual(['understand', 'practise']);
   });
   it('a dot is done from the saved steps, and only for a step the lesson has', () => {
     const dots = lessonDots(sql, l11, ['understand', 'quiz', 'watch']);
@@ -63,12 +66,11 @@ describe('step dots', () => {
     expect(lessonDots(sql, l12, ['watch'])[0]).toEqual({ step: 'watch', has: false, done: false });
   });
   it('step totals count the dots that are there', () => {
-    const live = sql.lessons.filter((l) => l.live);
+    const live = sql.lessons.filter((l) => l.live).length;
     const t = stepTotals(sql, { 'sql-1-1': ['understand', 'quiz'] }, { 'sql-1-2': 1 });
-    // 2 steps each (Understand, Practise), 3 more (Cheat sheet, Quiz, Assignment) for each lesson with extras
-    const withExtras = live.filter((l) => lessonDots(sql, l).filter((d) => d.has).length === 5).length;
-    expect(withExtras).toBeGreaterThan(0);
-    expect(t.total).toBe(live.length * 2 + withExtras * 3);
+    const extras = sql.lessons.filter((l) => l.live && hasExtras(sql, l)).length;
+    expect(extras).toBe(live); // every SQL lesson has its extras
+    expect(t.total).toBe(live * 2 + extras * 3); // 2 steps each, 3 more for each lesson with extras
     expect(t.done).toBe(2 + 2);
   });
 });
@@ -113,8 +115,8 @@ describe('This course includes and total hours', () => {
   });
   it('chapter cheat sheets are the live lessons with one, in order', () => {
     expect(chapterSheets(sql, sql.chapters[0]).map((l) => l.id)).toContain('sql-1-1');
-    expect(chapterSheets(sql, sql.chapters[1]).map((l) => l.id)).toContain('sql-2-1');
-    expect(chapterSheets(sql, sql.chapters[1], {})).toEqual([]); // a chapter whose lessons have no cheat sheet
+    expect(chapterSheets(sql, sql.chapters[1]).map((l) => l.id)).toEqual(sql.chapters[1].lessons.filter((l) => l.live).map((l) => l.id));
+    expect(chapterSheets(dsa, dsa.chapters[0])).toEqual([]);
   });
 });
 

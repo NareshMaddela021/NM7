@@ -108,7 +108,12 @@ async def test_the_certificate_needs_every_lesson_and_every_quiz(monkeypatch):
     ids = C.LESSONS["sql"]
     for k, lesson in enumerate(ids):
         await db[LESSON_PROGRESS].insert_one(
-            {"_id": f"{UID}:{lesson}", "user_id": UID, "lesson": lesson, "done_at": AT + timedelta(minutes=k)}
+            {
+                "_id": f"{UID}:{C.stored_id(lesson)}",
+                "user_id": UID,
+                "lesson": C.stored_id(lesson),
+                "done_at": AT + timedelta(minutes=k),
+            }
         )
     quizzes = list(C.QUIZZES["sql"].values())
     for quiz in quizzes[:-1]:
@@ -117,9 +122,9 @@ async def test_the_certificate_needs_every_lesson_and_every_quiz(monkeypatch):
     assert await L.finished(db, UID, "sql") is False
     r = await L.take_quiz(quizzes[-1], L.QuizIn(answers=right_answers(quizzes[-1])), AUTH, db)
     cert = r["certificates"]["sql"]
-    assert cert["earned"] is (len(ids) == 60) and cert["lessons"] == 60 and cert["quizzes"] == 10
+    assert cert["earned"] is (len(ids) == 61) and cert["lessons"] == 61 and cert["quizzes"] == 10
     assert isinstance(cert["at"], int)
-    assert await L.finished(db, UID, "sql") is (len(ids) == 60)
+    assert await L.finished(db, UID, "sql") is (len(ids) == 61)
 
 
 def test_certificate_rule_without_a_database():
@@ -128,7 +133,7 @@ def test_certificate_rule_without_a_database():
     assert C.certificate("sql", done, passed) == {
         "earned": True,
         "at": AT + timedelta(days=1),
-        "lessons": 60,
+        "lessons": 61,
         "quizzes": 10,
     }
     assert C.certificate("sql", done, {})["earned"] is False
@@ -146,9 +151,8 @@ async def test_the_course_share_card_needs_the_certificate(monkeypatch):
     with pytest.raises(ApiError):
         await card_record(db, UID, "course", "nope")
     for lesson in C.LESSONS["sql"]:
-        await db[LESSON_PROGRESS].insert_one(
-            {"_id": f"{UID}:{lesson}", "user_id": UID, "lesson": lesson, "done_at": AT}
-        )
+        key = C.stored_id(lesson)  # saved as the server saves it (PR L6-SQL)
+        await db[LESSON_PROGRESS].insert_one({"_id": f"{UID}:{key}", "user_id": UID, "lesson": key, "done_at": AT})
     for quiz in C.QUIZZES["sql"].values():
         await L.take_quiz(quiz, L.QuizIn(answers=right_answers(quiz)), AUTH, db)
     got = await card_record(db, UID, "course", "sql")

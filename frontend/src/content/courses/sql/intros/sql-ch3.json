@@ -1,0 +1,432 @@
+{
+  "chapter": "sql-ch3",
+  "name": "Joins",
+  "what": "A join puts rows of two tables side by side, pairing each row with the rows that match it.",
+  "why": [
+    "Good tables do not repeat data: an order keeps a customer id, not the customer's name and address.",
+    "So the answer to one question is often spread over two or more tables.",
+    "A join brings the pieces back together in one result."
+  ],
+  "example": "Your orders page shows each order with your name and address. The orders table has only your customer id; a join with customers fills in the rest.",
+  "picture": {
+    "tables": [
+      {
+        "name": "customers",
+        "columns": [
+          [
+            "id",
+            "INTEGER"
+          ],
+          [
+            "name",
+            "TEXT"
+          ]
+        ],
+        "rows": [
+          [
+            1,
+            "Asha"
+          ],
+          [
+            2,
+            "Ravi"
+          ],
+          [
+            3,
+            "Meena"
+          ]
+        ]
+      },
+      {
+        "name": "orders",
+        "columns": [
+          [
+            "id",
+            "INTEGER"
+          ],
+          [
+            "customer_id",
+            "INTEGER"
+          ],
+          [
+            "item",
+            "TEXT"
+          ]
+        ],
+        "rows": [
+          [
+            1,
+            1,
+            "Kettle"
+          ],
+          [
+            2,
+            3,
+            "Lamp"
+          ],
+          [
+            3,
+            1,
+            "Fan"
+          ]
+        ]
+      }
+    ],
+    "sql": "SELECT c.name, o.item\nFROM customers c\nJOIN orders o ON o.customer_id = c.id",
+    "result": {
+      "columns": [
+        "name",
+        "item"
+      ],
+      "rows": [
+        [
+          "Asha",
+          "Fan"
+        ],
+        [
+          "Asha",
+          "Kettle"
+        ],
+        [
+          "Meena",
+          "Lamp"
+        ]
+      ]
+    },
+    "marks": [
+      {
+        "table": "customers",
+        "rows": [
+          1
+        ],
+        "as": "dim"
+      }
+    ],
+    "links": [
+      [
+        [
+          "customers",
+          0
+        ],
+        [
+          "orders",
+          0
+        ]
+      ],
+      [
+        [
+          "customers",
+          0
+        ],
+        [
+          "orders",
+          2
+        ]
+      ],
+      [
+        [
+          "customers",
+          2
+        ],
+        [
+          "orders",
+          1
+        ]
+      ]
+    ],
+    "caption": "Lines show the matches; Ravi has none, so INNER JOIN leaves him out."
+  },
+  "types": [
+    {
+      "name": "INNER JOIN",
+      "line": "only rows that match on both sides.",
+      "picture": {
+        "tables": [
+          {
+            "name": "customers",
+            "columns": [
+              [
+                "id",
+                "INTEGER"
+              ],
+              [
+                "name",
+                "TEXT"
+              ]
+            ],
+            "rows": [
+              [
+                1,
+                "Asha"
+              ],
+              [
+                2,
+                "Ravi"
+              ],
+              [
+                3,
+                "Meena"
+              ]
+            ]
+          },
+          {
+            "name": "orders",
+            "columns": [
+              [
+                "id",
+                "INTEGER"
+              ],
+              [
+                "customer_id",
+                "INTEGER"
+              ],
+              [
+                "item",
+                "TEXT"
+              ]
+            ],
+            "rows": [
+              [
+                1,
+                1,
+                "Kettle"
+              ],
+              [
+                2,
+                3,
+                "Lamp"
+              ],
+              [
+                3,
+                1,
+                "Fan"
+              ]
+            ]
+          }
+        ],
+        "sql": "SELECT c.name, o.item FROM customers c\nJOIN orders o ON o.customer_id = c.id",
+        "result": {
+          "columns": [
+            "name",
+            "item"
+          ],
+          "rows": [
+            [
+              "Asha",
+              "Fan"
+            ],
+            [
+              "Asha",
+              "Kettle"
+            ],
+            [
+              "Meena",
+              "Lamp"
+            ]
+          ]
+        },
+        "links": [
+          [
+            [
+              "customers",
+              0
+            ],
+            [
+              "orders",
+              0
+            ]
+          ],
+          [
+            [
+              "customers",
+              0
+            ],
+            [
+              "orders",
+              2
+            ]
+          ],
+          [
+            [
+              "customers",
+              2
+            ],
+            [
+              "orders",
+              1
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "LEFT JOIN",
+      "line": "every row of the left table; NULL where the right has no match.",
+      "picture": {
+        "tables": [
+          {
+            "name": "customers",
+            "columns": [
+              [
+                "id",
+                "INTEGER"
+              ],
+              [
+                "name",
+                "TEXT"
+              ]
+            ],
+            "rows": [
+              [
+                1,
+                "Asha"
+              ],
+              [
+                2,
+                "Ravi"
+              ],
+              [
+                3,
+                "Meena"
+              ]
+            ]
+          },
+          {
+            "name": "orders",
+            "columns": [
+              [
+                "id",
+                "INTEGER"
+              ],
+              [
+                "customer_id",
+                "INTEGER"
+              ],
+              [
+                "item",
+                "TEXT"
+              ]
+            ],
+            "rows": [
+              [
+                1,
+                1,
+                "Kettle"
+              ],
+              [
+                2,
+                3,
+                "Lamp"
+              ],
+              [
+                3,
+                1,
+                "Fan"
+              ]
+            ]
+          }
+        ],
+        "sql": "SELECT c.name, o.item FROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id",
+        "result": {
+          "columns": [
+            "name",
+            "item"
+          ],
+          "rows": [
+            [
+              "Asha",
+              "Fan"
+            ],
+            [
+              "Asha",
+              "Kettle"
+            ],
+            [
+              "Ravi",
+              null
+            ],
+            [
+              "Meena",
+              "Lamp"
+            ]
+          ]
+        },
+        "marks": [
+          {
+            "table": "customers",
+            "rows": [
+              1
+            ],
+            "as": "miss"
+          }
+        ],
+        "links": [
+          [
+            [
+              "customers",
+              0
+            ],
+            [
+              "orders",
+              0
+            ]
+          ],
+          [
+            [
+              "customers",
+              0
+            ],
+            [
+              "orders",
+              2
+            ]
+          ],
+          [
+            [
+              "customers",
+              2
+            ],
+            [
+              "orders",
+              1
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "RIGHT JOIN",
+      "line": "every row of the right table; NULL where the left has no match."
+    },
+    {
+      "name": "FULL JOIN",
+      "line": "every row of both tables, matched where it can."
+    },
+    {
+      "name": "Self join",
+      "line": "a table joined to itself, like employees and their managers."
+    },
+    {
+      "name": "EXISTS",
+      "line": "asks only whether a match exists, without repeating rows."
+    }
+  ],
+  "keywords": [
+    {
+      "word": "primary key",
+      "meaning": "the column that names each row, like id"
+    },
+    {
+      "word": "foreign key",
+      "meaning": "a column that holds another table's key"
+    },
+    {
+      "word": "ON",
+      "meaning": "the rule that says which rows match"
+    },
+    {
+      "word": "alias",
+      "meaning": "a short name for a table, like c for customers"
+    }
+  ]
+}

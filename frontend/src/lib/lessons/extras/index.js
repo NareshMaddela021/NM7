@@ -21,9 +21,11 @@ export function loadExtras(course, id) {
 /** The engines an Assignment can be checked in today. A new engine adds its checker here (and in validate.js). */
 export const ASSIGNMENT_ENGINES = ['sql'];
 
-/** Which extras this lesson really has, as the steps see them. */
+/** Which extras this lesson really has, as the steps see them (PR L6-SQL: topic and intro, the reading steps). */
 export function extrasParts(extras) {
   return {
+    topic: !!extras?.topicIntro,
+    intro: !!extras?.lessonIntro,
     cheatsheet: !!extras?.cheatSheet,
     quiz: Array.isArray(extras?.quiz) && extras.quiz.length > 0,
     assignment: !!extras?.assignment && ASSIGNMENT_ENGINES.includes(extras.assignment.engine),

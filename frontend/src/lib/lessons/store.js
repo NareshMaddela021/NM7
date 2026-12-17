@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { LIVE, http } from '../../services/http';
 import { setOverrides } from './index';
+import { byPublicId, storedId } from './renumber';
 
 const KEY = 'nm7-lessons-v1';
 const local = {
@@ -30,9 +31,9 @@ export function resetOverrides() { overrides = null; setOverrides(null); }
 export function useLessons() {
   // loading until the account's progress arrives: the pages show a skeleton, never "0 of 60" and Start first (the
   // preview build reads this browser at once)
-  const [state, setState] = useState(() => (LIVE ? { loading: true, error: '', done: {}, quizzes: {}, certificates: {} } : { loading: false, error: '', done: local.get().done || {}, quizzes: {}, certificates: {} }));
+  const [state, setState] = useState(() => (LIVE ? { loading: true, error: '', done: {}, quizzes: {}, certificates: {} } : { loading: false, error: '', done: byPublicId(local.get().done), quizzes: {}, certificates: {} }));
   const load = useCallback(() => {
-    if (!LIVE) { setState({ loading: false, error: '', done: local.get().done || {}, steps: localSteps() }); return; }
+    if (!LIVE) { setState({ loading: false, error: '', done: byPublicId(local.get().done), steps: byPublicId(localSteps()) }); return; }
     Promise.all([http('/api/me/lessons'), loadOverrides()]).then(([r]) => setState({ loading: false, error: '', done: r.done || {}, quizzes: r.quizzes || {}, certificates: r.certificates || {}, steps: r.steps || {} }),
       (e) => setState((s) => ({ ...s, loading: false, error: e.message })));
   }, []);
@@ -45,8 +46,9 @@ export async function finishLesson(id, tries = 0) {
   if (LIVE) return http(`/api/me/lessons/${encodeURIComponent(id)}/done`, { method: 'POST', body: { tries } });
   const l = local.get();
   const done = l.done || {};
-  const first = !done[id];
-  if (first) local.set({ ...l, done: { ...done, [id]: Date.now() } });
+  const key = storedId(id); // the preview keeps progress under the stored id too (renumber.js)
+  const first = !done[key];
+  if (first) local.set({ ...l, done: { ...done, [key]: Date.now() } });
   return { first, points: 0 };
 }
 

@@ -1,0 +1,68 @@
+{
+  "lesson": "sql-4-7",
+  "name": "pivoting",
+  "definition": "Pivoting turns values into columns: one row per thing, with a count for each value side by side.",
+  "when": "When a report wants statuses or months across the top instead of down the side.",
+  "picture": {
+    "tables": [
+      {
+        "name": "appointments",
+        "columns": [
+          [
+            "doctor",
+            "TEXT"
+          ],
+          [
+            "status",
+            "TEXT"
+          ]
+        ],
+        "rows": [
+          [
+            "Dr Rao",
+            "done"
+          ],
+          [
+            "Dr Rao",
+            "missed"
+          ],
+          [
+            "Dr Iyer",
+            "done"
+          ],
+          [
+            "Dr Rao",
+            "done"
+          ]
+        ]
+      }
+    ],
+    "sql": "SELECT doctor,\n  SUM(CASE WHEN status = 'done' THEN 1 ELSE 0 END) AS done,\n  SUM(CASE WHEN status = 'missed' THEN 1 ELSE 0 END) AS missed\nFROM appointments GROUP BY doctor",
+    "result": {
+      "columns": [
+        "doctor",
+        "done",
+        "missed"
+      ],
+      "rows": [
+        [
+          "Dr Iyer",
+          1,
+          0
+        ],
+        [
+          "Dr Rao",
+          2,
+          1
+        ]
+      ]
+    },
+    "caption": "One row per doctor, one column per status."
+  },
+  "example": "A clinic shows each doctor's done and missed appointments in one row.",
+  "needs": [
+    "sql-4-2",
+    "sql-1-7"
+  ],
+  "usedIn": "Monthly reports, attendance sheets, status summaries."
+}

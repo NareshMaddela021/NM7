@@ -42,6 +42,7 @@ can choose 90 days to 5 years), erased with the account (app/me/erase.py) and in
 college's own students, with its rules).
 """
 
+from datetime import datetime
 from typing import Any
 
 from fastapi import APIRouter
@@ -56,6 +57,7 @@ from app.core.db import (
     DB,
     JOB_PROFILES,
     LESSON_PROGRESS,
+    SETTINGS,
 )
 from app.core.errors import ApiError
 from app.core.schemas import CamelModel
@@ -82,7 +84,7 @@ R.register(R.DataType("course_quizzes", "Courses: your chapter quiz results (bes
 
 
 async def done_map(db, uid: str) -> dict[str, Any]:
-    return {d["lesson"]: d.get("done_at") async for d in db[LESSON_PROGRESS].find({"user_id": uid})}
+    return {C.public_id(d["lesson"]): d.get("done_at") async for d in db[LESSON_PROGRESS].find({"user_id": uid})}
 
 
 async def quiz_docs(db, uid: str) -> dict[str, dict[str, Any]]:
@@ -98,16 +100,37 @@ async def shows_certificate(db, uid: str) -> bool:
     return bool(((doc or {}).get("privacy") or {}).get("course_cert"))
 
 
+async def mark_added(db) -> None:
+    """At server start (app/main.py startup_work): the first start with a lesson added to a finished course
+    (C.ADDED_LATER) stores that moment (UTC) as the lesson's go-live; later starts leave it as it is ($setOnInsert)."""
+    for lesson, key in C.ADDED_LATER.items():
+        t = now()
+        await db[SETTINGS].update_one({"_id": key}, {"$setOnInsert": {"lesson": lesson, "at": t, "created_at": t}},
+                                      upsert=True)  # fmt: skip
+
+
+async def added_times(db) -> dict[str, datetime]:
+    """{lesson: when it went live} for the C.ADDED_LATER lessons with a stored time."""
+    out = {}
+    for lesson, key in C.ADDED_LATER.items():
+        at = ((await db[SETTINGS].find_one({"_id": key})) or {}).get("at")
+        if isinstance(at, datetime):
+            out[lesson] = at
+    return out
+
+
 def certificates(done: dict[str, Any], quizzes: dict[str, dict[str, Any]],
-                 exam: dict[str, dict[str, Any]] | None = None,
-                 live: dict[str, Any] | None = None) -> dict[str, dict[str, Any]]:  # fmt: skip
+                 exam: dict[str, dict[str, Any]] | None = None, live: dict[str, Any] | None = None,
+                 added: dict[str, datetime] | None = None) -> dict[str, dict[str, Any]]:  # fmt: skip
     """PR L3: a course with an exam bank is earned by passing its exam (EX.merge_certificate: then also code,
     verifyUrl, percent; rule "exam"); the others keep the old rule (rule "lessons"). live: EX.live_times, when each
-    course's exam went live (an old-way certificate from before it stays valid)."""
+    course's exam went live (an old-way certificate from before it stays valid). added: added_times (PR L6-SQL: a
+    lesson added to a finished course is not asked of old-way certificates done before it went live)."""
     passed = {q: d.get("passed_at") for q, d in quizzes.items() if d.get("passed")}
     out = {}
     for c in C.LESSONS:
-        cert = EX.merge_certificate(c, C.certificate(c, done, passed), (exam or {}).get(c), (live or {}).get(c))
+        old = C.certificate(c, done, passed, added)
+        cert = EX.merge_certificate(c, old, (exam or {}).get(c), (live or {}).get(c))
         out[c] = {**cert, "at": ms(cert["at"]) if cert["at"] else None}
     return out
 
@@ -115,7 +138,7 @@ def certificates(done: dict[str, Any], quizzes: dict[str, dict[str, Any]],
 async def certificates_of(db, uid: str) -> dict[str, dict[str, Any]]:
     """Every course's certificate for the Job Profile (the caller checks the switch)."""
     return certificates(await done_map(db, uid), await quiz_docs(db, uid), await EX.exam_certs(db, uid),
-                        await EX.live_times(db))  # fmt: skip
+                        await EX.live_times(db), await added_times(db))  # fmt: skip
 
 
 async def finished(db, uid: str, course: str) -> bool:
@@ -131,7 +154,8 @@ async def mine(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     show = await shows_certificate(db, uid)
     exam = await EX.exam_certs(db, uid)
     live = await EX.live_times(db)
-    certs = {c: {**v, "showOnJobProfile": show} for c, v in certificates(done, quizzes, exam, live).items()}
+    added = await added_times(db)
+    certs = {c: {**v, "showOnJobProfile": show} for c, v in certificates(done, quizzes, exam, live, added).items()}
     return {"done": {k: ms(v) for k, v in done.items()}, "courses": C.progress(set(done)), "pointsPerLesson": P.LESSON,
             "quizzes": {q: quiz_view(d) for q, d in quizzes.items()}, "pointsPerQuiz": P.COURSE_QUIZ,
             "certificates": certs, "steps": await S.steps_map(db, uid)}  # fmt: skip
@@ -166,7 +190,7 @@ async def take_quiz(quiz: str, body: QuizIn, auth: CustomerAuth, db: DB) -> dict
     return {**m, "first": bool(first), "points": got, "key": [q["answer"] for q in key], "why": [q["why"] for q in key],
             "quizzes": {q: quiz_view(d) for q, d in quizzes.items()},
             "certificates": certificates(await done_map(db, uid), quizzes, await EX.exam_certs(db, uid),
-                                         await EX.live_times(db))}  # fmt: skip
+                                         await EX.live_times(db), await added_times(db))}  # fmt: skip
 
 
 @me.get("/overrides")
@@ -208,7 +232,8 @@ async def finish(lesson: str, body: DoneIn, auth: CustomerAuth, db: DB) -> dict[
     if not course or lesson in await O.hidden_ids(db):
         raise ApiError(404, "not_found", "This lesson isn't here.")
     uid, t = auth.user.id, now()
-    _id = f"{uid}:{lesson}"
+    key = C.stored_id(lesson)  # PR L6-SQL: the id its records are saved under (catalog.STORED)
+    _id = f"{uid}:{key}"
     before = await db[LESSON_PROGRESS].find_one({"_id": _id}, {"_id": 1})
     if before is None and not await solved_practice(db, uid, lesson):
         raise ApiError(409, "practice_first", "Solve one of this lesson's 3 practice problems first.")
@@ -224,7 +249,7 @@ async def finish(lesson: str, body: DoneIn, auth: CustomerAuth, db: DB) -> dict[
             "$setOnInsert": {
                 "user_id": uid,
                 "course": course,
-                "lesson": lesson,
+                "lesson": key,
                 "done_at": t,
                 "tries": body.tries,
                 "created_at": t,
@@ -232,6 +257,6 @@ async def finish(lesson: str, body: DoneIn, auth: CustomerAuth, db: DB) -> dict[
         },
         upsert=True,
     )
-    got = await points.on_lesson(db, uid, lesson, t)  # once per lesson ever, never raises
+    got = await points.on_lesson(db, uid, key, t)  # once per lesson ever, never raises
     done = await done_map(db, uid)
     return {"first": before is None, "points": got, "courses": C.progress(set(done))}

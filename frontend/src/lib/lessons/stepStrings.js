@@ -1,5 +1,6 @@
 import { translate, useLang } from '../i18n';
 import { COURSE_STRINGS } from './strings';
+import { INTRO_STRINGS } from './introStrings'; // PR L6-SQL: the intro card and the topic intro
 
 // nm7 Courses, the 6-step lesson (PR L1): the step bar, Cheat sheet, Quiz, Assignment and My notes words. Kept out of
 // COURSE_STRINGS so the course page and the Courses list do not carry them; useStepT() reads these and then the
@@ -191,7 +192,7 @@ export const STEP_STRINGS = {
   },
 };
 
-const TABLE = Object.fromEntries(Object.keys(COURSE_STRINGS).map((l) => [l, { ...COURSE_STRINGS[l], ...STEP_STRINGS[l] }]));
+const TABLE = Object.fromEntries(Object.keys(COURSE_STRINGS).map((l) => [l, { ...COURSE_STRINGS[l], ...STEP_STRINGS[l], ...INTRO_STRINGS[l] }]));
 export const stepT = (lang = 'en') => (key, vars) => translate(lang, key, vars, TABLE);
 /** (key, vars) => text in the site's language: the step words and all the course words. */
 export function useStepT() {

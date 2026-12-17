@@ -1,0 +1,90 @@
+{
+  "lesson": "sql-3-7",
+  "name": "EXISTS",
+  "definition": "EXISTS is true when the inner query finds at least one row; NOT EXISTS when it finds none.",
+  "when": "When you only need to know if a match is there, without repeating rows.",
+  "picture": {
+    "tables": [
+      {
+        "name": "customers",
+        "columns": [
+          [
+            "id",
+            "INTEGER"
+          ],
+          [
+            "name",
+            "TEXT"
+          ]
+        ],
+        "rows": [
+          [
+            1,
+            "Asha"
+          ],
+          [
+            2,
+            "Ravi"
+          ],
+          [
+            3,
+            "Meena"
+          ]
+        ]
+      },
+      {
+        "name": "orders",
+        "columns": [
+          [
+            "customer_id",
+            "INTEGER"
+          ],
+          [
+            "amount",
+            "INTEGER"
+          ]
+        ],
+        "rows": [
+          [
+            1,
+            500
+          ],
+          [
+            1,
+            250
+          ],
+          [
+            3,
+            900
+          ]
+        ]
+      }
+    ],
+    "sql": "SELECT c.name FROM customers c\nWHERE NOT EXISTS (\n  SELECT 1 FROM orders o\n  WHERE o.customer_id = c.id)",
+    "result": {
+      "columns": [
+        "name"
+      ],
+      "rows": [
+        [
+          "Ravi"
+        ]
+      ]
+    },
+    "marks": [
+      {
+        "table": "customers",
+        "rows": [
+          1
+        ],
+        "as": "match"
+      }
+    ],
+    "caption": "Ravi has no order: NOT EXISTS keeps him."
+  },
+  "example": "A shop finds customers who never ordered, to send them a welcome coupon.",
+  "needs": [
+    "sql-3-3"
+  ],
+  "usedIn": "Inactive users, products never sold, students who never logged in."
+}

@@ -3,6 +3,7 @@
 // The preview build (no API) keeps them in this browser. Kept apart from store.js so the pages that only need progress
 // do not carry it.
 import { LIVE, http } from '../../services/http';
+import { publicId, storedId } from './renumber'; // PR L6-SQL: records keep the id they were saved under
 
 const STEPS_KEY = 'nm7-lesson-6steps-v1'; // the preview build only (no API): { lesson: { steps: [], note } }
 const stepsLocal = {
@@ -13,7 +14,7 @@ const stepsLocal = {
 /** A lesson's saved steps and note: { steps: [names], quiz, assignment, note: { text, updatedAt } | null }. */
 export async function loadLessonState(id) {
   if (LIVE) return http(`/api/me/lessons/${encodeURIComponent(id)}/state`);
-  const l = stepsLocal.get()[id] || {};
+  const l = stepsLocal.get()[storedId(id)] || {};
   return { steps: Array.isArray(l.steps) ? l.steps : [], quiz: null, assignment: null, note: l.note || null };
 }
 
@@ -22,11 +23,12 @@ export async function loadLessonState(id) {
 export async function saveStep(id, step, body = {}) {
   if (LIVE) return http(`/api/me/lessons/${encodeURIComponent(id)}/steps/${encodeURIComponent(step)}`, { method: 'POST', body });
   const all = stepsLocal.get();
-  const l = all[id] || {};
+  const key = storedId(id);
+  const l = all[key] || {};
   const passed = step !== 'assignment' || (Array.isArray(body.results) && body.results.length > 0 && body.results.every(Boolean));
   const steps = Array.isArray(l.steps) ? l.steps : [];
   const next = passed && !steps.includes(step) ? [...steps, step] : steps;
-  stepsLocal.set({ ...all, [id]: { ...l, steps: next } });
+  stepsLocal.set({ ...all, [key]: { ...l, steps: next } });
   return { steps: next, quiz: null, assignment: null };
 }
 
@@ -36,7 +38,8 @@ export async function saveNote(id, text) {
   const all = stepsLocal.get();
   const clean = String(text || '').trim();
   const note = clean ? { text: clean, updatedAt: Date.now() } : null;
-  stepsLocal.set({ ...all, [id]: { ...(all[id] || {}), note } });
+  const key = storedId(id);
+  stepsLocal.set({ ...all, [key]: { ...(all[key] || {}), note } });
   return { note };
 }
 
@@ -44,6 +47,6 @@ export async function saveNote(id, text) {
 export async function loadNotes() {
   if (LIVE) return (await http('/api/me/lessons/notes')).notes || [];
   return Object.entries(stepsLocal.get()).filter(([, v]) => v?.note?.text)
-    .map(([lesson, v]) => ({ lesson, course: lesson.split('-')[0], ...v.note }))
+    .map(([key, v]) => ({ lesson: publicId(key), course: key.split('-')[0], ...v.note }))
     .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 }

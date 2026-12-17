@@ -81,8 +81,8 @@ describe('the 6-step lesson with extras', () => {
   it('the step bar: 6 steps, Watch skipped without a video, the extras steps there, Next always goes on', async () => {
     await show('/me/courses/sql/sql-3-2');
     const texts = [...q('ls-bar').querySelectorAll('button')].map((b) => b.textContent);
-    expect(texts).toEqual(['1WatchNo video', '2Understandstep through', '3Cheat sheetone page', '4Quiz5 questions', '5PractiseTry it and problems', '6Assignment1 task, checked']);
-    expect(q('cx-steps-done').textContent).toBe('0 of 5 steps in this lesson');
+    expect(texts).toEqual(['1Introwhat it is, in a minute', '2WatchNo video', '3Understandstep through', '4Cheat sheetone page', '5Quiz5 questions', '6PractiseTry it and problems', '7Assignment1 task, checked']); // the intro card first (PR L6-SQL)
+    expect(q('cx-steps-done').textContent).toBe('0 of 6 steps in this lesson');
     expect(q('cx-nav-next').textContent).toBe('Next: Cheat sheet'); // before Step through is done
     await click('cx-nav-next');
     await ready('[data-testid="ls-cheat"]');
@@ -156,11 +156,11 @@ describe('the 6-step lesson with extras', () => {
   it('completes only once every step is done (5 points once), not when Practise alone is done', async () => {
     localStorage.setItem('nm7-lesson-steps-v1', JSON.stringify({ 'sql-3-2': { watched: true, tried: true, tries: 1 } }));
     coding.solved = ['sql-joins-e3'];
-    steps.saved = ['understand', 'cheatsheet', 'quiz'];
+    steps.saved = ['intro', 'understand', 'cheatsheet', 'quiz'];
     await show('/me/courses/sql/sql-3-2', '[data-testid="ls-bar"]');
     await ready('[data-testid="cx-part-practise"][data-done]');
     expect(store.finishLesson).not.toHaveBeenCalled(); // the Assignment is still to do
-    expect(q('ls-count').textContent).toContain('4 of 5 steps done');
+    expect(q('ls-count').textContent).toContain('5 of 6 steps done');
     expect(q('cx-part-assignment').getAttribute('aria-current')).toBe('step'); // it opens on the first step not done
     steps.saved.push('assignment'); // the server has the passed Assignment
     await act(async () => { root.unmount(); });
@@ -169,7 +169,7 @@ describe('the 6-step lesson with extras', () => {
     expect(store.finishLesson).toHaveBeenCalledTimes(1);
     expect(store.finishLesson).toHaveBeenCalledWith('sql-3-2', 1);
     expect(['cheatsheet', 'quiz', 'practise', 'assignment'].every(done)).toBe(true);
-    expect(q('cx-steps-done').textContent).toBe('5 of 5 steps in this lesson');
+    expect(q('cx-steps-done').textContent).toBe('6 of 6 steps in this lesson');
   });
 
   it('a lesson completed before the 6 steps stays complete: no new points, the new steps still open', async () => {

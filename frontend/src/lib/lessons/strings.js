@@ -566,6 +566,13 @@ for (const lang of Object.keys(WEB_STRINGS)) Object.assign(COURSE_STRINGS[lang],
 // AI basics for everyone keeps its words in lib/lessons/ai/strings.js
 for (const l of Object.keys(AI_STRINGS)) Object.assign(COURSE_STRINGS[l], AI_STRINGS[l]);
 for (const l of Object.keys(GIT_STRINGS)) Object.assign(COURSE_STRINGS[l], GIT_STRINGS[l]);
+// PR L6-SQL: the course page's Topic intro row (the topic intro page and the intro card: introStrings.js, lesson page only)
+const TOPIC_ROW = {
+  en: { 'ix.topicRow': 'Topic intro', 'ix.topicRowSub': 'Read before lesson {n}' },
+  te: { 'ix.topicRow': 'టాపిక్ పరిచయం', 'ix.topicRowSub': 'పాఠం {n} ముందు చదవండి' },
+  hi: { 'ix.topicRow': 'टॉपिक परिचय', 'ix.topicRowSub': 'पाठ {n} से पहले पढ़ें' },
+};
+for (const l of Object.keys(TOPIC_ROW)) Object.assign(COURSE_STRINGS[l], TOPIC_ROW[l]);
 
 export const ct = (lang = 'en') => (key, vars) => translate(lang, key, vars, COURSE_STRINGS);
 /** (key, vars) => text in the site's language (English while Telugu and Hindi are hidden). */

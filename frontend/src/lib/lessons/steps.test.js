@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { initPlayer } from './player';
 import {
-  STEPS, applicableSteps, firstStep, lessonComplete, nextStep, prevStep, quizInit, quizReducer, quizScore, stepBar, stepCount, stepMissing, stepsDone,
+  ALL_STEPS, STEPS, applicableSteps, barSteps, firstStep, lessonComplete, nextStep, prevStep, quizInit, quizReducer, quizScore, stepBar, stepCount, stepMissing, stepsDone,
 } from './steps';
 
 const LESSON = { id: 'x-1-1', steps: [{ label: 'concept' }, { label: 'concept' }] };
@@ -108,5 +108,34 @@ describe('quiz scoring', () => {
   });
   it('Try again starts over', () => {
     expect(quizReducer(quiz)(play([0, 1, 2]), { type: 'again' })).toEqual(quizInit());
+  });
+});
+
+describe('PR L6-SQL: the Topic and Intro reading steps', () => {
+  const INTRO = { lessonIntro: { lesson: 'x-1-1' } };
+  const FIRST = { ...INTRO, topicIntro: { chapter: 'x-ch1' } };
+  it('are in the bar before Watch only where the lesson has them, never as Coming soon', () => {
+    expect(barSteps(LESSON, null)).toEqual(STEPS);
+    expect(barSteps(LESSON, INTRO)).toEqual(['intro', ...STEPS]);
+    expect(barSteps(LESSON, { ...EXTRAS, ...FIRST })).toEqual(['topic', 'intro', ...STEPS]);
+    expect(ALL_STEPS.slice(0, 3)).toEqual(['topic', 'intro', 'watch']);
+    expect(stepMissing('intro', LESSON, null)).toBe('none');
+    expect(Object.keys(stepBar({ lesson: LESSON, extras: INTRO, part: 'intro', done: {} }))[0]).toBe('intro');
+  });
+  it('count toward completion; a lesson complete before stays complete', () => {
+    const app = applicableSteps(LESSON, FIRST);
+    expect(app).toEqual(['topic', 'intro', 'understand', 'practise']);
+    const done = stepsDone({ lesson: LESSON, saved: ['understand', 'practise', 'intro'] });
+    expect(lessonComplete(app, done)).toBe(false); // the topic intro is not read yet
+    expect(lessonComplete(app, { ...done, topic: true })).toBe(true);
+    expect(lessonComplete(app, {}, true)).toBe(true); // grandfathered
+    expect(stepCount(app, done)).toEqual({ done: 3, total: 4 });
+  });
+  it('the lesson opens on the first of the 6 steps not done (the card shows above the bar), and Next goes on', () => {
+    expect(firstStep(LESSON, FIRST, {})).toBe('understand');
+    expect(firstStep(LESSON, FIRST, { understand: true })).toBe('practise');
+    expect(nextStep('topic', LESSON, FIRST)).toBe('intro');
+    expect(nextStep('intro', LESSON, FIRST)).toBe('understand');
+    expect(prevStep('understand', LESSON, FIRST)).toBe('intro');
   });
 });

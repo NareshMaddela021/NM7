@@ -14,16 +14,29 @@ import { hasVideo, watchDone } from './player';
 import { extrasParts } from './extras';
 
 export const STEPS = ['watch', 'understand', 'cheatsheet', 'quiz', 'practise', 'assignment'];
+// PR L6-SQL: before Watch, two reading steps that are in the bar only where the lesson has them (never "Coming soon"):
+//   Topic  the chapter's topic intro (lib/lessons/extras/intros.js), on the chapter's first lesson only: reading it
+//          ("I've read this, start lesson N.1") is a step of that lesson
+//   Intro  the lesson intro card, "What is X?" in about a minute, above the step bar
+// Both count for completion like any step. `extras` carries them as extras.topicIntro and extras.lessonIntro
+// (loadLessonExtras in lib/lessons/extras/intros.js).
+export const INTRO_STEPS = ['topic', 'intro'];
+export const ALL_STEPS = [...INTRO_STEPS, ...STEPS];
 
-/** Why a step is not there: 'novideo' (Watch without a video), 'soon' (no content yet), or '' (it is there). */
+/** Why a step is not there: 'novideo' (Watch without a video), 'soon' (no content yet), 'none' (a reading step this
+ *  lesson does not have: not in the bar at all), or '' (it is there). */
 export function stepMissing(k, lesson, extras) {
+  if (k === 'topic' || k === 'intro') return extrasParts(extras)[k] ? '' : 'none';
   if (k === 'watch') return hasVideo(lesson) ? '' : 'novideo';
   if (k === 'understand' || k === 'practise') return '';
   return extrasParts(extras)[k] ? '' : 'soon';
 }
 
+/** The steps in the bar, in order: the 6 steps, after Topic and Intro when the lesson has them. */
+export const barSteps = (lesson, extras) => ALL_STEPS.filter((k) => stepMissing(k, lesson, extras) !== 'none');
+
 /** The steps that count for completion, in order. */
-export const applicableSteps = (lesson, extras) => STEPS.filter((k) => !stepMissing(k, lesson, extras));
+export const applicableSteps = (lesson, extras) => ALL_STEPS.filter((k) => !stepMissing(k, lesson, extras));
 
 /** Which steps are done, from everything known: the server's record (`saved`: step names), this browser's marks,
  *  the player on screen, Try it and Practise. Practise is done once Try it is right and at least 1 of the lesson's
@@ -31,6 +44,8 @@ export const applicableSteps = (lesson, extras) => STEPS.filter((k) => !stepMiss
 export function stepsDone({ lesson, p, saved = [], marks = {}, tried = false, solvedHere = 0, local = {} }) {
   const has = (k) => saved.includes(k) || !!local[k];
   return {
+    topic: has('topic') || !!marks.topic,
+    intro: has('intro') || !!marks.intro,
     watch: has('watch'),
     understand: has('understand') || !!marks.watched || (!!p && watchDone(p, lesson)),
     cheatsheet: has('cheatsheet'),
@@ -46,10 +61,11 @@ export const lessonComplete = (applicable, done, grandfathered = false) => !!gra
 /** { done, total } of the applicable steps. */
 export const stepCount = (applicable, done) => ({ done: applicable.filter((k) => done[k]).length, total: applicable.length });
 
-/** The step bar: { step: { state: 'now' | 'done' | 'todo' | 'skip', done, open, missing } } for all 6 steps. Every
- *  step that is there can be opened at any time (Next always goes on); a missing step is shown but not opened. */
+/** The step bar: { step: { state: 'now' | 'done' | 'todo' | 'skip', done, open, missing } } for all 6 steps (and
+ *  Topic and Intro first when the lesson has them). Every step that is there can be opened at any time (Next always
+ *  goes on); a missing step is shown but not opened. */
 export function stepBar({ lesson, extras, part, done }) {
-  return Object.fromEntries(STEPS.map((k) => {
+  return Object.fromEntries(barSteps(lesson, extras).map((k) => {
     const missing = stepMissing(k, lesson, extras);
     const d = !missing && !!done[k];
     return [k, { state: part === k ? 'now' : missing ? 'skip' : d ? 'done' : 'todo', done: d, open: !missing, missing }];
@@ -59,18 +75,20 @@ export function stepBar({ lesson, extras, part, done }) {
 /** The step after / before `k` that is there (null at the end / start). */
 export function nextStep(k, lesson, extras) {
   const list = applicableSteps(lesson, extras);
-  const i = STEPS.indexOf(k);
-  return list.find((s) => STEPS.indexOf(s) > i) || null;
+  const i = ALL_STEPS.indexOf(k);
+  return list.find((s) => ALL_STEPS.indexOf(s) > i) || null;
 }
 export function prevStep(k, lesson, extras) {
   const list = applicableSteps(lesson, extras);
-  const i = STEPS.indexOf(k);
-  return [...list].reverse().find((s) => STEPS.indexOf(s) < i) || null;
+  const i = ALL_STEPS.indexOf(k);
+  return [...list].reverse().find((s) => ALL_STEPS.indexOf(s) < i) || null;
 }
 
-/** Where a lesson opens: the first applicable step not done (Understand when all are done or nothing is known). */
+/** Where a lesson opens: the first applicable step not done (Understand when all are done or nothing is known). The
+ *  reading steps are not where it opens: the intro card shows above the step bar, open until it is read, and the topic
+ *  intro opens from the course page before the chapter's first lesson (PR L6-SQL). */
 export function firstStep(lesson, extras, done) {
-  const list = applicableSteps(lesson, extras);
+  const list = applicableSteps(lesson, extras).filter((k) => !INTRO_STEPS.includes(k));
   return list.find((k) => !done[k]) || 'understand';
 }
 

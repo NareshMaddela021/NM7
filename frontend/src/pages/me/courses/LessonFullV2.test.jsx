@@ -245,7 +245,7 @@ describe('full screen v2 layout', () => {
     ['cx-head-chips', 'cx-crumbs', 'cx-tools', 'cx-dock'].forEach((id) => expect(q(id)).toBeNull());
     ['.cx-goal', '.cx-h1', '.cx-topbar', '.cx-chips', '.cx-lesson-head'].forEach((s) => expect(document.querySelector(s)).toBeNull());
     expect(q('cx-fs2-crumbs').textContent).toContain('3.3 LEFT JOIN');
-    expect([...q('cx-fs2-seg').querySelectorAll('button')].map((b) => b.textContent)).toEqual(['1Watch', '2Understand', '3Cheat sheet', '4Quiz', '5Practise', '6Assignment']);
+    expect([...q('cx-fs2-seg').querySelectorAll('button')].map((b) => b.textContent)).toEqual(['1Intro', '2Watch', '3Understand', '4Cheat sheet', '5Quiz', '6Practise', '7Assignment']); // the intro card first (PR L6-SQL)
     expect(q('cx-fs2-stepof').textContent).toBe('Step 1 of 6');
     expect(q('cx-focus').textContent).toBe('Focus mode');
     expect(q('cx-full').textContent).toBe('Exit full screen');

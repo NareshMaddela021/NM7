@@ -1,0 +1,83 @@
+{
+  "lesson": "sql-6-4",
+  "name": "top N per group",
+  "definition": "Number the rows inside each group, then keep numbers 1 to N: the top N of every group.",
+  "when": "When the question says the best one or two in each category, city or class.",
+  "picture": {
+    "tables": [
+      {
+        "name": "products",
+        "columns": [
+          [
+            "name",
+            "TEXT"
+          ],
+          [
+            "category",
+            "TEXT"
+          ],
+          [
+            "price",
+            "INTEGER"
+          ]
+        ],
+        "rows": [
+          [
+            "Orbit 5",
+            "Phone",
+            30000
+          ],
+          [
+            "Zest 2",
+            "Phone",
+            18000
+          ],
+          [
+            "Air 14",
+            "Laptop",
+            62000
+          ],
+          [
+            "Lite 13",
+            "Laptop",
+            45000
+          ]
+        ]
+      }
+    ],
+    "sql": "WITH r AS (SELECT name, category,\n  ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC) AS rn\n  FROM products)\nSELECT name, category FROM r WHERE rn = 1",
+    "result": {
+      "columns": [
+        "name",
+        "category"
+      ],
+      "rows": [
+        [
+          "Air 14",
+          "Laptop"
+        ],
+        [
+          "Orbit 5",
+          "Phone"
+        ]
+      ]
+    },
+    "marks": [
+      {
+        "table": "products",
+        "rows": [
+          0,
+          2
+        ],
+        "as": "match"
+      }
+    ],
+    "caption": "The costliest item in each category."
+  },
+  "example": "A shop shows the costliest phone and the costliest laptop on its home page.",
+  "needs": [
+    "sql-6-3",
+    "sql-6-2"
+  ],
+  "usedIn": "Top seller per city, latest order per customer."
+}

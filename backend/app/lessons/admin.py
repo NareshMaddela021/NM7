@@ -37,7 +37,7 @@ async def counts(db) -> tuple[dict[str, dict[str, float]], dict[str, int]]:
         [{"$group": {"_id": "$lesson", "done": {"$sum": 1}, "tries": {"$avg": {"$ifNull": ["$tries", 0]}}}}]
     )
     async for r in cur:
-        per[r["_id"]] = {"done": int(r["done"]), "tries": float(r["tries"] or 0)}
+        per[C.public_id(r["_id"])] = {"done": int(r["done"]), "tries": float(r["tries"] or 0)}
     students: dict[str, int] = {}
     cur = await db[LESSON_PROGRESS].aggregate(
         [{"$group": {"_id": {"c": "$course", "u": "$user_id"}}}, {"$group": {"_id": "$_id.c", "n": {"$sum": 1}}}]
@@ -74,12 +74,13 @@ async def save(lesson: str, body: LessonIn, request: Request, db: DB, auth: Admi
         patch = O.clean_text(body.text or {})
     except O.TextError as e:
         raise ApiError(400, "text", str(e)) from e
-    was = await db[LESSON_OVERRIDES].find_one({"_id": lesson}) or {}
+    key = C.stored_id(lesson)  # PR L6-SQL: overrides are saved under the lesson's stored id, like progress
+    was = await db[LESSON_OVERRIDES].find_one({"_id": key}) or {}
     text = O.merged(was.get("text"), patch)
     hidden = bool(was.get("hidden")) if body.hidden is None else body.hidden
     t = now()
     await db[LESSON_OVERRIDES].update_one(
-        {"_id": lesson},
+        {"_id": key},
         {"$set": {"hidden": hidden, "text": text, "updated_at": t, "updated_by": auth.user.id},
          "$setOnInsert": {"created_at": t}},
         upsert=True,

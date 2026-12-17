@@ -1,0 +1,169 @@
+{
+  "chapter": "sql-ch8",
+  "name": "Changing data",
+  "what": "SQL also writes data: INSERT adds rows, UPDATE changes them, DELETE removes them, and keys and constraints keep the data correct.",
+  "why": [
+    "Every sign-up, payment and edit in an app is a write.",
+    "One wrong UPDATE without WHERE can change every row, so the rules matter.",
+    "Keys, constraints and transactions stop bad or half-done data."
+  ],
+  "example": "When you enrol in a course, the app INSERTs a row into enrolments. Its keys make sure the student and the course exist and that you are not enrolled twice.",
+  "picture": {
+    "tables": [
+      {
+        "name": "students",
+        "columns": [
+          [
+            "id",
+            "INTEGER"
+          ],
+          [
+            "roll_no",
+            "TEXT"
+          ],
+          [
+            "name",
+            "TEXT"
+          ]
+        ],
+        "rows": [
+          [
+            1,
+            "21CS001",
+            "Asha"
+          ],
+          [
+            2,
+            "21CS002",
+            "Ravi"
+          ]
+        ]
+      },
+      {
+        "name": "enrolments",
+        "columns": [
+          [
+            "student_id",
+            "INTEGER"
+          ],
+          [
+            "course_code",
+            "TEXT"
+          ]
+        ],
+        "rows": [
+          [
+            1,
+            "DB101"
+          ],
+          [
+            1,
+            "PY101"
+          ],
+          [
+            2,
+            "DB101"
+          ]
+        ]
+      }
+    ],
+    "sql": "SELECT s.name, e.course_code\nFROM enrolments e\nJOIN students s ON s.id = e.student_id",
+    "result": {
+      "columns": [
+        "name",
+        "course_code"
+      ],
+      "rows": [
+        [
+          "Asha",
+          "DB101"
+        ],
+        [
+          "Asha",
+          "PY101"
+        ],
+        [
+          "Ravi",
+          "DB101"
+        ]
+      ]
+    },
+    "links": [
+      [
+        [
+          "enrolments",
+          0
+        ],
+        [
+          "students",
+          0
+        ]
+      ],
+      [
+        [
+          "enrolments",
+          1
+        ],
+        [
+          "students",
+          0
+        ]
+      ],
+      [
+        [
+          "enrolments",
+          2
+        ],
+        [
+          "students",
+          1
+        ]
+      ]
+    ],
+    "caption": "Each enrolment points at a real student by its key."
+  },
+  "types": [
+    {
+      "name": "INSERT, UPDATE, DELETE",
+      "line": "add, change and remove rows."
+    },
+    {
+      "name": "Constraints",
+      "line": "UNIQUE, NOT NULL and CHECK refuse bad values."
+    },
+    {
+      "name": "Keys",
+      "line": "primary, candidate, composite, foreign and more: what picks out one row."
+    },
+    {
+      "name": "Upsert",
+      "line": "insert, or update when the key is already there."
+    },
+    {
+      "name": "Transaction",
+      "line": "several changes that happen all together or not at all."
+    }
+  ],
+  "keywords": [
+    {
+      "word": "primary key",
+      "meaning": "the key a table uses for its rows"
+    },
+    {
+      "word": "constraint",
+      "meaning": "a rule checked on every write"
+    },
+    {
+      "word": "foreign key",
+      "meaning": "must point at a real row in another table"
+    },
+    {
+      "word": "commit",
+      "meaning": "make a transaction's changes final"
+    },
+    {
+      "word": "rollback",
+      "meaning": "undo a transaction"
+    }
+  ]
+}

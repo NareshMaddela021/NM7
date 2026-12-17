@@ -19,13 +19,6 @@ const FILES = Object.entries(EXTRAS).map(([path, x]) => {
   return { path, course, file, x, lesson: LESSONS[`../../../content/courses/${course}/lessons/${file}.json`] };
 });
 
-// SQL lesson 8.3 'All types of keys' comes on its own branch, with its extras, and moves Foreign keys, Upserts and
-// Transactions to 8.4-8.6. Their extras already use the new ids; until course.json has lesson 8.6, look them up so.
-const RENUMBERED = { 'sql-8-3': 'sql-8-4', 'sql-8-4': 'sql-8-5', 'sql-8-5': 'sql-8-6' };
-
-const RENUMBER_PENDING = !LESSONS['../../../content/courses/sql/lessons/sql-8-6.json'];
-const waitsForRenumber = (course, file) => RENUMBER_PENDING && course === 'sql' && file === 'sql-8-6';
-
 let SQL;
 beforeAll(async () => {
   const init = require('sql.js/dist/sql-wasm.js');
@@ -49,9 +42,9 @@ describe('lesson extras files', () => {
   });
 });
 
-describe.each(FILES.map((f) => [`${f.course}/${f.file}`, f]))('%s', (_, { course, file, x, lesson }) => {
+describe.each(FILES.map((f) => [`${f.course}/${f.file}`, f]))('%s', (_, { file, x, lesson }) => {
   it('belongs to a lesson file and keeps the format', () => {
-    if (!waitsForRenumber(course, file)) expect(lesson, 'no lesson file with this id').toBeTruthy();
+    expect(lesson, 'no lesson file with this id').toBeTruthy();
     expect(validateExtras(x, file)).toEqual([]);
   });
   it('quiz: exactly 5 questions, each with exactly one right answer', () => {
@@ -83,11 +76,10 @@ const quizOf = (course) => FILES.filter((f) => f.course === course).flatMap((f) 
 
 describe.each(COMPLETE)('course %s: every lesson has its extras', (course) => {
   const ids = COURSES[`../../../content/courses/${course}/course.json`].chapters.flatMap((c) => c.lessons.map((l) => l.id));
-  const extrasId = (id) => (ids.includes('sql-8-6') ? id : RENUMBERED[id] || id);
   it.each(ids)('%s has a Cheat sheet, a Quiz and an Assignment', (id) => {
-    const f = FILES.find((x) => x.course === course && x.file === extrasId(id));
+    const f = FILES.find((x) => x.course === course && x.file === id);
     expect(f, `no extras file for ${id}`).toBeTruthy();
-    expect(extrasParts(f.x)).toEqual({ cheatsheet: true, quiz: true, assignment: true });
+    expect(extrasParts(f.x)).toMatchObject({ cheatsheet: true, quiz: true, assignment: true }); // intros: intros.test.js
   });
 });
 

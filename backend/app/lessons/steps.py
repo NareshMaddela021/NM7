@@ -53,7 +53,10 @@ from app.trust import retention as R
 
 me = APIRouter(prefix="/api/me/lessons", tags=["job seekers"])
 
-STEPS = ("watch", "understand", "cheatsheet", "quiz", "practise", "assignment")
+# PR L6-SQL: topic (the chapter's topic intro, read on its first lesson) and intro (the lesson intro card) come first,
+# only for the lessons that have them (lesson_extras.json "topic" and "intro"). Like Watch and Understand they are
+# recorded here, not checked by POST /done (reading cannot be checked by a server); the lesson page counts them.
+STEPS = ("topic", "intro", "watch", "understand", "cheatsheet", "quiz", "practise", "assignment")
 NOTE_MAX = 4000
 
 R.register(R.DataType("course_steps", "Courses: the lesson steps you did (quiz scores, assignment checks)",
@@ -74,10 +77,11 @@ def extras_of(lesson: str) -> dict[str, Any]:
 
 
 def applicable(lesson: str) -> list[str]:
-    """The steps this lesson has, in order: Understand and Practise always; Watch with a video; Cheat sheet, Quiz and
-    Assignment with their extras."""
+    """The steps this lesson has, in order: Topic and Intro when it has them (PR L6-SQL); Understand and Practise
+    always; Watch with a video; Cheat sheet, Quiz and Assignment with their extras."""
     x = extras_of(lesson)
-    has = {"watch": bool(x.get("video")), "understand": True, "cheatsheet": bool(x.get("cheatSheet")),
+    has = {"topic": bool(x.get("topic")), "intro": bool(x.get("intro")),
+           "watch": bool(x.get("video")), "understand": True, "cheatsheet": bool(x.get("cheatSheet")),
            "quiz": bool(x.get("quiz")), "practise": True, "assignment": bool(x.get("checks"))}  # fmt: skip
     return [k for k in STEPS if has[k]]
 
@@ -91,7 +95,7 @@ async def missing_steps(db, uid: str, lesson: str) -> list[str]:
     need = [k for k in applicable(lesson) if k in CHECKED]
     if not need:
         return []
-    doc = await db[LESSON_STEPS].find_one({"_id": f"{uid}:{lesson}"}) or {}
+    doc = await db[LESSON_STEPS].find_one({"_id": f"{uid}:{C.stored_id(lesson)}"}) or {}
     done = doc.get("steps") or {}
     return [k for k in need if k not in done]
 
@@ -110,9 +114,8 @@ def view(doc: dict[str, Any] | None) -> dict[str, Any]:
 
 async def steps_map(db, uid: str) -> dict[str, list[str]]:
     """{lesson: [steps done]} for every lesson I have started (the course page's step dots)."""
-    return {
-        d["lesson"]: view(d)["steps"] async for d in db[LESSON_STEPS].find({"user_id": uid}, {"lesson": 1, "steps": 1})
-    }
+    rows = db[LESSON_STEPS].find({"user_id": uid}, {"lesson": 1, "steps": 1})
+    return {C.public_id(d["lesson"]): view(d)["steps"] async for d in rows}
 
 
 async def _live(db, lesson: str) -> str:
@@ -130,15 +133,17 @@ def note_view(doc: dict[str, Any] | None) -> dict[str, Any] | None:
 async def my_notes(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     rows = [d async for d in db[LESSON_NOTES].find({"user_id": auth.user.id})]
     rows.sort(key=lambda d: d.get("updated_at") or 0, reverse=True)
-    return {"notes": [{"lesson": d["lesson"], "course": d.get("course"), **(note_view(d) or {})} for d in rows]}
+    return {
+        "notes": [{"lesson": C.public_id(d["lesson"]), "course": d.get("course"), **(note_view(d) or {})} for d in rows]
+    }
 
 
 @me.get("/{lesson}/state")
 async def state(lesson: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     await _live(db, lesson)
     uid = auth.user.id
-    doc = await db[LESSON_STEPS].find_one({"_id": f"{uid}:{lesson}"})
-    note = await db[LESSON_NOTES].find_one({"_id": f"{uid}:{lesson}"})
+    doc = await db[LESSON_STEPS].find_one({"_id": f"{uid}:{C.stored_id(lesson)}"})
+    note = await db[LESSON_NOTES].find_one({"_id": f"{uid}:{C.stored_id(lesson)}"})
     return {**view(doc), "applicable": applicable(lesson), "note": note_view(note)}
 
 
@@ -153,10 +158,10 @@ async def save_step(lesson: str, step: str, body: StepIn, auth: CustomerAuth, db
     if step not in STEPS or step not in applicable(lesson):
         raise ApiError(409, "no_step", "This lesson doesn't have that step yet.")
     uid, t = auth.user.id, now()
-    _id = f"{uid}:{lesson}"
+    _id = f"{uid}:{C.stored_id(lesson)}"  # PR L6-SQL: saved under the lesson's stored id (catalog.STORED)
     upd: dict[str, Any] = {
         "$set": {"updated_at": t},
-        "$setOnInsert": {"user_id": uid, "course": course, "lesson": lesson, "created_at": t},
+        "$setOnInsert": {"user_id": uid, "course": course, "lesson": C.stored_id(lesson), "created_at": t},
     }
     done = True
     marked = None
@@ -204,7 +209,7 @@ class NoteIn(CamelModel):
 async def save_note(lesson: str, body: NoteIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     course = await _live(db, lesson)
     uid, t = auth.user.id, now()
-    _id = f"{uid}:{lesson}"
+    _id = f"{uid}:{C.stored_id(lesson)}"
     text = body.text.strip()
     if not text:
         await db[LESSON_NOTES].delete_one({"_id": _id})
@@ -212,7 +217,7 @@ async def save_note(lesson: str, body: NoteIn, auth: CustomerAuth, db: DB) -> di
     await db[LESSON_NOTES].update_one(
         {"_id": _id},
         {"$set": {"text": text, "updated_at": t},
-         "$setOnInsert": {"user_id": uid, "course": course, "lesson": lesson, "created_at": t}},
+         "$setOnInsert": {"user_id": uid, "course": course, "lesson": C.stored_id(lesson), "created_at": t}},
         upsert=True,
     )  # fmt: skip
     return {"note": note_view(await db[LESSON_NOTES].find_one({"_id": _id}))}

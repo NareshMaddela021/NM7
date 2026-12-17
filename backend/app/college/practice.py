@@ -49,6 +49,7 @@ from app.core.db import (
 from app.core.errors import ApiError
 from app.core.exports import CSV_BOM
 from app.core.time import now
+from app.lessons.catalog import public_id
 from app.orgs.scope import NOT_FOUND, OrgScope, Scope
 from app.orgs.service import roll_key
 from app.seek import points_rules as P
@@ -240,7 +241,7 @@ async def lessons(db, uids: list[str]) -> dict[str, dict[str, int]]:
     out: dict[str, dict[str, int]] = {}
     for part in _chunks(uids):
         async for d in db[LESSON_PROGRESS].find({"user_id": {"$in": part}}, {"user_id": 1, "lesson": 1, "tries": 1}):
-            out.setdefault(d["user_id"], {})[d["lesson"]] = int(d.get("tries") or 0)
+            out.setdefault(d["user_id"], {})[public_id(d["lesson"])] = int(d.get("tries") or 0)
     return out
 
 

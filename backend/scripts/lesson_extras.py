@@ -27,7 +27,8 @@ ENGINES = ("sql",)  # the Assignment engines the lesson page can check (frontend
 NOTE = (
     "nm7 Courses, the 6-step lesson: written by backend/scripts/lesson_extras.py from the frontend extras files "
     "(do not edit by hand). Per lesson: video, cheatSheet, quiz (the right option per question), checks (the "
-    "Assignment's number of checks)."
+    "Assignment's number of checks), intro (PR L6-SQL: the lesson has an intro card), topic (the chapter whose topic "
+    "intro is read as a step of this lesson, its first)."
 )
 
 
@@ -47,6 +48,16 @@ def build() -> dict:
         a = x.get("assignment")
         if a and a.get("engine") in ENGINES:
             out["checks"] = len(a.get("checks") or [])
+    # PR L6-SQL: the reading steps, from content/courses/<course>/intros/ (a lesson's card, a chapter's topic intro)
+    for f in sorted(CONTENT.glob("*/intros/*.json")):
+        x = json.loads(f.read_text(encoding="utf-8"))
+        if x.get("lesson"):
+            lessons.setdefault(x["lesson"], {})["intro"] = True
+        elif x.get("chapter"):
+            plan = json.loads((f.parents[1] / "course.json").read_text(encoding="utf-8"))
+            ch = next((c for c in plan["chapters"] if c["id"] == x["chapter"]), None)
+            if ch and ch["lessons"]:
+                lessons.setdefault(ch["lessons"][0]["id"], {})["topic"] = x["chapter"]
     return {"_note": NOTE, "lessons": dict(sorted(lessons.items()))}
 
 
