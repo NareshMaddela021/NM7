@@ -1,62 +1,74 @@
 {
   "lesson": "sql-5-3",
-  "name": "WITH",
-  "definition": "WITH gives one step of the work a name, so the next step can read it like a table.",
-  "when": "When a query has steps: first totals, then a rule on the totals.",
+  "name": "WITH (common table expressions)",
+  "definition": "WITH gives a query a name, so the main query can read it like a table.",
+  "when": "When a question has steps: add up first, then filter or join the totals.",
   "picture": {
     "tables": [
       {
-        "name": "orders",
+        "name": "accounts",
         "columns": [
           [
-            "customer",
-            "TEXT"
+            "account_id",
+            "INTEGER"
           ],
           [
-            "amount",
+            "customer_id",
+            "INTEGER"
+          ],
+          [
+            "balance",
             "INTEGER"
           ]
         ],
         "rows": [
           [
-            "Asha",
-            400
+            1,
+            1,
+            245000
           ],
           [
-            "Ravi",
-            900
+            2,
+            1,
+            500000
           ],
           [
-            "Asha",
-            700
-          ],
-          [
-            "Meena",
-            200
+            3,
+            2,
+            82000
           ]
         ]
       }
     ],
-    "sql": "WITH totals AS (\n  SELECT customer, SUM(amount) AS total\n  FROM orders GROUP BY customer)\nSELECT customer FROM totals WHERE total > 500",
+    "sql": "WITH totals AS (\n  SELECT customer_id, SUM(balance) AS total\n  FROM accounts\n  GROUP BY customer_id\n)\nSELECT customer_id, total\nFROM totals\nWHERE total > 100000",
     "result": {
       "columns": [
-        "customer"
+        "customer_id",
+        "total"
       ],
       "rows": [
         [
-          "Asha"
-        ],
-        [
-          "Ravi"
+          1,
+          745000
         ]
       ]
     },
-    "caption": "Step 1 makes totals; step 2 reads it."
+    "marks": [
+      {
+        "table": "accounts",
+        "rows": [
+          0,
+          1
+        ],
+        "as": "lit"
+      }
+    ],
+    "caption": "Customer 1 holds 745000 in two accounts."
   },
-  "example": "An analyst first works out each customer's total, then keeps the big spenders.",
+  "example": "The bank wants the customers whose accounts add up to more than 100000.",
   "needs": [
-    "sql-5-1",
-    "sql-4-2"
+    "sql-4-2",
+    "sql-5-1"
   ],
-  "usedIn": "Long reports split into readable steps."
+  "usedIn": "Totals of totals, two-step reports, cleaner long queries."
 }

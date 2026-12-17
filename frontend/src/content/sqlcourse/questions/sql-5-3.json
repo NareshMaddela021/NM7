@@ -1,6 +1,7 @@
 {
   "lesson": "sql-5-3",
   "db": "bank",
+  "finished": true,
   "questions": [
     {
       "id": "sql-5-3-q1",
@@ -13,48 +14,432 @@
         "accounts",
         "customers"
       ],
-      "prompt": "First name a step called totals: each customer_id with the sum of their account balances. Then return the name and total (rounded to 2 decimal places) of customers whose total is more than 200000, biggest first.",
+      "prompt": "First name a step totals: each customer_id with the sum of their balances as total. Then return the name and total of customers whose total is more than 200000, biggest first.",
       "examples": [
         {
-          "input": "The sample rows of accounts, customers (open Show tables to see them).",
-          "output": "Ramesh Choudhary | 745000.0",
-          "why": "This is row 1 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "accounts": [
+              1,
+              2
+            ],
+            "customers": [
+              1
+            ]
+          },
+          "why": "Ramesh: 245000 + 500000 = 745000.",
+          "input": "accounts\naccount_id | customer_id | balance\n1 | 1 | 245000\n2 | 1 | 500000\n\ncustomers\ncustomer_id | name\n1 | Ramesh Choudhary",
+          "output": "name | total\nRamesh Choudhary | 745000"
         },
         {
-          "input": "The sample rows of accounts, customers (open Show tables to see them).",
-          "output": "Kavitha Raman | 476000.0",
-          "why": "This is row 2 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "accounts": [
+              3,
+              4,
+              5
+            ],
+            "customers": [
+              2,
+              3
+            ]
+          },
+          "why": "Sunita holds 392000. Mahesh holds 56000, not enough.",
+          "input": "accounts\naccount_id | customer_id | balance\n3 | 2 | 82000\n4 | 2 | 310000\n5 | 3 | 56000\n\ncustomers\ncustomer_id | name\n2 | Sunita Agarwal\n3 | Mahesh Pandey",
+          "output": "name | total\nSunita Agarwal | 392000"
         },
         {
-          "input": "The sample rows of accounts, customers (open Show tables to see them).",
-          "output": "Sunita Agarwal | 392000.0",
-          "why": "This is row 3 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "accounts": [
+              10,
+              11,
+              12
+            ],
+            "customers": [
+              7,
+              8
+            ]
+          },
+          "why": "Kavitha holds 476000. Nitin holds 12000.",
+          "input": "accounts\naccount_id | customer_id | balance\n10 | 7 | 176000\n11 | 7 | 300000\n12 | 8 | 12000\n\ncustomers\ncustomer_id | name\n7 | Kavitha Raman\n8 | Nitin Saxena",
+          "output": "name | total\nKavitha Raman | 476000"
         }
       ],
       "hints": [
-        "WITH name AS (query) makes a step you can use like a table.",
+        "Write the step first: WITH totals AS ( ... ).",
         "Then join totals to customers."
       ],
       "tutorial": {
         "steps": [
           "WITH totals AS (SELECT customer_id, SUM(balance) AS total FROM accounts GROUP BY customer_id).",
-          "SELECT from totals t JOIN customers c.",
-          "WHERE t.total > 200000, ORDER BY t.total DESC."
+          "FROM totals t JOIN customers c ON c.customer_id = t.customer_id.",
+          "WHERE t.total > 200000 ORDER BY t.total DESC."
         ],
-        "why": "WITH gives a step a name, so the main query reads like a sentence: from the totals, keep the big ones.",
-        "answer": "WITH totals AS (\n  SELECT customer_id, SUM(balance) AS total\n  FROM accounts\n  GROUP BY customer_id\n)\nSELECT c.name, ROUND(t.total, 2) AS total\nFROM totals t\nJOIN customers c ON c.customer_id = t.customer_id\nWHERE t.total > 200000\nORDER BY t.total DESC;"
+        "why": "The step adds up each customer first. The main query then filters and names the totals.",
+        "answer": "WITH totals AS (\n  SELECT customer_id, SUM(balance) AS total\n  FROM accounts\n  GROUP BY customer_id\n)\nSELECT c.name, t.total\nFROM totals t\nJOIN customers c ON c.customer_id = t.customer_id\nWHERE t.total > 200000\nORDER BY t.total DESC;"
       },
-      "solution": "WITH totals AS (\n  SELECT customer_id, SUM(balance) AS total\n  FROM accounts\n  GROUP BY customer_id\n)\nSELECT c.name, ROUND(t.total, 2) AS total\nFROM totals t\nJOIN customers c ON c.customer_id = t.customer_id\nWHERE t.total > 200000\nORDER BY t.total DESC;",
+      "solution": "WITH totals AS (\n  SELECT customer_id, SUM(balance) AS total\n  FROM accounts\n  GROUP BY customer_id\n)\nSELECT c.name, t.total\nFROM totals t\nJOIN customers c ON c.customer_id = t.customer_id\nWHERE t.total > 200000\nORDER BY t.total DESC;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM accounts;",
       "mistake": {
-        "sql": "WITH totals AS (\n  SELECT customer_id, balance AS total\n  FROM accounts\n)\nSELECT c.name, ROUND(t.total, 2) AS total\nFROM totals t\nJOIN customers c ON c.customer_id = t.customer_id\nWHERE t.total > 200000\nORDER BY t.total DESC;",
-        "why": "Without SUM and GROUP BY each account is judged alone, not the customer total."
+        "sql": "WITH totals AS (\n  SELECT customer_id, SUM(balance) AS total\n  FROM accounts\n  GROUP BY customer_id\n)\nSELECT c.name, t.total\nFROM totals t\nJOIN customers c ON c.customer_id = t.customer_id\nORDER BY t.total DESC;",
+        "why": "This forgets to keep only the totals over 200000."
+      }
+    },
+    {
+      "id": "sql-5-3-q5",
+      "display": "5.4.2",
+      "kind": "practice",
+      "title": "Open accounts per type",
+      "level": "Easy",
+      "db": "bank",
+      "tables": [
+        "accounts"
+      ],
+      "prompt": "Name a step open with the accounts whose status is 'Active'. Then return each type and how many open accounts it has as accounts, by type.",
+      "examples": [
+        {
+          "rows": {
+            "accounts": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "Two Savings accounts and one Fixed Deposit, all open.",
+          "input": "accounts\naccount_id | customer_id | type | branch | opened_on | balance | status\n1 | 1 | Savings | Jaipur Main | 2010-05-20 | 245000 | Active\n2 | 1 | Fixed Deposit | Jaipur Main | 2020-01-10 | 500000 | Active\n3 | 2 | Savings | Kolkata Park Street | 2012-11-02 | 82000 | Active",
+          "output": "type | accounts\nFixed Deposit | 1\nSavings | 2"
+        },
+        {
+          "rows": {
+            "accounts": [
+              7,
+              8
+            ]
+          },
+          "why": "Account 8 is closed, so only one Savings account counts.",
+          "input": "accounts\naccount_id | customer_id | type | branch | opened_on | balance | status\n7 | 5 | Savings | Chennai T Nagar | 2015-01-12 | 98000 | Active\n8 | 5 | Current | Chennai T Nagar | 2019-09-23 | 0 | Closed",
+          "output": "type | accounts\nSavings | 1"
+        },
+        {
+          "rows": {
+            "accounts": [
+              4,
+              13,
+              14
+            ]
+          },
+          "why": "One Current account. Of the two Savings accounts, account 13 is closed.",
+          "input": "accounts\naccount_id | customer_id | type | branch | opened_on | balance | status\n4 | 2 | Current | Kolkata Park Street | 2016-04-18 | 310000 | Active\n13 | 10 | Savings | Mysuru Main | 2005-10-25 | 0 | Closed\n14 | 10 | Savings | Mysuru Main | 2022-02-01 | 89000 | Active",
+          "output": "type | accounts\nCurrent | 1\nSavings | 1"
+        }
+      ],
+      "hints": [
+        "The step keeps the open accounts.",
+        "The main query groups them by type."
+      ],
+      "tutorial": {
+        "steps": [
+          "WITH open AS (SELECT * FROM accounts WHERE status = 'Active').",
+          "SELECT type, COUNT(*) AS accounts FROM open GROUP BY type ORDER BY type."
+        ],
+        "why": "The step does the filter, the main query does the count.",
+        "answer": "WITH open AS (\n  SELECT * FROM accounts WHERE status = 'Active'\n)\nSELECT type, COUNT(*) AS accounts\nFROM open\nGROUP BY type\nORDER BY type;"
+      },
+      "solution": "WITH open AS (\n  SELECT * FROM accounts WHERE status = 'Active'\n)\nSELECT type, COUNT(*) AS accounts\nFROM open\nGROUP BY type\nORDER BY type;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM accounts;",
+      "mistake": {
+        "sql": "WITH open AS (\n  SELECT * FROM accounts\n)\nSELECT type, COUNT(*) AS accounts\nFROM open\nGROUP BY type\nORDER BY type;",
+        "why": "The step forgets the status, so closed accounts count too."
+      }
+    },
+    {
+      "id": "sql-5-3-q6",
+      "display": "5.4.3",
+      "kind": "practice",
+      "title": "What each customer still owes",
+      "level": "Easy",
+      "db": "bank",
+      "tables": [
+        "loans",
+        "customers"
+      ],
+      "prompt": "Name a step owed: each customer_id with the sum of the amounts of their 'Active' loans as owed. Return the name and owed, biggest first.",
+      "examples": [
+        {
+          "rows": {
+            "loans": [
+              1,
+              9
+            ],
+            "customers": [
+              1
+            ]
+          },
+          "why": "Ramesh's car loan is closed, so he owes 3500000.",
+          "input": "loans\nloan_id | customer_id | amount | status\n1 | 1 | 3500000 | Active\n9 | 1 | 700000 | Closed\n\ncustomers\ncustomer_id | name\n1 | Ramesh Choudhary",
+          "output": "name | owed\nRamesh Choudhary | 3500000"
+        },
+        {
+          "rows": {
+            "loans": [
+              2,
+              3
+            ],
+            "customers": [
+              2,
+              4
+            ]
+          },
+          "why": "Sunita owes 800000 and Priyanka 300000.",
+          "input": "loans\nloan_id | customer_id | amount | status\n2 | 2 | 800000 | Active\n3 | 4 | 300000 | Active\n\ncustomers\ncustomer_id | name\n2 | Sunita Agarwal\n4 | Priyanka Joshi",
+          "output": "name | owed\nSunita Agarwal | 800000\nPriyanka Joshi | 300000"
+        },
+        {
+          "rows": {
+            "loans": [
+              5,
+              8
+            ],
+            "customers": [
+              3,
+              7
+            ]
+          },
+          "why": "Both loans are closed, so nobody owes anything here.",
+          "input": "loans\nloan_id | customer_id | amount | status\n5 | 3 | 200000 | Closed\n8 | 7 | 650000 | Closed\n\ncustomers\ncustomer_id | name\n3 | Mahesh Pandey\n7 | Kavitha Raman",
+          "output": "name | owed\n(no rows)"
+        }
+      ],
+      "hints": [
+        "Filter and add up inside the step.",
+        "Join the step to customers for the names."
+      ],
+      "tutorial": {
+        "steps": [
+          "WITH owed AS (SELECT customer_id, SUM(amount) AS owed FROM loans WHERE status = 'Active' GROUP BY customer_id).",
+          "JOIN customers c ON c.customer_id = o.customer_id.",
+          "ORDER BY o.owed DESC."
+        ],
+        "why": "The step gives one row per customer who still owes money. The main query adds the names.",
+        "answer": "WITH owed AS (\n  SELECT customer_id, SUM(amount) AS owed\n  FROM loans\n  WHERE status = 'Active'\n  GROUP BY customer_id\n)\nSELECT c.name, o.owed\nFROM owed o\nJOIN customers c ON c.customer_id = o.customer_id\nORDER BY o.owed DESC;"
+      },
+      "solution": "WITH owed AS (\n  SELECT customer_id, SUM(amount) AS owed\n  FROM loans\n  WHERE status = 'Active'\n  GROUP BY customer_id\n)\nSELECT c.name, o.owed\nFROM owed o\nJOIN customers c ON c.customer_id = o.customer_id\nORDER BY o.owed DESC;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM loans;",
+      "mistake": {
+        "sql": "WITH owed AS (\n  SELECT customer_id, SUM(amount) AS owed\n  FROM loans\n  GROUP BY customer_id\n)\nSELECT c.name, o.owed\nFROM owed o\nJOIN customers c ON c.customer_id = o.customer_id\nORDER BY o.owed DESC;",
+        "why": "Closed loans are paid off and must not count."
+      }
+    },
+    {
+      "id": "sql-5-3-q7",
+      "display": "5.4.4",
+      "kind": "practice",
+      "title": "Accounts with big credits",
+      "level": "Easy",
+      "db": "bank",
+      "tables": [
+        "transactions"
+      ],
+      "prompt": "Name a step credited: each account_id with the sum of its 'Credit' amounts as credited. Return the account_id and credited of accounts that got more than 100000, by account_id.",
+      "examples": [
+        {
+          "rows": {
+            "transactions": [
+              1,
+              2,
+              16
+            ]
+          },
+          "why": "Account 1 got two salaries: 85000 + 85000 = 170000. The debit does not count.",
+          "input": "transactions\ntransaction_id | account_id | type | amount\n1 | 1 | Credit | 85000\n2 | 1 | Debit | 2500\n16 | 1 | Credit | 85000",
+          "output": "account_id | credited\n1 | 170000"
+        },
+        {
+          "rows": {
+            "transactions": [
+              4,
+              11,
+              23
+            ]
+          },
+          "why": "Account 4 got 150000 + 90000 = 240000.",
+          "input": "transactions\ntransaction_id | account_id | type | amount\n4 | 4 | Credit | 150000\n11 | 4 | Debit | 75000\n23 | 4 | Credit | 90000",
+          "output": "account_id | credited\n4 | 240000"
+        },
+        {
+          "rows": {
+            "transactions": [
+              8,
+              20
+            ]
+          },
+          "why": "Account 9 got 45000 twice: 90000, not enough.",
+          "input": "transactions\ntransaction_id | account_id | type | amount\n8 | 9 | Credit | 45000\n20 | 9 | Credit | 45000",
+          "output": "account_id | credited\n(no rows)"
+        }
+      ],
+      "hints": [
+        "The step keeps only credits and adds them up.",
+        "The main query filters the totals."
+      ],
+      "tutorial": {
+        "steps": [
+          "WITH credited AS (SELECT account_id, SUM(amount) AS credited FROM transactions WHERE type = 'Credit' GROUP BY account_id).",
+          "SELECT account_id, credited FROM credited WHERE credited > 100000 ORDER BY account_id."
+        ],
+        "why": "WHERE in the main query works on the totals, because the step already added them up.",
+        "answer": "WITH credited AS (\n  SELECT account_id, SUM(amount) AS credited\n  FROM transactions\n  WHERE type = 'Credit'\n  GROUP BY account_id\n)\nSELECT account_id, credited\nFROM credited\nWHERE credited > 100000\nORDER BY account_id;"
+      },
+      "solution": "WITH credited AS (\n  SELECT account_id, SUM(amount) AS credited\n  FROM transactions\n  WHERE type = 'Credit'\n  GROUP BY account_id\n)\nSELECT account_id, credited\nFROM credited\nWHERE credited > 100000\nORDER BY account_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM transactions;",
+      "mistake": {
+        "sql": "WITH credited AS (\n  SELECT account_id, SUM(amount) AS credited\n  FROM transactions\n  GROUP BY account_id\n)\nSELECT account_id, credited\nFROM credited\nWHERE credited > 100000\nORDER BY account_id;",
+        "why": "Without the type test, debits are added in too."
+      }
+    },
+    {
+      "id": "sql-5-3-q8",
+      "display": "5.4.5",
+      "kind": "practice",
+      "title": "Accounts per customer, on average",
+      "level": "Medium",
+      "db": "bank",
+      "tables": [
+        "accounts"
+      ],
+      "prompt": "Name a step counts with each customer_id and how many accounts they have. Return the average of those counts, rounded to 2 decimal places, as average.",
+      "examples": [
+        {
+          "rows": {
+            "accounts": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "Customer 1 has 2 accounts, customer 2 has 1: (2 + 1) / 2 = 1.5.",
+          "input": "accounts\naccount_id | customer_id\n1 | 1\n2 | 1\n3 | 2",
+          "output": "average\n1.5"
+        },
+        {
+          "rows": {
+            "accounts": [
+              5,
+              6,
+              9
+            ]
+          },
+          "why": "Three customers with 1 account each: 1.0.",
+          "input": "accounts\naccount_id | customer_id\n5 | 3\n6 | 4\n9 | 6",
+          "output": "average\n1"
+        },
+        {
+          "rows": {
+            "accounts": [
+              10,
+              11,
+              13,
+              14
+            ]
+          },
+          "why": "Customers 7 and 10 have 2 accounts each: 2.0.",
+          "input": "accounts\naccount_id | customer_id\n10 | 7\n11 | 7\n13 | 10\n14 | 10",
+          "output": "average\n2"
+        }
+      ],
+      "hints": [
+        "Count per customer in the step.",
+        "Then take AVG of the counts."
+      ],
+      "tutorial": {
+        "steps": [
+          "WITH counts AS (SELECT customer_id, COUNT(*) AS n FROM accounts GROUP BY customer_id).",
+          "SELECT ROUND(AVG(n), 2) AS average FROM counts."
+        ],
+        "why": "An average of counts needs two steps: count per customer, then average the counts.",
+        "answer": "WITH counts AS (\n  SELECT customer_id, COUNT(*) AS n\n  FROM accounts\n  GROUP BY customer_id\n)\nSELECT ROUND(AVG(n), 2) AS average\nFROM counts;"
+      },
+      "solution": "WITH counts AS (\n  SELECT customer_id, COUNT(*) AS n\n  FROM accounts\n  GROUP BY customer_id\n)\nSELECT ROUND(AVG(n), 2) AS average\nFROM counts;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM accounts;",
+      "mistake": {
+        "sql": "SELECT ROUND(COUNT(*) / COUNT(DISTINCT customer_id), 2) AS average\nFROM accounts;",
+        "why": "Whole numbers divide to a whole number: 14 / 9 gives 1, not 1.56."
+      }
+    },
+    {
+      "id": "sql-5-3-q9",
+      "display": "5.4.6",
+      "kind": "practice",
+      "title": "The busiest channel",
+      "level": "Medium",
+      "db": "bank",
+      "tables": [
+        "transactions"
+      ],
+      "prompt": "Name a step per with each channel and its number of transactions as txns. Return the channel (or channels) with the most transactions, with txns.",
+      "examples": [
+        {
+          "rows": {
+            "transactions": [
+              1,
+              2,
+              6
+            ]
+          },
+          "why": "UPI has 2 transactions, NEFT has 1.",
+          "input": "transactions\ntransaction_id | channel\n1 | NEFT\n2 | UPI\n6 | UPI",
+          "output": "channel | txns\nUPI | 2"
+        },
+        {
+          "rows": {
+            "transactions": [
+              3,
+              7,
+              9
+            ]
+          },
+          "why": "ATM has 2, Branch has 1.",
+          "input": "transactions\ntransaction_id | channel\n3 | ATM\n7 | ATM\n9 | Branch",
+          "output": "channel | txns\nATM | 2"
+        },
+        {
+          "rows": {
+            "transactions": [
+              1,
+              2
+            ]
+          },
+          "why": "NEFT and UPI have 1 each. They tie, so both come back.",
+          "input": "transactions\ntransaction_id | channel\n1 | NEFT\n2 | UPI",
+          "output": "channel | txns\nNEFT | 1\nUPI | 1"
+        }
+      ],
+      "hints": [
+        "The step counts per channel.",
+        "A subquery on the step finds the biggest count."
+      ],
+      "tutorial": {
+        "steps": [
+          "WITH per AS (SELECT channel, COUNT(*) AS txns FROM transactions GROUP BY channel).",
+          "SELECT channel, txns FROM per WHERE txns = (SELECT MAX(txns) FROM per)."
+        ],
+        "why": "The main query and its subquery can both read the same step.",
+        "answer": "WITH per AS (\n  SELECT channel, COUNT(*) AS txns\n  FROM transactions\n  GROUP BY channel\n)\nSELECT channel, txns\nFROM per\nWHERE txns = (SELECT MAX(txns) FROM per);"
+      },
+      "solution": "WITH per AS (\n  SELECT channel, COUNT(*) AS txns\n  FROM transactions\n  GROUP BY channel\n)\nSELECT channel, txns\nFROM per\nWHERE txns = (SELECT MAX(txns) FROM per);",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM transactions;",
+      "mistake": {
+        "sql": "WITH per AS (\n  SELECT channel, COUNT(*) AS txns\n  FROM transactions\n  GROUP BY channel\n)\nSELECT channel, txns\nFROM per\nWHERE txns = (SELECT MIN(txns) FROM per);",
+        "why": "MIN finds the quietest channel."
       }
     },
     {
       "id": "sql-5-3-q2",
-      "display": "5.4.2",
+      "display": "5.4.7",
       "kind": "practice",
       "title": "Money in and money out",
       "level": "Medium",
@@ -62,48 +447,138 @@
       "tables": [
         "transactions"
       ],
-      "prompt": "Use two named steps: credits (each account_id with the sum of its 'Credit' amounts) and debits (the same for 'Debit'). Return account_id, money_in, money_out and net (money_in minus money_out) for accounts that have both, the 5 biggest net first.",
+      "prompt": "Use two steps: credits (each account_id with the sum of its 'Credit' amounts as credited) and debits (the same for 'Debit', as debited). Return account_id, credited, debited and net (credited minus debited) for accounts that have both, the 5 biggest net first.",
       "examples": [
         {
-          "input": "The sample rows of transactions (open Show tables to see them).",
-          "output": "4 | 240000.0 | 75000.0 | 165000.0",
-          "why": "This is row 1 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "transactions": [
+              1,
+              2,
+              12
+            ]
+          },
+          "why": "Account 1: 85000 in, 2500 + 15000 out. Net 67500.",
+          "input": "transactions\ntransaction_id | account_id | type | amount\n1 | 1 | Credit | 85000\n2 | 1 | Debit | 2500\n12 | 1 | Debit | 15000",
+          "output": "account_id | credited | debited | net\n1 | 85000 | 17500 | 67500"
         },
         {
-          "input": "The sample rows of transactions (open Show tables to see them).",
-          "output": "6 | 124000.0 | 36000.0 | 88000.0",
-          "why": "This is row 3 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "transactions": [
+              3,
+              4,
+              11
+            ]
+          },
+          "why": "Account 4: 150000 in, 75000 out. Account 3 has no credit, so it is left out.",
+          "input": "transactions\ntransaction_id | account_id | type | amount\n3 | 3 | Debit | 4000\n4 | 4 | Credit | 150000\n11 | 4 | Debit | 75000",
+          "output": "account_id | credited | debited | net\n4 | 150000 | 75000 | 75000"
         },
         {
-          "input": "The sample rows of transactions (open Show tables to see them).",
-          "output": "7 | 40000.0 | 3000.0 | 37000.0",
-          "why": "This is row 5 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "transactions": [
+              5,
+              6,
+              8,
+              15
+            ]
+          },
+          "why": "Account 6 nets 44000 and account 9 nets 39000.",
+          "input": "transactions\ntransaction_id | account_id | type | amount\n5 | 6 | Credit | 62000\n6 | 6 | Debit | 18000\n8 | 9 | Credit | 45000\n15 | 9 | Debit | 6000",
+          "output": "account_id | credited | debited | net\n6 | 62000 | 18000 | 44000\n9 | 45000 | 6000 | 39000"
         }
       ],
       "hints": [
-        "Two steps in one WITH, separated by a comma.",
-        "Join the two steps on account_id."
+        "Two steps joined by a comma.",
+        "Join them on account_id: only accounts in both stay."
       ],
       "tutorial": {
         "steps": [
-          "WITH credits AS (...), debits AS (...).",
-          "FROM credits c JOIN debits d ON d.account_id = c.account_id.",
-          "Work out net, ORDER BY net DESC, LIMIT 5."
+          "WITH credits AS (... WHERE type = 'Credit' GROUP BY account_id),",
+          "debits AS (... WHERE type = 'Debit' GROUP BY account_id)",
+          "JOIN debits d ON d.account_id = c.account_id, ORDER BY net DESC LIMIT 5."
         ],
-        "why": "Each step does one job; joining two small results is easier to read and check than one big query.",
-        "answer": "WITH credits AS (\n  SELECT account_id, SUM(amount) AS money_in\n  FROM transactions WHERE type = 'Credit'\n  GROUP BY account_id\n),\ndebits AS (\n  SELECT account_id, SUM(amount) AS money_out\n  FROM transactions WHERE type = 'Debit'\n  GROUP BY account_id\n)\nSELECT c.account_id, ROUND(c.money_in, 2) AS money_in, ROUND(d.money_out, 2) AS money_out,\n  ROUND(c.money_in - d.money_out, 2) AS net\nFROM credits c\nJOIN debits d ON d.account_id = c.account_id\nORDER BY net DESC\nLIMIT 5;"
+        "why": "Each step adds up one kind of transaction. The JOIN puts the two totals side by side.",
+        "answer": "WITH credits AS (\n  SELECT account_id, SUM(amount) AS credited\n  FROM transactions WHERE type = 'Credit'\n  GROUP BY account_id\n),\ndebits AS (\n  SELECT account_id, SUM(amount) AS debited\n  FROM transactions WHERE type = 'Debit'\n  GROUP BY account_id\n)\nSELECT c.account_id, c.credited, d.debited, c.credited - d.debited AS net\nFROM credits c\nJOIN debits d ON d.account_id = c.account_id\nORDER BY net DESC\nLIMIT 5;"
       },
-      "solution": "WITH credits AS (\n  SELECT account_id, SUM(amount) AS money_in\n  FROM transactions WHERE type = 'Credit'\n  GROUP BY account_id\n),\ndebits AS (\n  SELECT account_id, SUM(amount) AS money_out\n  FROM transactions WHERE type = 'Debit'\n  GROUP BY account_id\n)\nSELECT c.account_id, ROUND(c.money_in, 2) AS money_in, ROUND(d.money_out, 2) AS money_out,\n  ROUND(c.money_in - d.money_out, 2) AS net\nFROM credits c\nJOIN debits d ON d.account_id = c.account_id\nORDER BY net DESC\nLIMIT 5;",
+      "solution": "WITH credits AS (\n  SELECT account_id, SUM(amount) AS credited\n  FROM transactions WHERE type = 'Credit'\n  GROUP BY account_id\n),\ndebits AS (\n  SELECT account_id, SUM(amount) AS debited\n  FROM transactions WHERE type = 'Debit'\n  GROUP BY account_id\n)\nSELECT c.account_id, c.credited, d.debited, c.credited - d.debited AS net\nFROM credits c\nJOIN debits d ON d.account_id = c.account_id\nORDER BY net DESC\nLIMIT 5;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM transactions;",
       "mistake": {
-        "sql": "WITH credits AS (\n  SELECT account_id, SUM(amount) AS money_in\n  FROM transactions\n  GROUP BY account_id\n),\ndebits AS (\n  SELECT account_id, SUM(amount) AS money_out\n  FROM transactions WHERE type = 'Debit'\n  GROUP BY account_id\n)\nSELECT c.account_id, ROUND(c.money_in, 2) AS money_in, ROUND(d.money_out, 2) AS money_out,\n  ROUND(c.money_in - d.money_out, 2) AS net\nFROM credits c\nJOIN debits d ON d.account_id = c.account_id\nORDER BY net DESC\nLIMIT 5;",
-        "why": "credits forgot the Credit test, so it adds debits too."
+        "sql": "WITH credits AS (\n  SELECT account_id, SUM(amount) AS credited\n  FROM transactions WHERE type = 'Credit'\n  GROUP BY account_id\n),\ndebits AS (\n  SELECT account_id, SUM(amount) AS debited\n  FROM transactions WHERE type = 'Debit'\n  GROUP BY account_id\n)\nSELECT c.account_id, c.credited, d.debited, d.debited - c.credited AS net\nFROM credits c\nJOIN debits d ON d.account_id = c.account_id\nORDER BY net DESC\nLIMIT 5;",
+        "why": "Net is money in minus money out, not the other way round."
+      }
+    },
+    {
+      "id": "sql-5-3-q10",
+      "display": "5.4.8",
+      "kind": "practice",
+      "title": "Each loan's share",
+      "level": "Medium",
+      "db": "bank",
+      "tables": [
+        "loans"
+      ],
+      "prompt": "Name a step total with the sum of all 'Active' loan amounts. For every Active loan, return loan_id, type and its share of that total as a percentage rounded to 1 decimal place, as share. Biggest share first.",
+      "examples": [
+        {
+          "rows": {
+            "loans": [
+              1,
+              2
+            ]
+          },
+          "why": "The total is 4300000. The Home loan is 3500000 / 4300000 = 81.4%.",
+          "input": "loans\nloan_id | type | amount | status\n1 | Home | 3500000 | Active\n2 | Car | 800000 | Active",
+          "output": "loan_id | type | share\n1 | Home | 81.4\n2 | Car | 18.6"
+        },
+        {
+          "rows": {
+            "loans": [
+              3,
+              5,
+              7
+            ]
+          },
+          "why": "Loan 5 is closed. The active total is 450000: 300000 is 66.7%, 150000 is 33.3%.",
+          "input": "loans\nloan_id | type | amount | status\n3 | Personal | 300000 | Active\n5 | Personal | 200000 | Closed\n7 | Personal | 150000 | Active",
+          "output": "loan_id | type | share\n3 | Personal | 66.7\n7 | Personal | 33.3"
+        },
+        {
+          "rows": {
+            "loans": [
+              4,
+              6
+            ]
+          },
+          "why": "4200000 of 5100000 is 82.4%; 900000 is 17.6%.",
+          "input": "loans\nloan_id | type | amount | status\n4 | Home | 4200000 | Active\n6 | Education | 900000 | Active",
+          "output": "loan_id | type | share\n4 | Home | 82.4\n6 | Education | 17.6"
+        }
+      ],
+      "hints": [
+        "The step has one row: the total.",
+        "CROSS JOIN puts that one row next to every loan."
+      ],
+      "tutorial": {
+        "steps": [
+          "WITH total AS (SELECT SUM(amount) AS total FROM loans WHERE status = 'Active').",
+          "FROM loans l CROSS JOIN total t.",
+          "ROUND(100.0 * l.amount / t.total, 1) AS share, WHERE l.status = 'Active', ORDER BY share DESC."
+        ],
+        "why": "The step gives one total. CROSS JOIN adds it to every row, so each loan can be divided by it.",
+        "answer": "WITH total AS (\n  SELECT SUM(amount) AS total FROM loans WHERE status = 'Active'\n)\nSELECT l.loan_id, l.type, ROUND(100.0 * l.amount / t.total, 1) AS share\nFROM loans l\nCROSS JOIN total t\nWHERE l.status = 'Active'\nORDER BY share DESC;"
+      },
+      "solution": "WITH total AS (\n  SELECT SUM(amount) AS total FROM loans WHERE status = 'Active'\n)\nSELECT l.loan_id, l.type, ROUND(100.0 * l.amount / t.total, 1) AS share\nFROM loans l\nCROSS JOIN total t\nWHERE l.status = 'Active'\nORDER BY share DESC;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM loans;",
+      "mistake": {
+        "sql": "WITH total AS (\n  SELECT SUM(amount) AS total FROM loans\n)\nSELECT l.loan_id, l.type, ROUND(100.0 * l.amount / t.total, 1) AS share\nFROM loans l\nCROSS JOIN total t\nWHERE l.status = 'Active'\nORDER BY share DESC;",
+        "why": "The total includes closed loans, so the shares do not add up to 100."
       }
     },
     {
       "id": "sql-5-3-q3",
-      "display": "5.4.3",
+      "display": "5.4.9",
       "kind": "practice",
       "title": "Branches above the bank average",
       "level": "Hard",
@@ -111,48 +586,160 @@
       "tables": [
         "accounts"
       ],
-      "prompt": "Return each branch and its average balance (rounded to 2 decimal places) as avg_balance, only for branches whose average is above the average balance of all accounts. Biggest first. Use WITH for both averages.",
+      "prompt": "Return each branch and its average balance (rounded to 2 decimal places) as average, only for branches whose average is above the average balance of all accounts. Biggest first. Use two steps: branches and bank.",
       "examples": [
         {
-          "input": "The sample rows of accounts (open Show tables to see them).",
-          "output": "Jaipur Main | 372500.0",
-          "why": "This is row 1 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "accounts": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "All accounts average 275666.67. Jaipur Main averages 372500; Kolkata Park Street 82000.",
+          "input": "accounts\naccount_id | branch | balance\n1 | Jaipur Main | 245000\n2 | Jaipur Main | 500000\n3 | Kolkata Park Street | 82000",
+          "output": "branch | average\nJaipur Main | 372500"
         },
         {
-          "input": "The sample rows of accounts (open Show tables to see them).",
-          "output": "Coimbatore RS Puram | 238000.0",
-          "why": "This is row 2 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "accounts": [
+              7,
+              8,
+              9
+            ]
+          },
+          "why": "All average 48333.33. Chennai T Nagar averages 49000, just above. Hyderabad 47000 is below.",
+          "input": "accounts\naccount_id | branch | balance\n7 | Chennai T Nagar | 98000\n8 | Chennai T Nagar | 0\n9 | Hyderabad Ameerpet | 47000",
+          "output": "branch | average\nChennai T Nagar | 49000"
         },
         {
-          "input": "The sample rows of accounts (open Show tables to see them).",
-          "output": "Kolkata Park Street | 196000.0",
-          "why": "This is row 3 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "accounts": [
+              10,
+              11,
+              13,
+              14
+            ]
+          },
+          "why": "All average 141250. Coimbatore RS Puram averages 238000; Mysuru Main 44500.",
+          "input": "accounts\naccount_id | branch | balance\n10 | Coimbatore RS Puram | 176000\n11 | Coimbatore RS Puram | 300000\n13 | Mysuru Main | 0\n14 | Mysuru Main | 89000",
+          "output": "branch | average\nCoimbatore RS Puram | 238000"
         }
       ],
       "hints": [
-        "Step 1: average per branch. Step 2: one overall average.",
-        "Join on the comparison."
+        "One step per average.",
+        "Join the two steps with the test in ON."
       ],
       "tutorial": {
         "steps": [
-          "by_branch: GROUP BY branch with AVG(balance).",
-          "overall: AVG(balance) of all accounts (one row).",
-          "Join them ON b.avg_balance > o.avg_all, round, sort."
+          "WITH branches AS (SELECT branch, AVG(balance) AS average FROM accounts GROUP BY branch),",
+          "bank AS (SELECT AVG(balance) AS overall FROM accounts)",
+          "FROM branches b JOIN bank k ON b.average > k.overall ORDER BY b.average DESC."
         ],
-        "why": "overall has one row, so joining on a comparison simply keeps the branches above it.",
-        "answer": "WITH by_branch AS (\n  SELECT branch, AVG(balance) AS avg_balance\n  FROM accounts\n  GROUP BY branch\n),\noverall AS (\n  SELECT AVG(balance) AS avg_all FROM accounts\n)\nSELECT b.branch, ROUND(b.avg_balance, 2) AS avg_balance\nFROM by_branch b\nJOIN overall o ON b.avg_balance > o.avg_all\nORDER BY b.avg_balance DESC;"
+        "why": "The bank step has one row. Joining on b.average > k.overall keeps only the branches above it.",
+        "answer": "WITH branches AS (\n  SELECT branch, AVG(balance) AS average\n  FROM accounts\n  GROUP BY branch\n),\nbank AS (\n  SELECT AVG(balance) AS overall FROM accounts\n)\nSELECT b.branch, ROUND(b.average, 2) AS average\nFROM branches b\nJOIN bank k ON b.average > k.overall\nORDER BY b.average DESC;"
       },
-      "solution": "WITH by_branch AS (\n  SELECT branch, AVG(balance) AS avg_balance\n  FROM accounts\n  GROUP BY branch\n),\noverall AS (\n  SELECT AVG(balance) AS avg_all FROM accounts\n)\nSELECT b.branch, ROUND(b.avg_balance, 2) AS avg_balance\nFROM by_branch b\nJOIN overall o ON b.avg_balance > o.avg_all\nORDER BY b.avg_balance DESC;",
+      "solution": "WITH branches AS (\n  SELECT branch, AVG(balance) AS average\n  FROM accounts\n  GROUP BY branch\n),\nbank AS (\n  SELECT AVG(balance) AS overall FROM accounts\n)\nSELECT b.branch, ROUND(b.average, 2) AS average\nFROM branches b\nJOIN bank k ON b.average > k.overall\nORDER BY b.average DESC;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM accounts;",
       "mistake": {
-        "sql": "WITH by_branch AS (\n  SELECT branch, AVG(balance) AS avg_balance\n  FROM accounts\n  GROUP BY branch\n)\nSELECT branch, ROUND(avg_balance, 2) AS avg_balance\nFROM by_branch\nORDER BY avg_balance DESC;",
-        "why": "This lists every branch, without comparing to the bank average."
+        "sql": "WITH branches AS (\n  SELECT branch, AVG(balance) AS average\n  FROM accounts\n  GROUP BY branch\n),\nbank AS (\n  SELECT AVG(average) AS overall FROM branches\n)\nSELECT b.branch, ROUND(b.average, 2) AS average\nFROM branches b\nJOIN bank k ON b.average > k.overall\nORDER BY b.average DESC;",
+        "why": "This compares with the average of the branch averages, not of all accounts."
+      }
+    },
+    {
+      "id": "sql-5-3-q11",
+      "display": "5.4.10",
+      "kind": "practice",
+      "title": "Customers who spend",
+      "level": "Hard",
+      "db": "bank",
+      "tables": [
+        "transactions",
+        "accounts",
+        "customers"
+      ],
+      "prompt": "Name a step moves: each customer_id with the total of their Credit amounts as credited and of their Debit amounts as debited (use CASE). Return name, credited, debited and net (credited minus debited) for customers who took out more than 10000, biggest net first.",
+      "examples": [
+        {
+          "rows": {
+            "transactions": [
+              1,
+              2,
+              12
+            ],
+            "accounts": [
+              1
+            ],
+            "customers": [
+              1
+            ]
+          },
+          "why": "Ramesh took out 17500, more than 10000. Net 85000 - 17500 = 67500.",
+          "input": "transactions\ntransaction_id | account_id | type | amount\n1 | 1 | Credit | 85000\n2 | 1 | Debit | 2500\n12 | 1 | Debit | 15000\n\naccounts\naccount_id | customer_id | type\n1 | 1 | Savings\n\ncustomers\ncustomer_id | name\n1 | Ramesh Choudhary",
+          "output": "name | credited | debited | net\nRamesh Choudhary | 85000 | 17500 | 67500"
+        },
+        {
+          "rows": {
+            "transactions": [
+              3,
+              4,
+              11
+            ],
+            "accounts": [
+              3,
+              4
+            ],
+            "customers": [
+              2
+            ]
+          },
+          "why": "Sunita's two accounts add up: 150000 in, 79000 out, net 71000.",
+          "input": "transactions\ntransaction_id | account_id | type | amount\n3 | 3 | Debit | 4000\n4 | 4 | Credit | 150000\n11 | 4 | Debit | 75000\n\naccounts\naccount_id | customer_id | type\n3 | 2 | Savings\n4 | 2 | Current\n\ncustomers\ncustomer_id | name\n2 | Sunita Agarwal",
+          "output": "name | credited | debited | net\nSunita Agarwal | 150000 | 79000 | 71000"
+        },
+        {
+          "rows": {
+            "transactions": [
+              8,
+              15
+            ],
+            "accounts": [
+              9
+            ],
+            "customers": [
+              6
+            ]
+          },
+          "why": "Asif took out only 6000, so he is left out.",
+          "input": "transactions\ntransaction_id | account_id | type | amount\n8 | 9 | Credit | 45000\n15 | 9 | Debit | 6000\n\naccounts\naccount_id | customer_id | type\n9 | 6 | Savings\n\ncustomers\ncustomer_id | name\n6 | Asif Khan",
+          "output": "name | credited | debited | net\n(no rows)"
+        }
+      ],
+      "hints": [
+        "Join transactions to accounts to reach the customer.",
+        "CASE picks the amount for each kind."
+      ],
+      "tutorial": {
+        "steps": [
+          "WITH moves AS (SELECT a.customer_id, SUM(CASE WHEN t.type = 'Credit' THEN t.amount ELSE 0 END) AS credited, ... AS debited",
+          "FROM transactions t JOIN accounts a ON a.account_id = t.account_id GROUP BY a.customer_id).",
+          "JOIN customers, WHERE m.debited > 10000, ORDER BY net DESC."
+        ],
+        "why": "The step adds up both kinds per customer in one pass. The main query names them and keeps the big spenders.",
+        "answer": "WITH moves AS (\n  SELECT a.customer_id,\n    SUM(CASE WHEN t.type = 'Credit' THEN t.amount ELSE 0 END) AS credited,\n    SUM(CASE WHEN t.type = 'Debit' THEN t.amount ELSE 0 END) AS debited\n  FROM transactions t\n  JOIN accounts a ON a.account_id = t.account_id\n  GROUP BY a.customer_id\n)\nSELECT c.name, m.credited, m.debited, m.credited - m.debited AS net\nFROM moves m\nJOIN customers c ON c.customer_id = m.customer_id\nWHERE m.debited > 10000\nORDER BY net DESC;"
+      },
+      "solution": "WITH moves AS (\n  SELECT a.customer_id,\n    SUM(CASE WHEN t.type = 'Credit' THEN t.amount ELSE 0 END) AS credited,\n    SUM(CASE WHEN t.type = 'Debit' THEN t.amount ELSE 0 END) AS debited\n  FROM transactions t\n  JOIN accounts a ON a.account_id = t.account_id\n  GROUP BY a.customer_id\n)\nSELECT c.name, m.credited, m.debited, m.credited - m.debited AS net\nFROM moves m\nJOIN customers c ON c.customer_id = m.customer_id\nWHERE m.debited > 10000\nORDER BY net DESC;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM transactions;",
+      "mistake": {
+        "sql": "WITH moves AS (\n  SELECT a.customer_id,\n    SUM(CASE WHEN t.type = 'Credit' THEN t.amount ELSE 0 END) AS credited,\n    SUM(CASE WHEN t.type = 'Debit' THEN t.amount ELSE 0 END) AS debited\n  FROM transactions t\n  JOIN accounts a ON a.account_id = t.account_id\n  GROUP BY a.customer_id\n)\nSELECT c.name, m.credited, m.debited, m.credited - m.debited AS net\nFROM moves m\nJOIN customers c ON c.customer_id = m.customer_id\nWHERE m.credited > 10000\nORDER BY net DESC;",
+        "why": "This tests the money in, not the money taken out."
       }
     },
     {
       "id": "sql-5-3-q4",
-      "display": "5.4.4",
+      "display": "Assignment 5.4",
       "kind": "assignment",
       "title": "Who holds the big loans",
       "level": "Medium",
@@ -161,42 +748,72 @@
         "loans",
         "customers"
       ],
-      "prompt": "Assignment: name a step big_loans with the loans of 1000000 or more. Return the customer name, the loan type and the amount from it, biggest amount first.",
+      "prompt": "Name a step big with the loans of 1000000 or more. Return the customer name, the loan type and the amount from it, biggest amount first.",
       "examples": [
         {
-          "input": "The sample rows of loans, customers (open Show tables to see them).",
-          "output": "Venkatesh Subramanian | Home | 4200000",
-          "why": "This is row 1 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "loans": [
+              1,
+              2
+            ],
+            "customers": [
+              1,
+              2
+            ]
+          },
+          "why": "Only Ramesh's Home loan of 3500000 is big enough.",
+          "input": "loans\nloan_id | customer_id | type | amount\n1 | 1 | Home | 3500000\n2 | 2 | Car | 800000\n\ncustomers\ncustomer_id | name\n1 | Ramesh Choudhary\n2 | Sunita Agarwal",
+          "output": "name | type | amount\nRamesh Choudhary | Home | 3500000"
         },
         {
-          "input": "The sample rows of loans, customers (open Show tables to see them).",
-          "output": "Ramesh Choudhary | Home | 3500000",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "loans": [
+              4,
+              6
+            ],
+            "customers": [
+              5,
+              8
+            ]
+          },
+          "why": "Venkatesh's 4200000 is big. Nitin's 900000 is not.",
+          "input": "loans\nloan_id | customer_id | type | amount\n4 | 5 | Home | 4200000\n6 | 8 | Education | 900000\n\ncustomers\ncustomer_id | name\n5 | Venkatesh Subramanian\n8 | Nitin Saxena",
+          "output": "name | type | amount\nVenkatesh Subramanian | Home | 4200000"
         },
         {
-          "input": "The sample rows of loans, customers (open Show tables to see them).",
-          "output": "Ramesh Choudhary | Home | 3500000",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "loans": [
+              1,
+              4
+            ],
+            "customers": [
+              1,
+              5
+            ]
+          },
+          "why": "Both Home loans are big: 4200000 first.",
+          "input": "loans\nloan_id | customer_id | type | amount\n1 | 1 | Home | 3500000\n4 | 5 | Home | 4200000\n\ncustomers\ncustomer_id | name\n1 | Ramesh Choudhary\n5 | Venkatesh Subramanian",
+          "output": "name | type | amount\nVenkatesh Subramanian | Home | 4200000\nRamesh Choudhary | Home | 3500000"
         }
       ],
       "hints": [
-        "WITH big_loans AS (...).",
-        "Join to customers for the name."
+        "The step keeps the big loans.",
+        "Join it to customers."
       ],
       "tutorial": {
         "steps": [
-          "WITH big_loans AS (SELECT customer_id, type, amount FROM loans WHERE amount >= 1000000).",
-          "JOIN customers, ORDER BY b.amount DESC."
+          "WITH big AS (SELECT customer_id, type, amount FROM loans WHERE amount >= 1000000).",
+          "FROM big b JOIN customers c ON c.customer_id = b.customer_id ORDER BY b.amount DESC."
         ],
-        "why": "The named step holds just the rows you care about, so the main query stays short.",
-        "answer": "WITH big_loans AS (\n  SELECT customer_id, type, amount\n  FROM loans\n  WHERE amount >= 1000000\n)\nSELECT c.name, b.type, b.amount\nFROM big_loans b\nJOIN customers c ON c.customer_id = b.customer_id\nORDER BY b.amount DESC;"
+        "why": "The step does the filter, and the main query adds the names.",
+        "answer": "WITH big AS (\n  SELECT customer_id, type, amount\n  FROM loans\n  WHERE amount >= 1000000\n)\nSELECT c.name, b.type, b.amount\nFROM big b\nJOIN customers c ON c.customer_id = b.customer_id\nORDER BY b.amount DESC;"
       },
-      "solution": "WITH big_loans AS (\n  SELECT customer_id, type, amount\n  FROM loans\n  WHERE amount >= 1000000\n)\nSELECT c.name, b.type, b.amount\nFROM big_loans b\nJOIN customers c ON c.customer_id = b.customer_id\nORDER BY b.amount DESC;",
+      "solution": "WITH big AS (\n  SELECT customer_id, type, amount\n  FROM loans\n  WHERE amount >= 1000000\n)\nSELECT c.name, b.type, b.amount\nFROM big b\nJOIN customers c ON c.customer_id = b.customer_id\nORDER BY b.amount DESC;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM loans;",
       "mistake": {
-        "sql": "WITH big_loans AS (\n  SELECT customer_id, type, amount\n  FROM loans\n  WHERE amount > 1000000\n)\nSELECT c.name, b.type, b.amount\nFROM big_loans b\nJOIN customers c ON c.customer_id = b.customer_id\nORDER BY b.amount;",
-        "why": "The order is reversed."
+        "sql": "WITH big AS (\n  SELECT customer_id, type, amount\n  FROM loans\n  WHERE amount > 1000000\n)\nSELECT c.name, b.type, b.amount\nFROM big b\nJOIN customers c ON c.customer_id = b.customer_id\nORDER BY b.amount ASC;",
+        "why": "The biggest amount must come first."
       }
     }
   ]

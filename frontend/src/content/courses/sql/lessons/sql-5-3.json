@@ -6,56 +6,97 @@
   "title": "Naming steps with WITH",
   "minutes": 5,
   "topic": "ctes",
-  "goal": "WITH gives a step of the work a name, so the next step can read it like a table.",
+  "goal": "WITH gives a query a name. The main query can then read it like a table, and the steps read from top to bottom.",
   "scene": "tables",
   "ordered": false,
   "tables": [
     {
-      "name": "orders",
+      "name": "accounts",
       "columns": [
         [
-          "id",
+          "account_id",
           "INTEGER"
         ],
         [
-          "customer",
+          "customer_id",
+          "INTEGER"
+        ],
+        [
+          "type",
           "TEXT"
         ],
         [
-          "amount",
+          "balance",
           "INTEGER"
         ]
       ],
       "rows": [
         [
           1,
-          "Asha",
-          400
+          1,
+          "Savings",
+          245000
         ],
         [
           2,
-          "Ravi",
-          900
+          1,
+          "Fixed Deposit",
+          500000
         ],
         [
           3,
-          "Asha",
-          700
+          2,
+          "Savings",
+          82000
         ],
         [
           4,
-          "Meena",
-          800
+          2,
+          "Current",
+          310000
         ],
         [
           5,
-          "Ravi",
-          200
+          3,
+          "Savings",
+          56000
         ],
         [
           6,
-          "Kiran",
-          1500
+          4,
+          "Savings",
+          134000
+        ]
+      ]
+    },
+    {
+      "name": "customers",
+      "columns": [
+        [
+          "customer_id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "Ramesh Choudhary"
+        ],
+        [
+          2,
+          "Sunita Agarwal"
+        ],
+        [
+          3,
+          "Mahesh Pandey"
+        ],
+        [
+          4,
+          "Priyanka Joshi"
         ]
       ]
     }
@@ -63,193 +104,228 @@
   "steps": [
     {
       "label": "concept",
-      "title": "A question in two steps",
-      "text": "Six orders from four customers. The question: which customers spent more than the average customer? Step 1, a total per customer. Step 2, compare each total with the average of those totals.",
+      "title": "One question, two steps",
+      "text": "Which customers hold more than 200000 in all? First add up each customer's accounts. Then keep the big totals and show the names. Two steps, so write them as two steps.",
       "actions": [
         {
           "type": "show",
-          "table": "orders"
+          "table": "accounts"
+        },
+        {
+          "type": "show",
+          "table": "customers"
         }
       ]
     },
     {
       "label": "result",
-      "title": "Step 1 gets a name",
-      "text": "WITH totals AS ( ... ) runs the inner query and calls its result totals. The main query below it reads totals as if it were a table: four customers, four totals.",
+      "title": "Name the first step",
+      "text": "WITH totals AS ( ... ) gives the query in brackets a name: totals. The main query below reads totals like a table. It has one row per customer.",
+      "sql": "WITH totals AS (\n  SELECT customer_id, SUM(balance) AS total\n  FROM accounts\n  GROUP BY customer_id\n)\nSELECT *\nFROM totals",
       "actions": [
         {
           "type": "type",
-          "sql": "WITH totals AS (\n  SELECT customer, SUM(amount) AS total\n  FROM orders\n  GROUP BY customer\n)\nSELECT customer, total\nFROM totals"
+          "sql": "WITH totals AS (\n  SELECT customer_id, SUM(balance) AS total\n  FROM accounts\n  GROUP BY customer_id\n)\nSELECT *\nFROM totals"
         },
         {
           "type": "highlight",
           "line": 0
         },
         {
-          "type": "highlight",
-          "lines": [
-            5,
-            6
-          ]
-        },
-        {
           "type": "result",
           "columns": [
-            "customer",
+            "customer_id",
             "total"
           ],
           "rows": [
             [
-              "Asha",
-              1100
+              1,
+              745000
             ],
             [
-              "Kiran",
-              1500
+              2,
+              392000
             ],
             [
-              "Meena",
-              800
+              3,
+              56000
             ],
             [
-              "Ravi",
-              1100
+              4,
+              134000
             ]
           ]
         }
-      ],
-      "sql": "WITH totals AS (\n  SELECT customer, SUM(amount) AS total\n  FROM orders\n  GROUP BY customer\n)\nSELECT customer, total\nFROM totals"
+      ]
     },
     {
       "label": "guess",
-      "title": "Step 2 reads step 1",
-      "text": "Now keep the customers above the average total. The name totals can be used twice: once for the rows and once inside the subquery for the average.",
+      "title": "Use the step like a table",
+      "text": "Now join totals to customers for the names, and keep the totals over 200000.",
+      "sql": "WITH totals AS (\n  SELECT customer_id, SUM(balance) AS total\n  FROM accounts\n  GROUP BY customer_id\n)\nSELECT c.name, t.total\nFROM totals t\nJOIN customers c ON c.customer_id = t.customer_id\nWHERE t.total > 200000",
       "actions": [
         {
           "type": "type",
-          "sql": "WITH totals AS (\n  SELECT customer, SUM(amount) AS total\n  FROM orders\n  GROUP BY customer\n)\nSELECT customer, total\nFROM totals\nWHERE total > (SELECT AVG(total) FROM totals)"
-        },
-        {
-          "type": "highlight",
-          "line": 7
-        }
-      ],
-      "guess": {
-        "question": "What is the average of the four totals?",
-        "options": [
-          "750",
-          "1125",
-          "1500"
-        ],
-        "answer": 1,
-        "verify": "SELECT AVG(total) FROM (SELECT SUM(amount) AS total FROM orders GROUP BY customer)",
-        "right": "1100 + 1100 + 800 + 1500 = 4500, over 4 customers: 1125. Only Kiran is above it.",
-        "wrong": "It is 1125: 4500 over 4 customers. 750 is the average order (4500 over 6 orders), a different question. Only Kiran is above 1125."
-      },
-      "reveal": [
-        {
-          "type": "filter",
-          "rows": [
-            0,
-            2,
-            3
-          ]
-        }
-      ],
-      "sql": "WITH totals AS (\n  SELECT customer, SUM(amount) AS total\n  FROM orders\n  GROUP BY customer\n)\nSELECT customer, total\nFROM totals\nWHERE total > (SELECT AVG(total) FROM totals)"
-    },
-    {
-      "label": "result",
-      "title": "More steps, one comma",
-      "text": "Steps are separated by commas, and each can read the ones before it. avg_total reads totals; the main query reads both. Every step has a name that says what it holds, so the query reads top to bottom like a recipe.",
-      "actions": [
-        {
-          "type": "clearResult"
-        },
-        {
-          "type": "type",
-          "sql": "WITH totals AS (\n  SELECT customer, SUM(amount) AS total\n  FROM orders\n  GROUP BY customer\n),\navg_total AS (\n  SELECT AVG(total) AS a FROM totals\n)\nSELECT t.customer, t.total, v.a AS avg_total\nFROM totals t, avg_total v\nWHERE t.total > v.a"
+          "sql": "WITH totals AS (\n  SELECT customer_id, SUM(balance) AS total\n  FROM accounts\n  GROUP BY customer_id\n)\nSELECT c.name, t.total\nFROM totals t\nJOIN customers c ON c.customer_id = t.customer_id\nWHERE t.total > 200000"
         },
         {
           "type": "highlight",
           "lines": [
-            5,
-            6,
             7,
             8
+          ]
+        }
+      ],
+      "guess": {
+        "question": "How many customers hold more than 200000 in all?",
+        "options": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "answer": 1,
+        "verify": "SELECT COUNT(*) FROM (SELECT customer_id, SUM(balance) AS total FROM accounts GROUP BY customer_id) WHERE total > 200000",
+        "right": "Ramesh holds 745000 and Sunita 392000. Mahesh and Priyanka hold less.",
+        "wrong": "It is 2: Ramesh (745000) and Sunita (392000)."
+      },
+      "reveal": [
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "total"
+          ],
+          "rows": [
+            [
+              "Ramesh Choudhary",
+              745000
+            ],
+            [
+              "Sunita Agarwal",
+              392000
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "An average of totals",
+      "text": "A step helps when you need an answer about answers. The average total per customer is (745000 + 392000 + 56000 + 134000) / 4 = 331750. That is not the average account.",
+      "sql": "WITH totals AS (\n  SELECT customer_id, SUM(balance) AS total\n  FROM accounts\n  GROUP BY customer_id\n)\nSELECT AVG(total) AS average\nFROM totals",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "WITH totals AS (\n  SELECT customer_id, SUM(balance) AS total\n  FROM accounts\n  GROUP BY customer_id\n)\nSELECT AVG(total) AS average\nFROM totals"
+        },
+        {
+          "type": "highlight",
+          "line": 5
+        },
+        {
+          "type": "result",
+          "columns": [
+            "average"
+          ],
+          "rows": [
+            [
+              331750.0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "A second step",
+      "text": "Add more steps with a comma. The second step, big, reads the first step. Then the main query counts the rows of big: 3 customers hold more than 100000.",
+      "sql": "WITH totals AS (\n  SELECT customer_id, SUM(balance) AS total\n  FROM accounts\n  GROUP BY customer_id\n),\nbig AS (\n  SELECT customer_id FROM totals\n  WHERE total > 100000\n)\nSELECT COUNT(*) AS customers\nFROM big",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "WITH totals AS (\n  SELECT customer_id, SUM(balance) AS total\n  FROM accounts\n  GROUP BY customer_id\n),\nbig AS (\n  SELECT customer_id FROM totals\n  WHERE total > 100000\n)\nSELECT COUNT(*) AS customers\nFROM big"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            4,
+            5
           ]
         },
         {
           "type": "result",
           "columns": [
-            "customer",
-            "total",
-            "avg_total"
+            "customers"
           ],
           "rows": [
             [
-              "Kiran",
-              1500,
-              1125
+              3
             ]
           ]
         }
-      ],
-      "sql": "WITH totals AS (\n  SELECT customer, SUM(amount) AS total\n  FROM orders\n  GROUP BY customer\n),\navg_total AS (\n  SELECT AVG(total) AS a FROM totals\n)\nSELECT t.customer, t.total, v.a AS avg_total\nFROM totals t, avg_total v\nWHERE t.total > v.a"
+      ]
     },
     {
       "label": "mistake",
-      "title": "A name lives for one query",
-      "text": "Run SELECT * FROM totals on its own afterwards and SQLite says: no such table: totals. A WITH name is not saved anywhere; it exists only inside the one query it starts. To keep a step for later you would make a view or a table.",
+      "title": "One WITH, many steps",
+      "text": "Write WITH once, at the top. Join the steps with commas, not with a second WITH. And a step lives only for its own query: the next query cannot read totals.",
       "actions": [
         {
-          "type": "clearResult"
-        },
-        {
-          "type": "type",
-          "sql": "SELECT *\nFROM totals"
+          "type": "highlight",
+          "line": 0
         }
       ]
     }
   ],
   "recap": [
-    "WITH name AS (query) names one step; the main query reads it like a table.",
-    "Several steps are separated by commas, each can use the earlier ones.",
-    "The names exist only inside that one query."
+    "WITH name AS ( ... ) gives a query a name.",
+    "The main query reads the step like a table.",
+    "Join steps with commas; a later step can read an earlier one."
   ],
   "keyPoints": [
-    "WITH name AS (query) gives one step of the work a name.",
-    "The main query, and later steps, read that name like a table; steps are separated by commas.",
-    "The names exist only inside that one query."
+    "WITH name AS ( ... ) names a query; the main query reads it like a table.",
+    "Write WITH once, then join more steps with commas.",
+    "A step lives only for the query it belongs to."
   ],
   "tryIt": {
-    "task": "Using the totals step, list the customers whose total is above the average customer total (columns customer and total). The query below compares with the average order instead: run it, then fix it.",
-    "starter": "WITH totals AS (\n  SELECT customer, SUM(amount) AS total\n  FROM orders\n  GROUP BY customer\n)\nSELECT customer, total\nFROM totals\nWHERE total > (SELECT AVG(amount) FROM orders);",
-    "solution": "WITH totals AS (\n  SELECT customer, SUM(amount) AS total\n  FROM orders\n  GROUP BY customer\n)\nSELECT customer, total\nFROM totals\nWHERE total > (SELECT AVG(total) FROM totals);",
+    "task": "Using a step called totals, list the name and total of the customers who hold more than 200000 in all. The query below forgets the filter: run it, then fix it.",
+    "starter": "WITH totals AS (\n  SELECT customer_id, SUM(balance) AS total\n  FROM accounts\n  GROUP BY customer_id\n)\nSELECT c.name, t.total\nFROM totals t\nJOIN customers c ON c.customer_id = t.customer_id;",
+    "solution": "WITH totals AS (\n  SELECT customer_id, SUM(balance) AS total\n  FROM accounts\n  GROUP BY customer_id\n)\nSELECT c.name, t.total\nFROM totals t\nJOIN customers c ON c.customer_id = t.customer_id\nWHERE t.total > 200000;",
     "hints": [
       {
         "when": {
-          "sql": "avg\\s*\\(\\s*amount"
+          "sql": "^(?![\\s\\S]*\\bwhere\\b)"
         },
-        "text": "AVG(amount) FROM orders is the average order, 750. Compare with the average customer total: (SELECT AVG(total) FROM totals)."
+        "text": "Keep only the big totals: add WHERE t.total > 200000 to the main query."
+      },
+      {
+        "when": {
+          "result": "rows"
+        },
+        "text": "Only 2 customers hold more than 200000."
       },
       {
         "when": {
           "result": "columns"
         },
-        "text": "Return customer and total."
+        "text": "Return two columns: name and total."
       }
     ],
-    "hint": "Read the average from totals, not from orders.",
+    "hint": "Add WHERE t.total > 200000 after the join.",
     "expect": {
       "columns": [
-        "customer",
+        "name",
         "total"
       ],
       "rows": [
         [
-          "Kiran",
-          1500
+          "Ramesh Choudhary",
+          745000
+        ],
+        [
+          "Sunita Agarwal",
+          392000
         ]
       ]
     }

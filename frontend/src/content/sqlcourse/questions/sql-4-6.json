@@ -1,6 +1,7 @@
 {
   "lesson": "sql-4-6",
   "db": "bank",
+  "finished": true,
   "questions": [
     {
       "id": "sql-4-6-q1",
@@ -12,50 +13,220 @@
       "tables": [
         "accounts"
       ],
-      "prompt": "Return the total balance of customer 1 as total_balance, rounded to 2 decimal places. (Customer 1 also has 2 loans: do not let them change the answer.)",
+      "prompt": "Return the total balance of customer 1 as total. (Customer 1 also has 2 loans: do not let them change the answer.)",
       "examples": [
         {
-          "input": "The sample rows of accounts (open Show tables to see them).",
-          "output": "745000.0",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "accounts": [
+              1,
+              2
+            ]
+          },
+          "why": "245000 + 500000 = 745000.",
+          "input": "accounts\naccount_id | customer_id | balance\n1 | 1 | 245000\n2 | 1 | 500000",
+          "output": "total\n745000"
         },
         {
-          "input": "The sample rows of accounts (open Show tables to see them).",
-          "output": "745000.0",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "accounts": [
+              1,
+              3
+            ]
+          },
+          "why": "Account 3 belongs to customer 2, so only 245000 counts.",
+          "input": "accounts\naccount_id | customer_id | balance\n1 | 1 | 245000\n3 | 2 | 82000",
+          "output": "total\n245000"
         },
         {
-          "input": "The sample rows of accounts (open Show tables to see them).",
-          "output": "745000.0",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "accounts": [
+              2
+            ]
+          },
+          "why": "Only the Fixed Deposit is shown: 500000.",
+          "input": "accounts\naccount_id | customer_id | balance\n2 | 1 | 500000",
+          "output": "total\n500000"
         }
       ],
       "hints": [
         "You only need the accounts table.",
-        "A join to loans would repeat each account once per loan."
+        "Leave the loans out: joining them would double the sum."
       ],
       "tutorial": {
         "steps": [
-          "FROM accounts WHERE customer_id = 1.",
-          "ROUND(SUM(balance), 2) AS total_balance."
+          "SELECT SUM(balance) AS total FROM accounts.",
+          "WHERE customer_id = 1."
         ],
-        "why": "Every extra joined row copies the account row, and SUM adds the copies too.",
-        "answer": "SELECT ROUND(SUM(balance), 2) AS total_balance\nFROM accounts\nWHERE customer_id = 1;"
+        "why": "With no join there is nothing to multiply, so the sum is right.",
+        "answer": "SELECT SUM(balance) AS total\nFROM accounts\nWHERE customer_id = 1;"
       },
-      "solution": "SELECT ROUND(SUM(balance), 2) AS total_balance\nFROM accounts\nWHERE customer_id = 1;",
+      "solution": "SELECT SUM(balance) AS total\nFROM accounts\nWHERE customer_id = 1;",
       "orderMatters": false,
       "starter": "SELECT *\nFROM accounts;",
       "mistake": {
-        "sql": "SELECT ROUND(SUM(a.balance), 2) AS total_balance\nFROM accounts a\nJOIN loans l ON l.customer_id = a.customer_id\nWHERE a.customer_id = 1;",
-        "why": "With 2 loans each account is counted twice: 1490000."
+        "sql": "SELECT SUM(a.balance) AS total\nFROM accounts a\nJOIN loans l ON l.customer_id = a.customer_id\nWHERE a.customer_id = 1;",
+        "why": "Joining the 2 loans counts each balance twice."
+      }
+    },
+    {
+      "id": "sql-4-6-q5",
+      "display": "5.5.2",
+      "kind": "practice",
+      "title": "Count the joined rows",
+      "level": "Easy",
+      "db": "bank",
+      "tables": [
+        "accounts",
+        "loans"
+      ],
+      "prompt": "Join customer 1's accounts to customer 1's loans on customer_id. Return how many rows the join makes, as lines.",
+      "examples": [
+        {
+          "rows": {
+            "accounts": [
+              1,
+              2
+            ],
+            "loans": [
+              1,
+              9
+            ]
+          },
+          "why": "2 accounts x 2 loans = 4 rows.",
+          "input": "accounts\naccount_id | customer_id\n1 | 1\n2 | 1\n\nloans\nloan_id | customer_id\n1 | 1\n9 | 1",
+          "output": "lines\n4"
+        },
+        {
+          "rows": {
+            "accounts": [
+              1,
+              2
+            ],
+            "loans": [
+              1
+            ]
+          },
+          "why": "2 accounts x 1 loan = 2 rows.",
+          "input": "accounts\naccount_id | customer_id\n1 | 1\n2 | 1\n\nloans\nloan_id | customer_id\n1 | 1",
+          "output": "lines\n2"
+        },
+        {
+          "rows": {
+            "accounts": [
+              1
+            ],
+            "loans": [
+              2
+            ]
+          },
+          "why": "Loan 2 belongs to customer 2, so nothing joins: 0.",
+          "input": "accounts\naccount_id | customer_id\n1 | 1\n\nloans\nloan_id | customer_id\n2 | 2",
+          "output": "lines\n0"
+        }
+      ],
+      "hints": [
+        "JOIN loans l ON l.customer_id = a.customer_id.",
+        "COUNT(*) counts the joined rows."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM accounts a JOIN loans l ON l.customer_id = a.customer_id.",
+          "WHERE a.customer_id = 1.",
+          "SELECT COUNT(*) AS lines."
+        ],
+        "why": "Every account meets every loan of the same customer, so the rows multiply.",
+        "answer": "SELECT COUNT(*) AS lines\nFROM accounts a\nJOIN loans l ON l.customer_id = a.customer_id\nWHERE a.customer_id = 1;"
+      },
+      "solution": "SELECT COUNT(*) AS lines\nFROM accounts a\nJOIN loans l ON l.customer_id = a.customer_id\nWHERE a.customer_id = 1;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM accounts;",
+      "mistake": {
+        "sql": "SELECT COUNT(*) AS lines\nFROM accounts a\nWHERE a.customer_id = 1;",
+        "why": "This counts the accounts, not the joined rows."
+      }
+    },
+    {
+      "id": "sql-4-6-q6",
+      "display": "5.5.3",
+      "kind": "practice",
+      "title": "Balance per customer name",
+      "level": "Easy",
+      "db": "bank",
+      "tables": [
+        "customers",
+        "accounts"
+      ],
+      "prompt": "Return each customer name and the total balance of their accounts as balance, by name. Join only the accounts.",
+      "examples": [
+        {
+          "rows": {
+            "customers": [
+              1
+            ],
+            "accounts": [
+              1,
+              2
+            ]
+          },
+          "why": "One list only, so no explosion: 745000.",
+          "input": "customers\ncustomer_id | name\n1 | Ramesh Choudhary\n\naccounts\naccount_id | customer_id | balance\n1 | 1 | 245000\n2 | 1 | 500000",
+          "output": "name | balance\nRamesh Choudhary | 745000"
+        },
+        {
+          "rows": {
+            "customers": [
+              5,
+              6
+            ],
+            "accounts": [
+              7,
+              8,
+              9
+            ]
+          },
+          "why": "Venkatesh: 98000 + 0. Asif: 47000.",
+          "input": "customers\ncustomer_id | name\n5 | Venkatesh Subramanian\n6 | Asif Khan\n\naccounts\naccount_id | customer_id | balance\n7 | 5 | 98000\n8 | 5 | 0\n9 | 6 | 47000",
+          "output": "name | balance\nAsif Khan | 47000\nVenkatesh Subramanian | 98000"
+        },
+        {
+          "rows": {
+            "customers": [
+              9
+            ],
+            "accounts": []
+          },
+          "why": "Shruti has no account, so the join drops her.",
+          "input": "customers\ncustomer_id | name\n9 | Shruti Bhatt\n\naccounts\naccount_id | customer_id | balance\n(no rows)",
+          "output": "name | balance\n(no rows)"
+        }
+      ],
+      "hints": [
+        "One join, one list: the sum is safe.",
+        "GROUP BY the customer."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM customers c JOIN accounts a ON a.customer_id = c.customer_id.",
+          "GROUP BY c.customer_id, c.name.",
+          "SUM(a.balance) AS balance, ORDER BY c.name."
+        ],
+        "why": "Each account joins to one customer row, so each balance is counted once.",
+        "answer": "SELECT c.name, SUM(a.balance) AS balance\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nORDER BY c.name;"
+      },
+      "solution": "SELECT c.name, SUM(a.balance) AS balance\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nORDER BY c.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "SELECT c.name, SUM(a.balance) AS balance\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nJOIN loans l ON l.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nORDER BY c.name;",
+        "why": "Joining loans too multiplies the balances."
       }
     },
     {
       "id": "sql-4-6-q2",
-      "display": "5.5.2",
+      "display": "5.5.4",
       "kind": "practice",
       "title": "Accounts and loans per customer",
-      "level": "Medium",
+      "level": "Easy",
       "db": "bank",
       "tables": [
         "customers",
@@ -65,32 +236,71 @@
       "prompt": "For every customer who has both an account and a loan, return the name, the number of accounts as accounts and the number of loans as loans, by name.",
       "examples": [
         {
-          "input": "The sample rows of customers, accounts, loans (open Show tables to see them).",
-          "output": "Kavitha Raman | 2 | 1",
-          "why": "This is row 1 of the 7 rows the query returns on the sample data."
+          "rows": {
+            "customers": [
+              1
+            ],
+            "accounts": [
+              1,
+              2
+            ],
+            "loans": [
+              1,
+              9
+            ]
+          },
+          "why": "The join makes 4 rows, but DISTINCT counts 2 accounts and 2 loans.",
+          "input": "customers\ncustomer_id | name\n1 | Ramesh Choudhary\n\naccounts\naccount_id | customer_id\n1 | 1\n2 | 1\n\nloans\nloan_id | customer_id\n1 | 1\n9 | 1",
+          "output": "name | accounts | loans\nRamesh Choudhary | 2 | 2"
         },
         {
-          "input": "The sample rows of customers, accounts, loans (open Show tables to see them).",
-          "output": "Priyanka Joshi | 1 | 1",
-          "why": "This is row 4 of the 7 rows the query returns on the sample data."
+          "rows": {
+            "customers": [
+              2
+            ],
+            "accounts": [
+              3,
+              4
+            ],
+            "loans": [
+              2
+            ]
+          },
+          "why": "Sunita: 2 accounts and 1 loan.",
+          "input": "customers\ncustomer_id | name\n2 | Sunita Agarwal\n\naccounts\naccount_id | customer_id\n3 | 2\n4 | 2\n\nloans\nloan_id | customer_id\n2 | 2",
+          "output": "name | accounts | loans\nSunita Agarwal | 2 | 1"
         },
         {
-          "input": "The sample rows of customers, accounts, loans (open Show tables to see them).",
-          "output": "Venkatesh Subramanian | 2 | 1",
-          "why": "This is row 7 of the 7 rows the query returns on the sample data."
+          "rows": {
+            "customers": [
+              6,
+              7
+            ],
+            "accounts": [
+              9,
+              10,
+              11
+            ],
+            "loans": [
+              8
+            ]
+          },
+          "why": "Asif has no loan, so the join drops him. Kavitha: 2 and 1.",
+          "input": "customers\ncustomer_id | name\n6 | Asif Khan\n7 | Kavitha Raman\n\naccounts\naccount_id | customer_id\n9 | 6\n10 | 7\n11 | 7\n\nloans\nloan_id | customer_id\n8 | 7",
+          "output": "name | accounts | loans\nKavitha Raman | 2 | 1"
         }
       ],
       "hints": [
-        "After the double join, each account is repeated once per loan.",
-        "COUNT(DISTINCT ...) counts each id once."
+        "Join both lists to customers.",
+        "Count with DISTINCT."
       ],
       "tutorial": {
         "steps": [
-          "Join customers to accounts and loans.",
-          "GROUP BY c.customer_id, c.name.",
-          "COUNT(DISTINCT a.account_id), COUNT(DISTINCT l.loan_id)."
+          "JOIN accounts a ... JOIN loans l ...",
+          "COUNT(DISTINCT a.account_id) AS accounts, COUNT(DISTINCT l.loan_id) AS loans.",
+          "GROUP BY c.customer_id, c.name ORDER BY c.name."
         ],
-        "why": "Joining two lists to the same customer multiplies them; DISTINCT undoes the copies for counting.",
+        "why": "DISTINCT counts each account and each loan once, however many rows the join makes.",
         "answer": "SELECT c.name, COUNT(DISTINCT a.account_id) AS accounts, COUNT(DISTINCT l.loan_id) AS loans\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nJOIN loans l ON l.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nORDER BY c.name;"
       },
       "solution": "SELECT c.name, COUNT(DISTINCT a.account_id) AS accounts, COUNT(DISTINCT l.loan_id) AS loans\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nJOIN loans l ON l.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nORDER BY c.name;",
@@ -98,63 +308,521 @@
       "starter": "SELECT *\nFROM customers;",
       "mistake": {
         "sql": "SELECT c.name, COUNT(a.account_id) AS accounts, COUNT(l.loan_id) AS loans\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nJOIN loans l ON l.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nORDER BY c.name;",
-        "why": "Pranav shows 6 accounts and 6 loans."
+        "why": "Without DISTINCT, Ramesh shows 4 accounts and 4 loans."
+      }
+    },
+    {
+      "id": "sql-4-6-q7",
+      "display": "5.5.5",
+      "kind": "practice",
+      "title": "Saved and borrowed, with subqueries",
+      "level": "Medium",
+      "db": "bank",
+      "tables": [
+        "customers",
+        "accounts",
+        "loans"
+      ],
+      "prompt": "For every customer, return the name, the total balance as balance and the total loan amount as borrowed, using a subquery in SELECT for each (0 when there is none). Sort by name.",
+      "examples": [
+        {
+          "rows": {
+            "customers": [
+              1
+            ],
+            "accounts": [
+              1,
+              2
+            ],
+            "loans": [
+              1,
+              9
+            ]
+          },
+          "why": "Each subquery adds up one list: 745000 and 4200000.",
+          "input": "customers\ncustomer_id | name\n1 | Ramesh Choudhary\n\naccounts\naccount_id | customer_id | balance\n1 | 1 | 245000\n2 | 1 | 500000\n\nloans\nloan_id | customer_id | amount\n1 | 1 | 3500000\n9 | 1 | 700000",
+          "output": "name | balance | borrowed\nRamesh Choudhary | 745000 | 4200000"
+        },
+        {
+          "rows": {
+            "customers": [
+              6,
+              9
+            ],
+            "accounts": [
+              9
+            ],
+            "loans": [
+              7
+            ]
+          },
+          "why": "Asif has no loan (0). Shruti has no account (0).",
+          "input": "customers\ncustomer_id | name\n6 | Asif Khan\n9 | Shruti Bhatt\n\naccounts\naccount_id | customer_id | balance\n9 | 6 | 47000\n\nloans\nloan_id | customer_id | amount\n7 | 9 | 150000",
+          "output": "name | balance | borrowed\nAsif Khan | 47000 | 0\nShruti Bhatt | 0 | 150000"
+        },
+        {
+          "rows": {
+            "customers": [
+              7
+            ],
+            "accounts": [
+              10,
+              11
+            ],
+            "loans": [
+              8
+            ]
+          },
+          "why": "Kavitha: 476000 saved, 650000 borrowed.",
+          "input": "customers\ncustomer_id | name\n7 | Kavitha Raman\n\naccounts\naccount_id | customer_id | balance\n10 | 7 | 176000\n11 | 7 | 300000\n\nloans\nloan_id | customer_id | amount\n8 | 7 | 650000",
+          "output": "name | balance | borrowed\nKavitha Raman | 476000 | 650000"
+        }
+      ],
+      "hints": [
+        "One subquery per list: they never meet.",
+        "COALESCE turns a missing sum into 0."
+      ],
+      "tutorial": {
+        "steps": [
+          "COALESCE((SELECT SUM(a.balance) FROM accounts a WHERE a.customer_id = c.customer_id), 0) AS balance.",
+          "The same for loans, AS borrowed.",
+          "FROM customers c ORDER BY c.name."
+        ],
+        "why": "Each subquery reads one list for one customer, so nothing is multiplied.",
+        "answer": "SELECT c.name,\n  COALESCE((SELECT SUM(a.balance) FROM accounts a WHERE a.customer_id = c.customer_id), 0) AS balance,\n  COALESCE((SELECT SUM(l.amount) FROM loans l WHERE l.customer_id = c.customer_id), 0) AS borrowed\nFROM customers c\nORDER BY c.name;"
+      },
+      "solution": "SELECT c.name,\n  COALESCE((SELECT SUM(a.balance) FROM accounts a WHERE a.customer_id = c.customer_id), 0) AS balance,\n  COALESCE((SELECT SUM(l.amount) FROM loans l WHERE l.customer_id = c.customer_id), 0) AS borrowed\nFROM customers c\nORDER BY c.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "SELECT c.name, SUM(a.balance) AS balance, SUM(l.amount) AS borrowed\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nJOIN loans l ON l.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nORDER BY c.name;",
+        "why": "The double join multiplies both sums and drops customers missing a list."
+      }
+    },
+    {
+      "id": "sql-4-6-q8",
+      "display": "5.5.6",
+      "kind": "practice",
+      "title": "Accounts and transactions per branch",
+      "level": "Medium",
+      "db": "bank",
+      "tables": [
+        "accounts",
+        "transactions"
+      ],
+      "prompt": "For each branch, return the number of accounts as accounts and the number of transactions on them as txns, by branch.",
+      "examples": [
+        {
+          "rows": {
+            "accounts": [
+              1,
+              2
+            ],
+            "transactions": [
+              1,
+              2
+            ]
+          },
+          "why": "The join makes 3 rows, but DISTINCT counts 2 accounts. Account 1 has 2 transactions.",
+          "input": "accounts\naccount_id | branch\n1 | Jaipur Main\n2 | Jaipur Main\n\ntransactions\ntransaction_id | account_id\n1 | 1\n2 | 1",
+          "output": "branch | accounts | txns\nJaipur Main | 2 | 2"
+        },
+        {
+          "rows": {
+            "accounts": [
+              3,
+              4
+            ],
+            "transactions": [
+              3,
+              4,
+              11
+            ]
+          },
+          "why": "Kolkata Park Street: 2 accounts and 3 transactions.",
+          "input": "accounts\naccount_id | branch\n3 | Kolkata Park Street\n4 | Kolkata Park Street\n\ntransactions\ntransaction_id | account_id\n3 | 3\n4 | 4\n11 | 4",
+          "output": "branch | accounts | txns\nKolkata Park Street | 2 | 3"
+        },
+        {
+          "rows": {
+            "accounts": [
+              13,
+              14
+            ],
+            "transactions": [
+              14
+            ]
+          },
+          "why": "Mysuru Main: 2 accounts; only one has a transaction.",
+          "input": "accounts\naccount_id | branch\n13 | Mysuru Main\n14 | Mysuru Main\n\ntransactions\ntransaction_id | account_id\n14 | 14",
+          "output": "branch | accounts | txns\nMysuru Main | 2 | 1"
+        }
+      ],
+      "hints": [
+        "LEFT JOIN keeps accounts with no transactions.",
+        "Count accounts with DISTINCT, transactions by their id."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM accounts a LEFT JOIN transactions t ON t.account_id = a.account_id.",
+          "COUNT(DISTINCT a.account_id) AS accounts, COUNT(t.transaction_id) AS txns.",
+          "GROUP BY a.branch ORDER BY a.branch."
+        ],
+        "why": "Each account shows once per transaction, so COUNT(DISTINCT) is needed for accounts.",
+        "answer": "SELECT a.branch, COUNT(DISTINCT a.account_id) AS accounts, COUNT(t.transaction_id) AS txns\nFROM accounts a\nLEFT JOIN transactions t ON t.account_id = a.account_id\nGROUP BY a.branch\nORDER BY a.branch;"
+      },
+      "solution": "SELECT a.branch, COUNT(DISTINCT a.account_id) AS accounts, COUNT(t.transaction_id) AS txns\nFROM accounts a\nLEFT JOIN transactions t ON t.account_id = a.account_id\nGROUP BY a.branch\nORDER BY a.branch;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM accounts;",
+      "mistake": {
+        "sql": "SELECT a.branch, COUNT(*) AS accounts, COUNT(t.transaction_id) AS txns\nFROM accounts a\nLEFT JOIN transactions t ON t.account_id = a.account_id\nGROUP BY a.branch\nORDER BY a.branch;",
+        "why": "COUNT(*) counts joined rows, not accounts."
+      }
+    },
+    {
+      "id": "sql-4-6-q9",
+      "display": "5.5.7",
+      "kind": "practice",
+      "title": "Credits and accounts per customer",
+      "level": "Medium",
+      "db": "bank",
+      "tables": [
+        "accounts",
+        "transactions"
+      ],
+      "prompt": "For each customer_id, return the number of their accounts that got a 'Credit' as accounts and the total of those credits as credited, by customer_id.",
+      "examples": [
+        {
+          "rows": {
+            "accounts": [
+              1,
+              2
+            ],
+            "transactions": [
+              1,
+              16
+            ]
+          },
+          "why": "Account 1 got 2 credits; account 2 got none. 1 account, 170000.",
+          "input": "accounts\naccount_id | customer_id | type\n1 | 1 | Savings\n2 | 1 | Fixed Deposit\n\ntransactions\ntransaction_id | account_id | type | amount\n1 | 1 | Credit | 85000\n16 | 1 | Credit | 85000",
+          "output": "customer_id | accounts | credited\n1 | 1 | 170000"
+        },
+        {
+          "rows": {
+            "accounts": [
+              3,
+              4
+            ],
+            "transactions": [
+              3,
+              4,
+              23
+            ]
+          },
+          "why": "Only account 4 got credits: 1 account, 240000.",
+          "input": "accounts\naccount_id | customer_id | type\n3 | 2 | Savings\n4 | 2 | Current\n\ntransactions\ntransaction_id | account_id | type | amount\n3 | 3 | Debit | 4000\n4 | 4 | Credit | 150000\n23 | 4 | Credit | 90000",
+          "output": "customer_id | accounts | credited\n2 | 1 | 240000"
+        },
+        {
+          "rows": {
+            "accounts": [
+              10,
+              11
+            ],
+            "transactions": [
+              9
+            ]
+          },
+          "why": "Customer 7: account 10 got 20000.",
+          "input": "accounts\naccount_id | customer_id | type\n10 | 7 | Savings\n11 | 7 | Fixed Deposit\n\ntransactions\ntransaction_id | account_id | type | amount\n9 | 10 | Credit | 20000",
+          "output": "customer_id | accounts | credited\n7 | 1 | 20000"
+        }
+      ],
+      "hints": [
+        "Each credit is one row, so the sum is safe.",
+        "But an account shows once per credit: count it with DISTINCT."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM accounts a JOIN transactions t ON t.account_id = a.account_id WHERE t.type = 'Credit'.",
+          "COUNT(DISTINCT a.account_id) AS accounts, SUM(t.amount) AS credited.",
+          "GROUP BY a.customer_id ORDER BY a.customer_id."
+        ],
+        "why": "Here the amounts are on the many side, so they add up right. The accounts are repeated, so they need DISTINCT.",
+        "answer": "SELECT a.customer_id, COUNT(DISTINCT a.account_id) AS accounts, SUM(t.amount) AS credited\nFROM accounts a\nJOIN transactions t ON t.account_id = a.account_id\nWHERE t.type = 'Credit'\nGROUP BY a.customer_id\nORDER BY a.customer_id;"
+      },
+      "solution": "SELECT a.customer_id, COUNT(DISTINCT a.account_id) AS accounts, SUM(t.amount) AS credited\nFROM accounts a\nJOIN transactions t ON t.account_id = a.account_id\nWHERE t.type = 'Credit'\nGROUP BY a.customer_id\nORDER BY a.customer_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM accounts;",
+      "mistake": {
+        "sql": "SELECT a.customer_id, COUNT(a.account_id) AS accounts, SUM(t.amount) AS credited\nFROM accounts a\nJOIN transactions t ON t.account_id = a.account_id\nWHERE t.type = 'Credit'\nGROUP BY a.customer_id\nORDER BY a.customer_id;",
+        "why": "Without DISTINCT an account counts once per credit."
+      }
+    },
+    {
+      "id": "sql-4-6-q10",
+      "display": "5.5.8",
+      "kind": "practice",
+      "title": "Average balance of borrowers",
+      "level": "Medium",
+      "db": "bank",
+      "tables": [
+        "accounts",
+        "loans"
+      ],
+      "prompt": "Return the average balance of the accounts owned by customers who have a loan, rounded to 2 decimal places, as average. Each account must count once.",
+      "examples": [
+        {
+          "rows": {
+            "accounts": [
+              1,
+              2,
+              5
+            ],
+            "loans": [
+              1,
+              5,
+              9
+            ]
+          },
+          "why": "IN counts each account once: (245000 + 500000 + 56000) / 3 = 267000. A join would count Ramesh's accounts twice.",
+          "input": "accounts\naccount_id | customer_id | balance\n1 | 1 | 245000\n2 | 1 | 500000\n5 | 3 | 56000\n\nloans\nloan_id | customer_id\n1 | 1\n5 | 3\n9 | 1",
+          "output": "average\n267000"
+        },
+        {
+          "rows": {
+            "accounts": [
+              1,
+              5,
+              9
+            ],
+            "loans": [
+              1,
+              5
+            ]
+          },
+          "why": "Asif has no loan. (245000 + 56000) / 2 = 150500.",
+          "input": "accounts\naccount_id | customer_id | balance\n1 | 1 | 245000\n5 | 3 | 56000\n9 | 6 | 47000\n\nloans\nloan_id | customer_id\n1 | 1\n5 | 3",
+          "output": "average\n150500"
+        },
+        {
+          "rows": {
+            "accounts": [
+              3,
+              4,
+              6
+            ],
+            "loans": [
+              2,
+              3
+            ]
+          },
+          "why": "(82000 + 310000 + 134000) / 3 = 175333.33.",
+          "input": "accounts\naccount_id | customer_id | balance\n3 | 2 | 82000\n4 | 2 | 310000\n6 | 4 | 134000\n\nloans\nloan_id | customer_id\n2 | 2\n3 | 4",
+          "output": "average\n175333.33"
+        }
+      ],
+      "hints": [
+        "A join to loans repeats an account once per loan.",
+        "IN with a subquery keeps each account once."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE customer_id IN (SELECT customer_id FROM loans).",
+          "SELECT ROUND(AVG(balance), 2) AS average FROM accounts."
+        ],
+        "why": "IN only asks whether the customer has a loan, so no account is repeated.",
+        "answer": "SELECT ROUND(AVG(balance), 2) AS average\nFROM accounts\nWHERE customer_id IN (SELECT customer_id FROM loans);"
+      },
+      "solution": "SELECT ROUND(AVG(balance), 2) AS average\nFROM accounts\nWHERE customer_id IN (SELECT customer_id FROM loans);",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM accounts;",
+      "mistake": {
+        "sql": "SELECT ROUND(AVG(a.balance), 2) AS average\nFROM accounts a\nJOIN loans l ON l.customer_id = a.customer_id;",
+        "why": "Ramesh has 2 loans, so his accounts count twice and pull the average up."
       }
     },
     {
       "id": "sql-4-6-q3",
-      "display": "5.5.3",
+      "display": "5.5.9",
       "kind": "practice",
       "title": "Balances and loans, added correctly",
       "level": "Hard",
       "db": "bank",
       "tables": [
+        "customers",
         "accounts",
-        "loans",
-        "customers"
+        "loans"
       ],
-      "prompt": "For every customer who has both accounts and loans, return the name, their total balance (rounded to 2 decimal places) as balance and their total loan amount as borrowed, by name. Add each list up on its own first.",
+      "prompt": "For every customer who has both accounts and loans, return the name, their total balance as balance and their total loan amount as borrowed, by name. Add each list up on its own first.",
       "examples": [
         {
-          "input": "The sample rows of accounts, loans, customers (open Show tables to see them).",
-          "output": "Kavitha Raman | 476000.0 | 650000",
-          "why": "This is row 1 of the 7 rows the query returns on the sample data."
+          "rows": {
+            "customers": [
+              1
+            ],
+            "accounts": [
+              1,
+              2
+            ],
+            "loans": [
+              1,
+              9
+            ]
+          },
+          "why": "Added up apart: 745000 and 4200000, not double.",
+          "input": "customers\ncustomer_id | name\n1 | Ramesh Choudhary\n\naccounts\naccount_id | customer_id | balance\n1 | 1 | 245000\n2 | 1 | 500000\n\nloans\nloan_id | customer_id | amount\n1 | 1 | 3500000\n9 | 1 | 700000",
+          "output": "name | balance | borrowed\nRamesh Choudhary | 745000 | 4200000"
         },
         {
-          "input": "The sample rows of accounts, loans, customers (open Show tables to see them).",
-          "output": "Priyanka Joshi | 134000.0 | 300000",
-          "why": "This is row 4 of the 7 rows the query returns on the sample data."
+          "rows": {
+            "customers": [
+              2
+            ],
+            "accounts": [
+              3,
+              4
+            ],
+            "loans": [
+              2
+            ]
+          },
+          "why": "Sunita: 392000 and 800000.",
+          "input": "customers\ncustomer_id | name\n2 | Sunita Agarwal\n\naccounts\naccount_id | customer_id | balance\n3 | 2 | 82000\n4 | 2 | 310000\n\nloans\nloan_id | customer_id | amount\n2 | 2 | 800000",
+          "output": "name | balance | borrowed\nSunita Agarwal | 392000 | 800000"
         },
         {
-          "input": "The sample rows of accounts, loans, customers (open Show tables to see them).",
-          "output": "Venkatesh Subramanian | 98000.0 | 4200000",
-          "why": "This is row 7 of the 7 rows the query returns on the sample data."
+          "rows": {
+            "customers": [
+              6,
+              9
+            ],
+            "accounts": [
+              9
+            ],
+            "loans": [
+              7
+            ]
+          },
+          "why": "Asif has no loan and Shruti no account, so neither is in both steps.",
+          "input": "customers\ncustomer_id | name\n6 | Asif Khan\n9 | Shruti Bhatt\n\naccounts\naccount_id | customer_id | balance\n9 | 6 | 47000\n\nloans\nloan_id | customer_id | amount\n7 | 9 | 150000",
+          "output": "name | balance | borrowed\n(no rows)"
         }
       ],
       "hints": [
-        "Sum the accounts per customer in one step and the loans in another.",
-        "Join the two one-row-per-customer results."
+        "Two steps: one adds up accounts, one adds up loans.",
+        "Join both steps to customers."
       ],
       "tutorial": {
         "steps": [
-          "bal: SUM(balance) per customer.",
-          "lo: SUM(amount) per customer.",
-          "Join customers to both, round, ORDER BY c.name."
+          "WITH balances AS (SELECT customer_id, SUM(balance) AS balance FROM accounts GROUP BY customer_id),",
+          "owed AS (SELECT customer_id, SUM(amount) AS borrowed FROM loans GROUP BY customer_id)",
+          "JOIN both to customers, ORDER BY c.name."
         ],
-        "why": "Each step has one row per customer, so joining them copies nothing.",
-        "answer": "WITH bal AS (\n  SELECT customer_id, SUM(balance) AS balance FROM accounts GROUP BY customer_id\n),\nlo AS (\n  SELECT customer_id, SUM(amount) AS borrowed FROM loans GROUP BY customer_id\n)\nSELECT c.name, ROUND(bal.balance, 2) AS balance, lo.borrowed\nFROM customers c\nJOIN bal ON bal.customer_id = c.customer_id\nJOIN lo ON lo.customer_id = c.customer_id\nORDER BY c.name;"
+        "why": "Each step has one row per customer, so joining them cannot multiply anything.",
+        "answer": "WITH balances AS (\n  SELECT customer_id, SUM(balance) AS balance FROM accounts GROUP BY customer_id\n),\nowed AS (\n  SELECT customer_id, SUM(amount) AS borrowed FROM loans GROUP BY customer_id\n)\nSELECT c.name, b.balance, o.borrowed\nFROM customers c\nJOIN balances b ON b.customer_id = c.customer_id\nJOIN owed o ON o.customer_id = c.customer_id\nORDER BY c.name;"
       },
-      "solution": "WITH bal AS (\n  SELECT customer_id, SUM(balance) AS balance FROM accounts GROUP BY customer_id\n),\nlo AS (\n  SELECT customer_id, SUM(amount) AS borrowed FROM loans GROUP BY customer_id\n)\nSELECT c.name, ROUND(bal.balance, 2) AS balance, lo.borrowed\nFROM customers c\nJOIN bal ON bal.customer_id = c.customer_id\nJOIN lo ON lo.customer_id = c.customer_id\nORDER BY c.name;",
+      "solution": "WITH balances AS (\n  SELECT customer_id, SUM(balance) AS balance FROM accounts GROUP BY customer_id\n),\nowed AS (\n  SELECT customer_id, SUM(amount) AS borrowed FROM loans GROUP BY customer_id\n)\nSELECT c.name, b.balance, o.borrowed\nFROM customers c\nJOIN balances b ON b.customer_id = c.customer_id\nJOIN owed o ON o.customer_id = c.customer_id\nORDER BY c.name;",
       "orderMatters": true,
-      "starter": "SELECT *\nFROM accounts;",
+      "starter": "SELECT *\nFROM customers;",
       "mistake": {
-        "sql": "SELECT c.name, ROUND(SUM(a.balance), 2) AS balance, SUM(l.amount) AS borrowed\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nJOIN loans l ON l.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nORDER BY c.name;",
-        "why": "Row explosion: Pranav shows 684081.62 and 5100000."
+        "sql": "SELECT c.name, SUM(a.balance) AS balance, SUM(l.amount) AS borrowed\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nJOIN loans l ON l.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nORDER BY c.name;",
+        "why": "Adding after the double join counts Ramesh's money twice."
+      }
+    },
+    {
+      "id": "sql-4-6-q11",
+      "display": "5.5.10",
+      "kind": "practice",
+      "title": "Balance and money received",
+      "level": "Hard",
+      "db": "bank",
+      "tables": [
+        "customers",
+        "accounts",
+        "transactions"
+      ],
+      "prompt": "For every customer, return the name, the total balance of their accounts as balance and the total of 'Credit' transactions on those accounts as credited. Only customers who got at least one credit. Sort by name.",
+      "examples": [
+        {
+          "rows": {
+            "customers": [
+              1
+            ],
+            "accounts": [
+              1,
+              2
+            ],
+            "transactions": [
+              1,
+              16
+            ]
+          },
+          "why": "Balance 745000; credits 170000. Joining both at once would add account 1's balance twice.",
+          "input": "customers\ncustomer_id | name\n1 | Ramesh Choudhary\n\naccounts\naccount_id | customer_id | type | balance\n1 | 1 | Savings | 245000\n2 | 1 | Fixed Deposit | 500000\n\ntransactions\ntransaction_id | account_id | type | amount\n1 | 1 | Credit | 85000\n16 | 1 | Credit | 85000",
+          "output": "name | balance | credited\nRamesh Choudhary | 745000 | 170000"
+        },
+        {
+          "rows": {
+            "customers": [
+              2
+            ],
+            "accounts": [
+              3,
+              4
+            ],
+            "transactions": [
+              3,
+              4,
+              23
+            ]
+          },
+          "why": "Balance 392000; credits 240000. The debit on account 3 does not count.",
+          "input": "customers\ncustomer_id | name\n2 | Sunita Agarwal\n\naccounts\naccount_id | customer_id | type | balance\n3 | 2 | Savings | 82000\n4 | 2 | Current | 310000\n\ntransactions\ntransaction_id | account_id | type | amount\n3 | 3 | Debit | 4000\n4 | 4 | Credit | 150000\n23 | 4 | Credit | 90000",
+          "output": "name | balance | credited\nSunita Agarwal | 392000 | 240000"
+        },
+        {
+          "rows": {
+            "customers": [
+              7
+            ],
+            "accounts": [
+              10,
+              11
+            ],
+            "transactions": [
+              21
+            ]
+          },
+          "why": "Kavitha's only transaction here is a debit, so she is left out.",
+          "input": "customers\ncustomer_id | name\n7 | Kavitha Raman\n\naccounts\naccount_id | customer_id | type | balance\n10 | 7 | Savings | 176000\n11 | 7 | Fixed Deposit | 300000\n\ntransactions\ntransaction_id | account_id | type | amount\n21 | 10 | Debit | 8000",
+          "output": "name | balance | credited\n(no rows)"
+        }
+      ],
+      "hints": [
+        "A balance is per account; credits are per transaction.",
+        "Add each up in its own step, both by customer_id."
+      ],
+      "tutorial": {
+        "steps": [
+          "WITH balances AS (SELECT customer_id, SUM(balance) AS balance FROM accounts GROUP BY customer_id),",
+          "credits AS (SELECT a.customer_id, SUM(t.amount) AS credited FROM transactions t JOIN accounts a ON a.account_id = t.account_id WHERE t.type = 'Credit' GROUP BY a.customer_id)",
+          "JOIN both steps to customers, ORDER BY c.name."
+        ],
+        "why": "The credits step joins transactions to accounts only to find the customer. Balances are added up apart, so no balance is repeated.",
+        "answer": "WITH balances AS (\n  SELECT customer_id, SUM(balance) AS balance FROM accounts GROUP BY customer_id\n),\ncredits AS (\n  SELECT a.customer_id, SUM(t.amount) AS credited\n  FROM transactions t\n  JOIN accounts a ON a.account_id = t.account_id\n  WHERE t.type = 'Credit'\n  GROUP BY a.customer_id\n)\nSELECT c.name, b.balance, r.credited\nFROM customers c\nJOIN balances b ON b.customer_id = c.customer_id\nJOIN credits r ON r.customer_id = c.customer_id\nORDER BY c.name;"
+      },
+      "solution": "WITH balances AS (\n  SELECT customer_id, SUM(balance) AS balance FROM accounts GROUP BY customer_id\n),\ncredits AS (\n  SELECT a.customer_id, SUM(t.amount) AS credited\n  FROM transactions t\n  JOIN accounts a ON a.account_id = t.account_id\n  WHERE t.type = 'Credit'\n  GROUP BY a.customer_id\n)\nSELECT c.name, b.balance, r.credited\nFROM customers c\nJOIN balances b ON b.customer_id = c.customer_id\nJOIN credits r ON r.customer_id = c.customer_id\nORDER BY c.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "SELECT c.name, SUM(a.balance) AS balance, SUM(t.amount) AS credited\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nJOIN transactions t ON t.account_id = a.account_id\nWHERE t.type = 'Credit'\nGROUP BY c.customer_id, c.name\nORDER BY c.name;",
+        "why": "Each balance is added once per credit, so it comes out too big."
       }
     },
     {
       "id": "sql-4-6-q4",
-      "display": "5.5.4",
+      "display": "Assignment 5.5",
       "kind": "assignment",
       "title": "Branch balances and transaction counts",
       "level": "Medium",
@@ -163,43 +831,75 @@
         "accounts",
         "transactions"
       ],
-      "prompt": "Assignment: for each branch, return the total balance of its accounts (rounded to 2 decimal places) as balance and the number of transactions on those accounts as txns, by branch. Make sure the balance is not counted once per transaction.",
+      "prompt": "For each branch, return the total balance of its accounts as balance and the number of transactions on those accounts as txns, by branch. Make sure the balance is not counted once per transaction.",
       "examples": [
         {
-          "input": "The sample rows of accounts, transactions (open Show tables to see them).",
-          "output": "Chennai T Nagar | 98000.0 | 2",
-          "why": "This is row 1 of the 9 rows the query returns on the sample data."
+          "rows": {
+            "accounts": [
+              1,
+              2
+            ],
+            "transactions": [
+              1,
+              2,
+              12
+            ]
+          },
+          "why": "Jaipur Main holds 745000 and has 3 transactions.",
+          "input": "accounts\naccount_id | branch | balance\n1 | Jaipur Main | 245000\n2 | Jaipur Main | 500000\n\ntransactions\ntransaction_id | account_id\n1 | 1\n2 | 1\n12 | 1",
+          "output": "branch | balance | txns\nJaipur Main | 745000 | 3"
         },
         {
-          "input": "The sample rows of accounts, transactions (open Show tables to see them).",
-          "output": "Jaipur Main | 745000.0 | 4",
-          "why": "This is row 5 of the 9 rows the query returns on the sample data."
+          "rows": {
+            "accounts": [
+              3,
+              4
+            ],
+            "transactions": [
+              4,
+              11
+            ]
+          },
+          "why": "Kolkata Park Street holds 392000 and has 2 transactions.",
+          "input": "accounts\naccount_id | branch | balance\n3 | Kolkata Park Street | 82000\n4 | Kolkata Park Street | 310000\n\ntransactions\ntransaction_id | account_id\n4 | 4\n11 | 4",
+          "output": "branch | balance | txns\nKolkata Park Street | 392000 | 2"
         },
         {
-          "input": "The sample rows of accounts, transactions (open Show tables to see them).",
-          "output": "Pune FC Road | 134000.0 | 4",
-          "why": "This is row 9 of the 9 rows the query returns on the sample data."
+          "rows": {
+            "accounts": [
+              7,
+              8,
+              9
+            ],
+            "transactions": [
+              7,
+              8
+            ]
+          },
+          "why": "Chennai T Nagar: 98000 and 1. Hyderabad Ameerpet: 47000 and 1.",
+          "input": "accounts\naccount_id | branch | balance\n7 | Chennai T Nagar | 98000\n8 | Chennai T Nagar | 0\n9 | Hyderabad Ameerpet | 47000\n\ntransactions\ntransaction_id | account_id\n7 | 7\n8 | 9",
+          "output": "branch | balance | txns\nChennai T Nagar | 98000 | 1\nHyderabad Ameerpet | 47000 | 1"
         }
       ],
       "hints": [
         "Count the transactions per account in a step first.",
-        "LEFT JOIN so accounts with no transactions still add their balance."
+        "LEFT JOIN the step, so accounts with none still count."
       ],
       "tutorial": {
         "steps": [
-          "tx: COUNT(*) per account_id.",
-          "accounts a LEFT JOIN tx.",
-          "GROUP BY a.branch: SUM(a.balance), SUM(COALESCE(tx.n, 0))."
+          "WITH tx AS (SELECT account_id, COUNT(*) AS n FROM transactions GROUP BY account_id).",
+          "FROM accounts a LEFT JOIN tx ON tx.account_id = a.account_id.",
+          "SUM(a.balance) AS balance, SUM(COALESCE(tx.n, 0)) AS txns, GROUP BY a.branch."
         ],
-        "why": "tx has one row per account, so each balance appears once in the join.",
-        "answer": "WITH tx AS (\n  SELECT account_id, COUNT(*) AS n FROM transactions GROUP BY account_id\n)\nSELECT a.branch, ROUND(SUM(a.balance), 2) AS balance, SUM(COALESCE(tx.n, 0)) AS txns\nFROM accounts a\nLEFT JOIN tx ON tx.account_id = a.account_id\nGROUP BY a.branch\nORDER BY a.branch;"
+        "why": "The step has one row per account, so each balance joins to one row only.",
+        "answer": "WITH tx AS (\n  SELECT account_id, COUNT(*) AS n FROM transactions GROUP BY account_id\n)\nSELECT a.branch, SUM(a.balance) AS balance, SUM(COALESCE(tx.n, 0)) AS txns\nFROM accounts a\nLEFT JOIN tx ON tx.account_id = a.account_id\nGROUP BY a.branch\nORDER BY a.branch;"
       },
-      "solution": "WITH tx AS (\n  SELECT account_id, COUNT(*) AS n FROM transactions GROUP BY account_id\n)\nSELECT a.branch, ROUND(SUM(a.balance), 2) AS balance, SUM(COALESCE(tx.n, 0)) AS txns\nFROM accounts a\nLEFT JOIN tx ON tx.account_id = a.account_id\nGROUP BY a.branch\nORDER BY a.branch;",
+      "solution": "WITH tx AS (\n  SELECT account_id, COUNT(*) AS n FROM transactions GROUP BY account_id\n)\nSELECT a.branch, SUM(a.balance) AS balance, SUM(COALESCE(tx.n, 0)) AS txns\nFROM accounts a\nLEFT JOIN tx ON tx.account_id = a.account_id\nGROUP BY a.branch\nORDER BY a.branch;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM accounts;",
       "mistake": {
-        "sql": "SELECT a.branch, ROUND(SUM(a.balance), 2) AS balance, COUNT(t.transaction_id) AS txns\nFROM accounts a\nLEFT JOIN transactions t ON t.account_id = a.account_id\nGROUP BY a.branch\nORDER BY a.branch;",
-        "why": "Each balance is added once per transaction, so the totals are far too big."
+        "sql": "SELECT a.branch, SUM(a.balance) AS balance, COUNT(t.transaction_id) AS txns\nFROM accounts a\nLEFT JOIN transactions t ON t.account_id = a.account_id\nGROUP BY a.branch\nORDER BY a.branch;",
+        "why": "Each balance is added once per transaction."
       }
     }
   ]
