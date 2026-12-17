@@ -110,7 +110,7 @@
         "deliveries",
         "restaurants"
       ],
-      "prompt": "Return month (YYYY-MM), the restaurant city and the total amount of delivered orders as sales, by month, then city. Use substr to cut the month.",
+      "prompt": "Return month (YYYY-MM), the restaurant city and the total amount of delivered orders as sales, by month, then city. Use strftime to cut the month.",
       "examples": [
         {
           "input": "restaurants: restaurant_id 1, name Paradise Biryani House, cuisine Biryani, city Hyderabad, rating 4.3",
@@ -129,24 +129,24 @@
         }
       ],
       "hints": [
-        "substr(placed_at, 1, 7) keeps the first 7 characters: YYYY-MM.",
+        "strftime('%Y-%m', placed_at) gives YYYY-MM.",
         "GROUP BY month and city."
       ],
       "tutorial": {
         "steps": [
           "Join to restaurants for the city.",
           "WHERE d.status = 'Delivered'.",
-          "GROUP BY substr(...) and city, SUM(amount), sort."
+          "GROUP BY the month and city, SUM(amount), sort."
         ],
         "why": "Dates stored as YYYY-MM-DD text start with the month, so cutting the text gives the month too.",
-        "answer": "SELECT substr(d.placed_at, 1, 7) AS month, r.city, SUM(d.amount) AS sales\nFROM deliveries d\nJOIN restaurants r ON r.restaurant_id = d.restaurant_id\nWHERE d.status = 'Delivered'\nGROUP BY month, r.city\nORDER BY month, r.city;"
+        "answer": "SELECT strftime('%Y-%m', d.placed_at) AS month, r.city, SUM(d.amount) AS sales\nFROM deliveries d\nJOIN restaurants r ON r.restaurant_id = d.restaurant_id\nWHERE d.status = 'Delivered'\nGROUP BY month, r.city\nORDER BY month, r.city;"
       },
-      "solution": "SELECT substr(d.placed_at, 1, 7) AS month, r.city, SUM(d.amount) AS sales\nFROM deliveries d\nJOIN restaurants r ON r.restaurant_id = d.restaurant_id\nWHERE d.status = 'Delivered'\nGROUP BY month, r.city\nORDER BY month, r.city;",
+      "solution": "SELECT strftime('%Y-%m', d.placed_at) AS month, r.city, SUM(d.amount) AS sales\nFROM deliveries d\nJOIN restaurants r ON r.restaurant_id = d.restaurant_id\nWHERE d.status = 'Delivered'\nGROUP BY month, r.city\nORDER BY month, r.city;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM deliveries;",
       "mistake": {
-        "sql": "SELECT substr(d.placed_at, 1, 4) AS month, r.city, SUM(d.amount) AS sales\nFROM deliveries d\nJOIN restaurants r ON r.restaurant_id = d.restaurant_id\nWHERE d.status = 'Delivered'\nGROUP BY month, r.city\nORDER BY month, r.city;",
-        "why": "4 characters is only the year."
+        "sql": "SELECT strftime('%Y', d.placed_at) AS month, r.city, SUM(d.amount) AS sales\nFROM deliveries d\nJOIN restaurants r ON r.restaurant_id = d.restaurant_id\nWHERE d.status = 'Delivered'\nGROUP BY month, r.city\nORDER BY month, r.city;",
+        "why": "'%Y' is only the year."
       }
     },
     {

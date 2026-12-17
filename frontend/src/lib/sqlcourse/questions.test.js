@@ -40,6 +40,9 @@ export const NEW_ORDER = {
 };
 
 // Each chapter's databases (the CM2 contract; checked against chapters.json once it is in the app).
+// The 3 new lessons of CM3 (1.3, 5.9, 8.1): their question files come with CM3.
+const NEW_LESSONS = ['sql-1-types', 'sql-5-views', 'sql-8-ddl'];
+
 const CHAPTER_DBS = {
   1: ['college'], 2: ['hospital'], 3: ['college', 'company'], 4: ['shop'], 5: ['bank', 'company'], 6: ['cricket'],
   7: ['food'], 8: ['company'], 9: ['shop'], 10: ['college', 'hospital', 'company', 'shop', 'bank', 'food', 'cricket'],
@@ -70,7 +73,7 @@ export const TAUGHT = [
   ['ROWS', /\bROWS\b/, '6.5'], ['PRECEDING', /\bPRECEDING\b/, '6.5'], ['UNBOUNDED', /\bUNBOUNDED\b/, '6.5'],
   ['LAG', /\bLAG\b/, '6.6'], ['LEAD', /\bLEAD\b/, '6.6'],
   ['strftime', /\bstrftime\s*\(/i, '7.1'], ['date()', /\bdate\s*\(/i, '7.1'], ['julianday', /\bjulianday\s*\(/i, '7.3'],
-  ['substr', /\bsubstr\s*\(/i, '7.2'],
+  ['substr', /\bsubstr\s*\(/i, '7.4'],
   ['TRIM', /\bTRIM\s*\(/, '7.4'], ['UPPER', /\bUPPER\s*\(/, '7.4'], ['LOWER', /\bLOWER\s*\(/, '7.4'],
   ['REPLACE', /\bREPLACE\s*\(/, '7.4'], ['LENGTH', /\bLENGTH\s*\(/, '7.4'], ['INSTR', /\bINSTR\s*\(/, '7.4'],
   ['CREATE TABLE', /\bCREATE\s+TABLE\b/, '8.1'], ['ALTER', /\bALTER\b/, '8.1'], ['DROP', /\bDROP\b/, '8.1'],
@@ -98,12 +101,15 @@ const sqlOf = (q) => [q.solution, q.tutorial.answer, q.starter, q.mistake?.sql].
 
 describe('the course coding question files', () => {
   it('has a file for each of the 61 existing lessons, in the new order', () => {
-    const ids = COURSE.chapters.flatMap((ch) => ch.lessons.map((l) => l.id));
+    // Works before and after CM3: course.json may already hold the 3 new lessons (their files are CM3's).
+    const ids = COURSE.chapters.flatMap((ch) => ch.lessons.map((l) => l.id)).filter((id) => !NEW_LESSONS.includes(id));
     expect(ids).toHaveLength(61);
     expect(Object.keys(NEW_ORDER).sort()).toEqual([...ids].sort());
     const have = new Set(QFILES.map((x) => x.name));
     for (const id of ids) expect(have.has(id), id).toBe(true);
     expect(new Set(Object.values(NEW_ORDER)).size).toBe(61);
+    // With order.json in the app, every lesson of the course (64) has a question file.
+    if (ORDER) for (const l of ORDER.chapters.flatMap((c) => c.lessons)) expect(have.has(l.id), l.id).toBe(true);
   });
 
   it('agrees with order.json and chapters.json when they are in the app', () => {
@@ -196,7 +202,7 @@ describe.skipIf(!HAVE_DBS)('against the sample databases', () => {
         for (const e of q.examples) {
           if (/^\(no rows?\)$/.test(e.output)) continue;
           for (const line of e.output.split('\n')) {
-            const cells = line.split(' | ').map((c) => (c === 'NULL' ? null : c));
+            const cells = line.split(' | ').map((c) => (c === 'NULL' || c === '(empty)' ? null : c));
             const hit = r.rows.some((row) => row.length === cells.length && row.every((v, i) => sameCell(v, cells[i])));
             expect(hit, `${q.id}: example output "${line}" is not a row of the solution's result`).toBe(true);
           }
