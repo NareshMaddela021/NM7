@@ -2,91 +2,100 @@
   "lesson": "sql-8-4",
   "cheatSheet": {
     "keyPoints": [
-      "A foreign key (REFERENCES) says a column must match a row of another table.",
-      "An order that points at a customer who does not exist is an orphan.",
-      "Find orphans with LEFT JOIN ... WHERE parent.id IS NULL.",
-      "SQLite enforces foreign keys only after PRAGMA foreign_keys = ON; PostgreSQL and MySQL always do."
+      "A foreign key is a child column that points at the key of a parent table.",
+      "An orphan is a child row whose parent is missing: LEFT JOIN the parent and keep parent key IS NULL.",
+      "column INTEGER REFERENCES parent(key) declares the link.",
+      "SQLite checks links only after PRAGMA foreign_keys = ON, once per connection. PRAGMA foreign_key_check lists the broken rows.",
+      "ON DELETE CASCADE deletes the children with the parent; ON DELETE SET NULL sets their link to NULL."
     ],
     "syntax": [
       {
-        "code": "customer_id INTEGER REFERENCES customers(id)",
-        "note": "The rule, written on the column."
+        "code": "SELECT e.name, e.dept_id\nFROM employees e\nLEFT JOIN departments d ON d.dept_id = e.dept_id\nWHERE d.dept_id IS NULL;",
+        "note": "Find orphans."
       },
       {
-        "code": "SELECT o.id\nFROM orders o\nLEFT JOIN customers c ON c.id = o.customer_id\nWHERE c.id IS NULL;",
-        "note": "Find the orphans."
+        "code": "dept_id INTEGER REFERENCES departments(dept_id) ON DELETE CASCADE",
+        "note": "A link that deletes the children too."
       },
       {
         "code": "PRAGMA foreign_keys = ON;",
-        "note": "Turn the check on in SQLite."
+        "note": "Turn the checks on for this connection."
+      },
+      {
+        "code": "PRAGMA foreign_key_check;",
+        "note": "List every row that breaks a link."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Using an inner JOIN to find orphans.",
-        "fix": "An inner join drops them. Use LEFT JOIN and IS NULL."
+        "mistake": "Expecting SQLite to check links with foreign_keys off.",
+        "fix": "Run PRAGMA foreign_keys = ON each time you connect."
       },
       {
-        "mistake": "Assuming SQLite checks foreign keys by default.",
-        "fix": "It does not until you turn the check on for the connection."
+        "mistake": "Deleting the parent first with the checks on.",
+        "fix": "Delete or move the children first, then the parent."
+      },
+      {
+        "mistake": "Finding orphans with an inner JOIN.",
+        "fix": "An inner JOIN drops them. Use LEFT JOIN and IS NULL."
       }
     ]
   },
   "quiz": [
     {
-      "q": "orders.customer_id REFERENCES customers(id) promises that...",
+      "q": "In employees.dept_id pointing at departments.dept_id, which table is the parent?",
       "options": [
-        "every customer has at least one order",
-        "every order points to a customer that exists",
-        "customer_id is unique",
-        "orders are sorted by customer"
+        "employees",
+        "departments",
+        "both",
+        "neither"
       ],
       "answer": 1,
-      "explain": "A foreign key is a promise about the column that points: it must match a real row."
+      "explain": "The parent is the table the foreign key points at."
     },
     {
-      "q": "Order 4 has customer_id 9, and there is no customer 9. What is order 4 called?",
+      "q": "What does SQLite do with an INSERT whose dept_id does not exist when foreign_keys is OFF?",
       "options": [
-        "An orphan row",
-        "A duplicate",
-        "A primary key",
-        "A NULL row"
-      ],
-      "answer": 0,
-      "explain": "It points at a parent that does not exist."
-    },
-    {
-      "q": "How do you find orphan orders in any database?",
-      "options": [
-        "JOIN customers and keep the rows where c.id IS NULL",
-        "GROUP BY customer_id",
-        "WHERE customer_id = NULL",
-        "LEFT JOIN customers and keep the rows where c.id IS NULL"
-      ],
-      "answer": 3,
-      "explain": "LEFT JOIN keeps every order; the ones with no customer have NULL on the customer side."
-    },
-    {
-      "q": "Why could SQLite let order 4 in?",
-      "options": [
-        "SQLite never stores numbers above 3",
-        "The order has no id",
-        "SQLite checks foreign keys only after PRAGMA foreign_keys = ON",
-        "Foreign keys only work on text columns, not numbers"
+        "Stops with an error",
+        "Skips the row",
+        "Adds the row",
+        "Sets dept_id to NULL"
       ],
       "answer": 2,
-      "explain": "Without the switch, SQLite stores the rule but does not enforce it."
+      "explain": "With the checks off, nothing is tested, so the orphan goes in."
     },
     {
-      "q": "With the check on, what happens to INSERT INTO orders VALUES (5, 7, 100) when there is no customer 7?",
+      "q": "A project is deleted. Its member rows were declared ON DELETE CASCADE. What happens to them?",
       "options": [
-        "A customer 7 is created",
-        "It is refused: FOREIGN KEY constraint failed",
-        "It is saved as an orphan, with a warning",
-        "customer_id becomes NULL"
+        "They are deleted too",
+        "They stay as orphans",
+        "Their project_id becomes NULL",
+        "The delete fails"
+      ],
+      "answer": 0,
+      "explain": "CASCADE carries the delete on to the children."
+    },
+    {
+      "q": "Which query finds members whose project is missing?",
+      "options": [
+        "JOIN projects ON ... WHERE p.project_id IS NULL",
+        "SELECT * FROM projects",
+        "GROUP BY project_id",
+        "LEFT JOIN projects ON ... WHERE p.project_id IS NULL"
+      ],
+      "answer": 3,
+      "explain": "Only a LEFT JOIN keeps the member rows with no matching project, and IS NULL picks them out."
+    },
+    {
+      "q": "What does ON DELETE SET NULL do to a child when its parent is deleted?",
+      "options": [
+        "Deletes the child",
+        "Sets the child's link column to NULL",
+        "Stops the delete",
+        "Nothing"
       ],
       "answer": 1,
-      "explain": "With foreign keys on, a row that points nowhere is refused."
+      "explain": "The child stays, but its foreign key no longer points anywhere."
     }
   ]
 }

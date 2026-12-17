@@ -1,15 +1,15 @@
 {
   "lesson": "sql-8-4",
-  "name": "a foreign key",
-  "definition": "A foreign key is a rule that a column must point to a real row in another table.",
-  "when": "When orphan rows would be a bug, like an order for a customer who does not exist.",
+  "name": "Foreign keys",
+  "definition": "A foreign key is a column that points at the key of another table. REFERENCES declares it, and SQLite then refuses links to rows that do not exist.",
+  "when": "Whenever one table points at another: employees at departments, members at projects, salaries at employees.",
   "picture": {
     "tables": [
       {
-        "name": "customers",
+        "name": "departments",
         "columns": [
           [
-            "id",
+            "dept_id",
             "INTEGER"
           ],
           [
@@ -19,90 +19,63 @@
         ],
         "rows": [
           [
-            1,
-            "Asha"
+            3,
+            "Sales"
           ],
           [
-            2,
-            "Ravi"
+            6,
+            "Legal"
           ]
         ]
       },
       {
-        "name": "orders",
+        "name": "employees",
         "columns": [
           [
-            "id",
+            "employee_id",
             "INTEGER"
           ],
           [
-            "customer_id",
+            "name",
+            "TEXT"
+          ],
+          [
+            "dept_id",
             "INTEGER"
           ]
         ],
         "rows": [
           [
-            1,
-            1
-          ],
-          [
-            2,
-            3
-          ],
-          [
-            3,
+            8,
+            "Kavya Nair",
             2
+          ],
+          [
+            9,
+            "Rohit Bansal",
+            3
           ]
         ]
       }
     ],
-    "sql": "SELECT o.id FROM orders o\nLEFT JOIN customers c ON c.id = o.customer_id\nWHERE c.id IS NULL",
+    "sql": "SELECT e.name, e.dept_id\nFROM employees e\nLEFT JOIN departments d ON d.dept_id = e.dept_id\nWHERE d.dept_id IS NULL",
     "result": {
       "columns": [
-        "id"
+        "name",
+        "dept_id"
       ],
       "rows": [
         [
+          "Kavya Nair",
           2
         ]
       ]
     },
-    "marks": [
-      {
-        "table": "orders",
-        "rows": [
-          1
-        ],
-        "as": "miss"
-      }
-    ],
-    "links": [
-      [
-        [
-          "orders",
-          0
-        ],
-        [
-          "customers",
-          0
-        ]
-      ],
-      [
-        [
-          "orders",
-          2
-        ],
-        [
-          "customers",
-          1
-        ]
-      ]
-    ],
-    "caption": "Order 2 points at customer 3, who is not there: an orphan."
+    "caption": "Kavya Nair points at department 2, which is not in these rows: an orphan."
   },
-  "example": "A shop's database refuses to save an order for a customer id that does not exist.",
+  "example": "Before HR closes a department, it checks which employees and projects still point at it.",
   "needs": [
     "sql-8-3"
   ],
-  "usedIn": "Orders and customers, marks and students, any linked tables."
+  "usedIn": "Orphan checks, safe deletes, CASCADE clean-ups, PRAGMA foreign_key_check after an import."
 }
