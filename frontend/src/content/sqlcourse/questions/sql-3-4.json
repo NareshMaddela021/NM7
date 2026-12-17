@@ -1,60 +1,325 @@
 {
   "lesson": "sql-3-4",
   "db": "college",
+  "finished": true,
   "questions": [
     {
-      "id": "sql-3-4-q1",
+      "id": "sql-3-4-q5",
       "display": "3.4.1",
       "kind": "practice",
-      "title": "Every department and its 2025 hires",
+      "title": "Every department and its women students",
       "level": "Easy",
-      "db": "company",
+      "db": "college",
       "tables": [
         "departments",
-        "employees"
+        "students"
       ],
-      "prompt": "Return every department name as department and the name of each employee hired on or after 2025-01-01 as hire. Departments with no such hire must still appear with an empty hire.",
+      "prompt": "Return every department code as dept and the name of each of its students with gender 'F' as student. Departments with no such student must still appear.",
       "examples": [
         {
-          "input": "The sample rows of departments, employees (open Show tables to see them).",
-          "output": "Engineering | Ishita Malhotra",
-          "why": "This is row 2 of the 6 rows the query returns on the sample data."
+          "rows": {
+            "departments": [
+              "CSE",
+              "AIML"
+            ],
+            "students": [
+              1,
+              2
+            ]
+          },
+          "why": "Asha Reddy is F. Ravi Kumar is M. AIML has nobody: NULL.",
+          "input": "departments\ndept | name\nCSE | Computer Science\nAIML | AI and Machine Learning\n\nstudents\nstudent_id | name | dept | gender\n1 | Asha Reddy | CSE | F\n2 | Ravi Kumar | CSE | M",
+          "output": "dept | student\nAIML | NULL\nCSE | Asha Reddy"
         },
         {
-          "input": "The sample rows of departments, employees (open Show tables to see them).",
-          "output": "Engineering | Ishita Malhotra",
-          "why": "This is row 2 of the 6 rows the query returns on the sample data."
+          "rows": {
+            "departments": [
+              "ECE",
+              "MECH"
+            ],
+            "students": [
+              3,
+              4
+            ]
+          },
+          "why": "Priya Sharma is F. Arjun Naidu is M, so MECH gets NULL.",
+          "input": "departments\ndept | name\nECE | Electronics and Communication\nMECH | Mechanical\n\nstudents\nstudent_id | name | dept | gender\n3 | Priya Sharma | ECE | F\n4 | Arjun Naidu | MECH | M",
+          "output": "dept | student\nECE | Priya Sharma\nMECH | NULL"
         },
         {
-          "input": "The sample rows of departments, employees (open Show tables to see them).",
-          "output": "Engineering | Ishita Malhotra",
-          "why": "This is row 2 of the 6 rows the query returns on the sample data."
+          "rows": {
+            "departments": [
+              "CIVIL"
+            ],
+            "students": [
+              7,
+              10
+            ]
+          },
+          "why": "Divya Menon is F. Vikram Singh is M.",
+          "input": "departments\ndept | name\nCIVIL | Civil\n\nstudents\nstudent_id | name | dept | gender\n7 | Divya Menon | CIVIL | F\n10 | Vikram Singh | CIVIL | M",
+          "output": "dept | student\nCIVIL | Divya Menon"
         }
       ],
       "hints": [
-        "A test on the right table in WHERE removes the NULL rows.",
-        "Put the date test in ON."
+        "The gender test goes in ON.",
+        "AND joins it to the key test."
       ],
       "tutorial": {
         "steps": [
-          "FROM departments d LEFT JOIN employees e.",
-          "ON e.dept_id = d.dept_id AND e.joined_on >= '2025-01-01'.",
-          "No WHERE."
+          "FROM departments d LEFT JOIN students s.",
+          "ON s.dept = d.dept AND s.gender = 'F'."
         ],
-        "why": "A WHERE test on e.joined_on is unknown for NULL rows, so it would drop the empty departments and turn the LEFT JOIN into an inner one.",
-        "answer": "SELECT d.name AS department, e.name AS hire\nFROM departments d\nLEFT JOIN employees e\n  ON e.dept_id = d.dept_id AND e.joined_on >= '2025-01-01';"
+        "why": "In ON, the gender test only chooses partners, so every department stays.",
+        "answer": "SELECT d.dept, s.name AS student\nFROM departments d\nLEFT JOIN students s\n  ON s.dept = d.dept AND s.gender = 'F';"
       },
-      "solution": "SELECT d.name AS department, e.name AS hire\nFROM departments d\nLEFT JOIN employees e\n  ON e.dept_id = d.dept_id AND e.joined_on >= '2025-01-01';",
+      "solution": "SELECT d.dept, s.name AS student\nFROM departments d\nLEFT JOIN students s\n  ON s.dept = d.dept AND s.gender = 'F';",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM departments;",
+      "starter": "SELECT d.dept, s.name AS student\nFROM departments d\nLEFT JOIN students s ON s.dept = d.dept;",
       "mistake": {
-        "sql": "SELECT d.name AS department, e.name AS hire\nFROM departments d\nLEFT JOIN employees e ON e.dept_id = d.dept_id\nWHERE e.joined_on >= '2025-01-01';",
-        "why": "WHERE removes Leadership, HR and Research, whose rows have no 2025 hire."
+        "sql": "SELECT d.dept, s.name AS student\nFROM departments d\nLEFT JOIN students s ON s.dept = d.dept\nWHERE s.gender = 'F';",
+        "why": "WHERE drops the departments with no woman student."
+      }
+    },
+    {
+      "id": "sql-3-4-q6",
+      "display": "3.4.2",
+      "kind": "practice",
+      "title": "Every course and its Mid scores",
+      "level": "Easy",
+      "db": "college",
+      "tables": [
+        "courses",
+        "marks"
+      ],
+      "prompt": "Return every course name and the score of each of its 'Mid' marks. Courses with no Mid mark must still appear.",
+      "examples": [
+        {
+          "rows": {
+            "courses": [
+              1,
+              2
+            ],
+            "marks": [
+              1,
+              2,
+              8
+            ]
+          },
+          "why": "Mark 8 is a Final, so Programming in C gets NULL. Data Structures has a Mid of 78.",
+          "input": "courses\ncourse_id | name\n1 | Programming in C\n2 | Data Structures\n\nmarks\nmark_id | course_id | exam | score\n1 | 2 | Mid | 78\n2 | 2 | Final | 85\n8 | 1 | Final | 88",
+          "output": "name | score\nProgramming in C | NULL\nData Structures | 78"
+        },
+        {
+          "rows": {
+            "courses": [
+              7,
+              8
+            ],
+            "marks": [
+              21,
+              22
+            ]
+          },
+          "why": "Surveying's Mid is 90. Communication Skills has none.",
+          "input": "courses\ncourse_id | name\n7 | Surveying\n8 | Communication Skills\n\nmarks\nmark_id | course_id | exam | score\n21 | 7 | Mid | 90\n22 | 7 | Final | 86",
+          "output": "name | score\nSurveying | 90\nCommunication Skills | NULL"
+        },
+        {
+          "rows": {
+            "courses": [
+              4
+            ],
+            "marks": [
+              12,
+              13
+            ]
+          },
+          "why": "Only mark 12 is a Mid.",
+          "input": "courses\ncourse_id | name\n4 | Digital Electronics\n\nmarks\nmark_id | course_id | exam | score\n12 | 4 | Mid | 93\n13 | 4 | Final | 95",
+          "output": "name | score\nDigital Electronics | 93"
+        }
+      ],
+      "hints": [
+        "The exam test goes in ON.",
+        "ON m.course_id = c.course_id AND m.exam = 'Mid'."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM courses c LEFT JOIN marks m.",
+          "ON m.course_id = c.course_id AND m.exam = 'Mid'."
+        ],
+        "why": "The Mid test in ON keeps every course and pairs it only with Mid marks.",
+        "answer": "SELECT c.name, m.score\nFROM courses c\nLEFT JOIN marks m\n  ON m.course_id = c.course_id AND m.exam = 'Mid';"
+      },
+      "solution": "SELECT c.name, m.score\nFROM courses c\nLEFT JOIN marks m\n  ON m.course_id = c.course_id AND m.exam = 'Mid';",
+      "orderMatters": false,
+      "starter": "SELECT c.name, m.score\nFROM courses c\nLEFT JOIN marks m ON m.course_id = c.course_id;",
+      "mistake": {
+        "sql": "SELECT c.name, m.score\nFROM courses c\nLEFT JOIN marks m ON m.course_id = c.course_id\nWHERE m.exam = 'Mid';",
+        "why": "WHERE drops the courses with no Mid."
+      }
+    },
+    {
+      "id": "sql-3-4-q7",
+      "display": "3.4.3",
+      "kind": "practice",
+      "title": "Every student and their Final scores",
+      "level": "Easy",
+      "db": "college",
+      "tables": [
+        "students",
+        "marks"
+      ],
+      "prompt": "Return every student's name and the score of each of their 'Final' marks. Students with no Final must still appear.",
+      "examples": [
+        {
+          "rows": {
+            "students": [
+              1,
+              14
+            ],
+            "marks": [
+              1,
+              2
+            ]
+          },
+          "why": "Asha Reddy's Final is 85. Suresh Babu has none.",
+          "input": "students\nstudent_id | name\n1 | Asha Reddy\n14 | Suresh Babu\n\nmarks\nmark_id | student_id | exam | score\n1 | 1 | Mid | 78\n2 | 1 | Final | 85",
+          "output": "name | score\nAsha Reddy | 85\nSuresh Babu | NULL"
+        },
+        {
+          "rows": {
+            "students": [
+              3
+            ],
+            "marks": [
+              12,
+              13
+            ]
+          },
+          "why": "Priya Sharma's Final is 95; mark 12 is a Mid.",
+          "input": "students\nstudent_id | name\n3 | Priya Sharma\n\nmarks\nmark_id | student_id | exam | score\n12 | 3 | Mid | 93\n13 | 3 | Final | 95",
+          "output": "name | score\nPriya Sharma | 95"
+        },
+        {
+          "rows": {
+            "students": [
+              2,
+              6
+            ],
+            "marks": [
+              4,
+              5,
+              10
+            ]
+          },
+          "why": "Ravi Kumar's Final is 70. Naveen Gupta has only a Mid, so NULL.",
+          "input": "students\nstudent_id | name\n2 | Ravi Kumar\n6 | Naveen Gupta\n\nmarks\nmark_id | student_id | exam | score\n4 | 2 | Mid | 64\n5 | 2 | Final | 70\n10 | 6 | Mid | 66",
+          "output": "name | score\nRavi Kumar | 70\nNaveen Gupta | NULL"
+        }
+      ],
+      "hints": [
+        "students on the left.",
+        "The Final test in ON."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM students s LEFT JOIN marks m.",
+          "ON m.student_id = s.student_id AND m.exam = 'Final'."
+        ],
+        "why": "Every student stays; only Final marks pair with them.",
+        "answer": "SELECT s.name, m.score\nFROM students s\nLEFT JOIN marks m\n  ON m.student_id = s.student_id AND m.exam = 'Final';"
+      },
+      "solution": "SELECT s.name, m.score\nFROM students s\nLEFT JOIN marks m\n  ON m.student_id = s.student_id AND m.exam = 'Final';",
+      "orderMatters": false,
+      "starter": "SELECT s.name, m.score\nFROM students s\nLEFT JOIN marks m ON m.student_id = s.student_id;",
+      "mistake": {
+        "sql": "SELECT s.name, m.score\nFROM students s\nLEFT JOIN marks m ON m.student_id = s.student_id\nWHERE m.exam = 'Final';",
+        "why": "WHERE drops the students with no Final."
+      }
+    },
+    {
+      "id": "sql-3-4-q8",
+      "display": "3.4.4",
+      "kind": "practice",
+      "title": "Every department and its 4-credit courses",
+      "level": "Easy",
+      "db": "college",
+      "tables": [
+        "departments",
+        "courses"
+      ],
+      "prompt": "Return every department name and the name of each of its 4-credit courses as course. Departments with none must still appear.",
+      "examples": [
+        {
+          "rows": {
+            "departments": [
+              "CSE",
+              "AIML"
+            ],
+            "courses": [
+              1,
+              3
+            ]
+          },
+          "why": "Programming in C has 4 credits; Database Systems has 3. AIML has none.",
+          "input": "departments\ndept | name\nCSE | Computer Science\nAIML | AI and Machine Learning\n\ncourses\ncourse_id | name | dept | credits\n1 | Programming in C | CSE | 4\n3 | Database Systems | CSE | 3",
+          "output": "name | course\nComputer Science | Programming in C\nAI and Machine Learning | NULL"
+        },
+        {
+          "rows": {
+            "departments": [
+              "ECE"
+            ],
+            "courses": [
+              4,
+              5
+            ]
+          },
+          "why": "Only Digital Electronics has 4 credits.",
+          "input": "departments\ndept | name\nECE | Electronics and Communication\n\ncourses\ncourse_id | name | dept | credits\n4 | Digital Electronics | ECE | 4\n5 | Signals and Systems | ECE | 3",
+          "output": "name | course\nElectronics and Communication | Digital Electronics"
+        },
+        {
+          "rows": {
+            "departments": [
+              "MECH",
+              "CIVIL"
+            ],
+            "courses": [
+              6,
+              7
+            ]
+          },
+          "why": "Both courses have 3 credits, so both departments get NULL.",
+          "input": "departments\ndept | name\nMECH | Mechanical\nCIVIL | Civil\n\ncourses\ncourse_id | name | dept | credits\n6 | Engineering Drawing | MECH | 3\n7 | Surveying | CIVIL | 3",
+          "output": "name | course\nMechanical | NULL\nCivil | NULL"
+        }
+      ],
+      "hints": [
+        "The credits test goes in ON.",
+        "departments on the left."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM departments d LEFT JOIN courses c.",
+          "ON c.dept = d.dept AND c.credits = 4."
+        ],
+        "why": "A department with no 4-credit course keeps its row with NULL.",
+        "answer": "SELECT d.name, c.name AS course\nFROM departments d\nLEFT JOIN courses c\n  ON c.dept = d.dept AND c.credits = 4;"
+      },
+      "solution": "SELECT d.name, c.name AS course\nFROM departments d\nLEFT JOIN courses c\n  ON c.dept = d.dept AND c.credits = 4;",
+      "orderMatters": false,
+      "starter": "SELECT d.name, c.name AS course\nFROM departments d\nLEFT JOIN courses c ON c.dept = d.dept;",
+      "mistake": {
+        "sql": "SELECT d.name, c.name AS course\nFROM departments d\nLEFT JOIN courses c ON c.dept = d.dept\nWHERE c.credits = 4;",
+        "why": "WHERE drops the departments with no 4-credit course."
       }
     },
     {
       "id": "sql-3-4-q2",
-      "display": "3.4.2",
+      "display": "3.4.5",
       "kind": "practice",
       "title": "Top Final scores per course",
       "level": "Medium",
@@ -66,94 +331,470 @@
       "prompt": "Return every course name and the student_id of each Final exam score above 90 in it. Courses with no such score must still appear with an empty student_id.",
       "examples": [
         {
-          "input": "The sample rows of courses, marks (open Show tables to see them).",
-          "output": "Database Systems | 15",
-          "why": "This is row 3 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "courses": [
+              3,
+              4
+            ],
+            "marks": [
+              11,
+              12,
+              13
+            ]
+          },
+          "why": "Student 15 scored 91 in Database Systems. Mark 12 is a Mid; mark 13 is a Final of 95.",
+          "input": "courses\ncourse_id | name\n3 | Database Systems\n4 | Digital Electronics\n\nmarks\nmark_id | student_id | course_id | exam | score\n11 | 15 | 3 | Final | 91\n12 | 3 | 4 | Mid | 93\n13 | 3 | 4 | Final | 95",
+          "output": "name | student_id\nDatabase Systems | 15\nDigital Electronics | 3"
         },
         {
-          "input": "The sample rows of courses, marks (open Show tables to see them).",
-          "output": "Digital Electronics | 3",
-          "why": "This is row 4 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "courses": [
+              1,
+              2
+            ],
+            "marks": [
+              2,
+              8
+            ]
+          },
+          "why": "85 and 88 are not above 90, so both courses get NULL.",
+          "input": "courses\ncourse_id | name\n1 | Programming in C\n2 | Data Structures\n\nmarks\nmark_id | student_id | course_id | exam | score\n2 | 1 | 2 | Final | 85\n8 | 5 | 1 | Final | 88",
+          "output": "name | student_id\nProgramming in C | NULL\nData Structures | NULL"
         },
         {
-          "input": "The sample rows of courses, marks (open Show tables to see them).",
-          "output": "Digital Electronics | 3",
-          "why": "This is row 4 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "courses": [
+              7
+            ],
+            "marks": [
+              22
+            ]
+          },
+          "why": "86 is not above 90.",
+          "input": "courses\ncourse_id | name\n7 | Surveying\n\nmarks\nmark_id | student_id | course_id | exam | score\n22 | 7 | 7 | Final | 86",
+          "output": "name | student_id\nSurveying | NULL"
         }
       ],
       "hints": [
-        "Both tests on marks go in ON.",
-        "ON m.course_id = c.course_id AND m.exam = 'Final' AND m.score > 90."
+        "Three tests in ON.",
+        "Every course stays."
       ],
       "tutorial": {
         "steps": [
-          "FROM courses c LEFT JOIN marks m.",
-          "Put the key match and both marks tests in ON.",
-          "Select c.name, m.student_id."
+          "ON m.course_id = c.course_id.",
+          "AND m.exam = 'Final' AND m.score > 90."
         ],
-        "why": "Tests in ON decide which marks rows match; courses with no match still keep one row.",
+        "why": "Both extra tests are on marks, so they go in ON to keep every course.",
         "answer": "SELECT c.name, m.student_id\nFROM courses c\nLEFT JOIN marks m\n  ON m.course_id = c.course_id AND m.exam = 'Final' AND m.score > 90;"
       },
       "solution": "SELECT c.name, m.student_id\nFROM courses c\nLEFT JOIN marks m\n  ON m.course_id = c.course_id AND m.exam = 'Final' AND m.score > 90;",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM courses;",
+      "starter": "SELECT c.name, m.student_id\nFROM courses c\nLEFT JOIN marks m ON m.course_id = c.course_id;",
       "mistake": {
         "sql": "SELECT c.name, m.student_id\nFROM courses c\nLEFT JOIN marks m ON m.course_id = c.course_id\nWHERE m.exam = 'Final' AND m.score > 90;",
-        "why": "WHERE drops the courses with no high Final score."
+        "why": "WHERE drops every course with no such score."
       }
     },
     {
-      "id": "sql-3-4-q3",
-      "display": "3.4.3",
+      "id": "sql-3-4-q9",
+      "display": "3.4.6",
       "kind": "practice",
-      "title": "Projects each person leads",
-      "level": "Hard",
-      "db": "company",
+      "title": "Every department and its Hyderabad students",
+      "level": "Medium",
+      "db": "college",
       "tables": [
-        "employees",
-        "project_members"
+        "departments",
+        "students"
       ],
-      "prompt": "Return every employee name and the project_id of any project where their role is 'Lead'. Everyone must appear; people who lead nothing get an empty project_id. Sort by employee_id.",
+      "prompt": "Return every department code as dept and the name of each of its students from 'Hyderabad' as student. Keep every department. Sort by dept, then student.",
       "examples": [
         {
-          "input": "The sample rows of employees, project_members (open Show tables to see them).",
-          "output": "Vikram Rao | 3",
-          "why": "This is row 3 of the 16 rows the query returns on the sample data."
+          "rows": {
+            "departments": [
+              "CSE",
+              "AIML"
+            ],
+            "students": [
+              1,
+              2,
+              6
+            ]
+          },
+          "why": "AIML has nobody. Asha and Naveen are from Hyderabad; Ravi is not.",
+          "input": "departments\ndept | name\nCSE | Computer Science\nAIML | AI and Machine Learning\n\nstudents\nstudent_id | name | dept | city\n1 | Asha Reddy | CSE | Hyderabad\n2 | Ravi Kumar | CSE | Vijayawada\n6 | Naveen Gupta | CSE | Hyderabad",
+          "output": "dept | student\nAIML | NULL\nCSE | Asha Reddy\nCSE | Naveen Gupta"
         },
         {
-          "input": "The sample rows of employees, project_members (open Show tables to see them).",
-          "output": "Sanjay Kulkarni | 1",
-          "why": "This is row 5 of the 16 rows the query returns on the sample data."
+          "rows": {
+            "departments": [
+              "ECE"
+            ],
+            "students": [
+              3,
+              11,
+              19
+            ]
+          },
+          "why": "Priya and Swathi are from Hyderabad. Lakshmi is from Vijayawada.",
+          "input": "departments\ndept | name\nECE | Electronics and Communication\n\nstudents\nstudent_id | name | dept | city\n3 | Priya Sharma | ECE | Hyderabad\n11 | Lakshmi Devi | ECE | Vijayawada\n19 | Swathi Reddy | ECE | Hyderabad",
+          "output": "dept | student\nECE | Priya Sharma\nECE | Swathi Reddy"
         },
         {
-          "input": "The sample rows of employees, project_members (open Show tables to see them).",
-          "output": "Arjun Menon | 2",
-          "why": "This is row 7 of the 16 rows the query returns on the sample data."
+          "rows": {
+            "departments": [
+              "MECH",
+              "CIVIL"
+            ],
+            "students": [
+              4,
+              7
+            ]
+          },
+          "why": "Neither student is from Hyderabad, so both get NULL.",
+          "input": "departments\ndept | name\nMECH | Mechanical\nCIVIL | Civil\n\nstudents\nstudent_id | name | dept | city\n4 | Arjun Naidu | MECH | Guntur\n7 | Divya Menon | CIVIL | Bengaluru",
+          "output": "dept | student\nCIVIL | NULL\nMECH | NULL"
         }
       ],
       "hints": [
-        "The role test belongs in ON, not WHERE.",
-        "ORDER BY e.employee_id."
+        "The city test goes in ON.",
+        "Sort by dept, then student."
       ],
       "tutorial": {
         "steps": [
-          "LEFT JOIN project_members a ON a.employee_id = e.employee_id AND a.role = 'Lead'.",
-          "ORDER BY e.employee_id."
+          "ON s.dept = d.dept AND s.city = 'Hyderabad'.",
+          "ORDER BY d.dept, student."
         ],
-        "why": "With a.role = 'Lead' in WHERE, members and people with no project would vanish; in ON they stay with NULL.",
-        "answer": "SELECT e.name, a.project_id\nFROM employees e\nLEFT JOIN project_members a\n  ON a.employee_id = e.employee_id AND a.role = 'Lead'\nORDER BY e.employee_id;"
+        "why": "The city test chooses partners in ON, and ORDER BY sorts the result.",
+        "answer": "SELECT d.dept, s.name AS student\nFROM departments d\nLEFT JOIN students s\n  ON s.dept = d.dept AND s.city = 'Hyderabad'\nORDER BY d.dept, student;"
       },
-      "solution": "SELECT e.name, a.project_id\nFROM employees e\nLEFT JOIN project_members a\n  ON a.employee_id = e.employee_id AND a.role = 'Lead'\nORDER BY e.employee_id;",
+      "solution": "SELECT d.dept, s.name AS student\nFROM departments d\nLEFT JOIN students s\n  ON s.dept = d.dept AND s.city = 'Hyderabad'\nORDER BY d.dept, student;",
       "orderMatters": true,
-      "starter": "SELECT *\nFROM employees;",
+      "starter": "SELECT d.dept, s.name AS student\nFROM departments d\nLEFT JOIN students s ON s.dept = d.dept\nORDER BY d.dept, student;",
       "mistake": {
-        "sql": "SELECT e.name, a.project_id\nFROM employees e\nLEFT JOIN project_members a ON a.employee_id = e.employee_id\nWHERE a.role = 'Lead'\nORDER BY e.employee_id;",
-        "why": "WHERE keeps only the leads; everyone else is gone."
+        "sql": "SELECT d.dept, s.name AS student\nFROM departments d\nLEFT JOIN students s ON s.dept = d.dept\nWHERE s.city = 'Hyderabad'\nORDER BY d.dept, student;",
+        "why": "WHERE drops the departments with no Hyderabad student."
+      }
+    },
+    {
+      "id": "sql-3-4-q10",
+      "display": "3.4.7",
+      "kind": "practice",
+      "title": "Departments in Blocks C and D",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "departments",
+        "students"
+      ],
+      "prompt": "Return the department name and the name of each of its students as student, only for departments in 'Block C' or 'Block D'. A department with no students must still appear.",
+      "examples": [
+        {
+          "rows": {
+            "departments": [
+              "MECH",
+              "AIML"
+            ],
+            "students": [
+              4
+            ]
+          },
+          "why": "Both are in Block C or D. AIML has no students, and stays.",
+          "input": "departments\ndept | name | building\nMECH | Mechanical | Block C\nAIML | AI and Machine Learning | Block D\n\nstudents\nstudent_id | name | dept\n4 | Arjun Naidu | MECH",
+          "output": "name | student\nMechanical | Arjun Naidu\nAI and Machine Learning | NULL"
+        },
+        {
+          "rows": {
+            "departments": [
+              "CSE",
+              "CIVIL"
+            ],
+            "students": [
+              1,
+              7
+            ]
+          },
+          "why": "CSE is in Block A. Civil is in Block C.",
+          "input": "departments\ndept | name | building\nCSE | Computer Science | Block A\nCIVIL | Civil | Block C\n\nstudents\nstudent_id | name | dept\n1 | Asha Reddy | CSE\n7 | Divya Menon | CIVIL",
+          "output": "name | student\nCivil | Divya Menon"
+        },
+        {
+          "rows": {
+            "departments": [
+              "CSE",
+              "ECE"
+            ],
+            "students": [
+              1,
+              3
+            ]
+          },
+          "why": "Blocks A and B: empty.",
+          "input": "departments\ndept | name | building\nCSE | Computer Science | Block A\nECE | Electronics and Communication | Block B\n\nstudents\nstudent_id | name | dept\n1 | Asha Reddy | CSE\n3 | Priya Sharma | ECE",
+          "output": "name | student\n(no rows)"
+        }
+      ],
+      "hints": [
+        "The building is on the left table.",
+        "So the test is safe in WHERE."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM departments d LEFT JOIN students s ON s.dept = d.dept.",
+          "WHERE d.building IN ('Block C', 'Block D')."
+        ],
+        "why": "A test on the left table never meets the join's NULLs, so it belongs in WHERE.",
+        "answer": "SELECT d.name, s.name AS student\nFROM departments d\nLEFT JOIN students s ON s.dept = d.dept\nWHERE d.building IN ('Block C', 'Block D');"
+      },
+      "solution": "SELECT d.name, s.name AS student\nFROM departments d\nLEFT JOIN students s ON s.dept = d.dept\nWHERE d.building IN ('Block C', 'Block D');",
+      "orderMatters": false,
+      "starter": "SELECT d.name, s.name AS student\nFROM departments d\nLEFT JOIN students s ON s.dept = d.dept;",
+      "mistake": {
+        "sql": "SELECT d.name, s.name AS student\nFROM departments d\nLEFT JOIN students s\n  ON s.dept = d.dept AND d.building IN ('Block C', 'Block D');",
+        "why": "In ON the test does not drop departments; CSE and ECE stay with NULL."
+      }
+    },
+    {
+      "id": "sql-3-4-q11",
+      "display": "3.4.8",
+      "kind": "practice",
+      "title": "CSE students and their high marks",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "students",
+        "marks"
+      ],
+      "prompt": "For every CSE student, return the name and the score of each mark above 80. Students with no such mark appear with an empty score. Sort by student_id, then mark_id.",
+      "examples": [
+        {
+          "rows": {
+            "students": [
+              1,
+              2
+            ],
+            "marks": [
+              1,
+              2,
+              4
+            ]
+          },
+          "why": "Asha Reddy's 85 is above 80; her 78 is not. Ravi Kumar has none.",
+          "input": "students\nstudent_id | name | dept\n1 | Asha Reddy | CSE\n2 | Ravi Kumar | CSE\n\nmarks\nmark_id | student_id | score\n1 | 1 | 78\n2 | 1 | 85\n4 | 2 | 64",
+          "output": "name | score\nAsha Reddy | 85\nRavi Kumar | NULL"
+        },
+        {
+          "rows": {
+            "students": [
+              5,
+              6
+            ],
+            "marks": [
+              7,
+              8,
+              10
+            ]
+          },
+          "why": "Meena Iyer has 81 and 88. Naveen Gupta's 66 is too low.",
+          "input": "students\nstudent_id | name | dept\n5 | Meena Iyer | CSE\n6 | Naveen Gupta | CSE\n\nmarks\nmark_id | student_id | score\n7 | 5 | 81\n8 | 5 | 88\n10 | 6 | 66",
+          "output": "name | score\nMeena Iyer | 81\nMeena Iyer | 88\nNaveen Gupta | NULL"
+        },
+        {
+          "rows": {
+            "students": [
+              3,
+              4
+            ],
+            "marks": [
+              12
+            ]
+          },
+          "why": "ECE and MECH: empty.",
+          "input": "students\nstudent_id | name | dept\n3 | Priya Sharma | ECE\n4 | Arjun Naidu | MECH\n\nmarks\nmark_id | student_id | score\n12 | 3 | 93",
+          "output": "name | score\n(no rows)"
+        }
+      ],
+      "hints": [
+        "The score test is on marks: ON.",
+        "The dept test is on students: WHERE."
+      ],
+      "tutorial": {
+        "steps": [
+          "ON m.student_id = s.student_id AND m.score > 80.",
+          "WHERE s.dept = 'CSE'.",
+          "ORDER BY s.student_id, m.mark_id."
+        ],
+        "why": "Each test goes where it belongs: the right-table test in ON, the left-table test in WHERE.",
+        "answer": "SELECT s.name, m.score\nFROM students s\nLEFT JOIN marks m\n  ON m.student_id = s.student_id AND m.score > 80\nWHERE s.dept = 'CSE'\nORDER BY s.student_id, m.mark_id;"
+      },
+      "solution": "SELECT s.name, m.score\nFROM students s\nLEFT JOIN marks m\n  ON m.student_id = s.student_id AND m.score > 80\nWHERE s.dept = 'CSE'\nORDER BY s.student_id, m.mark_id;",
+      "orderMatters": true,
+      "starter": "SELECT s.name, m.score\nFROM students s\nLEFT JOIN marks m ON m.student_id = s.student_id\nORDER BY s.student_id, m.mark_id;",
+      "mistake": {
+        "sql": "SELECT s.name, m.score\nFROM students s\nLEFT JOIN marks m ON m.student_id = s.student_id\nWHERE s.dept = 'CSE' AND m.score > 80\nORDER BY s.student_id, m.mark_id;",
+        "why": "The score test in WHERE drops the CSE students with no high mark."
+      }
+    },
+    {
+      "id": "sql-3-4-q12",
+      "display": "3.4.9",
+      "kind": "practice",
+      "title": "Courses with no Final above 80",
+      "level": "Hard",
+      "db": "college",
+      "tables": [
+        "courses",
+        "marks"
+      ],
+      "prompt": "Return the name of every course that has no Final mark above 80, from A to Z.",
+      "examples": [
+        {
+          "rows": {
+            "courses": [
+              1,
+              5
+            ],
+            "marks": [
+              8,
+              16
+            ]
+          },
+          "why": "Programming in C has a Final of 88. Signals and Systems has only 61.",
+          "input": "courses\ncourse_id | name\n1 | Programming in C\n5 | Signals and Systems\n\nmarks\nmark_id | course_id | exam | score\n8 | 1 | Final | 88\n16 | 5 | Final | 61",
+          "output": "name\nSignals and Systems"
+        },
+        {
+          "rows": {
+            "courses": [
+              7,
+              8
+            ],
+            "marks": [
+              22,
+              23
+            ]
+          },
+          "why": "Surveying has a Final of 86. Communication Skills has no marks.",
+          "input": "courses\ncourse_id | name\n7 | Surveying\n8 | Communication Skills\n\nmarks\nmark_id | course_id | exam | score\n22 | 7 | Final | 86\n23 | 7 | Final | 68",
+          "output": "name\nCommunication Skills"
+        },
+        {
+          "rows": {
+            "courses": [
+              3
+            ],
+            "marks": [
+              11
+            ]
+          },
+          "why": "Database Systems has a Final of 91: empty.",
+          "input": "courses\ncourse_id | name\n3 | Database Systems\n\nmarks\nmark_id | course_id | exam | score\n11 | 3 | Final | 91",
+          "output": "name\n(no rows)"
+        }
+      ],
+      "hints": [
+        "The Final and score tests go in ON.",
+        "Then WHERE m.mark_id IS NULL."
+      ],
+      "tutorial": {
+        "steps": [
+          "ON m.course_id = c.course_id AND m.exam = 'Final' AND m.score > 80.",
+          "WHERE m.mark_id IS NULL.",
+          "ORDER BY c.name."
+        ],
+        "why": "ON pairs each course with its high Finals only. The courses left with NULL have none.",
+        "answer": "SELECT c.name\nFROM courses c\nLEFT JOIN marks m\n  ON m.course_id = c.course_id AND m.exam = 'Final' AND m.score > 80\nWHERE m.mark_id IS NULL\nORDER BY c.name;"
+      },
+      "solution": "SELECT c.name\nFROM courses c\nLEFT JOIN marks m\n  ON m.course_id = c.course_id AND m.exam = 'Final' AND m.score > 80\nWHERE m.mark_id IS NULL\nORDER BY c.name;",
+      "orderMatters": true,
+      "starter": "SELECT c.name\nFROM courses c\nORDER BY c.name;",
+      "mistake": {
+        "sql": "SELECT c.name\nFROM courses c\nLEFT JOIN marks m ON m.course_id = c.course_id\nWHERE m.exam = 'Final' AND m.score <= 80\nORDER BY c.name;",
+        "why": "This lists courses with a low Final, not courses with no high one."
+      }
+    },
+    {
+      "id": "sql-3-4-q13",
+      "display": "3.4.10",
+      "kind": "practice",
+      "title": "Toppers of every department",
+      "level": "Hard",
+      "db": "college",
+      "tables": [
+        "departments",
+        "students"
+      ],
+      "prompt": "Return every department name and topper: the name of each of its students with a cgpa of 9 or more, or 'None' when it has no such student. Sort by department name, then topper.",
+      "examples": [
+        {
+          "rows": {
+            "departments": [
+              "CSE",
+              "AIML"
+            ],
+            "students": [
+              1,
+              15
+            ]
+          },
+          "why": "AIML has no topper. Anjali Nair has 9.0; Asha Reddy has 8.7.",
+          "input": "departments\ndept | name\nCSE | Computer Science\nAIML | AI and Machine Learning\n\nstudents\nstudent_id | name | dept | cgpa\n1 | Asha Reddy | CSE | 8.7\n15 | Anjali Nair | CSE | 9",
+          "output": "name | topper\nAI and Machine Learning | None\nComputer Science | Anjali Nair"
+        },
+        {
+          "rows": {
+            "departments": [
+              "ECE"
+            ],
+            "students": [
+              3,
+              11,
+              12
+            ]
+          },
+          "why": "Lakshmi Devi and Priya Sharma are toppers. Kiran Rao is not.",
+          "input": "departments\ndept | name\nECE | Electronics and Communication\n\nstudents\nstudent_id | name | dept | cgpa\n3 | Priya Sharma | ECE | 9.1\n11 | Lakshmi Devi | ECE | 9.4\n12 | Kiran Rao | ECE | 7.4",
+          "output": "name | topper\nElectronics and Communication | Lakshmi Devi\nElectronics and Communication | Priya Sharma"
+        },
+        {
+          "rows": {
+            "departments": [
+              "MECH",
+              "CIVIL"
+            ],
+            "students": [
+              4,
+              7
+            ]
+          },
+          "why": "6.8 and 8.9: both departments get None.",
+          "input": "departments\ndept | name\nMECH | Mechanical\nCIVIL | Civil\n\nstudents\nstudent_id | name | dept | cgpa\n4 | Arjun Naidu | MECH | 6.8\n7 | Divya Menon | CIVIL | 8.9",
+          "output": "name | topper\nCivil | None\nMechanical | None"
+        }
+      ],
+      "hints": [
+        "The cgpa test goes in ON.",
+        "COALESCE turns NULL into None."
+      ],
+      "tutorial": {
+        "steps": [
+          "ON s.dept = d.dept AND s.cgpa >= 9.",
+          "COALESCE(s.name, 'None') AS topper.",
+          "ORDER BY d.name, topper."
+        ],
+        "why": "ON keeps every department, COALESCE labels the empty ones, and ORDER BY sorts by the new name.",
+        "answer": "SELECT d.name, COALESCE(s.name, 'None') AS topper\nFROM departments d\nLEFT JOIN students s\n  ON s.dept = d.dept AND s.cgpa >= 9\nORDER BY d.name, topper;"
+      },
+      "solution": "SELECT d.name, COALESCE(s.name, 'None') AS topper\nFROM departments d\nLEFT JOIN students s\n  ON s.dept = d.dept AND s.cgpa >= 9\nORDER BY d.name, topper;",
+      "orderMatters": true,
+      "starter": "SELECT d.name, s.name\nFROM departments d\nLEFT JOIN students s ON s.dept = d.dept;",
+      "mistake": {
+        "sql": "SELECT d.name, COALESCE(s.name, 'None') AS topper\nFROM departments d\nLEFT JOIN students s ON s.dept = d.dept\nWHERE s.cgpa >= 9\nORDER BY d.name, topper;",
+        "why": "WHERE drops the departments with no topper, so None never shows."
       }
     },
     {
       "id": "sql-3-4-q4",
-      "display": "3.4.4",
+      "display": "Assignment 3.4",
       "kind": "assignment",
       "title": "Final-year students by department",
       "level": "Medium",
@@ -165,39 +806,67 @@
       "prompt": "Assignment: return every department code as dept and the name of each of its year 4 students as student. Departments with no year 4 student keep one row with an empty student. Sort by dept, then student.",
       "examples": [
         {
-          "input": "The sample rows of departments, students (open Show tables to see them).",
-          "output": "CIVIL | Manoj Kumar",
-          "why": "This is row 2 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "departments": [
+              "CSE",
+              "AIML"
+            ],
+            "students": [
+              1,
+              8
+            ]
+          },
+          "why": "AIML has nobody. Rahul Verma is in year 4; Asha Reddy is not.",
+          "input": "departments\ndept | name\nCSE | Computer Science\nAIML | AI and Machine Learning\n\nstudents\nstudent_id | name | dept | year\n1 | Asha Reddy | CSE | 2\n8 | Rahul Verma | CSE | 4",
+          "output": "dept | student\nAIML | NULL\nCSE | Rahul Verma"
         },
         {
-          "input": "The sample rows of departments, students (open Show tables to see them).",
-          "output": "ECE | Teja Varma",
-          "why": "This is row 4 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "departments": [
+              "ECE",
+              "MECH"
+            ],
+            "students": [
+              4,
+              16
+            ]
+          },
+          "why": "Teja Varma and Arjun Naidu are both in year 4.",
+          "input": "departments\ndept | name\nECE | Electronics and Communication\nMECH | Mechanical\n\nstudents\nstudent_id | name | dept | year\n4 | Arjun Naidu | MECH | 4\n16 | Teja Varma | ECE | 4",
+          "output": "dept | student\nECE | Teja Varma\nMECH | Arjun Naidu"
         },
         {
-          "input": "The sample rows of departments, students (open Show tables to see them).",
-          "output": "MECH | Arjun Naidu",
-          "why": "This is row 5 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "departments": [
+              "CIVIL"
+            ],
+            "students": [
+              7
+            ]
+          },
+          "why": "Divya Menon is in year 3, so CIVIL gets NULL.",
+          "input": "departments\ndept | name\nCIVIL | Civil\n\nstudents\nstudent_id | name | dept | year\n7 | Divya Menon | CIVIL | 3",
+          "output": "dept | student\nCIVIL | NULL"
         }
       ],
       "hints": [
-        "s.year = 4 goes in ON.",
-        "ORDER BY d.dept, s.name."
+        "The year test goes in ON.",
+        "Sort by dept, then student."
       ],
       "tutorial": {
         "steps": [
-          "LEFT JOIN students s ON s.dept = d.dept AND s.year = 4.",
+          "ON s.dept = d.dept AND s.year = 4.",
           "ORDER BY d.dept, s.name."
         ],
-        "why": "Keeping the year test in ON keeps every department on the left.",
+        "why": "In ON the year test only chooses partners, so every department keeps a row.",
         "answer": "SELECT d.dept, s.name AS student\nFROM departments d\nLEFT JOIN students s ON s.dept = d.dept AND s.year = 4\nORDER BY d.dept, s.name;"
       },
       "solution": "SELECT d.dept, s.name AS student\nFROM departments d\nLEFT JOIN students s ON s.dept = d.dept AND s.year = 4\nORDER BY d.dept, s.name;",
       "orderMatters": true,
-      "starter": "SELECT *\nFROM departments;",
+      "starter": "SELECT d.dept, s.name AS student\nFROM departments d\nLEFT JOIN students s ON s.dept = d.dept\nORDER BY d.dept, s.name;",
       "mistake": {
         "sql": "SELECT d.dept, s.name AS student\nFROM departments d\nLEFT JOIN students s ON s.dept = d.dept\nWHERE s.year = 4\nORDER BY d.dept, s.name;",
-        "why": "WHERE drops AIML and CIVIL."
+        "why": "WHERE drops the departments with no year 4 student."
       }
     }
   ]

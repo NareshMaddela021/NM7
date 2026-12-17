@@ -2,83 +2,96 @@
   "lesson": "sql-3-4",
   "cheatSheet": {
     "keyPoints": [
-      "WHERE runs after the join, so a test on the right table drops the NULL rows a LEFT JOIN kept.",
-      "Put tests on the right table in ON, joined with AND.",
-      "ON decides which right rows match; LEFT JOIN still keeps every left row.",
-      "Tests on the left table can stay in WHERE."
+      "WHERE runs after the join. A test on the right table is not true for the NULL rows, so it drops them.",
+      "That makes a LEFT JOIN act like a plain JOIN.",
+      "Put a test on the right table in ON with AND: ON s.dept = d.dept AND s.year = 4.",
+      "A test on the left table is safe in WHERE.",
+      "WHERE m.mark_id IS NULL is the one right-table test meant for WHERE: it finds the rows with no partner."
     ],
     "syntax": [
       {
-        "code": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id\n AND x.verdict = 'pass';",
-        "note": "Every student, with their passed problems only."
+        "code": "SELECT d.dept, s.name\nFROM departments d\nLEFT JOIN students s\n  ON s.dept = d.dept AND s.year = 4;",
+        "note": "Every department, year 4 students."
+      },
+      {
+        "code": "SELECT d.dept, s.name\nFROM departments d\nLEFT JOIN students s ON s.dept = d.dept\nWHERE d.building = 'Block C';",
+        "note": "A left-table test in WHERE."
+      },
+      {
+        "code": "SELECT c.name\nFROM courses c\nLEFT JOIN marks m\n  ON m.course_id = c.course_id AND m.exam = 'Final'\nWHERE m.mark_id IS NULL;",
+        "note": "Courses with no Final."
       }
     ],
     "mistakes": [
       {
         "mistake": "Testing the right table in WHERE after a LEFT JOIN.",
-        "fix": "It quietly turns into an inner join. Move the test into ON."
+        "fix": "Move the test into ON with AND."
       },
       {
-        "mistake": "Moving a test on the left table into ON.",
-        "fix": "In ON it does not remove left rows. Keep tests on the left table in WHERE."
+        "mistake": "Moving a left-table test into ON.",
+        "fix": "In ON it does not drop left rows; it only blanks their partners. Keep it in WHERE."
+      },
+      {
+        "mistake": "Thinking ON and WHERE do the same job.",
+        "fix": "ON pairs rows. WHERE drops rows after the join."
       }
     ]
   },
   "quiz": [
     {
-      "q": "Why does WHERE x.verdict = 'pass' after a LEFT JOIN drop Ravi?",
+      "q": "After departments LEFT JOIN students, what does WHERE s.year = 4 do to AIML?",
       "options": [
-        "WHERE runs before the join, so Ravi is removed before he can match",
-        "LEFT JOIN never keeps Ravi",
-        "verdict needs double quotes",
-        "His verdict is NULL, and a test on NULL is never true"
+        "Keeps it with NULL",
+        "Drops it: NULL = 4 is not true",
+        "Gives an error",
+        "Shows it twice"
       ],
-      "answer": 3,
-      "explain": "Ravi has no submission, so his verdict is NULL. WHERE runs after the join and drops him."
+      "answer": 1,
+      "explain": "WHERE runs after the join and a NULL year fails the test."
     },
     {
-      "q": "Where should a test on the right table go to keep every left row?",
+      "q": "Where should s.year = 4 go to keep every department?",
       "options": [
-        "In WHERE, after the join",
+        "In WHERE",
         "In ORDER BY",
         "In ON, with AND",
         "In SELECT"
       ],
       "answer": 2,
-      "explain": "ON decides which submissions match. The LEFT JOIN still keeps every student."
+      "explain": "In ON it only decides the partners."
     },
     {
-      "q": "Where can a test on the left table, such as s.name <> 'Kiran', go?",
+      "q": "Which test is safe in WHERE after departments LEFT JOIN students?",
       "options": [
-        "Only in ON, never in WHERE",
-        "In WHERE: it does not undo the LEFT JOIN",
-        "Only in ORDER BY",
-        "Nowhere: it is not allowed"
-      ],
-      "answer": 1,
-      "explain": "A WHERE on the left table removes the left rows you asked to remove, nothing else."
-    },
-    {
-      "q": "Which runs first, the join or WHERE?",
-      "options": [
-        "The join, then WHERE",
-        "WHERE, then the join",
-        "They run together",
-        "It depends on the data"
+        "d.building = 'Block C'",
+        "s.year = 4",
+        "s.city = 'Pune'",
+        "s.cgpa > 8"
       ],
       "answer": 0,
-      "explain": "FROM and JOIN build the rows first; WHERE then tests them."
+      "explain": "d is the left table, which has no NULL rows from the join."
     },
     {
-      "q": "ON x.student_id = s.id AND x.verdict = 'pass'. Divya's only submission failed. What is her row?",
+      "q": "A LEFT JOIN with WHERE s.year = 4 acts like which join?",
       "options": [
-        "Divya is dropped",
-        "Divya with her failed problem",
-        "An error",
-        "Divya with NULL for the problem"
+        "A join that keeps every student",
+        "A join that keeps both tables",
+        "No join at all",
+        "A plain JOIN"
       ],
       "answer": 3,
-      "explain": "No submission of hers matches ON, so the LEFT JOIN keeps her with NULL."
+      "explain": "The rows with no partner are dropped, as in a plain JOIN."
+    },
+    {
+      "q": "What does ON s.dept = d.dept AND s.year = 4 give a department with no year 4 student?",
+      "options": [
+        "One row with NULL",
+        "No row",
+        "All its students",
+        "An error"
+      ],
+      "answer": 0,
+      "explain": "Every left row stays; with no partner it gets NULL."
     }
   ]
 }

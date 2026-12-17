@@ -3,42 +3,138 @@
   "name": "Joins",
   "what": "A join puts rows of two tables side by side, pairing each row with the rows that match it.",
   "why": [
-    "Good tables do not repeat data: an order keeps a customer id, not the customer's name and address.",
+    "Good tables do not repeat data: a mark keeps a student id, not the student's name and city.",
     "So the answer to one question is often spread over two or more tables.",
     "A join brings the pieces back together in one result."
   ],
-  "example": "Your orders page shows each order with your name and address. The orders table has only your customer id; a join with customers fills in the rest.",
+  "example": "Your results page shows each mark with your name and the course name. The marks table has only ids; joins with students and courses fill in the rest.",
   "picture": {
     "tables": [
       {
-        "name": "customers",
-        "columns": [["id", "INTEGER"], ["name", "TEXT"]],
-        "rows": [[1, "Asha"], [2, "Ravi"], [3, "Meena"]]
+        "name": "students",
+        "columns": [
+          [
+            "student_id",
+            "INTEGER"
+          ],
+          [
+            "name",
+            "TEXT"
+          ]
+        ],
+        "rows": [
+          [
+            1,
+            "Asha Reddy"
+          ],
+          [
+            5,
+            "Meena Iyer"
+          ],
+          [
+            14,
+            "Suresh Babu"
+          ]
+        ]
       },
       {
-        "name": "orders",
-        "columns": [["id", "INTEGER"], ["customer_id", "INTEGER"], ["item", "TEXT"]],
-        "rows": [[1, 1, "Kettle"], [2, 3, "Lamp"], [3, 1, "Fan"]]
+        "name": "marks",
+        "columns": [
+          [
+            "mark_id",
+            "INTEGER"
+          ],
+          [
+            "student_id",
+            "INTEGER"
+          ],
+          [
+            "score",
+            "INTEGER"
+          ]
+        ],
+        "rows": [
+          [
+            1,
+            1,
+            78
+          ],
+          [
+            3,
+            1,
+            72
+          ],
+          [
+            7,
+            5,
+            81
+          ]
+        ]
       }
     ],
-    "sql": "SELECT c.name, o.item\nFROM customers c\nJOIN orders o ON o.customer_id = c.id",
+    "sql": "SELECT s.name, m.score\nFROM students s\nJOIN marks m ON m.student_id = s.student_id",
     "result": {
-      "columns": ["name", "item"],
-      "rows": [["Asha", "Fan"], ["Asha", "Kettle"], ["Meena", "Lamp"]]
+      "columns": [
+        "name",
+        "score"
+      ],
+      "rows": [
+        [
+          "Asha Reddy",
+          72
+        ],
+        [
+          "Asha Reddy",
+          78
+        ],
+        [
+          "Meena Iyer",
+          81
+        ]
+      ]
     },
     "marks": [
       {
-        "table": "customers",
-        "rows": [1],
+        "table": "students",
+        "rows": [
+          2
+        ],
         "as": "dim"
       }
     ],
     "links": [
-      [["customers", 0], ["orders", 0]],
-      [["customers", 0], ["orders", 2]],
-      [["customers", 2], ["orders", 1]]
+      [
+        [
+          "students",
+          0
+        ],
+        [
+          "marks",
+          0
+        ]
+      ],
+      [
+        [
+          "students",
+          0
+        ],
+        [
+          "marks",
+          1
+        ]
+      ],
+      [
+        [
+          "students",
+          1
+        ],
+        [
+          "marks",
+          2
+        ]
+      ]
     ],
-    "caption": "Lines show the matches; Ravi has none, so INNER JOIN leaves him out."
+    "caption": "Lines show the matches; Suresh Babu has none, so JOIN leaves him out."
   },
   "types": [
     {
@@ -47,25 +143,119 @@
       "picture": {
         "tables": [
           {
-            "name": "customers",
-            "columns": [["id", "INTEGER"], ["name", "TEXT"]],
-            "rows": [[1, "Asha"], [2, "Ravi"], [3, "Meena"]]
+            "name": "students",
+            "columns": [
+              [
+                "student_id",
+                "INTEGER"
+              ],
+              [
+                "name",
+                "TEXT"
+              ]
+            ],
+            "rows": [
+              [
+                1,
+                "Asha Reddy"
+              ],
+              [
+                5,
+                "Meena Iyer"
+              ],
+              [
+                14,
+                "Suresh Babu"
+              ]
+            ]
           },
           {
-            "name": "orders",
-            "columns": [["id", "INTEGER"], ["customer_id", "INTEGER"], ["item", "TEXT"]],
-            "rows": [[1, 1, "Kettle"], [2, 3, "Lamp"], [3, 1, "Fan"]]
+            "name": "marks",
+            "columns": [
+              [
+                "mark_id",
+                "INTEGER"
+              ],
+              [
+                "student_id",
+                "INTEGER"
+              ],
+              [
+                "score",
+                "INTEGER"
+              ]
+            ],
+            "rows": [
+              [
+                1,
+                1,
+                78
+              ],
+              [
+                3,
+                1,
+                72
+              ],
+              [
+                7,
+                5,
+                81
+              ]
+            ]
           }
         ],
-        "sql": "SELECT c.name, o.item FROM customers c\nJOIN orders o ON o.customer_id = c.id",
+        "sql": "SELECT s.name, m.score FROM students s\nJOIN marks m ON m.student_id = s.student_id",
         "result": {
-          "columns": ["name", "item"],
-          "rows": [["Asha", "Fan"], ["Asha", "Kettle"], ["Meena", "Lamp"]]
+          "columns": [
+            "name",
+            "score"
+          ],
+          "rows": [
+            [
+              "Asha Reddy",
+              72
+            ],
+            [
+              "Asha Reddy",
+              78
+            ],
+            [
+              "Meena Iyer",
+              81
+            ]
+          ]
         },
         "links": [
-          [["customers", 0], ["orders", 0]],
-          [["customers", 0], ["orders", 2]],
-          [["customers", 2], ["orders", 1]]
+          [
+            [
+              "students",
+              0
+            ],
+            [
+              "marks",
+              0
+            ]
+          ],
+          [
+            [
+              "students",
+              0
+            ],
+            [
+              "marks",
+              1
+            ]
+          ],
+          [
+            [
+              "students",
+              1
+            ],
+            [
+              "marks",
+              2
+            ]
+          ]
         ]
       }
     },
@@ -75,32 +265,132 @@
       "picture": {
         "tables": [
           {
-            "name": "customers",
-            "columns": [["id", "INTEGER"], ["name", "TEXT"]],
-            "rows": [[1, "Asha"], [2, "Ravi"], [3, "Meena"]]
+            "name": "students",
+            "columns": [
+              [
+                "student_id",
+                "INTEGER"
+              ],
+              [
+                "name",
+                "TEXT"
+              ]
+            ],
+            "rows": [
+              [
+                1,
+                "Asha Reddy"
+              ],
+              [
+                5,
+                "Meena Iyer"
+              ],
+              [
+                14,
+                "Suresh Babu"
+              ]
+            ]
           },
           {
-            "name": "orders",
-            "columns": [["id", "INTEGER"], ["customer_id", "INTEGER"], ["item", "TEXT"]],
-            "rows": [[1, 1, "Kettle"], [2, 3, "Lamp"], [3, 1, "Fan"]]
+            "name": "marks",
+            "columns": [
+              [
+                "mark_id",
+                "INTEGER"
+              ],
+              [
+                "student_id",
+                "INTEGER"
+              ],
+              [
+                "score",
+                "INTEGER"
+              ]
+            ],
+            "rows": [
+              [
+                1,
+                1,
+                78
+              ],
+              [
+                3,
+                1,
+                72
+              ],
+              [
+                7,
+                5,
+                81
+              ]
+            ]
           }
         ],
-        "sql": "SELECT c.name, o.item FROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id",
+        "sql": "SELECT s.name, m.score FROM students s\nLEFT JOIN marks m ON m.student_id = s.student_id",
         "result": {
-          "columns": ["name", "item"],
-          "rows": [["Asha", "Fan"], ["Asha", "Kettle"], ["Ravi", null], ["Meena", "Lamp"]]
+          "columns": [
+            "name",
+            "score"
+          ],
+          "rows": [
+            [
+              "Asha Reddy",
+              72
+            ],
+            [
+              "Asha Reddy",
+              78
+            ],
+            [
+              "Meena Iyer",
+              81
+            ],
+            [
+              "Suresh Babu",
+              null
+            ]
+          ]
         },
         "marks": [
           {
-            "table": "customers",
-            "rows": [1],
+            "table": "students",
+            "rows": [
+              2
+            ],
             "as": "miss"
           }
         ],
         "links": [
-          [["customers", 0], ["orders", 0]],
-          [["customers", 0], ["orders", 2]],
-          [["customers", 2], ["orders", 1]]
+          [
+            [
+              "students",
+              0
+            ],
+            [
+              "marks",
+              0
+            ]
+          ],
+          [
+            [
+              "students",
+              0
+            ],
+            [
+              "marks",
+              1
+            ]
+          ],
+          [
+            [
+              "students",
+              1
+            ],
+            [
+              "marks",
+              2
+            ]
+          ]
         ]
       }
     },
@@ -120,7 +410,7 @@
   "keywords": [
     {
       "word": "primary key",
-      "meaning": "the column that names each row, like id"
+      "meaning": "the column that names each row, like student_id"
     },
     {
       "word": "foreign key",
@@ -132,7 +422,7 @@
     },
     {
       "word": "alias",
-      "meaning": "a short name for a table, like c for customers"
+      "meaning": "a short name for a table, like s for students"
     }
   ]
 }
