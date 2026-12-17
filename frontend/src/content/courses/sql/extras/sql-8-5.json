@@ -1,0 +1,146 @@
+{
+  "lesson": "sql-8-5",
+  "cheatSheet": {
+    "keyPoints": [
+      "An upsert inserts a row, or updates it when the key already exists, in one statement.",
+      "In SQLite and PostgreSQL: INSERT ... ON CONFLICT (key) DO UPDATE SET col = excluded.col.",
+      "excluded.col is the value you tried to insert.",
+      "INSERT OR REPLACE deletes and re-inserts the row, so its other old values are lost."
+    ],
+    "syntax": [
+      {
+        "code": "INSERT INTO stock (sku, qty)\nVALUES ('INK', 5)\nON CONFLICT (sku) DO UPDATE\nSET qty = qty + excluded.qty;",
+        "note": "Add to the stock, or make a new row."
+      },
+      {
+        "code": "ON CONFLICT (sku) DO NOTHING",
+        "note": "Keep the old row as it is."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Using INSERT OR REPLACE to add to a count.",
+        "fix": "REPLACE throws the old value away. Use ON CONFLICT DO UPDATE."
+      },
+      {
+        "mistake": "SET qty = excluded.qty when you want to add.",
+        "fix": "That overwrites. Write qty = qty + excluded.qty."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "What is an upsert?",
+      "options": [
+        "Insert a row, or update it if the key is already there, in one statement",
+        "Update every row",
+        "Insert two copies of a row",
+        "Delete a row and then select what is left"
+      ],
+      "answer": 0,
+      "explain": "One statement handles both cases: new key or existing key."
+    },
+    {
+      "q": "In ON CONFLICT (sku) DO UPDATE SET qty = qty + excluded.qty, what is excluded.qty?",
+      "options": [
+        "The qty already in the table",
+        "The qty of a deleted row",
+        "Always 0",
+        "The qty you tried to insert"
+      ],
+      "answer": 3,
+      "explain": "excluded is the row the INSERT wanted to add; qty alone is the row already there."
+    },
+    {
+      "q": "INK has 4. INSERT INTO stock VALUES ('INK', 3) ON CONFLICT (sku) DO UPDATE SET qty = qty + excluded.qty. What is INK now?",
+      "options": [
+        "3",
+        "4",
+        "7"
+      ],
+      "answer": 2,
+      "explain": "The key exists, so the old 4 gets 3 added: 7."
+    },
+    {
+      "q": "INK has 4. INSERT OR REPLACE INTO stock VALUES ('INK', 3). What is INK now?",
+      "options": [
+        "3",
+        "4",
+        "7"
+      ],
+      "answer": 0,
+      "explain": "REPLACE deletes the old row and inserts the new one, so the 4 is lost."
+    },
+    {
+      "q": "Why can INSERT OR REPLACE lose data?",
+      "options": [
+        "It deletes the old row and inserts a new one, so the other old values are gone",
+        "It replaces every row of the table with the new one",
+        "It never saves anything",
+        "It changes the key"
+      ],
+      "answer": 0,
+      "explain": "Any column you did not give gets NULL or its default, not the old value."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "Two deliveries arrive: 6 PEN (already in stock) and 5 TAPE (new). In one INSERT with ON CONFLICT, add both: PEN goes from 10 to 16 and TAPE gets a new row with 5. Then show SELECT * FROM stock ORDER BY sku. The starter replaces PEN's count.",
+    "starter": "INSERT OR REPLACE INTO stock (sku, qty)\nVALUES ('PEN', 6), ('TAPE', 5);\nSELECT * FROM stock ORDER BY sku;",
+    "solution": "INSERT INTO stock (sku, qty)\nVALUES ('PEN', 6), ('TAPE', 5)\nON CONFLICT (sku) DO UPDATE SET qty = qty + excluded.qty;\nSELECT * FROM stock ORDER BY sku;",
+    "checks": [
+      {
+        "label": "Ends with SELECT * FROM stock",
+        "type": "columns",
+        "columns": [
+          "sku",
+          "qty"
+        ]
+      },
+      {
+        "label": "Uses ON CONFLICT",
+        "type": "uses",
+        "pattern": "on\\s+conflict"
+      },
+      {
+        "label": "4 items after TAPE is added",
+        "type": "rowCount",
+        "n": 4
+      },
+      {
+        "label": "PEN 16 and a new TAPE row with 5",
+        "type": "result",
+        "ordered": true
+      }
+    ],
+    "tables": [
+      {
+        "name": "stock",
+        "columns": [
+          [
+            "sku",
+            "TEXT PRIMARY KEY"
+          ],
+          [
+            "qty",
+            "INTEGER"
+          ]
+        ],
+        "rows": [
+          [
+            "PEN",
+            10
+          ],
+          [
+            "INK",
+            4
+          ],
+          [
+            "PAD",
+            7
+          ]
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "lesson": "sql-7-1",
+  "cheatSheet": {
+    "keyPoints": [
+      "SQLite keeps dates as text like 2026-03-06 09:15, biggest part first.",
+      "strftime('%Y', d), '%m', '%d' and '%w' cut out a part of a date, as text.",
+      "%w counts from '0' (Sunday) to '6' (Saturday).",
+      "date(d, '+7 days') moves a date; date(d) drops the time.",
+      "Compare dates that carry a time through date(d), or the last day goes missing."
+    ],
+    "syntax": [
+      {
+        "code": "strftime('%Y-%m', placed)",
+        "note": "The month, like 2026-03."
+      },
+      {
+        "code": "strftime('%w', placed) IN ('0', '6')",
+        "note": "A weekend: Sunday or Saturday."
+      },
+      {
+        "code": "date(placed, '+7 days')",
+        "note": "A week later."
+      },
+      {
+        "code": "WHERE date(placed) BETWEEN '2026-03-06' AND '2026-03-08'",
+        "note": "Whole days, times included."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Comparing strftime's text with a number.",
+        "fix": "Put the value in quotes: '6', not 6."
+      },
+      {
+        "mistake": "Adding a number to a date: placed + 7.",
+        "fix": "Text plus a number is not a date. Use date(placed, '+7 days')."
+      },
+      {
+        "mistake": "An end date that forgets the time.",
+        "fix": "Compare date(placed), or use < the next day."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "What does strftime('%m', '2026-03-06 09:15') give?",
+      "options": [
+        "3, as a number",
+        "'March'",
+        "'03', as text",
+        "'06'"
+      ],
+      "answer": 2,
+      "explain": "%m is the month, and strftime always gives text."
+    },
+    {
+      "q": "strftime('%w', d) numbers the days of the week...",
+      "options": [
+        "from 1 for Monday to 7 for Sunday",
+        "from 0 for Sunday to 6 for Saturday",
+        "from 0 for Monday to 6 for Sunday",
+        "from 1 for Sunday to 7 for Saturday"
+      ],
+      "answer": 1,
+      "explain": "The week starts on Sunday at 0, so a weekend is '0' or '6'."
+    },
+    {
+      "q": "What does date('2026-03-30', '+7 days') give?",
+      "options": [
+        "'2026-04-06'",
+        "'2026-03-37'",
+        "'2026-04-07'",
+        "An error"
+      ],
+      "answer": 0,
+      "explain": "date() knows how long each month is and moves into April."
+    },
+    {
+      "q": "Why does placed <= '2026-03-08' miss an order placed at '2026-03-08 13:05'?",
+      "options": [
+        "SQLite ignores the time part when it compares dates",
+        "13:05 is in the afternoon",
+        "<= does not work on text",
+        "As text, '2026-03-08 13:05' comes after '2026-03-08'"
+      ],
+      "answer": 3,
+      "explain": "The longer text sorts after the shorter one. Compare date(placed) instead."
+    },
+    {
+      "q": "Why does WHERE strftime('%w', placed) IN (0, 6) find nothing?",
+      "options": [
+        "Sunday is 7, not 0",
+        "IN cannot hold numbers, only text values",
+        "strftime gives text, and text is never equal to a number",
+        "%w gives the month"
+      ],
+      "answer": 2,
+      "explain": "Compare text with text: IN ('0', '6')."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "List the orders placed from 6 March to 8 March 2026, both days included, with the date they must be delivered by: 7 days after the order day (columns id and deliver_by, deliver_by written like 2026-03-13). The starter misses an order and adds 7 to the year.",
+    "starter": "SELECT id, placed + 7 AS deliver_by\nFROM orders\nWHERE placed BETWEEN '2026-03-06' AND '2026-03-08';",
+    "solution": "SELECT id, date(placed, '+7 days') AS deliver_by\nFROM orders\nWHERE date(placed) BETWEEN '2026-03-06' AND '2026-03-08';",
+    "checks": [
+      {
+        "label": "Returns two columns: id and deliver_by",
+        "type": "columns",
+        "columns": [
+          "id",
+          "deliver_by"
+        ]
+      },
+      {
+        "label": "Uses date() to move or compare dates",
+        "type": "uses",
+        "pattern": "\\bdate\\s*\\("
+      },
+      {
+        "label": "3 orders in those days, the 8th included",
+        "type": "rowCount",
+        "n": 3
+      },
+      {
+        "label": "The right delivery dates",
+        "type": "result"
+      }
+    ]
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "lesson": "sql-9-2",
+  "cheatSheet": {
+    "keyPoints": [
+      "A composite index is sorted by its first column, then by the next.",
+      "It helps queries that use its columns from the left: (a) or (a, b), not (b) alone.",
+      "Put the columns tested with = first, then the range or ORDER BY column.",
+      "Then WHERE a = ? ORDER BY b needs no sort step."
+    ],
+    "syntax": [
+      {
+        "code": "CREATE INDEX idx_orders_cust_date\n  ON orders (customer_id, placed);",
+        "note": "Customer first, then date."
+      },
+      {
+        "code": "SELECT * FROM orders\nWHERE customer_id = 2 AND placed >= '2026-03-01';",
+        "note": "Uses both columns."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Putting the range or sort column first.",
+        "fix": "(placed, customer_id) cannot jump to one customer. Put the = column first."
+      },
+      {
+        "mistake": "Expecting (a, b) to help a query on b alone.",
+        "fix": "It cannot jump on b. Add an index that starts with b if that query matters."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "How is an index on (customer_id, placed) sorted?",
+      "options": [
+        "By placed, then by customer_id inside each date",
+        "By each column on its own",
+        "In the order the rows were added",
+        "By customer_id, then by placed inside each customer"
+      ],
+      "answer": 3,
+      "explain": "Like a phone book: surname first, then first name inside each surname."
+    },
+    {
+      "q": "Which WHERE can use the index on (customer_id, placed) fully?",
+      "options": [
+        "WHERE placed >= '2026-03-01'",
+        "WHERE amount > 500",
+        "WHERE customer_id = 2 AND placed >= '2026-03-01'",
+        "WHERE placed = '2026-03-04' OR amount > 0"
+      ],
+      "answer": 2,
+      "explain": "It jumps to customer 2, then to the first date from 1 March, and reads on."
+    },
+    {
+      "q": "Can WHERE placed >= '2026-03-01' alone jump into the index on (customer_id, placed)?",
+      "options": [
+        "Yes: placed is in the index",
+        "No: the index starts with customer_id",
+        "Yes, but only for customer 1",
+        "Only after DROP INDEX"
+      ],
+      "answer": 1,
+      "explain": "The dates are sorted only inside each customer, so there is no single place to jump to."
+    },
+    {
+      "q": "Why does WHERE customer_id = 2 ORDER BY placed need no sort step with this index?",
+      "options": [
+        "Inside one customer, the index is already in date order",
+        "SQLite never sorts",
+        "ORDER BY is ignored",
+        "placed is the primary key, so rows are stored in date order"
+      ],
+      "answer": 0,
+      "explain": "Reading customer 2's entries in index order gives the dates in order."
+    },
+    {
+      "q": "Which column should go first in a composite index?",
+      "options": [
+        "The one used in a range like >=",
+        "The one with the longest name",
+        "Always the id",
+        "The one tested with ="
+      ],
+      "answer": 3,
+      "explain": "Equality first narrows to one block; the range or sort column then reads in order inside it."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "Create an index named idx_orders_cust_amount so that \"customer 2's orders, smallest amount first\" can jump to the customer and needs no sort step. Then show EXPLAIN QUERY PLAN for SELECT * FROM orders WHERE customer_id = 2 ORDER BY amount. The starter has the columns the wrong way round.",
+    "starter": "CREATE INDEX idx_orders_cust_amount ON orders (amount, customer_id);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 2 ORDER BY amount;",
+    "solution": "CREATE INDEX idx_orders_cust_amount ON orders (customer_id, amount);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 2 ORDER BY amount;",
+    "checks": [
+      {
+        "label": "Puts customer_id first, then amount",
+        "type": "uses",
+        "pattern": "on\\s+orders\\s*\\(\\s*customer_id\\s*,\\s*amount\\s*\\)"
+      },
+      {
+        "label": "Shows the plan with EXPLAIN QUERY PLAN",
+        "type": "uses",
+        "pattern": "explain\\s+query\\s+plan"
+      },
+      {
+        "label": "The plan is one SEARCH line, with no sort step",
+        "type": "result",
+        "ordered": true
+      }
+    ]
+  }
+}

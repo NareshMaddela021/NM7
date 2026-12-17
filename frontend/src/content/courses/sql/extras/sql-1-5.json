@@ -1,0 +1,123 @@
+{
+  "lesson": "sql-1-5",
+  "cheatSheet": {
+    "keyPoints": [
+      "SELECT keeps repeats: one result row per table row.",
+      "SELECT DISTINCT keeps one copy of each different row.",
+      "DISTINCT looks at the whole row: every column you select.",
+      "Add ORDER BY when the list should be in a set order."
+    ],
+    "syntax": [
+      {
+        "code": "SELECT DISTINCT city\nFROM orders;",
+        "note": "Each city once."
+      },
+      {
+        "code": "SELECT DISTINCT city, mode\nFROM orders;",
+        "note": "Each different city and mode pair once."
+      },
+      {
+        "code": "SELECT DISTINCT city\nFROM orders\nORDER BY city;",
+        "note": "Each city once, A to Z."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Expecting SELECT DISTINCT city, mode to show each city once.",
+        "fix": "DISTINCT works on the whole row. Select only city to get each city once."
+      },
+      {
+        "mistake": "Writing SELECT city DISTINCT.",
+        "fix": "DISTINCT comes right after SELECT."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "SELECT city FROM orders shows Pune three times. Why?",
+      "options": [
+        "SELECT keeps one result row per table row",
+        "Pune is spelt three ways",
+        "The table has an error",
+        "SELECT always repeats the first value"
+      ],
+      "answer": 0,
+      "explain": "Three orders came from Pune, so three rows say Pune. Use DISTINCT to keep one."
+    },
+    {
+      "q": "Where does DISTINCT go?",
+      "options": [
+        "After FROM: FROM DISTINCT orders",
+        "At the end: ORDER BY DISTINCT",
+        "After the column: SELECT city DISTINCT",
+        "Right after SELECT: SELECT DISTINCT city"
+      ],
+      "answer": 3,
+      "explain": "DISTINCT is written straight after SELECT and works on the whole result row."
+    },
+    {
+      "q": "SELECT DISTINCT city, mode. One order is Pune with UPI and another is Pune with Card. What happens?",
+      "options": [
+        "Only the first Pune row stays, the other is removed",
+        "Both rows are removed",
+        "Both rows stay: they are different rows",
+        "The query fails"
+      ],
+      "answer": 2,
+      "explain": "DISTINCT compares whole rows. Pune-UPI and Pune-Card differ in mode, so both stay."
+    },
+    {
+      "q": "The modes are UPI, Card, UPI, Cash, Card, UPI. How many rows does SELECT DISTINCT mode FROM orders return?",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "6"
+      ],
+      "answer": 1,
+      "explain": "Three different values: UPI, Card and Cash. DISTINCT keeps one of each."
+    },
+    {
+      "q": "DISTINCT looks at...",
+      "options": [
+        "every column in the SELECT list together",
+        "only the first column you list after SELECT",
+        "only the id column",
+        "only text columns"
+      ],
+      "answer": 0,
+      "explain": "Two rows are repeats only when every selected column is the same."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "List each different pair of city and payment mode once (columns city and mode), sorted by city, then by mode.",
+    "starter": "SELECT city, mode\nFROM orders\nORDER BY city, mode;",
+    "solution": "SELECT DISTINCT city, mode\nFROM orders\nORDER BY city, mode;",
+    "checks": [
+      {
+        "label": "Returns two columns: city and mode",
+        "type": "columns",
+        "columns": [
+          "city",
+          "mode"
+        ]
+      },
+      {
+        "label": "Uses DISTINCT",
+        "type": "uses",
+        "pattern": "\\bdistinct\\b"
+      },
+      {
+        "label": "Each pair once: 5 rows",
+        "type": "rowCount",
+        "n": 5
+      },
+      {
+        "label": "Sorted by city, then mode",
+        "type": "result",
+        "ordered": true
+      }
+    ]
+  }
+}

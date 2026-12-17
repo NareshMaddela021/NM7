@@ -1,0 +1,122 @@
+{
+  "lesson": "sql-3-5",
+  "cheatSheet": {
+    "keyPoints": [
+      "LEFT JOIN keeps every row of the left table.",
+      "RIGHT JOIN keeps every row of the right table.",
+      "FULL JOIN keeps unmatched rows from both sides, with NULL on the other side.",
+      "A RIGHT JOIN is a LEFT JOIN with the tables swapped; many people only write LEFT JOIN."
+    ],
+    "syntax": [
+      {
+        "code": "FROM teams t\nRIGHT JOIN players p ON p.team_id = t.id",
+        "note": "Every player."
+      },
+      {
+        "code": "FROM players p\nLEFT JOIN teams t ON p.team_id = t.id",
+        "note": "The same rows, written as LEFT."
+      },
+      {
+        "code": "FROM teams t\nFULL JOIN players p ON p.team_id = t.id",
+        "note": "Every team and every player."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Using LEFT JOIN when both sides must be complete.",
+        "fix": "LEFT keeps only the left side's unmatched rows. Use FULL JOIN."
+      },
+      {
+        "mistake": "Forgetting which table is the left one.",
+        "fix": "The table written first, after FROM, is the left one."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "teams t RIGHT JOIN players p keeps...",
+      "options": [
+        "every team",
+        "only matched pairs",
+        "every player",
+        "every team and every player"
+      ],
+      "answer": 2,
+      "explain": "RIGHT JOIN keeps every row of the right table, players."
+    },
+    {
+      "q": "Which join keeps the unmatched rows of both tables?",
+      "options": [
+        "LEFT JOIN",
+        "FULL JOIN",
+        "RIGHT JOIN",
+        "INNER JOIN"
+      ],
+      "answer": 1,
+      "explain": "FULL keeps both sides, with NULL wherever there is no match."
+    },
+    {
+      "q": "teams t LEFT JOIN players p. The Owls have no players. What happens?",
+      "options": [
+        "The Owls appear once, with NULL for the player",
+        "The Owls are dropped",
+        "The Owls appear once for every player",
+        "An error"
+      ],
+      "answer": 0,
+      "explain": "LEFT JOIN keeps every team. With no match, the player columns are NULL."
+    },
+    {
+      "q": "teams RIGHT JOIN players gives the same rows as...",
+      "options": [
+        "teams LEFT JOIN players",
+        "teams JOIN players",
+        "teams FULL JOIN players",
+        "players LEFT JOIN teams"
+      ],
+      "answer": 3,
+      "explain": "Swap the tables and RIGHT becomes LEFT: both keep every player."
+    },
+    {
+      "q": "Kiran has no team. With teams written first, in which joins does he appear?",
+      "options": [
+        "LEFT JOIN and INNER JOIN",
+        "Only INNER JOIN",
+        "RIGHT JOIN and FULL JOIN",
+        "None of them"
+      ],
+      "answer": 2,
+      "explain": "Kiran is an unmatched row of players, the right table. RIGHT and FULL keep him."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "Show every team and every player side by side (columns team and player). Teams with no players and players with no team must both appear.",
+    "starter": "SELECT t.name AS team, p.name AS player\nFROM teams t\nLEFT JOIN players p\n  ON p.team_id = t.id;",
+    "solution": "SELECT t.name AS team, p.name AS player\nFROM teams t\nFULL JOIN players p\n  ON p.team_id = t.id;",
+    "checks": [
+      {
+        "label": "Returns two columns: team and player",
+        "type": "columns",
+        "columns": [
+          "team",
+          "player"
+        ]
+      },
+      {
+        "label": "Uses FULL JOIN",
+        "type": "uses",
+        "pattern": "full\\s+(outer\\s+)?join"
+      },
+      {
+        "label": "3 pairs, 1 team with no player and 1 player with no team: 5 rows",
+        "type": "rowCount",
+        "n": 5
+      },
+      {
+        "label": "Every team and every player",
+        "type": "result"
+      }
+    ]
+  }
+}

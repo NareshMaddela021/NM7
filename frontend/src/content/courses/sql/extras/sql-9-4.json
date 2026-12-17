@@ -1,0 +1,112 @@
+{
+  "lesson": "sql-9-4",
+  "cheatSheet": {
+    "keyPoints": [
+      "EXPLAIN QUERY PLAN shows how SQLite will run a query, without running it.",
+      "SCAN t reads every row; SEARCH t USING INDEX jumps straight to the matches.",
+      "A join shows one line per table: the outer loop, then the lookup.",
+      "USE TEMP B-TREE FOR ORDER BY means an extra sort.",
+      "Plain EXPLAIN prints low-level steps; you want EXPLAIN QUERY PLAN."
+    ],
+    "syntax": [
+      {
+        "code": "EXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 2;",
+        "note": "Read the detail column."
+      },
+      {
+        "code": "CREATE INDEX idx_orders_customer ON orders (customer_id);",
+        "note": "Turns SCAN into SEARCH."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Writing EXPLAIN without QUERY PLAN.",
+        "fix": "You get the low-level program, not the readable plan."
+      },
+      {
+        "mistake": "Thinking SCAN is always bad.",
+        "fix": "For a tiny table, reading every row is fine. It matters as tables grow."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "What does EXPLAIN QUERY PLAN do?",
+      "options": [
+        "Runs the query twice and times it",
+        "Shows how SQLite will run a query, without running it",
+        "Rewrites the query so it runs faster next time",
+        "Lists the table's rows"
+      ],
+      "answer": 1,
+      "explain": "It prints the plan: which tables are read and how."
+    },
+    {
+      "q": "A plan line says SCAN orders. What does it mean?",
+      "options": [
+        "Every row of orders is read",
+        "An index is used",
+        "Only one row is read, the first that matches",
+        "orders is sorted"
+      ],
+      "answer": 0,
+      "explain": "SCAN is a full read of the table."
+    },
+    {
+      "q": "What does SEARCH orders USING INDEX idx_orders_customer (customer_id=?) mean?",
+      "options": [
+        "It reads every row of orders",
+        "It creates the index now",
+        "It sorts every order by customer_id first",
+        "It jumps into the index with the customer_id value"
+      ],
+      "answer": 3,
+      "explain": "The ? stands for the value from your WHERE."
+    },
+    {
+      "q": "A new plan line says USE TEMP B-TREE FOR ORDER BY. What does it tell you?",
+      "options": [
+        "The query uses a new index",
+        "The result comes back shaped like a tree",
+        "The database has to do an extra sort",
+        "The query failed"
+      ],
+      "answer": 2,
+      "explain": "No index gives the rows in that order, so SQLite collects and sorts them."
+    },
+    {
+      "q": "How does a join look in a plan?",
+      "options": [
+        "One line for both tables together, named after the join",
+        "One line per table: read one, and for each row look up the other",
+        "No lines: joins are not shown",
+        "Only the bigger table"
+      ],
+      "answer": 1,
+      "explain": "A join is a loop: the outer table is read, the inner one is looked up."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "Make the join look up orders with an index: create idx_orders_customer on orders (customer_id), then show EXPLAIN QUERY PLAN for this query, written exactly like this: SELECT c.name, o.amount FROM customers c JOIN orders o ON o.customer_id = c.id WHERE c.name = 'Ravi'. The starter has no index yet.",
+    "starter": "EXPLAIN QUERY PLAN\nSELECT c.name, o.amount FROM customers c JOIN orders o ON o.customer_id = c.id WHERE c.name = 'Ravi';",
+    "solution": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nEXPLAIN QUERY PLAN\nSELECT c.name, o.amount FROM customers c JOIN orders o ON o.customer_id = c.id WHERE c.name = 'Ravi';",
+    "checks": [
+      {
+        "label": "Creates idx_orders_customer on orders (customer_id)",
+        "type": "uses",
+        "pattern": "create\\s+index\\s+idx_orders_customer\\s+on\\s+orders\\s*\\(\\s*customer_id\\s*\\)"
+      },
+      {
+        "label": "Shows the plan with EXPLAIN QUERY PLAN",
+        "type": "uses",
+        "pattern": "explain\\s+query\\s+plan"
+      },
+      {
+        "label": "The plan scans customers and searches orders with the index",
+        "type": "result",
+        "ordered": true
+      }
+    ]
+  }
+}

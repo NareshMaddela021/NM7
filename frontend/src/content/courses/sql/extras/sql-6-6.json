@@ -1,0 +1,123 @@
+{
+  "lesson": "sql-6-6",
+  "cheatSheet": {
+    "keyPoints": [
+      "LAG(col) reads the value from the row before; LEAD(col) from the row after.",
+      "OVER (ORDER BY ...) sets what before and after mean.",
+      "PARTITION BY keeps it inside each group.",
+      "The first row (LAG) or last row (LEAD) gets NULL unless you give a default."
+    ],
+    "syntax": [
+      {
+        "code": "LAG(amount) OVER (ORDER BY day) AS prev",
+        "note": "Yesterday's amount."
+      },
+      {
+        "code": "amount - LAG(amount) OVER (ORDER BY day) AS change",
+        "note": "Up or down from yesterday."
+      },
+      {
+        "code": "LEAD(amount) OVER (ORDER BY day) AS next_amount",
+        "note": "Tomorrow's amount."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Mixing up LAG and LEAD.",
+        "fix": "LAG looks back, LEAD looks ahead."
+      },
+      {
+        "mistake": "A default of 0 on the first row.",
+        "fix": "It makes the first day look like a big jump. Leave it NULL unless 0 is true."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "What does LAG(amount) OVER (ORDER BY day) read?",
+      "options": [
+        "The amount from the row before",
+        "The amount from the row after",
+        "The first day's amount",
+        "The biggest amount so far"
+      ],
+      "answer": 0,
+      "explain": "LAG looks back one row, in the order given in OVER."
+    },
+    {
+      "q": "What does LAG give on the first row?",
+      "options": [
+        "0",
+        "The same row's amount, since there is nothing to compare",
+        "The last row's amount",
+        "NULL: there is no row before it"
+      ],
+      "answer": 3,
+      "explain": "Nothing comes before the first row, so the value is missing."
+    },
+    {
+      "q": "Which gives the change from the day before?",
+      "options": [
+        "LAG(amount) - LEAD(amount)",
+        "amount - LEAD(amount) OVER (ORDER BY day)",
+        "amount - LAG(amount) OVER (ORDER BY day)",
+        "SUM(amount) OVER (ORDER BY day)"
+      ],
+      "answer": 2,
+      "explain": "Today's amount minus yesterday's. LEAD would compare with tomorrow."
+    },
+    {
+      "q": "With LAG(amount, 1, 0), why can the 0 mislead?",
+      "options": [
+        "It makes every value 0",
+        "The first day looks like it grew from 0",
+        "It skips the first row, so the result has one row less",
+        "It is not allowed"
+      ],
+      "answer": 1,
+      "explain": "There was no day before, not a day with 0 sales."
+    },
+    {
+      "q": "Sales are kept per store per day. How do you keep LAG inside each store?",
+      "options": [
+        "OVER (PARTITION BY store ORDER BY day)",
+        "OVER (ORDER BY store, day)",
+        "GROUP BY store",
+        "OVER ()"
+      ],
+      "answer": 0,
+      "explain": "PARTITION BY makes before mean the same store's earlier day."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "Show each day, its amount and the next day's amount (columns day, amount, next_amount), keeping only the days where the next day sold more. The starter shows every day.",
+    "starter": "SELECT day, amount,\n  LEAD(amount) OVER (ORDER BY day) AS next_amount\nFROM daily;",
+    "solution": "WITH n AS (\n  SELECT day, amount,\n    LEAD(amount) OVER (ORDER BY day) AS next_amount\n  FROM daily\n)\nSELECT day, amount, next_amount\nFROM n\nWHERE next_amount > amount;",
+    "checks": [
+      {
+        "label": "Returns three columns: day, amount, next_amount",
+        "type": "columns",
+        "columns": [
+          "day",
+          "amount",
+          "next_amount"
+        ]
+      },
+      {
+        "label": "Reads the next day with LEAD",
+        "type": "uses",
+        "pattern": "lead\\s*\\("
+      },
+      {
+        "label": "2 days were followed by a better day",
+        "type": "rowCount",
+        "n": 2
+      },
+      {
+        "label": "The right days",
+        "type": "result"
+      }
+    ]
+  }
+}

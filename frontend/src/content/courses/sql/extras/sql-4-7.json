@@ -1,0 +1,120 @@
+{
+  "lesson": "sql-4-7",
+  "cheatSheet": {
+    "keyPoints": [
+      "A pivot turns the values of one column into columns of their own.",
+      "SUM(CASE WHEN ... THEN 1 ELSE 0 END) counts the matching rows in each group.",
+      "Write one CASE per new column.",
+      "COUNT counts zeros too: with COUNT, leave out ELSE so the rest are NULL."
+    ],
+    "syntax": [
+      {
+        "code": "SELECT doctor,\n  SUM(CASE WHEN status = 'done' THEN 1 ELSE 0 END) AS done,\n  SUM(CASE WHEN status = 'missed' THEN 1 ELSE 0 END) AS missed\nFROM appointments\nGROUP BY doctor;",
+        "note": "One row per doctor, one column per status."
+      },
+      {
+        "code": "COUNT(CASE WHEN status = 'done' THEN 1 END)",
+        "note": "The same count, written with COUNT."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "COUNT with ELSE 0.",
+        "fix": "0 is a value, so COUNT counts every row. Use SUM, or leave out ELSE."
+      },
+      {
+        "mistake": "Grouping by the column you are turning into columns.",
+        "fix": "Group by the row label only; the CASE columns split the rest."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "What does a pivot do?",
+      "options": [
+        "Sorts rows by two columns",
+        "Turns the values of one column into columns of their own",
+        "Removes repeated rows",
+        "Joins a table to itself to compare two rows"
+      ],
+      "answer": 1,
+      "explain": "Instead of a tall list of (doctor, status, count), each status gets its own column."
+    },
+    {
+      "q": "For a missed appointment, what does CASE WHEN status = 'done' THEN 1 ELSE 0 END give?",
+      "options": [
+        "0",
+        "1",
+        "NULL",
+        "missed"
+      ],
+      "answer": 0,
+      "explain": "The test is false, so CASE gives the ELSE value, 0."
+    },
+    {
+      "q": "Why does SUM(CASE WHEN status = 'done' THEN 1 ELSE 0 END) count the done rows?",
+      "options": [
+        "SUM counts rows like COUNT(*)",
+        "CASE removes the rows that are not done from the group",
+        "It adds up the ids",
+        "It adds 1 for each done row and 0 for the rest"
+      ],
+      "answer": 3,
+      "explain": "Adding 1s and 0s gives the number of 1s."
+    },
+    {
+      "q": "What does COUNT(CASE WHEN status = 'done' THEN 1 ELSE 0 END) give?",
+      "options": [
+        "Only the done rows, because the others give 0",
+        "0",
+        "Every row of the group: COUNT counts the 0s too",
+        "NULL"
+      ],
+      "answer": 2,
+      "explain": "COUNT counts every value that is not NULL, and 0 is a value."
+    },
+    {
+      "q": "With COUNT, how do you count only the done rows?",
+      "options": [
+        "Use ELSE 0",
+        "Leave out ELSE, so the other rows give NULL",
+        "Use ELSE 1",
+        "Add DISTINCT inside COUNT so each 1 counts once"
+      ],
+      "answer": 1,
+      "explain": "COUNT(CASE WHEN status = 'done' THEN 1 END) skips the NULLs, so only done rows count."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "Turn it the other way round: one row per status, with one column per doctor (columns status, rao and iyer) holding how many appointments that doctor had with that status. Sort by status.",
+    "starter": "SELECT status, doctor, COUNT(*) AS n\nFROM appointments\nGROUP BY status, doctor;",
+    "solution": "SELECT status,\n  SUM(CASE WHEN doctor = 'Dr Rao' THEN 1 ELSE 0 END) AS rao,\n  SUM(CASE WHEN doctor = 'Dr Iyer' THEN 1 ELSE 0 END) AS iyer\nFROM appointments\nGROUP BY status\nORDER BY status;",
+    "checks": [
+      {
+        "label": "Returns three columns: status, rao, iyer",
+        "type": "columns",
+        "columns": [
+          "status",
+          "rao",
+          "iyer"
+        ]
+      },
+      {
+        "label": "Uses CASE to split the counts",
+        "type": "uses",
+        "pattern": "\\bcase\\b"
+      },
+      {
+        "label": "One row per status: 2 rows",
+        "type": "rowCount",
+        "n": 2
+      },
+      {
+        "label": "The right counts, sorted by status",
+        "type": "result",
+        "ordered": true
+      }
+    ]
+  }
+}

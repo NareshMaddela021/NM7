@@ -1,0 +1,118 @@
+{
+  "lesson": "sql-5-1",
+  "cheatSheet": {
+    "keyPoints": [
+      "A query in brackets inside another runs first; the outer query uses its answer.",
+      "Compare with =, > or < when the inner query gives one value.",
+      "Use IN when the inner query gives a list.",
+      "= expects one value: SQLite quietly takes the first row of several, other databases give an error."
+    ],
+    "syntax": [
+      {
+        "code": "WHERE salary > (SELECT AVG(salary) FROM staff)",
+        "note": "Above the average."
+      },
+      {
+        "code": "WHERE dept IN (\n  SELECT name FROM depts WHERE city = 'Pune'\n)",
+        "note": "In any Pune department."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Putting an aggregate straight into WHERE.",
+        "fix": "Work it out in a subquery: salary > (SELECT AVG(salary) FROM staff)."
+      },
+      {
+        "mistake": "Using = with a subquery that gives several rows.",
+        "fix": "Use IN for a list."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "In WHERE salary > (SELECT AVG(salary) FROM staff), what runs first?",
+      "options": [
+        "The inner query in brackets",
+        "The outer query",
+        "Both at once, row by row",
+        "WHERE, then the brackets"
+      ],
+      "answer": 0,
+      "explain": "The inner query works out the average first. The outer query then uses that one number."
+    },
+    {
+      "q": "Why does WHERE salary > AVG(salary) fail?",
+      "options": [
+        "AVG needs an ORDER BY before it can be used",
+        "salary is not a number",
+        "> cannot compare numbers",
+        "WHERE works on one row at a time and cannot use an aggregate"
+      ],
+      "answer": 3,
+      "explain": "There is no average when WHERE looks at a single row. A subquery works it out first."
+    },
+    {
+      "q": "The inner query gives a list of department names. Which operator fits?",
+      "options": [
+        "=",
+        "BETWEEN",
+        "IN",
+        "LIKE"
+      ],
+      "answer": 2,
+      "explain": "IN is true when the value is anywhere in the list."
+    },
+    {
+      "q": "dept = (SELECT name FROM depts WHERE city = 'Pune'), and two departments are in Pune. What does SQLite do?",
+      "options": [
+        "Uses both names, as if = were IN",
+        "Quietly uses only the first name the inner query gives",
+        "Always stops with an error",
+        "Returns every row"
+      ],
+      "answer": 1,
+      "explain": "= wants one value. SQLite takes the first row; other databases refuse. Use IN."
+    },
+    {
+      "q": "Can the inner query read a different table from the outer query?",
+      "options": [
+        "Yes, it is a whole query of its own",
+        "No, it must read the same table",
+        "Only if the tables are joined",
+        "Only with GROUP BY"
+      ],
+      "answer": 0,
+      "explain": "Here the inner query reads depts while the outer one reads staff."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "List the name and dept of everyone who works in a department based in Pune and earns more than 35000. Two departments are in Pune; the starter only finds one of them.",
+    "starter": "SELECT name, dept\nFROM staff\nWHERE dept = (SELECT name FROM depts WHERE city = 'Pune')\n  AND salary > 35000;",
+    "solution": "SELECT name, dept\nFROM staff\nWHERE dept IN (SELECT name FROM depts WHERE city = 'Pune')\n  AND salary > 35000;",
+    "checks": [
+      {
+        "label": "Returns two columns: name and dept",
+        "type": "columns",
+        "columns": [
+          "name",
+          "dept"
+        ]
+      },
+      {
+        "label": "Uses IN with a subquery",
+        "type": "uses",
+        "pattern": "\\bin\\s*\\(\\s*select"
+      },
+      {
+        "label": "Keeps 3 people",
+        "type": "rowCount",
+        "n": 3
+      },
+      {
+        "label": "The right people from both Pune departments",
+        "type": "result"
+      }
+    ]
+  }
+}

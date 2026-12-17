@@ -19,6 +19,13 @@ const FILES = Object.entries(EXTRAS).map(([path, x]) => {
   return { path, course, file, x, lesson: LESSONS[`../../../content/courses/${course}/lessons/${file}.json`] };
 });
 
+// SQL lesson 8.3 'All types of keys' comes on its own branch, with its extras, and moves Foreign keys, Upserts and
+// Transactions to 8.4-8.6. Their extras already use the new ids; until course.json has lesson 8.6, look them up so.
+const RENUMBERED = { 'sql-8-3': 'sql-8-4', 'sql-8-4': 'sql-8-5', 'sql-8-5': 'sql-8-6' };
+
+const RENUMBER_PENDING = !LESSONS['../../../content/courses/sql/lessons/sql-8-6.json'];
+const waitsForRenumber = (course, file) => RENUMBER_PENDING && course === 'sql' && file === 'sql-8-6';
+
 let SQL;
 beforeAll(async () => {
   const init = require('sql.js/dist/sql-wasm.js');
@@ -31,20 +38,20 @@ const run = (lesson, a, sql) => {
 export const judge = (lesson, a, sql) => runSqlChecks(a.checks, { sql, got: run(lesson, a, sql), expected: run(lesson, a, a.solution) });
 
 describe('lesson extras files', () => {
-  it('there are some (SQL 1.1 and 3.2 are the examples)', () => {
+  it('there are some (SQL 1.1 and 3.2 were the first examples)', () => {
     expect(FILES.map((f) => f.file)).toEqual(expect.arrayContaining(['sql-1-1', 'sql-3-2']));
     expect(hasExtrasFile('sql', 'sql-1-1')).toBe(true);
     expect(hasExtrasFile('sql', 'sql-9-9')).toBe(false);
   });
   it('loads one lazily, and none for a lesson without a file', async () => {
     expect((await loadExtras('sql', 'sql-3-2')).lesson).toBe('sql-3-2');
-    expect(await loadExtras('sql', 'sql-2-1')).toBeNull();
+    expect(await loadExtras('sql', 'sql-9-9')).toBeNull();
   });
 });
 
-describe.each(FILES.map((f) => [`${f.course}/${f.file}`, f]))('%s', (_, { file, x, lesson }) => {
+describe.each(FILES.map((f) => [`${f.course}/${f.file}`, f]))('%s', (_, { course, file, x, lesson }) => {
   it('belongs to a lesson file and keeps the format', () => {
-    expect(lesson, 'no lesson file with this id').toBeTruthy();
+    if (!waitsForRenumber(course, file)) expect(lesson, 'no lesson file with this id').toBeTruthy();
     expect(validateExtras(x, file)).toEqual([]);
   });
   it('quiz: exactly 5 questions, each with exactly one right answer', () => {
@@ -65,6 +72,42 @@ describe.each(FILES.map((f) => [`${f.course}/${f.file}`, f]))('%s', (_, { file, 
     expect(good.filter((c) => !c.pass).map((c) => c.label), 'checks failing on the reference solution').toEqual([]);
     const start = judge(lesson, a, a.starter);
     expect(start.some((c) => !c.pass), 'the starter must not already pass every check').toBe(true);
+  });
+});
+
+// PR L5: a course's extras as a whole. Every lesson of a finished course has all three parts, and the right
+// answers are spread over the option positions (never always the same letter, not usually the longest option).
+const COURSES = import.meta.glob('../../../content/courses/*/course.json', { eager: true, import: 'default' });
+const COMPLETE = ['sql']; // courses whose every lesson has its Cheat sheet, Quiz and Assignment
+const quizOf = (course) => FILES.filter((f) => f.course === course).flatMap((f) => f.x.quiz || []);
+
+describe.each(COMPLETE)('course %s: every lesson has its extras', (course) => {
+  const ids = COURSES[`../../../content/courses/${course}/course.json`].chapters.flatMap((c) => c.lessons.map((l) => l.id));
+  const extrasId = (id) => (ids.includes('sql-8-6') ? id : RENUMBERED[id] || id);
+  it.each(ids)('%s has a Cheat sheet, a Quiz and an Assignment', (id) => {
+    const f = FILES.find((x) => x.course === course && x.file === extrasId(id));
+    expect(f, `no extras file for ${id}`).toBeTruthy();
+    expect(extrasParts(f.x)).toEqual({ cheatsheet: true, quiz: true, assignment: true });
+  });
+});
+
+describe('quiz answers are spread over the options', () => {
+  it.each(FILES.filter((f) => f.x.quiz).map((f) => [`${f.course}/${f.file}`, f]))('%s: not every answer in the same place', (_, { x }) => {
+    expect(new Set(x.quiz.map((q) => q.answer)).size).toBeGreaterThan(1);
+  });
+  it.each(COMPLETE)('%s: each of the 4 places holds 15% or more of the right answers', (course) => {
+    const four = quizOf(course).filter((q) => q.options.length === 4);
+    expect(four.length).toBeGreaterThanOrEqual(40);
+    for (const k of [0, 1, 2, 3]) expect(four.filter((q) => q.answer === k).length / four.length).toBeGreaterThanOrEqual(0.15);
+  });
+  it.each(COMPLETE)('%s: the right answer is the longest option in under 45% of questions', (course) => {
+    const qs = quizOf(course);
+    const longest = qs.filter((q) => {
+      const len = q.options.map((o) => o.length);
+      const max = Math.max(...len);
+      return len[q.answer] === max && len.filter((n) => n === max).length === 1;
+    });
+    expect(longest.length / qs.length).toBeLessThan(0.45);
   });
 });
 

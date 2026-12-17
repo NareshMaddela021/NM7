@@ -1,0 +1,123 @@
+{
+  "lesson": "sql-2-6",
+  "cheatSheet": {
+    "keyPoints": [
+      "= NULL and <> NULL are never true, so they return no rows.",
+      "Test for a missing value with IS NULL, and for a value that is there with IS NOT NULL.",
+      "=, <>, < and > skip NULL rows.",
+      "Add OR column IS NULL when those rows should count."
+    ],
+    "syntax": [
+      {
+        "code": "WHERE coupon IS NULL",
+        "note": "No coupon."
+      },
+      {
+        "code": "WHERE coupon IS NOT NULL",
+        "note": "Has a coupon."
+      },
+      {
+        "code": "WHERE coupon <> 'FEST10'\n   OR coupon IS NULL",
+        "note": "Not FEST10, including no coupon."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Writing = NULL or <> NULL.",
+        "fix": "They are never true, and there is no error. Write IS NULL or IS NOT NULL."
+      },
+      {
+        "mistake": "Forgetting the NULL rows in a <> test.",
+        "fix": "Add OR coupon IS NULL when no value should count too."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "What does WHERE coupon = NULL return?",
+      "options": [
+        "No rows, and no error",
+        "The orders with no coupon",
+        "Every order",
+        "An error"
+      ],
+      "answer": 0,
+      "explain": "Comparing anything with NULL gives unknown, never true. No row passes, and nothing warns you."
+    },
+    {
+      "q": "Which WHERE finds the orders that used a coupon?",
+      "options": [
+        "WHERE coupon <> NULL",
+        "WHERE coupon != NULL",
+        "WHERE coupon = NOT NULL",
+        "WHERE coupon IS NOT NULL"
+      ],
+      "answer": 3,
+      "explain": "<> NULL is never true, just like = NULL. IS NOT NULL is the test made for it."
+    },
+    {
+      "q": "WHERE coupon <> 'FEST10'. Is Ravi's order, with no coupon, kept?",
+      "options": [
+        "Yes: NULL is not FEST10",
+        "Yes: <> always keeps the rows that have no value",
+        "No: comparing NULL gives unknown",
+        "Only with ORDER BY"
+      ],
+      "answer": 2,
+      "explain": "<> skips NULL rows like = does. Ask for them by name if they should count."
+    },
+    {
+      "q": "How do you also keep the orders with no coupon?",
+      "options": [
+        "WHERE coupon <> 'FEST10' AND coupon IS NULL",
+        "WHERE coupon <> 'FEST10' OR coupon IS NULL",
+        "WHERE coupon <> 'FEST10' OR coupon = NULL",
+        "WHERE coupon NOT 'FEST10'"
+      ],
+      "answer": 1,
+      "explain": "OR coupon IS NULL brings back the NULL rows. With AND no row could pass both tests."
+    },
+    {
+      "q": "Which comparisons skip NULL rows unless you ask for them?",
+      "options": [
+        "=, <>, < and >",
+        "Only =",
+        "Only <>",
+        "None of them"
+      ],
+      "answer": 0,
+      "explain": "Every comparison with NULL is unknown, so all of them skip NULL rows."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "Show the customer and amount of the orders placed without a coupon, biggest amount first.",
+    "starter": "SELECT customer, amount\nFROM orders\nWHERE coupon = NULL\nORDER BY amount DESC;",
+    "solution": "SELECT customer, amount\nFROM orders\nWHERE coupon IS NULL\nORDER BY amount DESC;",
+    "checks": [
+      {
+        "label": "Returns two columns: customer and amount",
+        "type": "columns",
+        "columns": [
+          "customer",
+          "amount"
+        ]
+      },
+      {
+        "label": "Does not use = NULL",
+        "type": "avoids",
+        "pattern": "=\\s*null"
+      },
+      {
+        "label": "Keeps the 2 orders with no coupon",
+        "type": "rowCount",
+        "n": 2
+      },
+      {
+        "label": "Biggest amount first",
+        "type": "result",
+        "ordered": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "lesson": "sql-2-2",
+  "cheatSheet": {
+    "keyPoints": [
+      "AND keeps a row only when both tests are true.",
+      "OR keeps a row when at least one test is true.",
+      "AND is worked out before OR.",
+      "When you mix AND and OR, add brackets so the query means what you mean."
+    ],
+    "syntax": [
+      {
+        "code": "WHERE category = 'Dairy' AND price < 100",
+        "note": "Both must be true."
+      },
+      {
+        "code": "WHERE category = 'Dairy' OR category = 'Oil'",
+        "note": "Either one is enough."
+      },
+      {
+        "code": "WHERE (category = 'Dairy' OR category = 'Oil')\n  AND price < 200",
+        "note": "The price test applies to both categories."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Mixing AND and OR with no brackets.",
+        "fix": "AND is worked out first, so a test can end up on one side only. Put brackets around the OR part."
+      },
+      {
+        "mistake": "Writing WHERE category = 'Dairy' OR 'Oil'.",
+        "fix": "Each side needs its full test: category = 'Dairy' OR category = 'Oil'."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "AND keeps a row when...",
+      "options": [
+        "both tests are true",
+        "at least one test is true",
+        "neither test is true",
+        "the first test is true"
+      ],
+      "answer": 0,
+      "explain": "AND needs both. One false test is enough to drop the row."
+    },
+    {
+      "q": "OR keeps a row when...",
+      "options": [
+        "both tests are true, and only then",
+        "only the first test is true",
+        "no test is true",
+        "at least one test is true"
+      ],
+      "answer": 3,
+      "explain": "OR passes a row if either test is true, or both."
+    },
+    {
+      "q": "A WHERE mixes AND and OR with no brackets. Which is worked out first?",
+      "options": [
+        "OR",
+        "Whichever is written first",
+        "AND",
+        "Whichever is written last"
+      ],
+      "answer": 2,
+      "explain": "AND is worked out before OR, like multiplication before addition."
+    },
+    {
+      "q": "WHERE category = 'Dairy' OR category = 'Oil' AND price < 200. Why is Ghee (Dairy, 520) kept?",
+      "options": [
+        "Ghee costs less than 200",
+        "AND runs first, so the price test applies only to Oil",
+        "OR runs first",
+        "SQL adds brackets around the OR part on its own"
+      ],
+      "answer": 1,
+      "explain": "The database reads it as Dairy OR (Oil AND under 200). Ghee is Dairy, so it passes. Brackets fix it."
+    },
+    {
+      "q": "Rice is Grain and costs 60. Is it kept by WHERE category = 'Dairy' AND price < 100?",
+      "options": [
+        "No: it is not Dairy",
+        "Yes: it costs under 100",
+        "Yes: AND needs only one true test",
+        "The query fails"
+      ],
+      "answer": 0,
+      "explain": "With AND both tests must be true. Rice fails the category test."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "Show the name and price of the items that cost under 100 and are Dairy or Grain.",
+    "starter": "SELECT name, price\nFROM items\nWHERE category = 'Dairy' OR category = 'Grain'\n  AND price < 100;",
+    "solution": "SELECT name, price\nFROM items\nWHERE (category = 'Dairy' OR category = 'Grain')\n  AND price < 100;",
+    "checks": [
+      {
+        "label": "Returns two columns: name and price",
+        "type": "columns",
+        "columns": [
+          "name",
+          "price"
+        ]
+      },
+      {
+        "label": "Keeps 3 items",
+        "type": "rowCount",
+        "n": 3
+      },
+      {
+        "label": "Only Dairy or Grain items under 100",
+        "type": "result"
+      }
+    ]
+  }
+}

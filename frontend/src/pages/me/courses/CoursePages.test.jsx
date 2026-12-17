@@ -20,6 +20,13 @@ vi.mock('../../../lib/codingStore', () => ({ useCoding: () => coding }));
 vi.mock('./TryIt', () => ({ default: ({ lesson, onSolved }) => <div data-testid="tryit-mock">{lesson.tryIt.task}<button type="button" data-testid="tryit-right" onClick={() => onSolved(1)}>right</button></div> }));
 vi.mock('./Practise', () => ({ default: ({ lesson }) => <div data-testid="practise-mock">{lesson.practice.join(',')}</div> }));
 vi.mock('../MeLayout', () => ({ MeHead: ({ title, sub }) => <header><h1>{title}</h1><p>{sub}</p></header> }));
+// These tests cover the page with and without extras as they were in PR L1, when only SQL 1.1 and 3.2 had them; keep
+// that so here. Every SQL lesson has its extras since PR L5-SQL (checked in lib/lessons/extras and LessonSteps.test).
+vi.mock('../../../lib/lessons/extras', async (real) => {
+  const x = await real();
+  const L1 = ['sql-1-1', 'sql-3-2'];
+  return { ...x, hasExtrasFile: (c, id) => L1.includes(id) && x.hasExtrasFile(c, id), loadExtras: (c, id) => (L1.includes(id) ? x.loadExtras(c, id) : Promise.resolve(null)) };
+});
 
 const { default: CoursesHome } = await import('./CoursesHome');
 const { default: CoursePage } = await import('./CoursePage');

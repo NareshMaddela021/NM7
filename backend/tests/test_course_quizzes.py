@@ -11,7 +11,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.core.db import COLLECTIONS, COURSE_QUIZZES, LESSON_PROGRESS, POINTS_LEDGER
+from app.core.db import COLLECTIONS, COURSE_QUIZZES, LESSON_PROGRESS, POINTS_LEDGER, SETTINGS
 from app.core.errors import ApiError
 from app.lessons import catalog as C
 from app.lessons import router as L
@@ -30,6 +30,13 @@ AT = datetime(2026, 12, 8, 6, 0, tzinfo=UTC)
 
 def right_answers(quiz: str) -> list[int]:
     return [q["answer"] for q in C.quiz_key(quiz)]
+
+
+async def exam_live_later(db, monkeypatch) -> None:
+    """SQL has a course exam (PR L3): the old rule (every lesson and quiz) earns its certificate only before the exam
+    went live, so these tests finish the course a day after AT and store the exam's go-live a day after that."""
+    monkeypatch.setattr(L, "now", lambda: AT + timedelta(days=1))
+    await db[SETTINGS].insert_one({"_id": "course_exam_live_at.sql", "at": AT + timedelta(days=2)})
 
 
 def test_every_chapter_has_a_quiz_and_the_key_matches_the_questions():
@@ -95,8 +102,9 @@ def test_quiz_answers_must_be_five():
         L.QuizIn(answers=[0, 1])
 
 
-async def test_the_certificate_needs_every_lesson_and_every_quiz():
+async def test_the_certificate_needs_every_lesson_and_every_quiz(monkeypatch):
     db = FakeDB()
+    await exam_live_later(db, monkeypatch)
     ids = C.LESSONS["sql"]
     for k, lesson in enumerate(ids):
         await db[LESSON_PROGRESS].insert_one(
@@ -127,11 +135,12 @@ def test_certificate_rule_without_a_database():
     assert C.certificate("sql", {}, passed)["earned"] is False
 
 
-async def test_the_course_share_card_needs_the_certificate():
+async def test_the_course_share_card_needs_the_certificate(monkeypatch):
     from app.social import rules as S
     from app.social.practice import card_record
 
     db = FakeDB()
+    await exam_live_later(db, monkeypatch)
     with pytest.raises(ApiError):
         await card_record(db, UID, "course", "sql")
     with pytest.raises(ApiError):

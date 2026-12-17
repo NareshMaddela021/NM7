@@ -1,0 +1,57 @@
+{
+  "chapter": "sql-ch10",
+  "title": "Leaderboard, page 2",
+  "engine": "sql",
+  "prompt": "The leaderboard shows each student's best score, highest first; for the same best score the lower id comes first. Page 1 (3 rows) ended with the student whose best is 95 and id is 6. Show page 2: the next 3 rows (columns id, name, best), in one query with a join, using keyset pagination (continue after best 95 and id 6), not OFFSET.",
+  "tables": [
+    {
+      "name": "students",
+      "columns": [
+        ["id", "INTEGER"],
+        ["name", "TEXT"]
+      ],
+      "rows": [
+        [1, "Asha"],
+        [2, "Ravi"],
+        [3, "Meena"],
+        [4, "Kiran"],
+        [5, "Divya"],
+        [6, "Imran"],
+        [7, "Neha"]
+      ]
+    },
+    {
+      "name": "submissions",
+      "columns": [
+        ["id", "INTEGER"],
+        ["student_id", "INTEGER"],
+        ["score", "INTEGER"]
+      ],
+      "rows": [
+        [1, 1, 80],
+        [2, 2, 90],
+        [3, 1, 70],
+        [4, 3, 60],
+        [5, 4, 100],
+        [6, 5, 55],
+        [7, 6, 95],
+        [8, 2, 60],
+        [9, 7, 40],
+        [10, 5, 95]
+      ]
+    }
+  ],
+  "starter": "SELECT s.id, s.name, MAX(x.score) AS best\nFROM students s\nJOIN submissions x ON x.student_id = s.id\nGROUP BY s.id, s.name\nORDER BY best DESC, s.id\nLIMIT 3 OFFSET 3;",
+  "solution": "WITH b AS (\n  SELECT s.id, s.name, MAX(x.score) AS best\n  FROM students s\n  JOIN submissions x ON x.student_id = s.id\n  GROUP BY s.id, s.name\n)\nSELECT id, name, best\nFROM b\nWHERE best < 95 OR (best = 95 AND id > 6)\nORDER BY best DESC, id\nLIMIT 3;",
+  "checks": [
+    {
+      "label": "Returns three columns: id, name, best",
+      "type": "columns",
+      "columns": ["id", "name", "best"]
+    },
+    {"label": "Does not use OFFSET", "type": "avoids", "pattern": "\\boffset\\b"},
+    {"label": "Gets the names with a JOIN", "type": "uses", "pattern": "\\bjoin\\b"},
+    {"label": "A page of 3 rows", "type": "rowCount", "n": 3},
+    {"label": "The right 3 students, in leaderboard order", "type": "result", "ordered": true}
+  ]
+}

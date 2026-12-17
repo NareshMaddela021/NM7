@@ -75,6 +75,33 @@ describe.each(BANK_FILES)('exam bank %s', (_, course, x) => {
   });
 });
 
+// PR L5-SQL: the SQL course is complete: a grand assignment for every chapter and a 50-question bank whose right
+// answers are spread over the option places (never mostly one letter, not usually the longest option).
+describe('the SQL course: grand assignments and exam bank', () => {
+  const bank = BANKS['../../../content/courses/sql/exam.json'];
+  it('every chapter has its grand assignment', () => {
+    expect(GRAND_FILES.filter((g) => g[1] === 'sql').map((g) => g[2]).sort()).toEqual([...chaptersOf('sql')].sort());
+  });
+  it('the bank has 50 questions and every chapter has some', () => {
+    expect(bank.questions).toHaveLength(50);
+    for (const ch of chaptersOf('sql')) expect(bank.questions.some((q) => q.chapter === ch), ch).toBe(true);
+  });
+  it('each of the 4 places holds 15% or more of the right answers', () => {
+    const four = bank.questions.filter((q) => q.type === 'mcq' && q.options.length === 4);
+    expect(four.length).toBeGreaterThanOrEqual(20);
+    for (const k of [0, 1, 2, 3]) expect(four.filter((q) => q.answer === k).length / four.length).toBeGreaterThanOrEqual(0.15);
+  });
+  it('the right answer is the longest option in under 45% of questions', () => {
+    const mcq = bank.questions.filter((q) => q.type === 'mcq');
+    const longest = mcq.filter((q) => {
+      const len = q.options.map((o) => o.length);
+      const max = Math.max(...len);
+      return len[q.answer] === max && len.filter((n) => n === max).length === 1;
+    });
+    expect(longest.length / mcq.length).toBeLessThan(0.45);
+  });
+});
+
 describe('the exam validator', () => {
   const good = () => JSON.parse(JSON.stringify(SAMPLE));
   const ch = chaptersOf('sql');

@@ -1,0 +1,123 @@
+{
+  "lesson": "sql-10-4",
+  "cheatSheet": {
+    "keyPoints": [
+      "Duplicates: GROUP BY the column that should be unique, HAVING COUNT(*) > 1.",
+      "Second highest: the MAX below the MAX, or SELECT DISTINCT ... LIMIT 1 OFFSET 1, or DENSE_RANK = 2.",
+      "More than their manager: join the table to itself and compare on the same row.",
+      "Say your plan first, then build the query step by step."
+    ],
+    "syntax": [
+      {
+        "code": "SELECT email, COUNT(*)\nFROM emps\nGROUP BY email\nHAVING COUNT(*) > 1;",
+        "note": "Duplicates."
+      },
+      {
+        "code": "SELECT MAX(salary) FROM emps\nWHERE salary < (SELECT MAX(salary) FROM emps);",
+        "note": "Second highest."
+      },
+      {
+        "code": "FROM emps e\nJOIN emps m ON m.id = e.manager_id\nWHERE e.salary > m.salary",
+        "note": "Earns more than their manager."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "LIMIT 1 OFFSET 1 with a tie at the top.",
+        "fix": "You get the top value again. Add DISTINCT."
+      },
+      {
+        "mistake": "Not saying what happens to people with no manager.",
+        "fix": "An inner self join drops them. Say so, or use LEFT JOIN if they should stay."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "How do you find the emails that appear more than once?",
+      "options": [
+        "SELECT DISTINCT email",
+        "WHERE COUNT(email) > 1",
+        "GROUP BY email HAVING COUNT(*) > 1",
+        "SELECT email FROM emps ORDER BY email LIMIT 2"
+      ],
+      "answer": 2,
+      "explain": "Group by the column that should be unique and keep the groups with more than one row."
+    },
+    {
+      "q": "Salaries are 90000, 90000 and 80000. What does ORDER BY salary DESC LIMIT 1 OFFSET 1 give?",
+      "options": [
+        "80000",
+        "90000",
+        "85000",
+        "No row"
+      ],
+      "answer": 1,
+      "explain": "The second row is the second 90000. Add DISTINCT to get 80000."
+    },
+    {
+      "q": "Which query gives the second highest different salary?",
+      "options": [
+        "SELECT MAX(salary) FROM emps WHERE salary < (SELECT MAX(salary) FROM emps)",
+        "SELECT salary FROM emps ORDER BY salary DESC LIMIT 1 OFFSET 1",
+        "SELECT MAX(salary) - 1 FROM emps",
+        "SELECT MIN(salary) FROM emps"
+      ],
+      "answer": 0,
+      "explain": "The biggest salary below the biggest is safe with ties."
+    },
+    {
+      "q": "How do you compare each employee's salary with their manager's?",
+      "options": [
+        "GROUP BY manager_id only",
+        "UNION the table with itself so both salaries come back as rows",
+        "LAG(salary) OVER (ORDER BY id)",
+        "Join the table to itself: e for the employee, m for the manager"
+      ],
+      "answer": 3,
+      "explain": "The self join puts both salaries on the same row."
+    },
+    {
+      "q": "What is a good first step in an SQL interview answer?",
+      "options": [
+        "Start typing at once",
+        "Ask for the answer",
+        "Say the plan: which table, which rows, which groups, what to return",
+        "Write SELECT * on every table and look at the rows first"
+      ],
+      "answer": 2,
+      "explain": "A clear plan shows your thinking and catches mistakes early."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "List the employees who earn the same as or more than their manager, with the manager's name (columns employee and manager), sorted by employee. The starter misses a tie.",
+    "starter": "SELECT e.name AS employee, m.name AS manager\nFROM emps e\nJOIN emps m ON m.id = e.manager_id\nWHERE e.salary > m.salary\nORDER BY employee;",
+    "solution": "SELECT e.name AS employee, m.name AS manager\nFROM emps e\nJOIN emps m ON m.id = e.manager_id\nWHERE e.salary >= m.salary\nORDER BY employee;",
+    "checks": [
+      {
+        "label": "Returns two columns: employee and manager",
+        "type": "columns",
+        "columns": [
+          "employee",
+          "manager"
+        ]
+      },
+      {
+        "label": "Joins emps to itself",
+        "type": "uses",
+        "pattern": "emps\\s+(as\\s+)?\\w+[\\s\\S]*emps\\s+(as\\s+)?\\w+"
+      },
+      {
+        "label": "2 people earn at least their manager's salary",
+        "type": "rowCount",
+        "n": 2
+      },
+      {
+        "label": "The right people and managers, sorted",
+        "type": "result",
+        "ordered": true
+      }
+    ]
+  }
+}

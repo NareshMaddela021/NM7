@@ -1,0 +1,130 @@
+{
+  "lesson": "sql-8-1",
+  "cheatSheet": {
+    "keyPoints": [
+      "INSERT INTO t (cols) VALUES (...) adds a row; the values go in the same order as the columns.",
+      "UPDATE t SET col = value WHERE ... changes the rows WHERE picks.",
+      "DELETE FROM t WHERE ... removes the rows WHERE picks.",
+      "With no WHERE, UPDATE and DELETE hit every row. Check with a SELECT first."
+    ],
+    "syntax": [
+      {
+        "code": "INSERT INTO students (id, name, city, paid)\nVALUES (4, 'Divya', 'Kochi', 0);",
+        "note": "Add a row."
+      },
+      {
+        "code": "UPDATE students\nSET paid = 1\nWHERE id = 2;",
+        "note": "Change one row."
+      },
+      {
+        "code": "DELETE FROM students\nWHERE city = 'Pune';",
+        "note": "Remove some rows."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "UPDATE or DELETE with no WHERE.",
+        "fix": "Every row is changed. Write the WHERE first and test it with a SELECT."
+      },
+      {
+        "mistake": "Values in a different order from the columns.",
+        "fix": "VALUES are matched to the column list by position."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "What does INSERT INTO students (id, name) VALUES (5, 'Kiran') do?",
+      "options": [
+        "Changes the row with id 5",
+        "Replaces the table",
+        "Reads the row with id 5",
+        "Adds one row"
+      ],
+      "answer": 3,
+      "explain": "INSERT adds a new row. Columns you leave out get NULL (or their default)."
+    },
+    {
+      "q": "UPDATE students SET paid = 1; has no WHERE. What happens?",
+      "options": [
+        "Only the first row changes",
+        "Nothing: UPDATE needs a WHERE",
+        "Every row gets paid = 1",
+        "An error"
+      ],
+      "answer": 2,
+      "explain": "Without WHERE the change applies to every row, and there is no warning."
+    },
+    {
+      "q": "Which statement removes the Pune students?",
+      "options": [
+        "DELETE city = 'Pune' FROM students;",
+        "DELETE FROM students WHERE city = 'Pune';",
+        "UPDATE students SET city = NULL WHERE city = 'Pune';",
+        "SELECT * FROM students WHERE city <> 'Pune';"
+      ],
+      "answer": 1,
+      "explain": "DELETE FROM the table, WHERE picks the rows. The SELECT only hides them from one result."
+    },
+    {
+      "q": "What is a safe habit before an UPDATE or DELETE?",
+      "options": [
+        "Run a SELECT with the same WHERE and check the rows",
+        "Remove the WHERE to be sure every row you need is hit",
+        "Run it twice to make sure it worked",
+        "Add ORDER BY"
+      ],
+      "answer": 0,
+      "explain": "The SELECT shows exactly which rows the change will hit."
+    },
+    {
+      "q": "In INSERT INTO t (a, b) VALUES (1, 2), which value goes into b?",
+      "options": [
+        "1",
+        "Both",
+        "Neither: VALUES ignores the order",
+        "2"
+      ],
+      "answer": 3,
+      "explain": "Values match the column list by position: a gets 1, b gets 2."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "A new student joins: Divya, id 4, from Chennai, not paid yet (paid 0). Then the Chennai centre moves, so set city to 'Bengaluru' for the Chennai students only. End with SELECT * FROM students ORDER BY id. The starter moves everyone.",
+    "starter": "INSERT INTO students (id, name, city, paid)\nVALUES (4, 'Divya', 'Chennai', 0);\nUPDATE students\nSET city = 'Bengaluru';\nSELECT * FROM students ORDER BY id;",
+    "solution": "INSERT INTO students (id, name, city, paid)\nVALUES (4, 'Divya', 'Chennai', 0);\nUPDATE students\nSET city = 'Bengaluru'\nWHERE city = 'Chennai';\nSELECT * FROM students ORDER BY id;",
+    "checks": [
+      {
+        "label": "Ends with SELECT * FROM students",
+        "type": "columns",
+        "columns": [
+          "id",
+          "name",
+          "city",
+          "paid"
+        ]
+      },
+      {
+        "label": "Adds Divya with INSERT INTO",
+        "type": "uses",
+        "pattern": "insert\\s+into"
+      },
+      {
+        "label": "The UPDATE has a WHERE",
+        "type": "uses",
+        "pattern": "update[\\s\\S]*\\bwhere\\b"
+      },
+      {
+        "label": "4 students after the INSERT",
+        "type": "rowCount",
+        "n": 4
+      },
+      {
+        "label": "Only the Chennai students moved to Bengaluru",
+        "type": "result",
+        "ordered": true
+      }
+    ]
+  }
+}

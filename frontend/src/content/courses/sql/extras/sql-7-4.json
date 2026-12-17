@@ -1,0 +1,120 @@
+{
+  "lesson": "sql-7-4",
+  "cheatSheet": {
+    "keyPoints": [
+      "CASE WHEN ... THEN ... ELSE ... END gives each row one value.",
+      "The WHEN lines are checked in order and the first true one wins, so put the strictest rule first.",
+      "Without ELSE, a row that matches no rule gets NULL.",
+      "A CASE can be grouped and counted like any column."
+    ],
+    "syntax": [
+      {
+        "code": "CASE\n  WHEN amount >= 2000 THEN 'large'\n  WHEN amount >= 500 THEN 'medium'\n  ELSE 'small'\nEND AS band",
+        "note": "Three bands."
+      },
+      {
+        "code": "SELECT CASE ... END AS band, COUNT(*)\nFROM payments\nGROUP BY band;",
+        "note": "Count per band."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "The wide rule first.",
+        "fix": "Every large payment is also >= 500. Check >= 2000 first."
+      },
+      {
+        "mistake": "No ELSE.",
+        "fix": "Rows that match nothing get NULL. Say what the rest are."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "How does CASE check its WHEN lines?",
+      "options": [
+        "Bottom to top",
+        "All of them, and the last true one wins",
+        "In any order",
+        "Top to bottom, and the first true one wins"
+      ],
+      "answer": 3,
+      "explain": "CASE stops at the first true WHEN for each row."
+    },
+    {
+      "q": "Rules: WHEN amount >= 500 THEN 'medium', then WHEN amount >= 2000 THEN 'large'. What does a payment of 2500 get?",
+      "options": [
+        "large",
+        "small",
+        "medium",
+        "NULL"
+      ],
+      "answer": 2,
+      "explain": "2500 >= 500 is true first, so CASE stops at medium and never reaches large."
+    },
+    {
+      "q": "A payment matches no WHEN and there is no ELSE. What is its label?",
+      "options": [
+        "small",
+        "NULL",
+        "Empty text",
+        "The first label"
+      ],
+      "answer": 1,
+      "explain": "Without ELSE, CASE gives NULL when nothing matches."
+    },
+    {
+      "q": "Can you GROUP BY a CASE?",
+      "options": [
+        "Yes, like any column",
+        "No, never",
+        "Only with HAVING",
+        "Only in a window"
+      ],
+      "answer": 0,
+      "explain": "Name the CASE with AS and group by it to count each label."
+    },
+    {
+      "q": "Which rule order is right for: large from 2000, medium from 500, small otherwise?",
+      "options": [
+        ">= 500 first, then >= 2000, then ELSE",
+        "ELSE first, then >= 500, then >= 2000",
+        "Any order gives the same labels",
+        ">= 2000 first, then >= 500, then ELSE"
+      ],
+      "answer": 3,
+      "explain": "The strictest rule goes first, or the wider one catches its rows."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "Show each band with its number of payments and their total amount (columns band, payments, total), biggest total first. Bands: large from 2000, medium from 500, small below 500. The starter has its rules in the wrong order.",
+    "starter": "SELECT\n  CASE\n    WHEN amount >= 500 THEN 'medium'\n    WHEN amount >= 2000 THEN 'large'\n    ELSE 'small'\n  END AS band,\n  COUNT(*) AS payments,\n  SUM(amount) AS total\nFROM payments\nGROUP BY band\nORDER BY total DESC;",
+    "solution": "SELECT\n  CASE\n    WHEN amount >= 2000 THEN 'large'\n    WHEN amount >= 500 THEN 'medium'\n    ELSE 'small'\n  END AS band,\n  COUNT(*) AS payments,\n  SUM(amount) AS total\nFROM payments\nGROUP BY band\nORDER BY total DESC;",
+    "checks": [
+      {
+        "label": "Returns three columns: band, payments, total",
+        "type": "columns",
+        "columns": [
+          "band",
+          "payments",
+          "total"
+        ]
+      },
+      {
+        "label": "Groups by the band",
+        "type": "uses",
+        "pattern": "group\\s+by"
+      },
+      {
+        "label": "One row per band: 3 rows",
+        "type": "rowCount",
+        "n": 3
+      },
+      {
+        "label": "The right counts and totals, biggest total first",
+        "type": "result",
+        "ordered": true
+      }
+    ]
+  }
+}

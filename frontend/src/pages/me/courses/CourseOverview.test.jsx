@@ -99,7 +99,7 @@ describe('progress and step dots', () => {
     expect(dots).toEqual(['none', 'done', 'done', 'done', 'todo', 'todo']); // no video: Watch is not there
     expect(q('co-dots-sql-1-1').getAttribute('aria-label')).toBe('Steps: 3 of 5 done');
     // finished before the 6 steps: Understand and Practise done
-    expect([...q('co-dots-sql-1-2').querySelectorAll('.co-dot')].map((d) => d.dataset.state)).toEqual(['none', 'done', 'none', 'none', 'done', 'none']);
+    expect([...q('co-dots-sql-1-2').querySelectorAll('.co-dot')].map((d) => d.dataset.state)).toEqual(['none', 'done', 'todo', 'todo', 'done', 'todo']);
     expect(q('co-dots-key').textContent).toContain('1 Watch');
   });
 
@@ -112,14 +112,15 @@ describe('progress and step dots', () => {
 });
 
 describe('Download all cheat sheets', () => {
-  it('one PDF per chapter; chapters without cheat sheets say Coming soon', async () => {
+  it('one PDF per chapter (every SQL chapter has its cheat sheets now; "Coming soon" logic: overview.test chapterSheets)', async () => {
     pdf.chapterCheatSheets.mockImplementation(async (course, ch) => ({ blob: new Blob(['%PDF'], { type: 'application/pdf' }), file: `nm7-sql-chapter-${ch.n}-cheat-sheets.pdf`, count: 1 }));
     await show();
     expect(q('co-sheet-1').textContent).toMatch(/cheat sheet/);
     expect(q('co-pdf-1')).not.toBeNull();
-    expect(q('co-sheet-2').textContent).toContain('Coming soon');
-    expect(q('co-pdf-2')).toBeNull();
-    expect(q('co-sheet-2').dataset.soon).toBe('yes');
+    for (const ch of sql.chapters) {
+      expect(q(`co-pdf-${ch.n}`)).not.toBeNull();
+      expect(q(`co-sheet-${ch.n}`).textContent).not.toContain('Coming soon');
+    }
     expect(host.querySelectorAll('[data-testid^="co-sheet-"]')).toHaveLength(sql.chapters.length);
     await click('co-pdf-1');
     await act(async () => { await Promise.resolve(); });
