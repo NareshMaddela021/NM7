@@ -18,6 +18,12 @@ Course exam (a course with an exam bank: content/courses/<course>/exam.json, cop
   POST /api/me/course-exams/{course}/submit    marks the paper on the server (practical questions run in
                                                app/contests/sqljudge.py) -> the summary with the result.
 A try past its deadline is submitted by the server on the next request (any of the above), dated at its deadline.
+The lock: a course's exam opens only after every chapter is complete (chapter_progress: every lesson complete by the
+lesson rule, the chapter's grand assignment passed and its chapter quiz passed). Until then Start is refused with 403
+exam_locked {chapters_done, chapters_total, next}, and every summary carries locked, chapters_done, chapters_total and
+next ({kind: lesson | grand | quiz, id, chapter, path, title}: the first unfinished item in course order) for the pages
+(why "locked"). A student who passed is never locked (the result and the certificate stay), nor one with a try open
+(started while allowed); tries already used stay counted. Answers and Submit need an open try, which only Start makes.
 The right answers are never sent, not even after a try: the bank stays useful for the next try. A failed try lists the
 chapters to revise.
 
@@ -60,11 +66,22 @@ from app.auth.deps import CustomerAuth
 from app.contests import sqljudge as J
 from app.core import rate_limit
 from app.core.config import get_settings
-from app.core.db import COURSE_CERTIFICATES, COURSE_EXAM_ATTEMPTS, DB, GRAND_ASSIGNMENTS, SETTINGS, USERS
+from app.core.db import (
+    COURSE_CERTIFICATES,
+    COURSE_EXAM_ATTEMPTS,
+    COURSE_QUIZZES,
+    DB,
+    GRAND_ASSIGNMENTS,
+    LESSON_PROGRESS,
+    SETTINGS,
+    USERS,
+)
 from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import IST, now
+from app.lessons import catalog as C
 from app.lessons import exam_rules as X
+from app.lessons import overrides as O
 from app.me.service import ms
 from app.seek import points
 from app.seek import points_rules as P
@@ -179,6 +196,57 @@ def _bank_or_404(course: str) -> dict[str, Any]:
     return b
 
 
+# ---------- the lock: the exam opens only after every chapter is complete ----------
+
+
+def _chapter_of(course: str, lesson: str) -> str:
+    """sql-3-2 -> sql-ch3 (the chapter ids of course.json and catalog.QUIZZES)."""
+    return f"{course}-ch{lesson.rsplit('-', 2)[-2]}"
+
+
+def chapter_items(
+    course: str, hidden: set[str] | frozenset[str] = frozenset()
+) -> list[tuple[str, list[dict[str, Any]]]]:
+    """The course's chapters in order, each with what completes it, in course order: its lessons (a hidden lesson is
+    not asked), then its grand assignment (where it has one), then its chapter quiz (where it has an answer key).
+    -> [(chapter, [{kind, id, chapter, path, title}])]."""
+    base = f"/me/courses/{course}"
+    chapters: dict[str, list[dict[str, Any]]] = {}
+    for lesson in C.LESSONS.get(course, ()):
+        ch = _chapter_of(course, lesson)
+        items = chapters.setdefault(ch, [])
+        if lesson not in hidden:
+            items.append({"kind": "lesson", "id": lesson, "chapter": ch, "path": f"{base}/{lesson}", "title": None})
+    quizzes = C.QUIZZES.get(course, {})
+    for ch, items in chapters.items():
+        g = grand_task(ch)
+        if g and g.get("course") == course:
+            items.append({"kind": "grand", "id": ch, "chapter": ch, "path": f"{base}/grand/{ch}", "title": g["title"]})
+        q = quizzes.get(ch)
+        if q and C.quiz_key(q):
+            items.append({"kind": "quiz", "id": q, "chapter": ch, "path": base, "title": None})
+    return sorted(chapters.items(), key=lambda kv: int(kv[0].rsplit("ch", 1)[-1]))
+
+
+async def chapter_progress(db, uid: str, course: str) -> dict[str, Any]:
+    """{chapters_done, chapters_total, complete, next}: a chapter is complete when every lesson is complete (the lesson
+    rule: lesson_progress, written only once every step is done), its grand assignment passed and its chapter quiz
+    passed. next: the first unfinished item in course order ({kind: lesson | grand | quiz, id, chapter, path, title};
+    title is null for a lesson or quiz: the page names it from course.json), or None."""
+    hidden = await O.hidden_ids(db)
+    lessons = {C.public_id(d["lesson"]) async for d in db[LESSON_PROGRESS].find({"user_id": uid})}
+    quizzes = {d["quiz"] async for d in db[COURSE_QUIZZES].find({"user_id": uid}) if d.get("passed")}
+    grands = {d["chapter"] async for d in db[GRAND_ASSIGNMENTS].find({"user_id": uid}) if d.get("passed")}
+    have = {"lesson": lessons, "quiz": quizzes, "grand": grands}
+    done, nxt = 0, None
+    chapters = chapter_items(course, hidden)
+    for _ch, items in chapters:
+        left = [x for x in items if x["id"] not in have[x["kind"]]]
+        done += not left
+        nxt = nxt or (left[0] if left else None)
+    return {"chapters_done": done, "chapters_total": len(chapters), "complete": done == len(chapters), "next": nxt}
+
+
 async def _issue(db, uid: str, course: str, a: dict[str, Any], t: datetime) -> dict[str, Any]:
     have = await db[COURSE_CERTIFICATES].find_one({"user_id": uid, "course": course})
     if have:
@@ -253,14 +321,27 @@ async def _summary(db, uid: str, course: str, rows: list[dict[str, Any]]) -> dic
     nt = X.next_try(rows, now())
     done = [a for a in rows if a.get("submitted_at")]
     cert = await db[COURSE_CERTIFICATES].find_one({"user_id": uid, "course": course})
-    return {"course": course, "title": b.get("title", course), "minutes": s.get("minutes"), "count": s.get("count"),
+    lock = await _lock(db, uid, course, rows)
+    can, why = nt["can"], nt["why"]
+    if lock["locked"] and why in ("", "wait"):
+        can, why = False, "locked"
+    return {**lock, "course": course, "title": b.get("title", course), "minutes": s.get("minutes"), "count": s.get("count"),
             "practicalMarks": s.get("practicalMarks", 1), "passMark": X.PASS_MARK, "tries": X.TRIES, "used": nt["used"],
-            "left": nt["left"], "canStart": nt["can"], "why": nt["why"], "nextAt": ms(nt["nextAt"]),
+            "left": nt["left"], "canStart": can, "why": why, "nextAt": ms(nt["nextAt"]),
             "waitHours": int(X.WAIT.total_seconds() // 3600), "passed": any(a.get("passed") for a in rows),
             "best": max((a["score"]["percent"] for a in done if a.get("score")), default=None),
             "last": _result(done[-1]) if done else None, "results": [_result(a) for a in done],
             "certificate": {"code": cert["_id"], "verifyUrl": verify_url(cert["_id"]), "at": ms(cert["issued_at"]),
                             "percent": cert.get("percent")} if cert else None}  # fmt: skip
+
+
+async def _lock(db, uid: str, course: str, rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """{locked, chapters_done, chapters_total, next}: locked until every chapter is complete (chapter_progress). Never
+    locked once passed (the result and the certificate stay) or while a try is open (it was started when allowed)."""
+    p = await chapter_progress(db, uid, course)
+    settled = any(a.get("passed") for a in rows) or any(not a.get("submitted_at") for a in rows)
+    return {"locked": not p["complete"] and not settled, "chapters_done": p["chapters_done"],
+            "chapters_total": p["chapters_total"], "next": p["next"]}  # fmt: skip
 
 
 def _paper(b: dict[str, Any], a: dict[str, Any]) -> dict[str, Any]:
@@ -295,12 +376,19 @@ async def start(course: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     uid, t = auth.user.id, now()
     rows = await _settle(db, uid, course)
     nt = X.next_try(rows, t)
+    if nt["why"] == "open":
+        return await _view(db, uid, course, rows)  # a second Start (two tabs): the same try
+    if nt["why"] in ("passed", "no_tries"):
+        msg = {"passed": "You passed this exam already.", "no_tries": f"You have used all {X.TRIES} tries."}[nt["why"]]
+        raise ApiError(409, nt["why"], msg, extra={"nextAt": None})
+    lock = await _lock(db, uid, course, rows)
+    if lock["locked"]:  # the server's check, not only the page's: every chapter complete first
+        raise ApiError(403, "exam_locked", "Locked: finish all chapters to open the exam.",
+                       extra={k: lock[k] for k in ("chapters_done", "chapters_total", "next")})  # fmt: skip
     if not nt["can"]:
-        if nt["why"] == "open":
-            return await _view(db, uid, course, rows)  # a second Start (two tabs): the same try
-        msg = {"passed": "You passed this exam already.", "no_tries": f"You have used all {X.TRIES} tries.",
-               "wait": "Your next try opens 24 hours after the last one."}[nt["why"]]  # fmt: skip
-        raise ApiError(409, nt["why"], msg, extra={"nextAt": ms(nt["nextAt"])})
+        raise ApiError(
+            409, "wait", "Your next try opens 24 hours after the last one.", extra={"nextAt": ms(nt["nextAt"])}
+        )
     n = len(rows) + 1
     used = Counter(q for a in rows for q in a.get("paper") or [])
     seed = secrets.token_hex(8)
