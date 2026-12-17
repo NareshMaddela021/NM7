@@ -2,88 +2,100 @@
   "lesson": "sql-9-4",
   "cheatSheet": {
     "keyPoints": [
-      "EXPLAIN QUERY PLAN shows how SQLite will run a query, without running it.",
-      "SCAN t reads every row; SEARCH t USING INDEX jumps straight to the matches.",
-      "A join shows one line per table: the outer loop, then the lookup.",
-      "USE TEMP B-TREE FOR ORDER BY means an extra sort.",
-      "Plain EXPLAIN prints low-level steps; you want EXPLAIN QUERY PLAN."
+      "Each plan line is one step. SCAN t reads every row; SEARCH t USING INDEX i (col=?) jumps to the matches.",
+      "SEARCH t USING INTEGER PRIMARY KEY (rowid=?) is a lookup by the table key: the fastest kind.",
+      "A join shows a line per table: the first is the outer loop, the next are looked up for each of its rows.",
+      "USE TEMP B-TREE FOR ORDER BY, GROUP BY or DISTINCT means an extra sort; an index in that order can remove it.",
+      "Subqueries get their own lines: LIST SUBQUERY for IN (...), SCALAR SUBQUERY for a single value."
     ],
     "syntax": [
       {
-        "code": "EXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 2;",
-        "note": "Read the detail column."
+        "code": "EXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE order_id = 7;",
+        "note": "SEARCH orders USING INTEGER PRIMARY KEY (rowid=?)."
       },
       {
-        "code": "CREATE INDEX idx_orders_customer ON orders (customer_id);",
-        "note": "Turns SCAN into SEARCH."
+        "code": "EXPLAIN QUERY PLAN\nSELECT name, price FROM products ORDER BY price;",
+        "note": "SCAN products, then USE TEMP B-TREE FOR ORDER BY."
+      },
+      {
+        "code": "CREATE INDEX idx_products_price ON products (price);",
+        "note": "Now the index gives the rows in price order: no extra sort."
+      },
+      {
+        "code": "EXPLAIN QUERY PLAN\nSELECT c.name, o.order_id\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id;",
+        "note": "One line per table of the join."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Writing EXPLAIN without QUERY PLAN.",
-        "fix": "You get the low-level program, not the readable plan."
+        "mistake": "Using plain EXPLAIN.",
+        "fix": "That prints the low-level program. EXPLAIN QUERY PLAN gives the readable plan."
       },
       {
-        "mistake": "Thinking SCAN is always bad.",
-        "fix": "For a tiny table, reading every row is fine. It matters as tables grow."
+        "mistake": "Thinking a SCAN is always bad.",
+        "fix": "On a small table, or when most rows match, reading it all is fine."
+      },
+      {
+        "mistake": "Ignoring USE TEMP B-TREE.",
+        "fix": "On a big result the sort can be the slowest step; an index in the right order removes it."
       }
     ]
   },
   "quiz": [
     {
-      "q": "What does EXPLAIN QUERY PLAN do?",
+      "q": "What does USE TEMP B-TREE FOR ORDER BY tell you?",
       "options": [
-        "Runs the query twice and times it",
-        "Shows how SQLite will run a query, without running it",
-        "Rewrites the query so it runs faster next time",
-        "Lists the table's rows"
+        "The query failed",
+        "SQLite sorts the rows in an extra step",
+        "An index is used for sorting",
+        "The rows are already sorted"
       ],
       "answer": 1,
-      "explain": "It prints the plan: which tables are read and how."
+      "explain": "It is an extra sort, needed when no index gives the order."
     },
     {
-      "q": "A plan line says SCAN orders. What does it mean?",
+      "q": "A plan reads SCAN c, then SEARCH o USING INDEX idx_orders_customer (customer_id=?). What happens?",
       "options": [
-        "Every row of orders is read",
-        "An index is used",
-        "Only one row is read, the first that matches",
-        "orders is sorted"
-      ],
-      "answer": 0,
-      "explain": "SCAN is a full read of the table."
-    },
-    {
-      "q": "What does SEARCH orders USING INDEX idx_orders_customer (customer_id=?) mean?",
-      "options": [
-        "It reads every row of orders",
-        "It creates the index now",
-        "It sorts every order by customer_id first",
-        "It jumps into the index with the customer_id value"
-      ],
-      "answer": 3,
-      "explain": "The ? stands for the value from your WHERE."
-    },
-    {
-      "q": "A new plan line says USE TEMP B-TREE FOR ORDER BY. What does it tell you?",
-      "options": [
-        "The query uses a new index",
-        "The result comes back shaped like a tree",
-        "The database has to do an extra sort",
-        "The query failed"
+        "Both tables are read in full",
+        "orders is read in full",
+        "Every customer is read, and their orders are looked up",
+        "Nothing is read"
       ],
       "answer": 2,
-      "explain": "No index gives the rows in that order, so SQLite collects and sorts them."
+      "explain": "The outer loop reads customers; the index finds the orders of each."
     },
     {
-      "q": "How does a join look in a plan?",
+      "q": "What does SEARCH orders USING INTEGER PRIMARY KEY (rowid=?) mean?",
       "options": [
-        "One line for both tables together, named after the join",
-        "One line per table: read one, and for each row look up the other",
-        "No lines: joins are not shown",
-        "Only the bigger table"
+        "A lookup by the table key",
+        "A full read",
+        "A sort",
+        "A new index"
+      ],
+      "answer": 0,
+      "explain": "The key of the table is itself a sorted lookup."
+    },
+    {
+      "q": "Which line shows that a subquery in IN (...) runs once into a list?",
+      "options": [
+        "SCALAR SUBQUERY",
+        "CORRELATED SCALAR SUBQUERY",
+        "USE TEMP B-TREE",
+        "LIST SUBQUERY"
+      ],
+      "answer": 3,
+      "explain": "SQLite builds the list once, then checks each row against it."
+    },
+    {
+      "q": "An index on products (price) and ORDER BY price. What leaves the plan?",
+      "options": [
+        "SCAN",
+        "USE TEMP B-TREE FOR ORDER BY",
+        "The table name",
+        "Nothing"
       ],
       "answer": 1,
-      "explain": "A join is a loop: the outer table is read, the inner one is looked up."
+      "explain": "The index already holds the rows in price order."
     }
   ]
 }

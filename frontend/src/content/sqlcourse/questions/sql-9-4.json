@@ -1,6 +1,7 @@
 {
   "lesson": "sql-9-4",
   "db": "shop",
+  "finished": true,
   "questions": [
     {
       "id": "sql-9-4-q1",
@@ -16,39 +17,61 @@
       "prompt": "Show the plan for SELECT c.name, o.order_id FROM customers c JOIN orders o ON o.customer_id = c.customer_id.",
       "examples": [
         {
-          "input": "The sample rows of customers, orders (open Show tables to see them).",
-          "output": "3 | 0 | 216 | SCAN o",
-          "why": "This is row 1 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "customers": [
+              1
+            ],
+            "orders": [
+              1,
+              3
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: SCAN o, then a SEARCH of c by its key for each order.",
+          "input": "customers\ncustomer_id | name\n1 | Rohan Mehta\n\norders\norder_id | customer_id\n1 | 1\n3 | 1",
+          "output": "id | parent | notused | detail\n3 | 0 | 216 | SCAN o\n5 | 0 | 45 | SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
         },
         {
-          "input": "The sample rows of customers, orders (open Show tables to see them).",
-          "output": "5 | 0 | 45 | SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "customers": [
+              2,
+              3
+            ],
+            "orders": [
+              2
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: orders is read in full, customers is looked up.",
+          "input": "customers\ncustomer_id | name\n2 | Sneha Kulkarni\n3 | Aditya Rao\n\norders\norder_id | customer_id\n2 | 2",
+          "output": "id | parent | notused | detail\n3 | 0 | 216 | SCAN o\n5 | 0 | 45 | SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
         },
         {
-          "input": "The sample rows of customers, orders (open Show tables to see them).",
-          "output": "5 | 0 | 45 | SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "customers": [],
+            "orders": []
+          },
+          "why": "Even with empty tables the plan is the same two lines.",
+          "input": "customers\ncustomer_id | name\n(no rows)\n\norders\norder_id | customer_id\n(no rows)",
+          "output": "id | parent | notused | detail\n3 | 0 | 216 | SCAN o\n5 | 0 | 45 | SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
         }
       ],
       "hints": [
-        "Read the lines from top to bottom: the outer loop first.",
-        "The plan uses the aliases c and o."
+        "Put EXPLAIN QUERY PLAN in front of the join.",
+        "There is a line per table."
       ],
       "tutorial": {
         "steps": [
-          "Write EXPLAIN QUERY PLAN.",
-          "Then the exact join, with the aliases c and o."
+          "EXPLAIN QUERY PLAN.",
+          "Then the join as given."
         ],
-        "why": "A join plan is a loop inside a loop: scan one table, search the other for each row.",
-        "answer": "EXPLAIN QUERY PLAN\nSELECT c.name, o.order_id FROM customers c JOIN orders o ON o.customer_id = c.customer_id;"
+        "why": "customer_id is the key of customers, so SQLite reads orders in full and finds each customer through INTEGER PRIMARY KEY.",
+        "answer": "EXPLAIN QUERY PLAN\nSELECT c.name, o.order_id\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id;"
       },
-      "solution": "EXPLAIN QUERY PLAN\nSELECT c.name, o.order_id FROM customers c JOIN orders o ON o.customer_id = c.customer_id;",
+      "solution": "EXPLAIN QUERY PLAN\nSELECT c.name, o.order_id\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id;",
       "orderMatters": false,
       "starter": "SELECT *\nFROM customers;",
       "mistake": {
-        "sql": "EXPLAIN QUERY PLAN\nSELECT c.name, o.order_id FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id;",
-        "why": "A LEFT JOIN must keep every customer, so the loops change."
+        "sql": "SELECT c.name, o.order_id\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id",
+        "why": "This runs the join and returns rows, not the plan."
       }
     },
     {
@@ -56,7 +79,7 @@
       "display": "9.4.2",
       "kind": "practice",
       "title": "A sort the plan has to do",
-      "level": "Medium",
+      "level": "Easy",
       "db": "shop",
       "tables": [
         "products"
@@ -64,44 +87,473 @@
       "prompt": "Show the plan for SELECT name, price FROM products ORDER BY price.",
       "examples": [
         {
-          "input": "The sample rows of products (open Show tables to see them).",
-          "output": "3 | 0 | 216 | SCAN products",
-          "why": "This is row 1 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "products": [
+              1,
+              2
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: SCAN products, then USE TEMP B-TREE FOR ORDER BY.",
+          "input": "products\nproduct_id | name | price\n1 | Wireless Mouse | 699\n2 | USB-C Charger | 1299",
+          "output": "id | parent | notused | detail\n3 | 0 | 216 | SCAN products\n10 | 0 | 0 | USE TEMP B-TREE FOR ORDER BY"
         },
         {
-          "input": "The sample rows of products (open Show tables to see them).",
-          "output": "10 | 0 | 0 | USE TEMP B-TREE FOR ORDER BY",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "products": [
+              9,
+              10,
+              12
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: no index on price, so an extra sort.",
+          "input": "products\nproduct_id | name | price\n9 | Notebook Pack | 250\n10 | Ball Pen Box | 120\n12 | Smart Watch | 4999",
+          "output": "id | parent | notused | detail\n3 | 0 | 216 | SCAN products\n10 | 0 | 0 | USE TEMP B-TREE FOR ORDER BY"
         },
         {
-          "input": "The sample rows of products (open Show tables to see them).",
-          "output": "10 | 0 | 0 | USE TEMP B-TREE FOR ORDER BY",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "products": [
+              4
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: the sort step is planned even for one row.",
+          "input": "products\nproduct_id | name | price\n4 | Cotton Kurta | 899",
+          "output": "id | parent | notused | detail\n3 | 0 | 216 | SCAN products\n10 | 0 | 0 | USE TEMP B-TREE FOR ORDER BY"
         }
       ],
       "hints": [
-        "Look for USE TEMP B-TREE.",
-        "Is there an index on price?"
+        "Is there an index on price?",
+        "Look for a second line."
+      ],
+      "tutorial": {
+        "steps": [
+          "EXPLAIN QUERY PLAN the query.",
+          "Read both lines."
+        ],
+        "why": "No index gives products in price order, so SQLite reads them all and sorts them in a temporary structure.",
+        "answer": "EXPLAIN QUERY PLAN\nSELECT name, price FROM products\nORDER BY price;"
+      },
+      "solution": "EXPLAIN QUERY PLAN\nSELECT name, price FROM products\nORDER BY price;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM products;",
+      "mistake": {
+        "sql": "EXPLAIN QUERY PLAN\nSELECT name, price FROM products",
+        "why": "Without ORDER BY there is no sort, so the plan is one line."
+      }
+    },
+    {
+      "id": "sql-9-4-q5",
+      "display": "9.4.3",
+      "kind": "practice",
+      "title": "A lookup by the key",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Show the plan for SELECT * FROM orders WHERE order_id = 7.",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              7
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: SEARCH orders USING INTEGER PRIMARY KEY (rowid=?).",
+          "input": "orders\norder_id | customer_id | ordered_on | status | payment_method | shipping_fee\n7 | 6 | 2025-03-08 | Delivered | UPI | 0",
+          "output": "id | parent | notused | detail\n2 | 0 | 33 | SEARCH orders USING INTEGER PRIMARY KEY (rowid=?)"
+        },
+        {
+          "rows": {
+            "orders": [
+              1,
+              2
+            ]
+          },
+          "why": "Order 7 is not here, and the plan is the same: a key lookup.",
+          "input": "orders\norder_id | customer_id | ordered_on | status | payment_method | shipping_fee\n1 | 1 | 2025-01-05 | Delivered | UPI | 0\n2 | 2 | 2025-01-12 | Delivered | Card | 40",
+          "output": "id | parent | notused | detail\n2 | 0 | 33 | SEARCH orders USING INTEGER PRIMARY KEY (rowid=?)"
+        },
+        {
+          "rows": {
+            "orders": [
+              6,
+              7,
+              8
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: order_id is the key, so no index is needed.",
+          "input": "orders\norder_id | customer_id | ordered_on | status | payment_method | shipping_fee\n6 | 5 | 2025-02-25 | Delivered | Net Banking | 40\n7 | 6 | 2025-03-08 | Delivered | UPI | 0\n8 | 2 | 2025-03-19 | Delivered | UPI | 0",
+          "output": "id | parent | notused | detail\n2 | 0 | 33 | SEARCH orders USING INTEGER PRIMARY KEY (rowid=?)"
+        }
+      ],
+      "hints": [
+        "order_id is the INTEGER PRIMARY KEY of orders.",
+        "The key is a sorted lookup by itself."
       ],
       "tutorial": {
         "steps": [
           "Write EXPLAIN QUERY PLAN.",
-          "Then SELECT name, price FROM products ORDER BY price;"
+          "Then SELECT * FROM orders WHERE order_id = 7."
         ],
-        "why": "A TEMP B-TREE line means SQLite sorts the rows itself, which costs time on big tables.",
-        "answer": "EXPLAIN QUERY PLAN\nSELECT name, price FROM products ORDER BY price;"
+        "why": "An INTEGER PRIMARY KEY is the rowid, the order the table is stored in, so finding one order is a single jump.",
+        "answer": "EXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE order_id = 7;"
       },
-      "solution": "EXPLAIN QUERY PLAN\nSELECT name, price FROM products ORDER BY price;",
-      "orderMatters": true,
+      "solution": "EXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE order_id = 7;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "EXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 7",
+        "why": "customer_id is not the key and has no index: SCAN orders."
+      }
+    },
+    {
+      "id": "sql-9-4-q6",
+      "display": "9.4.4",
+      "kind": "practice",
+      "title": "DISTINCT needs a sort too",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "customers"
+      ],
+      "prompt": "Show the plan for SELECT DISTINCT city FROM customers.",
+      "examples": [
+        {
+          "rows": {
+            "customers": [
+              1,
+              9
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: SCAN customers, then USE TEMP B-TREE FOR DISTINCT.",
+          "input": "customers\ncustomer_id | city\n1 | Mumbai\n9 | Mumbai",
+          "output": "id | parent | notused | detail\n3 | 0 | 216 | SCAN customers\n11 | 0 | 0 | USE TEMP B-TREE FOR DISTINCT"
+        },
+        {
+          "rows": {
+            "customers": [
+              3,
+              11
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: to drop repeats, SQLite keeps the cities seen in a temporary structure.",
+          "input": "customers\ncustomer_id | city\n3 | Bengaluru\n11 | Bengaluru",
+          "output": "id | parent | notused | detail\n3 | 0 | 216 | SCAN customers\n11 | 0 | 0 | USE TEMP B-TREE FOR DISTINCT"
+        },
+        {
+          "rows": {
+            "customers": [
+              2
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: two lines, whatever the rows.",
+          "input": "customers\ncustomer_id | city\n2 | Pune",
+          "output": "id | parent | notused | detail\n3 | 0 | 216 | SCAN customers\n11 | 0 | 0 | USE TEMP B-TREE FOR DISTINCT"
+        }
+      ],
+      "hints": [
+        "Removing repeats needs the values in order, or a list of the ones seen.",
+        "Look for TEMP B-TREE."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write EXPLAIN QUERY PLAN.",
+          "Then SELECT DISTINCT city FROM customers, and read both lines."
+        ],
+        "why": "With no index on city, SQLite reads every customer and keeps each new city in a temporary B-tree.",
+        "answer": "EXPLAIN QUERY PLAN\nSELECT DISTINCT city FROM customers;"
+      },
+      "solution": "EXPLAIN QUERY PLAN\nSELECT DISTINCT city FROM customers;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "EXPLAIN QUERY PLAN\nSELECT city FROM customers",
+        "why": "Without DISTINCT, no repeats are removed, so there is no temp B-tree."
+      }
+    },
+    {
+      "id": "sql-9-4-q4",
+      "display": "9.4.5",
+      "kind": "practice",
+      "title": "Grouping needs a sort too",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Show the plan for SELECT status, COUNT(*) FROM orders GROUP BY status.",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              1,
+              5
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: SCAN orders, then USE TEMP B-TREE FOR GROUP BY.",
+          "input": "orders\norder_id | status\n1 | Delivered\n5 | Cancelled",
+          "output": "id | parent | notused | detail\n6 | 0 | 216 | SCAN orders\n8 | 0 | 0 | USE TEMP B-TREE FOR GROUP BY"
+        },
+        {
+          "rows": {
+            "orders": [
+              15,
+              16,
+              18
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: the rows are gathered by status in a temporary structure.",
+          "input": "orders\norder_id | status\n15 | Shipped\n16 | Shipped\n18 | Shipped",
+          "output": "id | parent | notused | detail\n6 | 0 | 216 | SCAN orders\n8 | 0 | 0 | USE TEMP B-TREE FOR GROUP BY"
+        },
+        {
+          "rows": {
+            "orders": [
+              2
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: the plan does not look at the rows.",
+          "input": "orders\norder_id | status\n2 | Delivered",
+          "output": "id | parent | notused | detail\n6 | 0 | 216 | SCAN orders\n8 | 0 | 0 | USE TEMP B-TREE FOR GROUP BY"
+        }
+      ],
+      "hints": [
+        "GROUP BY needs the rows of each status together.",
+        "Is there an index on status?"
+      ],
+      "tutorial": {
+        "steps": [
+          "Write EXPLAIN QUERY PLAN.",
+          "Then the GROUP BY query, and read both lines."
+        ],
+        "why": "With no index on status, SQLite reads every order and sorts them by status in a temp B-tree to form the groups.",
+        "answer": "EXPLAIN QUERY PLAN\nSELECT status, COUNT(*) FROM orders\nGROUP BY status;"
+      },
+      "solution": "EXPLAIN QUERY PLAN\nSELECT status, COUNT(*) FROM orders\nGROUP BY status;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "CREATE INDEX idx_orders_status ON orders (status);\nEXPLAIN QUERY PLAN\nSELECT status, COUNT(*) FROM orders\nGROUP BY status",
+        "why": "With an index on status the plan is different: the question has no index."
+      }
+    },
+    {
+      "id": "sql-9-4-q7",
+      "display": "9.4.6",
+      "kind": "practice",
+      "title": "A subquery in IN",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "products",
+        "order_items"
+      ],
+      "prompt": "Show the plan for SELECT name FROM products WHERE product_id IN (SELECT product_id FROM order_items WHERE quantity >= 3).",
+      "examples": [
+        {
+          "rows": {
+            "products": [
+              9
+            ],
+            "order_items": [
+              11,
+              21
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: the subquery runs once into a list (LIST SUBQUERY 1), then each product is found by its key.",
+          "input": "products\nproduct_id | name\n9 | Notebook Pack\n\norder_items\norder_item_id | product_id | quantity\n11 | 9 | 3\n21 | 9 | 5",
+          "output": "id | parent | notused | detail\n2 | 0 | 91 | SEARCH products USING INTEGER PRIMARY KEY (rowid=?)\n6 | 0 | 0 | LIST SUBQUERY 1\n8 | 6 | 216 | SCAN order_items"
+        },
+        {
+          "rows": {
+            "products": [
+              1
+            ],
+            "order_items": [
+              1
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: three lines, whatever the rows.",
+          "input": "products\nproduct_id | name\n1 | Wireless Mouse\n\norder_items\norder_item_id | product_id | quantity\n1 | 1 | 1",
+          "output": "id | parent | notused | detail\n2 | 0 | 91 | SEARCH products USING INTEGER PRIMARY KEY (rowid=?)\n6 | 0 | 0 | LIST SUBQUERY 1\n8 | 6 | 216 | SCAN order_items"
+        },
+        {
+          "rows": {
+            "products": [],
+            "order_items": []
+          },
+          "why": "Empty tables, same plan: it is made before any row is read.",
+          "input": "products\nproduct_id | name\n(no rows)\n\norder_items\norder_item_id | product_id | quantity\n(no rows)",
+          "output": "id | parent | notused | detail\n2 | 0 | 91 | SEARCH products USING INTEGER PRIMARY KEY (rowid=?)\n6 | 0 | 0 | LIST SUBQUERY 1\n8 | 6 | 216 | SCAN order_items"
+        }
+      ],
+      "hints": [
+        "The subquery has its own lines, under a LIST SUBQUERY line.",
+        "The parent column shows which line a step belongs to."
+      ],
+      "tutorial": {
+        "steps": [
+          "EXPLAIN QUERY PLAN the query.",
+          "Read the lines: the outer table, the list, the subquery scan."
+        ],
+        "why": "IN (subquery) is run once to build a list of product ids; each id is then looked up in products by its key.",
+        "answer": "EXPLAIN QUERY PLAN\nSELECT name FROM products\nWHERE product_id IN (SELECT product_id FROM order_items\n                     WHERE quantity >= 3);"
+      },
+      "solution": "EXPLAIN QUERY PLAN\nSELECT name FROM products\nWHERE product_id IN (SELECT product_id FROM order_items\n                     WHERE quantity >= 3);",
+      "orderMatters": false,
       "starter": "SELECT *\nFROM products;",
       "mistake": {
-        "sql": "EXPLAIN QUERY PLAN\nSELECT name, price FROM products;",
-        "why": "Without ORDER BY there is no sort step."
+        "sql": "EXPLAIN QUERY PLAN\nSELECT name FROM products\nWHERE product_id IN (3, 9, 10)",
+        "why": "A fixed list has no subquery line."
+      }
+    },
+    {
+      "id": "sql-9-4-q8",
+      "display": "9.4.7",
+      "kind": "practice",
+      "title": "A subquery for one value",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "products"
+      ],
+      "prompt": "Show the plan for SELECT name FROM products WHERE price > (SELECT AVG(price) FROM products).",
+      "examples": [
+        {
+          "rows": {
+            "products": [
+              1,
+              12
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: SCAN products, SCALAR SUBQUERY 1, and a second SCAN inside it.",
+          "input": "products\nproduct_id | name | price\n1 | Wireless Mouse | 699\n12 | Smart Watch | 4999",
+          "output": "id | parent | notused | detail\n2 | 0 | 216 | SCAN products\n8 | 0 | 0 | SCALAR SUBQUERY 1\n13 | 8 | 216 | SCAN products"
+        },
+        {
+          "rows": {
+            "products": [
+              6
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: products is read twice: once for the average, once to test each row.",
+          "input": "products\nproduct_id | name | price\n6 | Running Shoes | 2999",
+          "output": "id | parent | notused | detail\n2 | 0 | 216 | SCAN products\n8 | 0 | 0 | SCALAR SUBQUERY 1\n13 | 8 | 216 | SCAN products"
+        },
+        {
+          "rows": {
+            "products": [
+              9,
+              10
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: the parent column links the inner SCAN to the subquery line.",
+          "input": "products\nproduct_id | name | price\n9 | Notebook Pack | 250\n10 | Ball Pen Box | 120",
+          "output": "id | parent | notused | detail\n2 | 0 | 216 | SCAN products\n8 | 0 | 0 | SCALAR SUBQUERY 1\n13 | 8 | 216 | SCAN products"
+        }
+      ],
+      "hints": [
+        "A subquery that gives one value is a SCALAR SUBQUERY.",
+        "Count how many times products is scanned."
+      ],
+      "tutorial": {
+        "steps": [
+          "EXPLAIN QUERY PLAN the query.",
+          "Find the line whose parent is the subquery."
+        ],
+        "why": "The average needs every price, and the outer test needs every row, so the table is read twice. The subquery does not depend on the row, so it runs only once.",
+        "answer": "EXPLAIN QUERY PLAN\nSELECT name FROM products\nWHERE price > (SELECT AVG(price) FROM products);"
+      },
+      "solution": "EXPLAIN QUERY PLAN\nSELECT name FROM products\nWHERE price > (SELECT AVG(price) FROM products);",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM products;",
+      "mistake": {
+        "sql": "EXPLAIN QUERY PLAN\nSELECT name FROM products\nWHERE price > 1000",
+        "why": "A fixed number needs no subquery, so the plan is one SCAN."
+      }
+    },
+    {
+      "id": "sql-9-4-q9",
+      "display": "9.4.8",
+      "kind": "practice",
+      "title": "An index for a three-table join",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "orders",
+        "order_items",
+        "products"
+      ],
+      "prompt": "Create idx_items_order on order_items (order_id). Show the plan for SELECT o.order_id, p.name FROM orders o JOIN order_items i ON i.order_id = o.order_id JOIN products p ON p.product_id = i.product_id WHERE o.order_id = 4.",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              4
+            ],
+            "order_items": [
+              5,
+              6
+            ],
+            "products": [
+              6,
+              7
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: three SEARCH lines, no SCAN.",
+          "input": "orders\norder_id\n4\n\norder_items\norder_item_id | order_id | product_id\n5 | 4 | 6\n6 | 4 | 7\n\nproducts\nproduct_id | name\n6 | Running Shoes\n7 | Steel Water Bottle",
+          "output": "id | parent | notused | detail\n6 | 0 | 45 | SEARCH o USING INTEGER PRIMARY KEY (rowid=?)\n9 | 0 | 62 | SEARCH i USING INDEX idx_items_order (order_id=?)\n15 | 0 | 45 | SEARCH p USING INTEGER PRIMARY KEY (rowid=?)"
+        },
+        {
+          "rows": {
+            "orders": [
+              1
+            ],
+            "order_items": [
+              1
+            ],
+            "products": [
+              1
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: the order by its key, its items by the index, each product by its key.",
+          "input": "orders\norder_id\n1\n\norder_items\norder_item_id | order_id | product_id\n1 | 1 | 1\n\nproducts\nproduct_id | name\n1 | Wireless Mouse",
+          "output": "id | parent | notused | detail\n6 | 0 | 45 | SEARCH o USING INTEGER PRIMARY KEY (rowid=?)\n9 | 0 | 62 | SEARCH i USING INDEX idx_items_order (order_id=?)\n15 | 0 | 45 | SEARCH p USING INTEGER PRIMARY KEY (rowid=?)"
+        },
+        {
+          "rows": {
+            "orders": [],
+            "order_items": [],
+            "products": []
+          },
+          "why": "Empty tables, same plan: each table is searched.",
+          "input": "orders\norder_id\n(no rows)\n\norder_items\norder_item_id | order_id | product_id\n(no rows)\n\nproducts\nproduct_id | name\n(no rows)",
+          "output": "id | parent | notused | detail\n6 | 0 | 45 | SEARCH o USING INTEGER PRIMARY KEY (rowid=?)\n9 | 0 | 62 | SEARCH i USING INDEX idx_items_order (order_id=?)\n15 | 0 | 45 | SEARCH p USING INTEGER PRIMARY KEY (rowid=?)"
+        }
+      ],
+      "hints": [
+        "Each table of the join gets a line.",
+        "Without the index, order_items would be a SCAN."
+      ],
+      "tutorial": {
+        "steps": [
+          "Create the index.",
+          "EXPLAIN QUERY PLAN the join."
+        ],
+        "why": "Every step is now a jump: order 4 by key, its items through idx_items_order, and each product by key. No table is read in full.",
+        "answer": "CREATE INDEX idx_items_order ON order_items (order_id);\nEXPLAIN QUERY PLAN\nSELECT o.order_id, p.name\nFROM orders o\nJOIN order_items i ON i.order_id = o.order_id\nJOIN products p ON p.product_id = i.product_id\nWHERE o.order_id = 4;"
+      },
+      "solution": "CREATE INDEX idx_items_order ON order_items (order_id);\nEXPLAIN QUERY PLAN\nSELECT o.order_id, p.name\nFROM orders o\nJOIN order_items i ON i.order_id = o.order_id\nJOIN products p ON p.product_id = i.product_id\nWHERE o.order_id = 4;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "EXPLAIN QUERY PLAN\nSELECT o.order_id, p.name\nFROM orders o\nJOIN order_items i ON i.order_id = o.order_id\nJOIN products p ON p.product_id = i.product_id\nWHERE o.order_id = 4",
+        "why": "Without the index, SCAN i reads every item for the order."
       }
     },
     {
       "id": "sql-9-4-q3",
-      "display": "9.4.3",
+      "display": "9.4.9",
       "kind": "practice",
       "title": "Let the index do the sort",
       "level": "Hard",
@@ -112,87 +564,233 @@
       "prompt": "Create idx_products_price on products (price). Then show the plan for SELECT name, price FROM products ORDER BY price.",
       "examples": [
         {
-          "input": "The sample rows of products (open Show tables to see them).",
-          "output": "4 | 0 | 223 | SCAN products USING INDEX idx_products_price",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "products": [
+              1,
+              2
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: one line, SCAN products USING INDEX idx_products_price.",
+          "input": "products\nproduct_id | name | price\n1 | Wireless Mouse | 699\n2 | USB-C Charger | 1299",
+          "output": "id | parent | notused | detail\n4 | 0 | 223 | SCAN products USING INDEX idx_products_price"
         },
         {
-          "input": "The sample rows of products (open Show tables to see them).",
-          "output": "4 | 0 | 223 | SCAN products USING INDEX idx_products_price",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "products": [
+              10,
+              12
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: no USE TEMP B-TREE line.",
+          "input": "products\nproduct_id | name | price\n10 | Ball Pen Box | 120\n12 | Smart Watch | 4999",
+          "output": "id | parent | notused | detail\n4 | 0 | 223 | SCAN products USING INDEX idx_products_price"
         },
         {
-          "input": "The sample rows of products (open Show tables to see them).",
-          "output": "4 | 0 | 223 | SCAN products USING INDEX idx_products_price",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "products": [
+              5
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: the rows are read in index order.",
+          "input": "products\nproduct_id | name | price\n5 | Denim Jeans | 1599",
+          "output": "id | parent | notused | detail\n4 | 0 | 223 | SCAN products USING INDEX idx_products_price"
         }
       ],
       "hints": [
-        "Compare with the plan of the last question.",
-        "Create the index first."
+        "The index holds the prices in order.",
+        "Which line from 9.4.2 has gone?"
       ],
       "tutorial": {
         "steps": [
-          "CREATE INDEX idx_products_price ON products (price);",
-          "EXPLAIN QUERY PLAN the same query."
+          "Create the index.",
+          "EXPLAIN QUERY PLAN the query."
         ],
-        "why": "An index on the ORDER BY column removes the separate sort.",
-        "answer": "CREATE INDEX idx_products_price ON products (price);\nEXPLAIN QUERY PLAN\nSELECT name, price FROM products ORDER BY price;"
+        "why": "Walking the index from start to end gives the products already in price order, so the extra sort is gone. It is still a SCAN: every row is wanted.",
+        "answer": "CREATE INDEX idx_products_price ON products (price);\nEXPLAIN QUERY PLAN\nSELECT name, price FROM products\nORDER BY price;"
       },
-      "solution": "CREATE INDEX idx_products_price ON products (price);\nEXPLAIN QUERY PLAN\nSELECT name, price FROM products ORDER BY price;",
-      "orderMatters": true,
+      "solution": "CREATE INDEX idx_products_price ON products (price);\nEXPLAIN QUERY PLAN\nSELECT name, price FROM products\nORDER BY price;",
+      "orderMatters": false,
       "starter": "SELECT *\nFROM products;",
       "mistake": {
-        "sql": "CREATE INDEX idx_products_price ON products (category);\nEXPLAIN QUERY PLAN\nSELECT name, price FROM products ORDER BY price;",
-        "why": "An index on category does not help sort by price."
+        "sql": "EXPLAIN QUERY PLAN\nSELECT name, price FROM products\nORDER BY price",
+        "why": "Without the index, SQLite must sort: USE TEMP B-TREE FOR ORDER BY."
       }
     },
     {
-      "id": "sql-9-4-q4",
-      "display": "9.4.4",
-      "kind": "assignment",
-      "title": "Grouping needs a sort too",
-      "level": "Medium",
+      "id": "sql-9-4-q10",
+      "display": "9.4.10",
+      "kind": "practice",
+      "title": "Fix a slow report",
+      "level": "Hard",
       "db": "shop",
       "tables": [
+        "customers",
         "orders"
       ],
-      "prompt": "Assignment: show the plan for SELECT status, COUNT(*) FROM orders GROUP BY status.",
+      "prompt": "The report SELECT c.name, COUNT(*) AS orders FROM customers c JOIN orders o ON o.customer_id = c.customer_id WHERE c.city = 'Mumbai' GROUP BY c.customer_id, c.name has a plan with SCAN o and a temp B-tree. Create idx_orders_customer on orders (customer_id) and show the new plan.",
       "examples": [
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "6 | 0 | 216 | SCAN orders",
-          "why": "This is row 1 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "customers": [
+              1,
+              9
+            ],
+            "orders": [
+              1,
+              12
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: SCAN c, then SEARCH o USING COVERING INDEX, and no temp B-tree.",
+          "input": "customers\ncustomer_id | name | city\n1 | Rohan Mehta | Mumbai\n9 | Imran Sheikh | Mumbai\n\norders\norder_id | customer_id\n1 | 1\n12 | 9",
+          "output": "id | parent | notused | detail\n7 | 0 | 216 | SCAN c\n11 | 0 | 52 | SEARCH o USING COVERING INDEX idx_orders_customer (customer_id=?)"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "8 | 0 | 0 | USE TEMP B-TREE FOR GROUP BY",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "customers": [
+              2
+            ],
+            "orders": [
+              2,
+              8
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: two lines instead of three.",
+          "input": "customers\ncustomer_id | name | city\n2 | Sneha Kulkarni | Pune\n\norders\norder_id | customer_id\n2 | 2\n8 | 2",
+          "output": "id | parent | notused | detail\n7 | 0 | 216 | SCAN c\n11 | 0 | 52 | SEARCH o USING COVERING INDEX idx_orders_customer (customer_id=?)"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "8 | 0 | 0 | USE TEMP B-TREE FOR GROUP BY",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "customers": [],
+            "orders": []
+          },
+          "why": "Empty tables get the same plan.",
+          "input": "customers\ncustomer_id | name | city\n(no rows)\n\norders\norder_id | customer_id\n(no rows)",
+          "output": "id | parent | notused | detail\n7 | 0 | 216 | SCAN c\n11 | 0 | 52 | SEARCH o USING COVERING INDEX idx_orders_customer (customer_id=?)"
         }
       ],
       "hints": [
-        "Look for TEMP B-TREE FOR GROUP BY.",
-        "Is there an index on status?"
+        "With the index, SQLite can start from customers and search orders.",
+        "Customers are read in key order, so the groups need no sort."
       ],
       "tutorial": {
         "steps": [
-          "Write EXPLAIN QUERY PLAN.",
-          "Then SELECT status, COUNT(*) FROM orders GROUP BY status;"
+          "Create the index.",
+          "EXPLAIN QUERY PLAN the report.",
+          "Compare with the plan without the index."
         ],
-        "why": "GROUP BY needs equal values next to each other, so without an index SQLite sorts first.",
-        "answer": "EXPLAIN QUERY PLAN\nSELECT status, COUNT(*) FROM orders GROUP BY status;"
+        "why": "SQLite turns the loop around: it reads customers in key order, which is already the GROUP BY order, and counts each one's orders from the index alone.",
+        "answer": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nEXPLAIN QUERY PLAN\nSELECT c.name, COUNT(*) AS orders\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nWHERE c.city = 'Mumbai'\nGROUP BY c.customer_id, c.name;"
       },
-      "solution": "EXPLAIN QUERY PLAN\nSELECT status, COUNT(*) FROM orders GROUP BY status;",
+      "solution": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nEXPLAIN QUERY PLAN\nSELECT c.name, COUNT(*) AS orders\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nWHERE c.city = 'Mumbai'\nGROUP BY c.customer_id, c.name;",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM orders;",
+      "starter": "SELECT *\nFROM customers;",
       "mistake": {
-        "sql": "EXPLAIN QUERY PLAN\nSELECT status FROM orders;",
-        "why": "Without GROUP BY there is no grouping step."
+        "sql": "EXPLAIN QUERY PLAN\nSELECT c.name, COUNT(*) AS orders\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nWHERE c.city = 'Mumbai'\nGROUP BY c.customer_id, c.name",
+        "why": "This is the slow plan, without the index: SCAN o and USE TEMP B-TREE FOR GROUP BY."
+      }
+    },
+    {
+      "id": "sql-9-4-q11",
+      "display": "Assignment 9.4",
+      "kind": "assignment",
+      "title": "Revenue by city",
+      "level": "Hard",
+      "db": "shop",
+      "tables": [
+        "customers",
+        "orders",
+        "order_items"
+      ],
+      "prompt": "Create idx_orders_customer on orders (customer_id) and idx_items_order on order_items (order_id), so each step of the join is a SEARCH. Then, for orders that were not cancelled, return city, customers (how many different customers ordered), orders (how many orders) and revenue (the sum of quantity * unit_price). Most revenue first; on a tie, by city.",
+      "examples": [
+        {
+          "rows": {
+            "customers": [
+              4,
+              6
+            ],
+            "orders": [
+              5,
+              7,
+              16,
+              17
+            ],
+            "order_items": [
+              7,
+              10,
+              21,
+              22,
+              23
+            ]
+          },
+          "why": "Order 5 was cancelled. Hyderabad: Fatima Shaikh 2199 + 449 and Lavanya Reddy 2199 + 1250, so 6097 from 2 customers and 3 orders.",
+          "input": "customers\ncustomer_id | city\n4 | Hyderabad\n6 | Hyderabad\n\norders\norder_id | customer_id | status\n5 | 4 | Cancelled\n7 | 6 | Delivered\n16 | 6 | Shipped\n17 | 4 | Delivered\n\norder_items\norder_item_id | order_id | quantity | unit_price\n7 | 5 | 1 | 1599\n10 | 7 | 1 | 2199\n21 | 16 | 5 | 250\n22 | 17 | 1 | 2199\n23 | 17 | 1 | 449",
+          "output": "city | customers | orders | revenue\nHyderabad | 2 | 3 | 6097"
+        },
+        {
+          "rows": {
+            "customers": [
+              1,
+              9
+            ],
+            "orders": [
+              1,
+              12
+            ],
+            "order_items": [
+              1,
+              2,
+              16
+            ]
+          },
+          "why": "Imran Sheikh's order 12 was cancelled, so Mumbai has 1 customer, 1 order and 699 + 500 = 1199.",
+          "input": "customers\ncustomer_id | city\n1 | Mumbai\n9 | Mumbai\n\norders\norder_id | customer_id | status\n1 | 1 | Delivered\n12 | 9 | Cancelled\n\norder_items\norder_item_id | order_id | quantity | unit_price\n1 | 1 | 1 | 699\n2 | 1 | 2 | 250\n16 | 12 | 1 | 2999",
+          "output": "city | customers | orders | revenue\nMumbai | 1 | 1 | 1199"
+        },
+        {
+          "rows": {
+            "customers": [
+              2,
+              3
+            ],
+            "orders": [
+              2,
+              4,
+              8
+            ],
+            "order_items": [
+              3,
+              5,
+              6,
+              11,
+              12
+            ]
+          },
+          "why": "Bengaluru: order 4, 2999 + 898 = 3897. Pune: orders 2 and 8, 899 + 990 = 1889.",
+          "input": "customers\ncustomer_id | city\n2 | Pune\n3 | Bengaluru\n\norders\norder_id | customer_id | status\n2 | 2 | Delivered\n4 | 3 | Delivered\n8 | 2 | Delivered\n\norder_items\norder_item_id | order_id | quantity | unit_price\n3 | 2 | 1 | 899\n5 | 4 | 1 | 2999\n6 | 4 | 2 | 449\n11 | 8 | 3 | 250\n12 | 8 | 2 | 120",
+          "output": "city | customers | orders | revenue\nBengaluru | 1 | 1 | 3897\nPune | 1 | 2 | 1889"
+        }
+      ],
+      "hints": [
+        "COUNT(DISTINCT ...) because the join has one row per item.",
+        "The indexes speed up the join; the answer is a normal GROUP BY."
+      ],
+      "tutorial": {
+        "steps": [
+          "Create both indexes.",
+          "Join the three tables and keep status <> 'Cancelled'.",
+          "GROUP BY c.city with the two distinct counts and the sum.",
+          "ORDER BY revenue DESC, c.city."
+        ],
+        "why": "Each order is reached from its customer through idx_orders_customer, and each item from its order through idx_items_order: no inner table is read in full.",
+        "answer": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nCREATE INDEX idx_items_order ON order_items (order_id);\nSELECT c.city,\n  COUNT(DISTINCT c.customer_id) AS customers,\n  COUNT(DISTINCT o.order_id) AS orders,\n  SUM(i.quantity * i.unit_price) AS revenue\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nJOIN order_items i ON i.order_id = o.order_id\nWHERE o.status <> 'Cancelled'\nGROUP BY c.city\nORDER BY revenue DESC, c.city;"
+      },
+      "solution": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nCREATE INDEX idx_items_order ON order_items (order_id);\nSELECT c.city,\n  COUNT(DISTINCT c.customer_id) AS customers,\n  COUNT(DISTINCT o.order_id) AS orders,\n  SUM(i.quantity * i.unit_price) AS revenue\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nJOIN order_items i ON i.order_id = o.order_id\nWHERE o.status <> 'Cancelled'\nGROUP BY c.city\nORDER BY revenue DESC, c.city;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nCREATE INDEX idx_items_order ON order_items (order_id);\nSELECT c.city,\n  COUNT(c.customer_id) AS customers,\n  COUNT(o.order_id) AS orders,\n  SUM(i.quantity * i.unit_price) AS revenue\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nJOIN order_items i ON i.order_id = o.order_id\nWHERE o.status <> 'Cancelled'\nGROUP BY c.city\nORDER BY revenue DESC, c.city",
+        "why": "Without DISTINCT, each item row counts again, so customers and orders are too big."
       }
     }
   ]
