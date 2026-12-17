@@ -14,9 +14,28 @@ import { questionPath } from './items';
 import { questionState, useQuestionStore as useLocalCourse } from './questionStore';
 import { rememberQuestions } from './progress';
 
-const Workspace = lazy(lazyRetry(() => import('./Workspace')));
+// The workspace's chunk (with the shared editor) starts loading while the list is open, and the editor itself (Monaco)
+// when a row is pointed at or focused, so a question opens at once. Nothing here loads on any other page.
+const loadWorkspace = () => import('./Workspace');
+const Workspace = lazy(lazyRetry(loadWorkspace));
+export const preloadWorkspace = () => loadWorkspace().catch(() => null);
+let editorAsked = null;
+const preloadEditor = () => { editorAsked ||= preloadWorkspace().then((m) => m?.preloadEditor?.()); };
 
 const Wait = () => <div className="cm-wait" aria-busy="true" />;
+
+/** While a question's workspace loads: one clear line (what is loading) over a light outline of the workspace. */
+export function WsLoading({ db }) {
+  return (
+    <div className="cm-wsload" aria-busy="true" data-testid="cm-ws-loading">
+      <p className="cm-wsload-line" role="status">Loading the SQL editor and the {db ? `${db} database` : 'sample database'}...</p>
+      <div className="cm-wsload-grid" aria-hidden="true">
+        <div className="cm-wsload-box"><i /><i /><i /><i /></div>
+        <div className="cm-wsload-box cm-wsload-ed"><i /><i /><i /></div>
+      </div>
+    </div>
+  );
+}
 
 /** A question's status from what is saved here. */
 export function statusOf(st) {
@@ -42,6 +61,7 @@ function useChapterDbs(chapter, fromOrder) {
 const Mini = ({ v }) => <span className="cm-mini" aria-hidden="true"><i style={{ width: `${Math.max(0, Math.min(100, v * 100))}%` }} /></span>;
 
 export function CodingList({ item, list, local, dbs }) {
+  useEffect(() => { preloadWorkspace(); }, []);
   return (
     <div className="cm-coding" data-testid="cm-coding-list">
       <div className="cm-dbchip" data-testid="cm-dbline">
@@ -49,7 +69,7 @@ export function CodingList({ item, list, local, dbs }) {
           <span key={d.id}>{k > 0 && <> &middot; </>}<b>{d.name}</b>{d.tables.length > 0 && <span className="cm-mut"> ({d.tables.join(', ')})</span>}</span>
         )) : <span className="cm-mut">to be added</span>}
       </div>
-      <div className="cm-table-wrap">
+      <div className="cm-table-wrap" onPointerOver={preloadEditor} onFocus={preloadEditor}>
         <table className="cm-qt">
           <thead><tr><th scope="col">Question</th><th scope="col">Difficulty</th><th scope="col">Checks passed</th><th scope="col">Score</th><th scope="col">Status</th><th scope="col"><span className="sr-only">Open</span></th></tr></thead>
           <tbody>
@@ -133,16 +153,18 @@ export default function CodingScreen({ item, items, order, progress, lr, q, phon
       lr.record('assignment', { results: checks.map(() => true) });
     }
   }, [allPractice, assignmentSolved, lr?.data, lr?.state?.loading]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (set === undefined || lr?.data === undefined) return <Wait />;
+  // the database the open question (or the assignment) runs on, for the loading line
+  const dbName = (x) => DB_NAMES[x?.db] || dbs[0]?.name || null;
+  if (set === undefined || lr?.data === undefined) return q ? <WsLoading db={dbs[0]?.name} /> : <Wait />;
   if (!lr.data?.lesson) return <div className="cm-card cm-reading" role="status" data-testid="cm-soon">This lesson is coming soon.</div>;
   const listItem = items.find((i) => i.lessonId === item.lessonId && i.part === 'practise') || item;
   if (item.part === 'assignment') {
     if (!assignment) return <QuestionsSoon kind="assignment" dbs={dbs} />;
     if (q !== assignment.id) return <AssignmentCard item={item} question={assignment} />;
-    return <Suspense fallback={<Wait />}><Workspace key={assignment.id} question={assignment} list={[assignment]} item={item} listItem={listItem} phone={phone} assignment /></Suspense>;
+    return <Suspense fallback={<WsLoading db={dbName(assignment)} />}><Workspace key={assignment.id} question={assignment} list={[assignment]} item={item} listItem={listItem} phone={phone} assignment /></Suspense>;
   }
   if (!set || !practice.length) return <QuestionsSoon kind="practise" dbs={dbs} />;
   const open = q ? practice.find((x) => x.id === q) : null;
-  if (open) return <Suspense fallback={<Wait />}><Workspace key={open.id} question={open} list={practice} item={item} listItem={listItem} phone={phone} /></Suspense>;
+  if (open) return <Suspense fallback={<WsLoading db={dbName(open)} />}><Workspace key={open.id} question={open} list={practice} item={item} listItem={listItem} phone={phone} /></Suspense>;
   return <CodingList item={item} list={practice} local={local} dbs={dbs} />;
 }

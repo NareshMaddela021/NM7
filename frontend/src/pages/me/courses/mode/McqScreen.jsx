@@ -33,12 +33,14 @@ export const markAnswers = (questions, answers) => {
   return { right: results.filter(Boolean).length, total: questions.length, results };
 };
 
-function Attempts({ list, questions }) {
+function Attempts({ list, questions, done }) {
   const [open, setOpen] = useState(null);
   const total = questions.length;
   return (
     <aside className="cm-attempts" aria-labelledby="cm-att-h" data-testid="cm-attempts">
       <h2 className="cm-att-h" id="cm-att-h">Attempts</h2>
+      {/* completed before attempts were kept (the old lesson page): one line, not an empty panel */}
+      {!list.length && done && <p className="cm-att cm-att-earlier" data-testid="cm-att-earlier"><span className="cm-pill cm-pill-g">Completed earlier</span></p>}
       <ol className="cm-att-list">
         {list.map((a, i) => {
           const n = list.length - i;
@@ -141,7 +143,7 @@ export function McqPractice({ questions, attempts, onSubmit, done }) {
           </section>
         )}
       </div>
-      <Attempts list={[...attempts].reverse()} questions={questions} />
+      <Attempts list={[...attempts].reverse()} questions={questions} done={done} />
     </div>
   );
 }

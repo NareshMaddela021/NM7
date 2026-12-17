@@ -117,7 +117,8 @@ export default function CourseMode() {
   };
   const Screen = item ? SCREENS[item.screen] : null;
   const ch = item?.chapter ? order.chapters.find((c) => c.n === item.chapter) : null;
-  const kicker = item ? (item.kind === 'start' ? 'Start here' : item.kind === 'exam' ? 'Course exam' : `Chapter ${ch?.n} · ${ch?.title || ''}`) : 'SQL, step by step';
+  const exam = item?.kind === 'exam';
+  const kicker = item ? (item.kind === 'start' ? 'Start here' : `Chapter ${ch?.n} · ${ch?.title || ''}`) : 'SQL, step by step';
   // one coding question (or the assignment) open in the workspace: the workspace's own top bar replaces the title line
   // and the bottom bar, as in the mock
   const workspace = !!item && !!loc?.q && (item.screen === 'coding' || item.screen === 'assignment');
@@ -132,9 +133,10 @@ export default function CourseMode() {
             <IcPanelLeft size={16} /><span className="sr-only">{sideOpen ? 'Hide the course menu' : 'Show the course menu'}</span>
           </button>
           <span className="cm-crumb-text">
-            <span className="cm-kicker" data-testid="cm-kicker">{kicker}</span>
-            <span className="cm-crumb-sep" aria-hidden="true">&rsaquo;</span>
-            <h1 className="cm-h1" id="cm-h" data-testid="cm-title">{item ? item.title : 'Not found'}</h1>
+            {/* the Course exam is one crumb ("Course exam"), not "Course exam > Course Exam" */}
+            {!exam && <span className="cm-kicker" data-testid="cm-kicker">{kicker}</span>}
+            {!exam && <span className="cm-crumb-sep" aria-hidden="true">&rsaquo;</span>}
+            <h1 className="cm-h1" id="cm-h" data-testid="cm-title">{exam ? 'Course exam' : item ? item.title : 'Not found'}</h1>
           </span>
         </header>
         <div className="cm-screen" data-testid="cm-screen">

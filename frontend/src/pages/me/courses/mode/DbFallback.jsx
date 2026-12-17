@@ -8,7 +8,7 @@
 import { useEffect, useState } from 'react';
 import { IcArrowLeft, IcArrowRight } from '../../../../components/icons';
 import { runSql } from '../../../../lib/sql/run';
-import { DataTable } from '../../practice/SqlProblem';
+import { DataTable } from '../../practice/sqlResults';
 import { DB_NAMES, loadDatabase } from './sources';
 import { tablesIn } from './courseCheck';
 
