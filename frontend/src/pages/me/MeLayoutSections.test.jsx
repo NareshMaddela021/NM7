@@ -55,6 +55,7 @@ async function mount(url = '/me/messages') { // PR D1: an Overview page, so no d
           <Route path="practice/contests" element={<MeHead title="Contests" />} />
           <Route path="practice/prompt-challenges" element={<MeHead title="Prompt challenges" />} />
           <Route path="covers" element={<MeHead title="Cover letters" />} />
+          <Route path="courses/sql/*" element={<MeHead title="SQL course" />} />
         </Route></Routes>
       </MemoryRouter>,
     );
@@ -196,5 +197,27 @@ describe('drop-down sections', () => {
       await click(btn('desk', 'Learning'));
       expect(btn('desk', 'Learning').getAttribute('aria-expanded')).toBe('true');
     } finally { Storage.prototype.getItem = get; Storage.prototype.setItem = set; }
+  });
+});
+
+describe('the SQL course mode (PR CM1)', () => {
+  it('only Learning is open, straight under Overview; clicks there never change the saved open sections', async () => {
+    const saved = { seeker: { desk: { Learning: false, 'Manual apply': true, More: true } } };
+    localStorage.setItem(OPEN_KEY, JSON.stringify(saved));
+    await mount('/me/courses/sql/start/syllabus');
+    await act(async () => { await new Promise((r) => setTimeout(r, 900)); });
+    const secs = [...side().querySelectorAll('[data-testid^="me-sec-desk-"]')].map((el) => el.getAttribute('data-testid').slice('me-sec-desk-'.length));
+    expect(secs[0]).toBe('Learning');
+    expect(btn('desk', 'Learning').getAttribute('aria-expanded')).toBe('true');
+    expect(body('desk', 'Learning').querySelector('[aria-current="page"]').textContent).toContain('Courses');
+    for (const g of secs.slice(1)) expect(btn('desk', g).getAttribute('aria-expanded'), g).toBe('false');
+    expect([...side().querySelectorAll('.admin-link, .me-group')].at(-1).getAttribute('data-testid')).toBe('edit-menu');
+    await click(btn('desk', 'Manual apply'));
+    expect(btn('desk', 'Manual apply').getAttribute('aria-expanded')).toBe('true');
+    await click(btn('desk', 'Learning'));
+    expect(btn('desk', 'Learning').getAttribute('aria-expanded')).toBe('false');
+    await act(async () => { await new Promise((r) => setTimeout(r, 900)); });
+    expect(JSON.parse(localStorage.getItem(OPEN_KEY))).toEqual(saved);
+    expect(puts()).toEqual([]);
   });
 });

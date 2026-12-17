@@ -143,6 +143,27 @@ export function MeHead({ title, sub, right, purpose = false }) {
   );
 }
 
+/** PR CM1: the SQL course mode's addresses (/me/courses/sql and everything under it). */
+// PR CM1: in the course mode the side menu shows the page's section (Learning) straight under Overview, as in the
+// course mode design; the person's own order is kept everywhere else and among the other sections
+export const courseOrder = (groups, hereGroup) => {
+  const at = groups.findIndex(([g]) => g === hereGroup);
+  const head = groups[0]?.[0] === FIRST_GROUP ? 1 : 0;
+  if (at <= head) return groups;
+  const rest = groups.filter((_, k) => k !== at);
+  return [...rest.slice(0, head), groups[at], ...rest.slice(head)];
+};
+export const isCourseMode = (pathname) => /^\/me\/courses\/sql(\/|$)/.test(String(pathname || ''));
+/** The course mode's top bar links: Home and Code playground. */
+function CourseTopLinks() {
+  return (
+    <nav className="row cm-top" aria-label="Course top bar">
+      <Link to="/me" data-testid="cm-top-home">Home</Link>
+      <Link to="/me/playground" data-testid="cm-top-playground">Code playground</Link>
+    </nav>
+  );
+}
+
 const SIDE_KEY = 'nm7-me-side'; // the side menu's "Collapse menu" (folded to icons), remembered in this browser
 const SIDE_ID = 'main-side'; // AppShell's side menu id (`${mainId}-side`)
 const MORE_ID = 'me-more-sheet';
@@ -188,6 +209,9 @@ export default function MeLayout() {
   const [savedFold, setSavedFold] = useState(() => readFolded(SIDE_KEY));
   const phoneMenu = useMedia('(max-width: 899px)'); // the side menu is hidden there (bottom tabs and More instead)
   const { pathname, search, hash } = useLocation();
+  // PR CM1: the SQL course mode has a minimal top bar (the logo, Home, Code playground, the account) and no phone tabs:
+  // the course brings its own sidebar and bottom bar; the side menu stays (it folds to icons, hidden on phones)
+  const courseMode = isCourseMode(pathname);
   // a practice problem page (the editor gets the width) and the resume builder (/me/builder, PR G) fold the menu to icons
   // by themselves; the menu button there opens it again for this visit only, and the person's saved "Collapse menu"
   // choice for other pages is never changed
@@ -254,11 +278,19 @@ export default function MeLayout() {
     q.timer = setTimeout(() => { const b = q.body; q.body = null; savePrefs(b).catch(() => {}); }, 800);
   };
   useEffect(() => () => { const q = openSave.current; clearTimeout(q.timer); if (q.body) savePrefs(q.body).catch(() => {}); }, []);
-  const toggle = (device, g) => setOpen(device, toggleOpen(openOf(device), menu, g));
   const hereGroup = groups.find(([, keys]) => keys.some(here))?.[0];
+  // PR CM1: in the SQL course mode the side menu starts with only the page's section (Learning) open and the others
+  // closed to one row each, as in the course mode design. Clicks there last for this visit only: the person's saved
+  // open sections are never changed and still apply on every other page.
+  const [courseOpen, setCourseOpen] = useState({});
+  const courseOpenOf = (g) => (g in courseOpen ? courseOpen[g] : g === hereGroup);
+  const toggle = (device, g) => {
+    if (courseMode && device === 'desk') { setCourseOpen((o) => ({ ...o, [g]: !courseOpenOf(g) })); return; }
+    setOpen(device, toggleOpen(openOf(device), menu, g));
+  };
   const nowDevice = phoneMenu ? 'phone' : 'desk';
   // the section of the page the person is on opens (and stays open until they close it)
-  useEffect(() => { if (loaded && hereGroup) setOpen(nowDevice, openHere(openOf(nowDevice), menu, hereGroup)); }, [loaded, hereGroup, nowDevice, pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (loaded && hereGroup && !courseMode) setOpen(nowDevice, openHere(openOf(nowDevice), menu, hereGroup)); }, [loaded, hereGroup, nowDevice, pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { syncFromBuilder(); }, []);
   useEffect(() => { setMore(false); }, [pathname]);
   // the Easy dashboard (Phase 4): people whose dashboard is Simple land there; everyone can switch at the top
@@ -327,7 +359,7 @@ export default function MeLayout() {
         </div>
       );
     }
-    const open = isOpen(openOf(device), menu, g);
+    const open = courseMode && device === 'desk' ? courseOpenOf(g) : isOpen(openOf(device), menu, g);
     const id = `me-sec-${device}-${String(g).replace(/[^a-z0-9]+/gi, '-')}`;
     return (
       <div key={g} className="me-group me-sec" data-open={open} data-testid={`me-sec-${device}-${g}`}>
@@ -343,11 +375,13 @@ export default function MeLayout() {
   };
   return (
     <>
-      <Header variant="me" left={<MenuButton phone={phoneMenu} folded={folded} onFold={fold} more={more} onMore={() => setMore(true)} />} right={<span className="row g8">{simple?.on && <button type="button" className="btn btn-outline" style={{ minHeight: 40 }} onClick={toSimple} data-testid="to-simple">{t('simple.switch.toSimple')}</button>}<Link to={ME_BUILDER} state={{ open: 'build' }} className="btn btn-outline hide-sm" style={{ minHeight: 40 }} data-testid="open-builder">Open builder</Link></span>} />
+      {courseMode
+        ? <Header variant="me" minimal right={<CourseTopLinks />} />
+        : <Header variant="me" left={<MenuButton phone={phoneMenu} folded={folded} onFold={fold} more={more} onMore={() => setMore(true)} />} right={<span className="row g8">{simple?.on && <button type="button" className="btn btn-outline" style={{ minHeight: 40 }} onClick={toSimple} data-testid="to-simple">{t('simple.switch.toSimple')}</button>}<Link to={ME_BUILDER} state={{ open: 'build' }} className="btn btn-outline hide-sm" style={{ minHeight: 40 }} data-testid="open-builder">Open builder</Link></span>} />}
       <AppShell
-        label="My dashboard" phone="none" storageKey={SIDE_KEY} folded={folded} onFold={fold} routeKey={pathname} className="me-shell has-tabs" sideClassName="me-side" mainClassName="stack g20"
+        label="My dashboard" phone="none" storageKey={SIDE_KEY} folded={folded} onFold={fold} routeKey={pathname} className={courseMode ? 'me-shell me-shell-course' : 'me-shell has-tabs'} sideClassName="me-side" mainClassName="stack g20"
         foot={<span className="xs muted">Signed in as <strong>{me.account.name}</strong></span>}
-        nav={groups.map(([g, keys]) => section(g, keys, 'desk', 'app-side-h')).concat(
+        nav={(courseMode ? courseOrder(groups, hereGroup) : groups).map(([g, keys]) => section(g, keys, 'desk', 'app-side-h')).concat(
           <button key="edit-menu" type="button" className="admin-link me-edit-menu" title="Edit menu" onClick={() => openEdit(false)} data-testid="edit-menu"><IcEdit style={{ flex: 'none' }} /><span className="app-side-text">Edit menu</span></button>,
         )}
       >
@@ -360,15 +394,15 @@ export default function MeLayout() {
         )}
         {!me.loading && <HeadingContext.Provider value={(p) => pageHeading(menu, ME_NAV, p)}><MenuContext.Provider value={menu}><OffContext.Provider value={offs}><Outlet /></OffContext.Provider></MenuContext.Provider></HeadingContext.Provider>}
       </AppShell>
-      {/* phones: bottom tabs */}
-      <nav aria-label="My dashboard (tabs)" className="me-tabs">
+      {/* phones: bottom tabs (not in the SQL course mode, which has its own bottom bar) */}
+      {!courseMode && <nav aria-label="My dashboard (tabs)" className="me-tabs">
         {TABS.map((k) => navEntry(menu, ME_NAV, k)).filter(Boolean).map(({ key: k, to, tab, Icon, external }) => (external ? (
           <a key={k} href={to} target="_blank" rel="noopener noreferrer" data-tab={k} title={`${tab} (opens another website)`}><Icon size={20} />{tab}<span className="sr-only"> (opens another website)</span></a>
         ) : (
           <Link key={k} to={to} className={here(k) ? 'active' : undefined} aria-current={here(k) ? 'page' : undefined} data-tab={k}><Icon size={20} />{tab}</Link>
         )))}
         <button type="button" aria-expanded={more} onClick={() => setMore(!more)}><IcMenu size={20} />More{unread > 0 && <span className="dot" aria-label={`${unread} unread messages`} />}</button>
-      </nav>
+      </nav>}
       {more && (
         <MoreSheet id={MORE_ID} onClose={() => setMore(false)} overlayStyle={{ alignItems: 'flex-end', padding: 0 }} panelStyle={{ borderRadius: '20px 20px 0 0', maxWidth: '100%', margin: 0, paddingBottom: 88, gap: 4 }}>
           <button type="button" className="admin-link me-edit-menu" onClick={() => openEdit(true)} data-testid="edit-menu-phone"><IcEdit style={{ flex: 'none' }} /><span>Edit menu</span></button>

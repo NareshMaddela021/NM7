@@ -1,0 +1,173 @@
+// SQL course mode (PR CM1), screen c) MCQ practice: the instructions card (how many questions, multiple choice, +1 for
+// each right answer and no negative marks, every answer right to complete), Start practice, then the questions on the
+// page; Submit marks them and shows each one's explanation; Try again starts over. Right of it (under it on a phone),
+// the Attempts panel: each attempt's number, date, Completed or Needs improvement, a score bar, the passing score,
+// Correct / Wrong / Unanswered and Review mistakes. A lesson's quiz is recorded for the account as on the lesson page
+// (the server marks it against its key, keeps every attempt and counts the part only at full marks); the Start here
+// Quick check is kept in this browser (localStore.js).
+import { useState } from 'react';
+import { IcArrowRight, IcChevronRight } from '../../../../components/icons';
+import { addQuizAttempt, markStart, useLocalCourse } from './localStore';
+
+/** The Start here Quick check: 5 beginner questions (CM3 may give its own as item.questions). Never a JOIN. */
+export const QUICK_CHECK = [
+  { q: 'What is SQL used for?', options: ['Drawing pictures', 'Asking a database for the data you need', 'Sending emails', 'Making phone calls'], answer: 1, explain: 'SQL is the language for asking a database questions, like "which orders are pending?".' },
+  { q: 'Where does a food delivery app keep your orders?', options: ['In a database', 'Only on your phone screen', 'In a text message', 'Nowhere, it forgets them'], answer: 0, explain: 'Apps keep orders, customers and riders in a database, so they can look them up later.' },
+  { q: 'A table in a database has...', options: ['Pages and chapters', 'Rows and columns', 'Only one number', 'Folders and files'], answer: 1, explain: 'A table is like a sheet: each row is one record and each column is one detail about it.' },
+  { q: 'What does SELECT do?', options: ['Deletes a table', 'Picks the columns you want to see', 'Turns off the database', 'Makes a backup'], answer: 1, explain: 'SELECT says which columns to show, for example SELECT name FROM students.' },
+  { q: 'Why is SQL worth learning for your career?', options: ['It is only used in games', 'Many jobs and placement tests ask for it', 'It is never used any more', 'Only teachers use it'], answer: 1, explain: 'Data analysts, developers and testers use SQL, and placement tests often include it.' },
+];
+
+const when = (ms) => { try { return ms ? new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; } catch { return ''; } };
+/** { right, wrong, unanswered, total } of one attempt (answers: -1 or missing for a question left out). */
+export function attemptCounts(attempt, total) {
+  const results = attempt.results || [];
+  const answers = attempt.answers || null;
+  const unanswered = answers ? Array.from({ length: total }, (_, k) => answers[k]).filter((a) => !Number.isInteger(a) || a < 0).length : 0;
+  const right = Number.isFinite(attempt.right) ? attempt.right : results.filter(Boolean).length;
+  return { right, wrong: Math.max(0, total - right - unanswered), unanswered, total };
+}
+/** Mark answers against the questions: { right, total, results }. */
+export const markAnswers = (questions, answers) => {
+  const results = questions.map((it, k) => answers[k] === it.answer);
+  return { right: results.filter(Boolean).length, total: questions.length, results };
+};
+
+function Attempts({ list, questions }) {
+  const [open, setOpen] = useState(null);
+  const total = questions.length;
+  return (
+    <aside className="cm-attempts" aria-labelledby="cm-att-h" data-testid="cm-attempts">
+      <h2 className="cm-att-h" id="cm-att-h">Attempts</h2>
+      <ol className="cm-att-list">
+        {list.map((a, i) => {
+          const n = list.length - i;
+          const c = attemptCounts(a, total);
+          const full = c.total > 0 && c.right === c.total;
+          const wrong = questions.map((it, k) => ({ it, k })).filter(({ k }) => !a.results?.[k]);
+          return (
+            <li key={`${n}-${a.at || i}`} className="cm-att" data-full={full || undefined} data-testid={`cm-att-${n}`}>
+              <div className="cm-atth">
+                <div className="cm-att-top">
+                  <strong>Attempt {String(n).padStart(2, '0')}</strong>
+                  <span className={`cm-pill ${full ? 'cm-pill-g' : 'cm-pill-a'}`} data-testid={`cm-att-${n}-state`}>{full ? 'Completed' : 'Needs improvement'}</span>
+                </div>
+                <div className="cm-att-date">{when(a.at)}</div>
+                <div className="cm-sc">
+                  <div className="cm-sc-l">Your score</div>
+                  <div className="cm-sc-row"><span data-testid={`cm-att-${n}-score`}><b>{c.right}</b>/{c.total}</span><span className="cm-sc-pass">Passing score ({total})</span></div>
+                  <div className="cm-sbar" aria-hidden="true"><i style={{ width: `${c.total ? (c.right / c.total) * 100 : 0}%`, ...(full ? { background: '#16a34a' } : {}) }} /></div>
+                </div>
+              </div>
+              <div className="cm-cwu">
+                <div><b className="cm-ok">{c.right}</b>Correct</div>
+                <div><b className="cm-no">{c.wrong}</b>Wrong</div>
+                <div><b>{c.unanswered}</b>Unanswered</div>
+              </div>
+              {!full && <button type="button" className="cm-rev" aria-expanded={open === n} onClick={() => setOpen(open === n ? null : n)} data-testid={`cm-att-${n}-review`}>{open === n ? 'Hide mistakes' : 'Review mistakes'}<IcChevronRight size={13} /></button>}
+              {open === n && (
+                <ol className="cm-mistakes" data-testid={`cm-att-${n}-mistakes`}>
+                  {wrong.map(({ it, k }) => <li key={it.q}><span>{k + 1}. {it.q}</span><span className="small"><strong>{it.options[it.answer]}</strong>. {it.explain}</span></li>)}
+                </ol>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </aside>
+  );
+}
+
+/** The practice itself: instructions, Start practice, the questions, Submit answers, explanations, Try again. */
+export function McqPractice({ questions, attempts, onSubmit, done }) {
+  const [stage, setStage] = useState('intro'); // intro | answering | marked
+  const [answers, setAnswers] = useState([]);
+  const [marked, setMarked] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const total = questions.length;
+  const start = () => { setAnswers([]); setMarked(null); setStage('answering'); };
+  const submit = async () => {
+    const full = Array.from({ length: total }, (_, k) => (Number.isInteger(answers[k]) ? answers[k] : -1));
+    setBusy(true);
+    const m = markAnswers(questions, full);
+    setMarked({ ...m, answers: full });
+    setStage('marked');
+    await onSubmit(full, m);
+    setBusy(false);
+  };
+  const allRight = marked && marked.right === marked.total;
+  return (
+    <div className="cm-mcq" data-testid="cm-mcq">
+      <div className="cm-mcq-main">
+        <section className="cm-card cm-instr" data-testid="cm-mcq-intro">
+          <h2 className="cm-h2">Instructions</h2>
+          <ol>
+            <li><b>Number of questions:</b> <span data-testid="cm-mcq-count">{total}</span></li>
+            <li><b>Type:</b> multiple choice</li>
+            <li><b>Marking:</b> each correct answer gets +1. No negative marks.</li>
+            <li>You must answer <b>all {total} correctly</b> to complete this practice.</li>
+          </ol>
+          {done && stage === 'intro' && <p className="cm-ok cm-center" data-testid="cm-mcq-done">Completed. You can practise again any time.</p>}
+          {stage === 'intro' && <div className="cm-center"><button type="button" className="cm-btn cm-btn-p" onClick={start} data-testid="cm-mcq-start">Start practice<IcArrowRight size={15} /></button></div>}
+        </section>
+        {stage !== 'intro' && (
+          <section className="cm-card">
+            <ol className="cm-questions">
+              {questions.map((it, k) => {
+                const picked = (marked?.answers || answers)[k];
+                const right = marked ? marked.results[k] : null;
+                return (
+                  <li key={it.q} className="cm-q" data-right={right === null ? undefined : String(right)} data-testid={`cm-q-${k + 1}`}>
+                    <b className="cm-qtext">{k + 1}. {it.q}</b>
+                    <div className="cm-options" role="radiogroup" aria-label={`Question ${k + 1}`}>
+                      {it.options.map((o, j) => (
+                        <label key={o} className={`cm-op${marked ? (j === it.answer ? ' cm-op-ok' : picked === j ? ' cm-op-no' : '') : ''}`} data-picked={picked === j || undefined} data-answer={marked && j === it.answer ? 'true' : undefined}>
+                          <input type="radio" name={`cm-q-${k}`} checked={picked === j} disabled={!!marked} onChange={() => setAnswers((a) => { const n = [...a]; n[k] = j; return n; })} data-testid={`cm-q-${k + 1}-${j}`} />
+                          {o}
+                        </label>
+                      ))}
+                    </div>
+                    {marked && <div className="cm-mut cm-explain" data-testid={`cm-q-${k + 1}-explain`}>{right ? '' : picked >= 0 ? `The answer is ${it.options[it.answer]}. ` : `Not answered. The answer is ${it.options[it.answer]}. `}{it.explain}</div>}
+                  </li>
+                );
+              })}
+            </ol>
+            <div className="cm-mcq-actions" aria-live="polite">
+              {stage === 'marked' && <span className={allRight ? 'cm-ok' : 'cm-no'} data-testid="cm-mcq-result">{marked.right} of {marked.total} correct. {allRight ? 'This practice is complete.' : 'Answer all correctly to complete it.'}</span>}
+              {stage === 'answering'
+                ? <button type="button" className="cm-btn cm-btn-p" onClick={submit} disabled={busy} data-testid="cm-mcq-submit">Submit answers</button>
+                : <button type="button" className="cm-btn" onClick={start} data-testid="cm-mcq-again">Try again</button>}
+            </div>
+          </section>
+        )}
+      </div>
+      <Attempts list={[...attempts].reverse()} questions={questions} />
+    </div>
+  );
+}
+
+export default function McqScreen({ item, lr, done }) {
+  const local = useLocalCourse();
+  const [visit, setVisit] = useState({}); // this visit's answers by attempt number (for Unanswered)
+  if (item.kind === 'start') {
+    const questions = Array.isArray(item.questions) && item.questions.length ? item.questions : QUICK_CHECK;
+    const list = local.quiz[item.startId] || [];
+    return (
+      <McqPractice questions={questions} attempts={list} done={done}
+        onSubmit={async (answers, m) => { addQuizAttempt(item.startId, { ...m, answers }); if (m.right === m.total) markStart(item.startId); }} />
+    );
+  }
+  if (lr?.data === undefined) return <div className="cm-wait" aria-busy="true" />;
+  const quiz = lr.data?.extras?.quiz;
+  if (!lr.data?.lesson || !Array.isArray(quiz) || !quiz.length) return <div className="cm-card cm-reading" role="status" data-testid="cm-soon">The MCQ practice for this lesson is coming soon.</div>;
+  const saved = lr.state?.quiz?.attempts || [];
+  const attempts = saved.map((a, i) => (visit[i + 1] ? { ...a, answers: visit[i + 1] } : a));
+  return (
+    <McqPractice questions={quiz} attempts={attempts} done={done}
+      onSubmit={async (answers, m) => {
+        const r = await lr.record('quiz', { answers }, m);
+        const n = r?.quiz?.attempts?.length || saved.length + 1;
+        setVisit((v) => ({ ...v, [n]: answers }));
+      }} />
+  );
+}
