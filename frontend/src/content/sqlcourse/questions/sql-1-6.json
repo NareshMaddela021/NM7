@@ -1,0 +1,200 @@
+{
+  "lesson": "sql-1-6",
+  "questions": [
+    {
+      "id": "sql-1-6-q1",
+      "display": "1.7.1",
+      "kind": "practice",
+      "title": "Friendly column names",
+      "level": "Easy",
+      "db": "college",
+      "tables": [
+        "students"
+      ],
+      "prompt": "Return each student name and cgpa, but name the columns student and grade_points.",
+      "examples": [
+        {
+          "input": "students: student_id 3, name Deepak Sharma, dept IT, year 2, city Vijayawada, gender F, cgpa 9.31, email deepak.sharma@college.example, joined_on 2023-08-03",
+          "output": "Deepak Sharma | 9.31",
+          "why": "The value is the same; only the column heading changes to student and grade_points."
+        },
+        {
+          "input": "students: student_id 1, name Siddharth Kumar, dept CSE, year 1, city Vijayawada, gender F, cgpa 8.02, email siddharth.kumar@college.example, joined_on 2024-08-23",
+          "output": "Siddharth Kumar | 8.02",
+          "why": "Every student is still a row."
+        },
+        {
+          "input": "students: student_id 8, name Bhavana Das, dept IT, year 2, city Pune, gender M, cgpa 5.68, email bhavana.das@college.example, joined_on 2023-08-12",
+          "output": "Bhavana Das | 5.68",
+          "why": "AS renames the column in the result, not in the table."
+        }
+      ],
+      "hints": [
+        "AS gives a column a new name in the result.",
+        "name AS student, cgpa AS grade_points."
+      ],
+      "tutorial": {
+        "steps": [
+          "Select name and cgpa.",
+          "Write AS student after name.",
+          "Write AS grade_points after cgpa."
+        ],
+        "why": "An alias changes the heading of a result column. The table keeps its own column names.",
+        "answer": "SELECT name AS student, cgpa AS grade_points\nFROM students;"
+      },
+      "solution": "SELECT name AS student, cgpa AS grade_points\nFROM students;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM students;",
+      "mistake": {
+        "sql": "SELECT name, cgpa\nFROM students;",
+        "why": "The headings stay name and cgpa, so the columns check fails."
+      }
+    },
+    {
+      "id": "sql-1-6-q2",
+      "display": "1.7.2",
+      "kind": "practice",
+      "title": "Teaching hours per course",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "courses"
+      ],
+      "prompt": "Each credit means 15 teaching hours. Return each course title as course and its total hours (credits times 15) as hours.",
+      "examples": [
+        {
+          "input": "courses: course_id 1, title Programming in C, dept CSE, credits 4, semester 1",
+          "output": "Programming in C | 60",
+          "why": "Programming in C has 4 credits, and 4 times 15 is 60 hours."
+        },
+        {
+          "input": "courses: course_id 8, title Machine Drawing, dept MECH, credits 2, semester 2",
+          "output": "Machine Drawing | 30",
+          "why": "Machine Drawing has 2 credits: 30 hours."
+        },
+        {
+          "input": "courses: course_id 3, title Database Systems, dept CSE, credits 3, semester 5",
+          "output": "Database Systems | 45",
+          "why": "Database Systems has 3 credits: 45 hours."
+        }
+      ],
+      "hints": [
+        "You can do arithmetic in SELECT.",
+        "credits * 15 AS hours."
+      ],
+      "tutorial": {
+        "steps": [
+          "Select title AS course.",
+          "Work out credits * 15.",
+          "Name it with AS hours."
+        ],
+        "why": "A worked-out column has no name of its own, so an alias gives it a clear one.",
+        "answer": "SELECT title AS course, credits * 15 AS hours\nFROM courses;"
+      },
+      "solution": "SELECT title AS course, credits * 15 AS hours\nFROM courses;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM courses;",
+      "mistake": {
+        "sql": "SELECT title AS course, credits AS hours\nFROM courses;",
+        "why": "This shows credits, not credits times 15."
+      }
+    },
+    {
+      "id": "sql-1-6-q3",
+      "display": "1.7.3",
+      "kind": "practice",
+      "title": "CGPA as a percentage",
+      "level": "Hard",
+      "db": "college",
+      "tables": [
+        "students"
+      ],
+      "prompt": "A common rule turns cgpa into a percentage by multiplying by 9.5. Return the 5 students with the highest cgpa: their name as student and their percentage rounded to 1 decimal place as percentage, highest first.",
+      "examples": [
+        {
+          "input": "students: student_id 22, name Hemanth Varma, dept IT, year 2, city Vijayawada, gender F, cgpa 9.75, email hemanth.varma@college.example, joined_on 2023-08-19",
+          "output": "Hemanth Varma | 92.6",
+          "why": "Hemanth has 9.75, and 9.75 times 9.5 is 92.625, which rounds to 92.6."
+        },
+        {
+          "input": "students: student_id 42, name Lokesh Singh, dept CSE, year 2, city Guntur, gender M, cgpa 9.68, email lokesh.singh@college.example, joined_on 2023-08-06",
+          "output": "Lokesh Singh | 92.0",
+          "why": "Lokesh has 9.68: 91.96 rounds to 92.0."
+        },
+        {
+          "input": "students: student_id 34, name Rahul Pillai, dept ECE, year 2, city Guntur, gender M, cgpa 9.46, email rahul.pillai@college.example, joined_on 2023-08-17",
+          "output": "Rahul Pillai | 89.9",
+          "why": "Rahul is fifth: 9.46 times 9.5 is 89.87, which rounds to 89.9."
+        }
+      ],
+      "hints": [
+        "ROUND(value, 1) keeps one decimal place.",
+        "Sort by cgpa, highest first, and keep 5 rows."
+      ],
+      "tutorial": {
+        "steps": [
+          "Work out cgpa * 9.5 and round it: ROUND(cgpa * 9.5, 1).",
+          "Name it AS percentage, and name AS student.",
+          "ORDER BY cgpa DESC, LIMIT 5."
+        ],
+        "why": "The alias names the worked-out column; sorting by cgpa gives the same order as sorting by the percentage.",
+        "answer": "SELECT name AS student, ROUND(cgpa * 9.5, 1) AS percentage\nFROM students\nORDER BY cgpa DESC\nLIMIT 5;"
+      },
+      "solution": "SELECT name AS student, ROUND(cgpa * 9.5, 1) AS percentage\nFROM students\nORDER BY cgpa DESC\nLIMIT 5;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM students;",
+      "mistake": {
+        "sql": "SELECT name AS student, cgpa * 9.5 AS percentage\nFROM students\nORDER BY cgpa DESC\nLIMIT 5;",
+        "why": "Without ROUND the values have extra decimals, like 92.625."
+      }
+    },
+    {
+      "id": "sql-1-6-q4",
+      "display": "1.7.4",
+      "kind": "assignment",
+      "title": "A department directory",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "departments"
+      ],
+      "prompt": "Assignment: return every department with these column names: department (its full name), block (its building) and hod (its head).",
+      "examples": [
+        {
+          "input": "departments: dept CSE, name Computer Science, building Block A, head Dr. Padma Rao, started_year 1998",
+          "output": "Computer Science | Block A | Dr. Padma Rao",
+          "why": "Computer Science is in Block A and its hod is Dr. Padma Rao."
+        },
+        {
+          "input": "departments: dept EEE, name Electrical, building Block B, head Dr. Ramesh Varma, started_year 2005",
+          "output": "Electrical | Block B | Dr. Ramesh Varma",
+          "why": "Electrical is in Block B."
+        },
+        {
+          "input": "departments: dept AIML, name AI and Machine Learning, building Block D, head Dr. Farhan Ali, started_year 2021",
+          "output": "AI and Machine Learning | Block D | Dr. Farhan Ali",
+          "why": "Every department is a row, with the new headings."
+        }
+      ],
+      "hints": [
+        "Three columns, each with AS.",
+        "name AS department, building AS block, head AS hod."
+      ],
+      "tutorial": {
+        "steps": [
+          "Pick name, building and head.",
+          "Give each one its new name with AS."
+        ],
+        "why": "Aliases let the result use the words the reader expects, without changing the table.",
+        "answer": "SELECT name AS department, building AS block, head AS hod\nFROM departments;"
+      },
+      "solution": "SELECT name AS department, building AS block, head AS hod\nFROM departments;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM departments;",
+      "mistake": {
+        "sql": "SELECT name AS department, building, head\nFROM departments;",
+        "why": "building and head keep their old headings."
+      }
+    }
+  ]
+}

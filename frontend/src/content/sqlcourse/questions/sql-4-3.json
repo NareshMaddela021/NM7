@@ -1,0 +1,200 @@
+{
+  "lesson": "sql-4-3",
+  "questions": [
+    {
+      "id": "sql-4-3-q1",
+      "display": "4.3.1",
+      "kind": "practice",
+      "title": "Categories with more than 2 products",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "products"
+      ],
+      "prompt": "Return each category that has more than 2 products, with its count as products.",
+      "examples": [
+        {
+          "input": "products: product_id 11, name Steel Water Bottle, category Home; products: product_id 12, name Non-stick Pan, category Home; products: product_id 13, name Pressure Cooker 5L, category Home; products: product_id 14, name Bedsheet Set, category Home; products: product_id 15, name Desk Lamp, category Home",
+          "output": "Home | 5",
+          "why": "Home has 5 products: more than 2."
+        },
+        {
+          "input": "products: product_id 16, name Notebook Pack, category Books; products: product_id 17, name SQL for Beginners, category Books; products: product_id 18, name Telugu Novel, category Books",
+          "output": "Books | 3",
+          "why": "Books has 3."
+        },
+        {
+          "input": "products: product_id 9, name Running Shoes, category Footwear; products: product_id 10, name Sandals, category Footwear",
+          "output": "(no row)",
+          "why": "Footwear has only 2, so HAVING drops it."
+        }
+      ],
+      "hints": [
+        "HAVING filters buckets after GROUP BY.",
+        "HAVING COUNT(*) > 2."
+      ],
+      "tutorial": {
+        "steps": [
+          "GROUP BY category.",
+          "HAVING COUNT(*) > 2."
+        ],
+        "why": "WHERE cannot see counts, because it runs before the buckets exist. HAVING runs after.",
+        "answer": "SELECT category, COUNT(*) AS products\nFROM products\nGROUP BY category\nHAVING COUNT(*) > 2;"
+      },
+      "solution": "SELECT category, COUNT(*) AS products\nFROM products\nGROUP BY category\nHAVING COUNT(*) > 2;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM products;",
+      "mistake": {
+        "sql": "SELECT category, COUNT(*) AS products\nFROM products\nGROUP BY category\nHAVING COUNT(*) >= 2;",
+        "why": ">= 2 also keeps the categories with exactly 2."
+      }
+    },
+    {
+      "id": "sql-4-3-q2",
+      "display": "4.3.2",
+      "kind": "practice",
+      "title": "Customers with 5 or more orders",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Return the customer_id and number of orders as orders for every customer with at least 5 orders.",
+      "examples": [
+        {
+          "input": "orders: order_id 29, customer_id 9, status Delivered; orders: order_id 64, customer_id 9, status Shipped; orders: order_id 65, customer_id 9, status Delivered; orders: order_id 68, customer_id 9, status Delivered; orders: order_id 76, customer_id 9, status Delivered; orders: order_id 79, customer_id 9, status Delivered; orders: order_id 88, customer_id 9, status Delivered",
+          "output": "9 | 7",
+          "why": "Customer 9 has 7 orders."
+        },
+        {
+          "input": "orders: order_id 57, customer_id 8, status Cancelled; orders: order_id 75, customer_id 8, status Returned; orders: order_id 80, customer_id 8, status Delivered; orders: order_id 92, customer_id 8, status Delivered; orders: order_id 93, customer_id 8, status Delivered",
+          "output": "8 | 5",
+          "why": "Customer 8 has exactly 5, and at least 5 includes 5."
+        },
+        {
+          "input": "orders: order_id 8, customer_id 4, status Pending; orders: order_id 41, customer_id 4, status Delivered; orders: order_id 52, customer_id 4, status Shipped; orders: order_id 78, customer_id 4, status Delivered",
+          "output": "(no row)",
+          "why": "Customer 4 has 4 orders."
+        }
+      ],
+      "hints": [
+        "GROUP BY customer_id.",
+        "HAVING COUNT(*) >= 5."
+      ],
+      "tutorial": {
+        "steps": [
+          "GROUP BY customer_id, COUNT(*) AS orders.",
+          "HAVING COUNT(*) >= 5."
+        ],
+        "why": "HAVING keeps only the buckets whose count passes the test.",
+        "answer": "SELECT customer_id, COUNT(*) AS orders\nFROM orders\nGROUP BY customer_id\nHAVING COUNT(*) >= 5;"
+      },
+      "solution": "SELECT customer_id, COUNT(*) AS orders\nFROM orders\nGROUP BY customer_id\nHAVING COUNT(*) >= 5;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT customer_id, COUNT(*) AS orders\nFROM orders\nGROUP BY customer_id;",
+        "why": "Without HAVING every customer is listed."
+      }
+    },
+    {
+      "id": "sql-4-3-q3",
+      "display": "4.3.3",
+      "kind": "practice",
+      "title": "Best-selling products",
+      "level": "Hard",
+      "db": "shop",
+      "tables": [
+        "order_items",
+        "products"
+      ],
+      "prompt": "Return the product name and total quantity sold as sold for every product that sold at least 15 units, most sold first; on a tie, by name.",
+      "examples": [
+        {
+          "input": "products: product_id 11, name Steel Water Bottle, category Home, brand Kitchenly, price 449",
+          "output": "Steel Water Bottle | 21",
+          "why": "The Steel Water Bottle sold 21 units, the most."
+        },
+        {
+          "input": "products: product_id 7, name Cotton Kurta, category Clothing, brand Weavers, price 899",
+          "output": "Cotton Kurta | 15",
+          "why": "The Cotton Kurta sold exactly 15, so it stays."
+        },
+        {
+          "input": "products: product_id 25, name Gaming Mouse, category Electronics, brand Pulse, price 1799",
+          "output": "(no row)",
+          "why": "The Gaming Mouse sold 13, under 15."
+        }
+      ],
+      "hints": [
+        "Join to products for the name.",
+        "HAVING SUM(oi.quantity) >= 15."
+      ],
+      "tutorial": {
+        "steps": [
+          "JOIN products, GROUP BY p.name.",
+          "SUM(oi.quantity) AS sold.",
+          "HAVING SUM(oi.quantity) >= 15, then ORDER BY sold DESC, p.name."
+        ],
+        "why": "HAVING can test any aggregate, not only COUNT.",
+        "answer": "SELECT p.name, SUM(oi.quantity) AS sold\nFROM order_items oi\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY p.name\nHAVING SUM(oi.quantity) >= 15\nORDER BY sold DESC, p.name;"
+      },
+      "solution": "SELECT p.name, SUM(oi.quantity) AS sold\nFROM order_items oi\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY p.name\nHAVING SUM(oi.quantity) >= 15\nORDER BY sold DESC, p.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM order_items;",
+      "mistake": {
+        "sql": "SELECT p.name, COUNT(*) AS sold\nFROM order_items oi\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY p.name\nHAVING COUNT(*) >= 15\nORDER BY sold DESC, p.name;",
+        "why": "COUNT(*) counts order lines, not units."
+      }
+    },
+    {
+      "id": "sql-4-3-q4",
+      "display": "4.3.4",
+      "kind": "assignment",
+      "title": "Payment methods with high shipping",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Assignment: return each payment_method whose average shipping_fee is more than 25, with that average rounded to 2 decimal places as avg_fee.",
+      "examples": [
+        {
+          "input": "orders: order_id 2, customer_id 17, order_date 2025-03-31, status Delivered, payment_method UPI, shipping_fee 0",
+          "output": "UPI | 29.41",
+          "why": "UPI orders average 29.41."
+        },
+        {
+          "input": "orders: order_id 1, customer_id 6, order_date 2025-08-23, status Delivered, payment_method Net Banking, shipping_fee 60",
+          "output": "Net Banking | 26.4",
+          "why": "Net Banking averages 26.4."
+        },
+        {
+          "input": "orders: order_id 5, customer_id 3, order_date 2025-08-01, status Delivered, payment_method Cash on Delivery, shipping_fee 40",
+          "output": "(no row)",
+          "why": "Cash on Delivery averages 20, not more than 25."
+        }
+      ],
+      "hints": [
+        "GROUP BY payment_method.",
+        "HAVING AVG(shipping_fee) > 25."
+      ],
+      "tutorial": {
+        "steps": [
+          "Group by payment_method.",
+          "Show the rounded average.",
+          "Keep groups with HAVING AVG(shipping_fee) > 25."
+        ],
+        "why": "The test is on a per-group average, so it must be in HAVING.",
+        "answer": "SELECT payment_method, ROUND(AVG(shipping_fee), 2) AS avg_fee\nFROM orders\nGROUP BY payment_method\nHAVING AVG(shipping_fee) > 25;"
+      },
+      "solution": "SELECT payment_method, ROUND(AVG(shipping_fee), 2) AS avg_fee\nFROM orders\nGROUP BY payment_method\nHAVING AVG(shipping_fee) > 25;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT payment_method, ROUND(AVG(shipping_fee), 2) AS avg_fee\nFROM orders\nWHERE shipping_fee > 25\nGROUP BY payment_method;",
+        "why": "WHERE drops cheap orders before averaging; that is a different question."
+      }
+    }
+  ]
+}

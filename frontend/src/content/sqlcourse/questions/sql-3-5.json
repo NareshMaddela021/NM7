@@ -1,0 +1,205 @@
+{
+  "lesson": "sql-3-5",
+  "questions": [
+    {
+      "id": "sql-3-5-q1",
+      "display": "3.5.1",
+      "kind": "practice",
+      "title": "Every department from the right",
+      "level": "Easy",
+      "db": "company",
+      "tables": [
+        "employees",
+        "departments"
+      ],
+      "prompt": "Write it with RIGHT JOIN: FROM employees e RIGHT JOIN departments d. Return every department name as department and each employee name in it as employee; departments with nobody appear with an empty employee.",
+      "examples": [
+        {
+          "input": "departments: dept_id 1, name Leadership, location Hyderabad; employees: emp_id 1, name Rahul Patel, dept_id 1",
+          "output": "Leadership | Rahul Patel",
+          "why": "Rahul is in Leadership."
+        },
+        {
+          "input": "departments: dept_id 7, name Research, location Chennai",
+          "output": "Research | NULL",
+          "why": "Research has no employees but is kept, because RIGHT JOIN keeps every row of the right table."
+        },
+        {
+          "input": "departments: dept_id 4, name Finance, location Hyderabad; employees: emp_id 11, name Tanvi Naidu, dept_id 4",
+          "output": "Finance | Tanvi Naidu",
+          "why": "Tanvi is in Finance."
+        }
+      ],
+      "hints": [
+        "RIGHT JOIN keeps every row of the table after it.",
+        "departments is on the right."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM employees e RIGHT JOIN departments d.",
+          "ON d.dept_id = e.dept_id.",
+          "Select both names."
+        ],
+        "why": "A RIGHT JOIN is a LEFT JOIN with the tables swapped: the right table keeps all its rows.",
+        "answer": "SELECT d.name AS department, e.name AS employee\nFROM employees e\nRIGHT JOIN departments d ON d.dept_id = e.dept_id;"
+      },
+      "solution": "SELECT d.name AS department, e.name AS employee\nFROM employees e\nRIGHT JOIN departments d ON d.dept_id = e.dept_id;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "SELECT d.name AS department, e.name AS employee\nFROM employees e\nJOIN departments d ON d.dept_id = e.dept_id;",
+        "why": "An inner join loses Research."
+      }
+    },
+    {
+      "id": "sql-3-5-q2",
+      "display": "3.5.2",
+      "kind": "practice",
+      "title": "Departments and their students, right side",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "students",
+        "departments"
+      ],
+      "prompt": "Using RIGHT JOIN with departments on the right, return every department code as dept and its students' names as student, sorted by dept, then student.",
+      "examples": [
+        {
+          "input": "departments: dept AIML, name AI and Machine Learning",
+          "output": "AIML | NULL",
+          "why": "AIML has no students, and an empty student sorts first. AIML is also first from A to Z."
+        },
+        {
+          "input": "departments: dept CIVIL, name Civil; students: student_id 6, name Naveen Gupta, dept CIVIL",
+          "output": "CIVIL | Naveen Gupta",
+          "why": "Naveen is in CIVIL."
+        },
+        {
+          "input": "departments: dept MECH, name Mechanical; students: student_id 29, name Arjun Joshi, dept MECH",
+          "output": "MECH | Arjun Joshi",
+          "why": "Arjun is in MECH."
+        }
+      ],
+      "hints": [
+        "students s RIGHT JOIN departments d.",
+        "Sort by d.dept, not s.dept: s.dept is empty for AIML."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM students s RIGHT JOIN departments d ON d.dept = s.dept.",
+          "Select d.dept and s.name AS student.",
+          "ORDER BY d.dept, s.name."
+        ],
+        "why": "Take the department code from the side that is always there (d), or AIML shows an empty code.",
+        "answer": "SELECT d.dept, s.name AS student\nFROM students s\nRIGHT JOIN departments d ON d.dept = s.dept\nORDER BY d.dept, s.name;"
+      },
+      "solution": "SELECT d.dept, s.name AS student\nFROM students s\nRIGHT JOIN departments d ON d.dept = s.dept\nORDER BY d.dept, s.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM students;",
+      "mistake": {
+        "sql": "SELECT s.dept, s.name AS student\nFROM students s\nRIGHT JOIN departments d ON d.dept = s.dept\nORDER BY d.dept, s.name;",
+        "why": "s.dept is NULL for AIML, so its code is missing."
+      }
+    },
+    {
+      "id": "sql-3-5-q3",
+      "display": "3.5.3",
+      "kind": "practice",
+      "title": "Living in the office city",
+      "level": "Hard",
+      "db": "company",
+      "tables": [
+        "employees",
+        "departments"
+      ],
+      "prompt": "Match each employee with their department only when the employee's city is the department's location. Use FULL JOIN so that employees with no such match and departments with no such employee both appear. Return e.name as employee and d.name as department.",
+      "examples": [
+        {
+          "input": "employees: emp_id 1, name Rahul Patel, dept_id 1, city Hyderabad; departments: dept_id 1, name Leadership, location Hyderabad",
+          "output": "Rahul Patel | Leadership",
+          "why": "Rahul lives in Hyderabad and Leadership is in Hyderabad: a match."
+        },
+        {
+          "input": "employees: emp_id 2, name Pavani Kumar, dept_id 2, city Pune; departments: dept_id 2, name Engineering, location Hyderabad",
+          "output": "Pavani Kumar | NULL",
+          "why": "Pavani lives in Pune but Engineering is in Hyderabad: she appears with an empty department."
+        },
+        {
+          "input": "departments: dept_id 7, name Research, location Chennai",
+          "output": "NULL | Research",
+          "why": "Research has nobody, so it appears with an empty employee."
+        }
+      ],
+      "hints": [
+        "FULL JOIN keeps unmatched rows from both sides.",
+        "Both tests go in ON."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM employees e FULL JOIN departments d.",
+          "ON d.dept_id = e.dept_id AND d.location = e.city.",
+          "Select the two names."
+        ],
+        "why": "FULL JOIN = the matches, plus left rows with no match, plus right rows with no match.",
+        "answer": "SELECT e.name AS employee, d.name AS department\nFROM employees e\nFULL JOIN departments d\n  ON d.dept_id = e.dept_id AND d.location = e.city;"
+      },
+      "solution": "SELECT e.name AS employee, d.name AS department\nFROM employees e\nFULL JOIN departments d\n  ON d.dept_id = e.dept_id AND d.location = e.city;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "SELECT e.name AS employee, d.name AS department\nFROM employees e\nLEFT JOIN departments d\n  ON d.dept_id = e.dept_id AND d.location = e.city;",
+        "why": "LEFT JOIN loses the departments with no matching employee."
+      }
+    },
+    {
+      "id": "sql-3-5-q4",
+      "display": "3.5.4",
+      "kind": "assignment",
+      "title": "Projects of every department",
+      "level": "Medium",
+      "db": "company",
+      "tables": [
+        "projects",
+        "departments"
+      ],
+      "prompt": "Assignment: with RIGHT JOIN and departments on the right, return every department name as department and its project names as project, sorted by department, then project.",
+      "examples": [
+        {
+          "input": "departments: dept_id 2, name Engineering, location Hyderabad; projects: project_id 8, name AI Pilot, dept_id 2",
+          "output": "Engineering | AI Pilot",
+          "why": "AI Pilot belongs to Engineering."
+        },
+        {
+          "input": "departments: dept_id 1, name Leadership, location Hyderabad",
+          "output": "Leadership | NULL",
+          "why": "Leadership has no project: empty project."
+        },
+        {
+          "input": "departments: dept_id 7, name Research, location Chennai",
+          "output": "Research | NULL",
+          "why": "Research has no project either."
+        }
+      ],
+      "hints": [
+        "projects p RIGHT JOIN departments d.",
+        "ORDER BY d.name, p.name."
+      ],
+      "tutorial": {
+        "steps": [
+          "RIGHT JOIN departments d ON d.dept_id = p.dept_id.",
+          "Select d.name and p.name with aliases.",
+          "Sort."
+        ],
+        "why": "Every department stays because it is the right table.",
+        "answer": "SELECT d.name AS department, p.name AS project\nFROM projects p\nRIGHT JOIN departments d ON d.dept_id = p.dept_id\nORDER BY d.name, p.name;"
+      },
+      "solution": "SELECT d.name AS department, p.name AS project\nFROM projects p\nRIGHT JOIN departments d ON d.dept_id = p.dept_id\nORDER BY d.name, p.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM projects;",
+      "mistake": {
+        "sql": "SELECT d.name AS department, p.name AS project\nFROM projects p\nLEFT JOIN departments d ON d.dept_id = p.dept_id\nORDER BY d.name, p.name;",
+        "why": "LEFT JOIN keeps every project instead, and loses Leadership and Research."
+      }
+    }
+  ]
+}

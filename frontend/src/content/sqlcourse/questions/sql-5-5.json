@@ -1,0 +1,205 @@
+{
+  "lesson": "sql-5-5",
+  "questions": [
+    {
+      "id": "sql-5-5-q1",
+      "display": "5.6.1",
+      "kind": "practice",
+      "title": "Home loans or fixed deposits",
+      "level": "Easy",
+      "db": "bank",
+      "tables": [
+        "customers",
+        "loans",
+        "accounts"
+      ],
+      "prompt": "Return one list of names: customers with a 'Home' loan together with customers who have a 'Fixed Deposit' account. Each name once, from A to Z.",
+      "examples": [
+        {
+          "input": "customers: customer_id 11, name Pranav Das, city Guntur; loans: loan_id 3, customer_id 11, type Home, amount 1570000; loans: loan_id 4, customer_id 11, type Personal, amount 130000",
+          "output": "Pranav Das",
+          "why": "Pranav has a home loan."
+        },
+        {
+          "input": "customers: customer_id 7, name Yash Chowdary, city Warangal; accounts: account_id 11, customer_id 7, type Savings, balance 6358.3; accounts: account_id 12, customer_id 7, type Fixed Deposit, balance 500000",
+          "output": "Yash Chowdary",
+          "why": "Yash has a fixed deposit."
+        },
+        {
+          "input": "customers: customer_id 4, name Manoj Kulkarni, city Guntur; loans: loan_id 17, customer_id 4, type Car, amount 470000",
+          "output": "(no row)",
+          "why": "Manoj has a car loan and a savings account: in neither list."
+        }
+      ],
+      "hints": [
+        "Two SELECTs with the same columns, joined by UNION.",
+        "UNION removes repeated rows."
+      ],
+      "tutorial": {
+        "steps": [
+          "First SELECT: names with a home loan.",
+          "Second SELECT: names with a fixed deposit.",
+          "UNION them and ORDER BY name at the end."
+        ],
+        "why": "UNION stacks the two results and removes duplicates; ORDER BY at the end sorts the whole list.",
+        "answer": "SELECT c.name FROM customers c JOIN loans l ON l.customer_id = c.customer_id WHERE l.type = 'Home'\nUNION\nSELECT c.name FROM customers c JOIN accounts a ON a.customer_id = c.customer_id WHERE a.type = 'Fixed Deposit'\nORDER BY name;"
+      },
+      "solution": "SELECT c.name FROM customers c JOIN loans l ON l.customer_id = c.customer_id WHERE l.type = 'Home'\nUNION\nSELECT c.name FROM customers c JOIN accounts a ON a.customer_id = c.customer_id WHERE a.type = 'Fixed Deposit'\nORDER BY name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "SELECT c.name FROM customers c JOIN loans l ON l.customer_id = c.customer_id WHERE l.type = 'Home'\nORDER BY name;",
+        "why": "Only half the list: the fixed deposit holders are missing."
+      }
+    },
+    {
+      "id": "sql-5-5-q2",
+      "display": "5.6.2",
+      "kind": "practice",
+      "title": "Everything customer 11 holds",
+      "level": "Medium",
+      "db": "bank",
+      "tables": [
+        "accounts",
+        "loans"
+      ],
+      "prompt": "List everything customer 11 holds in one result with columns kind and amount: each account as kind 'Account' with its balance, and each loan as kind 'Loan' with its amount. Sort by kind, then amount.",
+      "examples": [
+        {
+          "input": "accounts: account_id 17, customer_id 11, type Savings, branch Banjara Hills, balance 104210.06",
+          "output": "Account | 104210.06",
+          "why": "Account 17 becomes an Account row."
+        },
+        {
+          "input": "loans: loan_id 3, customer_id 11, type Home, amount 1570000",
+          "output": "Loan | 1570000",
+          "why": "The home loan becomes a Loan row."
+        },
+        {
+          "input": "loans: loan_id 4, customer_id 11, type Personal, amount 130000",
+          "output": "Loan | 130000",
+          "why": "The personal loan too; Loan rows come after Account rows."
+        }
+      ],
+      "hints": [
+        "A fixed text in SELECT labels each part.",
+        "UNION ALL keeps every row."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT 'Account' AS kind, balance AS amount FROM accounts WHERE customer_id = 11.",
+          "UNION ALL SELECT 'Loan', amount FROM loans WHERE customer_id = 11.",
+          "ORDER BY kind, amount."
+        ],
+        "why": "The column names come from the first SELECT; the second only has to line up by position.",
+        "answer": "SELECT 'Account' AS kind, balance AS amount FROM accounts WHERE customer_id = 11\nUNION ALL\nSELECT 'Loan' AS kind, amount FROM loans WHERE customer_id = 11\nORDER BY kind, amount;"
+      },
+      "solution": "SELECT 'Account' AS kind, balance AS amount FROM accounts WHERE customer_id = 11\nUNION ALL\nSELECT 'Loan' AS kind, amount FROM loans WHERE customer_id = 11\nORDER BY kind, amount;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM accounts;",
+      "mistake": {
+        "sql": "SELECT 'Account' AS kind, balance AS amount FROM accounts WHERE customer_id = 11\nUNION ALL\nSELECT 'Loan' AS kind, amount FROM loans\nORDER BY kind, amount;",
+        "why": "The loan part has no customer test, so every loan in the bank is listed."
+      }
+    },
+    {
+      "id": "sql-5-5-q3",
+      "display": "5.6.3",
+      "kind": "practice",
+      "title": "Credits and debits per channel",
+      "level": "Hard",
+      "db": "bank",
+      "tables": [
+        "transactions"
+      ],
+      "prompt": "Return one table with type, channel and txns: the number of Credit transactions per channel, stacked on top of the number of Debit transactions per channel. Write one grouped SELECT for credits and one for debits. Sort by type, then channel.",
+      "examples": [
+        {
+          "input": "transactions: txn_id 3, account_id 13, txn_date 2025-01-06, type Credit, amount 2500, channel ATM",
+          "output": "Credit | ATM | 22",
+          "why": "Cash deposits at the ATM: 22 credits."
+        },
+        {
+          "input": "transactions: txn_id 1, account_id 4, txn_date 2025-01-03, type Debit, amount 450, channel Card",
+          "output": "Debit | Card | 23",
+          "why": "Card debits: 23."
+        },
+        {
+          "input": "transactions: txn_id 25, account_id 9, txn_date 2025-02-12, type Debit, amount 12000, channel UPI",
+          "output": "Debit | UPI | 27",
+          "why": "UPI debits: 27, the last row."
+        }
+      ],
+      "hints": [
+        "Each part has its own WHERE and GROUP BY.",
+        "One ORDER BY at the very end."
+      ],
+      "tutorial": {
+        "steps": [
+          "Part 1: credits per channel.",
+          "Part 2: debits per channel.",
+          "UNION ALL, then ORDER BY type, channel."
+        ],
+        "why": "UNION ALL can stack whole grouped results, as long as they have the same columns.",
+        "answer": "SELECT 'Credit' AS type, channel, COUNT(*) AS txns FROM transactions WHERE type = 'Credit' GROUP BY channel\nUNION ALL\nSELECT 'Debit' AS type, channel, COUNT(*) AS txns FROM transactions WHERE type = 'Debit' GROUP BY channel\nORDER BY type, channel;"
+      },
+      "solution": "SELECT 'Credit' AS type, channel, COUNT(*) AS txns FROM transactions WHERE type = 'Credit' GROUP BY channel\nUNION ALL\nSELECT 'Debit' AS type, channel, COUNT(*) AS txns FROM transactions WHERE type = 'Debit' GROUP BY channel\nORDER BY type, channel;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM transactions;",
+      "mistake": {
+        "sql": "SELECT 'Credit' AS type, channel, COUNT(*) AS txns FROM transactions GROUP BY channel\nUNION ALL\nSELECT 'Debit' AS type, channel, COUNT(*) AS txns FROM transactions GROUP BY channel\nORDER BY type, channel;",
+        "why": "Without the WHERE tests both parts count every transaction."
+      }
+    },
+    {
+      "id": "sql-5-5-q4",
+      "display": "5.6.4",
+      "kind": "assignment",
+      "title": "Long-time or wealthy customers",
+      "level": "Medium",
+      "db": "bank",
+      "tables": [
+        "customers",
+        "accounts"
+      ],
+      "prompt": "Assignment: return the names of customers who joined before 2018-01-01, together with customers who have an account with a balance over 200000, each name once, from A to Z.",
+      "examples": [
+        {
+          "input": "customers: customer_id 27, name Sravani Varma, joined_on 2015-02-15",
+          "output": "Sravani Varma",
+          "why": "Sravani joined in 2015."
+        },
+        {
+          "input": "customers: customer_id 24, name Kiran Chowdary, joined_on 2020-12-16; accounts: account_id 38, customer_id 24, type Savings, balance 207149.02",
+          "output": "Kiran Chowdary",
+          "why": "Kiran joined later but has 207149.02 in one account."
+        },
+        {
+          "input": "customers: customer_id 6, name Sneha Pillai, joined_on 2017-12-07; accounts: account_id 9, customer_id 6, type Savings, balance 72607.13; accounts: account_id 10, customer_id 6, type Savings, balance 229644.52",
+          "output": "Sneha Pillai",
+          "why": "Sneha is in both lists, but UNION shows her once."
+        }
+      ],
+      "hints": [
+        "Two SELECTs of name.",
+        "UNION removes repeats."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT name FROM customers WHERE joined_on < '2018-01-01'.",
+          "UNION the names with a balance over 200000.",
+          "ORDER BY name."
+        ],
+        "why": "UNION is OR across two different questions, with repeats removed.",
+        "answer": "SELECT name FROM customers WHERE joined_on < '2018-01-01'\nUNION\nSELECT c.name FROM customers c JOIN accounts a ON a.customer_id = c.customer_id WHERE a.balance > 200000\nORDER BY name;"
+      },
+      "solution": "SELECT name FROM customers WHERE joined_on < '2018-01-01'\nUNION\nSELECT c.name FROM customers c JOIN accounts a ON a.customer_id = c.customer_id WHERE a.balance > 200000\nORDER BY name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "SELECT name FROM customers WHERE joined_on < '2018-01-01'\nUNION ALL\nSELECT c.name FROM customers c JOIN accounts a ON a.customer_id = c.customer_id WHERE a.balance > 200000\nORDER BY name;",
+        "why": "UNION ALL lists Sneha twice."
+      }
+    }
+  ]
+}

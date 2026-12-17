@@ -1,0 +1,197 @@
+{
+  "lesson": "sql-2-4",
+  "questions": [
+    {
+      "id": "sql-2-4-q1",
+      "display": "2.6.1",
+      "kind": "practice",
+      "title": "Doctors named Nair",
+      "level": "Easy",
+      "db": "hospital",
+      "tables": [
+        "doctors"
+      ],
+      "prompt": "Return the name and specialty of doctors whose name ends with 'Nair'.",
+      "examples": [
+        {
+          "input": "doctors: doctor_id 2, name Dr. Gayatri Nair, specialty Orthopaedics, fee 700, phone 9872404128, joined_on 2020-05-11",
+          "output": "Dr. Gayatri Nair | Orthopaedics",
+          "why": "The name ends with Nair."
+        },
+        {
+          "input": "doctors: doctor_id 12, name Dr. Rohit Nair, specialty Psychiatry, fee 850, phone 9894120839, joined_on 2020-08-22",
+          "output": "Dr. Rohit Nair | Psychiatry",
+          "why": "Rohit Nair ends with Nair too."
+        },
+        {
+          "input": "doctors: doctor_id 1, name Dr. Rakesh Chowdary, specialty Cardiology, fee 800, phone 9827234884, joined_on 2016-10-09",
+          "output": "(no row)",
+          "why": "Chowdary does not end with Nair."
+        }
+      ],
+      "hints": [
+        "% stands for any text, even none.",
+        "LIKE '%Nair'."
+      ],
+      "tutorial": {
+        "steps": [
+          "The name can start with anything: %.",
+          "It must end with Nair."
+        ],
+        "why": "% matches any run of characters, so %Nair matches every name that ends with Nair.",
+        "answer": "SELECT name, specialty\nFROM doctors\nWHERE name LIKE '%Nair';"
+      },
+      "solution": "SELECT name, specialty\nFROM doctors\nWHERE name LIKE '%Nair';",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM doctors;",
+      "mistake": {
+        "sql": "SELECT name, specialty\nFROM doctors\nWHERE name = 'Nair';",
+        "why": "= needs the whole name to be Nair, so nothing matches."
+      }
+    },
+    {
+      "id": "sql-2-4-q2",
+      "display": "2.6.2",
+      "kind": "practice",
+      "title": "Names starting with A",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return the name of every patient whose name starts with 'A', from A to Z.",
+      "examples": [
+        {
+          "input": "patients: patient_id 3, name Aarav Iyer",
+          "output": "Aarav Iyer",
+          "why": "Aarav starts with A."
+        },
+        {
+          "input": "patients: patient_id 34, name Anjali Sharma",
+          "output": "Anjali Sharma",
+          "why": "Anjali starts with A too."
+        },
+        {
+          "input": "patients: patient_id 2, name Teja Varma",
+          "output": "(no row)",
+          "why": "Teja starts with T."
+        }
+      ],
+      "hints": [
+        "'A%' means A, then anything.",
+        "Sort with ORDER BY name."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE name LIKE 'A%'.",
+          "ORDER BY name."
+        ],
+        "why": "The pattern A% fixes the first letter and lets the rest be anything.",
+        "answer": "SELECT name\nFROM patients\nWHERE name LIKE 'A%'\nORDER BY name;"
+      },
+      "solution": "SELECT name\nFROM patients\nWHERE name LIKE 'A%'\nORDER BY name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM patients;",
+      "mistake": {
+        "sql": "SELECT name\nFROM patients\nWHERE name LIKE '%A%'\nORDER BY name;",
+        "why": "%A% matches an A anywhere, so names like Kavya Kumar come back too."
+      }
+    },
+    {
+      "id": "sql-2-4-q3",
+      "display": "2.6.3",
+      "kind": "practice",
+      "title": "Negative blood groups",
+      "level": "Hard",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return the name and blood_group of patients whose blood group is negative (it ends with a minus sign, like 'O-').",
+      "examples": [
+        {
+          "input": "patients: patient_id 4, name Kavya Kumar, blood_group O-",
+          "output": "Kavya Kumar | O-",
+          "why": "O- ends with a minus sign."
+        },
+        {
+          "input": "patients: patient_id 8, name Varun Patel, blood_group B-",
+          "output": "Varun Patel | B-",
+          "why": "B- ends with a minus sign."
+        },
+        {
+          "input": "patients: patient_id 2, name Teja Varma, blood_group NULL",
+          "output": "(no row)",
+          "why": "No blood group (NULL): LIKE on NULL is never true."
+        }
+      ],
+      "hints": [
+        "The last character is -.",
+        "LIKE '%-'."
+      ],
+      "tutorial": {
+        "steps": [
+          "Pattern: anything, then '-': '%-'.",
+          "Patients with no blood group drop out on their own."
+        ],
+        "why": "LIKE checks the shape of the text. NULL has no text, so it never matches.",
+        "answer": "SELECT name, blood_group\nFROM patients\nWHERE blood_group LIKE '%-';"
+      },
+      "solution": "SELECT name, blood_group\nFROM patients\nWHERE blood_group LIKE '%-';",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM patients;",
+      "mistake": {
+        "sql": "SELECT name, blood_group\nFROM patients\nWHERE blood_group LIKE '-%';",
+        "why": "'-%' wants the minus sign first, so nothing matches."
+      }
+    },
+    {
+      "id": "sql-2-4-q4",
+      "display": "2.6.4",
+      "kind": "assignment",
+      "title": "Any kind of pain",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "appointments"
+      ],
+      "prompt": "Assignment: return the appointment_id and reason of appointments whose reason has the word 'pain' anywhere in it.",
+      "examples": [
+        {
+          "input": "appointments: appointment_id 5, patient_id 26, doctor_id 12, appt_date 2025-06-25, appt_time 09:00, status No-show, reason Chest pain",
+          "output": "5 | Chest pain",
+          "why": "Chest pain has pain in it."
+        },
+        {
+          "input": "appointments: appointment_id 11, patient_id 14, doctor_id 4, appt_date 2025-08-08, appt_time 11:30, status Completed, reason Back pain",
+          "output": "11 | Back pain",
+          "why": "Back pain has pain in it."
+        },
+        {
+          "input": "appointments: appointment_id 3, patient_id 17, doctor_id 8, appt_date 2025-06-14, appt_time 17:30, status Completed, reason Cough",
+          "output": "(no row)",
+          "why": "Cough does not."
+        }
+      ],
+      "hints": [
+        "% on both sides.",
+        "LIKE '%pain%'."
+      ],
+      "tutorial": {
+        "steps": [
+          "Select appointment_id and reason.",
+          "Add WHERE reason LIKE '%pain%'."
+        ],
+        "why": "%pain% matches pain at the start, the middle or the end.",
+        "answer": "SELECT appointment_id, reason\nFROM appointments\nWHERE reason LIKE '%pain%';"
+      },
+      "solution": "SELECT appointment_id, reason\nFROM appointments\nWHERE reason LIKE '%pain%';",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM appointments;",
+      "mistake": {
+        "sql": "SELECT appointment_id, reason\nFROM appointments\nWHERE reason LIKE 'pain%';",
+        "why": "'pain%' needs the reason to start with pain, which none do."
+      }
+    }
+  ]
+}

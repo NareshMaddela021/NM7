@@ -1,0 +1,204 @@
+{
+  "lesson": "sql-6-3",
+  "questions": [
+    {
+      "id": "sql-6-3-q1",
+      "display": "6.3.1",
+      "kind": "practice",
+      "title": "Rank the Hawks by runs",
+      "level": "Easy",
+      "db": "cricket",
+      "tables": [
+        "scores",
+        "players"
+      ],
+      "prompt": "For team 1, return each player name, their total runs for the season as runs and their place by runs (1 = most) using RANK() as place. Sort by place, then name.",
+      "examples": [
+        {
+          "input": "players: player_id 1, name Priya Nair, team_id 1, role Batter",
+          "output": "Priya Nair | 288 | 1",
+          "why": "Priya made 288 runs, the most in team 1: place 1."
+        },
+        {
+          "input": "players: player_id 3, name Charan Rao, team_id 1, role Batter",
+          "output": "Charan Rao | 270 | 2",
+          "why": "Charan made 270: place 2."
+        },
+        {
+          "input": "players: player_id 7, name Gayatri Das, team_id 1, role Bowler",
+          "output": "Gayatri Das | 31 | 9",
+          "why": "Gayatri, a bowler, made 31: last."
+        }
+      ],
+      "hints": [
+        "GROUP BY player for the season total.",
+        "RANK() OVER (ORDER BY SUM(s.runs) DESC)."
+      ],
+      "tutorial": {
+        "steps": [
+          "Join and keep team 1.",
+          "GROUP BY p.player_id, p.name with SUM(s.runs).",
+          "RANK() OVER (ORDER BY SUM(s.runs) DESC) AS place; ORDER BY place, p.name."
+        ],
+        "why": "RANK numbers rows in the order given; equal values would share a place.",
+        "answer": "SELECT p.name, SUM(s.runs) AS runs, RANK() OVER (ORDER BY SUM(s.runs) DESC) AS place\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nWHERE p.team_id = 1\nGROUP BY p.player_id, p.name\nORDER BY place, p.name;"
+      },
+      "solution": "SELECT p.name, SUM(s.runs) AS runs, RANK() OVER (ORDER BY SUM(s.runs) DESC) AS place\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nWHERE p.team_id = 1\nGROUP BY p.player_id, p.name\nORDER BY place, p.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM scores;",
+      "mistake": {
+        "sql": "SELECT p.name, SUM(s.runs) AS runs, RANK() OVER (ORDER BY SUM(s.runs)) AS place\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nWHERE p.team_id = 1\nGROUP BY p.player_id, p.name\nORDER BY place, p.name;",
+        "why": "Without DESC the fewest runs get place 1."
+      }
+    },
+    {
+      "id": "sql-6-3-q2",
+      "display": "6.3.2",
+      "kind": "practice",
+      "title": "Teams by wins",
+      "level": "Medium",
+      "db": "cricket",
+      "tables": [
+        "matches",
+        "teams"
+      ],
+      "prompt": "Return each team that won at least one match, its number of wins as wins and its DENSE_RANK by wins (1 = most) as place. Sort by place, then team name.",
+      "examples": [
+        {
+          "input": "teams: team_id 2, name Vizag Waves",
+          "output": "Vizag Waves | 7 | 1",
+          "why": "Vizag Waves won 7 matches: place 1."
+        },
+        {
+          "input": "teams: team_id 1, name Hyderabad Hawks",
+          "output": "Hyderabad Hawks | 3 | 2",
+          "why": "Hyderabad Hawks and Warangal Warriors both won 3: they share place 2."
+        },
+        {
+          "input": "teams: team_id 3, name Vijayawada Victors",
+          "output": "Vijayawada Victors | 2 | 3",
+          "why": "Vijayawada won 2. DENSE_RANK gives place 3 straight after the tie; RANK would jump to 4."
+        }
+      ],
+      "hints": [
+        "Join on winner_id.",
+        "DENSE_RANK leaves no gaps after a tie."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM matches m JOIN teams t ON t.team_id = m.winner_id.",
+          "GROUP BY team with COUNT(*) AS wins.",
+          "DENSE_RANK() OVER (ORDER BY COUNT(*) DESC) AS place; ORDER BY place, t.name."
+        ],
+        "why": "DENSE_RANK gives equal values the same place and the next value the next number.",
+        "answer": "SELECT t.name, COUNT(*) AS wins, DENSE_RANK() OVER (ORDER BY COUNT(*) DESC) AS place\nFROM matches m\nJOIN teams t ON t.team_id = m.winner_id\nGROUP BY t.team_id, t.name\nORDER BY place, t.name;"
+      },
+      "solution": "SELECT t.name, COUNT(*) AS wins, DENSE_RANK() OVER (ORDER BY COUNT(*) DESC) AS place\nFROM matches m\nJOIN teams t ON t.team_id = m.winner_id\nGROUP BY t.team_id, t.name\nORDER BY place, t.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM matches;",
+      "mistake": {
+        "sql": "SELECT t.name, COUNT(*) AS wins, RANK() OVER (ORDER BY COUNT(*) DESC) AS place\nFROM matches m\nJOIN teams t ON t.team_id = m.winner_id\nGROUP BY t.team_id, t.name\nORDER BY place, t.name;",
+        "why": "RANK skips a place after the tie, so Vijayawada gets 4."
+      }
+    },
+    {
+      "id": "sql-6-3-q3",
+      "display": "6.3.3",
+      "kind": "practice",
+      "title": "Three ways to number ties",
+      "level": "Hard",
+      "db": "cricket",
+      "tables": [
+        "scores",
+        "players"
+      ],
+      "prompt": "For team 3, return each player name, their total sixes as sixes, and three numbers by sixes (most first): row_num (ROW_NUMBER, ties broken by name), rnk (RANK) and dense (DENSE_RANK). Sort by row_num.",
+      "examples": [
+        {
+          "input": "players: player_id 20, name Charan Menon, team_id 3, role Batter",
+          "output": "Charan Menon | 9 | 1 | 1 | 1",
+          "why": "Charan hit 9 sixes, the most: 1, 1, 1."
+        },
+        {
+          "input": "players: player_id 22, name Manoj Reddy, team_id 3, role Wicketkeeper",
+          "output": "Manoj Reddy | 7 | 2 | 2 | 2",
+          "why": "Manoj and Swathi both hit 7. ROW_NUMBER still gives them 2 and 3 (by name), while RANK and DENSE_RANK give both 2."
+        },
+        {
+          "input": "players: player_id 23, name Ajay Singh, team_id 3, role All-rounder",
+          "output": "Ajay Singh | 6 | 4 | 4 | 3",
+          "why": "Ajay hit 6: row_num 4, rnk 4 (it skips 3), dense 3 (no gap)."
+        }
+      ],
+      "hints": [
+        "Three window functions with the same ORDER BY.",
+        "ROW_NUMBER needs a tie-breaker so its numbers are always the same."
+      ],
+      "tutorial": {
+        "steps": [
+          "Group team 3 players and SUM(s.sixes).",
+          "ROW_NUMBER() OVER (ORDER BY SUM(s.sixes) DESC, p.name).",
+          "RANK() and DENSE_RANK() OVER (ORDER BY SUM(s.sixes) DESC); ORDER BY row_num."
+        ],
+        "why": "ROW_NUMBER never repeats, RANK repeats and then skips, DENSE_RANK repeats and does not skip.",
+        "answer": "SELECT p.name, SUM(s.sixes) AS sixes,\n  ROW_NUMBER() OVER (ORDER BY SUM(s.sixes) DESC, p.name) AS row_num,\n  RANK() OVER (ORDER BY SUM(s.sixes) DESC) AS rnk,\n  DENSE_RANK() OVER (ORDER BY SUM(s.sixes) DESC) AS dense\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nWHERE p.team_id = 3\nGROUP BY p.player_id, p.name\nORDER BY row_num;"
+      },
+      "solution": "SELECT p.name, SUM(s.sixes) AS sixes,\n  ROW_NUMBER() OVER (ORDER BY SUM(s.sixes) DESC, p.name) AS row_num,\n  RANK() OVER (ORDER BY SUM(s.sixes) DESC) AS rnk,\n  DENSE_RANK() OVER (ORDER BY SUM(s.sixes) DESC) AS dense\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nWHERE p.team_id = 3\nGROUP BY p.player_id, p.name\nORDER BY row_num;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM scores;",
+      "mistake": {
+        "sql": "SELECT p.name, SUM(s.sixes) AS sixes,\n  ROW_NUMBER() OVER (ORDER BY SUM(s.sixes) DESC, p.name) AS row_num,\n  DENSE_RANK() OVER (ORDER BY SUM(s.sixes) DESC) AS rnk,\n  RANK() OVER (ORDER BY SUM(s.sixes) DESC) AS dense\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nWHERE p.team_id = 3\nGROUP BY p.player_id, p.name\nORDER BY row_num;",
+        "why": "RANK and DENSE_RANK are swapped."
+      }
+    },
+    {
+      "id": "sql-6-3-q4",
+      "display": "6.3.4",
+      "kind": "assignment",
+      "title": "Busiest grounds",
+      "level": "Medium",
+      "db": "cricket",
+      "tables": [
+        "matches"
+      ],
+      "prompt": "Assignment: return each venue, how many matches it hosted as matches, and its DENSE_RANK by matches (1 = most) as place. Sort by place, then venue.",
+      "examples": [
+        {
+          "input": "matches: match_id 3, match_date 2025-04-09, venue Uppal Stadium, stage League, team1_id 1, team2_id 5, winner_id 1",
+          "output": "Uppal Stadium | 7 | 1",
+          "why": "Uppal Stadium hosted 7: place 1."
+        },
+        {
+          "input": "matches: match_id 1, match_date 2025-04-05, venue ACA-VDCA Ground, stage League, team1_id 2, team2_id 3, winner_id 2",
+          "output": "ACA-VDCA Ground | 5 | 2",
+          "why": "ACA-VDCA Ground hosted 5: place 2."
+        },
+        {
+          "input": "matches: match_id 12, match_date 2025-04-27, venue Guntur Oval, stage League, team1_id 5, team2_id 6, winner_id 6",
+          "output": "Guntur Oval | 1 | 5",
+          "why": "Guntur Oval hosted 1: the last place."
+        }
+      ],
+      "hints": [
+        "GROUP BY venue with COUNT(*).",
+        "DENSE_RANK() OVER (ORDER BY COUNT(*) DESC)."
+      ],
+      "tutorial": {
+        "steps": [
+          "GROUP BY venue with COUNT(*) AS matches.",
+          "DENSE_RANK() OVER (ORDER BY COUNT(*) DESC) AS place.",
+          "ORDER BY place, venue."
+        ],
+        "why": "A rank over an aggregate runs after GROUP BY, one number per venue.",
+        "answer": "SELECT venue, COUNT(*) AS matches, DENSE_RANK() OVER (ORDER BY COUNT(*) DESC) AS place\nFROM matches\nGROUP BY venue\nORDER BY place, venue;"
+      },
+      "solution": "SELECT venue, COUNT(*) AS matches, DENSE_RANK() OVER (ORDER BY COUNT(*) DESC) AS place\nFROM matches\nGROUP BY venue\nORDER BY place, venue;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM matches;",
+      "mistake": {
+        "sql": "SELECT venue, COUNT(*) AS matches, DENSE_RANK() OVER (ORDER BY COUNT(*)) AS place\nFROM matches\nGROUP BY venue\nORDER BY place, venue;",
+        "why": "Without DESC the quietest ground is place 1."
+      }
+    }
+  ]
+}

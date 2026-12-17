@@ -1,0 +1,197 @@
+{
+  "lesson": "sql-9-2",
+  "questions": [
+    {
+      "id": "sql-9-2-q1",
+      "display": "9.2.1",
+      "kind": "practice",
+      "title": "Both columns of a composite index",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Create an index named idx_orders_cust_date on orders (customer_id, order_date). Show the plan for SELECT * FROM orders WHERE customer_id = 9 AND order_date >= '2025-01-01'.",
+      "examples": [
+        {
+          "input": "index on (customer_id, order_date)",
+          "output": "3 | 0 | 51 | SEARCH orders USING INDEX idx_orders_cust_date (customer_id=? AND order_date>?)",
+          "why": "The index is sorted by customer, then date, so it can use both tests."
+        },
+        {
+          "input": "customer_id = 9",
+          "output": "3 | 0 | 51 | SEARCH orders USING INDEX idx_orders_cust_date (customer_id=? AND order_date>?)",
+          "why": "It jumps to customer 9 first."
+        },
+        {
+          "input": "order_date >= '2025-01-01'",
+          "output": "3 | 0 | 51 | SEARCH orders USING INDEX idx_orders_cust_date (customer_id=? AND order_date>?)",
+          "why": "Then, inside customer 9, it starts at the first 2025 date."
+        }
+      ],
+      "hints": [
+        "List both columns in the index, in this order.",
+        "Then EXPLAIN QUERY PLAN."
+      ],
+      "tutorial": {
+        "steps": [
+          "CREATE INDEX idx_orders_cust_date ON orders (customer_id, order_date);",
+          "EXPLAIN QUERY PLAN the query."
+        ],
+        "why": "A composite index is sorted by the first column, then the second, like a phone book by surname then first name.",
+        "answer": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, order_date);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 9 AND order_date >= '2025-01-01';"
+      },
+      "solution": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, order_date);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 9 AND order_date >= '2025-01-01';",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "CREATE INDEX idx_orders_cust_date ON orders (order_date, customer_id);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 9 AND order_date >= '2025-01-01';",
+        "why": "With order_date first, the index cannot jump to customer 9 first."
+      }
+    },
+    {
+      "id": "sql-9-2-q2",
+      "display": "9.2.2",
+      "kind": "practice",
+      "title": "Skipping the first column",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Create the same index idx_orders_cust_date on orders (customer_id, order_date). Show the plan for SELECT * FROM orders WHERE order_date >= '2025-01-01'.",
+      "examples": [
+        {
+          "input": "the query only tests order_date",
+          "output": "2 | 0 | 216 | SCAN orders",
+          "why": "The index starts with customer_id, which the query does not use, so SQLite scans."
+        },
+        {
+          "input": "index (customer_id, order_date)",
+          "output": "2 | 0 | 216 | SCAN orders",
+          "why": "Dates are sorted only inside each customer, not across the whole index."
+        },
+        {
+          "input": "SEARCH orders USING INDEX",
+          "output": "(no row)",
+          "why": "No search line: the index is not usable from the left."
+        }
+      ],
+      "hints": [
+        "An index helps only when the query uses its columns from the left.",
+        "Does this query test customer_id?"
+      ],
+      "tutorial": {
+        "steps": [
+          "CREATE the composite index.",
+          "EXPLAIN QUERY PLAN SELECT * FROM orders WHERE order_date >= '2025-01-01';"
+        ],
+        "why": "Looking up a first name in a book sorted by surname means reading the whole book.",
+        "answer": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, order_date);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE order_date >= '2025-01-01';"
+      },
+      "solution": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, order_date);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE order_date >= '2025-01-01';",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "CREATE INDEX idx_orders_cust_date ON orders (order_date, customer_id);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE order_date >= '2025-01-01';",
+        "why": "With order_date first the index would be used, which is a different plan."
+      }
+    },
+    {
+      "id": "sql-9-2-q3",
+      "display": "9.2.3",
+      "kind": "practice",
+      "title": "An index that also sorts",
+      "level": "Hard",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Create idx_orders_cust_date on orders (customer_id, order_date). Show the plan for SELECT customer_id, order_date FROM orders WHERE customer_id = 9 ORDER BY order_date.",
+      "examples": [
+        {
+          "input": "both columns are in the index",
+          "output": "3 | 0 | 54 | SEARCH orders USING COVERING INDEX idx_orders_cust_date (customer_id=?)",
+          "why": "Everything the query needs is in the index, so SQLite never opens the table: a covering index."
+        },
+        {
+          "input": "ORDER BY order_date",
+          "output": "3 | 0 | 54 | SEARCH orders USING COVERING INDEX idx_orders_cust_date (customer_id=?)",
+          "why": "Inside customer 9 the index is already sorted by date."
+        },
+        {
+          "input": "USE TEMP B-TREE FOR ORDER BY",
+          "output": "(no row)",
+          "why": "No extra sort step is needed."
+        }
+      ],
+      "hints": [
+        "Look for COVERING in the plan.",
+        "Is there a TEMP B-TREE line?"
+      ],
+      "tutorial": {
+        "steps": [
+          "CREATE the index.",
+          "EXPLAIN QUERY PLAN the query with ORDER BY order_date."
+        ],
+        "why": "The second column of the index gives the order for free once the first column is fixed.",
+        "answer": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, order_date);\nEXPLAIN QUERY PLAN\nSELECT customer_id, order_date FROM orders WHERE customer_id = 9 ORDER BY order_date;"
+      },
+      "solution": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, order_date);\nEXPLAIN QUERY PLAN\nSELECT customer_id, order_date FROM orders WHERE customer_id = 9 ORDER BY order_date;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "CREATE INDEX idx_orders_cust_date ON orders (customer_id);\nEXPLAIN QUERY PLAN\nSELECT customer_id, order_date FROM orders WHERE customer_id = 9 ORDER BY order_date;",
+        "why": "With only customer_id in the index, SQLite must sort the dates itself."
+      }
+    },
+    {
+      "id": "sql-9-2-q4",
+      "display": "9.2.4",
+      "kind": "assignment",
+      "title": "Items of one order",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "order_items"
+      ],
+      "prompt": "Assignment: create idx_items_order_product on order_items (order_id, product_id). Show the plan for SELECT * FROM order_items WHERE order_id = 3.",
+      "examples": [
+        {
+          "input": "WHERE order_id = 3",
+          "output": "3 | 0 | 62 | SEARCH order_items USING INDEX idx_items_order_product (order_id=?)",
+          "why": "order_id is the first column of the index, so it can be used alone."
+        },
+        {
+          "input": "index (order_id, product_id)",
+          "output": "3 | 0 | 62 | SEARCH order_items USING INDEX idx_items_order_product (order_id=?)",
+          "why": "The plan names the index."
+        },
+        {
+          "input": "SCAN order_items",
+          "output": "(no row)",
+          "why": "No full scan of the 199 items."
+        }
+      ],
+      "hints": [
+        "The leftmost column alone is enough.",
+        "Use the exact index name."
+      ],
+      "tutorial": {
+        "steps": [
+          "CREATE INDEX idx_items_order_product ON order_items (order_id, product_id);",
+          "EXPLAIN QUERY PLAN SELECT * FROM order_items WHERE order_id = 3;"
+        ],
+        "why": "Using the first column of a composite index works like a one-column index.",
+        "answer": "CREATE INDEX idx_items_order_product ON order_items (order_id, product_id);\nEXPLAIN QUERY PLAN\nSELECT * FROM order_items WHERE order_id = 3;"
+      },
+      "solution": "CREATE INDEX idx_items_order_product ON order_items (order_id, product_id);\nEXPLAIN QUERY PLAN\nSELECT * FROM order_items WHERE order_id = 3;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM order_items;",
+      "mistake": {
+        "sql": "CREATE INDEX idx_items_order_product ON order_items (product_id, order_id);\nEXPLAIN QUERY PLAN\nSELECT * FROM order_items WHERE order_id = 3;",
+        "why": "With product_id first, order_id alone cannot use it."
+      }
+    }
+  ]
+}

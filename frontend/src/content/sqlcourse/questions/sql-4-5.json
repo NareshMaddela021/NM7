@@ -1,0 +1,201 @@
+{
+  "lesson": "sql-4-5",
+  "questions": [
+    {
+      "id": "sql-4-5-q1",
+      "display": "4.5.1",
+      "kind": "practice",
+      "title": "Customers and phones",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "customers"
+      ],
+      "prompt": "Return the number of customers as customers and the number of customers with a phone number as with_phone.",
+      "examples": [
+        {
+          "input": "customers: customer_id 1, name Divya Chowdary, city Chennai, state Tamil Nadu, phone 9311566634",
+          "output": "34 | 27",
+          "why": "Customer 1 has a phone: counted in both."
+        },
+        {
+          "input": "customers: customer_id 2, name Aarav Singh, city Hyderabad, state Telangana, phone NULL",
+          "output": "34 | 27",
+          "why": "Customer 2 has no phone (NULL): counted by COUNT(*), skipped by COUNT(phone)."
+        },
+        {
+          "input": "customers: customer_id 4, name Arjun Menon, city Vijayawada, state Andhra Pradesh, phone NULL",
+          "output": "34 | 27",
+          "why": "Customer 4 has no phone either."
+        }
+      ],
+      "hints": [
+        "COUNT(*) counts rows.",
+        "COUNT(column) skips NULLs."
+      ],
+      "tutorial": {
+        "steps": [
+          "COUNT(*) AS customers.",
+          "COUNT(phone) AS with_phone."
+        ],
+        "why": "COUNT(column) counts only the rows where that column has a value.",
+        "answer": "SELECT COUNT(*) AS customers, COUNT(phone) AS with_phone\nFROM customers;"
+      },
+      "solution": "SELECT COUNT(*) AS customers, COUNT(phone) AS with_phone\nFROM customers;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "SELECT COUNT(*) AS customers, COUNT(*) AS with_phone\nFROM customers;",
+        "why": "COUNT(*) counts customers without a phone too."
+      }
+    },
+    {
+      "id": "sql-4-5-q2",
+      "display": "4.5.2",
+      "kind": "practice",
+      "title": "Phones per state",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "customers"
+      ],
+      "prompt": "For each state, return the state, the number of customers as customers and how many of them have no phone as no_phone.",
+      "examples": [
+        {
+          "input": "customers: customer_id 3, name Divya Mehta, city Guntur, state Andhra Pradesh, phone 9618231650",
+          "output": "Andhra Pradesh | 16 | 3",
+          "why": "Andhra Pradesh: 16 customers, 13 phones, so 3 with no phone."
+        },
+        {
+          "input": "customers: customer_id 1, name Divya Chowdary, city Chennai, state Tamil Nadu, phone 9311566634",
+          "output": "Tamil Nadu | 5 | 2",
+          "why": "Tamil Nadu: 5 customers, 3 phones, so 2 without."
+        },
+        {
+          "input": "customers: customer_id 7, name Gayatri Nair, city Bengaluru, state Karnataka, phone 9863731466",
+          "output": "Karnataka | 3 | 0",
+          "why": "Karnataka: everyone has a phone, so 0."
+        }
+      ],
+      "hints": [
+        "No phone = all rows minus rows with a phone.",
+        "COUNT(*) - COUNT(phone)."
+      ],
+      "tutorial": {
+        "steps": [
+          "GROUP BY state.",
+          "COUNT(*) AS customers.",
+          "COUNT(*) - COUNT(phone) AS no_phone."
+        ],
+        "why": "The difference between the two counts is exactly the number of NULLs.",
+        "answer": "SELECT state, COUNT(*) AS customers, COUNT(*) - COUNT(phone) AS no_phone\nFROM customers\nGROUP BY state;"
+      },
+      "solution": "SELECT state, COUNT(*) AS customers, COUNT(*) - COUNT(phone) AS no_phone\nFROM customers\nGROUP BY state;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "SELECT state, COUNT(*) AS customers, COUNT(phone) AS no_phone\nFROM customers\nGROUP BY state;",
+        "why": "COUNT(phone) is the number with a phone, the opposite."
+      }
+    },
+    {
+      "id": "sql-4-5-q3",
+      "display": "4.5.3",
+      "kind": "practice",
+      "title": "Orders per customer, zero included",
+      "level": "Hard",
+      "db": "shop",
+      "tables": [
+        "customers",
+        "orders"
+      ],
+      "prompt": "Return every customer name and their number of orders as orders, including customers with no orders (0). Fewest first; on a tie, by name.",
+      "examples": [
+        {
+          "input": "customers: customer_id 7, name Gayatri Nair",
+          "output": "Gayatri Nair | 0",
+          "why": "Gayatri has no orders. LEFT JOIN gives her one row with NULLs, and COUNT(o.order_id) counts 0."
+        },
+        {
+          "input": "customers: customer_id 1, name Divya Chowdary",
+          "output": "Divya Chowdary | 1",
+          "why": "Divya has 1 order."
+        },
+        {
+          "input": "customers: customer_id 9, name Aarav Iyer",
+          "output": "Aarav Iyer | 7",
+          "why": "Aarav has 7, among the most, so near the end."
+        }
+      ],
+      "hints": [
+        "LEFT JOIN keeps customers with no orders.",
+        "COUNT(*) would count their NULL row as 1; count o.order_id."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM customers c LEFT JOIN orders o.",
+          "GROUP BY c.customer_id, c.name.",
+          "COUNT(o.order_id) AS orders, ORDER BY orders, c.name."
+        ],
+        "why": "After a LEFT JOIN a customer with no orders still has one row. COUNT(*) counts it as 1; COUNT(o.order_id) skips the NULL and gives 0.",
+        "answer": "SELECT c.name, COUNT(o.order_id) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nORDER BY orders, c.name;"
+      },
+      "solution": "SELECT c.name, COUNT(o.order_id) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nORDER BY orders, c.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "SELECT c.name, COUNT(*) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nORDER BY orders, c.name;",
+        "why": "COUNT(*) shows 1 for customers who never ordered."
+      }
+    },
+    {
+      "id": "sql-4-5-q4",
+      "display": "4.5.4",
+      "kind": "assignment",
+      "title": "Orders and people per payment method",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Assignment: for each payment_method, return the number of orders as orders and the number of different customers who used it as customers.",
+      "examples": [
+        {
+          "input": "orders: order_id 2, customer_id 17, order_date 2025-03-31, status Delivered, payment_method UPI, shipping_fee 0",
+          "output": "UPI | 34 | 21",
+          "why": "UPI: 34 orders from 21 different customers."
+        },
+        {
+          "input": "orders: order_id 1, customer_id 6, order_date 2025-08-23, status Delivered, payment_method Net Banking, shipping_fee 60",
+          "output": "Net Banking | 25 | 16",
+          "why": "Net Banking: 25 orders, 16 customers; some paid this way more than once."
+        },
+        {
+          "input": "orders: order_id 5, customer_id 3, order_date 2025-08-01, status Delivered, payment_method Cash on Delivery, shipping_fee 40",
+          "output": "Cash on Delivery | 22 | 18",
+          "why": "Cash on Delivery: 22 orders, 18 customers."
+        }
+      ],
+      "hints": [
+        "COUNT(DISTINCT column) counts different values.",
+        "GROUP BY payment_method."
+      ],
+      "tutorial": {
+        "steps": [
+          "GROUP BY payment_method.",
+          "COUNT(*) AS orders.",
+          "COUNT(DISTINCT customer_id) AS customers."
+        ],
+        "why": "COUNT(customer_id) would count a returning customer each time; DISTINCT counts them once.",
+        "answer": "SELECT payment_method, COUNT(*) AS orders, COUNT(DISTINCT customer_id) AS customers\nFROM orders\nGROUP BY payment_method;"
+      },
+      "solution": "SELECT payment_method, COUNT(*) AS orders, COUNT(DISTINCT customer_id) AS customers\nFROM orders\nGROUP BY payment_method;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT payment_method, COUNT(*) AS orders, COUNT(customer_id) AS customers\nFROM orders\nGROUP BY payment_method;",
+        "why": "Without DISTINCT a customer is counted once per order."
+      }
+    }
+  ]
+}

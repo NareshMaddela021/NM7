@@ -1,0 +1,199 @@
+{
+  "lesson": "sql-7-5",
+  "questions": [
+    {
+      "id": "sql-7-5-q1",
+      "display": "2.8.1",
+      "kind": "practice",
+      "title": "Unknown blood group",
+      "level": "Easy",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return each patient's name and blood_group, showing 'Unknown' when the blood group is NULL.",
+      "examples": [
+        {
+          "input": "patients: patient_id 1, name Arjun Sharma, blood_group O+",
+          "output": "Arjun Sharma | O+",
+          "why": "O+ is a value, so COALESCE keeps it."
+        },
+        {
+          "input": "patients: patient_id 2, name Teja Varma, blood_group NULL",
+          "output": "Teja Varma | Unknown",
+          "why": "NULL is replaced by Unknown."
+        },
+        {
+          "input": "patients: patient_id 41, name Sneha Rao, blood_group AB+",
+          "output": "Sneha Rao | AB+",
+          "why": "AB+ stays AB+."
+        }
+      ],
+      "hints": [
+        "COALESCE(a, b) gives a, or b when a is NULL.",
+        "Keep the column name with AS blood_group."
+      ],
+      "tutorial": {
+        "steps": [
+          "COALESCE(blood_group, 'Unknown').",
+          "AS blood_group."
+        ],
+        "why": "COALESCE returns the first value that is not NULL, so it fills the gaps and leaves real values alone.",
+        "answer": "SELECT name, COALESCE(blood_group, 'Unknown') AS blood_group\nFROM patients;"
+      },
+      "solution": "SELECT name, COALESCE(blood_group, 'Unknown') AS blood_group\nFROM patients;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM patients;",
+      "mistake": {
+        "sql": "SELECT name, blood_group\nFROM patients;",
+        "why": "The NULL cells stay empty instead of Unknown."
+      }
+    },
+    {
+      "id": "sql-7-5-q2",
+      "display": "2.8.2",
+      "kind": "practice",
+      "title": "A phone for every doctor",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "doctors"
+      ],
+      "prompt": "Return each doctor's name and contact: their phone, or 'Front desk' when they have no phone.",
+      "examples": [
+        {
+          "input": "doctors: doctor_id 1, name Dr. Rakesh Chowdary, specialty Cardiology, fee 800, phone 9827234884, joined_on 2016-10-09",
+          "output": "Dr. Rakesh Chowdary | 9827234884",
+          "why": "He has a phone, so his number is the contact."
+        },
+        {
+          "input": "doctors: doctor_id 4, name Dr. Suresh Chowdary, specialty General Medicine, fee 400, phone NULL, joined_on 2017-11-09",
+          "output": "Dr. Suresh Chowdary | Front desk",
+          "why": "No phone: contact is Front desk."
+        },
+        {
+          "input": "doctors: doctor_id 9, name Dr. Pooja Nair, specialty General Medicine, fee 400, phone NULL, joined_on 2022-11-08",
+          "output": "Dr. Pooja Nair | Front desk",
+          "why": "No phone either: Front desk."
+        }
+      ],
+      "hints": [
+        "COALESCE(phone, ...).",
+        "Name the column contact."
+      ],
+      "tutorial": {
+        "steps": [
+          "Select the name.",
+          "Add COALESCE(phone, 'Front desk') AS contact."
+        ],
+        "why": "COALESCE picks the phone when there is one and the fallback text when there is not.",
+        "answer": "SELECT name, COALESCE(phone, 'Front desk') AS contact\nFROM doctors;"
+      },
+      "solution": "SELECT name, COALESCE(phone, 'Front desk') AS contact\nFROM doctors;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM doctors;",
+      "mistake": {
+        "sql": "SELECT name, COALESCE(phone, 'Front desk') AS phone\nFROM doctors;",
+        "why": "The column must be called contact."
+      }
+    },
+    {
+      "id": "sql-7-5-q3",
+      "display": "2.8.3",
+      "kind": "practice",
+      "title": "Discharge date or still in",
+      "level": "Hard",
+      "db": "hospital",
+      "tables": [
+        "admissions"
+      ],
+      "prompt": "Return the admission_id, ward and left_on for admissions in the 'Private' ward: left_on is the discharged_on date, or 'Still in ward' when it is NULL. Sort by admission_id.",
+      "examples": [
+        {
+          "input": "admissions: admission_id 5, patient_id 12, doctor_id 9, ward Private, admitted_on 2025-09-15, discharged_on NULL, bill_amount NULL",
+          "output": "5 | Private | Still in ward",
+          "why": "No discharge date: Still in ward."
+        },
+        {
+          "input": "admissions: admission_id 7, patient_id 12, doctor_id 12, ward Private, admitted_on 2025-11-09, discharged_on 2025-11-16, bill_amount 108823",
+          "output": "7 | Private | 2025-11-16",
+          "why": "Left on 2025-11-16, so the date is shown."
+        },
+        {
+          "input": "admissions: admission_id 1, patient_id 26, doctor_id 9, ward Children, admitted_on 2025-09-05, discharged_on 2025-09-07, bill_amount 9604",
+          "output": "(no row)",
+          "why": "Children ward, so the WHERE test drops it."
+        }
+      ],
+      "hints": [
+        "COALESCE in SELECT, a test on ward in WHERE.",
+        "ORDER BY admission_id."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE ward = 'Private'.",
+          "COALESCE(discharged_on, 'Still in ward') AS left_on.",
+          "ORDER BY admission_id."
+        ],
+        "why": "COALESCE turns the missing date into words people can read; WHERE and ORDER BY work as usual.",
+        "answer": "SELECT admission_id, ward, COALESCE(discharged_on, 'Still in ward') AS left_on\nFROM admissions\nWHERE ward = 'Private'\nORDER BY admission_id;"
+      },
+      "solution": "SELECT admission_id, ward, COALESCE(discharged_on, 'Still in ward') AS left_on\nFROM admissions\nWHERE ward = 'Private'\nORDER BY admission_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM admissions;",
+      "mistake": {
+        "sql": "SELECT admission_id, ward, COALESCE(discharged_on, 'Still in ward') AS left_on\nFROM admissions\nORDER BY admission_id;",
+        "why": "Without the ward test every admission comes back."
+      }
+    },
+    {
+      "id": "sql-7-5-q4",
+      "display": "2.8.4",
+      "kind": "assignment",
+      "title": "Self pay",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Assignment: for patients in 'Warangal', return the name and cover: their insurance, or 'Self pay' when they have none. Sort by name.",
+      "examples": [
+        {
+          "input": "patients: patient_id 4, name Kavya Kumar, city Warangal, insurance Arogya Plus",
+          "output": "Kavya Kumar | Arogya Plus",
+          "why": "Arogya Plus is kept."
+        },
+        {
+          "input": "patients: patient_id 17, name Ajay Joshi, city Warangal, insurance NULL",
+          "output": "Ajay Joshi | Self pay",
+          "why": "No insurance: Self pay."
+        },
+        {
+          "input": "patients: patient_id 1, name Arjun Sharma, city Vijayawada, insurance Arogya Plus",
+          "output": "(no row)",
+          "why": "Vijayawada, not Warangal."
+        }
+      ],
+      "hints": [
+        "COALESCE(insurance, 'Self pay') AS cover.",
+        "WHERE city = 'Warangal'."
+      ],
+      "tutorial": {
+        "steps": [
+          "Filter Warangal.",
+          "Fill the missing insurance with COALESCE.",
+          "Sort by name."
+        ],
+        "why": "COALESCE replaces only the NULLs; patients with insurance keep theirs.",
+        "answer": "SELECT name, COALESCE(insurance, 'Self pay') AS cover\nFROM patients\nWHERE city = 'Warangal'\nORDER BY name;"
+      },
+      "solution": "SELECT name, COALESCE(insurance, 'Self pay') AS cover\nFROM patients\nWHERE city = 'Warangal'\nORDER BY name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM patients;",
+      "mistake": {
+        "sql": "SELECT name, insurance AS cover\nFROM patients\nWHERE city = 'Warangal'\nORDER BY name;",
+        "why": "Patients with no insurance show NULL instead of Self pay."
+      }
+    }
+  ]
+}

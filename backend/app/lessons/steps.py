@@ -62,7 +62,8 @@ STEPS = ("topic", "intro", "watch", "understand", "cheatsheet", "quiz", "practis
 NOTE_MAX = 4000
 ATTEMPTS_KEPT = 20  # PR L7: a lesson quiz keeps my last 20 attempts (score and right or wrong per question)
 
-R.register(R.DataType("course_steps", "Courses: the lesson steps you did (quiz attempts and scores, assignment checks)",
+R.register(R.DataType("course_steps", "Courses: the lesson steps you did (quiz attempts and scores, assignment checks, "
+                      "SQL course coding question submissions)",
                       1095, 90, 1825, LESSON_STEPS, field="updated_at",
                       note="Deleted by the daily job 3 years after the last change, or with the account"))  # fmt: skip
 R.register(R.DataType("course_notes", "Courses: My notes on each lesson",

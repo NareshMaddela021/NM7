@@ -1,0 +1,201 @@
+{
+  "lesson": "sql-7-4",
+  "questions": [
+    {
+      "id": "sql-7-4-q1",
+      "display": "7.5.1",
+      "kind": "practice",
+      "title": "Price bands on the menu",
+      "level": "Easy",
+      "db": "food",
+      "tables": [
+        "menu_items"
+      ],
+      "prompt": "Return each menu item name, price and band: 'premium' for 300 or more, 'regular' for 100 or more, else 'budget'. Sort by item_id.",
+      "examples": [
+        {
+          "input": "menu_items: item_id 2, restaurant_id 1, name Mutton Biryani, category Main, price 420",
+          "output": "Mutton Biryani | 420 | premium",
+          "why": "420 is 300 or more: premium."
+        },
+        {
+          "input": "menu_items: item_id 4, restaurant_id 1, name Double Ka Meetha, category Dessert, price 120",
+          "output": "Double Ka Meetha | 120 | regular",
+          "why": "120 fails the first test and passes the second: regular."
+        },
+        {
+          "input": "menu_items: item_id 7, restaurant_id 2, name Filter Coffee, category Drink, price 40",
+          "output": "Filter Coffee | 40 | budget",
+          "why": "40 fails both: budget."
+        }
+      ],
+      "hints": [
+        "Check the biggest band first.",
+        "The first true WHEN wins."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHEN price >= 300 THEN 'premium'.",
+          "WHEN price >= 100 THEN 'regular'.",
+          "ELSE 'budget'."
+        ],
+        "why": "If the 100 test came first, every premium item would stop there as regular.",
+        "answer": "SELECT name, price,\n  CASE\n    WHEN price >= 300 THEN 'premium'\n    WHEN price >= 100 THEN 'regular'\n    ELSE 'budget'\n  END AS band\nFROM menu_items\nORDER BY item_id;"
+      },
+      "solution": "SELECT name, price,\n  CASE\n    WHEN price >= 300 THEN 'premium'\n    WHEN price >= 100 THEN 'regular'\n    ELSE 'budget'\n  END AS band\nFROM menu_items\nORDER BY item_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM menu_items;",
+      "mistake": {
+        "sql": "SELECT name, price,\n  CASE\n    WHEN price >= 100 THEN 'regular'\n    WHEN price >= 300 THEN 'premium'\n    ELSE 'budget'\n  END AS band\nFROM menu_items\nORDER BY item_id;",
+        "why": "The 100 test catches the premium items first."
+      }
+    },
+    {
+      "id": "sql-7-4-q2",
+      "display": "7.5.2",
+      "kind": "practice",
+      "title": "Delivery speed",
+      "level": "Medium",
+      "db": "food",
+      "tables": [
+        "deliveries"
+      ],
+      "prompt": "For restaurant 9, return each delivery_id and speed: 'Cancelled' if the status is 'Cancelled', 'Fast' if it took 30 minutes or less, 'OK' if 60 or less, else 'Late'. Minutes are (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60. Sort by delivery_id.",
+      "examples": [
+        {
+          "input": "deliveries: delivery_id 62, restaurant_id 9, rider_id 11, customer_area benz circle, amount 100, status Delivered, placed_at 2025-03-26 13:05:14, delivered_at 2025-03-26 13:33:28",
+          "output": "62 | Fast",
+          "why": "28 minutes: Fast."
+        },
+        {
+          "input": "deliveries: delivery_id 6, restaurant_id 9, rider_id 11, customer_area Benz Circle, amount 100, status Delivered, placed_at 2025-03-03 09:12:41, delivered_at 2025-03-03 09:48:00",
+          "output": "6 | OK",
+          "why": "35 minutes: OK."
+        },
+        {
+          "input": "deliveries: delivery_id 3, restaurant_id 9, rider_id 9, customer_area Benz Circle, amount 60, status Delivered, placed_at 2025-03-01 21:00:14, delivered_at 2025-03-01 22:20:47",
+          "output": "3 | Late",
+          "why": "80 minutes: Late."
+        }
+      ],
+      "hints": [
+        "Put the Cancelled test first: a cancelled order has no delivered_at.",
+        "Then the speed tests from fastest."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHEN status = 'Cancelled' THEN 'Cancelled'.",
+          "WHEN minutes <= 30 THEN 'Fast', WHEN minutes <= 60 THEN 'OK'.",
+          "ELSE 'Late'."
+        ],
+        "why": "For a cancelled order the minutes are NULL; without the first test it would fall to ELSE and look Late.",
+        "answer": "SELECT delivery_id,\n  CASE\n    WHEN status = 'Cancelled' THEN 'Cancelled'\n    WHEN (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 <= 30 THEN 'Fast'\n    WHEN (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 <= 60 THEN 'OK'\n    ELSE 'Late'\n  END AS speed\nFROM deliveries\nWHERE restaurant_id = 9\nORDER BY delivery_id;"
+      },
+      "solution": "SELECT delivery_id,\n  CASE\n    WHEN status = 'Cancelled' THEN 'Cancelled'\n    WHEN (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 <= 30 THEN 'Fast'\n    WHEN (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 <= 60 THEN 'OK'\n    ELSE 'Late'\n  END AS speed\nFROM deliveries\nWHERE restaurant_id = 9\nORDER BY delivery_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "SELECT delivery_id,\n  CASE\n    WHEN (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 <= 60 THEN 'OK'\n    WHEN (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 <= 30 THEN 'Fast'\n    ELSE 'Late'\n  END AS speed\nFROM deliveries\nWHERE restaurant_id = 9\nORDER BY delivery_id;",
+        "why": "The 60 test comes first, so nothing is ever Fast."
+      }
+    },
+    {
+      "id": "sql-7-4-q3",
+      "display": "7.5.3",
+      "kind": "practice",
+      "title": "Orders by meal time",
+      "level": "Hard",
+      "db": "food",
+      "tables": [
+        "deliveries"
+      ],
+      "prompt": "Label each order by the hour it was placed: 'Breakfast' before 11, 'Lunch' before 15, 'Afternoon' before 19, 'Dinner' before 22, else 'Late night'. Return each meal and its number of orders as orders, most first.",
+      "examples": [
+        {
+          "input": "deliveries: delivery_id 2, placed_at 2025-03-01 19:09:44",
+          "output": "Dinner | 78",
+          "why": "Placed at 19:09: Dinner, the busiest meal."
+        },
+        {
+          "input": "deliveries: delivery_id 1, placed_at 2025-03-01 13:47:01",
+          "output": "Lunch | 53",
+          "why": "Placed at 13:47: Lunch."
+        },
+        {
+          "input": "deliveries: delivery_id 6, placed_at 2025-03-03 09:12:41",
+          "output": "Breakfast | 13",
+          "why": "Placed at 09:12: Breakfast."
+        }
+      ],
+      "hints": [
+        "Label with CASE, then GROUP BY the label.",
+        "Compare two-digit hours as text."
+      ],
+      "tutorial": {
+        "steps": [
+          "CASE on strftime('%H', placed_at) AS meal.",
+          "GROUP BY meal, COUNT(*).",
+          "ORDER BY orders DESC."
+        ],
+        "why": "A CASE label is just a value, so you can group and count by it.",
+        "answer": "SELECT\n  CASE\n    WHEN strftime('%H', placed_at) < '11' THEN 'Breakfast'\n    WHEN strftime('%H', placed_at) < '15' THEN 'Lunch'\n    WHEN strftime('%H', placed_at) < '19' THEN 'Afternoon'\n    WHEN strftime('%H', placed_at) < '22' THEN 'Dinner'\n    ELSE 'Late night'\n  END AS meal,\n  COUNT(*) AS orders\nFROM deliveries\nGROUP BY meal\nORDER BY orders DESC;"
+      },
+      "solution": "SELECT\n  CASE\n    WHEN strftime('%H', placed_at) < '11' THEN 'Breakfast'\n    WHEN strftime('%H', placed_at) < '15' THEN 'Lunch'\n    WHEN strftime('%H', placed_at) < '19' THEN 'Afternoon'\n    WHEN strftime('%H', placed_at) < '22' THEN 'Dinner'\n    ELSE 'Late night'\n  END AS meal,\n  COUNT(*) AS orders\nFROM deliveries\nGROUP BY meal\nORDER BY orders DESC;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "SELECT\n  CASE\n    WHEN strftime('%H', placed_at) < '11' THEN 'Breakfast'\n    WHEN strftime('%H', placed_at) < '15' THEN 'Lunch'\n    WHEN strftime('%H', placed_at) < '19' THEN 'Afternoon'\n    ELSE 'Dinner'\n  END AS meal,\n  COUNT(*) AS orders\nFROM deliveries\nGROUP BY meal\nORDER BY orders DESC;",
+        "why": "The Late night band is missing, so orders after 22:00 are counted as Dinner."
+      }
+    },
+    {
+      "id": "sql-7-4-q4",
+      "display": "7.5.4",
+      "kind": "assignment",
+      "title": "Rating labels",
+      "level": "Medium",
+      "db": "food",
+      "tables": [
+        "restaurants"
+      ],
+      "prompt": "Assignment: return each restaurant name, rating and label: 'New' when the rating is NULL, 'Top' for 4.3 or more, 'Good' for 4.0 or more, else 'Average'. Sort by name.",
+      "examples": [
+        {
+          "input": "restaurants: restaurant_id 8, name Grill Point, cuisine Fast Food, city Hyderabad, rating NULL",
+          "output": "Grill Point | NULL | New",
+          "why": "Grill Point opened in 2025 and has no rating yet: New."
+        },
+        {
+          "input": "restaurants: restaurant_id 7, name Cake Studio, cuisine Desserts, city Vijayawada, rating 4.6",
+          "output": "Cake Studio | 4.6 | Top",
+          "why": "4.6: Top."
+        },
+        {
+          "input": "restaurants: restaurant_id 4, name Dragon Wok, cuisine Chinese, city Hyderabad, rating 3.7",
+          "output": "Dragon Wok | 3.7 | Average",
+          "why": "3.7: Average."
+        }
+      ],
+      "hints": [
+        "Test IS NULL first.",
+        "Then from the highest band down."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHEN rating IS NULL THEN 'New'.",
+          "WHEN rating >= 4.3 THEN 'Top', WHEN rating >= 4.0 THEN 'Good'.",
+          "ELSE 'Average', ORDER BY name."
+        ],
+        "why": "A NULL rating fails every comparison, so without the first test it would be Average.",
+        "answer": "SELECT name, rating,\n  CASE\n    WHEN rating IS NULL THEN 'New'\n    WHEN rating >= 4.3 THEN 'Top'\n    WHEN rating >= 4.0 THEN 'Good'\n    ELSE 'Average'\n  END AS label\nFROM restaurants\nORDER BY name;"
+      },
+      "solution": "SELECT name, rating,\n  CASE\n    WHEN rating IS NULL THEN 'New'\n    WHEN rating >= 4.3 THEN 'Top'\n    WHEN rating >= 4.0 THEN 'Good'\n    ELSE 'Average'\n  END AS label\nFROM restaurants\nORDER BY name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM restaurants;",
+      "mistake": {
+        "sql": "SELECT name, rating,\n  CASE\n    WHEN rating >= 4.3 THEN 'Top'\n    WHEN rating >= 4.0 THEN 'Good'\n    ELSE 'Average'\n  END AS label\nFROM restaurants\nORDER BY name;",
+        "why": "Grill Point shows Average instead of New."
+      }
+    }
+  ]
+}
