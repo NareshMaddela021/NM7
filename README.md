@@ -998,8 +998,8 @@ organization and groups; only members who joined, consented and haven't left; re
 
 ### Demo organization
 
-`Demo Engineering College` (`backend/app/orgs/demo.py`): two closed groups (CSE, ECE), 48 made-up students of mixed
-resume quality, and a roll list of 60 (12 not joined), on the Campus plan.
+`Demo College` (`backend/app/orgs/demo.py`, `demo_story.py`): two closed groups (CSE 2027, ECE 2027), 30 made-up students of mixed
+resume quality, and a roll list of 36 (6 not joined), on the Campus plan; 8 weeks of readiness, a finished Test hall mock and a hiring drive (Admin → Demo college).
 
 - **Create or reset:**
   - Admin → Organizations → Demo organization;

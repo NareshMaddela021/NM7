@@ -4,7 +4,7 @@
     python -m app.cli reset-admin-password --email admin@nm7.si
     python -m app.cli reset-admin-2fa --email admin@nm7.si
     python -m app.cli expire-orders        # unpaid orders older than 24 h → expired (run hourly as a cron job)
-    python -m app.cli demo-org [--remove]  # the demo organization "Demo Engineering College" (made-up students)
+    python -m app.cli demo-org [--remove]  # the demo organization "Demo College" (made-up students)
     python -m app.cli job-search-index     # PR C: every job's search tokens again (also done at start-up)
     python -m app.cli job-search-atlas     # PR C: Atlas Search index + synonyms (then JOBS_SEARCH_ENGINE=atlas)
     python -m app.cli jobs-quality --dry-run | --apply   # round Q: tidy careers-site jobs (titles, cities, work
@@ -70,7 +70,7 @@ async def run(argv: list[str]) -> None:
     sub.add_parser("expire-orders", help="mark orders unpaid for 24 hours as expired")
     sub.add_parser("job-search-index", help="index every job for the job search again")
     sub.add_parser("job-search-atlas", help="create the Atlas Search index and synonyms for the job search")
-    d = sub.add_parser("demo-org", help="create or reset the demo organization (Demo Engineering College)")
+    d = sub.add_parser("demo-org", help="create or reset the demo organization (Demo College)")
     d.add_argument("--remove", action="store_true", help="delete it and every demo student instead")
     q = sub.add_parser("jobs-quality", help="tidy careers-site jobs: a dry run (nothing written) or apply")
     how = q.add_mutually_exclusive_group(required=True)

@@ -12,7 +12,7 @@ import { navMeta } from '../../../lib/navTitle';
 import { http } from '../../../services/http';
 import { ROLES, adminCan } from '../roles';
 import '../../../styles/admin.css';
-import { IcBolt, IcBook, IcBriefcase, IcBuilding, IcCalendar, IcCap, IcChart, IcCheckCircle, IcFile, IcFlag, IcGlobe, IcGrid, IcKey, IcLink, IcLock, IcMenu, IcMessage, IcPlay, IcPrint, IcRefresh, IcRobot, IcScale, IcSettings, IcStar, IcSun, IcSwap, IcTarget, IcThumb, IcTrend, IcTrophy, IcUsers, IcWallet } from '../../../components/icons';
+import { IcBolt, IcBook, IcBriefcase, IcBuilding, IcCalendar, IcCap, IcChart, IcCheckCircle, IcFile, IcFlag, IcGlobe, IcGrid, IcKey, IcLink, IcLock, IcMenu, IcMessage, IcPlay, IcPrint, IcRefresh, IcRobot, IcScale, IcSettings, IcSpark, IcStar, IcSun, IcSwap, IcTarget, IcThumb, IcTrend, IcTrophy, IcUsers, IcWallet } from '../../../components/icons';
 
 export { http };
 export const NAV = [
@@ -51,6 +51,7 @@ export const NAV = [
   ['organizations', '/admin/college-groups', 'College groups', <IcGlobe key="i" />],
   ['organizations', '/admin/shared-resumes', 'Shared resumes', <IcLink key="i" />],
   ['organizations', '/admin/plans', 'Organization plans', <IcScale key="i" />],
+  ['organizations', '/admin/demo-college', 'Demo college', <IcSpark key="i" />], // D3: reset, open (college / student view), demo script
   ['payments', '/admin/org-invoices', 'Organization invoices', <IcPrint key="i" />],
   ['payments', '/admin/partners', 'Partners', <IcSwap key="i" />],
   ['settings', '/admin/billing-settings', 'Billing settings', <IcCalendar key="i" />],
@@ -120,7 +121,7 @@ export const NAV_GROUPS = [
   ['People', ['/admin/users', '/admin/experts', '/admin/stories', '/admin/team']],
   ['Jobs & companies', ['/admin/jobs', '/admin/companies', '/admin/auto-apply', '/admin/skill-tests', '/admin/coding-tests', '/admin/integrations', '/admin/programs', '/admin/joining-reports', '/admin/hiring-reports']],
   ['Practice', ['/admin/contests', '/admin/practice-courses', '/admin/prep-packs']],
-  ['Colleges', ['/admin/orgs', '/admin/college-groups', '/admin/shared-resumes', '/admin/plans']],
+  ['Colleges', ['/admin/orgs', '/admin/college-groups', '/admin/shared-resumes', '/admin/plans', '/admin/demo-college']],
   ['Setup', ['/admin/settings', '/admin/dashboard-menu', '/admin/codes', '/admin/courses', '/admin/learn-paths', '/admin/automation', '/admin/code-runner']],
 ];
 

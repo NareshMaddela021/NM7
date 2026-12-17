@@ -212,6 +212,16 @@ async def send_batch(mailer: Mailer, msgs: list[Email]) -> list[bool]:
 
     if not isinstance(mailer, ResendMailer) or READ_ONLY.get():
         return [await send_safely(mailer, m) for m in msgs]
+    from app.core.reviewer import is_reviewer_address
+    from app.core.testusers import is_test_address
+
+    # the same guard as send_safely: made-up addresses (test users, the demo college's people, admin personas) and the
+    # review account are never sent to; they count as done, like there
+    skip = [is_test_address(m.to) or is_reviewer_address(m.to) for m in msgs]
+    if any(skip):
+        real = await send_batch(mailer, [m for m, s in zip(msgs, skip, strict=True) if not s]) if not all(skip) else []
+        it = iter(real)
+        return [True if s else next(it) for s in skip]
     out: list[bool] = []
     headers = {"Authorization": f"Bearer {mailer.api_key}", "Accept": "application/json"}
     async with httpx.AsyncClient(timeout=httpx.Timeout(30.0)) as client:

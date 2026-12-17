@@ -16,6 +16,11 @@ out), and only an admin session that passed two-step login can start one.
   mode "readonly"  a real person's screens for support, owner only, with a reason. app/core/readonly.py refuses
                    every change, sends no email, skips writes made while reading, masks private fields and files;
                    each use is one audit log entry (admin, person, reason, start, end).
+  mode "demo"      D3, Admin → Demo college → "Open demo (college view)" / "Open demo (student view)": the demo
+                   college's made-up coordinator (held to the demo college by demo_allowed) or one of its made-up
+                   students, read-only like "readonly" (no change, no email, no write while reading) but nothing is
+                   masked (the people are made up) and reports open. Only a demo person can be opened (checked when
+                   it opens and on every request), never a real one; 2 hours at most; one audit log entry per use.
 """
 
 import secrets
@@ -32,6 +37,8 @@ from app.core.time import now
 VIEW_COOKIE = "nm7_view"
 PERSONA_TTL = timedelta(hours=3)
 READONLY_TTL = timedelta(minutes=30)
+DEMO_TTL = timedelta(hours=2)
+READ_ONLY_MODES = ("readonly", "demo")  # app/core/readonly.py refuses changes in these
 LABELS = {
     "jobseeker": "Job seeker",
     "student": "Student",
@@ -69,13 +76,15 @@ def public(v: dict[str, Any] | None, person: dict[str, Any] | None = None) -> di
         return None
     role = v["role"]
     label = LABELS.get(role, role)
-    if role == "user":
+    if role == "user" or (v["mode"] == "demo" and role == "student"):  # a person: their name
         label = (person or {}).get("name") or v.get("user_name") or "this user"
     return {
         "mode": v["mode"],
         "role": role,
         "label": label,
-        "readOnly": v["mode"] == "readonly",
+        "readOnly": v["mode"] in READ_ONLY_MODES,
+        # the "Demo data" banner: a demo view, or the demo college opened as its coordinator (Switch to, older links)
+        "demo": v["mode"] == "demo" or bool(v.get("org_id")),
         "path": v.get("path") or "/",
         "expiresAt": int(v["expires_at"].timestamp() * 1000),
     }
@@ -102,7 +111,7 @@ async def start_view(
 
     await end_views(db, admin_session.id)
     t = now()
-    ttl = READONLY_TTL if mode == "readonly" else PERSONA_TTL
+    ttl = {"readonly": READONLY_TTL, "demo": DEMO_TTL}.get(mode, PERSONA_TTL)
     expires = min(t + ttl, admin_session.expires_at)
     token = new_token()
     doc: dict[str, Any] = {
@@ -124,14 +133,15 @@ async def start_view(
         "expires_at": expires,
         "ended_at": None,
     }
-    if mode == "readonly":
+    if mode in READ_ONLY_MODES:
         from app.audit import AuditLog
         from app.auth.sessions import client_ip
         from app.core.db import next_number
 
         # one entry per use: the start now, the end filled in by "Back to Admin" (or the expiry time it ran to)
         n = await next_number(db, "audit", 1)
-        entry = AuditLog(_id=n, actor_id=admin_user.id, action="admin.view_as_user", target=user_id,
+        action = "admin.demo_view" if mode == "demo" else "admin.view_as_user"
+        entry = AuditLog(_id=n, actor_id=admin_user.id, action=action, target=user_id,
                          data={"reason": reason, "user": user_name, "started_at": t, "expires_at": expires,
                                "ended_at": None, "view": doc["_id"]}, ip=client_ip(request))  # fmt: skip
         await db[AUDIT_LOG].insert_one(entry.to_mongo())
@@ -184,8 +194,8 @@ async def overlay(db: AsyncDatabase, request: Request, session, user):
     if not v.get("user_id"):  # the company view: the admin stays the signed-in person; the banner still shows
         return session.model_copy(update=fields), user
     q: dict[str, Any] = {"_id": v["user_id"], "disabled_at": None}
-    if v["mode"] == "persona":
-        q["demo"] = True  # a persona view only ever opens a made-up person
+    if v["mode"] in ("persona", "demo"):
+        q["demo"] = True  # a persona or demo view only ever opens a made-up person
     target = User.load(await db[USERS].find_one(q))
     if target is None or target.role == "admin":
         return None
