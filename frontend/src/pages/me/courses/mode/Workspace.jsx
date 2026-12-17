@@ -1,7 +1,8 @@
 // SQL course mode (PR CM1), screen e): one course coding question in the SAME workspace as the SQL practice problem
 // page (practice/SqlProblem.jsx): its panels and classes (.pp-ws, .sq-grid, .pp-pane, .pp-tabs), the shared editor
 // (problem/PracticeEditor), the drag handles (problem/Divider: question | answer, editor / result), Run, Debug and the
-// yellow Submit, and its result tabs (Result, Compare from SqlProblem CompareView, Steps coming soon).
+// yellow Submit, and its result tabs (Result, Compare from practice/sqlResults CompareView, Steps coming soon).
+// Only light shared files are imported here (never SqlProblem itself, whose chunk carries several MB of catalogs).
 //   top          back to the lesson's coding list, Previous / Next question
 //   left tabs    Description (number and title such as 3.2.1, level, Solved, the question, the Database box, exactly 3
 //                examples with Input, Output and Why, hints), Tutorial (the steps to solve, why, the full answer),
@@ -19,7 +20,7 @@ import { formatSql, isBlankSql } from '../../../../lib/sql/formatSql';
 import PracticeEditor from '../../practice/problem/PracticeEditor';
 import Divider, { clampTo } from '../../practice/problem/Divider';
 import { useFullscreen } from '../../practice/problem/EditorTools';
-import { CompareView, DataTable, SQL_SPLIT } from '../../practice/SqlProblem';
+import { CompareView, DataTable, SQL_SPLIT } from '../../practice/sqlResults';
 import { CHECK_NAMES, checkResult, judgedOf } from './courseCheck';
 import { loadDatabase, loadDatabaseBox, loadShowTables } from './sources';
 import { questionPath } from './items';
@@ -39,6 +40,9 @@ export const WS_SPLIT = { ...SQL_SPLIT, min: 28, max: 65, def: 42 };
 const fitSplit = clampTo(WS_SPLIT.min, WS_SPLIT.max, WS_SPLIT.def);
 export const starterOf = (q) => `-- Write your SQL here (SQLite)\n-- Tables: ${(q?.tables || []).join(', ')}\n`;
 const when = (ms) => { try { return ms ? new Date(ms).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : ''; } catch { return ''; } };
+
+/** Starts loading the editor (Monaco) before a question opens: the coding list calls it when a row is pointed at. */
+export const preloadEditor = () => import('../../../playground/monaco').catch(() => null);
 
 /** CM2's component when it is in the app, else the fallback. */
 function useMaybe(load) {

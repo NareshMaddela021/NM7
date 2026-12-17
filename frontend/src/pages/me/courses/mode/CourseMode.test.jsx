@@ -364,6 +364,23 @@ describe('the screens', () => {
     expect(q('cm-att-1-state').textContent).toBe('Needs improvement');
     expect(q('cm-att-1').querySelector('.cm-cwu').textContent).toContain('5Unanswered');
   });
+  it('c) a lesson MCQ completed before attempts were kept: the Attempts panel says Completed earlier, not empty', async () => {
+    progress.steps = { 'sql-3-2': ['quiz'] }; // done on the old lesson page: the step, no attempts stored
+    await show('/me/courses/sql/sql-3-2?part=quiz', 'cm-mcq');
+    await ready('cm-mcq-done');
+    expect(q('cm-mcq-done').textContent).toBe('Completed. You can practise again any time.');
+    expect(q('cm-att-earlier').textContent).toBe('Completed earlier');
+    expect(q('cm-attempts').querySelectorAll('li')).toHaveLength(0);
+    // a new attempt shows as Attempt 01 and the line goes
+    await click('cm-mcq-start');
+    await click('cm-mcq-submit');
+    await wait(() => q('cm-att-1'), 'the attempt');
+    expect(q('cm-att-earlier')).toBe(null);
+    // not complete and no attempts: no line
+    progress.steps = {};
+    await show('/me/courses/sql/start/quick-check', 'cm-mcq');
+    expect(q('cm-att-earlier')).toBe(null);
+  });
   it('d) the coding list: question, difficulty, checks x/3, score x/10, status, open arrow and the database line', async () => {
     await show('/me/courses/sql/sql-3-2?part=practise', 'cm-coding-list');
     const rows = all('.cm-qt tbody tr');
@@ -382,6 +399,25 @@ describe('the screens', () => {
     await click(q('cm-qrow-sql-3-2-q1-open'));
     await ready('cm-workspace');
     expect(q('course-mode').getAttribute('data-side')).toBe('closed'); // an open question: it steps aside, like a video
+  });
+  it('e) opening a question: a clear loading line (the SQL editor and the database) until the workspace is there', async () => {
+    let release;
+    sources.loadCourseQuestions.mockImplementationOnce(() => new Promise((r) => { release = r; }));
+    await show('/me/courses/sql/sql-3-2?part=practise&q=sql-3-2-q1', 'cm-ws-loading');
+    expect(q('cm-ws-loading').textContent).toBe('Loading the SQL editor and the College database...');
+    expect(q('cm-ws-loading').getAttribute('aria-busy')).toBe('true');
+    expect(q('cm-ws-loading').querySelector('[role="status"]')).toBeTruthy();
+    await act(async () => { release(SET); });
+    await ready('cm-workspace');
+    expect(q('cm-ws-loading')).toBe(null);
+    // the workspace's own loading (its chunk) shows the same line, never an empty box
+    const src = readFileSync(join(import.meta.dirname, 'CodingScreen.jsx'), 'utf8');
+    expect(src.match(/<Suspense fallback=\{<WsLoading /g)).toHaveLength(2);
+  });
+  it('the workspace never loads SqlProblem (its chunk carries the coding catalogs, several MB)', () => {
+    for (const f of readdirSync(import.meta.dirname).filter((x) => /\.jsx?$/.test(x) && !x.includes('.test.'))) {
+      expect(readFileSync(join(import.meta.dirname, f), 'utf8'), f).not.toMatch(/from '[^']*\/SqlProblem'/);
+    }
   });
   it('d) a lesson without course questions: a clean coming soon card in the course layout, never the old long page', async () => {
     fixtures.questions = {};
@@ -481,6 +517,11 @@ describe('the screens', () => {
     await show('/me/courses/sql/quiz/sql-ch3', 'cm-chquiz');
     await show('/me/courses/sql/exam', 'cm-exam');
     await ready('ex-locked');
+    // one crumb: "Course exam", never "Course exam > Course Exam"
+    expect(q('cm-title').textContent).toBe('Course exam');
+    expect(q('cm-kicker')).toBe(null);
+    expect(q('cm-title').closest('header').querySelector('.cm-crumb-sep')).toBe(null);
+    expect(q('cm-title').closest('header').textContent).not.toMatch(/Course Exam/);
     expect(q('ex-locked-progress').textContent).toBe('0 of 10 chapters complete');
     expect(q('ex-locked-next').getAttribute('href')).toBe('/me/courses/sql/start/what-is-sql');
     // with the server: #593's page
