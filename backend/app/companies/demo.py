@@ -365,9 +365,12 @@ APPLICANTS = len(PLAN) + len(AUTO_PLAN)
 
 async def _students_with_resume(db) -> list[dict[str, Any]]:
     """The demo college's made-up students who have a resume, in a fixed order (by id), so every open, the first on a
-    fresh database included, gets the same applicants. Only demo accounts (demo: true, ids demo-u-...): real users and
-    other demos' people are never picked."""
-    ids = sorted({r["user_id"] async for r in db[RESUMES].find({"user_id": {"$regex": r"^demo-u-"}}, {"user_id": 1})})
+    fresh database included, gets the same applicants. Only demo accounts (demo: true, the demo college's student ids):
+    real users and other demos' people are never picked."""
+    from app.orgs import demo as college_demo
+
+    students = college_demo.student_ids()
+    ids = sorted({r["user_id"] async for r in db[RESUMES].find({"user_id": {"$in": students}}, {"user_id": 1})})
     if not ids:
         return []
     found = {

@@ -64,10 +64,15 @@ function DownloadGateHost() {
 // "Check before download": the print preview + checklist, loaded when a download starts.
 const PrintCheck = lazy(() => import('./components/PrintCheck'));
 const ViewBanner = lazy(() => import('./components/AdminViews')); // an admin's "viewing as …" banner
-/** While an admin has a view open (Switch to …, View as this user): the banner on every page, above the header. */
+const DemoStrip = lazy(() => import('./components/AdminViews').then((m) => ({ default: m.DemoStrip })));
+const isDemoPath = (p) => p === '/org/demo-engineering-college' || p.startsWith('/org/demo-engineering-college/'); // lib/adminViews.js
+/** While an admin has a view open (Switch to …, View as this user): the banner on every page, above the header.
+ *  D3: the demo college's pages opened any other way show the "Demo data" strip. */
 function ViewBannerHost() {
   const { user } = useAuth();
-  return user?.view ? <Suspense fallback={null}><ViewBanner view={user.view} /></Suspense> : null;
+  const { pathname } = useLocation();
+  if (user?.view) return <Suspense fallback={null}><ViewBanner view={user.view} /></Suspense>;
+  return isDemoPath(pathname) ? <Suspense fallback={null}><DemoStrip /></Suspense> : null;
 }
 function PrintCheckHost() {
   const [opened, setOpened] = useState(false);
@@ -210,6 +215,9 @@ const CollegeInviteJoin = lazy(() => import('./pages/org/CollegeInviteJoin')); /
 const OrgHome = named(portal, 'OrgHome');
 const PortalLayout = named(portal, 'PortalLayout');
 const PortalGroups = named(portal, 'PortalGroups');
+const PortalIndex = named(portal, 'PortalIndex'); // D2: /org/:id opens Dashboard (#og-… links open Students & groups)
+const PortalReports = named(portal, 'PortalReports'); // D2: Reports (PDF, CSV, NAAC / NIRF numbers)
+const PortalPrepPacks = named(portal, 'PortalPrepPacks'); // D2: Company prep packs (drive prep sprints)
 const PortalResumes = named(portal, 'PortalResumes');
 const PortalPlacement = named(portal, 'PortalPlacement');
 const PortalDashboard = named(portal, 'PortalDashboard');
@@ -268,6 +276,9 @@ const MeHelp = named(meSettings, 'MeHelp');
 
 // Admin console: real data on the live site; the sample console only in the preview build.
 const liveAdmin = { billing: () => import('./pages/admin/live/BillingPages'), partners: () => import('./pages/admin/live/PartnerPages'), orgs: () => import('./pages/admin/live/OrgPages'), common: () => import('./pages/admin/live/common'), ops: () => import('./pages/admin/live/OpsPages'), people: () => import('./pages/admin/live/PeoplePages'), setup: () => import('./pages/admin/live/SetupPages'), codes: () => import('./pages/admin/live/CodePages'), courses: () => import('./pages/admin/live/CoursePages'), campuses: () => import('./pages/admin/live/CollegeGroups'), stories: () => import('./pages/admin/live/StoryPages'), jobs: () => import('./pages/admin/live/JobPages'), companies: () => import('./pages/admin/live/CompanyPages'), autoapply: () => import('./pages/admin/live/AutoApplyPages'), skilltests: () => import('./pages/admin/live/SkillTestPages'), learn: () => import('./pages/admin/live/LearnPathPages'), programs: () => import('./pages/admin/live/ProgramPages'), joining: () => import('./pages/admin/live/JoiningPages'), daily: () => import('./pages/admin/live/DailyReport'), integrations: () => import('./pages/admin/live/IntegrationsAdmin'), runner: () => import('./pages/admin/live/RunnerPage'), hiringReports: () => import('./pages/admin/live/HiringReports'), seo: () => import('./pages/admin/live/SeoPage'), coding: () => import('./pages/admin/live/CodingTestsAdmin'), dashMenu: () => import('./pages/admin/live/DashboardMenuPage'), contests: () => import('./pages/admin/live/ContestsAdmin'), lessons: () => import('./pages/admin/live/LessonsAdmin'), prepPacks: () => import('./pages/admin/live/PrepPacksAdmin'), users: () => import('./pages/admin/live/UserPages') };
+// D3: Admin -> Demo college and its demo script (live API only, in both builds)
+const AdminDemoCollege = lazy(() => import('./pages/admin/live/DemoCollege').then((m) => ({ default: m.LiveDemoCollege })));
+const AdminDemoScript = lazy(() => import('./pages/admin/live/DemoCollege').then((m) => ({ default: m.LiveDemoScript })));
 const ADMIN = LIVE ? {
   Layout: named(liveAdmin.common, 'LiveAdminLayout'), Dashboard: named(liveAdmin.ops, 'LiveDashboard'), Orders: named(liveAdmin.ops, 'LiveOrders'),
   Experts: named(liveAdmin.people, 'LiveExperts'), Refunds: named(liveAdmin.ops, 'LiveRefunds'), Payments: named(liveAdmin.ops, 'LivePayments'),
@@ -606,6 +617,8 @@ export default function App() {
           <Route path="contests" element={<ADMIN.Contests />} />
           <Route path="practice-courses" element={<ADMIN.Lessons />} />
           <Route path="prep-packs" element={<ADMIN.PrepPacks />} />
+          <Route path="demo-college" element={<AdminDemoCollege />} />
+          <Route path="demo-college/script" element={<AdminDemoScript />} />
         </Route>
         <Route path="/me/simple/*" element={<RequireAuth role="customer" keep><SimpleApp /></RequireAuth>} />
         {/* a mock test while it runs: the focused layout (no dashboard menu, top bar or links away); the report keeps MeLayout */}
@@ -734,8 +747,11 @@ export default function App() {
         <Route path="/partner" element={C(<PartnerHome />)} />
         <Route path="/org" element={C(<OrgHome />)} />
         <Route path="/org/:orgId" element={C(<PortalLayout />)}>
-          <Route index element={<PortalGroups />} />
+          <Route index element={<PortalIndex />} />
           <Route path="dashboard" element={<PortalPlacement />} />
+          <Route path="students" element={<PortalGroups />} />
+          <Route path="reports" element={<PortalReports />} />
+          <Route path="prep-packs" element={<PortalPrepPacks />} />
           <Route path="resumes" element={<PortalResumes />} />
           <Route path="groups/:groupId" element={<PortalDashboard />} />
           <Route path="kiosks" element={<PortalKiosks />} />

@@ -14,6 +14,8 @@ export const EXAM_PAGE_STRINGS = {
     'ex.cardOpen': 'Open the exam',
     'ex.cardResume': 'You have a try open: continue',
     'ex.verifyCode': 'Verify code {c}',
+    'ex.certNeeds': 'Pass the course exam ({p}% or more) to get it.',
+    'ex.certByExam': 'Passed the course exam with {p}%.',
     'ex.copyLink': 'Copy the verify link',
     'ex.copied': 'Link copied',
     'ex.openVerify': 'Open the verify page',

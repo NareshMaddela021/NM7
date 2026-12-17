@@ -60,7 +60,7 @@ async def get_auth(request: Request, auth: Annotated[Auth | None, Depends(option
         raise ApiError(401, "not_signed_in", "Please sign in.")
     if auth.session.kiosk_id and not kiosk_allowed(request.method, request.url.path):
         raise ApiError(403, "kiosk_only", "This isn’t available at a kiosk. Sign in on your own device for it.")
-    if auth.session.view_mode == "readonly" and request.method not in ("GET", "HEAD", "OPTIONS"):
+    if auth.session.view_mode in ("readonly", "demo") and request.method not in ("GET", "HEAD", "OPTIONS"):
         from app.core.readonly import REFUSED
 
         raise REFUSED  # app/core/readonly.py refuses these before any route runs; this is the second lock

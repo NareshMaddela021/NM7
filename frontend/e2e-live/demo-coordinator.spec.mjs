@@ -33,7 +33,7 @@ for (const [label, opts] of SIZES) {
       }
       const groups = (await call(page, '/api/me/college-groups')).body;
       await page.goto(`/college-group/${groups[0].id}`);
-      await expect(page.getByRole('main')).toContainText('Demo Engineering College');
+      await expect(page.getByRole('main')).toContainText('Demo College');
       // nothing else
       expect((await call(page, `/api/org/${real.id}`)).status).toBe(403);
       expect((await call(page, '/api/me/resumes')).status).toBe(403);

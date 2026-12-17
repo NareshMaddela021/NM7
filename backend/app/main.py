@@ -15,6 +15,7 @@ from fastapi.responses import JSONResponse
 from app import about, automation, home_events, ready_searches, stories
 from app.admin import daily as admin_daily
 from app.admin import daily_report as admin_daily_report
+from app.admin import demo_college as admin_demo_college
 from app.admin import loadtest as loadtest_links
 from app.admin import pagespeed as admin_pagespeed
 from app.admin import team as admin_team
@@ -397,6 +398,7 @@ def create_app() -> FastAPI:
     app.include_router(admin_invite_router)  # /api/auth/admin/invite: the Team and access invite page (PR U2)
     app.include_router(admin_setup_router)  # before admin_router: /api/admin/setup is public
     app.include_router(admin_views.router)  # /api/admin/views (Switch to …, View as this user, Back to Admin)
+    app.include_router(admin_demo_college.router)  # /api/admin/demo-college (D3: Demo college page and demo script)
     app.include_router(test_users.router)  # /api/admin/test-users (100 test users for checking the live site)
     app.include_router(loadtest_links.router)  # /api/public/loadtest (test users only, off without LOADTEST_KEY)
     app.include_router(admin_users.router)  # /api/admin/users: Admin → Users and the user page (PR U1)
