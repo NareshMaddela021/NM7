@@ -4,6 +4,8 @@
 // certificate with Share: a course share card through ShareCardSheet, kind "course"). Lessons not in the app yet say
 // Coming soon. DSA, visually suggests Programming basics first to a student with no coding solves yet (a note with a
 // link, never a lock: the course opens anyway).
+// PR L3: each chapter ends with its grand assignment row (when it has one) and a course with an exam shows the exam card
+// before the certificate row; its certificate is earned by the exam and shows the verify code (CourseTests.jsx).
 // Until my progress arrives (lib/lessons/store useLessons loading) the bar, Continue, the chapter counts and the
 // certificate row show as skeletons: never "0 of 60" and Start before the real "1 of 60" and Continue.
 // PR L2: under the progress, About this course, What you'll learn, total hours and This course includes; each live
@@ -25,6 +27,9 @@ import '../../../styles/courses.css';
 const BASICS_BASE = '/me/practice/basics'; // lib/basics BASICS_BASE (not imported: it brings the basics topics)
 const Quiz = lazy(() => import('./Quiz'));
 const ShareCardSheet = lazy(() => import('../../../components/ShareCardSheet'));
+// PR L3, loaded after the page shows: the grand assignment rows, the course exam card and the verify code
+const courseTests = () => import('./CourseTests');
+const Tests = lazy(() => courseTests().then((m) => ({ default: m.TestsPart }))); // part: grand | exam | cert
 // PR L2: the overview (About, What you'll learn, hours, This course includes, step dots, cheat sheets) is its own chunk
 const overview = () => import('./CourseOverview');
 const part = (name) => lazy(lazyRetry(() => overview().then((m) => ({ default: m[name] }))));
@@ -116,10 +121,12 @@ export default function CoursePage() {
                     )
                     : <span className="cx-lesson cx-off" data-testid={`cx-quiz-${ch.n}`}><span className="cx-tick"><IcStar size={16} /></span><span className="cx-l-t">{t('cx.quiz')}</span><span className="xs muted">{t('cx.quizSoon')}</span></span>}
                 </li>
+                <Suspense fallback={null}><Tests part="grand" course={course.id} chapter={ch} /></Suspense>
               </ol>
             </details>
           );
         })}
+        <Suspense fallback={null}><Tests part="exam" course={course.id} /></Suspense>
         <CertRow course={course} t={t} prog={prog} quiz={quizProgress(course, myQuizzes)} cert={cert} onShare={() => setShare(true)} loading={loading} />
       </div>
       <Suspense fallback={null}><CheatSheets course={course} t={t} /></Suspense>
@@ -144,11 +151,13 @@ function CertRow({ course, t, prog, quiz, cert, onShare, loading }) {
           <div className="cx-cert-earned" data-testid="cx-cert-earned">
             <strong>{course.title}{cert.at ? `, ${certDate(cert.at)}` : ''}</strong>
             <span className="small">{t('cx.certEarned', { c: course.title })}</span>
+            {cert.code && <Suspense fallback={null}><Tests part="cert" cert={cert} /></Suspense>}
             <span className="xs muted">{cert.showOnJobProfile ? t('cx.certOn') : t('cx.certProfile')}</span>
             <button type="button" className="btn btn-signal cx-self" onClick={onShare} data-testid="cx-cert-share"><IcShare size={16} />{t('cx.certShare')}</button>
           </div>
         )
         : loading ? <span className="small muted" data-testid="cx-cert-loading">{t('cx.loadingProgress')}</span>
+        : cert?.rule === 'exam' ? <Suspense fallback={null}><Tests part="cert" cert={cert} /></Suspense>
         : <span className="small muted" data-testid="cx-cert-needs">{t('cx.certNeeds', { l: prog.total, q: quiz.total, ld: prog.done, qd: quiz.done })}</span>}
     </section>
   );

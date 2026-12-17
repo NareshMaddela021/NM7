@@ -15,7 +15,8 @@ Points per award (one award per person, source and item; a re-solve of the same 
            10%; once per contest (app/contests/scoring.py works it out)
   lesson   an nm7 Courses lesson finished for the first time (Watch to the end and Try it right): 5, once per lesson
            ever (app/lessons); a chapter quiz passed (4 of 5 right) uses the same source (item quiz:<id>): 10, once
-           per quiz
+           per quiz; a chapter's grand assignment passed (item grand:<chapter>): 10, once per chapter; a course exam
+           passed with 85% or more (item exam:<course>): 25, once per course
   prompt   a Prompt challenge scored 90 or more for the first time (app/prompt_challenges): 10, once per challenge
 
 Cap: 300 points per person per IST day. An award that would go over the cap gets the part up to the cap (the rest is
@@ -47,6 +48,8 @@ BASICS = 5
 CHECKPOINT = 10
 LESSON = 5  # nm7 Courses: a lesson finished, once (frontend lib/lessons POINTS_PER_LESSON)
 COURSE_QUIZ = 10  # nm7 Courses: a chapter quiz of 5 questions passed (4 right), once
+GRAND = 10  # nm7 Courses (L3): a chapter's grand assignment passed (every check), once per chapter
+COURSE_EXAM = 25  # nm7 Courses (L3): a course exam passed (85% or more), once per course
 PROMPT = 10  # nm7 Practice: a Prompt challenge scored 90+ for the first time, once per challenge
 SOURCES = ("coding", "sql", "mcq", "daily", "mock", "proof", "essay", "basics", "contest", "lesson", "prompt")
 GRID_WEEKS = 53

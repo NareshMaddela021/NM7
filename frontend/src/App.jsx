@@ -146,6 +146,8 @@ const MeRoadmap = lazy(() => import('./pages/me/learn/Roadmap')); // Learning pa
 const MeCourses = lazy(() => import('./pages/me/courses/CoursesHome')); // nm7 Courses: animated lessons
 const MeCourse = lazy(() => import('./pages/me/courses/CoursePage'));
 const MeLesson = lazy(() => import('./pages/me/courses/LessonPage'));
+const MeCourseExam = lazy(() => import('./pages/me/courses/CourseExam')); // nm7 Courses L3: the timed course exam
+const MeGrand = lazy(() => import('./pages/me/courses/GrandAssignment')); // nm7 Courses L3: a chapter's grand assignment
 const MeApiPractice = lazy(() => import('./pages/me/practice/ApiPractice')); // How the web works and APIs: API practice
 const MeApiTask = lazy(() => import('./pages/me/practice/ApiPractice').then((m) => ({ default: m.ApiTask })));
 const MePractice = lazy(() => import('./pages/me/MePractice'));
@@ -661,6 +663,8 @@ export default function App() {
           <Route path="roles" element={<MeRoles />} />
           <Route path="courses" element={<MeCourses />} />
           <Route path="courses/:course" element={<MeCourse />} />
+          <Route path="courses/:course/exam" element={<MeCourseExam />} />
+          <Route path="courses/:course/grand/:chapter" element={<MeGrand />} />
           <Route path="courses/:course/:lesson" element={<MeLesson />} />
           <Route path="learn" element={<MeLearn />} />
           <Route path="learn/:slug" element={<MeRoadmap />} />

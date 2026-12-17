@@ -86,3 +86,75 @@ its copy of the key; the Assignment's checks run in the browser (like Try it and
 saved. `POST /api/me/lessons/{lesson}/done` gives the lesson's 5 points once, only when Practise, Cheat sheet, Quiz
 and Assignment (those the lesson has) are done. A lesson finished before the 6 steps stays finished, and its points
 are never given again.
+
+## Grand assignments and the course exam (PR L3)
+
+Each chapter can end with a **grand assignment** (one bigger task on the whole chapter), and each course can have a
+**course exam**. Both are checked on the nm7 server, never in the browser: no app code imports these files (a test
+fails if one does). `cd backend && uv run python scripts/lesson_extras.py` copies them to
+`backend/app/lessons/course_tests.json`; the server sends the questions without their answers or solutions.
+
+| What | Where |
+|---|---|
+| A chapter's grand assignment | `content/courses/<course>/grand/<chapter id>.json` (SQL chapters 1 to 3 are the examples) |
+| A course's exam bank | `content/courses/<course>/exam.json` (none is live yet; the SQL bank comes with the SQL content) |
+| The format, as made-up test data | `src/lib/lessons/exam/fixtures/sql-sample-bank.json` (tests only, never live) |
+| Rules and tests | `src/lib/lessons/extras/examValidate.js`, `exam.test.js`; backend `tests/test_course_exams.py` |
+| Server rules (paper, marks, time, tries) | `backend/app/lessons/exam_rules.py`, endpoints in `exams.py` |
+
+### Grand assignment
+
+```json
+{
+  "chapter": "sql-ch2",
+  "title": "Orders that need a call",
+  "engine": "sql",
+  "prompt": "What to build, in plain words.",
+  "tables": [{ "name": "orders", "columns": [["id", "INTEGER"], ["status", "TEXT"]], "rows": [[1, "unpaid"]] }],
+  "starter": "SELECT ...;",
+  "solution": "SELECT ...;",
+  "checks": [{ "label": "Finds a missing phone with IS NULL", "type": "uses", "pattern": "\\bis\\s+null\\b" }]
+}
+```
+
+It has its own `tables` (lesson format) and the same check types as an Assignment. Every check must pass on `solution`
+and the `starter` must fail one: the tests run both in sql.js and again in the server's SQLite. Passing it once gives
+10 points (source "lesson", item `grand:<chapter>`, once per chapter ever).
+
+### Course exam bank
+
+```json
+{
+  "course": "sql",
+  "settings": {
+    "minutes": 75,
+    "count": 30,
+    "practicalMarks": 2,
+    "mix": [{ "chapters": ["sql-ch1", "sql-ch2"], "mcq": 8, "practical": 2 }]
+  },
+  "questions": [
+    { "id": "sql-ch1-m1", "chapter": "sql-ch1", "type": "mcq", "q": "The question?", "options": ["A", "B", "C"], "answer": 1 },
+    { "id": "sql-ch2-p1", "chapter": "sql-ch2", "type": "practical", "engine": "sql", "prompt": "...", "tables": [], "starter": "", "solution": "...", "checks": [] }
+  ]
+}
+```
+
+Rules (checked by the tests):
+
+- **40 to 60 questions**, each tagged with a `chapter` of the course and a unique `id`.
+- **Multiple choice** (`mcq`): 2 to 5 different options and **exactly one right answer** (`answer`: one option index).
+  1 mark each.
+- **Practical** (`practical`): a task like a grand assignment (own `tables`, `starter`, `solution`, `checks`; the
+  solution passes every check, the starter fails one). `practicalMarks` marks each, only when every check passes.
+- **settings**: `minutes` 60 to 90; `count` questions per paper; `mix`: rules of chapters with how many multiple-choice
+  and practical questions each paper takes from them. The rules add up to `count`, no chapter is in two rules, every
+  question's chapter is in one, and each rule's pool has more questions than it takes, so each try gets a different
+  mix (the questions used least in my earlier tries come first).
+- **Pass mark 85%** (marks x 100 >= 85 x total: 84.9% fails, 85.0% passes). **3 tries** in all, **24 hours** from the
+  end of one to the start of the next, none after a pass. The server keeps the time: answers later than the deadline
+  are refused and the try is submitted at its deadline. A failed try lists the chapters to revise (most wrong first).
+  The right answers are never shown, not even after a try.
+- **Certificate**: for a course with an exam bank, passing the exam earns the course certificate, with a verify code
+  (`/verify/<code>`); courses without one keep the old rule (every lesson and chapter quiz). A certificate earned the
+  old way before the exam went live stays valid: the server stores that moment at its first start with the course's
+  exam bank (settings `course_exam_live_at.<course>`, never overwritten), so no date goes in the bank. The pass gives 25 points (item `exam:<course>`, once per course ever).

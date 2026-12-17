@@ -145,6 +145,7 @@ from app.jobsearch.interview_router import router as jobs_interview_router
 from app.jobsearch.router import router as jobs_router
 from app.jobsearch.tailor_router import router as jobs_tailor_router
 from app.lessons import admin as lessons_admin
+from app.lessons import exams as lessons_exams
 from app.lessons import excel as lessons_excel
 from app.lessons import gittasks as lessons_git
 from app.lessons import router as lessons_router
@@ -279,6 +280,7 @@ async def startup_work(db) -> None:
     await ensure_indexes(db)  # collections + indexes; safe to run on every start
     await billing_migrate.run(db)  # Phase 4: existing organizations keep working (runs once)
     await nm7id.run_migration(db)  # PR U1: the permanent nm7 ID for accounts made before it (runs once, idempotent)
+    await lessons_exams.mark_live(db)  # PR L3: when each course's exam went live (stored once, never overwritten)
 
 
 async def after_start(get_db) -> None:
@@ -548,6 +550,8 @@ def create_app() -> FastAPI:
     app.include_router(contests_beginner.router)  # /api/contests/beginner (the Beginner Contest, new to coding only)
     app.include_router(lessons_router.me)  # /api/me/lessons (nm7 Courses: lessons done, 5 points once per lesson)
     app.include_router(lessons_steps.me)  # /api/me/lessons/{lesson}/steps, notes (nm7 Courses: the 6-step lesson)
+    app.include_router(lessons_exams.me)  # /api/me/course-exams (nm7 Courses L3: the timed course exam, certificate)
+    app.include_router(lessons_exams.grand)  # /api/me/grand-assignments (nm7 Courses L3: one per chapter)
     app.include_router(practice_api_router.me)  # /api/practice-api (Courses, web: the request tester's sandbox)
     app.include_router(lessons_excel.me)  # /api/me/excel (nm7 Practice, Excel: my solved tasks)
     app.include_router(lessons_git.me)  # /api/me/git (nm7 Practice, Git: my solved tasks in the practice terminal)
