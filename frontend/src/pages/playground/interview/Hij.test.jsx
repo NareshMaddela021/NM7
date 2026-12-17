@@ -99,9 +99,11 @@ describe('Org > Coding practice (no Drives plan)', () => {
     await render(<OrgPracticeSimple orgId="o1" groups={[{ id: 'g1', name: 'B.Tech' }]} canManage={false} />);
     expect($('[data-testid="ops-share"]')).toBeNull();
   });
-  it('the portal shows Coding practice only without Drives, and loads it lazily', () => {
+  it('the portal keeps the practice sets in the college area (D2: Code playground: practice sets), loaded lazily', () => {
     const src = readFileSync(`${process.cwd()}/src/pages/org/Portal.jsx`, 'utf8');
-    expect(src).toMatch(/f\.drives \? \[\['\/drives'.*'\/practice', 'Coding practice'/);
+    // without Drives: Nm7's ready sets; with Drives: the full coding sets screen (no longer a jump to Org > Drives)
+    expect(src).toMatch(/if \(home\.features\?\.drives\) return .*<CodingSets /);
+    expect(src).toMatch(/<PracticeSimple orgId=\{ctx\.orgId\}/);
     expect(src).toMatch(/lazy\(\(\) => import\('\.\.\/playground\/interview\/OrgPracticeSimple'\)\)/);
   });
 });

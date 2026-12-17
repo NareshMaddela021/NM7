@@ -6,6 +6,7 @@ from bson import ObjectId
 
 from app.companies import demo
 from app.core.db import APPLICATIONS, COMPANIES, JOBS, PROGRAM_APPS, PROGRAMS
+from app.orgs import demo as college_demo
 from tests.test_companies_signup import H, no_network  # noqa: F401
 
 
@@ -86,7 +87,8 @@ async def test_demo_company_first_open_has_applicants(db, admin_client):
     from app.core.db import USERS
     from app.hire import demo as hire_demo
 
-    assert await db[USERS].count_documents({"_id": {"$regex": "^demo-u-"}}) == 0  # the demo college isn't made yet
+    # the demo college isn't made yet
+    assert await db[USERS].count_documents({"_id": {"$in": college_demo.student_ids()}}) == 0
     await hire_demo.seed_people(db)  # demo people without a resume, made before the demo college
     real = {"_id": "real-user-1", "email": "real@example.com", "role": "customer", "name": "Real Person"}
     await db[USERS].insert_one(real)
@@ -103,7 +105,7 @@ async def test_demo_company_first_open_has_applicants(db, admin_client):
     assert first["applicants"] == second["applicants"] == len(demo.PLAN) + first["auto"]
     assert first["auto"] == second["auto"] > 0
     assert first_uids == second_uids and len(first_uids) == first["applicants"]
-    assert all(u.startswith("demo-u-") for u in first_uids)  # the demo college's students only
+    assert set(first_uids) <= set(college_demo.student_ids())  # the demo college's students only
     assert await db[APPLICATIONS].count_documents({"company_id": demo.COMPANY_ID, "demo": {"$ne": True}}) == 0
     assert await db[USERS].find_one({"_id": "real-user-1"}) == real
     assert await db[APPLICATIONS].count_documents({"user_id": "real-user-1"}) == 0

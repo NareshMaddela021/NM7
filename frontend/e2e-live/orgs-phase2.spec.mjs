@@ -63,15 +63,15 @@ test('invite → accept → coordinator portal → approve → remind → export
   await c.getByRole('button', { name: 'Accept the invite' }).click();
   await c.waitForURL(/\/org\/[^/]+$/);
   const portalUrl = new URL(c.url()).pathname;
-  await expect(c).toHaveTitle('My groups · Govt Polytechnic Nellore · Nm7');
+  await expect(c).toHaveTitle('Dashboard · Govt Polytechnic Nellore · Nm7'); // D2: the college area opens on Dashboard
   // the coordinator's own dashboard says what they can do there
   await c.goto('/me/groups');
   await expect(c.getByTestId('staff-summary')).toHaveText('Coordinator · groups, approvals, reminders and printing');
-  await c.goto(portalUrl);
+  await c.goto(`${portalUrl}/students`); // D2: the group cards are on Students & groups
   await expect(c.getByRole('heading', { name: 'Govt Polytechnic Nellore' })).toBeVisible();
   await expect(c.getByText('Coordinator', { exact: false }).first()).toBeVisible();
   // the coordinator portal's own navigation, not the admin console (each group card has a Dashboard link too)
-  await expect(c.getByRole('navigation', { name: 'Organization' }).getByRole('link', { name: 'Dashboard' })).toBeVisible();
+  await expect(c.getByRole('navigation', { name: 'College menu' }).getByRole('link', { name: 'Dashboard' })).toBeVisible();
   await expect(c.getByRole('navigation', { name: 'Admin sections' })).toHaveCount(0);
   const card = c.getByRole('region', { name: 'Group Diploma 2026' });
   await expect(card.getByTestId('join-code')).toHaveText(code);
@@ -104,7 +104,7 @@ test('invite → accept → coordinator portal → approve → remind → export
 
   // 4. the coordinator approves them
   await c.goto(portalUrl);
-  await c.getByRole('navigation', { name: 'Organization' }).getByRole('link', { name: 'Shared resumes' }).click();
+  await c.getByRole('navigation', { name: 'College menu' }).getByRole('link', { name: 'Shared resumes' }).click();
   await expect(c).toHaveTitle('Shared resumes · Govt Polytechnic Nellore · Nm7');
   await expect(c.getByText('No shared resumes yet.', { exact: false })).toBeVisible(); // pending: hidden by default
   await c.getByLabel('Approval').selectOption('pending');
@@ -120,7 +120,7 @@ test('invite → accept → coordinator portal → approve → remind → export
   await expect(s.getByTestId('group-status')).toHaveText('Approved');
 
   // 5. remind the incomplete ones from the group dashboard
-  await c.getByRole('navigation', { name: 'Organization' }).getByRole('link', { name: 'My groups' }).click();
+  await c.getByRole('navigation', { name: 'College menu' }).getByRole('link', { name: 'Students & groups' }).click();
   await card.getByRole('link', { name: 'Dashboard' }).click();
   await expect(c.getByRole('heading', { name: 'Diploma 2026' })).toBeVisible();
   await expect(c).toHaveTitle('Diploma 2026 dashboard · Nm7');
@@ -150,7 +150,7 @@ test('invite → accept → coordinator portal → approve → remind → export
   expect(csv.bytes.toString('utf8')).toContain('D26-014');
 
   // 7. the activity log shows the coordinator's actions; the admin sees them too
-  await c.getByRole('navigation', { name: 'Organization' }).getByRole('link', { name: 'Activity' }).click();
+  await c.getByRole('navigation', { name: 'College menu' }).getByRole('link', { name: 'Activity' }).click();
   await expect(c).toHaveTitle('Activity · Govt Polytechnic Nellore · Nm7');
   const log = c.getByRole('region', { name: 'Audit log' });
   for (const a of ['approve', 'remind', 'print_bulk', 'export_csv', 'staff_accept']) await expect(log.getByText(actionWords(a), { exact: true }).first()).toBeVisible(); // plain words (Batch E item 48)
