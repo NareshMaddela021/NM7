@@ -6,196 +6,54 @@
   "title": "All types of keys",
   "minutes": 6,
   "topic": "interview",
-  "goal": "Primary, candidate, alternate, composite, super, unique, foreign, surrogate and natural keys, on one students and courses example.",
+  "goal": "Tell the kinds of keys apart, test whether columns could be a key, and use PRIMARY KEY, UNIQUE and INSERT OR IGNORE.",
   "scene": "tables",
   "ordered": false,
-  "level": "intermediate",
   "tables": [
     {
-      "name": "students",
+      "name": "project_members",
       "columns": [
         [
-          "id",
-          "INTEGER PRIMARY KEY"
+          "member_id",
+          "INTEGER"
         ],
         [
-          "roll_no",
-          "TEXT NOT NULL UNIQUE"
+          "project_id",
+          "INTEGER"
         ],
         [
-          "email",
-          "TEXT UNIQUE"
+          "employee_id",
+          "INTEGER"
         ],
         [
-          "name",
-          "TEXT NOT NULL"
+          "role",
+          "TEXT"
         ]
       ],
       "rows": [
         [
           1,
-          "21CS001",
-          "asha@mail.test",
-          "Asha"
+          1,
+          5,
+          "Lead"
         ],
         [
           2,
-          "21CS002",
-          null,
-          "Ravi"
+          1,
+          7,
+          "Developer"
         ],
         [
           3,
-          "21EC001",
-          "meena@mail.test",
-          "Meena"
-        ]
-      ]
-    },
-    {
-      "name": "courses",
-      "columns": [
-        [
-          "code",
-          "TEXT PRIMARY KEY"
-        ],
-        [
-          "title",
-          "TEXT NOT NULL"
-        ]
-      ],
-      "rows": [
-        [
-          "DB101",
-          "Databases"
-        ],
-        [
-          "PY101",
-          "Python"
-        ]
-      ]
-    },
-    {
-      "name": "enrolments",
-      "columns": [
-        [
-          "student_id",
-          "INTEGER NOT NULL REFERENCES students(id)"
-        ],
-        [
-          "course_code",
-          "TEXT NOT NULL REFERENCES courses(code)"
-        ],
-        [
-          "sem",
-          "INTEGER, PRIMARY KEY (student_id, course_code)"
-        ]
-      ],
-      "rows": [
-        [
           1,
-          "DB101",
-          3
+          11,
+          "Developer"
         ],
         [
-          1,
-          "PY101",
-          3
-        ],
-        [
-          3,
-          "DB101",
-          3
-        ]
-      ]
-    },
-    {
-      "name": "key_types",
-      "columns": [
-        [
-          "key_type",
-          "TEXT"
-        ],
-        [
-          "is_unique",
-          "TEXT"
-        ],
-        [
-          "allows_null",
-          "TEXT"
-        ],
-        [
-          "per_table",
-          "TEXT"
-        ],
-        [
-          "here",
-          "TEXT"
-        ]
-      ],
-      "rows": [
-        [
-          "primary",
-          "yes",
-          "no",
-          "exactly 1",
-          "students.id"
-        ],
-        [
-          "candidate",
-          "yes",
-          "no",
-          "1 or more",
-          "id, roll_no"
-        ],
-        [
-          "alternate",
-          "yes",
-          "no",
-          "0 or more",
-          "roll_no"
-        ],
-        [
-          "composite",
-          "yes",
-          "no",
-          "a key of 2+ columns",
-          "(student_id, course_code)"
-        ],
-        [
-          "super",
-          "yes",
-          "no",
-          "many",
-          "(id, name)"
-        ],
-        [
-          "unique",
-          "yes",
-          "yes",
-          "0 or more",
-          "email"
-        ],
-        [
-          "foreign",
-          "no",
-          "yes",
-          "0 or more",
-          "enrolments.student_id"
-        ],
-        [
-          "surrogate",
-          "yes",
-          "no",
-          "made up by the database",
-          "students.id"
-        ],
-        [
-          "natural",
-          "yes",
-          "no",
-          "comes from real life",
-          "roll_no, courses.code"
+          4,
+          2,
+          7,
+          "Lead"
         ]
       ]
     }
@@ -203,291 +61,276 @@
   "steps": [
     {
       "label": "concept",
-      "title": "Ways to point at one student",
-      "text": "A key is a column, or a set of columns, that picks out exactly one row. In students, id and roll_no are both unique and never empty, so each could be the key: they are the candidate keys. The one the table uses, id, is the primary key. The candidate left over, roll_no, is the alternate (or secondary) key.",
+      "title": "What makes a key",
+      "text": "A key is a column, or a set of columns, whose value is different in every row and never empty. It lets you point at exactly one row. member_id is a surrogate key: a number made up only to name the row. (project_id, employee_id) is a natural key: together they describe one real person on one real project.",
       "actions": [
         {
           "type": "show",
-          "table": "students"
-        },
-        {
-          "type": "mark",
-          "table": "students",
-          "rows": [
-            0,
-            1,
-            2
-          ],
-          "as": "lit",
-          "oneByOne": true
+          "table": "project_members"
         }
       ]
     },
     {
       "label": "result",
-      "title": "Is it a candidate key?",
-      "text": "A candidate key must have a different value in every row and no NULLs. Count them: 3 rows, 3 different roll numbers, but only 2 emails, because Ravi has none. roll_no passes; email does not. Any set of columns that contains a key, like (id, name), is also unique: that is a super key. A candidate key is a super key with nothing extra in it.",
+      "title": "Could employee_id be a key?",
+      "text": "A candidate key is any column that could be the key. Test it: if a column has fewer different values than the table has rows, some value repeats, so it cannot be a key. Arjun Menon (employee 7) is on two projects.",
+      "sql": "SELECT COUNT(*) AS total_rows,\n  COUNT(DISTINCT employee_id) AS people\nFROM project_members",
       "actions": [
         {
-          "type": "unmark"
+          "type": "type",
+          "sql": "SELECT COUNT(*) AS total_rows,\n  COUNT(DISTINCT employee_id) AS people\nFROM project_members"
         },
         {
-          "type": "type",
-          "sql": "SELECT COUNT(*) AS total,\n  COUNT(DISTINCT roll_no) AS roll_nos,\n  COUNT(email) AS emails\nFROM students"
+          "type": "highlight",
+          "line": 2
         },
         {
           "type": "result",
           "columns": [
-            "total",
-            "roll_nos",
-            "emails"
+            "total_rows",
+            "people"
           ],
           "rows": [
             [
-              3,
-              3,
-              2
+              4,
+              3
             ]
           ]
-        },
-        {
-          "type": "mark",
-          "table": "students",
-          "rows": [
-            1
-          ],
-          "as": "miss"
-        }
-      ],
-      "sql": "SELECT COUNT(*) AS total, COUNT(DISTINCT roll_no) AS roll_nos, COUNT(email) AS emails FROM students"
-    },
-    {
-      "label": "concept",
-      "title": "Composite and foreign keys",
-      "text": "enrolments says who takes which course. Asha has two rows, so student_id alone is not unique, and DB101 appears twice, so course_code alone is not either. The pair (student_id, course_code) is: that two-column key is a composite key. Each student_id points at a real students.id and each course_code at a real courses.code: those are foreign keys.",
-      "actions": [
-        {
-          "type": "unmark"
-        },
-        {
-          "type": "clearResult"
-        },
-        {
-          "type": "show",
-          "table": "courses"
-        },
-        {
-          "type": "show",
-          "table": "enrolments"
-        },
-        {
-          "type": "type",
-          "sql": "PRIMARY KEY (student_id, course_code)"
-        },
-        {
-          "type": "link",
-          "from": [
-            "enrolments",
-            0
-          ],
-          "to": [
-            "students",
-            0
-          ]
-        },
-        {
-          "type": "link",
-          "from": [
-            "enrolments",
-            1
-          ],
-          "to": [
-            "students",
-            0
-          ]
-        },
-        {
-          "type": "link",
-          "from": [
-            "enrolments",
-            2
-          ],
-          "to": [
-            "students",
-            2
-          ]
-        },
-        {
-          "type": "mark",
-          "table": "courses",
-          "rows": [
-            0,
-            1
-          ],
-          "as": "match"
         }
       ]
     },
     {
       "label": "guess",
-      "title": "The same pair again",
-      "text": "Asha tries to join Databases again for semester 4: the row (1, 'DB101', 4). SQLite's INSERT OR IGNORE skips a row that breaks a key instead of stopping with an error.",
-      "exec": "INSERT OR IGNORE INTO enrolments VALUES (1, 'DB101', 4)",
+      "title": "Two columns together",
+      "text": "One column repeats, but a pair can still be unique. A key made of two or more columns is a composite key.",
+      "sql": "SELECT COUNT(*) AS pairs\nFROM (\n  SELECT DISTINCT project_id, employee_id\n  FROM project_members\n)",
       "actions": [
         {
+          "type": "clearResult"
+        },
+        {
           "type": "type",
-          "sql": "INSERT OR IGNORE INTO enrolments\nVALUES (1, 'DB101', 4)"
+          "sql": "SELECT COUNT(*) AS pairs\nFROM (\n  SELECT DISTINCT project_id, employee_id\n  FROM project_members\n)"
+        },
+        {
+          "type": "highlight",
+          "line": 3
         }
       ],
       "guess": {
-        "question": "How many rows does enrolments have afterwards?",
+        "question": "How many different (project_id, employee_id) pairs do the 4 rows have?",
         "options": [
+          "2",
           "3",
           "4"
         ],
-        "answer": 0,
-        "verify": "SELECT COUNT(*) FROM enrolments",
-        "right": "The pair (1, 'DB101') is already there and the composite key allows each pair once, so the row is skipped.",
-        "wrong": "It still has 3. The composite key (student_id, course_code) allows each pair once, and Asha already takes DB101. The different sem does not matter."
+        "answer": 2,
+        "verify": "SELECT COUNT(*) FROM (SELECT DISTINCT project_id, employee_id FROM project_members)",
+        "right": "Arjun Menon is on project 1 and on project 2: two different pairs. All 4 pairs are different, so the pair could be a key.",
+        "wrong": "Every pair is different: (1, 5), (1, 7), (1, 11) and (2, 7). So 4 pairs for 4 rows, and the pair could be a key."
       },
       "reveal": [
         {
-          "type": "mark",
-          "table": "enrolments",
-          "rows": [
-            0
+          "type": "result",
+          "columns": [
+            "pairs"
           ],
-          "as": "miss"
+          "rows": [
+            [
+              4
+            ]
+          ]
         }
       ]
     },
     {
-      "label": "concept",
-      "title": "Every key in one table",
-      "text": "Here are all the keys side by side. One more pair: students.id is a surrogate key, a number the database makes up that means nothing outside it. roll_no and courses.code are natural keys: they already exist in the real world. Many teams use a surrogate primary key and keep the natural key as an alternate key with UNIQUE.",
+      "label": "result",
+      "title": "PRIMARY KEY and UNIQUE in a new table",
+      "text": "PRIMARY KEY makes SQLite refuse a second row with the same key. UNIQUE does the same for other columns, here the pair. A table has one primary key but can have many UNIQUE rules.",
+      "exec": "CREATE TABLE team (\n  member_id INTEGER PRIMARY KEY,\n  project_id INTEGER,\n  employee_id INTEGER,\n  UNIQUE (project_id, employee_id)\n);\nINSERT INTO team\nSELECT member_id, project_id, employee_id\nFROM project_members",
+      "sql": "SELECT * FROM team",
       "actions": [
         {
-          "type": "hide",
-          "table": "students"
-        },
-        {
-          "type": "hide",
-          "table": "courses"
-        },
-        {
-          "type": "hide",
-          "table": "enrolments"
+          "type": "clearResult"
         },
         {
           "type": "type",
-          "sql": "SELECT * FROM key_types"
+          "sql": "CREATE TABLE team (\n  member_id INTEGER PRIMARY KEY,\n  project_id INTEGER,\n  employee_id INTEGER,\n  UNIQUE (project_id, employee_id)\n);\nINSERT INTO team\nSELECT member_id, project_id, employee_id\nFROM project_members;\nSELECT * FROM team"
         },
         {
-          "type": "show",
-          "table": "key_types"
+          "type": "highlight",
+          "lines": [
+            2,
+            5
+          ]
         },
         {
-          "type": "mark",
-          "table": "key_types",
-          "rows": [
-            5,
-            6
+          "type": "result",
+          "columns": [
+            "member_id",
+            "project_id",
+            "employee_id"
           ],
-          "as": "lit"
+          "rows": [
+            [
+              1,
+              1,
+              5
+            ],
+            [
+              2,
+              1,
+              7
+            ],
+            [
+              3,
+              1,
+              11
+            ],
+            [
+              4,
+              2,
+              7
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "INSERT OR IGNORE skips a repeat",
+      "text": "Adding Arjun Menon to project 1 again would break the UNIQUE rule, and a plain INSERT stops with an error. INSERT OR IGNORE skips the rows that break a key and adds the rest. Member 9 goes in; the repeat does not.",
+      "exec": "INSERT OR IGNORE INTO team\nVALUES (8, 1, 7), (9, 2, 15)",
+      "sql": "SELECT * FROM team",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "INSERT OR IGNORE INTO team\nVALUES (8, 1, 7), (9, 2, 15);\nSELECT * FROM team"
+        },
+        {
+          "type": "highlight",
+          "line": 1
+        },
+        {
+          "type": "result",
+          "columns": [
+            "member_id",
+            "project_id",
+            "employee_id"
+          ],
+          "rows": [
+            [
+              1,
+              1,
+              5
+            ],
+            [
+              2,
+              1,
+              7
+            ],
+            [
+              3,
+              1,
+              11
+            ],
+            [
+              4,
+              2,
+              7
+            ],
+            [
+              9,
+              2,
+              15
+            ]
+          ]
         }
       ]
     },
     {
       "label": "mistake",
-      "title": "UNIQUE is not a key on its own",
-      "text": "email is UNIQUE, so two students can never share an email. But UNIQUE lets NULLs through: Kiran joins with no email, and now Ravi and Kiran both have NULL. email cannot pick out one row, so a UNIQUE column that allows NULL is a unique key, not a candidate key. Add NOT NULL to make it one.",
-      "exec": "INSERT INTO students VALUES (4, '21EC002', NULL, 'Kiran')",
+      "title": "The wrong key loses rows",
+      "text": "Here the key is employee_id alone. Arjun Menon is on two projects, so his second row breaks the key and OR IGNORE drops it with no error. Pick a key that is really different in every row.",
+      "exec": "CREATE TABLE one_project (\n  employee_id INTEGER PRIMARY KEY,\n  project_id INTEGER\n);\nINSERT OR IGNORE INTO one_project\nSELECT employee_id, project_id\nFROM project_members",
+      "sql": "SELECT * FROM one_project",
       "actions": [
         {
-          "type": "hide",
-          "table": "key_types"
+          "type": "clearResult"
         },
         {
           "type": "type",
-          "sql": "INSERT INTO students\nVALUES (4, '21EC002', NULL, 'Kiran');\nSELECT name, email FROM students\nWHERE email IS NULL"
+          "sql": "CREATE TABLE one_project (\n  employee_id INTEGER PRIMARY KEY,\n  project_id INTEGER\n);\nINSERT OR IGNORE INTO one_project\nSELECT employee_id, project_id\nFROM project_members;\nSELECT * FROM one_project"
+        },
+        {
+          "type": "highlight",
+          "line": 2
         },
         {
           "type": "result",
           "columns": [
-            "name",
-            "email"
+            "employee_id",
+            "project_id"
           ],
           "rows": [
             [
-              "Ravi",
-              null
+              5,
+              1
             ],
             [
-              "Kiran",
-              null
+              7,
+              1
+            ],
+            [
+              11,
+              1
             ]
           ]
         }
-      ],
-      "sql": "SELECT name, email FROM students WHERE email IS NULL"
+      ]
     }
   ],
   "recap": [
-    "A candidate key is unique and never NULL; the one the table uses is the primary key, the others are alternate keys.",
-    "A composite key uses 2 or more columns; a super key is any unique set of columns; a foreign key points at another table's key.",
-    "A surrogate key is made up by the database; a natural key comes from real life. UNIQUE alone still allows NULLs."
+    "A key is different in every row and never empty.",
+    "Test a candidate key: COUNT(DISTINCT column) must equal COUNT(*).",
+    "A composite key is two or more columns together.",
+    "PRIMARY KEY and UNIQUE refuse repeats; INSERT OR IGNORE skips them."
   ],
   "keyPoints": [
-    "Candidate key: unique and never NULL. Primary key: the chosen one. Alternate key: the candidates left over.",
-    "Composite key: 2 or more columns together. Super key: any column set that is unique.",
-    "Foreign key: points at a key in another table. UNIQUE alone allows NULLs, so it is not a candidate key.",
-    "Surrogate key: made up by the database (id). Natural key: from real life (roll number)."
+    "A key is different in every row and never empty: test it with COUNT(DISTINCT ...) = COUNT(*).",
+    "A surrogate key is a made-up number; a natural key is real data; a composite key is several columns.",
+    "PRIMARY KEY (one per table) and UNIQUE (any number) make SQLite refuse a repeat.",
+    "INSERT OR IGNORE skips the rows that would break a key and adds the rest."
   ],
+  "level": "intermediate",
   "tryIt": {
-    "task": "Ravi (id 2) wants to join Python (PY101) in semester 3. Add his row to enrolments, then show all enrolments with SELECT * FROM enrolments. The starter adds Asha to Python a second time: run it, read the error, then fix it.",
-    "starter": "INSERT INTO enrolments\nVALUES (1, 'PY101', 3);\nSELECT * FROM enrolments;",
-    "solution": "INSERT INTO enrolments\nVALUES (2, 'PY101', 3);\nSELECT * FROM enrolments;",
+    "task": "Could project_id be a key of project_members? Return total (the number of rows) and projects (the number of different project_id values). The query below counts every value, not the different ones: run it, then fix it.",
+    "starter": "SELECT COUNT(*) AS total,\n  COUNT(project_id) AS projects\nFROM project_members;",
+    "solution": "SELECT COUNT(*) AS total,\n  COUNT(DISTINCT project_id) AS projects\nFROM project_members;",
     "hints": [
       {
         "when": {
-          "sql": "values\\s*\\(\\s*1\\s*,\\s*'py101'"
+          "sql": "count\\s*\\(\\s*project_id"
         },
-        "text": "Asha (student 1) already takes PY101, and the composite key (student_id, course_code) allows each pair once. Ravi is student 2."
+        "text": "COUNT(project_id) counts every row with a value. Add DISTINCT to count the different values."
       },
       {
         "when": {
-          "result": "error"
+          "result": "columns"
         },
-        "text": "Read the error: which key did the row break? Change that value."
+        "text": "Return two columns: total and projects."
       }
     ],
-    "hint": "Use Ravi's id, 2, with the course code PY101.",
+    "hint": "COUNT(DISTINCT column) counts the different values.",
     "expect": {
       "columns": [
-        "student_id",
-        "course_code",
-        "sem"
+        "total",
+        "projects"
       ],
       "rows": [
         [
-          1,
-          "DB101",
-          3
-        ],
-        [
-          1,
-          "PY101",
-          3
-        ],
-        [
-          3,
-          "DB101",
-          3
-        ],
-        [
-          2,
-          "PY101",
-          3
+          4,
+          2
         ]
       ]
     }

@@ -2,87 +2,100 @@
   "lesson": "sql-8-3",
   "cheatSheet": {
     "keyPoints": [
-      "A key is a column, or a set of columns, whose value picks out exactly one row.",
-      "Candidate keys: every column set that could be the key. The one you choose is the primary key; the rest are alternate keys.",
-      "A composite key uses 2 or more columns together, like (student_id, course_code) in enrolments.",
-      "A super key is any set of columns that is unique, even with extra columns in it, like (id, name).",
-      "UNIQUE stops repeats but allows NULL. PRIMARY KEY stops repeats and NULL.",
-      "A foreign key points at a key in another table. A surrogate key is a number the database makes up; a natural key comes from real life."
+      "A key is a column, or several, that is different in every row and never empty.",
+      "Candidate key: any column that could be the key. Test: COUNT(DISTINCT col) = COUNT(*) and no NULLs.",
+      "Surrogate key: a made-up number like member_id. Natural key: real data like an email.",
+      "Composite key: several columns together, like (project_id, employee_id).",
+      "PRIMARY KEY and UNIQUE refuse repeats. INSERT OR IGNORE skips the rows that break them."
     ],
     "syntax": [
       {
-        "code": "CREATE TABLE students (\n  id INTEGER PRIMARY KEY,\n  roll_no TEXT NOT NULL UNIQUE,\n  email TEXT UNIQUE\n);",
-        "note": "id is the primary (surrogate) key; roll_no is an alternate (natural) key; email is unique but may be empty."
+        "code": "SELECT COUNT(*) AS total,\n  COUNT(DISTINCT email) AS emails\nFROM employees;",
+        "note": "Is email different in every row?"
       },
       {
-        "code": "CREATE TABLE enrolments (\n  student_id INTEGER,\n  course_code TEXT,\n  semester INTEGER,\n  PRIMARY KEY (student_id, course_code)\n);",
-        "note": "One composite primary key made of two columns: a student joins a course once."
+        "code": "CREATE TABLE skills (\n  employee_id INTEGER,\n  skill TEXT,\n  PRIMARY KEY (employee_id, skill)\n);",
+        "note": "A composite primary key."
       },
       {
-        "code": "INSERT OR IGNORE INTO enrolments\nVALUES (1, 'DB101', 4);",
-        "note": "A pair that is already there is skipped, not added twice."
+        "code": "CREATE TABLE mailing_list (\n  email TEXT UNIQUE,\n  name TEXT\n);",
+        "note": "A UNIQUE rule on one column."
+      },
+      {
+        "code": "INSERT OR IGNORE INTO employees (employee_id, name)\nVALUES (5, 'Copy of Sanjay');",
+        "note": "Skipped: employee 5 is already there."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Thinking UNIQUE means the value must be filled in.",
-        "fix": "UNIQUE allows NULL. Add NOT NULL too when every row must have a value."
+        "mistake": "Using a column that repeats as the key.",
+        "fix": "Check COUNT(DISTINCT col) = COUNT(*) first."
       },
       {
-        "mistake": "Giving enrolments its own key on student_id alone.",
-        "fix": "A student takes many courses. The pair (student_id, course_code) is what must not repeat."
+        "mistake": "Expecting OR IGNORE to tell you about skipped rows.",
+        "fix": "It skips them quietly. Count the rows after."
       },
       {
-        "mistake": "Calling every unique column set the primary key.",
-        "fix": "A table has many candidate keys but exactly one primary key."
+        "mistake": "Two PRIMARY KEY columns written one by one.",
+        "fix": "A composite key is one PRIMARY KEY (a, b) at the end."
       }
     ]
   },
   "quiz": [
     {
-      "q": "students has id, roll_no and email, and each one is unique. id is the primary key. What are roll_no and email, if neither can be empty?",
-      "options": ["Foreign keys", "Alternate keys", "Composite keys", "Surrogate keys"],
-      "answer": 1,
-      "explain": "Both could have been the primary key, so they are candidate keys. The candidates you did not choose are called alternate keys."
-    },
-    {
-      "q": "How many primary keys can one table have?",
-      "options": ["Exactly one", "One per column", "As many as you like", "One per foreign key"],
-      "answer": 0,
-      "explain": "A table has exactly one primary key. That key may have several columns (a composite key), but it is still one key."
-    },
-    {
-      "q": "What is the main difference between a UNIQUE column and the PRIMARY KEY?",
+      "q": "employees has 16 rows and 6 different cities. Could city be a key?",
       "options": [
-        "UNIQUE allows repeats",
-        "A PRIMARY KEY can be NULL",
-        "UNIQUE allows NULL and a table can have many of them",
-        "There is no difference"
+        "Yes",
+        "Only with UNIQUE",
+        "No, cities repeat",
+        "Only with OR IGNORE"
       ],
       "answer": 2,
-      "explain": "Both stop repeated values. A UNIQUE column may be empty (NULL) and a table can have several; the primary key is never NULL and there is only one."
+      "explain": "A key needs a different value in every row; 6 cities for 16 rows repeat."
     },
     {
-      "q": "Is (id, name) in students a key?",
+      "q": "Which of these is a surrogate key?",
       "options": [
-        "No, keys have one column",
-        "Yes, a candidate key",
-        "Yes, the primary key",
-        "Yes, a super key: unique, but name is not needed"
+        "member_id",
+        "email",
+        "(project_id, employee_id)",
+        "name"
+      ],
+      "answer": 0,
+      "explain": "member_id is a number made up only to name the row."
+    },
+    {
+      "q": "What does INSERT OR IGNORE do with a row whose key is already there?",
+      "options": [
+        "Replaces the old row",
+        "Stops with an error",
+        "Adds it anyway",
+        "Skips it"
       ],
       "answer": 3,
-      "explain": "id alone is already unique, so (id, name) is unique too. A unique set with extra columns is a super key; a candidate key has nothing extra."
+      "explain": "OR IGNORE skips the row that breaks the key and goes on."
     },
     {
-      "q": "students.id is a number the database gives each new row. roll_no is printed on the student's ID card. Which is which?",
+      "q": "How many PRIMARY KEYs can a table have?",
       "options": [
-        "id is a natural key, roll_no a surrogate key",
-        "id is a surrogate key, roll_no a natural key",
-        "Both are foreign keys",
-        "Both are surrogate keys"
+        "None",
+        "One",
+        "One per column",
+        "Two"
       ],
       "answer": 1,
-      "explain": "A surrogate key is made up by the database and means nothing outside it. A natural key comes from real life, like a roll number or a course code."
+      "explain": "One primary key, though it may have several columns; UNIQUE rules can be many."
+    },
+    {
+      "q": "A table has PRIMARY KEY (project_id, employee_id). Which new row is refused if (2, 7) is there?",
+      "options": [
+        "(2, 8)",
+        "(3, 7)",
+        "(2, 7)",
+        "(7, 2)"
+      ],
+      "answer": 2,
+      "explain": "Only the same pair breaks a composite key."
     }
   ]
 }
