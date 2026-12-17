@@ -24,6 +24,19 @@ from tests.test_college_drives import students
 from tests.test_college_readiness import college
 from tests.test_orgs_phase2 import coordinator, second_org
 
+# Field names that would carry an answer. The check looks at keys only: a question's own text may contain the word
+# "answer" (the bank picks questions at random), which once made this test fail now and then.
+_ANSWER_KEYS = {"answer", "answers", "correct", "correctIndex", "solution", "explain", "explanation"}
+
+
+def _keys(obj) -> set[str]:
+    """Every dict key anywhere inside obj."""
+    if isinstance(obj, dict):
+        return set(obj) | set().union(*(_keys(v) for v in obj.values()))
+    if isinstance(obj, (list, tuple)):
+        return set().union(*(_keys(v) for v in obj))
+    return set()
+
 
 @pytest.fixture
 async def owner(admin_client):
@@ -169,7 +182,7 @@ async def test_each_student_own_paper_timing_late_answers_and_one_attempt(owner,
     a = r.json()
     assert a["status"] == "running" and a["deadline"] - a["startedAt"] == 60 * 60 * 1000
     assert [len(s["items"]) for s in a["paper"]] == [10, 5, 1]
-    assert "answer" not in repr(a["paper"][0]["items"]) and "hidden" not in a["paper"][2]["items"][0]
+    assert not _keys(a["paper"][0]["items"]) & _ANSWER_KEYS and "hidden" not in a["paper"][2]["items"][0]
     assert a["paper"][2]["items"][0]["hiddenCount"] >= 1
     b = (await s1.post(f"/api/me/college-tests/{tid}/start", json={"agree": True})).json()
     assert ids_of(a["paper"]) != ids_of(b["paper"])  # a different mix of the same difficulty
