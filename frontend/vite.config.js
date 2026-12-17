@@ -106,10 +106,30 @@ const LESSON_FILES = readdirSync(COURSES_DIR, { withFileTypes: true }).filter((d
   catch { return []; }
 }).sort();
 
+// nm7 Courses, the course page (PR L2): what each lesson has, without loading the lessons or their extras: "course/id" ->
+// { m: minutes (only when not the course's minutesPerLesson), v: 1 with a video, c: 1 cheat sheet, q: 1 quiz,
+// a: the assignment's engine }. Only lessons with something to say are listed, so it stays a few bytes per course
+// (lib/lessons/overview.js reads it for the step dots, total hours and This course includes).
+const readJson = (p) => { try { return JSON.parse(readFileSync(p, 'utf8')); } catch { return null; } };
+const LESSON_META = {};
+for (const key of LESSON_FILES) {
+  const [course, id] = key.split('/');
+  const plan = readJson(resolve(COURSES_DIR, course, 'course.json'));
+  const l = readJson(resolve(COURSES_DIR, course, 'lessons', `${id}.json`)) || {};
+  const x = readJson(resolve(COURSES_DIR, course, 'extras', `${id}.json`));
+  const m = {};
+  if (Number.isFinite(l.minutes) && l.minutes !== (plan?.minutesPerLesson || 5)) m.m = l.minutes;
+  if (l.video?.src) m.v = 1;
+  if (x?.cheatSheet) m.c = 1;
+  if (Array.isArray(x?.quiz) && x.quiz.length) m.q = 1;
+  if (x?.assignment?.engine) m.a = x.assignment.engine;
+  if (Object.keys(m).length) LESSON_META[key] = m;
+}
+
 export default defineConfig({
   plugins: [enStrings(), react(), siteJsonLdPlugin(), robotsPlugin(), siteFonts(), ...(single ? [viteSingleFile()] : [afterBuild()])],
   base: single ? './' : '/',
-  define: { __NM7_LESSON_FILES__: JSON.stringify(LESSON_FILES) },
+  define: { __NM7_LESSON_FILES__: JSON.stringify(LESSON_FILES), __NM7_LESSON_META__: JSON.stringify(LESSON_META) },
   build: { outDir: single ? 'dist-preview' : 'dist' },
   // /playground: React's browser builds (react/umd, not in the package's exports) are served from nm7.si for the
   // React preview; the engines' web workers are ES modules (they load chunks), and their files start with "engine-"
