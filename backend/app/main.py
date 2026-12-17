@@ -68,6 +68,7 @@ from app.college import autoapply as college_autoapply
 from app.college import bulk_invite as college_bulk_invite
 from app.college import campuses as college_campuses
 from app.college import contests as college_contests
+from app.college import course_assign as college_courses
 from app.college import dashboard as college_dashboard
 from app.college import drives as college_drives
 from app.college import eligibility as college_eligibility
@@ -722,6 +723,8 @@ def create_app() -> FastAPI:
     app.include_router(college_plans.me)  # /api/me/readiness/plans (Plan C, C3: plans from my college)
     app.include_router(college_sprints.staff)  # /api/org/{org_id}/sprints (Plan C: drive prep sprints)
     app.include_router(college_sprints.me)  # /api/me/sprints (Plan C: my drive prep sprints, today's task)
+    app.include_router(college_courses.staff)  # /api/org/{org_id}/courses (PR L4: course numbers, assign a course)
+    app.include_router(college_courses.me)  # /api/me/course-assignments (PR L4: my assigned courses, locked chapters)
     app.include_router(prep_packs.me)  # /api/me/prep (Company prep packs: pattern, plan, mocks, interview, checklist)
     app.include_router(prep_packs.admin)  # /api/admin/prep-packs (Admin > Practice > Company prep: patterns, hide, add)
     app.include_router(college_reports.staff)  # /api/org/{org_id}/readiness/report.pdf, export.csv, stats (Plan C, C5)

@@ -252,6 +252,9 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
         from app.college import atrisk as college_atrisk
 
         done["readiness_reminders"] = await college_atrisk.send_queued(db, mailer or get_mailer())  # C3: from 9 AM
+        from app.college import course_assign as college_courses
+
+        done["course_notices"] = await college_courses.send_queued(db, mailer or get_mailer())  # L4: from 9 AM
         from app.college import reports as college_reports
 
         done["readiness_weekly"] = await college_reports.weekly_if_due(db, mailer or get_mailer())  # C5: Mondays 9 AM
