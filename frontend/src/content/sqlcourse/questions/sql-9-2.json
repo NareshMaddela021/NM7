@@ -1,6 +1,7 @@
 {
   "lesson": "sql-9-2",
   "db": "shop",
+  "finished": true,
   "questions": [
     {
       "id": "sql-9-2-q1",
@@ -15,44 +16,266 @@
       "prompt": "Create an index named idx_orders_cust_date on orders (customer_id, ordered_on). Show the plan for SELECT * FROM orders WHERE customer_id = 9 AND ordered_on >= '2025-01-01'.",
       "examples": [
         {
-          "input": "index on (customer_id, ordered_on)",
-          "output": "3 | 0 | 51 | SEARCH orders USING INDEX idx_orders_cust_date (customer_id=? AND ordered_on>?)",
-          "why": "The index is sorted by customer, then date, so it can use both tests."
+          "rows": {
+            "orders": [
+              12
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: a SEARCH on both columns, customer_id=? AND ordered_on>?.",
+          "input": "orders\norder_id | customer_id | ordered_on | status | payment_method | shipping_fee\n12 | 9 | 2025-05-18 | Cancelled | Cash on Delivery | 60",
+          "output": "id | parent | notused | detail\n3 | 0 | 51 | SEARCH orders USING INDEX idx_orders_cust_date (customer_id=? AND ordered_on>?)"
         },
         {
-          "input": "customer_id = 9",
-          "output": "3 | 0 | 51 | SEARCH orders USING INDEX idx_orders_cust_date (customer_id=? AND ordered_on>?)",
-          "why": "It jumps to customer 9 first."
+          "rows": {
+            "orders": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "No order of customer 9 here, and the plan is still the same: it is made before any row is read.",
+          "input": "orders\norder_id | customer_id | ordered_on | status | payment_method | shipping_fee\n1 | 1 | 2025-01-05 | Delivered | UPI | 0\n2 | 2 | 2025-01-12 | Delivered | Card | 40\n3 | 1 | 2025-01-20 | Delivered | UPI | 0",
+          "output": "id | parent | notused | detail\n3 | 0 | 51 | SEARCH orders USING INDEX idx_orders_cust_date (customer_id=? AND ordered_on>?)"
         },
         {
-          "input": "ordered_on >= '2025-01-01'",
-          "output": "3 | 0 | 51 | SEARCH orders USING INDEX idx_orders_cust_date (customer_id=? AND ordered_on>?)",
-          "why": "Then, inside customer 9, it starts at the first 2025 date."
+          "rows": {
+            "orders": [
+              5,
+              12,
+              17
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: one SEARCH that uses both columns of the index.",
+          "input": "orders\norder_id | customer_id | ordered_on | status | payment_method | shipping_fee\n5 | 4 | 2025-02-14 | Cancelled | UPI | 0\n12 | 9 | 2025-05-18 | Cancelled | Cash on Delivery | 60\n17 | 4 | 2025-08-04 | Delivered | Net Banking | 40",
+          "output": "id | parent | notused | detail\n3 | 0 | 51 | SEARCH orders USING INDEX idx_orders_cust_date (customer_id=? AND ordered_on>?)"
         }
       ],
       "hints": [
-        "List both columns in the index, in this order.",
-        "Then EXPLAIN QUERY PLAN."
+        "A composite index is sorted by its first column, then the next.",
+        "The plan lists the columns it searches on."
       ],
       "tutorial": {
         "steps": [
-          "CREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);",
+          "CREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on).",
           "EXPLAIN QUERY PLAN the query."
         ],
-        "why": "A composite index is sorted by the first column, then the second, like a phone book by surname then first name.",
-        "answer": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 9 AND ordered_on >= '2025-01-01';"
+        "why": "Inside customer 9, the dates are sorted, so SQLite jumps to customer 9 and then to the first date from 1 January: both columns help.",
+        "answer": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 9 AND ordered_on >= '2025-01-01';"
       },
-      "solution": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 9 AND ordered_on >= '2025-01-01';",
+      "solution": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 9 AND ordered_on >= '2025-01-01';",
       "orderMatters": false,
       "starter": "SELECT *\nFROM orders;",
       "mistake": {
-        "sql": "CREATE INDEX idx_orders_cust_date ON orders (ordered_on, customer_id);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 9 AND ordered_on >= '2025-01-01';",
-        "why": "With ordered_on first, the index cannot jump to customer 9 first."
+        "sql": "CREATE INDEX idx_orders_cust_date ON orders (ordered_on, customer_id);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 9 AND ordered_on >= '2025-01-01'",
+        "why": "With ordered_on first, the index can only jump by date (ordered_on>?)."
+      }
+    },
+    {
+      "id": "sql-9-2-q4",
+      "display": "9.2.2",
+      "kind": "practice",
+      "title": "Items of one order",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "order_items"
+      ],
+      "prompt": "Create idx_items_order_product on order_items (order_id, product_id). Show the plan for SELECT * FROM order_items WHERE order_id = 3.",
+      "examples": [
+        {
+          "rows": {
+            "order_items": [
+              4
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: SEARCH on the first column alone, order_id=?.",
+          "input": "order_items\norder_item_id | order_id | product_id | quantity | unit_price\n4 | 3 | 3 | 1 | 2499",
+          "output": "id | parent | notused | detail\n3 | 0 | 62 | SEARCH order_items USING INDEX idx_items_order_product (order_id=?)"
+        },
+        {
+          "rows": {
+            "order_items": [
+              1,
+              2
+            ]
+          },
+          "why": "These items belong to order 1, and the plan is the same: SEARCH order_items USING INDEX idx_items_order_product (order_id=?).",
+          "input": "order_items\norder_item_id | order_id | product_id | quantity | unit_price\n1 | 1 | 1 | 1 | 699\n2 | 1 | 9 | 2 | 250",
+          "output": "id | parent | notused | detail\n3 | 0 | 62 | SEARCH order_items USING INDEX idx_items_order_product (order_id=?)"
+        },
+        {
+          "rows": {
+            "order_items": [
+              3,
+              4,
+              5
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: the first column of an index can be used on its own.",
+          "input": "order_items\norder_item_id | order_id | product_id | quantity | unit_price\n3 | 2 | 4 | 1 | 899\n4 | 3 | 3 | 1 | 2499\n5 | 4 | 6 | 1 | 2999",
+          "output": "id | parent | notused | detail\n3 | 0 | 62 | SEARCH order_items USING INDEX idx_items_order_product (order_id=?)"
+        }
+      ],
+      "hints": [
+        "The first column of a composite index works alone.",
+        "Look for (order_id=?) in the plan."
+      ],
+      "tutorial": {
+        "steps": [
+          "Create the index.",
+          "EXPLAIN QUERY PLAN SELECT * FROM order_items WHERE order_id = 3."
+        ],
+        "why": "The index is sorted by order_id first, so all items of order 3 sit together: SQLite jumps there.",
+        "answer": "CREATE INDEX idx_items_order_product ON order_items (order_id, product_id);\nEXPLAIN QUERY PLAN\nSELECT * FROM order_items\nWHERE order_id = 3;"
+      },
+      "solution": "CREATE INDEX idx_items_order_product ON order_items (order_id, product_id);\nEXPLAIN QUERY PLAN\nSELECT * FROM order_items\nWHERE order_id = 3;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM order_items;",
+      "mistake": {
+        "sql": "CREATE INDEX idx_items_order_product ON order_items (order_id, product_id);\nEXPLAIN QUERY PLAN\nSELECT * FROM order_items\nWHERE product_id = 3",
+        "why": "product_id is the second column; on its own it cannot be searched: SCAN."
+      }
+    },
+    {
+      "id": "sql-9-2-q5",
+      "display": "9.2.3",
+      "kind": "practice",
+      "title": "One customer's recent orders",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Create idx_orders_cust_date on orders (customer_id, ordered_on). Then return order_id, ordered_on and status of customer 1's orders placed on or after '2025-01-15', by ordered_on.",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              1,
+              3,
+              11
+            ]
+          },
+          "why": "Order 1 is from 5 January, before the date. Orders 3 and 11 are kept.",
+          "input": "orders\norder_id | customer_id | ordered_on | status\n1 | 1 | 2025-01-05 | Delivered\n3 | 1 | 2025-01-20 | Delivered\n11 | 1 | 2025-05-01 | Delivered",
+          "output": "order_id | ordered_on | status\n3 | 2025-01-20 | Delivered\n11 | 2025-05-01 | Delivered"
+        },
+        {
+          "rows": {
+            "orders": [
+              1,
+              11,
+              12
+            ]
+          },
+          "why": "Order 12 belongs to customer 9. Only order 11 is kept.",
+          "input": "orders\norder_id | customer_id | ordered_on | status\n1 | 1 | 2025-01-05 | Delivered\n11 | 1 | 2025-05-01 | Delivered\n12 | 9 | 2025-05-18 | Cancelled",
+          "output": "order_id | ordered_on | status\n11 | 2025-05-01 | Delivered"
+        },
+        {
+          "rows": {
+            "orders": [
+              2,
+              4
+            ]
+          },
+          "why": "No order of customer 1 here: no rows.",
+          "input": "orders\norder_id | customer_id | ordered_on | status\n2 | 2 | 2025-01-12 | Delivered\n4 | 3 | 2025-02-03 | Delivered",
+          "output": "order_id | ordered_on | status\n(no rows)"
+        }
+      ],
+      "hints": [
+        "The index is set up first; the answer is a normal query.",
+        "Both tests go in the WHERE, joined by AND."
+      ],
+      "tutorial": {
+        "steps": [
+          "Create the index.",
+          "WHERE customer_id = 1 AND ordered_on >= '2025-01-15'.",
+          "ORDER BY ordered_on."
+        ],
+        "why": "The = test on the first column and the range on the second are exactly what this index is sorted for, and it gives the dates in order too.",
+        "answer": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nSELECT order_id, ordered_on, status FROM orders\nWHERE customer_id = 1 AND ordered_on >= '2025-01-15'\nORDER BY ordered_on;"
+      },
+      "solution": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nSELECT order_id, ordered_on, status FROM orders\nWHERE customer_id = 1 AND ordered_on >= '2025-01-15'\nORDER BY ordered_on;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nSELECT order_id, ordered_on, status FROM orders\nWHERE customer_id = 1 OR ordered_on >= '2025-01-15'\nORDER BY ordered_on",
+        "why": "OR keeps every order from the date on, of any customer."
+      }
+    },
+    {
+      "id": "sql-9-2-q6",
+      "display": "9.2.4",
+      "kind": "practice",
+      "title": "Shipped orders by date",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Create idx_orders_status_date on orders (status, ordered_on). Return order_id and customer_id of the orders with status 'Shipped' placed on or after '2025-07-15', by order_id.",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              15,
+              16,
+              18
+            ]
+          },
+          "why": "Order 15 shipped on 9 July, before the date. Orders 16 and 18 are kept.",
+          "input": "orders\norder_id | customer_id | ordered_on | status\n15 | 5 | 2025-07-09 | Shipped\n16 | 6 | 2025-07-26 | Shipped\n18 | 8 | 2025-08-17 | Shipped",
+          "output": "order_id | customer_id\n16 | 6\n18 | 8"
+        },
+        {
+          "rows": {
+            "orders": [
+              16,
+              17
+            ]
+          },
+          "why": "Order 17 was delivered, not shipped. Only order 16.",
+          "input": "orders\norder_id | customer_id | ordered_on | status\n16 | 6 | 2025-07-26 | Shipped\n17 | 4 | 2025-08-04 | Delivered",
+          "output": "order_id | customer_id\n16 | 6"
+        },
+        {
+          "rows": {
+            "orders": [
+              15,
+              17
+            ]
+          },
+          "why": "Order 15 is too early and order 17 was delivered: no rows.",
+          "input": "orders\norder_id | customer_id | ordered_on | status\n15 | 5 | 2025-07-09 | Shipped\n17 | 4 | 2025-08-04 | Delivered",
+          "output": "order_id | customer_id\n(no rows)"
+        }
+      ],
+      "hints": [
+        "= on status, a range on ordered_on.",
+        "Status values start with a capital: 'Shipped'."
+      ],
+      "tutorial": {
+        "steps": [
+          "CREATE INDEX idx_orders_status_date ON orders (status, ordered_on).",
+          "Filter on both columns.",
+          "Sort by order_id."
+        ],
+        "why": "The = column comes first in the index and the range column second, so one SEARCH finds exactly these rows.",
+        "answer": "CREATE INDEX idx_orders_status_date ON orders (status, ordered_on);\nSELECT order_id, customer_id FROM orders\nWHERE status = 'Shipped' AND ordered_on >= '2025-07-15'\nORDER BY order_id;"
+      },
+      "solution": "CREATE INDEX idx_orders_status_date ON orders (status, ordered_on);\nSELECT order_id, customer_id FROM orders\nWHERE status = 'Shipped' AND ordered_on >= '2025-07-15'\nORDER BY order_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "CREATE INDEX idx_orders_status_date ON orders (status, ordered_on);\nSELECT order_id, customer_id FROM orders\nWHERE status = 'shipped' AND ordered_on >= '2025-07-15'\nORDER BY order_id",
+        "why": "= is exact about capitals: 'shipped' matches nothing."
       }
     },
     {
       "id": "sql-9-2-q2",
-      "display": "9.2.2",
+      "display": "9.2.5",
       "kind": "practice",
       "title": "Skipping the first column",
       "level": "Medium",
@@ -63,44 +286,259 @@
       "prompt": "Create the same index idx_orders_cust_date on orders (customer_id, ordered_on). Show the plan for SELECT * FROM orders WHERE ordered_on >= '2025-01-01'.",
       "examples": [
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "2 | 0 | 216 | SCAN orders",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "orders": [
+              1,
+              2
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: SCAN orders, though the index exists.",
+          "input": "orders\norder_id | customer_id | ordered_on | status | payment_method | shipping_fee\n1 | 1 | 2025-01-05 | Delivered | UPI | 0\n2 | 2 | 2025-01-12 | Delivered | Card | 40",
+          "output": "id | parent | notused | detail\n2 | 0 | 216 | SCAN orders"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "2 | 0 | 216 | SCAN orders",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "orders": [
+              18
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: SCAN orders: without customer_id the index has no place to start.",
+          "input": "orders\norder_id | customer_id | ordered_on | status | payment_method | shipping_fee\n18 | 8 | 2025-08-17 | Shipped | Cash on Delivery | 60",
+          "output": "id | parent | notused | detail\n2 | 0 | 216 | SCAN orders"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "2 | 0 | 216 | SCAN orders",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "orders": [
+              6,
+              9,
+              13
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: the dates in the index are sorted only inside each customer.",
+          "input": "orders\norder_id | customer_id | ordered_on | status | payment_method | shipping_fee\n6 | 5 | 2025-02-25 | Delivered | Net Banking | 40\n9 | 7 | 2025-04-02 | Delivered | Cash on Delivery | 60\n13 | 10 | 2025-06-07 | Delivered | UPI | 40",
+          "output": "id | parent | notused | detail\n2 | 0 | 216 | SCAN orders"
         }
       ],
       "hints": [
-        "An index helps only when the query uses its columns from the left.",
-        "Does this query test customer_id?"
+        "Which column is the index sorted by first?",
+        "Is that column in the WHERE?"
       ],
       "tutorial": {
         "steps": [
-          "CREATE the composite index.",
-          "EXPLAIN QUERY PLAN SELECT * FROM orders WHERE ordered_on >= '2025-01-01';"
+          "Create the index.",
+          "EXPLAIN QUERY PLAN with only the ordered_on test."
         ],
-        "why": "Looking up a first name in a book sorted by surname means reading the whole book.",
-        "answer": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE ordered_on >= '2025-01-01';"
+        "why": "The dates are spread through the index, one run per customer, so SQLite reads the whole table instead.",
+        "answer": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE ordered_on >= '2025-01-01';"
       },
-      "solution": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE ordered_on >= '2025-01-01';",
+      "solution": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE ordered_on >= '2025-01-01';",
       "orderMatters": false,
       "starter": "SELECT *\nFROM orders;",
       "mistake": {
-        "sql": "CREATE INDEX idx_orders_cust_date ON orders (ordered_on, customer_id);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE ordered_on >= '2025-01-01';",
-        "why": "With ordered_on first the index would be used, which is a different plan."
+        "sql": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 9 AND ordered_on >= '2025-01-01'",
+        "why": "This plan is for another query: the question has no customer_id in it."
+      }
+    },
+    {
+      "id": "sql-9-2-q7",
+      "display": "9.2.6",
+      "kind": "practice",
+      "title": "The order of the columns matters",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Create idx_orders_date_cust on orders (ordered_on, customer_id), the columns the other way round. Show the plan for SELECT * FROM orders WHERE customer_id = 1 AND ordered_on >= '2025-03-01'.",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              1,
+              3,
+              11
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: SEARCH on ordered_on>? only; customer_id is tested row by row.",
+          "input": "orders\norder_id | customer_id | ordered_on | status | payment_method | shipping_fee\n1 | 1 | 2025-01-05 | Delivered | UPI | 0\n3 | 1 | 2025-01-20 | Delivered | UPI | 0\n11 | 1 | 2025-05-01 | Delivered | Card | 0",
+          "output": "id | parent | notused | detail\n3 | 0 | 204 | SEARCH orders USING INDEX idx_orders_date_cust (ordered_on>?)"
+        },
+        {
+          "rows": {
+            "orders": [
+              2
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: only the date is searched in the index.",
+          "input": "orders\norder_id | customer_id | ordered_on | status | payment_method | shipping_fee\n2 | 2 | 2025-01-12 | Delivered | Card | 40",
+          "output": "id | parent | notused | detail\n3 | 0 | 204 | SEARCH orders USING INDEX idx_orders_date_cust (ordered_on>?)"
+        },
+        {
+          "rows": {
+            "orders": [
+              8,
+              11,
+              14
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: a range on the first column stops the second one helping.",
+          "input": "orders\norder_id | customer_id | ordered_on | status | payment_method | shipping_fee\n8 | 2 | 2025-03-19 | Delivered | UPI | 0\n11 | 1 | 2025-05-01 | Delivered | Card | 0\n14 | 3 | 2025-06-21 | Delivered | UPI | 0",
+          "output": "id | parent | notused | detail\n3 | 0 | 204 | SEARCH orders USING INDEX idx_orders_date_cust (ordered_on>?)"
+        }
+      ],
+      "hints": [
+        "The index is sorted by date first.",
+        "After a range on the first column, the next column is not in one sorted run."
+      ],
+      "tutorial": {
+        "steps": [
+          "Create the index with ordered_on first.",
+          "EXPLAIN QUERY PLAN the query."
+        ],
+        "why": "SQLite jumps to 1 March and reads every later order, testing customer_id on each. With (customer_id, ordered_on) it would read only customer 1.",
+        "answer": "CREATE INDEX idx_orders_date_cust ON orders (ordered_on, customer_id);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 1 AND ordered_on >= '2025-03-01';"
+      },
+      "solution": "CREATE INDEX idx_orders_date_cust ON orders (ordered_on, customer_id);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 1 AND ordered_on >= '2025-03-01';",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 1 AND ordered_on >= '2025-03-01'",
+        "why": "This is the better index, but the question asks for (ordered_on, customer_id)."
+      }
+    },
+    {
+      "id": "sql-9-2-q8",
+      "display": "9.2.7",
+      "kind": "practice",
+      "title": "Count orders from the index alone",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Create idx_orders_cust_date on orders (customer_id, ordered_on). Show the plan for SELECT customer_id, COUNT(*) AS orders FROM orders GROUP BY customer_id.",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              1,
+              3
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: SCAN orders USING COVERING INDEX idx_orders_cust_date.",
+          "input": "orders\norder_id | customer_id | ordered_on\n1 | 1 | 2025-01-05\n3 | 1 | 2025-01-20",
+          "output": "id | parent | notused | detail\n6 | 0 | 212 | SCAN orders USING COVERING INDEX idx_orders_cust_date"
+        },
+        {
+          "rows": {
+            "orders": [
+              2,
+              8,
+              12
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: the index already holds customer_id in order.",
+          "input": "orders\norder_id | customer_id | ordered_on\n2 | 2 | 2025-01-12\n8 | 2 | 2025-03-19\n12 | 9 | 2025-05-18",
+          "output": "id | parent | notused | detail\n6 | 0 | 212 | SCAN orders USING COVERING INDEX idx_orders_cust_date"
+        },
+        {
+          "rows": {
+            "orders": []
+          },
+          "why": "An empty table gets the same plan: the plan is made before any row is read.",
+          "input": "orders\norder_id | customer_id | ordered_on\n(no rows)",
+          "output": "id | parent | notused | detail\n6 | 0 | 212 | SCAN orders USING COVERING INDEX idx_orders_cust_date"
+        }
+      ],
+      "hints": [
+        "The query needs only customer_id.",
+        "GROUP BY customer_id wants the rows sorted by customer_id."
+      ],
+      "tutorial": {
+        "steps": [
+          "Create the index.",
+          "EXPLAIN QUERY PLAN the GROUP BY query."
+        ],
+        "why": "Every row is still read, but from the small index, not the table, and in customer order, so there is no extra sort for the GROUP BY.",
+        "answer": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nEXPLAIN QUERY PLAN\nSELECT customer_id, COUNT(*) AS orders FROM orders\nGROUP BY customer_id;"
+      },
+      "solution": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nEXPLAIN QUERY PLAN\nSELECT customer_id, COUNT(*) AS orders FROM orders\nGROUP BY customer_id;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "CREATE INDEX idx_orders_date ON orders (ordered_on);\nEXPLAIN QUERY PLAN\nSELECT customer_id, COUNT(*) AS orders FROM orders\nGROUP BY customer_id",
+        "why": "An index on ordered_on does not help: SCAN orders and USE TEMP B-TREE FOR GROUP BY."
+      }
+    },
+    {
+      "id": "sql-9-2-q9",
+      "display": "9.2.8",
+      "kind": "practice",
+      "title": "A range on the first column",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Create idx_orders_cust_date on orders (customer_id, ordered_on). Show the plan for SELECT * FROM orders WHERE customer_id > 5 AND ordered_on >= '2025-03-01'.",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              7,
+              10
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: SEARCH on (customer_id>?) only.",
+          "input": "orders\norder_id | customer_id | ordered_on | status | payment_method | shipping_fee\n7 | 6 | 2025-03-08 | Delivered | UPI | 0\n10 | 8 | 2025-04-15 | Delivered | Card | 0",
+          "output": "id | parent | notused | detail\n3 | 0 | 204 | SEARCH orders USING INDEX idx_orders_cust_date (customer_id>?)"
+        },
+        {
+          "rows": {
+            "orders": [
+              1
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: the date is tested row by row, after the search.",
+          "input": "orders\norder_id | customer_id | ordered_on | status | payment_method | shipping_fee\n1 | 1 | 2025-01-05 | Delivered | UPI | 0",
+          "output": "id | parent | notused | detail\n3 | 0 | 204 | SEARCH orders USING INDEX idx_orders_cust_date (customer_id>?)"
+        },
+        {
+          "rows": {
+            "orders": [
+              12,
+              16,
+              18
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: a range on the first column stops the second one helping.",
+          "input": "orders\norder_id | customer_id | ordered_on | status | payment_method | shipping_fee\n12 | 9 | 2025-05-18 | Cancelled | Cash on Delivery | 60\n16 | 6 | 2025-07-26 | Shipped | UPI | 0\n18 | 8 | 2025-08-17 | Shipped | Cash on Delivery | 60",
+          "output": "id | parent | notused | detail\n3 | 0 | 204 | SEARCH orders USING INDEX idx_orders_cust_date (customer_id>?)"
+        }
+      ],
+      "hints": [
+        "= on the first column lets the second help; a range does not.",
+        "Look at which columns the SEARCH lists."
+      ],
+      "tutorial": {
+        "steps": [
+          "Create the index.",
+          "EXPLAIN QUERY PLAN the query with customer_id > 5."
+        ],
+        "why": "For customers 6, 7, 8 and on, the dates are in a separate sorted run each, so SQLite can only jump to customer 6 and test the date on every row after it.",
+        "answer": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id > 5 AND ordered_on >= '2025-03-01';"
+      },
+      "solution": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id > 5 AND ordered_on >= '2025-03-01';",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 5 AND ordered_on >= '2025-03-01'",
+        "why": "customer_id = 5 is a different test; with = both columns are searched."
       }
     },
     {
       "id": "sql-9-2-q3",
-      "display": "9.2.3",
+      "display": "9.2.9",
       "kind": "practice",
       "title": "An index that also sorts",
       "level": "Hard",
@@ -111,87 +549,233 @@
       "prompt": "Create idx_orders_cust_date on orders (customer_id, ordered_on). Show the plan for SELECT customer_id, ordered_on FROM orders WHERE customer_id = 9 ORDER BY ordered_on.",
       "examples": [
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "3 | 0 | 54 | SEARCH orders USING COVERING INDEX idx_orders_cust_date (customer_id=?)",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "orders": [
+              12
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: one SEARCH using a COVERING INDEX, and no sort step.",
+          "input": "orders\norder_id | customer_id | ordered_on\n12 | 9 | 2025-05-18",
+          "output": "id | parent | notused | detail\n3 | 0 | 54 | SEARCH orders USING COVERING INDEX idx_orders_cust_date (customer_id=?)"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "3 | 0 | 54 | SEARCH orders USING COVERING INDEX idx_orders_cust_date (customer_id=?)",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "orders": [
+              3,
+              4
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: no USE TEMP B-TREE line: the index gives the dates in order.",
+          "input": "orders\norder_id | customer_id | ordered_on\n3 | 1 | 2025-01-20\n4 | 3 | 2025-02-03",
+          "output": "id | parent | notused | detail\n3 | 0 | 54 | SEARCH orders USING COVERING INDEX idx_orders_cust_date (customer_id=?)"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "3 | 0 | 54 | SEARCH orders USING COVERING INDEX idx_orders_cust_date (customer_id=?)",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "orders": [
+              9,
+              10,
+              12
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows, so it is the same here: the table is never read, because both columns are in the index.",
+          "input": "orders\norder_id | customer_id | ordered_on\n9 | 7 | 2025-04-02\n10 | 8 | 2025-04-15\n12 | 9 | 2025-05-18",
+          "output": "id | parent | notused | detail\n3 | 0 | 54 | SEARCH orders USING COVERING INDEX idx_orders_cust_date (customer_id=?)"
         }
       ],
       "hints": [
-        "Look for COVERING in the plan.",
-        "Is there a TEMP B-TREE line?"
+        "Which columns does the query need? Are they all in the index?",
+        "Is the ORDER BY column next in the index after customer_id?"
       ],
       "tutorial": {
         "steps": [
-          "CREATE the index.",
-          "EXPLAIN QUERY PLAN the query with ORDER BY ordered_on."
+          "Create the index.",
+          "EXPLAIN QUERY PLAN the query and look for COVERING and for TEMP B-TREE."
         ],
-        "why": "The second column of the index gives the order for free once the first column is fixed.",
-        "answer": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nEXPLAIN QUERY PLAN\nSELECT customer_id, ordered_on FROM orders WHERE customer_id = 9 ORDER BY ordered_on;"
+        "why": "Inside customer 9 the dates are already sorted, and both columns live in the index, so the plan is one line: no table, no sort.",
+        "answer": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nEXPLAIN QUERY PLAN\nSELECT customer_id, ordered_on FROM orders\nWHERE customer_id = 9\nORDER BY ordered_on;"
       },
-      "solution": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nEXPLAIN QUERY PLAN\nSELECT customer_id, ordered_on FROM orders WHERE customer_id = 9 ORDER BY ordered_on;",
+      "solution": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nEXPLAIN QUERY PLAN\nSELECT customer_id, ordered_on FROM orders\nWHERE customer_id = 9\nORDER BY ordered_on;",
       "orderMatters": false,
       "starter": "SELECT *\nFROM orders;",
       "mistake": {
-        "sql": "CREATE INDEX idx_orders_cust_date ON orders (customer_id);\nEXPLAIN QUERY PLAN\nSELECT customer_id, ordered_on FROM orders WHERE customer_id = 9 ORDER BY ordered_on;",
-        "why": "With only customer_id in the index, SQLite must sort the dates itself."
+        "sql": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nEXPLAIN QUERY PLAN\nSELECT customer_id, ordered_on FROM orders\nWHERE customer_id = 9\nORDER BY ordered_on",
+        "why": "An index on customer_id alone finds the rows but must sort them: USE TEMP B-TREE FOR ORDER BY."
       }
     },
     {
-      "id": "sql-9-2-q4",
-      "display": "9.2.4",
-      "kind": "assignment",
-      "title": "Items of one order",
-      "level": "Medium",
+      "id": "sql-9-2-q10",
+      "display": "9.2.10",
+      "kind": "practice",
+      "title": "Latest order of every customer",
+      "level": "Hard",
       "db": "shop",
       "tables": [
-        "order_items"
+        "customers",
+        "orders"
       ],
-      "prompt": "Assignment: create idx_items_order_product on order_items (order_id, product_id). Show the plan for SELECT * FROM order_items WHERE order_id = 3.",
+      "prompt": "Create idx_orders_cust_date on orders (customer_id, ordered_on). For each customer, return name, order_id and ordered_on of their latest order that was not cancelled. Customers with no such order are left out. By name.",
       "examples": [
         {
-          "input": "The sample rows of order_items (open Show tables to see them).",
-          "output": "3 | 0 | 62 | SEARCH order_items USING INDEX idx_items_order_product (order_id=?)",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "customers": [
+              1
+            ],
+            "orders": [
+              1,
+              3,
+              11
+            ]
+          },
+          "why": "Rohan Mehta has three orders; the latest is order 11 on 1 May.",
+          "input": "customers\ncustomer_id | name\n1 | Rohan Mehta\n\norders\norder_id | customer_id | ordered_on | status\n1 | 1 | 2025-01-05 | Delivered\n3 | 1 | 2025-01-20 | Delivered\n11 | 1 | 2025-05-01 | Delivered",
+          "output": "name | order_id | ordered_on\nRohan Mehta | 11 | 2025-05-01"
         },
         {
-          "input": "The sample rows of order_items (open Show tables to see them).",
-          "output": "3 | 0 | 62 | SEARCH order_items USING INDEX idx_items_order_product (order_id=?)",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "customers": [
+              4,
+              9
+            ],
+            "orders": [
+              5,
+              12,
+              17
+            ]
+          },
+          "why": "Fatima Shaikh's latest is order 17. Imran Sheikh's only order, 12, was cancelled, so he is left out.",
+          "input": "customers\ncustomer_id | name\n4 | Fatima Shaikh\n9 | Imran Sheikh\n\norders\norder_id | customer_id | ordered_on | status\n5 | 4 | 2025-02-14 | Cancelled\n12 | 9 | 2025-05-18 | Cancelled\n17 | 4 | 2025-08-04 | Delivered",
+          "output": "name | order_id | ordered_on\nFatima Shaikh | 17 | 2025-08-04"
         },
         {
-          "input": "The sample rows of order_items (open Show tables to see them).",
-          "output": "3 | 0 | 62 | SEARCH order_items USING INDEX idx_items_order_product (order_id=?)",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "customers": [
+              2,
+              3
+            ],
+            "orders": [
+              2,
+              4,
+              8,
+              14
+            ]
+          },
+          "why": "Aditya Rao: order 14 is later than 4. Sneha Kulkarni: order 8 is later than 2.",
+          "input": "customers\ncustomer_id | name\n2 | Sneha Kulkarni\n3 | Aditya Rao\n\norders\norder_id | customer_id | ordered_on | status\n2 | 2 | 2025-01-12 | Delivered\n4 | 3 | 2025-02-03 | Delivered\n8 | 2 | 2025-03-19 | Delivered\n14 | 3 | 2025-06-21 | Delivered",
+          "output": "name | order_id | ordered_on\nAditya Rao | 14 | 2025-06-21\nSneha Kulkarni | 8 | 2025-03-19"
         }
       ],
       "hints": [
-        "The leftmost column alone is enough.",
-        "Use the exact index name."
+        "A subquery can find the latest date of the same customer.",
+        "The index (customer_id, ordered_on) lets that subquery jump to each customer."
       ],
       "tutorial": {
         "steps": [
-          "CREATE INDEX idx_items_order_product ON order_items (order_id, product_id);",
-          "EXPLAIN QUERY PLAN SELECT * FROM order_items WHERE order_id = 3;"
+          "Create the index.",
+          "Join customers to orders.",
+          "Keep the order whose date equals MAX(ordered_on) of the same customer, not cancelled.",
+          "Sort by name."
         ],
-        "why": "Using the first column of a composite index works like a one-column index.",
-        "answer": "CREATE INDEX idx_items_order_product ON order_items (order_id, product_id);\nEXPLAIN QUERY PLAN\nSELECT * FROM order_items WHERE order_id = 3;"
+        "why": "The subquery runs once per order, and each time it searches the index for one customer: fast even with many orders.",
+        "answer": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nSELECT c.name, o.order_id, o.ordered_on\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nWHERE o.status <> 'Cancelled'\n  AND o.ordered_on = (SELECT MAX(o2.ordered_on) FROM orders o2\n                      WHERE o2.customer_id = o.customer_id\n                        AND o2.status <> 'Cancelled')\nORDER BY c.name;"
       },
-      "solution": "CREATE INDEX idx_items_order_product ON order_items (order_id, product_id);\nEXPLAIN QUERY PLAN\nSELECT * FROM order_items WHERE order_id = 3;",
-      "orderMatters": false,
-      "starter": "SELECT *\nFROM order_items;",
+      "solution": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nSELECT c.name, o.order_id, o.ordered_on\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nWHERE o.status <> 'Cancelled'\n  AND o.ordered_on = (SELECT MAX(o2.ordered_on) FROM orders o2\n                      WHERE o2.customer_id = o.customer_id\n                        AND o2.status <> 'Cancelled')\nORDER BY c.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM customers;",
       "mistake": {
-        "sql": "CREATE INDEX idx_items_order_product ON order_items (product_id, order_id);\nEXPLAIN QUERY PLAN\nSELECT * FROM order_items WHERE order_id = 3;",
-        "why": "With product_id first, order_id alone cannot use it."
+        "sql": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nSELECT c.name, o.order_id, o.ordered_on\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nWHERE o.status <> 'Cancelled'\n  AND o.ordered_on = (SELECT MAX(o2.ordered_on) FROM orders o2\n                      WHERE o2.status <> 'Cancelled')\nORDER BY c.name",
+        "why": "Without o2.customer_id = o.customer_id, the subquery finds the latest date of the whole shop, so only one customer is returned."
+      }
+    },
+    {
+      "id": "sql-9-2-q11",
+      "display": "Assignment 9.2",
+      "kind": "assignment",
+      "title": "Best sellers from a covering index",
+      "level": "Hard",
+      "db": "shop",
+      "tables": [
+        "products",
+        "order_items"
+      ],
+      "prompt": "Create idx_items_product_qty on order_items (product_id, quantity). Return the name, units (total quantity sold) and orders (how many orders it was in) of products with at least 4 units sold. Most units first; on a tie, by name.",
+      "examples": [
+        {
+          "rows": {
+            "products": [
+              7,
+              9
+            ],
+            "order_items": [
+              2,
+              6,
+              11,
+              15,
+              21,
+              23
+            ]
+          },
+          "why": "Notebook Pack: 2 + 3 + 5 = 10 units in 3 orders. Steel Water Bottle: 2 + 4 + 1 = 7 in 3 orders.",
+          "input": "products\nproduct_id | name\n7 | Steel Water Bottle\n9 | Notebook Pack\n\norder_items\norder_item_id | order_id | product_id | quantity\n2 | 1 | 9 | 2\n6 | 4 | 7 | 2\n11 | 8 | 9 | 3\n15 | 11 | 7 | 4\n21 | 16 | 9 | 5\n23 | 17 | 7 | 1",
+          "output": "name | units | orders\nNotebook Pack | 10 | 3\nSteel Water Bottle | 7 | 3"
+        },
+        {
+          "rows": {
+            "products": [
+              1,
+              4
+            ],
+            "order_items": [
+              1,
+              3,
+              9,
+              13,
+              18
+            ]
+          },
+          "why": "Cotton Kurta sold 1 + 2 + 1 = 4. Wireless Mouse sold only 1 + 1 = 2, so it is left out.",
+          "input": "products\nproduct_id | name\n1 | Wireless Mouse\n4 | Cotton Kurta\n\norder_items\norder_item_id | order_id | product_id | quantity\n1 | 1 | 1 | 1\n3 | 2 | 4 | 1\n9 | 6 | 1 | 1\n13 | 9 | 4 | 2\n18 | 13 | 4 | 1",
+          "output": "name | units | orders\nCotton Kurta | 4 | 3"
+        },
+        {
+          "rows": {
+            "products": [
+              1,
+              4
+            ],
+            "order_items": [
+              1,
+              3,
+              9,
+              13,
+              18,
+              20
+            ]
+          },
+          "why": "Both now have 4 units in 3 orders: the tie is broken by name.",
+          "input": "products\nproduct_id | name\n1 | Wireless Mouse\n4 | Cotton Kurta\n\norder_items\norder_item_id | order_id | product_id | quantity\n1 | 1 | 1 | 1\n3 | 2 | 4 | 1\n9 | 6 | 1 | 1\n13 | 9 | 4 | 2\n18 | 13 | 4 | 1\n20 | 15 | 1 | 2",
+          "output": "name | units | orders\nCotton Kurta | 4 | 3\nWireless Mouse | 4 | 3"
+        }
+      ],
+      "hints": [
+        "The units test is on a group, so it goes in HAVING.",
+        "The index holds product_id and quantity, all the GROUP BY needs from order_items."
+      ],
+      "tutorial": {
+        "steps": [
+          "Create the index.",
+          "Join products to order_items and GROUP BY the product.",
+          "SUM(quantity) AS units, COUNT(DISTINCT order_id) AS orders.",
+          "HAVING SUM(quantity) >= 4, then sort."
+        ],
+        "why": "Summing quantity per product is a walk through the index in product order; the plan can read it without the table rows.",
+        "answer": "CREATE INDEX idx_items_product_qty ON order_items (product_id, quantity);\nSELECT p.name, SUM(i.quantity) AS units, COUNT(DISTINCT i.order_id) AS orders\nFROM products p\nJOIN order_items i ON i.product_id = p.product_id\nGROUP BY p.product_id, p.name\nHAVING SUM(i.quantity) >= 4\nORDER BY units DESC, p.name;"
+      },
+      "solution": "CREATE INDEX idx_items_product_qty ON order_items (product_id, quantity);\nSELECT p.name, SUM(i.quantity) AS units, COUNT(DISTINCT i.order_id) AS orders\nFROM products p\nJOIN order_items i ON i.product_id = p.product_id\nGROUP BY p.product_id, p.name\nHAVING SUM(i.quantity) >= 4\nORDER BY units DESC, p.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM products;",
+      "mistake": {
+        "sql": "CREATE INDEX idx_items_product_qty ON order_items (product_id, quantity);\nSELECT p.name, SUM(i.quantity) AS units, COUNT(DISTINCT i.order_id) AS orders\nFROM products p\nJOIN order_items i ON i.product_id = p.product_id\nWHERE i.quantity >= 4\nGROUP BY p.product_id, p.name\nORDER BY units DESC, p.name",
+        "why": "WHERE quantity >= 4 tests each item row, not the total of the product."
       }
     }
   ]

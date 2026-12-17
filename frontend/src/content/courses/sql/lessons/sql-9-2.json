@@ -6,7 +6,7 @@
   "title": "Composite indexes",
   "minutes": 5,
   "topic": "interview",
-  "goal": "An index on two columns is sorted by the first, then the second. It helps only when the query uses them from the left.",
+  "goal": "An index on two columns is sorted by the first, then the second. It helps only when the query uses its columns from the left.",
   "scene": "tables",
   "ordered": false,
   "tables": [
@@ -14,107 +14,52 @@
       "name": "orders",
       "columns": [
         [
-          "id",
-          "INTEGER PRIMARY KEY"
-        ],
-        [
-          "customer_id",
-          "INTEGER"
-        ],
-        [
-          "placed",
-          "TEXT"
-        ],
-        [
-          "amount",
-          "INTEGER"
-        ]
-      ],
-      "rows": [
-        [
-          1,
-          2,
-          "2026-03-04",
-          450
-        ],
-        [
-          2,
-          1,
-          "2026-02-11",
-          900
-        ],
-        [
-          3,
-          2,
-          "2026-02-20",
-          300
-        ],
-        [
-          4,
-          3,
-          "2026-03-01",
-          700
-        ],
-        [
-          5,
-          2,
-          "2026-03-09",
-          250
-        ],
-        [
-          6,
-          1,
-          "2026-03-05",
-          600
-        ]
-      ]
-    },
-    {
-      "name": "cust_date_index",
-      "columns": [
-        [
-          "customer_id",
-          "INTEGER"
-        ],
-        [
-          "placed",
-          "TEXT"
-        ],
-        [
           "order_id",
           "INTEGER"
+        ],
+        [
+          "customer_id",
+          "INTEGER"
+        ],
+        [
+          "ordered_on",
+          "TEXT"
+        ],
+        [
+          "status",
+          "TEXT"
         ]
       ],
       "rows": [
         [
           1,
-          "2026-02-11",
-          2
-        ],
-        [
           1,
-          "2026-03-05",
-          6
+          "2025-01-05",
+          "Delivered"
         ],
         [
           2,
-          "2026-02-20",
-          3
-        ],
-        [
           2,
-          "2026-03-04",
-          1
-        ],
-        [
-          2,
-          "2026-03-09",
-          5
+          "2025-01-12",
+          "Delivered"
         ],
         [
           3,
-          "2026-03-01",
-          4
+          1,
+          "2025-01-20",
+          "Delivered"
+        ],
+        [
+          8,
+          2,
+          "2025-03-19",
+          "Delivered"
+        ],
+        [
+          11,
+          1,
+          "2025-05-01",
+          "Delivered"
         ]
       ]
     }
@@ -123,53 +68,85 @@
     {
       "label": "concept",
       "title": "Two columns, one index",
-      "text": "The app shows a customer's recent orders: WHERE customer_id = 2 AND placed >= '2026-03-01'. An index on (customer_id, placed) is sorted like a phone book by surname, then first name: by customer first, and inside each customer by date. Drawn here as cust_date_index.",
-      "exec": "CREATE INDEX idx_orders_cust_date\nON orders (customer_id, placed)",
+      "text": "The shop's app shows a customer's recent orders: WHERE customer_id = 1 AND ordered_on >= '2025-01-15'. An index on one column helps with one test. An index on two columns can help with both.",
       "actions": [
         {
           "type": "show",
           "table": "orders"
-        },
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "What the index holds",
+      "text": "An index on (customer_id, ordered_on) is sorted like a phone book: by surname, then first name. Here, by customer first, and inside each customer by date. This query shows that order.",
+      "sql": "SELECT customer_id, ordered_on, order_id\nFROM orders\nORDER BY customer_id, ordered_on",
+      "actions": [
         {
           "type": "type",
-          "sql": "CREATE INDEX idx_orders_cust_date\nON orders (customer_id, placed)"
+          "sql": "SELECT customer_id, ordered_on, order_id\nFROM orders\nORDER BY customer_id, ordered_on"
         },
         {
-          "type": "show",
-          "table": "cust_date_index"
+          "type": "highlight",
+          "line": 2
         },
         {
-          "type": "mark",
-          "table": "cust_date_index",
-          "rows": [
-            2,
-            3,
-            4
+          "type": "result",
+          "columns": [
+            "customer_id",
+            "ordered_on",
+            "order_id"
           ],
-          "as": "lit"
+          "rows": [
+            [
+              1,
+              "2025-01-05",
+              1
+            ],
+            [
+              1,
+              "2025-01-20",
+              3
+            ],
+            [
+              1,
+              "2025-05-01",
+              11
+            ],
+            [
+              2,
+              "2025-01-12",
+              2
+            ],
+            [
+              2,
+              "2025-03-19",
+              8
+            ]
+          ]
         }
       ]
     },
     {
       "label": "result",
       "title": "Both columns used",
-      "text": "For customer 2 the entries sit together, already in date order, so the database jumps to customer 2, then to the first date from 1 March, and reads on: orders 1 and 5. The plan shows both columns: (customer_id=? AND placed>?).",
+      "text": "Customer 1's rows sit together, already in date order. SQLite jumps to customer 1, then to the first date from 15 January, and reads on. The plan names both columns: (customer_id=? AND ordered_on>?).",
+      "exec": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on)",
+      "sql": "EXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 1\n  AND ordered_on >= '2025-01-15'",
       "actions": [
         {
-          "type": "unmark"
-        },
-        {
-          "type": "mark",
-          "table": "cust_date_index",
-          "rows": [
-            3,
-            4
-          ],
-          "as": "match"
+          "type": "clearResult"
         },
         {
           "type": "type",
-          "sql": "EXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 2\n  AND placed >= '2026-03-01'"
+          "sql": "CREATE INDEX idx_orders_cust_date\nON orders (customer_id, ordered_on);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 1\n  AND ordered_on >= '2025-01-15'"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            4,
+            5
+          ]
         },
         {
           "type": "result",
@@ -184,61 +161,24 @@
               3,
               0,
               51,
-              "SEARCH orders USING INDEX idx_orders_cust_date (customer_id=? AND placed>?)"
-            ]
-          ]
-        },
-        {
-          "type": "check",
-          "sql": "EXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 2\n  AND placed >= '2026-03-01'"
-        },
-        {
-          "type": "type",
-          "sql": "SELECT * FROM orders\nWHERE customer_id = 2\n  AND placed >= '2026-03-01'"
-        },
-        {
-          "type": "clearResult"
-        },
-        {
-          "type": "result",
-          "columns": [
-            "id",
-            "customer_id",
-            "placed",
-            "amount"
-          ],
-          "rows": [
-            [
-              1,
-              2,
-              "2026-03-04",
-              450
-            ],
-            [
-              5,
-              2,
-              "2026-03-09",
-              250
+              "SEARCH orders USING INDEX idx_orders_cust_date (customer_id=? AND ordered_on>?)"
             ]
           ]
         }
-      ],
-      "sql": "SELECT * FROM orders\nWHERE customer_id = 2\n  AND placed >= '2026-03-01'"
+      ]
     },
     {
       "label": "guess",
       "title": "Only the second column",
-      "text": "Now a report of every order since 1 March, for all customers: WHERE placed >= '2026-03-01', with no customer_id.",
+      "text": "Now a report of every order since 15 January, for all customers: WHERE ordered_on >= '2025-01-15', with no customer_id.",
+      "sql": "EXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE ordered_on >= '2025-01-15'",
       "actions": [
-        {
-          "type": "unmark"
-        },
         {
           "type": "clearResult"
         },
         {
           "type": "type",
-          "sql": "EXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE placed >= '2026-03-01'"
+          "sql": "EXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE ordered_on >= '2025-01-15'"
         },
         {
           "type": "highlight",
@@ -246,27 +186,16 @@
         }
       ],
       "guess": {
-        "question": "Can SQLite search this index for it?",
+        "question": "Can SQLite use idx_orders_cust_date for this?",
         "options": [
-          "Yes, it searches by placed",
-          "No, it scans the table"
+          "No: SCAN orders",
+          "Yes: SEARCH orders"
         ],
-        "answer": 1,
-        "right": "The index is sorted by customer first. Dates from 1 March are spread through every customer's part, so there is no single place to jump to: SCAN orders.",
-        "wrong": "It scans. The index is sorted by customer first, so the March dates are spread across every customer's part, with no single place to jump to."
+        "answer": 0,
+        "right": "Right. The dates are sorted only inside each customer, so there is no single place to jump to. Like finding every Priya in a phone book sorted by surname.",
+        "wrong": "The index is sorted by customer_id first. Without a customer_id, the dates are spread all over it, so SQLite reads every row: SCAN."
       },
       "reveal": [
-        {
-          "type": "mark",
-          "table": "cust_date_index",
-          "rows": [
-            1,
-            3,
-            4,
-            5
-          ],
-          "as": "lit"
-        },
         {
           "type": "result",
           "columns": [
@@ -284,23 +213,55 @@
             ]
           ]
         }
-      ],
-      "sql": "EXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE placed >= '2026-03-01'"
+      ]
     },
     {
       "label": "result",
-      "title": "It sorts for free",
-      "text": "Inside one customer the index is already in date order, so WHERE customer_id = 2 ORDER BY placed needs no sorting step: the plan has only the SEARCH. Order the columns as the queries use them: first the ones tested with =, then the range or the sort.",
+      "title": "An index that answers by itself",
+      "text": "This query needs only customer_id and ordered_on, and both are in the index. SQLite never opens the table: COVERING INDEX. The dates come out of the index already sorted, so there is no extra sort step either.",
+      "sql": "EXPLAIN QUERY PLAN\nSELECT ordered_on FROM orders\nWHERE customer_id = 1\nORDER BY ordered_on",
       "actions": [
-        {
-          "type": "unmark"
-        },
         {
           "type": "clearResult"
         },
         {
           "type": "type",
-          "sql": "EXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 2\nORDER BY placed"
+          "sql": "EXPLAIN QUERY PLAN\nSELECT ordered_on FROM orders\nWHERE customer_id = 1\nORDER BY ordered_on"
+        },
+        {
+          "type": "highlight",
+          "line": 1
+        },
+        {
+          "type": "result",
+          "columns": [
+            "id",
+            "parent",
+            "notused",
+            "detail"
+          ],
+          "rows": [
+            [
+              3,
+              0,
+              55,
+              "SEARCH orders USING COVERING INDEX idx_orders_cust_date (customer_id=?)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "mistake",
+      "title": "Sorting by a column outside the index",
+      "text": "ORDER BY status is not in the index, so SQLite must sort the rows after finding them: USE TEMP B-TREE FOR ORDER BY. Sorting by ordered_on, the next column of the index, needs no extra sort.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "EXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 1\nORDER BY status"
         },
         {
           "type": "result",
@@ -314,19 +275,55 @@
             [
               4,
               0,
-              63,
+              62,
+              "SEARCH orders USING INDEX idx_orders_cust_date (customer_id=?)"
+            ],
+            [
+              16,
+              0,
+              0,
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          ]
+        },
+        {
+          "type": "check",
+          "sql": "EXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 1\nORDER BY status"
+        },
+        {
+          "type": "type",
+          "sql": "EXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 1\nORDER BY ordered_on"
+        },
+        {
+          "type": "highlight",
+          "line": 3
+        },
+        {
+          "type": "result",
+          "columns": [
+            "id",
+            "parent",
+            "notused",
+            "detail"
+          ],
+          "rows": [
+            [
+              4,
+              0,
+              62,
               "SEARCH orders USING INDEX idx_orders_cust_date (customer_id=?)"
             ]
           ]
         }
       ],
-      "sql": "EXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 2\nORDER BY placed"
+      "sql": "EXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 1\nORDER BY ordered_on"
     }
   ],
   "recap": [
     "A composite index is sorted by its first column, then the next.",
     "It helps a query that uses its columns from the left: (a), (a, b), not (b) alone.",
-    "Put the = columns first, then the range or ORDER BY column."
+    "Put the = columns first, then the range or ORDER BY column.",
+    "When every column the query needs is in the index, the plan says COVERING INDEX."
   ],
   "keyPoints": [
     "A composite index is sorted by its first column, then by the next.",
@@ -334,15 +331,15 @@
     "Put the columns tested with = first, then the range or ORDER BY column."
   ],
   "tryIt": {
-    "task": "Create the index named idx_orders_cust_date so that \"orders of customer 2 since 1 March\" can use both columns, then show EXPLAIN QUERY PLAN for SELECT * FROM orders WHERE customer_id = 2 AND placed >= '2026-03-01'. The starter has the columns the wrong way round: run it, then fix it.",
-    "starter": "CREATE INDEX idx_orders_cust_date ON orders (placed, customer_id);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 2 AND placed >= '2026-03-01';",
-    "solution": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, placed);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 2 AND placed >= '2026-03-01';",
+    "task": "Create the index idx_orders_cust_date so that \"orders of customer 2 since 15 January\" can use both columns, then show EXPLAIN QUERY PLAN for SELECT * FROM orders WHERE customer_id = 2 AND ordered_on >= '2025-01-15'. The starter has the columns the wrong way round: run it, then fix it.",
+    "starter": "CREATE INDEX idx_orders_cust_date ON orders (ordered_on, customer_id);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 2 AND ordered_on >= '2025-01-15';",
+    "solution": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 2 AND ordered_on >= '2025-01-15';",
     "hints": [
       {
         "when": {
-          "sql": "\\(\\s*placed\\s*,\\s*customer_id"
+          "sql": "\\(\\s*ordered_on\\s*,\\s*customer_id"
         },
-        "text": "With placed first, the index can only jump by date (placed>?) and must check every customer in that range. Put the = column first: (customer_id, placed)."
+        "text": "With ordered_on first, the index can only jump by date (ordered_on>?). Put the = column first: (customer_id, ordered_on)."
       },
       {
         "when": {
@@ -351,7 +348,7 @@
         "text": "Create the index first, then EXPLAIN QUERY PLAN."
       }
     ],
-    "hint": "Equality column first: ON orders (customer_id, placed).",
+    "hint": "Equality column first: ON orders (customer_id, ordered_on).",
     "expect": {
       "columns": [
         "id",
@@ -364,7 +361,7 @@
           3,
           0,
           51,
-          "SEARCH orders USING INDEX idx_orders_cust_date (customer_id=? AND placed>?)"
+          "SEARCH orders USING INDEX idx_orders_cust_date (customer_id=? AND ordered_on>?)"
         ]
       ]
     }
