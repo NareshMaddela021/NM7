@@ -6,48 +6,54 @@
   "title": "Keys and constraints",
   "minutes": 5,
   "topic": "interview",
-  "goal": "Constraints are rules the table enforces on every write: a unique key, required values, allowed values.",
+  "goal": "Guard a table with rules: NOT NULL, CHECK, DEFAULT and UNIQUE, and see which rows they let in.",
   "scene": "tables",
   "ordered": false,
   "tables": [
     {
-      "name": "users",
+      "name": "employees",
       "columns": [
         [
-          "id",
-          "INTEGER PRIMARY KEY"
+          "employee_id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
         ],
         [
           "email",
-          "TEXT NOT NULL UNIQUE"
+          "TEXT"
         ],
         [
-          "phone",
-          "TEXT UNIQUE"
-        ],
-        [
-          "age",
-          "INTEGER CHECK (age >= 16)"
+          "job_title",
+          "TEXT"
         ]
       ],
       "rows": [
         [
-          1,
-          "asha@mail.test",
-          "98480",
-          21
+          13,
+          "Manish Agarwal",
+          "manish.agarwal@company.example",
+          "Sales Executive"
         ],
         [
-          2,
-          "ravi@mail.test",
-          null,
-          19
+          14,
+          "Shalini Das",
+          "shalini.das@company.example",
+          "HR Executive"
         ],
         [
-          3,
-          "meena@mail.test",
-          "99001",
-          24
+          15,
+          "Tarun Bose",
+          "tarun.bose@company.example",
+          "Junior Developer"
+        ],
+        [
+          16,
+          "Ishita Malhotra",
+          "ishita.malhotra@company.example",
+          "Junior Developer"
         ]
       ]
     }
@@ -55,212 +61,317 @@
   "steps": [
     {
       "label": "concept",
-      "title": "Rules on the table",
-      "text": "This users table was made with rules: id INTEGER PRIMARY KEY (unique, one per row), email TEXT NOT NULL UNIQUE (always there, never twice), phone TEXT UNIQUE, and age CHECK (age >= 16). Every INSERT and UPDATE is checked against them.",
+      "title": "Rules that guard a table",
+      "text": "Four employees. HR wants a bonuses table, and it must never hold a bonus with no amount or one below zero. Rules on the columns make SQLite refuse bad rows: NOT NULL, CHECK and UNIQUE. DEFAULT fills a value you leave out.",
       "actions": [
         {
           "type": "show",
-          "table": "users"
+          "table": "employees"
         }
       ]
     },
     {
       "label": "result",
-      "title": "A key that is taken",
-      "text": "Add Neel with id 3. A plain INSERT stops with an error: UNIQUE constraint failed: users.id, because Meena has id 3. SQLite's INSERT OR IGNORE skips a row that breaks a rule instead of stopping, so you can see the effect: nothing changes, still 3 rows.",
-      "exec": "INSERT OR IGNORE INTO users\nVALUES (3, 'neel@mail.test', NULL, 20)",
+      "title": "DEFAULT fills a gap",
+      "text": "Each column can carry rules after its type. The INSERT gives only employee_id and amount, so reason takes its DEFAULT, 'Annual'.",
+      "exec": "CREATE TABLE bonuses (\n  employee_id INTEGER PRIMARY KEY,\n  amount INTEGER NOT NULL CHECK (amount > 0),\n  reason TEXT DEFAULT 'Annual'\n);\nINSERT INTO bonuses (employee_id, amount)\nSELECT employee_id, 10000 FROM employees",
+      "sql": "SELECT * FROM bonuses",
       "actions": [
         {
           "type": "type",
-          "sql": "INSERT OR IGNORE INTO users\nVALUES (3, 'neel@mail.test', NULL, 20)"
+          "sql": "CREATE TABLE bonuses (\n  employee_id INTEGER PRIMARY KEY,\n  amount INTEGER NOT NULL CHECK (amount > 0),\n  reason TEXT DEFAULT 'Annual'\n);\nINSERT INTO bonuses (employee_id, amount)\nSELECT employee_id, 10000 FROM employees;\nSELECT * FROM bonuses"
         },
         {
-          "type": "mark",
-          "table": "users",
-          "rows": [
-            2
-          ],
-          "as": "miss"
-        },
-        {
-          "type": "hide",
-          "table": "users"
+          "type": "highlight",
+          "lines": [
+            3,
+            4
+          ]
         },
         {
           "type": "result",
           "columns": [
-            "id",
-            "email",
-            "phone",
-            "age"
+            "employee_id",
+            "amount",
+            "reason"
           ],
           "rows": [
             [
-              1,
-              "asha@mail.test",
-              "98480",
-              21
+              13,
+              10000,
+              "Annual"
             ],
             [
-              2,
-              "ravi@mail.test",
-              null,
-              19
+              14,
+              10000,
+              "Annual"
             ],
             [
-              3,
-              "meena@mail.test",
-              "99001",
-              24
+              15,
+              10000,
+              "Annual"
+            ],
+            [
+              16,
+              10000,
+              "Annual"
             ]
           ]
         }
-      ],
-      "sql": "SELECT * FROM users"
+      ]
     },
     {
       "label": "guess",
-      "title": "Three new rows",
-      "text": "Now three rows in one INSERT OR IGNORE: id 4 with Asha's email again, id 5 aged 14, and id 6, Kiran, who breaks no rule.",
-      "exec": "INSERT OR IGNORE INTO users VALUES\n  (4, 'asha@mail.test', NULL, 20),\n  (5, 'neel@mail.test', '90011', 14),\n  (6, 'kiran@mail.test', '97000', 22)",
+      "title": "CHECK refuses a bad value",
+      "text": "CHECK (amount > 0) is a test every new row must pass. A plain INSERT that breaks it stops with an error; INSERT OR IGNORE skips that row.",
+      "exec": "INSERT OR IGNORE INTO bonuses\nVALUES (17, -500, 'Refund')",
+      "sql": "SELECT * FROM bonuses",
       "actions": [
         {
-          "type": "unmark"
+          "type": "clearResult"
         },
         {
           "type": "type",
-          "sql": "INSERT OR IGNORE INTO users VALUES\n  (4, 'asha@mail.test', NULL, 20),\n  (5, 'neel@mail.test', '90011', 14),\n  (6, 'kiran@mail.test', '97000', 22)"
+          "sql": "INSERT OR IGNORE INTO bonuses\nVALUES (17, -500, 'Refund');\nSELECT * FROM bonuses"
         },
         {
           "type": "highlight",
           "lines": [
             1,
-            2,
-            3
+            2
           ]
         }
       ],
       "guess": {
-        "question": "How many rows does the table have afterwards?",
+        "question": "How many rows does bonuses have after this INSERT?",
         "options": [
-          "3",
           "4",
-          "6"
+          "5"
         ],
-        "answer": 1,
-        "verify": "SELECT COUNT(*) FROM users",
-        "right": "Row 4 repeats an email (UNIQUE) and row 5 fails CHECK (age >= 16). Only Kiran gets in: 4 rows.",
-        "wrong": "It has 4. Row 4 repeats Asha's email, which must be UNIQUE, and row 5 is 14, which fails CHECK (age >= 16). Only Kiran gets in."
+        "answer": 0,
+        "verify": "SELECT COUNT(*) FROM bonuses",
+        "right": "-500 > 0 is false, so the row breaks the CHECK and is skipped.",
+        "wrong": "The CHECK is false for -500, so OR IGNORE skips the row. Still 4 rows."
       },
       "reveal": [
         {
-          "type": "emit",
+          "type": "result",
+          "columns": [
+            "employee_id",
+            "amount",
+            "reason"
+          ],
           "rows": [
             [
-              6,
-              "kiran@mail.test",
-              "97000",
-              22
+              13,
+              10000,
+              "Annual"
+            ],
+            [
+              14,
+              10000,
+              "Annual"
+            ],
+            [
+              15,
+              10000,
+              "Annual"
+            ],
+            [
+              16,
+              10000,
+              "Annual"
             ]
           ]
         }
-      ],
-      "sql": "SELECT * FROM users"
+      ]
     },
     {
-      "label": "mistake",
-      "title": "UNIQUE lets NULL through",
-      "text": "Divya has no phone either, and phone is UNIQUE. Ravi's phone is already NULL, yet the plain INSERT works: NULL means unknown, so two NULLs are not counted as equal. To make a value required, add NOT NULL, as email has.",
-      "exec": "INSERT INTO users\nVALUES (7, 'divya@mail.test', NULL, 30)",
+      "label": "result",
+      "title": "NOT NULL refuses an empty value",
+      "text": "NOT NULL refuses a row with no value in that column. Of the two new rows, only the one with an amount goes in.",
+      "exec": "INSERT OR IGNORE INTO bonuses (employee_id, amount)\nVALUES (18, NULL), (19, 2500)",
+      "sql": "SELECT * FROM bonuses",
       "actions": [
         {
           "type": "type",
-          "sql": "INSERT INTO users\nVALUES (7, 'divya@mail.test', NULL, 30)"
+          "sql": "INSERT OR IGNORE INTO bonuses (employee_id, amount)\nVALUES (18, NULL), (19, 2500);\nSELECT * FROM bonuses"
         },
         {
-          "type": "emit",
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "result",
+          "columns": [
+            "employee_id",
+            "amount",
+            "reason"
+          ],
           "rows": [
             [
-              7,
-              "divya@mail.test",
-              null,
-              30
+              13,
+              10000,
+              "Annual"
+            ],
+            [
+              14,
+              10000,
+              "Annual"
+            ],
+            [
+              15,
+              10000,
+              "Annual"
+            ],
+            [
+              16,
+              10000,
+              "Annual"
+            ],
+            [
+              19,
+              2500,
+              "Annual"
             ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "mistake",
+      "title": "CHECK lets NULL through",
+      "text": "Here gifts has a CHECK but no NOT NULL. The test NULL > 0 is not false, it is NULL, and CHECK only refuses false. So the empty amount goes in. Use NOT NULL as well when a value must be there.",
+      "exec": "CREATE TABLE gifts (\n  employee_id INTEGER,\n  amount INTEGER CHECK (amount > 0)\n);\nINSERT INTO gifts VALUES (13, NULL)",
+      "sql": "SELECT * FROM gifts",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "CREATE TABLE gifts (\n  employee_id INTEGER,\n  amount INTEGER CHECK (amount > 0)\n);\nINSERT INTO gifts VALUES (13, NULL);\nSELECT * FROM gifts"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            3,
+            5
           ]
         },
         {
-          "type": "mark",
-          "table": "result",
-          "rows": [
-            1,
-            4
+          "type": "result",
+          "columns": [
+            "employee_id",
+            "amount"
           ],
-          "as": "lit"
+          "rows": [
+            [
+              13,
+              null
+            ]
+          ]
         }
-      ],
-      "sql": "SELECT * FROM users"
+      ]
+    },
+    {
+      "label": "result",
+      "title": "NOT NULL and UNIQUE together",
+      "text": "A login email must be there and must not repeat, so it gets both rules. The copy of Tarun Bose's email is skipped, and the table keeps one login per email.",
+      "exec": "CREATE TABLE logins (\n  employee_id INTEGER PRIMARY KEY,\n  email TEXT NOT NULL UNIQUE\n);\nINSERT OR IGNORE INTO logins\nSELECT employee_id, email FROM employees;\nINSERT OR IGNORE INTO logins\nVALUES (20, 'tarun.bose@company.example')",
+      "sql": "SELECT * FROM logins",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "CREATE TABLE logins (\n  employee_id INTEGER PRIMARY KEY,\n  email TEXT NOT NULL UNIQUE\n);\nINSERT OR IGNORE INTO logins\nSELECT employee_id, email FROM employees;\nINSERT OR IGNORE INTO logins\nVALUES (20, 'tarun.bose@company.example');\nSELECT * FROM logins"
+        },
+        {
+          "type": "highlight",
+          "line": 3
+        },
+        {
+          "type": "result",
+          "columns": [
+            "employee_id",
+            "email"
+          ],
+          "rows": [
+            [
+              13,
+              "manish.agarwal@company.example"
+            ],
+            [
+              14,
+              "shalini.das@company.example"
+            ],
+            [
+              15,
+              "tarun.bose@company.example"
+            ],
+            [
+              16,
+              "ishita.malhotra@company.example"
+            ]
+          ]
+        }
+      ]
     }
   ],
   "recap": [
-    "PRIMARY KEY and UNIQUE refuse a value that is already there.",
-    "NOT NULL makes a value required; CHECK limits the allowed values.",
-    "UNIQUE still allows many NULLs. In SQLite, INSERT OR IGNORE skips refused rows instead of stopping."
+    "NOT NULL refuses an empty value.",
+    "CHECK (test) refuses a row whose test is false; NULL passes.",
+    "DEFAULT fills a column the INSERT leaves out.",
+    "UNIQUE refuses a repeat; INSERT OR IGNORE skips rows that break any rule."
   ],
   "keyPoints": [
-    "PRIMARY KEY and UNIQUE refuse a value that is already in the table.",
-    "NOT NULL makes a value required; CHECK limits the allowed values.",
-    "UNIQUE still allows many NULLs; in SQLite, INSERT OR IGNORE skips refused rows."
+    "NOT NULL refuses an empty value; UNIQUE refuses a repeat.",
+    "CHECK (test) refuses a row whose test is false. A NULL makes the test NULL, so add NOT NULL too.",
+    "DEFAULT gives a value to a column the INSERT leaves out.",
+    "A rule cannot see other rows: totals across rows need a query, not a CHECK."
   ],
   "tryIt": {
-    "task": "Add a new user: email neel@mail.test, no phone, age 19, then show all users with SELECT * FROM users. The starter uses an id that is taken: run it, read the error, then fix it.",
-    "starter": "INSERT INTO users\nVALUES (3, 'neel@mail.test', NULL, 19);\nSELECT * FROM users;",
-    "solution": "INSERT INTO users\nVALUES (4, 'neel@mail.test', NULL, 19);\nSELECT * FROM users;",
+    "task": "Create a table reviews (employee_id INTEGER, status TEXT DEFAULT 'Pending'), add every employee_id from employees leaving status out, then return its rows. The query below puts NULL in status: run it, then fix it.",
+    "starter": "CREATE TABLE reviews (\n  employee_id INTEGER,\n  status TEXT DEFAULT 'Pending'\n);\nINSERT INTO reviews\nSELECT employee_id, NULL FROM employees;\nSELECT * FROM reviews;",
+    "solution": "CREATE TABLE reviews (\n  employee_id INTEGER,\n  status TEXT DEFAULT 'Pending'\n);\nINSERT INTO reviews (employee_id)\nSELECT employee_id FROM employees;\nSELECT * FROM reviews;",
     "hints": [
       {
         "when": {
-          "sql": "values\\s*\\(\\s*[123]\\s*,"
+          "sql": "select\\s+employee_id\\s*,\\s*null"
         },
-        "text": "That id is already used, and the primary key must be unique, so the INSERT is refused. The next free id is 4."
+        "text": "A NULL you give is a value, so the DEFAULT is not used. List only employee_id: INSERT INTO reviews (employee_id)."
       },
       {
         "when": {
-          "result": "error"
+          "result": "columns"
         },
-        "text": "Read the error: which rule did the row break? Fix that value."
+        "text": "Return the two columns of reviews."
       }
     ],
-    "hint": "Give the new row an id no one has yet.",
+    "hint": "DEFAULT is used only for a column the INSERT leaves out.",
     "expect": {
       "columns": [
-        "id",
-        "email",
-        "phone",
-        "age"
+        "employee_id",
+        "status"
       ],
       "rows": [
         [
-          1,
-          "asha@mail.test",
-          "98480",
-          21
+          13,
+          "Pending"
         ],
         [
-          2,
-          "ravi@mail.test",
-          null,
-          19
+          14,
+          "Pending"
         ],
         [
-          3,
-          "meena@mail.test",
-          "99001",
-          24
+          15,
+          "Pending"
         ],
         [
-          4,
-          "neel@mail.test",
-          null,
-          19
+          16,
+          "Pending"
         ]
       ]
     }

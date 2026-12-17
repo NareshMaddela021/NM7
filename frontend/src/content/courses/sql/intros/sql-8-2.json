@@ -1,52 +1,54 @@
 {
   "lesson": "sql-8-2",
-  "name": "a constraint",
-  "definition": "A constraint is a rule the table checks on every write, like UNIQUE, NOT NULL or CHECK.",
-  "when": "When bad data must never get in, like two accounts with one email.",
+  "name": "Keys and constraints",
+  "definition": "Constraints are rules on columns: NOT NULL, CHECK, UNIQUE and DEFAULT. SQLite refuses any row that breaks them.",
+  "when": "Whenever bad data must never get in: negative amounts, missing names, repeated emails.",
   "picture": {
     "tables": [
       {
-        "name": "users",
+        "name": "employees",
         "columns": [
           [
-            "id",
+            "employee_id",
             "INTEGER"
           ],
           [
-            "email",
+            "name",
             "TEXT"
           ]
         ],
         "rows": [
           [
-            1,
-            "asha@mail.test"
+            13,
+            "Manish Agarwal"
           ],
           [
-            2,
-            "ravi@mail.test"
+            14,
+            "Shalini Das"
           ]
         ]
       }
     ],
-    "sql": "SELECT COUNT(*) AS accounts,\n  COUNT(DISTINCT email) AS emails\nFROM users",
+    "sql": "CREATE TABLE bonuses (\n  employee_id INTEGER PRIMARY KEY,\n  amount INTEGER NOT NULL CHECK (amount > 0),\n  reason TEXT DEFAULT 'Annual'\n);\nINSERT OR IGNORE INTO bonuses (employee_id, amount)\nSELECT employee_id, 14000 - employee_id * 1000\nFROM employees;\nSELECT * FROM bonuses",
     "result": {
       "columns": [
-        "accounts",
-        "emails"
+        "employee_id",
+        "amount",
+        "reason"
       ],
       "rows": [
         [
-          2,
-          2
+          13,
+          1000,
+          "Annual"
         ]
       ]
     },
-    "caption": "UNIQUE on email keeps these two numbers equal."
+    "caption": "The bonus of 0 breaks the CHECK and is skipped; reason gets its DEFAULT."
   },
-  "example": "A sign-up form refuses an email that already has an account.",
+  "example": "HR's bonuses table refuses a negative or missing amount, so a typo can never pay someone Rs 0 or less.",
   "needs": [
     "sql-8-1"
   ],
-  "usedIn": "Unique emails and phone numbers, ages that must be 16 or more."
+  "usedIn": "Money that must be positive, required names, one login per email, a status that starts as Pending."
 }
