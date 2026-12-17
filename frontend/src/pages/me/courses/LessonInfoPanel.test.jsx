@@ -12,7 +12,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 vi.mock('../../../lib/lessons/store', () => ({ useLessons: () => ({ done: {}, quizzes: {}, reload() {} }), finishLesson: vi.fn(async () => ({ points: 5 })), loadOverrides: () => Promise.resolve(null) }));
 vi.mock('../../../lib/codingStore', () => ({ useCoding: () => ({ solved: [] }) }));
 vi.mock('./TryIt', () => ({ default: () => <div data-testid="tryit-mock" /> }));
-vi.mock('./Practise', () => ({ default: () => <div data-testid="practise-mock" /> }));
+vi.mock('./practise/InCoursePractise', () => ({ default: () => <div data-testid="practise-mock" /> }));
 
 const { default: LessonPage } = await import('./LessonPage');
 const { INFO_KEY } = await import('./LessonInfoPanel');

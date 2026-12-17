@@ -3,8 +3,9 @@
 // Try it with "1 small function", Practise) and the right column with "x of 83 lessons"; Step through plays the
 // recorded snapshots on the DSA scene with the code panel in the student's coding language, the tracker and the race
 // bar; the Guess step blocks Next until answered and is checked against the recording; the cost step shows Where it's
-// used; the Common mistake step marks the buggy line. Try it (stubbed here) opens Practise, which lists the 3 Coding practice
-// problems with Solve opening the normal coding problem page, and the lesson completes once one of them is solved.
+// used; the Common mistake step marks the buggy line. Try it (stubbed here) opens Coding practice, which shows the 3
+// Coding practice problems as Problem 1/2/3 tabs solved right there in the coding workspace (PR L7: never a link to
+// Practice), and the lesson completes once every one of them is solved.
 // Reduced motion is on, so every step shows its end state at once and no timers run.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
@@ -16,7 +17,8 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const progress = { done: {}, quizzes: {}, reload: vi.fn() };
 vi.mock('../../../lib/lessons/store', () => ({ useLessons: () => progress, finishLesson: vi.fn(async () => ({ points: 5 })), loadOverrides: async () => null }));
 const coding = { solved: [] };
-vi.mock('../../../lib/codingStore', () => ({ useCoding: () => coding }));
+const problemStore = { saved: { codes: {}, notes: '', submissions: [], solved: false }, setCode() {}, setNotes() {}, passed: vi.fn(), submitted: vi.fn(), sawSolution() {}, saving: false, error: '' };
+vi.mock('../../../lib/codingStore', () => ({ useCoding: () => coding, useProblem: () => problemStore }));
 vi.mock('./CodeTryIt', () => ({ default: ({ lesson, onSolved }) => <div data-testid="codetry-mock">{lesson.tryIt.fn}<button type="button" data-testid="codetry-right" onClick={() => onSolved(0)}>right</button></div> }));
 vi.mock('../MeLayout', () => ({ MeHead: ({ title, sub }) => <header><h1>{title}</h1><p>{sub}</p></header> }));
 
@@ -89,9 +91,10 @@ describe('a DSA lesson on the lesson page', () => {
     await show('/me/courses/dsa/dsa-1-1');
     expect(host.querySelector('h1').textContent).toBe('What an algorithm is');
     expect([...q('cx-crumbs').querySelectorAll('li')].map((li) => li.textContent)).toEqual(['Courses', 'DSA, visually', 'Chapter 1', 'Lesson 1 of 5']);
-    expect(q('cx-part-understand').textContent).toBe('2Understandstep through');
-    expect(q('cx-part-practise').textContent).toBe('5PractiseTry it and problems');
-    expect(q('cx-part-watch').textContent).toBe('1WatchNo video');
+    await ready('[data-testid="ls-playlist"] [aria-current="step"]');
+    expect(q('cx-part-understand').textContent).toBe('Step-through5 min');
+    expect(q('cx-part-practise').textContent).toBe('Coding practice15 min');
+    expect(q('cx-part-watch')).toBeNull(); // no video: no Video row
     expect(q('cx-course-done').textContent).toBe('1 of 83 lessons');
     expect([...q('cx-keypoints').querySelectorAll('li')].map((li) => li.textContent)).toEqual(lesson.keyPoints);
     expect(q('cx-scene').dataset.scene).toBe('dsa');
@@ -126,21 +129,24 @@ describe('a DSA lesson on the lesson page', () => {
     expect(q('dx-where')).toBeNull();
   });
 
-  it('Practise: Try it, then 3 Coding practice problems; one solved completes the lesson', async () => {
+  it('Coding practice: Try it, then the 3 problems as tabs, solved in the coding workspace inside the lesson', async () => {
     marks('dsa-1-1', { watched: true });
     await show('/me/courses/dsa/dsa-1-1', '[data-testid="codetry-mock"]'); // it opens on Practise, the first step not done
     expect(q('codetry-mock').textContent).toContain('find_first');
     expect(q('ls-practise-sub').textContent).toBe('Try it: 1 small function. Practise: 3 nm7 problems.');
     await click('codetry-right');
-    await ready('[data-testid^="cx-solve-"]');
-    expect(lesson.practice.map((id) => q(`cx-solve-${id}`).getAttribute('href'))).toEqual(lesson.practice.map((id) => `/me/practice/coding/${id}`));
-    expect(q(`cx-problem-${lesson.practice[0]}`).textContent).toContain('Find the first position');
+    await ready('[data-testid="ip-tab-1"]');
+    expect([1, 2, 3].map((n) => q(`ip-tab-${n}`).textContent)).toEqual(['Problem 1', 'Problem 2', 'Problem 3']);
+    await ready('[data-testid="pp-desc"]');
+    expect(q('pp-desc').textContent).toContain('Find the first position');
+    expect(q('pp-submit')).toBeTruthy(); // the coding workspace's own Submit, the same as on the problem page
+    expect(host.querySelector('a[href^="/me/practice"]')).toBeNull(); // solved here, never on a Practice page
     expect(store.finishLesson).not.toHaveBeenCalled();
   });
 
   it('back from a solved Coding practice problem: the lesson completes with +5 points', async () => {
     marks('dsa-1-1', { watched: true, tried: true, tries: 1 });
-    coding.solved = [lesson.practice[2]];
+    coding.solved = [...lesson.practice]; // PR L7: every problem solved
     await show('/me/courses/dsa/dsa-1-1', '[data-testid="cx-complete"]');
     expect(store.finishLesson).toHaveBeenCalledWith('dsa-1-1', 1);
     expect(q('cx-complete-points').textContent).toBe('+5 points');

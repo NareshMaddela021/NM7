@@ -17,7 +17,7 @@ vi.mock('../../../lib/lessons/store', () => ({ useLessons: () => progress, finis
 vi.mock('../../../lib/codingStore', () => ({ useCoding: () => ({ solved: [] }) }));
 vi.mock('../../../lib/auth', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('./TryIt', () => ({ default: () => <div data-testid="tryit-mock" /> }));
-vi.mock('./Practise', () => ({ default: () => <div data-testid="practise-mock" /> }));
+vi.mock('./practise/InCoursePractise', () => ({ default: () => <div data-testid="practise-mock" /> }));
 vi.mock('./pg/SqlPlayground', () => ({ default: ({ lesson }) => <div data-testid="pg-body-sql">{lesson.id}</div> }));
 
 const { default: LessonPage } = await import('./LessonPage');

@@ -88,12 +88,13 @@ describe('the sheet placeholder (while the sheet drawing loads)', () => {
 });
 
 describe('the reference lesson: Absolute references', () => {
-  it('the same layout: crumbs, step bar with 1 live sheet, x of 49 lessons, key points', async () => {
+  it('the same layout: crumbs, the playlist, x of 49 lessons, key points', async () => {
     await show('/me/courses/excel/excel-2-3', '[data-testid="cx-scene"]'); // the sheet drawing is a file of its own
     expect(host.querySelector('h1').textContent).toBe('Absolute references: lock a cell with $');
     expect([...q('cx-crumbs').querySelectorAll('li')].map((li) => li.textContent)).toEqual(['Courses', 'Excel for data analysts', 'Chapter 2', 'Lesson 3 of 5']);
-    expect(q('cx-part-understand').textContent).toBe('2Understandstep through');
-    expect(q('cx-part-practise').textContent).toBe('5PractiseTry it and problems');
+    await ready('[data-testid="ls-playlist"] [aria-current="step"]');
+    expect(q('cx-part-understand').textContent).toBe('Step-through5 min');
+    expect(q('cx-part-practise').textContent).toBe('Practice15 min'); // no code in Excel: Practice
     expect(q('cx-course-done').textContent).toBe('0 of 49 lessons');
     expect([...q('cx-keypoints').querySelectorAll('li')].map((li) => li.textContent)).toEqual(lesson.keyPoints);
     expect(q('cx-scene').dataset.scene).toBe('excel');
@@ -167,14 +168,17 @@ describe('the reference lesson: Absolute references', () => {
     await click('xl-check');
     expect(q('xl-result').dataset.ok).toBe('yes');
     expect(['E2', 'E3', 'E4', 'E5', 'E6'].map((a) => q('xl-livegrid').querySelector(`[data-cell="${a}"]`).textContent)).toEqual(['1,620', '1,215', '1,080', '2,700', '1,800']);
-    await ready('[data-testid="cx-solve-excel-e22"]'); // the problems sit under Try it
-    expect(q('cx-solve-excel-e22').getAttribute('href')).toBe('/me/practice/excel/excel-e22');
+    // PR L7: the 3 tasks sit under Try it as tabs, each solved here on the live sheet (never a link to Practice)
+    await ready('[data-testid="ip-solve-1"] [data-testid="xl-input"]');
+    expect([1, 2, 3].map((n) => q(`ip-tab-${n}`).textContent)).toEqual(['Problem 1', 'Problem 2', 'Problem 3']);
+    expect(q('ip-solve-1').querySelector('[data-testid="ip-title"]').textContent.length).toBeGreaterThan(0);
+    expect(host.querySelector('a[href^="/me/practice"]')).toBeNull();
     expect(store.finishLesson).not.toHaveBeenCalled();
   });
 
-  it('completes once one of the 3 Excel tasks is solved', async () => {
+  it('completes once every one of the 3 Excel tasks is solved', async () => {
     localStorage.setItem('nm7-lesson-steps-v1', JSON.stringify({ 'excel-2-3': { watched: true, tried: true, tries: 1 } }));
-    excel.solved = ['excel-e23'];
+    excel.solved = [...lesson.practice];
     await show('/me/courses/excel/excel-2-3', '[data-testid="cx-complete"]');
     expect(store.finishLesson).toHaveBeenCalledWith('excel-2-3', 1);
   });

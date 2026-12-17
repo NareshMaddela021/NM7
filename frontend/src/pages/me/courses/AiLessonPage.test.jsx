@@ -20,6 +20,7 @@ vi.mock('../MeLayout', () => ({ MeHead: ({ title, sub }) => <header><h1>{title}<
 const { default: CoursesHome } = await import('./CoursesHome');
 const { default: LessonPage } = await import('./LessonPage');
 const store = await import('../../../lib/lessons/store');
+const { default: lesson } = await import('../../../content/courses/ai/lessons/ai-2-1.json');
 
 let host; let root;
 const q = (id) => host.querySelector(`[data-testid="${id}"]`);
@@ -79,7 +80,8 @@ describe('the AI basics course', () => {
     await show('/me/courses/ai/ai-2-1', '[data-testid="cx-label"]');
     expect(q('ai-new-words').textContent).toContain('predict');
     expect(q('ai-phone')).not.toBeNull();
-    expect(q('cx-part-practise').textContent).toContain('Try it and problems');
+    await ready('[data-testid="ls-playlist"] [aria-current="step"]');
+    expect(q('cx-part-practise').textContent).toBe('Practice15 min');
     await click('cx-next');
     await click('cx-next');
     expect(q('cx-label').textContent).toBe('Your guess');
@@ -97,14 +99,14 @@ describe('the AI basics course', () => {
     await ready('[data-testid="ai-try"]');
     expect(q('ls-practise-sub').textContent).toContain('3 quick rounds');
     for (const w of ['attached', 'query', 'four']) { await click(`ai-opt-${w}`); await click('ai-next-round'); }
-    await ready('[data-testid="cx-problem-apt-ai-literacy-e1"]');
-    expect(q('cx-solve-apt-ai-literacy-e1').getAttribute('href')).toBe('/me/practice/aptitude/ai-literacy?q=apt-ai-literacy-e1');
+    await ready('[data-testid="ip-solve-1"] [data-testid="ip1-opt-0"]'); // PR L7: the AI literacy questions answered here
+    expect(host.querySelector('a[href^="/me/practice"]')).toBeNull();
     expect(store.finishLesson).not.toHaveBeenCalled();
   });
 
-  it('completes once one linked AI literacy question is answered right', async () => {
+  it('completes once every linked AI literacy question is answered right', async () => {
     localStorage.setItem('nm7-lesson-steps-v1', JSON.stringify({ 'ai-2-1': { watched: true, tried: true, tries: 0 } }));
-    apt.answers = { 'apt-ai-literacy-m15': { solved: true } };
+    apt.answers = Object.fromEntries(lesson.practice.map((id) => [id, { solved: true }]));
     await show('/me/courses/ai/ai-2-1', '[data-testid="cx-complete"]');
     expect(store.finishLesson).toHaveBeenCalledWith('ai-2-1', 0);
   });

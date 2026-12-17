@@ -53,6 +53,30 @@ export function useFocusMode(uid) {
   return [focus, setFocus];
 }
 
+/** PR L7, the lesson playlist: [open, setOpen, phone]. On a computer it is open unless the student hid it (remembered
+ *  in this browser); on a phone (under 900 px) it starts closed and slides in from the Lessons button. */
+const PL_KEY = 'nm7-lesson-playlist-v1';
+const PHONE_Q = '(max-width: 899px)';
+const isPhone = () => typeof window !== 'undefined' && !!window.matchMedia?.(PHONE_Q).matches;
+export function usePlaylistOpen() {
+  const [phone, setPhone] = useState(isPhone);
+  const [wide, setWide] = useState(() => { try { return localStorage.getItem(PL_KEY) !== 'closed'; } catch { return true; } });
+  const [slid, setSlid] = useState(false); // the phone's slide-in, never remembered
+  useEffect(() => {
+    const mq = typeof window !== 'undefined' ? window.matchMedia?.(PHONE_Q) : null;
+    if (!mq) return undefined;
+    const on = () => { setPhone(mq.matches); setSlid(false); };
+    mq.addEventListener?.('change', on);
+    return () => mq.removeEventListener?.('change', on);
+  }, []);
+  const setOpen = useCallback((v) => {
+    if (phone) { setSlid(!!v); return; }
+    setWide(!!v);
+    try { localStorage.setItem(PL_KEY, v ? 'open' : 'closed'); } catch { /* this browser keeps nothing */ }
+  }, [phone]);
+  return [phone ? slid : wide, setOpen, phone];
+}
+
 /** Full screen for the lesson (`root`): { full, toggle }. `onFail` runs when the browser refuses or has no full screen. */
 export function useLessonFullscreen(root, onFail) {
   // already full screen on mount: the lesson's wrapper stayed in full screen while the next lesson loaded (full screen v2)

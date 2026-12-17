@@ -10,7 +10,7 @@ import { createRoot } from 'react-dom/client';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import PromptChallenges, { PromptRole } from './PromptChallenges';
 import PromptChallenge, { WARNING } from './PromptChallenge';
-import { PromptChallengesLink } from '../courses/Practise';
+import InCoursePractise from '../courses/practise/InCoursePractise';
 import { practiseLink } from '../../../lib/promptChallenges/links';
 import { loadRole } from '../../../lib/promptChallenges';
 import { loadTokenizer } from '../../../lib/promptChallenges/tokenizer';
@@ -154,9 +154,11 @@ describe('Prompt challenges, the challenge page', () => {
 });
 
 describe('the AI course link', () => {
-  it('the Prompting chapter\'s Practise step links to Prompt challenges', async () => {
+  it('the Prompting chapter\'s Coding practice part names Prompt challenges, with no link out of the course (PR L7)', async () => {
+    expect(practiseLink({ id: 'ai-3-1', course: 'ai', chapter: 3 }).to).toBe('/me/practice/prompts?tab=challenges');
     host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
-    await act(async () => root.render(<MemoryRouter><PromptChallengesLink link={practiseLink({ id: 'ai-3-1', course: 'ai', chapter: 3 })} /></MemoryRouter>));
-    expect($('cx-prompt-challenges-link').getAttribute('href')).toBe('/me/practice/prompts?tab=challenges');
+    await act(async () => root.render(<MemoryRouter><InCoursePractise lesson={{ id: 'ai-3-1', course: 'ai', chapter: 3, practice: [] }} t={(k) => k} solved={[]} /></MemoryRouter>));
+    expect($('cx-prompt-challenges').textContent).toContain('Try Prompt challenges');
+    expect(host.querySelector('a')).toBeNull();
   });
 });

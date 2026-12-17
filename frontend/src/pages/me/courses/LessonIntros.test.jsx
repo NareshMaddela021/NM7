@@ -25,7 +25,7 @@ vi.mock('../../../lib/lessons/stepStore', () => ({
 const coding = { solved: [] };
 vi.mock('../../../lib/codingStore', () => ({ useCoding: () => coding }));
 vi.mock('./TryIt', () => ({ default: () => <div data-testid="tryit-mock" /> }));
-vi.mock('./Practise', () => ({ default: () => <div data-testid="practise-mock" /> }));
+vi.mock('./practise/InCoursePractise', () => ({ default: () => <div data-testid="practise-mock" /> }));
 vi.mock('../../../lib/lessons/extras/topicPdf', () => ({ downloadTopicPdf: vi.fn(async () => {}) }));
 
 const { default: LessonPage } = await import('./LessonPage');
@@ -57,6 +57,8 @@ const show = async (path, sel = '[data-testid="cx-label"]') => {
     );
   });
   await ready(sel);
+  // PR L7: the lesson parts live in the left playlist (its own chunk); wait until it shows the open part.
+  if (!path.includes('/topic/') && host.querySelector('[data-testid="cx-label"]')) await ready('[data-testid="ls-playlist"] [aria-current="step"]');
 };
 
 beforeEach(() => {
@@ -73,10 +75,11 @@ beforeEach(() => {
 afterEach(() => { act(() => root.unmount()); host.remove(); });
 
 describe('the lesson intro card', () => {
-  it('sits above the step bar, open until read; Got it records Intro, folds it and ticks the step', async () => {
+  it('sits above the lesson part, open until read; Got it records Intro, folds it and ticks the playlist row', async () => {
     await show('/me/courses/sql/sql-3-3', '[data-testid="ix-card"]');
+    await ready('[data-testid="cx-stepnav"]');
     const card = q('ix-card');
-    expect(card.compareDocumentPosition(q('ls-bar')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy(); // above the bar
+    expect(card.compareDocumentPosition(q('cx-stepnav')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy(); // above the bottom bar
     expect(q('ix-def').textContent).toBe(intro33.definition);
     expect(card.textContent).toContain('What is LEFT JOIN?');
     expect(q('ix-needs').textContent).toContain('3.2 INNER JOIN');
@@ -93,7 +96,7 @@ describe('the lesson intro card', () => {
     expect(q('ix-got-it')).toBeNull(); // read: no second Got it
   });
 
-  it('Intro in the step bar opens the card again', async () => {
+  it('Intro in the playlist opens the card again', async () => {
     steps.saved = ['intro'];
     await show('/me/courses/sql/sql-3-3');
     await ready('[data-testid="ix-card-show"]');
@@ -114,7 +117,8 @@ describe('the lesson intro card', () => {
 describe('the topic intro', () => {
   it('is the first step of the chapter first lesson; I have read this records Topic and goes on', async () => {
     await show('/me/courses/sql/sql-1-1', '[data-testid="cx-part-topic"]');
-    expect([...q('ls-bar').querySelectorAll('button')].map((b) => b.dataset.testid).slice(0, 3)).toEqual(['cx-part-topic', 'cx-part-intro', 'cx-part-watch']);
+    const rows = [...q('ls-playlist').querySelectorAll('[data-testid^="cx-part-"]')].map((b) => b.dataset.testid);
+    expect(rows.slice(0, 2)).toEqual(['cx-part-topic', 'cx-part-intro']); // the topic intro is the chapter's first row
     await click('cx-part-topic');
     await ready('[data-testid="ix-topic-part"]');
     for (const id of ['ix-what', 'ix-see', 'ix-types', 'ix-keywords', 'ix-chapter', 'ix-grand']) expect(q(id)).toBeTruthy();
@@ -133,7 +137,7 @@ describe('the topic intro', () => {
     await click('ix-pdf');
     expect(pdf.downloadTopicPdf).toHaveBeenCalledTimes(1);
     await click('ix-start');
-    await ready('[data-testid="ls-bar"]');
+    await ready('[data-testid="ls-playlist"]');
     expect(steps.calls).toContainEqual(['sql-3-1', 'topic', undefined]);
     expect(JSON.parse(localStorage.getItem('nm7-lesson-steps-v1'))['sql-3-1']).toMatchObject({ topic: true });
   });

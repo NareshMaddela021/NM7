@@ -45,7 +45,7 @@ export function SimilarList({ items, base = '/me/practice/coding', testid }) {
 }
 
 /** The problem's statement. exam: a timed test (mock company tests) shows no hints and no links to other problems. */
-export function Description({ p, solved, exam = false }) {
+export function Description({ p, solved, exam = false, inCourse = false }) {
   const t = topicById(p.topic);
   const examples = examplesOf(p);
   const similar = similarOf(p);
@@ -76,7 +76,7 @@ export function Description({ p, solved, exam = false }) {
       {p.constraints && <div className="stack g4"><strong className="small">Constraints</strong><pre className="px-pre">{p.constraints}</pre></div>}
       {p.followUp && <div className="stack g4"><strong className="small">Follow-up</strong><p className="px-text">{p.followUp}</p></div>}
       {!exam && hintsOf(p).length > 0 && <div className="stack g8"><strong className="small">Hints</strong><Hints hints={hintsOf(p)} idPrefix="pp-dhint" /></div>}
-      {!exam && <SimilarList items={similar} />}
+      {!exam && !inCourse && <SimilarList items={similar} />}
     </div>
   );
 }
@@ -150,7 +150,7 @@ function Submissions({ list }) {
   );
 }
 
-export default function Question({ p, tab, setTab, lang, saved, onSawSolution = () => {} }) {
+export default function Question({ p, tab, setTab, lang, saved, onSawSolution = () => {}, inCourse = false }) {
   const solved = !!saved?.solved;
   const basics = p.group === 'basics';
   const locked = basics ? !solved && !saved?.sawSolution : !solved;
@@ -167,8 +167,8 @@ export default function Question({ p, tab, setTab, lang, saved, onSawSolution = 
         ))}
       </div></div>
       <div className="pp-body" id="pp-left-body" role="tabpanel" aria-labelledby={`pp-lt-${tab}`}>
-        {tab === 'desc' && review && <ReviewLesson lesson={review} nudge={nudge} />}
-        {tab === 'desc' && (basics ? <BasicsDescription p={p} solved={solved} lang={lang} /> : <Description p={p} solved={solved} />)}
+        {tab === 'desc' && review && !inCourse && <ReviewLesson lesson={review} nudge={nudge} />}
+        {tab === 'desc' && (basics ? <BasicsDescription p={p} solved={solved} lang={lang} /> : <Description p={p} solved={solved} inCourse={inCourse} />)}
         {tab === 'hints' && <Hints hints={hintsOf(p)} />}
         {tab === 'solution' && (basics
           ? <BasicsSolution key={p.id} saved={saved} onSaw={onSawSolution}><SolutionBody p={p} lang={lang} /></BasicsSolution>

@@ -20,6 +20,7 @@ vi.mock('../../MeLayout', () => ({ MeHead: ({ title, sub }) => <header><h1>{titl
 const { default: CoursesHome } = await import('../CoursesHome');
 const { default: LessonPage } = await import('../LessonPage');
 const store = await import('../../../../lib/lessons/store');
+const { default: lesson } = await import('../../../../content/courses/git/lessons/git-4-1.json');
 
 let host; let root;
 const q = (id) => host.querySelector(`[data-testid="${id}"]`);
@@ -89,7 +90,8 @@ describe('the Git and GitHub basics course', () => {
     expect(q('gx-graph').querySelectorAll('.gx-node')).toHaveLength(2);
     expect(q('gx-trk-head').textContent).toBe('main');
     expect(q('gx-site').textContent).toContain('Asha Reddy');
-    expect(q('cx-part-practise').textContent).toContain('Try it and problems');
+    await ready('[data-testid="ls-playlist"] [aria-current="step"]');
+    expect(q('cx-part-practise').textContent).toBe('Practice15 min');
     await click('cx-next');
     expect(q('gx-trk-branches').textContent).toBe('main, contact-page');
     await click('cx-next');
@@ -119,14 +121,15 @@ describe('the Git and GitHub basics course', () => {
     for (const line of ['git branch contact', 'git switch contact', 'echo "<p>Contact: message me on nm7</p>" >> index.html', 'git add index.html', 'git commit -m "Add contact line"']) await type(line);
     expect(q('gx-goal-3').getAttribute('data-done')).toBe('true');
     expect(q('gx-solved')).not.toBeNull();
-    await ready('[data-testid="cx-problem-git-e19"]');
-    expect(q('cx-solve-git-e19').getAttribute('href')).toBe('/me/practice/git/git-e19');
+    await ready('[data-testid="ip-solve-1"] [data-testid="gx-term-screen"]'); // PR L7: the Git tasks in the terminal here
+    expect([1, 2, 3].slice(0, lesson.practice.length).map((n) => q(`ip-tab-${n}`).textContent)).toEqual(lesson.practice.map((_, k) => `Problem ${k + 1}`));
+    expect(host.querySelector('a[href^="/me/practice"]')).toBeNull();
     expect(store.finishLesson).not.toHaveBeenCalled();
   });
 
-  it('completes once one linked Git task is solved', async () => {
+  it('completes once every linked Git task is solved', async () => {
     localStorage.setItem('nm7-lesson-steps-v1', JSON.stringify({ 'git-4-1': { watched: true, tried: true, tries: 5 } }));
-    git.solved = ['git-e20'];
+    git.solved = [...lesson.practice];
     await show('/me/courses/git/git-4-1', '[data-testid="cx-complete"]');
     expect(store.finishLesson).toHaveBeenCalledWith('git-4-1', 5);
   });

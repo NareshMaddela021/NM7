@@ -18,7 +18,7 @@ vi.mock('../../../lib/lessons/locks', async () => {
 });
 vi.mock('../../../lib/codingStore', () => ({ useCoding: () => ({ solved: [] }) }));
 vi.mock('./TryIt', () => ({ default: () => <div data-testid="tryit-mock" /> }));
-vi.mock('./Practise', () => ({ default: () => <div data-testid="practise-mock" /> }));
+vi.mock('./practise/InCoursePractise', () => ({ default: () => <div data-testid="practise-mock" /> }));
 vi.mock('../MeLayout', () => ({ MeHead: ({ title }) => <header><h1>{title}</h1></header> }));
 
 const { default: CoursePage } = await import('./CoursePage');

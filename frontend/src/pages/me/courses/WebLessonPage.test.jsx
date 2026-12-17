@@ -22,6 +22,7 @@ vi.mock('../../../services/http', () => ({
   http: vi.fn(async (path, { body } = {}) => {
     if (path === '/api/practice-api/progress') return { solved: api.solved };
     if (path === '/api/practice-api/reset') return { ok: true };
+    if (path.startsWith('/api/me/')) throw Object.assign(new Error('not here'), { status: 404 }); // the account's records: none here
     api.sent.push(body);
     const u = new URL(body.url.startsWith('/') ? `https://practice.nm7.si${body.url}` : body.url);
     if (u.hostname !== 'practice.nm7.si') return { ok: false, error: 'unknown_host' };
@@ -124,7 +125,8 @@ describe('the reference lesson on the lesson page', () => {
     const words = q('wx-new-words');
     expect(words.textContent).toContain('New words');
     expect([...words.querySelectorAll('dt')].map((d) => d.textContent)).toEqual(['millisecond', 'connection', 'round trip']);
-    expect(q('cx-part-practise').textContent).toContain('Try it and problems');
+    await ready('[data-testid="ls-playlist"] [aria-current="step"]');
+    expect(q('cx-part-practise').textContent).toBe('Practice15 min');
     // step 1: the address types, with the lock
     expect(q('wx-address').textContent).toContain('nm7.si/jobs');
     expect(q('wx-address').querySelector('.wx-lock[data-lock]')).not.toBeNull();
@@ -175,15 +177,22 @@ describe('the reference lesson on the lesson page', () => {
     expect(api.sent.at(-1)).toMatchObject({ method: 'GET', url: 'https://practice.nm7.si/api/jobs/2' });
     expect(q('cx-part-practise').hasAttribute('data-done')).toBe(false); // an API task must be solved too
   });
-  it('Practise lists 3 API tasks and the linked questions; a solved task completes the lesson', async () => {
+  it('Practice: the 3 API tasks and the linked questions as tabs, solved here; every task solved completes the lesson', async () => {
     marks('web-3-1', { watched: true, tried: true });
     api.solved = ['api-e6'];
-    await show('/me/courses/web/web-3-1', '[data-testid="cx-problem-api-e4"]');
-    expect(q('cx-solve-api-e4').getAttribute('href')).toBe('/me/practice/api/api-e4?lesson=web-3-1');
-    expect(q('cx-problem-api-e6').getAttribute('data-solved')).toBe('true');
-    await ready('[data-testid="wx-mcqs"]');
-    expect(q('wx-mcq-apt-networking-security-e9').getAttribute('href')).toBe('/me/practice/aptitude/networking-security?q=apt-networking-security-e9');
-    await ready('[data-testid="cx-complete"]');
+    await show('/me/courses/web/web-3-1', '[data-testid="ip-tab-1"]');
+    await ready('[data-testid="ip-tab-2"][data-solved]'); // the task solved before has its tick
+    expect([...host.querySelectorAll('.ip-tab')].map((b) => b.textContent.replace(/^Solved/, ''))).toEqual(['Problem 1', 'Problem 2', 'Problem 3', 'Question 1', 'Question 2', 'Question 3']);
+    expect(q('ip-tab-1').hasAttribute('data-solved')).toBe(false);
+    await ready('[data-testid="ip-solve-1"] [data-testid="wx-tester"]'); // the first task not solved, on the request tester here
+    await click('ip-tab-4');
+    await ready('[data-testid="ip-solve-4"] [data-testid="ip4-opt-0"]'); // a Networking and security question, answered here
+    expect(host.querySelector('a[href^="/me/practice"]')).toBeNull(); // never a link to Practice
+    expect(store.finishLesson).not.toHaveBeenCalled(); // 1 of 3 tasks solved
+    api.solved = ['api-e4', 'api-e6', 'api-e7'];
+    await act(async () => { root.unmount(); });
+    root = createRoot(host);
+    await show('/me/courses/web/web-3-1', '[data-testid="cx-complete"]');
     expect(store.finishLesson).toHaveBeenCalledWith('web-3-1', 0);
   });
 });
