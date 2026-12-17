@@ -1,7 +1,8 @@
 """SQL course mode (PR CM4): writes the server's copy of the course coding questions and their sample databases.
 
   app/lessons/sqlcourse_keys.json   per question: lesson, kind (practice | assignment), db, solution, orderMatters,
-                                    from frontend/src/content/sqlcourse/questions/<lesson>.json
+                                    from frontend/src/content/sqlcourse/questions/<lesson>.json (Plan SQLP: practice
+                                    questions, then exactly one assignment, last; anything else stops the script)
   app/lessons/sqlcourse_db/<db>.sql the 7 sample databases (CREATE and INSERT), copied from
                                     frontend/src/content/sqlcourse/db/<db>.sql (PR CM2) when they are there
 
@@ -41,7 +42,26 @@ def build() -> dict:
                 entry["assignment"] = q["id"]
             else:
                 entry["practice"].append(q["id"])
+        problem = shape_problem(x)
+        if problem:
+            raise SystemExit(f"{f.relative_to(ROOT)}: {problem}")
     return {"_note": NOTE, "lessons": lessons, "questions": questions}
+
+
+def shape_problem(x: dict) -> str | None:
+    """Plan SQLP: a lesson has practice questions, then exactly one assignment, last (None when the shape is right)."""
+    qs = x.get("questions") or []
+    kinds = [q.get("kind") for q in qs]
+    if kinds.count("assignment") != 1:
+        return f"needs exactly one assignment, has {kinds.count('assignment')}"
+    if kinds[-1] != "assignment":
+        return "the assignment must be the last question"
+    if not all(k == "practice" for k in kinds[:-1]) or len(kinds) < 2:
+        return "every question before the assignment is a practice question, and there is at least one"
+    ids = [q.get("id") for q in qs]
+    if len(set(ids)) != len(ids):
+        return "two questions share an id"
+    return None
 
 
 def text() -> str:

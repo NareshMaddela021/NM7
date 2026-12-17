@@ -1,5 +1,6 @@
 {
   "lesson": "sql-6-6",
+  "db": "cricket",
   "questions": [
     {
       "id": "sql-6-6-q1",
@@ -12,42 +13,42 @@
         "scores",
         "matches"
       ],
-      "prompt": "For player 11, return each match_date, runs and her runs in the match before as prev_runs, in date order.",
+      "prompt": "For player 11, return each played_on, runs and her runs in the match before as prev_runs, in date order.",
       "examples": [
         {
-          "input": "scores: score_id 2, match_id 1, player_id 11, runs 95, balls 44, wickets 0",
-          "output": "2025-04-05 | 95 | NULL",
-          "why": "The first match has no match before it, so prev_runs is NULL."
+          "input": "The sample rows of scores, matches (open Show tables to see them).",
+          "output": "2025-04-13 | 27 | 18",
+          "why": "This is row 2 of the 3 rows the query returns on the sample data."
         },
         {
-          "input": "scores: score_id 20, match_id 2, player_id 11, runs 25, balls 20, wickets 0",
-          "output": "2025-04-07 | 25 | 95",
-          "why": "prev_runs is 95, from the match before."
+          "input": "The sample rows of scores, matches (open Show tables to see them).",
+          "output": "2025-04-20 | 35 | 27",
+          "why": "This is row 3 of the 3 rows the query returns on the sample data."
         },
         {
-          "input": "scores: score_id 200, match_id 13, player_id 11, runs 82, balls 46, wickets 0",
-          "output": "2025-04-29 | 82 | 17",
-          "why": "prev_runs is 17."
+          "input": "The sample rows of scores, matches (open Show tables to see them).",
+          "output": "2025-04-20 | 35 | 27",
+          "why": "This is row 3 of the 3 rows the query returns on the sample data."
         }
       ],
       "hints": [
         "LAG(x) gives x from the row before.",
-        "OVER (ORDER BY m.match_date)."
+        "OVER (ORDER BY m.played_on)."
       ],
       "tutorial": {
         "steps": [
           "Keep player 11.",
-          "LAG(s.runs) OVER (ORDER BY m.match_date) AS prev_runs.",
-          "ORDER BY m.match_date."
+          "LAG(s.runs) OVER (ORDER BY m.played_on) AS prev_runs.",
+          "ORDER BY m.played_on."
         ],
         "why": "LAG looks one row back in the order given inside OVER.",
-        "answer": "SELECT m.match_date, s.runs, LAG(s.runs) OVER (ORDER BY m.match_date) AS prev_runs\nFROM scores s\nJOIN matches m ON m.match_id = s.match_id\nWHERE s.player_id = 11\nORDER BY m.match_date;"
+        "answer": "SELECT m.played_on, s.runs, LAG(s.runs) OVER (ORDER BY m.played_on) AS prev_runs\nFROM scores s\nJOIN matches m ON m.match_id = s.match_id\nWHERE s.player_id = 11\nORDER BY m.played_on;"
       },
-      "solution": "SELECT m.match_date, s.runs, LAG(s.runs) OVER (ORDER BY m.match_date) AS prev_runs\nFROM scores s\nJOIN matches m ON m.match_id = s.match_id\nWHERE s.player_id = 11\nORDER BY m.match_date;",
+      "solution": "SELECT m.played_on, s.runs, LAG(s.runs) OVER (ORDER BY m.played_on) AS prev_runs\nFROM scores s\nJOIN matches m ON m.match_id = s.match_id\nWHERE s.player_id = 11\nORDER BY m.played_on;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM scores;",
       "mistake": {
-        "sql": "SELECT m.match_date, s.runs, LEAD(s.runs) OVER (ORDER BY m.match_date) AS prev_runs\nFROM scores s\nJOIN matches m ON m.match_id = s.match_id\nWHERE s.player_id = 11\nORDER BY m.match_date;",
+        "sql": "SELECT m.played_on, s.runs, LEAD(s.runs) OVER (ORDER BY m.played_on) AS prev_runs\nFROM scores s\nJOIN matches m ON m.match_id = s.match_id\nWHERE s.player_id = 11\nORDER BY m.played_on;",
         "why": "LEAD looks forward, not back."
       }
     },
@@ -61,41 +62,41 @@
       "tables": [
         "matches"
       ],
-      "prompt": "Return every match_id, its match_date and the date of the next match in the season as next_date, by match_date.",
+      "prompt": "Return every match_id, its played_on and the date of the next match in the season as next_date, by played_on.",
       "examples": [
         {
-          "input": "matches: match_id 1, match_date 2025-04-05, venue ACA-VDCA Ground, stage League, team1_id 2, team2_id 3, winner_id 2",
-          "output": "1 | 2025-04-05 | 2025-04-07",
-          "why": "The match after 2025-04-05 is on 2025-04-07."
+          "input": "The sample rows of matches (open Show tables to see them).",
+          "output": "1 | 2025-04-05 | 2025-04-06",
+          "why": "This is row 1 of the 6 rows the query returns on the sample data."
         },
         {
-          "input": "matches: match_id 15, match_date 2025-05-03, venue JNS Ground, stage League, team1_id 4, team2_id 6, winner_id 4",
-          "output": "15 | 2025-05-03 | 2025-05-07",
-          "why": "After the last league match comes the first qualifier on 2025-05-07."
+          "input": "The sample rows of matches (open Show tables to see them).",
+          "output": "3 | 2025-04-12 | 2025-04-13",
+          "why": "This is row 3 of the 6 rows the query returns on the sample data."
         },
         {
-          "input": "matches: match_id 18, match_date 2025-05-11, venue Uppal Stadium, stage Final, team1_id 3, team2_id 2, winner_id 2",
-          "output": "18 | 2025-05-11 | NULL",
-          "why": "The final is the last match, so next_date is NULL."
+          "input": "The sample rows of matches (open Show tables to see them).",
+          "output": "5 | 2025-04-19 | 2025-04-20",
+          "why": "This is row 5 of the 6 rows the query returns on the sample data."
         }
       ],
       "hints": [
         "LEAD looks one row ahead.",
-        "OVER (ORDER BY match_date)."
+        "OVER (ORDER BY played_on)."
       ],
       "tutorial": {
         "steps": [
-          "LEAD(match_date) OVER (ORDER BY match_date) AS next_date.",
-          "ORDER BY match_date."
+          "LEAD(played_on) OVER (ORDER BY played_on) AS next_date.",
+          "ORDER BY played_on."
         ],
         "why": "The last row has no row after it, so LEAD gives NULL there.",
-        "answer": "SELECT match_id, match_date, LEAD(match_date) OVER (ORDER BY match_date) AS next_date\nFROM matches\nORDER BY match_date;"
+        "answer": "SELECT match_id, played_on, LEAD(played_on) OVER (ORDER BY played_on) AS next_date\nFROM matches\nORDER BY played_on;"
       },
-      "solution": "SELECT match_id, match_date, LEAD(match_date) OVER (ORDER BY match_date) AS next_date\nFROM matches\nORDER BY match_date;",
+      "solution": "SELECT match_id, played_on, LEAD(played_on) OVER (ORDER BY played_on) AS next_date\nFROM matches\nORDER BY played_on;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM matches;",
       "mistake": {
-        "sql": "SELECT match_id, match_date, LAG(match_date) OVER (ORDER BY match_date) AS next_date\nFROM matches\nORDER BY match_date;",
+        "sql": "SELECT match_id, played_on, LAG(played_on) OVER (ORDER BY played_on) AS next_date\nFROM matches\nORDER BY played_on;",
         "why": "LAG gives the previous date."
       }
     },
@@ -110,22 +111,22 @@
         "scores",
         "matches"
       ],
-      "prompt": "For player 11, return the match_date, runs and change (runs minus the runs of her previous match) for only the matches where she scored more than in her previous match, in date order.",
+      "prompt": "For player 11, return the played_on, runs and change (runs minus the runs of her previous match) for only the matches where she scored more than in her previous match, in date order.",
       "examples": [
         {
-          "input": "scores: score_id 200, match_id 13, player_id 11, runs 82, balls 46, wickets 0",
-          "output": "2025-04-29 | 82 | 65",
-          "why": "82 after 17: change 65."
+          "input": "The sample rows of scores, matches (open Show tables to see them).",
+          "output": "2025-04-13 | 27 | 9",
+          "why": "This is row 1 of the 2 rows the query returns on the sample data."
         },
         {
-          "input": "scores: score_id 299, match_id 18, player_id 11, runs 63, balls 45, wickets 0",
-          "output": "2025-05-11 | 63 | 14",
-          "why": "63 after 49: change 14."
+          "input": "The sample rows of scores, matches (open Show tables to see them).",
+          "output": "2025-04-20 | 35 | 8",
+          "why": "This is row 2 of the 2 rows the query returns on the sample data."
         },
         {
-          "input": "scores: score_id 20, match_id 2, player_id 11, runs 25, balls 20, wickets 0",
-          "output": "(no row)",
-          "why": "25 after 95 is a drop, so it is left out."
+          "input": "The sample rows of scores, matches (open Show tables to see them).",
+          "output": "2025-04-20 | 35 | 8",
+          "why": "This is row 2 of the 2 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -134,18 +135,18 @@
       ],
       "tutorial": {
         "steps": [
-          "s: runs - LAG(runs) OVER (ORDER BY m.match_date) AS change.",
+          "s: runs - LAG(runs) OVER (ORDER BY m.played_on) AS change.",
           "WHERE change > 0.",
-          "ORDER BY match_date."
+          "ORDER BY played_on."
         ],
         "why": "The first match has change NULL, and NULL > 0 is not true, so it drops out too.",
-        "answer": "WITH s AS (\n  SELECT m.match_date, sc.runs, sc.runs - LAG(sc.runs) OVER (ORDER BY m.match_date) AS change\n  FROM scores sc\n  JOIN matches m ON m.match_id = sc.match_id\n  WHERE sc.player_id = 11\n)\nSELECT match_date, runs, change\nFROM s\nWHERE change > 0\nORDER BY match_date;"
+        "answer": "WITH s AS (\n  SELECT m.played_on, sc.runs, sc.runs - LAG(sc.runs) OVER (ORDER BY m.played_on) AS change\n  FROM scores sc\n  JOIN matches m ON m.match_id = sc.match_id\n  WHERE sc.player_id = 11\n)\nSELECT played_on, runs, change\nFROM s\nWHERE change > 0\nORDER BY played_on;"
       },
-      "solution": "WITH s AS (\n  SELECT m.match_date, sc.runs, sc.runs - LAG(sc.runs) OVER (ORDER BY m.match_date) AS change\n  FROM scores sc\n  JOIN matches m ON m.match_id = sc.match_id\n  WHERE sc.player_id = 11\n)\nSELECT match_date, runs, change\nFROM s\nWHERE change > 0\nORDER BY match_date;",
+      "solution": "WITH s AS (\n  SELECT m.played_on, sc.runs, sc.runs - LAG(sc.runs) OVER (ORDER BY m.played_on) AS change\n  FROM scores sc\n  JOIN matches m ON m.match_id = sc.match_id\n  WHERE sc.player_id = 11\n)\nSELECT played_on, runs, change\nFROM s\nWHERE change > 0\nORDER BY played_on;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM scores;",
       "mistake": {
-        "sql": "WITH s AS (\n  SELECT m.match_date, sc.runs, sc.runs - LAG(sc.runs) OVER (ORDER BY m.match_date) AS change\n  FROM scores sc\n  JOIN matches m ON m.match_id = sc.match_id\n  WHERE sc.player_id = 11\n)\nSELECT match_date, runs, change\nFROM s\nWHERE change < 0\nORDER BY match_date;",
+        "sql": "WITH s AS (\n  SELECT m.played_on, sc.runs, sc.runs - LAG(sc.runs) OVER (ORDER BY m.played_on) AS change\n  FROM scores sc\n  JOIN matches m ON m.match_id = sc.match_id\n  WHERE sc.player_id = 11\n)\nSELECT played_on, runs, change\nFROM s\nWHERE change < 0\nORDER BY played_on;",
         "why": "< 0 gives the drops, the opposite."
       }
     },
@@ -159,22 +160,22 @@
       "tables": [
         "matches"
       ],
-      "prompt": "Assignment: for every match team 4 played, return the match_date, winner_id and the winner_id of team 4's previous match as prev_winner, in date order.",
+      "prompt": "Assignment: for every match team 4 played, return the played_on, winner_id and the winner_id of team 4's previous match as prev_winner, in date order.",
       "examples": [
         {
-          "input": "matches: match_id 2, match_date 2025-04-07, venue ACA-VDCA Ground, stage League, team1_id 2, team2_id 4, winner_id 2",
-          "output": "2025-04-07 | 2 | NULL",
-          "why": "Team 4's first match: no previous match, prev_winner is NULL."
+          "input": "The sample rows of matches (open Show tables to see them).",
+          "output": "2025-04-13 | 1 | 4",
+          "why": "This is row 2 of the 3 rows the query returns on the sample data."
         },
         {
-          "input": "matches: match_id 5, match_date 2025-04-13, venue Indira Gandhi Stadium, stage League, team1_id 3, team2_id 4, winner_id 4",
-          "output": "2025-04-13 | 4 | 2",
-          "why": "Their previous match was won by team 2."
+          "input": "The sample rows of matches (open Show tables to see them).",
+          "output": "2025-04-20 | 2 | 1",
+          "why": "This is row 3 of the 3 rows the query returns on the sample data."
         },
         {
-          "input": "matches: match_id 11, match_date 2025-04-25, venue Uppal Stadium, stage League, team1_id 1, team2_id 4, winner_id 1",
-          "output": "2025-04-25 | 1 | 4",
-          "why": "They won the match before this one (winner 4)."
+          "input": "The sample rows of matches (open Show tables to see them).",
+          "output": "2025-04-20 | 2 | 1",
+          "why": "This is row 3 of the 3 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -184,17 +185,17 @@
       "tutorial": {
         "steps": [
           "WHERE team1_id = 4 OR team2_id = 4.",
-          "LAG(winner_id) OVER (ORDER BY match_date) AS prev_winner.",
-          "ORDER BY match_date."
+          "LAG(winner_id) OVER (ORDER BY played_on) AS prev_winner.",
+          "ORDER BY played_on."
         ],
         "why": "The window works on the rows left after WHERE, so \"previous\" means team 4's previous match.",
-        "answer": "SELECT match_date, winner_id, LAG(winner_id) OVER (ORDER BY match_date) AS prev_winner\nFROM matches\nWHERE team1_id = 4 OR team2_id = 4\nORDER BY match_date;"
+        "answer": "SELECT played_on, winner_id, LAG(winner_id) OVER (ORDER BY played_on) AS prev_winner\nFROM matches\nWHERE team1_id = 4 OR team2_id = 4\nORDER BY played_on;"
       },
-      "solution": "SELECT match_date, winner_id, LAG(winner_id) OVER (ORDER BY match_date) AS prev_winner\nFROM matches\nWHERE team1_id = 4 OR team2_id = 4\nORDER BY match_date;",
+      "solution": "SELECT played_on, winner_id, LAG(winner_id) OVER (ORDER BY played_on) AS prev_winner\nFROM matches\nWHERE team1_id = 4 OR team2_id = 4\nORDER BY played_on;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM matches;",
       "mistake": {
-        "sql": "SELECT match_date, winner_id, LAG(winner_id) OVER (ORDER BY match_date) AS prev_winner\nFROM matches\nORDER BY match_date;",
+        "sql": "SELECT played_on, winner_id, LAG(winner_id) OVER (ORDER BY played_on) AS prev_winner\nFROM matches\nORDER BY played_on;",
         "why": "Without WHERE, previous means the previous match of the whole league."
       }
     }

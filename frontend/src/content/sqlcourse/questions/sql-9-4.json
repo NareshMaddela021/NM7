@@ -1,5 +1,6 @@
 {
   "lesson": "sql-9-4",
+  "db": "shop",
   "questions": [
     {
       "id": "sql-9-4-q1",
@@ -15,19 +16,19 @@
       "prompt": "Show the plan for SELECT c.name, o.order_id FROM customers c JOIN orders o ON o.customer_id = c.customer_id.",
       "examples": [
         {
-          "input": "orders has no index on customer_id",
+          "input": "The sample rows of customers, orders (open Show tables to see them).",
           "output": "3 | 0 | 216 | SCAN o",
-          "why": "SQLite reads every order (SCAN o)."
+          "why": "This is row 1 of the 2 rows the query returns on the sample data."
         },
         {
-          "input": "customers.customer_id is the primary key",
+          "input": "The sample rows of customers, orders (open Show tables to see them).",
           "output": "5 | 0 | 45 | SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
-          "why": "For each order it jumps to the customer by primary key: SEARCH c USING INTEGER PRIMARY KEY."
+          "why": "This is row 2 of the 2 rows the query returns on the sample data."
         },
         {
-          "input": "USE TEMP B-TREE",
-          "output": "(no row)",
-          "why": "No sorting is needed."
+          "input": "The sample rows of customers, orders (open Show tables to see them).",
+          "output": "5 | 0 | 45 | SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
+          "why": "This is row 2 of the 2 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -63,19 +64,19 @@
       "prompt": "Show the plan for SELECT name, price FROM products ORDER BY price.",
       "examples": [
         {
-          "input": "no index on price",
+          "input": "The sample rows of products (open Show tables to see them).",
           "output": "3 | 0 | 216 | SCAN products",
-          "why": "First SQLite reads all products."
+          "why": "This is row 1 of the 2 rows the query returns on the sample data."
         },
         {
-          "input": "ORDER BY price",
-          "output": "11 | 0 | 0 | USE TEMP B-TREE FOR ORDER BY",
-          "why": "Then it sorts them in a temporary structure: an extra step."
+          "input": "The sample rows of products (open Show tables to see them).",
+          "output": "10 | 0 | 0 | USE TEMP B-TREE FOR ORDER BY",
+          "why": "This is row 2 of the 2 rows the query returns on the sample data."
         },
         {
-          "input": "USING INDEX",
-          "output": "(no row)",
-          "why": "No index is used."
+          "input": "The sample rows of products (open Show tables to see them).",
+          "output": "10 | 0 | 0 | USE TEMP B-TREE FOR ORDER BY",
+          "why": "This is row 2 of the 2 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -111,19 +112,19 @@
       "prompt": "Create idx_products_price on products (price). Then show the plan for SELECT name, price FROM products ORDER BY price.",
       "examples": [
         {
-          "input": "index on price",
+          "input": "The sample rows of products (open Show tables to see them).",
           "output": "4 | 0 | 223 | SCAN products USING INDEX idx_products_price",
-          "why": "SQLite walks the index, which is already in price order."
+          "why": "This is the one row the query returns on the sample data."
         },
         {
-          "input": "USE TEMP B-TREE FOR ORDER BY",
-          "output": "(no row)",
-          "why": "The sort step is gone."
+          "input": "The sample rows of products (open Show tables to see them).",
+          "output": "4 | 0 | 223 | SCAN products USING INDEX idx_products_price",
+          "why": "This is the one row the query returns on the sample data."
         },
         {
-          "input": "SCAN products USING INDEX",
+          "input": "The sample rows of products (open Show tables to see them).",
           "output": "4 | 0 | 223 | SCAN products USING INDEX idx_products_price",
-          "why": "It still reads every product, but in order."
+          "why": "This is the one row the query returns on the sample data."
         }
       ],
       "hints": [
@@ -159,19 +160,19 @@
       "prompt": "Assignment: show the plan for SELECT status, COUNT(*) FROM orders GROUP BY status.",
       "examples": [
         {
-          "input": "no index on status",
+          "input": "The sample rows of orders (open Show tables to see them).",
           "output": "6 | 0 | 216 | SCAN orders",
-          "why": "SQLite reads every order."
+          "why": "This is row 1 of the 2 rows the query returns on the sample data."
         },
         {
-          "input": "GROUP BY status",
+          "input": "The sample rows of orders (open Show tables to see them).",
           "output": "8 | 0 | 0 | USE TEMP B-TREE FOR GROUP BY",
-          "why": "It sorts by status in a temporary structure to make the buckets."
+          "why": "This is row 2 of the 2 rows the query returns on the sample data."
         },
         {
-          "input": "USING INDEX",
-          "output": "(no row)",
-          "why": "No index is used."
+          "input": "The sample rows of orders (open Show tables to see them).",
+          "output": "8 | 0 | 0 | USE TEMP B-TREE FOR GROUP BY",
+          "why": "This is row 2 of the 2 rows the query returns on the sample data."
         }
       ],
       "hints": [

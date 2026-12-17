@@ -1,5 +1,6 @@
 {
   "lesson": "sql-2-5",
+  "db": "hospital",
   "questions": [
     {
       "id": "sql-2-5-q1",
@@ -11,22 +12,22 @@
       "tables": [
         "admissions"
       ],
-      "prompt": "Return each admission_id with its bill_amount, and the bill with 500 rupees of service charge added as with_charge.",
+      "prompt": "Return each admission_id with its bill, and the bill with 500 rupees of service charge added as with_charge.",
       "examples": [
         {
-          "input": "admissions: admission_id 1, patient_id 26, doctor_id 9, ward Children, admitted_on 2025-09-05, discharged_on 2025-09-07, bill_amount 9604",
-          "output": "1 | 9604 | 10104",
-          "why": "9604 plus 500 is 10104."
+          "input": "The sample rows of admissions (open Show tables to see them).",
+          "output": "1 | 185000 | 185500",
+          "why": "This is row 1 of the 12 rows the query returns on the sample data."
         },
         {
-          "input": "admissions: admission_id 12, patient_id 42, doctor_id 7, ward General, admitted_on 2025-09-20, discharged_on 2025-09-23, bill_amount 10614",
-          "output": "12 | 10614 | 11114",
-          "why": "10614 plus 500 is 11114."
+          "input": "The sample rows of admissions (open Show tables to see them).",
+          "output": "5 | 210000 | 210500",
+          "why": "This is row 5 of the 12 rows the query returns on the sample data."
         },
         {
-          "input": "admissions: admission_id 5, patient_id 12, doctor_id 9, ward Private, admitted_on 2025-09-15, discharged_on NULL, bill_amount NULL",
-          "output": "5 | NULL | NULL",
-          "why": "This patient is still in the ward, so the bill has no value yet. No value plus 500 is still no value."
+          "input": "The sample rows of admissions (open Show tables to see them).",
+          "output": "9 | 310000 | 310500",
+          "why": "This is row 9 of the 12 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -35,17 +36,17 @@
       ],
       "tutorial": {
         "steps": [
-          "SELECT admission_id, bill_amount.",
-          "Add bill_amount + 500 AS with_charge."
+          "SELECT admission_id, bill.",
+          "Add bill + 500 AS with_charge."
         ],
         "why": "NULL means no value. Any sum with NULL is NULL too, because the database cannot add 500 to a value it does not know.",
-        "answer": "SELECT admission_id, bill_amount, bill_amount + 500 AS with_charge\nFROM admissions;"
+        "answer": "SELECT admission_id, bill, bill + 500 AS with_charge\nFROM admissions;"
       },
-      "solution": "SELECT admission_id, bill_amount, bill_amount + 500 AS with_charge\nFROM admissions;",
+      "solution": "SELECT admission_id, bill, bill + 500 AS with_charge\nFROM admissions;",
       "orderMatters": false,
       "starter": "SELECT *\nFROM admissions;",
       "mistake": {
-        "sql": "SELECT admission_id, bill_amount, bill_amount AS with_charge\nFROM admissions;",
+        "sql": "SELECT admission_id, bill, bill AS with_charge\nFROM admissions;",
         "why": "This forgets to add the 500."
       }
     },
@@ -62,19 +63,19 @@
       "prompt": "Return the name and blood_group of patients whose blood_group is not 'O+'. Use the not-equal test <>. Look closely at which patients are missing.",
       "examples": [
         {
-          "input": "patients: patient_id 3, name Aarav Iyer, blood_group A+",
-          "output": "Aarav Iyer | A+",
-          "why": "A+ is not O+, so the test is true."
+          "input": "The sample rows of patients (open Show tables to see them).",
+          "output": "Anil Kumar | B+",
+          "why": "This is row 1 of the 14 rows the query returns on the sample data."
         },
         {
-          "input": "patients: patient_id 1, name Arjun Sharma, blood_group O+",
-          "output": "(no row)",
-          "why": "Arjun is O+, so the test is false."
+          "input": "The sample rows of patients (open Show tables to see them).",
+          "output": "Sanjay Mishra | A+",
+          "why": "This is row 8 of the 14 rows the query returns on the sample data."
         },
         {
-          "input": "patients: patient_id 2, name Teja Varma, blood_group NULL",
-          "output": "(no row)",
-          "why": "Teja's blood group is unknown (NULL). Comparing NULL with 'O+' gives unknown, not true, so Teja is not kept either."
+          "input": "The sample rows of patients (open Show tables to see them).",
+          "output": "Anitha Kumari | O-",
+          "why": "This is row 14 of the 14 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -107,42 +108,42 @@
       "tables": [
         "admissions"
       ],
-      "prompt": "Return the admission_id, ward and bill_amount of admissions whose bill_amount is less than 20000, smallest bill first. Patients still in the ward have no bill yet: think about whether they appear.",
+      "prompt": "Return the admission_id, ward and bill of admissions whose bill is less than 50000, smallest bill first. Patients still in the ward have no bill yet: think about whether they appear.",
       "examples": [
         {
-          "input": "admissions: admission_id 1, patient_id 26, doctor_id 9, ward Children, admitted_on 2025-09-05, discharged_on 2025-09-07, bill_amount 9604",
-          "output": "1 | Children | 9604",
-          "why": "9604 is less than 20000, and it is the smallest bill, so it is first."
+          "input": "The sample rows of admissions (open Show tables to see them).",
+          "output": "7 | Children | 28000",
+          "why": "This is row 1 of the 3 rows the query returns on the sample data."
         },
         {
-          "input": "admissions: admission_id 19, patient_id 23, doctor_id 11, ward General, admitted_on 2025-11-21, discharged_on 2025-11-22, bill_amount 18203",
-          "output": "19 | General | 18203",
-          "why": "18203 is less than 20000."
+          "input": "The sample rows of admissions (open Show tables to see them).",
+          "output": "3 | Children | 32000",
+          "why": "This is row 2 of the 3 rows the query returns on the sample data."
         },
         {
-          "input": "admissions: admission_id 17, patient_id 14, doctor_id 10, ward Private, admitted_on 2025-10-29, discharged_on NULL, bill_amount NULL",
-          "output": "(no row)",
-          "why": "No bill yet (NULL). NULL < 20000 is unknown, so the row is not kept, even though no bill sounds like zero."
+          "input": "The sample rows of admissions (open Show tables to see them).",
+          "output": "6 | General | 45000",
+          "why": "This is row 3 of the 3 rows the query returns on the sample data."
         }
       ],
       "hints": [
-        "bill_amount < 20000.",
+        "bill < 50000.",
         "NULL is not zero."
       ],
       "tutorial": {
         "steps": [
-          "Filter with WHERE bill_amount < 20000.",
-          "Sort with ORDER BY bill_amount.",
+          "Filter with WHERE bill < 50000.",
+          "Sort with ORDER BY bill.",
           "Rows with a NULL bill fail the test and drop out."
         ],
         "why": "NULL is not zero; it is no value. A comparison with no value is unknown, and WHERE drops unknown rows.",
-        "answer": "SELECT admission_id, ward, bill_amount\nFROM admissions\nWHERE bill_amount < 20000\nORDER BY bill_amount;"
+        "answer": "SELECT admission_id, ward, bill\nFROM admissions\nWHERE bill < 50000\nORDER BY bill;"
       },
-      "solution": "SELECT admission_id, ward, bill_amount\nFROM admissions\nWHERE bill_amount < 20000\nORDER BY bill_amount;",
+      "solution": "SELECT admission_id, ward, bill\nFROM admissions\nWHERE bill < 50000\nORDER BY bill;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM admissions;",
       "mistake": {
-        "sql": "SELECT admission_id, ward, bill_amount\nFROM admissions\nWHERE bill_amount <= 20000\nORDER BY bill_amount DESC;",
+        "sql": "SELECT admission_id, ward, bill\nFROM admissions\nWHERE bill <= 50000\nORDER BY bill DESC;",
         "why": "DESC puts the biggest bill first; the order is wrong."
       }
     },
@@ -156,22 +157,22 @@
       "tables": [
         "appointments"
       ],
-      "prompt": "Assignment: return the appointment_id and reason of appointments for doctor 12 whose reason is not 'Fever'. Use <>.",
+      "prompt": "Assignment: return the appointment_id and reason of appointments for doctor 4 whose reason is not 'Fever'. Use <>.",
       "examples": [
         {
-          "input": "appointments: appointment_id 5, patient_id 26, doctor_id 12, appt_date 2025-06-25, appt_time 09:00, status No-show, reason Chest pain",
-          "output": "5 | Chest pain",
-          "why": "Doctor 12, and Chest pain is not Fever."
+          "input": "The sample rows of appointments (open Show tables to see them).",
+          "output": "13 | Diabetes check",
+          "why": "This is row 1 of the 3 rows the query returns on the sample data."
         },
         {
-          "input": "appointments: appointment_id 8, patient_id 29, doctor_id 12, appt_date 2025-07-19, appt_time 09:30, status Completed, reason Knee pain",
-          "output": "8 | Knee pain",
-          "why": "Doctor 12, for Knee pain."
+          "input": "The sample rows of appointments (open Show tables to see them).",
+          "output": "20 | Follow-up",
+          "why": "This is row 2 of the 3 rows the query returns on the sample data."
         },
         {
-          "input": "appointments: appointment_id 7, patient_id 32, doctor_id 12, appt_date 2025-06-07, appt_time 15:00, status Completed, reason NULL",
-          "output": "(no row)",
-          "why": "Doctor 12, but the reason is NULL. NULL <> Fever is unknown, so the row drops out."
+          "input": "The sample rows of appointments (open Show tables to see them).",
+          "output": "22 | Back pain",
+          "why": "This is row 3 of the 3 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -180,18 +181,18 @@
       ],
       "tutorial": {
         "steps": [
-          "WHERE doctor_id = 12.",
+          "WHERE doctor_id = 4.",
           "AND reason <> 'Fever'."
         ],
         "why": "A test on NULL is unknown, never true, so appointments without a reason are left out.",
-        "answer": "SELECT appointment_id, reason\nFROM appointments\nWHERE doctor_id = 12 AND reason <> 'Fever';"
+        "answer": "SELECT appointment_id, reason\nFROM appointments\nWHERE doctor_id = 4 AND reason <> 'Fever';"
       },
-      "solution": "SELECT appointment_id, reason\nFROM appointments\nWHERE doctor_id = 12 AND reason <> 'Fever';",
+      "solution": "SELECT appointment_id, reason\nFROM appointments\nWHERE doctor_id = 4 AND reason <> 'Fever';",
       "orderMatters": false,
       "starter": "SELECT *\nFROM appointments;",
       "mistake": {
         "sql": "SELECT appointment_id, reason\nFROM appointments\nWHERE reason <> 'Fever';",
-        "why": "This forgets the doctor 12 test."
+        "why": "This forgets the doctor 4 test."
       }
     }
   ]

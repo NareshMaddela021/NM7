@@ -79,36 +79,5 @@
       "answer": 1,
       "explain": "A person is one level down when their manager_id is the id of someone already found."
     }
-  ],
-  "assignment": {
-    "engine": "sql",
-    "prompt": "Show everyone with their level in the org chart (columns name and level): Lakshmi, who has no manager, is level 1, her direct reports are level 2, and so on. Sort by level, then name.",
-    "starter": "SELECT name, 1 AS level\nFROM emp\nWHERE manager_id IS NULL;",
-    "solution": "WITH RECURSIVE chart(id, name, level) AS (\n  SELECT id, name, 1 FROM emp WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.id, e.name, c.level + 1\n  FROM emp e JOIN chart c ON e.manager_id = c.id\n)\nSELECT name, level\nFROM chart\nORDER BY level, name;",
-    "checks": [
-      {
-        "label": "Returns two columns: name and level",
-        "type": "columns",
-        "columns": [
-          "name",
-          "level"
-        ]
-      },
-      {
-        "label": "Uses WITH RECURSIVE",
-        "type": "uses",
-        "pattern": "\\brecursive\\b"
-      },
-      {
-        "label": "Everyone in the chart: 6 rows",
-        "type": "rowCount",
-        "n": 6
-      },
-      {
-        "label": "The right level for everyone, sorted",
-        "type": "result",
-        "ordered": true
-      }
-    ]
-  }
+  ]
 }

@@ -1,5 +1,6 @@
 {
   "lesson": "sql-10-4",
+  "db": "company",
   "questions": [
     {
       "id": "sql-10-4-q1",
@@ -14,19 +15,19 @@
       "prompt": "Find every job_title held by more than one employee, with the count as n. Most first, ties by job_title.",
       "examples": [
         {
-          "input": "6 Software Engineers",
-          "output": "Software Engineer | 6",
-          "why": "The biggest group comes first."
+          "input": "The sample rows of employees (open Show tables to see them).",
+          "output": "Developer | 2",
+          "why": "This is row 1 of the 4 rows the query returns on the sample data."
         },
         {
-          "input": "3 Tech Leads, 3 Account Executives",
-          "output": "Account Executive | 3\nTech Lead | 3",
-          "why": "Ties are sorted by job_title."
+          "input": "The sample rows of employees (open Show tables to see them).",
+          "output": "Sales Executive | 2",
+          "why": "This is row 3 of the 4 rows the query returns on the sample data."
         },
         {
-          "input": "Chief Executive Officer (1)",
-          "output": "(no row)",
-          "why": "A title held by one person is not a repeat."
+          "input": "The sample rows of employees (open Show tables to see them).",
+          "output": "Senior Developer | 2",
+          "why": "This is row 4 of the 4 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -60,42 +61,42 @@
       "tables": [
         "salaries"
       ],
-      "prompt": "Return the second highest current salary (to_date IS NULL) as second_highest.",
+      "prompt": "Return the second highest current salary (ends_on IS NULL) as second_highest.",
       "examples": [
         {
-          "input": "highest current salary 631000",
-          "output": "472000",
-          "why": "The subquery finds 631000."
+          "input": "The sample rows of salaries (open Show tables to see them).",
+          "output": "300000",
+          "why": "This is the one row the query returns on the sample data."
         },
         {
-          "input": "next one below it",
-          "output": "472000",
-          "why": "The biggest amount below 631000 is 472000."
+          "input": "The sample rows of salaries (open Show tables to see them).",
+          "output": "300000",
+          "why": "This is the one row the query returns on the sample data."
         },
         {
-          "input": "old salary rows",
-          "output": "472000",
-          "why": "to_date IS NULL in both parts keeps only current salaries."
+          "input": "The sample rows of salaries (open Show tables to see them).",
+          "output": "300000",
+          "why": "This is the one row the query returns on the sample data."
         }
       ],
       "hints": [
         "The biggest value below the biggest value.",
-        "Use the same to_date filter inside and outside."
+        "Use the same ends_on filter inside and outside."
       ],
       "tutorial": {
         "steps": [
-          "Subquery: SELECT MAX(amount) FROM salaries WHERE to_date IS NULL.",
-          "Outer: MAX(amount) WHERE to_date IS NULL AND amount < subquery."
+          "Subquery: SELECT MAX(amount) FROM salaries WHERE ends_on IS NULL.",
+          "Outer: MAX(amount) WHERE ends_on IS NULL AND amount < subquery."
         ],
         "why": "This works even when two people share the top salary, and returns NULL when there is no second value.",
-        "answer": "SELECT MAX(amount) AS second_highest\nFROM salaries\nWHERE to_date IS NULL\n  AND amount < (SELECT MAX(amount) FROM salaries WHERE to_date IS NULL);"
+        "answer": "SELECT MAX(amount) AS second_highest\nFROM salaries\nWHERE ends_on IS NULL\n  AND amount < (SELECT MAX(amount) FROM salaries WHERE ends_on IS NULL);"
       },
-      "solution": "SELECT MAX(amount) AS second_highest\nFROM salaries\nWHERE to_date IS NULL\n  AND amount < (SELECT MAX(amount) FROM salaries WHERE to_date IS NULL);",
+      "solution": "SELECT MAX(amount) AS second_highest\nFROM salaries\nWHERE ends_on IS NULL\n  AND amount < (SELECT MAX(amount) FROM salaries WHERE ends_on IS NULL);",
       "orderMatters": false,
       "starter": "SELECT *\nFROM salaries;",
       "mistake": {
-        "sql": "SELECT MAX(amount) AS second_highest\nFROM salaries\nWHERE amount < (SELECT MAX(amount) FROM salaries WHERE to_date IS NULL);",
-        "why": "Without to_date IS NULL outside, an old salary row can win."
+        "sql": "SELECT MAX(amount) AS second_highest\nFROM salaries\nWHERE amount < (SELECT MAX(amount) FROM salaries WHERE ends_on IS NULL);",
+        "why": "Without ends_on IS NULL outside, an old salary row can win."
       }
     },
     {
@@ -109,42 +110,42 @@
         "employees",
         "salaries"
       ],
-      "prompt": "Find employees whose current salary is more than 70% of their manager's current salary. Return name, amount and manager_amount, by amount descending.",
+      "prompt": "Find employees whose current salary is more than 60% of their manager's current salary. Return name, amount and manager_amount, by amount descending.",
       "examples": [
         {
-          "input": "Pavani Kumar 472000, manager 631000",
-          "output": "Pavani Kumar | 472000 | 631000",
-          "why": "472000 is about 75% of 631000."
+          "input": "The sample rows of employees, salaries (open Show tables to see them).",
+          "output": "Sanjay Kulkarni | 190000 | 300000",
+          "why": "This is row 1 of the 5 rows the query returns on the sample data."
         },
         {
-          "input": "Yash Pillai 160000, manager 213000",
-          "output": "Yash Pillai | 160000 | 213000",
-          "why": "160000 is about 75% of 213000."
+          "input": "The sample rows of employees, salaries (open Show tables to see them).",
+          "output": "Kavya Nair | 125000 | 190000",
+          "why": "This is row 3 of the 5 rows the query returns on the sample data."
         },
         {
-          "input": "Kiran Nair 75000, manager 110000",
-          "output": "(no row)",
-          "why": "About 68%: not more than 70%."
+          "input": "The sample rows of employees, salaries (open Show tables to see them).",
+          "output": "Divya Krishnan | 80000 | 130000",
+          "why": "This is row 5 of the 5 rows the query returns on the sample data."
         }
       ],
       "hints": [
         "Join salaries twice: once for the employee, once for the manager (e.manager_id).",
-        "Multiply by 0.7 to avoid whole-number division."
+        "Multiply by 0.6 to avoid whole-number division."
       ],
       "tutorial": {
         "steps": [
-          "Join se on e.emp_id and sm on e.manager_id, both current.",
-          "WHERE se.amount > 0.7 * sm.amount.",
+          "Join se on e.employee_id and sm on e.manager_id, both current.",
+          "WHERE se.amount > 0.6 * sm.amount.",
           "ORDER BY se.amount DESC."
         ],
         "why": "The manager pattern compares a row with another row of the same table. amount / amount on whole numbers would round down to 0.",
-        "answer": "SELECT e.name, se.amount, sm.amount AS manager_amount\nFROM employees e\nJOIN salaries se ON se.emp_id = e.emp_id AND se.to_date IS NULL\nJOIN salaries sm ON sm.emp_id = e.manager_id AND sm.to_date IS NULL\nWHERE se.amount > 0.7 * sm.amount\nORDER BY se.amount DESC;"
+        "answer": "SELECT e.name, se.amount, sm.amount AS manager_amount\nFROM employees e\nJOIN salaries se ON se.employee_id = e.employee_id AND se.ends_on IS NULL\nJOIN salaries sm ON sm.employee_id = e.manager_id AND sm.ends_on IS NULL\nWHERE se.amount > 0.6 * sm.amount\nORDER BY se.amount DESC;"
       },
-      "solution": "SELECT e.name, se.amount, sm.amount AS manager_amount\nFROM employees e\nJOIN salaries se ON se.emp_id = e.emp_id AND se.to_date IS NULL\nJOIN salaries sm ON sm.emp_id = e.manager_id AND sm.to_date IS NULL\nWHERE se.amount > 0.7 * sm.amount\nORDER BY se.amount DESC;",
+      "solution": "SELECT e.name, se.amount, sm.amount AS manager_amount\nFROM employees e\nJOIN salaries se ON se.employee_id = e.employee_id AND se.ends_on IS NULL\nJOIN salaries sm ON sm.employee_id = e.manager_id AND sm.ends_on IS NULL\nWHERE se.amount > 0.6 * sm.amount\nORDER BY se.amount DESC;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM employees;",
       "mistake": {
-        "sql": "SELECT e.name, se.amount, sm.amount AS manager_amount\nFROM employees e\nJOIN salaries se ON se.emp_id = e.emp_id AND se.to_date IS NULL\nJOIN salaries sm ON sm.emp_id = e.manager_id AND sm.to_date IS NULL\nWHERE se.amount / sm.amount > 0.7\nORDER BY se.amount DESC;",
+        "sql": "SELECT e.name, se.amount, sm.amount AS manager_amount\nFROM employees e\nJOIN salaries se ON se.employee_id = e.employee_id AND se.ends_on IS NULL\nJOIN salaries sm ON sm.employee_id = e.manager_id AND sm.ends_on IS NULL\nWHERE se.amount / sm.amount > 0.6\nORDER BY se.amount DESC;",
         "why": "Whole-number division gives 0, so nobody is returned."
       }
     },
@@ -163,19 +164,19 @@
       "prompt": "Assignment: for each department, return the employee with the highest current salary: department, name and amount, by department. Use RANK so ties would both appear.",
       "examples": [
         {
-          "input": "Engineering",
-          "output": "Engineering | Pavani Kumar | 472000",
-          "why": "Pavani Kumar has the highest current salary in Engineering."
+          "input": "The sample rows of employees, departments, salaries (open Show tables to see them).",
+          "output": "Engineering | Anita Desai | 300000",
+          "why": "This is row 1 of the 5 rows the query returns on the sample data."
         },
         {
-          "input": "Finance",
-          "output": "Finance | Yash Varma | 391000",
-          "why": "Yash Varma tops Finance."
+          "input": "The sample rows of employees, departments, salaries (open Show tables to see them).",
+          "output": "Human Resources | Pooja Shetty | 120000",
+          "why": "This is row 3 of the 5 rows the query returns on the sample data."
         },
         {
-          "input": "Leadership",
-          "output": "Leadership | Rahul Patel | 631000",
-          "why": "A department of one: its only employee is rank 1."
+          "input": "The sample rows of employees, departments, salaries (open Show tables to see them).",
+          "output": "Sales | Vikram Rao | 250000",
+          "why": "This is row 5 of the 5 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -189,13 +190,13 @@
           "Keep rank 1 and sort by department."
         ],
         "why": "Window functions cannot go in WHERE directly, so rank in a CTE and filter after.",
-        "answer": "WITH ranked AS (\n  SELECT d.name AS department, e.name, s.amount,\n         RANK() OVER (PARTITION BY d.dept_id ORDER BY s.amount DESC) AS rnk\n  FROM employees e\n  JOIN departments d ON d.dept_id = e.dept_id\n  JOIN salaries s ON s.emp_id = e.emp_id AND s.to_date IS NULL\n)\nSELECT department, name, amount\nFROM ranked\nWHERE rnk = 1\nORDER BY department;"
+        "answer": "WITH ranked AS (\n  SELECT d.name AS department, e.name, s.amount,\n         RANK() OVER (PARTITION BY d.dept_id ORDER BY s.amount DESC) AS rnk\n  FROM employees e\n  JOIN departments d ON d.dept_id = e.dept_id\n  JOIN salaries s ON s.employee_id = e.employee_id AND s.ends_on IS NULL\n)\nSELECT department, name, amount\nFROM ranked\nWHERE rnk = 1\nORDER BY department;"
       },
-      "solution": "WITH ranked AS (\n  SELECT d.name AS department, e.name, s.amount,\n         RANK() OVER (PARTITION BY d.dept_id ORDER BY s.amount DESC) AS rnk\n  FROM employees e\n  JOIN departments d ON d.dept_id = e.dept_id\n  JOIN salaries s ON s.emp_id = e.emp_id AND s.to_date IS NULL\n)\nSELECT department, name, amount\nFROM ranked\nWHERE rnk = 1\nORDER BY department;",
+      "solution": "WITH ranked AS (\n  SELECT d.name AS department, e.name, s.amount,\n         RANK() OVER (PARTITION BY d.dept_id ORDER BY s.amount DESC) AS rnk\n  FROM employees e\n  JOIN departments d ON d.dept_id = e.dept_id\n  JOIN salaries s ON s.employee_id = e.employee_id AND s.ends_on IS NULL\n)\nSELECT department, name, amount\nFROM ranked\nWHERE rnk = 1\nORDER BY department;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM employees;",
       "mistake": {
-        "sql": "WITH ranked AS (\n  SELECT d.name AS department, e.name, s.amount,\n         RANK() OVER (PARTITION BY d.dept_id ORDER BY s.amount) AS rnk\n  FROM employees e\n  JOIN departments d ON d.dept_id = e.dept_id\n  JOIN salaries s ON s.emp_id = e.emp_id AND s.to_date IS NULL\n)\nSELECT department, name, amount\nFROM ranked\nWHERE rnk = 1\nORDER BY department;",
+        "sql": "WITH ranked AS (\n  SELECT d.name AS department, e.name, s.amount,\n         RANK() OVER (PARTITION BY d.dept_id ORDER BY s.amount) AS rnk\n  FROM employees e\n  JOIN departments d ON d.dept_id = e.dept_id\n  JOIN salaries s ON s.employee_id = e.employee_id AND s.ends_on IS NULL\n)\nSELECT department, name, amount\nFROM ranked\nWHERE rnk = 1\nORDER BY department;",
         "why": "Without DESC, rank 1 is the lowest paid."
       }
     }

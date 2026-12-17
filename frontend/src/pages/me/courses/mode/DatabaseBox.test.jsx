@@ -73,7 +73,7 @@ describe('Database box', () => {
     expect(q('sdb-show')).not.toBeNull();
     expect(q('sdb-tab-admissions').getAttribute('aria-selected')).toBe('true');
     expect(q('sdb-show-hospital').textContent).toContain('Hide tables');
-    expect(rowCount()).toBe(24);
+    expect(rowCount()).toBe(12);
     const onShowTables = vi.fn();
     await show(<DatabaseBox dbIds={['hospital']} tables={['admissions']} onShowTables={onShowTables} />);
     await click('sdb-show-hospital');
@@ -96,15 +96,23 @@ describe('Show tables', () => {
     await show(<ShowTables dbIds={['shop']} run={run} />);
     expect(qa('[role="tab"]').map((t) => t.textContent)).toEqual(['customers', 'products', 'orders', 'order_items']);
     expect(q('sdb-tab-customers').getAttribute('aria-selected')).toBe('true');
-    expect(rowCount()).toBe(34);
+    expect(rowCount()).toBe(12);
     expect(q('sdb-rows').querySelector('th').textContent).toBe('customer_id');
     await click('sdb-tab-products');
     expect(q('sdb-tab-products').getAttribute('aria-selected')).toBe('true');
-    expect(rowCount()).toBe(26);
-    expect(host.textContent).toContain('26 rows');
+    expect(rowCount()).toBe(12);
+    expect(host.textContent).toContain('12 rows');
     await click('sdb-tab-order_items');
+    expect(rowCount()).toBe(25);
+    expect(host.textContent).not.toContain('Showing the first');
+  });
+
+  it('shows at most 100 rows of a big table, with a note', async () => {
+    const box = makeSandbox('shop');
+    box.keep("WITH RECURSIVE n(x) AS (SELECT 26 UNION ALL SELECT x + 1 FROM n WHERE x < 130) INSERT INTO order_items SELECT x, 1, 1, 1, 699 FROM n");
+    await show(<ShowTables dbIds={['shop']} initialTable="order_items" sandbox={box} run={run} />);
     expect(rowCount()).toBe(100); // capped, with a note
-    expect(host.textContent).toContain('Showing the first 100 of 199 rows');
+    expect(host.textContent).toContain('Showing the first 100 of 130 rows');
   });
 
   it('View schema lists column, type and key; Back to rows returns', async () => {
@@ -112,9 +120,11 @@ describe('Show tables', () => {
     expect(host.textContent).toContain('NULL'); // a patient still in the ward
     await click('sdb-schema-toggle');
     const cells = qa('[data-testid="sdb-schema"] tbody tr').map((tr) => [...tr.children].map((td) => td.textContent));
-    expect(cells[0]).toEqual(['admission_id', 'INTEGER', 'Primary key']);
-    expect(cells[1]).toEqual(['patient_id', 'INTEGER', 'Foreign key -> patients.patient_id']);
-    expect(cells.find((c) => c[0] === 'discharged_on')).toEqual(['discharged_on', 'TEXT', '']);
+    // the table's one-line meaning, then each column with its type, key and plain meaning (from the meta)
+    expect(q('sdb-table-desc').textContent).toBe('One row per stay of a patient in a hospital ward.');
+    expect(cells[0]).toEqual(['admission_id', 'INTEGER', 'Primary key', 'Number that names one stay']);
+    expect(cells[1]).toEqual(['patient_id', 'INTEGER', 'Foreign key -> patients.patient_id', 'The patient who stayed']);
+    expect(cells.find((c) => c[0] === 'discharged_on')).toEqual(['discharged_on', 'TEXT', '', 'The day the patient went home (NULL while still in the ward)']);
     expect(q('sdb-schema-toggle').textContent).toBe('Back to rows');
     await click('sdb-schema-toggle');
     expect(q('sdb-schema')).toBeNull();
@@ -130,22 +140,22 @@ describe('Show tables', () => {
     expect(q('sdb-db-company').getAttribute('aria-pressed')).toBe('true');
     expect(q('sdb-tab-loans')).toBeNull();
     expect(q('sdb-tab-departments').getAttribute('aria-selected')).toBe('true');
-    expect(rowCount()).toBe(7);
+    expect(rowCount()).toBe(6);
     await click('sdb-tab-employees');
-    expect(rowCount()).toBe(32);
+    expect(rowCount()).toBe(16);
   });
 
   it('Reset DB brings back the sample rows after a change', async () => {
     const box = makeSandbox('company');
     await show(<ShowTables dbIds={['company']} initialTable="projects" sandbox={box} run={run} />);
-    expect(rowCount()).toBe(8);
+    expect(rowCount()).toBe(5);
     expect(q('sdb-reset')).toBeNull();
-    await act(async () => { box.keep('DELETE FROM project_assignments WHERE project_id > 6; DELETE FROM projects WHERE project_id > 6'); });
+    await act(async () => { box.keep('DELETE FROM project_members WHERE project_id > 3; DELETE FROM projects WHERE project_id > 3'); });
     await settle();
-    expect(rowCount()).toBe(6);
+    expect(rowCount()).toBe(3);
     expect(host.textContent).toContain('These rows include your changes');
     await click('sdb-reset');
-    expect(rowCount()).toBe(8);
+    expect(rowCount()).toBe(5);
     expect(q('sdb-reset')).toBeNull();
   });
 
@@ -157,6 +167,6 @@ describe('Show tables', () => {
     fail = false;
     await act(async () => { host.querySelector('.sdb-self').click(); });
     await settle();
-    expect(rowCount()).toBe(6);
+    expect(rowCount()).toBe(4);
   });
 });

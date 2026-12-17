@@ -1,5 +1,6 @@
 {
   "lesson": "sql-7-4",
+  "db": "food",
   "questions": [
     {
       "id": "sql-7-4-q1",
@@ -14,19 +15,19 @@
       "prompt": "Return each menu item name, price and band: 'premium' for 300 or more, 'regular' for 100 or more, else 'budget'. Sort by item_id.",
       "examples": [
         {
-          "input": "menu_items: item_id 2, restaurant_id 1, name Mutton Biryani, category Main, price 420",
-          "output": "Mutton Biryani | 420 | premium",
-          "why": "420 is 300 or more: premium."
+          "input": "The sample rows of menu_items (open Show tables to see them).",
+          "output": "Chicken Biryani | 280 | regular",
+          "why": "This is row 1 of the 16 rows the query returns on the sample data."
         },
         {
-          "input": "menu_items: item_id 4, restaurant_id 1, name Double Ka Meetha, category Dessert, price 120",
-          "output": "Double Ka Meetha | 120 | regular",
-          "why": "120 fails the first test and passes the second: regular."
+          "input": "The sample rows of menu_items (open Show tables to see them).",
+          "output": "Andhra Meals | 200 | regular",
+          "why": "This is row 9 of the 16 rows the query returns on the sample data."
         },
         {
-          "input": "menu_items: item_id 7, restaurant_id 2, name Filter Coffee, category Drink, price 40",
-          "output": "Filter Coffee | 40 | budget",
-          "why": "40 fails both: budget."
+          "input": "The sample rows of menu_items (open Show tables to see them).",
+          "output": "Osmania Biscuits | 60 | budget",
+          "why": "This is row 16 of the 16 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -60,22 +61,22 @@
       "tables": [
         "deliveries"
       ],
-      "prompt": "For restaurant 9, return each delivery_id and speed: 'Cancelled' if the status is 'Cancelled', 'Fast' if it took 30 minutes or less, 'OK' if 60 or less, else 'Late'. Minutes are (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60. Sort by delivery_id.",
+      "prompt": "For restaurant 6, return each delivery_id and speed: 'Cancelled' if the status is 'Cancelled', 'Fast' if it took 30 minutes or less, 'OK' if 60 or less, else 'Late'. Minutes are (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60. Sort by delivery_id.",
       "examples": [
         {
-          "input": "deliveries: delivery_id 62, restaurant_id 9, rider_id 11, customer_area benz circle, amount 100, status Delivered, placed_at 2025-03-26 13:05:14, delivered_at 2025-03-26 13:33:28",
-          "output": "62 | Fast",
-          "why": "28 minutes: Fast."
+          "input": "The sample rows of deliveries (open Show tables to see them).",
+          "output": "8 | OK",
+          "why": "This is row 1 of the 3 rows the query returns on the sample data."
         },
         {
-          "input": "deliveries: delivery_id 6, restaurant_id 9, rider_id 11, customer_area Benz Circle, amount 100, status Delivered, placed_at 2025-03-03 09:12:41, delivered_at 2025-03-03 09:48:00",
-          "output": "6 | OK",
-          "why": "35 minutes: OK."
+          "input": "The sample rows of deliveries (open Show tables to see them).",
+          "output": "13 | Cancelled",
+          "why": "This is row 2 of the 3 rows the query returns on the sample data."
         },
         {
-          "input": "deliveries: delivery_id 3, restaurant_id 9, rider_id 9, customer_area Benz Circle, amount 60, status Delivered, placed_at 2025-03-01 21:00:14, delivered_at 2025-03-01 22:20:47",
-          "output": "3 | Late",
-          "why": "80 minutes: Late."
+          "input": "The sample rows of deliveries (open Show tables to see them).",
+          "output": "21 | Fast",
+          "why": "This is row 3 of the 3 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -89,13 +90,13 @@
           "ELSE 'Late'."
         ],
         "why": "For a cancelled order the minutes are NULL; without the first test it would fall to ELSE and look Late.",
-        "answer": "SELECT delivery_id,\n  CASE\n    WHEN status = 'Cancelled' THEN 'Cancelled'\n    WHEN (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 <= 30 THEN 'Fast'\n    WHEN (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 <= 60 THEN 'OK'\n    ELSE 'Late'\n  END AS speed\nFROM deliveries\nWHERE restaurant_id = 9\nORDER BY delivery_id;"
+        "answer": "SELECT delivery_id,\n  CASE\n    WHEN status = 'Cancelled' THEN 'Cancelled'\n    WHEN (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 <= 30 THEN 'Fast'\n    WHEN (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 <= 60 THEN 'OK'\n    ELSE 'Late'\n  END AS speed\nFROM deliveries\nWHERE restaurant_id = 6\nORDER BY delivery_id;"
       },
-      "solution": "SELECT delivery_id,\n  CASE\n    WHEN status = 'Cancelled' THEN 'Cancelled'\n    WHEN (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 <= 30 THEN 'Fast'\n    WHEN (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 <= 60 THEN 'OK'\n    ELSE 'Late'\n  END AS speed\nFROM deliveries\nWHERE restaurant_id = 9\nORDER BY delivery_id;",
+      "solution": "SELECT delivery_id,\n  CASE\n    WHEN status = 'Cancelled' THEN 'Cancelled'\n    WHEN (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 <= 30 THEN 'Fast'\n    WHEN (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 <= 60 THEN 'OK'\n    ELSE 'Late'\n  END AS speed\nFROM deliveries\nWHERE restaurant_id = 6\nORDER BY delivery_id;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM deliveries;",
       "mistake": {
-        "sql": "SELECT delivery_id,\n  CASE\n    WHEN (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 <= 60 THEN 'OK'\n    WHEN (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 <= 30 THEN 'Fast'\n    ELSE 'Late'\n  END AS speed\nFROM deliveries\nWHERE restaurant_id = 9\nORDER BY delivery_id;",
+        "sql": "SELECT delivery_id,\n  CASE\n    WHEN (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 <= 60 THEN 'OK'\n    WHEN (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 <= 30 THEN 'Fast'\n    ELSE 'Late'\n  END AS speed\nFROM deliveries\nWHERE restaurant_id = 6\nORDER BY delivery_id;",
         "why": "The 60 test comes first, so nothing is ever Fast."
       }
     },
@@ -112,19 +113,19 @@
       "prompt": "Label each order by the hour it was placed: 'Breakfast' before 11, 'Lunch' before 15, 'Afternoon' before 19, 'Dinner' before 22, else 'Late night'. Return each meal and its number of orders as orders, most first.",
       "examples": [
         {
-          "input": "deliveries: delivery_id 2, placed_at 2025-03-01 19:09:44",
-          "output": "Dinner | 78",
-          "why": "Placed at 19:09: Dinner, the busiest meal."
+          "input": "The sample rows of deliveries (open Show tables to see them).",
+          "output": "Lunch | 13",
+          "why": "This is row 1 of the 5 rows the query returns on the sample data."
         },
         {
-          "input": "deliveries: delivery_id 1, placed_at 2025-03-01 13:47:01",
-          "output": "Lunch | 53",
-          "why": "Placed at 13:47: Lunch."
+          "input": "The sample rows of deliveries (open Show tables to see them).",
+          "output": "Breakfast | 3",
+          "why": "This is row 3 of the 5 rows the query returns on the sample data."
         },
         {
-          "input": "deliveries: delivery_id 6, placed_at 2025-03-03 09:12:41",
-          "output": "Breakfast | 13",
-          "why": "Placed at 09:12: Breakfast."
+          "input": "The sample rows of deliveries (open Show tables to see them).",
+          "output": "Afternoon | 1",
+          "why": "This is row 5 of the 5 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -161,19 +162,19 @@
       "prompt": "Assignment: return each restaurant name, rating and label: 'New' when the rating is NULL, 'Top' for 4.3 or more, 'Good' for 4.0 or more, else 'Average'. Sort by name.",
       "examples": [
         {
-          "input": "restaurants: restaurant_id 8, name Grill Point, cuisine Fast Food, city Hyderabad, rating NULL",
-          "output": "Grill Point | NULL | New",
-          "why": "Grill Point opened in 2025 and has no rating yet: New."
+          "input": "The sample rows of restaurants (open Show tables to see them).",
+          "output": "Andhra Ruchulu | 4.5 | Top",
+          "why": "This is row 1 of the 8 rows the query returns on the sample data."
         },
         {
-          "input": "restaurants: restaurant_id 7, name Cake Studio, cuisine Desserts, city Vijayawada, rating 4.6",
-          "output": "Cake Studio | 4.6 | Top",
-          "why": "4.6: Top."
+          "input": "The sample rows of restaurants (open Show tables to see them).",
+          "output": "Nawab Biryani House | 4.4 | Top",
+          "why": "This is row 5 of the 8 rows the query returns on the sample data."
         },
         {
-          "input": "restaurants: restaurant_id 4, name Dragon Wok, cuisine Chinese, city Hyderabad, rating 3.7",
-          "output": "Dragon Wok | 3.7 | Average",
-          "why": "3.7: Average."
+          "input": "The sample rows of restaurants (open Show tables to see them).",
+          "output": "Udupi Tiffins | 4.2 | Good",
+          "why": "This is row 8 of the 8 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -194,7 +195,7 @@
       "starter": "SELECT *\nFROM restaurants;",
       "mistake": {
         "sql": "SELECT name, rating,\n  CASE\n    WHEN rating >= 4.3 THEN 'Top'\n    WHEN rating >= 4.0 THEN 'Good'\n    ELSE 'Average'\n  END AS label\nFROM restaurants\nORDER BY name;",
-        "why": "Grill Point shows Average instead of New."
+        "why": "Irani Chai Cafe shows Average instead of New."
       }
     }
   ]

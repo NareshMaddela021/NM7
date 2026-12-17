@@ -3,157 +3,199 @@
   "title": "Food delivery",
   "description": "A food delivery app: restaurants, their menu items, delivery riders and every delivery with the time it was placed and delivered.",
   "rules": [
-    "A restaurant has many menu items.",
-    "A delivery is one order of one menu item from one restaurant.",
-    "A rider makes many deliveries; a cancelled delivery has no rider and no delivered_at (NULL).",
-    "Times are text like 2025-03-14 19:42:10, so date functions can read them."
+    "A restaurant sells many menu items.",
+    "A restaurant gets many deliveries; each delivery is for one menu item.",
+    "A rider rides many deliveries."
+  ],
+  "edgeRows": [
+    "restaurants: Irani Chai Cafe (8) joined the app on 2025-11-15: no rating yet (NULL) and no deliveries.",
+    "riders: Manjunath Swamy (6) has had no deliveries yet.",
+    "riders: the phone numbers are written in different ways ('+91 98480 11224', '98480-11225', ' 9845011228') for cleaning text.",
+    "deliveries: the customer names are typed in different ways (' ravi kumar', 'RAVI KUMAR ', 'Mohit  Jain' with two spaces) for cleaning text in 7.4.",
+    "deliveries: three areas are typed in different ways too: 'ameerpet ' (9), ' Madhapur' (11) and 'KUKATPALLY' (17).",
+    "deliveries: 5 and 13 were Cancelled: no rider (NULL) and no delivered_at (NULL).",
+    "deliveries: there are no deliveries on 2025-11-04, 2025-11-05, 2025-11-11, 2025-11-15 and 2025-11-16 (for finding gaps in 7.3)."
   ],
   "tables": [
     {
       "name": "restaurants",
+      "description": "One row per restaurant on the app.",
       "columns": [
         {
           "name": "restaurant_id",
           "type": "INTEGER",
+          "description": "Number that names one restaurant",
           "pk": true
         },
         {
           "name": "name",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "Name of the restaurant"
         },
         {
           "name": "cuisine",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "The kind of food it makes"
         },
         {
           "name": "city",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "The city it is in"
         },
         {
           "name": "area",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "The area of the city"
         },
         {
           "name": "rating",
-          "type": "REAL"
+          "type": "REAL",
+          "description": "Average customer rating out of 5 (NULL until the first rating)"
         },
         {
           "name": "opened_on",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "The day it opened"
         }
       ]
     },
     {
       "name": "menu_items",
+      "description": "One row per dish a restaurant sells.",
       "columns": [
         {
           "name": "item_id",
           "type": "INTEGER",
+          "description": "Number that names one menu item",
           "pk": true
         },
         {
           "name": "restaurant_id",
           "type": "INTEGER",
+          "description": "The restaurant that sells it",
           "fk": "restaurants.restaurant_id"
         },
         {
           "name": "name",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "Name of the dish"
         },
         {
           "name": "category",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "The kind of dish, like Main or Starter"
         },
         {
           "name": "price",
-          "type": "REAL"
+          "type": "INTEGER",
+          "description": "Price of one plate in rupees"
         },
         {
           "name": "is_veg",
-          "type": "INTEGER"
+          "type": "INTEGER",
+          "description": "1 for vegetarian, 0 for non-vegetarian"
         }
       ]
     },
     {
       "name": "riders",
+      "description": "One row per delivery rider.",
       "columns": [
         {
           "name": "rider_id",
           "type": "INTEGER",
+          "description": "Number that names one rider",
           "pk": true
         },
         {
           "name": "name",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "The rider's full name"
         },
         {
           "name": "phone",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "Phone number, as the rider typed it"
         },
         {
           "name": "city",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "The city the rider works in"
         },
         {
           "name": "vehicle",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "Bike, Scooter or Bicycle"
         },
         {
           "name": "joined_on",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "The day the rider joined the app"
         }
       ]
     },
     {
       "name": "deliveries",
+      "description": "One row per order a customer placed on the app.",
       "columns": [
         {
           "name": "delivery_id",
           "type": "INTEGER",
+          "description": "Number that names one delivery",
           "pk": true
         },
         {
           "name": "restaurant_id",
           "type": "INTEGER",
+          "description": "The restaurant that cooked it",
           "fk": "restaurants.restaurant_id"
         },
         {
           "name": "item_id",
           "type": "INTEGER",
+          "description": "The dish ordered",
           "fk": "menu_items.item_id"
         },
         {
           "name": "rider_id",
           "type": "INTEGER",
+          "description": "The rider who took it (NULL when cancelled)",
           "fk": "riders.rider_id"
         },
         {
           "name": "customer_name",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "The customer's name, as the customer typed it"
         },
         {
           "name": "customer_area",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "The area it went to"
         },
         {
           "name": "quantity",
-          "type": "INTEGER"
+          "type": "INTEGER",
+          "description": "How many plates"
         },
         {
           "name": "amount",
-          "type": "REAL"
+          "type": "INTEGER",
+          "description": "What the customer paid, in rupees"
         },
         {
           "name": "status",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "Delivered or Cancelled"
         },
         {
           "name": "placed_at",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "Date and time the order was placed"
         },
         {
           "name": "delivered_at",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "Date and time it reached the customer (NULL when cancelled)"
         }
       ]
     }

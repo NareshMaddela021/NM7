@@ -142,17 +142,13 @@ export default function CodingScreen({ item, items, order, progress, lr, q, phon
   const assignment = useMemo(() => (set?.questions || []).find((x) => x.kind === 'assignment') || null, [set]);
   // the lesson's steps once its course questions are solved here
   const allPractice = practice.length > 0 && practice.every((x) => questionState(local, x.id).solved);
-  const assignmentSolved = !!assignment && !!questionState(local, assignment.id).solved;
   const sent = useRef({});
   useEffect(() => {
     if (!lr?.data?.lesson || lr.state.loading) return;
     if (allPractice && !sent.current.practise && !lr.state.steps.includes('practise')) { sent.current.practise = true; lr.record('practise'); }
-    const checks = lr.data.extras?.assignment?.checks;
-    if (assignmentSolved && Array.isArray(checks) && checks.length && !sent.current.assignment && !lr.state.steps.includes('assignment')) {
-      sent.current.assignment = true;
-      lr.record('assignment', { results: checks.map(() => true) });
-    }
-  }, [allPractice, assignmentSolved, lr?.data, lr?.state?.loading]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Plan SQLP: the lesson's one assignment is the last course question; the server records its Assignment step when
+    // the assignment is solved (app/lessons/sqlcourse.py), and this browser's progress counts it from the question
+  }, [allPractice, lr?.data, lr?.state?.loading]); // eslint-disable-line react-hooks/exhaustive-deps
   // the database the open question (or the assignment) runs on, for the loading line
   const dbName = (x) => DB_NAMES[x?.db] || dbs[0]?.name || null;
   if (set === undefined || lr?.data === undefined) return q ? <WsLoading db={dbs[0]?.name} /> : <Wait />;

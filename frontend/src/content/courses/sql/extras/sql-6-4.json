@@ -80,37 +80,5 @@
       "answer": 2,
       "explain": "Partition by the group, order by the measure. Without ORDER BY DESC the cheapest is first."
     }
-  ],
-  "assignment": {
-    "engine": "sql",
-    "prompt": "Show the 2 cheapest products of each category (columns name, category, price), sorted by category, then price. The starter keeps 2 products in all.",
-    "starter": "SELECT name, category, price\nFROM products\nORDER BY category, price\nLIMIT 2;",
-    "solution": "WITH ranked AS (\n  SELECT name, category, price,\n    ROW_NUMBER() OVER (PARTITION BY category ORDER BY price) AS rn\n  FROM products\n)\nSELECT name, category, price\nFROM ranked\nWHERE rn <= 2\nORDER BY category, price;",
-    "checks": [
-      {
-        "label": "Returns three columns: name, category, price",
-        "type": "columns",
-        "columns": [
-          "name",
-          "category",
-          "price"
-        ]
-      },
-      {
-        "label": "Numbers the rows per category",
-        "type": "uses",
-        "pattern": "partition\\s+by\\s+category"
-      },
-      {
-        "label": "2 per category: 4 rows",
-        "type": "rowCount",
-        "n": 4
-      },
-      {
-        "label": "The 2 cheapest of each category, sorted",
-        "type": "result",
-        "ordered": true
-      }
-    ]
-  }
+  ]
 }

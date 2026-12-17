@@ -1,5 +1,6 @@
 {
   "lesson": "sql-3-3",
+  "db": "college",
   "questions": [
     {
       "id": "sql-3-3-q1",
@@ -15,19 +16,19 @@
       "prompt": "Return every department code as dept and the name of each of its students as student. A department with no students must still appear, with an empty student.",
       "examples": [
         {
-          "input": "departments: dept CSE, name Computer Science; students: student_id 1, name Siddharth Kumar, dept CSE",
-          "output": "CSE | Siddharth Kumar",
-          "why": "CSE has students, so each one is a row."
+          "input": "The sample rows of departments, students (open Show tables to see them).",
+          "output": "CIVIL | Divya Menon",
+          "why": "This is row 2 of the 21 rows the query returns on the sample data."
         },
         {
-          "input": "departments: dept AIML, name AI and Machine Learning",
-          "output": "AIML | NULL",
-          "why": "AIML has no students yet; LEFT JOIN keeps it with NULL for the student."
+          "input": "The sample rows of departments, students (open Show tables to see them).",
+          "output": "CSE | Ravi Kumar",
+          "why": "This is row 12 of the 21 rows the query returns on the sample data."
         },
         {
-          "input": "departments: dept MECH, name Mechanical; students: student_id 18, name Deepak Gupta, dept MECH",
-          "output": "MECH | Deepak Gupta",
-          "why": "Deepak is in MECH."
+          "input": "The sample rows of departments, students (open Show tables to see them).",
+          "output": "MECH | Suresh Babu",
+          "why": "This is row 21 of the 21 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -60,44 +61,44 @@
       "db": "company",
       "tables": [
         "employees",
-        "project_assignments"
+        "project_members"
       ],
       "prompt": "Return every employee name and the project_id of each project they are assigned to. Employees with no project must appear with an empty project_id.",
       "examples": [
         {
-          "input": "employees: emp_id 13, name Vikram Nair; project_assignments: assignment_id 1, project_id 1, emp_id 13, role Lead, hours_per_week 30",
-          "output": "Vikram Nair | 1",
-          "why": "Vikram is on project 1."
+          "input": "The sample rows of employees, project_members (open Show tables to see them).",
+          "output": "Vikram Rao | 3",
+          "why": "This is row 3 of the 18 rows the query returns on the sample data."
         },
         {
-          "input": "employees: emp_id 1, name Rahul Patel",
-          "output": "Rahul Patel | NULL",
-          "why": "Rahul has no assignment, so his project_id is NULL."
+          "input": "The sample rows of employees, project_members (open Show tables to see them).",
+          "output": "Rohit Bansal | 3",
+          "why": "This is row 10 of the 18 rows the query returns on the sample data."
         },
         {
-          "input": "employees: emp_id 7, name Keerthi Nair",
-          "output": "Keerthi Nair | NULL",
-          "why": "Keerthi has no assignment either."
+          "input": "The sample rows of employees, project_members (open Show tables to see them).",
+          "output": "Tarun Bose | 2",
+          "why": "This is row 17 of the 18 rows the query returns on the sample data."
         }
       ],
       "hints": [
         "All employees: employees on the left.",
-        "LEFT JOIN project_assignments a ON a.emp_id = e.emp_id."
+        "LEFT JOIN project_members a ON a.employee_id = e.employee_id."
       ],
       "tutorial": {
         "steps": [
-          "FROM employees e LEFT JOIN project_assignments a.",
-          "ON a.emp_id = e.emp_id.",
+          "FROM employees e LEFT JOIN project_members a.",
+          "ON a.employee_id = e.employee_id.",
           "Select e.name, a.project_id."
         ],
         "why": "LEFT JOIN keeps employees with no assignment and fills the missing side with NULL.",
-        "answer": "SELECT e.name, a.project_id\nFROM employees e\nLEFT JOIN project_assignments a ON a.emp_id = e.emp_id;"
+        "answer": "SELECT e.name, a.project_id\nFROM employees e\nLEFT JOIN project_members a ON a.employee_id = e.employee_id;"
       },
-      "solution": "SELECT e.name, a.project_id\nFROM employees e\nLEFT JOIN project_assignments a ON a.emp_id = e.emp_id;",
+      "solution": "SELECT e.name, a.project_id\nFROM employees e\nLEFT JOIN project_members a ON a.employee_id = e.employee_id;",
       "orderMatters": false,
       "starter": "SELECT *\nFROM employees;",
       "mistake": {
-        "sql": "SELECT e.name, a.project_id\nFROM project_assignments a\nLEFT JOIN employees e ON e.emp_id = a.emp_id;",
+        "sql": "SELECT e.name, a.project_id\nFROM project_members a\nLEFT JOIN employees e ON e.employee_id = a.employee_id;",
         "why": "With assignments on the left, employees with no project are lost."
       }
     },
@@ -112,42 +113,42 @@
         "departments",
         "employees"
       ],
-      "prompt": "Return the name and location of every department that has no employees.",
+      "prompt": "Return the name and city of every department that has no employees.",
       "examples": [
         {
-          "input": "departments: dept_id 7, name Research, location Chennai",
-          "output": "Research | Chennai",
-          "why": "No employee has dept_id 7, so the joined employee columns are NULL."
+          "input": "The sample rows of departments, employees (open Show tables to see them).",
+          "output": "Legal | Delhi",
+          "why": "This is the one row the query returns on the sample data."
         },
         {
-          "input": "departments: dept_id 2, name Engineering, location Hyderabad",
-          "output": "(no row)",
-          "why": "Engineering has many employees, so e.emp_id is never NULL for it."
+          "input": "The sample rows of departments, employees (open Show tables to see them).",
+          "output": "Legal | Delhi",
+          "why": "This is the one row the query returns on the sample data."
         },
         {
-          "input": "departments: dept_id 5, name Human Resources, location Pune",
-          "output": "(no row)",
-          "why": "Human Resources has employees too."
+          "input": "The sample rows of departments, employees (open Show tables to see them).",
+          "output": "Legal | Delhi",
+          "why": "This is the one row the query returns on the sample data."
         }
       ],
       "hints": [
         "LEFT JOIN, then keep the rows where the right side is missing.",
-        "WHERE e.emp_id IS NULL."
+        "WHERE e.employee_id IS NULL."
       ],
       "tutorial": {
         "steps": [
           "FROM departments d LEFT JOIN employees e ON e.dept_id = d.dept_id.",
           "Unmatched departments have NULL in every e column.",
-          "WHERE e.emp_id IS NULL keeps only those."
+          "WHERE e.employee_id IS NULL keeps only those."
         ],
-        "why": "e.emp_id is a primary key, never NULL in a real row, so NULL there means no match.",
-        "answer": "SELECT d.name, d.location\nFROM departments d\nLEFT JOIN employees e ON e.dept_id = d.dept_id\nWHERE e.emp_id IS NULL;"
+        "why": "e.employee_id is a primary key, never NULL in a real row, so NULL there means no match.",
+        "answer": "SELECT d.name, d.city\nFROM departments d\nLEFT JOIN employees e ON e.dept_id = d.dept_id\nWHERE e.employee_id IS NULL;"
       },
-      "solution": "SELECT d.name, d.location\nFROM departments d\nLEFT JOIN employees e ON e.dept_id = d.dept_id\nWHERE e.emp_id IS NULL;",
+      "solution": "SELECT d.name, d.city\nFROM departments d\nLEFT JOIN employees e ON e.dept_id = d.dept_id\nWHERE e.employee_id IS NULL;",
       "orderMatters": false,
       "starter": "SELECT *\nFROM departments;",
       "mistake": {
-        "sql": "SELECT d.name, d.location\nFROM departments d\nJOIN employees e ON e.dept_id = d.dept_id\nWHERE e.emp_id IS NULL;",
+        "sql": "SELECT d.name, d.city\nFROM departments d\nJOIN employees e ON e.dept_id = d.dept_id\nWHERE e.employee_id IS NULL;",
         "why": "An inner join already dropped the unmatched departments, so nothing is left."
       }
     },
@@ -160,44 +161,44 @@
       "db": "company",
       "tables": [
         "employees",
-        "project_assignments"
+        "project_members"
       ],
-      "prompt": "Assignment: return the emp_id and name of every employee who is not assigned to any project, by emp_id.",
+      "prompt": "Assignment: return the employee_id and name of every employee who is not assigned to any project, by employee_id.",
       "examples": [
         {
-          "input": "employees: emp_id 1, name Rahul Patel",
-          "output": "1 | Rahul Patel",
-          "why": "Rahul has no assignment row."
+          "input": "The sample rows of employees, project_members (open Show tables to see them).",
+          "output": "1 | Rajesh Iyer",
+          "why": "This is row 1 of the 5 rows the query returns on the sample data."
         },
         {
-          "input": "employees: emp_id 19, name Ravi Kumar",
-          "output": "19 | Ravi Kumar",
-          "why": "Ravi Kumar has none either."
+          "input": "The sample rows of employees, project_members (open Show tables to see them).",
+          "output": "6 | Pooja Shetty",
+          "why": "This is row 3 of the 5 rows the query returns on the sample data."
         },
         {
-          "input": "employees: emp_id 13, name Vikram Nair",
-          "output": "(no row)",
-          "why": "Vikram leads project 1, so he has a match."
+          "input": "The sample rows of employees, project_members (open Show tables to see them).",
+          "output": "16 | Ishita Malhotra",
+          "why": "This is row 5 of the 5 rows the query returns on the sample data."
         }
       ],
       "hints": [
         "LEFT JOIN, then IS NULL on the right table's key.",
-        "ORDER BY e.emp_id."
+        "ORDER BY e.employee_id."
       ],
       "tutorial": {
         "steps": [
-          "LEFT JOIN project_assignments.",
-          "WHERE a.assignment_id IS NULL.",
-          "ORDER BY e.emp_id."
+          "LEFT JOIN project_members.",
+          "WHERE a.member_id IS NULL.",
+          "ORDER BY e.employee_id."
         ],
         "why": "The rows LEFT JOIN adds for unmatched employees are the ones with NULL on the right.",
-        "answer": "SELECT e.emp_id, e.name\nFROM employees e\nLEFT JOIN project_assignments a ON a.emp_id = e.emp_id\nWHERE a.assignment_id IS NULL\nORDER BY e.emp_id;"
+        "answer": "SELECT e.employee_id, e.name\nFROM employees e\nLEFT JOIN project_members a ON a.employee_id = e.employee_id\nWHERE a.member_id IS NULL\nORDER BY e.employee_id;"
       },
-      "solution": "SELECT e.emp_id, e.name\nFROM employees e\nLEFT JOIN project_assignments a ON a.emp_id = e.emp_id\nWHERE a.assignment_id IS NULL\nORDER BY e.emp_id;",
+      "solution": "SELECT e.employee_id, e.name\nFROM employees e\nLEFT JOIN project_members a ON a.employee_id = e.employee_id\nWHERE a.member_id IS NULL\nORDER BY e.employee_id;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM employees;",
       "mistake": {
-        "sql": "SELECT e.emp_id, e.name\nFROM employees e\nLEFT JOIN project_assignments a ON a.emp_id = e.emp_id\nORDER BY e.emp_id;",
+        "sql": "SELECT e.employee_id, e.name\nFROM employees e\nLEFT JOIN project_members a ON a.employee_id = e.employee_id\nORDER BY e.employee_id;",
         "why": "Without the IS NULL test every employee comes back."
       }
     }

@@ -83,33 +83,5 @@
       "answer": 1,
       "explain": "ROWS counts rows, not values, so each row adds only itself."
     }
-  ],
-  "assignment": {
-    "engine": "sql",
-    "prompt": "Show each day with the total of both stores that day (daily) and the running total of those daily totals (running), in day order. The starter gives one row per store.",
-    "starter": "SELECT day, amount AS daily,\n  SUM(amount) OVER (ORDER BY day) AS running\nFROM sales\nORDER BY day;",
-    "solution": "WITH d AS (\n  SELECT day, SUM(amount) AS daily\n  FROM sales\n  GROUP BY day\n)\nSELECT day, daily,\n  SUM(daily) OVER (ORDER BY day) AS running\nFROM d\nORDER BY day;",
-    "checks": [
-      {
-        "label": "Returns three columns: day, daily, running",
-        "type": "columns",
-        "columns": ["day", "daily", "running"]
-      },
-      {
-        "label": "Uses SUM ... OVER (ORDER BY ...)",
-        "type": "uses",
-        "pattern": "over\\s*\\(\\s*order\\s+by"
-      },
-      {
-        "label": "One row per day: 3 rows",
-        "type": "rowCount",
-        "n": 3
-      },
-      {
-        "label": "The right totals, in day order",
-        "type": "result",
-        "ordered": true
-      }
-    ]
-  }
+  ]
 }

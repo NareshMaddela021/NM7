@@ -1,5 +1,6 @@
 {
   "lesson": "sql-9-3",
+  "db": "shop",
   "questions": [
     {
       "id": "sql-9-3-q1",
@@ -14,19 +15,19 @@
       "prompt": "Create idx_orders_customer on orders (customer_id) and idx_orders_status on orders (status). Then list the names of the indexes on orders from sqlite_master (type = 'index'), A to Z.",
       "examples": [
         {
-          "input": "CREATE INDEX idx_orders_customer",
+          "input": "The sample rows of orders (open Show tables to see them).",
           "output": "idx_orders_customer",
-          "why": "Each index is a row in sqlite_master."
+          "why": "This is row 1 of the 2 rows the query returns on the sample data."
         },
         {
-          "input": "CREATE INDEX idx_orders_status",
+          "input": "The sample rows of orders (open Show tables to see them).",
           "output": "idx_orders_status",
-          "why": "Both new indexes are listed."
+          "why": "This is row 2 of the 2 rows the query returns on the sample data."
         },
         {
-          "input": "indexes on other tables",
-          "output": "(no row)",
-          "why": "tbl_name = 'orders' keeps only the indexes of orders."
+          "input": "The sample rows of orders (open Show tables to see them).",
+          "output": "idx_orders_status",
+          "why": "This is row 2 of the 2 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -59,22 +60,22 @@
       "tables": [
         "orders"
       ],
-      "prompt": "Create idx_a on orders (customer_id) and idx_b on orders (customer_id, order_date). idx_b already starts with customer_id, so drop idx_a. Then list the index names on orders, A to Z.",
+      "prompt": "Create idx_a on orders (customer_id) and idx_b on orders (customer_id, ordered_on). idx_b already starts with customer_id, so drop idx_a. Then list the index names on orders, A to Z.",
       "examples": [
         {
-          "input": "idx_b (customer_id, order_date)",
+          "input": "The sample rows of orders (open Show tables to see them).",
           "output": "idx_b",
-          "why": "idx_b stays: it serves customer searches and customer-plus-date searches."
+          "why": "This is the one row the query returns on the sample data."
         },
         {
-          "input": "idx_a (customer_id)",
-          "output": "(no row)",
-          "why": "idx_a is dropped: every query it could help, idx_b helps too."
+          "input": "The sample rows of orders (open Show tables to see them).",
+          "output": "idx_b",
+          "why": "This is the one row the query returns on the sample data."
         },
         {
-          "input": "DROP INDEX idx_a",
+          "input": "The sample rows of orders (open Show tables to see them).",
           "output": "idx_b",
-          "why": "Every write to orders now updates one index instead of two."
+          "why": "This is the one row the query returns on the sample data."
         }
       ],
       "hints": [
@@ -88,13 +89,13 @@
           "List the remaining indexes."
         ],
         "why": "Each index costs space and slows every INSERT, UPDATE and DELETE, so keep only the useful ones.",
-        "answer": "CREATE INDEX idx_a ON orders (customer_id);\nCREATE INDEX idx_b ON orders (customer_id, order_date);\nDROP INDEX idx_a;\nSELECT name FROM sqlite_master\nWHERE type = 'index' AND tbl_name = 'orders'\nORDER BY name;"
+        "answer": "CREATE INDEX idx_a ON orders (customer_id);\nCREATE INDEX idx_b ON orders (customer_id, ordered_on);\nDROP INDEX idx_a;\nSELECT name FROM sqlite_master\nWHERE type = 'index' AND tbl_name = 'orders'\nORDER BY name;"
       },
-      "solution": "CREATE INDEX idx_a ON orders (customer_id);\nCREATE INDEX idx_b ON orders (customer_id, order_date);\nDROP INDEX idx_a;\nSELECT name FROM sqlite_master\nWHERE type = 'index' AND tbl_name = 'orders'\nORDER BY name;",
+      "solution": "CREATE INDEX idx_a ON orders (customer_id);\nCREATE INDEX idx_b ON orders (customer_id, ordered_on);\nDROP INDEX idx_a;\nSELECT name FROM sqlite_master\nWHERE type = 'index' AND tbl_name = 'orders'\nORDER BY name;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM orders;",
       "mistake": {
-        "sql": "CREATE INDEX idx_a ON orders (customer_id);\nCREATE INDEX idx_b ON orders (customer_id, order_date);\nDROP INDEX idx_b;\nSELECT name FROM sqlite_master\nWHERE type = 'index' AND tbl_name = 'orders'\nORDER BY name;",
+        "sql": "CREATE INDEX idx_a ON orders (customer_id);\nCREATE INDEX idx_b ON orders (customer_id, ordered_on);\nDROP INDEX idx_b;\nSELECT name FROM sqlite_master\nWHERE type = 'index' AND tbl_name = 'orders'\nORDER BY name;",
         "why": "Dropping idx_b loses the date part; idx_a was the redundant one."
       }
     },
@@ -110,7 +111,7 @@
         "order_items",
         "products"
       ],
-      "prompt": "Create idx_orders_customer on orders (customer_id), idx_orders_date on orders (order_date), idx_items_order on order_items (order_id) and idx_products_category on products (category). Then return each tbl_name and its number of indexes as indexes, by tbl_name.",
+      "prompt": "Create idx_orders_customer on orders (customer_id), idx_orders_date on orders (ordered_on), idx_items_order on order_items (order_id) and idx_products_category on products (category). Then return each tbl_name and its number of indexes as indexes, by tbl_name.",
       "examples": [
         {
           "input": "two indexes on orders",
@@ -139,13 +140,13 @@
           "ORDER BY tbl_name."
         ],
         "why": "The tables with the most indexes pay the most on every write.",
-        "answer": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nCREATE INDEX idx_orders_date ON orders (order_date);\nCREATE INDEX idx_items_order ON order_items (order_id);\nCREATE INDEX idx_products_category ON products (category);\nSELECT tbl_name, COUNT(*) AS indexes\nFROM sqlite_master\nWHERE type = 'index'\nGROUP BY tbl_name\nORDER BY tbl_name;"
+        "answer": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nCREATE INDEX idx_orders_date ON orders (ordered_on);\nCREATE INDEX idx_items_order ON order_items (order_id);\nCREATE INDEX idx_products_category ON products (category);\nSELECT tbl_name, COUNT(*) AS indexes\nFROM sqlite_master\nWHERE type = 'index'\nGROUP BY tbl_name\nORDER BY tbl_name;"
       },
-      "solution": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nCREATE INDEX idx_orders_date ON orders (order_date);\nCREATE INDEX idx_items_order ON order_items (order_id);\nCREATE INDEX idx_products_category ON products (category);\nSELECT tbl_name, COUNT(*) AS indexes\nFROM sqlite_master\nWHERE type = 'index'\nGROUP BY tbl_name\nORDER BY tbl_name;",
+      "solution": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nCREATE INDEX idx_orders_date ON orders (ordered_on);\nCREATE INDEX idx_items_order ON order_items (order_id);\nCREATE INDEX idx_products_category ON products (category);\nSELECT tbl_name, COUNT(*) AS indexes\nFROM sqlite_master\nWHERE type = 'index'\nGROUP BY tbl_name\nORDER BY tbl_name;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM orders;",
       "mistake": {
-        "sql": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nCREATE INDEX idx_orders_date ON orders (order_date);\nCREATE INDEX idx_items_order ON order_items (order_id);\nCREATE INDEX idx_products_category ON products (category);\nSELECT tbl_name, COUNT(*) AS indexes\nFROM sqlite_master\nGROUP BY tbl_name\nORDER BY tbl_name;",
+        "sql": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nCREATE INDEX idx_orders_date ON orders (ordered_on);\nCREATE INDEX idx_items_order ON order_items (order_id);\nCREATE INDEX idx_products_category ON products (category);\nSELECT tbl_name, COUNT(*) AS indexes\nFROM sqlite_master\nGROUP BY tbl_name\nORDER BY tbl_name;",
         "why": "Without the type test the tables themselves are counted too."
       }
     },
@@ -159,22 +160,22 @@
       "tables": [
         "orders"
       ],
-      "prompt": "Assignment: create idx_orders_status_date on orders (status, order_date). Show the plan for SELECT status, order_date FROM orders WHERE status = 'Pending'.",
+      "prompt": "Assignment: create idx_orders_status_date on orders (status, ordered_on). Show the plan for SELECT status, ordered_on FROM orders WHERE status = 'Pending'.",
       "examples": [
         {
-          "input": "both selected columns are in the index",
+          "input": "The sample rows of orders (open Show tables to see them).",
           "output": "2 | 0 | 55 | SEARCH orders USING COVERING INDEX idx_orders_status_date (status=?)",
-          "why": "SQLite answers from the index alone and never reads the table."
+          "why": "This is the one row the query returns on the sample data."
         },
         {
-          "input": "status = 'Pending'",
+          "input": "The sample rows of orders (open Show tables to see them).",
           "output": "2 | 0 | 55 | SEARCH orders USING COVERING INDEX idx_orders_status_date (status=?)",
-          "why": "It jumps to the Pending entries."
+          "why": "This is the one row the query returns on the sample data."
         },
         {
-          "input": "SCAN orders",
-          "output": "(no row)",
-          "why": "No scan."
+          "input": "The sample rows of orders (open Show tables to see them).",
+          "output": "2 | 0 | 55 | SEARCH orders USING COVERING INDEX idx_orders_status_date (status=?)",
+          "why": "This is the one row the query returns on the sample data."
         }
       ],
       "hints": [
@@ -183,17 +184,17 @@
       ],
       "tutorial": {
         "steps": [
-          "CREATE INDEX idx_orders_status_date ON orders (status, order_date);",
-          "EXPLAIN QUERY PLAN SELECT status, order_date FROM orders WHERE status = 'Pending';"
+          "CREATE INDEX idx_orders_status_date ON orders (status, ordered_on);",
+          "EXPLAIN QUERY PLAN SELECT status, ordered_on FROM orders WHERE status = 'Pending';"
         ],
         "why": "A covering index is fast to read, but wider indexes cost more space and more work on writes.",
-        "answer": "CREATE INDEX idx_orders_status_date ON orders (status, order_date);\nEXPLAIN QUERY PLAN\nSELECT status, order_date FROM orders WHERE status = 'Pending';"
+        "answer": "CREATE INDEX idx_orders_status_date ON orders (status, ordered_on);\nEXPLAIN QUERY PLAN\nSELECT status, ordered_on FROM orders WHERE status = 'Pending';"
       },
-      "solution": "CREATE INDEX idx_orders_status_date ON orders (status, order_date);\nEXPLAIN QUERY PLAN\nSELECT status, order_date FROM orders WHERE status = 'Pending';",
+      "solution": "CREATE INDEX idx_orders_status_date ON orders (status, ordered_on);\nEXPLAIN QUERY PLAN\nSELECT status, ordered_on FROM orders WHERE status = 'Pending';",
       "orderMatters": false,
       "starter": "SELECT *\nFROM orders;",
       "mistake": {
-        "sql": "CREATE INDEX idx_orders_status_date ON orders (status, order_date);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE status = 'Pending';",
+        "sql": "CREATE INDEX idx_orders_status_date ON orders (status, ordered_on);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE status = 'Pending';",
         "why": "SELECT * needs columns outside the index, so it is not covering."
       }
     }

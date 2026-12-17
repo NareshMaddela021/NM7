@@ -1,5 +1,6 @@
 {
   "lesson": "sql-4-7",
+  "db": "shop",
   "questions": [
     {
       "id": "sql-4-7-q1",
@@ -14,19 +15,19 @@
       "prompt": "Return one row with three columns: delivered, cancelled and returned, the number of orders with each of those statuses.",
       "examples": [
         {
-          "input": "orders: order_id 1, customer_id 6, order_date 2025-08-23, status Delivered, payment_method Net Banking, shipping_fee 60",
-          "output": "63 | 7 | 8",
-          "why": "Order 1 is Delivered: it adds 1 to delivered and 0 to the others."
+          "input": "The sample rows of orders (open Show tables to see them).",
+          "output": "13 | 2 | 0",
+          "why": "This is the one row the query returns on the sample data."
         },
         {
-          "input": "orders: order_id 4, customer_id 29, order_date 2025-08-21, status Returned, payment_method UPI, shipping_fee 40",
-          "output": "63 | 7 | 8",
-          "why": "Order 4 adds 1 to returned."
+          "input": "The sample rows of orders (open Show tables to see them).",
+          "output": "13 | 2 | 0",
+          "why": "This is the one row the query returns on the sample data."
         },
         {
-          "input": "orders: order_id 3, customer_id 5, order_date 2025-11-20, status Pending, payment_method Net Banking, shipping_fee 60",
-          "output": "63 | 7 | 8",
-          "why": "Order 3 is Pending: it adds 0 to all three columns."
+          "input": "The sample rows of orders (open Show tables to see them).",
+          "output": "13 | 2 | 0",
+          "why": "This is the one row the query returns on the sample data."
         }
       ],
       "hints": [
@@ -62,19 +63,19 @@
       "prompt": "For each payment_method, return delivered (orders with status 'Delivered') and other (all other orders).",
       "examples": [
         {
-          "input": "orders: order_id 2, customer_id 17, order_date 2025-03-31, status Delivered, payment_method UPI, shipping_fee 0",
-          "output": "UPI | 20 | 14",
-          "why": "UPI orders split into delivered and the rest."
+          "input": "The sample rows of orders (open Show tables to see them).",
+          "output": "Card | 3 | 1",
+          "why": "This is row 1 of the 4 rows the query returns on the sample data."
         },
         {
-          "input": "orders: order_id 5, customer_id 3, order_date 2025-08-01, status Delivered, payment_method Cash on Delivery, shipping_fee 40",
-          "output": "Cash on Delivery | 17 | 5",
-          "why": "Order 5 was delivered, so it adds to delivered here."
+          "input": "The sample rows of orders (open Show tables to see them).",
+          "output": "Net Banking | 2 | 0",
+          "why": "This is row 3 of the 4 rows the query returns on the sample data."
         },
         {
-          "input": "orders: order_id 1, customer_id 6, order_date 2025-08-23, status Delivered, payment_method Net Banking, shipping_fee 60",
-          "output": "Net Banking | 17 | 8",
-          "why": "The two columns add up to the number of Net Banking orders."
+          "input": "The sample rows of orders (open Show tables to see them).",
+          "output": "UPI | 6 | 2",
+          "why": "This is row 4 of the 4 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -113,19 +114,19 @@
       "prompt": "For each product category, return units_2024 (units sold in orders dated before 2025-01-01) and units_2025 (units in orders on or after 2025-01-01), by category.",
       "examples": [
         {
-          "input": "products: product_id 16, name Notebook Pack, category Books, brand Paperwise, price 249",
-          "output": "Books | 12 | 24",
-          "why": "Books is first from A to Z; each item adds its quantity to the year of its order."
+          "input": "The sample rows of order_items, orders, products (open Show tables to see them).",
+          "output": "Clothing | 0 | 6",
+          "why": "This is row 1 of the 5 rows the query returns on the sample data."
         },
         {
-          "input": "products: product_id 1, name Wireless Earbuds, category Electronics, brand Sonix, price 1999",
-          "output": "Electronics | 23 | 72",
-          "why": "An Electronics item in a 2025 order adds its quantity to units_2025 only."
+          "input": "The sample rows of order_items, orders, products (open Show tables to see them).",
+          "output": "Footwear | 0 | 2",
+          "why": "This is row 3 of the 5 rows the query returns on the sample data."
         },
         {
-          "input": "products: product_id 19, name Yoga Mat, category Sports, brand Fitzone, price 999",
-          "output": "Sports | 12 | 15",
-          "why": "Sports is last from A to Z."
+          "input": "The sample rows of order_items, orders, products (open Show tables to see them).",
+          "output": "Stationery | 0 | 15",
+          "why": "This is row 5 of the 5 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -139,13 +140,13 @@
           "Two SUM(CASE WHEN date test THEN oi.quantity ELSE 0 END) columns, ORDER BY p.category."
         ],
         "why": "The CASE can return any value, not just 1; here it returns the quantity so SUM adds units.",
-        "answer": "SELECT p.category,\n  SUM(CASE WHEN o.order_date < '2025-01-01' THEN oi.quantity ELSE 0 END) AS units_2024,\n  SUM(CASE WHEN o.order_date >= '2025-01-01' THEN oi.quantity ELSE 0 END) AS units_2025\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY p.category\nORDER BY p.category;"
+        "answer": "SELECT p.category,\n  SUM(CASE WHEN o.ordered_on < '2025-01-01' THEN oi.quantity ELSE 0 END) AS units_2024,\n  SUM(CASE WHEN o.ordered_on >= '2025-01-01' THEN oi.quantity ELSE 0 END) AS units_2025\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY p.category\nORDER BY p.category;"
       },
-      "solution": "SELECT p.category,\n  SUM(CASE WHEN o.order_date < '2025-01-01' THEN oi.quantity ELSE 0 END) AS units_2024,\n  SUM(CASE WHEN o.order_date >= '2025-01-01' THEN oi.quantity ELSE 0 END) AS units_2025\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY p.category\nORDER BY p.category;",
+      "solution": "SELECT p.category,\n  SUM(CASE WHEN o.ordered_on < '2025-01-01' THEN oi.quantity ELSE 0 END) AS units_2024,\n  SUM(CASE WHEN o.ordered_on >= '2025-01-01' THEN oi.quantity ELSE 0 END) AS units_2025\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY p.category\nORDER BY p.category;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM order_items;",
       "mistake": {
-        "sql": "SELECT p.category,\n  SUM(CASE WHEN o.order_date < '2025-01-01' THEN 1 ELSE 0 END) AS units_2024,\n  SUM(CASE WHEN o.order_date >= '2025-01-01' THEN 1 ELSE 0 END) AS units_2025\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY p.category\nORDER BY p.category;",
+        "sql": "SELECT p.category,\n  SUM(CASE WHEN o.ordered_on < '2025-01-01' THEN 1 ELSE 0 END) AS units_2024,\n  SUM(CASE WHEN o.ordered_on >= '2025-01-01' THEN 1 ELSE 0 END) AS units_2025\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY p.category\nORDER BY p.category;",
         "why": "THEN 1 counts order lines, not units."
       }
     },
@@ -162,19 +163,19 @@
       "prompt": "Assignment: for each state, return with_phone and without_phone: how many customers have a phone and how many do not. Sort by state.",
       "examples": [
         {
-          "input": "customers: customer_id 3, name Divya Mehta, city Guntur, state Andhra Pradesh, phone 9618231650",
-          "output": "Andhra Pradesh | 13 | 3",
-          "why": "Andhra Pradesh: 13 with a phone, 3 without."
+          "input": "The sample rows of customers (open Show tables to see them).",
+          "output": "Delhi | 2 | 0",
+          "why": "This is row 1 of the 7 rows the query returns on the sample data."
         },
         {
-          "input": "customers: customer_id 7, name Gayatri Nair, city Bengaluru, state Karnataka, phone 9863731466",
-          "output": "Karnataka | 3 | 0",
-          "why": "Karnataka: 3 with, 0 without."
+          "input": "The sample rows of customers (open Show tables to see them).",
+          "output": "Kerala | 1 | 0",
+          "why": "This is row 4 of the 7 rows the query returns on the sample data."
         },
         {
-          "input": "customers: customer_id 2, name Aarav Singh, city Hyderabad, state Telangana, phone NULL",
-          "output": "Telangana | 7 | 2",
-          "why": "Telangana: 7 with, 2 without."
+          "input": "The sample rows of customers (open Show tables to see them).",
+          "output": "Uttar Pradesh | 1 | 0",
+          "why": "This is row 7 of the 7 rows the query returns on the sample data."
         }
       ],
       "hints": [

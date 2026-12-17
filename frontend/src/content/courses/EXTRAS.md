@@ -52,6 +52,11 @@ src/lib/lessons/extras`.
 
 Each of `cheatSheet`, `quiz` and `assignment` may be left out until it is written.
 
+**SQL course (Plan SQLP): no `assignment` here.** A SQL lesson has exactly one assignment: the last question of
+`content/sqlcourse/questions/<lesson>.json`, marked on the server. Its extras file holds only `cheatSheet` and `quiz`
+(the tests and `backend/scripts/lesson_extras.py` refuse an extras assignment for a lesson with course questions). See
+`content/sqlcourse/WRITING.md`.
+
 ### Rules (checked by the tests)
 
 - `lesson` is the file's own lesson id, and the lesson file exists.

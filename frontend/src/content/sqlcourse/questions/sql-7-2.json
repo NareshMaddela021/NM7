@@ -1,5 +1,6 @@
 {
   "lesson": "sql-7-2",
+  "db": "food",
   "questions": [
     {
       "id": "sql-7-2-q1",
@@ -14,19 +15,19 @@
       "prompt": "For rider 4, return each delivery_id, the day it was placed as day, and the day of their previous delivery as prev_day, in time order.",
       "examples": [
         {
-          "input": "deliveries: delivery_id 22, rider_id 4, placed_at 2025-03-08 19:49:04",
-          "output": "22 | 2025-03-08 | NULL",
-          "why": "The first delivery has no previous one: prev_day is NULL."
+          "input": "The sample rows of deliveries (open Show tables to see them).",
+          "output": "15 | 2025-11-12 | 2025-11-08",
+          "why": "This is row 2 of the 4 rows the query returns on the sample data."
         },
         {
-          "input": "deliveries: delivery_id 41, rider_id 4, placed_at 2025-03-17 21:52:45",
-          "output": "41 | 2025-03-17 | 2025-03-08",
-          "why": "prev_day is 2025-03-08."
+          "input": "The sample rows of deliveries (open Show tables to see them).",
+          "output": "19 | 2025-11-17 | 2025-11-12",
+          "why": "This is row 3 of the 4 rows the query returns on the sample data."
         },
         {
-          "input": "deliveries: delivery_id 111, rider_id 4, placed_at 2025-04-16 19:11:32",
-          "output": "111 | 2025-04-16 | 2025-03-31",
-          "why": "prev_day is 2025-03-31: a long break."
+          "input": "The sample rows of deliveries (open Show tables to see them).",
+          "output": "23 | 2025-11-19 | 2025-11-17",
+          "why": "This is row 4 of the 4 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -63,19 +64,19 @@
       "prompt": "For restaurant 7, return each delivery_id, its day and the number of days since the previous order as gap_days, in time order.",
       "examples": [
         {
-          "input": "deliveries: delivery_id 10, restaurant_id 7, placed_at 2025-03-04 12:39:32",
-          "output": "10 | 2025-03-04 | NULL",
-          "why": "The first order has no gap: NULL."
+          "input": "The sample rows of deliveries (open Show tables to see them).",
+          "output": "16 | 2025-11-13 | 7.0",
+          "why": "This is row 2 of the 3 rows the query returns on the sample data."
         },
         {
-          "input": "deliveries: delivery_id 35, restaurant_id 7, placed_at 2025-03-13 21:08:32",
-          "output": "35 | 2025-03-13 | 8",
-          "why": "2025-03-05 to 2025-03-13 is 8 days."
+          "input": "The sample rows of deliveries (open Show tables to see them).",
+          "output": "24 | 2025-11-20 | 7.0",
+          "why": "This is row 3 of the 3 rows the query returns on the sample data."
         },
         {
-          "input": "deliveries: delivery_id 139, restaurant_id 7, placed_at 2025-04-26 19:32:49",
-          "output": "139 | 2025-04-26 | 20",
-          "why": "2025-04-06 to 2025-04-26 is 20 days, the longest break."
+          "input": "The sample rows of deliveries (open Show tables to see them).",
+          "output": "24 | 2025-11-20 | 7.0",
+          "why": "This is row 3 of the 3 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -109,22 +110,22 @@
       "tables": [
         "deliveries"
       ],
-      "prompt": "For restaurant 8, return the day of each order that came more than 5 days after the previous order, with prev_day and gap_days, in time order.",
+      "prompt": "For restaurant 5, return the day of each order that came more than 5 days after the previous order, with prev_day and gap_days, in time order.",
       "examples": [
         {
-          "input": "deliveries: delivery_id 20, restaurant_id 8, placed_at 2025-03-08 12:53:56",
-          "output": "2025-03-08 | 2025-03-01 | 7",
-          "why": "2025-03-01 to 2025-03-08 is 7 days."
+          "input": "The sample rows of deliveries (open Show tables to see them).",
+          "output": "2025-11-18 | 2025-11-12 | 6.0",
+          "why": "This is the one row the query returns on the sample data."
         },
         {
-          "input": "deliveries: delivery_id 138, restaurant_id 8, placed_at 2025-04-25 12:13:43",
-          "output": "2025-04-25 | 2025-04-12 | 13",
-          "why": "2025-04-12 to 2025-04-25 is 13 days."
+          "input": "The sample rows of deliveries (open Show tables to see them).",
+          "output": "2025-11-18 | 2025-11-12 | 6.0",
+          "why": "This is the one row the query returns on the sample data."
         },
         {
-          "input": "deliveries: delivery_id 31, restaurant_id 8, placed_at 2025-03-12 13:33:25",
-          "output": "(no row)",
-          "why": "2025-03-08 to 2025-03-12 is only 4 days."
+          "input": "The sample rows of deliveries (open Show tables to see them).",
+          "output": "2025-11-18 | 2025-11-12 | 6.0",
+          "why": "This is the one row the query returns on the sample data."
         }
       ],
       "hints": [
@@ -133,18 +134,18 @@
       ],
       "tutorial": {
         "steps": [
-          "g: date and LAG(date) for restaurant 8.",
+          "g: date and LAG(date) for restaurant 5.",
           "Outside: gap_days = julianday(day) - julianday(prev_day).",
           "WHERE gap > 5, ORDER BY day."
         ],
         "why": "A window value cannot be tested in its own WHERE, so the gap test goes in the outer query.",
-        "answer": "WITH g AS (\n  SELECT date(placed_at) AS day,\n    LAG(date(placed_at)) OVER (ORDER BY placed_at) AS prev_day\n  FROM deliveries\n  WHERE restaurant_id = 8\n)\nSELECT day, prev_day, julianday(day) - julianday(prev_day) AS gap_days\nFROM g\nWHERE julianday(day) - julianday(prev_day) > 5\nORDER BY day;"
+        "answer": "WITH g AS (\n  SELECT date(placed_at) AS day,\n    LAG(date(placed_at)) OVER (ORDER BY placed_at) AS prev_day\n  FROM deliveries\n  WHERE restaurant_id = 5\n)\nSELECT day, prev_day, julianday(day) - julianday(prev_day) AS gap_days\nFROM g\nWHERE julianday(day) - julianday(prev_day) > 5\nORDER BY day;"
       },
-      "solution": "WITH g AS (\n  SELECT date(placed_at) AS day,\n    LAG(date(placed_at)) OVER (ORDER BY placed_at) AS prev_day\n  FROM deliveries\n  WHERE restaurant_id = 8\n)\nSELECT day, prev_day, julianday(day) - julianday(prev_day) AS gap_days\nFROM g\nWHERE julianday(day) - julianday(prev_day) > 5\nORDER BY day;",
+      "solution": "WITH g AS (\n  SELECT date(placed_at) AS day,\n    LAG(date(placed_at)) OVER (ORDER BY placed_at) AS prev_day\n  FROM deliveries\n  WHERE restaurant_id = 5\n)\nSELECT day, prev_day, julianday(day) - julianday(prev_day) AS gap_days\nFROM g\nWHERE julianday(day) - julianday(prev_day) > 5\nORDER BY day;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM deliveries;",
       "mistake": {
-        "sql": "WITH g AS (\n  SELECT date(placed_at) AS day,\n    LAG(date(placed_at)) OVER (ORDER BY placed_at) AS prev_day\n  FROM deliveries\n  WHERE restaurant_id = 8\n)\nSELECT day, prev_day, julianday(day) - julianday(prev_day) AS gap_days\nFROM g\nWHERE julianday(day) - julianday(prev_day) >= 5\nORDER BY day;",
+        "sql": "WITH g AS (\n  SELECT date(placed_at) AS day,\n    LAG(date(placed_at)) OVER (ORDER BY placed_at) AS prev_day\n  FROM deliveries\n  WHERE restaurant_id = 5\n)\nSELECT day, prev_day, julianday(day) - julianday(prev_day) AS gap_days\nFROM g\nWHERE julianday(day) - julianday(prev_day) >= 5\nORDER BY day;",
         "why": ">= 5 also keeps gaps of exactly 5 days."
       }
     },
@@ -162,19 +163,19 @@
       "prompt": "Assignment: for each rider, return the rider name and the longest number of days between two of their deliveries in a row as longest_gap, longest first; on a tie, by name.",
       "examples": [
         {
-          "input": "riders: rider_id 4, name Vikram Das, phone 9561366482",
-          "output": "Vikram Das | 16",
-          "why": "Vikram went from 2025-03-31 to 2025-04-16 with no delivery: 16 days."
+          "input": "The sample rows of deliveries, riders (open Show tables to see them).",
+          "output": "Mohammed Irfan | 9.0",
+          "why": "This is row 1 of the 5 rows the query returns on the sample data."
         },
         {
-          "input": "riders: rider_id 12, name Mounika Rao, deliveries 10",
-          "output": "Mounika Rao | 11",
-          "why": "Each rider gets one row with their own longest break."
+          "input": "The sample rows of deliveries, riders (open Show tables to see them).",
+          "output": "Ramu Naik | 7.0",
+          "why": "This is row 3 of the 5 rows the query returns on the sample data."
         },
         {
-          "input": "riders: rider_id 1, name Pavani Sharma, phone +91 96316 64237",
-          "output": "Pavani Sharma | 18",
-          "why": "PARTITION BY rider_id keeps one rider's dates away from another's."
+          "input": "The sample rows of deliveries, riders (open Show tables to see them).",
+          "output": "Venkat Rao | 5.0",
+          "why": "This is row 5 of the 5 rows the query returns on the sample data."
         }
       ],
       "hints": [

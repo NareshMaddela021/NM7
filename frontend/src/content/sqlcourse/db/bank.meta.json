@@ -1,153 +1,196 @@
 {
   "id": "bank",
   "title": "Bank",
-  "description": "A bank: its customers, their accounts, the money moving in and out of each account, and loans.",
+  "description": "A bank: its customers, their accounts, the money moving in and out of each account, and their loans.",
   "rules": [
-    "A customer can open many accounts.",
-    "An account has many transactions (Credit adds money, Debit takes it out).",
-    "A customer can take many loans; some customers have none."
+    "A customer opens many accounts.",
+    "An account has many transactions.",
+    "A customer can take many loans."
+  ],
+  "edgeRows": [
+    "customers: Shruti Bhatt (9) has a loan but no account (for NOT EXISTS and EXCEPT).",
+    "customers: Asif Khan (6) and Gopal Krishna (10) have no loan.",
+    "customers: Asif Khan (6) has no email (NULL); Nitin Saxena (8) and Shruti Bhatt (9) are still Pending KYC.",
+    "accounts: 8 and 13 are Closed with balance 0.",
+    "accounts: the Fixed Deposits (2, 11) and the closed accounts (8, 13) have no transactions.",
+    "transactions: Salary comes in every month for accounts 1, 6 and 9, so the same amount repeats.",
+    "loans: 5, 8 and 9 are Closed; the rest are Active.",
+    "loans: Ramesh Choudhary (1) has 2 loans and 2 accounts, so a join of the two repeats his rows (for row explosion in 5.5)."
   ],
   "tables": [
     {
       "name": "customers",
+      "description": "One row per customer of the bank.",
       "columns": [
         {
           "name": "customer_id",
           "type": "INTEGER",
+          "description": "Number that names one customer",
           "pk": true
         },
         {
           "name": "name",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "The customer's full name"
         },
         {
           "name": "city",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "Home city"
         },
         {
-          "name": "birth_date",
-          "type": "TEXT"
+          "name": "born_on",
+          "type": "TEXT",
+          "description": "Date of birth"
         },
         {
           "name": "joined_on",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "The day the customer joined the bank"
         },
         {
           "name": "email",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "Email address (NULL when not given)"
         },
         {
           "name": "kyc_status",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "Verified when the bank has checked the ID papers, else Pending"
         }
       ]
     },
     {
       "name": "accounts",
+      "description": "One row per bank account.",
       "columns": [
         {
           "name": "account_id",
           "type": "INTEGER",
+          "description": "Number that names one account",
           "pk": true
         },
         {
           "name": "customer_id",
           "type": "INTEGER",
+          "description": "The customer who owns it",
           "fk": "customers.customer_id"
         },
         {
           "name": "type",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "Savings, Current or Fixed Deposit"
         },
         {
           "name": "branch",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "The branch where it was opened"
         },
         {
           "name": "opened_on",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "The day it was opened"
         },
         {
           "name": "balance",
-          "type": "REAL"
+          "type": "INTEGER",
+          "description": "Money in the account today, in rupees"
         },
         {
           "name": "status",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "Active or Closed"
         }
       ]
     },
     {
       "name": "transactions",
+      "description": "One row per time money came into or went out of an account.",
       "columns": [
         {
-          "name": "txn_id",
+          "name": "transaction_id",
           "type": "INTEGER",
+          "description": "Number that names one transaction",
           "pk": true
         },
         {
           "name": "account_id",
           "type": "INTEGER",
+          "description": "The account",
           "fk": "accounts.account_id"
         },
         {
-          "name": "txn_date",
-          "type": "TEXT"
+          "name": "made_on",
+          "type": "TEXT",
+          "description": "The day of the transaction"
         },
         {
           "name": "type",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "Credit (money in) or Debit (money out)"
         },
         {
           "name": "amount",
-          "type": "REAL"
+          "type": "INTEGER",
+          "description": "How much money, in rupees"
         },
         {
           "name": "channel",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "How it was made: UPI, ATM, NEFT or Branch"
         },
         {
           "name": "description",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "A short note, like Salary"
         }
       ]
     },
     {
       "name": "loans",
+      "description": "One row per loan the bank gave a customer.",
       "columns": [
         {
           "name": "loan_id",
           "type": "INTEGER",
+          "description": "Number that names one loan",
           "pk": true
         },
         {
           "name": "customer_id",
           "type": "INTEGER",
+          "description": "The customer who took it",
           "fk": "customers.customer_id"
         },
         {
           "name": "type",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "Home, Car, Personal or Education"
         },
         {
           "name": "amount",
-          "type": "REAL"
+          "type": "INTEGER",
+          "description": "Money lent, in rupees"
         },
         {
           "name": "interest_rate",
-          "type": "REAL"
+          "type": "REAL",
+          "description": "Interest per year, in per cent"
         },
         {
-          "name": "start_date",
-          "type": "TEXT"
+          "name": "starts_on",
+          "type": "TEXT",
+          "description": "The day the loan started"
         },
         {
           "name": "tenure_months",
-          "type": "INTEGER"
+          "type": "INTEGER",
+          "description": "How many months to pay it back"
         },
         {
           "name": "status",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "Active or Closed"
         }
       ]
     }

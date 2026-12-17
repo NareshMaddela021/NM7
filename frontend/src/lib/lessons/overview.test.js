@@ -26,7 +26,11 @@ describe('the lesson index (vite.config.js __NM7_LESSON_META__)', () => {
       for (const l of course.lessons.filter((x) => x.live)) {
         const file = json(join(root, course.id, 'lessons', `${l.id}.json`));
         const xp = join(root, course.id, 'extras', `${l.id}.json`);
-        const x = existsSync(xp) ? json(xp) : null;
+        const x0 = existsSync(xp) ? json(xp) : null;
+        // Plan SQLP: a SQL course lesson's one assignment is its last course question (vite.config.js counts it)
+        const qp = join(root, '..', 'sqlcourse', 'questions', `${l.id}.json`);
+        const own = course.id === 'sql' && existsSync(qp) && json(qp).questions.some((q) => q.kind === 'assignment');
+        const x = own ? { ...x0, assignment: { engine: 'sql' } } : x0;
         const m = lessonMeta(course, l);
         expect(m.minutes, l.id).toBe(file.minutes ?? course.minutesPerLesson);
         expect(m.video, l.id).toBe(!!file.video?.src);

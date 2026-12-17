@@ -123,6 +123,9 @@ for (const key of LESSON_FILES) {
   if (x?.cheatSheet) m.c = 1;
   if (Array.isArray(x?.quiz) && x.quiz.length) m.q = 1;
   if (x?.assignment?.engine) m.a = x.assignment.engine;
+  // Plan SQLP: a SQL course lesson has one assignment, the last question of content/sqlcourse/questions/<lesson>.json
+  // (its extras file holds none), checked by the course's own marking
+  else if (course === 'sql' && readJson(resolve('src/content/sqlcourse/questions', `${id}.json`))?.questions?.some((q) => q.kind === 'assignment')) m.a = 'sql';
   if (Object.keys(m).length) LESSON_META[key] = m;
 }
 

@@ -1,5 +1,6 @@
 {
   "lesson": "sql-6-4",
+  "db": "cricket",
   "questions": [
     {
       "id": "sql-6-4-q1",
@@ -15,19 +16,19 @@
       "prompt": "For every match, return the match_id, the name and runs of its top scorer. If two players tie, take the one with the smaller player_id. Sort by match_id.",
       "examples": [
         {
-          "input": "scores: score_id 2, match_id 1, player_id 11, runs 95, balls 44, wickets 0",
-          "output": "1 | Sravani Mehta | 95",
-          "why": "Sravani made 95, the most in match 1, so she gets row number 1."
+          "input": "The sample rows of scores, players (open Show tables to see them).",
+          "output": "1 | Aakash Reddy | 64",
+          "why": "This is row 1 of the 5 rows the query returns on the sample data."
         },
         {
-          "input": "matches: match_id 11, match_date 2025-04-25, venue Uppal Stadium, stage League, team1_id 1, team2_id 4, winner_id 1",
-          "output": "11 | Deepak Sharma | 110",
-          "why": "Match 11 has the highest score of the season: 110."
+          "input": "The sample rows of scores, players (open Show tables to see them).",
+          "output": "3 | Karthik Raja | 62",
+          "why": "This is row 3 of the 5 rows the query returns on the sample data."
         },
         {
-          "input": "matches: match_id 9, match_date 2025-04-21, venue Uppal Stadium, stage League, team1_id 1, team2_id 6, winner_id NULL",
-          "output": "(no row)",
-          "why": "Match 9 has no scores (no result), so it has no top scorer."
+          "input": "The sample rows of scores, players (open Show tables to see them).",
+          "output": "6 | Karthik Raja | 52",
+          "why": "This is row 5 of the 5 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -65,19 +66,19 @@
       "prompt": "For each team_id, return the 2 players with the most runs in the season: team_id, name and runs. Ties are broken by name. Sort by team_id, then runs from high to low.",
       "examples": [
         {
-          "input": "players: player_id 1, name Priya Nair, team_id 1, role Batter",
-          "output": "1 | Priya Nair | 288",
-          "why": "Priya leads team 1 with 288."
+          "input": "The sample rows of scores, players (open Show tables to see them).",
+          "output": "1 | Aakash Reddy | 112",
+          "why": "This is row 1 of the 8 rows the query returns on the sample data."
         },
         {
-          "input": "players: player_id 3, name Charan Rao, team_id 1, role Batter",
-          "output": "1 | Charan Rao | 270",
-          "why": "Charan is second in team 1 with 270."
+          "input": "The sample rows of scores, players (open Show tables to see them).",
+          "output": "3 | Rahul Hegde | 88",
+          "why": "This is row 5 of the 8 rows the query returns on the sample data."
         },
         {
-          "input": "players: player_id 2, name Deepak Sharma, team_id 1, role Batter",
-          "output": "(no row)",
-          "why": "Deepak is third in team 1 with 252, so rn = 3 is cut."
+          "input": "The sample rows of scores, players (open Show tables to see them).",
+          "output": "4 | Omkar Jadhav | 80",
+          "why": "This is row 8 of the 8 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -112,43 +113,43 @@
         "scores",
         "players"
       ],
-      "prompt": "For each team_id, return the players whose season wickets place them in the top 3 of their team by RANK (ties share a place, so a team can have more than 3). Only players with at least 1 wicket. Return team_id, name, wickets and place, sorted by team_id, place, name.",
+      "prompt": "For each team_id, return the players whose season wickets place them in the top 2 of their team by RANK (ties share a place, so a team can have more than 2). Only players with at least 1 wicket. Return team_id, name, wickets and place, sorted by team_id, place, name.",
       "examples": [
         {
-          "input": "players: player_id 9, name Anjali Patel, team_id 1, role Bowler",
-          "output": "1 | Anjali Patel | 11 | 1",
-          "why": "Anjali took 11 wickets, the most in team 1."
+          "input": "The sample rows of scores, players (open Show tables to see them).",
+          "output": "1 | Mohammed Faiz | 5 | 1",
+          "why": "This is row 1 of the 8 rows the query returns on the sample data."
         },
         {
-          "input": "players: player_id 42, name Ramya Joshi, team_id 5; players: player_id 44, name Tanvi Shetty, team_id 5; players: player_id 45, name Gopi Kumar, team_id 5",
-          "output": "5 | Gopi Kumar | 6 | 2",
-          "why": "In team 5, three players tie on 6 wickets; RANK gives all of them place 2, so team 5 has 4 rows."
+          "input": "The sample rows of scores, players (open Show tables to see them).",
+          "output": "3 | Chetan Gowda | 5 | 1",
+          "why": "This is row 5 of the 8 rows the query returns on the sample data."
         },
         {
-          "input": "players: player_id 1, name Priya Nair, team_id 1, role Batter",
-          "output": "(no row)",
-          "why": "Priya is a batter with few or no wickets, outside the top 3."
+          "input": "The sample rows of scores, players (open Show tables to see them).",
+          "output": "4 | Yash Pawar | 6 | 1",
+          "why": "This is row 8 of the 8 rows the query returns on the sample data."
         }
       ],
       "hints": [
         "RANK keeps ties; ROW_NUMBER would cut them.",
-        "Filter place <= 3 and wickets > 0 in the outer query."
+        "Filter place <= 2 and wickets > 0 in the outer query."
       ],
       "tutorial": {
         "steps": [
           "w: SUM(wickets) per player.",
           "ranked: RANK() OVER (PARTITION BY team_id ORDER BY wickets DESC) AS place.",
-          "WHERE place <= 3 AND wickets > 0; sort."
+          "WHERE place <= 2 AND wickets > 0; sort."
         ],
         "why": "With RANK, a tie on the edge brings in every tied player, which is fairer for awards.",
-        "answer": "WITH w AS (\n  SELECT p.team_id, p.name, SUM(s.wickets) AS wickets\n  FROM scores s\n  JOIN players p ON p.player_id = s.player_id\n  GROUP BY p.player_id, p.team_id, p.name\n),\nranked AS (\n  SELECT team_id, name, wickets,\n    RANK() OVER (PARTITION BY team_id ORDER BY wickets DESC) AS place\n  FROM w\n)\nSELECT team_id, name, wickets, place\nFROM ranked\nWHERE place <= 3 AND wickets > 0\nORDER BY team_id, place, name;"
+        "answer": "WITH w AS (\n  SELECT p.team_id, p.name, SUM(s.wickets) AS wickets\n  FROM scores s\n  JOIN players p ON p.player_id = s.player_id\n  GROUP BY p.player_id, p.team_id, p.name\n),\nranked AS (\n  SELECT team_id, name, wickets,\n    RANK() OVER (PARTITION BY team_id ORDER BY wickets DESC) AS place\n  FROM w\n)\nSELECT team_id, name, wickets, place\nFROM ranked\nWHERE place <= 2 AND wickets > 0\nORDER BY team_id, place, name;"
       },
-      "solution": "WITH w AS (\n  SELECT p.team_id, p.name, SUM(s.wickets) AS wickets\n  FROM scores s\n  JOIN players p ON p.player_id = s.player_id\n  GROUP BY p.player_id, p.team_id, p.name\n),\nranked AS (\n  SELECT team_id, name, wickets,\n    RANK() OVER (PARTITION BY team_id ORDER BY wickets DESC) AS place\n  FROM w\n)\nSELECT team_id, name, wickets, place\nFROM ranked\nWHERE place <= 3 AND wickets > 0\nORDER BY team_id, place, name;",
+      "solution": "WITH w AS (\n  SELECT p.team_id, p.name, SUM(s.wickets) AS wickets\n  FROM scores s\n  JOIN players p ON p.player_id = s.player_id\n  GROUP BY p.player_id, p.team_id, p.name\n),\nranked AS (\n  SELECT team_id, name, wickets,\n    RANK() OVER (PARTITION BY team_id ORDER BY wickets DESC) AS place\n  FROM w\n)\nSELECT team_id, name, wickets, place\nFROM ranked\nWHERE place <= 2 AND wickets > 0\nORDER BY team_id, place, name;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM scores;",
       "mistake": {
-        "sql": "WITH w AS (\n  SELECT p.team_id, p.name, SUM(s.wickets) AS wickets\n  FROM scores s\n  JOIN players p ON p.player_id = s.player_id\n  GROUP BY p.player_id, p.team_id, p.name\n),\nranked AS (\n  SELECT team_id, name, wickets,\n    ROW_NUMBER() OVER (PARTITION BY team_id ORDER BY wickets DESC, name) AS place\n  FROM w\n)\nSELECT team_id, name, wickets, place\nFROM ranked\nWHERE place <= 3 AND wickets > 0\nORDER BY team_id, place, name;",
-        "why": "ROW_NUMBER cuts tied players at exactly 3 per team."
+        "sql": "WITH w AS (\n  SELECT p.team_id, p.name, SUM(s.wickets) AS wickets\n  FROM scores s\n  JOIN players p ON p.player_id = s.player_id\n  GROUP BY p.player_id, p.team_id, p.name\n),\nranked AS (\n  SELECT team_id, name, wickets,\n    ROW_NUMBER() OVER (PARTITION BY team_id ORDER BY wickets DESC, name) AS place\n  FROM w\n)\nSELECT team_id, name, wickets, place\nFROM ranked\nWHERE place <= 2 AND wickets > 0\nORDER BY team_id, place, name;",
+        "why": "ROW_NUMBER cuts tied players at exactly 2 per team."
       }
     },
     {
@@ -166,19 +167,19 @@
       "prompt": "Assignment: for each stage (League, Qualifier, Final), return the stage, the player name and runs of the highest single score in that stage. On a tie, take the smaller player_id. Sort by stage.",
       "examples": [
         {
-          "input": "matches: match_id 18, match_date 2025-05-11, venue Uppal Stadium, stage Final, team1_id 3, team2_id 2, winner_id 2",
-          "output": "Final | Manoj Reddy | 97",
-          "why": "In the final, Manoj Reddy made 97."
+          "input": "The sample rows of scores, matches, players (open Show tables to see them).",
+          "output": "Final | Karthik Raja | 52",
+          "why": "This is row 1 of the 2 rows the query returns on the sample data."
         },
         {
-          "input": "matches: match_id 11, match_date 2025-04-25, venue Uppal Stadium, stage League, team1_id 1, team2_id 4, winner_id 1",
-          "output": "League | Deepak Sharma | 110",
-          "why": "In the league, the best was 110."
+          "input": "The sample rows of scores, matches, players (open Show tables to see them).",
+          "output": "League | Siddharth Patil | 72",
+          "why": "This is row 2 of the 2 rows the query returns on the sample data."
         },
         {
-          "input": "matches: match_id 16, match_date 2025-05-07, venue Uppal Stadium, stage Qualifier, team1_id 1, team2_id 3, winner_id 3",
-          "output": "Qualifier | Deepak Sharma | 68",
-          "why": "The qualifiers have their own best score."
+          "input": "The sample rows of scores, matches, players (open Show tables to see them).",
+          "output": "League | Siddharth Patil | 72",
+          "why": "This is row 2 of the 2 rows the query returns on the sample data."
         }
       ],
       "hints": [

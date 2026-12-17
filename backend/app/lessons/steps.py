@@ -24,7 +24,9 @@ ever). Steps give no points of their own.
                                                  {} and a practice problem must be solved (409 practice_first).
                                                  assignment: {results: [bool per check]}, judged in the browser by the
                                                  same engine as Try it and the SQL practice judge; done when every check
-                                                 passed. A step the lesson does not have: 409 no_step.
+                                                 passed. A step the lesson does not have: 409 no_step. Plan SQLP: a SQL
+                                                 course lesson's one assignment is a course question, marked and
+                                                 recorded by app/lessons/sqlcourse.py: 409 marked_on_server here.
                                                  -> the state, plus {marked: {results, right, total}} for a quiz
   PUT  /api/me/lessons/{lesson}/note {text}      My notes on the lesson (up to 4000 characters; empty deletes them)
   GET  /api/me/lessons/notes                     {notes: [{lesson, course, text, updatedAt}]}, newest first
@@ -86,7 +88,8 @@ def applicable(lesson: str) -> list[str]:
     x = extras_of(lesson)
     has = {"topic": bool(x.get("topic")), "intro": bool(x.get("intro")),
            "watch": bool(x.get("video")), "understand": True, "cheatsheet": bool(x.get("cheatSheet")),
-           "quiz": bool(x.get("quiz")), "practise": True, "assignment": bool(x.get("checks"))}  # fmt: skip
+           "quiz": bool(x.get("quiz")), "practise": True,
+           "assignment": bool(x.get("checks")) or bool(x.get("courseAssignment"))}  # fmt: skip
     return [k for k in STEPS if has[k]]
 
 
@@ -190,6 +193,8 @@ async def save_step(lesson: str, step: str, body: StepIn, auth: CustomerAuth, db
         attempt = {"at": t, "right": right, "total": len(key), "results": results}
         upd["$push"] = {"quiz.attempts": {"$each": [attempt], "$slice": -ATTEMPTS_KEPT}}
     elif step == "assignment":
+        if not extras_of(lesson).get("checks"):  # Plan SQLP: a course question, marked and recorded by sqlcourse.py
+            raise ApiError(409, "marked_on_server", "This assignment is marked when you submit it in the course.")
         n = int(extras_of(lesson)["checks"])
         results = body.results or []
         if len(results) != n:

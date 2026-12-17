@@ -67,12 +67,15 @@ describe('the sample database files', () => {
     for (const t of m.tables) expect(m.links.some((l) => l.from.startsWith(`${t.name}.`) || l.to.startsWith(`${t.name}.`)), t.name).toBe(true);
   });
 
-  it('has enough rows for JOIN, GROUP BY, window and date questions', () => {
-    const min = { college: 200, hospital: 120, company: 120, shop: 300, bank: 250, food: 150, cricket: 300 };
+  it('keeps every table small enough to read in Show tables, with enough rows for JOIN, GROUP BY and windows', () => {
+    // Plan SQLP rule (a): about 6 to 25 rows per table (scores, one row per player per match, has 30)
     for (const id of DB_IDS) {
       const db = open(id);
-      const total = meta(id).tables.reduce((a, t) => a + one(db, `SELECT COUNT(*) FROM ${t.name}`), 0);
-      expect(total, id).toBeGreaterThanOrEqual(min[id]);
+      for (const t of meta(id).tables) {
+        const n = one(db, `SELECT COUNT(*) FROM ${t.name}`);
+        expect(n, `${id}.${t.name}`).toBeGreaterThanOrEqual(4);
+        expect(n, `${id}.${t.name}`).toBeLessThanOrEqual(30);
+      }
       db.close();
     }
   });
@@ -83,12 +86,12 @@ describe('the sample database files', () => {
     expect(one(college, 'SELECT COUNT(*) FROM departments d WHERE NOT EXISTS (SELECT 1 FROM students s WHERE s.dept = d.dept)')).toBeGreaterThan(0);
     const hospital = open('hospital');
     expect(one(hospital, 'SELECT COUNT(*) FROM admissions WHERE discharged_on IS NULL')).toBeGreaterThanOrEqual(3);
-    expect(one(hospital, 'SELECT COUNT(*) FROM admissions WHERE discharged_on IS NOT NULL')).toBeGreaterThanOrEqual(10);
+    expect(one(hospital, 'SELECT COUNT(*) FROM admissions WHERE discharged_on IS NOT NULL')).toBeGreaterThanOrEqual(8);
     const company = open('company');
-    const depth = one(company, 'WITH RECURSIVE chain(id, lvl) AS (SELECT emp_id, 1 FROM employees WHERE manager_id IS NULL UNION ALL SELECT e.emp_id, lvl + 1 FROM employees e JOIN chain ON e.manager_id = chain.id) SELECT MAX(lvl) FROM chain');
+    const depth = one(company, 'WITH RECURSIVE chain(id, lvl) AS (SELECT employee_id, 1 FROM employees WHERE manager_id IS NULL UNION ALL SELECT e.employee_id, lvl + 1 FROM employees e JOIN chain ON e.manager_id = chain.id) SELECT MAX(lvl) FROM chain');
     expect(depth).toBeGreaterThanOrEqual(4);
     expect(one(company, 'SELECT COUNT(*) FROM employees WHERE manager_id IS NULL')).toBe(1);
-    expect(one(company, 'SELECT COUNT(*) FROM salaries WHERE to_date IS NULL')).toBe(one(company, 'SELECT COUNT(*) FROM employees'));
+    expect(one(company, 'SELECT COUNT(*) FROM salaries WHERE ends_on IS NULL')).toBe(one(company, 'SELECT COUNT(*) FROM employees'));
     const food = open('food');
     expect(one(food, "SELECT COUNT(*) FROM deliveries WHERE datetime(placed_at) IS NULL")).toBe(0);
     expect(one(food, "SELECT COUNT(*) FROM deliveries WHERE delivered_at IS NOT NULL AND delivered_at <= placed_at")).toBe(0);
@@ -98,7 +101,7 @@ describe('the sample database files', () => {
     expect(one(shop, 'SELECT COUNT(*) FROM products WHERE product_id NOT IN (SELECT product_id FROM order_items)')).toBeGreaterThan(0);
     const cricket = open('cricket');
     expect(one(cricket, 'SELECT COUNT(*) FROM matches WHERE winner_id IS NULL')).toBeGreaterThan(0);
-    expect(one(cricket, 'SELECT COUNT(DISTINCT match_id) FROM scores')).toBeGreaterThanOrEqual(15);
+    expect(one(cricket, 'SELECT COUNT(DISTINCT match_id) FROM scores')).toBeGreaterThanOrEqual(5);
     [college, hospital, company, food, shop, cricket].forEach((d) => d.close());
   });
 });
@@ -130,11 +133,11 @@ describe('the loader', () => {
 
   it('Reset DB: a sandbox keeps changes until reset, and the fresh copy is the sample data', async () => {
     const box = makeSandbox('company');
-    const count = async () => { const db = new SQL.Database(); db.exec(await box.setup()); const n = one(db, 'SELECT COUNT(*) FROM project_assignments'); db.close(); return n; };
+    const count = async () => { const db = new SQL.Database(); db.exec(await box.setup()); const n = one(db, 'SELECT COUNT(*) FROM project_members'); db.close(); return n; };
     const start = await count();
     const seen = [];
     box.onChange((v) => seen.push(v));
-    box.keep('DELETE FROM project_assignments WHERE project_id = 1');
+    box.keep('DELETE FROM project_members WHERE project_id = 1');
     box.keep('  ');
     expect(box.changed).toBe(true);
     expect(await count()).toBeLessThan(start);
@@ -210,7 +213,7 @@ describe('the diagram layout', () => {
     const order = drawOrder(meta('shop'));
     expect(order).toEqual(['customers', 'orders', 'order_items', 'products']);
     const self = erLayout(meta('company')).lines.find((l) => l.self);
-    expect(self).toMatchObject({ from: 'employees', to: 'employees', cols: [['manager_id', 'emp_id']], verb: 'manages' });
+    expect(self).toMatchObject({ from: 'employees', to: 'employees', cols: [['manager_id', 'employee_id']], verb: 'manages' });
     expect(self.path).toMatch(/ C/);
   });
 });

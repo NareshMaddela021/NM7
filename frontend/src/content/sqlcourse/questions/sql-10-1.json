@@ -1,5 +1,6 @@
 {
   "lesson": "sql-10-1",
+  "db": "college",
   "questions": [
     {
       "id": "sql-10-1-q1",
@@ -14,19 +15,19 @@
       "prompt": "A search page builds its SQL by gluing the typed name between quotes: SELECT name, city FROM students WHERE name = '<typed>'. A visitor types x' OR '1'='1 into the box. Write the exact query the server ends up running, and run it.",
       "examples": [
         {
-          "input": "students: student_id 1, name Siddharth Kumar, city Vijayawada, cgpa 8.02",
-          "output": "Siddharth Kumar | Vijayawada",
-          "why": "'1' = '1' is true for every row, so Siddharth Kumar comes back though nobody searched for him."
+          "input": "The sample rows of students (open Show tables to see them).",
+          "output": "Asha Reddy | Hyderabad",
+          "why": "This is row 1 of the 20 rows the query returns on the sample data."
         },
         {
-          "input": "students: student_id 2, name Mounika Joshi, city Guntur, cgpa 8.48",
-          "output": "Mounika Joshi | Guntur",
-          "why": "Mounika Joshi too: the OR the visitor typed made the WHERE always true."
+          "input": "The sample rows of students (open Show tables to see them).",
+          "output": "Lakshmi Devi | Vijayawada",
+          "why": "This is row 11 of the 20 rows the query returns on the sample data."
         },
         {
-          "input": "a student named x",
-          "output": "(no row)",
-          "why": "There is no student named x, yet the page lists all 42 students: the typed text rewrote the query."
+          "input": "The sample rows of students (open Show tables to see them).",
+          "output": "Karthik Iyer | Chennai",
+          "why": "This is row 20 of the 20 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -108,22 +109,22 @@
       "tables": [
         "students"
       ],
-      "prompt": "The same page shows two columns, name and city. A visitor types: ' UNION SELECT email, cgpa FROM students WHERE dept = 'IT. The server adds its closing quote at the end. Write the query that runs and see what the page would show.",
+      "prompt": "The same page shows two columns, name and city. A visitor types: ' UNION SELECT email, cgpa FROM students WHERE dept = 'ECE. The server adds its closing quote at the end. Write the query that runs and see what the page would show.",
       "examples": [
         {
-          "input": "students: student_id 2, name Mounika Joshi, city Guntur, cgpa 8.48",
-          "output": "mounika.joshi@college.example | 8.48",
-          "why": "Mounika Joshi is in IT: her email shows up in the name column and her cgpa in the city column."
+          "input": "The sample rows of students (open Show tables to see them).",
+          "output": "lakshmi.devi@college.example | 9.4",
+          "why": "This is row 2 of the 5 rows the query returns on the sample data."
         },
         {
-          "input": "students: student_id 3, name Deepak Sharma, city Vijayawada, cgpa 9.31",
-          "output": "deepak.sharma@college.example | 9.31",
-          "why": "Deepak Sharma's email leaks too. The page was never meant to show emails or grades."
+          "input": "The sample rows of students (open Show tables to see them).",
+          "output": "swathi.reddy@college.example | 8.6",
+          "why": "This is row 4 of the 5 rows the query returns on the sample data."
         },
         {
-          "input": "name = ''",
-          "output": "(no row)",
-          "why": "No student has an empty name, so every row on the page comes from the injected SELECT."
+          "input": "The sample rows of students (open Show tables to see them).",
+          "output": "teja.varma@college.example | 7.6",
+          "why": "This is row 5 of the 5 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -133,17 +134,17 @@
       "tutorial": {
         "steps": [
           "Start with SELECT name, city FROM students WHERE name = ''",
-          "Then the typed UNION SELECT email, cgpa FROM students WHERE dept = 'IT",
-          "End with the server's quote, giving dept = 'IT'."
+          "Then the typed UNION SELECT email, cgpa FROM students WHERE dept = 'ECE",
+          "End with the server's quote, giving dept = 'ECE'."
         ],
         "why": "UNION lets an attacker attach any query with the same number of columns, so any table can leak through one search box.",
-        "answer": "SELECT name, city FROM students WHERE name = ''\nUNION\nSELECT email, cgpa FROM students WHERE dept = 'IT';"
+        "answer": "SELECT name, city FROM students WHERE name = ''\nUNION\nSELECT email, cgpa FROM students WHERE dept = 'ECE';"
       },
-      "solution": "SELECT name, city FROM students WHERE name = ''\nUNION\nSELECT email, cgpa FROM students WHERE dept = 'IT';",
+      "solution": "SELECT name, city FROM students WHERE name = ''\nUNION\nSELECT email, cgpa FROM students WHERE dept = 'ECE';",
       "orderMatters": false,
       "starter": "SELECT *\nFROM students;",
       "mistake": {
-        "sql": "SELECT name, city FROM students\nUNION\nSELECT email, cgpa FROM students WHERE dept = 'IT';",
+        "sql": "SELECT name, city FROM students\nUNION\nSELECT email, cgpa FROM students WHERE dept = 'ECE';",
         "why": "Without name = '' the real names are listed too; that is not what the glued query runs."
       }
     },
@@ -160,19 +161,19 @@
       "prompt": "Assignment: a profile page glues a number into WHERE student_id = <typed>, with no quotes. Return one row with three counts: normal (typed 5), glued (typed 5 OR 1 = 1, glued into the SQL) and parameter (the same text 5 OR 1 = 1 passed as one string value).",
       "examples": [
         {
-          "input": "typed 5",
-          "output": "1 | 42 | 0",
-          "why": "normal is 1: exactly one student has id 5."
+          "input": "The sample rows of students (open Show tables to see them).",
+          "output": "1 | 20 | 0",
+          "why": "This is the one row the query returns on the sample data."
         },
         {
-          "input": "typed 5 OR 1 = 1, glued",
-          "output": "1 | 42 | 0",
-          "why": "glued is 42: without quotes there is nothing to break out of, the OR goes straight into the query."
+          "input": "The sample rows of students (open Show tables to see them).",
+          "output": "1 | 20 | 0",
+          "why": "This is the one row the query returns on the sample data."
         },
         {
-          "input": "typed 5 OR 1 = 1, as a parameter",
-          "output": "1 | 42 | 0",
-          "why": "parameter is 0: the text is not a number, so no id equals it."
+          "input": "The sample rows of students (open Show tables to see them).",
+          "output": "1 | 20 | 0",
+          "why": "This is the one row the query returns on the sample data."
         }
       ],
       "hints": [
