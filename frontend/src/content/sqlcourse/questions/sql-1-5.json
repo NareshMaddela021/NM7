@@ -1,0 +1,198 @@
+{
+  "lesson": "sql-1-5",
+  "questions": [
+    {
+      "id": "sql-1-5-q1",
+      "display": "1.6.1",
+      "kind": "practice",
+      "title": "Cities our students come from",
+      "level": "Easy",
+      "db": "college",
+      "tables": [
+        "students"
+      ],
+      "prompt": "Return the list of cities students come from, each city once.",
+      "examples": [
+        {
+          "input": "students: student_id 2, name Mounika Joshi, city Guntur; students: student_id 4, name Hemanth Singh, city Guntur; students: student_id 7, name Gopi Kumar, city Guntur",
+          "output": "Guntur",
+          "why": "Many students live in Guntur, but Guntur appears once."
+        },
+        {
+          "input": "students: student_id 8, name Bhavana Das, city Pune; students: student_id 25, name Kiran Chowdary, city Pune",
+          "output": "Pune",
+          "why": "Pune appears once too."
+        },
+        {
+          "input": "students: student_id 24, name Naveen Pillai, city Chennai; students: student_id 27, name Aarav Das, city Chennai",
+          "output": "Chennai",
+          "why": "Every city that any student lives in is in the list: 8 cities in all."
+        }
+      ],
+      "hints": [
+        "One word after SELECT removes repeated rows.",
+        "SELECT DISTINCT city."
+      ],
+      "tutorial": {
+        "steps": [
+          "Select the city column.",
+          "Add DISTINCT so each city comes once."
+        ],
+        "why": "DISTINCT removes rows that are exactly the same, so each city is listed once.",
+        "answer": "SELECT DISTINCT city\nFROM students;"
+      },
+      "solution": "SELECT DISTINCT city\nFROM students;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM students;",
+      "mistake": {
+        "sql": "SELECT city\nFROM students;",
+        "why": "Without DISTINCT every student gives a row, so cities repeat."
+      }
+    },
+    {
+      "id": "sql-1-5-q2",
+      "display": "1.6.2",
+      "kind": "practice",
+      "title": "Department and year pairs",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "students"
+      ],
+      "prompt": "Which department and year combinations have at least one student? Return dept and year, each pair once.",
+      "examples": [
+        {
+          "input": "students: student_id 4, name Hemanth Singh, dept CSE, year 3; students: student_id 5, name Kavya Mehta, dept CSE, year 3; students: student_id 14, name Sahithi Menon, dept CSE, year 3; students: student_id 23, name Nikhil Chowdary, dept CSE, year 3",
+          "output": "CSE | 3",
+          "why": "Several CSE students are in year 3, but the pair CSE, 3 appears once."
+        },
+        {
+          "input": "students: student_id 9, name Kiran Varma, dept EEE, year 4, city Visakhapatnam, gender F, cgpa 8.73, email kiran.varma@college.example, joined_on 2021-08-07",
+          "output": "EEE | 4",
+          "why": "Kiran gives the pair EEE, 4."
+        },
+        {
+          "input": "students: student_id 2, name Mounika Joshi, dept IT, year 1, city Guntur, gender F, cgpa 8.48, email mounika.joshi@college.example, joined_on 2024-08-07",
+          "output": "IT | 1",
+          "why": "IT, 1 is a different pair from IT, 2, so both appear."
+        }
+      ],
+      "hints": [
+        "DISTINCT works on the whole row, not one column.",
+        "SELECT DISTINCT dept, year."
+      ],
+      "tutorial": {
+        "steps": [
+          "Select dept and year.",
+          "Put DISTINCT right after SELECT.",
+          "Two rows are repeats only if both dept and year match."
+        ],
+        "why": "DISTINCT compares all the selected columns together, so each different pair is kept once.",
+        "answer": "SELECT DISTINCT dept, year\nFROM students;"
+      },
+      "solution": "SELECT DISTINCT dept, year\nFROM students;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM students;",
+      "mistake": {
+        "sql": "SELECT DISTINCT dept\nFROM students;",
+        "why": "This lists departments only, not the dept and year pairs."
+      }
+    },
+    {
+      "id": "sql-1-5-q3",
+      "display": "1.6.3",
+      "kind": "practice",
+      "title": "Buildings, A to Z",
+      "level": "Hard",
+      "db": "college",
+      "tables": [
+        "departments"
+      ],
+      "prompt": "Return the buildings that have a department, each once, sorted from A to Z.",
+      "examples": [
+        {
+          "input": "departments: dept CSE, building Block A; departments: dept IT, building Block A",
+          "output": "Block A",
+          "why": "CSE and IT are both in Block A, so Block A appears once, first."
+        },
+        {
+          "input": "departments: dept MECH, building Block C; departments: dept CIVIL, building Block C",
+          "output": "Block C",
+          "why": "MECH and CIVIL share Block C."
+        },
+        {
+          "input": "departments: dept AIML, building Block D",
+          "output": "Block D",
+          "why": "Block D has only AIML; it comes last from A to Z."
+        }
+      ],
+      "hints": [
+        "DISTINCT, then ORDER BY.",
+        "ORDER BY building sorts A to Z."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT DISTINCT building FROM departments.",
+          "Add ORDER BY building."
+        ],
+        "why": "DISTINCT removes the repeats, ORDER BY puts what is left in order.",
+        "answer": "SELECT DISTINCT building\nFROM departments\nORDER BY building;"
+      },
+      "solution": "SELECT DISTINCT building\nFROM departments\nORDER BY building;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM departments;",
+      "mistake": {
+        "sql": "SELECT building\nFROM departments\nORDER BY building;",
+        "why": "Without DISTINCT a building with two departments appears twice."
+      }
+    },
+    {
+      "id": "sql-1-5-q4",
+      "display": "1.6.4",
+      "kind": "assignment",
+      "title": "Semesters that have courses",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "courses"
+      ],
+      "prompt": "Assignment: return each semester that has at least one course, once each, from the lowest to the highest.",
+      "examples": [
+        {
+          "input": "courses: course_id 1, title Programming in C, semester 1; courses: course_id 15, title Engineering Mathematics, semester 1",
+          "output": "1",
+          "why": "Two courses are in semester 1, but semester 1 is listed once."
+        },
+        {
+          "input": "courses: course_id 3, title Database Systems, semester 5; courses: course_id 4, title Operating Systems, semester 5; courses: course_id 10, title Structural Analysis, semester 5; courses: course_id 14, title Computer Networks, semester 5",
+          "output": "5",
+          "why": "Semester 5 has several courses and still appears once."
+        },
+        {
+          "input": "courses: course_id 16, title Deep Learning, semester 7",
+          "output": "7",
+          "why": "Semester 7 is the highest, so it is the last row."
+        }
+      ],
+      "hints": [
+        "One column, no repeats, sorted.",
+        "SELECT DISTINCT semester ... ORDER BY semester."
+      ],
+      "tutorial": {
+        "steps": [
+          "Select semester with DISTINCT.",
+          "Sort with ORDER BY semester."
+        ],
+        "why": "DISTINCT gives each semester once; ORDER BY makes the list easy to read.",
+        "answer": "SELECT DISTINCT semester\nFROM courses\nORDER BY semester;"
+      },
+      "solution": "SELECT DISTINCT semester\nFROM courses\nORDER BY semester;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM courses;",
+      "mistake": {
+        "sql": "SELECT semester\nFROM courses\nORDER BY semester;",
+        "why": "Without DISTINCT the semesters repeat."
+      }
+    }
+  ]
+}

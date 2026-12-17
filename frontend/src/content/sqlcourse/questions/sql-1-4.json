@@ -1,0 +1,201 @@
+{
+  "lesson": "sql-1-4",
+  "questions": [
+    {
+      "id": "sql-1-4-q1",
+      "display": "1.5.1",
+      "kind": "practice",
+      "title": "Highest CGPA first",
+      "level": "Easy",
+      "db": "college",
+      "tables": [
+        "students"
+      ],
+      "prompt": "List every student with their name and cgpa, from the highest cgpa to the lowest.",
+      "examples": [
+        {
+          "input": "students: student_id 3, name Deepak Sharma, dept IT, year 2, city Vijayawada, gender F, cgpa 9.31, email deepak.sharma@college.example, joined_on 2023-08-03",
+          "output": "Deepak Sharma | 9.31",
+          "why": "Deepak has 9.31, so he comes after everyone with a higher cgpa."
+        },
+        {
+          "input": "students: student_id 22, name Hemanth Varma, dept IT, year 2, city Vijayawada, gender F, cgpa 9.75, email hemanth.varma@college.example, joined_on 2023-08-19",
+          "output": "Hemanth Varma | 9.75",
+          "why": "Hemanth has the highest cgpa, 9.75, so he is the first row."
+        },
+        {
+          "input": "students: student_id 8, name Bhavana Das, dept IT, year 2, city Pune, gender M, cgpa 5.68, email bhavana.das@college.example, joined_on 2023-08-12",
+          "output": "Bhavana Das | 5.68",
+          "why": "Bhavana has a low cgpa of 5.68, so she is near the end."
+        }
+      ],
+      "hints": [
+        "ORDER BY sorts the rows.",
+        "DESC sorts from high to low."
+      ],
+      "tutorial": {
+        "steps": [
+          "Select name and cgpa from students.",
+          "Add ORDER BY cgpa.",
+          "Add DESC so the highest comes first."
+        ],
+        "why": "Without ORDER BY the database may return rows in any order. ORDER BY cgpa DESC fixes the order: biggest first.",
+        "answer": "SELECT name, cgpa\nFROM students\nORDER BY cgpa DESC;"
+      },
+      "solution": "SELECT name, cgpa\nFROM students\nORDER BY cgpa DESC;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM students;",
+      "mistake": {
+        "sql": "SELECT name, cgpa\nFROM students\nORDER BY cgpa;",
+        "why": "ORDER BY alone sorts from low to high, so the order is reversed."
+      }
+    },
+    {
+      "id": "sql-1-4-q2",
+      "display": "1.5.2",
+      "kind": "practice",
+      "title": "Top 5 students",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "students"
+      ],
+      "prompt": "The college wants the 5 students with the highest cgpa. Return name and cgpa, highest first, and only 5 rows.",
+      "examples": [
+        {
+          "input": "students: student_id 22, name Hemanth Varma, dept IT, year 2, city Vijayawada, gender F, cgpa 9.75, email hemanth.varma@college.example, joined_on 2023-08-19",
+          "output": "Hemanth Varma | 9.75",
+          "why": "Hemanth is first with 9.75."
+        },
+        {
+          "input": "students: student_id 34, name Rahul Pillai, dept ECE, year 2, city Guntur, gender M, cgpa 9.46, email rahul.pillai@college.example, joined_on 2023-08-17",
+          "output": "Rahul Pillai | 9.46",
+          "why": "Rahul is fifth with 9.46, the last row kept."
+        },
+        {
+          "input": "students: student_id 39, name Sahithi Iyer, dept MECH, year 4, city Visakhapatnam, gender F, cgpa 9.43, email (empty), joined_on 2021-08-24",
+          "output": "(no row)",
+          "why": "Sahithi (9.43) is sixth, so LIMIT 5 cuts her off."
+        }
+      ],
+      "hints": [
+        "Sort first, then keep the top rows.",
+        "ORDER BY cgpa DESC, then LIMIT 5."
+      ],
+      "tutorial": {
+        "steps": [
+          "Sort from the highest cgpa: ORDER BY cgpa DESC.",
+          "Keep only the first 5 rows: LIMIT 5.",
+          "LIMIT always goes last."
+        ],
+        "why": "LIMIT keeps the first rows of the sorted result, so the sort must put the best students first.",
+        "answer": "SELECT name, cgpa\nFROM students\nORDER BY cgpa DESC\nLIMIT 5;"
+      },
+      "solution": "SELECT name, cgpa\nFROM students\nORDER BY cgpa DESC\nLIMIT 5;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM students;",
+      "mistake": {
+        "sql": "SELECT name, cgpa\nFROM students\nLIMIT 5;",
+        "why": "Without ORDER BY you get any 5 students, not the top 5."
+      }
+    },
+    {
+      "id": "sql-1-4-q3",
+      "display": "1.5.3",
+      "kind": "practice",
+      "title": "Courses by semester, then title",
+      "level": "Hard",
+      "db": "college",
+      "tables": [
+        "courses"
+      ],
+      "prompt": "List the semester and title of every course, sorted by semester from first to last. Inside the same semester, sort the titles from A to Z.",
+      "examples": [
+        {
+          "input": "courses: course_id 15, title Engineering Mathematics, dept CSE, credits 4, semester 1",
+          "output": "1 | Engineering Mathematics",
+          "why": "Engineering Mathematics and Programming in C are both semester 1; E comes before P."
+        },
+        {
+          "input": "courses: course_id 1, title Programming in C, dept CSE, credits 4, semester 1",
+          "output": "1 | Programming in C",
+          "why": "Programming in C is the second row of semester 1."
+        },
+        {
+          "input": "courses: course_id 16, title Deep Learning, dept AIML, credits 3, semester 7",
+          "output": "7 | Deep Learning",
+          "why": "Deep Learning is in semester 7, the last semester, so it is the last row."
+        }
+      ],
+      "hints": [
+        "You can sort by two columns: the second one breaks ties in the first.",
+        "ORDER BY semester, title."
+      ],
+      "tutorial": {
+        "steps": [
+          "Select semester and title.",
+          "Sort by semester first.",
+          "Add title as the second sort column for courses in the same semester."
+        ],
+        "why": "ORDER BY a, b sorts by a, and only rows with the same a are sorted by b.",
+        "answer": "SELECT semester, title\nFROM courses\nORDER BY semester, title;"
+      },
+      "solution": "SELECT semester, title\nFROM courses\nORDER BY semester, title;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM courses;",
+      "mistake": {
+        "sql": "SELECT semester, title\nFROM courses\nORDER BY title, semester;",
+        "why": "This sorts by title first, so the semesters are mixed up."
+      }
+    },
+    {
+      "id": "sql-1-4-q4",
+      "display": "1.5.4",
+      "kind": "assignment",
+      "title": "The 3 newest students",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "students"
+      ],
+      "prompt": "Assignment: return the name and joined_on date of the 3 students who joined most recently, newest first. If two joined on the same day, sort them by name from A to Z.",
+      "examples": [
+        {
+          "input": "students: student_id 32, name Aarav Varma, dept EEE, year 1, city Warangal, gender M, cgpa 8.49, email aarav.varma@college.example, joined_on 2024-08-24",
+          "output": "Aarav Varma | 2024-08-24",
+          "why": "The latest joined_on date comes first."
+        },
+        {
+          "input": "students: student_id 1, name Siddharth Kumar, dept CSE, year 1, city Vijayawada, gender F, cgpa 8.02, email siddharth.kumar@college.example, joined_on 2024-08-23",
+          "output": "Siddharth Kumar | 2024-08-23",
+          "why": "Dates in the form YYYY-MM-DD sort correctly as text, newest last, so DESC puts them first."
+        },
+        {
+          "input": "students: student_id 10, name Suresh Iyer, dept ECE, year 1, city Warangal, gender M, cgpa 6.11, email (empty), joined_on 2024-08-22",
+          "output": "Suresh Iyer | 2024-08-22",
+          "why": "The third row is the last one LIMIT 3 keeps."
+        }
+      ],
+      "hints": [
+        "Newest first means the biggest date first.",
+        "Add name as a second sort column, then LIMIT 3."
+      ],
+      "tutorial": {
+        "steps": [
+          "ORDER BY joined_on DESC puts the newest first.",
+          "Add name to break ties on the same day.",
+          "LIMIT 3 keeps the first three."
+        ],
+        "why": "Dates stored as YYYY-MM-DD sort in time order, so DESC gives the newest first; the name decides ties so the result is always the same.",
+        "answer": "SELECT name, joined_on\nFROM students\nORDER BY joined_on DESC, name\nLIMIT 3;"
+      },
+      "solution": "SELECT name, joined_on\nFROM students\nORDER BY joined_on DESC, name\nLIMIT 3;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM students;",
+      "mistake": {
+        "sql": "SELECT name, joined_on\nFROM students\nORDER BY joined_on\nLIMIT 3;",
+        "why": "Without DESC these are the 3 oldest students."
+      }
+    }
+  ]
+}

@@ -52,19 +52,6 @@
    },
    "questions": [
     {
-     "id": "sql-ch1-m1",
-     "chapter": "sql-ch1",
-     "type": "mcq",
-     "q": "Which part of a query runs first?",
-     "options": [
-      "SELECT",
-      "FROM",
-      "ORDER BY",
-      "LIMIT"
-     ],
-     "answer": 1
-    },
-    {
      "id": "sql-ch1-m2",
      "chapter": "sql-ch1",
      "type": "mcq",
@@ -72,7 +59,7 @@
      "options": [
       "Rows whose city and dept are both the same as another row's",
       "Rows whose city is the same as another row's, whatever the dept",
-      "Every row with a NULL",
+      "Every row whose dept is Tech",
       "Nothing: DISTINCT works only with one column"
      ],
      "answer": 0
@@ -207,6 +194,32 @@
        "ordered": true
       }
      ]
+    },
+    {
+     "id": "sql-ch1-m4",
+     "chapter": "sql-ch1",
+     "type": "mcq",
+     "q": "A column keeps phone numbers like 09848012345. Which data type keeps the number exactly as typed?",
+     "options": [
+      "INTEGER",
+      "REAL",
+      "TEXT",
+      "Any number type"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "sql-ch1-m1",
+     "chapter": "sql-ch2",
+     "type": "mcq",
+     "q": "Which part of a query runs first?",
+     "options": [
+      "SELECT",
+      "FROM",
+      "ORDER BY",
+      "LIMIT"
+     ],
+     "answer": 1
     },
     {
      "id": "sql-ch2-m1",
@@ -376,6 +389,19 @@
      ]
     },
     {
+     "id": "sql-ch7-m3",
+     "chapter": "sql-ch2",
+     "type": "mcq",
+     "q": "COALESCE(NULLIF(city, ''), 'Unknown') gives what for an empty city ''?",
+     "options": [
+      "''",
+      "'Unknown'",
+      "NULL",
+      "An error"
+     ],
+     "answer": 1
+    },
+    {
      "id": "sql-ch3-m1",
      "chapter": "sql-ch3",
      "type": "mcq",
@@ -415,8 +441,126 @@
      "answer": 0
     },
     {
-     "id": "sql-ch3-p1",
+     "id": "sql-ch3-p2",
      "chapter": "sql-ch3",
+     "type": "practical",
+     "engine": "sql",
+     "prompt": "Show each person in staff with their manager's name (columns employee and manager), only where the person earns the same as or more than their manager. Sort by employee.",
+     "tables": [
+      {
+       "name": "staff",
+       "columns": [
+        [
+         "id",
+         "INTEGER"
+        ],
+        [
+         "name",
+         "TEXT"
+        ],
+        [
+         "dept",
+         "TEXT"
+        ],
+        [
+         "city",
+         "TEXT"
+        ],
+        [
+         "salary",
+         "INTEGER"
+        ],
+        [
+         "manager_id",
+         "INTEGER"
+        ]
+       ],
+       "rows": [
+        [
+         1,
+         "Lakshmi",
+         "Tech",
+         "Pune",
+         95000,
+         null
+        ],
+        [
+         2,
+         "Arjun",
+         "Tech",
+         "Pune",
+         70000,
+         1
+        ],
+        [
+         3,
+         "Fatima",
+         "Sales",
+         "Chennai",
+         52000,
+         1
+        ],
+        [
+         4,
+         "Vikram",
+         "Tech",
+         "Hyderabad",
+         70000,
+         2
+        ],
+        [
+         5,
+         "Neha",
+         "Sales",
+         null,
+         48000,
+         3
+        ],
+        [
+         6,
+         "Sameer",
+         "Support",
+         "Pune",
+         36000,
+         3
+        ],
+        [
+         7,
+         "Divya",
+         "Support",
+         "Kochi",
+         39000,
+         6
+        ]
+       ]
+      }
+     ],
+     "starter": "SELECT e.name AS employee, m.name AS manager\nFROM staff e\nJOIN staff m ON e.id = m.manager_id\nWHERE e.salary >= m.salary\nORDER BY employee;",
+     "solution": "SELECT e.name AS employee, m.name AS manager\nFROM staff e\nJOIN staff m ON m.id = e.manager_id\nWHERE e.salary >= m.salary\nORDER BY employee;",
+     "checks": [
+      {
+       "label": "Returns two columns: employee and manager",
+       "type": "columns",
+       "columns": [
+        "employee",
+        "manager"
+       ]
+      },
+      {
+       "label": "2 people",
+       "type": "rowCount",
+       "n": 2
+      },
+      {
+       "label": "The right people and managers",
+       "type": "result",
+       "ordered": true
+      }
+     ]
+    },
+    {
+     "id": "sql-ch3-p1",
+     "chapter": "sql-ch4",
      "type": "practical",
      "engine": "sql",
      "prompt": "List every customer with the number of orders they placed (columns name and orders), including customers with none (0). Sort by name.",
@@ -549,124 +693,6 @@
      ]
     },
     {
-     "id": "sql-ch3-p2",
-     "chapter": "sql-ch3",
-     "type": "practical",
-     "engine": "sql",
-     "prompt": "Show each person in staff with their manager's name (columns employee and manager), only where the person earns the same as or more than their manager. Sort by employee.",
-     "tables": [
-      {
-       "name": "staff",
-       "columns": [
-        [
-         "id",
-         "INTEGER"
-        ],
-        [
-         "name",
-         "TEXT"
-        ],
-        [
-         "dept",
-         "TEXT"
-        ],
-        [
-         "city",
-         "TEXT"
-        ],
-        [
-         "salary",
-         "INTEGER"
-        ],
-        [
-         "manager_id",
-         "INTEGER"
-        ]
-       ],
-       "rows": [
-        [
-         1,
-         "Lakshmi",
-         "Tech",
-         "Pune",
-         95000,
-         null
-        ],
-        [
-         2,
-         "Arjun",
-         "Tech",
-         "Pune",
-         70000,
-         1
-        ],
-        [
-         3,
-         "Fatima",
-         "Sales",
-         "Chennai",
-         52000,
-         1
-        ],
-        [
-         4,
-         "Vikram",
-         "Tech",
-         "Hyderabad",
-         70000,
-         2
-        ],
-        [
-         5,
-         "Neha",
-         "Sales",
-         null,
-         48000,
-         3
-        ],
-        [
-         6,
-         "Sameer",
-         "Support",
-         "Pune",
-         36000,
-         3
-        ],
-        [
-         7,
-         "Divya",
-         "Support",
-         "Kochi",
-         39000,
-         6
-        ]
-       ]
-      }
-     ],
-     "starter": "SELECT e.name AS employee, m.name AS manager\nFROM staff e\nJOIN staff m ON e.id = m.manager_id\nWHERE e.salary >= m.salary\nORDER BY employee;",
-     "solution": "SELECT e.name AS employee, m.name AS manager\nFROM staff e\nJOIN staff m ON m.id = e.manager_id\nWHERE e.salary >= m.salary\nORDER BY employee;",
-     "checks": [
-      {
-       "label": "Returns two columns: employee and manager",
-       "type": "columns",
-       "columns": [
-        "employee",
-        "manager"
-       ]
-      },
-      {
-       "label": "2 people",
-       "type": "rowCount",
-       "n": 2
-      },
-      {
-       "label": "The right people and managers",
-       "type": "result",
-       "ordered": true
-      }
-     ]
-    },
-    {
      "id": "sql-ch4-m1",
      "chapter": "sql-ch4",
      "type": "mcq",
@@ -692,19 +718,6 @@
      "answer": 1
     },
     {
-     "id": "sql-ch4-m3",
-     "chapter": "sql-ch4",
-     "type": "mcq",
-     "q": "A customer has 3 orders and 2 support tickets. You join customers to both and SUM the order amounts. What goes wrong?",
-     "options": [
-      "The tickets' numbers are added in",
-      "Nothing: joins never copy rows",
-      "Each order is counted twice",
-      "The customer is dropped"
-     ],
-     "answer": 2
-    },
-    {
      "id": "sql-ch4-m4",
      "chapter": "sql-ch4",
      "type": "mcq",
@@ -716,101 +729,6 @@
       "nothing: it gives NULL"
      ],
      "answer": 1
-    },
-    {
-     "id": "sql-ch4-p1",
-     "chapter": "sql-ch4",
-     "type": "practical",
-     "engine": "sql",
-     "prompt": "Show the total order amount per month (columns month like 2026-02, and total), only months with a total above 1000, latest month first.",
-     "tables": [
-      {
-       "name": "orders",
-       "columns": [
-        [
-         "id",
-         "INTEGER"
-        ],
-        [
-         "customer_id",
-         "INTEGER"
-        ],
-        [
-         "placed",
-         "TEXT"
-        ],
-        [
-         "amount",
-         "INTEGER"
-        ]
-       ],
-       "rows": [
-        [
-         1,
-         1,
-         "2026-01-15",
-         500
-        ],
-        [
-         2,
-         2,
-         "2026-01-20",
-         1200
-        ],
-        [
-         3,
-         1,
-         "2026-02-03",
-         300
-        ],
-        [
-         4,
-         3,
-         "2026-02-14",
-         800
-        ],
-        [
-         5,
-         1,
-         "2026-02-28",
-         450
-        ],
-        [
-         6,
-         2,
-         "2026-03-02",
-         200
-        ]
-       ]
-      }
-     ],
-     "starter": "SELECT placed AS month, SUM(amount) AS total\nFROM orders\nGROUP BY placed\nHAVING SUM(amount) > 1000\nORDER BY month DESC;",
-     "solution": "SELECT strftime('%Y-%m', placed) AS month, SUM(amount) AS total\nFROM orders\nGROUP BY month\nHAVING SUM(amount) > 1000\nORDER BY month DESC;",
-     "checks": [
-      {
-       "label": "Returns two columns: month and total",
-       "type": "columns",
-       "columns": [
-        "month",
-        "total"
-       ]
-      },
-      {
-       "label": "Cuts the date to its month",
-       "type": "uses",
-       "pattern": "strftime|substr"
-      },
-      {
-       "label": "2 months are above 1000",
-       "type": "rowCount",
-       "n": 2
-      },
-      {
-       "label": "The right months and totals, latest first",
-       "type": "result",
-       "ordered": true
-      }
-     ]
     },
     {
      "id": "sql-ch4-p2",
@@ -930,6 +848,19 @@
        "ordered": true
       }
      ]
+    },
+    {
+     "id": "sql-ch4-m3",
+     "chapter": "sql-ch5",
+     "type": "mcq",
+     "q": "A customer has 3 orders and 2 support tickets. You join customers to both and SUM the order amounts. What goes wrong?",
+     "options": [
+      "The tickets' numbers are added in",
+      "Nothing: joins never copy rows",
+      "Each order is counted twice",
+      "The customer is dropped"
+     ],
+     "answer": 2
     },
     {
      "id": "sql-ch5-m1",
@@ -1223,6 +1154,19 @@
      ]
     },
     {
+     "id": "sql-ch5-m4",
+     "chapter": "sql-ch5",
+     "type": "mcq",
+     "q": "A view top_customers is made with CREATE VIEW top_customers AS SELECT ... . A new order is added to orders. What does SELECT * FROM top_customers show?",
+     "options": [
+      "The rows from when the view was made",
+      "Nothing until the view is made again",
+      "The rows worked out now, with the new order",
+      "An error: a view cannot change"
+     ],
+     "answer": 2
+    },
+    {
      "id": "sql-ch6-m1",
      "chapter": "sql-ch6",
      "type": "mcq",
@@ -1420,6 +1364,101 @@
      ]
     },
     {
+     "id": "sql-ch4-p1",
+     "chapter": "sql-ch7",
+     "type": "practical",
+     "engine": "sql",
+     "prompt": "Show the total order amount per month (columns month like 2026-02, and total), only months with a total above 1000, latest month first.",
+     "tables": [
+      {
+       "name": "orders",
+       "columns": [
+        [
+         "id",
+         "INTEGER"
+        ],
+        [
+         "customer_id",
+         "INTEGER"
+        ],
+        [
+         "placed",
+         "TEXT"
+        ],
+        [
+         "amount",
+         "INTEGER"
+        ]
+       ],
+       "rows": [
+        [
+         1,
+         1,
+         "2026-01-15",
+         500
+        ],
+        [
+         2,
+         2,
+         "2026-01-20",
+         1200
+        ],
+        [
+         3,
+         1,
+         "2026-02-03",
+         300
+        ],
+        [
+         4,
+         3,
+         "2026-02-14",
+         800
+        ],
+        [
+         5,
+         1,
+         "2026-02-28",
+         450
+        ],
+        [
+         6,
+         2,
+         "2026-03-02",
+         200
+        ]
+       ]
+      }
+     ],
+     "starter": "SELECT placed AS month, SUM(amount) AS total\nFROM orders\nGROUP BY placed\nHAVING SUM(amount) > 1000\nORDER BY month DESC;",
+     "solution": "SELECT strftime('%Y-%m', placed) AS month, SUM(amount) AS total\nFROM orders\nGROUP BY month\nHAVING SUM(amount) > 1000\nORDER BY month DESC;",
+     "checks": [
+      {
+       "label": "Returns two columns: month and total",
+       "type": "columns",
+       "columns": [
+        "month",
+        "total"
+       ]
+      },
+      {
+       "label": "Cuts the date to its month",
+       "type": "uses",
+       "pattern": "strftime|substr"
+      },
+      {
+       "label": "2 months are above 1000",
+       "type": "rowCount",
+       "n": 2
+      },
+      {
+       "label": "The right months and totals, latest first",
+       "type": "result",
+       "ordered": true
+      }
+     ]
+    },
+    {
      "id": "sql-ch7-m1",
      "chapter": "sql-ch7",
      "type": "mcq",
@@ -1444,19 +1483,6 @@
       "REPLACE(city, ' ', '-')"
      ],
      "answer": 2
-    },
-    {
-     "id": "sql-ch7-m3",
-     "chapter": "sql-ch7",
-     "type": "mcq",
-     "q": "COALESCE(NULLIF(city, ''), 'Unknown') gives what for an empty city ''?",
-     "options": [
-      "''",
-      "'Unknown'",
-      "NULL",
-      "An error"
-     ],
-     "answer": 1
     },
     {
      "id": "sql-ch7-m4",
@@ -1740,6 +1766,19 @@
        "ordered": true
       }
      ]
+    },
+    {
+     "id": "sql-ch8-m6",
+     "chapter": "sql-ch8",
+     "type": "mcq",
+     "q": "ALTER TABLE students ADD COLUMN phone TEXT; runs on a table with 40 rows. What is phone for those 40 rows?",
+     "options": [
+      "NULL",
+      "Empty text ''",
+      "0",
+      "The query fails because the table has rows"
+     ],
+     "answer": 0
     },
     {
      "id": "sql-ch9-m1",

@@ -1,0 +1,201 @@
+{
+  "lesson": "sql-1-types",
+  "questions": [
+    {
+      "id": "sql-1-types-q1",
+      "display": "1.3.1",
+      "kind": "practice",
+      "title": "What type is credits?",
+      "level": "Easy",
+      "db": "college",
+      "tables": [
+        "courses"
+      ],
+      "prompt": "Return the title of every course and the type SQLite stores in its credits column, using typeof(credits).",
+      "examples": [
+        {
+          "input": "courses: course_id 3, title Database Systems, dept CSE, credits 3, semester 5",
+          "output": "Database Systems | integer",
+          "why": "3 is a whole number, so SQLite keeps it as an integer."
+        },
+        {
+          "input": "courses: course_id 7, title Thermodynamics, dept MECH, credits 4, semester 3",
+          "output": "Thermodynamics | integer",
+          "why": "Every course has whole-number credits, so every row says integer."
+        },
+        {
+          "input": "courses: course_id 16, title Deep Learning, dept AIML, credits 3, semester 7",
+          "output": "Deep Learning | integer",
+          "why": "The other columns are not asked for."
+        }
+      ],
+      "hints": [
+        "typeof(column) gives the type of the value in that column.",
+        "Put title first, then typeof(credits), after SELECT."
+      ],
+      "tutorial": {
+        "steps": [
+          "Pick the columns: title, then typeof(credits).",
+          "Name the table: courses.",
+          "SELECT title, typeof(credits) FROM courses."
+        ],
+        "why": "typeof() looks at each value and names its type: integer, real or text. Credits are whole numbers, so every row says integer.",
+        "answer": "SELECT title, typeof(credits)\nFROM courses;"
+      },
+      "solution": "SELECT title, typeof(credits)\nFROM courses;",
+      "orderMatters": false,
+      "starter": "SELECT title\nFROM courses;",
+      "mistake": {
+        "sql": "SELECT title, credits\nFROM courses;",
+        "why": "This shows the credits themselves, not their type. Wrap the column in typeof()."
+      }
+    },
+    {
+      "id": "sql-1-types-q2",
+      "display": "1.3.2",
+      "kind": "practice",
+      "title": "A number and a date",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "students"
+      ],
+      "prompt": "For every student, return the name, the type of cgpa and the type of joined_on, in that column order.",
+      "examples": [
+        {
+          "input": "students: student_id 1, name Siddharth Kumar, dept CSE, cgpa 8.02, joined_on 2024-08-23",
+          "output": "Siddharth Kumar | real | text",
+          "why": "8.02 has a decimal part, so it is real. The date 2024-08-23 is stored as text."
+        },
+        {
+          "input": "students: student_id 3, name Deepak Sharma, dept IT, cgpa 9.31, joined_on 2023-08-03",
+          "output": "Deepak Sharma | real | text",
+          "why": "Every cgpa is real and every joined_on date is text."
+        },
+        {
+          "input": "students: student_id 8, name Bhavana Das, dept IT, cgpa 5.68, joined_on 2023-08-12",
+          "output": "Bhavana Das | real | text",
+          "why": "A date looks like a number, but SQLite keeps it as text."
+        }
+      ],
+      "hints": [
+        "Use typeof() twice, once for each column.",
+        "Separate the three columns with commas."
+      ],
+      "tutorial": {
+        "steps": [
+          "Start with name.",
+          "Add typeof(cgpa) and typeof(joined_on).",
+          "Read them all from students."
+        ],
+        "why": "SQLite has no separate date type: dates are kept as text in the form YYYY-MM-DD. A number with a decimal part is real.",
+        "answer": "SELECT name, typeof(cgpa), typeof(joined_on)\nFROM students;"
+      },
+      "solution": "SELECT name, typeof(cgpa), typeof(joined_on)\nFROM students;",
+      "orderMatters": false,
+      "starter": "SELECT name\nFROM students;",
+      "mistake": {
+        "sql": "SELECT name, typeof(cgpa), typeof(student_id)\nFROM students;",
+        "why": "student_id is not the date. The question asks for the type of joined_on."
+      }
+    },
+    {
+      "id": "sql-1-types-q3",
+      "display": "1.3.3",
+      "kind": "practice",
+      "title": "Half the credits",
+      "level": "Hard",
+      "db": "college",
+      "tables": [
+        "courses"
+      ],
+      "prompt": "For every course, return the title, credits / 2 and credits / 2.0, in that column order. Look at how the two halves differ.",
+      "examples": [
+        {
+          "input": "courses: course_id 3, title Database Systems, credits 3",
+          "output": "Database Systems | 1 | 1.5",
+          "why": "3 / 2 uses two integers, so SQLite drops the .5 and gives 1. 3 / 2.0 has a real number, so it gives 1.5."
+        },
+        {
+          "input": "courses: course_id 1, title Programming in C, credits 4",
+          "output": "Programming in C | 2 | 2.0",
+          "why": "4 halves exactly, so both give 2. The second is still a real number, 2.0."
+        },
+        {
+          "input": "courses: course_id 8, title Machine Drawing, credits 2",
+          "output": "Machine Drawing | 1 | 1.0",
+          "why": "2 / 2 is 1 either way."
+        }
+      ],
+      "hints": [
+        "An integer divided by an integer gives an integer.",
+        "Write 2.0 to make the division real."
+      ],
+      "tutorial": {
+        "steps": [
+          "Pick title.",
+          "Add credits / 2 for the whole-number half.",
+          "Add credits / 2.0 for the exact half."
+        ],
+        "why": "When both sides of / are integers, SQLite keeps only the whole part. One real number on either side gives a real answer.",
+        "answer": "SELECT title, credits / 2, credits / 2.0\nFROM courses;"
+      },
+      "solution": "SELECT title, credits / 2, credits / 2.0\nFROM courses;",
+      "orderMatters": false,
+      "starter": "SELECT title, credits\nFROM courses;",
+      "mistake": {
+        "sql": "SELECT title, credits / 2, credits / 2\nFROM courses;",
+        "why": "Both columns divide by the integer 2, so the .5 is lost twice. The third column needs 2.0."
+      }
+    },
+    {
+      "id": "sql-1-types-q4",
+      "display": "1.3.4",
+      "kind": "assignment",
+      "title": "Scores out of ten",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "marks"
+      ],
+      "prompt": "For every mark, return mark_id, score, score / 10 and score / 10.0, in that column order.",
+      "examples": [
+        {
+          "input": "marks: mark_id 1, student_id 1, course_id 2, exam Mid, score 65",
+          "output": "1 | 65 | 6 | 6.5",
+          "why": "65 / 10 keeps only the whole part, 6. 65 / 10.0 gives the exact 6.5."
+        },
+        {
+          "input": "marks: mark_id 2, student_id 1, course_id 2, exam Final, score 41",
+          "output": "2 | 41 | 4 | 4.1",
+          "why": "41 / 10 is 4; 41 / 10.0 is 4.1."
+        },
+        {
+          "input": "marks: mark_id 7, score 94",
+          "output": "7 | 94 | 9 | 9.4",
+          "why": "Every mark is in the result, one row each."
+        }
+      ],
+      "hints": [
+        "Four columns after SELECT, separated by commas.",
+        "Use 10 for one division and 10.0 for the other."
+      ],
+      "tutorial": {
+        "steps": [
+          "Pick mark_id and score.",
+          "Add score / 10, then score / 10.0.",
+          "Read them from marks."
+        ],
+        "why": "Dividing by an integer drops the decimal part; dividing by a real number keeps it. Choosing the type of the number you divide by chooses the answer.",
+        "answer": "SELECT mark_id, score, score / 10, score / 10.0\nFROM marks;"
+      },
+      "solution": "SELECT mark_id, score, score / 10, score / 10.0\nFROM marks;",
+      "orderMatters": false,
+      "starter": "SELECT mark_id, score\nFROM marks;",
+      "mistake": {
+        "sql": "SELECT mark_id, score, score / 10, score / 10\nFROM marks;",
+        "why": "The last column divides by the integer 10 again, so 6.5 becomes 6. Use 10.0."
+      }
+    }
+  ]
+}

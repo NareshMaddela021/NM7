@@ -150,6 +150,7 @@ from app.lessons import exams as lessons_exams
 from app.lessons import excel as lessons_excel
 from app.lessons import gittasks as lessons_git
 from app.lessons import router as lessons_router
+from app.lessons import sqlcourse as lessons_sqlcourse
 from app.lessons import steps as lessons_steps
 from app.linkedin.pack_router import router as linkedin_pack_router
 from app.linkedin.router import router as linkedin_router
@@ -552,6 +553,7 @@ def create_app() -> FastAPI:
     app.include_router(contests_beginner.router)  # /api/contests/beginner (the Beginner Contest, new to coding only)
     app.include_router(lessons_router.me)  # /api/me/lessons (nm7 Courses: lessons done, 5 points once per lesson)
     app.include_router(lessons_steps.me)  # /api/me/lessons/{lesson}/steps, notes (nm7 Courses: the 6-step lesson)
+    app.include_router(lessons_sqlcourse.me)  # /api/me/sqlcourse (SQL course mode: course coding questions)
     app.include_router(lessons_exams.me)  # /api/me/course-exams (nm7 Courses L3: the timed course exam, certificate)
     app.include_router(lessons_exams.grand)  # /api/me/grand-assignments (nm7 Courses L3: one per chapter)
     app.include_router(practice_api_router.me)  # /api/practice-api (Courses, web: the request tester's sandbox)

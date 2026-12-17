@@ -29,6 +29,8 @@ collection it reads; with no such collection the numbers simply show "No exam ye
 from datetime import date, datetime, timedelta
 from typing import Any
 
+from app.lessons import catalog as C
+
 KIND = "course"
 MIN_DAYS = 7
 MAX_AHEAD = 365
@@ -78,11 +80,9 @@ def check_deadline(today: str, deadline: str) -> None:
 
 
 def chapter_of(lesson: str) -> int:
-    """sql-3-2 -> 3 (aptitude-0-1 -> 0)."""
-    try:
-        return int(str(lesson).split("-")[1])
-    except (IndexError, ValueError):
-        return 0
+    """sql-3-2 -> 3 (aptitude-0-1 -> 0). PR CM3: the chapter a lesson sits in comes from the catalog (sql-1-7, CASE
+    basics, is in chapter 2), never from the digits of its id."""
+    return C.chapter_number(str(lesson))
 
 
 def chapters(lessons: list[str]) -> list[int]:

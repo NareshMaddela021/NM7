@@ -204,8 +204,15 @@ async def solved_practice(db, uid: str, lesson: str) -> bool:
     How the web works and APIs, an API practice task checked on the server sets api_practice.solved,
     app/practice_api/router.py; a Git and GitHub basics lesson's tasks are in git_tasks, app/lessons/gittasks.py).
     Aptitude, visually's and AI basics' Practise questions are Placement aptitude
-    questions: solved once answered right there (aptitude_answers.solved, app/seek/aptitude.py)."""
+    questions: solved once answered right there (aptitude_answers.solved, app/seek/aptitude.py). SQL course mode (CM4):
+    a SQL lesson's Practise is also met when every one of its course coding practice questions is solved
+    (app/lessons/sqlcourse.py; a separate set, Practice progress is never written)."""
     course = C.course_of(lesson) or ""
+    if course == "sql":
+        from app.lessons import sqlcourse as Q  # SQL course mode (CM4): the lesson's own course coding questions
+
+        if await Q.practice_done(db, uid, lesson):
+            return True
     if course == "excel":
         return bool(await X.solved_ids(db, uid, C.PRACTICE.get(lesson, ())))
     if course == "git":

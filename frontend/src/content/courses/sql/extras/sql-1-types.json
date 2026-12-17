@@ -1,0 +1,99 @@
+{
+  "lesson": "sql-1-types",
+  "cheatSheet": {
+    "keyPoints": [
+      "Every column has one data type, and every value in it is that kind.",
+      "INTEGER: whole numbers (qty, age, id). REAL: numbers with a decimal part (price, cgpa).",
+      "TEXT: letters and digits kept exactly as typed (names, codes, PIN codes, phone numbers).",
+      "SQLite keeps dates as TEXT, year first (2026-02-14), and true or false as INTEGER 1 or 0.",
+      "INTEGER divided by INTEGER drops the rest: write 8.0 to keep it."
+    ],
+    "syntax": [
+      {
+        "code": "SELECT name, price * qty\nFROM products;",
+        "note": "Arithmetic on number columns, row by row."
+      },
+      {
+        "code": "SELECT name, qty / 8.0\nFROM products;",
+        "note": "One REAL side keeps the decimal part: 12 / 8.0 is 1.5."
+      },
+      {
+        "code": "SELECT name, typeof(price)\nFROM products;",
+        "note": "How SQLite stored the value: integer, real or text."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Keeping a phone number or PIN code as INTEGER.",
+        "fix": "Use TEXT: the leading zeros stay, and nobody adds them up."
+      },
+      {
+        "mistake": "Expecting 12 / 8 to give 1.5.",
+        "fix": "Both sides are INTEGER, so the answer is 1. Write 12 / 8.0."
+      },
+      {
+        "mistake": "Writing dates as 14-02-2026.",
+        "fix": "Write them year first, 2026-02-14, so they sort and compare the right way."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "A column holds the number of seats in a bus, like 40 or 52. Which data type fits?",
+      "options": ["TEXT", "INTEGER", "REAL"],
+      "answer": 1,
+      "explain": "Seats are whole numbers you can count and add, so INTEGER fits. REAL is for numbers with a decimal part."
+    },
+    {
+      "q": "Why is a PIN code like 040001 kept as TEXT?",
+      "options": [
+        "TEXT takes less space",
+        "Numbers cannot have six digits",
+        "As a number it would lose its leading 0, and nobody adds PIN codes",
+        "SQLite has no INTEGER type"
+      ],
+      "answer": 2,
+      "explain": "040001 as a number is 40001: the zero is gone. A PIN code is a label, not an amount, so TEXT keeps it exactly."
+    },
+    {
+      "q": "What does SELECT 7 / 2; give in SQLite?",
+      "options": ["3.5", "3", "4", "An error"],
+      "answer": 1,
+      "explain": "7 and 2 are both INTEGER, so the answer is a whole number and the rest is dropped: 3. Write 7 / 2.0 to get 3.5."
+    },
+    {
+      "q": "Which data type fits a product's price like 349.50?",
+      "options": ["REAL", "INTEGER", "TEXT"],
+      "answer": 0,
+      "explain": "REAL keeps the decimal part. INTEGER would drop the paise, and TEXT could not be added up."
+    },
+    {
+      "q": "What does typeof(price) give for a price of 60.0 in a REAL column?",
+      "options": ["integer", "text", "number", "real"],
+      "answer": 3,
+      "explain": "typeof() names how SQLite stored the value. A REAL column keeps 60.0 as a real number, so the answer is real."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "The shop counts stock in trays of 8. Show each product's name, its qty, and how many trays the qty fills with the part tray kept (12 fills 1.5 trays), in that column order.",
+    "starter": "SELECT name, qty, qty / 8\nFROM products;",
+    "solution": "SELECT name, qty, qty / 8.0\nFROM products;",
+    "checks": [
+      {
+        "label": "One row per product: 4 rows",
+        "type": "rowCount",
+        "n": 4
+      },
+      {
+        "label": "Keeps the part tray with a REAL number (8.0)",
+        "type": "uses",
+        "pattern": "8\\.0|\\.0\\s*\\*|\\*\\s*1\\.0"
+      },
+      {
+        "label": "The right trays for every product",
+        "type": "result"
+      }
+    ]
+  }
+}

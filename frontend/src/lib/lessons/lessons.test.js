@@ -47,9 +47,9 @@ describe('the lesson files', () => {
     for (const x of LESSONS) expect(planned.has(x.file), x.file).toBe(true);
   });
 
-  it('has all of SQL chapters 1 to 3 (21 lessons)', () => {
+  it('has all of SQL chapters 1 to 3 (22 lessons)', () => {
     const want = COURSE.chapters.slice(0, 3).flatMap((ch) => ch.lessons.map((l) => l.id));
-    expect(want).toHaveLength(21);
+    expect(want).toHaveLength(22);
     const have = new Set(LESSONS.map((x) => x.file));
     for (const id of want) expect(have.has(id), id).toBe(true);
   });

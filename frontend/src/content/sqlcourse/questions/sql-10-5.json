@@ -1,0 +1,203 @@
+{
+  "lesson": "sql-10-5",
+  "questions": [
+    {
+      "id": "sql-10-5-q1",
+      "display": "10.5.1",
+      "kind": "practice",
+      "title": "Toppers per department",
+      "level": "Easy",
+      "db": "college",
+      "tables": [
+        "students"
+      ],
+      "prompt": "Count the students with cgpa 8.5 or more in each dept, as toppers. Most toppers first, ties by dept.",
+      "examples": [
+        {
+          "input": "CSE",
+          "output": "CSE | 8",
+          "why": "CSE has the most students at 8.5 or above: 8."
+        },
+        {
+          "input": "ECE and EEE",
+          "output": "ECE | 2\nEEE | 2",
+          "why": "Both have 2, so they are sorted by dept."
+        },
+        {
+          "input": "CIVIL",
+          "output": "(no row)",
+          "why": "No CIVIL student reaches 8.5, so CIVIL has no group at all."
+        }
+      ],
+      "hints": [
+        "WHERE runs before GROUP BY.",
+        "Sort by the count, then dept."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE cgpa >= 8.5.",
+          "GROUP BY dept with COUNT(*).",
+          "ORDER BY toppers DESC, dept."
+        ],
+        "why": "FROM, WHERE, GROUP BY, SELECT, ORDER BY: the order the database runs the clauses.",
+        "answer": "SELECT dept, COUNT(*) AS toppers\nFROM students\nWHERE cgpa >= 8.5\nGROUP BY dept\nORDER BY toppers DESC, dept;"
+      },
+      "solution": "SELECT dept, COUNT(*) AS toppers\nFROM students\nWHERE cgpa >= 8.5\nGROUP BY dept\nORDER BY toppers DESC, dept;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM students;",
+      "mistake": {
+        "sql": "SELECT dept, COUNT(*) AS toppers\nFROM students\nWHERE cgpa >= 8.5\nGROUP BY dept\nORDER BY dept;",
+        "why": "Sorted by dept only, the department with the most toppers is not first."
+      }
+    },
+    {
+      "id": "sql-10-5-q2",
+      "display": "10.5.2",
+      "kind": "practice",
+      "title": "Strong courses",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "courses",
+        "marks"
+      ],
+      "prompt": "For each course, compute the average Final exam score rounded to 1 decimal as avg_final. Keep courses with an average of 70 or more. Return title and avg_final, highest first, ties by title.",
+      "examples": [
+        {
+          "input": "the best course",
+          "output": "Electrical Machines | 73.4",
+          "why": "The course with the highest Final average comes first."
+        },
+        {
+          "input": "the last course kept",
+          "output": "Digital Electronics | 70.3",
+          "why": "Its average is still 70 or more; courses below 70 are removed by HAVING."
+        },
+        {
+          "input": "Mid exam scores",
+          "output": "(no row)",
+          "why": "WHERE m.exam = 'Final' drops them before grouping."
+        }
+      ],
+      "hints": [
+        "WHERE filters rows, HAVING filters groups.",
+        "ROUND only for display."
+      ],
+      "tutorial": {
+        "steps": [
+          "JOIN courses and marks, WHERE exam = 'Final'.",
+          "GROUP BY course, HAVING AVG(score) >= 70.",
+          "ORDER BY avg_final DESC, title."
+        ],
+        "why": "Exam type is a row filter; the average is a group filter.",
+        "answer": "SELECT c.title, ROUND(AVG(m.score), 1) AS avg_final\nFROM courses c\nJOIN marks m ON m.course_id = c.course_id\nWHERE m.exam = 'Final'\nGROUP BY c.course_id, c.title\nHAVING AVG(m.score) >= 70\nORDER BY avg_final DESC, c.title;"
+      },
+      "solution": "SELECT c.title, ROUND(AVG(m.score), 1) AS avg_final\nFROM courses c\nJOIN marks m ON m.course_id = c.course_id\nWHERE m.exam = 'Final'\nGROUP BY c.course_id, c.title\nHAVING AVG(m.score) >= 70\nORDER BY avg_final DESC, c.title;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM courses;",
+      "mistake": {
+        "sql": "SELECT c.title, ROUND(AVG(m.score), 1) AS avg_final\nFROM courses c\nJOIN marks m ON m.course_id = c.course_id\nGROUP BY c.course_id, c.title\nHAVING AVG(m.score) >= 70\nORDER BY avg_final DESC, c.title;",
+        "why": "Without the exam filter, Mid scores are averaged in."
+      }
+    },
+    {
+      "id": "sql-10-5-q3",
+      "display": "10.5.3",
+      "kind": "practice",
+      "title": "Every department, even with no toppers",
+      "level": "Hard",
+      "db": "college",
+      "tables": [
+        "departments",
+        "students"
+      ],
+      "prompt": "Return every department name with its number of students at cgpa 8.5 or more as toppers (0 when none). Most first, ties by name.",
+      "examples": [
+        {
+          "input": "departments: dept CSE, name Computer Science, building Block A, head Dr. Padma Rao, started_year 1998",
+          "output": "Computer Science | 8",
+          "why": "Computer Science leads with 8."
+        },
+        {
+          "input": "departments: dept CIVIL, name Civil, building Block C, head Dr. Asha Menon, started_year 2003",
+          "output": "Civil | 0",
+          "why": "Civil has students but none at 8.5, so it shows 0."
+        },
+        {
+          "input": "departments: dept AIML, name AI and Machine Learning, building Block D, head Dr. Farhan Ali, started_year 2021",
+          "output": "AI and Machine Learning | 0",
+          "why": "AI and Machine Learning has no students at all: 0, but still listed."
+        }
+      ],
+      "hints": [
+        "Put the cgpa test in the ON, not in WHERE.",
+        "COUNT a students column."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM departments d LEFT JOIN students s ON s.dept = d.dept AND s.cgpa >= 8.5.",
+          "GROUP BY d.dept, d.name with COUNT(s.student_id).",
+          "ORDER BY toppers DESC, d.name."
+        ],
+        "why": "A WHERE on the right table after a LEFT JOIN removes the NULL rows, which turns it back into an inner join.",
+        "answer": "SELECT d.name, COUNT(s.student_id) AS toppers\nFROM departments d\nLEFT JOIN students s ON s.dept = d.dept AND s.cgpa >= 8.5\nGROUP BY d.dept, d.name\nORDER BY toppers DESC, d.name;"
+      },
+      "solution": "SELECT d.name, COUNT(s.student_id) AS toppers\nFROM departments d\nLEFT JOIN students s ON s.dept = d.dept AND s.cgpa >= 8.5\nGROUP BY d.dept, d.name\nORDER BY toppers DESC, d.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM departments;",
+      "mistake": {
+        "sql": "SELECT d.name, COUNT(s.student_id) AS toppers\nFROM departments d\nLEFT JOIN students s ON s.dept = d.dept\nWHERE s.cgpa >= 8.5\nGROUP BY d.dept, d.name\nORDER BY toppers DESC, d.name;",
+        "why": "The WHERE drops Civil and AI and Machine Learning."
+      }
+    },
+    {
+      "id": "sql-10-5-q4",
+      "display": "10.5.4",
+      "kind": "assignment",
+      "title": "Best student in each department",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "students"
+      ],
+      "prompt": "Assignment: for each dept, return the student with the highest cgpa (ties by name A to Z): dept, name and cgpa, by dept.",
+      "examples": [
+        {
+          "input": "CSE",
+          "output": "CSE | Lokesh Singh | 9.68",
+          "why": "The top CSE cgpa among 14 students."
+        },
+        {
+          "input": "IT",
+          "output": "IT | Hemanth Varma | 9.75",
+          "why": "Hemanth Varma (9.75) is the best of IT."
+        },
+        {
+          "input": "AIML",
+          "output": "(no row)",
+          "why": "AIML has no students, so it has no row."
+        }
+      ],
+      "hints": [
+        "ROW_NUMBER() OVER (PARTITION BY dept ORDER BY cgpa DESC, name).",
+        "Keep rn = 1."
+      ],
+      "tutorial": {
+        "steps": [
+          "Number the students inside each dept by cgpa high to low.",
+          "Keep row 1.",
+          "ORDER BY dept."
+        ],
+        "why": "ROW_NUMBER gives exactly one winner per group; name breaks ties so the answer is fixed.",
+        "answer": "WITH ranked AS (\n  SELECT dept, name, cgpa,\n         ROW_NUMBER() OVER (PARTITION BY dept ORDER BY cgpa DESC, name) AS rn\n  FROM students\n)\nSELECT dept, name, cgpa\nFROM ranked\nWHERE rn = 1\nORDER BY dept;"
+      },
+      "solution": "WITH ranked AS (\n  SELECT dept, name, cgpa,\n         ROW_NUMBER() OVER (PARTITION BY dept ORDER BY cgpa DESC, name) AS rn\n  FROM students\n)\nSELECT dept, name, cgpa\nFROM ranked\nWHERE rn = 1\nORDER BY dept;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM students;",
+      "mistake": {
+        "sql": "WITH ranked AS (\n  SELECT dept, name, cgpa,\n         ROW_NUMBER() OVER (PARTITION BY dept ORDER BY cgpa, name) AS rn\n  FROM students\n)\nSELECT dept, name, cgpa\nFROM ranked\nWHERE rn = 1\nORDER BY dept;",
+        "why": "Without DESC this picks the lowest cgpa."
+      }
+    }
+  ]
+}

@@ -10,14 +10,32 @@
       "A foreign key points at a key in another table. A surrogate key is a number the database makes up; a natural key comes from real life."
     ],
     "syntax": [
-      { "code": "CREATE TABLE students (\n  id INTEGER PRIMARY KEY,\n  roll_no TEXT NOT NULL UNIQUE,\n  email TEXT UNIQUE\n);", "note": "id is the primary (surrogate) key; roll_no is an alternate (natural) key; email is unique but may be empty." },
-      { "code": "CREATE TABLE enrolments (\n  student_id INTEGER REFERENCES students(id),\n  course_code TEXT REFERENCES courses(code),\n  PRIMARY KEY (student_id, course_code)\n);", "note": "Two foreign keys, and one composite primary key made of both." },
-      { "code": "INSERT OR IGNORE INTO enrolments\nVALUES (1, 'DB101', 4);", "note": "A pair that is already there is skipped, not added twice." }
+      {
+        "code": "CREATE TABLE students (\n  id INTEGER PRIMARY KEY,\n  roll_no TEXT NOT NULL UNIQUE,\n  email TEXT UNIQUE\n);",
+        "note": "id is the primary (surrogate) key; roll_no is an alternate (natural) key; email is unique but may be empty."
+      },
+      {
+        "code": "CREATE TABLE enrolments (\n  student_id INTEGER,\n  course_code TEXT,\n  semester INTEGER,\n  PRIMARY KEY (student_id, course_code)\n);",
+        "note": "One composite primary key made of two columns: a student joins a course once."
+      },
+      {
+        "code": "INSERT OR IGNORE INTO enrolments\nVALUES (1, 'DB101', 4);",
+        "note": "A pair that is already there is skipped, not added twice."
+      }
     ],
     "mistakes": [
-      { "mistake": "Thinking UNIQUE means the value must be filled in.", "fix": "UNIQUE allows NULL. Add NOT NULL too when every row must have a value." },
-      { "mistake": "Giving enrolments its own key on student_id alone.", "fix": "A student takes many courses. The pair (student_id, course_code) is what must not repeat." },
-      { "mistake": "Calling every unique column set the primary key.", "fix": "A table has many candidate keys but exactly one primary key." }
+      {
+        "mistake": "Thinking UNIQUE means the value must be filled in.",
+        "fix": "UNIQUE allows NULL. Add NOT NULL too when every row must have a value."
+      },
+      {
+        "mistake": "Giving enrolments its own key on student_id alone.",
+        "fix": "A student takes many courses. The pair (student_id, course_code) is what must not repeat."
+      },
+      {
+        "mistake": "Calling every unique column set the primary key.",
+        "fix": "A table has many candidate keys but exactly one primary key."
+      }
     ]
   },
   "quiz": [
@@ -35,19 +53,34 @@
     },
     {
       "q": "What is the main difference between a UNIQUE column and the PRIMARY KEY?",
-      "options": ["UNIQUE allows repeats", "A PRIMARY KEY can be NULL", "UNIQUE allows NULL and a table can have many of them", "There is no difference"],
+      "options": [
+        "UNIQUE allows repeats",
+        "A PRIMARY KEY can be NULL",
+        "UNIQUE allows NULL and a table can have many of them",
+        "There is no difference"
+      ],
       "answer": 2,
       "explain": "Both stop repeated values. A UNIQUE column may be empty (NULL) and a table can have several; the primary key is never NULL and there is only one."
     },
     {
       "q": "Is (id, name) in students a key?",
-      "options": ["No, keys have one column", "Yes, a candidate key", "Yes, the primary key", "Yes, a super key: unique, but name is not needed"],
+      "options": [
+        "No, keys have one column",
+        "Yes, a candidate key",
+        "Yes, the primary key",
+        "Yes, a super key: unique, but name is not needed"
+      ],
       "answer": 3,
       "explain": "id alone is already unique, so (id, name) is unique too. A unique set with extra columns is a super key; a candidate key has nothing extra."
     },
     {
       "q": "students.id is a number the database gives each new row. roll_no is printed on the student's ID card. Which is which?",
-      "options": ["id is a natural key, roll_no a surrogate key", "id is a surrogate key, roll_no a natural key", "Both are foreign keys", "Both are surrogate keys"],
+      "options": [
+        "id is a natural key, roll_no a surrogate key",
+        "id is a surrogate key, roll_no a natural key",
+        "Both are foreign keys",
+        "Both are surrogate keys"
+      ],
       "answer": 1,
       "explain": "A surrogate key is made up by the database and means nothing outside it. A natural key comes from real life, like a roll number or a course code."
     }
@@ -58,10 +91,26 @@
     "starter": "SELECT s.roll_no, c.title\nFROM enrolments e\nJOIN students s ON e.student_id = s.roll_no\nJOIN courses c ON e.course_code = c.code;",
     "solution": "SELECT s.roll_no, c.title\nFROM enrolments e\nJOIN students s ON e.student_id = s.id\nJOIN courses c ON e.course_code = c.code\nORDER BY s.roll_no, c.title;",
     "checks": [
-      { "label": "Returns two columns named roll_no and title", "type": "columns", "columns": ["roll_no", "title"] },
-      { "label": "Joins on both foreign keys: student_id and course_code", "type": "uses", "pattern": "student_id[^;]*course_code|course_code[^;]*student_id" },
-      { "label": "One row per enrolment: 3 rows", "type": "rowCount", "n": 3 },
-      { "label": "The right roll number and course for each enrolment, sorted", "type": "result", "ordered": true }
+      {
+        "label": "Returns two columns named roll_no and title",
+        "type": "columns",
+        "columns": ["roll_no", "title"]
+      },
+      {
+        "label": "Joins on both foreign keys: student_id and course_code",
+        "type": "uses",
+        "pattern": "student_id[^;]*course_code|course_code[^;]*student_id"
+      },
+      {
+        "label": "One row per enrolment: 3 rows",
+        "type": "rowCount",
+        "n": 3
+      },
+      {
+        "label": "The right roll number and course for each enrolment, sorted",
+        "type": "result",
+        "ordered": true
+      }
     ]
   }
 }

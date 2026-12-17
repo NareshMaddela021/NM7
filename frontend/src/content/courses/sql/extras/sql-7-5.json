@@ -35,34 +35,19 @@
   "quiz": [
     {
       "q": "What does COALESCE(NULL, NULL, 'x', 'y') give?",
-      "options": [
-        "NULL",
-        "'y'",
-        "'x'",
-        "'xy'"
-      ],
+      "options": ["NULL", "'y'", "'x'", "'xy'"],
       "answer": 2,
       "explain": "It reads from the left and stops at the first value that is not NULL."
     },
     {
       "q": "Ravi's bonus is NULL. What is bonus + 100?",
-      "options": [
-        "100",
-        "NULL",
-        "0",
-        "An error"
-      ],
+      "options": ["100", "NULL", "0", "An error"],
       "answer": 1,
       "explain": "Any arithmetic with NULL gives NULL."
     },
     {
       "q": "How do you give Ravi 100 when his bonus is missing?",
-      "options": [
-        "COALESCE(bonus, 0) + 100",
-        "COALESCE(bonus + 100)",
-        "NULLIF(bonus, 0) + 100",
-        "bonus + COALESCE(100)"
-      ],
+      "options": ["COALESCE(bonus, 0) + 100", "COALESCE(bonus + 100)", "NULLIF(bonus, 0) + 100", "bonus + COALESCE(100)"],
       "answer": 0,
       "explain": "Turn the missing bonus into 0 first, then add."
     },
@@ -91,17 +76,14 @@
   ],
   "assignment": {
     "engine": "sql",
-    "prompt": "Count the users per city (columns city and users), with every user whose city is missing or empty counted under 'Unknown'. Sort by city. The starter gives empty text a group of its own.",
-    "starter": "SELECT COALESCE(city, 'Unknown') AS city, COUNT(*) AS users\nFROM users\nGROUP BY COALESCE(city, 'Unknown')\nORDER BY city;",
-    "solution": "SELECT COALESCE(NULLIF(city, ''), 'Unknown') AS city, COUNT(*) AS users\nFROM users\nGROUP BY COALESCE(NULLIF(city, ''), 'Unknown')\nORDER BY city;",
+    "prompt": "Show each user's name, the city with 'Unknown' when it is missing or empty (column city), and the bonus with 0 when it is missing (column bonus). Sort by name. The starter gives Kiran an empty city.",
+    "starter": "SELECT name,\n  COALESCE(city, 'Unknown') AS city,\n  COALESCE(bonus, 0) AS bonus\nFROM users\nORDER BY name;",
+    "solution": "SELECT name,\n  COALESCE(NULLIF(city, ''), 'Unknown') AS city,\n  COALESCE(bonus, 0) AS bonus\nFROM users\nORDER BY name;",
     "checks": [
       {
-        "label": "Returns two columns: city and users",
+        "label": "Returns three columns: name, city and bonus",
         "type": "columns",
-        "columns": [
-          "city",
-          "users"
-        ]
+        "columns": ["name", "city", "bonus"]
       },
       {
         "label": "Treats empty text as missing",
@@ -109,12 +91,12 @@
         "pattern": "nullif\\s*\\(|=\\s*''"
       },
       {
-        "label": "Delhi, Pune and Unknown: 3 rows",
+        "label": "One row per user: 5 rows",
         "type": "rowCount",
-        "n": 3
+        "n": 5
       },
       {
-        "label": "The right counts, sorted by city",
+        "label": "No blanks left, sorted by name",
         "type": "result",
         "ordered": true
       }

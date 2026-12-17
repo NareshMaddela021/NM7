@@ -1,0 +1,205 @@
+{
+  "lesson": "sql-6-5",
+  "questions": [
+    {
+      "id": "sql-6-5-q1",
+      "display": "6.5.1",
+      "kind": "practice",
+      "title": "Sravani's running total",
+      "level": "Easy",
+      "db": "cricket",
+      "tables": [
+        "scores",
+        "matches"
+      ],
+      "prompt": "For player 11, return each match_date, runs and the running total of her runs so far as total_runs, in date order.",
+      "examples": [
+        {
+          "input": "scores: score_id 2, match_id 1, player_id 11, runs 95, balls 44, wickets 0; matches: match_id 1, match_date 2025-04-05, venue ACA-VDCA Ground, stage League, team1_id 2, team2_id 3, winner_id 2",
+          "output": "2025-04-05 | 95 | 95",
+          "why": "First match: 95, so the running total is 95."
+        },
+        {
+          "input": "scores: score_id 20, match_id 2, player_id 11, runs 25, balls 20, wickets 0; matches: match_id 2, match_date 2025-04-07, venue ACA-VDCA Ground, stage League, team1_id 2, team2_id 4, winner_id 2",
+          "output": "2025-04-07 | 25 | 120",
+          "why": "Second match: 25 more, so 120."
+        },
+        {
+          "input": "scores: score_id 299, match_id 18, player_id 11, runs 63, balls 45, wickets 0; matches: match_id 18, match_date 2025-05-11, venue Uppal Stadium, stage Final, team1_id 3, team2_id 2, winner_id 2",
+          "output": "2025-05-11 | 63 | 391",
+          "why": "In the final the running total reaches her season total, 391."
+        }
+      ],
+      "hints": [
+        "SUM(...) OVER (ORDER BY ...) adds up row by row.",
+        "Order by the match date."
+      ],
+      "tutorial": {
+        "steps": [
+          "Join scores to matches for the date; keep player 11.",
+          "SUM(s.runs) OVER (ORDER BY m.match_date) AS total_runs.",
+          "ORDER BY m.match_date."
+        ],
+        "why": "With ORDER BY inside OVER, the window covers the rows from the start up to the current one.",
+        "answer": "SELECT m.match_date, s.runs, SUM(s.runs) OVER (ORDER BY m.match_date) AS total_runs\nFROM scores s\nJOIN matches m ON m.match_id = s.match_id\nWHERE s.player_id = 11\nORDER BY m.match_date;"
+      },
+      "solution": "SELECT m.match_date, s.runs, SUM(s.runs) OVER (ORDER BY m.match_date) AS total_runs\nFROM scores s\nJOIN matches m ON m.match_id = s.match_id\nWHERE s.player_id = 11\nORDER BY m.match_date;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM scores;",
+      "mistake": {
+        "sql": "SELECT m.match_date, s.runs, SUM(s.runs) OVER () AS total_runs\nFROM scores s\nJOIN matches m ON m.match_id = s.match_id\nWHERE s.player_id = 11\nORDER BY m.match_date;",
+        "why": "Without ORDER BY in OVER every row shows the season total."
+      }
+    },
+    {
+      "id": "sql-6-5-q2",
+      "display": "6.5.2",
+      "kind": "practice",
+      "title": "Warriors wins so far",
+      "level": "Medium",
+      "db": "cricket",
+      "tables": [
+        "matches"
+      ],
+      "prompt": "For every match team 4 played (as team1 or team2), return the match_date, won (1 if team 4 won, else 0) and wins_so_far, the running count of their wins, in date order.",
+      "examples": [
+        {
+          "input": "matches: match_id 2, match_date 2025-04-07, venue ACA-VDCA Ground, stage League, team1_id 2, team2_id 4, winner_id 2",
+          "output": "2025-04-07 | 0 | 0",
+          "why": "They lost their first match to team 2: won 0, wins_so_far 0."
+        },
+        {
+          "input": "matches: match_id 5, match_date 2025-04-13, venue Indira Gandhi Stadium, stage League, team1_id 3, team2_id 4, winner_id 4",
+          "output": "2025-04-13 | 1 | 1",
+          "why": "Their first win: wins_so_far becomes 1."
+        },
+        {
+          "input": "matches: match_id 17, match_date 2025-05-08, venue ACA-VDCA Ground, stage Qualifier, team1_id 2, team2_id 4, winner_id 2",
+          "output": "2025-05-08 | 0 | 3",
+          "why": "They lost the qualifier; the count stays at 3."
+        }
+      ],
+      "hints": [
+        "Turn each match into 1 or 0 with CASE.",
+        "Run a SUM over that, ordered by date."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE team1_id = 4 OR team2_id = 4.",
+          "CASE WHEN winner_id = 4 THEN 1 ELSE 0 END AS won.",
+          "SUM(the same CASE) OVER (ORDER BY match_date) AS wins_so_far."
+        ],
+        "why": "A running SUM of 1s and 0s is a running count.",
+        "answer": "SELECT match_date,\n  CASE WHEN winner_id = 4 THEN 1 ELSE 0 END AS won,\n  SUM(CASE WHEN winner_id = 4 THEN 1 ELSE 0 END) OVER (ORDER BY match_date) AS wins_so_far\nFROM matches\nWHERE team1_id = 4 OR team2_id = 4\nORDER BY match_date;"
+      },
+      "solution": "SELECT match_date,\n  CASE WHEN winner_id = 4 THEN 1 ELSE 0 END AS won,\n  SUM(CASE WHEN winner_id = 4 THEN 1 ELSE 0 END) OVER (ORDER BY match_date) AS wins_so_far\nFROM matches\nWHERE team1_id = 4 OR team2_id = 4\nORDER BY match_date;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM matches;",
+      "mistake": {
+        "sql": "SELECT match_date,\n  CASE WHEN winner_id = 4 THEN 1 ELSE 0 END AS won,\n  SUM(CASE WHEN winner_id = 4 THEN 1 ELSE 0 END) OVER (ORDER BY match_date) AS wins_so_far\nFROM matches\nWHERE team1_id = 4\nORDER BY match_date;",
+        "why": "This misses the matches where team 4 was team2."
+      }
+    },
+    {
+      "id": "sql-6-5-q3",
+      "display": "6.5.3",
+      "kind": "practice",
+      "title": "Team runs through the season",
+      "level": "Hard",
+      "db": "cricket",
+      "tables": [
+        "scores",
+        "players",
+        "matches"
+      ],
+      "prompt": "For teams 1 and 2, return team_id, match_date, the team's runs in that match as runs, and the team's running total of runs as season_runs. Sort by team_id, then match_date.",
+      "examples": [
+        {
+          "input": "matches: match_id 3, match_date 2025-04-09, venue Uppal Stadium, stage League, team1_id 1, team2_id 5, winner_id 1",
+          "output": "1 | 2025-04-09 | 280 | 280",
+          "why": "Team 1's first match: season_runs equals that match's runs."
+        },
+        {
+          "input": "matches: match_id 1, match_date 2025-04-05, venue ACA-VDCA Ground, stage League, team1_id 2, team2_id 3, winner_id 2",
+          "output": "2 | 2025-04-05 | 322 | 322",
+          "why": "Team 2 starts its own running total; PARTITION BY restarts it."
+        },
+        {
+          "input": "matches: match_id 18, match_date 2025-05-11, venue Uppal Stadium, stage Final, team1_id 3, team2_id 2, winner_id 2",
+          "output": "2 | 2025-05-11 | 289 | 1830",
+          "why": "Team 2's final adds 289 to its season total."
+        }
+      ],
+      "hints": [
+        "First total runs per team per match.",
+        "Then SUM OVER (PARTITION BY team_id ORDER BY match_date)."
+      ],
+      "tutorial": {
+        "steps": [
+          "per_match: team runs per match date.",
+          "SUM(runs) OVER (PARTITION BY team_id ORDER BY match_date) AS season_runs.",
+          "ORDER BY team_id, match_date."
+        ],
+        "why": "PARTITION BY gives each team its own running total.",
+        "answer": "WITH per_match AS (\n  SELECT p.team_id, m.match_date, SUM(s.runs) AS runs\n  FROM scores s\n  JOIN players p ON p.player_id = s.player_id\n  JOIN matches m ON m.match_id = s.match_id\n  WHERE p.team_id IN (1, 2)\n  GROUP BY p.team_id, m.match_date\n)\nSELECT team_id, match_date, runs,\n  SUM(runs) OVER (PARTITION BY team_id ORDER BY match_date) AS season_runs\nFROM per_match\nORDER BY team_id, match_date;"
+      },
+      "solution": "WITH per_match AS (\n  SELECT p.team_id, m.match_date, SUM(s.runs) AS runs\n  FROM scores s\n  JOIN players p ON p.player_id = s.player_id\n  JOIN matches m ON m.match_id = s.match_id\n  WHERE p.team_id IN (1, 2)\n  GROUP BY p.team_id, m.match_date\n)\nSELECT team_id, match_date, runs,\n  SUM(runs) OVER (PARTITION BY team_id ORDER BY match_date) AS season_runs\nFROM per_match\nORDER BY team_id, match_date;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM scores;",
+      "mistake": {
+        "sql": "WITH per_match AS (\n  SELECT p.team_id, m.match_date, SUM(s.runs) AS runs\n  FROM scores s\n  JOIN players p ON p.player_id = s.player_id\n  JOIN matches m ON m.match_id = s.match_id\n  WHERE p.team_id IN (1, 2)\n  GROUP BY p.team_id, m.match_date\n)\nSELECT team_id, match_date, runs,\n  SUM(runs) OVER (ORDER BY match_date) AS season_runs\nFROM per_match\nORDER BY team_id, match_date;",
+        "why": "Without PARTITION BY the two teams share one running total."
+      }
+    },
+    {
+      "id": "sql-6-5-q4",
+      "display": "6.5.4",
+      "kind": "assignment",
+      "title": "Three-match average",
+      "level": "Medium",
+      "db": "cricket",
+      "tables": [
+        "scores",
+        "matches"
+      ],
+      "prompt": "Assignment: for player 11, return each match_date, runs and the average of this match and the two before it, rounded to 1 decimal place, as avg_3, in date order.",
+      "examples": [
+        {
+          "input": "scores: score_id 2, match_id 1, player_id 11, runs 95, balls 44, wickets 0",
+          "output": "2025-04-05 | 95 | 95",
+          "why": "The first match has nothing before it: the average of 95 alone is 95."
+        },
+        {
+          "input": "scores: score_id 119, match_id 7, player_id 11, runs 17, balls 15, wickets 0",
+          "output": "2025-04-17 | 17 | 45.7",
+          "why": "Third match: (95 + 25 + 17) / 3 = 45.7."
+        },
+        {
+          "input": "scores: score_id 200, match_id 13, player_id 11, runs 82, balls 46, wickets 0",
+          "output": "2025-04-29 | 82 | 41.3",
+          "why": "Fourth match: the window moves on, (25 + 17 + 82) / 3 = 41.3."
+        }
+      ],
+      "hints": [
+        "ROWS BETWEEN 2 PRECEDING AND CURRENT ROW.",
+        "AVG over that frame."
+      ],
+      "tutorial": {
+        "steps": [
+          "Keep player 11 and join for the date.",
+          "AVG(s.runs) OVER (ORDER BY m.match_date ROWS BETWEEN 2 PRECEDING AND CURRENT ROW).",
+          "Round to 1 place."
+        ],
+        "why": "A frame limits the window to a few rows around the current one: a moving average.",
+        "answer": "SELECT m.match_date, s.runs,\n  ROUND(AVG(s.runs) OVER (ORDER BY m.match_date ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 1) AS avg_3\nFROM scores s\nJOIN matches m ON m.match_id = s.match_id\nWHERE s.player_id = 11\nORDER BY m.match_date;"
+      },
+      "solution": "SELECT m.match_date, s.runs,\n  ROUND(AVG(s.runs) OVER (ORDER BY m.match_date ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 1) AS avg_3\nFROM scores s\nJOIN matches m ON m.match_id = s.match_id\nWHERE s.player_id = 11\nORDER BY m.match_date;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM scores;",
+      "mistake": {
+        "sql": "SELECT m.match_date, s.runs,\n  ROUND(AVG(s.runs) OVER (ORDER BY m.match_date), 1) AS avg_3\nFROM scores s\nJOIN matches m ON m.match_id = s.match_id\nWHERE s.player_id = 11\nORDER BY m.match_date;",
+        "why": "Without the frame this is the average of all matches so far."
+      }
+    }
+  ]
+}

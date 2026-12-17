@@ -95,8 +95,8 @@ describe('Courses page', () => {
   it('Continue points at the first lesson not done', async () => {
     progress.done = { 'sql-1-1': { at: 'x' }, 'sql-1-2': { at: 'x' } };
     await show('/me/courses');
-    expect(q('cx-continue').getAttribute('href')).toBe('/me/courses/sql/sql-1-3');
-    expect(q('cx-card-sql').textContent).toContain('2 of 61');
+    expect(q('cx-continue').getAttribute('href')).toBe('/me/courses/sql/sql-1-types');
+    expect(q('cx-card-sql').textContent).toContain('2 of 64');
   });
   it('shows Excel with Start on its first lesson and progress out of 49', async () => {
     await show('/me/courses');
@@ -112,7 +112,7 @@ describe('Course page', () => {
   it('lists chapters with their lessons, the quiz row and the certificate row', async () => {
     progress.done = { 'sql-3-3': { at: 'x' } };
     await show('/me/courses/sql');
-    expect(q('cx-ch-3-count').textContent).toBe('1 of 7');
+    expect(q('cx-ch-3-count').textContent).toBe('1 of 6');
     expect(q('cx-lesson-sql-3-3')).toBeTruthy();
     expect(q('cx-quiz-1')).toBeTruthy();
     expect(q('cx-cert')).toBeTruthy();
@@ -212,8 +212,8 @@ describe('Lesson page: the approved layout', () => {
     progress.done = { 'sql-3-1': { at: 'x' }, 'sql-1-1': { at: 'x' } };
     await show('/me/courses/sql/sql-3-3');
     const crumbs = [...q('cx-crumbs').querySelectorAll('li')].map((li) => li.textContent);
-    expect(crumbs).toEqual(['Courses', 'SQL, step by step', 'Chapter 3', 'Lesson 3 of 7']);
-    expect(q('cx-crumbs').querySelector('[aria-current="page"]').textContent).toBe('Lesson 3 of 7');
+    expect(crumbs).toEqual(['Courses', 'SQL, step by step', 'Chapter 3', 'Lesson 3 of 6']);
+    expect(q('cx-crumbs').querySelector('[aria-current="page"]').textContent).toBe('Lesson 3 of 6');
     expect([...q('cx-head-chips').children].map((c) => c.textContent)).toEqual(['Beginner', '5 min', '+5 points']);
     // PR L7, the playlist: this lesson open with only the parts it has (no video, no extras here), each with its time
     expect(q('cx-part-topic')).toBeNull(); // the topic intro is the chapter's own row, a step of its first lesson
@@ -224,7 +224,7 @@ describe('Lesson page: the approved layout', () => {
     expect(q('cx-part-practise').textContent).toBe('Coding practice15 min');
     expect(q('ls-pl-count-sql-3-3').textContent).toBe('0/3');
     expect(q('ls-pl-title').textContent).toBe('Joins');
-    expect(q('ls-pl-summary').textContent).toMatch(/^1 of 7 done · about [\d.]+ hours?$/);
+    expect(q('ls-pl-summary').textContent).toMatch(/^1 of 6 done · about [\d.]+ hours?$/);
     expect(q('ls-pl-bar').getAttribute('aria-valuenow')).toBe('1');
     await ready('[data-testid="ls-pl-topic"]'); // the chapter's other lessons load after this one
     expect(q('ls-pl-count-sql-3-1').textContent).toMatch(/^(\d+)\/\1$/); // finished before: every part done
@@ -232,8 +232,8 @@ describe('Lesson page: the approved layout', () => {
     await click('ls-pl-lesson-sql-3-1');
     expect(q('ls-pl-sql-3-1-understand')).toBeTruthy();
     expect(q('cx-steps-done').textContent).toBe('0 of 3 steps in this lesson');
-    expect(q('cx-course-done').textContent).toBe('2 of 61 lessons');
-    expect(q('cx-side-lessons').querySelectorAll('li')).toHaveLength(8); // 7 lessons and the quiz row
+    expect(q('cx-course-done').textContent).toBe('2 of 64 lessons');
+    expect(q('cx-side-lessons').querySelectorAll('li')).toHaveLength(7); // 6 lessons and the quiz row
     expect(q('cx-side-sql-3-3').closest('li').hasAttribute('data-current')).toBe(true);
     expect(q('cx-side-sql-3-3').getAttribute('aria-current')).toBe('page');
     expect(q('cx-side-sql-3-1').closest('li').hasAttribute('data-done')).toBe(true);
@@ -283,8 +283,8 @@ describe('Lesson page: the approved layout', () => {
   it('chapter 4 and later: the right column lists the chapter with its quiz row, opened on the course page', async () => {
     progress.quizzes = { 'sql-q4': { passed: true, best: 5, tries: 1 } };
     await show('/me/courses/sql/sql-4-2');
-    expect([...q('cx-crumbs').querySelectorAll('li')].map((li) => li.textContent).slice(2)).toEqual(['Chapter 4', 'Lesson 2 of 8']);
-    expect(q('cx-side-lessons').querySelectorAll('li')).toHaveLength(9); // 8 lessons and the quiz row
+    expect([...q('cx-crumbs').querySelectorAll('li')].map((li) => li.textContent).slice(2)).toEqual(['Chapter 4', 'Lesson 2 of 6']);
+    expect(q('cx-side-lessons').querySelectorAll('li')).toHaveLength(7); // 6 lessons and the quiz row
     expect(q('cx-side-quiz').getAttribute('href')).toBe('/me/courses/sql');
     expect(q('cx-side-quiz').closest('li').hasAttribute('data-done')).toBe(true);
     expect(q('cx-keypoints').querySelectorAll('li').length).toBeGreaterThanOrEqual(2);
@@ -335,14 +335,14 @@ describe('Lesson page: Step through fits the step on screen', () => {
 });
 
 describe('Course pages: no wrong numbers while progress loads', () => {
-  it('the course page and the Courses list show skeletons, never "0 of 61" and Start, until progress arrives', async () => {
+  it('the course page and the Courses list show skeletons, never "0 of 64" and Start, until progress arrives', async () => {
     progress.loading = true;
     progress.done = { 'sql-1-1': { at: 'x' } }; // whatever is there while loading must not show
     try {
       await show('/me/courses/sql', '[data-testid="cx-progress-loading"]');
       expect(q('cx-continue')).toBeNull();
       expect(q('cx-continue-loading')).toBeTruthy();
-      expect(host.textContent).not.toMatch(/\d+ of 61 done/);
+      expect(host.textContent).not.toMatch(/\d+ of 64 done/);
       expect(q('cx-ch-1-count').textContent).toMatch(/lessons$/);
       expect(q('cx-cert-needs')).toBeNull();
       expect(host.querySelector('[data-current]')).toBeNull();
@@ -353,7 +353,7 @@ describe('Course pages: no wrong numbers while progress loads', () => {
       await show('/me/courses/sql', '[data-testid="cx-continue"]');
       expect(q('cx-progress-loading')).toBeNull();
       expect(q('cx-continue').textContent).toMatch(/^Continue/);
-      expect(host.textContent).toMatch(/1 of 61 done/);
+      expect(host.textContent).toMatch(/1 of 64 done/);
     } finally {
       progress.loading = false;
     }

@@ -349,11 +349,11 @@ def test_the_chapters_in_course_order_with_what_completes_each():
     chapters = E.chapter_items("sql")
     assert [ch for ch, _ in chapters] == [f"sql-ch{n}" for n in range(1, 11)]
     ch1 = dict(chapters)["sql-ch1"]
-    assert [x["kind"] for x in ch1] == ["lesson"] * 8 + ["grand", "quiz"]  # lessons, then grand assignment, then quiz
+    assert [x["kind"] for x in ch1] == ["lesson"] * 7 + ["grand", "quiz"]  # lessons, then grand assignment, then quiz
     assert ch1[0] == {"kind": "lesson", "id": "sql-1-1", "chapter": "sql-ch1", "path": "/me/courses/sql/sql-1-1",
                       "title": None}  # fmt: skip
-    assert ch1[8]["path"] == "/me/courses/sql/grand/sql-ch1" and ch1[8]["title"]
-    assert ch1[9] == {"kind": "quiz", "id": "sql-q1", "chapter": "sql-ch1", "path": "/me/courses/sql", "title": None}
+    assert ch1[7]["path"] == "/me/courses/sql/grand/sql-ch1" and ch1[7]["title"]
+    assert ch1[8] == {"kind": "quiz", "id": "sql-q1", "chapter": "sql-ch1", "path": "/me/courses/sql", "title": None}
     assert sum(x["kind"] == "lesson" for _, items in chapters for x in items) == len(C.LESSONS["sql"])
     assert "sql-1-2" not in [x["id"] for x in dict(E.chapter_items("sql", {"sql-1-2"}))["sql-ch1"]]  # hidden: not asked
 

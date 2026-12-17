@@ -1,0 +1,203 @@
+{
+  "lesson": "sql-3-7",
+  "questions": [
+    {
+      "id": "sql-3-7-q1",
+      "display": "5.3.1",
+      "kind": "practice",
+      "title": "Customers with a loan, with EXISTS",
+      "level": "Easy",
+      "db": "bank",
+      "tables": [
+        "customers",
+        "loans"
+      ],
+      "prompt": "Return the customer_id and name of every customer for whom a loan exists. Use EXISTS.",
+      "examples": [
+        {
+          "input": "customers: customer_id 4, name Manoj Kulkarni, city Guntur; loans: loan_id 17, customer_id 4, type Car, amount 470000",
+          "output": "4 | Manoj Kulkarni",
+          "why": "A loan row with customer_id 4 exists."
+        },
+        {
+          "input": "customers: customer_id 12, name Pooja Naidu, city Hyderabad; loans: loan_id 14, customer_id 12, type Education, amount 620000; loans: loan_id 15, customer_id 12, type Personal, amount 250000",
+          "output": "12 | Pooja Naidu",
+          "why": "Pooja has two loans; EXISTS is true once, so she appears once."
+        },
+        {
+          "input": "customers: customer_id 1, name Lakshmi Varma, city Visakhapatnam",
+          "output": "(no row)",
+          "why": "No loan row has customer_id 1."
+        }
+      ],
+      "hints": [
+        "EXISTS is true when the subquery returns at least one row.",
+        "Link the subquery to c.customer_id."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM customers c.",
+          "WHERE EXISTS (SELECT 1 FROM loans l WHERE l.customer_id = c.customer_id)."
+        ],
+        "why": "EXISTS only asks whether there is a matching row; what the subquery selects does not matter.",
+        "answer": "SELECT c.customer_id, c.name\nFROM customers c\nWHERE EXISTS (SELECT 1 FROM loans l WHERE l.customer_id = c.customer_id);"
+      },
+      "solution": "SELECT c.customer_id, c.name\nFROM customers c\nWHERE EXISTS (SELECT 1 FROM loans l WHERE l.customer_id = c.customer_id);",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "SELECT c.customer_id, c.name\nFROM customers c\nWHERE EXISTS (SELECT 1 FROM loans l);",
+        "why": "Without the link, loans always has rows, so every customer is kept."
+      }
+    },
+    {
+      "id": "sql-3-7-q2",
+      "display": "5.3.2",
+      "kind": "practice",
+      "title": "Accounts with no transactions",
+      "level": "Medium",
+      "db": "bank",
+      "tables": [
+        "accounts",
+        "transactions"
+      ],
+      "prompt": "Return the account_id, type and balance of every account that has no transactions. Use NOT EXISTS.",
+      "examples": [
+        {
+          "input": "accounts: account_id 12, customer_id 7, type Fixed Deposit, branch Ameerpet, balance 500000",
+          "output": "12 | Fixed Deposit | 500000",
+          "why": "Fixed deposit 12 has no transactions."
+        },
+        {
+          "input": "accounts: account_id 30, customer_id 19, type Savings, branch MG Road, balance 0",
+          "output": "30 | Savings | 0",
+          "why": "Account 30 has none either."
+        },
+        {
+          "input": "accounts: account_id 1, customer_id 1, type Savings, branch Anna Nagar, balance 11365.86",
+          "output": "(no row)",
+          "why": "Account 1 has transactions, so NOT EXISTS is false."
+        }
+      ],
+      "hints": [
+        "NOT EXISTS is true when the subquery finds nothing.",
+        "WHERE t.account_id = a.account_id."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM accounts a.",
+          "WHERE NOT EXISTS (SELECT 1 FROM transactions t WHERE t.account_id = a.account_id)."
+        ],
+        "why": "For each account the subquery looks for any transaction; NOT EXISTS keeps the accounts where it finds none.",
+        "answer": "SELECT a.account_id, a.type, a.balance\nFROM accounts a\nWHERE NOT EXISTS (SELECT 1 FROM transactions t WHERE t.account_id = a.account_id);"
+      },
+      "solution": "SELECT a.account_id, a.type, a.balance\nFROM accounts a\nWHERE NOT EXISTS (SELECT 1 FROM transactions t WHERE t.account_id = a.account_id);",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM accounts;",
+      "mistake": {
+        "sql": "SELECT a.account_id, a.type, a.balance\nFROM accounts a\nWHERE EXISTS (SELECT 1 FROM transactions t WHERE t.account_id = a.account_id);",
+        "why": "EXISTS keeps the accounts that do have transactions."
+      }
+    },
+    {
+      "id": "sql-3-7-q3",
+      "display": "5.3.3",
+      "kind": "practice",
+      "title": "Big UPI payments",
+      "level": "Hard",
+      "db": "bank",
+      "tables": [
+        "customers",
+        "accounts",
+        "transactions"
+      ],
+      "prompt": "Return the customer_id and name of every customer who has at least one 'UPI' transaction of more than 10000 on any of their accounts, by customer_id.",
+      "examples": [
+        {
+          "input": "customers: customer_id 11, name Pranav Das, city Guntur; transactions: txn_id 194, account_id 19, txn_date 2025-11-19, type Debit, amount 12000, channel UPI",
+          "output": "11 | Pranav Das",
+          "why": "Pranav owns account 19, which has a 12000 UPI debit."
+        },
+        {
+          "input": "customers: customer_id 2, name Swathi Varma, city Pune",
+          "output": "2 | Swathi Varma",
+          "why": "Swathi has a UPI transaction over 10000 on one of her accounts."
+        },
+        {
+          "input": "customers: customer_id 1, name Lakshmi Varma, city Visakhapatnam",
+          "output": "(no row)",
+          "why": "None of Lakshmi's UPI transactions is over 10000."
+        }
+      ],
+      "hints": [
+        "Inside EXISTS you can join accounts and transactions.",
+        "Link with a.customer_id = c.customer_id."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM customers c WHERE EXISTS (...).",
+          "Inside: accounts a JOIN transactions t.",
+          "WHERE a.customer_id = c.customer_id AND t.channel = 'UPI' AND t.amount > 10000; ORDER BY c.customer_id."
+        ],
+        "why": "EXISTS stops at the first matching row, and a customer with several big payments is still listed once.",
+        "answer": "SELECT c.customer_id, c.name\nFROM customers c\nWHERE EXISTS (\n  SELECT 1\n  FROM accounts a\n  JOIN transactions t ON t.account_id = a.account_id\n  WHERE a.customer_id = c.customer_id AND t.channel = 'UPI' AND t.amount > 10000\n)\nORDER BY c.customer_id;"
+      },
+      "solution": "SELECT c.customer_id, c.name\nFROM customers c\nWHERE EXISTS (\n  SELECT 1\n  FROM accounts a\n  JOIN transactions t ON t.account_id = a.account_id\n  WHERE a.customer_id = c.customer_id AND t.channel = 'UPI' AND t.amount > 10000\n)\nORDER BY c.customer_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "SELECT c.customer_id, c.name\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nJOIN transactions t ON t.account_id = a.account_id\nWHERE t.channel = 'UPI' AND t.amount > 10000\nORDER BY c.customer_id;",
+        "why": "The plain join lists a customer once per big payment."
+      }
+    },
+    {
+      "id": "sql-3-7-q4",
+      "display": "5.3.4",
+      "kind": "assignment",
+      "title": "Pending KYC, but a loan was given",
+      "level": "Medium",
+      "db": "bank",
+      "tables": [
+        "customers",
+        "loans"
+      ],
+      "prompt": "Assignment: return the name and city of customers whose kyc_status is 'Pending' and for whom a loan exists.",
+      "examples": [
+        {
+          "input": "customers: customer_id 12, name Pooja Naidu, city Hyderabad, kyc_status Pending; loans: loan_id 14, customer_id 12, type Education, amount 620000; loans: loan_id 15, customer_id 12, type Personal, amount 250000",
+          "output": "Pooja Naidu | Hyderabad",
+          "why": "KYC is Pending and she has two loans."
+        },
+        {
+          "input": "customers: customer_id 15, name Kavya Naidu, city Warangal, kyc_status Pending; loans: loan_id 8, customer_id 15, type Car, amount 160000",
+          "output": "Kavya Naidu | Warangal",
+          "why": "Pending, with a car loan."
+        },
+        {
+          "input": "customers: customer_id 2, name Swathi Varma, city Pune, kyc_status Pending",
+          "output": "(no row)",
+          "why": "Swathi is Pending but has no loan, so EXISTS is false."
+        }
+      ],
+      "hints": [
+        "A plain test and an EXISTS joined with AND.",
+        "Link the loans subquery to c.customer_id."
+      ],
+      "tutorial": {
+        "steps": [
+          "c.kyc_status = 'Pending'.",
+          "AND EXISTS (SELECT 1 FROM loans l WHERE l.customer_id = c.customer_id)."
+        ],
+        "why": "EXISTS mixes with other tests like any condition; a bank would want to check these loans.",
+        "answer": "SELECT c.name, c.city\nFROM customers c\nWHERE c.kyc_status = 'Pending'\n  AND EXISTS (SELECT 1 FROM loans l WHERE l.customer_id = c.customer_id);"
+      },
+      "solution": "SELECT c.name, c.city\nFROM customers c\nWHERE c.kyc_status = 'Pending'\n  AND EXISTS (SELECT 1 FROM loans l WHERE l.customer_id = c.customer_id);",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "SELECT c.name, c.city\nFROM customers c\nWHERE c.kyc_status = 'Pending';",
+        "why": "Without EXISTS every pending customer comes back, loan or not."
+      }
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "lesson": "sql-6-2",
+  "questions": [
+    {
+      "id": "sql-6-2-q1",
+      "display": "6.2.1",
+      "kind": "practice",
+      "title": "Team totals in the final",
+      "level": "Easy",
+      "db": "cricket",
+      "tables": [
+        "scores",
+        "players"
+      ],
+      "prompt": "For match 18, return each player name, their team_id, their runs and their team's total runs in that match as team_runs. Sort by team_id, then runs from high to low, then name.",
+      "examples": [
+        {
+          "input": "scores: score_id 299, match_id 18, player_id 11, runs 63, balls 45, wickets 0; players: player_id 11, name Sravani Mehta, team_id 2, role Batter",
+          "output": "Sravani Mehta | 2 | 63 | 289",
+          "why": "Sravani plays for team 2, which made 289 in the final, so team_runs is 289 on her row."
+        },
+        {
+          "input": "scores: score_id 292, match_id 18, player_id 22, runs 97, balls 44, wickets 0; players: player_id 22, name Manoj Reddy, team_id 3, role Wicketkeeper",
+          "output": "Manoj Reddy | 3 | 97 | 221",
+          "why": "Manoj made 97 for team 3; team 3 made 221, so every team 3 row shows 221."
+        },
+        {
+          "input": "scores: score_id 2, match_id 1, player_id 11, runs 95, balls 44, wickets 0",
+          "output": "(no row)",
+          "why": "Match 1 is filtered out."
+        }
+      ],
+      "hints": [
+        "PARTITION BY splits the window into groups.",
+        "SUM(s.runs) OVER (PARTITION BY p.team_id)."
+      ],
+      "tutorial": {
+        "steps": [
+          "Join scores to players for team_id.",
+          "WHERE s.match_id = 18.",
+          "SUM(s.runs) OVER (PARTITION BY p.team_id) AS team_runs, then ORDER BY."
+        ],
+        "why": "PARTITION BY works like GROUP BY for the window only: each team gets its own total, but every row stays.",
+        "answer": "SELECT p.name, p.team_id, s.runs, SUM(s.runs) OVER (PARTITION BY p.team_id) AS team_runs\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nWHERE s.match_id = 18\nORDER BY p.team_id, s.runs DESC, p.name;"
+      },
+      "solution": "SELECT p.name, p.team_id, s.runs, SUM(s.runs) OVER (PARTITION BY p.team_id) AS team_runs\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nWHERE s.match_id = 18\nORDER BY p.team_id, s.runs DESC, p.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM scores;",
+      "mistake": {
+        "sql": "SELECT p.name, p.team_id, s.runs, SUM(s.runs) OVER () AS team_runs\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nWHERE s.match_id = 18\nORDER BY p.team_id, s.runs DESC, p.name;",
+        "why": "Without PARTITION BY both teams show the match total."
+      }
+    },
+    {
+      "id": "sql-6-2-q2",
+      "display": "6.2.2",
+      "kind": "practice",
+      "title": "Squad sizes on every player",
+      "level": "Medium",
+      "db": "cricket",
+      "tables": [
+        "players"
+      ],
+      "prompt": "Return each player's name, role and the number of players in the league with the same role as role_count. Sort by role, then name.",
+      "examples": [
+        {
+          "input": "players: player_id 5, name Arjun Mehta, team_id 1, role All-rounder",
+          "output": "Arjun Mehta | All-rounder | 12",
+          "why": "Arjun is an All-rounder; role_count counts all All-rounders in the league."
+        },
+        {
+          "input": "players: player_id 1, name Priya Nair, team_id 1, role Batter",
+          "output": "Priya Nair | Batter | 18",
+          "why": "Priya is a Batter; every Batter row shows the same count."
+        },
+        {
+          "input": "players: player_id 4, name Harini Pillai, team_id 1, role Wicketkeeper",
+          "output": "Harini Pillai | Wicketkeeper | 6",
+          "why": "Wicketkeepers are the smallest group, sorted last from A to Z."
+        }
+      ],
+      "hints": [
+        "COUNT(*) OVER (PARTITION BY role).",
+        "ORDER BY role, name."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT name, role.",
+          "COUNT(*) OVER (PARTITION BY role) AS role_count.",
+          "ORDER BY role, name."
+        ],
+        "why": "Each partition is counted on its own, and the count is written beside each of its rows.",
+        "answer": "SELECT name, role, COUNT(*) OVER (PARTITION BY role) AS role_count\nFROM players\nORDER BY role, name;"
+      },
+      "solution": "SELECT name, role, COUNT(*) OVER (PARTITION BY role) AS role_count\nFROM players\nORDER BY role, name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM players;",
+      "mistake": {
+        "sql": "SELECT role, COUNT(*) AS role_count\nFROM players\nGROUP BY role\nORDER BY role;",
+        "why": "GROUP BY loses the player rows."
+      }
+    },
+    {
+      "id": "sql-6-2-q3",
+      "display": "6.2.3",
+      "kind": "practice",
+      "title": "Top score of each playoff match",
+      "level": "Hard",
+      "db": "cricket",
+      "tables": [
+        "scores",
+        "matches",
+        "players"
+      ],
+      "prompt": "For matches whose stage is not 'League', return the match_id, the player name and runs of the player(s) whose runs equal the highest score of that match. Sort by match_id, then name.",
+      "examples": [
+        {
+          "input": "matches: match_id 18, match_date 2025-05-11, venue Uppal Stadium, stage Final, team1_id 3, team2_id 2, winner_id 2",
+          "output": "18 | Manoj Reddy | 97",
+          "why": "In the final, Manoj Reddy made 97, the most in that match."
+        },
+        {
+          "input": "matches: match_id 16, match_date 2025-05-07, venue Uppal Stadium, stage Qualifier, team1_id 1, team2_id 3, winner_id 3",
+          "output": "16 | Deepak Sharma | 68",
+          "why": "Match 16 is a Qualifier; its top score is kept."
+        },
+        {
+          "input": "matches: match_id 1, match_date 2025-04-05, venue ACA-VDCA Ground, stage League, team1_id 2, team2_id 3, winner_id 2",
+          "output": "(no row)",
+          "why": "Match 1 is a League match."
+        }
+      ],
+      "hints": [
+        "MAX(runs) OVER (PARTITION BY match_id) puts the match top score on each row.",
+        "You cannot filter a window in the same WHERE: use a WITH step."
+      ],
+      "tutorial": {
+        "steps": [
+          "In a WITH step: scores joined to matches and players, WHERE m.stage <> 'League', with MAX(sc.runs) OVER (PARTITION BY sc.match_id) AS top.",
+          "Outside: WHERE runs = top.",
+          "ORDER BY match_id, name."
+        ],
+        "why": "Windows are worked out after WHERE, so a test on a window value needs a second step.",
+        "answer": "WITH s AS (\n  SELECT sc.match_id, p.name, sc.runs,\n    MAX(sc.runs) OVER (PARTITION BY sc.match_id) AS top\n  FROM scores sc\n  JOIN matches m ON m.match_id = sc.match_id\n  JOIN players p ON p.player_id = sc.player_id\n  WHERE m.stage <> 'League'\n)\nSELECT match_id, name, runs\nFROM s\nWHERE runs = top\nORDER BY match_id, name;"
+      },
+      "solution": "WITH s AS (\n  SELECT sc.match_id, p.name, sc.runs,\n    MAX(sc.runs) OVER (PARTITION BY sc.match_id) AS top\n  FROM scores sc\n  JOIN matches m ON m.match_id = sc.match_id\n  JOIN players p ON p.player_id = sc.player_id\n  WHERE m.stage <> 'League'\n)\nSELECT match_id, name, runs\nFROM s\nWHERE runs = top\nORDER BY match_id, name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM scores;",
+      "mistake": {
+        "sql": "WITH s AS (\n  SELECT sc.match_id, p.name, sc.runs,\n    MAX(sc.runs) OVER () AS top\n  FROM scores sc\n  JOIN matches m ON m.match_id = sc.match_id\n  JOIN players p ON p.player_id = sc.player_id\n  WHERE m.stage <> 'League'\n)\nSELECT match_id, name, runs\nFROM s\nWHERE runs = top\nORDER BY match_id, name;",
+        "why": "Without PARTITION BY only the single highest playoff score survives."
+      }
+    },
+    {
+      "id": "sql-6-2-q4",
+      "display": "6.2.4",
+      "kind": "assignment",
+      "title": "Matches at the same ground",
+      "level": "Medium",
+      "db": "cricket",
+      "tables": [
+        "matches"
+      ],
+      "prompt": "Assignment: return each match_id, its venue and how many matches of the season were played at that venue as venue_matches, by match_id.",
+      "examples": [
+        {
+          "input": "matches: match_id 3, match_date 2025-04-09, venue Uppal Stadium, stage League, team1_id 1, team2_id 5, winner_id 1",
+          "output": "3 | Uppal Stadium | 7",
+          "why": "Uppal Stadium hosted 7 matches."
+        },
+        {
+          "input": "matches: match_id 12, match_date 2025-04-27, venue Guntur Oval, stage League, team1_id 5, team2_id 6, winner_id 6",
+          "output": "12 | Guntur Oval | 1",
+          "why": "Guntur Oval hosted only this one."
+        },
+        {
+          "input": "matches: match_id 1, match_date 2025-04-05, venue ACA-VDCA Ground, stage League, team1_id 2, team2_id 3, winner_id 2",
+          "output": "1 | ACA-VDCA Ground | 5",
+          "why": "ACA-VDCA Ground hosted 5."
+        }
+      ],
+      "hints": [
+        "COUNT(*) OVER (PARTITION BY venue).",
+        "ORDER BY match_id."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT match_id, venue.",
+          "COUNT(*) OVER (PARTITION BY venue) AS venue_matches.",
+          "ORDER BY match_id."
+        ],
+        "why": "Every match keeps its row and learns how busy its ground was.",
+        "answer": "SELECT match_id, venue, COUNT(*) OVER (PARTITION BY venue) AS venue_matches\nFROM matches\nORDER BY match_id;"
+      },
+      "solution": "SELECT match_id, venue, COUNT(*) OVER (PARTITION BY venue) AS venue_matches\nFROM matches\nORDER BY match_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM matches;",
+      "mistake": {
+        "sql": "SELECT match_id, venue, COUNT(*) OVER () AS venue_matches\nFROM matches\nORDER BY match_id;",
+        "why": "Without PARTITION BY every row shows 18."
+      }
+    }
+  ]
+}
