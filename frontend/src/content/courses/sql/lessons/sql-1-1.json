@@ -9,27 +9,79 @@
   "goal": "See the trip a page makes: the app asks a server, the server sends SQL to a database, and the rows come back as cards.",
   "scene": "arch",
   "arch": {
-    "app": "Jobs for you",
-    "server": "nm7 server",
+    "app": "CSE students",
+    "server": "College server",
     "db": "Database",
     "card": {
       "title": "{1}",
-      "meta": "{2} · {3} LPA"
+      "meta": "{2}, CGPA {3}"
     }
   },
   "ordered": true,
   "tables": [
     {
-      "name": "jobs",
-      "columns": [["id", "INTEGER"], ["title", "TEXT"], ["city", "TEXT"], ["lpa", "INTEGER"], ["role_match", "INTEGER"]],
+      "name": "students",
+      "columns": [
+        [
+          "student_id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
+        ],
+        [
+          "dept",
+          "TEXT"
+        ],
+        [
+          "cgpa",
+          "REAL"
+        ]
+      ],
       "rows": [
-        [1, "Data Analyst", "Pune", 6, 1],
-        [2, "Java Developer", "Chennai", 8, 0],
-        [3, "SQL Developer", "Hyderabad", 7, 1],
-        [4, "BI Analyst", "Bengaluru", 9, 1],
-        [5, "Support Engineer", "Kochi", 4, 0],
-        [6, "Python Developer", "Noida", 8, 1],
-        [7, "Data Engineer", "Pune", 10, 1]
+        [
+          1,
+          "Asha Reddy",
+          "CSE",
+          8.7
+        ],
+        [
+          2,
+          "Ravi Kumar",
+          "CSE",
+          7.9
+        ],
+        [
+          3,
+          "Priya Sharma",
+          "ECE",
+          9.1
+        ],
+        [
+          4,
+          "Arjun Naidu",
+          "MECH",
+          6.8
+        ],
+        [
+          5,
+          "Meena Iyer",
+          "CSE",
+          8.2
+        ],
+        [
+          6,
+          "Naveen Gupta",
+          "CSE",
+          8.0
+        ],
+        [
+          7,
+          "Divya Menon",
+          "CIVIL",
+          8.9
+        ]
       ]
     }
   ],
@@ -37,11 +89,11 @@
     {
       "label": "concept",
       "title": "A page with nothing to show",
-      "text": "You open Jobs for you in the nm7 app. The page is ready, but it has no jobs in it yet, only grey placeholder cards. The jobs are not on your phone. They live in a table called jobs, on a database.",
+      "text": "You open the CSE students page in the college app. The page is ready, but it has no students in it yet, only grey placeholder cards. The students are not on your phone. They live in a table called students, in a database.",
       "actions": [
         {
           "type": "show",
-          "table": "jobs"
+          "table": "students"
         },
         {
           "type": "screen",
@@ -52,11 +104,11 @@
     {
       "label": "concept",
       "title": "The app asks the server",
-      "text": "The app cannot open the database itself. It sends a request to nm7's server: give me the jobs for me. The request is a short message, like GET /jobs?for=me.",
+      "text": "The app cannot open the database itself. It sends a request to the college server: give me the CSE students. The request is a short message, like GET /students?dept=CSE.",
       "actions": [
         {
           "type": "pill",
-          "text": "GET /jobs?for=me",
+          "text": "GET /students?dept=CSE",
           "from": "app",
           "to": "server"
         }
@@ -65,12 +117,12 @@
     {
       "label": "concept",
       "title": "The server writes SQL",
-      "text": "The server turns the request into a question the database understands: an SQL query. Pick four columns from jobs, keep the rows that match your role, sort them by id and take the first 4. Then it sends the query to the database. You will learn each part of this later.",
+      "text": "The server turns the request into a question the database understands: an SQL query. Pick four columns from students, keep the CSE rows, sort them by student_id and take the first 4. Then it sends the query to the database. You will learn each part of this later.",
       "actions": [
         {
           "type": "type",
-          "target": "server",
-          "sql": "SELECT id, title, city, lpa\nFROM jobs\nWHERE role_match = TRUE\nORDER BY id\nLIMIT 4"
+          "sql": "SELECT student_id, name, dept, cgpa\nFROM students\nWHERE dept = 'CSE'\nORDER BY student_id\nLIMIT 4",
+          "target": "server"
         },
         {
           "type": "pill",
@@ -83,23 +135,53 @@
     {
       "label": "result",
       "title": "The database finds the rows",
-      "text": "The database reads the jobs table and lights up the rows that match, one by one. It sends back 4 rows. Reading does not change the table: every job is still there, exactly as it was.",
+      "text": "The database reads the students table and lights up the CSE rows, one by one. It sends back 4 rows. Reading does not change the table: every student is still there, exactly as before.",
       "actions": [
         {
           "type": "mark",
-          "table": "jobs",
-          "rows": [0, 2, 3, 5],
+          "table": "students",
+          "rows": [
+            0,
+            1,
+            4,
+            5
+          ],
           "as": "lit",
           "oneByOne": true
         },
         {
           "type": "result",
-          "columns": ["id", "title", "city", "lpa"],
+          "columns": [
+            "student_id",
+            "name",
+            "dept",
+            "cgpa"
+          ],
           "rows": [
-            [1, "Data Analyst", "Pune", 6],
-            [3, "SQL Developer", "Hyderabad", 7],
-            [4, "BI Analyst", "Bengaluru", 9],
-            [6, "Python Developer", "Noida", 8]
+            [
+              1,
+              "Asha Reddy",
+              "CSE",
+              8.7
+            ],
+            [
+              2,
+              "Ravi Kumar",
+              "CSE",
+              7.9
+            ],
+            [
+              5,
+              "Meena Iyer",
+              "CSE",
+              8.2
+            ],
+            [
+              6,
+              "Naveen Gupta",
+              "CSE",
+              8.0
+            ]
           ]
         },
         {
@@ -109,20 +191,20 @@
           "to": "server"
         }
       ],
-      "sql": "SELECT id, title, city, lpa\nFROM jobs\nWHERE role_match = TRUE\nORDER BY id\nLIMIT 4"
+      "sql": "SELECT student_id, name, dept, cgpa\nFROM students\nWHERE dept = 'CSE'\nORDER BY student_id\nLIMIT 4"
     },
     {
       "label": "result",
       "title": "Rows become cards",
-      "text": "The server packs the 4 rows as JSON, a plain text format apps read easily, and sends them to the app. The app draws one card per row. The placeholder cards are gone: each card is one row of the table.",
+      "text": "The server packs the 4 rows as JSON, a plain text format that apps read easily, and sends them to the app. The app draws one card per row. The placeholder cards are gone: each card is one row of the table.",
       "actions": [
         {
           "type": "unmark",
-          "table": "jobs"
+          "table": "students"
         },
         {
           "type": "pill",
-          "text": "JSON: 4 jobs",
+          "text": "JSON: 4 students",
           "from": "server",
           "to": "app"
         },
@@ -131,34 +213,39 @@
           "as": "cards"
         }
       ],
-      "sql": "SELECT id, title, city, lpa\nFROM jobs\nWHERE role_match = TRUE\nORDER BY id\nLIMIT 4"
+      "sql": "SELECT student_id, name, dept, cgpa\nFROM students\nWHERE dept = 'CSE'\nORDER BY student_id\nLIMIT 4"
     },
     {
       "label": "guess",
       "title": "The data changes",
-      "text": "While your page is open, the company raises the pay for SQL Developer from 7 to 9 LPA. The jobs table now says 9.",
+      "text": "While your page is open, the exam results come out. Naveen Gupta's cgpa goes up from 8.0 to 8.3. The students table now says 8.3.",
       "actions": [
         {
           "type": "set",
-          "table": "jobs",
-          "row": 2,
-          "col": "lpa",
-          "value": 9
+          "table": "students",
+          "row": 5,
+          "col": "cgpa",
+          "value": 8.3
         }
       ],
-      "exec": "UPDATE jobs SET lpa = 9\nWHERE title = 'SQL Developer'",
+      "exec": "UPDATE students SET cgpa = 8.3\nWHERE student_id = 6",
       "guess": {
-        "question": "Your page is still open. Does the SQL Developer card change to 9 LPA by itself?",
-        "options": ["Yes, it shows 9 LPA now", "No, it still shows 7 LPA"],
+        "question": "Your page is still open. Does the card for Naveen Gupta change to 8.3 by itself?",
+        "options": [
+          "Yes, it shows 8.3 now",
+          "No, it still shows 8.0"
+        ],
         "answer": 1,
-        "right": "The card is a copy of the row from when the page asked. Nobody sent the app anything new, so the card is stale: old data on the screen.",
-        "wrong": "The card is a copy of the row from when the page asked. The database changed, but nobody sent the app anything new, so the card still says 7 LPA. It is stale."
+        "right": "The card is a copy of the row from the moment the page asked. Nobody sent the app anything new, so the card is stale: old data on the screen.",
+        "wrong": "The card is a copy of the row from the moment the page asked. The table changed, but nobody sent the app anything new, so the card still says 8.0. It is stale."
       },
       "reveal": [
         {
           "type": "mark",
           "table": "result",
-          "rows": [1],
+          "rows": [
+            3
+          ],
           "as": "stale"
         }
       ]
@@ -166,7 +253,7 @@
     {
       "label": "result",
       "title": "Refresh asks again",
-      "text": "You pull down to refresh. The whole trip runs again: request, SQL, rows, JSON, cards. This time the database sends the new value, and the SQL Developer card shows 9 LPA. A page shows fresh data only when it asks again.",
+      "text": "You pull down to refresh. The whole trip runs again: request, SQL, rows, JSON, cards. This time the database sends the new value, and Naveen's card shows 8.3. A page shows fresh data only when it asks again.",
       "actions": [
         {
           "type": "screen",
@@ -174,7 +261,7 @@
         },
         {
           "type": "pill",
-          "text": "GET /jobs?for=me",
+          "text": "GET /students?dept=CSE",
           "from": "app",
           "to": "server"
         },
@@ -186,19 +273,49 @@
         },
         {
           "type": "mark",
-          "table": "jobs",
-          "rows": [0, 2, 3, 5],
+          "table": "students",
+          "rows": [
+            0,
+            1,
+            4,
+            5
+          ],
           "as": "lit",
           "oneByOne": true
         },
         {
           "type": "result",
-          "columns": ["id", "title", "city", "lpa"],
+          "columns": [
+            "student_id",
+            "name",
+            "dept",
+            "cgpa"
+          ],
           "rows": [
-            [1, "Data Analyst", "Pune", 6],
-            [3, "SQL Developer", "Hyderabad", 9],
-            [4, "BI Analyst", "Bengaluru", 9],
-            [6, "Python Developer", "Noida", 8]
+            [
+              1,
+              "Asha Reddy",
+              "CSE",
+              8.7
+            ],
+            [
+              2,
+              "Ravi Kumar",
+              "CSE",
+              7.9
+            ],
+            [
+              5,
+              "Meena Iyer",
+              "CSE",
+              8.2
+            ],
+            [
+              6,
+              "Naveen Gupta",
+              "CSE",
+              8.3
+            ]
           ]
         },
         {
@@ -209,11 +326,11 @@
         },
         {
           "type": "unmark",
-          "table": "jobs"
+          "table": "students"
         },
         {
           "type": "pill",
-          "text": "JSON: 4 jobs",
+          "text": "JSON: 4 students",
           "from": "server",
           "to": "app"
         },
@@ -224,11 +341,13 @@
         {
           "type": "mark",
           "table": "result",
-          "rows": [1],
+          "rows": [
+            3
+          ],
           "as": "fresh"
         }
       ],
-      "sql": "SELECT id, title, city, lpa\nFROM jobs\nWHERE role_match = TRUE\nORDER BY id\nLIMIT 4"
+      "sql": "SELECT student_id, name, dept, cgpa\nFROM students\nWHERE dept = 'CSE'\nORDER BY student_id\nLIMIT 4"
     }
   ],
   "recap": [
@@ -243,36 +362,80 @@
     "A page shows a copy from when it asked; it sees new data only after it asks again."
   ],
   "tryIt": {
-    "task": "Write the first part of a query yourself: show the id, title, city and lpa of every job in the jobs table.",
-    "starter": "SELECT id, title\nFROM jobs;",
-    "solution": "SELECT id, title, city, lpa\nFROM jobs;",
+    "task": "Write the first part of a query yourself: show the student_id, name, dept and cgpa of every student in the students table.",
+    "starter": "SELECT student_id, name\nFROM students;",
+    "solution": "SELECT student_id, name, dept, cgpa\nFROM students;",
     "hints": [
       {
         "when": {
           "result": "columns"
         },
-        "text": "Return exactly four columns, with commas between them: id, title, city, lpa."
+        "text": "Return exactly four columns, with commas between them: student_id, name, dept, cgpa."
       },
       {
         "when": {
           "result": "error"
         },
-        "text": "The query reads SELECT, the columns with commas between them, then FROM jobs."
+        "text": "The query reads SELECT, then the columns with commas between them, then FROM students."
       }
     ],
-    "hint": "SELECT id, title, city, lpa FROM jobs;",
+    "hint": "SELECT student_id, name, dept, cgpa FROM students;",
     "expect": {
-      "columns": ["id", "title", "city", "lpa"],
+      "columns": [
+        "student_id",
+        "name",
+        "dept",
+        "cgpa"
+      ],
       "rows": [
-        [1, "Data Analyst", "Pune", 6],
-        [2, "Java Developer", "Chennai", 8],
-        [3, "SQL Developer", "Hyderabad", 7],
-        [4, "BI Analyst", "Bengaluru", 9],
-        [5, "Support Engineer", "Kochi", 4],
-        [6, "Python Developer", "Noida", 8],
-        [7, "Data Engineer", "Pune", 10]
+        [
+          1,
+          "Asha Reddy",
+          "CSE",
+          8.7
+        ],
+        [
+          2,
+          "Ravi Kumar",
+          "CSE",
+          7.9
+        ],
+        [
+          3,
+          "Priya Sharma",
+          "ECE",
+          9.1
+        ],
+        [
+          4,
+          "Arjun Naidu",
+          "MECH",
+          6.8
+        ],
+        [
+          5,
+          "Meena Iyer",
+          "CSE",
+          8.2
+        ],
+        [
+          6,
+          "Naveen Gupta",
+          "CSE",
+          8.0
+        ],
+        [
+          7,
+          "Divya Menon",
+          "CIVIL",
+          8.9
+        ]
       ]
     }
   },
-  "practice": ["sql-select-e1", "sql-select-e9", "sql-select-m1"]
+  "practice": [
+    "sql-select-e1",
+    "sql-select-e9",
+    "sql-select-m1"
+  ]
 }

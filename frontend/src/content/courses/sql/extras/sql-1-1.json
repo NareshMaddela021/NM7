@@ -4,22 +4,22 @@
     "keyPoints": [
       "An app never opens the database itself. It sends a request to a server.",
       "The server turns the request into SQL and sends it to the database.",
-      "The database returns rows; the server sends them to the app as JSON, and the app draws them as cards.",
+      "The database returns rows. The server sends them to the app as JSON, and the app draws them as cards.",
       "A SELECT only reads. The table is the same after it runs.",
       "A page shows a copy from the moment it asked. It sees new rows only when it asks again."
     ],
     "syntax": [
       {
-        "code": "SELECT title, city FROM jobs;",
-        "note": "Read two columns of every row."
+        "code": "SELECT name\nFROM students;",
+        "note": "Read one column of every row."
       },
       {
-        "code": "SELECT * FROM jobs;",
-        "note": "Read every column of every row."
+        "code": "SELECT name, dept, city\nFROM students;",
+        "note": "Read three columns of every row, in this order."
       },
       {
         "code": "SELECT ... FROM ...;",
-        "note": "SELECT says what to show, FROM says which table. Other parts come later in the course."
+        "note": "SELECT says which columns to show. FROM says which table to read."
       }
     ],
     "mistakes": [
@@ -28,8 +28,8 @@
         "fix": "A query starts with SELECT (what to show), then FROM (which table)."
       },
       {
-        "mistake": "Expecting a page to show a new row on its own.",
-        "fix": "The page has a copy. It shows new rows only after it asks the server again (for example on refresh)."
+        "mistake": "Expecting a page to show a change on its own.",
+        "fix": "The page has a copy. It shows new rows only after it asks the server again, for example on refresh."
       },
       {
         "mistake": "Thinking a SELECT changes the table.",
@@ -39,44 +39,59 @@
   },
   "quiz": [
     {
-      "q": "You open Jobs for you in an app. Who sends the SQL query to the database?",
-      "options": ["The app on your phone", "The server", "The database itself", "Your internet provider"],
+      "q": "You open the CSE students page in the college app. Who sends the SQL query to the database?",
+      "options": [
+        "The app on your phone",
+        "The college server",
+        "The database itself",
+        "Your internet provider"
+      ],
       "answer": 1,
       "explain": "The app only sends a request to the server. The server writes the SQL, sends it to the database and passes the rows back."
+    },
+    {
+      "q": "How do the rows travel from the server to the app?",
+      "options": [
+        "As JSON, a plain text format apps read easily",
+        "As a copy of the whole database",
+        "As SQL",
+        "As a picture of the table"
+      ],
+      "answer": 0,
+      "explain": "The server packs the rows as JSON. The app reads the JSON and draws one card per row."
     },
     {
       "q": "What does a SELECT do to the table it reads?",
       "options": [
         "Removes the rows it returns",
         "Sorts the stored table for next time",
-        "Nothing: it only reads the rows",
-        "Adds a copy of each row"
+        "Adds a copy of each row",
+        "Nothing: it only reads the rows"
+      ],
+      "answer": 3,
+      "explain": "SELECT is a read. The table has the same rows after it runs."
+    },
+    {
+      "q": "In SELECT name, city FROM students, what does FROM students say?",
+      "options": [
+        "Which columns to show",
+        "How many rows to return",
+        "Which table to read",
+        "How to sort the rows"
       ],
       "answer": 2,
-      "explain": "SELECT is a read. The table has the same rows in the same place after it runs; only your result is sorted or filtered."
+      "explain": "FROM names the table. The columns come after SELECT."
     },
     {
-      "q": "In SELECT title FROM jobs, what does FROM jobs say?",
-      "options": ["Which columns to show", "Which table to read", "How to sort the rows", "How many rows to return"],
-      "answer": 1,
-      "explain": "SELECT names the columns to show; FROM names the table they come from."
-    },
-    {
-      "q": "A new job is added to the table after your page loaded. When do you see it?",
+      "q": "A cgpa changes in the table while your page is open. What does the page show until you refresh?",
       "options": [
-        "When the page asks the server again",
-        "At once, without asking",
-        "Never on this phone",
-        "Only after the database restarts"
+        "The new cgpa",
+        "The old cgpa: the page has a copy from when it asked",
+        "An error",
+        "An empty card"
       ],
-      "answer": 0,
-      "explain": "The page holds a copy of the rows from when it asked. It sees the new job only when it sends a new request, for example on refresh."
-    },
-    {
-      "q": "Which query gives the title of every job?",
-      "options": ["SELECT jobs FROM title;", "SELECT title FROM jobs;", "FROM jobs SELECT title;", "SELECT * FROM title;"],
       "answer": 1,
-      "explain": "SELECT comes first with the column, then FROM with the table: SELECT title FROM jobs."
+      "explain": "The page shows the rows it got when it asked. It sees the new value only when it asks again."
     }
   ]
 }

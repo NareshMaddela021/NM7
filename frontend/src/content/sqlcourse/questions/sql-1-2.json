@@ -1,6 +1,7 @@
 {
   "lesson": "sql-1-2",
   "db": "college",
+  "finished": true,
   "questions": [
     {
       "id": "sql-1-2-q1",
@@ -15,48 +16,131 @@
       "prompt": "Each row of courses is one course and each column is one fact about it. Show the whole table: every column of every course.",
       "examples": [
         {
-          "input": "The sample rows of courses (open Show tables to see them).",
-          "output": "1 | Programming in C | CSE | 4 | 1",
-          "why": "This is row 1 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "courses": [
+              1,
+              2
+            ]
+          },
+          "why": "Two rows of courses give two rows in the result, with every column.",
+          "input": "courses\ncourse_id | name | dept | credits | semester\n1 | Programming in C | CSE | 4 | 1\n2 | Data Structures | CSE | 4 | 3",
+          "output": "course_id | name | dept | credits | semester\n1 | Programming in C | CSE | 4 | 1\n2 | Data Structures | CSE | 4 | 3"
         },
         {
-          "input": "The sample rows of courses (open Show tables to see them).",
-          "output": "4 | Digital Electronics | ECE | 4 | 3",
-          "why": "This is row 4 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "courses": [
+              6
+            ]
+          },
+          "why": "One course gives one row with all five of its columns.",
+          "input": "courses\ncourse_id | name | dept | credits | semester\n6 | Engineering Drawing | MECH | 3 | 1",
+          "output": "course_id | name | dept | credits | semester\n6 | Engineering Drawing | MECH | 3 | 1"
         },
         {
-          "input": "The sample rows of courses (open Show tables to see them).",
-          "output": "7 | Surveying | CIVIL | 3 | 3",
-          "why": "This is row 7 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "courses": [
+              3,
+              4,
+              5
+            ]
+          },
+          "why": "Three courses give three rows, in the table's order.",
+          "input": "courses\ncourse_id | name | dept | credits | semester\n3 | Database Systems | CSE | 3 | 5\n4 | Digital Electronics | ECE | 4 | 3\n5 | Signals and Systems | ECE | 3 | 4",
+          "output": "course_id | name | dept | credits | semester\n3 | Database Systems | CSE | 3 | 5\n4 | Digital Electronics | ECE | 4 | 3\n5 | Signals and Systems | ECE | 3 | 4"
         }
       ],
       "hints": [
-        "There is a short way to ask for every column.",
-        "The star (*) after SELECT means all columns."
+        "The star means every column.",
+        "The table is courses."
       ],
       "tutorial": {
         "steps": [
-          "You want all columns, so use * instead of listing them.",
-          "The rows are in courses.",
-          "Write SELECT * FROM courses."
+          "Write SELECT *.",
+          "Add FROM courses."
         ],
-        "why": "A table is rows (one per course) and columns (one per fact). The star returns all the columns of every row.",
+        "why": "SELECT * returns every column, in the order the table keeps them, for every row.",
         "answer": "SELECT *\nFROM courses;"
       },
       "solution": "SELECT *\nFROM courses;",
       "orderMatters": false,
       "starter": "SELECT name\nFROM courses;",
       "mistake": {
-        "sql": "SELECT course_id, name\nFROM courses;",
-        "why": "This returns only two of the five columns."
+        "sql": "SELECT name, credits\nFROM courses;",
+        "why": "Only two columns. The task asks for every column."
+      }
+    },
+    {
+      "id": "sql-1-2-q5",
+      "display": "1.2.2",
+      "kind": "practice",
+      "title": "The departments column",
+      "level": "Easy",
+      "db": "college",
+      "tables": [
+        "students"
+      ],
+      "prompt": "A column holds one kind of fact for every row. Return just the dept column of the students table, one row per student.",
+      "examples": [
+        {
+          "rows": {
+            "students": [
+              1,
+              2
+            ]
+          },
+          "why": "Asha and Ravi are both in CSE. Each row gives its own value, so CSE comes back twice.",
+          "input": "students\nstudent_id | dept\n1 | CSE\n2 | CSE",
+          "output": "dept\nCSE\nCSE"
+        },
+        {
+          "rows": {
+            "students": [
+              3
+            ]
+          },
+          "why": "Priya's row gives one value: ECE.",
+          "input": "students\nstudent_id | dept\n3 | ECE",
+          "output": "dept\nECE"
+        },
+        {
+          "rows": {
+            "students": [
+              4,
+              5,
+              7
+            ]
+          },
+          "why": "Three students give three values: MECH, CSE and CIVIL.",
+          "input": "students\nstudent_id | dept\n4 | MECH\n5 | CSE\n7 | CIVIL",
+          "output": "dept\nMECH\nCSE\nCIVIL"
+        }
+      ],
+      "hints": [
+        "One column after SELECT.",
+        "Repeats stay: one row per student."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write SELECT dept.",
+          "Add FROM students."
+        ],
+        "why": "A column has one value on every row. SELECT reads it top to bottom and keeps repeats.",
+        "answer": "SELECT dept\nFROM students;"
+      },
+      "solution": "SELECT dept\nFROM students;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM students;",
+      "mistake": {
+        "sql": "SELECT dept\nFROM departments;",
+        "why": "This reads the departments table, one row per department. The task wants one row per student."
       }
     },
     {
       "id": "sql-1-2-q2",
-      "display": "1.2.2",
+      "display": "1.2.3",
       "kind": "practice",
       "title": "One column, every row",
-      "level": "Medium",
+      "level": "Easy",
       "db": "college",
       "tables": [
         "students"
@@ -64,32 +148,49 @@
       "prompt": "A column holds one kind of fact for every row. List just the email column of the students table, one row per student.",
       "examples": [
         {
-          "input": "The sample rows of students (open Show tables to see them).",
-          "output": "asha.reddy@college.example",
-          "why": "This is row 1 of the 20 rows the query returns on the sample data."
+          "rows": {
+            "students": [
+              1,
+              2
+            ]
+          },
+          "why": "Each student has one email, so two students give two emails.",
+          "input": "students\nstudent_id | email\n1 | asha.reddy@college.example\n2 | ravi.kumar@college.example",
+          "output": "email\nasha.reddy@college.example\nravi.kumar@college.example"
         },
         {
-          "input": "The sample rows of students (open Show tables to see them).",
-          "output": "lakshmi.devi@college.example",
-          "why": "This is row 11 of the 20 rows the query returns on the sample data."
+          "rows": {
+            "students": [
+              5
+            ]
+          },
+          "why": "Meena's row gives her email.",
+          "input": "students\nstudent_id | email\n5 | meena.iyer@college.example",
+          "output": "email\nmeena.iyer@college.example"
         },
         {
-          "input": "The sample rows of students (open Show tables to see them).",
-          "output": "karthik.iyer@college.example",
-          "why": "This is row 20 of the 20 rows the query returns on the sample data."
+          "rows": {
+            "students": [
+              9,
+              10,
+              11
+            ]
+          },
+          "why": "Three rows give three emails, in the table's order.",
+          "input": "students\nstudent_id | email\n9 | sneha.patil@college.example\n10 | vikram.singh@college.example\n11 | lakshmi.devi@college.example",
+          "output": "email\nsneha.patil@college.example\nvikram.singh@college.example\nlakshmi.devi@college.example"
         }
       ],
       "hints": [
-        "One column only.",
-        "Name it after SELECT."
+        "One column after SELECT.",
+        "The column is email."
       ],
       "tutorial": {
         "steps": [
-          "The fact you want is email.",
-          "It is a column of students.",
-          "Write SELECT email FROM students."
+          "Write SELECT email.",
+          "Add FROM students."
         ],
-        "why": "Asking for one column gives that column for every row: 42 students, 42 rows, even when a cell is empty.",
+        "why": "SELECT returns the one column you name, with one value for each row of the table.",
         "answer": "SELECT email\nFROM students;"
       },
       "solution": "SELECT email\nFROM students;",
@@ -97,15 +198,147 @@
       "starter": "SELECT *\nFROM students;",
       "mistake": {
         "sql": "SELECT name, email\nFROM students;",
-        "why": "Only the email column was asked for; the extra name column fails the columns check."
+        "why": "The task asks for just one column, email."
+      }
+    },
+    {
+      "id": "sql-1-2-q6",
+      "display": "1.2.4",
+      "kind": "practice",
+      "title": "Two facts about each course",
+      "level": "Easy",
+      "db": "college",
+      "tables": [
+        "courses"
+      ],
+      "prompt": "Show two facts about every course: its course_id and its semester.",
+      "examples": [
+        {
+          "rows": {
+            "courses": [
+              1,
+              2
+            ]
+          },
+          "why": "Course 1 is in semester 1 and course 2 in semester 3.",
+          "input": "courses\ncourse_id | semester\n1 | 1\n2 | 3",
+          "output": "course_id | semester\n1 | 1\n2 | 3"
+        },
+        {
+          "rows": {
+            "courses": [
+              7
+            ]
+          },
+          "why": "Course 7, Surveying, is in semester 3.",
+          "input": "courses\ncourse_id | semester\n7 | 3",
+          "output": "course_id | semester\n7 | 3"
+        },
+        {
+          "rows": {
+            "courses": [
+              4,
+              5,
+              6
+            ]
+          },
+          "why": "Three courses give three rows.",
+          "input": "courses\ncourse_id | semester\n4 | 3\n5 | 4\n6 | 1",
+          "output": "course_id | semester\n4 | 3\n5 | 4\n6 | 1"
+        }
+      ],
+      "hints": [
+        "Two columns, with a comma between them.",
+        "Both columns are in courses."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write SELECT course_id, semester.",
+          "Add FROM courses."
+        ],
+        "why": "Each row of the result is one course, with the two facts you named.",
+        "answer": "SELECT course_id, semester\nFROM courses;"
+      },
+      "solution": "SELECT course_id, semester\nFROM courses;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM courses;",
+      "mistake": {
+        "sql": "SELECT course_id\nFROM courses;",
+        "why": "The semester column is missing."
+      }
+    },
+    {
+      "id": "sql-1-2-q7",
+      "display": "1.2.5",
+      "kind": "practice",
+      "title": "Every column of the students table",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "students"
+      ],
+      "prompt": "Take a first look at the students table: return every column of every student.",
+      "examples": [
+        {
+          "rows": {
+            "students": [
+              1,
+              2
+            ]
+          },
+          "why": "Two students give two rows with all nine columns.",
+          "input": "students\nstudent_id | name | dept | year | city | gender | cgpa | email | joined_on\n1 | Asha Reddy | CSE | 2 | Hyderabad | F | 8.7 | asha.reddy@college.example | 2024-08-01\n2 | Ravi Kumar | CSE | 3 | Vijayawada | M | 7.9 | ravi.kumar@college.example | 2023-08-01",
+          "output": "student_id | name | dept | year | city | gender | cgpa | email | joined_on\n1 | Asha Reddy | CSE | 2 | Hyderabad | F | 8.7 | asha.reddy@college.example | 2024-08-01\n2 | Ravi Kumar | CSE | 3 | Vijayawada | M | 7.9 | ravi.kumar@college.example | 2023-08-01"
+        },
+        {
+          "rows": {
+            "students": [
+              5
+            ]
+          },
+          "why": "Meena's row has every fact the table keeps about her.",
+          "input": "students\nstudent_id | name | dept | year | city | gender | cgpa | email | joined_on\n5 | Meena Iyer | CSE | 1 | Chennai | F | 8.2 | meena.iyer@college.example | 2025-08-04",
+          "output": "student_id | name | dept | year | city | gender | cgpa | email | joined_on\n5 | Meena Iyer | CSE | 1 | Chennai | F | 8.2 | meena.iyer@college.example | 2025-08-04"
+        },
+        {
+          "rows": {
+            "students": [
+              7,
+              8,
+              9
+            ]
+          },
+          "why": "Three rows come back, in the table's order.",
+          "input": "students\nstudent_id | name | dept | year | city | gender | cgpa | email | joined_on\n7 | Divya Menon | CIVIL | 3 | Bengaluru | F | 8.9 | divya.menon@college.example | 2023-08-01\n8 | Rahul Verma | CSE | 4 | Pune | M | 6.5 | rahul.verma@college.example | 2022-08-01\n9 | Sneha Patil | MECH | 2 | Pune | F | 7.7 | sneha.patil@college.example | 2024-08-01",
+          "output": "student_id | name | dept | year | city | gender | cgpa | email | joined_on\n7 | Divya Menon | CIVIL | 3 | Bengaluru | F | 8.9 | divya.menon@college.example | 2023-08-01\n8 | Rahul Verma | CSE | 4 | Pune | M | 6.5 | rahul.verma@college.example | 2022-08-01\n9 | Sneha Patil | MECH | 2 | Pune | F | 7.7 | sneha.patil@college.example | 2024-08-01"
+        }
+      ],
+      "hints": [
+        "You do not need to type all nine column names.",
+        "The star means every column."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write SELECT *.",
+          "Add FROM students."
+        ],
+        "why": "SELECT * is a quick way to see a whole table. In real queries you name the columns you need.",
+        "answer": "SELECT *\nFROM students;"
+      },
+      "solution": "SELECT *\nFROM students;",
+      "orderMatters": false,
+      "starter": "SELECT name, dept\nFROM students;",
+      "mistake": {
+        "sql": "SELECT student_id, name, dept, year, city\nFROM students;",
+        "why": "This leaves out four columns: gender, cgpa, email and joined_on."
       }
     },
     {
       "id": "sql-1-2-q3",
-      "display": "1.2.3",
+      "display": "1.2.6",
       "kind": "practice",
       "title": "Reading the marks table",
-      "level": "Hard",
+      "level": "Medium",
       "db": "college",
       "tables": [
         "marks"
@@ -113,32 +346,49 @@
       "prompt": "In marks, one row is one exam result. Show three columns for every row: the student_id, the course_id and the score.",
       "examples": [
         {
-          "input": "The sample rows of marks (open Show tables to see them).",
-          "output": "1 | 2 | 78",
-          "why": "This is row 1 of the 25 rows the query returns on the sample data."
+          "rows": {
+            "marks": [
+              1,
+              2
+            ]
+          },
+          "why": "Student 1 has two rows in course 2: 78 and 85. They are two exam results.",
+          "input": "marks\nmark_id | student_id | course_id | score\n1 | 1 | 2 | 78\n2 | 1 | 2 | 85",
+          "output": "student_id | course_id | score\n1 | 2 | 78\n1 | 2 | 85"
         },
         {
-          "input": "The sample rows of marks (open Show tables to see them).",
-          "output": "3 | 4 | 95",
-          "why": "This is row 13 of the 25 rows the query returns on the sample data."
+          "rows": {
+            "marks": [
+              7
+            ]
+          },
+          "why": "Student 5 scored 81 in course 1.",
+          "input": "marks\nmark_id | student_id | course_id | score\n7 | 5 | 1 | 81",
+          "output": "student_id | course_id | score\n5 | 1 | 81"
         },
         {
-          "input": "The sample rows of marks (open Show tables to see them).",
-          "output": "18 | 7 | 63",
-          "why": "This is row 25 of the 25 rows the query returns on the sample data."
+          "rows": {
+            "marks": [
+              11,
+              12,
+              13
+            ]
+          },
+          "why": "Each exam result is its own row, so student 3 has two rows here.",
+          "input": "marks\nmark_id | student_id | course_id | score\n11 | 15 | 3 | 91\n12 | 3 | 4 | 93\n13 | 3 | 4 | 95",
+          "output": "student_id | course_id | score\n15 | 3 | 91\n3 | 4 | 93\n3 | 4 | 95"
         }
       ],
       "hints": [
-        "Three columns, in the order asked.",
-        "The table is marks."
+        "One row of marks is one exam result.",
+        "Three columns: student_id, course_id, score."
       ],
       "tutorial": {
         "steps": [
-          "Pick student_id, course_id and score.",
-          "Write them after SELECT, separated by commas.",
+          "Write SELECT student_id, course_id, score.",
           "Add FROM marks."
         ],
-        "why": "Each row is one result, so a student who wrote two exams in a course shows up on two rows.",
+        "why": "The same student can have many rows in marks, one per exam. SELECT keeps all of them.",
         "answer": "SELECT student_id, course_id, score\nFROM marks;"
       },
       "solution": "SELECT student_id, course_id, score\nFROM marks;",
@@ -146,12 +396,277 @@
       "starter": "SELECT *\nFROM marks;",
       "mistake": {
         "sql": "SELECT student_id, score\nFROM marks;",
-        "why": "Without course_id you cannot tell which course the score is for."
+        "why": "The course_id column is missing."
+      }
+    },
+    {
+      "id": "sql-1-2-q8",
+      "display": "1.2.7",
+      "kind": "practice",
+      "title": "Every exam result",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "marks"
+      ],
+      "prompt": "Return every column of every row of marks.",
+      "examples": [
+        {
+          "rows": {
+            "marks": [
+              1,
+              2
+            ]
+          },
+          "why": "Two exam results give two rows with all six columns.",
+          "input": "marks\nmark_id | student_id | course_id | exam | score | exam_on\n1 | 1 | 2 | Mid | 78 | 2025-09-22\n2 | 1 | 2 | Final | 85 | 2025-12-08",
+          "output": "mark_id | student_id | course_id | exam | score | exam_on\n1 | 1 | 2 | Mid | 78 | 2025-09-22\n2 | 1 | 2 | Final | 85 | 2025-12-08"
+        },
+        {
+          "rows": {
+            "marks": [
+              9
+            ]
+          },
+          "why": "Mark 9 is Rahul's 49 in the Database Systems Final.",
+          "input": "marks\nmark_id | student_id | course_id | exam | score | exam_on\n9 | 8 | 3 | Final | 49 | 2025-12-09",
+          "output": "mark_id | student_id | course_id | exam | score | exam_on\n9 | 8 | 3 | Final | 49 | 2025-12-09"
+        },
+        {
+          "rows": {
+            "marks": [
+              15,
+              16,
+              17
+            ]
+          },
+          "why": "Three rows come back, in the table's order.",
+          "input": "marks\nmark_id | student_id | course_id | exam | score | exam_on\n15 | 11 | 5 | Mid | 87 | 2025-09-26\n16 | 16 | 5 | Final | 61 | 2025-12-12\n17 | 19 | 4 | Mid | 79 | 2025-09-25",
+          "output": "mark_id | student_id | course_id | exam | score | exam_on\n15 | 11 | 5 | Mid | 87 | 2025-09-26\n16 | 16 | 5 | Final | 61 | 2025-12-12\n17 | 19 | 4 | Mid | 79 | 2025-09-25"
+        }
+      ],
+      "hints": [
+        "The star means every column.",
+        "The table is marks."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write SELECT *.",
+          "Add FROM marks."
+        ],
+        "why": "SELECT * returns all six columns of marks for every row.",
+        "answer": "SELECT *\nFROM marks;"
+      },
+      "solution": "SELECT *\nFROM marks;",
+      "orderMatters": false,
+      "starter": "SELECT mark_id, score\nFROM marks;",
+      "mistake": {
+        "sql": "SELECT *\nFROM students;",
+        "why": "This shows the students table. The task asks for marks."
+      }
+    },
+    {
+      "id": "sql-1-2-q9",
+      "display": "1.2.8",
+      "kind": "practice",
+      "title": "The building column",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "departments"
+      ],
+      "prompt": "Return the building of every department, one row per department.",
+      "examples": [
+        {
+          "rows": {
+            "departments": [
+              "CSE",
+              "ECE"
+            ]
+          },
+          "why": "CSE is in Block A and ECE in Block B.",
+          "input": "departments\ndept | building\nCSE | Block A\nECE | Block B",
+          "output": "building\nBlock A\nBlock B"
+        },
+        {
+          "rows": {
+            "departments": [
+              "MECH",
+              "CIVIL"
+            ]
+          },
+          "why": "MECH and CIVIL share Block C. Each row gives its own value, so Block C comes twice.",
+          "input": "departments\ndept | building\nMECH | Block C\nCIVIL | Block C",
+          "output": "building\nBlock C\nBlock C"
+        },
+        {
+          "rows": {
+            "departments": [
+              "AIML"
+            ]
+          },
+          "why": "AIML is in Block D.",
+          "input": "departments\ndept | building\nAIML | Block D",
+          "output": "building\nBlock D"
+        }
+      ],
+      "hints": [
+        "One column of departments.",
+        "Repeats stay."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write SELECT building.",
+          "Add FROM departments."
+        ],
+        "why": "Two departments can have the same building. SELECT keeps both rows.",
+        "answer": "SELECT building\nFROM departments;"
+      },
+      "solution": "SELECT building\nFROM departments;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM departments;",
+      "mistake": {
+        "sql": "SELECT name, building\nFROM departments;",
+        "why": "The task asks for just the building column."
+      }
+    },
+    {
+      "id": "sql-1-2-q10",
+      "display": "1.2.9",
+      "kind": "practice",
+      "title": "One row per exam: who, which course and when",
+      "level": "Hard",
+      "db": "college",
+      "tables": [
+        "marks"
+      ],
+      "prompt": "The exam office keeps one row per exam result. For every row, return the id of the row, the student, the course and the date of the exam, in that order. Use the column names you see in Show tables.",
+      "examples": [
+        {
+          "rows": {
+            "marks": [
+              1,
+              2
+            ]
+          },
+          "why": "Mark 1 and mark 2 are two rows for student 1 in course 2, on two dates.",
+          "input": "marks\nmark_id | student_id | course_id | exam_on\n1 | 1 | 2 | 2025-09-22\n2 | 1 | 2 | 2025-12-08",
+          "output": "mark_id | student_id | course_id | exam_on\n1 | 1 | 2 | 2025-09-22\n2 | 1 | 2 | 2025-12-08"
+        },
+        {
+          "rows": {
+            "marks": [
+              10
+            ]
+          },
+          "why": "Mark 10: student 6, course 2, on 2025-09-22.",
+          "input": "marks\nmark_id | student_id | course_id | exam_on\n10 | 6 | 2 | 2025-09-22",
+          "output": "mark_id | student_id | course_id | exam_on\n10 | 6 | 2 | 2025-09-22"
+        },
+        {
+          "rows": {
+            "marks": [
+              23,
+              24,
+              25
+            ]
+          },
+          "why": "Three rows give three rows, each with its own mark_id.",
+          "input": "marks\nmark_id | student_id | course_id | exam_on\n23 | 10 | 7 | 2025-12-15\n24 | 13 | 7 | 2025-09-29\n25 | 18 | 7 | 2025-12-15",
+          "output": "mark_id | student_id | course_id | exam_on\n23 | 10 | 7 | 2025-12-15\n24 | 13 | 7 | 2025-09-29\n25 | 18 | 7 | 2025-12-15"
+        }
+      ],
+      "hints": [
+        "The id of a row of marks is mark_id.",
+        "The date is exam_on.",
+        "Keep the order: mark_id, student_id, course_id, exam_on."
+      ],
+      "tutorial": {
+        "steps": [
+          "Turn each fact into a column name: mark_id, student_id, course_id, exam_on.",
+          "Write them after SELECT in that order.",
+          "Add FROM marks."
+        ],
+        "why": "Each row of marks is one exam result. Its mark_id points at exactly that row.",
+        "answer": "SELECT mark_id, student_id, course_id, exam_on\nFROM marks;"
+      },
+      "solution": "SELECT mark_id, student_id, course_id, exam_on\nFROM marks;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM marks;",
+      "mistake": {
+        "sql": "SELECT student_id, course_id, exam_on\nFROM marks;",
+        "why": "The id of the row, mark_id, is missing."
+      }
+    },
+    {
+      "id": "sql-1-2-q11",
+      "display": "1.2.10",
+      "kind": "practice",
+      "title": "The year and the gender of every student",
+      "level": "Hard",
+      "db": "college",
+      "tables": [
+        "students"
+      ],
+      "prompt": "For a hostel plan, return each student's student_id, gender and year of study, in that order.",
+      "examples": [
+        {
+          "rows": {
+            "students": [
+              1,
+              2
+            ]
+          },
+          "why": "Asha is F in year 2. Ravi is M in year 3.",
+          "input": "students\nstudent_id | year | gender\n1 | 2 | F\n2 | 3 | M",
+          "output": "student_id | gender | year\n1 | F | 2\n2 | M | 3"
+        },
+        {
+          "rows": {
+            "students": [
+              3
+            ]
+          },
+          "why": "Priya is F in year 1.",
+          "input": "students\nstudent_id | year | gender\n3 | 1 | F",
+          "output": "student_id | gender | year\n3 | F | 1"
+        },
+        {
+          "rows": {
+            "students": [
+              4,
+              5,
+              6
+            ]
+          },
+          "why": "Three students give three rows.",
+          "input": "students\nstudent_id | year | gender\n4 | 4 | M\n5 | 1 | F\n6 | 2 | M",
+          "output": "student_id | gender | year\n4 | M | 4\n5 | F | 1\n6 | M | 2"
+        }
+      ],
+      "hints": [
+        "Three columns of students.",
+        "Keep the order: student_id, gender, year."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write SELECT student_id, gender, year.",
+          "Add FROM students."
+        ],
+        "why": "The id keeps each row tied to one student. The other two columns are facts about that student.",
+        "answer": "SELECT student_id, gender, year\nFROM students;"
+      },
+      "solution": "SELECT student_id, gender, year\nFROM students;",
+      "orderMatters": false,
+      "starter": "SELECT student_id\nFROM students;",
+      "mistake": {
+        "sql": "SELECT student_id, year, gender\nFROM students;",
+        "why": "Same columns, wrong order: gender comes before year."
       }
     },
     {
       "id": "sql-1-2-q4",
-      "display": "1.2.4",
+      "display": "Assignment 1.2",
       "kind": "assignment",
       "title": "The departments table, all of it",
       "level": "Easy",
@@ -162,39 +677,56 @@
       "prompt": "Assignment: show every column of every row of the departments table.",
       "examples": [
         {
-          "input": "The sample rows of departments (open Show tables to see them).",
-          "output": "CSE | Computer Science | Block A | Dr. Padma Rao | 1998",
-          "why": "This is row 1 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "departments": [
+              "CSE",
+              "ECE"
+            ]
+          },
+          "why": "Two departments give two rows with all five columns.",
+          "input": "departments\ndept | name | building | head | started_year\nCSE | Computer Science | Block A | Dr. Padma Rao | 1998\nECE | Electronics and Communication | Block B | Dr. Venkat Iyer | 1998",
+          "output": "dept | name | building | head | started_year\nCSE | Computer Science | Block A | Dr. Padma Rao | 1998\nECE | Electronics and Communication | Block B | Dr. Venkat Iyer | 1998"
         },
         {
-          "input": "The sample rows of departments (open Show tables to see them).",
-          "output": "MECH | Mechanical | Block C | Dr. Sunil Naidu | 2001",
-          "why": "This is row 3 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "departments": [
+              "MECH"
+            ]
+          },
+          "why": "MECH started in 2001 and is in Block C.",
+          "input": "departments\ndept | name | building | head | started_year\nMECH | Mechanical | Block C | Dr. Sunil Naidu | 2001",
+          "output": "dept | name | building | head | started_year\nMECH | Mechanical | Block C | Dr. Sunil Naidu | 2001"
         },
         {
-          "input": "The sample rows of departments (open Show tables to see them).",
-          "output": "AIML | AI and Machine Learning | Block D | Dr. Farhan Ali | 2025",
-          "why": "This is row 5 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "departments": [
+              "CIVIL",
+              "AIML"
+            ]
+          },
+          "why": "Every department is a row, even the new AIML.",
+          "input": "departments\ndept | name | building | head | started_year\nCIVIL | Civil | Block C | Dr. Ramesh Varma | 2003\nAIML | AI and Machine Learning | Block D | Dr. Farhan Ali | 2025",
+          "output": "dept | name | building | head | started_year\nCIVIL | Civil | Block C | Dr. Ramesh Varma | 2003\nAIML | AI and Machine Learning | Block D | Dr. Farhan Ali | 2025"
         }
       ],
       "hints": [
-        "Every column has a one-character shortcut.",
-        "SELECT * FROM ..."
+        "The star means every column.",
+        "The table is departments."
       ],
       "tutorial": {
         "steps": [
-          "Use * to ask for every column.",
-          "Name the table departments."
+          "Write SELECT *.",
+          "Add FROM departments."
         ],
-        "why": "The star is handy for a first look at a table: you see what each row and each column holds.",
+        "why": "SELECT * returns every column, in the table's order, for every row.",
         "answer": "SELECT *\nFROM departments;"
       },
       "solution": "SELECT *\nFROM departments;",
       "orderMatters": false,
-      "starter": "SELECT dept\nFROM departments;",
+      "starter": "SELECT name\nFROM departments;",
       "mistake": {
         "sql": "SELECT dept, name\nFROM departments;",
-        "why": "This leaves out building, head and started_year."
+        "why": "Only two columns. The task asks for every column."
       }
     }
   ]
