@@ -1,68 +1,85 @@
 {
   "lesson": "sql-6-5",
-  "name": "a running total",
-  "definition": "SUM with ORDER BY inside OVER adds up row by row: a running total.",
-  "when": "When a chart shows money or users piling up over time.",
+  "name": "Running totals",
+  "definition": "SUM with ORDER BY inside OVER adds up the rows so far, so each row shows the total up to that point.",
+  "when": "For season-so-far numbers: runs so far, wins so far, money so far, moving averages.",
   "picture": {
     "tables": [
       {
-        "name": "sales",
+        "name": "scores",
         "columns": [
           [
-            "day",
-            "TEXT"
+            "score_id",
+            "INTEGER"
           ],
           [
-            "amount",
+            "match_id",
+            "INTEGER"
+          ],
+          [
+            "runs",
             "INTEGER"
           ]
         ],
         "rows": [
           [
-            "2026-03-01",
-            500
+            4,
+            1,
+            48
           ],
           [
-            "2026-03-02",
-            200
+            13,
+            3,
+            62
           ],
           [
-            "2026-03-03",
-            300
+            25,
+            6,
+            52
           ]
         ]
       }
     ],
-    "sql": "SELECT day, amount,\n  SUM(amount) OVER (ORDER BY day) AS running\nFROM sales",
+    "sql": "SELECT match_id, runs,\n  SUM(runs) OVER (ORDER BY match_id) AS total\nFROM scores",
     "result": {
       "columns": [
-        "day",
-        "amount",
-        "running"
+        "match_id",
+        "runs",
+        "total"
       ],
       "rows": [
         [
-          "2026-03-01",
-          500,
-          500
+          1,
+          48,
+          48
         ],
         [
-          "2026-03-02",
-          200,
-          700
+          3,
+          62,
+          110
         ],
         [
-          "2026-03-03",
-          300,
-          1000
+          6,
+          52,
+          162
         ]
       ]
     },
-    "caption": "Each day adds its amount to the days before it."
+    "marks": [
+      {
+        "table": "scores",
+        "rows": [
+          0,
+          1
+        ],
+        "as": "lit"
+      }
+    ],
+    "caption": "48, then 110, then 162: each row adds its runs to the total so far."
   },
-  "example": "A wallet screen shows the balance after each transaction.",
+  "example": "The commentator says how many runs Karthik Raja has made so far this season.",
   "needs": [
-    "sql-6-1"
+    "sql-6-2"
   ],
-  "usedIn": "Bank statements, sales so far this month."
+  "usedIn": "Season-so-far totals, counts so far, moving averages."
 }
