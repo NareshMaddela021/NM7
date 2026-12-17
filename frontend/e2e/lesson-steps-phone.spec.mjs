@@ -1,6 +1,6 @@
-// PR L1 (and PR L6-SQL: the Intro step, the intro card and the topic intro): the 6-step SQL lesson on a phone (390 x 700) never scrolls sideways, on the page, in full screen and in focus
-// mode: every open step (Understand, Cheat sheet, Quiz, Practise, Assignment) is checked. PR L7: the parts are rows of
-// the lesson playlist, which slides in over the lesson on a phone (the Lessons button); open, it never scrolls sideways. `npm run test:e2e` (dev
+// PR L1 (and PR L6-SQL: the Intro step, the intro card and the topic intro): the 6-step lesson on a phone (390 x 700) never scrolls sideways, on the page, in full screen and in focus
+// mode: every open step is checked. PR L7: the parts are rows of the lesson playlist, which slides in over the lesson on a phone (the Lessons button); open, it never scrolls sideways.
+// PR CM1: the SQL course moved to the course mode (sql-course-mode-phone.spec.mjs), so this walks a DSA lesson, which keeps the lesson page. `npm run test:e2e` (dev
 // server, signed in as the preview's sample student; no API, so step progress stays in this browser). Fake data only.
 import { expect, test } from '@playwright/test';
 
@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     if (!localStorage.getItem('asuraa-session-v1')) localStorage.setItem('asuraa-session-v1', JSON.stringify({ userId: 'u-sai', at: Date.now() }));
   });
-  await page.goto('/me/courses/sql/sql-3-2');
+  await page.goto('/me/courses/dsa/dsa-1-1');
   await expect(page.getByTestId('ls-pl-toggle')).toBeVisible({ timeout: 45_000 });
 });
 
@@ -31,7 +31,7 @@ async function noSidewaysScroll(page, where) {
   expect(scroll, where).toBeLessThanOrEqual(view);
 }
 
-test('6-step lesson at 390px: no sideways scroll on any step, in full screen or in focus mode', async ({ page }) => {
+test('lesson at 390px: no sideways scroll on any step, in full screen or in focus mode', async ({ page }) => {
   await page.getByTestId('ls-pl-toggle').click();
   await expect(page.getByTestId('ls-playlist')).toHaveAttribute('data-open', 'true');
   await page.waitForTimeout(350);
@@ -44,9 +44,8 @@ test('6-step lesson at 390px: no sideways scroll on any step, in full screen or 
     await page.waitForTimeout(300);
     await noSidewaysScroll(page, `page, ${k}`);
   }
-  expect(open).toEqual(['intro', 'understand', 'cheatsheet', 'quiz', 'practise', 'assignment']);
-  await expect(page.getByTestId('cx-part-assignment')).toHaveAttribute('aria-current', 'step');
-  await expect(page.getByTestId('ls-asg')).toBeVisible({ timeout: 30_000 });
+  expect(open).toEqual(expect.arrayContaining(['understand', 'practise']));
+  await expect(page.getByTestId(`cx-part-${open[open.length - 1]}`)).toHaveAttribute('aria-current', 'step');
 
   await page.getByTestId('cx-focus').first().click();
   await noSidewaysScroll(page, 'focus mode');
@@ -59,18 +58,4 @@ test('6-step lesson at 390px: no sideways scroll on any step, in full screen or 
     await page.waitForTimeout(300);
     await noSidewaysScroll(page, `full screen, ${k}`);
   }
-});
-
-// PR L6-SQL: the intro card above the lesson part and the chapter's topic intro page, on a phone
-test('intro card and topic intro at 390px: no sideways scroll', async ({ page }) => {
-  await expect(page.getByTestId('ix-card')).toBeVisible({ timeout: 30_000 });
-  await noSidewaysScroll(page, 'intro card');
-  await page.goto('/me/courses/sql/topic/sql-ch3');
-  await expect(page.getByTestId('ix-topic-page')).toBeVisible({ timeout: 45_000 });
-  await noSidewaysScroll(page, 'topic intro page');
-  await page.goto('/me/courses/sql/sql-1-1');
-  await expect(page.getByTestId('ls-pl-toggle')).toBeVisible({ timeout: 45_000 });
-  await openPart(page, 'topic');
-  await expect(page.getByTestId('ix-topic-part')).toBeVisible({ timeout: 30_000 });
-  await noSidewaysScroll(page, 'topic step');
 });

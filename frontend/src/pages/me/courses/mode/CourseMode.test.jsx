@@ -1,0 +1,501 @@
+// @vitest-environment happy-dom
+// SQL course mode (PR CM1): the course sidebar (its rows, counts, Completed and the locked exam; rows open and close,
+// several at once), one item per screen with the bottom bar (Previous, Mark as complete only on what you watch or read,
+// Next unit), every screen drawing (Video, Cheat sheet, the readings, the syllabus, the Introduction, MCQ practice,
+// Coding practice, the workspace, the Assignment, the Grand assignment, the Chapter quiz, the Course exam), the MCQ
+// attempts panel and its all-correct rule, the coding list table, the workspace's tabs and a wrong Submit opening
+// Compare, the sidebar hiding by itself on a Video, the Video's layout buttons and the drag handle's limits, the phone
+// layout (the sidebar slides in; the CSS never wider than the screen; the dashboard menu hidden) and no course link
+// ever going to /me/practice. CM2-CM4's contracts come from fake fixtures here (the order, the questions, a database).
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+vi.setConfig({ testTimeout: 40_000 });
+const progress = { loading: false, done: {}, steps: {}, quizzes: {}, reload: vi.fn() };
+vi.mock('../../../../lib/lessons/store', () => ({ useLessons: () => progress, finishLesson: vi.fn(async () => ({ points: 5 })), loadOverrides: async () => null }));
+const steps = { saved: {}, calls: [] };
+vi.mock('../../../../lib/lessons/stepStore', () => ({
+  loadLessonState: vi.fn(async (id) => ({ steps: [...(steps.saved[id] || [])], quiz: steps.quiz || null, assignment: null, note: null })),
+  saveStep: vi.fn(async (id, step, body, mark) => {
+    steps.calls.push([id, step, body]);
+    const list = steps.saved[id] || (steps.saved[id] = []);
+    const ok = step !== 'quiz' || (mark && mark.right === mark.total);
+    if (ok && !list.includes(step)) list.push(step);
+    if (step === 'quiz') steps.quiz = { attempts: [...(steps.quiz?.attempts || []), { at: 1, right: mark.right, total: mark.total, results: mark.results }] };
+    return { steps: [...list], quiz: steps.quiz || null, assignment: null };
+  }),
+  saveNote: vi.fn(async (id, text) => ({ note: { text, updatedAt: 1 } })),
+}));
+const exam = { summary: null, page: null };
+vi.mock('../../../../lib/lessons/exam', async (orig) => ({ ...(await orig()), loadExams: vi.fn(async () => (exam.summary ? { exams: { sql: exam.summary } } : null)), loadGrandList: vi.fn(async () => null), loadExam: vi.fn(async () => exam.page), loadGrand: vi.fn(async () => null) }));
+vi.mock('../../../playground/CodeEditor', () => ({
+  default: ({ files, onChange, label }) => <textarea data-testid="editor-stub" aria-label={label} value={files[0].text} onChange={(e) => onChange(files[0].name, e.target.value)} />,
+}));
+vi.mock('../../MeLayout', () => ({ MeHead: ({ title }) => <header><h1>{title}</h1></header> }));
+// the SQL engine: the model answer's rows, and the student's (WRONG in the query: one row short)
+const ROWS = { columns: ['name', 'dept'], rows: [['Ananya', 'CSE'], ['Ravi', 'ECE']] };
+vi.mock('../../../../lib/sql/run', () => ({
+  runSql: vi.fn((job) => ({
+    stop() {},
+    done: Promise.resolve(job.mode === 'preview'
+      ? { status: 'preview', tables: [{ name: 'students', columns: ['id', 'name', 'dept'], types: ['INTEGER', 'TEXT', 'TEXT'], rows: [[1, 'Ananya', 'CSE']] }] }
+      : { status: 'ok', runs: [{ got: /WRONG/.test(job.user) ? { columns: ['name', 'dept'], rows: [['Ananya', 'CSE']] } : ROWS, expected: ROWS }] }),
+  })),
+}));
+// CM2-CM4 fixtures: CM3's order (with a New and a Moved lesson), CM4's questions for 3.2, CM2's College database
+const fixtures = { questions: {} };
+vi.mock('./sources', async (orig) => {
+  const real = await orig();
+  return {
+    ...real,
+    loadOrder: vi.fn(async () => {
+      const o = real.orderFromCatalog();
+      o.chapters[0].lessons[2] = { ...o.chapters[0].lessons[2], badge: 'new' };
+      o.chapters[1].lessons[0] = { ...o.chapters[1].lessons[0], badge: 'moved' };
+      return real.validOrder({ ...o, startHere: real.START_HERE_DEFAULT });
+    }),
+    loadCourseQuestions: vi.fn(async (id) => fixtures.questions[id] || null),
+    loadDatabase: vi.fn(async (id) => (id === 'college' ? { sql: 'CREATE TABLE students (id INTEGER, name TEXT, dept TEXT);', meta: { id: 'college', title: 'College', description: 'A college with students and departments.', rules: ['A department has many students'], tables: [{ name: 'students', columns: [{ name: 'id', type: 'INTEGER', pk: true }, { name: 'name', type: 'TEXT' }, { name: 'dept', type: 'TEXT' }] }], links: [{ from: 'students.dept', to: 'departments.code' }] } } : null)),
+    chapterDbs: vi.fn(async (n, fromOrder) => fromOrder || []),
+    loadDatabaseBox: vi.fn(async () => null),
+    loadShowTables: vi.fn(async () => null),
+  };
+});
+
+const q3 = (n, kind = 'practice') => ({
+  id: `sql-3-2-${kind === 'assignment' ? 'a1' : `q${n}`}`, display: kind === 'assignment' ? '3.2.A' : `3.2.${n}`, kind, title: kind === 'assignment' ? 'Students with their departments' : `Join question ${n}`, level: n === 3 ? 'Medium' : 'Easy', db: 'college', tables: ['students'],
+  prompt: 'Show each student name and department.', examples: [1, 2, 3].map((k) => ({ input: `students row ${k}`, output: `row ${k}`, why: `because ${k}` })),
+  hints: ['Start with FROM students.', 'Pick two columns.'], tutorial: { steps: ['Read the table', 'Pick the columns'], why: 'SELECT picks columns.', answer: 'SELECT name, dept FROM students;' },
+  solution: 'SELECT name, dept FROM students;', orderMatters: false,
+});
+const SET = { lesson: 'sql-3-2', questions: [q3(1), q3(2), q3(3), q3(1, 'assignment')] };
+
+const { default: CourseMode } = await import('./CourseMode');
+const { _resetProgress, _resetLessonData } = await import('./progress');
+const { _resetLocalCourse } = await import('./localStore');
+const items = await import('./items');
+const sources = await import('./sources');
+const { courseById } = await import('../../../../lib/lessons');
+
+let host; let root; let where; let shown = 0;
+const q = (id) => host.querySelector(`[data-testid="${id}"]`);
+const all = (sel) => [...host.querySelectorAll(sel)];
+const click = async (id) => { const el = typeof id === 'string' ? q(id) : id; if (!el) throw new Error(`no ${id}`); await act(async () => { el.click(); }); };
+const wait = async (fn, what) => {
+  for (let i = 0; i < 1500 && !fn(); i += 1) await act(async () => { await new Promise((r) => setTimeout(r, 4)); });
+  if (!fn()) throw new Error(`the page never showed ${what}`);
+};
+const ready = (id) => wait(() => q(id), id);
+function Where() { where = useLocation(); return null; }
+const show = async (path, sel = 'course-mode') => {
+  await act(async () => {
+    root.render(
+      <MemoryRouter key={(shown += 1)} initialEntries={[path]}>
+        <Where />
+        <Routes><Route path="/me/courses/sql/*" element={<CourseMode />} /></Routes>
+      </MemoryRouter>,
+    );
+  });
+  await ready(sel);
+};
+const media = (phone) => (m) => ({ matches: m.includes('reduce') || (phone && /max-width: (899|760)px/.test(m)), media: m, addEventListener() {}, removeEventListener() {} });
+const hrefs = () => all('a[href]').map((a) => a.getAttribute('href'));
+const type = async (text) => {
+  const ed = q('editor-stub');
+  const set = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
+  await act(async () => { set.call(ed, text); ed.dispatchEvent(new Event('input', { bubbles: true })); });
+};
+
+beforeEach(() => {
+  progress.done = {}; progress.steps = {}; progress.quizzes = {}; progress.loading = false;
+  steps.saved = {}; steps.calls = []; steps.quiz = null;
+  exam.summary = null; exam.page = null;
+  fixtures.questions = { 'sql-3-2': SET };
+  try { localStorage.clear(); } catch { /* none */ }
+  _resetLocalCourse(); _resetProgress(); _resetLessonData();
+  window.matchMedia = media(false);
+  host = document.createElement('div');
+  document.body.appendChild(host);
+  root = createRoot(host);
+});
+afterEach(() => { act(() => root.unmount()); host.remove(); });
+
+describe('items and sources (pure)', () => {
+  it('without order.json the order comes from the catalog, with Start here first and the exam last', async () => {
+    const o = sources.orderFromCatalog();
+    expect(o.fallback).toBe(true);
+    expect(o.chapters).toHaveLength(10);
+    expect(o.startHere.map((s) => s.kind)).toEqual(['video', 'reading', 'syllabus', 'quiz']);
+    const list = items.buildItems(o, courseById('sql'));
+    expect(list[0].key).toBe('start:what-is-sql');
+    expect(list.at(-1).key).toBe('exam');
+    const ch3 = list.filter((i) => i.chapter === 3);
+    expect(ch3[0].part).toBe('topic');
+    expect(ch3.slice(1, 6).map((i) => i.part)).toEqual(['watch', 'cheatsheet', 'quiz', 'practise', 'assignment']);
+    expect(ch3.slice(-2).map((i) => i.part)).toEqual(['grand', 'chquiz']);
+    expect(sources.validOrder({ chapters: [] })).toBe(null);
+    expect(sources.validOrder({ chapters: [{ n: 1, title: 'A', lessons: [{ id: 'x', display: '1.1', title: 'X', badge: 'new' }] }] }).startHere).toEqual(sources.START_HERE_DEFAULT);
+  });
+  it('addresses: old lesson links, ?part= names from the lesson page, the topic, grand, quiz and exam pages', () => {
+    const list = items.buildItems(sources.orderFromCatalog(), courseById('sql'));
+    const at = (p, s) => items.itemOfLocation(p, s, list);
+    expect(at('/me/courses/sql')).toEqual({ root: true });
+    expect(at('/me/courses/sql/sql-3-2')).toEqual({ lesson: 'sql-3-2' });
+    expect(at('/me/courses/sql/sql-3-2', '?part=quiz').key).toBe('sql-3-2:quiz');
+    expect(at('/me/courses/sql/sql-3-2', '?part=understand').key).toBe('sql-3-2:watch');
+    expect(at('/me/courses/sql/sql-3-2', '?part=practise&q=abc')).toEqual({ key: 'sql-3-2:practise', q: 'abc' });
+    expect(at('/me/courses/sql/sql-3-2', '?part=grand').key).toBe('grand:3');
+    expect(at('/me/courses/sql/topic/sql-ch3').key).toBe('topic:3');
+    expect(at('/me/courses/sql/grand/sql-ch3').key).toBe('grand:3');
+    expect(at('/me/courses/sql/quiz/sql-ch3').key).toBe('chquiz:3');
+    expect(at('/me/courses/sql/exam').key).toBe('exam');
+    expect(at('/me/courses/sql/nope').key).toBe(null);
+  });
+});
+
+describe('the course sidebar', () => {
+  it('rows with time and x/y done or Completed, the exam locked, rows open and close and several stay open', async () => {
+    progress.done = { 'sql-1-1': 1, 'sql-1-2': 1 };
+    await show('/me/courses/sql/start/syllabus', 'cm-sidebar');
+    const rows = all('.cm-row-btn').map((b) => b.getAttribute('data-testid'));
+    expect(rows).toEqual(['cm-row-start', ...Array.from({ length: 10 }, (_, k) => `cm-row-ch:${k + 1}`), 'cm-row-exam']);
+    expect(q('cm-row-status-ch:1').textContent).toMatch(/^11\/43 done$/); // Introduction + 8 lessons x 5 + Grand + Chapter quiz; 2 lessons complete (and so the Introduction)
+    expect(q('cm-row-ch:1').textContent).toMatch(/\d+ h|\d+ min/);
+    expect(q('cm-row-exam').textContent).toContain('Locked');
+    expect(q('cm-summary').textContent).toMatch(/^11 of \d+ done$/);
+    // Start here is open (it holds the item on screen); open chapter 1 and chapter 2 too: all three stay open
+    expect(q('cm-items-start')).toBeTruthy();
+    await click('cm-row-ch:1');
+    await click('cm-row-ch:2');
+    expect(q('cm-items-start') && q('cm-items-ch:1') && q('cm-items-ch:2')).toBeTruthy();
+    expect(q('cm-row-ch:1').getAttribute('aria-expanded')).toBe('true');
+    await click('cm-row-ch:1');
+    expect(q('cm-items-ch:1')).toBe(null);
+    expect(q('cm-items-ch:2')).toBeTruthy();
+    // ticks, type icons and the New / Moved badges on the lesson videos
+    await click('cm-row-ch:1');
+    expect(q('cm-item-sql-1-1:watch').getAttribute('data-done')).toBe('true');
+    expect(q('cm-item-sql-1-3:watch').getAttribute('data-done')).toBe(null);
+    expect(q('cm-badge-sql-1-3:watch').textContent).toBe('New');
+    expect(q('cm-badge-sql-2-1:watch').textContent).toBe('Moved');
+    expect(q('cm-items-ch:1').querySelectorAll('.cm-type').length).toBe(43);
+    // the exam row opens to the lock note
+    await click('cm-row-exam');
+    expect(q('cm-exam-locked').textContent).toContain('0 of 10 chapters complete');
+  });
+  it('a chapter with every item done says Completed; the server\'s exam lock wins', async () => {
+    const ch1 = courseById('sql').chapters[0];
+    progress.done = Object.fromEntries(ch1.lessons.map((l) => [l.id, 1]));
+    progress.steps = { [ch1.lessons[0].id]: ['topic'] };
+    progress.quizzes = { 'sql-q1': { passed: true } };
+    localStorage.setItem('nm7-sqlcourse-v1', JSON.stringify({ intro: {} }));
+    const { loadGrandList } = await import('../../../../lib/lessons/exam');
+    loadGrandList.mockResolvedValueOnce({ chapters: { 'sql-ch1': { passed: true } } });
+    exam.summary = { locked: true, chapters_done: 1, chapters_total: 10, passed: false };
+    await show('/me/courses/sql/start/syllabus', 'cm-sidebar');
+    await wait(() => q('cm-row-status-ch:1')?.textContent === 'Completed', 'chapter 1 Completed');
+    await click('cm-row-exam');
+    expect(q('cm-exam-locked').textContent).toContain('1 of 10 chapters complete');
+  });
+  it('the title button hides and shows the sidebar (remembered); on a Video it hides by itself', async () => {
+    await show('/me/courses/sql/sql-3-2?part=cheatsheet', 'cm-cheat');
+    expect(q('course-mode').getAttribute('data-side')).toBe('open');
+    await click('cm-side-toggle');
+    expect(q('course-mode').getAttribute('data-side')).toBe('closed');
+    expect(localStorage.getItem('nm7-sqlcourse-side')).toBe('1');
+    await click('cm-side-toggle');
+    expect(q('course-mode').getAttribute('data-side')).toBe('open');
+    // a Video: hidden by itself, the button shows it for that item
+    await click(q('cm-item-sql-3-2:watch'));
+    await ready('cm-video-screen');
+    expect(q('course-mode').getAttribute('data-side')).toBe('closed');
+    expect(q('cm-sidebar').hidden).toBe(true);
+    await click('cm-side-toggle');
+    expect(q('course-mode').getAttribute('data-side')).toBe('open');
+    expect(localStorage.getItem('nm7-sqlcourse-side')).toBe('0');
+  });
+});
+
+describe('one item per screen and the bottom bar', () => {
+  it('the course address opens the first item not done; Next unit and Previous walk the items; one screen at a time', async () => {
+    await show('/me/courses/sql', 'cm-video-screen');
+    expect(where.pathname).toBe('/me/courses/sql/start/what-is-sql');
+    expect(all('[data-testid="cm-screen"] > *').length).toBe(1);
+    expect(q('cm-prev')).toBe(null);
+    expect(q('cm-next').getAttribute('href')).toBe('/me/courses/sql/start/sql-in-real-life');
+    await click('cm-next');
+    await ready('cm-real-life');
+    expect(q('cm-video-screen')).toBe(null);
+    expect(q('cm-prev').getAttribute('href')).toBe('/me/courses/sql/start/what-is-sql');
+    await click('cm-next'); await ready('cm-syllabus');
+    await click('cm-next'); await ready('cm-mcq');
+    await click('cm-next'); await ready('cm-intro');
+    expect(where.pathname).toBe('/me/courses/sql/topic/sql-ch1');
+    await click('cm-next'); await ready('cm-video-screen');
+    expect(where.search).toBe('?part=watch');
+  });
+  it('Mark as complete only on Video, readings and the Introduction; it records the steps and ticks the item', async () => {
+    await show('/me/courses/sql/start/sql-in-real-life', 'cm-real-life');
+    await click('cm-mark');
+    expect(q('cm-mark')).toBe(null);
+    expect(q('cm-done')).toBeTruthy();
+    expect(q('cm-item-start:sql-in-real-life').getAttribute('data-done')).toBe('true');
+    // a lesson's Video records its reading and watching steps
+    await show('/me/courses/sql/sql-3-2?part=watch', 'cm-video-screen');
+    await wait(() => q('cm-inthis'), 'in this video');
+    await click('cm-mark');
+    await wait(() => steps.calls.some(([id, s]) => id === 'sql-3-2' && s === 'understand'), 'understand recorded');
+    expect(steps.calls.filter(([id]) => id === 'sql-3-2').map(([, s]) => s)).toContain('intro');
+    await wait(() => !q('cm-mark'), 'mark gone');
+    // the Cheat sheet: marked; MCQ practice, Coding practice, Assignment: no Mark as complete
+    await show('/me/courses/sql/sql-3-2?part=cheatsheet', 'cm-cheat');
+    await click('cm-mark');
+    expect(steps.calls.some(([, s]) => s === 'cheatsheet')).toBe(true);
+    for (const part of ['quiz', 'practise', 'assignment']) {
+      await show(`/me/courses/sql/sql-3-2?part=${part}`, 'cm-bottom');
+      expect(q('cm-mark')).toBe(null);
+      expect(q('cm-prev')).toBeTruthy();
+      expect(q('cm-next')).toBeTruthy();
+    }
+  });
+});
+
+describe('the screens', () => {
+  it('a) Video: the placeholder, controls, caption chips, Slides, Download notes, In this video, the playground tabs', async () => {
+    await show('/me/courses/sql/sql-3-2?part=watch', 'cm-video-screen');
+    await ready('cm-video-soon');
+    expect(q('cm-play').disabled).toBe(true);
+    expect(q('cm-time').textContent).toMatch(/0:00 \/ \d+:\d\d/);
+    for (const id of ['cm-seek', 'cm-cc', 'cm-speed', 'cm-video-full', 'cm-cc-te', 'cm-cc-en', 'cm-slides', 'cm-notes-pdf']) expect(q(id), id).toBeTruthy();
+    await click('cm-cc-te');
+    expect(q('cm-cc-te').getAttribute('aria-pressed')).toBe('true');
+    expect(q('cm-inthis').textContent).toContain('JOIN');
+    expect(q('cm-pg-tab-notes') && q('cm-pg-tab-discuss')).toBeTruthy();
+    await click('cm-pg-tab-discuss');
+    expect(q('cm-discuss')).toBeTruthy();
+    await click('cm-pg-tab-play');
+    expect(q('cm-playground')).toBeTruthy();
+    // the Start here video: the playground starts with the first query
+    await show('/me/courses/sql/start/what-is-sql', 'cm-video-screen');
+    await ready('editor-stub');
+    expect(q('editor-stub').value).toBe('SELECT name, dept FROM students;');
+    expect(q('cm-inthis').textContent).toContain('train tickets');
+  });
+  it('a) layout buttons: Video + playground, Video only, Full screen; the drag handle stops at its limits', async () => {
+    await show('/me/courses/sql/sql-3-2?part=watch', 'cm-video-screen');
+    await ready('cm-vdivider');
+    const d = q('cm-vdivider');
+    expect([d.getAttribute('aria-valuemin'), d.getAttribute('aria-valuemax')]).toEqual(['35', '75']);
+    for (let i = 0; i < 40; i += 1) await act(async () => { q('cm-vdivider').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); });
+    expect(q('cm-vdivider').getAttribute('aria-valuenow')).toBe('75');
+    for (let i = 0; i < 40; i += 1) await act(async () => { q('cm-vdivider').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); });
+    expect(q('cm-vdivider').getAttribute('aria-valuenow')).toBe('35');
+    await click('cm-lay-video');
+    expect(q('cm-video-screen').getAttribute('data-layout')).toBe('video');
+    expect(q('cm-pg')).toBe(null);
+    expect(q('cm-vdivider')).toBe(null);
+    await click('cm-lay-split');
+    expect(q('cm-pg')).toBeTruthy();
+    await click('cm-lay-full'); // no Fullscreen API here: the page's own full screen
+    expect(q('cm-video-screen').getAttribute('data-full')).toBe('true');
+    await click('cm-lay-full');
+    expect(q('cm-video-screen').getAttribute('data-full')).toBe(null);
+  });
+  it('b) Cheat sheet, SQL in real life, the syllabus with badges and databases, the Introduction', async () => {
+    await show('/me/courses/sql/sql-3-2?part=cheatsheet', 'cm-cheat');
+    expect(q('ls-cheat')).toBeTruthy();
+    await show('/me/courses/sql/start/sql-in-real-life', 'cm-real-life');
+    expect(q('cm-real-life').textContent).toContain('Food delivery');
+    expect(q('cm-real-life').textContent).toContain('Cricket league');
+    await show('/me/courses/sql/start/syllabus', 'cm-syllabus');
+    expect(q('cm-syl-ch-1').textContent).toContain('Database: College');
+    expect(q('cm-syl-ch-1').textContent).toContain('New');
+    expect(q('cm-syl-ch-2').textContent).toContain('Moved');
+    expect(q('cm-syl-exam').textContent).toContain('85%');
+    await show('/me/courses/sql/topic/sql-ch3', 'cm-intro');
+    await ready('ix-topic');
+  });
+  it('c) MCQ practice: instructions, Start, Submit with explanations, the attempts panel and the all-correct rule', async () => {
+    await show('/me/courses/sql/start/quick-check', 'cm-mcq');
+    expect(q('cm-mcq-count').textContent).toBe('5 questions');
+    expect(q('cm-mcq-intro').textContent).toContain('no negative marks');
+    expect(q('cm-att-none')).toBeTruthy();
+    expect(q('cm-mcq').textContent).not.toMatch(/JOIN/);
+    await click('cm-mcq-start');
+    // 4 right and one left out: needs improvement, not complete
+    for (const [k, j] of [[1, 1], [2, 0], [3, 1], [4, 1]]) await click(`cm-q-${k}-${j}`);
+    await click('cm-mcq-submit');
+    expect(q('cm-q-1-explain').textContent).toContain('Right');
+    expect(q('cm-q-5-explain').textContent).toContain('Not answered');
+    expect(q('cm-att-1-state').textContent).toBe('Needs improvement');
+    expect(q('cm-att-1-score').textContent).toBe('4/5');
+    expect(q('cm-att-1').textContent).toContain('Passing score: 5/5');
+    expect(q('cm-att-1').textContent).toContain('Unanswered 1');
+    await click('cm-att-1-review');
+    expect(q('cm-att-1-mistakes').textContent).toContain('Why is SQL worth learning');
+    expect(q('cm-item-start:quick-check').getAttribute('data-done')).toBe(null);
+    // Try again, all right: complete
+    await click('cm-mcq-again');
+    for (const [k, j] of [[1, 1], [2, 0], [3, 1], [4, 1], [5, 1]]) await click(`cm-q-${k}-${j}`);
+    await click('cm-mcq-submit');
+    expect(q('cm-att-2-state').textContent).toBe('Completed');
+    expect(q('cm-item-start:quick-check').getAttribute('data-done')).toBe('true');
+    // a lesson's quiz goes to the account (the server keeps the attempts)
+    await show('/me/courses/sql/sql-3-2?part=quiz', 'cm-mcq');
+    await click('cm-mcq-start');
+    await click('cm-mcq-submit');
+    await wait(() => steps.calls.some(([, s]) => s === 'quiz'), 'quiz recorded');
+    await wait(() => q('cm-att-1'), 'the attempt');
+    expect(q('cm-att-1-state').textContent).toBe('Needs improvement');
+    expect(q('cm-att-1').textContent).toContain('Unanswered 5');
+  });
+  it('d) the coding list: question, difficulty, checks x/3, score x/10, status, open arrow and the database line', async () => {
+    await show('/me/courses/sql/sql-3-2?part=practise', 'cm-coding-list');
+    const rows = all('.cm-qtable tbody tr');
+    expect(rows).toHaveLength(3); // the assignment is not in the list
+    expect(all('.cm-qtable th').map((th) => th.textContent)).toEqual(['Question', 'Difficulty', 'Checks passed', 'Score', 'Status', 'Open']);
+    expect(rows[0].textContent).toContain('3.2.1');
+    expect(q('cm-qrow-sql-3-2-q1-checks').textContent).toBe('0/3');
+    expect(q('cm-qrow-sql-3-2-q1-score').textContent).toBe('0/10');
+    expect(q('cm-qrow-sql-3-2-q1-status').textContent).toBe('Not started');
+    expect(q('cm-qrow-sql-3-2-q3').textContent).toContain('Medium');
+    await wait(() => q('cm-dbline').textContent.includes('College'), 'the database line');
+    expect(q('cm-dbline').textContent).toContain('Company'); // chapter 3: College and Company
+    expect(q('cm-qrow-sql-3-2-q1-open').getAttribute('href')).toBe('/me/courses/sql/sql-3-2?part=practise&q=sql-3-2-q1');
+  });
+  it('d) without CM4\'s questions the existing in-course practice shows', async () => {
+    fixtures.questions = {};
+    await show('/me/courses/sql/sql-3-2?part=practise', 'cm-old-practise');
+    await show('/me/courses/sql/sql-3-2?part=assignment', 'cm-old-assignment');
+  });
+  it('e) the workspace: tabs, 3 examples, the Database box, Show tables, Run, a wrong Submit opens Compare, a right one solves', async () => {
+    await show('/me/courses/sql/sql-3-2?part=practise&q=sql-3-2-q1', 'cm-workspace');
+    expect(all('[role="tablist"][aria-label="Question"] .pp-tab').map((b) => b.textContent)).toEqual(['Description', 'Tutorial', 'Hints', 'Discuss', 'My submissions']);
+    expect(q('cm-q-title').textContent).toBe('3.2.1 Join question 1');
+    expect(q('cm-q-level').textContent).toBe('Easy');
+    expect(all('[data-testid^="cm-example-"]')).toHaveLength(3);
+    expect(q('cm-example-1').textContent).toContain('Input:');
+    expect(q('cm-example-1').textContent).toContain('Output:');
+    expect(q('cm-example-1').textContent).toContain('Why:');
+    await ready('cm-dbbox');
+    await wait(() => q('cm-dbbox-uses'), 'the tables it uses');
+    expect(q('cm-dbbox').textContent).toContain('A department has many students');
+    expect(q('cm-ws-divider')).toBeTruthy();
+    expect(q('cm-ws-back').getAttribute('href')).toBe('/me/courses/sql/sql-3-2?part=practise');
+    expect(q('cm-ws-next').getAttribute('href')).toContain('q=sql-3-2-q2');
+    expect([...q('cm-dialect').options].map((o) => [o.textContent, o.disabled])).toEqual([['SQLite', false], ['MySQL (coming soon)', true], ['Pandas (coming soon)', true]]);
+    for (const id of ['cm-showtables', 'cm-format', 'cm-reset', 'cm-focus', 'cm-full', 'cm-resetdb', 'cm-saved', 'cm-debug', 'cm-run', 'cm-submit', 'cm-rtab-result', 'cm-rtab-compare', 'cm-rtab-steps']) expect(q(id), id).toBeTruthy();
+    expect(q('cm-submit').className).toContain('btn-signal');
+    expect(q('cm-rtab-steps').disabled).toBe(true);
+    // Show tables: a tab per table, View schema, Back to rows
+    await click('cm-showtables');
+    await ready('cm-tables');
+    await click('cm-schema-open');
+    expect(q('cm-schema').textContent).toContain('Primary key');
+    await click('cm-schema-back');
+    expect(q('cm-schema')).toBe(null);
+    // Tutorial and Hints
+    await click('cm-tab-tutorial');
+    expect(q('cm-tutorial').textContent).toContain('Pick the columns');
+    await click('cm-show-answer');
+    expect(q('cm-answer').textContent).toContain('SELECT name, dept FROM students;');
+    await click('cm-tab-desc');
+    // a wrong Submit: Compare opens
+    await type('SELECT name, dept FROM students WHERE WRONG;');
+    await click('cm-submit');
+    await wait(() => q('sq-compare'), 'Compare');
+    expect(q('cm-rtab-compare').getAttribute('aria-selected')).toBe('true');
+    await click('cm-rtab-result');
+    expect(q('cm-score').textContent).toBe('1/3 checks · 3/10');
+    expect(q('cm-check-2').getAttribute('data-ok')).toBe(null);
+    // a right one: Accepted, solved, the list shows it
+    await type('SELECT name, dept FROM students;');
+    await click('cm-submit');
+    await wait(() => q('cm-verdict')?.textContent === 'Accepted', 'Accepted');
+    expect(q('cm-q-solved')).toBeTruthy();
+    await click('cm-tab-subs');
+    expect(q('cm-subs').querySelectorAll('.pp-sub')).toHaveLength(2);
+    await click('cm-ws-back');
+    await ready('cm-coding-list');
+    expect(q('cm-qrow-sql-3-2-q1-status').textContent).toBe('Solved');
+    expect(q('cm-qrow-sql-3-2-q1-score').textContent).toBe('10/10');
+  });
+  it('e) Focus hides the question; the Assignment opens in the same workspace', async () => {
+    await show('/me/courses/sql/sql-3-2?part=practise&q=sql-3-2-q2', 'cm-workspace');
+    await click('cm-focus');
+    expect(q('cm-q-title')).toBe(null);
+    await click('cm-focus');
+    expect(q('cm-q-title')).toBeTruthy();
+    await show('/me/courses/sql/sql-3-2?part=assignment', 'cm-workspace');
+    expect(q('cm-q-title').textContent).toContain('3.2.A');
+    expect(q('cm-ws-back').getAttribute('href')).toBe('/me/courses/sql/sql-3-2?part=practise');
+  });
+  it('the Grand assignment, the Chapter quiz and f) the Course exam (locked)', async () => {
+    await show('/me/courses/sql/grand/sql-ch3', 'cm-grand');
+    await show('/me/courses/sql/quiz/sql-ch3', 'cm-chquiz');
+    await show('/me/courses/sql/exam', 'cm-exam');
+    await ready('ex-locked');
+    expect(q('ex-locked-progress').textContent).toBe('0 of 10 chapters complete');
+    expect(q('ex-locked-next').getAttribute('href')).toBe('/me/courses/sql/start/what-is-sql');
+    // with the server: #593's page
+    exam.page = { course: 'sql', title: 'SQL', count: 30, minutes: 75, passMark: 85, practicalMarks: 2, tries: 3, used: 0, waitHours: 24, canStart: false, locked: true, chapters_done: 2, chapters_total: 10, results: [], next: { kind: 'lesson', id: 'sql-3-1', chapter: 'sql-ch3', path: '/me/courses/sql/sql-3-1', title: null } };
+    await show('/me/courses/sql/exam', 'ex-locked');
+    expect(q('ex-locked-progress').textContent).toContain('2 of 10');
+    expect(q('ex-start').disabled).toBe(true);
+  });
+});
+
+describe('phones and links', () => {
+  it('390 px: the sidebar is closed and slides in over the page; Esc and a pick close it', async () => {
+    window.matchMedia = media(true);
+    await show('/me/courses/sql/start/syllabus', 'cm-syllabus');
+    expect(q('cm-sidebar').getAttribute('data-open')).toBe('false');
+    expect(q('course-mode').getAttribute('data-phone')).toBe('true');
+    await click('cm-side-toggle');
+    expect(q('cm-sidebar').getAttribute('data-open')).toBe('true');
+    expect(q('cm-backdrop')).toBeTruthy();
+    await act(async () => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
+    expect(q('cm-sidebar').getAttribute('data-open')).toBe('false');
+    await click('cm-side-toggle');
+    await click(q('cm-item-start:quick-check'));
+    await ready('cm-mcq');
+    expect(q('cm-sidebar').getAttribute('data-open')).toBe('false');
+    // the Video stacks: no layout buttons and no drag handle on a phone
+    await show('/me/courses/sql/sql-3-2?part=watch', 'cm-video-screen');
+    expect(q('cm-lay-split')).toBe(null);
+    expect(q('cm-vdivider')).toBe(null);
+  });
+  it('the phone CSS: everything stacks, the sidebar is a slide-in no wider than the screen; the dashboard menu is hidden', () => {
+    const css = readFileSync(join(import.meta.dirname, 'mode.css'), 'utf8');
+    const phone = css.slice(css.indexOf('@media (max-width: 899px)'));
+    expect(phone).toMatch(/\.cm \{ display: block; height: auto;/);
+    expect(phone).toMatch(/\.cm-side \{ position: fixed;[^}]*width: min\(320px, 88vw\)/);
+    expect(phone).toMatch(/\.cm-vrow, \.cm-vscreen\[data-layout="split"\] \.cm-vrow \{ grid-template-columns: minmax\(0, 1fr\)/);
+    expect(css).toMatch(/\.cm-mcq \{ grid-template-columns: minmax\(0, 1fr\); \}/);
+    const shell = readFileSync(join(import.meta.dirname, '../../../../styles/app-shell.css'), 'utf8');
+    expect(shell).toMatch(/\.app-shell\[data-phone="none"\] \.app-side \{ display: none; \}/);
+    const layout = readFileSync(join(import.meta.dirname, '../../MeLayout.jsx'), 'utf8');
+    expect(layout).toMatch(/phone="none"/);
+    expect(layout).toMatch(/\{!courseMode && <nav aria-label="My dashboard \(tabs\)"/);
+  });
+  it('no course link goes to /me/practice: every item walked, and the course mode\'s source', async () => {
+    const seen = new Set();
+    const paths = ['/me/courses/sql/start/what-is-sql', '/me/courses/sql/start/sql-in-real-life', '/me/courses/sql/start/syllabus', '/me/courses/sql/start/quick-check', '/me/courses/sql/topic/sql-ch3',
+      ...items.LESSON_PARTS.map((p) => `/me/courses/sql/sql-3-2?part=${p}`), '/me/courses/sql/sql-3-2?part=practise&q=sql-3-2-q1', '/me/courses/sql/grand/sql-ch3', '/me/courses/sql/quiz/sql-ch3', '/me/courses/sql/exam'];
+    for (const p of paths) {
+      await show(p, 'cm-bottom');
+      await act(async () => { await new Promise((r) => setTimeout(r, 30)); });
+      hrefs().forEach((h) => seen.add(h));
+    }
+    expect(seen.size).toBeGreaterThan(40);
+    expect([...seen].filter((h) => h.startsWith('/me/practice'))).toEqual([]);
+    for (const f of readdirSync(import.meta.dirname).filter((x) => /\.(jsx?|css)$/.test(x) && !x.includes('.test.'))) {
+      expect(readFileSync(join(import.meta.dirname, f), 'utf8'), f).not.toMatch(/['"`]\/me\/practice/);
+    }
+  });
+});

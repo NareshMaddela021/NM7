@@ -1,0 +1,153 @@
+// SQL course mode (PR CM1, /me/courses/sql/...): the SQL course, one item per screen. Left of the item, the full-height
+// dark navy course sidebar (CourseSidebar.jsx: Start here, Chapter 1..10, Course exam; items on a timeline). Above the
+// item, a slim title line with the button that hides or shows the sidebar (remembered in this browser; it hides by
+// itself on a Video, and on a phone it slides in over the page). Under every item, the bottom bar: Previous, Mark as
+// complete (only on what you watch or read: Video, Cheat sheet, the readings and the Introduction) and Next unit.
+// The screens (each its own chunk, loaded when it opens): a) Video (VideoScreen), b) Cheat sheet and readings
+// (ReadingScreen), c) MCQ practice (McqScreen), d) Coding practice list and e) one coding question in the SQL practice
+// workspace (CodingScreen, Workspace; the Assignment opens in the same workspace), the chapter's Grand assignment and
+// Chapter quiz (ChapterScreen) and f) the Course exam (ExamScreen: #593's locked page). The order and the data come
+// from sources.js (CM2-CM4 contracts, with fallbacks); progress follows the course's existing rules (progress.js).
+// Nothing in the course mode links to Practice (/me/practice).
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, Navigate, useLocation } from 'react-router-dom';
+import { IcArrowLeft, IcArrowRight, IcCheckCircle, IcPanelLeft } from '../../../../components/icons';
+import { courseById } from '../../../../lib/lessons';
+import { lazyRetry } from '../../../../lib/chunks';
+import { useMedia } from '../../../../lib/useMedia';
+import { BASE, MARKABLE, PART_NAME, buildItems, buildRows, firstOpen, itemOfLocation, nextItem, prevItem } from './items';
+import { COURSE_ID, loadOrder } from './sources';
+import { useCourseProgress, useLessonRecord } from './progress';
+import { markIntro, markStart } from './localStore';
+import CourseSidebar from './CourseSidebar';
+import '../../../../styles/courses.css';
+import './mode.css';
+
+const VideoScreen = lazy(lazyRetry(() => import('./VideoScreen')));
+const ReadingScreen = lazy(lazyRetry(() => import('./ReadingScreen')));
+const McqScreen = lazy(lazyRetry(() => import('./McqScreen')));
+const CodingScreen = lazy(lazyRetry(() => import('./CodingScreen')));
+const ChapterScreen = lazy(lazyRetry(() => import('./ChapterScreen')));
+const ExamScreen = lazy(lazyRetry(() => import('./ExamScreen')));
+const SCREENS = { video: VideoScreen, reading: ReadingScreen, syllabus: ReadingScreen, intro: ReadingScreen, mcq: McqScreen, coding: CodingScreen, assignment: CodingScreen, grand: ChapterScreen, chquiz: ChapterScreen, exam: ExamScreen };
+
+export const PHONE = '(max-width: 899px)';
+const SIDE_KEY = 'nm7-sqlcourse-side'; // the sidebar hidden (1) or shown, remembered in this browser
+const readSide = () => { try { return localStorage.getItem(SIDE_KEY) !== '1'; } catch { return true; } };
+const saveSide = (open) => { try { localStorage.setItem(SIDE_KEY, open ? '0' : '1'); } catch { /* not remembered */ } };
+
+/** The sidebar shown or not: the saved choice on a computer, hidden by itself on a Video (until the button shows it
+ *  for that item), closed at first on a phone. */
+function useSidebar(itemKey, autoHide) {
+  const phone = useMedia(PHONE);
+  const [saved, setSaved] = useState(readSide);
+  const [phoneOpen, setPhoneOpen] = useState(false);
+  const [shownOn, setShownOn] = useState(null); // the Video item where the button showed it again
+  useEffect(() => { setPhoneOpen(false); }, [itemKey]);
+  const open = phone ? phoneOpen : autoHide ? shownOn === itemKey : saved;
+  const set = useCallback((v) => {
+    if (phone) { setPhoneOpen(v); return; }
+    if (autoHide) { setShownOn(v ? itemKey : null); return; }
+    setSaved(v); saveSide(v);
+  }, [phone, autoHide, itemKey]);
+  return [open, set, phone];
+}
+
+function Wait() {
+  return <div className="cm-wait" aria-busy="true" data-testid="cm-wait" />;
+}
+
+/** The bar under every item: Previous, Mark as complete (what you watch or read, until it is done) and Next unit. */
+export function BottomBar({ prev, next, canMark, onMark }) {
+  return (
+    <div className="cm-bottom" data-testid="cm-bottom">
+      {prev
+        ? <Link className="btn btn-outline cm-prev" to={prev.path} data-testid="cm-prev"><IcArrowLeft size={16} /><span>Previous</span></Link>
+        : <span className="cm-bottom-gap" />}
+      {canMark && <button type="button" className="btn btn-outline cm-mark" onClick={onMark} data-testid="cm-mark"><IcCheckCircle size={16} />Mark as complete</button>}
+      {next
+        ? <Link className="btn btn-ink cm-next" to={next.path} data-testid="cm-next"><span>Next unit<span className="cm-next-name">: {next.lessonTitle && next.part !== 'watch' ? `${next.display} ${next.title}` : next.title}</span></span><IcArrowRight size={16} /></Link>
+        : <span className="cm-bottom-gap" />}
+    </div>
+  );
+}
+
+export default function CourseMode() {
+  const course = courseById(COURSE_ID);
+  const { pathname, search } = useLocation();
+  const [order, setOrder] = useState(null);
+  useEffect(() => { let on = true; loadOrder().then((o) => on && setOrder(o)); return () => { on = false; }; }, []);
+  const items = useMemo(() => (order ? buildItems(order, course) : []), [order, course]);
+  const rows = useMemo(() => (order ? buildRows(order, items) : []), [order, items]);
+  const progress = useCourseProgress(items);
+  const loc = useMemo(() => (order ? itemOfLocation(pathname, search, items) : null), [order, pathname, search, items]);
+  const item = loc?.key ? items.find((i) => i.key === loc.key) || null : null;
+  const autoHide = item?.screen === 'video';
+  const [sideOpen, setSide, phone] = useSidebar(item?.key || '', autoHide);
+  const lessonId = item?.lessonId || (item?.kind === 'topic' ? item.firstLesson : null);
+  const lr = useLessonRecord(lessonId, progress);
+  useEffect(() => { if (item) document.title = `${item.lessonTitle && item.part !== 'watch' ? `${item.display} ${item.lessonTitle}: ${item.title}` : item.title} | SQL step by step`; }, [item]);
+
+  if (!order) return <div className="cm cm-loading" data-testid="cm-loading"><p className="muted" role="status">Loading the course...</p></div>;
+  // the course's own address: the next item to do (once progress is known); a lesson's: its first item not done
+  if (loc?.root) {
+    if (progress.loading) return <div className="cm cm-loading"><p className="muted" role="status">Loading your progress...</p></div>;
+    return <Navigate to={firstOpen(items, progress.isDone)?.path || `${BASE}/exam`} replace />;
+  }
+  if (loc?.lesson) {
+    const mine = items.filter((i) => i.lessonId === loc.lesson);
+    if (progress.loading) return <div className="cm cm-loading"><p className="muted" role="status">Loading your progress...</p></div>;
+    return <Navigate to={(mine.find((i) => !progress.isDone(i)) || mine[0]).path} replace />;
+  }
+  const prev = item ? prevItem(items, item.key) : null;
+  const next = item ? nextItem(items, item.key) : null;
+  const done = item ? progress.isDone(item) : false;
+  const canMark = !!item && MARKABLE.includes(item.screen) && !done;
+  const mark = async () => {
+    if (!item) return;
+    if (item.kind === 'start') { markStart(item.startId); return; }
+    if (item.kind === 'topic') { markIntro(item.chapter); await lr.markRead(['topic']); return; }
+    if (item.part === 'watch') { await lr.markRead(['intro', 'watch', 'understand']); progress.markLocal(item.lessonId, 'understand'); return; }
+    if (item.part === 'cheatsheet') { await lr.record('cheatsheet'); progress.markLocal(item.lessonId, 'cheatsheet'); }
+  };
+  const Screen = item ? SCREENS[item.screen] : null;
+  const ch = item?.chapter ? order.chapters.find((c) => c.n === item.chapter) : null;
+  const kicker = item ? (item.kind === 'start' ? 'Start here' : item.kind === 'exam' ? 'SQL step by step' : `Chapter ${ch?.n}: ${ch?.title || ''}`) : '';
+  const heading = item ? (item.lessonTitle ? `${item.display} ${item.lessonTitle}`.trim() : item.title) : 'Not found';
+  return (
+    <div className="cm" data-side={sideOpen ? 'open' : 'closed'} data-phone={phone || undefined} data-screen={item?.screen || 'none'} data-testid="course-mode">
+      <CourseSidebar title={course?.title || 'SQL, step by step'} rows={rows} items={items} isDone={progress.isDone} exam={progress.exam} current={item?.key}
+        open={sideOpen} phone={phone} onClose={() => setSide(false)} />
+      <section className="cm-main" aria-labelledby="cm-h">
+        <header className="cm-titlebar">
+          <button type="button" className="btn btn-ghost cm-side-toggle" aria-expanded={sideOpen} aria-controls="cm-side" onClick={() => setSide(!sideOpen)}
+            title={sideOpen ? 'Hide the course menu' : 'Show the course menu'} data-testid="cm-side-toggle">
+            <IcPanelLeft size={18} /><span className="sr-only">{sideOpen ? 'Hide the course menu' : 'Show the course menu'}</span>
+          </button>
+          <div className="cm-title-text">
+            <span className="cm-kicker" data-testid="cm-kicker">{kicker}</span>
+            <h1 className="cm-h1" id="cm-h" data-testid="cm-title">
+              {heading}
+              {item?.lessonTitle && <span className="cm-part-chip" data-testid="cm-part">{PART_NAME[item.part]}</span>}
+              {done && <span className="cm-done-chip" data-testid="cm-done"><IcCheckCircle size={14} />Completed</span>}
+            </h1>
+          </div>
+        </header>
+        <div className="cm-screen" data-testid="cm-screen">
+          {!item && (
+            <div className="cm-card cm-reading" role="alert" data-testid="cm-missing">
+              <p>This part of the course is not here. It may have moved.</p>
+              <Link className="btn btn-ink" to={BASE}>Go to the course</Link>
+            </div>
+          )}
+          {item && Screen && (
+            <Suspense fallback={<Wait />}>
+              <Screen key={item.key} item={item} items={items} order={order} course={course} progress={progress} lr={lr} q={loc?.q || null} phone={phone} done={done} />
+            </Suspense>
+          )}
+        </div>
+        {item && <BottomBar prev={prev} next={next} canMark={canMark} onMark={mark} />}
+      </section>
+    </div>
+  );
+}

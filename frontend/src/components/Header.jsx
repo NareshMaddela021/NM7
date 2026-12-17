@@ -131,8 +131,9 @@ export function CollegesMenu({ L = LABELS }) {
   );
 }
 
-/** variant: public | flow | expert | admin | builder | me. `left`: a control before the logo (the dashboard's menu button). */
-export default function Header({ variant = 'public', left, right, labels, lang }) {
+/** variant: public | flow | expert | admin | builder | me. `left`: a control before the logo (the dashboard's menu button).
+ *  `minimal`: only the logo, `right` and the account menu (the SQL course mode's top bar, PR CM1). */
+export default function Header({ variant = 'public', left, right, labels, lang, minimal = false }) {
   const L = { ...LABELS, ...labels };
   const { pathname } = useLocation();
   const { user } = useAuth();
@@ -205,7 +206,7 @@ export default function Header({ variant = 'public', left, right, labels, lang }
 
         <div className="row g8 hdr-right">
           {right}
-          <ThemeToggle />
+          {!minimal && <ThemeToggle />}
           <AccountMenu />
         </div>
       </div>

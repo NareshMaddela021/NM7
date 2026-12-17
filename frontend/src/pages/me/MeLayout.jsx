@@ -143,6 +143,18 @@ export function MeHead({ title, sub, right, purpose = false }) {
   );
 }
 
+/** PR CM1: the SQL course mode's addresses (/me/courses/sql and everything under it). */
+export const isCourseMode = (pathname) => /^\/me\/courses\/sql(\/|$)/.test(String(pathname || ''));
+/** The course mode's top bar links: Home and Code playground. */
+function CourseTopLinks() {
+  return (
+    <nav className="row g8 cm-top" aria-label="Course top bar">
+      <Link to="/me" className="btn btn-ghost" style={{ minHeight: 40 }} aria-label="Home" data-testid="cm-top-home"><IcHome size={18} /><span className="hide-sm">Home</span></Link>
+      <Link to="/me/playground" className="btn btn-ghost" style={{ minHeight: 40 }} aria-label="Code playground" data-testid="cm-top-playground"><IcPlay size={18} /><span className="hide-sm">Code playground</span></Link>
+    </nav>
+  );
+}
+
 const SIDE_KEY = 'nm7-me-side'; // the side menu's "Collapse menu" (folded to icons), remembered in this browser
 const SIDE_ID = 'main-side'; // AppShell's side menu id (`${mainId}-side`)
 const MORE_ID = 'me-more-sheet';
@@ -188,6 +200,9 @@ export default function MeLayout() {
   const [savedFold, setSavedFold] = useState(() => readFolded(SIDE_KEY));
   const phoneMenu = useMedia('(max-width: 899px)'); // the side menu is hidden there (bottom tabs and More instead)
   const { pathname, search, hash } = useLocation();
+  // PR CM1: the SQL course mode has a minimal top bar (the logo, Home, Code playground, the account) and no phone tabs:
+  // the course brings its own sidebar and bottom bar; the side menu stays (it folds to icons, hidden on phones)
+  const courseMode = isCourseMode(pathname);
   // a practice problem page (the editor gets the width) and the resume builder (/me/builder, PR G) fold the menu to icons
   // by themselves; the menu button there opens it again for this visit only, and the person's saved "Collapse menu"
   // choice for other pages is never changed
@@ -343,9 +358,11 @@ export default function MeLayout() {
   };
   return (
     <>
-      <Header variant="me" left={<MenuButton phone={phoneMenu} folded={folded} onFold={fold} more={more} onMore={() => setMore(true)} />} right={<span className="row g8">{simple?.on && <button type="button" className="btn btn-outline" style={{ minHeight: 40 }} onClick={toSimple} data-testid="to-simple">{t('simple.switch.toSimple')}</button>}<Link to={ME_BUILDER} state={{ open: 'build' }} className="btn btn-outline hide-sm" style={{ minHeight: 40 }} data-testid="open-builder">Open builder</Link></span>} />
+      {courseMode
+        ? <Header variant="me" minimal right={<CourseTopLinks />} />
+        : <Header variant="me" left={<MenuButton phone={phoneMenu} folded={folded} onFold={fold} more={more} onMore={() => setMore(true)} />} right={<span className="row g8">{simple?.on && <button type="button" className="btn btn-outline" style={{ minHeight: 40 }} onClick={toSimple} data-testid="to-simple">{t('simple.switch.toSimple')}</button>}<Link to={ME_BUILDER} state={{ open: 'build' }} className="btn btn-outline hide-sm" style={{ minHeight: 40 }} data-testid="open-builder">Open builder</Link></span>} />}
       <AppShell
-        label="My dashboard" phone="none" storageKey={SIDE_KEY} folded={folded} onFold={fold} routeKey={pathname} className="me-shell has-tabs" sideClassName="me-side" mainClassName="stack g20"
+        label="My dashboard" phone="none" storageKey={SIDE_KEY} folded={folded} onFold={fold} routeKey={pathname} className={courseMode ? 'me-shell me-shell-course' : 'me-shell has-tabs'} sideClassName="me-side" mainClassName="stack g20"
         foot={<span className="xs muted">Signed in as <strong>{me.account.name}</strong></span>}
         nav={groups.map(([g, keys]) => section(g, keys, 'desk', 'app-side-h')).concat(
           <button key="edit-menu" type="button" className="admin-link me-edit-menu" title="Edit menu" onClick={() => openEdit(false)} data-testid="edit-menu"><IcEdit style={{ flex: 'none' }} /><span className="app-side-text">Edit menu</span></button>,
@@ -360,15 +377,15 @@ export default function MeLayout() {
         )}
         {!me.loading && <HeadingContext.Provider value={(p) => pageHeading(menu, ME_NAV, p)}><MenuContext.Provider value={menu}><OffContext.Provider value={offs}><Outlet /></OffContext.Provider></MenuContext.Provider></HeadingContext.Provider>}
       </AppShell>
-      {/* phones: bottom tabs */}
-      <nav aria-label="My dashboard (tabs)" className="me-tabs">
+      {/* phones: bottom tabs (not in the SQL course mode, which has its own bottom bar) */}
+      {!courseMode && <nav aria-label="My dashboard (tabs)" className="me-tabs">
         {TABS.map((k) => navEntry(menu, ME_NAV, k)).filter(Boolean).map(({ key: k, to, tab, Icon, external }) => (external ? (
           <a key={k} href={to} target="_blank" rel="noopener noreferrer" data-tab={k} title={`${tab} (opens another website)`}><Icon size={20} />{tab}<span className="sr-only"> (opens another website)</span></a>
         ) : (
           <Link key={k} to={to} className={here(k) ? 'active' : undefined} aria-current={here(k) ? 'page' : undefined} data-tab={k}><Icon size={20} />{tab}</Link>
         )))}
         <button type="button" aria-expanded={more} onClick={() => setMore(!more)}><IcMenu size={20} />More{unread > 0 && <span className="dot" aria-label={`${unread} unread messages`} />}</button>
-      </nav>
+      </nav>}
       {more && (
         <MoreSheet id={MORE_ID} onClose={() => setMore(false)} overlayStyle={{ alignItems: 'flex-end', padding: 0 }} panelStyle={{ borderRadius: '20px 20px 0 0', maxWidth: '100%', margin: 0, paddingBottom: 88, gap: 4 }}>
           <button type="button" className="admin-link me-edit-menu" onClick={() => openEdit(true)} data-testid="edit-menu-phone"><IcEdit style={{ flex: 'none' }} /><span>Edit menu</span></button>

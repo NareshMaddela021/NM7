@@ -149,6 +149,7 @@ const MeLesson = lazy(() => import('./pages/me/courses/LessonPage'));
 const MeTopicIntro = lazy(() => import('./pages/me/courses/TopicIntroPage')); // PR L6-SQL: a chapter's topic intro
 const MeCourseExam = lazy(() => import('./pages/me/courses/CourseExam')); // nm7 Courses L3: the timed course exam
 const MeGrand = lazy(() => import('./pages/me/courses/GrandAssignment')); // nm7 Courses L3: a chapter's grand assignment
+const MeSqlCourse = lazy(() => import('./pages/me/courses/mode/CourseMode')); // PR CM1: the SQL course mode, one item per screen
 const MeApiPractice = lazy(() => import('./pages/me/practice/ApiPractice')); // How the web works and APIs: API practice
 const MeApiTask = lazy(() => import('./pages/me/practice/ApiPractice').then((m) => ({ default: m.ApiTask })));
 const MePractice = lazy(() => import('./pages/me/MePractice'));
@@ -663,6 +664,8 @@ export default function App() {
           <Route path="verification" element={<MeVerification />} />
           <Route path="roles" element={<MeRoles />} />
           <Route path="courses" element={<MeCourses />} />
+          {/* PR CM1: the SQL course in course mode (its own sidebar, one item per screen); the other courses as before */}
+          {['courses/sql', 'courses/sql/exam', 'courses/sql/start/:item', 'courses/sql/topic/:chapter', 'courses/sql/grand/:chapter', 'courses/sql/quiz/:chapter', 'courses/sql/:lesson'].map((p) => <Route key={p} path={p} element={<MeSqlCourse />} />)}
           <Route path="courses/:course" element={<MeCourse />} />
           <Route path="courses/:course/exam" element={<MeCourseExam />} />
           <Route path="courses/:course/grand/:chapter" element={<MeGrand />} />

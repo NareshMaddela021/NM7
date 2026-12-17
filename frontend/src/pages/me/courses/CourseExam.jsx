@@ -19,8 +19,9 @@ import { CertLink } from '../CourseCertCard';
 import '../../../styles/courses.css';
 import '../../../styles/course-exam.css';
 
-export default function CourseExam() {
-  const { course: id } = useParams();
+export default function CourseExam({ courseId }) {
+  const { course: param } = useParams();
+  const id = courseId || param; // the SQL course mode passes its course (PR CM1); the other courses' route gives it
   const t = useExamT();
   const course = courseById(id);
   const [d, setD] = useState(undefined); // the server's view; null: no exam

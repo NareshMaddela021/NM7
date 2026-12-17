@@ -18,13 +18,14 @@ import '../../../../styles/practice.css';
  * view: the ViewTools props (dark, fontSize, setPrefs, phone, full, onFullscreen, layout, setLayout, focus, setFocus, layouts)
  * ready: false shows `waiting` (the page's code is still loading) instead of the editor
  * plain: { testid, onKeyDown, onSelect, onFocus } for the plain text box shown when the editor can't load
+ * extra: more toolbar buttons after Format and Reset (the SQL course workspace's Show tables, Focus and Full screen)
  */
 export default function PracticeEditor({
   toolsLabel = 'Code tools', picker, onFormat, formatDisabled = false, formatTestid = 'pp-format', formatLabel = 'Format',
   onReset, resetDisabled = false, resetTestid = 'pp-reset', resetLabel = 'Reset', view, more = false, children,
   boxRef, boxClass = '', boxStyle, ready = true, waiting = 'Loading your code...',
   editorRef, file, text, docKey, onChange, tabSize = 2, label, loadingText = 'Loading the editor...', failedText = 'The editor did not load.',
-  onSelection, onCursor, onState, plain = {}, Editor = CodeEditor,
+  onSelection, onCursor, onState, plain = {}, Editor = CodeEditor, extra = null,
 }) {
   const [state, setState] = useState('loading');
   const tell = (s) => { setState(s); onState?.(s); };
@@ -56,6 +57,7 @@ export default function PracticeEditor({
         ) : (
           <>
             {tools()}
+            {extra}
             {view && <ViewTools {...view} />}
           </>
         )}
