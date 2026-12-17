@@ -124,7 +124,7 @@ describe('the reference lesson on the lesson page', () => {
     const words = q('wx-new-words');
     expect(words.textContent).toContain('New words');
     expect([...words.querySelectorAll('dt')].map((d) => d.textContent)).toEqual(['millisecond', 'connection', 'round trip']);
-    expect(q('cx-part-try').textContent).toContain('1 request');
+    expect(q('cx-part-practise').textContent).toContain('Try it and problems');
     // step 1: the address types, with the lock
     expect(q('wx-address').textContent).toContain('nm7.si/jobs');
     expect(q('wx-address').querySelector('.wx-lock[data-lock]')).not.toBeNull();
@@ -157,11 +157,10 @@ describe('the reference lesson on the lesson page', () => {
     expect(q('wx-timing-total').textContent).toBe('About 180 ms so far');
     expect(q('cx-recap')).not.toBeNull();
   });
-  it('Try it: all jobs nudges, job 9 gives the 404 hint, job 2 is right and opens Practise', async () => {
+  it('Practise starts with Try it: all jobs nudges, job 9 gives the 404 hint, job 2 is right', async () => {
     marks('web-3-1', { watched: true });
-    await show('/me/courses/web/web-3-1');
-    await click('cx-part-try');
-    await ready('[data-testid="wx-tester"]');
+    await show('/me/courses/web/web-3-1', '[data-testid="wx-tester"]'); // it opens on Practise, the first step not done
+    expect(q('ls-practise-sub').textContent).toContain('Try it: 1 request.');
     expect(q('wx-url').value).toBe('https://practice.nm7.si/api/jobs');
     await send();
     expect(q('wx-status').textContent).toContain('200');
@@ -174,7 +173,7 @@ describe('the reference lesson on the lesson page', () => {
     await send();
     expect(q('cx-try-right')).not.toBeNull();
     expect(api.sent.at(-1)).toMatchObject({ method: 'GET', url: 'https://practice.nm7.si/api/jobs/2' });
-    expect(q('cx-nav-next').disabled).toBe(false);
+    expect(q('cx-part-practise').hasAttribute('data-done')).toBe(false); // an API task must be solved too
   });
   it('Practise lists 3 API tasks and the linked questions; a solved task completes the lesson', async () => {
     marks('web-3-1', { watched: true, tried: true });
@@ -198,9 +197,7 @@ describe('a chapter 0 lesson', () => {
   });
   it('a wrong domain name in Try it gets its hint', async () => {
     marks('web-1-2', { watched: true });
-    await show('/me/courses/web/web-1-2');
-    await click('cx-part-try');
-    await ready('[data-testid="wx-tester"]');
+    await show('/me/courses/web/web-1-2', '[data-testid="wx-tester"]');
     await send();
     expect(q('wx-error').textContent).toContain('practice.nm7.si');
     expect(q('cx-try-hint').textContent).toContain('exactly practice.nm7.si');

@@ -18,6 +18,7 @@ from app.lessons import router as L
 from app.seek import points
 from app.seek import points_rules as P
 from app.trust import retention as R
+from tests.lesson_helpers import do_checked_steps
 from tests.points_fakedb import FakeDB
 
 UID = "u-fake-lessons"
@@ -96,6 +97,7 @@ async def test_finish_needs_one_practice_problem_solved():
         await L.finish("sql-1-1", L.DoneIn(), AUTH, db)
     assert f"{UID}:sql-1-1" not in db[LESSON_PROGRESS].docs and not db[POINTS_LEDGER].docs
     solve(db, C.PRACTICE["sql-1-1"][2])  # any one of the three is enough
+    await do_checked_steps(db, AUTH, "sql-1-1")  # PR L1: sql-1-1 has a Cheat sheet, Quiz and Assignment
     r = await L.finish("sql-1-1", L.DoneIn(), AUTH, db)
     assert r["first"] is True and r["points"] == 5
 
@@ -103,6 +105,7 @@ async def test_finish_needs_one_practice_problem_solved():
 async def test_finish_endpoint_saves_once_and_reports_progress():
     db = FakeDB()
     solve(db, C.PRACTICE["sql-1-1"][1])
+    await do_checked_steps(db, AUTH, "sql-1-1")
     r = await L.finish("sql-1-1", L.DoneIn(tries=2), AUTH, db)
     assert r["first"] is True and r["points"] == 5
     assert r["courses"]["sql"]["done"] == 1 and r["courses"]["sql"]["total"] == 60

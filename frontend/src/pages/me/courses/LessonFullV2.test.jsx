@@ -231,14 +231,14 @@ describe('fit: the scene is scaled into its box, the page never scrolls', () => 
 });
 
 describe('full screen v2 layout', () => {
-  it('a thin top bar (crumbs, the 1 2 3 switch, Step x of y, Focus mode, a dark Exit full screen); no header, chips or step tabs', async () => {
+  it('a thin top bar (crumbs, the 6 steps switch, Step x of y, Focus mode, a dark Exit full screen); no header, chips or step tabs', async () => {
     await showFull('/me/courses/sql/sql-3-3');
     expect(Element.prototype.requestFullscreen.mock.instances[0]).toBe(q('cx-fs-host')); // the wrapper, kept between lessons
     expect(q('cx-fs2')).not.toBeNull();
     ['cx-head-chips', 'cx-crumbs', 'cx-tools', 'cx-dock'].forEach((id) => expect(q(id)).toBeNull());
     ['.cx-goal', '.cx-h1', '.cx-topbar', '.cx-chips', '.cx-lesson-head'].forEach((s) => expect(document.querySelector(s)).toBeNull());
     expect(q('cx-fs2-crumbs').textContent).toContain('3.3 LEFT JOIN');
-    expect([...q('cx-fs2-seg').querySelectorAll('button')].map((b) => b.textContent)).toEqual(['1Step through', '2Try it', '3Practise']);
+    expect([...q('cx-fs2-seg').querySelectorAll('button')].map((b) => b.textContent)).toEqual(['1Watch', '2Understand', '3Cheat sheet', '4Quiz', '5Practise', '6Assignment']);
     expect(q('cx-fs2-stepof').textContent).toBe('Step 1 of 6');
     expect(q('cx-focus').textContent).toBe('Focus mode');
     expect(q('cx-full').textContent).toBe('Exit full screen');
@@ -412,41 +412,39 @@ describe('zoom and pan', () => {
 });
 
 describe('moving between parts without leaving full screen', () => {
-  it('the last step offers Next: Try it; Try it shows Back: Step through and a locked Next: Practise with its reason', async () => {
+  it('the last step offers Next: Practise; the missing steps show why; Practise shows Back: Understand, all without locks', async () => {
     await showFull('/me/courses/sql/sql-3-3');
-    // the switch: Try it and Practise locked, with their reasons in the title
-    expect(q('cx-seg-try').getAttribute('aria-disabled')).toBe('true');
-    expect(q('cx-seg-try').title).toBe('Finish Step through first, then Try it opens.');
-    expect(q('cx-seg-practise').title).toBe('Get Try it right first, then Practise opens.');
-    await click('cx-seg-try');
-    expect(q('cx-fs2').dataset.part).toBe('watch');
-    for (let i = 0; i < 10 && !q('cx-to-try'); i += 1) {
+    // the switch: no video and no extras yet, so Watch, Cheat sheet, Quiz and Assignment say why and do not open
+    expect(q('cx-seg-watch').getAttribute('aria-disabled')).toBe('true');
+    expect(q('cx-seg-watch').title).toBe('Watch: No video');
+    expect(q('cx-seg-quiz').title).toBe('Quiz: Coming soon');
+    expect(q('cx-seg-practise').getAttribute('aria-disabled')).toBeNull(); // Next always goes on: nothing is locked
+    await click('cx-seg-quiz');
+    expect(q('cx-fs2').dataset.part).toBe('understand');
+    for (let i = 0; i < 10 && !q('cx-to-next'); i += 1) {
       if (q('cx-opt-0') && !q('cx-opt-0').disabled) await click('cx-opt-0'); // answer a Guess
       if (!q('cx-next')?.disabled) await click('cx-next');
     }
     expect(q('cx-fs2-stepof').textContent).toBe('Step 6 of 6');
-    expect(q('cx-to-try').textContent).toBe('Next: Try it');
+    expect(q('cx-to-next').textContent).toBe('Next: Practise');
     expect(q('cx-recap')).not.toBeNull();
     expect(Element.prototype.requestFullscreen).toHaveBeenCalledTimes(1);
-    await click('cx-to-try');
+    await click('cx-to-next');
     await ready('[data-testid="tryit-mock"]');
     expect(q('cx-fs2')).not.toBeNull(); // still in the v2 layout
-    expect(q('cx-v2-back').textContent).toBe('Back: Step through');
-    expect(q('cx-v2-next').textContent).toBe('Next: Practise');
-    expect(q('cx-v2-next').getAttribute('aria-disabled')).toBe('true');
-    expect(q('cx-v2-next').title).toBe('Get Try it right first, then Practise opens.');
-    await click('cx-v2-next');
-    expect(q('cx-fs2').dataset.part).toBe('try');
+    expect(q('cx-fs2').dataset.part).toBe('practise');
+    expect(q('cx-v2-back').textContent).toBe('Back: Understand');
+    expect(q('cx-v2-next-lesson').textContent).toBe('Next lesson: 3.4'); // the last step: on to the next lesson
     expect(q('cx-fs2-stepof')).toBeNull();
     // arrows do nothing outside Step through, and are ignored in the editor
     await key('ArrowLeft');
     await key('ArrowRight', q('try-text'));
-    expect(q('cx-fs2').dataset.part).toBe('try');
+    expect(q('cx-fs2').dataset.part).toBe('practise');
     await click('cx-v2-back');
-    expect(q('cx-fs2').dataset.part).toBe('watch');
+    expect(q('cx-fs2').dataset.part).toBe('understand');
     // the switch works too
-    await click('cx-seg-try');
-    expect(q('cx-fs2').dataset.part).toBe('try');
+    await click('cx-seg-practise');
+    expect(q('cx-fs2').dataset.part).toBe('practise');
   });
 
   it('arrow keys move the steps in Step through only, never while typing in an editor', async () => {
@@ -462,12 +460,12 @@ describe('moving between parts without leaving full screen', () => {
     expect(q('cx-fs2-stepof').textContent).toBe('Step 1 of 6');
   });
 
-  it('Practise: Back: Try it and Next lesson: 3.4, which opens inside full screen in the v2 layout', async () => {
+  it('Practise: Back: Understand and Next lesson: 3.4, which opens inside full screen in the v2 layout', async () => {
     marks('sql-3-3', { watched: true, tried: true });
     await showFull('/me/courses/sql/sql-3-3');
     await ready('[data-testid="practise-mock"]');
     expect(q('cx-fs2').dataset.part).toBe('practise');
-    expect(q('cx-v2-back').textContent).toBe('Back: Try it');
+    expect(q('cx-v2-back').textContent).toBe('Back: Understand');
     const nextLink = q('cx-v2-next-lesson');
     expect(nextLink.textContent).toBe('Next lesson: 3.4');
     expect(nextLink.getAttribute('href')).toBe('/me/courses/sql/sql-3-4');
@@ -478,7 +476,7 @@ describe('moving between parts without leaving full screen', () => {
     expect(q('cx-fs-host')).toBe(wrapper); // the same element stayed full screen
     expect(document.fullscreenElement).toBe(wrapper);
     expect(q('cx-fs2-crumbs').textContent).toContain('3.4');
-    expect(q('cx-fs2').dataset.part).toBe('watch');
+    expect(q('cx-fs2').dataset.part).toBe('understand');
     expect(q('cx-full').textContent).toBe('Exit full screen');
   });
 
@@ -494,7 +492,7 @@ describe('moving between parts without leaving full screen', () => {
     expect(q('cx-fs-host')).toBe(wrapper);
     expect(document.fullscreenElement).toBe(wrapper);
     expect(q('cx-fs2-crumbs').textContent).toContain('4.1');
-    expect(q('cx-fs2').dataset.part).toBe('watch');
+    expect(q('cx-fs2').dataset.part).toBe('understand');
   });
 
   it("the course's last lesson offers Back to course instead of a next lesson", async () => {

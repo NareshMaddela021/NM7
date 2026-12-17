@@ -98,6 +98,13 @@ class Coll:
     async def distinct(self, key: str):
         return sorted({_get(d, key) for d in self.docs.values() if _get(d, key) is not None})
 
+    async def delete_one(self, q: dict):
+        await asyncio.sleep(0)
+        key = next((k for k, d in self.docs.items() if _match(d, q)), None)
+        if key is not None:
+            del self.docs[key]
+        return SimpleNamespace(deleted_count=int(key is not None))
+
     async def update_one(self, q: dict, upd: dict, upsert: bool = False):
         await asyncio.sleep(0)
         doc = next((d for d in self.docs.values() if _match(d, q)), None)

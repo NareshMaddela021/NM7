@@ -49,3 +49,4 @@ export async function finishLesson(id, tries = 0) {
   if (first) local.set({ ...l, done: { ...done, [id]: Date.now() } });
   return { first, points: 0 };
 }
+

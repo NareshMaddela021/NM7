@@ -1,0 +1,218 @@
+"""nm7 Courses, the 6-step lesson (PR L1): which steps of a lesson I have done, and My notes per lesson.
+
+Every lesson shows 6 steps: Watch (its video, only when it has one), Understand (Step through), Cheat sheet, Quiz (5
+questions), Practise (Try it and the lesson's practice problems) and Assignment (1 task, auto-checked). Cheat sheet,
+Quiz and Assignment come from the frontend's lesson extras files; the server knows which lessons have them, the Quiz's
+right options and the Assignment's number of checks from lesson_extras.json (written by scripts/lesson_extras.py; a
+test keeps it in step with the files). A step a lesson does not have ("Coming soon", or Watch without a video) does not
+count. A lesson is complete only when every step it has is done: POST /api/me/lessons/{lesson}/done
+(app/lessons/router.py) checks Practise (a practice problem solved, the old rule) and the Cheat sheet, Quiz and
+Assignment records here. Watch and Understand are recorded but cannot be checked by a server (like a video watched).
+
+Existing progress is kept: a lesson with a lesson_progress record stays complete whatever steps were added later (that
+is worked out on read; nothing is rewritten), and its 5 points are never given again (points.on_lesson, once per lesson
+ever). Steps give no points of their own.
+
+  GET  /api/me/lessons/{lesson}/state            {steps: [done step names], applicable: [the steps it has],
+                                                 quiz: {best, tries, last} | null, assignment: {passed, results,
+                                                 tries} | null, note: {text, updatedAt} | null}
+  POST /api/me/lessons/{lesson}/steps/{step}     record a step. watch, understand, cheatsheet: {}. quiz: {answers: [5
+                                                 option indices]}, marked here against the key; done once all are
+                                                 answered, whatever the score (the score is kept: best, last). practise:
+                                                 {} and a practice problem must be solved (409 practice_first).
+                                                 assignment: {results: [bool per check]}, judged in the browser by the
+                                                 same engine as Try it and the SQL practice judge; done when every check
+                                                 passed. A step the lesson does not have: 409 no_step.
+                                                 -> the state, plus {marked: {results, right, total}} for a quiz
+  PUT  /api/me/lessons/{lesson}/note {text}      My notes on the lesson (up to 4000 characters; empty deletes them)
+  GET  /api/me/lessons/notes                     {notes: [{lesson, course, text, updatedAt}]}, newest first
+                                                 (listed on My progress)
+
+Owner only. DPDP: lesson_steps and lesson_notes are in the retention schedule (3 years after the last change, the owner
+can choose 90 days to 5 years), erased with the account (app/me/erase.py) and in Download my data
+(app/hire/vetting/trust.py). Notes are never shown to anyone else, colleges included.
+"""
+
+import json
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+from fastapi import APIRouter
+from pydantic import Field
+
+from app.auth.deps import CustomerAuth
+from app.core.db import DB, LESSON_NOTES, LESSON_STEPS
+from app.core.errors import ApiError
+from app.core.schemas import CamelModel
+from app.core.time import now
+from app.lessons import catalog as C
+from app.lessons import overrides as O
+from app.me.service import ms
+from app.trust import retention as R
+
+me = APIRouter(prefix="/api/me/lessons", tags=["job seekers"])
+
+STEPS = ("watch", "understand", "cheatsheet", "quiz", "practise", "assignment")
+NOTE_MAX = 4000
+
+R.register(R.DataType("course_steps", "Courses: the lesson steps you did (quiz scores, assignment checks)",
+                      1095, 90, 1825, LESSON_STEPS, field="updated_at",
+                      note="Deleted by the daily job 3 years after the last change, or with the account"))  # fmt: skip
+R.register(R.DataType("course_notes", "Courses: My notes on each lesson",
+                      1095, 90, 1825, LESSON_NOTES, field="updated_at",
+                      note="Deleted by the daily job 3 years after the last change, or with the account"))  # fmt: skip
+
+
+@lru_cache(maxsize=1)
+def _extras() -> dict[str, dict[str, Any]]:
+    return json.loads(Path(__file__).with_name("lesson_extras.json").read_text(encoding="utf-8"))["lessons"]
+
+
+def extras_of(lesson: str) -> dict[str, Any]:
+    return _extras().get(lesson, {})
+
+
+def applicable(lesson: str) -> list[str]:
+    """The steps this lesson has, in order: Understand and Practise always; Watch with a video; Cheat sheet, Quiz and
+    Assignment with their extras."""
+    x = extras_of(lesson)
+    has = {"watch": bool(x.get("video")), "understand": True, "cheatsheet": bool(x.get("cheatSheet")),
+           "quiz": bool(x.get("quiz")), "practise": True, "assignment": bool(x.get("checks"))}  # fmt: skip
+    return [k for k in STEPS if has[k]]
+
+
+# the steps POST /done checks here before a lesson completes (Practise is checked there, as before)
+CHECKED = ("cheatsheet", "quiz", "assignment")
+
+
+async def missing_steps(db, uid: str, lesson: str) -> list[str]:
+    """The checked steps this lesson has that are not done yet (empty: it may complete)."""
+    need = [k for k in applicable(lesson) if k in CHECKED]
+    if not need:
+        return []
+    doc = await db[LESSON_STEPS].find_one({"_id": f"{uid}:{lesson}"}) or {}
+    done = doc.get("steps") or {}
+    return [k for k in need if k not in done]
+
+
+def view(doc: dict[str, Any] | None) -> dict[str, Any]:
+    d = doc or {}
+    q, a = d.get("quiz") or {}, d.get("assignment") or {}
+    quiz = {"best": int(q.get("best") or 0), "tries": int(q.get("tries") or 0), "last": list(q.get("last") or [])}
+    work = {"passed": bool(a.get("passed")), "results": list(a.get("results") or []), "tries": int(a.get("tries") or 0)}
+    return {
+        "steps": [k for k in STEPS if k in (d.get("steps") or {})],
+        "quiz": quiz if q else None,
+        "assignment": work if a else None,
+    }
+
+
+async def steps_map(db, uid: str) -> dict[str, list[str]]:
+    """{lesson: [steps done]} for every lesson I have started (the course page's step dots)."""
+    return {
+        d["lesson"]: view(d)["steps"] async for d in db[LESSON_STEPS].find({"user_id": uid}, {"lesson": 1, "steps": 1})
+    }
+
+
+async def _live(db, lesson: str) -> str:
+    course = C.course_of(lesson)
+    if not course or lesson in await O.hidden_ids(db):
+        raise ApiError(404, "not_found", "This lesson isn't here.")
+    return course
+
+
+def note_view(doc: dict[str, Any] | None) -> dict[str, Any] | None:
+    return {"text": doc.get("text") or "", "updatedAt": ms(doc.get("updated_at"))} if doc else None
+
+
+@me.get("/notes")
+async def my_notes(auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    rows = [d async for d in db[LESSON_NOTES].find({"user_id": auth.user.id})]
+    rows.sort(key=lambda d: d.get("updated_at") or 0, reverse=True)
+    return {"notes": [{"lesson": d["lesson"], "course": d.get("course"), **(note_view(d) or {})} for d in rows]}
+
+
+@me.get("/{lesson}/state")
+async def state(lesson: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    await _live(db, lesson)
+    uid = auth.user.id
+    doc = await db[LESSON_STEPS].find_one({"_id": f"{uid}:{lesson}"})
+    note = await db[LESSON_NOTES].find_one({"_id": f"{uid}:{lesson}"})
+    return {**view(doc), "applicable": applicable(lesson), "note": note_view(note)}
+
+
+class StepIn(CamelModel):
+    answers: list[int] | None = Field(None, max_length=20)  # quiz
+    results: list[bool] | None = Field(None, max_length=50)  # assignment
+
+
+@me.post("/{lesson}/steps/{step}")
+async def save_step(lesson: str, step: str, body: StepIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    course = await _live(db, lesson)
+    if step not in STEPS or step not in applicable(lesson):
+        raise ApiError(409, "no_step", "This lesson doesn't have that step yet.")
+    uid, t = auth.user.id, now()
+    _id = f"{uid}:{lesson}"
+    upd: dict[str, Any] = {
+        "$set": {"updated_at": t},
+        "$setOnInsert": {"user_id": uid, "course": course, "lesson": lesson, "created_at": t},
+    }
+    done = True
+    marked = None
+    if step == "quiz":
+        key = extras_of(lesson)["quiz"]
+        answers = body.answers or []
+        if len(answers) != len(key):
+            raise ApiError(422, "bad_answers", f"Send an answer for each of the {len(key)} questions.")
+        results = [a == k for a, k in zip(answers, key, strict=True)]
+        right = sum(results)
+        marked = {"results": results, "right": right, "total": len(key)}
+        upd["$set"]["quiz.last"] = results
+        upd["$max"] = {"quiz.best": right}
+        upd["$inc"] = {"quiz.tries": 1}
+    elif step == "assignment":
+        n = int(extras_of(lesson)["checks"])
+        results = body.results or []
+        if len(results) != n:
+            raise ApiError(422, "bad_results", f"Send a result for each of the {n} checks.")
+        done = all(results)
+        upd["$set"]["assignment.results"] = results
+        upd["$inc"] = {"assignment.tries": 1}
+        if done:
+            upd["$set"]["assignment.passed"] = True
+    elif step == "practise":
+        from app.lessons.router import solved_practice  # the old rule, in one place
+
+        if not await solved_practice(db, uid, lesson):
+            raise ApiError(409, "practice_first", "Solve one of this lesson's practice problems first.")
+    before = await db[LESSON_STEPS].find_one({"_id": _id}) or {}
+    if done and step not in (before.get("steps") or {}):
+        upd["$set"][f"steps.{step}"] = t  # the first time only: when it was done
+    await db[LESSON_STEPS].update_one({"_id": _id}, upd, upsert=True)
+    out = {**view(await db[LESSON_STEPS].find_one({"_id": _id})), "applicable": applicable(lesson)}
+    if marked:
+        out["marked"] = marked
+    return out
+
+
+class NoteIn(CamelModel):
+    text: str = Field("", max_length=NOTE_MAX)
+
+
+@me.put("/{lesson}/note")
+async def save_note(lesson: str, body: NoteIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    course = await _live(db, lesson)
+    uid, t = auth.user.id, now()
+    _id = f"{uid}:{lesson}"
+    text = body.text.strip()
+    if not text:
+        await db[LESSON_NOTES].delete_one({"_id": _id})
+        return {"note": None}
+    await db[LESSON_NOTES].update_one(
+        {"_id": _id},
+        {"$set": {"text": text, "updated_at": t},
+         "$setOnInsert": {"user_id": uid, "course": course, "lesson": lesson, "created_at": t}},
+        upsert=True,
+    )  # fmt: skip
+    return {"note": note_view(await db[LESSON_NOTES].find_one({"_id": _id}))}

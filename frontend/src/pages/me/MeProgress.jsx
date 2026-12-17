@@ -6,6 +6,8 @@
 // readiness change) and an honest, kind message. After joining a job: a first-90-days checklist (week 1, month 1,
 // month 3), probation tips, and check-ins on day 7 and day 30 ("Is the job what was promised?"); a "No" goes to Nm7
 // privately, and reports from more than one person lower that company's trust score.
+// My lesson notes (PR L1): the notes written on nm7 Courses lessons, listed under the week (courses/MyLessonNotes.jsx,
+// its own chunk).
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { http } from '../../services/http';
@@ -17,6 +19,9 @@ import { ScoresExplained } from './homeParts';
 import { Bar, Chip, Empty, MeCard, Skel, Stat } from './kit';
 import '../../styles/me-work.css';
 import { IcArrowUp, IcCheck } from '../../components/icons';
+import { lazyRetry } from '../../lib/chunks';
+
+const MyLessonNotes = lazy(lazyRetry(() => import('./courses/MyLessonNotes')));
 
 const PROBLEMS = [['salary', 'Pay is lower than promised'], ['role', 'The work is different'], ['hours', 'Hours are longer'], ['location', 'A different place'], ['fee', 'Asked to pay a deposit or fee'], ['safety', "I don't feel safe"], ['other', 'Something else']];
 export const problemText = (k) => (PROBLEMS.find(([x]) => x === k) || [k, k])[1];
@@ -241,6 +246,7 @@ function ProgressTab() {
         </div>
         <p className="wk-message" data-testid="pr-message">{d.message}</p>
       </section>
+      <Suspense fallback={null}><MyLessonNotes /></Suspense>
       {d.joined.map((j) => <Joined key={j.id} j={j} />)}
       {!f ? (d.joined.length ? <div>{addBtn}</div> : (
         <Empty shape="handshake" tint="seeker" title="Started a new job?" action={addBtn}>Add it here for a first-90-days checklist, probation tips and check-ins on day 7 and day 30.</Empty>
