@@ -1,7 +1,7 @@
 // nm7 Courses (PR L3): the course exam's browser rules: the 85% pass mark at its edges, the timer from the server's
 // deadline and clock (not this device's), the clock text, the chapters to revise and the answered count.
 import { describe, expect, it } from 'vitest';
-import { PASS_MARK, answeredCount, clockOffset, clockText, examPath, grandPath, lowTime, msLeft, passes, reviseChapters } from './index';
+import { PASS_MARK, answeredCount, clockOffset, clockText, examPath, grandPath, lockedNext, lowTime, msLeft, passes, reviseChapters } from './index';
 import { courseById } from '../index';
 
 describe('the pass mark', () => {
@@ -57,5 +57,18 @@ describe('after a try', () => {
   it('has the page addresses', () => {
     expect(examPath('sql')).toBe('/me/courses/sql/exam');
     expect(grandPath('sql', 'sql-ch1')).toBe('/me/courses/sql/grand/sql-ch1');
+  });
+});
+
+describe('the exam lock', () => {
+  it('names the next unfinished item from course.json when the server sends no title', () => {
+    const sql = courseById('sql');
+    expect(lockedNext(sql, { kind: 'lesson', id: 'sql-1-1', chapter: 'sql-ch1', path: '/me/courses/sql/sql-1-1', title: null }))
+      .toEqual({ kind: 'lesson', n: 1, title: sql.chapters[0].lessons[0].title, path: '/me/courses/sql/sql-1-1' });
+    expect(lockedNext(sql, { kind: 'quiz', id: 'sql-q2', chapter: 'sql-ch2', path: '/me/courses/sql', title: null }))
+      .toEqual({ kind: 'quiz', n: 2, title: sql.chapters[1].title, path: '/me/courses/sql' });
+    expect(lockedNext(sql, { kind: 'grand', id: 'sql-ch3', chapter: 'sql-ch3', path: '/me/courses/sql/grand/sql-ch3', title: 'Every student and their club' }).title)
+      .toBe('Every student and their club');
+    expect(lockedNext(sql, null)).toBeNull();
   });
 });

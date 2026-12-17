@@ -115,6 +115,38 @@ describe('course exam', () => {
     expect(q('ex-passed-already')).toBeTruthy();
   });
 
+  it('is locked until every chapter is complete: progress, the next item to finish and no usable Start', async () => {
+    const next = { kind: 'lesson', id: 'sql-8-3', chapter: 'sql-ch8', path: '/me/courses/sql/sql-8-3', title: null };
+    api.loadExam.mockResolvedValue(summary({ canStart: false, why: 'locked', locked: true, chapters_done: 7, chapters_total: 10, next }));
+    await show('/me/courses/sql/exam');
+    expect(q('ex-locked').textContent).toContain('Locked: finish all chapters to open the exam');
+    expect(q('ex-locked-progress').textContent).toBe('7 of 10 chapters complete');
+    expect(q('ex-locked').querySelector('progress').value).toBe(7);
+    expect(q('ex-locked-next').getAttribute('href')).toBe('/me/courses/sql/sql-8-3');
+    expect(q('ex-locked-next').textContent).toBe('Lesson: All types of keys');
+    expect(q('ex-start').disabled).toBe(true);
+    expect(q('ex-ready')).toBeNull();
+    await click(q('ex-start'));
+    expect(api.startExam).not.toHaveBeenCalled();
+  });
+
+  it('names a grand assignment or chapter quiz as the next item', async () => {
+    const next = { kind: 'quiz', id: 'sql-q4', chapter: 'sql-ch4', path: '/me/courses/sql', title: null };
+    api.loadExam.mockResolvedValue(summary({ canStart: false, why: 'locked', locked: true, chapters_done: 3, chapters_total: 10, next }));
+    await show('/me/courses/sql/exam');
+    expect(q('ex-locked-next').textContent).toMatch(/^Chapter quiz 4: /);
+    expect(q('ex-locked-next').getAttribute('href')).toBe('/me/courses/sql');
+  });
+
+  it('unlocked: no lock, and Start is there', async () => {
+    api.loadExam.mockResolvedValue(summary({ locked: false, chapters_done: 10, chapters_total: 10, next: null }));
+    await show('/me/courses/sql/exam');
+    expect(q('ex-locked')).toBeNull();
+    expect(q('ex-ready')).toBeTruthy();
+    await click(q('ex-ready'));
+    expect(q('ex-start').disabled).toBe(false);
+  });
+
   it('says when all tries are used, and when a course has no exam', async () => {
     api.loadExam.mockResolvedValue(summary({ used: 3, left: 0, canStart: false, why: 'no_tries' }));
     await show('/me/courses/sql/exam');

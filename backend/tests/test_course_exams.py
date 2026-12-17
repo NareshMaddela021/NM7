@@ -19,12 +19,16 @@ from app.core.db import (
     COLLECTIONS,
     COURSE_CERTIFICATES,
     COURSE_EXAM_ATTEMPTS,
+    COURSE_QUIZZES,
     GRAND_ASSIGNMENTS,
+    LESSON_OVERRIDES,
+    LESSON_PROGRESS,
     POINTS_LEDGER,
     SETTINGS,
     USERS,
 )
 from app.core.errors import ApiError
+from app.lessons import catalog as C
 from app.lessons import exam_rules as X
 from app.lessons import exams as E
 from app.lessons import router as L
@@ -59,6 +63,27 @@ def clock(monkeypatch):
 
 def by_id(qid: str) -> dict:
     return next(q for q in SAMPLE["questions"] if q["id"] == qid)
+
+
+def finished_db(skip: set[str] | frozenset[str] = frozenset()) -> FakeDB:
+    """A fake database where UID has completed every SQL chapter (every lesson, grand assignment and chapter quiz),
+    except the items whose ids are in skip: the exam is open."""
+    db = FakeDB()
+    for _ch, items in E.chapter_items("sql"):
+        for x in items:
+            if x["id"] in skip:
+                continue
+            if x["kind"] == "lesson":
+                key = C.stored_id(x["id"])
+                db[LESSON_PROGRESS].docs[f"{UID}:{key}"] = {"_id": f"{UID}:{key}", "user_id": UID, "course": "sql",
+                                                            "lesson": key, "done_at": T0}  # fmt: skip
+            elif x["kind"] == "quiz":
+                db[COURSE_QUIZZES].docs[f"{UID}:{x['id']}"] = {"_id": f"{UID}:{x['id']}", "user_id": UID,
+                                                               "quiz": x["id"], "passed": True}  # fmt: skip
+            else:
+                db[GRAND_ASSIGNMENTS].docs[f"{UID}:{x['id']}"] = {"_id": f"{UID}:{x['id']}", "user_id": UID,
+                                                                  "chapter": x["id"], "passed": True}  # fmt: skip
+    return db
 
 
 async def answer_all(db, paper: list[str], right: bool | set[str] = True) -> None:
@@ -182,7 +207,7 @@ def test_marking_and_the_chapters_to_revise():
 
 
 async def test_the_timer_is_the_servers(clock):
-    db = FakeDB()
+    db = finished_db()
     r = await E.start("sql", AUTH, db)
     p = r["paper"]
     assert p["n"] == 1 and len(p["questions"]) == 20
@@ -202,7 +227,7 @@ async def test_the_timer_is_the_servers(clock):
 
 
 async def test_a_try_past_its_deadline_is_submitted_by_the_server(clock):
-    db = FakeDB()
+    db = finished_db()
     await E.start("sql", AUTH, db)
     clock.t = T0 + timedelta(hours=2)
     r = await E.my_exam("sql", AUTH, db)
@@ -212,7 +237,7 @@ async def test_a_try_past_its_deadline_is_submitted_by_the_server(clock):
 
 
 async def test_answers_are_checked(clock):
-    db = FakeDB()
+    db = finished_db()
     r = await E.start("sql", AUTH, db)
     mcq = next(q for q in r["paper"]["questions"] if q["type"] == "mcq")
     prac = next(q for q in r["paper"]["questions"] if q["type"] == "practical")
@@ -230,7 +255,7 @@ async def test_answers_are_checked(clock):
 
 
 async def test_three_tries_24_hours_apart_and_what_to_revise(clock):
-    db = FakeDB()
+    db = finished_db()
     papers = []
     for n in (1, 2, 3):
         r = await E.start("sql", AUTH, db)
@@ -258,7 +283,7 @@ async def test_three_tries_24_hours_apart_and_what_to_revise(clock):
 
 
 async def test_a_pass_gives_the_certificate_with_a_verify_code_and_points_once(clock):
-    db = FakeDB()
+    db = finished_db()
     db[USERS].docs[UID] = {"_id": UID, "name": "Fake Student"}
     r = await E.start("sql", AUTH, db)
     await answer_all(db, [q["id"] for q in r["paper"]["questions"]])
@@ -315,6 +340,120 @@ def test_server_start_stores_the_go_live_moment():
     main = (ROOT / "backend/app/main.py").read_text(encoding="utf-8")
     work = main.split("async def startup_work(db)", 1)[1].split("\nasync def ", 1)[0]
     assert "await lessons_exams.mark_live(db)" in work
+
+
+# ---------- the lock: the exam opens only after every chapter is complete ----------
+
+
+def test_the_chapters_in_course_order_with_what_completes_each():
+    chapters = E.chapter_items("sql")
+    assert [ch for ch, _ in chapters] == [f"sql-ch{n}" for n in range(1, 11)]
+    ch1 = dict(chapters)["sql-ch1"]
+    assert [x["kind"] for x in ch1] == ["lesson"] * 8 + ["grand", "quiz"]  # lessons, then grand assignment, then quiz
+    assert ch1[0] == {"kind": "lesson", "id": "sql-1-1", "chapter": "sql-ch1", "path": "/me/courses/sql/sql-1-1",
+                      "title": None}  # fmt: skip
+    assert ch1[8]["path"] == "/me/courses/sql/grand/sql-ch1" and ch1[8]["title"]
+    assert ch1[9] == {"kind": "quiz", "id": "sql-q1", "chapter": "sql-ch1", "path": "/me/courses/sql", "title": None}
+    assert sum(x["kind"] == "lesson" for _, items in chapters for x in items) == len(C.LESSONS["sql"])
+    assert "sql-1-2" not in [x["id"] for x in dict(E.chapter_items("sql", {"sql-1-2"}))["sql-ch1"]]  # hidden: not asked
+
+
+@pytest.mark.parametrize(
+    ("skip", "kind", "chapter"),
+    [({"sql-7-3"}, "lesson", "sql-ch7"), ({"sql-ch4"}, "grand", "sql-ch4"), ({"sql-q10"}, "quiz", "sql-ch10")],
+)
+async def test_start_is_refused_until_every_chapter_is_complete(clock, skip, kind, chapter):
+    db = finished_db(skip)
+    with pytest.raises(ApiError) as e:
+        await E.start("sql", AUTH, db)
+    assert e.value.status == 403 and e.value.code == "exam_locked"
+    x = e.value.extra
+    assert x["chapters_done"] == 9 and x["chapters_total"] == 10
+    assert x["next"]["kind"] == kind and x["next"]["id"] in skip and x["next"]["chapter"] == chapter
+    assert not db[COURSE_EXAM_ATTEMPTS].docs  # no try made, none used
+    r = await E.my_exam("sql", AUTH, db)
+    assert r["locked"] and not r["canStart"] and r["why"] == "locked" and r["used"] == 0 and r["left"] == 3
+    assert (r["chapters_done"], r["chapters_total"], r["next"]) == (9, 10, x["next"])
+    for call in (E.submit("sql", AUTH, db), E.answer("sql", E.AnswerIn(id="sql-ch1-m1", choice=0), AUTH, db)):
+        with pytest.raises(ApiError) as e:
+            await call  # no try was started: nothing to answer or mark
+        assert e.value.code == "not_open"
+
+
+async def test_a_new_student_is_locked_with_the_first_lesson_next(clock):
+    db = FakeDB()
+    r = (await E.my_exams(AUTH, db))["exams"]["sql"]
+    assert r["locked"] and not r["canStart"] and r["why"] == "locked"
+    assert (r["chapters_done"], r["chapters_total"]) == (0, 10)
+    assert r["next"] == {"kind": "lesson", "id": "sql-1-1", "chapter": "sql-ch1", "path": "/me/courses/sql/sql-1-1",
+                         "title": None}  # fmt: skip
+    with pytest.raises(ApiError) as e:
+        await E.start("sql", AUTH, db)
+    assert e.value.code == "exam_locked" and e.value.extra["chapters_done"] == 0
+
+
+async def test_every_chapter_complete_opens_the_exam(clock):
+    db = finished_db()
+    r = await E.my_exam("sql", AUTH, db)
+    assert not r["locked"] and r["canStart"] and r["why"] == ""
+    assert (r["chapters_done"], r["chapters_total"], r["next"]) == (10, 10, None)
+    r = await E.start("sql", AUTH, db)
+    assert r["paper"]["n"] == 1 and not r["locked"]
+
+
+async def test_a_hidden_lesson_is_not_asked(clock):
+    db = finished_db({"sql-2-3"})
+    db[LESSON_OVERRIDES].docs["sql-2-3"] = {"_id": "sql-2-3", "hidden": True}
+    assert not (await E.my_exam("sql", AUTH, db))["locked"]
+
+
+async def test_a_student_who_passed_keeps_the_result_and_certificate_and_tries_stay_counted(clock):
+    db = finished_db()
+    r = await E.start("sql", AUTH, db)
+    await answer_all(db, [q["id"] for q in r["paper"]["questions"]])
+    await E.submit("sql", AUTH, db)
+    # later a lesson is added or a record is gone: the chapters are no longer all complete
+    db[LESSON_PROGRESS].docs.pop(f"{UID}:sql-1-1")
+    r = await E.my_exam("sql", AUTH, db)
+    assert not r["locked"] and r["passed"] and r["why"] == "passed" and r["certificate"]["code"].startswith("NMC-")
+    assert r["used"] == 1 and r["last"]["passed"] and r["chapters_done"] == 9
+    with pytest.raises(ApiError) as e:
+        await E.start("sql", AUTH, db)
+    assert e.value.code == "passed"  # not exam_locked
+    assert L.certificates({}, {}, await E.exam_certs(db, UID))["sql"]["earned"]
+
+
+async def test_a_failed_try_stays_counted_and_a_try_open_before_the_lock_can_still_be_submitted(clock):
+    db = finished_db()
+    await E.start("sql", AUTH, db)
+    db[COURSE_QUIZZES].docs.pop(f"{UID}:sql-q5")  # the chapters are no longer all complete
+    r = await E.my_exam("sql", AUTH, db)
+    assert not r["locked"] and r["paper"] and r["why"] == "open"  # a try open: never locked out of it
+    r = await E.submit("sql", AUTH, db)
+    assert r["used"] == 1 and r["left"] == 2 and not r["last"]["passed"]
+    assert r["locked"] and r["why"] == "locked" and r["next"]["id"] == "sql-q5"
+    clock.t += timedelta(days=2)
+    with pytest.raises(ApiError) as e:
+        await E.start("sql", AUTH, db)
+    assert e.value.code == "exam_locked"
+    db[COURSE_QUIZZES].docs[f"{UID}:sql-q5"] = {
+        "_id": f"{UID}:sql-q5",
+        "user_id": UID,
+        "quiz": "sql-q5",
+        "passed": True,
+    }
+    assert (await E.start("sql", AUTH, db))["paper"]["n"] == 2  # try 2 of 3: the first stays counted
+
+
+async def test_locked_and_waiting_shows_locked_and_start_says_locked(clock):
+    db = finished_db()
+    await E.start("sql", AUTH, db)
+    await E.submit("sql", AUTH, db)
+    r = await E.my_exam("sql", AUTH, db)
+    assert r["why"] == "wait" and not r["locked"]
+    db[GRAND_ASSIGNMENTS].docs.pop(f"{UID}:sql-ch2")
+    r = await E.my_exam("sql", AUTH, db)
+    assert r["why"] == "locked" and r["locked"] and r["next"]["kind"] == "grand"
 
 
 # ---------- grand assignments ----------
