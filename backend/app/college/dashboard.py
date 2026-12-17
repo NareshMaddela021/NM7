@@ -67,6 +67,9 @@ async def dashboard(
     snaps = await RD.latest_snapshots(db, uids, today)
     history = await RD.snapshots_between(db, uids, P.shift(today, -7 * D.TREND_WEEKS), today)
     live = await live_days(db, uids, min(P.monday(today), P.shift(today, -D.INACTIVE_DAYS)), today)
+    from app.college import course_assign as CA
+
+    behind = await CA.behind_map(db, scope.org_id, uids, today)  # PR L4: behind on a course counts as at risk
     return {
         "today": today,
         "filters": {"group": group, "batch": batch, "dept": " ".join(dept.split()) or None},
@@ -74,6 +77,6 @@ async def dashboard(
             "groups": [{"id": g["_id"], "name": g["name"]} for g in await scoped_groups(db, scope)],
             **D.options(everyone),
         },  # fmt: skip
-        **D.dashboard(people, snaps, history, live, today, limits_of(o)["members"]),
+        **D.dashboard(people, snaps, history, live, today, limits_of(o)["members"], behind),
         "rules": D.rules(),
     }

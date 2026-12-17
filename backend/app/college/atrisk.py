@@ -99,9 +99,13 @@ async def _last_days(db, uids: list[str], today: str) -> dict[str, str]:
     return out
 
 
-async def facts(db, people: list[dict[str, Any]], today: str) -> list[dict[str, Any]]:
-    """Per student: the latest snapshot, last active day, points this week, Overall and whether at risk."""
+async def facts(db, people: list[dict[str, Any]], today: str, org_id: str | None = None) -> list[dict[str, Any]]:
+    """Per student: the latest snapshot, last active day, points this week, Overall, the courses of this college
+    (org_id) they are behind on (PR L4) and whether at risk."""
     uids = [p["user_id"] for p in people]
+    from app.college import course_assign as CA
+
+    behind = await CA.behind_map(db, org_id, uids, today) if org_id else {}
     snaps = await RD.latest_snapshots(db, uids, today)
     recent = await RD.snapshots_between(db, uids, P.shift(today, -D.INACTIVE_DAYS), today)
     week = await DB_.live_days(db, uids, P.monday(today), today)
@@ -120,7 +124,8 @@ async def facts(db, people: list[dict[str, Any]], today: str) -> list[dict[str, 
                 "overall": overall,
                 "lastActive": la,
                 "weekPoints": D.week_points(week.get(u, {}), snap, today),
-                "atRisk": A.at_risk(overall, la, today),
+                "behind": behind.get(u, []),
+                "atRisk": A.at_risk(overall, la, today, behind.get(u, [])),
             }
         )
     return out
@@ -157,7 +162,7 @@ def _row(f: dict[str, Any], x: dict[str, Any], today: str, t) -> dict[str, Any]:
     p = f["person"]
     u = p["user_id"]
     snap = f["snap"] or {}
-    chips = A.reasons(snap.get("scores") or {}, f["lastActive"], today, u in x["resume"], u in x["mock"])
+    chips = A.reasons(snap.get("scores") or {}, f["lastActive"], today, u in x["resume"], u in x["mock"], f["behind"])
     b, label = R.band(f["overall"])
     plan = x["plans"].get(u)
     at = x["reminded"].get(u)
@@ -183,7 +188,7 @@ def _row(f: dict[str, Any], x: dict[str, Any], today: str, t) -> dict[str, Any]:
 
 
 async def at_risk_rows(db, scope: Scope, people: list[dict[str, Any]], today: str) -> list[dict[str, Any]]:
-    fs = [f for f in await facts(db, people, today) if f["atRisk"]]
+    fs = [f for f in await facts(db, people, today, scope.org_id) if f["atRisk"]]
     x = await _extras(db, scope.org_id, [f["person"]["user_id"] for f in fs], today)
     t = now()
     return sorted((_row(f, x, today, t) for f in fs), key=A.sort_key)
@@ -236,7 +241,7 @@ async def card(membership_id: str, db: DB, scope: OrgScope) -> dict[str, Any]:
     await DB_._org(db, scope)
     p = await _one(db, scope, membership_id)
     today = P.ist_day(now())
-    (f,) = await facts(db, [p], today)
+    (f,) = await facts(db, [p], today, scope.org_id)
     x = await _extras(db, scope.org_id, [p["user_id"]], today)
     row = _row(f, x, today, now())
     view = R.snapshot_view(f["snap"]) if f["snap"] else None

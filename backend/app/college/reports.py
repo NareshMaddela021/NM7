@@ -103,9 +103,11 @@ async def view(db, scope: Scope, o: dict[str, Any], people: list[dict[str, Any]]
     history = await RD.snapshots_between(db, uids, P.shift(today, -7 * D.TREND_WEEKS), today)
     live = await DB_.live_days(db, uids, min(P.monday(today), P.shift(today, -D.INACTIVE_DAYS)), today)
     from app.billing.subscription import limits_of
+    from app.college import course_assign as CA
 
-    fs = [{**D.facts(p, snaps.get(p["user_id"]), history.get(p["user_id"], []), live.get(p["user_id"], {}), today),
-           "name": p.get("name", "")} for p in people]  # fmt: skip
+    behind = await CA.behind_map(db, scope.org_id, uids, today)  # PR L4: the at-risk list's rule
+    fs = [{**D.facts(p, snaps.get(p["user_id"]), history.get(p["user_id"], []), live.get(p["user_id"], {}), today,
+                     behind.get(p["user_id"])), "name": p.get("name", "")} for p in people]  # fmt: skip
     seats = limits_of(o)["members"]
     return {
         "fs": fs,
@@ -175,7 +177,7 @@ async def sprint_progress(db, org_id: str, uids: list[str], today: str) -> dict[
 
 async def student_rows(db, scope: Scope, people: list[dict[str, Any]], today: str) -> list[list[Any]]:
     """The student CSV's rows (formula-safe), department then name."""
-    fs = await AR.facts(db, people, today)
+    fs = await AR.facts(db, people, today, scope.org_id)
     uids = [p["user_id"] for p in people]
     x = await AR._extras(db, scope.org_id, uids, today)
     sp = await sprint_progress(db, scope.org_id, uids, today)
@@ -183,8 +185,8 @@ async def student_rows(db, scope: Scope, people: list[dict[str, Any]], today: st
     for f in RR.sort_rows(fs):
         u = f["person"]["user_id"]
         snap = f["snap"] or {}
-        chips = (A.reasons(snap.get("scores") or {}, f["lastActive"], today, u in x["resume"], u in x["mock"])
-                 if f["atRisk"] else [])  # fmt: skip
+        chips = (A.reasons(snap.get("scores") or {}, f["lastActive"], today, u in x["resume"], u in x["mock"],
+                           f["behind"]) if f["atRisk"] else [])  # fmt: skip
         rows.append(RR.student_row(f, chips, x["nm7"].get(u), x["plans"].get(u), sp.get(u, [])))
     return rows
 

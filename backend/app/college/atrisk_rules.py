@@ -7,8 +7,11 @@ At risk (the same rule as the Dashboard's numbers, dashboard_rules.status): Over
 - weak skill, e.g. "SQL 28": every skill scored below 40, lowest first, at most WEAK_CHIPS of them.
 - "No resume": no resume on Nm7 at all (tailored copies do not count).
 - "Mock test missed": no finished mock company test in the last MOCK_DAYS (30) days.
+- "Behind on <course>" (PR L4): below the expected pace of an nm7 course the college gave with a deadline
+  (app/college/course_assign_rules.pace); such a student is at risk even when Overall and activity are fine.
 Order (most urgent first): an urgency number = days inactive (capped at 30; never active counts 30) + how far Overall
-is below 40 + 10 for no resume + 5 for a missed mock test; ties: lower Overall first (no score last), then name.
+is below 40 + 10 for no resume + 5 for a missed mock test + BEHIND_URGENCY (5) per course behind on; ties: lower
+Overall first (no score last), then name.
 
 Reminders: email only, at most one per student per REMIND_GAP_DAYS (3) days from this college (any staff member,
 single or "send to all"); never between 21:00 and 09:00 IST (asked then: queued and sent from 09:00 by the automation
@@ -40,6 +43,7 @@ AT_RISK_BELOW = 40
 INACTIVE_DAYS = 7
 WEAK_BELOW = 40
 WEAK_CHIPS = 2
+BEHIND_URGENCY = 5  # PR L4: per course the student is behind on
 MOCK_DAYS = 30
 NEVER_ACTIVE = 30  # urgency of "never active" (and the cap on days inactive)
 REMIND_GAP_DAYS = 3
@@ -69,15 +73,22 @@ def inactive_days(last_active: str | None, today: str) -> int | None:
     return None if not last_active else max(0, days_between(last_active, today))
 
 
-def at_risk(overall: int | None, last_active: str | None, today: str) -> bool:
+def at_risk(overall: int | None, last_active: str | None, today: str, behind: list[str] | tuple[str, ...] = ()) -> bool:
     gone = inactive_days(last_active, today)
-    return gone is None or gone >= INACTIVE_DAYS or (overall is not None and overall < AT_RISK_BELOW)
+    return (gone is None or gone >= INACTIVE_DAYS or (overall is not None and overall < AT_RISK_BELOW)
+            or bool(behind))  # fmt: skip
 
 
 def reasons(
-    scores: dict[str, Any], last_active: str | None, today: str, has_resume: bool, mock_recent: bool
+    scores: dict[str, Any],
+    last_active: str | None,
+    today: str,
+    has_resume: bool,
+    mock_recent: bool,
+    behind: list[str] | tuple[str, ...] = (),
 ) -> list[dict[str, Any]]:
-    """The chips for one at-risk student: [{key, label, ...}], inactive, weak skills, resume, mock."""
+    """The chips for one at-risk student: [{key, label, ...}], inactive, weak skills, resume, mock, behind on a
+    course (behind: the course names, PR L4)."""
     out: list[dict[str, Any]] = []
     gone = inactive_days(last_active, today)
     if gone is None:
@@ -91,6 +102,8 @@ def reasons(
         out.append({"key": "no_resume", "label": "No resume"})
     if not mock_recent:
         out.append({"key": "mock_missed", "label": "Mock test missed"})
+    for c in behind:
+        out.append({"key": "behind", "course": c, "label": f"Behind on {c}"})
     return out
 
 
@@ -100,7 +113,8 @@ def urgency(overall: int | None, last_active: str | None, today: str, chips: lis
     if overall is not None and overall < AT_RISK_BELOW:
         n += AT_RISK_BELOW - overall
     keys = {c["key"] for c in chips}
-    return n + (10 if "no_resume" in keys else 0) + (5 if "mock_missed" in keys else 0)
+    behind = sum(1 for c in chips if c["key"] == "behind")
+    return n + (10 if "no_resume" in keys else 0) + (5 if "mock_missed" in keys else 0) + BEHIND_URGENCY * behind
 
 
 def sort_key(row: dict[str, Any]) -> tuple:

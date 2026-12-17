@@ -7,9 +7,11 @@
 // resumes, applications or email addresses). Opening the page and every CSV download go to the Activity log.
 // nm7 Courses (K3, DSA in D3, web in W3, Aptitude in A3): course progress per student (lessons finished, in the table) and the batch's hardest lessons (the
 // most Try it runs before the right one; a lesson needs 3 students), from the same consenting members only.
+// PR L4: the Courses section (CollegeCourses.jsx, its own chunk): per course the batch's progress, quiz average,
+// assignments submitted and exam pass rate, and courses assigned with a deadline (chapters week by week).
 // Layout follows the other college pages (Placement dashboard tiles, cards and tables); the approved mock-ups were
 // not available as files.
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { useToast } from '../../components/ui';
 import ActivityGrid from '../../components/ActivityGrid';
 import { API_BASE } from '../../services/http';
@@ -21,6 +23,8 @@ import { savePdf } from '../builder/resumePdf';
 import '../../styles/me-kit.css';
 import '../../styles/org-practice.css';
 import CollegeContests from './CollegeContests';
+
+const CollegeCourses = lazy(() => import('./CollegeCourses')); // PR L4: course numbers per batch, assign a course
 import { IcCap, IcChart, IcDownload, IcLock, IcSearch, IcTarget, IcTrend, IcUsers } from '../../components/icons';
 
 const COURSE_NAME = { sql: 'SQL', dsa: 'DSA', excel: 'Excel', web: 'Web', aptitude: 'Aptitude', ai: 'AI', git: 'Git' }; // the hardest lessons' course, before the lesson number
@@ -248,6 +252,7 @@ export default function StudentPractice({ orgId, features }) {
           <Students base={base} groups={d.groups} branches={d.branches} toast={toast} group={group} setGroup={setGroup} />
         </>
       )}</Loading>}
+      <Suspense fallback={null}><CollegeCourses orgId={orgId} /></Suspense>
       {contests && <CollegeContests orgId={orgId} toast={toast} />}
     </div>
   );

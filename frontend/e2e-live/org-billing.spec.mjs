@@ -34,7 +34,7 @@ test('an Owner starts free, buys Drive, and the plan turns on only from the veri
 test('the Free plan pauses a second group with an upgrade message, and nothing is deleted', async ({ page }) => {
   const owner = email('owner');
   const orgId = await startFreeOrg(page, owner, 'Skill Hub Guntur');
-  await page.goto(`/org/${orgId}`);
+  await page.goto(`/org/${orgId}/students`); // D2: groups are on Students & groups (/org/<id> opens Dashboard)
   const add = async (name, code) => {
     await page.getByRole('button', { name: 'New group' }).click();
     await page.getByLabel('Group name').fill(name);
