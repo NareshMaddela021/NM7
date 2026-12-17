@@ -65,6 +65,14 @@
    ],
    "assignment": "sql-1-8-q4"
   },
+  "sql-1-types": {
+   "practice": [
+    "sql-1-types-q1",
+    "sql-1-types-q2",
+    "sql-1-types-q3"
+   ],
+   "assignment": "sql-1-types-q4"
+  },
   "sql-10-1": {
    "practice": [
     "sql-10-1-q1",
@@ -321,6 +329,14 @@
    ],
    "assignment": "sql-5-6-q4"
   },
+  "sql-5-views": {
+   "practice": [
+    "sql-5-views-q1",
+    "sql-5-views-q2",
+    "sql-5-views-q3"
+   ],
+   "assignment": "sql-5-views-q4"
+  },
   "sql-6-1": {
    "practice": [
     "sql-6-1-q1",
@@ -456,6 +472,14 @@
     "sql-8-6-q3"
    ],
    "assignment": "sql-8-6-q4"
+  },
+  "sql-8-ddl": {
+   "practice": [
+    "sql-8-ddl-q1",
+    "sql-8-ddl-q2",
+    "sql-8-ddl-q3"
+   ],
+   "assignment": "sql-8-ddl-q4"
   },
   "sql-9-1": {
    "practice": [
@@ -714,6 +738,34 @@
    "db": "hospital",
    "solution": "SELECT appointment_id, appt_date\nFROM appointments\nWHERE status = 'Completed'\nORDER BY appt_date DESC, appointment_id DESC\nLIMIT 5;",
    "orderMatters": true
+  },
+  "sql-1-types-q1": {
+   "lesson": "sql-1-types",
+   "kind": "practice",
+   "db": "college",
+   "solution": "SELECT title, typeof(credits)\nFROM courses;",
+   "orderMatters": false
+  },
+  "sql-1-types-q2": {
+   "lesson": "sql-1-types",
+   "kind": "practice",
+   "db": "college",
+   "solution": "SELECT name, typeof(cgpa), typeof(joined_on)\nFROM students;",
+   "orderMatters": false
+  },
+  "sql-1-types-q3": {
+   "lesson": "sql-1-types",
+   "kind": "practice",
+   "db": "college",
+   "solution": "SELECT title, credits / 2, credits / 2.0\nFROM courses;",
+   "orderMatters": false
+  },
+  "sql-1-types-q4": {
+   "lesson": "sql-1-types",
+   "kind": "assignment",
+   "db": "college",
+   "solution": "SELECT mark_id, score, score / 10, score / 10.0\nFROM marks;",
+   "orderMatters": false
   },
   "sql-10-1-q1": {
    "lesson": "sql-10-1",
@@ -1611,6 +1663,34 @@
    "solution": "WITH ids AS (\n  SELECT customer_id FROM loans\n  EXCEPT\n  SELECT customer_id FROM accounts WHERE type = 'Savings'\n)\nSELECT c.customer_id, c.name\nFROM customers c\nJOIN ids ON ids.customer_id = c.customer_id;",
    "orderMatters": false
   },
+  "sql-5-views-q1": {
+   "lesson": "sql-5-views",
+   "kind": "practice",
+   "db": "bank",
+   "solution": "CREATE VIEW active_accounts AS\nSELECT account_id, customer_id, type, balance\nFROM accounts\nWHERE status = 'Active';\n\nSELECT *\nFROM active_accounts;",
+   "orderMatters": false
+  },
+  "sql-5-views-q2": {
+   "lesson": "sql-5-views",
+   "kind": "practice",
+   "db": "bank",
+   "solution": "CREATE VIEW customer_totals AS\nSELECT c.customer_id, c.name, COUNT(*) AS accounts, SUM(a.balance) AS total\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name;\n\nSELECT name, accounts, total\nFROM customer_totals\nWHERE accounts >= 2;",
+   "orderMatters": false
+  },
+  "sql-5-views-q3": {
+   "lesson": "sql-5-views",
+   "kind": "practice",
+   "db": "bank",
+   "solution": "CREATE VIEW account_debits AS\nSELECT account_id, SUM(amount) AS debits\nFROM transactions\nWHERE type = 'Debit'\nGROUP BY account_id;\n\nSELECT c.name, a.branch, d.debits\nFROM account_debits d\nJOIN accounts a ON a.account_id = d.account_id\nJOIN customers c ON c.customer_id = a.customer_id\nWHERE d.debits > (SELECT AVG(debits) FROM account_debits);",
+   "orderMatters": false
+  },
+  "sql-5-views-q4": {
+   "lesson": "sql-5-views",
+   "kind": "assignment",
+   "db": "bank",
+   "solution": "CREATE VIEW active_loans AS\nSELECT loan_id, customer_id, type, amount\nFROM loans\nWHERE status = 'Active';\n\nSELECT c.name, l.type, l.amount\nFROM active_loans l\nJOIN customers c ON c.customer_id = l.customer_id\nORDER BY l.amount DESC, c.name;",
+   "orderMatters": true
+  },
   "sql-6-1-q1": {
    "lesson": "sql-6-1",
    "kind": "practice",
@@ -2085,6 +2165,34 @@
    "kind": "assignment",
    "db": "company",
    "solution": "BEGIN;\nINSERT INTO departments VALUES (8, 'Support', 'Vijayawada', 2000000);\nROLLBACK;\nBEGIN;\nINSERT INTO departments VALUES (9, 'Legal', 'Hyderabad', 1500000);\nCOMMIT;\nSELECT dept_id, name FROM departments WHERE dept_id >= 7 ORDER BY dept_id;",
+   "orderMatters": true
+  },
+  "sql-8-ddl-q1": {
+   "lesson": "sql-8-ddl",
+   "kind": "practice",
+   "db": "company",
+   "solution": "CREATE TABLE hyderabad_staff AS\nSELECT emp_id, name, job_title\nFROM employees\nWHERE city = 'Hyderabad';\n\nSELECT *\nFROM hyderabad_staff;",
+   "orderMatters": false
+  },
+  "sql-8-ddl-q2": {
+   "lesson": "sql-8-ddl",
+   "kind": "practice",
+   "db": "company",
+   "solution": "CREATE TABLE project_list AS\nSELECT project_id, name, budget\nFROM projects;\n\nALTER TABLE project_list ADD COLUMN status TEXT;\n\nSELECT project_id, name, status\nFROM project_list;",
+   "orderMatters": false
+  },
+  "sql-8-ddl-q3": {
+   "lesson": "sql-8-ddl",
+   "kind": "practice",
+   "db": "company",
+   "solution": "CREATE TABLE dept_summary AS\nSELECT d.name, COUNT(*) AS headcount\nFROM departments d\nJOIN employees e ON e.dept_id = d.dept_id\nGROUP BY d.dept_id, d.name;\n\nALTER TABLE dept_summary RENAME COLUMN headcount TO staff;\n\nSELECT name, staff\nFROM dept_summary\nORDER BY staff DESC, name;",
+   "orderMatters": true
+  },
+  "sql-8-ddl-q4": {
+   "lesson": "sql-8-ddl",
+   "kind": "assignment",
+   "db": "company",
+   "solution": "CREATE TABLE long_hours AS\nSELECT emp_id, hours_per_week\nFROM project_assignments\nWHERE hours_per_week >= 30;\n\nCREATE TABLE long_hours_named AS\nSELECT e.name, l.hours_per_week\nFROM long_hours l\nJOIN employees e ON e.emp_id = l.emp_id;\n\nDROP TABLE long_hours;\n\nSELECT name, hours_per_week\nFROM long_hours_named\nORDER BY hours_per_week DESC, name;",
    "orderMatters": true
   },
   "sql-9-1-q1": {
