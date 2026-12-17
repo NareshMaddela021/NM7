@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 // SQL course mode (PR CM2): the Database box and the Show tables panel. The box shows the database's description, a
-// diagram with a box per table (the question's tables highlighted) and a line per link, the plain rules, which tables
+// diagram in the mock style (a box per table, the question's tables highlighted, a line per link with its verb in a
+// diamond and 1 / n at the ends), the plain rules, which tables
 // the question uses, and Show tables (its own panel, or the page's through onShowTables). The panel has a tab per
 // table with its rows, View schema (Primary key / Foreign key -> table.col) and Back to rows, a database picker when
 // there are several, and Reset DB with a sandbox. The SQLite worker is stubbed with sql.js run in node, as the worker
@@ -53,12 +54,16 @@ describe('Database box', () => {
     expect(box.textContent).toContain('Database: College');
     expect(box.textContent).toContain('A college: its departments');
     expect(box.textContent).toContain('A department has many students.');
-    expect(q('sdb-er-college').getAttribute('aria-label')).toContain('students.dept links to departments.dept');
+    expect(q('sdb-er-college').getAttribute('aria-label')).toContain('departments has students (students.dept to departments.dept)');
     expect(qa('[data-testid^="sdb-er-box-"]')).toHaveLength(4);
     expect(q('sdb-er-box-students').getAttribute('class')).toContain('sdb-er-used');
-    expect(q('sdb-er-box-marks').getAttribute('class')).toContain('sdb-er-dim');
+    expect(q('sdb-er-box-marks').getAttribute('class')).not.toContain('sdb-er-used');
+    expect(q('sdb-er-box-marks').textContent).toBe('marks'); // just the name, as in the mock
     expect(qa('[data-testid="sdb-er-link"]')).toHaveLength(4);
-    expect(q('sdb-uses-college').textContent).toBe('This question uses: studentsdepartments');
+    expect(qa('[data-testid="sdb-er-verb"]').map((v) => v.textContent).sort()).toEqual(['for', 'gets', 'has', 'runs']);
+    expect(qa('[data-testid="sdb-er-link"] polygon')).toHaveLength(4);
+    expect(qa('[data-testid="sdb-er-link"]').every((g) => [...g.querySelectorAll('text')].map((t) => t.textContent).slice(1).sort().join() === '1,n')).toBe(true);
+    expect(q('sdb-uses-college').textContent).toBe('This question uses students and departments. Open Show tables to see every row and column.');
   });
 
   it('Show tables opens the panel here, or tells the page when it has its own', async () => {

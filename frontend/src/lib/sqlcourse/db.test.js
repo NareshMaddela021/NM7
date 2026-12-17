@@ -2,14 +2,14 @@
 // foreign keys on and every key resolving; every meta table, column, type and key matches the real schema; every link
 // is a real foreign key; chapters.json covers chapters 1-10 with known databases; the data has what the lessons need
 // (NULL discharged_on, a manager chain at least 4 deep, timestamps that date functions read); Reset DB (makeSandbox)
-// brings back the sample rows; the diagram layout keeps every box inside the drawing and apart from the others.
+// brings back the sample rows; the diagram layout (the mock's style) keeps boxes, lines and verb diamonds apart.
 import { createRequire } from 'node:module';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import CHAPTERS from '../../content/sqlcourse/db/chapters.json';
 import { DB_IDS, DB_TITLES, dbsForChapter, freshSql, loadDb, loadMeta, makeSandbox, tableLinks } from './db';
-import { drawOrder, erLayout } from './erLayout';
+import { SHOW_SCALE, drawOrder, erLayout } from './erLayout';
 
 const require = createRequire(import.meta.url);
 const DIR = join(__dirname, '../../content/sqlcourse/db');
@@ -147,7 +147,31 @@ describe('the loader', () => {
 });
 
 describe('the diagram layout', () => {
-  it.each(DB_IDS)('%s: boxes fit the drawing, never overlap, and there is a line per pair of linked tables', (id) => {
+  // does the segment p-q pass through box b (shrunk by 1 px so touching an edge does not count)?
+  const crosses = (p, q, b) => {
+    const x0 = b.x + 1; const x1 = b.x + b.w - 1; const y0 = b.y + 1; const y1 = b.y + b.h - 1;
+    let t0 = 0; let t1 = 1;
+    const dx = q.x - p.x; const dy = q.y - p.y;
+    for (const [pp, qq] of [[-dx, p.x - x0], [dx, x1 - p.x], [-dy, p.y - y0], [dy, y1 - p.y]]) {
+      if (pp === 0) { if (qq < 0) return false; } else {
+        const r = qq / pp;
+        if (pp < 0) t0 = Math.max(t0, r); else t1 = Math.min(t1, r);
+        if (t0 > t1) return false;
+      }
+    }
+    return true;
+  };
+  const ends = (path) => { const n = path.match(/-?[\d.]+/g).map(Number); return [{ x: n[0], y: n[1] }, { x: n[n.length - 2], y: n[n.length - 1] }]; };
+
+  it.each(DB_IDS)('%s: every table has its own place and every link a short verb', (id) => {
+    const m = meta(id);
+    expect(Object.keys(m.layout).sort()).toEqual(m.tables.map((t) => t.name).sort());
+    const spots = Object.values(m.layout).map((p) => p.join(','));
+    expect(new Set(spots).size).toBe(spots.length);
+    for (const l of m.links) expect(l.verb, l.from).toMatch(/^[a-z]{2,7}$/);
+  });
+
+  it.each(DB_IDS)('%s: boxes fit the drawing and never overlap; lines and diamonds never cross another box', (id) => {
     const m = meta(id);
     const lay = erLayout(m);
     expect(lay.boxes.map((b) => b.name).sort()).toEqual(m.tables.map((t) => t.name).sort());
@@ -161,14 +185,32 @@ describe('the diagram layout', () => {
       expect(apart, `${a.name} / ${b.name}`).toBe(true);
     }
     expect(lay.lines).toHaveLength(tableLinks(m).length);
-    for (const l of lay.lines) expect(l.path).toMatch(/^M[\d.]+ [\d.]+ [LC]/);
+    for (const l of lay.lines) {
+      expect(l.path).toMatch(/^M[\d.]+ [\d.]+ [LC]/);
+      expect(l.verb).toBeTruthy();
+      const dia = { x: l.mid.x - l.half, y: l.mid.y - 13, w: l.half * 2, h: 26 };
+      expect(dia.x).toBeGreaterThanOrEqual(0); expect(dia.y).toBeGreaterThanOrEqual(0);
+      expect(dia.x + dia.w).toBeLessThanOrEqual(lay.width);
+      for (const b of lay.boxes) {
+        const apart = dia.x + dia.w <= b.x || b.x + b.w <= dia.x || dia.y + dia.h <= b.y || b.y + b.h <= dia.y;
+        expect(apart, `${l.from}>${l.to} diamond / ${b.name}`).toBe(true);
+        if (!l.self && b.name !== l.from && b.name !== l.to) expect(crosses(...ends(l.path), b), `${l.from}>${l.to} / ${b.name}`).toBe(false);
+      }
+    }
   });
 
-  it('draws a table above the tables that point at it', () => {
+  it('is compact like the mock: College shows in about 270 x 115', () => {
+    const lay = erLayout(meta('college'));
+    expect(lay.width * SHOW_SCALE).toBeLessThanOrEqual(400);
+    expect(lay.height * SHOW_SCALE).toBeLessThanOrEqual(130);
+    expect(lay.lines.filter((l) => /^M([\d.]+) ([\d.]+) L(\1 |[\d.]+ \2$)/.test(l.path))).toHaveLength(4); // all straight across or down
+  });
+
+  it('draws tables row by row from the layout, and a table linked to itself as a loop with its verb', () => {
     const order = drawOrder(meta('shop'));
-    expect(order.indexOf('customers')).toBeLessThan(order.indexOf('orders'));
-    expect(order.indexOf('orders')).toBeLessThan(order.indexOf('order_items'));
+    expect(order).toEqual(['customers', 'orders', 'order_items', 'products']);
     const self = erLayout(meta('company')).lines.find((l) => l.self);
-    expect(self).toMatchObject({ from: 'employees', to: 'employees', cols: [['manager_id', 'emp_id']] });
+    expect(self).toMatchObject({ from: 'employees', to: 'employees', cols: [['manager_id', 'emp_id']], verb: 'manages' });
+    expect(self.path).toMatch(/ C/);
   });
 });

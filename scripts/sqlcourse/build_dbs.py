@@ -181,7 +181,7 @@ class Db:
                     col["pk"] = True
                 if fk:
                     col["fk"] = fk
-                    links.append({"from": f"{name}.{c}", "to": fk})
+                    links.append({"from": f"{name}.{c}", "to": fk, "verb": DIAGRAM[self.id]["verbs"][f"{name}.{c}"]})
                 out.append(col)
             tables.append({"name": name, "columns": out})
         return {
@@ -191,7 +191,73 @@ class Db:
             "rules": self.rules,
             "tables": tables,
             "links": links,
+            "layout": {t: list(at) for t, at in DIAGRAM[self.id]["layout"].items()},
         }
+
+
+# The diagram in the Database box (DatabaseBox.jsx): where each table box sits ([column, row] on a small grid, so
+# most links are straight across or straight down) and the short verb in the diamond on each link (by foreign key).
+DIAGRAM = {
+    "college": {
+        "layout": {"departments": (0, 0), "students": (1, 0), "courses": (0, 1), "marks": (1, 1)},
+        "verbs": {"students.dept": "has", "courses.dept": "runs", "marks.student_id": "gets", "marks.course_id": "for"},
+    },
+    "hospital": {
+        "layout": {"patients": (0, 0), "appointments": (1, 0), "doctors": (2, 0), "admissions": (1, 1)},
+        "verbs": {
+            "appointments.patient_id": "books",
+            "appointments.doctor_id": "sees",
+            "admissions.patient_id": "stays",
+            "admissions.doctor_id": "treats",
+        },
+    },
+    "company": {
+        "layout": {
+            "salaries": (0, 0),
+            "employees": (1, 0),
+            "departments": (2, 0),
+            "project_assignments": (1, 1),
+            "projects": (2, 1),
+        },
+        "verbs": {
+            "employees.dept_id": "has",
+            "employees.manager_id": "manages",
+            "salaries.emp_id": "earns",
+            "projects.dept_id": "owns",
+            "projects.lead_id": "leads",
+            "project_assignments.project_id": "has",
+            "project_assignments.emp_id": "on",
+        },
+    },
+    "shop": {
+        "layout": {"customers": (0, 0), "orders": (1, 0), "order_items": (1, 1), "products": (2, 1)},
+        "verbs": {"orders.customer_id": "places", "order_items.order_id": "has", "order_items.product_id": "for"},
+    },
+    "bank": {
+        "layout": {"loans": (0, 0), "customers": (1, 0), "accounts": (2, 0), "transactions": (2, 1)},
+        "verbs": {"accounts.customer_id": "opens", "transactions.account_id": "has", "loans.customer_id": "takes"},
+    },
+    "food": {
+        "layout": {"restaurants": (0, 0), "menu_items": (1, 0), "deliveries": (0, 1), "riders": (1, 1)},
+        "verbs": {
+            "menu_items.restaurant_id": "sells",
+            "deliveries.restaurant_id": "gets",
+            "deliveries.item_id": "in",
+            "deliveries.rider_id": "rides",
+        },
+    },
+    "cricket": {
+        "layout": {"teams": (0, 0), "players": (1, 0), "matches": (0, 1), "scores": (1, 1)},
+        "verbs": {
+            "players.team_id": "has",
+            "matches.team1_id": "plays",
+            "matches.team2_id": "plays",
+            "matches.winner_id": "plays",
+            "scores.match_id": "has",
+            "scores.player_id": "gets",
+        },
+    },
+}
 
 
 def C(name, typ, pk=False, fk=None):
