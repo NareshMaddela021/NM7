@@ -1,66 +1,115 @@
 {
   "chapter": "sql-ch7",
   "name": "Dates, strings and CASE",
-  "what": "Functions that take apart dates, clean typed text, label rows and fill in missing values.",
+  "what": "Functions that take dates apart, clean typed text and label rows, all on the Food delivery database.",
   "why": [
-    "Real data is messy: extra spaces, mixed capitals, missing cities.",
-    "Reports are by month, by weekday, by band, not by raw values.",
+    "Real data is messy: extra spaces, mixed capitals, names typed in many ways.",
+    "Reports are by day, by week, by hour or by meal time, not by raw values.",
     "Cleaning first keeps counts and groups right."
   ],
-  "example": "A shop wants monthly sales by city, but people typed Pune, pune and ' Pune'. The query cuts dates to months and cleans the city names before grouping.",
+  "example": "The food app wants orders per area per day, but people typed 'Ameerpet', 'ameerpet ' and 'AMEERPET'. The query cuts each time to its day and cleans each area before grouping.",
   "picture": {
     "tables": [
       {
-        "name": "orders",
-        "columns": [["id", "INTEGER"], ["placed", "TEXT"], ["city", "TEXT"]],
-        "rows": [[1, "2026-03-06", " Pune"], [2, "2026-03-07", "pune"], [3, "2026-04-02", "Goa"]]
+        "name": "deliveries",
+        "columns": [
+          [
+            "delivery_id",
+            "INTEGER"
+          ],
+          [
+            "customer_area",
+            "TEXT"
+          ],
+          [
+            "placed_at",
+            "TEXT"
+          ]
+        ],
+        "rows": [
+          [
+            2,
+            "Ameerpet",
+            "2025-11-01 12:10:00"
+          ],
+          [
+            3,
+            "Ameerpet",
+            "2025-11-02 13:05:00"
+          ],
+          [
+            9,
+            "ameerpet ",
+            "2025-11-07 14:00:00"
+          ]
+        ]
       }
     ],
-    "sql": "SELECT strftime('%Y-%m', placed) AS month,\n  UPPER(TRIM(city)) AS city, COUNT(*) AS orders\nFROM orders GROUP BY month, UPPER(TRIM(city))",
+    "sql": "SELECT date(placed_at) AS day,\n  UPPER(TRIM(customer_area)) AS area,\n  COUNT(*) AS orders\nFROM deliveries\nGROUP BY day, UPPER(TRIM(customer_area))",
     "result": {
-      "columns": ["month", "city", "orders"],
-      "rows": [["2026-03", "PUNE", 2], ["2026-04", "GOA", 1]]
+      "columns": [
+        "day",
+        "area",
+        "orders"
+      ],
+      "rows": [
+        [
+          "2025-11-01",
+          "AMEERPET",
+          1
+        ],
+        [
+          "2025-11-02",
+          "AMEERPET",
+          1
+        ],
+        [
+          "2025-11-07",
+          "AMEERPET",
+          1
+        ]
+      ]
     },
-    "caption": "Dates cut to months, cities cleaned, then grouped."
+    "caption": "Dates cut to days and areas cleaned, then grouped."
   },
   "types": [
     {
       "name": "Date parts",
-      "line": "strftime and date pull out the year, month, day or weekday."
+      "line": "strftime and date cut out the year, month, day, hour or weekday."
     },
     {
       "name": "Grouping by date",
-      "line": "cut dates to months or weeks, then group on that."
+      "line": "cut dates to days, weeks or hours, then group on that."
     },
     {
-      "name": "Gaps",
-      "line": "LAG and julianday measure the days between rows."
+      "name": "Finding gaps",
+      "line": "LAG and julianday count the days between rows."
     },
     {
-      "name": "Text cleaning",
-      "line": "TRIM, UPPER, LOWER, REPLACE, SUBSTR."
+      "name": "Cleaning text",
+      "line": "TRIM, UPPER, LOWER, REPLACE, LENGTH, SUBSTR and ||."
     },
     {
-      "name": "CASE",
-      "line": "a label for each row from rules checked in order."
+      "name": "CASE labels",
+      "line": "a label for each row, counts with SUM(CASE ...) and custom sort orders."
     }
   ],
   "keywords": [
     {
       "word": "strftime",
-      "meaning": "SQLite's function to format a date"
+      "meaning": "SQLite's function to cut a part out of a date"
+    },
+    {
+      "word": "julianday",
+      "meaning": "a date as a day number, so dates can be subtracted"
     },
     {
       "word": "TRIM",
-      "meaning": "removes spaces at the ends"
+      "meaning": "removes the spaces at both ends of a text"
     },
     {
       "word": "CASE",
-      "meaning": "IF-THEN-ELSE inside a query"
-    },
-    {
-      "word": "month",
-      "meaning": "a date cut to year and month, like 2026-02"
+      "meaning": "gives each row a value from rules checked in order"
     }
   ]
 }
