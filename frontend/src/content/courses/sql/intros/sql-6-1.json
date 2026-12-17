@@ -1,75 +1,86 @@
 {
   "lesson": "sql-6-1",
-  "name": "a window function",
-  "definition": "A window function works out a value across many rows but keeps every row, unlike GROUP BY.",
-  "when": "When each row needs a group value next to it, like the average beside each salary.",
+  "name": "Window functions",
+  "definition": "A window function works out a value across many rows, like SUM or AVG, but keeps every row and writes the answer beside each one.",
+  "when": "When you need each row and a total next to it: shares, gaps to the best, above or below average.",
   "picture": {
     "tables": [
       {
-        "name": "staff",
+        "name": "scores",
         "columns": [
           [
-            "name",
-            "TEXT"
+            "score_id",
+            "INTEGER"
           ],
           [
-            "dept",
-            "TEXT"
+            "player_id",
+            "INTEGER"
           ],
           [
-            "salary",
+            "runs",
             "INTEGER"
           ]
         ],
         "rows": [
           [
-            "Asha",
-            "Sales",
-            40000
+            1,
+            1,
+            64
           ],
           [
-            "Ravi",
-            "Tech",
-            70000
+            2,
+            2,
+            35
           ],
           [
-            "Meena",
-            "Tech",
-            50000
+            3,
+            3,
+            4
           ]
         ]
       }
     ],
-    "sql": "SELECT name, salary,\n  AVG(salary) OVER () AS avg_salary\nFROM staff",
+    "sql": "SELECT player_id, runs,\n  SUM(runs) OVER () AS total\nFROM scores",
     "result": {
       "columns": [
-        "name",
-        "salary",
-        "avg_salary"
+        "player_id",
+        "runs",
+        "total"
       ],
       "rows": [
         [
-          "Asha",
-          40000,
-          53333.333333333336
+          1,
+          64,
+          103
         ],
         [
-          "Ravi",
-          70000,
-          53333.333333333336
+          2,
+          35,
+          103
         ],
         [
-          "Meena",
-          50000,
-          53333.333333333336
+          3,
+          4,
+          103
         ]
       ]
     },
-    "caption": "All 3 rows stay, each with the same average."
+    "marks": [
+      {
+        "table": "scores",
+        "rows": [
+          0,
+          1,
+          2
+        ],
+        "as": "lit"
+      }
+    ],
+    "caption": "Every row stays and gets the total, 103."
   },
-  "example": "A salary report shows each person's pay next to the company average.",
+  "example": "The coach wants each batter's runs next to the team total, without losing any row.",
   "needs": [
     "sql-4-1"
   ],
-  "usedIn": "Comparing each row with a total, a rank, or the row before."
+  "usedIn": "Shares, gaps, rankings and running totals."
 }

@@ -11,55 +11,51 @@
   "ordered": false,
   "tables": [
     {
-      "name": "staff",
+      "name": "scores",
       "columns": [
         [
-          "id",
+          "score_id",
           "INTEGER"
         ],
         [
-          "name",
-          "TEXT"
+          "player_id",
+          "INTEGER"
         ],
         [
-          "dept",
-          "TEXT"
-        ],
-        [
-          "salary",
+          "runs",
           "INTEGER"
         ]
       ],
       "rows": [
         [
           1,
-          "Asha",
-          "Sales",
-          40000
+          1,
+          64
         ],
         [
           2,
-          "Ravi",
-          "Tech",
-          70000
+          2,
+          35
         ],
         [
           3,
-          "Meena",
-          "Tech",
-          60000
+          3,
+          4
         ],
         [
           4,
-          "Kiran",
-          "Support",
-          30000
+          4,
+          48
         ],
         [
           5,
-          "Divya",
-          "Sales",
-          50000
+          5,
+          22
+        ],
+        [
+          6,
+          6,
+          9
         ]
       ]
     }
@@ -68,270 +64,318 @@
     {
       "label": "concept",
       "title": "An aggregate squashes rows",
-      "text": "Five people. AVG(salary) gives the average, 50000, but the five rows are squashed into one. You can no longer see who earns what next to it.",
+      "text": "These are the six scores of match 1. SUM(runs) gives the match total, 182. But the six rows are gone: one row is left, and you can no longer see who scored what.",
+      "sql": "SELECT SUM(runs) AS total\nFROM scores",
       "actions": [
         {
           "type": "show",
-          "table": "staff"
+          "table": "scores"
         },
         {
           "type": "type",
-          "sql": "SELECT AVG(salary) AS avg_salary\nFROM staff"
+          "sql": "SELECT SUM(runs) AS total\nFROM scores"
         },
         {
           "type": "result",
           "columns": [
-            "avg_salary"
+            "total"
           ],
           "rows": [
             [
-              50000
+              182
             ]
           ]
         }
-      ],
-      "sql": "SELECT AVG(salary) AS avg_salary\nFROM staff"
+      ]
     },
     {
-      "label": "result",
+      "label": "guess",
       "title": "OVER keeps the rows",
-      "text": "Add OVER () after the aggregate and it becomes a window function. It still reads all the rows (the empty brackets mean the window is the whole table), but it does not squash them: every row keeps its place and gets the average next to it.",
+      "text": "Add OVER () after SUM(runs). Now it is a window function: it adds up all the rows in its window, and writes the answer next to every row.",
+      "sql": "SELECT player_id, runs,\n  SUM(runs) OVER () AS total\nFROM scores",
       "actions": [
         {
-          "type": "clearResult"
-        },
-        {
           "type": "type",
-          "sql": "SELECT name, salary,\n  AVG(salary) OVER () AS avg_salary\nFROM staff"
+          "sql": "SELECT player_id, runs,\n  SUM(runs) OVER () AS total\nFROM scores"
         },
         {
           "type": "highlight",
           "line": 1
+        }
+      ],
+      "guess": {
+        "question": "How many rows does this query give?",
+        "options": [
+          "1",
+          "2",
+          "6",
+          "182"
+        ],
+        "answer": 2,
+        "verify": "SELECT COUNT(*) FROM (SELECT SUM(runs) OVER () FROM scores)",
+        "right": "All 6 rows stay. Each one gets the total, 182, beside it.",
+        "wrong": "It is 6. OVER keeps every row and writes the total beside each one."
+      },
+      "reveal": [
+        {
+          "type": "result",
+          "columns": [
+            "player_id",
+            "runs",
+            "total"
+          ],
+          "rows": [
+            [
+              1,
+              64,
+              182
+            ],
+            [
+              2,
+              35,
+              182
+            ],
+            [
+              3,
+              4,
+              182
+            ],
+            [
+              4,
+              48,
+              182
+            ],
+            [
+              5,
+              22,
+              182
+            ],
+            [
+              6,
+              9,
+              182
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Any aggregate works",
+      "text": "AVG, MAX, MIN and COUNT work with OVER () too. Each row now shows the match average, 30.3, and the best score, 64.",
+      "sql": "SELECT player_id, runs,\n  ROUND(AVG(runs) OVER (), 1) AS average,\n  MAX(runs) OVER () AS best\nFROM scores",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT player_id, runs,\n  ROUND(AVG(runs) OVER (), 1) AS average,\n  MAX(runs) OVER () AS best\nFROM scores"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            1,
+            2
+          ]
         },
         {
           "type": "result",
           "columns": [
-            "name",
-            "salary"
+            "player_id",
+            "runs",
+            "average",
+            "best"
           ],
           "rows": [
             [
-              "Asha",
-              40000
+              1,
+              64,
+              30.3,
+              64
             ],
             [
-              "Ravi",
-              70000
+              2,
+              35,
+              30.3,
+              64
             ],
             [
-              "Meena",
-              60000
+              3,
+              4,
+              30.3,
+              64
             ],
             [
-              "Kiran",
-              30000
+              4,
+              48,
+              30.3,
+              64
             ],
             [
-              "Divya",
-              50000
+              5,
+              22,
+              30.3,
+              64
+            ],
+            [
+              6,
+              9,
+              30.3,
+              64
             ]
           ]
-        },
-        {
-          "type": "check",
-          "sql": "SELECT name, salary\nFROM staff"
-        },
-        {
-          "type": "rank",
-          "column": "avg_salary",
-          "values": [
-            50000,
-            50000,
-            50000,
-            50000,
-            50000
-          ]
         }
-      ],
-      "sql": "SELECT name, salary,\n  AVG(salary) OVER () AS avg_salary\nFROM staff"
-    },
-    {
-      "label": "guess",
-      "title": "Any aggregate works",
-      "text": "COUNT(*) OVER () counts the rows of the window and writes the count on each row.",
-      "actions": [
-        {
-          "type": "type",
-          "sql": "SELECT name, salary,\n  AVG(salary) OVER () AS avg_salary,\n  COUNT(*) OVER () AS staff_count\nFROM staff"
-        },
-        {
-          "type": "highlight",
-          "line": 2
-        }
-      ],
-      "guess": {
-        "question": "What does each row get in staff_count?",
-        "options": [
-          "1",
-          "3",
-          "5"
-        ],
-        "answer": 2,
-        "verify": "SELECT COUNT(*) OVER () FROM staff LIMIT 1",
-        "right": "The window is the whole table, 5 rows, and every row shows that 5.",
-        "wrong": "Every row gets 5. The window is the whole table, and the count is written on each row instead of squashing them."
-      },
-      "reveal": [
-        {
-          "type": "rank",
-          "column": "staff_count",
-          "values": [
-            5,
-            5,
-            5,
-            5,
-            5
-          ]
-        }
-      ],
-      "sql": "SELECT name, salary,\n  AVG(salary) OVER () AS avg_salary,\n  COUNT(*) OVER () AS staff_count\nFROM staff"
+      ]
     },
     {
       "label": "result",
       "title": "Use it in a sum",
-      "text": "Because the row and the average sit side by side, you can do maths with both: salary minus the average. Ravi is 20000 above, Kiran 20000 below. With GROUP BY alone this needs two queries.",
+      "text": "A window value can go into a calculation on the same row. Each player's share of the match runs: Aakash Reddy (player 1) made 35.2% of them.",
+      "sql": "SELECT player_id, runs,\n  ROUND(100.0 * runs / SUM(runs) OVER (), 1) AS share\nFROM scores",
       "actions": [
         {
-          "type": "clearResult"
-        },
-        {
           "type": "type",
-          "sql": "SELECT name, salary,\n  salary - AVG(salary) OVER () AS vs_avg\nFROM staff"
+          "sql": "SELECT player_id, runs,\n  ROUND(100.0 * runs / SUM(runs) OVER (), 1) AS share\nFROM scores"
         },
         {
           "type": "highlight",
           "line": 1
         },
         {
+          "type": "mark",
+          "table": "scores",
+          "rows": [
+            0
+          ],
+          "as": "lit"
+        },
+        {
           "type": "result",
           "columns": [
-            "name",
-            "salary",
-            "vs_avg"
+            "player_id",
+            "runs",
+            "share"
           ],
           "rows": [
             [
-              "Asha",
-              40000,
-              -10000
+              1,
+              64,
+              35.2
             ],
             [
-              "Ravi",
-              70000,
-              20000
+              2,
+              35,
+              19.2
             ],
             [
-              "Meena",
-              60000,
-              10000
+              3,
+              4,
+              2.2
             ],
             [
-              "Kiran",
-              30000,
-              -20000
+              4,
+              48,
+              26.4
             ],
             [
-              "Divya",
-              50000,
-              0
+              5,
+              22,
+              12.1
+            ],
+            [
+              6,
+              9,
+              4.9
             ]
           ]
         }
-      ],
-      "sql": "SELECT name, salary,\n  salary - AVG(salary) OVER () AS vs_avg\nFROM staff"
+      ]
     },
     {
       "label": "mistake",
       "title": "Not in WHERE",
-      "text": "Windows are worked out after WHERE has picked the rows, so WHERE salary > AVG(salary) OVER () is refused: misuse of window function. To filter on a window value, work it out first in a WITH step, then filter that, as the next lessons do.",
+      "text": "Window functions are worked out after WHERE, so WHERE runs > AVG(runs) OVER () is an error. Put the window in a WITH step, then filter that step.",
       "actions": [
         {
-          "type": "type",
-          "sql": "SELECT name, salary\nFROM staff\nWHERE salary > AVG(salary) OVER ()"
+          "type": "unmark",
+          "table": "scores"
         },
         {
           "type": "highlight",
-          "line": 2
+          "line": 1
         }
       ]
     }
   ],
   "recap": [
-    "GROUP BY and plain aggregates squash rows into one per group.",
-    "aggregate OVER () works over a window of rows and keeps every row.",
-    "Window values are worked out after WHERE, so filter them in a later step."
+    "OVER () turns an aggregate into a window function.",
+    "A window function keeps every row and writes its answer beside each one.",
+    "Window functions cannot go in WHERE: filter them in a later step."
   ],
   "keyPoints": [
-    "GROUP BY and plain aggregates squash rows into one per group.",
-    "aggregate OVER () works over a window of rows and keeps every row.",
-    "Window values are worked out after WHERE, so filter on them in a later step."
+    "SUM(...) OVER () works out the total but keeps every row.",
+    "AVG, MAX, MIN and COUNT all work with OVER ().",
+    "A window value can be used in a calculation, but not in WHERE."
   ],
   "tryIt": {
-    "task": "Show each person's name and salary with the overall average salary next to it (columns name, salary, avg_salary). The query below groups instead: run it, then use a window.",
-    "starter": "SELECT name, salary, AVG(salary) AS avg_salary\nFROM staff\nGROUP BY name;",
-    "solution": "SELECT name, salary,\n  AVG(salary) OVER () AS avg_salary\nFROM staff;",
+    "task": "Show each player_id, their runs and the match total as total on every row. The query below squashes the rows: run it, then fix it.",
+    "starter": "SELECT SUM(runs) AS total\nFROM scores;",
+    "solution": "SELECT player_id, runs, SUM(runs) OVER () AS total\nFROM scores;",
     "hints": [
       {
         "when": {
-          "sql": "group\\s+by"
+          "sql": "^(?![\\s\\S]*\\bover\\b)"
         },
-        "text": "Grouping by name makes a group of one row per person, so the average is just their own salary. Drop GROUP BY and write AVG(salary) OVER ()."
+        "text": "Add OVER () after SUM(runs) to keep every row."
       },
       {
         "when": {
-          "sql": "^(?![\\s\\S]*over)"
+          "result": "rows"
         },
-        "text": "Add OVER () after AVG(salary) so every row keeps its place."
+        "text": "There should be 6 rows, one per score."
       },
       {
         "when": {
           "result": "columns"
         },
-        "text": "Return name, salary and avg_salary."
+        "text": "Return three columns: player_id, runs and total."
       }
     ],
-    "hint": "AVG(salary) OVER () puts the overall average on every row.",
+    "hint": "SELECT player_id, runs, SUM(runs) OVER () AS total FROM scores;",
     "expect": {
       "columns": [
-        "name",
-        "salary",
-        "avg_salary"
+        "player_id",
+        "runs",
+        "total"
       ],
       "rows": [
         [
-          "Asha",
-          40000,
-          50000
+          1,
+          64,
+          182
         ],
         [
-          "Ravi",
-          70000,
-          50000
+          2,
+          35,
+          182
         ],
         [
-          "Meena",
-          60000,
-          50000
+          3,
+          4,
+          182
         ],
         [
-          "Kiran",
-          30000,
-          50000
+          4,
+          48,
+          182
         ],
         [
-          "Divya",
-          50000,
-          50000
+          5,
+          22,
+          182
+        ],
+        [
+          6,
+          9,
+          182
         ]
       ]
     }

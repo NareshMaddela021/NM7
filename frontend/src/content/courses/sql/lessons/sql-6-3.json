@@ -8,44 +8,64 @@
   "topic": "windows",
   "goal": "Three ways to number rows in order, and what each does with a tie.",
   "scene": "tables",
-  "ordered": true,
+  "ordered": false,
   "tables": [
     {
       "name": "scores",
       "columns": [
         [
-          "name",
-          "TEXT"
+          "score_id",
+          "INTEGER"
         ],
         [
-          "marks",
+          "player_id",
+          "INTEGER"
+        ],
+        [
+          "runs",
+          "INTEGER"
+        ],
+        [
+          "sixes",
           "INTEGER"
         ]
       ],
       "rows": [
         [
-          "Asha",
-          92
+          13,
+          4,
+          62,
+          2
         ],
         [
-          "Ravi",
-          85
+          14,
+          5,
+          40,
+          2
         ],
         [
-          "Meena",
-          92
+          15,
+          6,
+          6,
+          0
         ],
         [
-          "Kiran",
-          78
+          16,
+          7,
+          58,
+          2
         ],
         [
-          "Divya",
-          85
+          17,
+          8,
+          35,
+          2
         ],
         [
-          "Imran",
-          70
+          18,
+          9,
+          12,
+          0
         ]
       ]
     }
@@ -53,262 +73,337 @@
   "steps": [
     {
       "label": "concept",
-      "title": "Marks with ties",
-      "text": "Six students, highest marks first. Asha and Meena both have 92, Divya and Ravi both have 85. How should a tie be numbered?",
+      "title": "Sixes with ties",
+      "text": "These are the scores of match 3. Four players hit 2 sixes each, and two hit none. How do you number them from most to fewest?",
       "actions": [
         {
           "type": "show",
           "table": "scores"
         },
         {
-          "type": "type",
-          "sql": "SELECT name, marks\nFROM scores\nORDER BY marks DESC, name"
-        },
-        {
-          "type": "highlight",
-          "line": 2
-        },
-        {
-          "type": "result",
-          "columns": [
-            "name",
-            "marks"
-          ],
+          "type": "mark",
+          "table": "scores",
           "rows": [
-            [
-              "Asha",
-              92
-            ],
-            [
-              "Meena",
-              92
-            ],
-            [
-              "Divya",
-              85
-            ],
-            [
-              "Ravi",
-              85
-            ],
-            [
-              "Kiran",
-              78
-            ],
-            [
-              "Imran",
-              70
-            ]
-          ]
+            0,
+            1,
+            3,
+            4
+          ],
+          "as": "lit"
         }
-      ],
-      "sql": "SELECT name, marks\nFROM scores\nORDER BY marks DESC, name"
+      ]
     },
     {
       "label": "result",
       "title": "ROW_NUMBER: 1, 2, 3",
-      "text": "ROW_NUMBER() gives 1, 2, 3 ... down the order in OVER, one number per row, never the same twice. For a tie it just picks one first, so add a second column (name) to make the order fixed.",
+      "text": "ROW_NUMBER() gives 1, 2, 3 and so on, never a repeat. ORDER BY inside OVER sets the order. With ties, add player_id so the order is always the same.",
+      "sql": "SELECT player_id, sixes,\n  ROW_NUMBER() OVER (ORDER BY sixes DESC, player_id) AS pos\nFROM scores\nORDER BY pos",
       "actions": [
         {
+          "type": "unmark",
+          "table": "scores"
+        },
+        {
           "type": "type",
-          "sql": "SELECT name, marks,\n  ROW_NUMBER() OVER (ORDER BY marks DESC, name) AS rn\nFROM scores\nORDER BY marks DESC, name"
+          "sql": "SELECT player_id, sixes,\n  ROW_NUMBER() OVER (ORDER BY sixes DESC, player_id) AS pos\nFROM scores\nORDER BY pos"
         },
         {
           "type": "highlight",
-          "line": 2
+          "line": 1
         },
         {
-          "type": "rank",
-          "column": "rn",
-          "values": [
-            1,
-            2,
-            3,
-            4,
-            5,
-            6
+          "type": "result",
+          "columns": [
+            "player_id",
+            "sixes",
+            "pos"
+          ],
+          "rows": [
+            [
+              4,
+              2,
+              1
+            ],
+            [
+              5,
+              2,
+              2
+            ],
+            [
+              7,
+              2,
+              3
+            ],
+            [
+              8,
+              2,
+              4
+            ],
+            [
+              6,
+              0,
+              5
+            ],
+            [
+              9,
+              0,
+              6
+            ]
           ]
         }
-      ],
-      "sql": "SELECT name, marks,\n  ROW_NUMBER() OVER (ORDER BY marks DESC, name) AS rn\nFROM scores\nORDER BY marks DESC, name"
+      ]
     },
     {
       "label": "guess",
       "title": "RANK shares the place",
-      "text": "RANK() gives tied rows the same number, like a race where two runners share first place.",
+      "text": "RANK() gives tied rows the same place. The four players with 2 sixes all get place 1.",
+      "sql": "SELECT player_id, sixes,\n  RANK() OVER (ORDER BY sixes DESC) AS place\nFROM scores\nORDER BY place, player_id",
       "actions": [
         {
           "type": "type",
-          "sql": "SELECT name, marks,\n  ROW_NUMBER() OVER (ORDER BY marks DESC, name) AS rn,\n  RANK() OVER (ORDER BY marks DESC) AS rnk\nFROM scores\nORDER BY marks DESC, name"
+          "sql": "SELECT player_id, sixes,\n  RANK() OVER (ORDER BY sixes DESC) AS place\nFROM scores\nORDER BY place, player_id"
         },
         {
           "type": "highlight",
-          "line": 3
+          "line": 1
         }
       ],
       "guess": {
-        "question": "What RANK does Divya get?",
+        "question": "What place does RANK give the players with 0 sixes?",
         "options": [
           "2",
           "3",
-          "4"
+          "5",
+          "6"
         ],
-        "answer": 1,
-        "verify": "SELECT r FROM (SELECT name, RANK() OVER (ORDER BY marks DESC) AS r FROM scores) WHERE name = 'Divya'",
-        "right": "Asha and Meena share 1, so the next place is 3. RANK skips the numbers used up by a tie: 1, 1, 3, 3, 5, 6.",
-        "wrong": "It is 3. Asha and Meena share 1, which uses up two places, so the next rank is 3: 1, 1, 3, 3, 5, 6."
+        "answer": 2,
+        "verify": "SELECT DISTINCT place FROM (SELECT sixes, RANK() OVER (ORDER BY sixes DESC) AS place FROM scores) WHERE sixes = 0",
+        "right": "Four players share place 1, so places 2, 3 and 4 are skipped. The next place is 5.",
+        "wrong": "It is 5. Four players share place 1, so RANK skips 2, 3 and 4."
       },
       "reveal": [
         {
-          "type": "rank",
-          "column": "rnk",
-          "values": [
-            1,
-            1,
-            3,
-            3,
-            5,
-            6
+          "type": "result",
+          "columns": [
+            "player_id",
+            "sixes",
+            "place"
+          ],
+          "rows": [
+            [
+              4,
+              2,
+              1
+            ],
+            [
+              5,
+              2,
+              1
+            ],
+            [
+              7,
+              2,
+              1
+            ],
+            [
+              8,
+              2,
+              1
+            ],
+            [
+              6,
+              0,
+              5
+            ],
+            [
+              9,
+              0,
+              5
+            ]
           ]
         }
-      ],
-      "sql": "SELECT name, marks,\n  ROW_NUMBER() OVER (ORDER BY marks DESC, name) AS rn,\n  RANK() OVER (ORDER BY marks DESC) AS rnk\nFROM scores\nORDER BY marks DESC, name"
+      ]
     },
     {
       "label": "result",
       "title": "DENSE_RANK leaves no gaps",
-      "text": "DENSE_RANK() also shares the number for a tie, but the next number follows straight on: 1, 1, 2, 2, 3, 4. It counts different marks, not people.",
+      "text": "DENSE_RANK() also shares places, but never skips one. After four players in place 1, the next place is 2.",
+      "sql": "SELECT player_id, sixes,\n  DENSE_RANK() OVER (ORDER BY sixes DESC) AS place\nFROM scores\nORDER BY place, player_id",
       "actions": [
         {
           "type": "type",
-          "sql": "SELECT name, marks,\n  ROW_NUMBER() OVER (ORDER BY marks DESC, name) AS rn,\n  RANK() OVER (ORDER BY marks DESC) AS rnk,\n  DENSE_RANK() OVER (ORDER BY marks DESC) AS drnk\nFROM scores\nORDER BY marks DESC, name"
+          "sql": "SELECT player_id, sixes,\n  DENSE_RANK() OVER (ORDER BY sixes DESC) AS place\nFROM scores\nORDER BY place, player_id"
         },
         {
           "type": "highlight",
-          "line": 4
-        },
-        {
-          "type": "rank",
-          "column": "drnk",
-          "values": [
-            1,
-            1,
-            2,
-            2,
-            3,
-            4
-          ]
-        }
-      ],
-      "sql": "SELECT name, marks,\n  ROW_NUMBER() OVER (ORDER BY marks DESC, name) AS rn,\n  RANK() OVER (ORDER BY marks DESC) AS rnk,\n  DENSE_RANK() OVER (ORDER BY marks DESC) AS drnk\nFROM scores\nORDER BY marks DESC, name"
-    },
-    {
-      "label": "mistake",
-      "title": "Second highest marks",
-      "text": "Who has the second highest marks? With RANK there is no 2 at all, so rnk = 2 finds nobody. DENSE_RANK has a 2 for the second highest marks, 85: Divya and Ravi. Pick the function that matches the question.",
-      "actions": [
-        {
-          "type": "clearResult"
-        },
-        {
-          "type": "type",
-          "sql": "WITH r AS (\n  SELECT name, marks,\n    RANK() OVER (ORDER BY marks DESC) AS rnk\n  FROM scores\n)\nSELECT name, marks FROM r WHERE rnk = 2"
-        },
-        {
-          "type": "highlight",
-          "line": 5
+          "line": 1
         },
         {
           "type": "result",
           "columns": [
-            "name",
-            "marks"
-          ],
-          "rows": []
-        },
-        {
-          "type": "check",
-          "sql": "WITH r AS (\n  SELECT name, marks,\n    RANK() OVER (ORDER BY marks DESC) AS rnk\n  FROM scores\n)\nSELECT name, marks FROM r WHERE rnk = 2",
-          "ordered": false
-        },
-        {
-          "type": "type",
-          "sql": "WITH r AS (\n  SELECT name, marks,\n    DENSE_RANK() OVER (ORDER BY marks DESC) AS rnk\n  FROM scores\n)\nSELECT name, marks FROM r WHERE rnk = 2"
-        },
-        {
-          "type": "highlight",
-          "line": 2
-        },
-        {
-          "type": "result",
-          "columns": [
-            "name",
-            "marks"
+            "player_id",
+            "sixes",
+            "place"
           ],
           "rows": [
             [
-              "Ravi",
-              85
+              4,
+              2,
+              1
             ],
             [
-              "Divya",
-              85
+              5,
+              2,
+              1
+            ],
+            [
+              7,
+              2,
+              1
+            ],
+            [
+              8,
+              2,
+              1
+            ],
+            [
+              6,
+              0,
+              2
+            ],
+            [
+              9,
+              0,
+              2
             ]
           ]
         }
-      ],
-      "sql": "WITH r AS (\n  SELECT name, marks,\n    DENSE_RANK() OVER (ORDER BY marks DESC) AS rnk\n  FROM scores\n)\nSELECT name, marks FROM r WHERE rnk = 2",
-      "ordered": false
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Second highest runs",
+      "text": "Rank in a WITH step, then keep place 2. DENSE_RANK finds the second highest score even if the top is shared. Here it is player 7 with 58.",
+      "sql": "WITH r AS (\n  SELECT player_id, runs,\n    DENSE_RANK() OVER (ORDER BY runs DESC) AS place\n  FROM scores\n)\nSELECT player_id, runs\nFROM r\nWHERE place = 2",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "WITH r AS (\n  SELECT player_id, runs,\n    DENSE_RANK() OVER (ORDER BY runs DESC) AS place\n  FROM scores\n)\nSELECT player_id, runs\nFROM r\nWHERE place = 2"
+        },
+        {
+          "type": "highlight",
+          "line": 7
+        },
+        {
+          "type": "mark",
+          "table": "scores",
+          "rows": [
+            3
+          ],
+          "as": "match"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "player_id",
+            "runs"
+          ],
+          "rows": [
+            [
+              7,
+              58
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "mistake",
+      "title": "ROW_NUMBER picks one at random",
+      "text": "With ties and no tie-breaker, ROW_NUMBER numbers the tied rows in any order, and the order can change between runs. Add a second column to ORDER BY inside OVER, or use RANK.",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "scores"
+        },
+        {
+          "type": "highlight",
+          "line": 1
+        }
+      ]
     }
   ],
   "recap": [
-    "ROW_NUMBER: 1, 2, 3 ... every row its own number.",
-    "RANK: ties share a number and leave a gap after (1, 1, 3).",
-    "DENSE_RANK: ties share a number, no gap (1, 1, 2)."
+    "ROW_NUMBER gives 1, 2, 3 with no repeats.",
+    "RANK shares a place on a tie and then skips; DENSE_RANK shares and never skips.",
+    "ORDER BY inside OVER sets the order of the numbering."
   ],
   "keyPoints": [
-    "ROW_NUMBER gives every row its own number: 1, 2, 3.",
-    "RANK lets ties share a number and leaves a gap after them: 1, 1, 3.",
-    "DENSE_RANK lets ties share a number with no gap: 1, 1, 2."
+    "ROW_NUMBER() numbers rows 1, 2, 3; add a tie-breaker so ties keep a fixed order.",
+    "RANK() shares a place on a tie and skips the next ones: 1, 1, 3.",
+    "DENSE_RANK() shares a place and never skips: 1, 1, 2."
   ],
   "tryIt": {
-    "task": "List the students with the second highest marks (columns name and marks). The query below uses RANK and finds nobody: run it, then fix it.",
-    "starter": "WITH r AS (\n  SELECT name, marks,\n    RANK() OVER (ORDER BY marks DESC) AS rnk\n  FROM scores\n)\nSELECT name, marks FROM r WHERE rnk = 2;",
-    "solution": "WITH r AS (\n  SELECT name, marks,\n    DENSE_RANK() OVER (ORDER BY marks DESC) AS rnk\n  FROM scores\n)\nSELECT name, marks FROM r WHERE rnk = 2;",
+    "task": "Give each player of this match a place by runs, most first, as place, so that the second best gets place 2 (columns player_id, runs, place). The query below numbers by sixes: run it, then fix it.",
+    "starter": "SELECT player_id, runs,\n  RANK() OVER (ORDER BY sixes DESC) AS place\nFROM scores\nORDER BY place;",
+    "solution": "SELECT player_id, runs,\n  RANK() OVER (ORDER BY runs DESC) AS place\nFROM scores\nORDER BY place;",
     "hints": [
       {
         "when": {
-          "sql": "\\brank\\s*\\("
+          "sql": "order\\s+by\\s+sixes"
         },
-        "text": "RANK skips 2 after a tie for first place (1, 1, 3), so rnk = 2 matches nobody. DENSE_RANK gives the second highest marks the number 2."
+        "text": "The place should follow the runs: ORDER BY runs DESC inside OVER."
       },
       {
         "when": {
-          "sql": "row_number"
+          "result": "rows"
         },
-        "text": "ROW_NUMBER gives one row each number, so a tie is split. Use DENSE_RANK."
+        "text": "Player 4 with 62 runs is place 1, player 7 with 58 is place 2."
       },
       {
         "when": {
-          "result": "empty"
+          "result": "columns"
         },
-        "text": "Nobody has rank 2 here. Use DENSE_RANK."
+        "text": "Return three columns: player_id, runs and place."
       }
     ],
-    "hint": "DENSE_RANK() OVER (ORDER BY marks DESC), then keep rank 2.",
+    "hint": "RANK() OVER (ORDER BY runs DESC) AS place.",
     "expect": {
       "columns": [
-        "name",
-        "marks"
+        "player_id",
+        "runs",
+        "place"
       ],
       "rows": [
         [
-          "Ravi",
-          85
+          4,
+          62,
+          1
         ],
         [
-          "Divya",
-          85
+          7,
+          58,
+          2
+        ],
+        [
+          5,
+          40,
+          3
+        ],
+        [
+          8,
+          35,
+          4
+        ],
+        [
+          9,
+          12,
+          5
+        ],
+        [
+          6,
+          6,
+          6
         ]
       ]
     }

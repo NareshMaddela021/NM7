@@ -1,6 +1,7 @@
 {
   "lesson": "sql-6-3",
   "db": "cricket",
+  "finished": true,
   "questions": [
     {
       "id": "sql-6-3-q1",
@@ -16,32 +17,67 @@
       "prompt": "For team 1, return each player name, their total runs for the season as runs and their place by runs (1 = most) using RANK() as place. Sort by place, then name.",
       "examples": [
         {
-          "input": "The sample rows of scores, players (open Show tables to see them).",
-          "output": "Aakash Reddy | 112 | 1",
-          "why": "This is row 1 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "scores": [
+              1,
+              2,
+              3
+            ],
+            "players": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "Aakash 64, Sai 35, Faiz 4: places 1, 2, 3.",
+          "input": "scores\nscore_id | player_id | runs\n1 | 1 | 64\n2 | 2 | 35\n3 | 3 | 4\n\nplayers\nplayer_id | name | team_id\n1 | Aakash Reddy | 1\n2 | Sai Kiran | 1\n3 | Mohammed Faiz | 1",
+          "output": "name | runs | place\nAakash Reddy | 64 | 1\nSai Kiran | 35 | 2\nMohammed Faiz | 4 | 3"
         },
         {
-          "input": "The sample rows of scores, players (open Show tables to see them).",
-          "output": "Sai Kiran | 65 | 2",
-          "why": "This is row 2 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "scores": [
+              1,
+              2,
+              22,
+              23
+            ],
+            "players": [
+              1,
+              2
+            ]
+          },
+          "why": "Aakash 112, Sai 65.",
+          "input": "scores\nscore_id | player_id | runs\n1 | 1 | 64\n2 | 2 | 35\n22 | 1 | 48\n23 | 2 | 30\n\nplayers\nplayer_id | name | team_id\n1 | Aakash Reddy | 1\n2 | Sai Kiran | 1",
+          "output": "name | runs | place\nAakash Reddy | 112 | 1\nSai Kiran | 65 | 2"
         },
         {
-          "input": "The sample rows of scores, players (open Show tables to see them).",
-          "output": "Mohammed Faiz | 15 | 3",
-          "why": "This is row 3 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "scores": [
+              3,
+              4,
+              24
+            ],
+            "players": [
+              3,
+              4
+            ]
+          },
+          "why": "Karthik is not a Hawk. Faiz 15 is place 1.",
+          "input": "scores\nscore_id | player_id | runs\n3 | 3 | 4\n4 | 4 | 48\n24 | 3 | 11\n\nplayers\nplayer_id | name | team_id\n3 | Mohammed Faiz | 1\n4 | Karthik Raja | 2",
+          "output": "name | runs | place\nMohammed Faiz | 15 | 1"
         }
       ],
       "hints": [
-        "GROUP BY player for the season total.",
+        "GROUP BY the player for season runs.",
         "RANK() OVER (ORDER BY SUM(s.runs) DESC)."
       ],
       "tutorial": {
         "steps": [
-          "Join and keep team 1.",
-          "GROUP BY p.player_id, p.name with SUM(s.runs).",
-          "RANK() OVER (ORDER BY SUM(s.runs) DESC) AS place; ORDER BY place, p.name."
+          "JOIN players p ... WHERE p.team_id = 1 GROUP BY p.player_id, p.name.",
+          "SUM(s.runs) AS runs, RANK() OVER (ORDER BY SUM(s.runs) DESC) AS place.",
+          "ORDER BY place, p.name."
         ],
-        "why": "RANK numbers rows in the order given; equal values would share a place.",
+        "why": "GROUP BY makes one row per player; RANK then orders those rows.",
         "answer": "SELECT p.name, SUM(s.runs) AS runs, RANK() OVER (ORDER BY SUM(s.runs) DESC) AS place\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nWHERE p.team_id = 1\nGROUP BY p.player_id, p.name\nORDER BY place, p.name;"
       },
       "solution": "SELECT p.name, SUM(s.runs) AS runs, RANK() OVER (ORDER BY SUM(s.runs) DESC) AS place\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nWHERE p.team_id = 1\nGROUP BY p.player_id, p.name\nORDER BY place, p.name;",
@@ -53,8 +89,262 @@
       }
     },
     {
-      "id": "sql-6-3-q2",
+      "id": "sql-6-3-q5",
       "display": "6.3.2",
+      "kind": "practice",
+      "title": "Number the scores of match 2",
+      "level": "Easy",
+      "db": "cricket",
+      "tables": [
+        "scores"
+      ],
+      "prompt": "For match 2, return each player_id, runs and a number from 1 (most runs) as pos, using ROW_NUMBER. Sort by pos.",
+      "examples": [
+        {
+          "rows": {
+            "scores": [
+              7,
+              8,
+              10
+            ]
+          },
+          "columns": {
+            "scores": [
+              "score_id",
+              "match_id",
+              "player_id",
+              "runs"
+            ]
+          },
+          "why": "72, 41, 30: positions 1, 2, 3.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n7 | 2 | 7 | 30\n8 | 2 | 8 | 41\n10 | 2 | 10 | 72",
+          "output": "player_id | runs | pos\n10 | 72 | 1\n8 | 41 | 2\n7 | 30 | 3"
+        },
+        {
+          "rows": {
+            "scores": [
+              9,
+              11,
+              12
+            ]
+          },
+          "columns": {
+            "scores": [
+              "score_id",
+              "match_id",
+              "player_id",
+              "runs"
+            ]
+          },
+          "why": "18, 2, 0.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n9 | 2 | 9 | 2\n11 | 2 | 11 | 18\n12 | 2 | 12 | 0",
+          "output": "player_id | runs | pos\n11 | 18 | 1\n9 | 2 | 2\n12 | 0 | 3"
+        },
+        {
+          "rows": {
+            "scores": [
+              10,
+              19
+            ]
+          },
+          "columns": {
+            "scores": [
+              "score_id",
+              "match_id",
+              "player_id",
+              "runs"
+            ]
+          },
+          "why": "Score 19 is from match 4: one row.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n10 | 2 | 10 | 72\n19 | 4 | 10 | 45",
+          "output": "player_id | runs | pos\n10 | 72 | 1"
+        }
+      ],
+      "hints": [
+        "ROW_NUMBER() OVER (ORDER BY runs DESC).",
+        "Keep only match 2."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT player_id, runs, ROW_NUMBER() OVER (ORDER BY runs DESC) AS pos.",
+          "FROM scores WHERE match_id = 2 ORDER BY pos."
+        ],
+        "why": "The runs in match 2 are all different, so ROW_NUMBER needs no tie-breaker here.",
+        "answer": "SELECT player_id, runs, ROW_NUMBER() OVER (ORDER BY runs DESC) AS pos\nFROM scores\nWHERE match_id = 2\nORDER BY pos;"
+      },
+      "solution": "SELECT player_id, runs, ROW_NUMBER() OVER (ORDER BY runs DESC) AS pos\nFROM scores\nWHERE match_id = 2\nORDER BY pos;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM scores;",
+      "mistake": {
+        "sql": "SELECT player_id, runs, ROW_NUMBER() OVER (ORDER BY runs) AS pos\nFROM scores\nWHERE match_id = 2\nORDER BY pos;",
+        "why": "Without DESC the lowest score is number 1."
+      }
+    },
+    {
+      "id": "sql-6-3-q6",
+      "display": "6.3.3",
+      "kind": "practice",
+      "title": "Wicket places in match 1",
+      "level": "Easy",
+      "db": "cricket",
+      "tables": [
+        "scores"
+      ],
+      "prompt": "For match 1, return each player_id, wickets and their place by wickets (1 = most) using RANK as place. Sort by place, then player_id.",
+      "examples": [
+        {
+          "rows": {
+            "scores": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ]
+          },
+          "columns": {
+            "scores": [
+              "score_id",
+              "match_id",
+              "player_id",
+              "wickets"
+            ]
+          },
+          "why": "3 wickets is place 1; two players with 2 share place 2; then 4; two with 0 share place 5.",
+          "input": "scores\nscore_id | match_id | player_id | wickets\n1 | 1 | 1 | 0\n2 | 1 | 2 | 2\n3 | 1 | 3 | 3\n4 | 1 | 4 | 0\n5 | 1 | 5 | 1\n6 | 1 | 6 | 2",
+          "output": "player_id | wickets | place\n3 | 3 | 1\n2 | 2 | 2\n6 | 2 | 2\n5 | 1 | 4\n1 | 0 | 5\n4 | 0 | 5"
+        },
+        {
+          "rows": {
+            "scores": [
+              2,
+              6
+            ]
+          },
+          "columns": {
+            "scores": [
+              "score_id",
+              "match_id",
+              "player_id",
+              "wickets"
+            ]
+          },
+          "why": "Both took 2: they share place 1.",
+          "input": "scores\nscore_id | match_id | player_id | wickets\n2 | 1 | 2 | 2\n6 | 1 | 6 | 2",
+          "output": "player_id | wickets | place\n2 | 2 | 1\n6 | 2 | 1"
+        },
+        {
+          "rows": {
+            "scores": [
+              3,
+              5
+            ]
+          },
+          "columns": {
+            "scores": [
+              "score_id",
+              "match_id",
+              "player_id",
+              "wickets"
+            ]
+          },
+          "why": "3 then 1: places 1 and 2.",
+          "input": "scores\nscore_id | match_id | player_id | wickets\n3 | 1 | 3 | 3\n5 | 1 | 5 | 1",
+          "output": "player_id | wickets | place\n3 | 3 | 1\n5 | 1 | 2"
+        }
+      ],
+      "hints": [
+        "RANK() OVER (ORDER BY wickets DESC).",
+        "Ties share a place."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT player_id, wickets, RANK() OVER (ORDER BY wickets DESC) AS place.",
+          "FROM scores WHERE match_id = 1 ORDER BY place, player_id."
+        ],
+        "why": "RANK shares a place on a tie, then skips the places the tie used.",
+        "answer": "SELECT player_id, wickets, RANK() OVER (ORDER BY wickets DESC) AS place\nFROM scores\nWHERE match_id = 1\nORDER BY place, player_id;"
+      },
+      "solution": "SELECT player_id, wickets, RANK() OVER (ORDER BY wickets DESC) AS place\nFROM scores\nWHERE match_id = 1\nORDER BY place, player_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM scores;",
+      "mistake": {
+        "sql": "SELECT player_id, wickets, ROW_NUMBER() OVER (ORDER BY wickets DESC, player_id) AS place\nFROM scores\nWHERE match_id = 1\nORDER BY place, player_id;",
+        "why": "ROW_NUMBER gives tied players different places."
+      }
+    },
+    {
+      "id": "sql-6-3-q7",
+      "display": "6.3.4",
+      "kind": "practice",
+      "title": "Teams by age",
+      "level": "Easy",
+      "db": "cricket",
+      "tables": [
+        "teams"
+      ],
+      "prompt": "Return each team name, founded and its DENSE_RANK by founded (oldest = 1) as era. Sort by era, then name.",
+      "examples": [
+        {
+          "rows": {
+            "teams": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          "why": "Two teams from 2018 share era 1; two from 2019 share era 2.",
+          "input": "teams\nteam_id | name | founded\n1 | Hyderabad Hawks | 2018\n2 | Chennai Chargers | 2018\n3 | Bengaluru Blasters | 2019\n4 | Mumbai Mariners | 2019",
+          "output": "name | founded | era\nChennai Chargers | 2018 | 1\nHyderabad Hawks | 2018 | 1\nBengaluru Blasters | 2019 | 2\nMumbai Mariners | 2019 | 2"
+        },
+        {
+          "rows": {
+            "teams": [
+              2,
+              3
+            ]
+          },
+          "why": "2018 then 2019: 1 and 2.",
+          "input": "teams\nteam_id | name | founded\n2 | Chennai Chargers | 2018\n3 | Bengaluru Blasters | 2019",
+          "output": "name | founded | era\nChennai Chargers | 2018 | 1\nBengaluru Blasters | 2019 | 2"
+        },
+        {
+          "rows": {
+            "teams": [
+              3,
+              4
+            ]
+          },
+          "why": "Both 2019: both era 1.",
+          "input": "teams\nteam_id | name | founded\n3 | Bengaluru Blasters | 2019\n4 | Mumbai Mariners | 2019",
+          "output": "name | founded | era\nBengaluru Blasters | 2019 | 1\nMumbai Mariners | 2019 | 1"
+        }
+      ],
+      "hints": [
+        "Oldest first: ORDER BY founded.",
+        "DENSE_RANK leaves no gaps."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT name, founded, DENSE_RANK() OVER (ORDER BY founded) AS era.",
+          "FROM teams ORDER BY era, name."
+        ],
+        "why": "DENSE_RANK gives the 2019 teams era 2, not 3.",
+        "answer": "SELECT name, founded, DENSE_RANK() OVER (ORDER BY founded) AS era\nFROM teams\nORDER BY era, name;"
+      },
+      "solution": "SELECT name, founded, DENSE_RANK() OVER (ORDER BY founded) AS era\nFROM teams\nORDER BY era, name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM teams;",
+      "mistake": {
+        "sql": "SELECT name, founded, RANK() OVER (ORDER BY founded) AS era\nFROM teams\nORDER BY era, name;",
+        "why": "RANK skips to 3 after two teams share era 1."
+      }
+    },
+    {
+      "id": "sql-6-3-q2",
+      "display": "6.3.5",
       "kind": "practice",
       "title": "Teams by wins",
       "level": "Medium",
@@ -66,45 +356,343 @@
       "prompt": "Return each team that won at least one match, its number of wins as wins and its DENSE_RANK by wins (1 = most) as place. Sort by place, then team name.",
       "examples": [
         {
-          "input": "The sample rows of matches, teams (open Show tables to see them).",
-          "output": "Chennai Chargers | 2 | 1",
-          "why": "This is row 1 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "matches": [
+              1,
+              3,
+              4,
+              6
+            ],
+            "teams": [
+              1,
+              2
+            ]
+          },
+          "why": "Hawks and Chargers both won 2: both place 1.",
+          "input": "matches\nmatch_id | winner_id\n1 | 1\n3 | 2\n4 | 1\n6 | 2\n\nteams\nteam_id | name\n1 | Hyderabad Hawks\n2 | Chennai Chargers",
+          "output": "name | wins | place\nChennai Chargers | 2 | 1\nHyderabad Hawks | 2 | 1"
         },
         {
-          "input": "The sample rows of matches, teams (open Show tables to see them).",
-          "output": "Hyderabad Hawks | 2 | 1",
-          "why": "This is row 2 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "matches": [
+              1,
+              2,
+              4
+            ],
+            "teams": [
+              1,
+              4
+            ]
+          },
+          "why": "Hawks 2, Mariners 1.",
+          "input": "matches\nmatch_id | winner_id\n1 | 1\n2 | 4\n4 | 1\n\nteams\nteam_id | name\n1 | Hyderabad Hawks\n4 | Mumbai Mariners",
+          "output": "name | wins | place\nHyderabad Hawks | 2 | 1\nMumbai Mariners | 1 | 2"
         },
         {
-          "input": "The sample rows of matches, teams (open Show tables to see them).",
-          "output": "Mumbai Mariners | 1 | 2",
-          "why": "This is row 3 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "matches": [
+              5
+            ],
+            "teams": [
+              1,
+              3
+            ]
+          },
+          "why": "Match 5 had no winner: no rows.",
+          "input": "matches\nmatch_id | winner_id\n5 | NULL\n\nteams\nteam_id | name\n1 | Hyderabad Hawks\n3 | Bengaluru Blasters",
+          "output": "name | wins | place\n(no rows)"
         }
       ],
       "hints": [
-        "Join on winner_id.",
-        "DENSE_RANK leaves no gaps after a tie."
+        "Join teams on winner_id.",
+        "GROUP BY team, then rank the counts."
       ],
       "tutorial": {
         "steps": [
-          "FROM matches m JOIN teams t ON t.team_id = m.winner_id.",
-          "GROUP BY team with COUNT(*) AS wins.",
-          "DENSE_RANK() OVER (ORDER BY COUNT(*) DESC) AS place; ORDER BY place, t.name."
+          "FROM matches m JOIN teams t ON t.team_id = m.winner_id GROUP BY t.team_id, t.name.",
+          "COUNT(*) AS wins, DENSE_RANK() OVER (ORDER BY COUNT(*) DESC) AS place.",
+          "ORDER BY place, t.name."
         ],
-        "why": "DENSE_RANK gives equal values the same place and the next value the next number.",
+        "why": "The join on winner_id drops matches with no winner. DENSE_RANK then ranks the win counts.",
         "answer": "SELECT t.name, COUNT(*) AS wins, DENSE_RANK() OVER (ORDER BY COUNT(*) DESC) AS place\nFROM matches m\nJOIN teams t ON t.team_id = m.winner_id\nGROUP BY t.team_id, t.name\nORDER BY place, t.name;"
       },
       "solution": "SELECT t.name, COUNT(*) AS wins, DENSE_RANK() OVER (ORDER BY COUNT(*) DESC) AS place\nFROM matches m\nJOIN teams t ON t.team_id = m.winner_id\nGROUP BY t.team_id, t.name\nORDER BY place, t.name;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM matches;",
       "mistake": {
-        "sql": "SELECT t.name, COUNT(*) AS wins, RANK() OVER (ORDER BY COUNT(*) DESC) AS place\nFROM matches m\nJOIN teams t ON t.team_id = m.winner_id\nGROUP BY t.team_id, t.name\nORDER BY place, t.name;",
-        "why": "RANK skips a place after the tie, so Mumbai Mariners gets 3."
+        "sql": "SELECT t.name, COUNT(*) AS wins, ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC) AS place\nFROM matches m\nJOIN teams t ON t.team_id = m.winner_id\nGROUP BY t.team_id, t.name\nORDER BY place, t.name;",
+        "why": "ROW_NUMBER splits the tied teams."
+      }
+    },
+    {
+      "id": "sql-6-3-q8",
+      "display": "6.3.6",
+      "kind": "practice",
+      "title": "The second best innings",
+      "level": "Medium",
+      "db": "cricket",
+      "tables": [
+        "scores"
+      ],
+      "prompt": "Return the player_id and runs of the innings with the second highest runs of the season (ties all count). Use DENSE_RANK.",
+      "examples": [
+        {
+          "rows": {
+            "scores": [
+              1,
+              10,
+              13
+            ]
+          },
+          "columns": {
+            "scores": [
+              "score_id",
+              "match_id",
+              "player_id",
+              "runs"
+            ]
+          },
+          "why": "72, 64, 62: the second highest is 64.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n1 | 1 | 1 | 64\n10 | 2 | 10 | 72\n13 | 3 | 4 | 62",
+          "output": "player_id | runs\n1 | 64"
+        },
+        {
+          "rows": {
+            "scores": [
+              4,
+              22,
+              25
+            ]
+          },
+          "columns": {
+            "scores": [
+              "score_id",
+              "match_id",
+              "player_id",
+              "runs"
+            ]
+          },
+          "why": "52, 48, 48: the two 48s share place 2.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n4 | 1 | 4 | 48\n22 | 4 | 1 | 48\n25 | 6 | 4 | 52",
+          "output": "player_id | runs\n4 | 48\n1 | 48"
+        },
+        {
+          "rows": {
+            "scores": [
+              12
+            ]
+          },
+          "columns": {
+            "scores": [
+              "score_id",
+              "match_id",
+              "player_id",
+              "runs"
+            ]
+          },
+          "why": "One innings has no second: no rows.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n12 | 2 | 12 | 0",
+          "output": "player_id | runs\n(no rows)"
+        }
+      ],
+      "hints": [
+        "Rank in a WITH step.",
+        "Keep place 2."
+      ],
+      "tutorial": {
+        "steps": [
+          "WITH r AS (SELECT player_id, runs, DENSE_RANK() OVER (ORDER BY runs DESC) AS place FROM scores).",
+          "SELECT player_id, runs FROM r WHERE place = 2."
+        ],
+        "why": "DENSE_RANK gives the second highest value place 2, even when the top is shared.",
+        "answer": "WITH r AS (\n  SELECT player_id, runs, DENSE_RANK() OVER (ORDER BY runs DESC) AS place\n  FROM scores\n)\nSELECT player_id, runs\nFROM r\nWHERE place = 2;"
+      },
+      "solution": "WITH r AS (\n  SELECT player_id, runs, DENSE_RANK() OVER (ORDER BY runs DESC) AS place\n  FROM scores\n)\nSELECT player_id, runs\nFROM r\nWHERE place = 2;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM scores;",
+      "mistake": {
+        "sql": "WITH r AS (\n  SELECT player_id, runs, DENSE_RANK() OVER (ORDER BY runs) AS place\n  FROM scores\n)\nSELECT player_id, runs\nFROM r\nWHERE place = 2;",
+        "why": "Without DESC this finds the second lowest."
+      }
+    },
+    {
+      "id": "sql-6-3-q9",
+      "display": "6.3.7",
+      "kind": "practice",
+      "title": "The sixes leaderboard",
+      "level": "Medium",
+      "db": "cricket",
+      "tables": [
+        "scores",
+        "players"
+      ],
+      "prompt": "Return each player name with at least one six in the season, their season sixes as sixes and their RANK by sixes (1 = most) as place. Sort by place, then name.",
+      "examples": [
+        {
+          "rows": {
+            "scores": [
+              10,
+              19,
+              28
+            ],
+            "players": [
+              10
+            ]
+          },
+          "why": "Siddharth: 3 + 1 + 1 = 5.",
+          "input": "scores\nscore_id | player_id | sixes\n10 | 10 | 3\n19 | 10 | 1\n28 | 10 | 1\n\nplayers\nplayer_id | name\n10 | Siddharth Patil",
+          "output": "name | sixes | place\nSiddharth Patil | 5 | 1"
+        },
+        {
+          "rows": {
+            "scores": [
+              1,
+              4,
+              6
+            ],
+            "players": [
+              1,
+              4,
+              6
+            ]
+          },
+          "why": "Aakash 3, Karthik 1. Vignesh hit none, so he is left out.",
+          "input": "scores\nscore_id | player_id | sixes\n1 | 1 | 3\n4 | 4 | 1\n6 | 6 | 0\n\nplayers\nplayer_id | name\n1 | Aakash Reddy\n4 | Karthik Raja\n6 | Vignesh Babu",
+          "output": "name | sixes | place\nAakash Reddy | 3 | 1\nKarthik Raja | 1 | 2"
+        },
+        {
+          "rows": {
+            "scores": [
+              2,
+              7
+            ],
+            "players": [
+              2,
+              7
+            ]
+          },
+          "why": "Sai 1, Rahul 0: only Sai.",
+          "input": "scores\nscore_id | player_id | sixes\n2 | 2 | 1\n7 | 7 | 0\n\nplayers\nplayer_id | name\n2 | Sai Kiran\n7 | Rahul Hegde",
+          "output": "name | sixes | place\nSai Kiran | 1 | 1"
+        }
+      ],
+      "hints": [
+        "GROUP BY the player; HAVING keeps players with a six.",
+        "RANK over the season sixes."
+      ],
+      "tutorial": {
+        "steps": [
+          "GROUP BY p.player_id, p.name HAVING SUM(s.sixes) > 0.",
+          "SUM(s.sixes) AS sixes, RANK() OVER (ORDER BY SUM(s.sixes) DESC) AS place.",
+          "ORDER BY place, p.name."
+        ],
+        "why": "HAVING drops the players with no sixes before the ranking.",
+        "answer": "SELECT p.name, SUM(s.sixes) AS sixes, RANK() OVER (ORDER BY SUM(s.sixes) DESC) AS place\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nGROUP BY p.player_id, p.name\nHAVING SUM(s.sixes) > 0\nORDER BY place, p.name;"
+      },
+      "solution": "SELECT p.name, SUM(s.sixes) AS sixes, RANK() OVER (ORDER BY SUM(s.sixes) DESC) AS place\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nGROUP BY p.player_id, p.name\nHAVING SUM(s.sixes) > 0\nORDER BY place, p.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM scores;",
+      "mistake": {
+        "sql": "SELECT p.name, SUM(s.sixes) AS sixes, RANK() OVER (ORDER BY SUM(s.sixes) DESC) AS place\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nGROUP BY p.player_id, p.name\nORDER BY place, p.name;",
+        "why": "This keeps the players with no sixes."
+      }
+    },
+    {
+      "id": "sql-6-3-q10",
+      "display": "6.3.8",
+      "kind": "practice",
+      "title": "Highest-scoring matches",
+      "level": "Medium",
+      "db": "cricket",
+      "tables": [
+        "scores"
+      ],
+      "prompt": "Return each match_id, its total runs as runs and its RANK by runs (1 = most) as place. Sort by place.",
+      "examples": [
+        {
+          "rows": {
+            "scores": [
+              1,
+              2,
+              7,
+              8
+            ]
+          },
+          "columns": {
+            "scores": [
+              "score_id",
+              "match_id",
+              "player_id",
+              "runs"
+            ]
+          },
+          "why": "Match 1: 99; match 2: 71.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n1 | 1 | 1 | 64\n2 | 1 | 2 | 35\n7 | 2 | 7 | 30\n8 | 2 | 8 | 41",
+          "output": "match_id | runs | place\n1 | 99 | 1\n2 | 71 | 2"
+        },
+        {
+          "rows": {
+            "scores": [
+              13,
+              16,
+              25
+            ]
+          },
+          "columns": {
+            "scores": [
+              "score_id",
+              "match_id",
+              "player_id",
+              "runs"
+            ]
+          },
+          "why": "Match 3: 120; match 6: 52.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n13 | 3 | 4 | 62\n16 | 3 | 7 | 58\n25 | 6 | 4 | 52",
+          "output": "match_id | runs | place\n3 | 120 | 1\n6 | 52 | 2"
+        },
+        {
+          "rows": {
+            "scores": [
+              19,
+              20
+            ]
+          },
+          "columns": {
+            "scores": [
+              "score_id",
+              "match_id",
+              "player_id",
+              "runs"
+            ]
+          },
+          "why": "One match: place 1.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n19 | 4 | 10 | 45\n20 | 4 | 11 | 27",
+          "output": "match_id | runs | place\n4 | 72 | 1"
+        }
+      ],
+      "hints": [
+        "GROUP BY match_id with SUM(runs).",
+        "RANK over SUM(runs)."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT match_id, SUM(runs) AS runs, RANK() OVER (ORDER BY SUM(runs) DESC) AS place.",
+          "FROM scores GROUP BY match_id ORDER BY place."
+        ],
+        "why": "Each match becomes one row, and RANK orders those rows.",
+        "answer": "SELECT match_id, SUM(runs) AS runs, RANK() OVER (ORDER BY SUM(runs) DESC) AS place\nFROM scores\nGROUP BY match_id\nORDER BY place;"
+      },
+      "solution": "SELECT match_id, SUM(runs) AS runs, RANK() OVER (ORDER BY SUM(runs) DESC) AS place\nFROM scores\nGROUP BY match_id\nORDER BY place;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM scores;",
+      "mistake": {
+        "sql": "SELECT match_id, SUM(runs) AS runs, RANK() OVER (ORDER BY match_id) AS place\nFROM scores\nGROUP BY match_id\nORDER BY place;",
+        "why": "This numbers the matches in date order, not by runs."
       }
     },
     {
       "id": "sql-6-3-q3",
-      "display": "6.3.3",
+      "display": "6.3.9",
       "kind": "practice",
       "title": "Three ways to number ties",
       "level": "Hard",
@@ -113,48 +701,164 @@
         "scores",
         "players"
       ],
-      "prompt": "For team 2, return each player name, their total sixes as sixes, and three numbers by sixes (most first): row_num (ROW_NUMBER, ties broken by name), rnk (RANK) and dense (DENSE_RANK). Sort by row_num.",
+      "prompt": "For team 2, return each player name, their total sixes as sixes, and three numbers by sixes (most first): pos (ROW_NUMBER, ties broken by name), rnk (RANK) and dense (DENSE_RANK). Sort by pos.",
       "examples": [
         {
-          "input": "The sample rows of scores, players (open Show tables to see them).",
-          "output": "Dinesh Kumar | 4 | 1 | 1 | 1",
-          "why": "This is row 1 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "scores": [
+              4,
+              5,
+              6
+            ],
+            "players": [
+              4,
+              5,
+              6
+            ]
+          },
+          "why": "Karthik 1, Dinesh 0, Vignesh 0: the tie shares rank 2.",
+          "input": "scores\nscore_id | player_id | sixes\n4 | 4 | 1\n5 | 5 | 0\n6 | 6 | 0\n\nplayers\nplayer_id | name | team_id\n4 | Karthik Raja | 2\n5 | Dinesh Kumar | 2\n6 | Vignesh Babu | 2",
+          "output": "name | sixes | pos | rnk | dense\nKarthik Raja | 1 | 1 | 1 | 1\nDinesh Kumar | 0 | 2 | 2 | 2\nVignesh Babu | 0 | 3 | 2 | 2"
         },
         {
-          "input": "The sample rows of scores, players (open Show tables to see them).",
-          "output": "Karthik Raja | 4 | 2 | 1 | 1",
-          "why": "This is row 2 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "scores": [
+              13,
+              14,
+              25,
+              26
+            ],
+            "players": [
+              4,
+              5
+            ]
+          },
+          "why": "Dinesh 4 comes first, Karthik 3 second: no ties, so all three numbers match.",
+          "input": "scores\nscore_id | player_id | sixes\n13 | 4 | 2\n14 | 5 | 2\n25 | 4 | 1\n26 | 5 | 2\n\nplayers\nplayer_id | name | team_id\n4 | Karthik Raja | 2\n5 | Dinesh Kumar | 2",
+          "output": "name | sixes | pos | rnk | dense\nDinesh Kumar | 4 | 1 | 1 | 1\nKarthik Raja | 3 | 2 | 2 | 2"
         },
         {
-          "input": "The sample rows of scores, players (open Show tables to see them).",
-          "output": "Vignesh Babu | 0 | 3 | 3 | 2",
-          "why": "This is row 3 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "scores": [
+              4,
+              14,
+              15
+            ],
+            "players": [
+              4,
+              5,
+              6
+            ]
+          },
+          "why": "Dinesh 2, Karthik 1, Vignesh 0: no ties.",
+          "input": "scores\nscore_id | player_id | sixes\n4 | 4 | 1\n14 | 5 | 2\n15 | 6 | 0\n\nplayers\nplayer_id | name | team_id\n4 | Karthik Raja | 2\n5 | Dinesh Kumar | 2\n6 | Vignesh Babu | 2",
+          "output": "name | sixes | pos | rnk | dense\nDinesh Kumar | 2 | 1 | 1 | 1\nKarthik Raja | 1 | 2 | 2 | 2\nVignesh Babu | 0 | 3 | 3 | 3"
         }
       ],
       "hints": [
-        "Three window functions with the same ORDER BY.",
-        "ROW_NUMBER needs a tie-breaker so its numbers are always the same."
+        "GROUP BY the player for season sixes.",
+        "Three window functions, each with ORDER BY SUM(s.sixes) DESC."
       ],
       "tutorial": {
         "steps": [
-          "Group team 2 players and SUM(s.sixes).",
-          "ROW_NUMBER() OVER (ORDER BY SUM(s.sixes) DESC, p.name).",
-          "RANK() and DENSE_RANK() OVER (ORDER BY SUM(s.sixes) DESC); ORDER BY row_num."
+          "ROW_NUMBER() OVER (ORDER BY SUM(s.sixes) DESC, p.name) AS pos.",
+          "RANK() ... AS rnk, DENSE_RANK() ... AS dense.",
+          "WHERE p.team_id = 2, GROUP BY p.player_id, p.name, ORDER BY pos."
         ],
-        "why": "ROW_NUMBER never repeats, RANK repeats and then skips, DENSE_RANK repeats and does not skip.",
-        "answer": "SELECT p.name, SUM(s.sixes) AS sixes,\n  ROW_NUMBER() OVER (ORDER BY SUM(s.sixes) DESC, p.name) AS row_num,\n  RANK() OVER (ORDER BY SUM(s.sixes) DESC) AS rnk,\n  DENSE_RANK() OVER (ORDER BY SUM(s.sixes) DESC) AS dense\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nWHERE p.team_id = 2\nGROUP BY p.player_id, p.name\nORDER BY row_num;"
+        "why": "All three use the same order. Only the tie rules differ, and the name breaks ties for ROW_NUMBER.",
+        "answer": "SELECT p.name, SUM(s.sixes) AS sixes,\n  ROW_NUMBER() OVER (ORDER BY SUM(s.sixes) DESC, p.name) AS pos,\n  RANK() OVER (ORDER BY SUM(s.sixes) DESC) AS rnk,\n  DENSE_RANK() OVER (ORDER BY SUM(s.sixes) DESC) AS dense\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nWHERE p.team_id = 2\nGROUP BY p.player_id, p.name\nORDER BY pos;"
       },
-      "solution": "SELECT p.name, SUM(s.sixes) AS sixes,\n  ROW_NUMBER() OVER (ORDER BY SUM(s.sixes) DESC, p.name) AS row_num,\n  RANK() OVER (ORDER BY SUM(s.sixes) DESC) AS rnk,\n  DENSE_RANK() OVER (ORDER BY SUM(s.sixes) DESC) AS dense\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nWHERE p.team_id = 2\nGROUP BY p.player_id, p.name\nORDER BY row_num;",
+      "solution": "SELECT p.name, SUM(s.sixes) AS sixes,\n  ROW_NUMBER() OVER (ORDER BY SUM(s.sixes) DESC, p.name) AS pos,\n  RANK() OVER (ORDER BY SUM(s.sixes) DESC) AS rnk,\n  DENSE_RANK() OVER (ORDER BY SUM(s.sixes) DESC) AS dense\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nWHERE p.team_id = 2\nGROUP BY p.player_id, p.name\nORDER BY pos;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM scores;",
       "mistake": {
-        "sql": "SELECT p.name, SUM(s.sixes) AS sixes,\n  ROW_NUMBER() OVER (ORDER BY SUM(s.sixes) DESC, p.name) AS row_num,\n  DENSE_RANK() OVER (ORDER BY SUM(s.sixes) DESC) AS rnk,\n  RANK() OVER (ORDER BY SUM(s.sixes) DESC) AS dense\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nWHERE p.team_id = 2\nGROUP BY p.player_id, p.name\nORDER BY row_num;",
-        "why": "RANK and DENSE_RANK are swapped."
+        "sql": "SELECT p.name, SUM(s.sixes) AS sixes,\n  ROW_NUMBER() OVER (ORDER BY SUM(s.sixes) DESC, p.name) AS pos,\n  RANK() OVER (ORDER BY SUM(s.sixes) DESC) AS rnk,\n  RANK() OVER (ORDER BY SUM(s.sixes) DESC) AS dense\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nWHERE p.team_id = 2\nGROUP BY p.player_id, p.name\nORDER BY pos;",
+        "why": "The last column uses RANK, so it skips after a tie."
+      }
+    },
+    {
+      "id": "sql-6-3-q11",
+      "display": "6.3.10",
+      "kind": "practice",
+      "title": "Strike rate leaderboard",
+      "level": "Hard",
+      "db": "cricket",
+      "tables": [
+        "scores",
+        "players"
+      ],
+      "prompt": "For players who faced at least 50 balls in the season, return name, strike rate (100.0 * runs / balls, rounded to 1 decimal place) as rate and their DENSE_RANK by rate (1 = fastest) as place. Sort by place, then name.",
+      "examples": [
+        {
+          "rows": {
+            "scores": [
+              1,
+              22
+            ],
+            "players": [
+              1
+            ]
+          },
+          "why": "Aakash: 112 runs from 78 balls, rate 143.6.",
+          "input": "scores\nscore_id | player_id | runs | balls\n1 | 1 | 64 | 42\n22 | 1 | 48 | 36\n\nplayers\nplayer_id | name\n1 | Aakash Reddy",
+          "output": "name | rate | place\nAakash Reddy | 143.6 | 1"
+        },
+        {
+          "rows": {
+            "scores": [
+              7,
+              8,
+              16,
+              17
+            ],
+            "players": [
+              7,
+              8
+            ]
+          },
+          "why": "Naveen 76 from 55 (138.2), Rahul 88 from 67 (131.3).",
+          "input": "scores\nscore_id | player_id | runs | balls\n7 | 7 | 30 | 27\n8 | 8 | 41 | 30\n16 | 7 | 58 | 40\n17 | 8 | 35 | 25\n\nplayers\nplayer_id | name\n7 | Rahul Hegde\n8 | Naveen Shetty",
+          "output": "name | rate | place\nNaveen Shetty | 138.2 | 1\nRahul Hegde | 131.3 | 2"
+        },
+        {
+          "rows": {
+            "scores": [
+              2,
+              23
+            ],
+            "players": [
+              2
+            ]
+          },
+          "why": "Sai faced only 45 balls: no rows.",
+          "input": "scores\nscore_id | player_id | runs | balls\n2 | 2 | 35 | 24\n23 | 2 | 30 | 21\n\nplayers\nplayer_id | name\n2 | Sai Kiran",
+          "output": "name | rate | place\n(no rows)"
+        }
+      ],
+      "hints": [
+        "GROUP BY the player; HAVING SUM(s.balls) >= 50.",
+        "Rank on the same rate you show."
+      ],
+      "tutorial": {
+        "steps": [
+          "ROUND(100.0 * SUM(s.runs) / SUM(s.balls), 1) AS rate.",
+          "DENSE_RANK() OVER (ORDER BY ROUND(100.0 * SUM(s.runs) / SUM(s.balls), 1) DESC) AS place.",
+          "HAVING SUM(s.balls) >= 50 ORDER BY place, p.name."
+        ],
+        "why": "HAVING keeps players with enough balls. The window then ranks the rates of the rows that are left.",
+        "answer": "SELECT p.name, ROUND(100.0 * SUM(s.runs) / SUM(s.balls), 1) AS rate,\n  DENSE_RANK() OVER (ORDER BY ROUND(100.0 * SUM(s.runs) / SUM(s.balls), 1) DESC) AS place\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nGROUP BY p.player_id, p.name\nHAVING SUM(s.balls) >= 50\nORDER BY place, p.name;"
+      },
+      "solution": "SELECT p.name, ROUND(100.0 * SUM(s.runs) / SUM(s.balls), 1) AS rate,\n  DENSE_RANK() OVER (ORDER BY ROUND(100.0 * SUM(s.runs) / SUM(s.balls), 1) DESC) AS place\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nGROUP BY p.player_id, p.name\nHAVING SUM(s.balls) >= 50\nORDER BY place, p.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM scores;",
+      "mistake": {
+        "sql": "SELECT p.name, ROUND(100.0 * SUM(s.runs) / SUM(s.balls), 1) AS rate,\n  DENSE_RANK() OVER (ORDER BY ROUND(100.0 * SUM(s.runs) / SUM(s.balls), 1) DESC) AS place\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nGROUP BY p.player_id, p.name\nORDER BY place, p.name;",
+        "why": "This keeps players who faced only a few balls."
       }
     },
     {
       "id": "sql-6-3-q4",
-      "display": "6.3.4",
+      "display": "Assignment 6.3",
       "kind": "assignment",
       "title": "Busiest grounds",
       "level": "Medium",
@@ -162,35 +866,54 @@
       "tables": [
         "matches"
       ],
-      "prompt": "Assignment: return each venue, how many matches it hosted as matches, and its DENSE_RANK by matches (1 = most) as place. Sort by place, then venue.",
+      "prompt": "Return each venue, how many matches it hosted as matches, and its DENSE_RANK by matches (1 = most) as place. Sort by place, then venue.",
       "examples": [
         {
-          "input": "The sample rows of matches (open Show tables to see them).",
-          "output": "Chennai City Ground | 2 | 1",
-          "why": "This is row 1 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "matches": [
+              1,
+              2,
+              5
+            ]
+          },
+          "why": "Hyderabad 2 (place 1), Bengaluru 1 (place 2).",
+          "input": "matches\nmatch_id | venue\n1 | Hyderabad City Ground\n2 | Bengaluru City Ground\n5 | Hyderabad City Ground",
+          "output": "venue | matches | place\nHyderabad City Ground | 2 | 1\nBengaluru City Ground | 1 | 2"
         },
         {
-          "input": "The sample rows of matches (open Show tables to see them).",
-          "output": "Bengaluru City Ground | 1 | 2",
-          "why": "This is row 3 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "matches": [
+              3,
+              4,
+              6
+            ]
+          },
+          "why": "Chennai 2, Mumbai 1.",
+          "input": "matches\nmatch_id | venue\n3 | Chennai City Ground\n4 | Mumbai City Ground\n6 | Chennai City Ground",
+          "output": "venue | matches | place\nChennai City Ground | 2 | 1\nMumbai City Ground | 1 | 2"
         },
         {
-          "input": "The sample rows of matches (open Show tables to see them).",
-          "output": "Mumbai City Ground | 1 | 2",
-          "why": "This is row 4 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "matches": [
+              1,
+              2
+            ]
+          },
+          "why": "One match each: both place 1.",
+          "input": "matches\nmatch_id | venue\n1 | Hyderabad City Ground\n2 | Bengaluru City Ground",
+          "output": "venue | matches | place\nBengaluru City Ground | 1 | 1\nHyderabad City Ground | 1 | 1"
         }
       ],
       "hints": [
         "GROUP BY venue with COUNT(*).",
-        "DENSE_RANK() OVER (ORDER BY COUNT(*) DESC)."
+        "DENSE_RANK over COUNT(*)."
       ],
       "tutorial": {
         "steps": [
-          "GROUP BY venue with COUNT(*) AS matches.",
-          "DENSE_RANK() OVER (ORDER BY COUNT(*) DESC) AS place.",
-          "ORDER BY place, venue."
+          "SELECT venue, COUNT(*) AS matches, DENSE_RANK() OVER (ORDER BY COUNT(*) DESC) AS place.",
+          "FROM matches GROUP BY venue ORDER BY place, venue."
         ],
-        "why": "A rank over an aggregate runs after GROUP BY, one number per venue.",
+        "why": "Each venue is one row; DENSE_RANK orders them by how many matches they hosted.",
         "answer": "SELECT venue, COUNT(*) AS matches, DENSE_RANK() OVER (ORDER BY COUNT(*) DESC) AS place\nFROM matches\nGROUP BY venue\nORDER BY place, venue;"
       },
       "solution": "SELECT venue, COUNT(*) AS matches, DENSE_RANK() OVER (ORDER BY COUNT(*) DESC) AS place\nFROM matches\nGROUP BY venue\nORDER BY place, venue;",
@@ -198,7 +921,7 @@
       "starter": "SELECT *\nFROM matches;",
       "mistake": {
         "sql": "SELECT venue, COUNT(*) AS matches, DENSE_RANK() OVER (ORDER BY COUNT(*)) AS place\nFROM matches\nGROUP BY venue\nORDER BY place, venue;",
-        "why": "Without DESC the quietest ground is place 1."
+        "why": "Without DESC the quietest ground gets place 1."
       }
     }
   ]

@@ -2,86 +2,92 @@
   "lesson": "sql-6-1",
   "cheatSheet": {
     "keyPoints": [
-      "GROUP BY and plain aggregates squash rows into one per group.",
-      "An aggregate with OVER () works over a window of rows and keeps every row.",
-      "OVER () with empty brackets means the whole result is the window.",
-      "Window values are worked out after WHERE, so filter on them in a later step (WITH)."
+      "OVER () turns an aggregate into a window function.",
+      "It keeps every row and writes the answer beside each one.",
+      "SUM, AVG, MIN, MAX and COUNT all work with OVER ().",
+      "A window value can be used in a calculation on the same row.",
+      "Window functions cannot go in WHERE: put them in a WITH step first."
     ],
     "syntax": [
       {
-        "code": "SELECT name, salary,\n  AVG(salary) OVER () AS avg_salary\nFROM staff;",
-        "note": "The average next to every row."
+        "code": "SELECT player_id, runs, SUM(runs) OVER () AS total\nFROM scores;",
+        "note": "The total beside every row."
       },
       {
-        "code": "salary - AVG(salary) OVER ()",
-        "note": "How far each person is from the average."
+        "code": "SELECT player_id, runs,\n  ROUND(100.0 * runs / SUM(runs) OVER (), 1) AS share\nFROM scores;",
+        "note": "Each row's share of the total."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Using GROUP BY to put a total next to each row.",
-        "fix": "GROUP BY squashes rows. Use an aggregate with OVER ()."
+        "mistake": "Using GROUP BY when you need every row.",
+        "fix": "Use OVER () to keep the rows."
       },
       {
-        "mistake": "Putting a window function in WHERE.",
-        "fix": "Work it out in a WITH step, then filter in the main query."
+        "mistake": "Writing a window function in WHERE.",
+        "fix": "Work it out in a WITH step, then filter the step."
+      },
+      {
+        "mistake": "Dividing whole numbers for a share.",
+        "fix": "Multiply by 100.0 first so the answer keeps its decimals."
       }
     ]
   },
   "quiz": [
     {
-      "q": "How is AVG(salary) OVER () different from AVG(salary)?",
+      "q": "What is the main difference between SUM(runs) and SUM(runs) OVER ()?",
       "options": [
-        "It squashes the rows into one, like GROUP BY does",
-        "It keeps every row and writes the average on each",
-        "It averages only the first row",
-        "It sorts the rows by salary"
+        "OVER () is faster",
+        "OVER () keeps every row",
+        "OVER () sorts the rows",
+        "There is none"
       ],
       "answer": 1,
-      "explain": "OVER turns the aggregate into a window function: it reads many rows but removes none."
+      "explain": "A plain SUM squashes the rows into one. With OVER () every row stays."
     },
     {
-      "q": "What do the empty brackets in OVER () mean?",
+      "q": "Scores are 10, 20 and 30. What does SUM(runs) OVER () show on the row with 20?",
       "options": [
-        "The window is all the rows of the result",
-        "No rows",
-        "Only the current row, so each row averages itself",
-        "Only the row before"
-      ],
-      "answer": 0,
-      "explain": "With nothing inside, every row sees the whole result as its window."
-    },
-    {
-      "q": "5 rows go in. How many rows does SELECT name, AVG(salary) OVER () FROM staff give?",
-      "options": [
-        "1",
-        "5",
+        "20",
+        "30",
+        "60",
         "10"
       ],
-      "answer": 1,
-      "explain": "A window function keeps every row: 5 in, 5 out."
-    },
-    {
-      "q": "Why can you write salary - AVG(salary) OVER ()?",
-      "options": [
-        "OVER () turns salary into a list of every salary",
-        "Window functions only work with minus",
-        "The row's value and the window value sit on the same row",
-        "You cannot: it is not allowed"
-      ],
       "answer": 2,
-      "explain": "Each row has its own salary and the average next to it, so you can do maths with both."
+      "explain": "The window is all three rows: 60, on every row."
     },
     {
-      "q": "Can you write WHERE AVG(salary) OVER () > 40000?",
+      "q": "Scores are 10, 20 and 30. How many rows does SELECT runs, AVG(runs) OVER () FROM scores give?",
       "options": [
-        "Yes: any window value can be tested in WHERE like a column",
-        "No: window values are worked out after WHERE, so filter in a later step",
-        "Only in SQLite",
-        "Only with GROUP BY"
+        "1",
+        "3",
+        "2",
+        "6"
       ],
       "answer": 1,
-      "explain": "Put the window in a WITH step and filter its result in the main query."
+      "explain": "A window function keeps every row: 3."
+    },
+    {
+      "q": "Which query is an error?",
+      "options": [
+        "SELECT runs, MAX(runs) OVER () FROM scores;",
+        "SELECT runs, MAX(runs) OVER () - runs FROM scores;",
+        "SELECT MAX(runs) FROM scores;",
+        "SELECT runs FROM scores WHERE runs = MAX(runs) OVER ();"
+      ],
+      "answer": 3,
+      "explain": "Window functions cannot go in WHERE."
+    },
+    {
+      "q": "How do you keep only the rows above the window average?",
+      "options": [
+        "WHERE runs > AVG(runs) OVER ()",
+        "Work out the average in a WITH step, then use WHERE on it",
+        "Use HAVING",
+        "You cannot"
+      ],
+      "answer": 1,
+      "explain": "The WITH step gives the average a name, and the next query can test it."
     }
   ]
 }
