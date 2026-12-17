@@ -23,8 +23,15 @@
             ]
           },
           "why": "Both are in Finance, and both get the DEFAULT status 'Pending'.",
-          "input": "employees\nemployee_id | name | email | job_title | dept_id | manager_id | joined_on | city\n4 | Meera Pillai | meera.pillai@company.example | Finance Manager | 4 | 1 | 2016-11-21 | Mumbai\n10 | Neha Joshi | neha.joshi@company.example | Accountant | 4 | 4 | 2021-09-27 | Mumbai",
-          "output": "employee_id | status\n4 | Pending\n10 | Pending"
+          "input": "employees\nemployee_id | name | dept_id\n4 | Meera Pillai | 4\n10 | Neha Joshi | 4",
+          "output": "employee_id | status\n4 | Pending\n10 | Pending",
+          "columns": {
+            "employees": [
+              "employee_id",
+              "dept_id",
+              "name"
+            ]
+          }
         },
         {
           "rows": {
@@ -34,8 +41,15 @@
             ]
           },
           "why": "Vikram Rao is in Sales and is not added.",
-          "input": "employees\nemployee_id | name | email | job_title | dept_id | manager_id | joined_on | city\n3 | Vikram Rao | vikram.rao@company.example | Head of Sales | 3 | 1 | 2017-01-09 | Bengaluru\n4 | Meera Pillai | meera.pillai@company.example | Finance Manager | 4 | 1 | 2016-11-21 | Mumbai",
-          "output": "employee_id | status\n4 | Pending"
+          "input": "employees\nemployee_id | name | dept_id\n3 | Vikram Rao | 3\n4 | Meera Pillai | 4",
+          "output": "employee_id | status\n4 | Pending",
+          "columns": {
+            "employees": [
+              "employee_id",
+              "dept_id",
+              "name"
+            ]
+          }
         },
         {
           "rows": {
@@ -45,8 +59,15 @@
             ]
           },
           "why": "Only Neha Joshi is in department 4.",
-          "input": "employees\nemployee_id | name | email | job_title | dept_id | manager_id | joined_on | city\n1 | Rajesh Iyer | rajesh.iyer@company.example | Chief Executive Officer | 1 | NULL | 2015-04-01 | Hyderabad\n10 | Neha Joshi | neha.joshi@company.example | Accountant | 4 | 4 | 2021-09-27 | Mumbai",
-          "output": "employee_id | status\n10 | Pending"
+          "input": "employees\nemployee_id | name | dept_id\n1 | Rajesh Iyer | 1\n10 | Neha Joshi | 4",
+          "output": "employee_id | status\n10 | Pending",
+          "columns": {
+            "employees": [
+              "employee_id",
+              "dept_id",
+              "name"
+            ]
+          }
         }
       ],
       "hints": [
@@ -90,7 +111,7 @@
             ]
           },
           "why": "Rs 300000 gives 24000 and Rs 250000 gives 19000: both pass.",
-          "input": "salaries\nsalary_id | employee_id | amount | starts_on | ends_on\n3 | 2 | 300000 | 2016-06-15 | NULL\n4 | 3 | 250000 | 2017-01-09 | NULL",
+          "input": "salaries\nsalary_id | employee_id | amount | ends_on\n3 | 2 | 300000 | NULL\n4 | 3 | 250000 | NULL",
           "output": "employee_id | amount\n2 | 24000\n3 | 19000"
         },
         {
@@ -101,7 +122,7 @@
             ]
           },
           "why": "Rs 60000 gives 0, which is not more than 0: skipped. Rs 70000 gives 1000.",
-          "input": "salaries\nsalary_id | employee_id | amount | starts_on | ends_on\n12 | 9 | 60000 | 2021-05-10 | NULL\n13 | 10 | 70000 | 2021-09-27 | NULL",
+          "input": "salaries\nsalary_id | employee_id | amount | ends_on\n12 | 9 | 60000 | NULL\n13 | 10 | 70000 | NULL",
           "output": "employee_id | amount\n10 | 1000"
         },
         {
@@ -113,7 +134,7 @@
             ]
           },
           "why": "All three earn less than Rs 60000, so every bonus is below 0 and skipped.",
-          "input": "salaries\nsalary_id | employee_id | amount | starts_on | ends_on\n17 | 13 | 55000 | 2023-02-13 | NULL\n18 | 14 | 45000 | 2023-06-19 | NULL\n19 | 15 | 40000 | 2024-07-15 | NULL",
+          "input": "salaries\nsalary_id | employee_id | amount | ends_on\n17 | 13 | 55000 | NULL\n18 | 14 | 45000 | NULL\n19 | 15 | 40000 | NULL",
           "output": "employee_id | amount\n(no rows)"
         }
       ],
@@ -158,8 +179,15 @@
             ]
           },
           "why": "Payroll App ended on 2024-09-30. Customer Portal has no end date and is skipped.",
-          "input": "projects\nproject_id | name | dept_id | lead_id | starts_on | ends_on | budget\n1 | Payroll App | 2 | 5 | 2024-01-15 | 2024-09-30 | 2500000\n2 | Customer Portal | 2 | 7 | 2024-06-01 | NULL | 4000000",
-          "output": "project_id | ends_on\n1 | 2024-09-30"
+          "input": "projects\nproject_id | name | ends_on\n1 | Payroll App | 2024-09-30\n2 | Customer Portal | NULL",
+          "output": "project_id | ends_on\n1 | 2024-09-30",
+          "columns": {
+            "projects": [
+              "project_id",
+              "ends_on",
+              "name"
+            ]
+          }
         },
         {
           "rows": {
@@ -169,8 +197,15 @@
             ]
           },
           "why": "Both are still running: no rows.",
-          "input": "projects\nproject_id | name | dept_id | lead_id | starts_on | ends_on | budget\n3 | Sales Dashboard | 3 | 3 | 2025-02-01 | NULL | 1500000\n5 | Hiring Tracker | 5 | 6 | 2025-10-01 | NULL | 600000",
-          "output": "project_id | ends_on\n(no rows)"
+          "input": "projects\nproject_id | name | ends_on\n3 | Sales Dashboard | NULL\n5 | Hiring Tracker | NULL",
+          "output": "project_id | ends_on\n(no rows)",
+          "columns": {
+            "projects": [
+              "project_id",
+              "ends_on",
+              "name"
+            ]
+          }
         },
         {
           "rows": {
@@ -180,8 +215,15 @@
             ]
           },
           "why": "Both have ended, so both go in.",
-          "input": "projects\nproject_id | name | dept_id | lead_id | starts_on | ends_on | budget\n1 | Payroll App | 2 | 5 | 2024-01-15 | 2024-09-30 | 2500000\n4 | Tax Filing Tool | 4 | 4 | 2025-04-01 | 2025-08-31 | 800000",
-          "output": "project_id | ends_on\n1 | 2024-09-30\n4 | 2025-08-31"
+          "input": "projects\nproject_id | name | ends_on\n1 | Payroll App | 2024-09-30\n4 | Tax Filing Tool | 2025-08-31",
+          "output": "project_id | ends_on\n1 | 2024-09-30\n4 | 2025-08-31",
+          "columns": {
+            "projects": [
+              "project_id",
+              "ends_on",
+              "name"
+            ]
+          }
         }
       ],
       "hints": [
@@ -293,8 +335,16 @@
             ]
           },
           "why": "Payroll App ends after it starts. Project 6 ends before it starts and is skipped; project 7 has no end yet.",
-          "input": "projects\nproject_id | name | dept_id | lead_id | starts_on | ends_on | budget\n1 | Payroll App | 2 | 5 | 2024-01-15 | 2024-09-30 | 2500000",
-          "output": "project_id | starts_on | ends_on\n1 | 2024-01-15 | 2024-09-30\n7 | 2025-12-01 | NULL"
+          "input": "projects\nproject_id | name | starts_on | ends_on\n1 | Payroll App | 2024-01-15 | 2024-09-30",
+          "output": "project_id | starts_on | ends_on\n1 | 2024-01-15 | 2024-09-30\n7 | 2025-12-01 | NULL",
+          "columns": {
+            "projects": [
+              "project_id",
+              "starts_on",
+              "ends_on",
+              "name"
+            ]
+          }
         },
         {
           "rows": {
@@ -304,8 +354,16 @@
             ]
           },
           "why": "Both have no end date, which the CHECK allows. Project 6 is skipped and 7 goes in.",
-          "input": "projects\nproject_id | name | dept_id | lead_id | starts_on | ends_on | budget\n2 | Customer Portal | 2 | 7 | 2024-06-01 | NULL | 4000000\n3 | Sales Dashboard | 3 | 3 | 2025-02-01 | NULL | 1500000",
-          "output": "project_id | starts_on | ends_on\n2 | 2024-06-01 | NULL\n3 | 2025-02-01 | NULL\n7 | 2025-12-01 | NULL"
+          "input": "projects\nproject_id | name | starts_on | ends_on\n2 | Customer Portal | 2024-06-01 | NULL\n3 | Sales Dashboard | 2025-02-01 | NULL",
+          "output": "project_id | starts_on | ends_on\n2 | 2024-06-01 | NULL\n3 | 2025-02-01 | NULL\n7 | 2025-12-01 | NULL",
+          "columns": {
+            "projects": [
+              "project_id",
+              "starts_on",
+              "ends_on",
+              "name"
+            ]
+          }
         },
         {
           "rows": {
@@ -314,8 +372,16 @@
             ]
           },
           "why": "Tax Filing Tool passes; 6 is skipped and 7 goes in.",
-          "input": "projects\nproject_id | name | dept_id | lead_id | starts_on | ends_on | budget\n4 | Tax Filing Tool | 4 | 4 | 2025-04-01 | 2025-08-31 | 800000",
-          "output": "project_id | starts_on | ends_on\n4 | 2025-04-01 | 2025-08-31\n7 | 2025-12-01 | NULL"
+          "input": "projects\nproject_id | name | starts_on | ends_on\n4 | Tax Filing Tool | 2025-04-01 | 2025-08-31",
+          "output": "project_id | starts_on | ends_on\n4 | 2025-04-01 | 2025-08-31\n7 | 2025-12-01 | NULL",
+          "columns": {
+            "projects": [
+              "project_id",
+              "starts_on",
+              "ends_on",
+              "name"
+            ]
+          }
         }
       ],
       "hints": [
@@ -427,7 +493,7 @@
             ]
           },
           "why": "Both joined in 2024 or later and keep their own city; dept_id takes the DEFAULT 2. Asha Rao gets Hyderabad and 2.",
-          "input": "employees\nemployee_id | name | email | job_title | dept_id | manager_id | joined_on | city\n15 | Tarun Bose | tarun.bose@company.example | Junior Developer | 2 | 11 | 2024-07-15 | Hyderabad\n16 | Ishita Malhotra | ishita.malhotra@company.example | Junior Developer | 2 | 8 | 2025-01-06 | Bengaluru",
+          "input": "employees\nemployee_id | name | dept_id | joined_on | city\n15 | Tarun Bose | 2 | 2024-07-15 | Hyderabad\n16 | Ishita Malhotra | 2 | 2025-01-06 | Bengaluru",
           "output": "name | city | dept_id\nAsha Rao | Hyderabad | 2\nIshita Malhotra | Bengaluru | 2\nTarun Bose | Hyderabad | 2"
         },
         {
@@ -438,7 +504,7 @@
             ]
           },
           "why": "Manish Agarwal joined in 2023 and is not added.",
-          "input": "employees\nemployee_id | name | email | job_title | dept_id | manager_id | joined_on | city\n13 | Manish Agarwal | manish.agarwal@company.example | Sales Executive | 3 | 3 | 2023-02-13 | Pune\n15 | Tarun Bose | tarun.bose@company.example | Junior Developer | 2 | 11 | 2024-07-15 | Hyderabad",
+          "input": "employees\nemployee_id | name | dept_id | joined_on | city\n13 | Manish Agarwal | 3 | 2023-02-13 | Pune\n15 | Tarun Bose | 2 | 2024-07-15 | Hyderabad",
           "output": "name | city | dept_id\nAsha Rao | Hyderabad | 2\nTarun Bose | Hyderabad | 2"
         },
         {
@@ -448,7 +514,7 @@
             ]
           },
           "why": "Rajesh Iyer joined long ago, so only Asha Rao is in the table.",
-          "input": "employees\nemployee_id | name | email | job_title | dept_id | manager_id | joined_on | city\n1 | Rajesh Iyer | rajesh.iyer@company.example | Chief Executive Officer | 1 | NULL | 2015-04-01 | Hyderabad",
+          "input": "employees\nemployee_id | name | dept_id | joined_on | city\n1 | Rajesh Iyer | 1 | 2015-04-01 | Hyderabad",
           "output": "name | city | dept_id\nAsha Rao | Hyderabad | 2"
         }
       ],
