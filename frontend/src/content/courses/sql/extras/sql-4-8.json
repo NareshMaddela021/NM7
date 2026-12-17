@@ -2,82 +2,96 @@
   "lesson": "sql-4-8",
   "cheatSheet": {
     "keyPoints": [
-      "Grouping by the full date gives one group for every day.",
-      "Cut the date to the part you want first, then group on it.",
-      "In SQLite, strftime('%Y-%m', d) or substr(d, 1, 7) gives the month as 2026-02.",
-      "A month with no rows does not appear at all."
+      "GROUP BY placed_at makes one group for every different time.",
+      "Cut the date first, then group on the part: date(placed_at) for the day.",
+      "strftime('%w', d) groups by weekday and strftime('%H', d) by hour.",
+      "strftime('%W', d) is the week of the year, starting on Monday.",
+      "A day with no rows is not in the result at all."
     ],
     "syntax": [
       {
-        "code": "SELECT strftime('%Y-%m', joined) AS month,\n  COUNT(*) AS signups\nFROM signups\nGROUP BY month;",
-        "note": "Sign-ups per month."
+        "code": "SELECT date(placed_at) AS day, COUNT(*) AS orders\nFROM deliveries\nGROUP BY day;",
+        "note": "Orders per day."
       },
       {
-        "code": "strftime('%Y-%m', joined)",
-        "note": "The month of a date: 2026-02."
+        "code": "SELECT strftime('%H', placed_at) AS hour, COUNT(*) AS orders\nFROM deliveries\nGROUP BY hour;",
+        "note": "Orders per hour."
+      },
+      {
+        "code": "SELECT strftime('%W', placed_at) AS week, SUM(amount) AS sales\nFROM deliveries\nGROUP BY week;",
+        "note": "Sales per week."
       }
     ],
     "mistakes": [
       {
-        "mistake": "GROUP BY the full date when you want months.",
-        "fix": "Cut the date to its month first."
+        "mistake": "Grouping by the full date and time.",
+        "fix": "Cut it to the day with date() first."
       },
       {
-        "mistake": "Expecting a row for an empty month.",
-        "fix": "Grouping shows only months that have rows. A calendar table can fill the gaps."
+        "mistake": "Expecting a row for a day with no orders.",
+        "fix": "Groups come only from rows that exist."
+      },
+      {
+        "mistake": "Comparing a strftime part with a number.",
+        "fix": "Parts are text: compare with '20', not 20."
       }
     ]
   },
   "quiz": [
     {
-      "q": "Why does GROUP BY joined give one group per sign-up here?",
+      "q": "Why does GROUP BY placed_at give one group per order?",
       "options": [
-        "Every date is different, so every day is its own group",
-        "GROUP BY cannot read dates",
-        "joined is stored as text, and text cannot be grouped",
-        "Each name is different"
-      ],
-      "answer": 0,
-      "explain": "Six different dates make six groups of 1."
-    },
-    {
-      "q": "What does strftime('%Y-%m', '2026-02-14') give?",
-      "options": ["'2026'", "'02-14'", "'14'", "'2026-02'"],
-      "answer": 3,
-      "explain": "%Y is the year and %m the month, joined by the dash you wrote."
-    },
-    {
-      "q": "Which also gives '2026-02' from '2026-02-14'?",
-      "options": [
-        "substr('2026-02-14', 1, 4)",
-        "substr('2026-02-14', 6, 5)",
-        "substr('2026-02-14', 1, 7)",
-        "substr('2026-02-14', 7, 1)"
-      ],
-      "answer": 2,
-      "explain": "The first 7 characters are the year, the dash and the month."
-    },
-    {
-      "q": "No one signed up in April. What does the per-month query show for April?",
-      "options": [
-        "A row for April with 0 sign-ups",
-        "Nothing: a month with no rows does not appear",
-        "A row with NULL",
-        "An error"
+        "GROUP BY does not work on text",
+        "Every order has a different time, so every value is different",
+        "COUNT(*) is wrong here",
+        "The table has no key"
       ],
       "answer": 1,
-      "explain": "Groups come from rows. With no April rows there is no April group."
+      "explain": "A group is made for each different value, and two orders rarely share the exact same second."
     },
     {
-      "q": "Why can a date stored as text be cut to its month with substr?",
+      "q": "Which query counts the orders per day?",
       "options": [
-        "The text starts with the year, then the month: 2026-02-14",
-        "SQLite stores dates as numbers",
-        "substr knows where the month is in any date format",
-        "Every month has 30 days"
+        "SELECT date(placed_at) AS day, COUNT(*) FROM deliveries GROUP BY day;",
+        "SELECT placed_at, COUNT(*) FROM deliveries GROUP BY placed_at;",
+        "SELECT COUNT(*) FROM deliveries;",
+        "SELECT day, COUNT(*) FROM deliveries;"
       ],
       "answer": 0,
-      "explain": "The biggest part comes first, so the first 7 characters are always the month."
+      "explain": "date() cuts the time off, so the orders of one day share one value."
+    },
+    {
+      "q": "What does GROUP BY strftime('%H', placed_at) give you?",
+      "options": [
+        "One row per day",
+        "One row per order",
+        "One row per hour of the day",
+        "One row per week"
+      ],
+      "answer": 2,
+      "explain": "'%H' is the hour, so the rows fall into one group per hour."
+    },
+    {
+      "q": "Saturday 1 November and Monday 3 November 2025: what does strftime('%W', ...) show?",
+      "options": [
+        "The same week",
+        "Two different weeks",
+        "An error",
+        "The same weekday"
+      ],
+      "answer": 1,
+      "explain": "A week in '%W' starts on Monday, so Monday 3 November starts a new week."
+    },
+    {
+      "q": "No one ordered on 4 November. What does a GROUP BY day query show for that day?",
+      "options": [
+        "A row with 0 orders",
+        "A row with NULL",
+        "No row at all",
+        "An error"
+      ],
+      "answer": 2,
+      "explain": "Groups are made only from rows that exist, so the day is simply missing."
     }
   ]
 }

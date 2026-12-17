@@ -2,86 +2,100 @@
   "lesson": "sql-7-2",
   "cheatSheet": {
     "keyPoints": [
-      "LAG(day) OVER (ORDER BY day) puts the previous date on each row.",
-      "julianday(a) - julianday(b) gives the number of days between two dates in SQLite.",
-      "A difference of 1 is the next day; above 1 is a break.",
-      "Filter the gaps in a later step (WITH), because a window cannot go in WHERE."
+      "LAG(day) OVER (ORDER BY day) puts the day before on each row.",
+      "julianday(d) turns a date into a day number.",
+      "julianday(a) - julianday(b) is the days from b to a; 1 means the next day.",
+      "Text minus text is not a date sum: it gives 0 here.",
+      "A recursive calendar CTE lists the days that are missing."
     ],
     "syntax": [
       {
-        "code": "julianday(day) - julianday(LAG(day) OVER (ORDER BY day)) AS gap",
-        "note": "Days since the last study day."
+        "code": "SELECT julianday('2025-11-06') - julianday('2025-11-03') AS days;",
+        "note": "Days between two dates: 3."
       },
       {
-        "code": "WITH g AS ( ... )\nSELECT day, gap FROM g WHERE gap > 1;",
-        "note": "Only the breaks."
+        "code": "LAG(day) OVER (ORDER BY day) AS prev_day",
+        "note": "The day before, on each row."
+      },
+      {
+        "code": "julianday(day)\n  - julianday(LAG(day) OVER (ORDER BY day)) AS gap",
+        "note": "Days since the day before."
+      },
+      {
+        "code": "WITH RECURSIVE cal(day) AS (\n  SELECT '2025-11-03'\n  UNION ALL\n  SELECT date(day, '+1 day') FROM cal\n  WHERE day < '2025-11-07'\n)\nSELECT day FROM cal;",
+        "note": "A calendar: one row per day."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Subtracting dates stored as text.",
-        "fix": "Turn them into day numbers first with julianday."
+        "mistake": "Subtracting two dates as text.",
+        "fix": "Use julianday(a) - julianday(b)."
       },
       {
         "mistake": "Forgetting that the first row has no day before it.",
-        "fix": "Its gap is NULL. Use COALESCE if you need a number."
+        "fix": "Its gap is NULL; a WHERE gap > 1 drops it."
+      },
+      {
+        "mistake": "Looking for missing days in the table itself.",
+        "fix": "A missing day has no row: make a calendar and compare."
       }
     ]
   },
   "quiz": [
     {
-      "q": "What does LAG(day) OVER (ORDER BY day) put on each row?",
+      "q": "What does LAG(day) OVER (ORDER BY day) give on the first row?",
       "options": [
-        "The next study day",
-        "The study day before it",
-        "The first study day",
-        "The number of days studied"
+        "The same day",
+        "NULL",
+        "The last day",
+        "0"
       ],
       "answer": 1,
-      "explain": "LAG reads the previous row in day order."
+      "explain": "There is no row before the first one, so LAG gives NULL."
     },
     {
-      "q": "What is julianday('2026-03-06') - julianday('2026-03-03')?",
+      "q": "What is julianday('2025-11-06') - julianday('2025-11-03')?",
       "options": [
-        "1",
         "3",
-        "6"
+        "6",
+        "2",
+        "0"
       ],
-      "answer": 1,
-      "explain": "julianday turns each date into a day number; the difference is 3 days."
+      "answer": 0,
+      "explain": "julianday turns each date into a day number, so the difference is 3 days."
     },
     {
-      "q": "A gap of 1 between two study days means...",
+      "q": "What does '2025-11-06' - '2025-11-03' give in SQLite?",
       "options": [
-        "one day was missed between the two",
-        "the same day twice",
-        "a break of a week",
-        "they are back to back: no break"
-      ],
-      "answer": 3,
-      "explain": "The next day is 1 day later. Only a gap above 1 is a break."
-    },
-    {
-      "q": "Why is day - LAG(day) wrong in SQLite?",
-      "options": [
-        "Minus cannot be used next to a window function",
-        "LAG gives a number",
-        "Dates are text, and text minus text uses only the leading number, the year",
-        "It is right"
+        "3",
+        "An error",
+        "0",
+        "NULL"
       ],
       "answer": 2,
-      "explain": "2026 minus 2026 is 0 for every row. julianday gives real day numbers."
+      "explain": "Each text is read as the number at its start, 2025, and 2025 minus 2025 is 0."
     },
     {
-      "q": "How can you list the missing days themselves?",
+      "q": "Which rows show a break between days with orders?",
       "options": [
-        "Use LEAD instead of LAG, which shows the missing days",
-        "Build a calendar of every day with a recursive CTE and keep the days not in study",
-        "GROUP BY day",
-        "Use DISTINCT day"
+        "gap = 1",
+        "gap IS NULL",
+        "gap = 0",
+        "gap > 1"
+      ],
+      "answer": 3,
+      "explain": "A gap of 1 is the next day. More than 1 means at least one day had no orders."
+    },
+    {
+      "q": "How do you list the days that had no orders at all?",
+      "options": [
+        "GROUP BY day with COUNT(*) = 0",
+        "Make a calendar CTE and keep its days that are not in the table",
+        "ORDER BY day DESC",
+        "Use LAG twice"
       ],
       "answer": 1,
-      "explain": "A missing day has no row, so you need a list of all days to compare with."
+      "explain": "A day with no orders has no row anywhere, so it must come from a calendar you build."
     }
   ]
 }

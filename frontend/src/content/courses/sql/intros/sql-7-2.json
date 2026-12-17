@@ -1,58 +1,69 @@
 {
   "lesson": "sql-7-2",
   "name": "finding gaps",
-  "definition": "Put each date next to the one before with LAG, measure the days between, and the big ones are gaps.",
-  "when": "When you look for breaks: missed days, a streak that ended.",
+  "definition": "Put each date next to the one before it with LAG, and count the days between them with julianday.",
+  "when": "When you look for breaks: days with no orders, a customer who stopped coming, a rider who took leave.",
   "picture": {
     "tables": [
       {
-        "name": "study",
+        "name": "deliveries",
         "columns": [
           [
-            "day",
+            "delivery_id",
+            "INTEGER"
+          ],
+          [
+            "placed_at",
             "TEXT"
           ]
         ],
         "rows": [
           [
-            "2026-03-01"
+            6,
+            "2025-11-03 13:20:00"
           ],
           [
-            "2026-03-02"
+            7,
+            "2025-11-06 13:30:00"
           ],
           [
-            "2026-03-05"
+            9,
+            "2025-11-07 14:00:00"
           ]
         ]
       }
     ],
-    "sql": "SELECT day, julianday(day)\n  - julianday(LAG(day) OVER (ORDER BY day)) AS gap\nFROM study",
+    "sql": "SELECT delivery_id, date(placed_at) AS day,\n  julianday(date(placed_at))\n    - julianday(LAG(date(placed_at)) OVER (ORDER BY placed_at)) AS gap\nFROM deliveries",
     "result": {
       "columns": [
+        "delivery_id",
         "day",
         "gap"
       ],
       "rows": [
         [
-          "2026-03-01",
+          6,
+          "2025-11-03",
           null
         ],
         [
-          "2026-03-02",
-          1.0
+          7,
+          "2025-11-06",
+          3.0
         ],
         [
-          "2026-03-05",
-          3.0
+          9,
+          "2025-11-07",
+          1.0
         ]
       ]
     },
-    "caption": "A gap of 3 days before 5 March."
+    "caption": "A gap of 3 after 3 November: 4 and 5 November had no orders."
   },
-  "example": "A study app shows the student where their daily streak broke.",
+  "example": "The food app finds the days with no orders and checks whether the app was down.",
   "needs": [
     "sql-6-6",
     "sql-7-1"
   ],
-  "usedIn": "Streaks, missing invoice numbers, idle days of a machine."
+  "usedIn": "Days with no sales, streaks of activity, time between visits."
 }

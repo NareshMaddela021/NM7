@@ -1,10 +1,77 @@
 {
   "lesson": "sql-7-2",
   "db": "food",
+  "finished": true,
   "questions": [
     {
-      "id": "sql-7-2-q1",
+      "id": "sql-7-2-q13",
       "display": "7.3.1",
+      "kind": "practice",
+      "title": "Days on the app",
+      "level": "Easy",
+      "db": "food",
+      "tables": [
+        "restaurants"
+      ],
+      "prompt": "Return each restaurant name and the number of days from its opened_on to 2025-11-30 as days_open. Sort by restaurant_id.",
+      "examples": [
+        {
+          "rows": {
+            "restaurants": [
+              8
+            ]
+          },
+          "why": "Irani Chai Cafe opened on 2025-11-15, which is 15 days before 30 November.",
+          "input": "restaurants\nrestaurant_id | name | opened_on\n8 | Irani Chai Cafe | 2025-11-15",
+          "output": "name | days_open\nIrani Chai Cafe | 15"
+        },
+        {
+          "rows": {
+            "restaurants": [
+              6,
+              7
+            ]
+          },
+          "why": "Pizza Corner opened in 2019 and Green Bowl in 2022, so Pizza Corner has many more days.",
+          "input": "restaurants\nrestaurant_id | name | opened_on\n6 | Pizza Corner | 2019-06-18\n7 | Green Bowl | 2022-01-10",
+          "output": "name | days_open\nPizza Corner | 2357\nGreen Bowl | 1420"
+        },
+        {
+          "rows": {
+            "restaurants": [
+              1,
+              2
+            ]
+          },
+          "why": "Udupi Tiffins opened in 2012, so it has the most days of these two.",
+          "input": "restaurants\nrestaurant_id | name | opened_on\n1 | Nawab Biryani House | 2015-03-10\n2 | Udupi Tiffins | 2012-07-01",
+          "output": "name | days_open\nNawab Biryani House | 3918\nUdupi Tiffins | 4900"
+        }
+      ],
+      "hints": [
+        "julianday(d) turns a date into a day number.",
+        "Take julianday(opened_on) from julianday('2025-11-30')."
+      ],
+      "tutorial": {
+        "steps": [
+          "Work out julianday('2025-11-30') - julianday(opened_on).",
+          "Name it days_open.",
+          "Sort by restaurant_id."
+        ],
+        "why": "Day numbers can be subtracted, so the difference is the number of days between the two dates.",
+        "answer": "SELECT name, julianday('2025-11-30') - julianday(opened_on) AS days_open\nFROM restaurants\nORDER BY restaurant_id;"
+      },
+      "solution": "SELECT name, julianday('2025-11-30') - julianday(opened_on) AS days_open\nFROM restaurants\nORDER BY restaurant_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM restaurants;",
+      "mistake": {
+        "sql": "SELECT name, '2025-11-30' - opened_on AS days_open\nFROM restaurants\nORDER BY restaurant_id",
+        "why": "Text minus text uses only the year at the start, so this is a number of years, not days."
+      }
+    },
+    {
+      "id": "sql-7-2-q1",
+      "display": "7.3.2",
       "kind": "practice",
       "title": "A rider's previous day",
       "level": "Easy",
@@ -12,147 +79,354 @@
       "tables": [
         "deliveries"
       ],
-      "prompt": "For rider 4, return each delivery_id, the day it was placed as day, and the day of their previous delivery as prev_day, in time order.",
+      "prompt": "For rider 4 (Venkat Rao), return each delivery_id, the day it was placed as day, and the day of the rider's previous delivery as prev_day, in time order.",
       "examples": [
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "15 | 2025-11-12 | 2025-11-08",
-          "why": "This is row 2 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              11,
+              15
+            ]
+          },
+          "why": "Delivery 15 on 12 November comes after delivery 11 on 8 November.",
+          "input": "deliveries\ndelivery_id | rider_id | placed_at\n11 | 4 | 2025-11-08 20:40:00\n15 | 4 | 2025-11-12 19:15:00",
+          "output": "delivery_id | day | prev_day\n11 | 2025-11-08 | NULL\n15 | 2025-11-12 | 2025-11-08"
         },
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "19 | 2025-11-17 | 2025-11-12",
-          "why": "This is row 3 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              11,
+              12
+            ]
+          },
+          "why": "Delivery 12 was made by rider 2, so it drops out. Delivery 11 has no day before it: NULL.",
+          "input": "deliveries\ndelivery_id | rider_id | placed_at\n11 | 4 | 2025-11-08 20:40:00\n12 | 2 | 2025-11-09 12:50:00",
+          "output": "delivery_id | day | prev_day\n11 | 2025-11-08 | NULL"
         },
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "23 | 2025-11-19 | 2025-11-17",
-          "why": "This is row 4 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              15,
+              19,
+              23
+            ]
+          },
+          "why": "Delivery 15 is the first one here, so its prev_day is NULL. The others show the day before them.",
+          "input": "deliveries\ndelivery_id | rider_id | placed_at\n15 | 4 | 2025-11-12 19:15:00\n19 | 4 | 2025-11-17 13:40:00\n23 | 4 | 2025-11-19 19:50:00",
+          "output": "delivery_id | day | prev_day\n15 | 2025-11-12 | NULL\n19 | 2025-11-17 | 2025-11-12\n23 | 2025-11-19 | 2025-11-17"
         }
       ],
       "hints": [
-        "LAG(x) gives x from the row before.",
-        "LAG(date(placed_at)) OVER (ORDER BY placed_at)."
+        "LAG(x) OVER (ORDER BY placed_at) gives the value of the row before.",
+        "Filter rider 4 first."
       ],
       "tutorial": {
         "steps": [
-          "WHERE rider_id = 4.",
-          "date(placed_at) AS day and LAG(...) AS prev_day.",
-          "ORDER BY placed_at."
+          "Keep rider 4.",
+          "Select date(placed_at) AS day.",
+          "Add LAG(date(placed_at)) OVER (ORDER BY placed_at) AS prev_day.",
+          "Sort by placed_at."
         ],
-        "why": "Putting each date next to the one before is the first step to finding gaps.",
+        "why": "The window runs after WHERE, so LAG only sees rider 4's rows, in time order.",
         "answer": "SELECT delivery_id, date(placed_at) AS day,\n  LAG(date(placed_at)) OVER (ORDER BY placed_at) AS prev_day\nFROM deliveries\nWHERE rider_id = 4\nORDER BY placed_at;"
       },
       "solution": "SELECT delivery_id, date(placed_at) AS day,\n  LAG(date(placed_at)) OVER (ORDER BY placed_at) AS prev_day\nFROM deliveries\nWHERE rider_id = 4\nORDER BY placed_at;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM deliveries;",
       "mistake": {
-        "sql": "SELECT delivery_id, date(placed_at) AS day,\n  LEAD(date(placed_at)) OVER (ORDER BY placed_at) AS prev_day\nFROM deliveries\nWHERE rider_id = 4\nORDER BY placed_at;",
-        "why": "LEAD gives the next day."
+        "sql": "SELECT delivery_id, date(placed_at) AS day,\n  LEAD(date(placed_at)) OVER (ORDER BY placed_at) AS prev_day\nFROM deliveries\nWHERE rider_id = 4\nORDER BY placed_at",
+        "why": "LEAD looks at the next row. The previous row needs LAG."
       }
     },
     {
       "id": "sql-7-2-q2",
-      "display": "7.3.2",
+      "display": "7.3.3",
       "kind": "practice",
-      "title": "Days between cake orders",
-      "level": "Medium",
+      "title": "Days between orders at Green Bowl",
+      "level": "Easy",
       "db": "food",
       "tables": [
         "deliveries"
       ],
-      "prompt": "For restaurant 7, return each delivery_id, its day and the number of days since the previous order as gap_days, in time order.",
+      "prompt": "For restaurant 7 (Green Bowl), return each delivery_id, its day and the number of days since its previous order as gap_days, in time order.",
       "examples": [
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "16 | 2025-11-13 | 7.0",
-          "why": "This is row 2 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              7,
+              16
+            ]
+          },
+          "why": "6 November to 13 November is 7 days.",
+          "input": "deliveries\ndelivery_id | restaurant_id | placed_at\n7 | 7 | 2025-11-06 13:30:00\n16 | 7 | 2025-11-13 16:20:00",
+          "output": "delivery_id | day | gap_days\n7 | 2025-11-06 | NULL\n16 | 2025-11-13 | 7"
         },
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "24 | 2025-11-20 | 7.0",
-          "why": "This is row 3 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              7,
+              8
+            ]
+          },
+          "why": "Delivery 8 is from Pizza Corner and drops out. Delivery 7 is first, so its gap is NULL.",
+          "input": "deliveries\ndelivery_id | restaurant_id | placed_at\n7 | 7 | 2025-11-06 13:30:00\n8 | 6 | 2025-11-06 21:00:00",
+          "output": "delivery_id | day | gap_days\n7 | 2025-11-06 | NULL"
         },
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "24 | 2025-11-20 | 7.0",
-          "why": "This is row 3 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              16,
+              24
+            ]
+          },
+          "why": "13 November to 20 November is also 7 days.",
+          "input": "deliveries\ndelivery_id | restaurant_id | placed_at\n16 | 7 | 2025-11-13 16:20:00\n24 | 7 | 2025-11-20 13:00:00",
+          "output": "delivery_id | day | gap_days\n16 | 2025-11-13 | NULL\n24 | 2025-11-20 | 7"
         }
       ],
       "hints": [
-        "julianday turns a date into a day number.",
-        "Subtract the previous day number."
+        "Put LAG(...) inside julianday() to get the day number of the order before.",
+        "The first row has no order before it."
       ],
       "tutorial": {
         "steps": [
-          "LAG(date(placed_at)) for the previous day.",
-          "julianday(day) - julianday(previous day) AS gap_days.",
-          "ORDER BY placed_at."
+          "Keep restaurant 7.",
+          "Find the day before with LAG.",
+          "Subtract the two julianday values as gap_days.",
+          "Sort by placed_at."
         ],
-        "why": "Day numbers make subtraction give days, even across months.",
+        "why": "julianday turns both days into day numbers, so their difference is the number of days between the two orders.",
         "answer": "SELECT delivery_id, date(placed_at) AS day,\n  julianday(date(placed_at)) - julianday(LAG(date(placed_at)) OVER (ORDER BY placed_at)) AS gap_days\nFROM deliveries\nWHERE restaurant_id = 7\nORDER BY placed_at;"
       },
       "solution": "SELECT delivery_id, date(placed_at) AS day,\n  julianday(date(placed_at)) - julianday(LAG(date(placed_at)) OVER (ORDER BY placed_at)) AS gap_days\nFROM deliveries\nWHERE restaurant_id = 7\nORDER BY placed_at;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM deliveries;",
       "mistake": {
-        "sql": "SELECT delivery_id, date(placed_at) AS day,\n  julianday(placed_at) - julianday(LAG(placed_at) OVER (ORDER BY placed_at)) AS gap_days\nFROM deliveries\nWHERE restaurant_id = 7\nORDER BY placed_at;",
-        "why": "Using the full times gives fractions of days."
+        "sql": "SELECT delivery_id, date(placed_at) AS day,\n  date(placed_at) - LAG(date(placed_at)) OVER (ORDER BY placed_at) AS gap_days\nFROM deliveries\nWHERE restaurant_id = 7\nORDER BY placed_at",
+        "why": "Dates are text: text minus text gives 0, not the days between."
       }
     },
     {
-      "id": "sql-7-2-q3",
-      "display": "7.3.3",
+      "id": "sql-7-2-q14",
+      "display": "7.3.4",
       "kind": "practice",
-      "title": "Long breaks at Grill Point",
-      "level": "Hard",
+      "title": "Minutes with julianday",
+      "level": "Easy",
       "db": "food",
       "tables": [
         "deliveries"
       ],
-      "prompt": "For restaurant 5, return the day of each order that came more than 5 days after the previous order, with prev_day and gap_days, in time order.",
+      "prompt": "julianday also works on a date with a time. For the deliveries of rider 5 (Prakash Gowda), return delivery_id and the minutes from placed_at to delivered_at as minutes: (julianday(delivered_at) - julianday(placed_at)) * 24 * 60, rounded to a whole number. Sort by delivery_id.",
       "examples": [
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "2025-11-18 | 2025-11-12 | 6.0",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              7
+            ]
+          },
+          "why": "Placed at 13:30 and delivered at 13:58: 28 minutes.",
+          "input": "deliveries\ndelivery_id | rider_id | placed_at | delivered_at\n7 | 5 | 2025-11-06 13:30:00 | 2025-11-06 13:58:00",
+          "output": "delivery_id | minutes\n7 | 28"
         },
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "2025-11-18 | 2025-11-12 | 6.0",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              8,
+              9
+            ]
+          },
+          "why": "Delivery 9 was made by rider 1 and drops out. Delivery 8 took 35 minutes.",
+          "input": "deliveries\ndelivery_id | rider_id | placed_at | delivered_at\n8 | 5 | 2025-11-06 21:00:00 | 2025-11-06 21:35:00\n9 | 1 | 2025-11-07 14:00:00 | 2025-11-07 14:38:00",
+          "output": "delivery_id | minutes\n8 | 35"
         },
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "2025-11-18 | 2025-11-12 | 6.0",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              16,
+              21,
+              24
+            ]
+          },
+          "why": "These took 22, 30 and 26 minutes.",
+          "input": "deliveries\ndelivery_id | rider_id | placed_at | delivered_at\n16 | 5 | 2025-11-13 16:20:00 | 2025-11-13 16:42:00\n21 | 5 | 2025-11-18 20:05:00 | 2025-11-18 20:35:00\n24 | 5 | 2025-11-20 13:00:00 | 2025-11-20 13:26:00",
+          "output": "delivery_id | minutes\n16 | 22\n21 | 30\n24 | 26"
         }
       ],
       "hints": [
-        "Build day and prev_day in a WITH step.",
-        "Filter the gap outside."
+        "The difference of two julianday values is in days, with parts of a day after the point.",
+        "A day has 24 * 60 minutes."
       ],
       "tutorial": {
         "steps": [
-          "g: date and LAG(date) for restaurant 5.",
-          "Outside: gap_days = julianday(day) - julianday(prev_day).",
-          "WHERE gap > 5, ORDER BY day."
+          "Keep rider 5.",
+          "Take julianday(placed_at) from julianday(delivered_at).",
+          "Multiply by 24 * 60 and ROUND.",
+          "Sort by delivery_id."
         ],
-        "why": "A window value cannot be tested in its own WHERE, so the gap test goes in the outer query.",
-        "answer": "WITH g AS (\n  SELECT date(placed_at) AS day,\n    LAG(date(placed_at)) OVER (ORDER BY placed_at) AS prev_day\n  FROM deliveries\n  WHERE restaurant_id = 5\n)\nSELECT day, prev_day, julianday(day) - julianday(prev_day) AS gap_days\nFROM g\nWHERE julianday(day) - julianday(prev_day) > 5\nORDER BY day;"
+        "why": "The difference is a part of a day, like 0.0194. Times 24 * 60 turns it into minutes; ROUND removes the tiny leftover.",
+        "answer": "SELECT delivery_id,\n  ROUND((julianday(delivered_at) - julianday(placed_at)) * 24 * 60) AS minutes\nFROM deliveries\nWHERE rider_id = 5\nORDER BY delivery_id;"
       },
-      "solution": "WITH g AS (\n  SELECT date(placed_at) AS day,\n    LAG(date(placed_at)) OVER (ORDER BY placed_at) AS prev_day\n  FROM deliveries\n  WHERE restaurant_id = 5\n)\nSELECT day, prev_day, julianday(day) - julianday(prev_day) AS gap_days\nFROM g\nWHERE julianday(day) - julianday(prev_day) > 5\nORDER BY day;",
+      "solution": "SELECT delivery_id,\n  ROUND((julianday(delivered_at) - julianday(placed_at)) * 24 * 60) AS minutes\nFROM deliveries\nWHERE rider_id = 5\nORDER BY delivery_id;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM deliveries;",
       "mistake": {
-        "sql": "WITH g AS (\n  SELECT date(placed_at) AS day,\n    LAG(date(placed_at)) OVER (ORDER BY placed_at) AS prev_day\n  FROM deliveries\n  WHERE restaurant_id = 5\n)\nSELECT day, prev_day, julianday(day) - julianday(prev_day) AS gap_days\nFROM g\nWHERE julianday(day) - julianday(prev_day) >= 5\nORDER BY day;",
-        "why": ">= 5 also keeps gaps of exactly 5 days."
+        "sql": "SELECT delivery_id,\n  ROUND((julianday(delivered_at) - julianday(placed_at)) * 24) AS minutes\nFROM deliveries\nWHERE rider_id = 5\nORDER BY delivery_id",
+        "why": "Times 24 gives hours, and every delivery rounds to 0 or 1 hour."
+      }
+    },
+    {
+      "id": "sql-7-2-q15",
+      "display": "7.3.5",
+      "kind": "practice",
+      "title": "Breaks in the whole app",
+      "level": "Medium",
+      "db": "food",
+      "tables": [
+        "deliveries"
+      ],
+      "prompt": "Find every day with orders that came after a day with no orders. Return day, prev_day (the day with orders before it) and gap_days. Sort by day.",
+      "examples": [
+        {
+          "rows": {
+            "deliveries": [
+              5,
+              7
+            ]
+          },
+          "why": "Nothing on 4 and 5 November: 6 November comes 3 days after 3 November.",
+          "input": "deliveries\ndelivery_id | placed_at\n5 | 2025-11-03 12:40:00\n7 | 2025-11-06 13:30:00",
+          "output": "day | prev_day | gap_days\n2025-11-06 | 2025-11-03 | 3"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              7,
+              9
+            ]
+          },
+          "why": "6 and 7 November are next to each other. A gap of 1 is not a break, so no rows come back.",
+          "input": "deliveries\ndelivery_id | placed_at\n7 | 2025-11-06 13:30:00\n9 | 2025-11-07 14:00:00",
+          "output": "day | prev_day | gap_days\n(no rows)"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              12,
+              13,
+              14
+            ]
+          },
+          "why": "Nothing on 11 November: 12 November comes 2 days after 10 November.",
+          "input": "deliveries\ndelivery_id | placed_at\n12 | 2025-11-09 12:50:00\n13 | 2025-11-10 22:10:00\n14 | 2025-11-12 13:10:00",
+          "output": "day | prev_day | gap_days\n2025-11-12 | 2025-11-10 | 2"
+        }
+      ],
+      "hints": [
+        "First list each day once with DISTINCT.",
+        "Then LAG and julianday give the gap.",
+        "Keep gap_days > 1."
+      ],
+      "tutorial": {
+        "steps": [
+          "In a CTE, select DISTINCT date(placed_at) AS day.",
+          "In a second CTE, add prev_day with LAG and gap_days with julianday.",
+          "Keep the rows with gap_days > 1, sorted by day."
+        ],
+        "why": "The days are made unique first, so each day is compared with the day before it. A gap above 1 means a day was skipped.",
+        "answer": "WITH days AS (\n  SELECT DISTINCT date(placed_at) AS day\n  FROM deliveries\n),\ngaps AS (\n  SELECT day,\n    LAG(day) OVER (ORDER BY day) AS prev_day,\n    julianday(day) - julianday(LAG(day) OVER (ORDER BY day)) AS gap_days\n  FROM days\n)\nSELECT day, prev_day, gap_days\nFROM gaps\nWHERE gap_days > 1\nORDER BY day;"
+      },
+      "solution": "WITH days AS (\n  SELECT DISTINCT date(placed_at) AS day\n  FROM deliveries\n),\ngaps AS (\n  SELECT day,\n    LAG(day) OVER (ORDER BY day) AS prev_day,\n    julianday(day) - julianday(LAG(day) OVER (ORDER BY day)) AS gap_days\n  FROM days\n)\nSELECT day, prev_day, gap_days\nFROM gaps\nWHERE gap_days > 1\nORDER BY day;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "WITH days AS (\n  SELECT DISTINCT date(placed_at) AS day\n  FROM deliveries\n),\ngaps AS (\n  SELECT day,\n    LAG(day) OVER (ORDER BY day) AS prev_day,\n    julianday(day) - julianday(LAG(day) OVER (ORDER BY day)) AS gap_days\n  FROM days\n)\nSELECT day, prev_day, gap_days\nFROM gaps\nWHERE gap_days >= 1\nORDER BY day",
+        "why": ">= 1 also keeps the days right after a day with orders. A gap of 1 is not a break."
+      }
+    },
+    {
+      "id": "sql-7-2-q16",
+      "display": "7.3.6",
+      "kind": "practice",
+      "title": "Gaps for every rider",
+      "level": "Medium",
+      "db": "food",
+      "tables": [
+        "deliveries",
+        "riders"
+      ],
+      "prompt": "For every delivery with a rider, return the rider name, delivery_id, the day as day, and the days since that rider's previous delivery as gap_days. Sort by rider name, then placed_at.",
+      "examples": [
+        {
+          "rows": {
+            "deliveries": [
+              1,
+              10
+            ],
+            "riders": [
+              3
+            ]
+          },
+          "why": "Ramu Naik delivered on 1 and 8 November: a gap of 7 days.",
+          "input": "deliveries\ndelivery_id | rider_id | placed_at\n1 | 3 | 2025-11-01 08:30:00\n10 | 3 | 2025-11-08 08:05:00\n\nriders\nrider_id | name\n3 | Ramu Naik",
+          "output": "name | delivery_id | day | gap_days\nRamu Naik | 1 | 2025-11-01 | NULL\nRamu Naik | 10 | 2025-11-08 | 7"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              3,
+              4
+            ],
+            "riders": [
+              1,
+              2
+            ]
+          },
+          "why": "Two riders with one delivery each: each starts its own list, so both gaps are NULL.",
+          "input": "deliveries\ndelivery_id | rider_id | placed_at\n3 | 2 | 2025-11-02 13:05:00\n4 | 1 | 2025-11-02 20:15:00\n\nriders\nrider_id | name\n1 | Srinu Yadav\n2 | Mohammed Irfan",
+          "output": "name | delivery_id | day | gap_days\nMohammed Irfan | 3 | 2025-11-02 | NULL\nSrinu Yadav | 4 | 2025-11-02 | NULL"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              11,
+              15,
+              19
+            ],
+            "riders": [
+              4
+            ]
+          },
+          "why": "Venkat Rao's gaps are 4 and 5 days.",
+          "input": "deliveries\ndelivery_id | rider_id | placed_at\n11 | 4 | 2025-11-08 20:40:00\n15 | 4 | 2025-11-12 19:15:00\n19 | 4 | 2025-11-17 13:40:00\n\nriders\nrider_id | name\n4 | Venkat Rao",
+          "output": "name | delivery_id | day | gap_days\nVenkat Rao | 11 | 2025-11-08 | NULL\nVenkat Rao | 15 | 2025-11-12 | 4\nVenkat Rao | 19 | 2025-11-17 | 5"
+        }
+      ],
+      "hints": [
+        "PARTITION BY rider_id starts LAG again for each rider.",
+        "Join riders for the name."
+      ],
+      "tutorial": {
+        "steps": [
+          "Join deliveries to riders.",
+          "LAG(date(placed_at)) OVER (PARTITION BY d.rider_id ORDER BY d.placed_at) gives the rider's day before.",
+          "Subtract with julianday as gap_days.",
+          "Sort by name, then placed_at."
+        ],
+        "why": "With PARTITION BY, each rider has their own window, so the first delivery of every rider gets NULL.",
+        "answer": "SELECT ri.name, d.delivery_id, date(d.placed_at) AS day,\n  julianday(date(d.placed_at))\n    - julianday(LAG(date(d.placed_at)) OVER (PARTITION BY d.rider_id ORDER BY d.placed_at)) AS gap_days\nFROM deliveries d\nJOIN riders ri ON ri.rider_id = d.rider_id\nORDER BY ri.name, d.placed_at;"
+      },
+      "solution": "SELECT ri.name, d.delivery_id, date(d.placed_at) AS day,\n  julianday(date(d.placed_at))\n    - julianday(LAG(date(d.placed_at)) OVER (PARTITION BY d.rider_id ORDER BY d.placed_at)) AS gap_days\nFROM deliveries d\nJOIN riders ri ON ri.rider_id = d.rider_id\nORDER BY ri.name, d.placed_at;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "SELECT ri.name, d.delivery_id, date(d.placed_at) AS day,\n  julianday(date(d.placed_at))\n    - julianday(LAG(date(d.placed_at)) OVER (ORDER BY d.placed_at)) AS gap_days\nFROM deliveries d\nJOIN riders ri ON ri.rider_id = d.rider_id\nORDER BY ri.name, d.placed_at",
+        "why": "Without PARTITION BY, each row is compared with the last delivery of any rider."
       }
     },
     {
       "id": "sql-7-2-q4",
-      "display": "7.3.4",
-      "kind": "assignment",
+      "display": "7.3.7",
+      "kind": "practice",
       "title": "Each rider's longest break",
       "level": "Medium",
       "db": "food",
@@ -160,43 +434,373 @@
         "deliveries",
         "riders"
       ],
-      "prompt": "Assignment: for each rider, return the rider name and the longest number of days between two of their deliveries in a row as longest_gap, longest first; on a tie, by name.",
+      "prompt": "For each rider, return the rider name and the longest number of days between two of their deliveries in a row as longest_gap. Longest first; on a tie, by name.",
       "examples": [
         {
-          "input": "The sample rows of deliveries, riders (open Show tables to see them).",
-          "output": "Mohammed Irfan | 9.0",
-          "why": "This is row 1 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              1,
+              10,
+              17
+            ],
+            "riders": [
+              3
+            ]
+          },
+          "why": "Ramu Naik: gaps of 7 and 6 days, so the longest is 7.",
+          "input": "deliveries\ndelivery_id | rider_id | placed_at\n1 | 3 | 2025-11-01 08:30:00\n10 | 3 | 2025-11-08 08:05:00\n17 | 3 | 2025-11-14 08:45:00\n\nriders\nrider_id | name\n3 | Ramu Naik",
+          "output": "name | longest_gap\nRamu Naik | 7"
         },
         {
-          "input": "The sample rows of deliveries, riders (open Show tables to see them).",
-          "output": "Ramu Naik | 7.0",
-          "why": "This is row 3 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              7,
+              8,
+              16
+            ],
+            "riders": [
+              5
+            ]
+          },
+          "why": "Prakash Gowda: 0 days (two orders on 6 November), then 7 days.",
+          "input": "deliveries\ndelivery_id | rider_id | placed_at\n7 | 5 | 2025-11-06 13:30:00\n8 | 5 | 2025-11-06 21:00:00\n16 | 5 | 2025-11-13 16:20:00\n\nriders\nrider_id | name\n5 | Prakash Gowda",
+          "output": "name | longest_gap\nPrakash Gowda | 7"
         },
         {
-          "input": "The sample rows of deliveries, riders (open Show tables to see them).",
-          "output": "Venkat Rao | 5.0",
-          "why": "This is row 5 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              3,
+              6,
+              11,
+              15
+            ],
+            "riders": [
+              2,
+              4
+            ]
+          },
+          "why": "Mohammed Irfan: 1 day. Venkat Rao: 4 days, so he comes first.",
+          "input": "deliveries\ndelivery_id | rider_id | placed_at\n3 | 2 | 2025-11-02 13:05:00\n6 | 2 | 2025-11-03 13:20:00\n11 | 4 | 2025-11-08 20:40:00\n15 | 4 | 2025-11-12 19:15:00\n\nriders\nrider_id | name\n2 | Mohammed Irfan\n4 | Venkat Rao",
+          "output": "name | longest_gap\nVenkat Rao | 4\nMohammed Irfan | 1"
         }
       ],
       "hints": [
-        "LAG with PARTITION BY rider_id.",
-        "Then MAX of the gap per rider."
+        "Work out every gap per rider in a WITH step.",
+        "Then GROUP BY the rider and take MAX."
       ],
       "tutorial": {
         "steps": [
-          "g: gap per delivery with PARTITION BY rider_id.",
-          "Join riders, GROUP BY rider, MAX(gap).",
-          "Sort."
+          "In a CTE, find each gap with LAG and PARTITION BY rider_id.",
+          "Join riders and group by rider.",
+          "MAX(gap) AS longest_gap.",
+          "Sort by longest_gap DESC, then name."
         ],
-        "why": "Windows first (gaps per rider), then aggregate (the biggest gap).",
+        "why": "MAX skips the NULL of each first delivery, so it gives the biggest real gap.",
         "answer": "WITH g AS (\n  SELECT rider_id,\n    julianday(date(placed_at))\n      - julianday(LAG(date(placed_at)) OVER (PARTITION BY rider_id ORDER BY placed_at)) AS gap\n  FROM deliveries\n  WHERE rider_id IS NOT NULL\n)\nSELECT r.name, MAX(g.gap) AS longest_gap\nFROM g\nJOIN riders r ON r.rider_id = g.rider_id\nGROUP BY r.rider_id, r.name\nORDER BY longest_gap DESC, r.name;"
       },
       "solution": "WITH g AS (\n  SELECT rider_id,\n    julianday(date(placed_at))\n      - julianday(LAG(date(placed_at)) OVER (PARTITION BY rider_id ORDER BY placed_at)) AS gap\n  FROM deliveries\n  WHERE rider_id IS NOT NULL\n)\nSELECT r.name, MAX(g.gap) AS longest_gap\nFROM g\nJOIN riders r ON r.rider_id = g.rider_id\nGROUP BY r.rider_id, r.name\nORDER BY longest_gap DESC, r.name;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM deliveries;",
       "mistake": {
-        "sql": "WITH g AS (\n  SELECT rider_id,\n    julianday(date(placed_at))\n      - julianday(LAG(date(placed_at)) OVER (ORDER BY placed_at)) AS gap\n  FROM deliveries\n  WHERE rider_id IS NOT NULL\n)\nSELECT r.name, MAX(g.gap) AS longest_gap\nFROM g\nJOIN riders r ON r.rider_id = g.rider_id\nGROUP BY r.rider_id, r.name\nORDER BY longest_gap DESC, r.name;",
-        "why": "Without PARTITION BY the previous delivery may belong to another rider."
+        "sql": "WITH g AS (\n  SELECT rider_id,\n    julianday(date(placed_at))\n      - julianday(LAG(date(placed_at)) OVER (PARTITION BY rider_id ORDER BY placed_at)) AS gap\n  FROM deliveries\n  WHERE rider_id IS NOT NULL\n)\nSELECT r.name, MIN(g.gap) AS longest_gap\nFROM g\nJOIN riders r ON r.rider_id = g.rider_id\nGROUP BY r.rider_id, r.name\nORDER BY longest_gap DESC, r.name",
+        "why": "MIN finds the shortest break, not the longest."
+      }
+    },
+    {
+      "id": "sql-7-2-q17",
+      "display": "7.3.8",
+      "kind": "practice",
+      "title": "Days with no orders",
+      "level": "Medium",
+      "db": "food",
+      "tables": [
+        "deliveries"
+      ],
+      "prompt": "List every day from 2025-11-01 to 2025-11-07 on which no order was placed, as missing_day. Sort by missing_day.",
+      "examples": [
+        {
+          "rows": {
+            "deliveries": [
+              1,
+              3,
+              5,
+              7,
+              9
+            ]
+          },
+          "why": "Orders on 1, 2, 3, 6 and 7 November, so 4 and 5 November are missing.",
+          "input": "deliveries\ndelivery_id | placed_at\n1 | 2025-11-01 08:30:00\n3 | 2025-11-02 13:05:00\n5 | 2025-11-03 12:40:00\n7 | 2025-11-06 13:30:00\n9 | 2025-11-07 14:00:00",
+          "output": "missing_day\n2025-11-04\n2025-11-05"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              1,
+              3,
+              5
+            ]
+          },
+          "why": "Orders only on 1, 2 and 3 November: the last four days are missing.",
+          "input": "deliveries\ndelivery_id | placed_at\n1 | 2025-11-01 08:30:00\n3 | 2025-11-02 13:05:00\n5 | 2025-11-03 12:40:00",
+          "output": "missing_day\n2025-11-04\n2025-11-05\n2025-11-06\n2025-11-07"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              2,
+              4,
+              6,
+              8
+            ]
+          },
+          "why": "Orders on 1, 2, 3 and 6 November: 4, 5 and 7 November are missing.",
+          "input": "deliveries\ndelivery_id | placed_at\n2 | 2025-11-01 12:10:00\n4 | 2025-11-02 20:15:00\n6 | 2025-11-03 13:20:00\n8 | 2025-11-06 21:00:00",
+          "output": "missing_day\n2025-11-04\n2025-11-05\n2025-11-07"
+        }
+      ],
+      "hints": [
+        "A missing day has no row, so make a calendar with WITH RECURSIVE.",
+        "date(day, '+1 day') makes the next day."
+      ],
+      "tutorial": {
+        "steps": [
+          "Start the calendar at '2025-11-01' and add one day until '2025-11-07'.",
+          "Keep the calendar days NOT IN the order days.",
+          "Sort by missing_day."
+        ],
+        "why": "The calendar has every day; NOT IN removes the days that have at least one order.",
+        "answer": "WITH RECURSIVE cal(day) AS (\n  SELECT '2025-11-01'\n  UNION ALL\n  SELECT date(day, '+1 day') FROM cal\n  WHERE day < '2025-11-07'\n)\nSELECT day AS missing_day\nFROM cal\nWHERE day NOT IN (SELECT date(placed_at) FROM deliveries)\nORDER BY missing_day;"
+      },
+      "solution": "WITH RECURSIVE cal(day) AS (\n  SELECT '2025-11-01'\n  UNION ALL\n  SELECT date(day, '+1 day') FROM cal\n  WHERE day < '2025-11-07'\n)\nSELECT day AS missing_day\nFROM cal\nWHERE day NOT IN (SELECT date(placed_at) FROM deliveries)\nORDER BY missing_day;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "SELECT DISTINCT date(placed_at) AS missing_day\nFROM deliveries\nWHERE date(placed_at) BETWEEN '2025-11-01' AND '2025-11-07'\nORDER BY missing_day",
+        "why": "This lists the days that do have orders. A day with no orders is not in the table at all."
+      }
+    },
+    {
+      "id": "sql-7-2-q18",
+      "display": "7.3.9",
+      "kind": "practice",
+      "title": "Streaks of busy days",
+      "level": "Hard",
+      "db": "food",
+      "tables": [
+        "deliveries"
+      ],
+      "prompt": "A streak is a run of days in a row that all had orders. Return each streak with its first day as start_day, its last day as end_day and its number of days as days. Sort by start_day.",
+      "examples": [
+        {
+          "rows": {
+            "deliveries": [
+              1,
+              3,
+              5
+            ]
+          },
+          "why": "1, 2 and 3 November follow each other: one streak of 3 days.",
+          "input": "deliveries\ndelivery_id | placed_at\n1 | 2025-11-01 08:30:00\n3 | 2025-11-02 13:05:00\n5 | 2025-11-03 12:40:00",
+          "output": "start_day | end_day | days\n2025-11-01 | 2025-11-03 | 3"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              5,
+              7,
+              9
+            ]
+          },
+          "why": "3 November stands alone, then 6 and 7 November make a streak of 2.",
+          "input": "deliveries\ndelivery_id | placed_at\n5 | 2025-11-03 12:40:00\n7 | 2025-11-06 13:30:00\n9 | 2025-11-07 14:00:00",
+          "output": "start_day | end_day | days\n2025-11-03 | 2025-11-03 | 1\n2025-11-06 | 2025-11-07 | 2"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "why": "9 and 10 November are one streak, and 12 November starts another.",
+          "input": "deliveries\ndelivery_id | placed_at\n12 | 2025-11-09 12:50:00\n13 | 2025-11-10 22:10:00\n14 | 2025-11-12 13:10:00\n15 | 2025-11-12 19:15:00",
+          "output": "start_day | end_day | days\n2025-11-09 | 2025-11-10 | 2\n2025-11-12 | 2025-11-12 | 1"
+        }
+      ],
+      "hints": [
+        "List each day once first.",
+        "In a streak, the day number and the row number go up together, so day number minus row number stays the same.",
+        "GROUP BY that difference."
+      ],
+      "tutorial": {
+        "steps": [
+          "In a CTE, list DISTINCT date(placed_at).",
+          "Add julianday(day) - ROW_NUMBER() OVER (ORDER BY day) AS grp.",
+          "GROUP BY grp: MIN(day), MAX(day) and COUNT(*).",
+          "Sort by start_day."
+        ],
+        "why": "Inside a streak both numbers grow by 1 each row, so their difference is the same. A missing day makes the day number jump, and the difference changes.",
+        "answer": "WITH days AS (\n  SELECT DISTINCT date(placed_at) AS day\n  FROM deliveries\n),\nmarked AS (\n  SELECT day,\n    julianday(day) - ROW_NUMBER() OVER (ORDER BY day) AS grp\n  FROM days\n)\nSELECT MIN(day) AS start_day, MAX(day) AS end_day, COUNT(*) AS days\nFROM marked\nGROUP BY grp\nORDER BY start_day;"
+      },
+      "solution": "WITH days AS (\n  SELECT DISTINCT date(placed_at) AS day\n  FROM deliveries\n),\nmarked AS (\n  SELECT day,\n    julianday(day) - ROW_NUMBER() OVER (ORDER BY day) AS grp\n  FROM days\n)\nSELECT MIN(day) AS start_day, MAX(day) AS end_day, COUNT(*) AS days\nFROM marked\nGROUP BY grp\nORDER BY start_day;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "WITH days AS (\n  SELECT DISTINCT date(placed_at) AS day\n  FROM deliveries\n),\nmarked AS (\n  SELECT day,\n    julianday(day) + ROW_NUMBER() OVER (ORDER BY day) AS grp\n  FROM days\n)\nSELECT MIN(day) AS start_day, MAX(day) AS end_day, COUNT(*) AS days\nFROM marked\nGROUP BY grp\nORDER BY start_day",
+        "why": "Adding the row number makes a new value on every row, so every day is its own streak."
+      }
+    },
+    {
+      "id": "sql-7-2-q19",
+      "display": "7.3.10",
+      "kind": "practice",
+      "title": "Each restaurant's longest break",
+      "level": "Hard",
+      "db": "food",
+      "tables": [
+        "deliveries",
+        "restaurants"
+      ],
+      "prompt": "For each restaurant with at least two orders, find its longest break: return the restaurant name, prev_day, day (the order after the break) and gap_days. On a tie, take the earlier day. Sort by name.",
+      "examples": [
+        {
+          "rows": {
+            "deliveries": [
+              2,
+              6,
+              12
+            ],
+            "restaurants": [
+              1
+            ]
+          },
+          "why": "Nawab Biryani House: 2 days, then 6 days. The longest break ends on 9 November.",
+          "input": "deliveries\ndelivery_id | restaurant_id | placed_at\n2 | 1 | 2025-11-01 12:10:00\n6 | 1 | 2025-11-03 13:20:00\n12 | 1 | 2025-11-09 12:50:00\n\nrestaurants\nrestaurant_id | name\n1 | Nawab Biryani House",
+          "output": "name | prev_day | day | gap_days\nNawab Biryani House | 2025-11-03 | 2025-11-09 | 6"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              5,
+              15,
+              23
+            ],
+            "restaurants": [
+              4
+            ]
+          },
+          "why": "Dragon Wok: 9 days from 3 to 12 November, then 7 days.",
+          "input": "deliveries\ndelivery_id | restaurant_id | placed_at\n5 | 4 | 2025-11-03 12:40:00\n15 | 4 | 2025-11-12 19:15:00\n23 | 4 | 2025-11-19 19:50:00\n\nrestaurants\nrestaurant_id | name\n4 | Dragon Wok",
+          "output": "name | prev_day | day | gap_days\nDragon Wok | 2025-11-03 | 2025-11-12 | 9"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              7,
+              16,
+              24
+            ],
+            "restaurants": [
+              7,
+              8
+            ]
+          },
+          "why": "Green Bowl has two breaks of 7 days; the earlier one wins. Irani Chai Cafe has no orders.",
+          "input": "deliveries\ndelivery_id | restaurant_id | placed_at\n7 | 7 | 2025-11-06 13:30:00\n16 | 7 | 2025-11-13 16:20:00\n24 | 7 | 2025-11-20 13:00:00\n\nrestaurants\nrestaurant_id | name\n7 | Green Bowl\n8 | Irani Chai Cafe",
+          "output": "name | prev_day | day | gap_days\nGreen Bowl | 2025-11-06 | 2025-11-13 | 7"
+        }
+      ],
+      "hints": [
+        "First put the day before on each order, per restaurant.",
+        "Drop the rows with no day before.",
+        "Number the breaks of each restaurant, longest first, and keep number 1."
+      ],
+      "tutorial": {
+        "steps": [
+          "In a CTE, LAG(date(placed_at)) OVER (PARTITION BY restaurant_id ORDER BY placed_at) AS prev_day.",
+          "In a second CTE, keep prev_day IS NOT NULL, add gap_days and ROW_NUMBER, longest first, then day.",
+          "Join restaurants, keep rn = 1, sort by name."
+        ],
+        "why": "The first CTE finds every break; ROW_NUMBER then picks one break per restaurant, and the day in its ORDER BY breaks a tie.",
+        "answer": "WITH gaps AS (\n  SELECT d.restaurant_id,\n    LAG(date(d.placed_at)) OVER (PARTITION BY d.restaurant_id ORDER BY d.placed_at) AS prev_day,\n    date(d.placed_at) AS day\n  FROM deliveries d\n),\nranked AS (\n  SELECT restaurant_id, prev_day, day,\n    julianday(day) - julianday(prev_day) AS gap_days,\n    ROW_NUMBER() OVER (\n      PARTITION BY restaurant_id\n      ORDER BY julianday(day) - julianday(prev_day) DESC, day\n    ) AS rn\n  FROM gaps\n  WHERE prev_day IS NOT NULL\n)\nSELECT r.name, k.prev_day, k.day, k.gap_days\nFROM ranked k\nJOIN restaurants r ON r.restaurant_id = k.restaurant_id\nWHERE k.rn = 1\nORDER BY r.name;"
+      },
+      "solution": "WITH gaps AS (\n  SELECT d.restaurant_id,\n    LAG(date(d.placed_at)) OVER (PARTITION BY d.restaurant_id ORDER BY d.placed_at) AS prev_day,\n    date(d.placed_at) AS day\n  FROM deliveries d\n),\nranked AS (\n  SELECT restaurant_id, prev_day, day,\n    julianday(day) - julianday(prev_day) AS gap_days,\n    ROW_NUMBER() OVER (\n      PARTITION BY restaurant_id\n      ORDER BY julianday(day) - julianday(prev_day) DESC, day\n    ) AS rn\n  FROM gaps\n  WHERE prev_day IS NOT NULL\n)\nSELECT r.name, k.prev_day, k.day, k.gap_days\nFROM ranked k\nJOIN restaurants r ON r.restaurant_id = k.restaurant_id\nWHERE k.rn = 1\nORDER BY r.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "WITH gaps AS (\n  SELECT d.restaurant_id,\n    LAG(date(d.placed_at)) OVER (PARTITION BY d.restaurant_id ORDER BY d.placed_at) AS prev_day,\n    date(d.placed_at) AS day\n  FROM deliveries d\n),\nranked AS (\n  SELECT restaurant_id, prev_day, day,\n    julianday(day) - julianday(prev_day) AS gap_days,\n    ROW_NUMBER() OVER (\n      PARTITION BY restaurant_id\n      ORDER BY julianday(day) - julianday(prev_day) DESC, day DESC\n    ) AS rn\n  FROM gaps\n  WHERE prev_day IS NOT NULL\n)\nSELECT r.name, k.prev_day, k.day, k.gap_days\nFROM ranked k\nJOIN restaurants r ON r.restaurant_id = k.restaurant_id\nWHERE k.rn = 1\nORDER BY r.name",
+        "why": "day DESC takes the later break on a tie. The question asks for the earlier one."
+      }
+    },
+    {
+      "id": "sql-7-2-q20",
+      "display": "Assignment 7.3",
+      "kind": "assignment",
+      "title": "Days to the next order",
+      "level": "Medium",
+      "db": "food",
+      "tables": [
+        "deliveries"
+      ],
+      "prompt": "For restaurant 1 (Nawab Biryani House), return each delivery_id, its day, the day of the next order as next_day, and the days until it as days_to_next. Sort by placed_at.",
+      "examples": [
+        {
+          "rows": {
+            "deliveries": [
+              2,
+              6
+            ]
+          },
+          "why": "After 1 November the next order came on 3 November: 2 days. The last row has no next order.",
+          "input": "deliveries\ndelivery_id | restaurant_id | placed_at\n2 | 1 | 2025-11-01 12:10:00\n6 | 1 | 2025-11-03 13:20:00",
+          "output": "delivery_id | day | next_day | days_to_next\n2 | 2025-11-01 | 2025-11-03 | 2\n6 | 2025-11-03 | NULL | NULL"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              6,
+              7
+            ]
+          },
+          "why": "Delivery 7 is from Green Bowl and drops out. Delivery 6 alone has no next order: NULL.",
+          "input": "deliveries\ndelivery_id | restaurant_id | placed_at\n6 | 1 | 2025-11-03 13:20:00\n7 | 7 | 2025-11-06 13:30:00",
+          "output": "delivery_id | day | next_day | days_to_next\n6 | 2025-11-03 | NULL | NULL"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              12,
+              18,
+              22
+            ]
+          },
+          "why": "9 to 14 November is 5 days, and 14 to 19 November is 5 days too.",
+          "input": "deliveries\ndelivery_id | restaurant_id | placed_at\n12 | 1 | 2025-11-09 12:50:00\n18 | 1 | 2025-11-14 20:30:00\n22 | 1 | 2025-11-19 12:25:00",
+          "output": "delivery_id | day | next_day | days_to_next\n12 | 2025-11-09 | 2025-11-14 | 5\n18 | 2025-11-14 | 2025-11-19 | 5\n22 | 2025-11-19 | NULL | NULL"
+        }
+      ],
+      "hints": [
+        "LEAD looks at the next row.",
+        "Subtract with julianday, the next day minus this day."
+      ],
+      "tutorial": {
+        "steps": [
+          "Keep restaurant 1.",
+          "Add LEAD(date(placed_at)) OVER (ORDER BY placed_at) AS next_day.",
+          "Add the julianday difference as days_to_next.",
+          "Sort by placed_at."
+        ],
+        "why": "LEAD brings the next row's day onto this row, so the two days can be subtracted. The last order has no next one.",
+        "answer": "SELECT delivery_id, date(placed_at) AS day,\n  LEAD(date(placed_at)) OVER (ORDER BY placed_at) AS next_day,\n  julianday(LEAD(date(placed_at)) OVER (ORDER BY placed_at)) - julianday(date(placed_at)) AS days_to_next\nFROM deliveries\nWHERE restaurant_id = 1\nORDER BY placed_at;"
+      },
+      "solution": "SELECT delivery_id, date(placed_at) AS day,\n  LEAD(date(placed_at)) OVER (ORDER BY placed_at) AS next_day,\n  julianday(LEAD(date(placed_at)) OVER (ORDER BY placed_at)) - julianday(date(placed_at)) AS days_to_next\nFROM deliveries\nWHERE restaurant_id = 1\nORDER BY placed_at;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "SELECT delivery_id, date(placed_at) AS day,\n  LAG(date(placed_at)) OVER (ORDER BY placed_at) AS next_day,\n  julianday(date(placed_at)) - julianday(LAG(date(placed_at)) OVER (ORDER BY placed_at)) AS days_to_next\nFROM deliveries\nWHERE restaurant_id = 1\nORDER BY placed_at",
+        "why": "LAG looks back to the order before, not forward to the next one."
       }
     }
   ]
