@@ -38,6 +38,47 @@ const savePref = (v) => { try { localStorage.setItem(PREF, JSON.stringify(v)); }
 /** The question | answer split, as the mock sets it (the practice page's bar and steps, its own limits). */
 export const WS_SPLIT = { ...SQL_SPLIT, min: 28, max: 65, def: 42 };
 const fitSplit = clampTo(WS_SPLIT.min, WS_SPLIT.max, WS_SPLIT.def);
+
+/** An example's Input or Output text as tables: blocks split by a blank line; in the Input each block starts with the
+ *  table's name; then a header line and one line per row, cells split by " | "; "(no rows)" means none. null when a
+ *  line does not split into the header's cells (the text is then shown as it is). */
+export function exampleTables(text, named) {
+  const out = [];
+  for (const block of String(text || '').trim().split(/\n\s*\n/)) {
+    const lines = block.split('\n');
+    const name = named ? lines.shift() : null;
+    if (!lines.length) return null;
+    const head = lines[0].split(' | ');
+    const rows = lines.slice(1).filter((l) => l.trim() !== '(no rows)').map((l) => l.split(' | '));
+    if (rows.some((r) => r.length !== head.length)) return null;
+    out.push({ name, head, rows });
+  }
+  return out;
+}
+
+/** One example's Input and Output: small tables that scroll sideways inside their own box when wide. */
+function ExampleIo({ input, output }) {
+  const part = (label, text, named) => {
+    const tables = exampleTables(text, named);
+    return (
+      <div className="cm-ex-part">
+        <b>{label}</b>
+        {!tables ? <pre className="cm-pre">{text}</pre> : tables.map((t, k) => (
+          <div key={k} className="cm-ex-t">
+            {t.name && <span className="cm-mut cm-mono">{t.name}</span>}
+            <div className="cm-ex-scroll">
+              <table className="cm-ex-tbl">
+                <thead><tr>{t.head.map((c, j) => <th key={j} scope="col">{c}</th>)}</tr></thead>
+                <tbody>{t.rows.length ? t.rows.map((r, i) => <tr key={i}>{r.map((v, j) => <td key={j}>{v}</td>)}</tr>) : <tr><td colSpan={t.head.length} className="cm-mut">(no rows)</td></tr>}</tbody>
+              </table>
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  };
+  return <div className="cm-ex-io">{part('Input', input, true)}{part('Output', output, false)}</div>;
+}
 export const starterOf = (q) => `-- Write your SQL here (SQLite)\n-- Tables: ${(q?.tables || []).join(', ')}\n`;
 const when = (ms) => { try { return ms ? new Date(ms).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : ''; } catch { return ''; } };
 
@@ -214,7 +255,7 @@ export default function Workspace({ question: q, list, item, listItem, phone, as
                     {(q.examples || []).slice(0, 3).map((e, k) => (
                       <div key={k} className="cm-example" data-testid={`cm-example-${k + 1}`}>
                         <b className="cm-ex-h">Example {k + 1}</b>
-                        <pre className="cm-pre"><b>Input</b>{`\n${e.input}\n\n`}<b>Output</b>{`\n${e.output}`}</pre>
+                        <ExampleIo input={e.input} output={e.output} />
                         {e.why && <p className="cm-mut cm-why"><b>Why:</b> {e.why}</p>}
                       </div>
                     ))}

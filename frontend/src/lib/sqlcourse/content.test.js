@@ -17,7 +17,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { sameCell } from '../sql/sqlcore';
-import { cellText, makeExample, pkOf } from './examples';
+import { cellText, makeExample, pkOf, shownColumns } from './examples';
 import { nameProblems, proseNames, spellingProblems, sqlNames, textsOf } from './contentCheck';
 import CHAPTERS from '../../content/sqlcourse/db/chapters.json';
 import LESSON_DB from '../../content/sqlcourse/db/lessons.json';
@@ -117,6 +117,18 @@ describe.each(DB_IDS)('the %s database', (id) => {
         expect(body.split('\n'), `WRITING.md ${id}.${table}`).toEqual(r.values.map((row) => row.map(cellText).join(' | ')));
       }
     } finally { db.close(); }
+  });
+});
+
+describe('the columns an example shows', () => {
+  const m = METAS.company;
+  it('every column when the solution selects * from that table', () => {
+    expect(shownColumns(m, 'employees', 'SELECT * FROM employees;')).toEqual(m.tables.find((t) => t.name === 'employees').columns.map((c) => c.name));
+  });
+  it('only the key and the named columns when the * is on a new table', () => {
+    const sql = "CREATE TABLE hyd AS SELECT employee_id, name FROM employees WHERE city = 'Hyderabad';\nSELECT * FROM hyd;";
+    expect(shownColumns(m, 'employees', sql)).toEqual(['employee_id', 'name', 'city']);
+    expect(shownColumns(m, 'employees', 'SELECT name, salary * 12 FROM employees')).not.toContain('email');
   });
 });
 
