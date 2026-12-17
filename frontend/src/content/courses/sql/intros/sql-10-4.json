@@ -1,59 +1,73 @@
 {
   "lesson": "sql-10-4",
-  "name": "interview patterns",
-  "definition": "A few question shapes come up again and again: duplicates, the second highest, more than their manager.",
-  "when": "When you prepare for SQL interviews and online tests.",
+  "name": "Interview patterns",
+  "definition": "A few query shapes come up in almost every SQL interview: finding duplicates, the Nth highest value, comparing a row with a related row of the same table, and the top row per group.",
+  "when": "In interviews and take-home tests, and in real reports: repeated entries, second best, employees and their managers.",
   "picture": {
     "tables": [
       {
-        "name": "emps",
+        "name": "employees",
         "columns": [
+          [
+            "employee_id",
+            "INTEGER"
+          ],
           [
             "name",
             "TEXT"
           ],
           [
-            "salary",
-            "INTEGER"
+            "job_title",
+            "TEXT"
           ]
         ],
         "rows": [
           [
-            "Lakshmi",
-            90000
+            7,
+            "Arjun Menon",
+            "Senior Developer"
           ],
           [
-            "Arjun",
-            90000
+            8,
+            "Kavya Nair",
+            "Senior Developer"
           ],
           [
-            "Divya",
-            70000
+            11,
+            "Farhan Qureshi",
+            "Developer"
           ],
           [
-            "Neel",
-            60000
+            12,
+            "Divya Krishnan",
+            "Developer"
           ]
         ]
       }
     ],
-    "sql": "SELECT DISTINCT salary FROM emps\nORDER BY salary DESC LIMIT 1 OFFSET 1",
+    "sql": "SELECT job_title, COUNT(*) AS n\nFROM employees\nGROUP BY job_title\nHAVING COUNT(*) > 1",
     "result": {
       "columns": [
-        "salary"
+        "job_title",
+        "n"
       ],
       "rows": [
         [
-          70000
+          "Developer",
+          2
+        ],
+        [
+          "Senior Developer",
+          2
         ]
       ]
     },
-    "caption": "Second highest different salary: 70000, not the second 90000."
+    "caption": "Two titles are held by two people each."
   },
-  "example": "An interviewer asks for the second highest salary; DISTINCT stops a tie from fooling you.",
+  "example": "An interviewer asks: which job titles are held by more than one person, and who earns more than 60% of their manager? Both are short queries once you know the shape.",
   "needs": [
     "sql-6-3",
     "sql-3-6"
   ],
-  "usedIn": "Placement tests and data analyst interviews."
+  "usedIn": "Interviews, data cleaning, HR and pay reports."
 }

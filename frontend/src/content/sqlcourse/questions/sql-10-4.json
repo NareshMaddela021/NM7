@@ -1,6 +1,7 @@
 {
   "lesson": "sql-10-4",
   "db": "company",
+  "finished": true,
   "questions": [
     {
       "id": "sql-10-4-q1",
@@ -15,19 +16,43 @@
       "prompt": "Find every job_title held by more than one employee, with the count as n. Most first, ties by job_title.",
       "examples": [
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "Developer | 2",
-          "why": "This is row 1 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              7,
+              8,
+              11,
+              12
+            ]
+          },
+          "why": "Two Developers and two Senior Developers: a tie at 2, so by job_title.",
+          "input": "employees\nemployee_id | job_title\n7 | Senior Developer\n8 | Senior Developer\n11 | Developer\n12 | Developer",
+          "output": "job_title | n\nDeveloper | 2\nSenior Developer | 2"
         },
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "Sales Executive | 2",
-          "why": "This is row 3 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              9,
+              13,
+              15,
+              16,
+              1
+            ]
+          },
+          "why": "Junior Developer 2 and Sales Executive 2; the Chief Executive Officer is alone.",
+          "input": "employees\nemployee_id | job_title\n1 | Chief Executive Officer\n9 | Sales Executive\n13 | Sales Executive\n15 | Junior Developer\n16 | Junior Developer",
+          "output": "job_title | n\nJunior Developer | 2\nSales Executive | 2"
         },
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "Senior Developer | 2",
-          "why": "This is row 4 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              2,
+              3,
+              4
+            ]
+          },
+          "why": "Every title is held once: no rows.",
+          "input": "employees\nemployee_id | job_title\n2 | Head of Engineering\n3 | Head of Sales\n4 | Finance Manager",
+          "output": "job_title | n\n(no rows)"
         }
       ],
       "hints": [
@@ -47,13 +72,248 @@
       "orderMatters": true,
       "starter": "SELECT *\nFROM employees;",
       "mistake": {
-        "sql": "SELECT job_title, COUNT(*) AS n\nFROM employees\nGROUP BY job_title\nORDER BY n DESC, job_title;",
+        "sql": "SELECT job_title, COUNT(*) AS n\nFROM employees\nGROUP BY job_title\nORDER BY n DESC, job_title",
         "why": "Without HAVING, titles held by one person are listed too."
       }
     },
     {
-      "id": "sql-10-4-q2",
+      "id": "sql-10-4-q5",
       "display": "10.4.2",
+      "kind": "practice",
+      "title": "The third highest pay",
+      "level": "Easy",
+      "db": "company",
+      "tables": [
+        "salaries"
+      ],
+      "prompt": "Return the third highest different current salary (ends_on IS NULL) as amount.",
+      "examples": [
+        {
+          "rows": {
+            "salaries": [
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          "why": "550000, 300000, then 250000.",
+          "input": "salaries\nsalary_id | amount | ends_on\n2 | 550000 | NULL\n3 | 300000 | NULL\n4 | 250000 | NULL\n5 | 180000 | NULL",
+          "output": "amount\n250000"
+        },
+        {
+          "rows": {
+            "salaries": [
+              7,
+              10,
+              11,
+              19,
+              20
+            ]
+          },
+          "why": "190000, 130000, then 125000.",
+          "input": "salaries\nsalary_id | amount | ends_on\n7 | 190000 | NULL\n10 | 130000 | NULL\n11 | 125000 | NULL\n19 | 40000 | NULL\n20 | 40000 | NULL",
+          "output": "amount\n125000"
+        },
+        {
+          "rows": {
+            "salaries": [
+              12,
+              17,
+              19,
+              20
+            ]
+          },
+          "why": "The two 40000s count once: 60000, 55000, 40000.",
+          "input": "salaries\nsalary_id | amount | ends_on\n12 | 60000 | NULL\n17 | 55000 | NULL\n19 | 40000 | NULL\n20 | 40000 | NULL",
+          "output": "amount\n40000"
+        }
+      ],
+      "hints": [
+        "DISTINCT so a tie counts once.",
+        "OFFSET 2 skips the top two."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE ends_on IS NULL.",
+          "SELECT DISTINCT amount ORDER BY amount DESC.",
+          "LIMIT 1 OFFSET 2."
+        ],
+        "why": "The Nth highest is OFFSET n - 1 after DISTINCT; without DISTINCT a tie would take two places.",
+        "answer": "SELECT DISTINCT amount\nFROM salaries\nWHERE ends_on IS NULL\nORDER BY amount DESC\nLIMIT 1 OFFSET 2;"
+      },
+      "solution": "SELECT DISTINCT amount\nFROM salaries\nWHERE ends_on IS NULL\nORDER BY amount DESC\nLIMIT 1 OFFSET 2;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM salaries;",
+      "mistake": {
+        "sql": "SELECT DISTINCT amount\nFROM salaries\nWHERE ends_on IS NULL\nORDER BY amount DESC\nLIMIT 1 OFFSET 3",
+        "why": "OFFSET 3 skips three rows: that is the fourth highest."
+      }
+    },
+    {
+      "id": "sql-10-4-q6",
+      "display": "10.4.3",
+      "kind": "practice",
+      "title": "Departments with nobody",
+      "level": "Easy",
+      "db": "company",
+      "tables": [
+        "departments",
+        "employees"
+      ],
+      "prompt": "Return the name of every department that has no employee, A to Z.",
+      "examples": [
+        {
+          "rows": {
+            "departments": [
+              5,
+              6
+            ],
+            "employees": [
+              6,
+              14
+            ]
+          },
+          "why": "Human Resources has Pooja Shetty and Shalini Das; Legal has nobody.",
+          "input": "departments\ndept_id | name\n5 | Human Resources\n6 | Legal\n\nemployees\nemployee_id | name | dept_id\n6 | Pooja Shetty | 5\n14 | Shalini Das | 5",
+          "output": "name\nLegal"
+        },
+        {
+          "rows": {
+            "departments": [
+              3,
+              4
+            ],
+            "employees": [
+              9
+            ]
+          },
+          "why": "Rohit Bansal is in Sales, so only Finance is empty.",
+          "input": "departments\ndept_id | name\n3 | Sales\n4 | Finance\n\nemployees\nemployee_id | name | dept_id\n9 | Rohit Bansal | 3",
+          "output": "name\nFinance"
+        },
+        {
+          "rows": {
+            "departments": [
+              2
+            ],
+            "employees": [
+              5,
+              7
+            ]
+          },
+          "why": "Engineering has people: no rows.",
+          "input": "departments\ndept_id | name\n2 | Engineering\n\nemployees\nemployee_id | name | dept_id\n5 | Sanjay Kulkarni | 2\n7 | Arjun Menon | 2",
+          "output": "name\n(no rows)"
+        }
+      ],
+      "hints": [
+        "LEFT JOIN keeps every department.",
+        "An empty department gets NULL in every employee column."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM departments d LEFT JOIN employees e ON e.dept_id = d.dept_id.",
+          "WHERE e.employee_id IS NULL.",
+          "ORDER BY d.name."
+        ],
+        "why": "The anti-join: keep the rows of one table with no match in the other.",
+        "answer": "SELECT d.name\nFROM departments d\nLEFT JOIN employees e ON e.dept_id = d.dept_id\nWHERE e.employee_id IS NULL\nORDER BY d.name;"
+      },
+      "solution": "SELECT d.name\nFROM departments d\nLEFT JOIN employees e ON e.dept_id = d.dept_id\nWHERE e.employee_id IS NULL\nORDER BY d.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM departments;",
+      "mistake": {
+        "sql": "SELECT d.name\nFROM departments d\nJOIN employees e ON e.dept_id = d.dept_id\nWHERE e.employee_id IS NULL\nORDER BY d.name",
+        "why": "An inner JOIN drops the empty departments before WHERE can find them."
+      }
+    },
+    {
+      "id": "sql-10-4-q7",
+      "display": "10.4.4",
+      "kind": "practice",
+      "title": "Who got a raise",
+      "level": "Easy",
+      "db": "company",
+      "tables": [
+        "employees",
+        "salaries"
+      ],
+      "prompt": "An employee with more than one salaries row has had a raise. Return name and rows (the number of salaries rows) of those employees, by name.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              1,
+              2
+            ],
+            "salaries": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "Rajesh Iyer has two rows; Anita Desai has one.",
+          "input": "employees\nemployee_id | name\n1 | Rajesh Iyer\n2 | Anita Desai\n\nsalaries\nsalary_id | employee_id\n1 | 1\n2 | 1\n3 | 2",
+          "output": "name | rows\nRajesh Iyer | 2"
+        },
+        {
+          "rows": {
+            "employees": [
+              5,
+              7,
+              11
+            ],
+            "salaries": [
+              6,
+              7,
+              9,
+              10,
+              15
+            ]
+          },
+          "why": "Farhan Qureshi's first row is not here, so only Arjun Menon and Sanjay Kulkarni.",
+          "input": "employees\nemployee_id | name\n5 | Sanjay Kulkarni\n7 | Arjun Menon\n11 | Farhan Qureshi\n\nsalaries\nsalary_id | employee_id\n6 | 5\n7 | 5\n9 | 7\n10 | 7\n15 | 11",
+          "output": "name | rows\nArjun Menon | 2\nSanjay Kulkarni | 2"
+        },
+        {
+          "rows": {
+            "employees": [
+              8
+            ],
+            "salaries": [
+              11
+            ]
+          },
+          "why": "Kavya Nair has one row: no rows.",
+          "input": "employees\nemployee_id | name\n8 | Kavya Nair\n\nsalaries\nsalary_id | employee_id\n11 | 8",
+          "output": "name | rows\n(no rows)"
+        }
+      ],
+      "hints": [
+        "GROUP BY the employee.",
+        "HAVING COUNT(*) > 1."
+      ],
+      "tutorial": {
+        "steps": [
+          "Join employees to salaries.",
+          "GROUP BY e.employee_id, e.name.",
+          "HAVING COUNT(*) > 1, ORDER BY e.name."
+        ],
+        "why": "The same duplicate pattern finds anything that repeats per key, here salary rows per employee.",
+        "answer": "SELECT e.name, COUNT(*) AS rows\nFROM employees e\nJOIN salaries s ON s.employee_id = e.employee_id\nGROUP BY e.employee_id, e.name\nHAVING COUNT(*) > 1\nORDER BY e.name;"
+      },
+      "solution": "SELECT e.name, COUNT(*) AS rows\nFROM employees e\nJOIN salaries s ON s.employee_id = e.employee_id\nGROUP BY e.employee_id, e.name\nHAVING COUNT(*) > 1\nORDER BY e.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "SELECT e.name, COUNT(*) AS rows\nFROM employees e\nJOIN salaries s ON s.employee_id = e.employee_id\nWHERE s.ends_on IS NULL\nGROUP BY e.employee_id, e.name\nHAVING COUNT(*) > 1\nORDER BY e.name",
+        "why": "Only current rows are counted, so each employee has one and nobody is returned."
+      }
+    },
+    {
+      "id": "sql-10-4-q2",
+      "display": "10.4.5",
       "kind": "practice",
       "title": "The second highest salary",
       "level": "Medium",
@@ -64,19 +324,40 @@
       "prompt": "Return the second highest current salary (ends_on IS NULL) as second_highest.",
       "examples": [
         {
-          "input": "The sample rows of salaries (open Show tables to see them).",
-          "output": "300000",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "salaries": [
+              2,
+              3,
+              4
+            ]
+          },
+          "why": "550000 is the top; the biggest below it is 300000.",
+          "input": "salaries\nsalary_id | amount | ends_on\n2 | 550000 | NULL\n3 | 300000 | NULL\n4 | 250000 | NULL",
+          "output": "second_highest\n300000"
         },
         {
-          "input": "The sample rows of salaries (open Show tables to see them).",
-          "output": "300000",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "salaries": [
+              1,
+              3,
+              4
+            ]
+          },
+          "why": "Rajesh Iyer's 400000 has ended, so the top is 300000 and the second 250000.",
+          "input": "salaries\nsalary_id | amount | ends_on\n1 | 400000 | 2022-03-31\n3 | 300000 | NULL\n4 | 250000 | NULL",
+          "output": "second_highest\n250000"
         },
         {
-          "input": "The sample rows of salaries (open Show tables to see them).",
-          "output": "300000",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "salaries": [
+              19,
+              20,
+              18
+            ]
+          },
+          "why": "45000 is the top; the two 40000s share second place, and MAX gives 40000.",
+          "input": "salaries\nsalary_id | amount | ends_on\n18 | 45000 | NULL\n19 | 40000 | NULL\n20 | 40000 | NULL",
+          "output": "second_highest\n40000"
         }
       ],
       "hints": [
@@ -95,64 +376,14 @@
       "orderMatters": false,
       "starter": "SELECT *\nFROM salaries;",
       "mistake": {
-        "sql": "SELECT MAX(amount) AS second_highest\nFROM salaries\nWHERE amount < (SELECT MAX(amount) FROM salaries WHERE ends_on IS NULL);",
+        "sql": "SELECT MAX(amount) AS second_highest\nFROM salaries\nWHERE amount < (SELECT MAX(amount) FROM salaries WHERE ends_on IS NULL)",
         "why": "Without ends_on IS NULL outside, an old salary row can win."
       }
     },
     {
-      "id": "sql-10-4-q3",
-      "display": "10.4.3",
-      "kind": "practice",
-      "title": "Close to the manager",
-      "level": "Hard",
-      "db": "company",
-      "tables": [
-        "employees",
-        "salaries"
-      ],
-      "prompt": "Find employees whose current salary is more than 60% of their manager's current salary. Return name, amount and manager_amount, by amount descending.",
-      "examples": [
-        {
-          "input": "The sample rows of employees, salaries (open Show tables to see them).",
-          "output": "Sanjay Kulkarni | 190000 | 300000",
-          "why": "This is row 1 of the 5 rows the query returns on the sample data."
-        },
-        {
-          "input": "The sample rows of employees, salaries (open Show tables to see them).",
-          "output": "Kavya Nair | 125000 | 190000",
-          "why": "This is row 3 of the 5 rows the query returns on the sample data."
-        },
-        {
-          "input": "The sample rows of employees, salaries (open Show tables to see them).",
-          "output": "Divya Krishnan | 80000 | 130000",
-          "why": "This is row 5 of the 5 rows the query returns on the sample data."
-        }
-      ],
-      "hints": [
-        "Join salaries twice: once for the employee, once for the manager (e.manager_id).",
-        "Multiply by 0.6 to avoid whole-number division."
-      ],
-      "tutorial": {
-        "steps": [
-          "Join se on e.employee_id and sm on e.manager_id, both current.",
-          "WHERE se.amount > 0.6 * sm.amount.",
-          "ORDER BY se.amount DESC."
-        ],
-        "why": "The manager pattern compares a row with another row of the same table. amount / amount on whole numbers would round down to 0.",
-        "answer": "SELECT e.name, se.amount, sm.amount AS manager_amount\nFROM employees e\nJOIN salaries se ON se.employee_id = e.employee_id AND se.ends_on IS NULL\nJOIN salaries sm ON sm.employee_id = e.manager_id AND sm.ends_on IS NULL\nWHERE se.amount > 0.6 * sm.amount\nORDER BY se.amount DESC;"
-      },
-      "solution": "SELECT e.name, se.amount, sm.amount AS manager_amount\nFROM employees e\nJOIN salaries se ON se.employee_id = e.employee_id AND se.ends_on IS NULL\nJOIN salaries sm ON sm.employee_id = e.manager_id AND sm.ends_on IS NULL\nWHERE se.amount > 0.6 * sm.amount\nORDER BY se.amount DESC;",
-      "orderMatters": true,
-      "starter": "SELECT *\nFROM employees;",
-      "mistake": {
-        "sql": "SELECT e.name, se.amount, sm.amount AS manager_amount\nFROM employees e\nJOIN salaries se ON se.employee_id = e.employee_id AND se.ends_on IS NULL\nJOIN salaries sm ON sm.employee_id = e.manager_id AND sm.ends_on IS NULL\nWHERE se.amount / sm.amount > 0.6\nORDER BY se.amount DESC;",
-        "why": "Whole-number division gives 0, so nobody is returned."
-      }
-    },
-    {
       "id": "sql-10-4-q4",
-      "display": "10.4.4",
-      "kind": "assignment",
+      "display": "10.4.6",
+      "kind": "practice",
       "title": "Top earner in each department",
       "level": "Medium",
       "db": "company",
@@ -161,22 +392,64 @@
         "departments",
         "salaries"
       ],
-      "prompt": "Assignment: for each department, return the employee with the highest current salary: department, name and amount, by department. Use RANK so ties would both appear.",
+      "prompt": "For each department, return the employee with the highest current salary: department, name and amount, by department. Use RANK so ties would both appear.",
       "examples": [
         {
-          "input": "The sample rows of employees, departments, salaries (open Show tables to see them).",
-          "output": "Engineering | Anita Desai | 300000",
-          "why": "This is row 1 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              2,
+              5,
+              9
+            ],
+            "departments": [
+              2,
+              3
+            ],
+            "salaries": [
+              3,
+              7,
+              12
+            ]
+          },
+          "why": "Engineering: Anita Desai beats Sanjay Kulkarni. Sales: Rohit Bansal is alone.",
+          "input": "employees\nemployee_id | name | dept_id\n2 | Anita Desai | 2\n5 | Sanjay Kulkarni | 2\n9 | Rohit Bansal | 3\n\ndepartments\ndept_id | name\n2 | Engineering\n3 | Sales\n\nsalaries\nsalary_id | employee_id | amount | ends_on\n3 | 2 | 300000 | NULL\n7 | 5 | 190000 | NULL\n12 | 9 | 60000 | NULL",
+          "output": "department | name | amount\nEngineering | Anita Desai | 300000\nSales | Rohit Bansal | 60000"
         },
         {
-          "input": "The sample rows of employees, departments, salaries (open Show tables to see them).",
-          "output": "Human Resources | Pooja Shetty | 120000",
-          "why": "This is row 3 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              15,
+              16
+            ],
+            "departments": [
+              2
+            ],
+            "salaries": [
+              19,
+              20
+            ]
+          },
+          "why": "Both earn 40000, so RANK gives both rank 1.",
+          "input": "employees\nemployee_id | name | dept_id\n15 | Tarun Bose | 2\n16 | Ishita Malhotra | 2\n\ndepartments\ndept_id | name\n2 | Engineering\n\nsalaries\nsalary_id | employee_id | amount | ends_on\n19 | 15 | 40000 | NULL\n20 | 16 | 40000 | NULL",
+          "output": "department | name | amount\nEngineering | Tarun Bose | 40000\nEngineering | Ishita Malhotra | 40000"
         },
         {
-          "input": "The sample rows of employees, departments, salaries (open Show tables to see them).",
-          "output": "Sales | Vikram Rao | 250000",
-          "why": "This is row 5 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              10,
+              4
+            ],
+            "departments": [
+              4
+            ],
+            "salaries": [
+              5,
+              13
+            ]
+          },
+          "why": "Finance: Meera Pillai, 180000.",
+          "input": "employees\nemployee_id | name | dept_id\n4 | Meera Pillai | 4\n10 | Neha Joshi | 4\n\ndepartments\ndept_id | name\n4 | Finance\n\nsalaries\nsalary_id | employee_id | amount | ends_on\n5 | 4 | 180000 | NULL\n13 | 10 | 70000 | NULL",
+          "output": "department | name | amount\nFinance | Meera Pillai | 180000"
         }
       ],
       "hints": [
@@ -196,8 +469,419 @@
       "orderMatters": true,
       "starter": "SELECT *\nFROM employees;",
       "mistake": {
-        "sql": "WITH ranked AS (\n  SELECT d.name AS department, e.name, s.amount,\n         RANK() OVER (PARTITION BY d.dept_id ORDER BY s.amount) AS rnk\n  FROM employees e\n  JOIN departments d ON d.dept_id = e.dept_id\n  JOIN salaries s ON s.employee_id = e.employee_id AND s.ends_on IS NULL\n)\nSELECT department, name, amount\nFROM ranked\nWHERE rnk = 1\nORDER BY department;",
+        "sql": "WITH ranked AS (\n  SELECT d.name AS department, e.name, s.amount,\n         RANK() OVER (PARTITION BY d.dept_id ORDER BY s.amount) AS rnk\n  FROM employees e\n  JOIN departments d ON d.dept_id = e.dept_id\n  JOIN salaries s ON s.employee_id = e.employee_id AND s.ends_on IS NULL\n)\nSELECT department, name, amount\nFROM ranked\nWHERE rnk = 1\nORDER BY department",
         "why": "Without DESC, rank 1 is the lowest paid."
+      }
+    },
+    {
+      "id": "sql-10-4-q8",
+      "display": "10.4.7",
+      "kind": "practice",
+      "title": "Hires by year, with a running total",
+      "level": "Medium",
+      "db": "company",
+      "tables": [
+        "employees"
+      ],
+      "prompt": "Return year (strftime('%Y', joined_on)), hires (employees who joined that year) and total (all hires up to and including that year), by year.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              1,
+              2,
+              4
+            ]
+          },
+          "why": "2015: 1. 2016: 2 more, so 3 in all.",
+          "input": "employees\nemployee_id | joined_on\n1 | 2015-04-01\n2 | 2016-06-15\n4 | 2016-11-21",
+          "output": "year | hires | total\n2015 | 1 | 1\n2016 | 2 | 3"
+        },
+        {
+          "rows": {
+            "employees": [
+              11,
+              12,
+              13,
+              14
+            ]
+          },
+          "why": "2022: 2, then 2023: 2 more, 4 in all.",
+          "input": "employees\nemployee_id | joined_on\n11 | 2022-01-17\n12 | 2022-07-04\n13 | 2023-02-13\n14 | 2023-06-19",
+          "output": "year | hires | total\n2022 | 2 | 2\n2023 | 2 | 4"
+        },
+        {
+          "rows": {
+            "employees": [
+              15,
+              16
+            ]
+          },
+          "why": "One hire in 2024 and one in 2025: totals 1 and 2.",
+          "input": "employees\nemployee_id | joined_on\n15 | 2024-07-15\n16 | 2025-01-06",
+          "output": "year | hires | total\n2024 | 1 | 1\n2025 | 1 | 2"
+        }
+      ],
+      "hints": [
+        "GROUP BY the year first.",
+        "A window over the grouped rows: SUM(COUNT(*)) OVER (ORDER BY year)."
+      ],
+      "tutorial": {
+        "steps": [
+          "GROUP BY strftime('%Y', joined_on) AS year.",
+          "COUNT(*) AS hires.",
+          "SUM(COUNT(*)) OVER (ORDER BY strftime('%Y', joined_on)) AS total."
+        ],
+        "why": "The window runs after GROUP BY, so it can add up the group counts: a running total, a classic interview question.",
+        "answer": "SELECT strftime('%Y', joined_on) AS year,\n  COUNT(*) AS hires,\n  SUM(COUNT(*)) OVER (ORDER BY strftime('%Y', joined_on)) AS total\nFROM employees\nGROUP BY year\nORDER BY year;"
+      },
+      "solution": "SELECT strftime('%Y', joined_on) AS year,\n  COUNT(*) AS hires,\n  SUM(COUNT(*)) OVER (ORDER BY strftime('%Y', joined_on)) AS total\nFROM employees\nGROUP BY year\nORDER BY year;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "SELECT strftime('%Y', joined_on) AS year,\n  COUNT(*) AS hires,\n  SUM(COUNT(*)) OVER () AS total\nFROM employees\nGROUP BY year\nORDER BY year",
+        "why": "OVER () with no ORDER BY gives the grand total on every row."
+      }
+    },
+    {
+      "id": "sql-10-4-q9",
+      "display": "10.4.8",
+      "kind": "practice",
+      "title": "Pay against the team average",
+      "level": "Medium",
+      "db": "company",
+      "tables": [
+        "employees",
+        "salaries"
+      ],
+      "prompt": "For the Engineering department (dept_id 2), return name, amount (current salary) and gap: the amount minus the department average, as a whole number. Biggest gap first.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              5,
+              7,
+              8
+            ],
+            "salaries": [
+              7,
+              10,
+              11
+            ]
+          },
+          "why": "The average is 148333: Sanjay Kulkarni is 41666 above, Arjun Menon and Kavya Nair below.",
+          "input": "employees\nemployee_id | name | dept_id\n5 | Sanjay Kulkarni | 2\n7 | Arjun Menon | 2\n8 | Kavya Nair | 2\n\nsalaries\nsalary_id | employee_id | amount | ends_on\n7 | 5 | 190000 | NULL\n10 | 7 | 130000 | NULL\n11 | 8 | 125000 | NULL",
+          "output": "name | amount | gap\nSanjay Kulkarni | 190000 | 41666\nArjun Menon | 130000 | -18333\nKavya Nair | 125000 | -23333"
+        },
+        {
+          "rows": {
+            "employees": [
+              11,
+              12
+            ],
+            "salaries": [
+              15,
+              16
+            ]
+          },
+          "why": "The average is 82500: 2500 above and 2500 below.",
+          "input": "employees\nemployee_id | name | dept_id\n11 | Farhan Qureshi | 2\n12 | Divya Krishnan | 2\n\nsalaries\nsalary_id | employee_id | amount | ends_on\n15 | 11 | 85000 | NULL\n16 | 12 | 80000 | NULL",
+          "output": "name | amount | gap\nFarhan Qureshi | 85000 | 2500\nDivya Krishnan | 80000 | -2500"
+        },
+        {
+          "rows": {
+            "employees": [
+              3,
+              9,
+              15
+            ],
+            "salaries": [
+              4,
+              12,
+              19
+            ]
+          },
+          "why": "Only Tarun Bose is in Engineering: he is the average, gap 0.",
+          "input": "employees\nemployee_id | name | dept_id\n3 | Vikram Rao | 3\n9 | Rohit Bansal | 3\n15 | Tarun Bose | 2\n\nsalaries\nsalary_id | employee_id | amount | ends_on\n4 | 3 | 250000 | NULL\n12 | 9 | 60000 | NULL\n19 | 15 | 40000 | NULL",
+          "output": "name | amount | gap\nTarun Bose | 40000 | 0"
+        }
+      ],
+      "hints": [
+        "AVG(amount) OVER () is the average of every row the query keeps.",
+        "The WHERE keeps only Engineering, so that is the team average."
+      ],
+      "tutorial": {
+        "steps": [
+          "Join employees to current salaries.",
+          "WHERE e.dept_id = 2.",
+          "CAST(s.amount - AVG(s.amount) OVER () AS INTEGER) AS gap.",
+          "ORDER BY gap DESC."
+        ],
+        "why": "A window keeps every row and adds the average beside it, so each person can be compared with the group without GROUP BY.",
+        "answer": "SELECT e.name, s.amount,\n  CAST(s.amount - AVG(s.amount) OVER () AS INTEGER) AS gap\nFROM employees e\nJOIN salaries s ON s.employee_id = e.employee_id AND s.ends_on IS NULL\nWHERE e.dept_id = 2\nORDER BY gap DESC;"
+      },
+      "solution": "SELECT e.name, s.amount,\n  CAST(s.amount - AVG(s.amount) OVER () AS INTEGER) AS gap\nFROM employees e\nJOIN salaries s ON s.employee_id = e.employee_id AND s.ends_on IS NULL\nWHERE e.dept_id = 2\nORDER BY gap DESC;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "SELECT e.name, s.amount,\n  CAST(s.amount - AVG(s.amount) OVER () AS INTEGER) AS gap\nFROM employees e\nJOIN salaries s ON s.employee_id = e.employee_id\nWHERE e.dept_id = 2\nORDER BY gap DESC",
+        "why": "Without ends_on IS NULL, old salaries change the average and appear as rows."
+      }
+    },
+    {
+      "id": "sql-10-4-q3",
+      "display": "10.4.9",
+      "kind": "practice",
+      "title": "Close to the manager",
+      "level": "Hard",
+      "db": "company",
+      "tables": [
+        "employees",
+        "salaries"
+      ],
+      "prompt": "Find employees whose current salary is more than 60% of their manager's current salary. Return name, amount and manager_amount, by amount descending.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              5,
+              7,
+              11
+            ],
+            "salaries": [
+              7,
+              10,
+              15
+            ]
+          },
+          "why": "Arjun Menon has 130000 of 190000, and Farhan Qureshi 85000 of 130000: both above 60%.",
+          "input": "employees\nemployee_id | name | manager_id\n5 | Sanjay Kulkarni | 2\n7 | Arjun Menon | 5\n11 | Farhan Qureshi | 7\n\nsalaries\nsalary_id | employee_id | amount | ends_on\n7 | 5 | 190000 | NULL\n10 | 7 | 130000 | NULL\n15 | 11 | 85000 | NULL",
+          "output": "name | amount | manager_amount\nArjun Menon | 130000 | 190000\nFarhan Qureshi | 85000 | 130000"
+        },
+        {
+          "rows": {
+            "employees": [
+              8,
+              16
+            ],
+            "salaries": [
+              11,
+              20
+            ]
+          },
+          "why": "Kavya Nair's manager has no salary row here. Ishita Malhotra has 40000 of 125000: 32%.",
+          "input": "employees\nemployee_id | name | manager_id\n8 | Kavya Nair | 5\n16 | Ishita Malhotra | 8\n\nsalaries\nsalary_id | employee_id | amount | ends_on\n11 | 8 | 125000 | NULL\n20 | 16 | 40000 | NULL",
+          "output": "name | amount | manager_amount\n(no rows)"
+        },
+        {
+          "rows": {
+            "employees": [
+              2,
+              5
+            ],
+            "salaries": [
+              3,
+              7
+            ]
+          },
+          "why": "Sanjay Kulkarni earns 190000 of 300000: 63%.",
+          "input": "employees\nemployee_id | name | manager_id\n2 | Anita Desai | 1\n5 | Sanjay Kulkarni | 2\n\nsalaries\nsalary_id | employee_id | amount | ends_on\n3 | 2 | 300000 | NULL\n7 | 5 | 190000 | NULL",
+          "output": "name | amount | manager_amount\nSanjay Kulkarni | 190000 | 300000"
+        }
+      ],
+      "hints": [
+        "Join salaries twice: once for the employee, once for the manager (e.manager_id).",
+        "Multiply by 0.6 to avoid whole-number division."
+      ],
+      "tutorial": {
+        "steps": [
+          "Join se on e.employee_id and sm on e.manager_id, both current.",
+          "WHERE se.amount > 0.6 * sm.amount.",
+          "ORDER BY se.amount DESC."
+        ],
+        "why": "The manager pattern compares a row with another row of the same table. amount / amount on whole numbers would round down to 0.",
+        "answer": "SELECT e.name, se.amount, sm.amount AS manager_amount\nFROM employees e\nJOIN salaries se ON se.employee_id = e.employee_id AND se.ends_on IS NULL\nJOIN salaries sm ON sm.employee_id = e.manager_id AND sm.ends_on IS NULL\nWHERE se.amount > 0.6 * sm.amount\nORDER BY se.amount DESC;"
+      },
+      "solution": "SELECT e.name, se.amount, sm.amount AS manager_amount\nFROM employees e\nJOIN salaries se ON se.employee_id = e.employee_id AND se.ends_on IS NULL\nJOIN salaries sm ON sm.employee_id = e.manager_id AND sm.ends_on IS NULL\nWHERE se.amount > 0.6 * sm.amount\nORDER BY se.amount DESC;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "SELECT e.name, se.amount, sm.amount AS manager_amount\nFROM employees e\nJOIN salaries se ON se.employee_id = e.employee_id AND se.ends_on IS NULL\nJOIN salaries sm ON sm.employee_id = e.manager_id AND sm.ends_on IS NULL\nWHERE se.amount / sm.amount > 0.6\nORDER BY se.amount DESC",
+        "why": "Whole-number division gives 0, so nobody is returned."
+      }
+    },
+    {
+      "id": "sql-10-4-q10",
+      "display": "10.4.10",
+      "kind": "practice",
+      "title": "The biggest raise",
+      "level": "Hard",
+      "db": "company",
+      "tables": [
+        "employees",
+        "salaries"
+      ],
+      "prompt": "For every raise (a salaries row that follows an earlier row of the same employee), return name, old_amount, new_amount and raise_percent (rounded to 1 decimal). Biggest raise first.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              1,
+              5
+            ],
+            "salaries": [
+              1,
+              2,
+              6,
+              7
+            ]
+          },
+          "why": "Rajesh Iyer: 400000 to 550000 is 37.5%. Sanjay Kulkarni: 150000 to 190000 is 26.7%.",
+          "input": "employees\nemployee_id | name\n1 | Rajesh Iyer\n5 | Sanjay Kulkarni\n\nsalaries\nsalary_id | employee_id | amount | starts_on\n1 | 1 | 400000 | 2015-04-01\n2 | 1 | 550000 | 2022-04-01\n6 | 5 | 150000 | 2018-03-12\n7 | 5 | 190000 | 2023-04-01",
+          "output": "name | old_amount | new_amount | raise_percent\nRajesh Iyer | 400000 | 550000 | 37.5\nSanjay Kulkarni | 150000 | 190000 | 26.7"
+        },
+        {
+          "rows": {
+            "employees": [
+              7,
+              11
+            ],
+            "salaries": [
+              9,
+              10,
+              14,
+              15
+            ]
+          },
+          "why": "Arjun Menon 36.8%, Farhan Qureshi 30.8%.",
+          "input": "employees\nemployee_id | name\n7 | Arjun Menon\n11 | Farhan Qureshi\n\nsalaries\nsalary_id | employee_id | amount | starts_on\n9 | 7 | 95000 | 2019-02-18\n10 | 7 | 130000 | 2024-04-01\n14 | 11 | 65000 | 2022-01-17\n15 | 11 | 85000 | 2024-04-01",
+          "output": "name | old_amount | new_amount | raise_percent\nArjun Menon | 95000 | 130000 | 36.8\nFarhan Qureshi | 65000 | 85000 | 30.8"
+        },
+        {
+          "rows": {
+            "employees": [
+              2,
+              7
+            ],
+            "salaries": [
+              3,
+              10
+            ]
+          },
+          "why": "Arjun Menon's first row is not here, so there is no earlier amount: no rows.",
+          "input": "employees\nemployee_id | name\n2 | Anita Desai\n7 | Arjun Menon\n\nsalaries\nsalary_id | employee_id | amount | starts_on\n3 | 2 | 300000 | 2016-06-15\n10 | 7 | 130000 | 2024-04-01",
+          "output": "name | old_amount | new_amount | raise_percent\n(no rows)"
+        }
+      ],
+      "hints": [
+        "LAG gives the amount of the row before, for the same employee.",
+        "The first row of each employee has no LAG: filter it out."
+      ],
+      "tutorial": {
+        "steps": [
+          "In a CTE, LAG(s.amount) OVER (PARTITION BY s.employee_id ORDER BY s.starts_on) AS old_amount.",
+          "Keep old_amount IS NOT NULL.",
+          "ROUND(100.0 * (new_amount - old_amount) / old_amount, 1).",
+          "ORDER BY raise_percent DESC."
+        ],
+        "why": "Comparing a row with the one before it is LAG. Interviewers ask it as growth month on month, or the change since the last order.",
+        "answer": "WITH steps AS (\n  SELECT e.name, s.amount AS new_amount,\n    LAG(s.amount) OVER (PARTITION BY s.employee_id ORDER BY s.starts_on) AS old_amount\n  FROM salaries s\n  JOIN employees e ON e.employee_id = s.employee_id\n)\nSELECT name, old_amount, new_amount,\n  ROUND(100.0 * (new_amount - old_amount) / old_amount, 1) AS raise_percent\nFROM steps\nWHERE old_amount IS NOT NULL\nORDER BY raise_percent DESC;"
+      },
+      "solution": "WITH steps AS (\n  SELECT e.name, s.amount AS new_amount,\n    LAG(s.amount) OVER (PARTITION BY s.employee_id ORDER BY s.starts_on) AS old_amount\n  FROM salaries s\n  JOIN employees e ON e.employee_id = s.employee_id\n)\nSELECT name, old_amount, new_amount,\n  ROUND(100.0 * (new_amount - old_amount) / old_amount, 1) AS raise_percent\nFROM steps\nWHERE old_amount IS NOT NULL\nORDER BY raise_percent DESC;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "WITH steps AS (\n  SELECT e.name, s.amount AS new_amount,\n    LAG(s.amount) OVER (ORDER BY s.starts_on) AS old_amount\n  FROM salaries s\n  JOIN employees e ON e.employee_id = s.employee_id\n)\nSELECT name, old_amount, new_amount,\n  ROUND(100.0 * (new_amount - old_amount) / old_amount, 1) AS raise_percent\nFROM steps\nWHERE old_amount IS NOT NULL\nORDER BY raise_percent DESC",
+        "why": "Without PARTITION BY, LAG takes the row before in the whole table, often another person's salary."
+      }
+    },
+    {
+      "id": "sql-10-4-q11",
+      "display": "Assignment 10.4",
+      "kind": "assignment",
+      "title": "Managers and their team pay",
+      "level": "Hard",
+      "db": "company",
+      "tables": [
+        "employees",
+        "salaries"
+      ],
+      "prompt": "For every manager with at least 2 direct reports, return manager (the name), reports (how many) and team_pay (the total current salary of those reports). Biggest team_pay first.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              5,
+              7,
+              8,
+              11,
+              12
+            ],
+            "salaries": [
+              10,
+              11,
+              15,
+              16
+            ]
+          },
+          "why": "Sanjay Kulkarni manages Arjun Menon and Kavya Nair: 255000. Arjun Menon manages Farhan Qureshi and Divya Krishnan: 165000.",
+          "input": "employees\nemployee_id | name | manager_id\n5 | Sanjay Kulkarni | 2\n7 | Arjun Menon | 5\n8 | Kavya Nair | 5\n11 | Farhan Qureshi | 7\n12 | Divya Krishnan | 7\n\nsalaries\nsalary_id | employee_id | amount | ends_on\n10 | 7 | 130000 | NULL\n11 | 8 | 125000 | NULL\n15 | 11 | 85000 | NULL\n16 | 12 | 80000 | NULL",
+          "output": "manager | reports | team_pay\nSanjay Kulkarni | 2 | 255000\nArjun Menon | 2 | 165000"
+        },
+        {
+          "rows": {
+            "employees": [
+              3,
+              9,
+              13
+            ],
+            "salaries": [
+              12,
+              17
+            ]
+          },
+          "why": "Vikram Rao has 2 reports: 60000 + 55000 = 115000.",
+          "input": "employees\nemployee_id | name | manager_id\n3 | Vikram Rao | 1\n9 | Rohit Bansal | 3\n13 | Manish Agarwal | 3\n\nsalaries\nsalary_id | employee_id | amount | ends_on\n12 | 9 | 60000 | NULL\n17 | 13 | 55000 | NULL",
+          "output": "manager | reports | team_pay\nVikram Rao | 2 | 115000"
+        },
+        {
+          "rows": {
+            "employees": [
+              4,
+              10,
+              6,
+              14
+            ],
+            "salaries": [
+              13,
+              18
+            ]
+          },
+          "why": "Meera Pillai and Pooja Shetty have one report each: no rows.",
+          "input": "employees\nemployee_id | name | manager_id\n4 | Meera Pillai | 1\n6 | Pooja Shetty | 1\n10 | Neha Joshi | 4\n14 | Shalini Das | 6\n\nsalaries\nsalary_id | employee_id | amount | ends_on\n13 | 10 | 70000 | NULL\n18 | 14 | 45000 | NULL",
+          "output": "manager | reports | team_pay\n(no rows)"
+        }
+      ],
+      "hints": [
+        "Join employees to itself: e is the report, m the manager.",
+        "Count and sum per manager, keep HAVING COUNT(*) >= 2."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM employees e JOIN employees m ON m.employee_id = e.manager_id.",
+          "Join the reports' current salaries.",
+          "GROUP BY m.employee_id, m.name.",
+          "HAVING COUNT(*) >= 2, ORDER BY team_pay DESC."
+        ],
+        "why": "Self-join, group and HAVING in one query: the kind of question that checks you can combine the patterns.",
+        "answer": "SELECT m.name AS manager, COUNT(*) AS reports, SUM(s.amount) AS team_pay\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id\nJOIN salaries s ON s.employee_id = e.employee_id AND s.ends_on IS NULL\nGROUP BY m.employee_id, m.name\nHAVING COUNT(*) >= 2\nORDER BY team_pay DESC;"
+      },
+      "solution": "SELECT m.name AS manager, COUNT(*) AS reports, SUM(s.amount) AS team_pay\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id\nJOIN salaries s ON s.employee_id = e.employee_id AND s.ends_on IS NULL\nGROUP BY m.employee_id, m.name\nHAVING COUNT(*) >= 2\nORDER BY team_pay DESC;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "SELECT m.name AS manager, COUNT(*) AS reports, SUM(s.amount) AS team_pay\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id\nJOIN salaries s ON s.employee_id = m.employee_id AND s.ends_on IS NULL\nGROUP BY m.employee_id, m.name\nHAVING COUNT(*) >= 2\nORDER BY team_pay DESC",
+        "why": "Joining the manager's salary adds the manager's own pay once per report."
       }
     }
   ]

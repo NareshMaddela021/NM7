@@ -2,91 +2,100 @@
   "lesson": "sql-10-4",
   "cheatSheet": {
     "keyPoints": [
-      "Duplicates: GROUP BY the column that should be unique, HAVING COUNT(*) > 1.",
-      "Second highest: the MAX below the MAX, or SELECT DISTINCT ... LIMIT 1 OFFSET 1, or DENSE_RANK = 2.",
-      "More than their manager: join the table to itself and compare on the same row.",
-      "Say your plan first, then build the query step by step."
+      "Duplicates: GROUP BY the column, HAVING COUNT(*) > 1.",
+      "Nth highest: SELECT DISTINCT x ORDER BY x DESC LIMIT 1 OFFSET n - 1, or MAX below the MAX for the second.",
+      "Row against its manager: join the table to itself, e.manager_id = m.employee_id.",
+      "Top row per group: RANK or ROW_NUMBER in a CTE, then keep rank 1.",
+      "Before answering, ask about ties and NULLs."
     ],
     "syntax": [
       {
-        "code": "SELECT email, COUNT(*)\nFROM emps\nGROUP BY email\nHAVING COUNT(*) > 1;",
-        "note": "Duplicates."
+        "code": "SELECT job_title, COUNT(*) AS n\nFROM employees\nGROUP BY job_title\nHAVING COUNT(*) > 1;",
+        "note": "Repeated job titles."
       },
       {
-        "code": "SELECT MAX(salary) FROM emps\nWHERE salary < (SELECT MAX(salary) FROM emps);",
-        "note": "Second highest."
+        "code": "SELECT MAX(amount) FROM salaries\nWHERE amount < (SELECT MAX(amount) FROM salaries);",
+        "note": "The second highest amount."
       },
       {
-        "code": "FROM emps e\nJOIN emps m ON m.id = e.manager_id\nWHERE e.salary > m.salary",
-        "note": "Earns more than their manager."
+        "code": "SELECT DISTINCT amount FROM salaries\nORDER BY amount DESC\nLIMIT 1 OFFSET 2;",
+        "note": "The third highest different amount."
+      },
+      {
+        "code": "SELECT e.name, m.name AS manager\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id;",
+        "note": "Each employee next to their manager."
       }
     ],
     "mistakes": [
       {
-        "mistake": "LIMIT 1 OFFSET 1 with a tie at the top.",
-        "fix": "You get the top value again. Add DISTINCT."
+        "mistake": "LIMIT 1 OFFSET 1 without DISTINCT.",
+        "fix": "A tie at the top returns the same value twice."
       },
       {
-        "mistake": "Not saying what happens to people with no manager.",
-        "fix": "An inner self join drops them. Say so, or use LEFT JOIN if they should stay."
+        "mistake": "Comparing amounts with whole-number division.",
+        "fix": "85000 / 130000 is 0. Multiply instead: amount > 0.6 * manager_amount."
+      },
+      {
+        "mistake": "Filtering a window function in WHERE.",
+        "fix": "Rank in a CTE or subquery, then filter outside."
       }
     ]
   },
   "quiz": [
     {
-      "q": "How do you find the emails that appear more than once?",
+      "q": "Which keeps only values that repeat?",
       "options": [
-        "SELECT DISTINCT email",
-        "WHERE COUNT(email) > 1",
-        "GROUP BY email HAVING COUNT(*) > 1",
-        "SELECT email FROM emps ORDER BY email LIMIT 2"
-      ],
-      "answer": 2,
-      "explain": "Group by the column that should be unique and keep the groups with more than one row."
-    },
-    {
-      "q": "Salaries are 90000, 90000 and 80000. What does ORDER BY salary DESC LIMIT 1 OFFSET 1 give?",
-      "options": [
-        "80000",
-        "90000",
-        "85000",
-        "No row"
+        "WHERE COUNT(*) > 1",
+        "HAVING COUNT(*) > 1",
+        "DISTINCT",
+        "ORDER BY COUNT(*)"
       ],
       "answer": 1,
-      "explain": "The second row is the second 90000. Add DISTINCT to get 80000."
+      "explain": "A test on a group goes in HAVING."
     },
     {
-      "q": "Which query gives the second highest different salary?",
+      "q": "Two people share the top salary. What does ORDER BY amount DESC LIMIT 1 OFFSET 1 return?",
       "options": [
-        "SELECT MAX(salary) FROM emps WHERE salary < (SELECT MAX(salary) FROM emps)",
-        "SELECT salary FROM emps ORDER BY salary DESC LIMIT 1 OFFSET 1",
-        "SELECT MAX(salary) - 1 FROM emps",
-        "SELECT MIN(salary) FROM emps"
+        "The top salary again",
+        "The second highest",
+        "NULL",
+        "An error"
       ],
       "answer": 0,
-      "explain": "The biggest salary below the biggest is safe with ties."
+      "explain": "The second row is the other top earner."
     },
     {
-      "q": "How do you compare each employee's salary with their manager's?",
+      "q": "How do you put an employee next to their manager?",
       "options": [
-        "GROUP BY manager_id only",
-        "UNION the table with itself so both salaries come back as rows",
-        "LAG(salary) OVER (ORDER BY id)",
-        "Join the table to itself: e for the employee, m for the manager"
-      ],
-      "answer": 3,
-      "explain": "The self join puts both salaries on the same row."
-    },
-    {
-      "q": "What is a good first step in an SQL interview answer?",
-      "options": [
-        "Start typing at once",
-        "Ask for the answer",
-        "Say the plan: which table, which rows, which groups, what to return",
-        "Write SELECT * on every table and look at the rows first"
+        "GROUP BY manager_id",
+        "A UNION",
+        "Join employees to itself on manager_id",
+        "A window function"
       ],
       "answer": 2,
-      "explain": "A clear plan shows your thinking and catches mistakes early."
+      "explain": "Two copies of the same table, with different aliases."
+    },
+    {
+      "q": "Why is RANK used in a CTE for the top earner per department?",
+      "options": [
+        "RANK is faster there",
+        "CTEs sort the rows",
+        "It removes ties",
+        "A window cannot be filtered in WHERE directly"
+      ],
+      "answer": 3,
+      "explain": "WHERE runs before the window is worked out."
+    },
+    {
+      "q": "What should you ask before answering \"who has the second highest salary\"?",
+      "options": [
+        "What about ties?",
+        "Which font to use",
+        "How many tables exist",
+        "Nothing"
+      ],
+      "answer": 0,
+      "explain": "Ties and NULLs change the answer."
     }
   ]
 }
