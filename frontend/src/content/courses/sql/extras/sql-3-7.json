@@ -2,87 +2,92 @@
   "lesson": "sql-3-7",
   "cheatSheet": {
     "keyPoints": [
-      "EXISTS (subquery) is true when the subquery finds at least one row.",
-      "The subquery links to the outer row: WHERE o.customer_id = c.id.",
-      "EXISTS gives each outer row once, however many matches there are.",
-      "For never or none, use NOT EXISTS: NOT IN returns nothing when its list holds a NULL."
+      "EXISTS ( ... ) is true when the inner query finds at least one row.",
+      "Each outer row comes back once, however many matches it has.",
+      "NOT EXISTS is true when the inner query finds no row.",
+      "The inner query can test more than the link, like a.type = 'Fixed Deposit'.",
+      "NOT EXISTS is safe with NULLs; NOT IN is not."
     ],
     "syntax": [
       {
-        "code": "SELECT c.name\nFROM customers c\nWHERE EXISTS (\n  SELECT 1 FROM orders o\n  WHERE o.customer_id = c.id\n);",
-        "note": "Customers with at least one order."
+        "code": "SELECT c.name\nFROM customers c\nWHERE EXISTS (\n  SELECT 1 FROM loans l\n  WHERE l.customer_id = c.customer_id\n);",
+        "note": "Customers who have a loan, each once."
       },
       {
-        "code": "WHERE NOT EXISTS ( ... )",
-        "note": "Customers with no order."
+        "code": "SELECT a.account_id\nFROM accounts a\nWHERE NOT EXISTS (\n  SELECT 1 FROM transactions t\n  WHERE t.account_id = a.account_id\n);",
+        "note": "Accounts with no transactions."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Using JOIN to ask a yes or no question.",
-        "fix": "A JOIN repeats the customer once per order. EXISTS gives each one once."
+        "mistake": "Forgetting the link inside EXISTS.",
+        "fix": "Without a.customer_id = c.customer_id the inner query finds rows for everyone."
       },
       {
-        "mistake": "Using NOT IN on a column that can be NULL.",
-        "fix": "One NULL in the list makes NOT IN return nothing. Use NOT EXISTS."
+        "mistake": "Using a JOIN when you only need yes or no.",
+        "fix": "A JOIN repeats a row for every match. EXISTS gives it once."
+      },
+      {
+        "mistake": "NOT IN with a list that may hold a NULL.",
+        "fix": "Use NOT EXISTS."
       }
     ]
   },
   "quiz": [
     {
-      "q": "EXISTS (subquery) is true when...",
+      "q": "When is EXISTS ( ... ) true?",
       "options": [
-        "the subquery finds at least one row",
-        "the subquery finds exactly one row",
-        "the subquery finds no rows",
-        "the subquery returns the number 1"
+        "When the inner query finds at least one row",
+        "When the inner query gives a NULL",
+        "When the inner query finds exactly one row",
+        "Always"
       ],
       "answer": 0,
-      "explain": "EXISTS only asks: is there at least one row?"
+      "explain": "EXISTS only asks whether any row was found."
     },
     {
-      "q": "Asha has two orders. How many times does she appear with WHERE EXISTS (her orders)?",
+      "q": "Kavitha has 2 accounts. How many times does she appear with WHERE EXISTS (accounts of the customer)?",
       "options": [
-        "Twice",
-        "Three times",
-        "Not at all",
-        "Once"
-      ],
-      "answer": 3,
-      "explain": "EXISTS is a yes or no test on each customer, so each customer appears at most once."
-    },
-    {
-      "q": "One order has customer_id NULL. What does WHERE id NOT IN (SELECT customer_id FROM orders) return?",
-      "options": [
-        "Only the customers who never ordered",
-        "Every customer",
-        "No rows at all",
-        "An error"
+        "0",
+        "2",
+        "1",
+        "3"
       ],
       "answer": 2,
-      "explain": "With a NULL in the list, NOT IN is never true, so nothing comes back."
+      "explain": "EXISTS is yes or no, so each customer appears at most once."
     },
     {
-      "q": "Which is the safe way to find the customers who never ordered?",
+      "q": "Which query lists the accounts with no transactions?",
       "options": [
-        "WHERE id NOT IN (SELECT customer_id FROM orders)",
-        "WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id)",
-        "WHERE id <> (SELECT customer_id FROM orders)",
-        "JOIN orders o ON o.customer_id <> c.id"
+        "SELECT a.account_id FROM accounts a WHERE EXISTS (SELECT 1 FROM transactions t WHERE t.account_id = a.account_id);",
+        "SELECT a.account_id FROM accounts a WHERE NOT EXISTS (SELECT 1 FROM transactions t WHERE t.account_id = a.account_id);",
+        "SELECT a.account_id FROM accounts a JOIN transactions t ON t.account_id = a.account_id;",
+        "SELECT a.account_id FROM accounts a WHERE NOT EXISTS (SELECT 1 FROM transactions t);"
       ],
       "answer": 1,
-      "explain": "NOT EXISTS is not upset by a NULL customer_id. NOT IN is."
+      "explain": "NOT EXISTS keeps the accounts for which the linked inner query finds nothing. The last option has no link."
     },
     {
-      "q": "Why is SELECT 1 fine inside EXISTS?",
+      "q": "How do you find customers who have a Fixed Deposit account?",
       "options": [
-        "EXISTS only asks whether a row is found, not what is in it",
-        "1 means the first column",
-        "It limits the subquery to 1 row, so it runs faster",
-        "SQL requires the number 1 there"
+        "Add a.type = 'Fixed Deposit' inside the EXISTS query",
+        "Add it to ORDER BY",
+        "Use COUNT(*)",
+        "You cannot"
       ],
       "answer": 0,
-      "explain": "The values the subquery picks are never used, so 1 is a short, clear choice."
+      "explain": "The inner query can test more than the link. Only Fixed Deposit accounts then count as a match."
+    },
+    {
+      "q": "Why is NOT EXISTS safer than NOT IN?",
+      "options": [
+        "It is shorter",
+        "It sorts the rows",
+        "A NULL in the inner result does not make it return nothing",
+        "It is the only one that works with joins"
+      ],
+      "answer": 2,
+      "explain": "With NOT IN, one NULL in the list makes every test unknown. NOT EXISTS only checks whether a row was found."
     }
   ]
 }

@@ -1,10 +1,102 @@
 {
   "lesson": "sql-5-2",
   "db": "bank",
+  "finished": true,
   "questions": [
     {
-      "id": "sql-5-2-q1",
+      "id": "sql-5-2-q2",
       "display": "5.2.1",
+      "kind": "practice",
+      "title": "Above the average of its type",
+      "level": "Easy",
+      "db": "bank",
+      "tables": [
+        "accounts"
+      ],
+      "prompt": "Return the account_id, type and balance of every account whose balance is more than the average balance of accounts of the same type.",
+      "examples": [
+        {
+          "rows": {
+            "accounts": [
+              1,
+              3,
+              5
+            ]
+          },
+          "columns": {
+            "accounts": [
+              "account_id",
+              "type",
+              "balance"
+            ]
+          },
+          "why": "All are Savings: the average is 127666.67. Only account 1 is above it.",
+          "input": "accounts\naccount_id | type | balance\n1 | Savings | 245000\n3 | Savings | 82000\n5 | Savings | 56000",
+          "output": "account_id | type | balance\n1 | Savings | 245000"
+        },
+        {
+          "rows": {
+            "accounts": [
+              3,
+              4
+            ]
+          },
+          "columns": {
+            "accounts": [
+              "account_id",
+              "type",
+              "balance"
+            ]
+          },
+          "why": "Each is alone in its type, so each equals its own average. No row is above.",
+          "input": "accounts\naccount_id | type | balance\n3 | Savings | 82000\n4 | Current | 310000",
+          "output": "account_id | type | balance\n(no rows)"
+        },
+        {
+          "rows": {
+            "accounts": [
+              2,
+              6,
+              9,
+              11
+            ]
+          },
+          "columns": {
+            "accounts": [
+              "account_id",
+              "type",
+              "balance"
+            ]
+          },
+          "why": "Fixed Deposits average 400000: account 2 is above. Savings average 90500: account 6 is above.",
+          "input": "accounts\naccount_id | type | balance\n2 | Fixed Deposit | 500000\n6 | Savings | 134000\n9 | Savings | 47000\n11 | Fixed Deposit | 300000",
+          "output": "account_id | type | balance\n2 | Fixed Deposit | 500000\n6 | Savings | 134000"
+        }
+      ],
+      "hints": [
+        "The subquery must use the type of the outer row.",
+        "Name the outer table a and the inner one b."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM accounts a.",
+          "Subquery: SELECT AVG(b.balance) FROM accounts b WHERE b.type = a.type.",
+          "WHERE a.balance > ( ... )."
+        ],
+        "why": "For each account the subquery works out the average of its own type.",
+        "answer": "SELECT a.account_id, a.type, a.balance\nFROM accounts a\nWHERE a.balance > (SELECT AVG(b.balance) FROM accounts b WHERE b.type = a.type);"
+      },
+      "solution": "SELECT a.account_id, a.type, a.balance\nFROM accounts a\nWHERE a.balance > (SELECT AVG(b.balance) FROM accounts b WHERE b.type = a.type);",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM accounts;",
+      "mistake": {
+        "sql": "SELECT a.account_id, a.type, a.balance\nFROM accounts a\nWHERE a.balance > (SELECT AVG(b.balance) FROM accounts b);",
+        "why": "Without the link every account is compared with the overall average."
+      }
+    },
+    {
+      "id": "sql-5-2-q1",
+      "display": "5.2.2",
       "kind": "practice",
       "title": "Accounts per customer",
       "level": "Easy",
@@ -16,31 +108,58 @@
       "prompt": "Return every customer name and how many accounts they have as accounts, using a subquery in SELECT.",
       "examples": [
         {
-          "input": "The sample rows of customers, accounts (open Show tables to see them).",
-          "output": "Ramesh Choudhary | 2",
-          "why": "This is row 1 of the 10 rows the query returns on the sample data."
+          "rows": {
+            "customers": [
+              1,
+              2
+            ],
+            "accounts": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "Ramesh owns accounts 1 and 2; Sunita owns account 3.",
+          "input": "customers\ncustomer_id | name\n1 | Ramesh Choudhary\n2 | Sunita Agarwal\n\naccounts\naccount_id | customer_id\n1 | 1\n2 | 1\n3 | 2",
+          "output": "name | accounts\nRamesh Choudhary | 2\nSunita Agarwal | 1"
         },
         {
-          "input": "The sample rows of customers, accounts (open Show tables to see them).",
-          "output": "Asif Khan | 1",
-          "why": "This is row 6 of the 10 rows the query returns on the sample data."
+          "rows": {
+            "customers": [
+              9
+            ],
+            "accounts": []
+          },
+          "why": "Shruti has no account: the count is 0.",
+          "input": "customers\ncustomer_id | name\n9 | Shruti Bhatt\n\naccounts\naccount_id | customer_id\n(no rows)",
+          "output": "name | accounts\nShruti Bhatt | 0"
         },
         {
-          "input": "The sample rows of customers, accounts (open Show tables to see them).",
-          "output": "Gopal Krishna | 2",
-          "why": "This is row 10 of the 10 rows the query returns on the sample data."
+          "rows": {
+            "customers": [
+              3,
+              4
+            ],
+            "accounts": [
+              5,
+              6
+            ]
+          },
+          "why": "One account each.",
+          "input": "customers\ncustomer_id | name\n3 | Mahesh Pandey\n4 | Priyanka Joshi\n\naccounts\naccount_id | customer_id\n5 | 3\n6 | 4",
+          "output": "name | accounts\nMahesh Pandey | 1\nPriyanka Joshi | 1"
         }
       ],
       "hints": [
-        "The inner query refers to c.customer_id from the outer row.",
-        "It runs once per customer."
+        "A subquery in SELECT makes one value per row.",
+        "Link it with a.customer_id = c.customer_id."
       ],
       "tutorial": {
         "steps": [
           "FROM customers c.",
           "In SELECT: (SELECT COUNT(*) FROM accounts a WHERE a.customer_id = c.customer_id) AS accounts."
         ],
-        "why": "A correlated subquery uses a column from the outer row, so it gives a different answer for each customer.",
+        "why": "The subquery runs for each customer and counts that customer's accounts.",
         "answer": "SELECT c.name,\n  (SELECT COUNT(*) FROM accounts a WHERE a.customer_id = c.customer_id) AS accounts\nFROM customers c;"
       },
       "solution": "SELECT c.name,\n  (SELECT COUNT(*) FROM accounts a WHERE a.customer_id = c.customer_id) AS accounts\nFROM customers c;",
@@ -48,61 +167,525 @@
       "starter": "SELECT *\nFROM customers;",
       "mistake": {
         "sql": "SELECT c.name,\n  (SELECT COUNT(*) FROM accounts a) AS accounts\nFROM customers c;",
-        "why": "Without the link to c, every customer gets the total of all accounts."
+        "why": "Without the link every customer gets the count of all accounts."
       }
     },
     {
-      "id": "sql-5-2-q2",
-      "display": "5.2.2",
+      "id": "sql-5-2-q5",
+      "display": "5.2.3",
       "kind": "practice",
-      "title": "Above the average of its type",
+      "title": "Loans per customer",
+      "level": "Easy",
+      "db": "bank",
+      "tables": [
+        "customers",
+        "loans"
+      ],
+      "prompt": "Return every customer name and how many loans they have as loans (0 for none), using a subquery in SELECT.",
+      "examples": [
+        {
+          "rows": {
+            "customers": [
+              1
+            ],
+            "loans": [
+              1,
+              9
+            ]
+          },
+          "why": "Ramesh has 2 loans.",
+          "input": "customers\ncustomer_id | name\n1 | Ramesh Choudhary\n\nloans\nloan_id | customer_id\n1 | 1\n9 | 1",
+          "output": "name | loans\nRamesh Choudhary | 2"
+        },
+        {
+          "rows": {
+            "customers": [
+              6,
+              10
+            ],
+            "loans": []
+          },
+          "why": "Asif and Gopal have no loans: 0 each.",
+          "input": "customers\ncustomer_id | name\n6 | Asif Khan\n10 | Gopal Krishna\n\nloans\nloan_id | customer_id\n(no rows)",
+          "output": "name | loans\nAsif Khan | 0\nGopal Krishna | 0"
+        },
+        {
+          "rows": {
+            "customers": [
+              2,
+              3
+            ],
+            "loans": [
+              2,
+              5
+            ]
+          },
+          "why": "One loan each, one of them closed.",
+          "input": "customers\ncustomer_id | name\n2 | Sunita Agarwal\n3 | Mahesh Pandey\n\nloans\nloan_id | customer_id\n2 | 2\n5 | 3",
+          "output": "name | loans\nSunita Agarwal | 1\nMahesh Pandey | 1"
+        }
+      ],
+      "hints": [
+        "Count the loans whose customer_id is the outer customer's.",
+        "COUNT(*) of no rows is 0."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM customers c.",
+          "(SELECT COUNT(*) FROM loans l WHERE l.customer_id = c.customer_id) AS loans."
+        ],
+        "why": "The subquery runs once per customer, so a customer with no loans gets 0 and still shows.",
+        "answer": "SELECT c.name,\n  (SELECT COUNT(*) FROM loans l WHERE l.customer_id = c.customer_id) AS loans\nFROM customers c;"
+      },
+      "solution": "SELECT c.name,\n  (SELECT COUNT(*) FROM loans l WHERE l.customer_id = c.customer_id) AS loans\nFROM customers c;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "SELECT c.name, COUNT(*) AS loans\nFROM customers c\nJOIN loans l ON l.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name;",
+        "why": "The JOIN drops the customers with no loans."
+      }
+    },
+    {
+      "id": "sql-5-2-q6",
+      "display": "5.2.4",
+      "kind": "practice",
+      "title": "Transactions per account",
+      "level": "Easy",
+      "db": "bank",
+      "tables": [
+        "accounts",
+        "transactions"
+      ],
+      "prompt": "Return every account_id and how many transactions it has as txns, using a subquery in SELECT. Sort by account_id.",
+      "examples": [
+        {
+          "rows": {
+            "accounts": [
+              1
+            ],
+            "transactions": [
+              1,
+              2,
+              12
+            ]
+          },
+          "why": "Account 1 has 3 transactions.",
+          "input": "accounts\naccount_id\n1\n\ntransactions\ntransaction_id | account_id\n1 | 1\n2 | 1\n12 | 1",
+          "output": "account_id | txns\n1 | 3"
+        },
+        {
+          "rows": {
+            "accounts": [
+              2,
+              3
+            ],
+            "transactions": [
+              3
+            ]
+          },
+          "why": "The Fixed Deposit has none (0). Account 3 has 1.",
+          "input": "accounts\naccount_id\n2\n3\n\ntransactions\ntransaction_id | account_id\n3 | 3",
+          "output": "account_id | txns\n2 | 0\n3 | 1"
+        },
+        {
+          "rows": {
+            "accounts": [
+              6,
+              9
+            ],
+            "transactions": [
+              5,
+              6,
+              8
+            ]
+          },
+          "why": "Account 6 has 2 and account 9 has 1.",
+          "input": "accounts\naccount_id\n6\n9\n\ntransactions\ntransaction_id | account_id\n5 | 6\n6 | 6\n8 | 9",
+          "output": "account_id | txns\n6 | 2\n9 | 1"
+        }
+      ],
+      "hints": [
+        "One row per account: FROM accounts a.",
+        "The subquery counts the transactions of that account."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM accounts a.",
+          "(SELECT COUNT(*) FROM transactions t WHERE t.account_id = a.account_id) AS txns.",
+          "ORDER BY a.account_id."
+        ],
+        "why": "The subquery runs for each account, so accounts with no transactions get 0.",
+        "answer": "SELECT a.account_id,\n  (SELECT COUNT(*) FROM transactions t WHERE t.account_id = a.account_id) AS txns\nFROM accounts a\nORDER BY a.account_id;"
+      },
+      "solution": "SELECT a.account_id,\n  (SELECT COUNT(*) FROM transactions t WHERE t.account_id = a.account_id) AS txns\nFROM accounts a\nORDER BY a.account_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM accounts;",
+      "mistake": {
+        "sql": "SELECT account_id, COUNT(*) AS txns\nFROM transactions\nGROUP BY account_id\nORDER BY account_id;",
+        "why": "This leaves out the accounts with no transactions."
+      }
+    },
+    {
+      "id": "sql-5-2-q7",
+      "display": "5.2.5",
+      "kind": "practice",
+      "title": "The biggest account of each customer",
       "level": "Medium",
       "db": "bank",
       "tables": [
         "accounts"
       ],
-      "prompt": "Return the account_id, type and balance of every account whose balance is more than the average balance of accounts of the same type.",
+      "prompt": "Return the account_id, customer_id and balance of each account that has the biggest balance among its customer's accounts. Sort by customer_id.",
       "examples": [
         {
-          "input": "The sample rows of accounts (open Show tables to see them).",
-          "output": "1 | Savings | 245000",
-          "why": "This is row 1 of the 6 rows the query returns on the sample data."
+          "rows": {
+            "accounts": [
+              1,
+              2
+            ]
+          },
+          "columns": {
+            "accounts": [
+              "account_id",
+              "customer_id",
+              "balance"
+            ]
+          },
+          "why": "Ramesh's two accounts: 500000 beats 245000.",
+          "input": "accounts\naccount_id | customer_id | balance\n1 | 1 | 245000\n2 | 1 | 500000",
+          "output": "account_id | customer_id | balance\n2 | 1 | 500000"
         },
         {
-          "input": "The sample rows of accounts (open Show tables to see them).",
-          "output": "6 | Savings | 134000",
-          "why": "This is row 4 of the 6 rows the query returns on the sample data."
+          "rows": {
+            "accounts": [
+              7,
+              8,
+              9
+            ]
+          },
+          "columns": {
+            "accounts": [
+              "account_id",
+              "customer_id",
+              "balance"
+            ]
+          },
+          "why": "Venkatesh: 98000 beats his closed account. Asif has one account, so it is his biggest.",
+          "input": "accounts\naccount_id | customer_id | balance\n7 | 5 | 98000\n8 | 5 | 0\n9 | 6 | 47000",
+          "output": "account_id | customer_id | balance\n7 | 5 | 98000\n9 | 6 | 47000"
         },
         {
-          "input": "The sample rows of accounts (open Show tables to see them).",
-          "output": "10 | Savings | 176000",
-          "why": "This is row 6 of the 6 rows the query returns on the sample data."
+          "rows": {
+            "accounts": [
+              13,
+              14
+            ]
+          },
+          "columns": {
+            "accounts": [
+              "account_id",
+              "customer_id",
+              "balance"
+            ]
+          },
+          "why": "Gopal: 89000 beats the closed account with 0.",
+          "input": "accounts\naccount_id | customer_id | balance\n13 | 10 | 0\n14 | 10 | 89000",
+          "output": "account_id | customer_id | balance\n14 | 10 | 89000"
         }
       ],
       "hints": [
-        "Use two aliases of accounts: a outside, b inside.",
-        "WHERE b.type = a.type."
+        "MAX(b.balance) for the same customer.",
+        "Link with b.customer_id = a.customer_id."
       ],
       "tutorial": {
         "steps": [
-          "Outer: FROM accounts a.",
-          "Inner: SELECT AVG(b.balance) FROM accounts b WHERE b.type = a.type.",
-          "Compare a.balance > (inner)."
+          "FROM accounts a.",
+          "WHERE a.balance = (SELECT MAX(b.balance) FROM accounts b WHERE b.customer_id = a.customer_id).",
+          "ORDER BY a.customer_id."
         ],
-        "why": "The inner average is worked out for the type of the row being checked, so each type is judged against its own average.",
-        "answer": "SELECT a.account_id, a.type, a.balance\nFROM accounts a\nWHERE a.balance > (SELECT AVG(b.balance) FROM accounts b WHERE b.type = a.type);"
+        "why": "For each account the subquery finds the biggest balance of the same customer. Only the account that equals it stays.",
+        "answer": "SELECT a.account_id, a.customer_id, a.balance\nFROM accounts a\nWHERE a.balance = (SELECT MAX(b.balance) FROM accounts b WHERE b.customer_id = a.customer_id)\nORDER BY a.customer_id;"
       },
-      "solution": "SELECT a.account_id, a.type, a.balance\nFROM accounts a\nWHERE a.balance > (SELECT AVG(b.balance) FROM accounts b WHERE b.type = a.type);",
-      "orderMatters": false,
+      "solution": "SELECT a.account_id, a.customer_id, a.balance\nFROM accounts a\nWHERE a.balance = (SELECT MAX(b.balance) FROM accounts b WHERE b.customer_id = a.customer_id)\nORDER BY a.customer_id;",
+      "orderMatters": true,
       "starter": "SELECT *\nFROM accounts;",
       "mistake": {
-        "sql": "SELECT a.account_id, a.type, a.balance\nFROM accounts a\nWHERE a.balance > (SELECT AVG(b.balance) FROM accounts b);",
-        "why": "This compares with the average of all accounts, not of the same type."
+        "sql": "SELECT a.account_id, a.customer_id, a.balance\nFROM accounts a\nWHERE a.balance = (SELECT MAX(b.balance) FROM accounts b)\nORDER BY a.customer_id;",
+        "why": "Without the link only the bank's single biggest account comes back."
+      }
+    },
+    {
+      "id": "sql-5-2-q8",
+      "display": "5.2.6",
+      "kind": "practice",
+      "title": "Bigger than usual for the account",
+      "level": "Medium",
+      "db": "bank",
+      "tables": [
+        "transactions"
+      ],
+      "prompt": "Return the transaction_id, account_id and amount of every transaction that is bigger than the average amount of transactions on the same account. Sort by transaction_id.",
+      "examples": [
+        {
+          "rows": {
+            "transactions": [
+              1,
+              2,
+              12
+            ]
+          },
+          "columns": {
+            "transactions": [
+              "transaction_id",
+              "account_id",
+              "amount"
+            ]
+          },
+          "why": "Account 1 averages 34166.67. Only the salary of 85000 is above it.",
+          "input": "transactions\ntransaction_id | account_id | amount\n1 | 1 | 85000\n2 | 1 | 2500\n12 | 1 | 15000",
+          "output": "transaction_id | account_id | amount\n1 | 1 | 85000"
+        },
+        {
+          "rows": {
+            "transactions": [
+              5,
+              6
+            ]
+          },
+          "columns": {
+            "transactions": [
+              "transaction_id",
+              "account_id",
+              "amount"
+            ]
+          },
+          "why": "Account 6 averages 40000. The salary of 62000 is above it.",
+          "input": "transactions\ntransaction_id | account_id | amount\n5 | 6 | 62000\n6 | 6 | 18000",
+          "output": "transaction_id | account_id | amount\n5 | 6 | 62000"
+        },
+        {
+          "rows": {
+            "transactions": [
+              10,
+              13,
+              22
+            ]
+          },
+          "columns": {
+            "transactions": [
+              "transaction_id",
+              "account_id",
+              "amount"
+            ]
+          },
+          "why": "Account 12: 25000 beats its average of 12749.5. Account 5 has one transaction, which equals its average.",
+          "input": "transactions\ntransaction_id | account_id | amount\n10 | 12 | 499\n13 | 5 | 30000\n22 | 12 | 25000",
+          "output": "transaction_id | account_id | amount\n22 | 12 | 25000"
+        }
+      ],
+      "hints": [
+        "Compare each transaction with its own account.",
+        "Name the outer table t and the inner one t2."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM transactions t.",
+          "WHERE t.amount > (SELECT AVG(t2.amount) FROM transactions t2 WHERE t2.account_id = t.account_id).",
+          "ORDER BY t.transaction_id."
+        ],
+        "why": "The subquery works out the average of the same account for each transaction.",
+        "answer": "SELECT t.transaction_id, t.account_id, t.amount\nFROM transactions t\nWHERE t.amount > (SELECT AVG(t2.amount) FROM transactions t2 WHERE t2.account_id = t.account_id)\nORDER BY t.transaction_id;"
+      },
+      "solution": "SELECT t.transaction_id, t.account_id, t.amount\nFROM transactions t\nWHERE t.amount > (SELECT AVG(t2.amount) FROM transactions t2 WHERE t2.account_id = t.account_id)\nORDER BY t.transaction_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM transactions;",
+      "mistake": {
+        "sql": "SELECT t.transaction_id, t.account_id, t.amount\nFROM transactions t\nWHERE t.amount > (SELECT AVG(t2.amount) FROM transactions t2)\nORDER BY t.transaction_id;",
+        "why": "This compares with the average of all transactions."
+      }
+    },
+    {
+      "id": "sql-5-2-q9",
+      "display": "5.2.7",
+      "kind": "practice",
+      "title": "Latest transaction of each account",
+      "level": "Medium",
+      "db": "bank",
+      "tables": [
+        "transactions"
+      ],
+      "prompt": "Return the transaction_id, account_id and made_on of the latest transaction of each account. Sort by account_id.",
+      "examples": [
+        {
+          "rows": {
+            "transactions": [
+              1,
+              2,
+              16
+            ]
+          },
+          "columns": {
+            "transactions": [
+              "transaction_id",
+              "account_id",
+              "made_on"
+            ]
+          },
+          "why": "Account 1: 2025-05-01 is the latest of its three dates.",
+          "input": "transactions\ntransaction_id | account_id | made_on\n1 | 1 | 2025-04-01\n2 | 1 | 2025-04-05\n16 | 1 | 2025-05-01",
+          "output": "transaction_id | account_id | made_on\n16 | 1 | 2025-05-01"
+        },
+        {
+          "rows": {
+            "transactions": [
+              3,
+              18
+            ]
+          },
+          "columns": {
+            "transactions": [
+              "transaction_id",
+              "account_id",
+              "made_on"
+            ]
+          },
+          "why": "Account 3: 2025-05-05 is later than 2025-04-05.",
+          "input": "transactions\ntransaction_id | account_id | made_on\n3 | 3 | 2025-04-05\n18 | 3 | 2025-05-05",
+          "output": "transaction_id | account_id | made_on\n18 | 3 | 2025-05-05"
+        },
+        {
+          "rows": {
+            "transactions": [
+              13,
+              14,
+              25
+            ]
+          },
+          "columns": {
+            "transactions": [
+              "transaction_id",
+              "account_id",
+              "made_on"
+            ]
+          },
+          "why": "Account 5 has one transaction. Account 14: 2025-05-25 is later.",
+          "input": "transactions\ntransaction_id | account_id | made_on\n13 | 5 | 2025-04-22\n14 | 14 | 2025-04-25\n25 | 14 | 2025-05-25",
+          "output": "transaction_id | account_id | made_on\n13 | 5 | 2025-04-22\n25 | 14 | 2025-05-25"
+        }
+      ],
+      "hints": [
+        "Dates in YYYY-MM-DD form: MAX gives the latest.",
+        "Link the subquery to the same account."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM transactions t.",
+          "WHERE t.made_on = (SELECT MAX(t2.made_on) FROM transactions t2 WHERE t2.account_id = t.account_id).",
+          "ORDER BY t.account_id."
+        ],
+        "why": "For each row the subquery finds the latest date of the same account. Only the row with that date stays.",
+        "answer": "SELECT t.transaction_id, t.account_id, t.made_on\nFROM transactions t\nWHERE t.made_on = (SELECT MAX(t2.made_on) FROM transactions t2 WHERE t2.account_id = t.account_id)\nORDER BY t.account_id;"
+      },
+      "solution": "SELECT t.transaction_id, t.account_id, t.made_on\nFROM transactions t\nWHERE t.made_on = (SELECT MAX(t2.made_on) FROM transactions t2 WHERE t2.account_id = t.account_id)\nORDER BY t.account_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM transactions;",
+      "mistake": {
+        "sql": "SELECT t.transaction_id, t.account_id, t.made_on\nFROM transactions t\nWHERE t.made_on = (SELECT MIN(t2.made_on) FROM transactions t2 WHERE t2.account_id = t.account_id)\nORDER BY t.account_id;",
+        "why": "MIN gives the first transaction, not the latest."
+      }
+    },
+    {
+      "id": "sql-5-2-q10",
+      "display": "5.2.8",
+      "kind": "practice",
+      "title": "The biggest loan of each type",
+      "level": "Medium",
+      "db": "bank",
+      "tables": [
+        "loans"
+      ],
+      "prompt": "Return the loan_id, type and amount of the biggest loan of each type. Sort by type.",
+      "examples": [
+        {
+          "rows": {
+            "loans": [
+              1,
+              4
+            ]
+          },
+          "columns": {
+            "loans": [
+              "loan_id",
+              "type",
+              "amount"
+            ]
+          },
+          "why": "Two Home loans: 4200000 beats 3500000.",
+          "input": "loans\nloan_id | type | amount\n1 | Home | 3500000\n4 | Home | 4200000",
+          "output": "loan_id | type | amount\n4 | Home | 4200000"
+        },
+        {
+          "rows": {
+            "loans": [
+              2,
+              8,
+              9
+            ]
+          },
+          "columns": {
+            "loans": [
+              "loan_id",
+              "type",
+              "amount"
+            ]
+          },
+          "why": "Three Car loans: 800000 is the biggest.",
+          "input": "loans\nloan_id | type | amount\n2 | Car | 800000\n8 | Car | 650000\n9 | Car | 700000",
+          "output": "loan_id | type | amount\n2 | Car | 800000"
+        },
+        {
+          "rows": {
+            "loans": [
+              3,
+              6
+            ]
+          },
+          "columns": {
+            "loans": [
+              "loan_id",
+              "type",
+              "amount"
+            ]
+          },
+          "why": "One Personal and one Education loan: each is the biggest of its type.",
+          "input": "loans\nloan_id | type | amount\n3 | Personal | 300000\n6 | Education | 900000",
+          "output": "loan_id | type | amount\n6 | Education | 900000\n3 | Personal | 300000"
+        }
+      ],
+      "hints": [
+        "MAX(l2.amount) for the same type.",
+        "Keep the loan that equals it."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM loans l.",
+          "WHERE l.amount = (SELECT MAX(l2.amount) FROM loans l2 WHERE l2.type = l.type).",
+          "ORDER BY l.type."
+        ],
+        "why": "The subquery finds the biggest amount of the loan's own type.",
+        "answer": "SELECT l.loan_id, l.type, l.amount\nFROM loans l\nWHERE l.amount = (SELECT MAX(l2.amount) FROM loans l2 WHERE l2.type = l.type)\nORDER BY l.type;"
+      },
+      "solution": "SELECT l.loan_id, l.type, l.amount\nFROM loans l\nWHERE l.amount = (SELECT MAX(l2.amount) FROM loans l2 WHERE l2.type = l.type)\nORDER BY l.type;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM loans;",
+      "mistake": {
+        "sql": "SELECT type, MAX(amount) AS amount\nFROM loans\nGROUP BY type\nORDER BY type;",
+        "why": "This gives the amount but not the loan_id of the biggest loan."
       }
     },
     {
       "id": "sql-5-2-q3",
-      "display": "5.2.3",
+      "display": "5.2.9",
       "kind": "practice",
       "title": "The biggest debit on each account",
       "level": "Hard",
@@ -113,32 +696,74 @@
       "prompt": "Return the transaction_id, account_id and amount of every 'Debit' transaction that is the largest debit on its account (ties both count), by account_id, then transaction_id.",
       "examples": [
         {
-          "input": "The sample rows of transactions (open Show tables to see them).",
-          "output": "12 | 1 | 15000",
-          "why": "This is row 1 of the 9 rows the query returns on the sample data."
+          "rows": {
+            "transactions": [
+              2,
+              12
+            ]
+          },
+          "columns": {
+            "transactions": [
+              "transaction_id",
+              "account_id",
+              "type",
+              "amount"
+            ]
+          },
+          "why": "Account 1 has two debits: 15000 is the larger.",
+          "input": "transactions\ntransaction_id | account_id | type | amount\n2 | 1 | Debit | 2500\n12 | 1 | Debit | 15000",
+          "output": "transaction_id | account_id | amount\n12 | 1 | 15000"
         },
         {
-          "input": "The sample rows of transactions (open Show tables to see them).",
-          "output": "24 | 6 | 18000",
-          "why": "This is row 5 of the 9 rows the query returns on the sample data."
+          "rows": {
+            "transactions": [
+              6,
+              24
+            ]
+          },
+          "columns": {
+            "transactions": [
+              "transaction_id",
+              "account_id",
+              "type",
+              "amount"
+            ]
+          },
+          "why": "Account 6 paid 18000 rent twice. They tie, so both stay.",
+          "input": "transactions\ntransaction_id | account_id | type | amount\n6 | 6 | Debit | 18000\n24 | 6 | Debit | 18000",
+          "output": "transaction_id | account_id | amount\n6 | 6 | 18000\n24 | 6 | 18000"
         },
         {
-          "input": "The sample rows of transactions (open Show tables to see them).",
-          "output": "10 | 12 | 499",
-          "why": "This is row 9 of the 9 rows the query returns on the sample data."
+          "rows": {
+            "transactions": [
+              4,
+              11
+            ]
+          },
+          "columns": {
+            "transactions": [
+              "transaction_id",
+              "account_id",
+              "type",
+              "amount"
+            ]
+          },
+          "why": "Account 4: the credit of 150000 is not a debit. The only debit, 75000, is the largest.",
+          "input": "transactions\ntransaction_id | account_id | type | amount\n4 | 4 | Credit | 150000\n11 | 4 | Debit | 75000",
+          "output": "transaction_id | account_id | amount\n11 | 4 | 75000"
         }
       ],
       "hints": [
-        "The inner query finds the max debit for the outer row's account.",
-        "Remember the Debit test inside too."
+        "Only debits count, inside and outside the subquery.",
+        "Link on the account and test the type in both places."
       ],
       "tutorial": {
         "steps": [
-          "Outer: FROM transactions t WHERE t.type = 'Debit'.",
-          "Inner: MAX(t2.amount) for t2.account_id = t.account_id AND t2.type = 'Debit'.",
-          "Keep rows where t.amount equals it; ORDER BY t.account_id, t.transaction_id."
+          "WHERE t.type = 'Debit'.",
+          "AND t.amount = (SELECT MAX(t2.amount) FROM transactions t2 WHERE t2.account_id = t.account_id AND t2.type = 'Debit').",
+          "ORDER BY t.account_id, t.transaction_id."
         ],
-        "why": "Each row is compared with the maximum of its own account, which the correlated subquery works out per row.",
+        "why": "The subquery finds the largest debit of the same account. A credit can never be chosen, because both parts test the type.",
         "answer": "SELECT t.transaction_id, t.account_id, t.amount\nFROM transactions t\nWHERE t.type = 'Debit'\n  AND t.amount = (SELECT MAX(t2.amount) FROM transactions t2\n                  WHERE t2.account_id = t.account_id AND t2.type = 'Debit')\nORDER BY t.account_id, t.transaction_id;"
       },
       "solution": "SELECT t.transaction_id, t.account_id, t.amount\nFROM transactions t\nWHERE t.type = 'Debit'\n  AND t.amount = (SELECT MAX(t2.amount) FROM transactions t2\n                  WHERE t2.account_id = t.account_id AND t2.type = 'Debit')\nORDER BY t.account_id, t.transaction_id;",
@@ -146,12 +771,99 @@
       "starter": "SELECT *\nFROM transactions;",
       "mistake": {
         "sql": "SELECT t.transaction_id, t.account_id, t.amount\nFROM transactions t\nWHERE t.type = 'Debit'\n  AND t.amount = (SELECT MAX(t2.amount) FROM transactions t2\n                  WHERE t2.account_id = t.account_id)\nORDER BY t.account_id, t.transaction_id;",
-        "why": "Without the Debit test inside, a bigger credit sets the max and many accounts lose their row."
+        "why": "The inner query looks at credits too, so a big credit hides the largest debit."
+      }
+    },
+    {
+      "id": "sql-5-2-q11",
+      "display": "5.2.10",
+      "kind": "practice",
+      "title": "More saved than borrowed",
+      "level": "Hard",
+      "db": "bank",
+      "tables": [
+        "customers",
+        "accounts",
+        "loans"
+      ],
+      "prompt": "Return the name and total balance as balance of every customer whose total balance is more than the total of their 'Active' loans (0 when they have none). Sort by name.",
+      "examples": [
+        {
+          "rows": {
+            "customers": [
+              6
+            ],
+            "accounts": [
+              9
+            ],
+            "loans": []
+          },
+          "why": "Asif holds 47000 and has no loan, so 47000 > 0.",
+          "input": "customers\ncustomer_id | name\n6 | Asif Khan\n\naccounts\naccount_id | customer_id | balance | status\n9 | 6 | 47000 | Active\n\nloans\nloan_id | customer_id | amount | status\n(no rows)",
+          "output": "name | balance\nAsif Khan | 47000"
+        },
+        {
+          "rows": {
+            "customers": [
+              1
+            ],
+            "accounts": [
+              1,
+              2
+            ],
+            "loans": [
+              1,
+              9
+            ]
+          },
+          "why": "Ramesh holds 745000 but owes 3500000 on his active Home loan. His car loan is closed.",
+          "input": "customers\ncustomer_id | name\n1 | Ramesh Choudhary\n\naccounts\naccount_id | customer_id | balance | status\n1 | 1 | 245000 | Active\n2 | 1 | 500000 | Active\n\nloans\nloan_id | customer_id | amount | status\n1 | 1 | 3500000 | Active\n9 | 1 | 700000 | Closed",
+          "output": "name | balance\n(no rows)"
+        },
+        {
+          "rows": {
+            "customers": [
+              7,
+              9
+            ],
+            "accounts": [
+              10,
+              11
+            ],
+            "loans": [
+              7,
+              8
+            ]
+          },
+          "why": "Kavitha's car loan is closed, so 476000 > 0. Shruti has no account, so her balance is NULL and she is dropped.",
+          "input": "customers\ncustomer_id | name\n7 | Kavitha Raman\n9 | Shruti Bhatt\n\naccounts\naccount_id | customer_id | balance | status\n10 | 7 | 176000 | Active\n11 | 7 | 300000 | Active\n\nloans\nloan_id | customer_id | amount | status\n7 | 9 | 150000 | Active\n8 | 7 | 650000 | Closed",
+          "output": "name | balance\nKavitha Raman | 476000"
+        }
+      ],
+      "hints": [
+        "Two correlated subqueries: one for the balance, one for the loans.",
+        "COALESCE turns a missing loan total into 0."
+      ],
+      "tutorial": {
+        "steps": [
+          "Balance: (SELECT SUM(a.balance) FROM accounts a WHERE a.customer_id = c.customer_id).",
+          "Loans: COALESCE((SELECT SUM(l.amount) FROM loans l WHERE l.customer_id = c.customer_id AND l.status = 'Active'), 0).",
+          "WHERE balance subquery > loans subquery, ORDER BY c.name."
+        ],
+        "why": "Each subquery runs for each customer. COALESCE makes no loans count as 0, so customers without loans are kept.",
+        "answer": "SELECT c.name,\n  (SELECT SUM(a.balance) FROM accounts a WHERE a.customer_id = c.customer_id) AS balance\nFROM customers c\nWHERE (SELECT SUM(a.balance) FROM accounts a WHERE a.customer_id = c.customer_id)\n  > COALESCE((SELECT SUM(l.amount) FROM loans l\n              WHERE l.customer_id = c.customer_id AND l.status = 'Active'), 0)\nORDER BY c.name;"
+      },
+      "solution": "SELECT c.name,\n  (SELECT SUM(a.balance) FROM accounts a WHERE a.customer_id = c.customer_id) AS balance\nFROM customers c\nWHERE (SELECT SUM(a.balance) FROM accounts a WHERE a.customer_id = c.customer_id)\n  > COALESCE((SELECT SUM(l.amount) FROM loans l\n              WHERE l.customer_id = c.customer_id AND l.status = 'Active'), 0)\nORDER BY c.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "SELECT c.name,\n  (SELECT SUM(a.balance) FROM accounts a WHERE a.customer_id = c.customer_id) AS balance\nFROM customers c\nWHERE (SELECT SUM(a.balance) FROM accounts a WHERE a.customer_id = c.customer_id)\n  > (SELECT SUM(l.amount) FROM loans l\n     WHERE l.customer_id = c.customer_id AND l.status = 'Active')\nORDER BY c.name;",
+        "why": "Without COALESCE a customer with no active loan compares with NULL and is dropped."
       }
     },
     {
       "id": "sql-5-2-q4",
-      "display": "5.2.4",
+      "display": "Assignment 5.2",
       "kind": "assignment",
       "title": "Total balance of Chennai customers",
       "level": "Medium",
@@ -160,43 +872,70 @@
         "customers",
         "accounts"
       ],
-      "prompt": "Assignment: for customers from 'Chennai', return the name and the total balance of their accounts, rounded to 2 decimal places, as total_balance, by name. Use a subquery in SELECT.",
+      "prompt": "For customers from 'Chennai', return the name and the total balance of their accounts as total, by name. Use a subquery in SELECT.",
       "examples": [
         {
-          "input": "The sample rows of customers, accounts (open Show tables to see them).",
-          "output": "Venkatesh Subramanian | 98000.0",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "customers": [
+              5
+            ],
+            "accounts": [
+              7,
+              8
+            ]
+          },
+          "why": "Venkatesh lives in Chennai: 98000 + 0 = 98000.",
+          "input": "customers\ncustomer_id | name | city\n5 | Venkatesh Subramanian | Chennai\n\naccounts\naccount_id | customer_id | balance\n7 | 5 | 98000\n8 | 5 | 0",
+          "output": "name | total\nVenkatesh Subramanian | 98000"
         },
         {
-          "input": "The sample rows of customers, accounts (open Show tables to see them).",
-          "output": "Venkatesh Subramanian | 98000.0",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "customers": [
+              4,
+              5
+            ],
+            "accounts": [
+              6,
+              7
+            ]
+          },
+          "why": "Priyanka lives in Pune and is dropped. Venkatesh has 98000 here.",
+          "input": "customers\ncustomer_id | name | city\n4 | Priyanka Joshi | Pune\n5 | Venkatesh Subramanian | Chennai\n\naccounts\naccount_id | customer_id | balance\n6 | 4 | 134000\n7 | 5 | 98000",
+          "output": "name | total\nVenkatesh Subramanian | 98000"
         },
         {
-          "input": "The sample rows of customers, accounts (open Show tables to see them).",
-          "output": "Venkatesh Subramanian | 98000.0",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "customers": [
+              5
+            ],
+            "accounts": [
+              8
+            ]
+          },
+          "why": "Only his closed account is shown: 0.",
+          "input": "customers\ncustomer_id | name | city\n5 | Venkatesh Subramanian | Chennai\n\naccounts\naccount_id | customer_id | balance\n8 | 5 | 0",
+          "output": "name | total\nVenkatesh Subramanian | 0"
         }
       ],
       "hints": [
-        "A correlated SUM in SELECT.",
-        "WHERE c.city = 'Chennai'."
+        "WHERE c.city = 'Chennai' on the outer query.",
+        "The subquery adds up the customer's balances."
       ],
       "tutorial": {
         "steps": [
           "FROM customers c WHERE c.city = 'Chennai'.",
-          "SELECT c.name and the subquery SUM for that customer, rounded.",
+          "(SELECT SUM(a.balance) FROM accounts a WHERE a.customer_id = c.customer_id) AS total.",
           "ORDER BY c.name."
         ],
-        "why": "The subquery adds up only the accounts of the customer in the current row.",
-        "answer": "SELECT c.name,\n  (SELECT ROUND(SUM(a.balance), 2) FROM accounts a WHERE a.customer_id = c.customer_id) AS total_balance\nFROM customers c\nWHERE c.city = 'Chennai'\nORDER BY c.name;"
+        "why": "The outer WHERE picks the customers; the subquery adds up each one's accounts.",
+        "answer": "SELECT c.name,\n  (SELECT SUM(a.balance) FROM accounts a WHERE a.customer_id = c.customer_id) AS total\nFROM customers c\nWHERE c.city = 'Chennai'\nORDER BY c.name;"
       },
-      "solution": "SELECT c.name,\n  (SELECT ROUND(SUM(a.balance), 2) FROM accounts a WHERE a.customer_id = c.customer_id) AS total_balance\nFROM customers c\nWHERE c.city = 'Chennai'\nORDER BY c.name;",
+      "solution": "SELECT c.name,\n  (SELECT SUM(a.balance) FROM accounts a WHERE a.customer_id = c.customer_id) AS total\nFROM customers c\nWHERE c.city = 'Chennai'\nORDER BY c.name;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM customers;",
       "mistake": {
-        "sql": "SELECT c.name,\n  (SELECT ROUND(SUM(a.balance), 2) FROM accounts a) AS total_balance\nFROM customers c\nWHERE c.city = 'Chennai'\nORDER BY c.name;",
-        "why": "Without the link, every customer shows the bank total."
+        "sql": "SELECT c.name,\n  (SELECT SUM(a.balance) FROM accounts a) AS total\nFROM customers c\nWHERE c.city = 'Chennai'\nORDER BY c.name;",
+        "why": "Without the link this adds up every account in the bank."
       }
     }
   ]

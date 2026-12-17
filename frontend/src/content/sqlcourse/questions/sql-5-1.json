@@ -1,6 +1,7 @@
 {
   "lesson": "sql-5-1",
   "db": "bank",
+  "finished": true,
   "questions": [
     {
       "id": "sql-5-1-q1",
@@ -15,45 +16,344 @@
       "prompt": "Return the account_id and balance of every account whose balance is more than the average balance of all accounts.",
       "examples": [
         {
-          "input": "The sample rows of accounts (open Show tables to see them).",
-          "output": "1 | 245000",
-          "why": "This is row 1 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "accounts": [
+              1,
+              3,
+              5
+            ]
+          },
+          "columns": {
+            "accounts": [
+              "account_id",
+              "balance"
+            ]
+          },
+          "why": "The average is (245000 + 82000 + 56000) / 3 = 127666.67. Only account 1 is above it.",
+          "input": "accounts\naccount_id | balance\n1 | 245000\n3 | 82000\n5 | 56000",
+          "output": "account_id | balance\n1 | 245000"
         },
         {
-          "input": "The sample rows of accounts (open Show tables to see them).",
-          "output": "4 | 310000",
-          "why": "This is row 3 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "accounts": [
+              3,
+              4
+            ]
+          },
+          "columns": {
+            "accounts": [
+              "account_id",
+              "balance"
+            ]
+          },
+          "why": "The average is 196000. Account 4 (310000) is above it.",
+          "input": "accounts\naccount_id | balance\n3 | 82000\n4 | 310000",
+          "output": "account_id | balance\n4 | 310000"
         },
         {
-          "input": "The sample rows of accounts (open Show tables to see them).",
-          "output": "11 | 300000",
-          "why": "This is row 5 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "accounts": [
+              8,
+              13,
+              14
+            ]
+          },
+          "columns": {
+            "accounts": [
+              "account_id",
+              "balance"
+            ]
+          },
+          "why": "Two closed accounts hold 0, so the average is 29666.67. Account 14 is above it.",
+          "input": "accounts\naccount_id | balance\n8 | 0\n13 | 0\n14 | 89000",
+          "output": "account_id | balance\n14 | 89000"
         }
       ],
       "hints": [
-        "First work out the average in its own query.",
-        "Put that query in brackets inside WHERE."
+        "First work out the average with its own query.",
+        "Then put that query in brackets inside WHERE."
       ],
       "tutorial": {
         "steps": [
-          "The inner query: SELECT AVG(balance) FROM accounts gives one number.",
-          "The outer query compares each balance with it.",
-          "WHERE balance > (SELECT AVG(balance) FROM accounts)."
+          "Write SELECT AVG(balance) FROM accounts.",
+          "Put it in brackets: WHERE balance > ( ... )."
         ],
-        "why": "The inner query runs first and becomes a single value; the outer WHERE then uses it like a number you typed.",
+        "why": "The subquery runs first and gives one number. WHERE then compares each balance with it.",
         "answer": "SELECT account_id, balance\nFROM accounts\nWHERE balance > (SELECT AVG(balance) FROM accounts);"
       },
       "solution": "SELECT account_id, balance\nFROM accounts\nWHERE balance > (SELECT AVG(balance) FROM accounts);",
       "orderMatters": false,
       "starter": "SELECT *\nFROM accounts;",
       "mistake": {
-        "sql": "SELECT account_id, balance\nFROM accounts\nWHERE balance > 50000;",
-        "why": "A guessed number is not the real average."
+        "sql": "SELECT account_id, balance\nFROM accounts\nWHERE balance > 100000;",
+        "why": "A number typed by hand is not the average."
+      }
+    },
+    {
+      "id": "sql-5-1-q5",
+      "display": "5.1.2",
+      "kind": "practice",
+      "title": "Big transactions",
+      "level": "Easy",
+      "db": "bank",
+      "tables": [
+        "transactions"
+      ],
+      "prompt": "Return the transaction_id and amount of every transaction whose amount is more than the average amount of all transactions.",
+      "examples": [
+        {
+          "rows": {
+            "transactions": [
+              1,
+              2,
+              3
+            ]
+          },
+          "columns": {
+            "transactions": [
+              "transaction_id",
+              "amount"
+            ]
+          },
+          "why": "The average is (85000 + 2500 + 4000) / 3 = 30500. Only the salary of 85000 is above it.",
+          "input": "transactions\ntransaction_id | amount\n1 | 85000\n2 | 2500\n3 | 4000",
+          "output": "transaction_id | amount\n1 | 85000"
+        },
+        {
+          "rows": {
+            "transactions": [
+              13,
+              14
+            ]
+          },
+          "columns": {
+            "transactions": [
+              "transaction_id",
+              "amount"
+            ]
+          },
+          "why": "Both pensions are 30000, so neither is more than the average of 30000.",
+          "input": "transactions\ntransaction_id | amount\n13 | 30000\n14 | 30000",
+          "output": "transaction_id | amount\n(no rows)"
+        },
+        {
+          "rows": {
+            "transactions": [
+              4,
+              10,
+              11
+            ]
+          },
+          "columns": {
+            "transactions": [
+              "transaction_id",
+              "amount"
+            ]
+          },
+          "why": "The average is 75166.33. Only 150000 is above it.",
+          "input": "transactions\ntransaction_id | amount\n4 | 150000\n10 | 499\n11 | 75000",
+          "output": "transaction_id | amount\n4 | 150000"
+        }
+      ],
+      "hints": [
+        "Work out AVG(amount) in a subquery.",
+        "Compare each amount with it in WHERE."
+      ],
+      "tutorial": {
+        "steps": [
+          "Subquery: SELECT AVG(amount) FROM transactions.",
+          "WHERE amount > ( ... )."
+        ],
+        "why": "The subquery gives one average, and every row is compared with that one number.",
+        "answer": "SELECT transaction_id, amount\nFROM transactions\nWHERE amount > (SELECT AVG(amount) FROM transactions);"
+      },
+      "solution": "SELECT transaction_id, amount\nFROM transactions\nWHERE amount > (SELECT AVG(amount) FROM transactions);",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM transactions;",
+      "mistake": {
+        "sql": "SELECT transaction_id, amount\nFROM transactions\nWHERE amount > (SELECT MIN(amount) FROM transactions);",
+        "why": "This compares with the smallest amount, not the average."
+      }
+    },
+    {
+      "id": "sql-5-1-q6",
+      "display": "5.1.3",
+      "kind": "practice",
+      "title": "The biggest account",
+      "level": "Easy",
+      "db": "bank",
+      "tables": [
+        "accounts"
+      ],
+      "prompt": "Return the account_id, customer_id and balance of the account (or accounts) with the biggest balance.",
+      "examples": [
+        {
+          "rows": {
+            "accounts": [
+              1,
+              2
+            ]
+          },
+          "columns": {
+            "accounts": [
+              "account_id",
+              "customer_id",
+              "balance"
+            ]
+          },
+          "why": "The biggest balance is 500000, in account 2.",
+          "input": "accounts\naccount_id | customer_id | balance\n1 | 1 | 245000\n2 | 1 | 500000",
+          "output": "account_id | customer_id | balance\n2 | 1 | 500000"
+        },
+        {
+          "rows": {
+            "accounts": [
+              3,
+              4,
+              5
+            ]
+          },
+          "columns": {
+            "accounts": [
+              "account_id",
+              "customer_id",
+              "balance"
+            ]
+          },
+          "why": "Account 4 holds 310000, the most of these three.",
+          "input": "accounts\naccount_id | customer_id | balance\n3 | 2 | 82000\n4 | 2 | 310000\n5 | 3 | 56000",
+          "output": "account_id | customer_id | balance\n4 | 2 | 310000"
+        },
+        {
+          "rows": {
+            "accounts": [
+              8,
+              13
+            ]
+          },
+          "columns": {
+            "accounts": [
+              "account_id",
+              "customer_id",
+              "balance"
+            ]
+          },
+          "why": "Both closed accounts hold 0. They tie, so both come back.",
+          "input": "accounts\naccount_id | customer_id | balance\n8 | 5 | 0\n13 | 10 | 0",
+          "output": "account_id | customer_id | balance\n8 | 5 | 0\n13 | 10 | 0"
+        }
+      ],
+      "hints": [
+        "MAX(balance) gives the biggest balance.",
+        "Keep the rows whose balance equals it."
+      ],
+      "tutorial": {
+        "steps": [
+          "Subquery: SELECT MAX(balance) FROM accounts.",
+          "WHERE balance = ( ... )."
+        ],
+        "why": "The subquery gives one value, so = works. A tie keeps every row with that value.",
+        "answer": "SELECT account_id, customer_id, balance\nFROM accounts\nWHERE balance = (SELECT MAX(balance) FROM accounts);"
+      },
+      "solution": "SELECT account_id, customer_id, balance\nFROM accounts\nWHERE balance = (SELECT MAX(balance) FROM accounts);",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM accounts;",
+      "mistake": {
+        "sql": "SELECT account_id, customer_id, balance\nFROM accounts\nWHERE balance = (SELECT MIN(balance) FROM accounts);",
+        "why": "MIN gives the smallest balance, not the biggest."
+      }
+    },
+    {
+      "id": "sql-5-1-q7",
+      "display": "5.1.4",
+      "kind": "practice",
+      "title": "Cheaper loans",
+      "level": "Easy",
+      "db": "bank",
+      "tables": [
+        "loans"
+      ],
+      "prompt": "Return the loan_id, type and interest_rate of every loan whose interest_rate is below the average interest rate.",
+      "examples": [
+        {
+          "rows": {
+            "loans": [
+              1,
+              2,
+              3
+            ]
+          },
+          "columns": {
+            "loans": [
+              "loan_id",
+              "type",
+              "interest_rate"
+            ]
+          },
+          "why": "The average rate is (8.5 + 9.2 + 11.0) / 3 = 9.57. Loans 1 and 2 are below it.",
+          "input": "loans\nloan_id | type | interest_rate\n1 | Home | 8.5\n2 | Car | 9.2\n3 | Personal | 11",
+          "output": "loan_id | type | interest_rate\n1 | Home | 8.5\n2 | Car | 9.2"
+        },
+        {
+          "rows": {
+            "loans": [
+              5,
+              7
+            ]
+          },
+          "columns": {
+            "loans": [
+              "loan_id",
+              "type",
+              "interest_rate"
+            ]
+          },
+          "why": "The average is 11.75. Only the 11.5 loan is below it.",
+          "input": "loans\nloan_id | type | interest_rate\n5 | Personal | 11.5\n7 | Personal | 12",
+          "output": "loan_id | type | interest_rate\n5 | Personal | 11.5"
+        },
+        {
+          "rows": {
+            "loans": [
+              8,
+              9
+            ]
+          },
+          "columns": {
+            "loans": [
+              "loan_id",
+              "type",
+              "interest_rate"
+            ]
+          },
+          "why": "The average is 9.05. Loan 8 at 9.0 is just below it.",
+          "input": "loans\nloan_id | type | interest_rate\n8 | Car | 9\n9 | Car | 9.1",
+          "output": "loan_id | type | interest_rate\n8 | Car | 9"
+        }
+      ],
+      "hints": [
+        "AVG(interest_rate) in a subquery.",
+        "Use < to keep the cheaper ones."
+      ],
+      "tutorial": {
+        "steps": [
+          "Subquery: SELECT AVG(interest_rate) FROM loans.",
+          "WHERE interest_rate < ( ... )."
+        ],
+        "why": "The subquery gives the average rate, and WHERE keeps the loans below it.",
+        "answer": "SELECT loan_id, type, interest_rate\nFROM loans\nWHERE interest_rate < (SELECT AVG(interest_rate) FROM loans);"
+      },
+      "solution": "SELECT loan_id, type, interest_rate\nFROM loans\nWHERE interest_rate < (SELECT AVG(interest_rate) FROM loans);",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM loans;",
+      "mistake": {
+        "sql": "SELECT loan_id, type, interest_rate\nFROM loans\nWHERE interest_rate > (SELECT AVG(interest_rate) FROM loans);",
+        "why": "> keeps the dearer loans, not the cheaper ones."
       }
     },
     {
       "id": "sql-5-1-q2",
-      "display": "5.1.2",
+      "display": "5.1.5",
       "kind": "practice",
       "title": "Customers who have a loan",
       "level": "Medium",
@@ -65,32 +365,61 @@
       "prompt": "Return the name of every customer who has at least one loan, by name.",
       "examples": [
         {
-          "input": "The sample rows of customers, loans (open Show tables to see them).",
-          "output": "Kavitha Raman",
-          "why": "This is row 1 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "customers": [
+              1,
+              6
+            ],
+            "loans": [
+              1,
+              9
+            ]
+          },
+          "why": "Ramesh has two loans, but IN keeps him once. Asif has none.",
+          "input": "customers\ncustomer_id | name\n1 | Ramesh Choudhary\n6 | Asif Khan\n\nloans\nloan_id | customer_id\n1 | 1\n9 | 1",
+          "output": "name\nRamesh Choudhary"
         },
         {
-          "input": "The sample rows of customers, loans (open Show tables to see them).",
-          "output": "Ramesh Choudhary",
-          "why": "This is row 5 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "customers": [
+              2,
+              3
+            ],
+            "loans": [
+              2,
+              5
+            ]
+          },
+          "why": "Both have a loan. A closed loan is still a loan.",
+          "input": "customers\ncustomer_id | name\n2 | Sunita Agarwal\n3 | Mahesh Pandey\n\nloans\nloan_id | customer_id\n2 | 2\n5 | 3",
+          "output": "name\nMahesh Pandey\nSunita Agarwal"
         },
         {
-          "input": "The sample rows of customers, loans (open Show tables to see them).",
-          "output": "Venkatesh Subramanian",
-          "why": "This is row 8 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "customers": [
+              9,
+              10
+            ],
+            "loans": [
+              7
+            ]
+          },
+          "why": "Shruti has loan 7. Gopal has none.",
+          "input": "customers\ncustomer_id | name\n9 | Shruti Bhatt\n10 | Gopal Krishna\n\nloans\nloan_id | customer_id\n7 | 9",
+          "output": "name\nShruti Bhatt"
         }
       ],
       "hints": [
-        "The inner query lists the customer_ids in loans.",
-        "WHERE customer_id IN (...)."
+        "A subquery can give a list of customer_id values.",
+        "Use IN with that list."
       ],
       "tutorial": {
         "steps": [
-          "Inner: SELECT customer_id FROM loans.",
-          "Outer: keep customers whose customer_id IN that list.",
+          "Subquery: SELECT customer_id FROM loans.",
+          "WHERE customer_id IN ( ... ).",
           "ORDER BY name."
         ],
-        "why": "IN with a subquery checks each customer against the list the inner query made, and never repeats a customer.",
+        "why": "IN keeps each customer once, however many loans they have.",
         "answer": "SELECT name\nFROM customers\nWHERE customer_id IN (SELECT customer_id FROM loans)\nORDER BY name;"
       },
       "solution": "SELECT name\nFROM customers\nWHERE customer_id IN (SELECT customer_id FROM loans)\nORDER BY name;",
@@ -98,12 +427,235 @@
       "starter": "SELECT *\nFROM customers;",
       "mistake": {
         "sql": "SELECT c.name\nFROM customers c\nJOIN loans l ON l.customer_id = c.customer_id\nORDER BY c.name;",
-        "why": "The join repeats a customer once per loan."
+        "why": "A JOIN shows Ramesh twice, once per loan."
+      }
+    },
+    {
+      "id": "sql-5-1-q8",
+      "display": "5.1.6",
+      "kind": "practice",
+      "title": "Customers with no loan",
+      "level": "Medium",
+      "db": "bank",
+      "tables": [
+        "customers",
+        "loans"
+      ],
+      "prompt": "Return the name of every customer who has no loan, by name.",
+      "examples": [
+        {
+          "rows": {
+            "customers": [
+              6,
+              10
+            ],
+            "loans": []
+          },
+          "why": "There are no loans here, so both customers have none.",
+          "input": "customers\ncustomer_id | name\n6 | Asif Khan\n10 | Gopal Krishna\n\nloans\nloan_id | customer_id\n(no rows)",
+          "output": "name\nAsif Khan\nGopal Krishna"
+        },
+        {
+          "rows": {
+            "customers": [
+              1,
+              6
+            ],
+            "loans": [
+              1
+            ]
+          },
+          "why": "Ramesh has a loan, so NOT IN drops him. Asif stays.",
+          "input": "customers\ncustomer_id | name\n1 | Ramesh Choudhary\n6 | Asif Khan\n\nloans\nloan_id | customer_id\n1 | 1",
+          "output": "name\nAsif Khan"
+        },
+        {
+          "rows": {
+            "customers": [
+              9,
+              10
+            ],
+            "loans": [
+              7
+            ]
+          },
+          "why": "Shruti has a loan. Gopal stays.",
+          "input": "customers\ncustomer_id | name\n9 | Shruti Bhatt\n10 | Gopal Krishna\n\nloans\nloan_id | customer_id\n7 | 9",
+          "output": "name\nGopal Krishna"
+        }
+      ],
+      "hints": [
+        "First list the customers who do have a loan.",
+        "NOT IN keeps the others."
+      ],
+      "tutorial": {
+        "steps": [
+          "Subquery: SELECT customer_id FROM loans.",
+          "WHERE customer_id NOT IN ( ... ).",
+          "ORDER BY name."
+        ],
+        "why": "NOT IN keeps the customers whose id is not in the list of borrowers.",
+        "answer": "SELECT name\nFROM customers\nWHERE customer_id NOT IN (SELECT customer_id FROM loans)\nORDER BY name;"
+      },
+      "solution": "SELECT name\nFROM customers\nWHERE customer_id NOT IN (SELECT customer_id FROM loans)\nORDER BY name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "SELECT name\nFROM customers\nWHERE customer_id IN (SELECT customer_id FROM loans)\nORDER BY name;",
+        "why": "IN keeps the borrowers, the opposite of what is asked."
+      }
+    },
+    {
+      "id": "sql-5-1-q9",
+      "display": "5.1.7",
+      "kind": "practice",
+      "title": "Transactions on current accounts",
+      "level": "Medium",
+      "db": "bank",
+      "tables": [
+        "transactions",
+        "accounts"
+      ],
+      "prompt": "Return the transaction_id, account_id and amount of every transaction on an account whose type is 'Current', by transaction_id.",
+      "examples": [
+        {
+          "rows": {
+            "transactions": [
+              4,
+              11
+            ],
+            "accounts": [
+              4
+            ]
+          },
+          "why": "Account 4 is a Current account, so both its transactions stay.",
+          "input": "transactions\ntransaction_id | account_id | type | amount\n4 | 4 | Credit | 150000\n11 | 4 | Debit | 75000\n\naccounts\naccount_id | type\n4 | Current",
+          "output": "transaction_id | account_id | amount\n4 | 4 | 150000\n11 | 4 | 75000"
+        },
+        {
+          "rows": {
+            "transactions": [
+              1,
+              4
+            ],
+            "accounts": [
+              1,
+              4
+            ]
+          },
+          "why": "Account 1 is a Savings account, so transaction 1 is dropped.",
+          "input": "transactions\ntransaction_id | account_id | type | amount\n1 | 1 | Credit | 85000\n4 | 4 | Credit | 150000\n\naccounts\naccount_id | type\n1 | Savings\n4 | Current",
+          "output": "transaction_id | account_id | amount\n4 | 4 | 150000"
+        },
+        {
+          "rows": {
+            "transactions": [
+              3,
+              23
+            ],
+            "accounts": [
+              3,
+              4
+            ]
+          },
+          "why": "Transaction 23 is on Current account 4. Transaction 3 is on Savings account 3.",
+          "input": "transactions\ntransaction_id | account_id | type | amount\n3 | 3 | Debit | 4000\n23 | 4 | Credit | 90000\n\naccounts\naccount_id | type\n3 | Savings\n4 | Current",
+          "output": "transaction_id | account_id | amount\n23 | 4 | 90000"
+        }
+      ],
+      "hints": [
+        "The type is in accounts, so the subquery reads accounts.",
+        "It can have its own WHERE."
+      ],
+      "tutorial": {
+        "steps": [
+          "Subquery: SELECT account_id FROM accounts WHERE type = 'Current'.",
+          "WHERE account_id IN ( ... ).",
+          "ORDER BY transaction_id."
+        ],
+        "why": "The subquery gives the list of Current accounts. IN keeps the transactions on them.",
+        "answer": "SELECT transaction_id, account_id, amount\nFROM transactions\nWHERE account_id IN (SELECT account_id FROM accounts WHERE type = 'Current')\nORDER BY transaction_id;"
+      },
+      "solution": "SELECT transaction_id, account_id, amount\nFROM transactions\nWHERE account_id IN (SELECT account_id FROM accounts WHERE type = 'Current')\nORDER BY transaction_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM transactions;",
+      "mistake": {
+        "sql": "SELECT transaction_id, account_id, amount\nFROM transactions\nWHERE account_id IN (SELECT account_id FROM accounts WHERE type = 'Savings')\nORDER BY transaction_id;",
+        "why": "This keeps the Savings accounts instead."
+      }
+    },
+    {
+      "id": "sql-5-1-q10",
+      "display": "5.1.8",
+      "kind": "practice",
+      "title": "Customers holding more than an average account",
+      "level": "Medium",
+      "db": "bank",
+      "tables": [
+        "accounts"
+      ],
+      "prompt": "Return each customer_id and the total balance of their accounts as total, only where that total is more than the average balance of one account. Biggest total first.",
+      "examples": [
+        {
+          "rows": {
+            "accounts": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "The average of the three accounts is 275666.67. Customer 1 holds 745000; customer 2 holds 82000.",
+          "input": "accounts\naccount_id | customer_id | balance\n1 | 1 | 245000\n2 | 1 | 500000\n3 | 2 | 82000",
+          "output": "customer_id | total\n1 | 745000"
+        },
+        {
+          "rows": {
+            "accounts": [
+              7,
+              8,
+              9
+            ]
+          },
+          "why": "The average is 48333.33. Customer 5 holds 98000 + 0; customer 6 holds 47000.",
+          "input": "accounts\naccount_id | customer_id | balance\n7 | 5 | 98000\n8 | 5 | 0\n9 | 6 | 47000",
+          "output": "customer_id | total\n5 | 98000"
+        },
+        {
+          "rows": {
+            "accounts": [
+              13,
+              14
+            ]
+          },
+          "why": "Customer 10 has both: 89000 in all, more than the average of 44500.",
+          "input": "accounts\naccount_id | customer_id | balance\n13 | 10 | 0\n14 | 10 | 89000",
+          "output": "customer_id | total\n10 | 89000"
+        }
+      ],
+      "hints": [
+        "GROUP BY customer_id with SUM(balance).",
+        "HAVING can compare with a subquery too."
+      ],
+      "tutorial": {
+        "steps": [
+          "GROUP BY customer_id, SUM(balance) AS total.",
+          "HAVING SUM(balance) > (SELECT AVG(balance) FROM accounts).",
+          "ORDER BY total DESC."
+        ],
+        "why": "The subquery gives the average of all accounts. HAVING compares each customer's total with it.",
+        "answer": "SELECT customer_id, SUM(balance) AS total\nFROM accounts\nGROUP BY customer_id\nHAVING SUM(balance) > (SELECT AVG(balance) FROM accounts)\nORDER BY total DESC;"
+      },
+      "solution": "SELECT customer_id, SUM(balance) AS total\nFROM accounts\nGROUP BY customer_id\nHAVING SUM(balance) > (SELECT AVG(balance) FROM accounts)\nORDER BY total DESC;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM accounts;",
+      "mistake": {
+        "sql": "SELECT customer_id, SUM(balance) AS total\nFROM accounts\nWHERE balance > (SELECT AVG(balance) FROM accounts)\nGROUP BY customer_id\nORDER BY total DESC;",
+        "why": "WHERE tests each account, not each customer's total."
       }
     },
     {
       "id": "sql-5-1-q3",
-      "display": "5.1.3",
+      "display": "5.1.9",
       "kind": "practice",
       "title": "Transactions of Pune customers",
       "level": "Hard",
@@ -116,32 +668,70 @@
       "prompt": "Return the transaction_id, account_id and amount of every transaction on an account owned by a customer from 'Pune', by transaction_id. Use subqueries, not joins.",
       "examples": [
         {
-          "input": "The sample rows of transactions, accounts, customers (open Show tables to see them).",
-          "output": "5 | 6 | 62000",
-          "why": "This is row 1 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "transactions": [
+              5,
+              6
+            ],
+            "accounts": [
+              6
+            ],
+            "customers": [
+              4
+            ]
+          },
+          "why": "Priyanka Joshi lives in Pune and owns account 6.",
+          "input": "transactions\ntransaction_id | account_id | amount\n5 | 6 | 62000\n6 | 6 | 18000\n\naccounts\naccount_id | customer_id\n6 | 4\n\ncustomers\ncustomer_id | city\n4 | Pune",
+          "output": "transaction_id | account_id | amount\n5 | 6 | 62000\n6 | 6 | 18000"
         },
         {
-          "input": "The sample rows of transactions, accounts, customers (open Show tables to see them).",
-          "output": "17 | 6 | 62000",
-          "why": "This is row 3 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "transactions": [
+              1,
+              5
+            ],
+            "accounts": [
+              1,
+              6
+            ],
+            "customers": [
+              1,
+              4
+            ]
+          },
+          "why": "Account 1 belongs to Ramesh of Jaipur, so transaction 1 is dropped.",
+          "input": "transactions\ntransaction_id | account_id | amount\n1 | 1 | 85000\n5 | 6 | 62000\n\naccounts\naccount_id | customer_id\n1 | 1\n6 | 4\n\ncustomers\ncustomer_id | city\n1 | Jaipur\n4 | Pune",
+          "output": "transaction_id | account_id | amount\n5 | 6 | 62000"
         },
         {
-          "input": "The sample rows of transactions, accounts, customers (open Show tables to see them).",
-          "output": "24 | 6 | 18000",
-          "why": "This is row 4 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "transactions": [
+              17,
+              24
+            ],
+            "accounts": [
+              6
+            ],
+            "customers": [
+              4
+            ]
+          },
+          "why": "Two more transactions on account 6.",
+          "input": "transactions\ntransaction_id | account_id | amount\n17 | 6 | 62000\n24 | 6 | 18000\n\naccounts\naccount_id | customer_id\n6 | 4\n\ncustomers\ncustomer_id | city\n4 | Pune",
+          "output": "transaction_id | account_id | amount\n17 | 6 | 62000\n24 | 6 | 18000"
         }
       ],
       "hints": [
-        "Work from the inside out: Pune customers, then their accounts, then the transactions.",
-        "Two subqueries, one inside the other."
+        "Work from the inside out: customers, then accounts, then transactions.",
+        "A subquery can hold another subquery."
       ],
       "tutorial": {
         "steps": [
-          "Innermost: customer_ids WHERE city = 'Pune'.",
-          "Middle: account_ids WHERE customer_id IN (innermost).",
-          "Outer: transactions WHERE account_id IN (middle), ORDER BY transaction_id."
+          "Innermost: SELECT customer_id FROM customers WHERE city = 'Pune'.",
+          "Middle: SELECT account_id FROM accounts WHERE customer_id IN ( ... ).",
+          "Outer: WHERE account_id IN ( ... ) ORDER BY transaction_id."
         ],
-        "why": "The innermost query runs first, its list feeds the middle one, and that list feeds the outer one.",
+        "why": "The innermost query runs first and gives the Pune customers. The middle one turns them into accounts. The outer one keeps their transactions.",
         "answer": "SELECT transaction_id, account_id, amount\nFROM transactions\nWHERE account_id IN (\n  SELECT account_id FROM accounts\n  WHERE customer_id IN (SELECT customer_id FROM customers WHERE city = 'Pune')\n)\nORDER BY transaction_id;"
       },
       "solution": "SELECT transaction_id, account_id, amount\nFROM transactions\nWHERE account_id IN (\n  SELECT account_id FROM accounts\n  WHERE customer_id IN (SELECT customer_id FROM customers WHERE city = 'Pune')\n)\nORDER BY transaction_id;",
@@ -149,12 +739,91 @@
       "starter": "SELECT *\nFROM transactions;",
       "mistake": {
         "sql": "SELECT transaction_id, account_id, amount\nFROM transactions\nWHERE account_id IN (SELECT customer_id FROM customers WHERE city = 'Pune')\nORDER BY transaction_id;",
-        "why": "This compares account ids with customer ids, which are different things."
+        "why": "This compares account ids with customer ids. They are different numbers."
+      }
+    },
+    {
+      "id": "sql-5-1-q11",
+      "display": "5.1.10",
+      "kind": "practice",
+      "title": "Owners of well-filled accounts",
+      "level": "Hard",
+      "db": "bank",
+      "tables": [
+        "customers",
+        "accounts"
+      ],
+      "prompt": "Return the name of every customer who has an account with a balance above the average balance of 'Savings' accounts, by name.",
+      "examples": [
+        {
+          "rows": {
+            "customers": [
+              1,
+              3
+            ],
+            "accounts": [
+              1,
+              5
+            ]
+          },
+          "why": "Both are Savings accounts: the average is 150500. Ramesh (245000) is above it, Mahesh (56000) is not.",
+          "input": "customers\ncustomer_id | name\n1 | Ramesh Choudhary\n3 | Mahesh Pandey\n\naccounts\naccount_id | customer_id | type | balance\n1 | 1 | Savings | 245000\n5 | 3 | Savings | 56000",
+          "output": "name\nRamesh Choudhary"
+        },
+        {
+          "rows": {
+            "customers": [
+              7
+            ],
+            "accounts": [
+              10,
+              11
+            ]
+          },
+          "why": "Only account 10 is Savings, so the average is 176000. The Fixed Deposit of 300000 is above it.",
+          "input": "customers\ncustomer_id | name\n7 | Kavitha Raman\n\naccounts\naccount_id | customer_id | type | balance\n10 | 7 | Savings | 176000\n11 | 7 | Fixed Deposit | 300000",
+          "output": "name\nKavitha Raman"
+        },
+        {
+          "rows": {
+            "customers": [
+              5,
+              6
+            ],
+            "accounts": [
+              7,
+              9
+            ]
+          },
+          "why": "The Savings average is 72500. Venkatesh (98000) is above it; Asif (47000) is not.",
+          "input": "customers\ncustomer_id | name\n5 | Venkatesh Subramanian\n6 | Asif Khan\n\naccounts\naccount_id | customer_id | type | balance\n7 | 5 | Savings | 98000\n9 | 6 | Savings | 47000",
+          "output": "name\nVenkatesh Subramanian"
+        }
+      ],
+      "hints": [
+        "You need two subqueries: one for the Savings average, one for the accounts above it.",
+        "The inner one goes inside the middle one."
+      ],
+      "tutorial": {
+        "steps": [
+          "Innermost: SELECT AVG(balance) FROM accounts WHERE type = 'Savings'.",
+          "Middle: SELECT customer_id FROM accounts WHERE balance > ( ... ).",
+          "Outer: SELECT name FROM customers WHERE customer_id IN ( ... ) ORDER BY name."
+        ],
+        "why": "The average is worked out once, from Savings accounts only. Any account above it, of any type, puts its owner in the list.",
+        "answer": "SELECT name\nFROM customers\nWHERE customer_id IN (\n  SELECT customer_id FROM accounts\n  WHERE balance > (SELECT AVG(balance) FROM accounts WHERE type = 'Savings')\n)\nORDER BY name;"
+      },
+      "solution": "SELECT name\nFROM customers\nWHERE customer_id IN (\n  SELECT customer_id FROM accounts\n  WHERE balance > (SELECT AVG(balance) FROM accounts WHERE type = 'Savings')\n)\nORDER BY name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "SELECT name\nFROM customers\nWHERE customer_id IN (\n  SELECT customer_id FROM accounts\n  WHERE balance > (SELECT AVG(balance) FROM accounts)\n)\nORDER BY name;",
+        "why": "This uses the average of all accounts, not of Savings accounts."
       }
     },
     {
       "id": "sql-5-1-q4",
-      "display": "5.1.4",
+      "display": "Assignment 5.1",
       "kind": "assignment",
       "title": "The customer with no account",
       "level": "Medium",
@@ -163,34 +832,58 @@
         "customers",
         "accounts"
       ],
-      "prompt": "Assignment: return the customer_id and name of every customer who has no account.",
+      "prompt": "Return the customer_id and name of every customer who has no account.",
       "examples": [
         {
-          "input": "The sample rows of customers, accounts (open Show tables to see them).",
-          "output": "9 | Shruti Bhatt",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "customers": [
+              9
+            ],
+            "accounts": []
+          },
+          "why": "Shruti Bhatt has no account.",
+          "input": "customers\ncustomer_id | name\n9 | Shruti Bhatt\n\naccounts\naccount_id | customer_id\n(no rows)",
+          "output": "customer_id | name\n9 | Shruti Bhatt"
         },
         {
-          "input": "The sample rows of customers, accounts (open Show tables to see them).",
-          "output": "9 | Shruti Bhatt",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "customers": [
+              8,
+              9
+            ],
+            "accounts": [
+              12
+            ]
+          },
+          "why": "Nitin owns account 12, so he is dropped. Shruti stays.",
+          "input": "customers\ncustomer_id | name\n8 | Nitin Saxena\n9 | Shruti Bhatt\n\naccounts\naccount_id | customer_id\n12 | 8",
+          "output": "customer_id | name\n9 | Shruti Bhatt"
         },
         {
-          "input": "The sample rows of customers, accounts (open Show tables to see them).",
-          "output": "9 | Shruti Bhatt",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "customers": [
+              6,
+              9
+            ],
+            "accounts": [
+              9
+            ]
+          },
+          "why": "Asif owns account 9. Shruti has none.",
+          "input": "customers\ncustomer_id | name\n6 | Asif Khan\n9 | Shruti Bhatt\n\naccounts\naccount_id | customer_id\n9 | 6",
+          "output": "customer_id | name\n9 | Shruti Bhatt"
         }
       ],
       "hints": [
-        "NOT IN keeps what is missing from the list.",
-        "The list is SELECT customer_id FROM accounts."
+        "List the customer_id values that appear in accounts.",
+        "NOT IN keeps the others."
       ],
       "tutorial": {
         "steps": [
-          "Inner: SELECT customer_id FROM accounts.",
-          "Outer: WHERE customer_id NOT IN (inner)."
+          "Subquery: SELECT customer_id FROM accounts.",
+          "WHERE customer_id NOT IN ( ... )."
         ],
-        "why": "NOT IN keeps the customers whose id never appears in accounts. This is safe here because accounts.customer_id has no NULLs.",
+        "why": "NOT IN keeps the customers who are not in the list of account owners.",
         "answer": "SELECT customer_id, name\nFROM customers\nWHERE customer_id NOT IN (SELECT customer_id FROM accounts);"
       },
       "solution": "SELECT customer_id, name\nFROM customers\nWHERE customer_id NOT IN (SELECT customer_id FROM accounts);",
@@ -198,7 +891,7 @@
       "starter": "SELECT *\nFROM customers;",
       "mistake": {
         "sql": "SELECT customer_id, name\nFROM customers\nWHERE customer_id IN (SELECT customer_id FROM accounts);",
-        "why": "IN gives the customers who do have accounts."
+        "why": "IN keeps the customers who do have an account."
       }
     }
   ]

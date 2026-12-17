@@ -6,72 +6,70 @@
   "title": "The inner query runs first",
   "minutes": 5,
   "topic": "subqueries",
-  "goal": "A query inside brackets runs first, and the outer query uses its answer like a value or a list.",
+  "goal": "A query inside brackets runs first. Its answer, one value or a list, is then used by the outer query.",
   "scene": "tables",
   "ordered": false,
   "tables": [
     {
-      "name": "staff",
+      "name": "accounts",
       "columns": [
         [
-          "id",
+          "account_id",
           "INTEGER"
         ],
         [
-          "name",
+          "customer_id",
+          "INTEGER"
+        ],
+        [
+          "type",
           "TEXT"
         ],
         [
-          "dept",
-          "TEXT"
-        ],
-        [
-          "salary",
+          "balance",
           "INTEGER"
         ]
       ],
       "rows": [
         [
           1,
-          "Asha",
-          "Sales",
-          42000
+          1,
+          "Savings",
+          245000
         ],
         [
           2,
-          "Ravi",
-          "Tech",
-          65000
+          1,
+          "Fixed Deposit",
+          500000
         ],
         [
           3,
-          "Meena",
-          "Tech",
-          58000
+          2,
+          "Savings",
+          82000
         ],
         [
           4,
-          "Kiran",
-          "Support",
-          30000
+          2,
+          "Current",
+          310000
         ],
         [
           5,
-          "Divya",
-          "Sales",
-          47000
-        ],
-        [
-          6,
-          "Imran",
-          "Support",
-          38000
+          3,
+          "Savings",
+          56000
         ]
       ]
     },
     {
-      "name": "depts",
+      "name": "customers",
       "columns": [
+        [
+          "customer_id",
+          "INTEGER"
+        ],
         [
           "name",
           "TEXT"
@@ -83,16 +81,19 @@
       ],
       "rows": [
         [
-          "Sales",
-          "Pune"
+          1,
+          "Ramesh Choudhary",
+          "Jaipur"
         ],
         [
-          "Tech",
-          "Hyderabad"
+          2,
+          "Sunita Agarwal",
+          "Kolkata"
         ],
         [
-          "Support",
-          "Pune"
+          3,
+          "Mahesh Pandey",
+          "Lucknow"
         ]
       ]
     }
@@ -100,172 +101,174 @@
   "steps": [
     {
       "label": "concept",
-      "title": "Who earns above average?",
-      "text": "Six people and their salaries. To find who earns more than the average you need the average first, and then a filter that uses it. A subquery does both in one statement.",
+      "title": "Above the average?",
+      "text": "The bank asks: which accounts hold more than the average balance? You need two things. First the average. Then a compare with it.",
       "actions": [
         {
           "type": "show",
-          "table": "staff"
+          "table": "accounts"
         }
       ]
     },
     {
       "label": "result",
-      "title": "The inner query, alone",
-      "text": "The part in brackets is a whole query on its own: SELECT AVG(salary) FROM staff. It runs first and gives one value, about 46667.",
+      "title": "The inner query on its own",
+      "text": "This query works out the average balance of the five accounts: 238600. It gives one row with one value.",
+      "sql": "SELECT AVG(balance) AS average\nFROM accounts",
       "actions": [
         {
           "type": "type",
-          "sql": "SELECT AVG(salary) AS avg_salary\nFROM staff"
-        },
-        {
-          "type": "result",
-          "columns": [
-            "avg_salary"
-          ],
-          "rows": [
-            [
-              46666.666666666664
-            ]
-          ]
-        }
-      ],
-      "sql": "SELECT AVG(salary) AS avg_salary\nFROM staff"
-    },
-    {
-      "label": "result",
-      "title": "The outer query uses it",
-      "text": "The outer query reads salary > (that value). For every row the bracket is simply the number 46667: rows at or below it are crossed out. Ravi, Meena and Divya stay.",
-      "actions": [
-        {
-          "type": "clearResult"
-        },
-        {
-          "type": "type",
-          "sql": "SELECT name, salary\nFROM staff\nWHERE salary > (SELECT AVG(salary)\n                FROM staff)"
+          "sql": "SELECT AVG(balance) AS average\nFROM accounts"
         },
         {
           "type": "highlight",
-          "lines": [
-            2,
-            3
-          ]
+          "line": 0
         },
         {
           "type": "result",
           "columns": [
-            "name",
-            "salary"
+            "average"
           ],
           "rows": [
             [
-              "Asha",
-              42000
-            ],
-            [
-              "Ravi",
-              65000
-            ],
-            [
-              "Meena",
-              58000
-            ],
-            [
-              "Kiran",
-              30000
-            ],
-            [
-              "Divya",
-              47000
-            ],
-            [
-              "Imran",
-              38000
+              238600.0
             ]
           ]
-        },
-        {
-          "type": "check",
-          "sql": "SELECT name, salary\nFROM staff"
-        },
-        {
-          "type": "filter",
-          "rows": [
-            0,
-            3,
-            5
-          ]
         }
-      ],
-      "sql": "SELECT name, salary\nFROM staff\nWHERE salary > (SELECT AVG(salary)\n                FROM staff)"
+      ]
     },
     {
       "label": "guess",
-      "title": "A subquery that gives a list",
-      "text": "Which people work in a department based in Pune? The inner query reads depts and gives the Pune department names; IN checks each person's dept against that list.",
+      "title": "Put it inside WHERE",
+      "text": "Write that query inside brackets, in WHERE. This is a subquery. It runs first and gives 238600. Then WHERE compares each balance with 238600.",
+      "sql": "SELECT account_id, balance\nFROM accounts\nWHERE balance > (\n  SELECT AVG(balance) FROM accounts\n)",
       "actions": [
         {
-          "type": "clearResult"
+          "type": "type",
+          "sql": "SELECT account_id, balance\nFROM accounts\nWHERE balance > (\n  SELECT AVG(balance) FROM accounts\n)"
+        },
+        {
+          "type": "highlight",
+          "line": 3
+        }
+      ],
+      "guess": {
+        "question": "How many accounts hold more than the average?",
+        "options": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "answer": 2,
+        "verify": "SELECT COUNT(*) FROM accounts WHERE balance > 238600",
+        "right": "Accounts 1, 2 and 4 hold 245000, 500000 and 310000. All three are above 238600.",
+        "wrong": "It is 3: accounts 1, 2 and 4 are above 238600."
+      },
+      "reveal": [
+        {
+          "type": "mark",
+          "table": "accounts",
+          "rows": [
+            0,
+            1,
+            3
+          ],
+          "as": "match"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "account_id",
+            "balance"
+          ],
+          "rows": [
+            [
+              1,
+              245000
+            ],
+            [
+              2,
+              500000
+            ],
+            [
+              4,
+              310000
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "A list with IN",
+      "text": "A subquery can also give a list. Here it gives the customers from Jaipur and Lucknow: 1 and 3. IN keeps the accounts whose customer_id is in that list.",
+      "sql": "SELECT account_id, customer_id, balance\nFROM accounts\nWHERE customer_id IN (\n  SELECT customer_id FROM customers\n  WHERE city IN ('Jaipur', 'Lucknow')\n)",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "accounts"
+        },
+        {
+          "type": "show",
+          "table": "customers"
         },
         {
           "type": "type",
-          "sql": "SELECT name\nFROM staff\nWHERE dept IN (SELECT name FROM depts\n               WHERE city = 'Pune')"
+          "sql": "SELECT account_id, customer_id, balance\nFROM accounts\nWHERE customer_id IN (\n  SELECT customer_id FROM customers\n  WHERE city IN ('Jaipur', 'Lucknow')\n)"
         },
         {
           "type": "highlight",
           "lines": [
-            2,
-            3
+            3,
+            4
           ]
-        }
-      ],
-      "guess": {
-        "question": "How many department names does the inner query give?",
-        "options": [
-          "1",
-          "2",
-          "3"
-        ],
-        "answer": 1,
-        "verify": "SELECT COUNT(*) FROM depts WHERE city = 'Pune'",
-        "right": "Sales and Support are in Pune: a list of 2, and IN keeps anyone in either.",
-        "wrong": "It gives 2: Sales and Support are both in Pune. IN keeps anyone whose dept is in that list."
-      },
-      "reveal": [
+        },
+        {
+          "type": "mark",
+          "table": "customers",
+          "rows": [
+            0,
+            2
+          ],
+          "as": "lit"
+        },
         {
           "type": "result",
           "columns": [
-            "name"
+            "account_id",
+            "customer_id",
+            "balance"
           ],
           "rows": [
             [
-              "Asha"
+              1,
+              1,
+              245000
             ],
             [
-              "Kiran"
+              2,
+              1,
+              500000
             ],
             [
-              "Divya"
-            ],
-            [
-              "Imran"
+              5,
+              3,
+              56000
             ]
           ]
         }
-      ],
-      "sql": "SELECT name\nFROM staff\nWHERE dept IN (SELECT name FROM depts\n               WHERE city = 'Pune')"
+      ]
     },
     {
-      "label": "mistake",
-      "title": "= wants one value",
-      "text": "Write = instead of IN and the inner query still gives two names. Many databases stop with an error: more than one row. SQLite does not: it quietly uses the first name, Sales, and the Support people vanish without a warning. When the inner query can give several rows, use IN.",
+      "label": "result",
+      "title": "NOT IN keeps the rest",
+      "text": "NOT IN keeps the accounts whose customer is not in the list. Only Sunita Agarwal of Kolkata is left, with accounts 3 and 4.",
+      "sql": "SELECT account_id, customer_id, balance\nFROM accounts\nWHERE customer_id NOT IN (\n  SELECT customer_id FROM customers\n  WHERE city IN ('Jaipur', 'Lucknow')\n)",
       "actions": [
         {
-          "type": "clearResult"
-        },
-        {
           "type": "type",
-          "sql": "SELECT name\nFROM staff\nWHERE dept = (SELECT name FROM depts\n              WHERE city = 'Pune')"
+          "sql": "SELECT account_id, customer_id, balance\nFROM accounts\nWHERE customer_id NOT IN (\n  SELECT customer_id FROM customers\n  WHERE city IN ('Jaipur', 'Lucknow')\n)"
         },
         {
           "type": "highlight",
@@ -274,67 +277,89 @@
         {
           "type": "result",
           "columns": [
-            "name"
+            "account_id",
+            "customer_id",
+            "balance"
           ],
           "rows": [
             [
-              "Asha"
+              3,
+              2,
+              82000
             ],
             [
-              "Divya"
+              4,
+              2,
+              310000
             ]
           ]
         }
-      ],
-      "sql": "SELECT name\nFROM staff\nWHERE dept = (SELECT name FROM depts\n              WHERE city = 'Pune')"
+      ]
+    },
+    {
+      "label": "mistake",
+      "title": "= needs one value",
+      "text": "Use = only when the subquery gives one value, like an average. When it can give a list, use IN. With = and a list, SQLite quietly uses the first value, and the answer is wrong.",
+      "actions": [
+        {
+          "type": "highlight",
+          "line": 2
+        }
+      ]
     }
   ],
   "recap": [
-    "The inner query runs first; the outer query uses its answer.",
-    "One value: compare with =, >, <. A list: use IN.",
-    "SQLite quietly takes the first row when = gets several; other databases give an error."
+    "A subquery is a query inside brackets. It runs first.",
+    "A subquery that gives one value can be compared with = or >.",
+    "A subquery that gives a list goes with IN or NOT IN."
   ],
   "keyPoints": [
-    "The inner query in brackets runs first; the outer query uses its answer.",
-    "Compare with =, > or < when the inner query gives one value; use IN when it gives a list.",
-    "= expects one value: SQLite quietly takes the first row of several, other databases give an error."
+    "A subquery is a query in brackets that runs first; the outer query uses its answer.",
+    "One value: compare with =, > or <. A list: use IN or NOT IN.",
+    "Run the inner query on its own first to check what it gives."
   ],
   "tryIt": {
-    "task": "List the name and salary of everyone who earns more than the average salary. The query below puts the aggregate straight into WHERE: run it, then fix it with a subquery.",
-    "starter": "SELECT name, salary\nFROM staff\nWHERE salary > AVG(salary);",
-    "solution": "SELECT name, salary\nFROM staff\nWHERE salary > (SELECT AVG(salary) FROM staff);",
+    "task": "List the accounts that hold more than the average balance (columns account_id and balance). The query below compares with a number typed by hand: run it, then fix it.",
+    "starter": "SELECT account_id, balance\nFROM accounts\nWHERE balance > 50000;",
+    "solution": "SELECT account_id, balance\nFROM accounts\nWHERE balance > (SELECT AVG(balance) FROM accounts);",
     "hints": [
       {
         "when": {
-          "sql": ">\\s*avg\\s*\\("
+          "sql": "^(?![\\s\\S]*\\(\\s*select)"
         },
-        "text": "WHERE works on one row at a time, so it cannot use AVG directly. Work the average out in a subquery: salary > (SELECT AVG(salary) FROM staff)."
+        "text": "Do not type the average. Let a subquery work it out: (SELECT AVG(balance) FROM accounts)."
+      },
+      {
+        "when": {
+          "result": "rows"
+        },
+        "text": "Only 3 accounts are above the average of 238600."
       },
       {
         "when": {
           "result": "columns"
         },
-        "text": "Return name and salary."
+        "text": "Return two columns: account_id and balance."
       }
     ],
-    "hint": "Put SELECT AVG(salary) FROM staff in brackets and compare with it.",
+    "hint": "Put (SELECT AVG(balance) FROM accounts) where the number is.",
     "expect": {
       "columns": [
-        "name",
-        "salary"
+        "account_id",
+        "balance"
       ],
       "rows": [
         [
-          "Ravi",
-          65000
+          1,
+          245000
         ],
         [
-          "Meena",
-          58000
+          2,
+          500000
         ],
         [
-          "Divya",
-          47000
+          4,
+          310000
         ]
       ]
     }
