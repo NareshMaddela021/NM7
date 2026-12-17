@@ -1,5 +1,6 @@
 {
   "lesson": "sql-5-5",
+  "db": "bank",
   "questions": [
     {
       "id": "sql-5-5-q1",
@@ -16,19 +17,19 @@
       "prompt": "Return one list of names: customers with a 'Home' loan together with customers who have a 'Fixed Deposit' account. Each name once, from A to Z.",
       "examples": [
         {
-          "input": "customers: customer_id 11, name Pranav Das, city Guntur; loans: loan_id 3, customer_id 11, type Home, amount 1570000; loans: loan_id 4, customer_id 11, type Personal, amount 130000",
-          "output": "Pranav Das",
-          "why": "Pranav has a home loan."
+          "input": "The sample rows of customers, loans, accounts (open Show tables to see them).",
+          "output": "Kavitha Raman",
+          "why": "This is row 1 of the 3 rows the query returns on the sample data."
         },
         {
-          "input": "customers: customer_id 7, name Yash Chowdary, city Warangal; accounts: account_id 11, customer_id 7, type Savings, balance 6358.3; accounts: account_id 12, customer_id 7, type Fixed Deposit, balance 500000",
-          "output": "Yash Chowdary",
-          "why": "Yash has a fixed deposit."
+          "input": "The sample rows of customers, loans, accounts (open Show tables to see them).",
+          "output": "Ramesh Choudhary",
+          "why": "This is row 2 of the 3 rows the query returns on the sample data."
         },
         {
-          "input": "customers: customer_id 4, name Manoj Kulkarni, city Guntur; loans: loan_id 17, customer_id 4, type Car, amount 470000",
-          "output": "(no row)",
-          "why": "Manoj has a car loan and a savings account: in neither list."
+          "input": "The sample rows of customers, loans, accounts (open Show tables to see them).",
+          "output": "Venkatesh Subramanian",
+          "why": "This is row 3 of the 3 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -56,29 +57,29 @@
       "id": "sql-5-5-q2",
       "display": "5.6.2",
       "kind": "practice",
-      "title": "Everything customer 11 holds",
+      "title": "Everything customer 1 holds",
       "level": "Medium",
       "db": "bank",
       "tables": [
         "accounts",
         "loans"
       ],
-      "prompt": "List everything customer 11 holds in one result with columns kind and amount: each account as kind 'Account' with its balance, and each loan as kind 'Loan' with its amount. Sort by kind, then amount.",
+      "prompt": "List everything customer 1 holds in one result with columns kind and amount: each account as kind 'Account' with its balance, and each loan as kind 'Loan' with its amount. Sort by kind, then amount.",
       "examples": [
         {
-          "input": "accounts: account_id 17, customer_id 11, type Savings, branch Banjara Hills, balance 104210.06",
-          "output": "Account | 104210.06",
-          "why": "Account 17 becomes an Account row."
+          "input": "The sample rows of accounts, loans (open Show tables to see them).",
+          "output": "Account | 245000",
+          "why": "This is row 1 of the 4 rows the query returns on the sample data."
         },
         {
-          "input": "loans: loan_id 3, customer_id 11, type Home, amount 1570000",
-          "output": "Loan | 1570000",
-          "why": "The home loan becomes a Loan row."
+          "input": "The sample rows of accounts, loans (open Show tables to see them).",
+          "output": "Loan | 700000",
+          "why": "This is row 3 of the 4 rows the query returns on the sample data."
         },
         {
-          "input": "loans: loan_id 4, customer_id 11, type Personal, amount 130000",
-          "output": "Loan | 130000",
-          "why": "The personal loan too; Loan rows come after Account rows."
+          "input": "The sample rows of accounts, loans (open Show tables to see them).",
+          "output": "Loan | 3500000",
+          "why": "This is row 4 of the 4 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -87,18 +88,18 @@
       ],
       "tutorial": {
         "steps": [
-          "SELECT 'Account' AS kind, balance AS amount FROM accounts WHERE customer_id = 11.",
-          "UNION ALL SELECT 'Loan', amount FROM loans WHERE customer_id = 11.",
+          "SELECT 'Account' AS kind, balance AS amount FROM accounts WHERE customer_id = 1.",
+          "UNION ALL SELECT 'Loan', amount FROM loans WHERE customer_id = 1.",
           "ORDER BY kind, amount."
         ],
         "why": "The column names come from the first SELECT; the second only has to line up by position.",
-        "answer": "SELECT 'Account' AS kind, balance AS amount FROM accounts WHERE customer_id = 11\nUNION ALL\nSELECT 'Loan' AS kind, amount FROM loans WHERE customer_id = 11\nORDER BY kind, amount;"
+        "answer": "SELECT 'Account' AS kind, balance AS amount FROM accounts WHERE customer_id = 1\nUNION ALL\nSELECT 'Loan' AS kind, amount FROM loans WHERE customer_id = 1\nORDER BY kind, amount;"
       },
-      "solution": "SELECT 'Account' AS kind, balance AS amount FROM accounts WHERE customer_id = 11\nUNION ALL\nSELECT 'Loan' AS kind, amount FROM loans WHERE customer_id = 11\nORDER BY kind, amount;",
+      "solution": "SELECT 'Account' AS kind, balance AS amount FROM accounts WHERE customer_id = 1\nUNION ALL\nSELECT 'Loan' AS kind, amount FROM loans WHERE customer_id = 1\nORDER BY kind, amount;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM accounts;",
       "mistake": {
-        "sql": "SELECT 'Account' AS kind, balance AS amount FROM accounts WHERE customer_id = 11\nUNION ALL\nSELECT 'Loan' AS kind, amount FROM loans\nORDER BY kind, amount;",
+        "sql": "SELECT 'Account' AS kind, balance AS amount FROM accounts WHERE customer_id = 1\nUNION ALL\nSELECT 'Loan' AS kind, amount FROM loans\nORDER BY kind, amount;",
         "why": "The loan part has no customer test, so every loan in the bank is listed."
       }
     },
@@ -115,19 +116,19 @@
       "prompt": "Return one table with type, channel and txns: the number of Credit transactions per channel, stacked on top of the number of Debit transactions per channel. Write one grouped SELECT for credits and one for debits. Sort by type, then channel.",
       "examples": [
         {
-          "input": "transactions: txn_id 3, account_id 13, txn_date 2025-01-06, type Credit, amount 2500, channel ATM",
-          "output": "Credit | ATM | 22",
-          "why": "Cash deposits at the ATM: 22 credits."
+          "input": "The sample rows of transactions (open Show tables to see them).",
+          "output": "Credit | Branch | 2",
+          "why": "This is row 1 of the 5 rows the query returns on the sample data."
         },
         {
-          "input": "transactions: txn_id 1, account_id 4, txn_date 2025-01-03, type Debit, amount 450, channel Card",
-          "output": "Debit | Card | 23",
-          "why": "Card debits: 23."
+          "input": "The sample rows of transactions (open Show tables to see them).",
+          "output": "Debit | ATM | 3",
+          "why": "This is row 3 of the 5 rows the query returns on the sample data."
         },
         {
-          "input": "transactions: txn_id 25, account_id 9, txn_date 2025-02-12, type Debit, amount 12000, channel UPI",
-          "output": "Debit | UPI | 27",
-          "why": "UPI debits: 27, the last row."
+          "input": "The sample rows of transactions (open Show tables to see them).",
+          "output": "Debit | UPI | 7",
+          "why": "This is row 5 of the 5 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -165,19 +166,19 @@
       "prompt": "Assignment: return the names of customers who joined before 2018-01-01, together with customers who have an account with a balance over 200000, each name once, from A to Z.",
       "examples": [
         {
-          "input": "customers: customer_id 27, name Sravani Varma, joined_on 2015-02-15",
-          "output": "Sravani Varma",
-          "why": "Sravani joined in 2015."
+          "input": "The sample rows of customers, accounts (open Show tables to see them).",
+          "output": "Gopal Krishna",
+          "why": "This is row 1 of the 6 rows the query returns on the sample data."
         },
         {
-          "input": "customers: customer_id 24, name Kiran Chowdary, joined_on 2020-12-16; accounts: account_id 38, customer_id 24, type Savings, balance 207149.02",
-          "output": "Kiran Chowdary",
-          "why": "Kiran joined later but has 207149.02 in one account."
+          "input": "The sample rows of customers, accounts (open Show tables to see them).",
+          "output": "Ramesh Choudhary",
+          "why": "This is row 4 of the 6 rows the query returns on the sample data."
         },
         {
-          "input": "customers: customer_id 6, name Sneha Pillai, joined_on 2017-12-07; accounts: account_id 9, customer_id 6, type Savings, balance 72607.13; accounts: account_id 10, customer_id 6, type Savings, balance 229644.52",
-          "output": "Sneha Pillai",
-          "why": "Sneha is in both lists, but UNION shows her once."
+          "input": "The sample rows of customers, accounts (open Show tables to see them).",
+          "output": "Venkatesh Subramanian",
+          "why": "This is row 6 of the 6 rows the query returns on the sample data."
         }
       ],
       "hints": [

@@ -1,5 +1,6 @@
 {
   "lesson": "sql-10-5",
+  "db": "hospital",
   "questions": [
     {
       "id": "sql-10-5-q1",
@@ -14,19 +15,19 @@
       "prompt": "Count the students with cgpa 8.5 or more in each dept, as toppers. Most toppers first, ties by dept.",
       "examples": [
         {
-          "input": "CSE",
-          "output": "CSE | 8",
-          "why": "CSE has the most students at 8.5 or above: 8."
+          "input": "The sample rows of students (open Show tables to see them).",
+          "output": "ECE | 3",
+          "why": "This is row 1 of the 3 rows the query returns on the sample data."
         },
         {
-          "input": "ECE and EEE",
-          "output": "ECE | 2\nEEE | 2",
-          "why": "Both have 2, so they are sorted by dept."
+          "input": "The sample rows of students (open Show tables to see them).",
+          "output": "CSE | 2",
+          "why": "This is row 2 of the 3 rows the query returns on the sample data."
         },
         {
-          "input": "CIVIL",
-          "output": "(no row)",
-          "why": "No CIVIL student reaches 8.5, so CIVIL has no group at all."
+          "input": "The sample rows of students (open Show tables to see them).",
+          "output": "CIVIL | 1",
+          "why": "This is row 3 of the 3 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -61,22 +62,22 @@
         "courses",
         "marks"
       ],
-      "prompt": "For each course, compute the average Final exam score rounded to 1 decimal as avg_final. Keep courses with an average of 70 or more. Return title and avg_final, highest first, ties by title.",
+      "prompt": "For each course, compute the average Final exam score rounded to 1 decimal as avg_final. Keep courses with an average of 70 or more. Return name and avg_final, highest first, ties by name.",
       "examples": [
         {
-          "input": "the best course",
-          "output": "Electrical Machines | 73.4",
-          "why": "The course with the highest Final average comes first."
+          "input": "The sample rows of courses, marks (open Show tables to see them).",
+          "output": "Digital Electronics | 95.0",
+          "why": "This is row 1 of the 4 rows the query returns on the sample data."
         },
         {
-          "input": "the last course kept",
-          "output": "Digital Electronics | 70.3",
-          "why": "Its average is still 70 or more; courses below 70 are removed by HAVING."
+          "input": "The sample rows of courses, marks (open Show tables to see them).",
+          "output": "Data Structures | 77.5",
+          "why": "This is row 3 of the 4 rows the query returns on the sample data."
         },
         {
-          "input": "Mid exam scores",
-          "output": "(no row)",
-          "why": "WHERE m.exam = 'Final' drops them before grouping."
+          "input": "The sample rows of courses, marks (open Show tables to see them).",
+          "output": "Surveying | 72.3",
+          "why": "This is row 4 of the 4 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -87,16 +88,16 @@
         "steps": [
           "JOIN courses and marks, WHERE exam = 'Final'.",
           "GROUP BY course, HAVING AVG(score) >= 70.",
-          "ORDER BY avg_final DESC, title."
+          "ORDER BY avg_final DESC, name."
         ],
         "why": "Exam type is a row filter; the average is a group filter.",
-        "answer": "SELECT c.title, ROUND(AVG(m.score), 1) AS avg_final\nFROM courses c\nJOIN marks m ON m.course_id = c.course_id\nWHERE m.exam = 'Final'\nGROUP BY c.course_id, c.title\nHAVING AVG(m.score) >= 70\nORDER BY avg_final DESC, c.title;"
+        "answer": "SELECT c.name, ROUND(AVG(m.score), 1) AS avg_final\nFROM courses c\nJOIN marks m ON m.course_id = c.course_id\nWHERE m.exam = 'Final'\nGROUP BY c.course_id, c.name\nHAVING AVG(m.score) >= 70\nORDER BY avg_final DESC, c.name;"
       },
-      "solution": "SELECT c.title, ROUND(AVG(m.score), 1) AS avg_final\nFROM courses c\nJOIN marks m ON m.course_id = c.course_id\nWHERE m.exam = 'Final'\nGROUP BY c.course_id, c.title\nHAVING AVG(m.score) >= 70\nORDER BY avg_final DESC, c.title;",
+      "solution": "SELECT c.name, ROUND(AVG(m.score), 1) AS avg_final\nFROM courses c\nJOIN marks m ON m.course_id = c.course_id\nWHERE m.exam = 'Final'\nGROUP BY c.course_id, c.name\nHAVING AVG(m.score) >= 70\nORDER BY avg_final DESC, c.name;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM courses;",
       "mistake": {
-        "sql": "SELECT c.title, ROUND(AVG(m.score), 1) AS avg_final\nFROM courses c\nJOIN marks m ON m.course_id = c.course_id\nGROUP BY c.course_id, c.title\nHAVING AVG(m.score) >= 70\nORDER BY avg_final DESC, c.title;",
+        "sql": "SELECT c.name, ROUND(AVG(m.score), 1) AS avg_final\nFROM courses c\nJOIN marks m ON m.course_id = c.course_id\nGROUP BY c.course_id, c.name\nHAVING AVG(m.score) >= 70\nORDER BY avg_final DESC, c.name;",
         "why": "Without the exam filter, Mid scores are averaged in."
       }
     },
@@ -114,19 +115,19 @@
       "prompt": "Return every department name with its number of students at cgpa 8.5 or more as toppers (0 when none). Most first, ties by name.",
       "examples": [
         {
-          "input": "departments: dept CSE, name Computer Science, building Block A, head Dr. Padma Rao, started_year 1998",
-          "output": "Computer Science | 8",
-          "why": "Computer Science leads with 8."
+          "input": "The sample rows of departments, students (open Show tables to see them).",
+          "output": "Electronics and Communication | 3",
+          "why": "This is row 1 of the 5 rows the query returns on the sample data."
         },
         {
-          "input": "departments: dept CIVIL, name Civil, building Block C, head Dr. Asha Menon, started_year 2003",
-          "output": "Civil | 0",
-          "why": "Civil has students but none at 8.5, so it shows 0."
+          "input": "The sample rows of departments, students (open Show tables to see them).",
+          "output": "Civil | 1",
+          "why": "This is row 3 of the 5 rows the query returns on the sample data."
         },
         {
-          "input": "departments: dept AIML, name AI and Machine Learning, building Block D, head Dr. Farhan Ali, started_year 2021",
-          "output": "AI and Machine Learning | 0",
-          "why": "AI and Machine Learning has no students at all: 0, but still listed."
+          "input": "The sample rows of departments, students (open Show tables to see them).",
+          "output": "Mechanical | 0",
+          "why": "This is row 5 of the 5 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -163,19 +164,19 @@
       "prompt": "Assignment: for each dept, return the student with the highest cgpa (ties by name A to Z): dept, name and cgpa, by dept.",
       "examples": [
         {
-          "input": "CSE",
-          "output": "CSE | Lokesh Singh | 9.68",
-          "why": "The top CSE cgpa among 14 students."
+          "input": "The sample rows of students (open Show tables to see them).",
+          "output": "CIVIL | Divya Menon | 8.9",
+          "why": "This is row 1 of the 4 rows the query returns on the sample data."
         },
         {
-          "input": "IT",
-          "output": "IT | Hemanth Varma | 9.75",
-          "why": "Hemanth Varma (9.75) is the best of IT."
+          "input": "The sample rows of students (open Show tables to see them).",
+          "output": "ECE | Lakshmi Devi | 9.4",
+          "why": "This is row 3 of the 4 rows the query returns on the sample data."
         },
         {
-          "input": "AIML",
-          "output": "(no row)",
-          "why": "AIML has no students, so it has no row."
+          "input": "The sample rows of students (open Show tables to see them).",
+          "output": "MECH | Harini Krishnan | 8.4",
+          "why": "This is row 4 of the 4 rows the query returns on the sample data."
         }
       ],
       "hints": [

@@ -1,144 +1,181 @@
 {
   "id": "cricket",
   "title": "Cricket league",
-  "description": "A city T20 cricket league: six teams, their players, the matches of one season and each player's score in each match.",
+  "description": "A city T20 cricket league: four teams, their players, the matches of one season and each player's score in each match.",
   "rules": [
     "A team has many players.",
-    "A match is played between two teams (team1_id and team2_id); winner_id is the team that won, NULL if no result.",
-    "A player has one score row for each match they played: runs, balls, fours, sixes and wickets."
+    "A match is played between two teams; one of them wins.",
+    "A player gets one score row in each match the player played."
+  ],
+  "edgeRows": [
+    "matches: match 5 was washed out by rain: winner_id is NULL and it has no scores.",
+    "scores: Aakash Reddy (1) and Karthik Raja (4) both scored 48 once, and three players scored 35 (ties for RANK and DENSE_RANK).",
+    "scores: Yash Pawar (12) scored 0 in match 2.",
+    "scores: Omkar Jadhav (11) and Yash Pawar (12) both took 6 wickets in the season (a tie in a team).",
+    "matches: Chennai Chargers and Hyderabad Hawks both won 2 matches; Bengaluru Blasters won none."
   ],
   "tables": [
     {
       "name": "teams",
+      "description": "One row per team in the league.",
       "columns": [
         {
           "name": "team_id",
           "type": "INTEGER",
+          "description": "Number that names one team",
           "pk": true
         },
         {
           "name": "name",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "Name of the team"
         },
         {
           "name": "city",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "The team's home city"
         },
         {
           "name": "coach",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "The team's coach"
         },
         {
           "name": "founded",
-          "type": "INTEGER"
+          "type": "INTEGER",
+          "description": "The year the team started"
         }
       ]
     },
     {
       "name": "players",
+      "description": "One row per player in the league.",
       "columns": [
         {
           "name": "player_id",
           "type": "INTEGER",
+          "description": "Number that names one player",
           "pk": true
         },
         {
           "name": "name",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "The player's full name"
         },
         {
           "name": "team_id",
           "type": "INTEGER",
+          "description": "The player's team",
           "fk": "teams.team_id"
         },
         {
           "name": "role",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "Batter, Bowler or All-rounder"
         },
         {
           "name": "batting_hand",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "Right or Left"
         },
         {
           "name": "born_on",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "Date of birth"
         }
       ]
     },
     {
       "name": "matches",
+      "description": "One row per match of the season.",
       "columns": [
         {
           "name": "match_id",
           "type": "INTEGER",
+          "description": "Number that names one match",
           "pk": true
         },
         {
-          "name": "match_date",
-          "type": "TEXT"
+          "name": "played_on",
+          "type": "TEXT",
+          "description": "The day of the match"
         },
         {
           "name": "venue",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "The ground it was played at"
         },
         {
           "name": "stage",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "League or Final"
         },
         {
           "name": "team1_id",
           "type": "INTEGER",
+          "description": "The home team",
           "fk": "teams.team_id"
         },
         {
           "name": "team2_id",
           "type": "INTEGER",
+          "description": "The away team",
           "fk": "teams.team_id"
         },
         {
           "name": "winner_id",
           "type": "INTEGER",
+          "description": "The team that won (NULL when there was no result)",
           "fk": "teams.team_id"
         }
       ]
     },
     {
       "name": "scores",
+      "description": "One row per player in a match: runs made and wickets taken.",
       "columns": [
         {
           "name": "score_id",
           "type": "INTEGER",
+          "description": "Number that names one score row",
           "pk": true
         },
         {
           "name": "match_id",
           "type": "INTEGER",
+          "description": "The match",
           "fk": "matches.match_id"
         },
         {
           "name": "player_id",
           "type": "INTEGER",
+          "description": "The player",
           "fk": "players.player_id"
         },
         {
           "name": "runs",
-          "type": "INTEGER"
+          "type": "INTEGER",
+          "description": "Runs the player made"
         },
         {
           "name": "balls",
-          "type": "INTEGER"
+          "type": "INTEGER",
+          "description": "Balls the player faced"
         },
         {
           "name": "fours",
-          "type": "INTEGER"
+          "type": "INTEGER",
+          "description": "Fours the player hit"
         },
         {
           "name": "sixes",
-          "type": "INTEGER"
+          "type": "INTEGER",
+          "description": "Sixes the player hit"
         },
         {
           "name": "wickets",
-          "type": "INTEGER"
+          "type": "INTEGER",
+          "description": "Wickets the player took"
         }
       ]
     }
@@ -162,7 +199,7 @@
     {
       "from": "matches.winner_id",
       "to": "teams.team_id",
-      "verb": "plays"
+      "verb": "wins"
     },
     {
       "from": "scores.match_id",

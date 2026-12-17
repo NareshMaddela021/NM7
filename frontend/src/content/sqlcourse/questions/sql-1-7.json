@@ -1,5 +1,6 @@
 {
   "lesson": "sql-1-7",
+  "db": "hospital",
   "questions": [
     {
       "id": "sql-1-7-q1",
@@ -14,19 +15,19 @@
       "prompt": "Return each doctor's name and a fee_band: 'High' when the fee is 800 or more, otherwise 'Normal'.",
       "examples": [
         {
-          "input": "doctors: doctor_id 1, name Dr. Rakesh Chowdary, specialty Cardiology, fee 800, phone 9827234884, joined_on 2016-10-09",
-          "output": "Dr. Rakesh Chowdary | High",
-          "why": "A fee of 800 is 800 or more: High."
+          "input": "The sample rows of doctors (open Show tables to see them).",
+          "output": "Dr. Ramesh Gupta | High",
+          "why": "This is row 1 of the 8 rows the query returns on the sample data."
         },
         {
-          "input": "doctors: doctor_id 6, name Dr. Anjali Das, specialty Neurology, fee 900, phone 9844137573, joined_on 2017-01-04",
-          "output": "Dr. Anjali Das | High",
-          "why": "900 is High."
+          "input": "The sample rows of doctors (open Show tables to see them).",
+          "output": "Dr. Anil Mehta | High",
+          "why": "This is row 5 of the 8 rows the query returns on the sample data."
         },
         {
-          "input": "doctors: doctor_id 3, name Dr. Keerthi Kumar, specialty Paediatrics, fee 500, phone 9898174343, joined_on 2012-05-30",
-          "output": "Dr. Keerthi Kumar | Normal",
-          "why": "500 is less than 800, so ELSE gives Normal."
+          "input": "The sample rows of doctors (open Show tables to see them).",
+          "output": "Dr. Deepa Nair | Normal",
+          "why": "This is row 8 of the 8 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -63,19 +64,19 @@
       "prompt": "Return each patient's name and insured: 'Yes' if they have insurance, 'No' if insurance is NULL.",
       "examples": [
         {
-          "input": "patients: patient_id 1, name Arjun Sharma, insurance Arogya Plus",
-          "output": "Arjun Sharma | Yes",
-          "why": "Arjun has Arogya Plus: Yes."
+          "input": "The sample rows of patients (open Show tables to see them).",
+          "output": "Anil Kumar | Yes",
+          "why": "This is row 1 of the 20 rows the query returns on the sample data."
         },
         {
-          "input": "patients: patient_id 2, name Teja Varma, insurance NULL",
-          "output": "Teja Varma | No",
-          "why": "Teja has no insurance: No."
+          "input": "The sample rows of patients (open Show tables to see them).",
+          "output": "Sanjay Mishra | No",
+          "why": "This is row 11 of the 20 rows the query returns on the sample data."
         },
         {
-          "input": "patients: patient_id 5, name Priya Joshi, insurance Govt Scheme",
-          "output": "Priya Joshi | Yes",
-          "why": "Govt Scheme is insurance too: Yes."
+          "input": "The sample rows of patients (open Show tables to see them).",
+          "output": "Anitha Kumari | No",
+          "why": "This is row 20 of the 20 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -108,22 +109,22 @@
       "tables": [
         "admissions"
       ],
-      "prompt": "Return each admission_id with bill_status: 'Pending' when the bill_amount is NULL, 'Large' when it is 50000 or more, otherwise 'Regular'.",
+      "prompt": "Return each admission_id with bill_status: 'Pending' when the bill is NULL, 'Large' when it is 50000 or more, otherwise 'Regular'.",
       "examples": [
         {
-          "input": "admissions: admission_id 5, patient_id 12, doctor_id 9, ward Private, admitted_on 2025-09-15, discharged_on NULL, bill_amount NULL",
-          "output": "5 | Pending",
-          "why": "No bill yet: the first test is true, so Pending."
+          "input": "The sample rows of admissions (open Show tables to see them).",
+          "output": "1 | Large",
+          "why": "This is row 1 of the 12 rows the query returns on the sample data."
         },
         {
-          "input": "admissions: admission_id 2, patient_id 26, doctor_id 9, ward Maternity, admitted_on 2025-06-25, discharged_on 2025-06-30, bill_amount 75097",
-          "output": "2 | Large",
-          "why": "75097 is 50000 or more: Large."
+          "input": "The sample rows of admissions (open Show tables to see them).",
+          "output": "7 | Regular",
+          "why": "This is row 7 of the 12 rows the query returns on the sample data."
         },
         {
-          "input": "admissions: admission_id 1, patient_id 26, doctor_id 9, ward Children, admitted_on 2025-09-05, discharged_on 2025-09-07, bill_amount 9604",
-          "output": "1 | Regular",
-          "why": "9604 fails both tests: Regular."
+          "input": "The sample rows of admissions (open Show tables to see them).",
+          "output": "12 | Pending",
+          "why": "This is row 12 of the 12 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -132,18 +133,18 @@
       ],
       "tutorial": {
         "steps": [
-          "WHEN bill_amount IS NULL THEN 'Pending'.",
-          "WHEN bill_amount >= 50000 THEN 'Large'.",
+          "WHEN bill IS NULL THEN 'Pending'.",
+          "WHEN bill >= 50000 THEN 'Large'.",
           "ELSE 'Regular'."
         ],
         "why": "Without the NULL test, a missing bill fails >= 50000 and falls to ELSE, wrongly showing Regular.",
-        "answer": "SELECT admission_id,\n  CASE\n    WHEN bill_amount IS NULL THEN 'Pending'\n    WHEN bill_amount >= 50000 THEN 'Large'\n    ELSE 'Regular'\n  END AS bill_status\nFROM admissions;"
+        "answer": "SELECT admission_id,\n  CASE\n    WHEN bill IS NULL THEN 'Pending'\n    WHEN bill >= 50000 THEN 'Large'\n    ELSE 'Regular'\n  END AS bill_status\nFROM admissions;"
       },
-      "solution": "SELECT admission_id,\n  CASE\n    WHEN bill_amount IS NULL THEN 'Pending'\n    WHEN bill_amount >= 50000 THEN 'Large'\n    ELSE 'Regular'\n  END AS bill_status\nFROM admissions;",
+      "solution": "SELECT admission_id,\n  CASE\n    WHEN bill IS NULL THEN 'Pending'\n    WHEN bill >= 50000 THEN 'Large'\n    ELSE 'Regular'\n  END AS bill_status\nFROM admissions;",
       "orderMatters": false,
       "starter": "SELECT *\nFROM admissions;",
       "mistake": {
-        "sql": "SELECT admission_id,\n  CASE\n    WHEN bill_amount >= 50000 THEN 'Large'\n    ELSE 'Regular'\n  END AS bill_status\nFROM admissions;",
+        "sql": "SELECT admission_id,\n  CASE\n    WHEN bill >= 50000 THEN 'Large'\n    ELSE 'Regular'\n  END AS bill_status\nFROM admissions;",
         "why": "Missing bills show as Regular instead of Pending."
       }
     },
@@ -160,19 +161,19 @@
       "prompt": "Assignment: return each appointment_id with visit: 'Attended' when the status is 'Completed', 'Missed' when it is 'No-show', otherwise 'Other'.",
       "examples": [
         {
-          "input": "appointments: appointment_id 1, patient_id 39, doctor_id 3, appt_date 2025-10-09, appt_time 16:00, status Completed, reason NULL",
+          "input": "The sample rows of appointments (open Show tables to see them).",
           "output": "1 | Attended",
-          "why": "Completed: Attended."
+          "why": "This is row 1 of the 25 rows the query returns on the sample data."
         },
         {
-          "input": "appointments: appointment_id 5, patient_id 26, doctor_id 12, appt_date 2025-06-25, appt_time 09:00, status No-show, reason Chest pain",
-          "output": "5 | Missed",
-          "why": "No-show: Missed."
+          "input": "The sample rows of appointments (open Show tables to see them).",
+          "output": "13 | Attended",
+          "why": "This is row 13 of the 25 rows the query returns on the sample data."
         },
         {
-          "input": "appointments: appointment_id 4, patient_id 33, doctor_id 10, appt_date 2025-11-09, appt_time 14:00, status Booked, reason Check-up",
-          "output": "4 | Other",
-          "why": "Booked matches neither test: Other."
+          "input": "The sample rows of appointments (open Show tables to see them).",
+          "output": "25 | Other",
+          "why": "This is row 25 of the 25 rows the query returns on the sample data."
         }
       ],
       "hints": [

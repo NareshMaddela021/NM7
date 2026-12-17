@@ -1,5 +1,6 @@
 {
   "lesson": "sql-6-1",
+  "db": "cricket",
   "questions": [
     {
       "id": "sql-6-1-q1",
@@ -11,42 +12,42 @@
       "tables": [
         "scores"
       ],
-      "prompt": "For match 18 (the final), return each player_id, their runs, and the total runs of everyone in the match as match_runs on every row.",
+      "prompt": "For match 6 (the final), return each player_id, their runs, and the total runs of everyone in the match as match_runs on every row.",
       "examples": [
         {
-          "input": "scores: score_id 299, match_id 18, player_id 11, runs 63, balls 45, wickets 0",
-          "output": "11 | 63 | 510",
-          "why": "Sravani made 63; match_runs is the same total on every row."
+          "input": "The sample rows of scores (open Show tables to see them).",
+          "output": "4 | 52 | 179",
+          "why": "This is row 1 of the 6 rows the query returns on the sample data."
         },
         {
-          "input": "scores: score_id 298, match_id 18, player_id 10, runs 81, balls 34, wickets 0",
-          "output": "10 | 81 | 510",
-          "why": "Each player keeps their own row: a window does not squeeze rows together."
+          "input": "The sample rows of scores (open Show tables to see them).",
+          "output": "10 | 40 | 179",
+          "why": "This is row 4 of the 6 rows the query returns on the sample data."
         },
         {
-          "input": "scores: score_id 2, match_id 1, player_id 11, runs 95, balls 44, wickets 0",
-          "output": "(no row)",
-          "why": "Match 1 is removed by WHERE before the window adds up."
+          "input": "The sample rows of scores (open Show tables to see them).",
+          "output": "12 | 4 | 179",
+          "why": "This is row 6 of the 6 rows the query returns on the sample data."
         }
       ],
       "hints": [
         "SUM(...) OVER () adds up the whole result but keeps every row.",
-        "WHERE runs first, so the total is for match 18 only."
+        "WHERE runs first, so the total is for match 6 only."
       ],
       "tutorial": {
         "steps": [
-          "WHERE match_id = 18.",
+          "WHERE match_id = 6.",
           "SELECT player_id, runs.",
           "Add SUM(runs) OVER () AS match_runs."
         ],
         "why": "GROUP BY would give one row for the match; a window gives the same total beside every row.",
-        "answer": "SELECT player_id, runs, SUM(runs) OVER () AS match_runs\nFROM scores\nWHERE match_id = 18;"
+        "answer": "SELECT player_id, runs, SUM(runs) OVER () AS match_runs\nFROM scores\nWHERE match_id = 6;"
       },
-      "solution": "SELECT player_id, runs, SUM(runs) OVER () AS match_runs\nFROM scores\nWHERE match_id = 18;",
+      "solution": "SELECT player_id, runs, SUM(runs) OVER () AS match_runs\nFROM scores\nWHERE match_id = 6;",
       "orderMatters": false,
       "starter": "SELECT *\nFROM scores;",
       "mistake": {
-        "sql": "SELECT player_id, runs, SUM(runs) AS match_runs\nFROM scores\nWHERE match_id = 18;",
+        "sql": "SELECT player_id, runs, SUM(runs) AS match_runs\nFROM scores\nWHERE match_id = 6;",
         "why": "Without OVER, SUM squeezes the match into one row."
       }
     },
@@ -64,19 +65,19 @@
       "prompt": "For match 3, return each player name, their runs and the average runs of all players in that match rounded to 1 decimal place as match_avg, most runs first; on a tie, by name.",
       "examples": [
         {
-          "input": "scores: score_id 48, match_id 3, player_id 39, runs 73, balls 43, fours 1, sixes 0, wickets 0",
-          "output": "Manoj Menon | 73 | 26.2",
-          "why": "The top scorer of match 3 is first; match_avg is the same on every row."
+          "input": "The sample rows of scores, players (open Show tables to see them).",
+          "output": "Karthik Raja | 62 | 35.5",
+          "why": "This is row 1 of the 6 rows the query returns on the sample data."
         },
         {
-          "input": "scores: score_id 53, match_id 3, player_id 44, runs 0, balls 0, fours 0, sixes 0, wickets 3",
-          "output": "Tanvi Shetty | 0 | 26.2",
-          "why": "The lowest score is last, far below match_avg."
+          "input": "The sample rows of scores, players (open Show tables to see them).",
+          "output": "Naveen Shetty | 35 | 35.5",
+          "why": "This is row 4 of the 6 rows the query returns on the sample data."
         },
         {
-          "input": "scores: score_id 1, match_id 1, player_id 10, runs 41, balls 20, wickets 0",
-          "output": "(no row)",
-          "why": "Match 1 rows are not part of this average."
+          "input": "The sample rows of scores, players (open Show tables to see them).",
+          "output": "Vignesh Babu | 6 | 35.5",
+          "why": "This is row 6 of the 6 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -114,19 +115,19 @@
       "prompt": "Return each team name, its number of players as players and the number of players in the whole league as league_players, by team name.",
       "examples": [
         {
-          "input": "teams: team_id 5, name Guntur Gladiators",
-          "output": "Guntur Gladiators | 9 | 54",
-          "why": "Guntur Gladiators is first from A to Z; league_players adds up the counts of all six teams."
+          "input": "The sample rows of players, teams (open Show tables to see them).",
+          "output": "Bengaluru Blasters | 3 | 12",
+          "why": "This is row 1 of the 4 rows the query returns on the sample data."
         },
         {
-          "input": "teams: team_id 1, name Hyderabad Hawks",
-          "output": "Hyderabad Hawks | 9 | 54",
-          "why": "Hyderabad Hawks has 9 players; league_players is 54 on every row."
+          "input": "The sample rows of players, teams (open Show tables to see them).",
+          "output": "Hyderabad Hawks | 3 | 12",
+          "why": "This is row 3 of the 4 rows the query returns on the sample data."
         },
         {
-          "input": "teams: team_id 4, name Warangal Warriors",
-          "output": "Warangal Warriors | 9 | 54",
-          "why": "The window runs after GROUP BY, so it adds the per-team counts."
+          "input": "The sample rows of players, teams (open Show tables to see them).",
+          "output": "Mumbai Mariners | 3 | 12",
+          "why": "This is row 4 of the 4 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -163,19 +164,19 @@
       "prompt": "Assignment: for match 1, return each player_id, their runs and their share of the match's runs as a percentage rounded to 1 decimal place, as share. Biggest share first; on a tie, by player_id.",
       "examples": [
         {
-          "input": "scores: score_id 2, match_id 1, player_id 11, runs 95, balls 44, wickets 0",
-          "output": "11 | 95 | 17",
-          "why": "Sravani made 95, the biggest share of match 1."
+          "input": "The sample rows of scores (open Show tables to see them).",
+          "output": "1 | 64 | 35.2",
+          "why": "This is row 1 of the 6 rows the query returns on the sample data."
         },
         {
-          "input": "scores: score_id 3, match_id 1, player_id 12, runs 63, balls 34, wickets 0",
-          "output": "12 | 63 | 11.3",
-          "why": "63 runs is the next biggest share."
+          "input": "The sample rows of scores (open Show tables to see them).",
+          "output": "5 | 22 | 12.1",
+          "why": "This is row 4 of the 6 rows the query returns on the sample data."
         },
         {
-          "input": "scores: score_id 8, match_id 1, player_id 17, runs 1, balls 1, wickets 1",
-          "output": "17 | 1 | 0.2",
-          "why": "A single run is a tiny share."
+          "input": "The sample rows of scores (open Show tables to see them).",
+          "output": "3 | 4 | 2.2",
+          "why": "This is row 6 of the 6 rows the query returns on the sample data."
         }
       ],
       "hints": [

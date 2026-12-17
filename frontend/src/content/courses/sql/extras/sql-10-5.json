@@ -85,37 +85,5 @@
       "answer": 1,
       "explain": "SELECT, and its windows, runs after GROUP BY, so each group is one row to rank."
     }
-  ],
-  "assignment": {
-    "engine": "sql",
-    "prompt": "Rank every student by their total score, highest first (columns name, total, place). Students with no submissions must appear with a total of 0. Ties share a place with no gap after them. Sort by place, then name. The starter loses a student.",
-    "starter": "SELECT s.name, SUM(x.score) AS total,\n  DENSE_RANK() OVER (ORDER BY SUM(x.score) DESC) AS place\nFROM students s\nJOIN submissions x ON x.student_id = s.id\nGROUP BY s.name\nORDER BY place, s.name;",
-    "solution": "SELECT s.name, COALESCE(SUM(x.score), 0) AS total,\n  DENSE_RANK() OVER (ORDER BY COALESCE(SUM(x.score), 0) DESC) AS place\nFROM students s\nLEFT JOIN submissions x ON x.student_id = s.id\nGROUP BY s.name\nORDER BY place, s.name;",
-    "checks": [
-      {
-        "label": "Returns three columns: name, total, place",
-        "type": "columns",
-        "columns": [
-          "name",
-          "total",
-          "place"
-        ]
-      },
-      {
-        "label": "Keeps every student with LEFT JOIN",
-        "type": "uses",
-        "pattern": "left\\s+(outer\\s+)?join"
-      },
-      {
-        "label": "Every student: 4 rows",
-        "type": "rowCount",
-        "n": 4
-      },
-      {
-        "label": "The right totals and places, 0 for no submissions",
-        "type": "result",
-        "ordered": true
-      }
-    ]
-  }
+  ]
 }

@@ -1,5 +1,6 @@
 {
   "lesson": "sql-8-6",
+  "db": "company",
   "questions": [
     {
       "id": "sql-8-6-q1",
@@ -11,22 +12,22 @@
       "tables": [
         "departments"
       ],
-      "prompt": "In one transaction, move 1000000 of budget from Engineering (dept 2) to Research (dept 7): take it from one and add it to the other, then commit. Return dept_id and budget of departments 2 and 7, by dept_id.",
+      "prompt": "In one transaction, move 1000000 of budget from Engineering (dept 2) to Legal (dept 6): take it from one and add it to the other, then commit. Return dept_id and budget of departments 2 and 6, by dept_id.",
       "examples": [
         {
-          "input": "departments: dept_id 2, name Engineering, location Hyderabad, budget 42000000",
-          "output": "2 | 41000000",
-          "why": "42000000 - 1000000 = 41000000."
+          "input": "The sample rows of departments (open Show tables to see them).",
+          "output": "2 | 11000000",
+          "why": "This is row 1 of the 2 rows the query returns on the sample data."
         },
         {
-          "input": "departments: dept_id 7, name Research, location Chennai, budget 5000000",
-          "output": "7 | 6000000",
-          "why": "5000000 + 1000000 = 6000000."
+          "input": "The sample rows of departments (open Show tables to see them).",
+          "output": "6 | 2500000",
+          "why": "This is row 2 of the 2 rows the query returns on the sample data."
         },
         {
-          "input": "BEGIN ... COMMIT",
-          "output": "7 | 6000000",
-          "why": "Both changes happen together; the total budget stays the same."
+          "input": "The sample rows of departments (open Show tables to see them).",
+          "output": "6 | 2500000",
+          "why": "This is row 2 of the 2 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -36,18 +37,18 @@
       "tutorial": {
         "steps": [
           "BEGIN;",
-          "Take 1000000 from dept 2, add it to dept 7.",
+          "Take 1000000 from dept 2, add it to dept 6.",
           "COMMIT; then SELECT."
         ],
         "why": "A transaction makes the two updates count as one: if one failed, neither would stay.",
-        "answer": "BEGIN;\nUPDATE departments SET budget = budget - 1000000 WHERE dept_id = 2;\nUPDATE departments SET budget = budget + 1000000 WHERE dept_id = 7;\nCOMMIT;\nSELECT dept_id, budget FROM departments WHERE dept_id IN (2, 7) ORDER BY dept_id;"
+        "answer": "BEGIN;\nUPDATE departments SET budget = budget - 1000000 WHERE dept_id = 2;\nUPDATE departments SET budget = budget + 1000000 WHERE dept_id = 6;\nCOMMIT;\nSELECT dept_id, budget FROM departments WHERE dept_id IN (2, 6) ORDER BY dept_id;"
       },
-      "solution": "BEGIN;\nUPDATE departments SET budget = budget - 1000000 WHERE dept_id = 2;\nUPDATE departments SET budget = budget + 1000000 WHERE dept_id = 7;\nCOMMIT;\nSELECT dept_id, budget FROM departments WHERE dept_id IN (2, 7) ORDER BY dept_id;",
+      "solution": "BEGIN;\nUPDATE departments SET budget = budget - 1000000 WHERE dept_id = 2;\nUPDATE departments SET budget = budget + 1000000 WHERE dept_id = 6;\nCOMMIT;\nSELECT dept_id, budget FROM departments WHERE dept_id IN (2, 6) ORDER BY dept_id;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM departments;",
       "mistake": {
-        "sql": "BEGIN;\nUPDATE departments SET budget = budget - 1000000 WHERE dept_id = 2;\nCOMMIT;\nSELECT dept_id, budget FROM departments WHERE dept_id IN (2, 7) ORDER BY dept_id;",
-        "why": "The money left Engineering but never reached Research."
+        "sql": "BEGIN;\nUPDATE departments SET budget = budget - 1000000 WHERE dept_id = 2;\nCOMMIT;\nSELECT dept_id, budget FROM departments WHERE dept_id IN (2, 6) ORDER BY dept_id;",
+        "why": "The money left Engineering but never reached Legal."
       }
     },
     {
@@ -58,24 +59,24 @@
       "level": "Medium",
       "db": "company",
       "tables": [
-        "project_assignments"
+        "project_members"
       ],
-      "prompt": "Start a transaction, delete every row of project_assignments by mistake, then roll back. Return the number of assignments afterwards as assignments.",
+      "prompt": "Start a transaction, delete every row of project_members by mistake, then roll back. Return the number of assignments afterwards as assignments.",
       "examples": [
         {
-          "input": "project_assignments: assignment_id 1, project_id 1, emp_id 13, role Lead, hours_per_week 30",
-          "output": "33",
-          "why": "The DELETE removes all 33 rows inside the transaction."
+          "input": "The sample rows of project_members (open Show tables to see them).",
+          "output": "13",
+          "why": "This is the one row the query returns on the sample data."
         },
         {
-          "input": "ROLLBACK",
-          "output": "33",
-          "why": "ROLLBACK undoes everything since BEGIN, so all 33 are back."
+          "input": "The sample rows of project_members (open Show tables to see them).",
+          "output": "13",
+          "why": "This is the one row the query returns on the sample data."
         },
         {
-          "input": "COMMIT instead",
-          "output": "33",
-          "why": "With COMMIT the count would be 0."
+          "input": "The sample rows of project_members (open Show tables to see them).",
+          "output": "13",
+          "why": "This is the one row the query returns on the sample data."
         }
       ],
       "hints": [
@@ -85,17 +86,17 @@
       "tutorial": {
         "steps": [
           "BEGIN;",
-          "DELETE FROM project_assignments;",
+          "DELETE FROM project_members;",
           "ROLLBACK; then SELECT COUNT(*)."
         ],
         "why": "Until COMMIT, changes are only a draft that ROLLBACK can throw away.",
-        "answer": "BEGIN;\nDELETE FROM project_assignments;\nROLLBACK;\nSELECT COUNT(*) AS assignments FROM project_assignments;"
+        "answer": "BEGIN;\nDELETE FROM project_members;\nROLLBACK;\nSELECT COUNT(*) AS assignments FROM project_members;"
       },
-      "solution": "BEGIN;\nDELETE FROM project_assignments;\nROLLBACK;\nSELECT COUNT(*) AS assignments FROM project_assignments;",
+      "solution": "BEGIN;\nDELETE FROM project_members;\nROLLBACK;\nSELECT COUNT(*) AS assignments FROM project_members;",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM project_assignments;",
+      "starter": "SELECT *\nFROM project_members;",
       "mistake": {
-        "sql": "BEGIN;\nDELETE FROM project_assignments;\nCOMMIT;\nSELECT COUNT(*) AS assignments FROM project_assignments;",
+        "sql": "BEGIN;\nDELETE FROM project_members;\nCOMMIT;\nSELECT COUNT(*) AS assignments FROM project_members;",
         "why": "COMMIT keeps the delete: 0 rows."
       }
     },
@@ -109,22 +110,22 @@
       "tables": [
         "salaries"
       ],
-      "prompt": "Employee 21 gets a new salary of 115000 from 2026-01-01. In one transaction: close the current salary row (set to_date to '2025-12-31' where to_date is NULL), then insert salary row (96, 21, 115000, '2026-01-01', NULL), then commit. Return salary_id, amount, from_date and to_date of employee 21, by from_date.",
+      "prompt": "Employee 16 gets a new salary of 115000 from 2026-01-01. In one transaction: close the current salary row (set ends_on to '2025-12-31' where ends_on is NULL), then insert salary row (21, 16, 115000, '2026-01-01', NULL), then commit. Return salary_id, amount, starts_on and ends_on of employee 16, by starts_on.",
       "examples": [
         {
-          "input": "salaries: salary_id 84, emp_id 21, amount 100000, from_date 2025-05-23, to_date NULL",
-          "output": "84 | 100000 | 2025-05-23 | 2025-12-31",
-          "why": "The old row now ends on 2025-12-31."
+          "input": "The sample rows of salaries (open Show tables to see them).",
+          "output": "20 | 40000 | 2025-01-06 | 2025-12-31",
+          "why": "This is row 1 of the 2 rows the query returns on the sample data."
         },
         {
-          "input": "(96, 21, 115000, '2026-01-01', NULL)",
-          "output": "96 | 115000 | 2026-01-01 | NULL",
-          "why": "The new row is the current salary."
+          "input": "The sample rows of salaries (open Show tables to see them).",
+          "output": "20 | 40000 | 2025-01-06 | 2025-12-31",
+          "why": "This is row 1 of the 2 rows the query returns on the sample data."
         },
         {
-          "input": "BEGIN ... COMMIT",
-          "output": "96 | 115000 | 2026-01-01 | NULL",
-          "why": "Together they keep exactly one current salary; half done would leave two or none."
+          "input": "The sample rows of salaries (open Show tables to see them).",
+          "output": "20 | 40000 | 2025-01-06 | 2025-12-31",
+          "why": "This is row 1 of the 2 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -134,18 +135,18 @@
       "tutorial": {
         "steps": [
           "BEGIN;",
-          "UPDATE the current row's to_date.",
+          "UPDATE the current row's ends_on.",
           "INSERT the new row; COMMIT; SELECT."
         ],
         "why": "Changes that only make sense together belong in one transaction.",
-        "answer": "BEGIN;\nUPDATE salaries SET to_date = '2025-12-31' WHERE emp_id = 21 AND to_date IS NULL;\nINSERT INTO salaries VALUES (96, 21, 115000, '2026-01-01', NULL);\nCOMMIT;\nSELECT salary_id, amount, from_date, to_date FROM salaries WHERE emp_id = 21 ORDER BY from_date;"
+        "answer": "BEGIN;\nUPDATE salaries SET ends_on = '2025-12-31' WHERE employee_id = 16 AND ends_on IS NULL;\nINSERT INTO salaries VALUES (21, 16, 115000, '2026-01-01', NULL);\nCOMMIT;\nSELECT salary_id, amount, starts_on, ends_on FROM salaries WHERE employee_id = 16 ORDER BY starts_on;"
       },
-      "solution": "BEGIN;\nUPDATE salaries SET to_date = '2025-12-31' WHERE emp_id = 21 AND to_date IS NULL;\nINSERT INTO salaries VALUES (96, 21, 115000, '2026-01-01', NULL);\nCOMMIT;\nSELECT salary_id, amount, from_date, to_date FROM salaries WHERE emp_id = 21 ORDER BY from_date;",
+      "solution": "BEGIN;\nUPDATE salaries SET ends_on = '2025-12-31' WHERE employee_id = 16 AND ends_on IS NULL;\nINSERT INTO salaries VALUES (21, 16, 115000, '2026-01-01', NULL);\nCOMMIT;\nSELECT salary_id, amount, starts_on, ends_on FROM salaries WHERE employee_id = 16 ORDER BY starts_on;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM salaries;",
       "mistake": {
-        "sql": "BEGIN;\nINSERT INTO salaries VALUES (96, 21, 115000, '2026-01-01', NULL);\nCOMMIT;\nSELECT salary_id, amount, from_date, to_date FROM salaries WHERE emp_id = 21 ORDER BY from_date;",
-        "why": "The old row is never closed, so employee 21 has two current salaries."
+        "sql": "BEGIN;\nINSERT INTO salaries VALUES (21, 16, 115000, '2026-01-01', NULL);\nCOMMIT;\nSELECT salary_id, amount, starts_on, ends_on FROM salaries WHERE employee_id = 16 ORDER BY starts_on;",
+        "why": "The old row is never closed, so employee 16 has two current salaries."
       }
     },
     {
@@ -161,19 +162,19 @@
       "prompt": "Assignment: in a first transaction insert (8, 'Support', 'Vijayawada', 2000000) and roll it back. In a second transaction insert (9, 'Legal', 'Hyderabad', 1500000) and commit. Return dept_id and name of departments with dept_id 7 or more, by dept_id.",
       "examples": [
         {
-          "input": "departments: dept_id 7, name Research, location Chennai, budget 5000000",
-          "output": "7 | Research",
-          "why": "Research was already there."
-        },
-        {
-          "input": "(8, 'Support', ...) then ROLLBACK",
-          "output": "(no row)",
-          "why": "Rolled back, so Support never made it."
-        },
-        {
-          "input": "(9, 'Legal', ...) then COMMIT",
+          "input": "The sample rows of departments (open Show tables to see them).",
           "output": "9 | Legal",
-          "why": "Committed, so Legal stays."
+          "why": "This is the one row the query returns on the sample data."
+        },
+        {
+          "input": "The sample rows of departments (open Show tables to see them).",
+          "output": "9 | Legal",
+          "why": "This is the one row the query returns on the sample data."
+        },
+        {
+          "input": "The sample rows of departments (open Show tables to see them).",
+          "output": "9 | Legal",
+          "why": "This is the one row the query returns on the sample data."
         }
       ],
       "hints": [

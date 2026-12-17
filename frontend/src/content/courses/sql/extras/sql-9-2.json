@@ -84,28 +84,5 @@
       "answer": 3,
       "explain": "Equality first narrows to one block; the range or sort column then reads in order inside it."
     }
-  ],
-  "assignment": {
-    "engine": "sql",
-    "prompt": "Create an index named idx_orders_cust_amount so that \"customer 2's orders, smallest amount first\" can jump to the customer and needs no sort step. Then show EXPLAIN QUERY PLAN for SELECT * FROM orders WHERE customer_id = 2 ORDER BY amount. The starter has the columns the wrong way round.",
-    "starter": "CREATE INDEX idx_orders_cust_amount ON orders (amount, customer_id);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 2 ORDER BY amount;",
-    "solution": "CREATE INDEX idx_orders_cust_amount ON orders (customer_id, amount);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 2 ORDER BY amount;",
-    "checks": [
-      {
-        "label": "Puts customer_id first, then amount",
-        "type": "uses",
-        "pattern": "on\\s+orders\\s*\\(\\s*customer_id\\s*,\\s*amount\\s*\\)"
-      },
-      {
-        "label": "Shows the plan with EXPLAIN QUERY PLAN",
-        "type": "uses",
-        "pattern": "explain\\s+query\\s+plan"
-      },
-      {
-        "label": "The plan is one SEARCH line, with no sort step",
-        "type": "result",
-        "ordered": true
-      }
-    ]
-  }
+  ]
 }

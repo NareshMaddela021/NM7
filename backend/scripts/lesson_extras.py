@@ -17,6 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTENT = ROOT / "frontend" / "src" / "content" / "courses"
+COURSE_QUESTIONS = ROOT / "frontend" / "src" / "content" / "sqlcourse" / "questions"
 OUT = ROOT / "backend" / "app" / "lessons" / "lesson_extras.json"
 TESTS_OUT = ROOT / "backend" / "app" / "lessons" / "course_tests.json"
 TESTS_NOTE = (
@@ -27,7 +28,8 @@ ENGINES = ("sql",)  # the Assignment engines the lesson page can check (frontend
 NOTE = (
     "nm7 Courses, the 6-step lesson: written by backend/scripts/lesson_extras.py from the frontend extras files "
     "(do not edit by hand). Per lesson: video, cheatSheet, quiz (the right option per question), checks (the "
-    "Assignment's number of checks), intro (PR L6-SQL: the lesson has an intro card), topic (the chapter whose topic "
+    "Assignment's number of checks, browser-checked), courseAssignment (Plan SQLP: the lesson's one assignment is a "
+    "SQL course question marked on the server), intro (PR L6-SQL: the lesson has an intro card), topic (the chapter whose topic "
     "intro is read as a step of this lesson, its first)."
 )
 
@@ -46,8 +48,17 @@ def build() -> dict:
         if x.get("quiz"):
             out["quiz"] = [q["answer"] for q in x["quiz"]]
         a = x.get("assignment")
+        if a and (COURSE_QUESTIONS / f"{f.stem}.json").is_file():
+            raise SystemExit(f"{f.relative_to(ROOT)}: this lesson's one assignment is in its course questions file; "
+                             "remove the extras assignment")  # fmt: skip
         if a and a.get("engine") in ENGINES:
             out["checks"] = len(a.get("checks") or [])
+    # Plan SQLP: a SQL course lesson's one assignment is the last question of content/sqlcourse/questions/<lesson>.json,
+    # marked on the server by app/lessons/sqlcourse.py (which records the Assignment step itself)
+    for f in sorted(COURSE_QUESTIONS.glob("*.json")):
+        x = json.loads(f.read_text(encoding="utf-8"))
+        if any(q.get("kind") == "assignment" for q in x.get("questions") or []):
+            lessons.setdefault(x["lesson"], {})["courseAssignment"] = True
     # PR L6-SQL: the reading steps, from content/courses/<course>/intros/ (a lesson's card, a chapter's topic intro)
     for f in sorted(CONTENT.glob("*/intros/*.json")):
         x = json.loads(f.read_text(encoding="utf-8"))

@@ -1,5 +1,6 @@
 {
   "lesson": "sql-3-4",
+  "db": "college",
   "questions": [
     {
       "id": "sql-3-4-q1",
@@ -15,19 +16,19 @@
       "prompt": "Return every department name as department and the name of each employee hired on or after 2025-01-01 as hire. Departments with no such hire must still appear with an empty hire.",
       "examples": [
         {
-          "input": "departments: dept_id 2, name Engineering, location Hyderabad; employees: emp_id 21, name Arjun Patel, dept_id 2, hire_date 2025-05-23",
-          "output": "Engineering | Arjun Patel",
-          "why": "Arjun joined Engineering in 2025, so he is a match."
+          "input": "The sample rows of departments, employees (open Show tables to see them).",
+          "output": "Engineering | Ishita Malhotra",
+          "why": "This is row 2 of the 6 rows the query returns on the sample data."
         },
         {
-          "input": "departments: dept_id 1, name Leadership, location Hyderabad",
-          "output": "Leadership | NULL",
-          "why": "Leadership hired nobody in 2025, but it stays with NULL."
+          "input": "The sample rows of departments, employees (open Show tables to see them).",
+          "output": "Engineering | Ishita Malhotra",
+          "why": "This is row 2 of the 6 rows the query returns on the sample data."
         },
         {
-          "input": "departments: dept_id 5, name Human Resources, location Pune",
-          "output": "Human Resources | NULL",
-          "why": "HR has employees, but none hired in 2025, so it keeps one row with NULL."
+          "input": "The sample rows of departments, employees (open Show tables to see them).",
+          "output": "Engineering | Ishita Malhotra",
+          "why": "This is row 2 of the 6 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -37,17 +38,17 @@
       "tutorial": {
         "steps": [
           "FROM departments d LEFT JOIN employees e.",
-          "ON e.dept_id = d.dept_id AND e.hire_date >= '2025-01-01'.",
+          "ON e.dept_id = d.dept_id AND e.joined_on >= '2025-01-01'.",
           "No WHERE."
         ],
-        "why": "A WHERE test on e.hire_date is unknown for NULL rows, so it would drop the empty departments and turn the LEFT JOIN into an inner one.",
-        "answer": "SELECT d.name AS department, e.name AS hire\nFROM departments d\nLEFT JOIN employees e\n  ON e.dept_id = d.dept_id AND e.hire_date >= '2025-01-01';"
+        "why": "A WHERE test on e.joined_on is unknown for NULL rows, so it would drop the empty departments and turn the LEFT JOIN into an inner one.",
+        "answer": "SELECT d.name AS department, e.name AS hire\nFROM departments d\nLEFT JOIN employees e\n  ON e.dept_id = d.dept_id AND e.joined_on >= '2025-01-01';"
       },
-      "solution": "SELECT d.name AS department, e.name AS hire\nFROM departments d\nLEFT JOIN employees e\n  ON e.dept_id = d.dept_id AND e.hire_date >= '2025-01-01';",
+      "solution": "SELECT d.name AS department, e.name AS hire\nFROM departments d\nLEFT JOIN employees e\n  ON e.dept_id = d.dept_id AND e.joined_on >= '2025-01-01';",
       "orderMatters": false,
       "starter": "SELECT *\nFROM departments;",
       "mistake": {
-        "sql": "SELECT d.name AS department, e.name AS hire\nFROM departments d\nLEFT JOIN employees e ON e.dept_id = d.dept_id\nWHERE e.hire_date >= '2025-01-01';",
+        "sql": "SELECT d.name AS department, e.name AS hire\nFROM departments d\nLEFT JOIN employees e ON e.dept_id = d.dept_id\nWHERE e.joined_on >= '2025-01-01';",
         "why": "WHERE removes Leadership, HR and Research, whose rows have no 2025 hire."
       }
     },
@@ -62,22 +63,22 @@
         "courses",
         "marks"
       ],
-      "prompt": "Return every course title and the student_id of each Final exam score above 90 in it. Courses with no such score must still appear with an empty student_id.",
+      "prompt": "Return every course name and the student_id of each Final exam score above 90 in it. Courses with no such score must still appear with an empty student_id.",
       "examples": [
         {
-          "input": "marks: mark_id 186, student_id 33, course_id 13, exam Final, score 93, exam_date 2025-12-11",
-          "output": "Web Technologies | 33",
-          "why": "Web Technologies has a Final score above 90, so that student is listed."
+          "input": "The sample rows of courses, marks (open Show tables to see them).",
+          "output": "Database Systems | 15",
+          "why": "This is row 3 of the 8 rows the query returns on the sample data."
         },
         {
-          "input": "courses: course_id 16, title Deep Learning",
-          "output": "Deep Learning | NULL",
-          "why": "Deep Learning has no marks at all; it stays with NULL."
+          "input": "The sample rows of courses, marks (open Show tables to see them).",
+          "output": "Digital Electronics | 3",
+          "why": "This is row 4 of the 8 rows the query returns on the sample data."
         },
         {
-          "input": "courses: course_id 3, title Database Systems",
-          "output": "Database Systems | NULL",
-          "why": "No Final above 90 in Database Systems, so it appears once with NULL."
+          "input": "The sample rows of courses, marks (open Show tables to see them).",
+          "output": "Digital Electronics | 3",
+          "why": "This is row 4 of the 8 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -88,16 +89,16 @@
         "steps": [
           "FROM courses c LEFT JOIN marks m.",
           "Put the key match and both marks tests in ON.",
-          "Select c.title, m.student_id."
+          "Select c.name, m.student_id."
         ],
         "why": "Tests in ON decide which marks rows match; courses with no match still keep one row.",
-        "answer": "SELECT c.title, m.student_id\nFROM courses c\nLEFT JOIN marks m\n  ON m.course_id = c.course_id AND m.exam = 'Final' AND m.score > 90;"
+        "answer": "SELECT c.name, m.student_id\nFROM courses c\nLEFT JOIN marks m\n  ON m.course_id = c.course_id AND m.exam = 'Final' AND m.score > 90;"
       },
-      "solution": "SELECT c.title, m.student_id\nFROM courses c\nLEFT JOIN marks m\n  ON m.course_id = c.course_id AND m.exam = 'Final' AND m.score > 90;",
+      "solution": "SELECT c.name, m.student_id\nFROM courses c\nLEFT JOIN marks m\n  ON m.course_id = c.course_id AND m.exam = 'Final' AND m.score > 90;",
       "orderMatters": false,
       "starter": "SELECT *\nFROM courses;",
       "mistake": {
-        "sql": "SELECT c.title, m.student_id\nFROM courses c\nLEFT JOIN marks m ON m.course_id = c.course_id\nWHERE m.exam = 'Final' AND m.score > 90;",
+        "sql": "SELECT c.name, m.student_id\nFROM courses c\nLEFT JOIN marks m ON m.course_id = c.course_id\nWHERE m.exam = 'Final' AND m.score > 90;",
         "why": "WHERE drops the courses with no high Final score."
       }
     },
@@ -110,43 +111,43 @@
       "db": "company",
       "tables": [
         "employees",
-        "project_assignments"
+        "project_members"
       ],
-      "prompt": "Return every employee name and the project_id of any project where their role is 'Lead'. Everyone must appear; people who lead nothing get an empty project_id. Sort by emp_id.",
+      "prompt": "Return every employee name and the project_id of any project where their role is 'Lead'. Everyone must appear; people who lead nothing get an empty project_id. Sort by employee_id.",
       "examples": [
         {
-          "input": "employees: emp_id 13, name Vikram Nair; project_assignments: assignment_id 1, project_id 1, emp_id 13, role Lead, hours_per_week 30",
-          "output": "Vikram Nair | 1",
-          "why": "Vikram is Lead on project 1."
+          "input": "The sample rows of employees, project_members (open Show tables to see them).",
+          "output": "Vikram Rao | 3",
+          "why": "This is row 3 of the 16 rows the query returns on the sample data."
         },
         {
-          "input": "employees: emp_id 21, name Arjun Patel; project_assignments: assignment_id 2, project_id 1, emp_id 21, role Member, hours_per_week 30",
-          "output": "Arjun Patel | NULL",
-          "why": "Arjun is a Member, not a Lead, so his project_id is NULL, but he stays."
+          "input": "The sample rows of employees, project_members (open Show tables to see them).",
+          "output": "Sanjay Kulkarni | 1",
+          "why": "This is row 5 of the 16 rows the query returns on the sample data."
         },
         {
-          "input": "employees: emp_id 1, name Rahul Patel",
-          "output": "Rahul Patel | NULL",
-          "why": "Rahul has no assignment at all: NULL."
+          "input": "The sample rows of employees, project_members (open Show tables to see them).",
+          "output": "Arjun Menon | 2",
+          "why": "This is row 7 of the 16 rows the query returns on the sample data."
         }
       ],
       "hints": [
         "The role test belongs in ON, not WHERE.",
-        "ORDER BY e.emp_id."
+        "ORDER BY e.employee_id."
       ],
       "tutorial": {
         "steps": [
-          "LEFT JOIN project_assignments a ON a.emp_id = e.emp_id AND a.role = 'Lead'.",
-          "ORDER BY e.emp_id."
+          "LEFT JOIN project_members a ON a.employee_id = e.employee_id AND a.role = 'Lead'.",
+          "ORDER BY e.employee_id."
         ],
         "why": "With a.role = 'Lead' in WHERE, members and people with no project would vanish; in ON they stay with NULL.",
-        "answer": "SELECT e.name, a.project_id\nFROM employees e\nLEFT JOIN project_assignments a\n  ON a.emp_id = e.emp_id AND a.role = 'Lead'\nORDER BY e.emp_id;"
+        "answer": "SELECT e.name, a.project_id\nFROM employees e\nLEFT JOIN project_members a\n  ON a.employee_id = e.employee_id AND a.role = 'Lead'\nORDER BY e.employee_id;"
       },
-      "solution": "SELECT e.name, a.project_id\nFROM employees e\nLEFT JOIN project_assignments a\n  ON a.emp_id = e.emp_id AND a.role = 'Lead'\nORDER BY e.emp_id;",
+      "solution": "SELECT e.name, a.project_id\nFROM employees e\nLEFT JOIN project_members a\n  ON a.employee_id = e.employee_id AND a.role = 'Lead'\nORDER BY e.employee_id;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM employees;",
       "mistake": {
-        "sql": "SELECT e.name, a.project_id\nFROM employees e\nLEFT JOIN project_assignments a ON a.emp_id = e.emp_id\nWHERE a.role = 'Lead'\nORDER BY e.emp_id;",
+        "sql": "SELECT e.name, a.project_id\nFROM employees e\nLEFT JOIN project_members a ON a.employee_id = e.employee_id\nWHERE a.role = 'Lead'\nORDER BY e.employee_id;",
         "why": "WHERE keeps only the leads; everyone else is gone."
       }
     },
@@ -164,19 +165,19 @@
       "prompt": "Assignment: return every department code as dept and the name of each of its year 4 students as student. Departments with no year 4 student keep one row with an empty student. Sort by dept, then student.",
       "examples": [
         {
-          "input": "departments: dept EEE, name Electrical; students: student_id 9, name Kiran Varma, dept EEE, year 4",
-          "output": "EEE | Kiran Varma",
-          "why": "Kiran is a year 4 EEE student."
+          "input": "The sample rows of departments, students (open Show tables to see them).",
+          "output": "CIVIL | Manoj Kumar",
+          "why": "This is row 2 of the 5 rows the query returns on the sample data."
         },
         {
-          "input": "departments: dept AIML, name AI and Machine Learning",
-          "output": "AIML | NULL",
-          "why": "AIML has no students, so it keeps one row with NULL."
+          "input": "The sample rows of departments, students (open Show tables to see them).",
+          "output": "ECE | Teja Varma",
+          "why": "This is row 4 of the 5 rows the query returns on the sample data."
         },
         {
-          "input": "departments: dept CIVIL, name Civil",
-          "output": "CIVIL | NULL",
-          "why": "CIVIL has students, but none in year 4, so its student is NULL."
+          "input": "The sample rows of departments, students (open Show tables to see them).",
+          "output": "MECH | Arjun Naidu",
+          "why": "This is row 5 of the 5 rows the query returns on the sample data."
         }
       ],
       "hints": [

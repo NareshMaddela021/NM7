@@ -1,151 +1,193 @@
 {
   "id": "hospital",
   "title": "Hospital",
-  "description": "A city hospital: its doctors, patients, appointments and ward admissions (a patient still in the ward has no discharge date).",
+  "description": "A city hospital: its doctors, its patients, their appointments and their stays in a ward.",
   "rules": [
     "A patient books many appointments.",
     "A doctor sees many appointments.",
-    "A patient can be admitted many times; each admission has one doctor in charge.",
-    "An admission with no discharged_on (NULL) means the patient is still in the ward."
+    "A patient can be admitted to a ward many times.",
+    "A doctor treats many admitted patients."
+  ],
+  "edgeRows": [
+    "doctors: Dr. Deepa Nair (8) joined in 2025 and has no appointments or admissions yet.",
+    "patients: Fatima Begum (4) and Sanjay Mishra (11) have no phone number (NULL).",
+    "patients: Ravi Teja (13) has no blood group saved (NULL).",
+    "patients: 7 patients have no insurance (NULL): 2, 5, 8, 11, 13, 17 and 20.",
+    "patients: Anitha Kumari (20) matches LIKE '%Kumar%' as well as the three Kumars.",
+    "appointments: the 3 Cancelled ones (5, 9, 16) have no reason (NULL).",
+    "appointments: 22 to 25 are Booked for December 2025 and have not happened yet.",
+    "admissions: 10, 11 and 12 are still in the ward: discharged_on and bill are NULL."
   ],
   "tables": [
     {
       "name": "doctors",
+      "description": "One row per doctor of the hospital.",
       "columns": [
         {
           "name": "doctor_id",
           "type": "INTEGER",
+          "description": "Number that names one doctor",
           "pk": true
         },
         {
           "name": "name",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "The doctor's full name"
         },
         {
           "name": "specialty",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "The kind of illness the doctor treats"
         },
         {
           "name": "fee",
-          "type": "REAL"
+          "type": "INTEGER",
+          "description": "Fee for one appointment in rupees"
         },
         {
           "name": "phone",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "The doctor's phone number"
         },
         {
           "name": "joined_on",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "The day the doctor joined the hospital"
         }
       ]
     },
     {
       "name": "patients",
+      "description": "One row per patient who has come to the hospital.",
       "columns": [
         {
           "name": "patient_id",
           "type": "INTEGER",
+          "description": "Number that names one patient",
           "pk": true
         },
         {
           "name": "name",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "The patient's full name"
         },
         {
           "name": "gender",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "F or M"
         },
         {
-          "name": "birth_date",
-          "type": "TEXT"
+          "name": "born_on",
+          "type": "TEXT",
+          "description": "Date of birth"
         },
         {
           "name": "city",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "Home city"
         },
         {
           "name": "phone",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "Phone number (NULL when not given)"
         },
         {
           "name": "blood_group",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "Blood group, like O+ (NULL when not known)"
         },
         {
           "name": "insurance",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "The health insurance plan (NULL when the patient has none)"
         }
       ]
     },
     {
       "name": "appointments",
+      "description": "One row per appointment a patient booked with a doctor.",
       "columns": [
         {
           "name": "appointment_id",
           "type": "INTEGER",
+          "description": "Number that names one appointment",
           "pk": true
         },
         {
           "name": "patient_id",
           "type": "INTEGER",
+          "description": "The patient who booked it",
           "fk": "patients.patient_id"
         },
         {
           "name": "doctor_id",
           "type": "INTEGER",
+          "description": "The doctor the patient sees",
           "fk": "doctors.doctor_id"
         },
         {
-          "name": "appt_date",
-          "type": "TEXT"
+          "name": "appointment_on",
+          "type": "TEXT",
+          "description": "The day of the appointment"
         },
         {
-          "name": "appt_time",
-          "type": "TEXT"
+          "name": "appointment_time",
+          "type": "TEXT",
+          "description": "The time of the appointment, like 09:30"
         },
         {
           "name": "status",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "Completed, Cancelled or Booked"
         },
         {
           "name": "reason",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "Why the patient came (NULL when cancelled)"
         }
       ]
     },
     {
       "name": "admissions",
+      "description": "One row per stay of a patient in a hospital ward.",
       "columns": [
         {
           "name": "admission_id",
           "type": "INTEGER",
+          "description": "Number that names one stay",
           "pk": true
         },
         {
           "name": "patient_id",
           "type": "INTEGER",
+          "description": "The patient who stayed",
           "fk": "patients.patient_id"
         },
         {
           "name": "doctor_id",
           "type": "INTEGER",
+          "description": "The doctor in charge",
           "fk": "doctors.doctor_id"
         },
         {
           "name": "ward",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "General, Cardiac, Children or ICU"
         },
         {
           "name": "admitted_on",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "The day the patient came in"
         },
         {
           "name": "discharged_on",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "The day the patient went home (NULL while still in the ward)"
         },
         {
-          "name": "bill_amount",
-          "type": "REAL"
+          "name": "bill",
+          "type": "INTEGER",
+          "description": "The bill in rupees (NULL until the patient goes home)"
         }
       ]
     }

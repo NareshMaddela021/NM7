@@ -1,5 +1,6 @@
 {
   "lesson": "sql-4-8",
+  "db": "food",
   "questions": [
     {
       "id": "sql-4-8-q1",
@@ -14,19 +15,19 @@
       "prompt": "Return each month as month (in the form YYYY-MM) and the number of orders placed in it as orders, by month.",
       "examples": [
         {
-          "input": "deliveries: delivery_id 1, placed_at 2025-03-01 13:47:01",
-          "output": "2025-03 | 75",
-          "why": "March 2025 has 75 orders."
+          "input": "The sample rows of deliveries (open Show tables to see them).",
+          "output": "2025-11 | 25",
+          "why": "This is the one row the query returns on the sample data."
         },
         {
-          "input": "deliveries: delivery_id 148, placed_at 2025-04-30 21:09:07",
-          "output": "2025-04 | 73",
-          "why": "April 2025 has 73 orders."
+          "input": "The sample rows of deliveries (open Show tables to see them).",
+          "output": "2025-11 | 25",
+          "why": "This is the one row the query returns on the sample data."
         },
         {
-          "input": "deliveries: delivery_id 55, placed_at 2025-03-23 14:35:17, status Cancelled",
-          "output": "2025-03 | 75",
-          "why": "Cancelled orders were still placed, so they count in their month."
+          "input": "The sample rows of deliveries (open Show tables to see them).",
+          "output": "2025-11 | 25",
+          "why": "This is the one row the query returns on the sample data."
         }
       ],
       "hints": [
@@ -60,22 +61,22 @@
       "tables": [
         "deliveries"
       ],
-      "prompt": "For delivered orders placed from 2025-03-01 to 2025-03-07, return each day as day and the total amount as sales, by day.",
+      "prompt": "For delivered orders placed from 2025-11-01 to 2025-11-07, return each day as day and the total amount as sales, by day.",
       "examples": [
         {
-          "input": "deliveries: delivery_id 1, amount 80, status Delivered, placed_at 2025-03-01 13:47:01",
-          "output": "2025-03-01 | 969",
-          "why": "Four orders were delivered on 1 March, worth 969 in all."
+          "input": "The sample rows of deliveries (open Show tables to see them).",
+          "output": "2025-11-01 | 740",
+          "why": "This is row 1 of the 5 rows the query returns on the sample data."
         },
         {
-          "input": "deliveries: delivery_id 5, amount 840, status Delivered, placed_at 2025-03-02 19:37:57",
-          "output": "2025-03-02 | 840",
-          "why": "One order of 840 on 2 March."
+          "input": "The sample rows of deliveries (open Show tables to see them).",
+          "output": "2025-11-03 | 220",
+          "why": "This is row 3 of the 5 rows the query returns on the sample data."
         },
         {
-          "input": "deliveries: orders 0",
-          "output": "(no row)",
-          "why": "No orders on 7 March, so that day has no row."
+          "input": "The sample rows of deliveries (open Show tables to see them).",
+          "output": "2025-11-07 | 380",
+          "why": "This is row 5 of the 5 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -84,18 +85,18 @@
       ],
       "tutorial": {
         "steps": [
-          "WHERE status = 'Delivered' AND date(placed_at) BETWEEN '2025-03-01' AND '2025-03-07'.",
+          "WHERE status = 'Delivered' AND date(placed_at) BETWEEN '2025-11-01' AND '2025-11-07'.",
           "GROUP BY day, SUM(amount).",
           "ORDER BY day."
         ],
-        "why": "placed_at BETWEEN '2025-03-01' AND '2025-03-07' would miss orders later on 7 March, because '2025-03-07 10:00' is after '2025-03-07'.",
-        "answer": "SELECT date(placed_at) AS day, SUM(amount) AS sales\nFROM deliveries\nWHERE status = 'Delivered' AND date(placed_at) BETWEEN '2025-03-01' AND '2025-03-07'\nGROUP BY day\nORDER BY day;"
+        "why": "placed_at BETWEEN '2025-11-01' AND '2025-11-07' would miss orders later on 7 March, because '2025-11-07 10:00' is after '2025-11-07'.",
+        "answer": "SELECT date(placed_at) AS day, SUM(amount) AS sales\nFROM deliveries\nWHERE status = 'Delivered' AND date(placed_at) BETWEEN '2025-11-01' AND '2025-11-07'\nGROUP BY day\nORDER BY day;"
       },
-      "solution": "SELECT date(placed_at) AS day, SUM(amount) AS sales\nFROM deliveries\nWHERE status = 'Delivered' AND date(placed_at) BETWEEN '2025-03-01' AND '2025-03-07'\nGROUP BY day\nORDER BY day;",
+      "solution": "SELECT date(placed_at) AS day, SUM(amount) AS sales\nFROM deliveries\nWHERE status = 'Delivered' AND date(placed_at) BETWEEN '2025-11-01' AND '2025-11-07'\nGROUP BY day\nORDER BY day;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM deliveries;",
       "mistake": {
-        "sql": "SELECT date(placed_at) AS day, SUM(amount) AS sales\nFROM deliveries\nWHERE date(placed_at) BETWEEN '2025-03-01' AND '2025-03-07'\nGROUP BY day\nORDER BY day;",
+        "sql": "SELECT date(placed_at) AS day, SUM(amount) AS sales\nFROM deliveries\nWHERE date(placed_at) BETWEEN '2025-11-01' AND '2025-11-07'\nGROUP BY day\nORDER BY day;",
         "why": "Without the status test cancelled orders are counted as sales."
       }
     },
@@ -113,19 +114,19 @@
       "prompt": "Return month (YYYY-MM), the restaurant city and the total amount of delivered orders as sales, by month, then city. Use strftime to cut the month.",
       "examples": [
         {
-          "input": "restaurants: restaurant_id 1, name Paradise Biryani House, cuisine Biryani, city Hyderabad, rating 4.3",
-          "output": "2025-03 | Hyderabad | 16556",
-          "why": "Hyderabad restaurants sold 16556 in March."
+          "input": "The sample rows of deliveries, restaurants (open Show tables to see them).",
+          "output": "2025-11 | Bengaluru | 1653",
+          "why": "This is row 1 of the 2 rows the query returns on the sample data."
         },
         {
-          "input": "restaurants: restaurant_id 6, name Andhra Meals, cuisine Andhra, city Vijayawada, rating 4.5",
-          "output": "2025-03 | Vijayawada | 6980",
-          "why": "Vijayawada sold 6980 in March."
+          "input": "The sample rows of deliveries, restaurants (open Show tables to see them).",
+          "output": "2025-11 | Hyderabad | 5720",
+          "why": "This is row 2 of the 2 rows the query returns on the sample data."
         },
         {
-          "input": "restaurants: restaurant_id 7, name Cake Studio, cuisine Desserts, city Vijayawada, rating 4.6",
-          "output": "2025-04 | Vijayawada | 7400",
-          "why": "Vijayawada sold 7400 in April."
+          "input": "The sample rows of deliveries, restaurants (open Show tables to see them).",
+          "output": "2025-11 | Hyderabad | 5720",
+          "why": "This is row 2 of the 2 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -162,19 +163,19 @@
       "prompt": "Assignment: return each weekday number as weekday ('0' Sunday to '6' Saturday) and its number of orders as orders, by weekday.",
       "examples": [
         {
-          "input": "deliveries: delivery_id 72, placed_at 2025-03-30 20:41:04",
-          "output": "0 | 21",
-          "why": "Sundays have 21 orders."
+          "input": "The sample rows of deliveries (open Show tables to see them).",
+          "output": "0 | 3",
+          "why": "This is row 1 of the 7 rows the query returns on the sample data."
         },
         {
-          "input": "deliveries: delivery_id 52, placed_at 2025-03-22 20:21:00",
-          "output": "6 | 25",
-          "why": "Saturdays have 25."
+          "input": "The sample rows of deliveries (open Show tables to see them).",
+          "output": "3 | 4",
+          "why": "This is row 4 of the 7 rows the query returns on the sample data."
         },
         {
-          "input": "deliveries: delivery_id 2, placed_at 2025-03-01 19:09:44",
-          "output": "6 | 25",
-          "why": "2025-03-01 was a Saturday too, one of those 25."
+          "input": "The sample rows of deliveries (open Show tables to see them).",
+          "output": "6 | 4",
+          "why": "This is row 7 of the 7 rows the query returns on the sample data."
         }
       ],
       "hints": [

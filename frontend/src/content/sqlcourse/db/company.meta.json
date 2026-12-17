@@ -1,165 +1,208 @@
 {
   "id": "company",
   "title": "Company",
-  "description": "A software company: its departments, employees (each with a manager), salary history and projects.",
+  "description": "A software company: its departments, its employees (each with a manager), their salary history and projects.",
   "rules": [
     "A department has many employees.",
-    "An employee has one manager, who is also an employee (manager_id points back to employees). The CEO has no manager.",
-    "An employee has many salary rows over time; the current one has no to_date (NULL).",
-    "A department owns many projects; a project has one lead.",
-    "An employee works on many projects and a project has many employees (through project_assignments)."
+    "An employee has one manager, who is also an employee.",
+    "An employee has many salary rows over the years; the current one has no end date.",
+    "A project belongs to a department and has one lead and many members."
+  ],
+  "edgeRows": [
+    "departments: Legal (6) has no employees and no projects yet (for LEFT JOIN).",
+    "employees: Rajesh Iyer (1), the CEO, has no manager (manager_id is NULL).",
+    "employees: the chain Rajesh Iyer > Anita Desai > Sanjay Kulkarni > Arjun Menon > Farhan Qureshi > Tarun Bose is 6 levels deep (for self join and recursive CTE).",
+    "salaries: every employee has exactly one current row (ends_on is NULL); employees 1, 5, 7 and 11 also have an older row.",
+    "salaries: Tarun Bose (15) and Ishita Malhotra (16) earn the same, 40000 (a tie).",
+    "projects: Payroll App (1) and Tax Filing Tool (4) have ended; the others have ends_on NULL.",
+    "projects: Hiring Tracker (5) has no members yet.",
+    "project_members: employees 1, 2, 6, 14 and 16 are on no project."
   ],
   "tables": [
     {
       "name": "departments",
+      "description": "One row per department of the company.",
       "columns": [
         {
           "name": "dept_id",
           "type": "INTEGER",
+          "description": "Number that names one department",
           "pk": true
         },
         {
           "name": "name",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "Name of the department"
         },
         {
-          "name": "location",
-          "type": "TEXT"
+          "name": "city",
+          "type": "TEXT",
+          "description": "The city of its office"
         },
         {
           "name": "budget",
-          "type": "REAL"
+          "type": "INTEGER",
+          "description": "Money it can spend in a year, in rupees"
         }
       ]
     },
     {
       "name": "employees",
+      "description": "One row per person who works at the company.",
       "columns": [
         {
-          "name": "emp_id",
+          "name": "employee_id",
           "type": "INTEGER",
+          "description": "Number that names one employee",
           "pk": true
         },
         {
           "name": "name",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "The employee's full name"
         },
         {
           "name": "email",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "Work email address"
         },
         {
           "name": "job_title",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "The employee's job"
         },
         {
           "name": "dept_id",
           "type": "INTEGER",
+          "description": "The department the employee works in",
           "fk": "departments.dept_id"
         },
         {
           "name": "manager_id",
           "type": "INTEGER",
-          "fk": "employees.emp_id"
+          "description": "The employee's manager (NULL for the CEO)",
+          "fk": "employees.employee_id"
         },
         {
-          "name": "hire_date",
-          "type": "TEXT"
+          "name": "joined_on",
+          "type": "TEXT",
+          "description": "The day the employee joined"
         },
         {
           "name": "city",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "The city the employee works from"
         }
       ]
     },
     {
       "name": "salaries",
+      "description": "One row per salary an employee was paid over a stretch of time.",
       "columns": [
         {
           "name": "salary_id",
           "type": "INTEGER",
+          "description": "Number that names one salary row",
           "pk": true
         },
         {
-          "name": "emp_id",
+          "name": "employee_id",
           "type": "INTEGER",
-          "fk": "employees.emp_id"
+          "description": "The employee paid",
+          "fk": "employees.employee_id"
         },
         {
           "name": "amount",
-          "type": "INTEGER"
+          "type": "INTEGER",
+          "description": "Salary per month in rupees"
         },
         {
-          "name": "from_date",
-          "type": "TEXT"
+          "name": "starts_on",
+          "type": "TEXT",
+          "description": "The first day of this salary"
         },
         {
-          "name": "to_date",
-          "type": "TEXT"
+          "name": "ends_on",
+          "type": "TEXT",
+          "description": "The last day of this salary (NULL for the current salary)"
         }
       ]
     },
     {
       "name": "projects",
+      "description": "One row per project the company runs.",
       "columns": [
         {
           "name": "project_id",
           "type": "INTEGER",
+          "description": "Number that names one project",
           "pk": true
         },
         {
           "name": "name",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "Name of the project"
         },
         {
           "name": "dept_id",
           "type": "INTEGER",
+          "description": "The department that owns it",
           "fk": "departments.dept_id"
         },
         {
           "name": "lead_id",
           "type": "INTEGER",
-          "fk": "employees.emp_id"
+          "description": "The employee who leads it",
+          "fk": "employees.employee_id"
         },
         {
-          "name": "start_date",
-          "type": "TEXT"
+          "name": "starts_on",
+          "type": "TEXT",
+          "description": "The day it started"
         },
         {
-          "name": "end_date",
-          "type": "TEXT"
+          "name": "ends_on",
+          "type": "TEXT",
+          "description": "The day it ended (NULL while it is still running)"
         },
         {
           "name": "budget",
-          "type": "REAL"
+          "type": "INTEGER",
+          "description": "Money it can spend, in rupees"
         }
       ]
     },
     {
-      "name": "project_assignments",
+      "name": "project_members",
+      "description": "One row per employee working on a project.",
       "columns": [
         {
-          "name": "assignment_id",
+          "name": "member_id",
           "type": "INTEGER",
+          "description": "Number that names one membership",
           "pk": true
         },
         {
           "name": "project_id",
           "type": "INTEGER",
+          "description": "The project",
           "fk": "projects.project_id"
         },
         {
-          "name": "emp_id",
+          "name": "employee_id",
           "type": "INTEGER",
-          "fk": "employees.emp_id"
+          "description": "The employee on it",
+          "fk": "employees.employee_id"
         },
         {
           "name": "role",
-          "type": "TEXT"
+          "type": "TEXT",
+          "description": "Lead, Developer, Tester or Analyst"
         },
         {
           "name": "hours_per_week",
-          "type": "INTEGER"
+          "type": "INTEGER",
+          "description": "Hours a week the employee gives to it"
         }
       ]
     }
@@ -172,12 +215,12 @@
     },
     {
       "from": "employees.manager_id",
-      "to": "employees.emp_id",
+      "to": "employees.employee_id",
       "verb": "manages"
     },
     {
-      "from": "salaries.emp_id",
-      "to": "employees.emp_id",
+      "from": "salaries.employee_id",
+      "to": "employees.employee_id",
       "verb": "earns"
     },
     {
@@ -187,17 +230,17 @@
     },
     {
       "from": "projects.lead_id",
-      "to": "employees.emp_id",
+      "to": "employees.employee_id",
       "verb": "leads"
     },
     {
-      "from": "project_assignments.project_id",
+      "from": "project_members.project_id",
       "to": "projects.project_id",
       "verb": "has"
     },
     {
-      "from": "project_assignments.emp_id",
-      "to": "employees.emp_id",
+      "from": "project_members.employee_id",
+      "to": "employees.employee_id",
       "verb": "on"
     }
   ],
@@ -214,7 +257,7 @@
       2,
       0
     ],
-    "project_assignments": [
+    "project_members": [
       1,
       1
     ],

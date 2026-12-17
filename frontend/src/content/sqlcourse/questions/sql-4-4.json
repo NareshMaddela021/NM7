@@ -1,5 +1,6 @@
 {
   "lesson": "sql-4-4",
+  "db": "shop",
   "questions": [
     {
       "id": "sql-4-4-q1",
@@ -11,22 +12,22 @@
       "tables": [
         "orders"
       ],
-      "prompt": "Count only orders with status 'Delivered'. Return the customer_id and their delivered count as delivered for customers with at least 4 delivered orders.",
+      "prompt": "Count only orders with status 'Delivered'. Return the customer_id and their delivered count as delivered for customers with at least 2 delivered orders.",
       "examples": [
         {
-          "input": "orders: order_id 29, customer_id 9, status Delivered; orders: order_id 64, customer_id 9, status Shipped; orders: order_id 65, customer_id 9, status Delivered; orders: order_id 68, customer_id 9, status Delivered; orders: order_id 76, customer_id 9, status Delivered; orders: order_id 79, customer_id 9, status Delivered; orders: order_id 88, customer_id 9, status Delivered",
-          "output": "9 | 6",
-          "why": "Customer 9 has 6 delivered orders."
+          "input": "The sample rows of orders (open Show tables to see them).",
+          "output": "1 | 3",
+          "why": "This is row 1 of the 3 rows the query returns on the sample data."
         },
         {
-          "input": "orders: order_id 27, customer_id 30, status Delivered; orders: order_id 49, customer_id 30, status Delivered; orders: order_id 51, customer_id 30, status Delivered; orders: order_id 53, customer_id 30, status Delivered",
-          "output": "30 | 4",
-          "why": "Customer 30 has exactly 4 delivered."
+          "input": "The sample rows of orders (open Show tables to see them).",
+          "output": "2 | 2",
+          "why": "This is row 2 of the 3 rows the query returns on the sample data."
         },
         {
-          "input": "orders: order_id 14, customer_id 31, status Shipped; orders: order_id 22, customer_id 31, status Delivered; orders: order_id 56, customer_id 31, status Delivered; orders: order_id 69, customer_id 31, status Delivered; orders: order_id 73, customer_id 31, status Returned",
-          "output": "(no row)",
-          "why": "Customer 31 has 5 orders, but fewer than 4 of them were delivered."
+          "input": "The sample rows of orders (open Show tables to see them).",
+          "output": "3 | 2",
+          "why": "This is row 3 of the 3 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -37,16 +38,16 @@
         "steps": [
           "WHERE status = 'Delivered' (row test, before grouping).",
           "GROUP BY customer_id.",
-          "HAVING COUNT(*) >= 4 (bucket test)."
+          "HAVING COUNT(*) >= 2 (bucket test)."
         ],
         "why": "WHERE removes rows before they reach the buckets; HAVING removes buckets afterwards.",
-        "answer": "SELECT customer_id, COUNT(*) AS delivered\nFROM orders\nWHERE status = 'Delivered'\nGROUP BY customer_id\nHAVING COUNT(*) >= 4;"
+        "answer": "SELECT customer_id, COUNT(*) AS delivered\nFROM orders\nWHERE status = 'Delivered'\nGROUP BY customer_id\nHAVING COUNT(*) >= 2;"
       },
-      "solution": "SELECT customer_id, COUNT(*) AS delivered\nFROM orders\nWHERE status = 'Delivered'\nGROUP BY customer_id\nHAVING COUNT(*) >= 4;",
+      "solution": "SELECT customer_id, COUNT(*) AS delivered\nFROM orders\nWHERE status = 'Delivered'\nGROUP BY customer_id\nHAVING COUNT(*) >= 2;",
       "orderMatters": false,
       "starter": "SELECT *\nFROM orders;",
       "mistake": {
-        "sql": "SELECT customer_id, COUNT(*) AS delivered\nFROM orders\nGROUP BY customer_id\nHAVING COUNT(*) >= 4;",
+        "sql": "SELECT customer_id, COUNT(*) AS delivered\nFROM orders\nGROUP BY customer_id\nHAVING COUNT(*) >= 2;",
         "why": "Without WHERE this counts every status."
       }
     },
@@ -63,19 +64,19 @@
       "prompt": "Leave out products priced 500 or less. For each category, return the category and the average price of the products left, rounded to 2 decimal places, as avg_price, only where that average is more than 1500.",
       "examples": [
         {
-          "input": "products: product_id 22, name Face Wash, category Beauty, price 199; products: product_id 23, name Sunscreen, category Beauty, price 399; products: product_id 24, name Hair Dryer, category Beauty, price 1899",
-          "output": "Beauty | 1899",
-          "why": "Face Wash and Sunscreen cost 500 or less and are left out, so Beauty averages only the Hair Dryer: 1899."
+          "input": "The sample rows of products (open Show tables to see them).",
+          "output": "Electronics | 2374.0",
+          "why": "This is row 1 of the 3 rows the query returns on the sample data."
         },
         {
-          "input": "products: product_id 19, name Yoga Mat, category Sports, price 999; products: product_id 20, name Cricket Bat, category Sports, price 3299; products: product_id 21, name Badminton Racket, category Sports, price 1499",
-          "output": "Sports | 1932.33",
-          "why": "Sports averages 1932.33."
+          "input": "The sample rows of products (open Show tables to see them).",
+          "output": "Footwear | 2999.0",
+          "why": "This is row 2 of the 3 rows the query returns on the sample data."
         },
         {
-          "input": "products: product_id 11, name Steel Water Bottle, category Home, price 449; products: product_id 12, name Non-stick Pan, category Home, price 1199; products: product_id 13, name Pressure Cooker 5L, category Home, price 2299; products: product_id 14, name Bedsheet Set, category Home, price 1099; products: product_id 15, name Desk Lamp, category Home, price 799",
-          "output": "(no row)",
-          "why": "Home averages 1349 after the cheap bottle is removed: not more than 1500."
+          "input": "The sample rows of products (open Show tables to see them).",
+          "output": "Home | 2199.0",
+          "why": "This is row 3 of the 3 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -110,22 +111,22 @@
         "orders",
         "customers"
       ],
-      "prompt": "Count orders placed on or after 2025-01-01, by the city of the customer. Return the city and the count as orders for cities with at least 10 such orders, most first.",
+      "prompt": "Count orders placed on or after 2025-03-01, by the city of the customer. Return the city and the count as orders for cities with at least 3 such orders, most first.",
       "examples": [
         {
-          "input": "customers: customer_id 4, name Arjun Menon, city Vijayawada, state Andhra Pradesh, phone NULL",
-          "output": "Vijayawada | 17",
-          "why": "Vijayawada customers placed 17 orders in 2025, the most."
+          "input": "The sample rows of orders, customers (open Show tables to see them).",
+          "output": "Hyderabad | 3",
+          "why": "This is the one row the query returns on the sample data."
         },
         {
-          "input": "customers: customer_id 3, name Divya Mehta, city Guntur, state Andhra Pradesh, phone 9618231650",
-          "output": "Guntur | 11",
-          "why": "Guntur has 11."
+          "input": "The sample rows of orders, customers (open Show tables to see them).",
+          "output": "Hyderabad | 3",
+          "why": "This is the one row the query returns on the sample data."
         },
         {
-          "input": "customers: customer_id 1, name Divya Chowdary, city Chennai, state Tamil Nadu, phone 9311566634",
-          "output": "(no row)",
-          "why": "Chennai has only 6 orders in 2025."
+          "input": "The sample rows of orders, customers (open Show tables to see them).",
+          "output": "Hyderabad | 3",
+          "why": "This is the one row the query returns on the sample data."
         }
       ],
       "hints": [
@@ -135,18 +136,18 @@
       "tutorial": {
         "steps": [
           "JOIN customers c.",
-          "WHERE o.order_date >= '2025-01-01'.",
-          "GROUP BY c.city HAVING COUNT(*) >= 10, ORDER BY orders DESC."
+          "WHERE o.ordered_on >= '2025-03-01'.",
+          "GROUP BY c.city HAVING COUNT(*) >= 3, ORDER BY orders DESC."
         ],
         "why": "The date belongs to each order row, so it is a WHERE test; the count belongs to the city bucket, so it is a HAVING test.",
-        "answer": "SELECT c.city, COUNT(*) AS orders\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE o.order_date >= '2025-01-01'\nGROUP BY c.city\nHAVING COUNT(*) >= 10\nORDER BY orders DESC;"
+        "answer": "SELECT c.city, COUNT(*) AS orders\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE o.ordered_on >= '2025-03-01'\nGROUP BY c.city\nHAVING COUNT(*) >= 3\nORDER BY orders DESC;"
       },
-      "solution": "SELECT c.city, COUNT(*) AS orders\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE o.order_date >= '2025-01-01'\nGROUP BY c.city\nHAVING COUNT(*) >= 10\nORDER BY orders DESC;",
+      "solution": "SELECT c.city, COUNT(*) AS orders\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE o.ordered_on >= '2025-03-01'\nGROUP BY c.city\nHAVING COUNT(*) >= 3\nORDER BY orders DESC;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM orders;",
       "mistake": {
-        "sql": "SELECT c.city, COUNT(*) AS orders\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nGROUP BY c.city\nHAVING COUNT(*) >= 10\nORDER BY orders DESC;",
-        "why": "Without the date test, 2024 orders are counted too."
+        "sql": "SELECT c.city, COUNT(*) AS orders\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nGROUP BY c.city\nHAVING COUNT(*) >= 3\nORDER BY orders DESC;",
+        "why": "Without the date test, orders before 2025-03-01 are counted too."
       }
     },
     {
@@ -162,19 +163,19 @@
       "prompt": "Assignment: among products in the 'Electronics' category, return each brand with 2 or more products, with the count as products.",
       "examples": [
         {
-          "input": "products: product_id 1, name Wireless Earbuds, category Electronics, brand Sonix, price 1999",
-          "output": "Sonix | 2",
-          "why": "Sonix makes the earbuds and the speaker: 2."
+          "input": "The sample rows of products (open Show tables to see them).",
+          "output": "Orbit | 2",
+          "why": "This is row 1 of the 2 rows the query returns on the sample data."
         },
         {
-          "input": "products: product_id 3, name Power Bank 10000mAh, category Electronics, brand Voltix, price 1299",
-          "output": "Voltix | 2",
-          "why": "Voltix makes the power bank and the cable."
+          "input": "The sample rows of products (open Show tables to see them).",
+          "output": "Zenith | 2",
+          "why": "This is row 2 of the 2 rows the query returns on the sample data."
         },
         {
-          "input": "products: product_id 26, name Instant Camera, category Electronics, brand Snapo, price 6999",
-          "output": "(no row)",
-          "why": "Snapo has only the camera."
+          "input": "The sample rows of products (open Show tables to see them).",
+          "output": "Zenith | 2",
+          "why": "This is row 2 of the 2 rows the query returns on the sample data."
         }
       ],
       "hints": [

@@ -1,5 +1,6 @@
 {
   "lesson": "sql-4-6",
+  "db": "bank",
   "questions": [
     {
       "id": "sql-4-6-q1",
@@ -11,22 +12,22 @@
       "tables": [
         "accounts"
       ],
-      "prompt": "Return the total balance of customer 11 as total_balance, rounded to 2 decimal places. (Customer 11 also has 2 loans: do not let them change the answer.)",
+      "prompt": "Return the total balance of customer 1 as total_balance, rounded to 2 decimal places. (Customer 1 also has 2 loans: do not let them change the answer.)",
       "examples": [
         {
-          "input": "accounts: account_id 17, customer_id 11, type Savings, balance 104210.06; accounts: account_id 18, customer_id 11, type Savings, balance 107951.48; accounts: account_id 19, customer_id 11, type Savings, balance 129879.27",
-          "output": "342040.81",
-          "why": "Three accounts: 104210.06 + 107951.48 + 129879.27 = 342040.81."
+          "input": "The sample rows of accounts (open Show tables to see them).",
+          "output": "745000.0",
+          "why": "This is the one row the query returns on the sample data."
         },
         {
-          "input": "loans: loan_id 3, customer_id 11, type Home, amount 1570000; loans: loan_id 4, customer_id 11, type Personal, amount 130000",
-          "output": "342040.81",
-          "why": "The two loans are not balances; joining them in would copy each account twice."
+          "input": "The sample rows of accounts (open Show tables to see them).",
+          "output": "745000.0",
+          "why": "This is the one row the query returns on the sample data."
         },
         {
-          "input": "customers: customer_id 11, name Pranav Das, city Guntur",
-          "output": "342040.81",
-          "why": "One customer, one number."
+          "input": "The sample rows of accounts (open Show tables to see them).",
+          "output": "745000.0",
+          "why": "This is the one row the query returns on the sample data."
         }
       ],
       "hints": [
@@ -35,18 +36,18 @@
       ],
       "tutorial": {
         "steps": [
-          "FROM accounts WHERE customer_id = 11.",
+          "FROM accounts WHERE customer_id = 1.",
           "ROUND(SUM(balance), 2) AS total_balance."
         ],
         "why": "Every extra joined row copies the account row, and SUM adds the copies too.",
-        "answer": "SELECT ROUND(SUM(balance), 2) AS total_balance\nFROM accounts\nWHERE customer_id = 11;"
+        "answer": "SELECT ROUND(SUM(balance), 2) AS total_balance\nFROM accounts\nWHERE customer_id = 1;"
       },
-      "solution": "SELECT ROUND(SUM(balance), 2) AS total_balance\nFROM accounts\nWHERE customer_id = 11;",
+      "solution": "SELECT ROUND(SUM(balance), 2) AS total_balance\nFROM accounts\nWHERE customer_id = 1;",
       "orderMatters": false,
       "starter": "SELECT *\nFROM accounts;",
       "mistake": {
-        "sql": "SELECT ROUND(SUM(a.balance), 2) AS total_balance\nFROM accounts a\nJOIN loans l ON l.customer_id = a.customer_id\nWHERE a.customer_id = 11;",
-        "why": "With 2 loans each account is counted twice: 684081.62."
+        "sql": "SELECT ROUND(SUM(a.balance), 2) AS total_balance\nFROM accounts a\nJOIN loans l ON l.customer_id = a.customer_id\nWHERE a.customer_id = 1;",
+        "why": "With 2 loans each account is counted twice: 1490000."
       }
     },
     {
@@ -64,19 +65,19 @@
       "prompt": "For every customer who has both an account and a loan, return the name, the number of accounts as accounts and the number of loans as loans, by name.",
       "examples": [
         {
-          "input": "accounts: account_id 17, customer_id 11, type Savings, balance 104210.06; accounts: account_id 18, customer_id 11, type Savings, balance 107951.48; accounts: account_id 19, customer_id 11, type Savings, balance 129879.27; loans: loan_id 3, customer_id 11, type Home, amount 1570000; loans: loan_id 4, customer_id 11, type Personal, amount 130000",
-          "output": "Pranav Das | 3 | 2",
-          "why": "Pranav: 3 accounts and 2 loans make 6 joined rows; COUNT(DISTINCT) still gives 3 and 2."
+          "input": "The sample rows of customers, accounts, loans (open Show tables to see them).",
+          "output": "Kavitha Raman | 2 | 1",
+          "why": "This is row 1 of the 7 rows the query returns on the sample data."
         },
         {
-          "input": "accounts: account_id 30, customer_id 19, type Savings, balance 0; accounts: account_id 31, customer_id 19, type Savings, balance 13596.76; loans: loan_id 5, customer_id 19, type Education, amount 520000; loans: loan_id 6, customer_id 19, type Home, amount 1840000",
-          "output": "Omkar Sharma | 2 | 2",
-          "why": "Omkar: 2 accounts, 2 loans, 4 joined rows."
+          "input": "The sample rows of customers, accounts, loans (open Show tables to see them).",
+          "output": "Priyanka Joshi | 1 | 1",
+          "why": "This is row 4 of the 7 rows the query returns on the sample data."
         },
         {
-          "input": "accounts: account_id 1, customer_id 1, type Savings, balance 11365.86; accounts: account_id 2, customer_id 1, type Savings, balance 34291.52",
-          "output": "(no row)",
-          "why": "Lakshmi has accounts but no loan, so the inner join drops her."
+          "input": "The sample rows of customers, accounts, loans (open Show tables to see them).",
+          "output": "Venkatesh Subramanian | 2 | 1",
+          "why": "This is row 7 of the 7 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -115,19 +116,19 @@
       "prompt": "For every customer who has both accounts and loans, return the name, their total balance (rounded to 2 decimal places) as balance and their total loan amount as borrowed, by name. Add each list up on its own first.",
       "examples": [
         {
-          "input": "accounts: account_id 17, customer_id 11, type Savings, balance 104210.06; accounts: account_id 18, customer_id 11, type Savings, balance 107951.48; accounts: account_id 19, customer_id 11, type Savings, balance 129879.27; loans: loan_id 3, customer_id 11, type Home, amount 1570000; loans: loan_id 4, customer_id 11, type Personal, amount 130000",
-          "output": "Pranav Das | 342040.81 | 1700000",
-          "why": "Pranav: 342040.81 in balances and 1700000 borrowed. A direct join would double the balance and triple the loans."
+          "input": "The sample rows of accounts, loans, customers (open Show tables to see them).",
+          "output": "Kavitha Raman | 476000.0 | 650000",
+          "why": "This is row 1 of the 7 rows the query returns on the sample data."
         },
         {
-          "input": "accounts: account_id 30, customer_id 19, type Savings, balance 0; accounts: account_id 31, customer_id 19, type Savings, balance 13596.76; loans: loan_id 5, customer_id 19, type Education, amount 520000; loans: loan_id 6, customer_id 19, type Home, amount 1840000",
-          "output": "Omkar Sharma | 13596.76 | 2360000",
-          "why": "Omkar: 2 accounts and 2 loans of 520000 and 1840000."
+          "input": "The sample rows of accounts, loans, customers (open Show tables to see them).",
+          "output": "Priyanka Joshi | 134000.0 | 300000",
+          "why": "This is row 4 of the 7 rows the query returns on the sample data."
         },
         {
-          "input": "accounts: account_id 7, customer_id 4, type Savings, balance 85815.29; loans: loan_id 17, customer_id 4, type Car, amount 470000",
-          "output": "Manoj Kulkarni | 85815.29 | 470000",
-          "why": "Manoj has one of each, so nothing is copied for him either way."
+          "input": "The sample rows of accounts, loans, customers (open Show tables to see them).",
+          "output": "Venkatesh Subramanian | 98000.0 | 4200000",
+          "why": "This is row 7 of the 7 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -165,19 +166,19 @@
       "prompt": "Assignment: for each branch, return the total balance of its accounts (rounded to 2 decimal places) as balance and the number of transactions on those accounts as txns, by branch. Make sure the balance is not counted once per transaction.",
       "examples": [
         {
-          "input": "accounts: account_id 3, branch Benz Circle, balance 68368.67",
-          "output": "Benz Circle | 427892.46 | 18",
-          "why": "Benz Circle has 3 accounts. Counting transactions per account first keeps each balance once."
+          "input": "The sample rows of accounts, transactions (open Show tables to see them).",
+          "output": "Chennai T Nagar | 98000.0 | 2",
+          "why": "This is row 1 of the 9 rows the query returns on the sample data."
         },
         {
-          "input": "accounts: account_id 7, branch Kothrud, balance 85815.29",
-          "output": "Kothrud | 1169927.75 | 25",
-          "why": "Kothrud includes a fixed deposit with no transactions; LEFT JOIN keeps its balance and COALESCE adds 0."
+          "input": "The sample rows of accounts, transactions (open Show tables to see them).",
+          "output": "Jaipur Main | 745000.0 | 4",
+          "why": "This is row 5 of the 9 rows the query returns on the sample data."
         },
         {
-          "input": "accounts: account_id 1, branch Anna Nagar, balance 11365.86",
-          "output": "Anna Nagar | 440883.12 | 54",
-          "why": "Anna Nagar has 54 transactions on its accounts."
+          "input": "The sample rows of accounts, transactions (open Show tables to see them).",
+          "output": "Pune FC Road | 134000.0 | 4",
+          "why": "This is row 9 of the 9 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -197,7 +198,7 @@
       "orderMatters": true,
       "starter": "SELECT *\nFROM accounts;",
       "mistake": {
-        "sql": "SELECT a.branch, ROUND(SUM(a.balance), 2) AS balance, COUNT(t.txn_id) AS txns\nFROM accounts a\nLEFT JOIN transactions t ON t.account_id = a.account_id\nGROUP BY a.branch\nORDER BY a.branch;",
+        "sql": "SELECT a.branch, ROUND(SUM(a.balance), 2) AS balance, COUNT(t.transaction_id) AS txns\nFROM accounts a\nLEFT JOIN transactions t ON t.account_id = a.account_id\nGROUP BY a.branch\nORDER BY a.branch;",
         "why": "Each balance is added once per transaction, so the totals are far too big."
       }
     }

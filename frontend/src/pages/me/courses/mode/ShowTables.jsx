@@ -1,5 +1,6 @@
 // SQL course mode (PR CM2): the Show tables panel of the course editor. A tab per table with its rows; View schema
-// lists each column with its type and key (Primary key, or Foreign key -> table.col); Back to rows returns. With more
+// lists each column with its type, key (Primary key, or Foreign key -> table.col) and plain meaning, under the table's
+// one-line meaning (both from the database's meta); Back to rows returns. With more
 // than one database (chapter 3, 5 and 10), a row of buttons picks the database first. The rows come from the same
 // in-browser SQLite worker as Practice > SQL (lib/sql/run.js, mode 'preview'), built from the database's sample .sql.
 // sandbox (optional, lib/sqlcourse/db.js makeSandbox): show the rows with the student's kept changes, reload them
@@ -41,19 +42,23 @@ function Rows({ data }) {
 
 function Schema({ table }) {
   return (
-    <div className="sdb-scroll" tabIndex={0} role="region" aria-label={`Schema of ${table.name}`}>
-      <table className="sdb-table" data-testid="sdb-schema">
-        <thead><tr><th scope="col">Column</th><th scope="col">Type</th><th scope="col">Key</th></tr></thead>
-        <tbody>
-          {table.columns.map((c) => (
-            <tr key={c.name}>
-              <td><code>{c.name}</code></td>
-              <td>{c.type}</td>
-              <td>{(c.pk || c.fk) && <span className="sdb-key">{c.pk ? <IcKey size={13} /> : <IcLink size={13} />}{keyText(c)}</span>}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div className="stack g4">
+      {table.description && <p className="small muted" data-testid="sdb-table-desc">{table.description}</p>}
+      <div className="sdb-scroll" tabIndex={0} role="region" aria-label={`Schema of ${table.name}`}>
+        <table className="sdb-table" data-testid="sdb-schema">
+          <thead><tr><th scope="col">Column</th><th scope="col">Type</th><th scope="col">Key</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            {table.columns.map((c) => (
+              <tr key={c.name}>
+                <td><code>{c.name}</code></td>
+                <td>{c.type}</td>
+                <td>{(c.pk || c.fk) && <span className="sdb-key">{c.pk ? <IcKey size={13} /> : <IcLink size={13} />}{keyText(c)}</span>}</td>
+                <td className="sdb-desc">{c.description || ''}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

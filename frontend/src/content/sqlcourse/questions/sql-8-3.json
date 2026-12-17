@@ -1,5 +1,6 @@
 {
   "lesson": "sql-8-3",
+  "db": "company",
   "questions": [
     {
       "id": "sql-8-3-q1",
@@ -14,19 +15,19 @@
       "prompt": "A candidate key must be unique and never empty. Return total (the number of employees), emails (the number of different emails) and filled (the number of employees with an email).",
       "examples": [
         {
-          "input": "employees: emp_id 1, name Rahul Patel, email rahul1@company.example",
-          "output": "32 | 32 | 32",
-          "why": "Each employee has an email of their own."
+          "input": "The sample rows of employees (open Show tables to see them).",
+          "output": "16 | 16 | 16",
+          "why": "This is the one row the query returns on the sample data."
         },
         {
-          "input": "employees: emp_id 2, name Pavani Kumar, email pavani2@company.example",
-          "output": "32 | 32 | 32",
-          "why": "All three numbers are 32: every email is filled in and different, so email could be a candidate key."
+          "input": "The sample rows of employees (open Show tables to see them).",
+          "output": "16 | 16 | 16",
+          "why": "This is the one row the query returns on the sample data."
         },
         {
-          "input": "employees: emp_id 32, name Priya Iyer, email priya32@company.example",
-          "output": "32 | 32 | 32",
-          "why": "If two people shared an email, emails would be smaller than total."
+          "input": "The sample rows of employees (open Show tables to see them).",
+          "output": "16 | 16 | 16",
+          "why": "This is the one row the query returns on the sample data."
         }
       ],
       "hints": [
@@ -58,44 +59,44 @@
       "level": "Medium",
       "db": "company",
       "tables": [
-        "project_assignments"
+        "project_members"
       ],
-      "prompt": "Could (project_id, emp_id) together be a composite key of project_assignments? Return total (the number of rows) and pairs (the number of different project_id and emp_id pairs).",
+      "prompt": "Could (project_id, employee_id) together be a composite key of project_members? Return total (the number of rows) and pairs (the number of different project_id and employee_id pairs).",
       "examples": [
         {
-          "input": "project_assignments: assignment_id 1, project_id 1, emp_id 13, role Lead, hours_per_week 30",
-          "output": "33 | 33",
-          "why": "Employee 13 on project 1 is one pair."
+          "input": "The sample rows of project_members (open Show tables to see them).",
+          "output": "13 | 13",
+          "why": "This is the one row the query returns on the sample data."
         },
         {
-          "input": "project_assignments: assignment_id 2, project_id 1, emp_id 21, role Member, hours_per_week 30",
-          "output": "33 | 33",
-          "why": "Employee 21 on project 1 is a different pair, even though the project is the same."
+          "input": "The sample rows of project_members (open Show tables to see them).",
+          "output": "13 | 13",
+          "why": "This is the one row the query returns on the sample data."
         },
         {
-          "input": "project_assignments: assignment_id 28, project_id 7, emp_id 12, role Lead, hours_per_week 40",
-          "output": "33 | 33",
-          "why": "The two numbers are equal, so no pair repeats: the pair could be a composite key."
+          "input": "The sample rows of project_members (open Show tables to see them).",
+          "output": "13 | 13",
+          "why": "This is the one row the query returns on the sample data."
         }
       ],
       "hints": [
-        "SELECT DISTINCT project_id, emp_id gives each pair once.",
+        "SELECT DISTINCT project_id, employee_id gives each pair once.",
         "Count that inside a subquery."
       ],
       "tutorial": {
         "steps": [
-          "total: (SELECT COUNT(*) FROM project_assignments).",
-          "pairs: (SELECT COUNT(*) FROM (SELECT DISTINCT project_id, emp_id FROM project_assignments))."
+          "total: (SELECT COUNT(*) FROM project_members).",
+          "pairs: (SELECT COUNT(*) FROM (SELECT DISTINCT project_id, employee_id FROM project_members))."
         ],
         "why": "Neither column is unique alone, but the pair can be: that is a composite key.",
-        "answer": "SELECT\n  (SELECT COUNT(*) FROM project_assignments) AS total,\n  (SELECT COUNT(*) FROM (SELECT DISTINCT project_id, emp_id FROM project_assignments)) AS pairs;"
+        "answer": "SELECT\n  (SELECT COUNT(*) FROM project_members) AS total,\n  (SELECT COUNT(*) FROM (SELECT DISTINCT project_id, employee_id FROM project_members)) AS pairs;"
       },
-      "solution": "SELECT\n  (SELECT COUNT(*) FROM project_assignments) AS total,\n  (SELECT COUNT(*) FROM (SELECT DISTINCT project_id, emp_id FROM project_assignments)) AS pairs;",
+      "solution": "SELECT\n  (SELECT COUNT(*) FROM project_members) AS total,\n  (SELECT COUNT(*) FROM (SELECT DISTINCT project_id, employee_id FROM project_members)) AS pairs;",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM project_assignments;",
+      "starter": "SELECT *\nFROM project_members;",
       "mistake": {
-        "sql": "SELECT\n  (SELECT COUNT(*) FROM project_assignments) AS total,\n  (SELECT COUNT(DISTINCT emp_id) FROM project_assignments) AS pairs;",
-        "why": "emp_id alone repeats, so this is smaller."
+        "sql": "SELECT\n  (SELECT COUNT(*) FROM project_members) AS total,\n  (SELECT COUNT(DISTINCT employee_id) FROM project_members) AS pairs;",
+        "why": "employee_id alone repeats, so this is smaller."
       }
     },
     {
@@ -108,41 +109,41 @@
       "tables": [
         "employees"
       ],
-      "prompt": "emp_id is the primary key. Insert two people with INSERT OR IGNORE: (5, 'Copy of Ramya') and (33, 'Asha Rao'), giving only emp_id and name. Then return emp_id and name for emp_id 5 and 33, by emp_id.",
+      "prompt": "employee_id is the primary key. Insert two people with INSERT OR IGNORE: (5, 'Copy of Sanjay') and (17, 'Asha Rao'), giving only employee_id and name. Then return employee_id and name for employee_id 5 and 17, by employee_id.",
       "examples": [
         {
-          "input": "employees: emp_id 5, name Ramya Singh",
-          "output": "5 | Ramya Singh",
-          "why": "emp_id 5 already exists, so the primary key refuses the copy and OR IGNORE skips it: Ramya keeps her row."
+          "input": "The sample rows of employees (open Show tables to see them).",
+          "output": "5 | Sanjay Kulkarni",
+          "why": "This is row 1 of the 2 rows the query returns on the sample data."
         },
         {
-          "input": "INSERT OR IGNORE INTO employees (emp_id, name) VALUES (33, 'Asha Rao')",
-          "output": "33 | Asha Rao",
-          "why": "emp_id 33 is new, so this row goes in."
+          "input": "The sample rows of employees (open Show tables to see them).",
+          "output": "17 | Asha Rao",
+          "why": "This is row 2 of the 2 rows the query returns on the sample data."
         },
         {
-          "input": "employees: emp_id 6, name Nikhil Iyer",
-          "output": "(no row)",
-          "why": "Other employees are not shown."
+          "input": "The sample rows of employees (open Show tables to see them).",
+          "output": "17 | Asha Rao",
+          "why": "This is row 2 of the 2 rows the query returns on the sample data."
         }
       ],
       "hints": [
         "INSERT OR IGNORE skips rows that break a key.",
-        "List the columns: (emp_id, name)."
+        "List the columns: (employee_id, name)."
       ],
       "tutorial": {
         "steps": [
-          "INSERT OR IGNORE INTO employees (emp_id, name) VALUES (5, 'Copy of Ramya'), (33, 'Asha Rao');",
+          "INSERT OR IGNORE INTO employees (employee_id, name) VALUES (5, 'Copy of Sanjay'), (17, 'Asha Rao');",
           "SELECT the two ids."
         ],
         "why": "A primary key never allows two rows with the same value; OR IGNORE turns the error into a skip.",
-        "answer": "INSERT OR IGNORE INTO employees (emp_id, name)\nVALUES (5, 'Copy of Ramya'), (33, 'Asha Rao');\nSELECT emp_id, name FROM employees WHERE emp_id IN (5, 33) ORDER BY emp_id;"
+        "answer": "INSERT OR IGNORE INTO employees (employee_id, name)\nVALUES (5, 'Copy of Sanjay'), (17, 'Asha Rao');\nSELECT employee_id, name FROM employees WHERE employee_id IN (5, 17) ORDER BY employee_id;"
       },
-      "solution": "INSERT OR IGNORE INTO employees (emp_id, name)\nVALUES (5, 'Copy of Ramya'), (33, 'Asha Rao');\nSELECT emp_id, name FROM employees WHERE emp_id IN (5, 33) ORDER BY emp_id;",
+      "solution": "INSERT OR IGNORE INTO employees (employee_id, name)\nVALUES (5, 'Copy of Sanjay'), (17, 'Asha Rao');\nSELECT employee_id, name FROM employees WHERE employee_id IN (5, 17) ORDER BY employee_id;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM employees;",
       "mistake": {
-        "sql": "INSERT OR IGNORE INTO employees (emp_id, name)\nVALUES (33, 'Asha Rao');\nSELECT emp_id, name FROM employees WHERE emp_id IN (33) ORDER BY emp_id;",
+        "sql": "INSERT OR IGNORE INTO employees (employee_id, name)\nVALUES (17, 'Asha Rao');\nSELECT employee_id, name FROM employees WHERE employee_id IN (17) ORDER BY employee_id;",
         "why": "Employee 5 is missing from the result."
       }
     },
@@ -156,7 +157,7 @@
       "tables": [
         "skills"
       ],
-      "prompt": "Assignment: create a table skills (emp_id INTEGER, skill TEXT) whose primary key is the pair (emp_id, skill). Insert with OR IGNORE: (13, 'SQL'), (13, 'Python'), (13, 'SQL'), (21, 'SQL'). Then return all rows by emp_id, then skill.",
+      "prompt": "Assignment: create a table skills (employee_id INTEGER, skill TEXT) whose primary key is the pair (employee_id, skill). Insert with OR IGNORE: (13, 'SQL'), (13, 'Python'), (13, 'SQL'), (21, 'SQL'). Then return all rows by employee_id, then skill.",
       "examples": [
         {
           "input": "(13, 'Python')",
@@ -175,23 +176,23 @@
         }
       ],
       "hints": [
-        "PRIMARY KEY (emp_id, skill) at the end of the column list.",
+        "PRIMARY KEY (employee_id, skill) at the end of the column list.",
         "INSERT OR IGNORE skips the repeated pair."
       ],
       "tutorial": {
         "steps": [
-          "CREATE TABLE skills with the two columns and PRIMARY KEY (emp_id, skill).",
+          "CREATE TABLE skills with the two columns and PRIMARY KEY (employee_id, skill).",
           "INSERT OR IGNORE the four rows.",
-          "SELECT * ORDER BY emp_id, skill."
+          "SELECT * ORDER BY employee_id, skill."
         ],
         "why": "A composite key makes the pair unique, while each column alone can repeat.",
-        "answer": "CREATE TABLE skills (\n  emp_id INTEGER,\n  skill TEXT,\n  PRIMARY KEY (emp_id, skill)\n);\nINSERT OR IGNORE INTO skills VALUES (13, 'SQL'), (13, 'Python'), (13, 'SQL'), (21, 'SQL');\nSELECT * FROM skills ORDER BY emp_id, skill;"
+        "answer": "CREATE TABLE skills (\n  employee_id INTEGER,\n  skill TEXT,\n  PRIMARY KEY (employee_id, skill)\n);\nINSERT OR IGNORE INTO skills VALUES (13, 'SQL'), (13, 'Python'), (13, 'SQL'), (21, 'SQL');\nSELECT * FROM skills ORDER BY employee_id, skill;"
       },
-      "solution": "CREATE TABLE skills (\n  emp_id INTEGER,\n  skill TEXT,\n  PRIMARY KEY (emp_id, skill)\n);\nINSERT OR IGNORE INTO skills VALUES (13, 'SQL'), (13, 'Python'), (13, 'SQL'), (21, 'SQL');\nSELECT * FROM skills ORDER BY emp_id, skill;",
+      "solution": "CREATE TABLE skills (\n  employee_id INTEGER,\n  skill TEXT,\n  PRIMARY KEY (employee_id, skill)\n);\nINSERT OR IGNORE INTO skills VALUES (13, 'SQL'), (13, 'Python'), (13, 'SQL'), (21, 'SQL');\nSELECT * FROM skills ORDER BY employee_id, skill;",
       "orderMatters": true,
-      "starter": "CREATE TABLE skills (\n  emp_id INTEGER,\n  skill TEXT\n);\nSELECT * FROM skills;",
+      "starter": "CREATE TABLE skills (\n  employee_id INTEGER,\n  skill TEXT\n);\nSELECT * FROM skills;",
       "mistake": {
-        "sql": "CREATE TABLE skills (\n  emp_id INTEGER,\n  skill TEXT\n);\nINSERT OR IGNORE INTO skills VALUES (13, 'SQL'), (13, 'Python'), (13, 'SQL'), (21, 'SQL');\nSELECT * FROM skills ORDER BY emp_id, skill;",
+        "sql": "CREATE TABLE skills (\n  employee_id INTEGER,\n  skill TEXT\n);\nINSERT OR IGNORE INTO skills VALUES (13, 'SQL'), (13, 'Python'), (13, 'SQL'), (21, 'SQL');\nSELECT * FROM skills ORDER BY employee_id, skill;",
         "why": "Without the key the repeated (13, SQL) goes in twice."
       }
     }

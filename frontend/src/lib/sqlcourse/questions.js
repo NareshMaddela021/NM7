@@ -1,9 +1,12 @@
-// SQL course mode (PR CM4): the course's own coding questions, 3 practice questions and 1 assignment per lesson, in
-// content/sqlcourse/questions/<lessonId>.json. A separate set from Practice > SQL: nothing here reads or writes
-// Practice problems or Practice progress. Each file loads only when its lesson's coding screen opens.
-//   { lesson, questions: [{ id: "<lessonId>-q1", display: "3.2.1", kind: "practice" | "assignment", title,
-//     level: "Easy" | "Medium" | "Hard", db, tables, prompt, examples: [{ input, output, why }] (exactly 3), hints,
-//     tutorial: { steps, why, answer }, solution, orderMatters, starter, mistake: { sql, why } }] }
+// SQL course mode (PR CM4, Plan SQLP): the course's own coding questions in content/sqlcourse/questions/<lessonId>.json.
+// A separate set from Practice > SQL: nothing here reads or writes Practice problems or Practice progress. Each file
+// loads only when its lesson's coding screen opens (one small chunk per lesson, so no page budget grows).
+//   { lesson, db (the lesson's one database, db/lessons.json), finished (true once the lesson has its full set),
+//     questions: [{ id: "<lessonId>-q<n>", display: "3.2.1", kind: "practice" | "assignment", title,
+//     level: "Easy" | "Medium" | "Hard", db, tables, prompt, examples: [{ rows, input, output, why }] (exactly 3),
+//     hints, tutorial: { steps, why, answer }, solution, orderMatters, starter, mistake: { sql, why } }] }
+// A finished lesson has 10 practice questions (3.2.1 to 3.2.10: 4 Easy, 4 Medium, 2 Hard), then exactly one assignment,
+// last ("Assignment 3.2"). content/sqlcourse/WRITING.md is the full guide.
 const FILES = import.meta.glob(['../../content/sqlcourse/questions/*.json', '!**/*.test.*'], { import: 'default' });
 const pathOf = (lessonId) => `../../content/sqlcourse/questions/${lessonId}.json`;
 const cache = new Map();

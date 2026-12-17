@@ -1,53 +1,54 @@
 {
   "lesson": "sql-10-2",
+  "db": "shop",
   "questions": [
     {
       "id": "sql-10-2-q1",
       "display": "10.2.1",
       "kind": "practice",
-      "title": "Pending orders with names, in one trip",
+      "title": "Shipped orders with names, in one trip",
       "level": "Easy",
       "db": "shop",
       "tables": [
         "orders",
         "customers"
       ],
-      "prompt": "A page lists every Pending order with its customer's name. Instead of one query for the orders and one more per order for the name, write one query: order_id and name, by order_id.",
+      "prompt": "A page lists every Shipped order with its customer's name. Instead of one query for the orders and one more per order for the name, write one query: order_id and name, by order_id.",
       "examples": [
         {
-          "input": "orders: order_id 3, customer_id 5, order_date 2025-11-20, status Pending",
-          "output": "3 | Vikram Chowdary",
-          "why": "Order 3 belongs to customer 5, so the join brings that name along."
+          "input": "The sample rows of orders, customers (open Show tables to see them).",
+          "output": "15 | Gaurav Singh",
+          "why": "This is row 1 of the 3 rows the query returns on the sample data."
         },
         {
-          "input": "orders: order_id 8, customer_id 4, order_date 2025-11-25, status Pending",
-          "output": "8 | Arjun Menon",
-          "why": "Order 8 is customer 4, Arjun Menon."
+          "input": "The sample rows of orders, customers (open Show tables to see them).",
+          "output": "16 | Lavanya Reddy",
+          "why": "This is row 2 of the 3 rows the query returns on the sample data."
         },
         {
-          "input": "orders: order_id 87, customer_id 23, order_date 2025-11-16, status Pending",
-          "output": "87 | Tanvi Iyer",
-          "why": "Six pending orders: with N+1 that is 7 trips, with the join it is 1."
+          "input": "The sample rows of orders, customers (open Show tables to see them).",
+          "output": "18 | Deepika Menon",
+          "why": "This is row 3 of the 3 rows the query returns on the sample data."
         }
       ],
       "hints": [
         "JOIN customers on customer_id.",
-        "Filter status = 'Pending'."
+        "Filter status = 'Shipped'."
       ],
       "tutorial": {
         "steps": [
           "FROM orders o JOIN customers c ON c.customer_id = o.customer_id.",
-          "WHERE o.status = 'Pending'.",
+          "WHERE o.status = 'Shipped'.",
           "SELECT o.order_id, c.name ORDER BY o.order_id."
         ],
         "why": "Each trip to the database has a cost; one join replaces N extra lookups.",
-        "answer": "SELECT o.order_id, c.name\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE o.status = 'Pending'\nORDER BY o.order_id;"
+        "answer": "SELECT o.order_id, c.name\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE o.status = 'Shipped'\nORDER BY o.order_id;"
       },
-      "solution": "SELECT o.order_id, c.name\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE o.status = 'Pending'\nORDER BY o.order_id;",
+      "solution": "SELECT o.order_id, c.name\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE o.status = 'Shipped'\nORDER BY o.order_id;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM orders;",
       "mistake": {
-        "sql": "SELECT o.order_id, c.name\nFROM orders o\nJOIN customers c ON c.customer_id = o.order_id\nWHERE o.status = 'Pending'\nORDER BY o.order_id;",
+        "sql": "SELECT o.order_id, c.name\nFROM orders o\nJOIN customers c ON c.customer_id = o.order_id\nWHERE o.status = 'Shipped'\nORDER BY o.order_id;",
         "why": "Joining on order_id pairs orders with the wrong customers."
       }
     },
@@ -65,19 +66,19 @@
       "prompt": "For orders 1 to 3, return order_id, product name (as product) and quantity in one query, by order_id then product.",
       "examples": [
         {
-          "input": "order_items: order_item_id 1, order_id 1, product_id 5, quantity 1, unit_price 299; order_items: order_item_id 2, order_id 1, product_id 19, quantity 1, unit_price 999",
-          "output": "1 | USB-C Cable | 1\n1 | Yoga Mat | 1",
-          "why": "Order 1 has two items, so it gives two rows, each with its product name."
+          "input": "The sample rows of order_items, products (open Show tables to see them).",
+          "output": "1 | Notebook Pack | 2",
+          "why": "This is row 1 of the 4 rows the query returns on the sample data."
         },
         {
-          "input": "order_items: order_item_id 3, order_id 2, product_id 10, quantity 1, unit_price 699",
-          "output": "2 | Sandals | 1",
-          "why": "Order 2 has one item."
+          "input": "The sample rows of order_items, products (open Show tables to see them).",
+          "output": "2 | Cotton Kurta | 1",
+          "why": "This is row 3 of the 4 rows the query returns on the sample data."
         },
         {
-          "input": "order_items: order_item_id 4, order_id 3, product_id 10, quantity 3, unit_price 629.1; order_items: order_item_id 5, order_id 3, product_id 8, quantity 2, unit_price 1599; order_items: order_item_id 6, order_id 3, product_id 5, quantity 1, unit_price 299",
-          "output": "3 | Denim Jeans | 2\n3 | Sandals | 3\n3 | USB-C Cable | 1",
-          "why": "Order 3 follows. A loop would have asked for each product name separately."
+          "input": "The sample rows of order_items, products (open Show tables to see them).",
+          "output": "3 | Bluetooth Speaker | 1",
+          "why": "This is row 4 of the 4 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -115,19 +116,19 @@
       "prompt": "Return every customer with how many orders they placed, in one query: customer_id, name and orders (0 when none), by customer_id.",
       "examples": [
         {
-          "input": "customers: customer_id 1, name Divya Chowdary, city Chennai",
-          "output": "1 | Divya Chowdary | 1",
-          "why": "Customer 1 has one order."
+          "input": "The sample rows of customers, orders (open Show tables to see them).",
+          "output": "1 | Rohan Mehta | 3",
+          "why": "This is row 1 of the 12 rows the query returns on the sample data."
         },
         {
-          "input": "customers: customer_id 7, name Gayatri Nair, city Bengaluru",
-          "output": "7 | Gayatri Nair | 0",
-          "why": "Gayatri Nair has none: the LEFT JOIN keeps her and COUNT(o.order_id) gives 0."
+          "input": "The sample rows of customers, orders (open Show tables to see them).",
+          "output": "7 | Prakash Yadav | 1",
+          "why": "This is row 7 of the 12 rows the query returns on the sample data."
         },
         {
-          "input": "customers: customer_id 19, name Kavya Rao, city Guntur",
-          "output": "19 | Kavya Rao | 0",
-          "why": "Kavya Rao has 0 as well. A loop would run 34 count queries; this is one."
+          "input": "The sample rows of customers, orders (open Show tables to see them).",
+          "output": "12 | Ritu Chawla | 0",
+          "why": "This is row 12 of the 12 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -162,22 +163,22 @@
         "orders",
         "order_items"
       ],
-      "prompt": "Assignment: a customer's order history shows each of their orders with its items total. For customer 5, return order_id, order_date and items_total (SUM of quantity * unit_price) in one query, by order_id.",
+      "prompt": "Assignment: a customer's order history shows each of their orders with its items total. For customer 5, return order_id, ordered_on and items_total (SUM of quantity * unit_price) in one query, by order_id.",
       "examples": [
         {
-          "input": "orders: order_id 3, customer_id 5, order_date 2025-11-20, status Pending",
-          "output": "3 | 2025-11-20 | 5384.3",
-          "why": "Order 3 is one of customer 5's orders; its items are added up in the same query."
+          "input": "The sample rows of orders, order_items (open Show tables to see them).",
+          "output": "6 | 2025-02-25 | 1998",
+          "why": "This is row 1 of the 2 rows the query returns on the sample data."
         },
         {
-          "input": "quantity * unit_price",
-          "output": "86 | 2025-04-18 | 4595",
-          "why": "Each item counts its quantity times the price paid."
+          "input": "The sample rows of orders, order_items (open Show tables to see them).",
+          "output": "15 | 2025-07-09 | 1398",
+          "why": "This is row 2 of the 2 rows the query returns on the sample data."
         },
         {
-          "input": "orders of other customers",
-          "output": "(no row)",
-          "why": "WHERE o.customer_id = 5 keeps only this customer."
+          "input": "The sample rows of orders, order_items (open Show tables to see them).",
+          "output": "15 | 2025-07-09 | 1398",
+          "why": "This is row 2 of the 2 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -188,16 +189,16 @@
         "steps": [
           "FROM orders o JOIN order_items oi ON oi.order_id = o.order_id.",
           "WHERE o.customer_id = 5.",
-          "GROUP BY o.order_id, o.order_date and SUM."
+          "GROUP BY o.order_id, o.ordered_on and SUM."
         ],
         "why": "Fetching the orders, then the items of each order, is N+1 again. One grouped join does it all.",
-        "answer": "SELECT o.order_id, o.order_date, SUM(oi.quantity * oi.unit_price) AS items_total\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.customer_id = 5\nGROUP BY o.order_id, o.order_date\nORDER BY o.order_id;"
+        "answer": "SELECT o.order_id, o.ordered_on, SUM(oi.quantity * oi.unit_price) AS items_total\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.customer_id = 5\nGROUP BY o.order_id, o.ordered_on\nORDER BY o.order_id;"
       },
-      "solution": "SELECT o.order_id, o.order_date, SUM(oi.quantity * oi.unit_price) AS items_total\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.customer_id = 5\nGROUP BY o.order_id, o.order_date\nORDER BY o.order_id;",
+      "solution": "SELECT o.order_id, o.ordered_on, SUM(oi.quantity * oi.unit_price) AS items_total\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.customer_id = 5\nGROUP BY o.order_id, o.ordered_on\nORDER BY o.order_id;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM orders;",
       "mistake": {
-        "sql": "SELECT o.order_id, o.order_date, SUM(oi.quantity) AS items_total\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.customer_id = 5\nGROUP BY o.order_id, o.order_date\nORDER BY o.order_id;",
+        "sql": "SELECT o.order_id, o.ordered_on, SUM(oi.quantity) AS items_total\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.customer_id = 5\nGROUP BY o.order_id, o.ordered_on\nORDER BY o.order_id;",
         "why": "That adds up quantities, not money."
       }
     }

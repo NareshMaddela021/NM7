@@ -1,5 +1,6 @@
 {
   "lesson": "sql-5-6",
+  "db": "bank",
   "questions": [
     {
       "id": "sql-5-6-q1",
@@ -15,19 +16,19 @@
       "prompt": "Return the customer_id of every customer who has an account and also has a loan, smallest first. Use INTERSECT.",
       "examples": [
         {
-          "input": "accounts: account_id 7, customer_id 4, type Savings, balance 85815.29; loans: loan_id 17, customer_id 4, type Car, amount 470000",
+          "input": "The sample rows of accounts, loans (open Show tables to see them).",
+          "output": "1",
+          "why": "This is row 1 of the 7 rows the query returns on the sample data."
+        },
+        {
+          "input": "The sample rows of accounts, loans (open Show tables to see them).",
           "output": "4",
-          "why": "Customer 4 is in both lists."
+          "why": "This is row 4 of the 7 rows the query returns on the sample data."
         },
         {
-          "input": "accounts: account_id 42, customer_id 28, type Savings, balance 63600; accounts: account_id 43, customer_id 28, type Current, balance 40542.97; loans: loan_id 13, customer_id 28, type Car, amount 460000",
-          "output": "28",
-          "why": "Customer 28 too."
-        },
-        {
-          "input": "loans: loan_id 2, customer_id 25, type Home, amount 1090000",
-          "output": "(no row)",
-          "why": "Customer 25 has a loan but no account."
+          "input": "The sample rows of accounts, loans (open Show tables to see them).",
+          "output": "8",
+          "why": "This is row 7 of the 7 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -65,19 +66,19 @@
       "prompt": "Return the customer_id of every customer who has an account but no loan, smallest first. Use EXCEPT.",
       "examples": [
         {
-          "input": "accounts: account_id 1, customer_id 1, type Savings, balance 11365.86; accounts: account_id 2, customer_id 1, type Savings, balance 34291.52",
-          "output": "1",
-          "why": "Customer 1 has accounts and no loan."
+          "input": "The sample rows of accounts, loans (open Show tables to see them).",
+          "output": "6",
+          "why": "This is row 1 of the 2 rows the query returns on the sample data."
         },
         {
-          "input": "accounts: account_id 32, customer_id 20, type Fixed Deposit, balance 202500; accounts: account_id 33, customer_id 20, type Savings, balance 34914.67; accounts: account_id 34, customer_id 20, type Savings, balance 11901",
-          "output": "20",
-          "why": "Customer 20 has three accounts and no loan."
+          "input": "The sample rows of accounts, loans (open Show tables to see them).",
+          "output": "10",
+          "why": "This is row 2 of the 2 rows the query returns on the sample data."
         },
         {
-          "input": "accounts: account_id 17, customer_id 11, type Savings, balance 104210.06; accounts: account_id 18, customer_id 11, type Savings, balance 107951.48; accounts: account_id 19, customer_id 11, type Savings, balance 129879.27; loans: loan_id 3, customer_id 11, type Home, amount 1570000; loans: loan_id 4, customer_id 11, type Personal, amount 130000",
-          "output": "(no row)",
-          "why": "Customer 11 has loans, so EXCEPT removes them."
+          "input": "The sample rows of accounts, loans (open Show tables to see them).",
+          "output": "10",
+          "why": "This is row 2 of the 2 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -112,22 +113,22 @@
         "transactions",
         "accounts"
       ],
-      "prompt": "Return the account_id and branch of every account that has a 'Credit' through 'UPI' and also a 'Debit' through 'Card', by account_id.",
+      "prompt": "Return the account_id and branch of every account that has a 'Credit' through 'NEFT' and also a 'Debit' through 'UPI', by account_id.",
       "examples": [
         {
-          "input": "accounts: account_id 3, branch Benz Circle",
-          "output": "3 | Benz Circle",
-          "why": "Account 3 has both a UPI credit and a card debit."
+          "input": "The sample rows of transactions, accounts (open Show tables to see them).",
+          "output": "1 | Jaipur Main",
+          "why": "This is row 1 of the 3 rows the query returns on the sample data."
         },
         {
-          "input": "accounts: account_id 41, branch MG Road",
-          "output": "41 | MG Road",
-          "why": "Account 41 too; it is the last row."
+          "input": "The sample rows of transactions, accounts (open Show tables to see them).",
+          "output": "6 | Pune FC Road",
+          "why": "This is row 2 of the 3 rows the query returns on the sample data."
         },
         {
-          "input": "accounts: account_id 1, branch Anna Nagar",
-          "output": "(no row)",
-          "why": "Account 1 is missing one of the two kinds."
+          "input": "The sample rows of transactions, accounts (open Show tables to see them).",
+          "output": "12 | Delhi Connaught Place",
+          "why": "This is row 3 of the 3 rows the query returns on the sample data."
         }
       ],
       "hints": [
@@ -141,13 +142,13 @@
           "INTERSECT in a WITH step, then join to accounts."
         ],
         "why": "INTERSECT works on whole rows, so compare just the account_id, then fetch more columns with a join.",
-        "answer": "WITH both_ways AS (\n  SELECT account_id FROM transactions WHERE type = 'Credit' AND channel = 'UPI'\n  INTERSECT\n  SELECT account_id FROM transactions WHERE type = 'Debit' AND channel = 'Card'\n)\nSELECT a.account_id, a.branch\nFROM accounts a\nJOIN both_ways b ON b.account_id = a.account_id\nORDER BY a.account_id;"
+        "answer": "WITH both_ways AS (\n  SELECT account_id FROM transactions WHERE type = 'Credit' AND channel = 'NEFT'\n  INTERSECT\n  SELECT account_id FROM transactions WHERE type = 'Debit' AND channel = 'UPI'\n)\nSELECT a.account_id, a.branch\nFROM accounts a\nJOIN both_ways b ON b.account_id = a.account_id\nORDER BY a.account_id;"
       },
-      "solution": "WITH both_ways AS (\n  SELECT account_id FROM transactions WHERE type = 'Credit' AND channel = 'UPI'\n  INTERSECT\n  SELECT account_id FROM transactions WHERE type = 'Debit' AND channel = 'Card'\n)\nSELECT a.account_id, a.branch\nFROM accounts a\nJOIN both_ways b ON b.account_id = a.account_id\nORDER BY a.account_id;",
+      "solution": "WITH both_ways AS (\n  SELECT account_id FROM transactions WHERE type = 'Credit' AND channel = 'NEFT'\n  INTERSECT\n  SELECT account_id FROM transactions WHERE type = 'Debit' AND channel = 'UPI'\n)\nSELECT a.account_id, a.branch\nFROM accounts a\nJOIN both_ways b ON b.account_id = a.account_id\nORDER BY a.account_id;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM transactions;",
       "mistake": {
-        "sql": "SELECT a.account_id, a.branch\nFROM accounts a\nJOIN transactions t ON t.account_id = a.account_id\nWHERE (t.type = 'Credit' AND t.channel = 'UPI') OR (t.type = 'Debit' AND t.channel = 'Card')\nORDER BY a.account_id;",
+        "sql": "SELECT a.account_id, a.branch\nFROM accounts a\nJOIN transactions t ON t.account_id = a.account_id\nWHERE (t.type = 'Credit' AND t.channel = 'NEFT') OR (t.type = 'Debit' AND t.channel = 'UPI')\nORDER BY a.account_id;",
         "why": "OR keeps accounts with either kind, and repeats them per transaction."
       }
     },
@@ -166,19 +167,19 @@
       "prompt": "Assignment: return the customer_id and name of every customer who has a loan but no 'Savings' account.",
       "examples": [
         {
-          "input": "customers: customer_id 25, name Omkar Shetty, city Vijayawada; loans: loan_id 2, customer_id 25, type Home, amount 1090000",
-          "output": "25 | Omkar Shetty",
-          "why": "Omkar Shetty has a loan and no account at all."
+          "input": "The sample rows of loans, accounts, customers (open Show tables to see them).",
+          "output": "9 | Shruti Bhatt",
+          "why": "This is the one row the query returns on the sample data."
         },
         {
-          "input": "loans: loan_id 17, customer_id 4, type Car, amount 470000; accounts: account_id 7, customer_id 4, type Savings, balance 85815.29",
-          "output": "(no row)",
-          "why": "Manoj has a loan and a savings account."
+          "input": "The sample rows of loans, accounts, customers (open Show tables to see them).",
+          "output": "9 | Shruti Bhatt",
+          "why": "This is the one row the query returns on the sample data."
         },
         {
-          "input": "loans: loan_id 13, customer_id 28, type Car, amount 460000; accounts: account_id 42, customer_id 28, type Savings, balance 63600; accounts: account_id 43, customer_id 28, type Current, balance 40542.97",
-          "output": "(no row)",
-          "why": "Aarav has a loan and a savings account (and a current account)."
+          "input": "The sample rows of loans, accounts, customers (open Show tables to see them).",
+          "output": "9 | Shruti Bhatt",
+          "why": "This is the one row the query returns on the sample data."
         }
       ],
       "hints": [
