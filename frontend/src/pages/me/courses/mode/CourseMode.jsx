@@ -82,8 +82,10 @@ export default function CourseMode() {
   const progress = useCourseProgress(items);
   const loc = useMemo(() => (order ? itemOfLocation(pathname, search, items) : null), [order, pathname, search, items]);
   const item = loc?.key ? items.find((i) => i.key === loc.key) || null : null;
-  const autoHide = item?.screen === 'video';
-  const [sideOpen, setSide, phone] = useSidebar(item?.key || '', autoHide);
+  // the sidebar steps aside by itself on a video and on an open question in the workspace (the button brings it back)
+  const inWorkspace = (item?.screen === 'coding' && !!loc?.q) || item?.screen === 'assignment';
+  const autoHide = item?.screen === 'video' || inWorkspace;
+  const [sideOpen, setSide, phone] = useSidebar(`${item?.key || ''}${loc?.q ? `:${loc.q}` : ''}`, autoHide);
   const lessonId = item?.lessonId || (item?.kind === 'topic' ? item.firstLesson : null);
   const lr = useLessonRecord(lessonId, progress);
   useEffect(() => { if (item) document.title = `${item.lessonTitle && item.part !== 'watch' ? `${item.display} ${item.lessonTitle}: ${item.title}` : item.title} | SQL step by step`; }, [item]);

@@ -367,6 +367,10 @@ describe('the screens', () => {
     await wait(() => q('cm-dbline').textContent.includes('College'), 'the database line');
     expect(q('cm-dbline').textContent).toContain('Company'); // chapter 3: College and Company
     expect(q('cm-qrow-sql-3-2-q1-open').getAttribute('href')).toBe('/me/courses/sql/sql-3-2?part=practise&q=sql-3-2-q1');
+    expect(q('course-mode').getAttribute('data-side')).toBe('open'); // the list keeps the sidebar
+    await click(q('cm-qrow-sql-3-2-q1-open'));
+    await ready('cm-workspace');
+    expect(q('course-mode').getAttribute('data-side')).toBe('closed'); // an open question: it steps aside, like a video
   });
   it('d) without CM4\'s questions the existing in-course practice shows', async () => {
     fixtures.questions = {};
