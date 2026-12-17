@@ -74,7 +74,7 @@ vi.mock('./sources', async (orig) => {
 
 const q3 = (n, kind = 'practice') => ({
   id: `sql-3-2-${kind === 'assignment' ? 'a1' : `q${n}`}`, display: kind === 'assignment' ? '3.2.A' : `3.2.${n}`, kind, title: kind === 'assignment' ? 'Students with their departments' : `Join question ${n}`, level: n === 3 ? 'Medium' : 'Easy', db: 'college', tables: ['students'],
-  prompt: 'Show each student name and department.', examples: [1, 2, 3].map((k) => ({ input: `students row ${k}`, output: `row ${k}`, why: `because ${k}` })),
+  prompt: 'Show each student name and department.', examples: [1, 2, 3].map((k) => (k === 1 ? { input: 'students\nstudent_id | name\n1 | Asha', output: 'name\nAsha', why: 'because 1' } : { input: `students row ${k}`, output: `row ${k}`, why: `because ${k}` })),
   hints: ['Start with FROM students.', 'Pick two columns.'], tutorial: { steps: ['Read the table', 'Pick the columns'], why: 'SELECT picks columns.', answer: 'SELECT name, dept FROM students;' },
   solution: 'SELECT name, dept FROM students;', orderMatters: false,
 });
@@ -450,6 +450,10 @@ describe('the screens', () => {
     expect(q('cm-example-1').textContent).toContain('Input');
     expect(q('cm-example-1').textContent).toContain('Output');
     expect(q('cm-example-1').textContent).toContain('Why:');
+    // Input and Output are small tables (a header row and the rows), each scrolling sideways in its own box
+    expect(q('cm-example-1').querySelectorAll('.cm-ex-scroll > table.cm-ex-tbl').length).toBeGreaterThanOrEqual(2);
+    expect(q('cm-example-1').querySelector('.cm-ex-tbl thead th').textContent).toBe('student_id');
+    expect(q('cm-example-2').querySelector('pre.cm-pre').textContent).toBe('students row 2'); // text that is not a table shows as it is
     await ready('cm-dbbox');
     await wait(() => q('cm-dbbox-uses'), 'the tables it uses');
     expect(q('cm-dbbox').textContent).toContain('A department has many students');
