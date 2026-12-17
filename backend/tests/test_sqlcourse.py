@@ -88,10 +88,27 @@ def test_the_server_copy_matches_the_frontend_questions():
     assert have == mod.text(), "run: cd backend && uv run python scripts/sqlcourse_keys.py"
     k = json.loads(have)
     assert len(k["lessons"]) >= 61
+    front = ROOT / "frontend" / "src" / "content" / "sqlcourse" / "questions"
     for lesson, x in k["lessons"].items():
-        assert len(x["practice"]) == 3 and x["assignment"] == f"{lesson}-q4", lesson
+        # Plan SQLP: a finished lesson has 10 practice problems, the others still the first 3; one assignment each
+        finished = json.loads((front / f"{lesson}.json").read_text(encoding="utf-8")).get("finished") is True
+        assert len(x["practice"]) == (10 if finished else 3), lesson
+        assert isinstance(x["assignment"], str) and x["assignment"].startswith(f"{lesson}-q"), lesson
+        assert x["assignment"] not in x["practice"], lesson
     for qid, q in k["questions"].items():
         assert qid.startswith(q["lesson"] + "-q") and q["kind"] in ("practice", "assignment") and q["solution"].strip()
+
+
+def test_a_lesson_has_exactly_one_assignment_and_it_comes_last():
+    shape = _script().shape_problem
+    p = {"id": "sql-9-9-q1", "kind": "practice"}
+    a = {"id": "sql-9-9-q4", "kind": "assignment"}
+    assert shape({"questions": [p, a]}) is None
+    assert "exactly one" in shape({"questions": [p]})
+    assert "exactly one" in shape({"questions": [p, a, {**a, "id": "sql-9-9-q5"}]})
+    assert "last" in shape({"questions": [a, p]})
+    assert "at least one" in shape({"questions": [a]})
+    assert "share an id" in shape({"questions": [p, p, a]})
 
 
 def test_the_server_databases_match_the_frontend_ones_when_they_are_in():

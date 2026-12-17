@@ -29,8 +29,8 @@ NOTE = (
     "nm7 Courses, the 6-step lesson: written by backend/scripts/lesson_extras.py from the frontend extras files "
     "(do not edit by hand). Per lesson: video, cheatSheet, quiz (the right option per question), checks (the "
     "Assignment's number of checks, browser-checked), courseAssignment (Plan SQLP: the lesson's one assignment is a "
-    "SQL course question marked on the server), intro (PR L6-SQL: the lesson has an intro card), topic (the chapter whose topic "
-    "intro is read as a step of this lesson, its first)."
+    "SQL course question marked on the server), intro (PR L6-SQL: the lesson has an intro card), topic (the chapter "
+    "whose topic intro is read as a step of this lesson, its first)."
 )
 
 

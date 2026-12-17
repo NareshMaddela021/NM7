@@ -5,8 +5,10 @@ import { describe, expect, it } from 'vitest';
 import { PART_MINUTES, READ_PARTS, aboutTime, chapterRows, isPart, lessonDoneCount, lessonParts, nextRow, partsMinutes, prevRow, rowIdOf } from './playlist';
 
 import sql32 from '../../content/courses/sql/extras/sql-3-2.json';
+import ASSIGNMENT from './extras/fixtures/assignment.json';
 
-const EXTRAS = { ...sql32, lessonIntro: { definition: 'd' } };
+// a lesson with every extra (SQL lessons keep their assignment in the course questions since Plan SQLP: a fixture here)
+const EXTRAS = { ...sql32, assignment: ASSIGNMENT, lessonIntro: { definition: 'd' } };
 
 describe('the parts of a lesson', () => {
   it('only the parts it has, in order; Video only with a video; never Topic (the chapter row)', () => {

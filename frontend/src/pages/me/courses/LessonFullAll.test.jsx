@@ -22,6 +22,13 @@ vi.mock('../../../services/http', () => ({ LIVE: true, API_BASE: '', http: vi.fn
 vi.mock('./TryIt', () => ({ default: () => <div data-testid="tryit-mock"><div className="monaco-editor"><textarea /></div></div> }));
 vi.mock('./CodeTryIt', () => ({ default: () => <div data-testid="codetry-mock"><div className="monaco-editor"><textarea /></div></div> }));
 vi.mock('./practise/InCoursePractise', () => ({ default: () => <div data-testid="practise-mock" /> }));
+// SQL lessons keep their one assignment in the course questions (Plan SQLP): the classic page's browser-checked
+// Assignment step is tested with a fixture assignment added to each SQL lesson's extras
+vi.mock('../../../lib/lessons/extras', async (importOriginal) => {
+  const real = await importOriginal();
+  const { default: ASSIGNMENT } = await import('../../../lib/lessons/extras/fixtures/assignment.json');
+  return { ...real, loadExtras: async (course, id) => { const x = await real.loadExtras(course, id); return x && course === 'sql' ? { ...x, assignment: ASSIGNMENT } : x; } };
+});
 vi.mock('../MeLayout', () => ({ MeHead: ({ title }) => <header><h1>{title}</h1></header> }));
 
 const { default: LessonPage } = await import('./LessonPage');

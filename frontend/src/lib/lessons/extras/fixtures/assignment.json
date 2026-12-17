@@ -1,0 +1,25 @@
+{
+  "_note": "Test fixture only (no page imports it): an extras Assignment in the browser-checked format, for the lesson page tests. SQL course lessons keep their one assignment in content/sqlcourse/questions (Plan SQLP), so no real extras file has one today.",
+  "engine": "sql",
+  "prompt": "Show each student's Mid exam score. Return two columns named student and score, sorted by student.",
+  "starter": "SELECT s.name, m.score\nFROM students s\nJOIN marks m\n  ON m.mark_id = s.student_id;",
+  "solution": "SELECT s.name AS student, m.score\nFROM students s\nJOIN marks m\n  ON m.student_id = s.student_id\nWHERE m.exam = 'Mid'\nORDER BY student;",
+  "tables": [
+    {
+      "name": "students",
+      "columns": [["student_id", "INTEGER"], ["name", "TEXT"]],
+      "rows": [[1, "Asha Reddy"], [2, "Ravi Kumar"], [3, "Priya Sharma"]]
+    },
+    {
+      "name": "marks",
+      "columns": [["mark_id", "INTEGER"], ["student_id", "INTEGER"], ["exam", "TEXT"], ["score", "INTEGER"]],
+      "rows": [[1, 1, "Mid", 78], [2, 1, "Final", 85], [3, 2, "Mid", 64], [4, 3, "Mid", 93]]
+    }
+  ],
+  "checks": [
+    { "label": "Returns two columns named student and score", "type": "columns", "columns": ["student", "score"] },
+    { "label": "Joins on student_id", "type": "uses", "pattern": "m\\.student_id" },
+    { "label": "One row per Mid exam: 3 rows", "type": "rowCount", "n": 3 },
+    { "label": "The right score for each student, sorted by student", "type": "result", "ordered": true }
+  ]
+}
