@@ -2,95 +2,96 @@
   "lesson": "sql-2-4",
   "cheatSheet": {
     "keyPoints": [
-      "LIKE matches text against a pattern.",
-      "% matches any run of characters, even none.",
-      "_ matches exactly one character.",
-      "To match a real % or _, escape it: LIKE '%!_%' ESCAPE '!'."
+      "LIKE tests text against a pattern.",
+      "% matches any run of characters, even none: 'A%' starts with A, '%Kumar' ends with Kumar.",
+      "'%pain%' finds pain anywhere in the text.",
+      "_ matches exactly one character: '_+' is one character, then a plus sign.",
+      "NOT LIKE keeps the rows that do not match. A NULL never matches either way."
     ],
     "syntax": [
       {
-        "code": "WHERE name LIKE 'A%'",
+        "code": "SELECT name\nFROM patients\nWHERE name LIKE 'A%';",
         "note": "Starts with A."
       },
       {
-        "code": "WHERE name LIKE '%r'",
-        "note": "Ends with r."
+        "code": "SELECT name\nFROM patients\nWHERE name LIKE '%Kumar';",
+        "note": "Ends with Kumar."
       },
       {
-        "code": "WHERE handle LIKE '____'",
-        "note": "Exactly four characters."
-      },
-      {
-        "code": "WHERE handle LIKE '%!_%' ESCAPE '!'",
-        "note": "Has a real underscore."
+        "code": "SELECT name\nFROM patients\nWHERE blood_group LIKE '_+';",
+        "note": "One character, then +."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Using _ to look for an underscore.",
-        "fix": "_ is a wildcard. Escape it: LIKE '%!_%' ESCAPE '!'."
+        "mistake": "Writing = '%Kumar'.",
+        "fix": "= has no wildcards. Write LIKE '%Kumar'."
       },
       {
-        "mistake": "Writing = 'A%' instead of LIKE 'A%'.",
-        "fix": "= compares the exact text. Only LIKE reads % and _ as wildcards."
+        "mistake": "Writing '%Kumar' when Kumar can be anywhere.",
+        "fix": "'%Kumar%' finds it anywhere, even inside Kumari."
+      },
+      {
+        "mistake": "Forgetting the quotes around a pattern.",
+        "fix": "A pattern is text: LIKE 'A%'."
       }
     ]
   },
   "quiz": [
     {
-      "q": "What does % stand for in a LIKE pattern?",
+      "q": "What does name LIKE 'A%' match?",
       "options": [
-        "Exactly one character",
-        "A real percent sign, and nothing else",
-        "Any run of characters, even none",
-        "Any digit"
-      ],
-      "answer": 2,
-      "explain": "% matches any number of characters, including zero. 'A%' is anything that starts with A."
-    },
-    {
-      "q": "What does _ stand for in a LIKE pattern?",
-      "options": [
-        "Any run of characters",
-        "Exactly one character",
-        "A space",
-        "An underscore only"
+        "Names that end with A",
+        "Names that start with A",
+        "Names with exactly one A",
+        "Only the name A"
       ],
       "answer": 1,
-      "explain": "_ is a wildcard for exactly one character. '____' means exactly four characters."
+      "explain": "% after the A means anything can follow."
     },
     {
-      "q": "Which pattern finds the names that end in r?",
+      "q": "Which pattern finds names that end with Kumar?",
       "options": [
-        "LIKE '%r'",
-        "LIKE 'r%'",
-        "LIKE '_r'",
-        "LIKE '%r%'"
+        "'%Kumar'",
+        "'Kumar%'",
+        "'_Kumar'",
+        "'Kumar'"
       ],
       "answer": 0,
-      "explain": "% first means anything before, then a final r. 'r%' starts with r; '%r%' has an r anywhere."
+      "explain": "% first means anything can come before Kumar, and nothing after it."
     },
     {
-      "q": "Why does LIKE '%_%' match every handle?",
+      "q": "Anitha Kumari: does her name match '%Kumar%'?",
       "options": [
-        "% cancels the _",
-        "LIKE ignores _",
-        "Every handle has an underscore",
-        "_ is a wildcard for any one character"
+        "No",
+        "Only with =",
+        "It gives an error",
+        "Yes: Kumar is inside her name"
       ],
       "answer": 3,
-      "explain": "'%_%' means at least one character, so every handle matches. Escape the _ to look for a real one."
+      "explain": "% on both sides means Kumar anywhere, even followed by more letters."
     },
     {
-      "q": "Which WHERE finds handles with a real underscore in them?",
+      "q": "What does the _ in '_+' stand for?",
       "options": [
-        "WHERE handle LIKE '%_%'",
-        "WHERE handle LIKE '%__%'",
-        "WHERE handle LIKE '%!_%' ESCAPE '!'",
-        "WHERE handle = '%_%'"
+        "Any number of characters",
+        "A space",
+        "Exactly one character",
+        "An underscore only"
       ],
       "answer": 2,
-      "explain": "ESCAPE '!' makes the character after ! plain, so !_ is a real underscore."
+      "explain": "_ is exactly one character. AB+ has two before the plus, so it does not match."
+    },
+    {
+      "q": "WHERE name = '%Kumar'. What comes back?",
+      "options": [
+        "No rows: with = the % is a plain character",
+        "Every name that ends in Kumar",
+        "An error",
+        "Every row"
+      ],
+      "answer": 0,
+      "explain": "Only LIKE treats % as a wildcard."
     }
   ]
 }
