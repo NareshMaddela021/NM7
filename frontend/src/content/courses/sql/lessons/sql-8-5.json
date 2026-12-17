@@ -6,34 +6,41 @@
   "title": "Upserts",
   "minutes": 5,
   "topic": "interview",
-  "goal": "Insert a row, or update it if the key is already there, in one statement: an upsert.",
+  "goal": "Insert a row or update it when its key is already there (an upsert) with ON CONFLICT DO UPDATE, DO NOTHING and excluded.",
   "scene": "tables",
   "ordered": false,
   "tables": [
     {
-      "name": "stock",
+      "name": "departments",
       "columns": [
         [
-          "sku",
-          "TEXT PRIMARY KEY"
+          "dept_id",
+          "INTEGER"
         ],
         [
-          "qty",
+          "name",
+          "TEXT"
+        ],
+        [
+          "budget",
           "INTEGER"
         ]
       ],
       "rows": [
         [
-          "PEN",
-          10
+          4,
+          "Finance",
+          4000000
         ],
         [
-          "INK",
-          4
+          5,
+          "Human Resources",
+          2500000
         ],
         [
-          "PAD",
-          7
+          6,
+          "Legal",
+          1500000
         ]
       ]
     }
@@ -41,40 +48,70 @@
   "steps": [
     {
       "label": "concept",
-      "title": "Deliveries arrive",
-      "text": "A stationery shop keeps one row per item, keyed by sku. When a delivery comes, an item already there should get more qty, and a new item should get a new row. A plain INSERT of PEN would stop: UNIQUE constraint failed: stock.sku.",
+      "title": "Insert or update?",
+      "text": "Finance sends a list of budgets. Some departments are already in the table and some are new. A plain INSERT fails on a key that is there, and UPDATE cannot add a new row. An upsert does both: insert, or update on a conflict.",
       "actions": [
         {
           "type": "show",
-          "table": "stock"
-        },
-        {
-          "type": "type",
-          "sql": "INSERT INTO stock (sku, qty)\nVALUES ('PEN', 5)"
-        },
-        {
-          "type": "mark",
-          "table": "stock",
-          "rows": [
-            0
-          ],
-          "as": "miss"
+          "table": "departments"
         }
       ]
     },
     {
       "label": "result",
-      "title": "ON CONFLICT DO UPDATE",
-      "text": "Add ON CONFLICT (sku) DO UPDATE. When the sku is already there, the INSERT turns into an UPDATE of that row. excluded.qty is the value you tried to insert, 5, so PEN goes from 10 to 15.",
-      "exec": "INSERT INTO stock (sku, qty)\nVALUES ('PEN', 5)\nON CONFLICT (sku)\nDO UPDATE SET qty = qty + excluded.qty",
+      "title": "A table with a key",
+      "text": "An upsert needs a key to clash on. dept_budgets copies the three rows and makes dept_id its PRIMARY KEY.",
+      "exec": "CREATE TABLE dept_budgets (\n  dept_id INTEGER PRIMARY KEY,\n  name TEXT,\n  budget INTEGER\n);\nINSERT INTO dept_budgets\nSELECT dept_id, name, budget FROM departments",
+      "sql": "SELECT * FROM dept_budgets",
       "actions": [
         {
-          "type": "unmark",
-          "table": "stock"
+          "type": "type",
+          "sql": "CREATE TABLE dept_budgets (\n  dept_id INTEGER PRIMARY KEY,\n  name TEXT,\n  budget INTEGER\n);\nINSERT INTO dept_budgets\nSELECT dept_id, name, budget FROM departments;\nSELECT * FROM dept_budgets"
+        },
+        {
+          "type": "highlight",
+          "line": 1
+        },
+        {
+          "type": "result",
+          "columns": [
+            "dept_id",
+            "name",
+            "budget"
+          ],
+          "rows": [
+            [
+              4,
+              "Finance",
+              4000000
+            ],
+            [
+              5,
+              "Human Resources",
+              2500000
+            ],
+            [
+              6,
+              "Legal",
+              1500000
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "ON CONFLICT DO UPDATE",
+      "text": "Legal (6) is already there. ON CONFLICT (dept_id) catches the clash, and DO UPDATE changes the old row instead. excluded.budget is the value the INSERT tried to add.",
+      "exec": "INSERT INTO dept_budgets (dept_id, name, budget)\nVALUES (6, 'Legal', 2000000)\nON CONFLICT (dept_id) DO UPDATE\nSET budget = excluded.budget",
+      "sql": "SELECT * FROM dept_budgets",
+      "actions": [
+        {
+          "type": "clearResult"
         },
         {
           "type": "type",
-          "sql": "INSERT INTO stock (sku, qty)\nVALUES ('PEN', 5)\nON CONFLICT (sku)\nDO UPDATE SET qty = qty + excluded.qty"
+          "sql": "INSERT INTO dept_budgets (dept_id, name, budget)\nVALUES (6, 'Legal', 2000000)\nON CONFLICT (dept_id) DO UPDATE\nSET budget = excluded.budget;\nSELECT * FROM dept_budgets"
         },
         {
           "type": "highlight",
@@ -82,191 +119,246 @@
             2,
             3
           ]
-        },
+        }
+      ],
+      "guess": {
+        "question": "How many rows does dept_budgets have after this upsert?",
+        "options": [
+          "3",
+          "4"
+        ],
+        "answer": 0,
+        "verify": "SELECT COUNT(*) FROM dept_budgets",
+        "right": "dept_id 6 was there, so the row was updated, not added: Legal now has 2000000.",
+        "wrong": "The key 6 clashed, so DO UPDATE changed the old row. No row was added: still 3."
+      },
+      "reveal": [
         {
-          "type": "set",
-          "table": "stock",
-          "row": 0,
-          "col": "qty",
-          "value": 15
+          "type": "result",
+          "columns": [
+            "dept_id",
+            "name",
+            "budget"
+          ],
+          "rows": [
+            [
+              4,
+              "Finance",
+              4000000
+            ],
+            [
+              5,
+              "Human Resources",
+              2500000
+            ],
+            [
+              6,
+              "Legal",
+              2000000
+            ]
+          ]
         }
       ]
     },
     {
-      "label": "guess",
-      "title": "A new item",
-      "text": "Now the same statement for TAPE, 6 rolls. There is no TAPE row yet.",
-      "exec": "INSERT INTO stock (sku, qty)\nVALUES ('TAPE', 6)\nON CONFLICT (sku)\nDO UPDATE SET qty = qty + excluded.qty",
+      "label": "result",
+      "title": "A new key is inserted",
+      "text": "The same statement with a new key has no clash, so it is a normal INSERT. One upsert can carry many rows, and each row is inserted or updated on its own.",
+      "exec": "INSERT INTO dept_budgets (dept_id, name, budget)\nVALUES (4, 'Finance', 5000000), (7, 'Support', 3000000)\nON CONFLICT (dept_id) DO UPDATE\nSET budget = excluded.budget",
+      "sql": "SELECT * FROM dept_budgets",
       "actions": [
         {
+          "type": "clearResult"
+        },
+        {
           "type": "type",
-          "sql": "INSERT INTO stock (sku, qty)\nVALUES ('TAPE', 6)\nON CONFLICT (sku)\nDO UPDATE SET qty = qty + excluded.qty"
+          "sql": "INSERT INTO dept_budgets (dept_id, name, budget)\nVALUES (4, 'Finance', 5000000), (7, 'Support', 3000000)\nON CONFLICT (dept_id) DO UPDATE\nSET budget = excluded.budget;\nSELECT * FROM dept_budgets"
         },
         {
           "type": "highlight",
           "line": 1
         },
         {
-          "type": "hide",
-          "table": "stock"
-        },
-        {
           "type": "result",
           "columns": [
-            "sku",
-            "qty"
+            "dept_id",
+            "name",
+            "budget"
           ],
           "rows": [
             [
-              "PEN",
-              15
+              4,
+              "Finance",
+              5000000
             ],
             [
-              "INK",
-              4
+              5,
+              "Human Resources",
+              2500000
             ],
             [
-              "PAD",
-              7
+              6,
+              "Legal",
+              2000000
+            ],
+            [
+              7,
+              "Support",
+              3000000
             ]
           ]
         }
-      ],
-      "guess": {
-        "question": "What happens?",
-        "options": [
-          "A new TAPE row with qty 6",
-          "An error: TAPE is not there",
-          "Nothing changes"
-        ],
-        "answer": 0,
-        "right": "No conflict, so it is a plain INSERT. One statement covers both cases.",
-        "wrong": "With no conflict it is a plain INSERT: a new TAPE row with 6. One statement covers both cases."
-      },
-      "reveal": [
-        {
-          "type": "emit",
-          "rows": [
-            [
-              "TAPE",
-              6
-            ]
-          ]
-        }
-      ],
-      "sql": "SELECT * FROM stock"
+      ]
     },
     {
-      "label": "mistake",
-      "title": "REPLACE is not UPDATE",
-      "text": "SQLite also has INSERT OR REPLACE. It looks similar but it deletes the old row and inserts a new one: INK becomes 3, not 4 + 3, and the row moves to the end. Any column you did not give would be lost too. To add to what is there, use ON CONFLICT DO UPDATE.",
-      "exec": "INSERT OR REPLACE INTO stock (sku, qty)\nVALUES ('INK', 3)",
+      "label": "result",
+      "title": "Add to the old value, or do nothing",
+      "text": "In DO UPDATE the plain column name is the old value, so budget + excluded.budget adds the two. DO NOTHING skips the clash instead, like INSERT OR IGNORE.",
+      "exec": "INSERT INTO dept_budgets (dept_id, name, budget)\nVALUES (5, 'Human Resources', 500000)\nON CONFLICT (dept_id) DO UPDATE\nSET budget = budget + excluded.budget",
+      "sql": "SELECT * FROM dept_budgets",
       "actions": [
-        {
-          "type": "type",
-          "sql": "INSERT OR REPLACE INTO stock (sku, qty)\nVALUES ('INK', 3)"
-        },
         {
           "type": "clearResult"
         },
         {
-          "type": "result",
-          "columns": [
-            "sku",
-            "qty"
-          ],
-          "rows": [
-            [
-              "PEN",
-              15
-            ],
-            [
-              "PAD",
-              7
-            ],
-            [
-              "TAPE",
-              6
-            ],
-            [
-              "INK",
-              3
-            ]
-          ]
+          "type": "type",
+          "sql": "INSERT INTO dept_budgets (dept_id, name, budget)\nVALUES (5, 'Human Resources', 500000)\nON CONFLICT (dept_id) DO UPDATE\nSET budget = budget + excluded.budget;\nSELECT * FROM dept_budgets"
         },
         {
-          "type": "mark",
-          "table": "result",
-          "rows": [
-            3
+          "type": "highlight",
+          "line": 3
+        },
+        {
+          "type": "result",
+          "columns": [
+            "dept_id",
+            "name",
+            "budget"
           ],
-          "as": "stale"
+          "rows": [
+            [
+              4,
+              "Finance",
+              5000000
+            ],
+            [
+              5,
+              "Human Resources",
+              3000000
+            ],
+            [
+              6,
+              "Legal",
+              2000000
+            ],
+            [
+              7,
+              "Support",
+              3000000
+            ]
+          ]
         }
-      ],
-      "sql": "SELECT * FROM stock"
+      ]
     },
     {
-      "label": "concept",
-      "title": "Other databases",
-      "text": "PostgreSQL uses exactly this ON CONFLICT ... DO UPDATE form, with EXCLUDED. MySQL writes it INSERT ... ON DUPLICATE KEY UPDATE qty = qty + VALUES(qty). The idea is the same everywhere: the key decides insert or update.",
+      "label": "mistake",
+      "title": "INSERT OR REPLACE loses columns",
+      "text": "INSERT OR REPLACE deletes the old row and inserts the new one. A column you do not give becomes NULL, so Finance loses its budget. Use ON CONFLICT DO UPDATE to change only the columns you name.",
+      "exec": "INSERT OR REPLACE INTO dept_budgets (dept_id, name)\nVALUES (4, 'Finance and Accounts')",
+      "sql": "SELECT * FROM dept_budgets",
       "actions": [
         {
-          "type": "unmark",
-          "table": "result"
+          "type": "clearResult"
         },
         {
           "type": "type",
-          "sql": "INSERT INTO stock (sku, qty)\nVALUES ('PAD', 2)\nON CONFLICT (sku)\nDO UPDATE SET qty = qty + excluded.qty"
+          "sql": "INSERT OR REPLACE INTO dept_budgets (dept_id, name)\nVALUES (4, 'Finance and Accounts');\nSELECT * FROM dept_budgets"
+        },
+        {
+          "type": "highlight",
+          "line": 0
+        },
+        {
+          "type": "result",
+          "columns": [
+            "dept_id",
+            "name",
+            "budget"
+          ],
+          "rows": [
+            [
+              4,
+              "Finance and Accounts",
+              null
+            ],
+            [
+              5,
+              "Human Resources",
+              3000000
+            ],
+            [
+              6,
+              "Legal",
+              2000000
+            ],
+            [
+              7,
+              "Support",
+              3000000
+            ]
+          ]
         }
       ]
     }
   ],
   "recap": [
-    "An upsert inserts a row, or updates it when the key already exists.",
-    "SQLite and PostgreSQL: INSERT ... ON CONFLICT (key) DO UPDATE SET col = ... excluded.col.",
-    "INSERT OR REPLACE deletes and re-inserts: old values are lost."
+    "An upsert inserts a row, or updates it when its key is already there.",
+    "INSERT ... ON CONFLICT (key) DO UPDATE SET col = excluded.col.",
+    "excluded.col is the new value; col alone is the old one.",
+    "DO NOTHING skips the clash; INSERT OR REPLACE swaps the whole row."
   ],
   "keyPoints": [
-    "An upsert inserts a row, or updates it when the key already exists, in one statement.",
-    "In SQLite and PostgreSQL: INSERT ... ON CONFLICT (key) DO UPDATE SET col = excluded.col.",
-    "INSERT OR REPLACE deletes and re-inserts the row, so its other old values are lost."
+    "An upsert: INSERT ... ON CONFLICT (key) DO UPDATE SET col = excluded.col.",
+    "excluded.col is the value you tried to insert; the plain column name is the old value.",
+    "DO NOTHING skips a clash; DO UPDATE ... WHERE updates only when a test is true.",
+    "INSERT OR REPLACE deletes the old row first, so columns you leave out become NULL."
   ],
   "tryIt": {
-    "task": "A delivery of 5 INK arrives. In one statement add it to the stock (INK should go from 4 to 9), then show the table with SELECT * FROM stock. The starter replaces instead of adding: run it, then fix it.",
-    "starter": "INSERT OR REPLACE INTO stock (sku, qty)\nVALUES ('INK', 5);\nSELECT * FROM stock;",
-    "solution": "INSERT INTO stock (sku, qty)\nVALUES ('INK', 5)\nON CONFLICT (sku) DO UPDATE SET qty = qty + excluded.qty;\nSELECT * FROM stock;",
+    "task": "Copy departments into b, then set the budget of department 4 to 5000000 with one upsert, and return the rows of b. The query below uses INSERT OR IGNORE, which skips the change: run it, then fix it.",
+    "starter": "CREATE TABLE b (\n  dept_id INTEGER PRIMARY KEY,\n  budget INTEGER\n);\nINSERT INTO b SELECT dept_id, budget FROM departments;\nINSERT OR IGNORE INTO b VALUES (4, 5000000);\nSELECT * FROM b;",
+    "solution": "CREATE TABLE b (\n  dept_id INTEGER PRIMARY KEY,\n  budget INTEGER\n);\nINSERT INTO b SELECT dept_id, budget FROM departments;\nINSERT INTO b VALUES (4, 5000000)\nON CONFLICT (dept_id) DO UPDATE SET budget = excluded.budget;\nSELECT * FROM b;",
     "hints": [
       {
         "when": {
-          "sql": "or\\s+replace"
+          "sql": "or\\s+ignore"
         },
-        "text": "REPLACE deletes the old INK row and puts in a new one with 5, so the 4 already there is lost. Use ON CONFLICT (sku) DO UPDATE SET qty = qty + excluded.qty."
+        "text": "OR IGNORE skips the row because 4 is already there. Use ON CONFLICT (dept_id) DO UPDATE SET budget = excluded.budget."
       },
       {
         "when": {
-          "result": "error"
+          "result": "columns"
         },
-        "text": "A plain INSERT is refused because INK is already there. Add ON CONFLICT (sku) DO UPDATE ..."
+        "text": "Return the two columns of b."
       }
     ],
-    "hint": "INSERT ... ON CONFLICT (sku) DO UPDATE SET qty = qty + excluded.qty.",
+    "hint": "ON CONFLICT ... DO UPDATE changes the row that is already there.",
     "expect": {
       "columns": [
-        "sku",
-        "qty"
+        "dept_id",
+        "budget"
       ],
       "rows": [
         [
-          "PEN",
-          10
+          4,
+          5000000
         ],
         [
-          "INK",
-          9
+          5,
+          2500000
         ],
         [
-          "PAD",
-          7
+          6,
+          1500000
         ]
       ]
     }

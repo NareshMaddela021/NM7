@@ -2,85 +2,100 @@
   "lesson": "sql-8-5",
   "cheatSheet": {
     "keyPoints": [
-      "An upsert inserts a row, or updates it when the key already exists, in one statement.",
-      "In SQLite and PostgreSQL: INSERT ... ON CONFLICT (key) DO UPDATE SET col = excluded.col.",
-      "excluded.col is the value you tried to insert.",
-      "INSERT OR REPLACE deletes and re-inserts the row, so its other old values are lost."
+      "An upsert inserts a row, or updates it when the key is already there.",
+      "INSERT ... ON CONFLICT (key) DO UPDATE SET col = excluded.col. The key needs a PRIMARY KEY or UNIQUE rule.",
+      "excluded.col is the value you tried to insert; the plain column name is the old value.",
+      "DO NOTHING skips the clash. DO UPDATE ... WHERE test updates only when the test is true.",
+      "With INSERT ... SELECT, add WHERE true before ON CONFLICT. INSERT OR REPLACE deletes the old row first."
     ],
     "syntax": [
       {
-        "code": "INSERT INTO stock (sku, qty)\nVALUES ('INK', 5)\nON CONFLICT (sku) DO UPDATE\nSET qty = qty + excluded.qty;",
-        "note": "Add to the stock, or make a new row."
+        "code": "INSERT INTO departments (dept_id, name, city, budget)\nVALUES (6, 'Legal', 'Hyderabad', 8000000)\nON CONFLICT (dept_id) DO UPDATE\nSET city = excluded.city, budget = excluded.budget;",
+        "note": "Update Legal, or add it if it is missing."
       },
       {
-        "code": "ON CONFLICT (sku) DO NOTHING",
-        "note": "Keep the old row as it is."
+        "code": "ON CONFLICT (dept_id) DO UPDATE SET budget = budget + excluded.budget",
+        "note": "Add to the old value."
+      },
+      {
+        "code": "ON CONFLICT (member_id) DO NOTHING",
+        "note": "Skip a row whose key is there."
+      },
+      {
+        "code": "INSERT INTO departments (dept_id, name, city, budget)\nSELECT dept_id, name, city, budget + 500000\nFROM departments WHERE city = 'Hyderabad'\nON CONFLICT (dept_id) DO UPDATE SET budget = excluded.budget;",
+        "note": "An upsert from a query; the SELECT needs a WHERE before ON CONFLICT."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Using INSERT OR REPLACE to add to a count.",
-        "fix": "REPLACE throws the old value away. Use ON CONFLICT DO UPDATE."
+        "mistake": "ON CONFLICT on a column with no key.",
+        "fix": "The column needs a PRIMARY KEY or UNIQUE rule."
       },
       {
-        "mistake": "SET qty = excluded.qty when you want to add.",
-        "fix": "That overwrites. Write qty = qty + excluded.qty."
+        "mistake": "SET budget = budget when you meant the new value.",
+        "fix": "The new value is excluded.budget."
+      },
+      {
+        "mistake": "INSERT OR REPLACE with only some columns.",
+        "fix": "The other columns become NULL. Use ON CONFLICT DO UPDATE."
       }
     ]
   },
   "quiz": [
     {
-      "q": "What is an upsert?",
+      "q": "What does ON CONFLICT (dept_id) DO UPDATE do when dept_id 9 is not in the table?",
       "options": [
-        "Insert a row, or update it if the key is already there, in one statement",
-        "Update every row",
-        "Insert two copies of a row",
-        "Delete a row and then select what is left"
+        "Updates nothing and adds nothing",
+        "Inserts the row",
+        "Gives an error",
+        "Updates every row"
       ],
-      "answer": 0,
-      "explain": "One statement handles both cases: new key or existing key."
+      "answer": 1,
+      "explain": "No clash, so the INSERT goes ahead."
     },
     {
-      "q": "In ON CONFLICT (sku) DO UPDATE SET qty = qty + excluded.qty, what is excluded.qty?",
+      "q": "In DO UPDATE SET budget = budget + excluded.budget, what is excluded.budget?",
       "options": [
-        "The qty already in the table",
-        "The qty of a deleted row",
-        "Always 0",
-        "The qty you tried to insert"
-      ],
-      "answer": 3,
-      "explain": "excluded is the row the INSERT wanted to add; qty alone is the row already there."
-    },
-    {
-      "q": "INK has 4. INSERT INTO stock VALUES ('INK', 3) ON CONFLICT (sku) DO UPDATE SET qty = qty + excluded.qty. What is INK now?",
-      "options": [
-        "3",
-        "4",
-        "7"
+        "The old budget",
+        "The sum of all budgets",
+        "The value you tried to insert",
+        "NULL"
       ],
       "answer": 2,
-      "explain": "The key exists, so the old 4 gets 3 added: 7."
+      "explain": "excluded holds the row the INSERT tried to add."
     },
     {
-      "q": "INK has 4. INSERT OR REPLACE INTO stock VALUES ('INK', 3). What is INK now?",
+      "q": "Which clause skips a row whose key is already there?",
       "options": [
-        "3",
-        "4",
-        "7"
+        "DO NOTHING",
+        "DO UPDATE",
+        "OR REPLACE",
+        "WHERE false"
       ],
       "answer": 0,
-      "explain": "REPLACE deletes the old row and inserts the new one, so the 4 is lost."
+      "explain": "DO NOTHING leaves the old row as it is."
     },
     {
-      "q": "Why can INSERT OR REPLACE lose data?",
+      "q": "INSERT OR REPLACE INTO dept_budgets (dept_id, name) VALUES (4, 'Finance') runs on a row that had a budget. What is the budget now?",
       "options": [
-        "It deletes the old row and inserts a new one, so the other old values are gone",
-        "It replaces every row of the table with the new one",
-        "It never saves anything",
-        "It changes the key"
+        "The old budget",
+        "0",
+        "An error",
+        "NULL"
       ],
-      "answer": 0,
-      "explain": "Any column you did not give gets NULL or its default, not the old value."
+      "answer": 3,
+      "explain": "REPLACE deletes the old row and inserts a new one with only the columns you gave."
+    },
+    {
+      "q": "An upsert can only clash on which kind of column?",
+      "options": [
+        "Any column",
+        "A PRIMARY KEY or UNIQUE column",
+        "A TEXT column",
+        "The first column"
+      ],
+      "answer": 1,
+      "explain": "A clash needs a rule that refuses repeats."
     }
   ]
 }
