@@ -46,7 +46,8 @@ const l12 = sql.lessons.find((l) => l.id === 'sql-1-2');
 describe('step dots', () => {
   it('a lesson with extras has 5 dots (no video: Watch is not there), one without has Understand and Practise', () => {
     expect(lessonDots(sql, l11).map((d) => d.has)).toEqual([false, true, true, true, true, true]);
-    expect(lessonDots(sql, l12).filter((d) => d.has).map((d) => d.step)).toEqual(['understand', 'practise']);
+    // every SQL lesson has its extras now (PR L5), so "without" is a lesson given no extras
+    expect(lessonDots(sql, l12, [], false, {}).filter((d) => d.has).map((d) => d.step)).toEqual(['understand', 'practise']);
   });
   it('a dot is done from the saved steps, and only for a step the lesson has', () => {
     const dots = lessonDots(sql, l11, ['understand', 'quiz', 'watch']);
@@ -62,9 +63,12 @@ describe('step dots', () => {
     expect(lessonDots(sql, l12, ['watch'])[0]).toEqual({ step: 'watch', has: false, done: false });
   });
   it('step totals count the dots that are there', () => {
-    const live = sql.lessons.filter((l) => l.live).length;
+    const live = sql.lessons.filter((l) => l.live);
     const t = stepTotals(sql, { 'sql-1-1': ['understand', 'quiz'] }, { 'sql-1-2': 1 });
-    expect(t.total).toBe(live * 2 + 2 * 3); // 2 steps each, 3 more for each of the 2 lessons with extras
+    // 2 steps each (Understand, Practise), 3 more (Cheat sheet, Quiz, Assignment) for each lesson with extras
+    const withExtras = live.filter((l) => lessonDots(sql, l).filter((d) => d.has).length === 5).length;
+    expect(withExtras).toBeGreaterThan(0);
+    expect(t.total).toBe(live.length * 2 + withExtras * 3);
     expect(t.done).toBe(2 + 2);
   });
 });
@@ -109,7 +113,8 @@ describe('This course includes and total hours', () => {
   });
   it('chapter cheat sheets are the live lessons with one, in order', () => {
     expect(chapterSheets(sql, sql.chapters[0]).map((l) => l.id)).toContain('sql-1-1');
-    expect(chapterSheets(sql, sql.chapters[1])).toEqual([]);
+    expect(chapterSheets(sql, sql.chapters[1]).map((l) => l.id)).toContain('sql-2-1');
+    expect(chapterSheets(sql, sql.chapters[1], {})).toEqual([]); // a chapter whose lessons have no cheat sheet
   });
 });
 
