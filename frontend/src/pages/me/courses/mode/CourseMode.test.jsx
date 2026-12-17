@@ -36,6 +36,10 @@ vi.mock('../../../../lib/lessons/exam', async (orig) => ({ ...(await orig()), lo
 vi.mock('../../../playground/CodeEditor', () => ({
   default: ({ files, onChange, label }) => <textarea data-testid="editor-stub" aria-label={label} value={files[0].text} onChange={(e) => onChange(files[0].name, e.target.value)} />,
 }));
+// the old long page's parts: never drawn in the course mode
+vi.mock('../TryIt', () => ({ default: () => <div data-testid="old-long-page" /> }));
+vi.mock('../practise/InCoursePractise', () => ({ default: () => <div data-testid="old-long-page" /> }));
+vi.mock('../Assignment', () => ({ default: () => <div data-testid="old-long-page" /> }));
 vi.mock('../../MeLayout', () => ({ MeHead: ({ title }) => <header><h1>{title}</h1></header> }));
 // the SQL engine: the model answer's rows, and the student's (WRONG in the query: one row short)
 const ROWS = { columns: ['name', 'dept'], rows: [['Ananya', 'CSE'], ['Ravi', 'ECE']] };
@@ -376,10 +380,27 @@ describe('the screens', () => {
     await ready('cm-workspace');
     expect(q('course-mode').getAttribute('data-side')).toBe('closed'); // an open question: it steps aside, like a video
   });
-  it('d) without CM4\'s questions the existing in-course practice shows', async () => {
+  it('d) a lesson without course questions: a clean coming soon card in the course layout, never the old long page', async () => {
     fixtures.questions = {};
-    await show('/me/courses/sql/sql-3-2?part=practise', 'cm-old-practise');
-    await show('/me/courses/sql/sql-3-2?part=assignment', 'cm-old-assignment');
+    for (const part of ['practise', 'assignment']) {
+      await show(`/me/courses/sql/sql-3-2?part=${part}`, 'cm-q-soon');
+      expect(q('cm-q-soon').textContent).toContain('coming soon');
+      expect(q('cm-bottom')).toBeTruthy();
+      expect(q('old-long-page')).toBe(null);
+    }
+  });
+  it('the course mode never renders the old long page (Try it, the in-course Practise, the old Assignment)', async () => {
+    for (const qs of [{ 'sql-3-2': SET }, {}]) {
+      fixtures.questions = qs;
+      for (const part of ['practise', 'assignment']) {
+        await show(`/me/courses/sql/sql-3-2?part=${part}`, 'cm-bottom');
+        await act(async () => { await new Promise((r) => setTimeout(r, 30)); });
+        expect(q('old-long-page'), part).toBe(null);
+      }
+    }
+    for (const f of readdirSync(import.meta.dirname).filter((x) => /\.jsx?$/.test(x) && !x.includes('.test.'))) {
+      expect(readFileSync(join(import.meta.dirname, f), 'utf8'), f).not.toMatch(/import\([^)]*(TryIt|InCoursePractise|\/Assignment)['"]/);
+    }
   });
   it('e) the workspace: tabs, 3 examples, the Database box, Show tables, Run, a wrong Submit opens Compare, a right one solves', async () => {
     await show('/me/courses/sql/sql-3-2?part=practise&q=sql-3-2-q1', 'cm-workspace');
@@ -520,5 +541,23 @@ describe('phones and links', () => {
     for (const f of readdirSync(import.meta.dirname).filter((x) => /\.(jsx?|css)$/.test(x) && !x.includes('.test.'))) {
       expect(readFileSync(join(import.meta.dirname, f), 'utf8'), f).not.toMatch(/['"`]\/me\/practice/);
     }
+  });
+});
+
+// CM4's question files and CM3's order, when they are in the app: every SQL lesson in the order has its questions,
+// so no lesson ever shows the coming soon card once all four PRs are live
+const QUESTION_FILES = import.meta.glob('../../../../content/sqlcourse/questions/*.json', { import: 'default', eager: true });
+const ORDER_FILE = import.meta.glob('../../../../content/sqlcourse/order.json', { import: 'default', eager: true });
+describe('the contract files', () => {
+  it.skipIf(!Object.keys(QUESTION_FILES).length)('every SQL lesson in the order has a question file with practice questions and an assignment', () => {
+    const raw = Object.values(ORDER_FILE)[0];
+    const order = (raw && sources.validOrder(raw)) || sources.orderFromCatalog();
+    const byLesson = Object.fromEntries(Object.entries(QUESTION_FILES).map(([f, d]) => [f.split('/').pop().replace(/\.json$/, ''), d]));
+    const missing = [];
+    for (const ch of order.chapters) for (const l of ch.lessons) {
+      const qs = byLesson[l.id]?.questions || [];
+      if (!qs.some((x) => x.kind !== 'assignment') || !qs.some((x) => x.kind === 'assignment')) missing.push(l.id);
+    }
+    expect(missing).toEqual([]);
   });
 });

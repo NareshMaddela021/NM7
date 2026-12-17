@@ -22,7 +22,7 @@ const SCREENS = [
   ['/me/courses/sql/start/sql-in-real-life', 'cm-real-life'],
   ['/me/courses/sql/sql-3-2?part=cheatsheet', 'cm-cheat'],
   ['/me/courses/sql/sql-3-2?part=quiz', 'cm-mcq'],
-  ['/me/courses/sql/sql-3-2?part=practise', 'cm-old-practise'],
+  ['/me/courses/sql/sql-3-2?part=practise', 'cm-q-soon'],
   ['/me/courses/sql/exam', 'cm-title'],
 ];
 

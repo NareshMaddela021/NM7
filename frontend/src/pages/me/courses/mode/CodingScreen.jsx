@@ -3,24 +3,18 @@
 // the chapter's database(s) above it. A row opens screen e), the question in the SQL practice workspace (Workspace.jsx);
 // the Assignment opens straight in the same workspace. Solving every practice question records the lesson's Coding
 // practice step, solving the assignment its Assignment step (the course's existing rules decide the rest).
-// Until CM4's questions are in the app, the lesson's existing in-course practice and assignment show here (Try it and
-// practise/InCoursePractise.jsx, Assignment.jsx), solved inside the course as before.
+// A lesson without course questions shows a clean "coming soon" card in the same layout: the course mode never shows
+// the old Try it and Practise page.
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IcArrowRight } from '../../../../components/icons';
 import { lazyRetry } from '../../../../lib/chunks';
-import { useStepT } from '../../../../lib/lessons/stepStrings';
-import { useCoding } from '../../../../lib/codingStore';
-import { setMark } from '../../../../lib/lessons/marks';
 import { DB_NAMES, chapterDbs, loadCourseQuestions, loadDatabase } from './sources';
 import { questionPath } from './items';
 import { questionState, useQuestionStore as useLocalCourse } from './questionStore';
 import { rememberQuestions } from './progress';
 
 const Workspace = lazy(lazyRetry(() => import('./Workspace')));
-const TryIt = lazy(lazyRetry(() => import('../TryIt')));
-const InCoursePractise = lazy(lazyRetry(() => import('../practise/InCoursePractise')));
-const Assignment = lazy(lazyRetry(() => import('../Assignment')));
 
 const Wait = () => <div className="cm-wait" aria-busy="true" />;
 
@@ -95,37 +89,21 @@ function AssignmentCard({ item, question }) {
   );
 }
 
-/** The existing in-course practice (before CM4's questions): Try it and the lesson's practice problems. */
-function OldPractise({ lr, t }) {
-  const coding = useCoding();
-  const [now, setNow] = useState([]);
-  const lesson = lr.data.lesson;
-  const solved = [...(coding.solved || []), ...now];
-  const all = (lesson.practice || []).length > 0 && lesson.practice.every((id) => solved.includes(id));
-  const sent = useRef(false);
-  useEffect(() => { if (all && !sent.current && !lr.state.steps.includes('practise')) { sent.current = true; lr.record('practise'); } }, [all]); // eslint-disable-line react-hooks/exhaustive-deps
+/** No course questions for this lesson (yet): a clean "coming soon" card in the course layout, never the old Try it and
+ *  Practise page. */
+function QuestionsSoon({ kind, dbs }) {
   return (
-    <div className="cm-reading-wide stack g16" data-testid="cm-old-practise">
-      {lesson.tryIt && <Suspense fallback={<Wait />}><TryIt lesson={lesson} t={t} solved={false} onSolved={(n) => setMark(lesson.id, { tried: true, tries: n })} /></Suspense>}
-      <Suspense fallback={<Wait />}><InCoursePractise lesson={lesson} t={t} solved={solved} onSolved={(id) => setNow((l) => (l.includes(id) ? l : [...l, id]))} /></Suspense>
+    <div className="cm-coding" data-testid="cm-q-soon">
+      {dbs?.length > 0 && <div className="cm-dbchip">Databases in this chapter: {dbs.map((d, k) => <span key={d.id}>{k > 0 && ' · '}<b>{d.name}</b></span>)}</div>}
+      <div className="cm-card cm-read" role="status">
+        <h1>{kind === 'assignment' ? 'Assignment' : 'Coding Practice'}</h1>
+        <p>{kind === 'assignment' ? 'The assignment for this lesson is coming soon.' : 'The coding questions for this lesson are coming soon.'} You can carry on with Next unit.</p>
+      </div>
     </div>
   );
 }
 
-function OldAssignment({ lr, t, done }) {
-  const task = lr.data?.extras?.assignment;
-  if (!task) return <div className="cm-card cm-reading" role="status" data-testid="cm-soon">The assignment for this lesson is coming soon.</div>;
-  return (
-    <div className="cm-reading-wide" data-testid="cm-old-assignment">
-      <Suspense fallback={<Wait />}>
-        <Assignment lesson={lr.data.lesson} task={task} t={t} passed={done} lastResults={lr.state.assignment?.results} onChecked={(results) => lr.record('assignment', { results })} />
-      </Suspense>
-    </div>
-  );
-}
-
-export default function CodingScreen({ item, items, order, progress, lr, q, phone, done }) {
-  const t = useStepT();
+export default function CodingScreen({ item, items, order, progress, lr, q, phone }) {
   const local = useLocalCourse();
   const [set, setSet] = useState(undefined); // CM4's questions for this lesson, or null
   useEffect(() => {
@@ -159,11 +137,11 @@ export default function CodingScreen({ item, items, order, progress, lr, q, phon
   if (!lr.data?.lesson) return <div className="cm-card cm-reading" role="status" data-testid="cm-soon">This lesson is coming soon.</div>;
   const listItem = items.find((i) => i.lessonId === item.lessonId && i.part === 'practise') || item;
   if (item.part === 'assignment') {
-    if (!assignment) return <OldAssignment lr={lr} t={t} done={done} />;
+    if (!assignment) return <QuestionsSoon kind="assignment" dbs={dbs} />;
     if (q !== assignment.id) return <AssignmentCard item={item} question={assignment} />;
     return <Suspense fallback={<Wait />}><Workspace key={assignment.id} question={assignment} list={[assignment]} item={item} listItem={listItem} phone={phone} assignment /></Suspense>;
   }
-  if (!set || !practice.length) return <OldPractise lr={lr} t={t} />;
+  if (!set || !practice.length) return <QuestionsSoon kind="practise" dbs={dbs} />;
   const open = q ? practice.find((x) => x.id === q) : null;
   if (open) return <Suspense fallback={<Wait />}><Workspace key={open.id} question={open} list={practice} item={item} listItem={listItem} phone={phone} /></Suspense>;
   return <CodingList item={item} list={practice} local={local} dbs={dbs} />;
