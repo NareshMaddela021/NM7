@@ -91,7 +91,12 @@ async def test_quiz_is_marked_here_and_done_only_at_full_marks():
     assert not db[POINTS_LEDGER].docs  # steps give no points of their own
 
 
-async def test_assignment_is_done_only_when_every_check_passed():
+async def test_assignment_is_done_only_when_every_check_passed(monkeypatch):
+    # a browser-checked extras Assignment (no SQL lesson has one since Plan SQLP; a stand-in lesson with 4 checks)
+    real = S.extras_of
+    monkeypatch.setattr(
+        S, "extras_of", lambda lesson: {**real(lesson), "checks": 4} if lesson == "sql-1-1" else real(lesson)
+    )
     db = FakeDB()
     n = S.extras_of("sql-1-1")["checks"]
     r = await S.save_step("sql-1-1", "assignment", S.StepIn(results=[True] * (n - 1) + [False]), AUTH, db)
@@ -103,6 +108,29 @@ async def test_assignment_is_done_only_when_every_check_passed():
     with pytest.raises(ApiError) as e:
         await S.save_step("sql-1-1", "assignment", S.StepIn(results=[True]), AUTH, db)
     assert e.value.status == 422
+
+
+async def test_a_course_assignment_is_marked_only_on_the_server():
+    # Plan SQLP: an SQL lesson has exactly one assignment, the last course question; the browser cannot mark it done
+    x = S.extras_of("sql-3-2")
+    assert x.get("courseAssignment") is True and not x.get("checks")
+    assert "assignment" in S.applicable("sql-3-2")
+    with pytest.raises(ApiError) as e:
+        await S.save_step("sql-3-2", "assignment", S.StepIn(results=[True] * 4), AUTH, FakeDB())
+    assert e.value.status == 409 and e.value.code == "marked_on_server"
+
+
+async def record_course_assignment(db, lesson: str) -> None:
+    """What app/lessons/sqlcourse.py records the first time the lesson's assignment passes."""
+    _id = f"{UID}:{C.stored_id(lesson)}"
+    await db[LESSON_STEPS].update_one(
+        {"_id": _id},
+        {
+            "$set": {"steps.assignment": 1},
+            "$setOnInsert": {"user_id": UID, "course": "sql", "lesson": C.stored_id(lesson)},
+        },
+        upsert=True,
+    )
 
 
 async def test_practise_needs_a_solved_problem():
@@ -130,7 +158,7 @@ async def test_a_lesson_with_extras_completes_only_when_its_steps_are_done():
     with pytest.raises(ApiError) as e:
         await L.finish("sql-3-2", L.DoneIn(), AUTH, db)
     assert e.value.extra["missing"] == ["assignment"]
-    await S.save_step("sql-3-2", "assignment", S.StepIn(results=[True] * 4), AUTH, db)
+    await record_course_assignment(db, "sql-3-2")
     r = await L.finish("sql-3-2", L.DoneIn(), AUTH, db)
     assert r["first"] is True and r["points"] == 5
     assert (await L.finish("sql-3-2", L.DoneIn(), AUTH, db))["points"] == 0  # 5 points once

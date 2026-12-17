@@ -30,6 +30,13 @@ const coding = { solved: [] };
 vi.mock('../../../lib/codingStore', () => ({ useCoding: () => coding }));
 vi.mock('./TryIt', () => ({ default: () => <div data-testid="tryit-mock" /> }));
 vi.mock('./practise/InCoursePractise', () => ({ default: ({ lesson }) => <div data-testid="practise-mock">{lesson.practice.join(',')}</div> }));
+// SQL lessons keep their one assignment in the course questions (Plan SQLP): the classic page's browser-checked
+// Assignment step is tested with a fixture assignment added to each SQL lesson's extras
+vi.mock('../../../lib/lessons/extras', async (importOriginal) => {
+  const real = await importOriginal();
+  const { default: ASSIGNMENT } = await import('../../../lib/lessons/extras/fixtures/assignment.json');
+  return { ...real, loadExtras: async (course, id) => { const x = await real.loadExtras(course, id); return x && course === 'sql' ? { ...x, assignment: ASSIGNMENT } : x; } };
+});
 vi.mock('../MeLayout', () => ({ MeHead: ({ title, sub }) => <header><h1>{title}</h1><p>{sub}</p></header> }));
 
 const { default: LessonPage } = await import('./LessonPage');
