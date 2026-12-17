@@ -1,0 +1,198 @@
+{
+  "lesson": "sql-9-4",
+  "questions": [
+    {
+      "id": "sql-9-4-q1",
+      "display": "9.4.1",
+      "kind": "practice",
+      "title": "The plan of a join",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "customers",
+        "orders"
+      ],
+      "prompt": "Show the plan for SELECT c.name, o.order_id FROM customers c JOIN orders o ON o.customer_id = c.customer_id.",
+      "examples": [
+        {
+          "input": "orders has no index on customer_id",
+          "output": "3 | 0 | 216 | SCAN o",
+          "why": "SQLite reads every order (SCAN o)."
+        },
+        {
+          "input": "customers.customer_id is the primary key",
+          "output": "5 | 0 | 45 | SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
+          "why": "For each order it jumps to the customer by primary key: SEARCH c USING INTEGER PRIMARY KEY."
+        },
+        {
+          "input": "USE TEMP B-TREE",
+          "output": "(no row)",
+          "why": "No sorting is needed."
+        }
+      ],
+      "hints": [
+        "Read the lines from top to bottom: the outer loop first.",
+        "The plan uses the aliases c and o."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write EXPLAIN QUERY PLAN.",
+          "Then the exact join, with the aliases c and o."
+        ],
+        "why": "A join plan is a loop inside a loop: scan one table, search the other for each row.",
+        "answer": "EXPLAIN QUERY PLAN\nSELECT c.name, o.order_id FROM customers c JOIN orders o ON o.customer_id = c.customer_id;"
+      },
+      "solution": "EXPLAIN QUERY PLAN\nSELECT c.name, o.order_id FROM customers c JOIN orders o ON o.customer_id = c.customer_id;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "EXPLAIN QUERY PLAN\nSELECT c.name, o.order_id FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id;",
+        "why": "A LEFT JOIN must keep every customer, so the loops change."
+      }
+    },
+    {
+      "id": "sql-9-4-q2",
+      "display": "9.4.2",
+      "kind": "practice",
+      "title": "A sort the plan has to do",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "products"
+      ],
+      "prompt": "Show the plan for SELECT name, price FROM products ORDER BY price.",
+      "examples": [
+        {
+          "input": "no index on price",
+          "output": "3 | 0 | 216 | SCAN products",
+          "why": "First SQLite reads all products."
+        },
+        {
+          "input": "ORDER BY price",
+          "output": "11 | 0 | 0 | USE TEMP B-TREE FOR ORDER BY",
+          "why": "Then it sorts them in a temporary structure: an extra step."
+        },
+        {
+          "input": "USING INDEX",
+          "output": "(no row)",
+          "why": "No index is used."
+        }
+      ],
+      "hints": [
+        "Look for USE TEMP B-TREE.",
+        "Is there an index on price?"
+      ],
+      "tutorial": {
+        "steps": [
+          "Write EXPLAIN QUERY PLAN.",
+          "Then SELECT name, price FROM products ORDER BY price;"
+        ],
+        "why": "A TEMP B-TREE line means SQLite sorts the rows itself, which costs time on big tables.",
+        "answer": "EXPLAIN QUERY PLAN\nSELECT name, price FROM products ORDER BY price;"
+      },
+      "solution": "EXPLAIN QUERY PLAN\nSELECT name, price FROM products ORDER BY price;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM products;",
+      "mistake": {
+        "sql": "EXPLAIN QUERY PLAN\nSELECT name, price FROM products;",
+        "why": "Without ORDER BY there is no sort step."
+      }
+    },
+    {
+      "id": "sql-9-4-q3",
+      "display": "9.4.3",
+      "kind": "practice",
+      "title": "Let the index do the sort",
+      "level": "Hard",
+      "db": "shop",
+      "tables": [
+        "products"
+      ],
+      "prompt": "Create idx_products_price on products (price). Then show the plan for SELECT name, price FROM products ORDER BY price.",
+      "examples": [
+        {
+          "input": "index on price",
+          "output": "4 | 0 | 223 | SCAN products USING INDEX idx_products_price",
+          "why": "SQLite walks the index, which is already in price order."
+        },
+        {
+          "input": "USE TEMP B-TREE FOR ORDER BY",
+          "output": "(no row)",
+          "why": "The sort step is gone."
+        },
+        {
+          "input": "SCAN products USING INDEX",
+          "output": "4 | 0 | 223 | SCAN products USING INDEX idx_products_price",
+          "why": "It still reads every product, but in order."
+        }
+      ],
+      "hints": [
+        "Compare with the plan of the last question.",
+        "Create the index first."
+      ],
+      "tutorial": {
+        "steps": [
+          "CREATE INDEX idx_products_price ON products (price);",
+          "EXPLAIN QUERY PLAN the same query."
+        ],
+        "why": "An index on the ORDER BY column removes the separate sort.",
+        "answer": "CREATE INDEX idx_products_price ON products (price);\nEXPLAIN QUERY PLAN\nSELECT name, price FROM products ORDER BY price;"
+      },
+      "solution": "CREATE INDEX idx_products_price ON products (price);\nEXPLAIN QUERY PLAN\nSELECT name, price FROM products ORDER BY price;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM products;",
+      "mistake": {
+        "sql": "CREATE INDEX idx_products_price ON products (category);\nEXPLAIN QUERY PLAN\nSELECT name, price FROM products ORDER BY price;",
+        "why": "An index on category does not help sort by price."
+      }
+    },
+    {
+      "id": "sql-9-4-q4",
+      "display": "9.4.4",
+      "kind": "assignment",
+      "title": "Grouping needs a sort too",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Assignment: show the plan for SELECT status, COUNT(*) FROM orders GROUP BY status.",
+      "examples": [
+        {
+          "input": "no index on status",
+          "output": "6 | 0 | 216 | SCAN orders",
+          "why": "SQLite reads every order."
+        },
+        {
+          "input": "GROUP BY status",
+          "output": "8 | 0 | 0 | USE TEMP B-TREE FOR GROUP BY",
+          "why": "It sorts by status in a temporary structure to make the buckets."
+        },
+        {
+          "input": "USING INDEX",
+          "output": "(no row)",
+          "why": "No index is used."
+        }
+      ],
+      "hints": [
+        "Look for TEMP B-TREE FOR GROUP BY.",
+        "Is there an index on status?"
+      ],
+      "tutorial": {
+        "steps": [
+          "Write EXPLAIN QUERY PLAN.",
+          "Then SELECT status, COUNT(*) FROM orders GROUP BY status;"
+        ],
+        "why": "GROUP BY needs equal values next to each other, so without an index SQLite sorts first.",
+        "answer": "EXPLAIN QUERY PLAN\nSELECT status, COUNT(*) FROM orders GROUP BY status;"
+      },
+      "solution": "EXPLAIN QUERY PLAN\nSELECT status, COUNT(*) FROM orders GROUP BY status;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "EXPLAIN QUERY PLAN\nSELECT status FROM orders;",
+        "why": "Without GROUP BY there is no grouping step."
+      }
+    }
+  ]
+}

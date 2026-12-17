@@ -1,0 +1,205 @@
+{
+  "lesson": "sql-10-2",
+  "questions": [
+    {
+      "id": "sql-10-2-q1",
+      "display": "10.2.1",
+      "kind": "practice",
+      "title": "Pending orders with names, in one trip",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "orders",
+        "customers"
+      ],
+      "prompt": "A page lists every Pending order with its customer's name. Instead of one query for the orders and one more per order for the name, write one query: order_id and name, by order_id.",
+      "examples": [
+        {
+          "input": "orders: order_id 3, customer_id 5, order_date 2025-11-20, status Pending",
+          "output": "3 | Vikram Chowdary",
+          "why": "Order 3 belongs to customer 5, so the join brings that name along."
+        },
+        {
+          "input": "orders: order_id 8, customer_id 4, order_date 2025-11-25, status Pending",
+          "output": "8 | Arjun Menon",
+          "why": "Order 8 is customer 4, Arjun Menon."
+        },
+        {
+          "input": "orders: order_id 87, customer_id 23, order_date 2025-11-16, status Pending",
+          "output": "87 | Tanvi Iyer",
+          "why": "Six pending orders: with N+1 that is 7 trips, with the join it is 1."
+        }
+      ],
+      "hints": [
+        "JOIN customers on customer_id.",
+        "Filter status = 'Pending'."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM orders o JOIN customers c ON c.customer_id = o.customer_id.",
+          "WHERE o.status = 'Pending'.",
+          "SELECT o.order_id, c.name ORDER BY o.order_id."
+        ],
+        "why": "Each trip to the database has a cost; one join replaces N extra lookups.",
+        "answer": "SELECT o.order_id, c.name\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE o.status = 'Pending'\nORDER BY o.order_id;"
+      },
+      "solution": "SELECT o.order_id, c.name\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE o.status = 'Pending'\nORDER BY o.order_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT o.order_id, c.name\nFROM orders o\nJOIN customers c ON c.customer_id = o.order_id\nWHERE o.status = 'Pending'\nORDER BY o.order_id;",
+        "why": "Joining on order_id pairs orders with the wrong customers."
+      }
+    },
+    {
+      "id": "sql-10-2-q2",
+      "display": "10.2.2",
+      "kind": "practice",
+      "title": "Items with product names",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "order_items",
+        "products"
+      ],
+      "prompt": "For orders 1 to 3, return order_id, product name (as product) and quantity in one query, by order_id then product.",
+      "examples": [
+        {
+          "input": "order_items: order_item_id 1, order_id 1, product_id 5, quantity 1, unit_price 299; order_items: order_item_id 2, order_id 1, product_id 19, quantity 1, unit_price 999",
+          "output": "1 | USB-C Cable | 1\n1 | Yoga Mat | 1",
+          "why": "Order 1 has two items, so it gives two rows, each with its product name."
+        },
+        {
+          "input": "order_items: order_item_id 3, order_id 2, product_id 10, quantity 1, unit_price 699",
+          "output": "2 | Sandals | 1",
+          "why": "Order 2 has one item."
+        },
+        {
+          "input": "order_items: order_item_id 4, order_id 3, product_id 10, quantity 3, unit_price 629.1; order_items: order_item_id 5, order_id 3, product_id 8, quantity 2, unit_price 1599; order_items: order_item_id 6, order_id 3, product_id 5, quantity 1, unit_price 299",
+          "output": "3 | Denim Jeans | 2\n3 | Sandals | 3\n3 | USB-C Cable | 1",
+          "why": "Order 3 follows. A loop would have asked for each product name separately."
+        }
+      ],
+      "hints": [
+        "JOIN products on product_id.",
+        "BETWEEN 1 AND 3 on order_id."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM order_items oi JOIN products p ON p.product_id = oi.product_id.",
+          "WHERE oi.order_id BETWEEN 1 AND 3.",
+          "ORDER BY oi.order_id, product."
+        ],
+        "why": "One row per item, with the product name already attached: the page needs no further queries.",
+        "answer": "SELECT oi.order_id, p.name AS product, oi.quantity\nFROM order_items oi\nJOIN products p ON p.product_id = oi.product_id\nWHERE oi.order_id BETWEEN 1 AND 3\nORDER BY oi.order_id, product;"
+      },
+      "solution": "SELECT oi.order_id, p.name AS product, oi.quantity\nFROM order_items oi\nJOIN products p ON p.product_id = oi.product_id\nWHERE oi.order_id BETWEEN 1 AND 3\nORDER BY oi.order_id, product;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM order_items;",
+      "mistake": {
+        "sql": "SELECT oi.order_id, p.name AS product, oi.quantity\nFROM order_items oi\nJOIN products p ON p.product_id = oi.order_item_id\nWHERE oi.order_id BETWEEN 1 AND 3\nORDER BY oi.order_id, product;",
+        "why": "order_item_id is not a product id, so the names are wrong."
+      }
+    },
+    {
+      "id": "sql-10-2-q3",
+      "display": "10.2.3",
+      "kind": "practice",
+      "title": "Order counts for every customer",
+      "level": "Hard",
+      "db": "shop",
+      "tables": [
+        "customers",
+        "orders"
+      ],
+      "prompt": "Return every customer with how many orders they placed, in one query: customer_id, name and orders (0 when none), by customer_id.",
+      "examples": [
+        {
+          "input": "customers: customer_id 1, name Divya Chowdary, city Chennai",
+          "output": "1 | Divya Chowdary | 1",
+          "why": "Customer 1 has one order."
+        },
+        {
+          "input": "customers: customer_id 7, name Gayatri Nair, city Bengaluru",
+          "output": "7 | Gayatri Nair | 0",
+          "why": "Gayatri Nair has none: the LEFT JOIN keeps her and COUNT(o.order_id) gives 0."
+        },
+        {
+          "input": "customers: customer_id 19, name Kavya Rao, city Guntur",
+          "output": "19 | Kavya Rao | 0",
+          "why": "Kavya Rao has 0 as well. A loop would run 34 count queries; this is one."
+        }
+      ],
+      "hints": [
+        "LEFT JOIN so customers with no orders stay.",
+        "COUNT a column from orders, not *."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id.",
+          "GROUP BY c.customer_id, c.name.",
+          "COUNT(o.order_id) AS orders, ORDER BY c.customer_id."
+        ],
+        "why": "COUNT(*) counts the NULL row a LEFT JOIN makes, so it would say 1 for a customer with no orders.",
+        "answer": "SELECT c.customer_id, c.name, COUNT(o.order_id) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nORDER BY c.customer_id;"
+      },
+      "solution": "SELECT c.customer_id, c.name, COUNT(o.order_id) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nORDER BY c.customer_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "SELECT c.customer_id, c.name, COUNT(*) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nORDER BY c.customer_id;",
+        "why": "COUNT(*) gives 1 to customers with no orders."
+      }
+    },
+    {
+      "id": "sql-10-2-q4",
+      "display": "10.2.4",
+      "kind": "assignment",
+      "title": "Order totals for one customer",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "orders",
+        "order_items"
+      ],
+      "prompt": "Assignment: a customer's order history shows each of their orders with its items total. For customer 5, return order_id, order_date and items_total (SUM of quantity * unit_price) in one query, by order_id.",
+      "examples": [
+        {
+          "input": "orders: order_id 3, customer_id 5, order_date 2025-11-20, status Pending",
+          "output": "3 | 2025-11-20 | 5384.3",
+          "why": "Order 3 is one of customer 5's orders; its items are added up in the same query."
+        },
+        {
+          "input": "quantity * unit_price",
+          "output": "86 | 2025-04-18 | 4595",
+          "why": "Each item counts its quantity times the price paid."
+        },
+        {
+          "input": "orders of other customers",
+          "output": "(no row)",
+          "why": "WHERE o.customer_id = 5 keeps only this customer."
+        }
+      ],
+      "hints": [
+        "JOIN order_items, then GROUP BY the order.",
+        "SUM(quantity * unit_price)."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM orders o JOIN order_items oi ON oi.order_id = o.order_id.",
+          "WHERE o.customer_id = 5.",
+          "GROUP BY o.order_id, o.order_date and SUM."
+        ],
+        "why": "Fetching the orders, then the items of each order, is N+1 again. One grouped join does it all.",
+        "answer": "SELECT o.order_id, o.order_date, SUM(oi.quantity * oi.unit_price) AS items_total\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.customer_id = 5\nGROUP BY o.order_id, o.order_date\nORDER BY o.order_id;"
+      },
+      "solution": "SELECT o.order_id, o.order_date, SUM(oi.quantity * oi.unit_price) AS items_total\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.customer_id = 5\nGROUP BY o.order_id, o.order_date\nORDER BY o.order_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT o.order_id, o.order_date, SUM(oi.quantity) AS items_total\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.customer_id = 5\nGROUP BY o.order_id, o.order_date\nORDER BY o.order_id;",
+        "why": "That adds up quantities, not money."
+      }
+    }
+  ]
+}

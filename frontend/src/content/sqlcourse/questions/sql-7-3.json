@@ -1,0 +1,200 @@
+{
+  "lesson": "sql-7-3",
+  "questions": [
+    {
+      "id": "sql-7-3-q1",
+      "display": "7.4.1",
+      "kind": "practice",
+      "title": "Orders per area, cleaned",
+      "level": "Easy",
+      "db": "food",
+      "tables": [
+        "deliveries"
+      ],
+      "prompt": "The customer_area was typed by hand ('ameerpet ', 'KUKATPALLY', ' Madhapur'). Return each area cleaned with TRIM and UPPER as area, and its number of orders as orders, by area.",
+      "examples": [
+        {
+          "input": "deliveries: delivery_id 4, customer_area Ameerpet; deliveries: delivery_id 16, customer_area ameerpet ",
+          "output": "AMEERPET | 32",
+          "why": "'Ameerpet' and 'ameerpet ' become the same AMEERPET: 32 orders."
+        },
+        {
+          "input": "deliveries: delivery_id 1, customer_area KUKATPALLY; deliveries: delivery_id 2, customer_area Kukatpally",
+          "output": "KUKATPALLY | 26",
+          "why": "'KUKATPALLY' and 'Kukatpally' join up: 26."
+        },
+        {
+          "input": "deliveries: delivery_id 31, customer_area  Madhapur",
+          "output": "MADHAPUR | 22",
+          "why": "' Madhapur' loses its leading space."
+        }
+      ],
+      "hints": [
+        "TRIM removes spaces at both ends; UPPER makes the case the same.",
+        "Group by the cleaned value."
+      ],
+      "tutorial": {
+        "steps": [
+          "UPPER(TRIM(customer_area)) AS area.",
+          "GROUP BY the same expression with COUNT(*).",
+          "ORDER BY area."
+        ],
+        "why": "Without cleaning, the same area splits into several groups.",
+        "answer": "SELECT UPPER(TRIM(customer_area)) AS area, COUNT(*) AS orders\nFROM deliveries\nGROUP BY UPPER(TRIM(customer_area))\nORDER BY area;"
+      },
+      "solution": "SELECT UPPER(TRIM(customer_area)) AS area, COUNT(*) AS orders\nFROM deliveries\nGROUP BY UPPER(TRIM(customer_area))\nORDER BY area;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "SELECT UPPER(customer_area) AS area, COUNT(*) AS orders\nFROM deliveries\nGROUP BY UPPER(customer_area)\nORDER BY area;",
+        "why": "Without TRIM, 'AMEERPET ' and 'AMEERPET' stay apart."
+      }
+    },
+    {
+      "id": "sql-7-3-q2",
+      "display": "7.4.2",
+      "kind": "practice",
+      "title": "Clean rider phone numbers",
+      "level": "Medium",
+      "db": "food",
+      "tables": [
+        "riders"
+      ],
+      "prompt": "Rider phones look like '+91 96316 64237', '099314-83262' or ' 9330648500 '. Return each rider name and the last 10 digits with spaces and dashes removed as phone, by rider_id.",
+      "examples": [
+        {
+          "input": "riders: rider_id 1, name Pavani Sharma, phone +91 96316 64237",
+          "output": "Pavani Sharma | 9631664237",
+          "why": "Spaces go, giving '+919631664237'; the last 10 characters are 9631664237."
+        },
+        {
+          "input": "riders: rider_id 2, name Sravani Pillai, phone 099314-83262",
+          "output": "Sravani Pillai | 9931483262",
+          "why": "The dash goes, giving '09931483262'; the last 10 are 9931483262."
+        },
+        {
+          "input": "riders: rider_id 3, name Hemanth Joshi, phone  9330648500 ",
+          "output": "Hemanth Joshi | 9330648500",
+          "why": "TRIM removes the spaces around 9330648500."
+        }
+      ],
+      "hints": [
+        "REPLACE(x, ' ', '') removes spaces; nest another REPLACE for dashes.",
+        "substr(x, -10) keeps the last 10 characters."
+      ],
+      "tutorial": {
+        "steps": [
+          "TRIM(phone).",
+          "REPLACE spaces, then REPLACE '-'.",
+          "substr(..., -10) AS phone."
+        ],
+        "why": "Each function fixes one kind of mess; nesting them applies all the fixes.",
+        "answer": "SELECT name, substr(REPLACE(REPLACE(TRIM(phone), ' ', ''), '-', ''), -10) AS phone\nFROM riders\nORDER BY rider_id;"
+      },
+      "solution": "SELECT name, substr(REPLACE(REPLACE(TRIM(phone), ' ', ''), '-', ''), -10) AS phone\nFROM riders\nORDER BY rider_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM riders;",
+      "mistake": {
+        "sql": "SELECT name, REPLACE(REPLACE(TRIM(phone), ' ', ''), '-', '') AS phone\nFROM riders\nORDER BY rider_id;",
+        "why": "Without substr, the +91 and 0 prefixes stay."
+      }
+    },
+    {
+      "id": "sql-7-3-q3",
+      "display": "7.4.3",
+      "kind": "practice",
+      "title": "Find the stray spaces",
+      "level": "Hard",
+      "db": "food",
+      "tables": [
+        "deliveries"
+      ],
+      "prompt": "Return the delivery_id, customer_area, its LENGTH as len and the LENGTH after TRIM as clean_len, for every delivery whose area has spaces at the start or end, by delivery_id.",
+      "examples": [
+        {
+          "input": "deliveries: delivery_id 11, customer_area Governorpet ",
+          "output": "11 | Governorpet  | 12 | 11",
+          "why": "'Governorpet ' is 12 characters; trimmed it is 11."
+        },
+        {
+          "input": "deliveries: delivery_id 31, customer_area  Madhapur",
+          "output": "31 |  Madhapur | 9 | 8",
+          "why": "' Madhapur' is 9 characters; trimmed it is 8."
+        },
+        {
+          "input": "deliveries: delivery_id 1, customer_area KUKATPALLY",
+          "output": "(no row)",
+          "why": "'KUKATPALLY' has the wrong case but no extra spaces."
+        }
+      ],
+      "hints": [
+        "A value with stray spaces changes length when trimmed.",
+        "Compare LENGTH(x) with LENGTH(TRIM(x))."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE LENGTH(customer_area) <> LENGTH(TRIM(customer_area)).",
+          "Select both lengths.",
+          "ORDER BY delivery_id."
+        ],
+        "why": "Spaces are invisible on screen, but LENGTH counts them.",
+        "answer": "SELECT delivery_id, customer_area, LENGTH(customer_area) AS len, LENGTH(TRIM(customer_area)) AS clean_len\nFROM deliveries\nWHERE LENGTH(customer_area) <> LENGTH(TRIM(customer_area))\nORDER BY delivery_id;"
+      },
+      "solution": "SELECT delivery_id, customer_area, LENGTH(customer_area) AS len, LENGTH(TRIM(customer_area)) AS clean_len\nFROM deliveries\nWHERE LENGTH(customer_area) <> LENGTH(TRIM(customer_area))\nORDER BY delivery_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "SELECT delivery_id, customer_area, LENGTH(customer_area) AS len, LENGTH(TRIM(customer_area)) AS clean_len\nFROM deliveries\nWHERE customer_area LIKE ' %'\nORDER BY delivery_id;",
+        "why": "This finds only leading spaces, not trailing ones."
+      }
+    },
+    {
+      "id": "sql-7-3-q4",
+      "display": "7.4.4",
+      "kind": "assignment",
+      "title": "How messy were the areas",
+      "level": "Medium",
+      "db": "food",
+      "tables": [
+        "deliveries"
+      ],
+      "prompt": "Assignment: return the number of different customer_area values as typed as raw_areas, and the number after TRIM and UPPER as clean_areas.",
+      "examples": [
+        {
+          "input": "deliveries: delivery_id 4, customer_area Ameerpet; deliveries: delivery_id 16, customer_area ameerpet ",
+          "output": "13 | 9",
+          "why": "'Ameerpet' and 'ameerpet ' are two raw values but one clean area."
+        },
+        {
+          "input": "deliveries: delivery_id 3, customer_area Benz Circle; deliveries: delivery_id 33, customer_area benz circle",
+          "output": "13 | 9",
+          "why": "'Benz Circle' and 'benz circle' also merge."
+        },
+        {
+          "input": "deliveries: delivery_id 1, customer_area KUKATPALLY",
+          "output": "13 | 9",
+          "why": "13 raw spellings are really 9 areas."
+        }
+      ],
+      "hints": [
+        "COUNT(DISTINCT x) counts different values.",
+        "Clean x inside it."
+      ],
+      "tutorial": {
+        "steps": [
+          "COUNT(DISTINCT customer_area) AS raw_areas.",
+          "COUNT(DISTINCT UPPER(TRIM(customer_area))) AS clean_areas."
+        ],
+        "why": "The difference between the two counts shows how many duplicates bad typing made.",
+        "answer": "SELECT COUNT(DISTINCT customer_area) AS raw_areas,\n  COUNT(DISTINCT UPPER(TRIM(customer_area))) AS clean_areas\nFROM deliveries;"
+      },
+      "solution": "SELECT COUNT(DISTINCT customer_area) AS raw_areas,\n  COUNT(DISTINCT UPPER(TRIM(customer_area))) AS clean_areas\nFROM deliveries;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "SELECT COUNT(DISTINCT customer_area) AS raw_areas,\n  COUNT(DISTINCT UPPER(customer_area)) AS clean_areas\nFROM deliveries;",
+        "why": "Without TRIM, trailing spaces still count as different areas."
+      }
+    }
+  ]
+}

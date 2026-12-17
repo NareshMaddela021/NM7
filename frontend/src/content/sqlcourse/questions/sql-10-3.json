@@ -1,0 +1,198 @@
+{
+  "lesson": "sql-10-3",
+  "questions": [
+    {
+      "id": "sql-10-3-q1",
+      "display": "10.3.1",
+      "kind": "practice",
+      "title": "Page 2 with OFFSET",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "products"
+      ],
+      "prompt": "A catalog shows 5 products per page, by product_id. Return page 2: product_id and name.",
+      "examples": [
+        {
+          "input": "products: product_id 6, name Laptop Stand, price 1499",
+          "output": "6 | Laptop Stand",
+          "why": "Page 1 is products 1 to 5, so page 2 starts at 6."
+        },
+        {
+          "input": "products: product_id 10, name Sandals, price 699",
+          "output": "10 | Sandals",
+          "why": "It ends at 10: LIMIT 5 takes five rows."
+        },
+        {
+          "input": "products 1 to 5",
+          "output": "(no row)",
+          "why": "OFFSET 5 skips page 1."
+        }
+      ],
+      "hints": [
+        "OFFSET = (page - 1) * page size.",
+        "Always ORDER BY when paging."
+      ],
+      "tutorial": {
+        "steps": [
+          "ORDER BY product_id.",
+          "LIMIT 5 OFFSET 5."
+        ],
+        "why": "OFFSET skips rows, but the database still has to walk past them.",
+        "answer": "SELECT product_id, name FROM products\nORDER BY product_id\nLIMIT 5 OFFSET 5;"
+      },
+      "solution": "SELECT product_id, name FROM products\nORDER BY product_id\nLIMIT 5 OFFSET 5;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM products;",
+      "mistake": {
+        "sql": "SELECT product_id, name FROM products\nORDER BY product_id\nLIMIT 5 OFFSET 10;",
+        "why": "OFFSET 10 is page 3."
+      }
+    },
+    {
+      "id": "sql-10-3-q2",
+      "display": "10.3.2",
+      "kind": "practice",
+      "title": "Next page with a keyset",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "products"
+      ],
+      "prompt": "The last product on the current page was product_id 10. Return the next 5 products (product_id and name) by continuing after it, without OFFSET.",
+      "examples": [
+        {
+          "input": "products: product_id 11, name Steel Water Bottle, price 449",
+          "output": "11 | Steel Water Bottle",
+          "why": "The page starts right after the last row seen."
+        },
+        {
+          "input": "products: product_id 15, name Desk Lamp, price 799",
+          "output": "15 | Desk Lamp",
+          "why": "Five rows, ending at 15."
+        },
+        {
+          "input": "product 10",
+          "output": "(no row)",
+          "why": "> 10, not >= 10, so the last row of the old page is not repeated."
+        }
+      ],
+      "hints": [
+        "WHERE product_id > last id seen.",
+        "Then ORDER BY and LIMIT."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE product_id > 10.",
+          "ORDER BY product_id LIMIT 5."
+        ],
+        "why": "A keyset page jumps straight to the right place, and new rows added earlier do not shift it.",
+        "answer": "SELECT product_id, name FROM products\nWHERE product_id > 10\nORDER BY product_id\nLIMIT 5;"
+      },
+      "solution": "SELECT product_id, name FROM products\nWHERE product_id > 10\nORDER BY product_id\nLIMIT 5;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM products;",
+      "mistake": {
+        "sql": "SELECT product_id, name FROM products\nWHERE product_id >= 10\nORDER BY product_id\nLIMIT 5;",
+        "why": ">= repeats product 10 from the previous page."
+      }
+    },
+    {
+      "id": "sql-10-3-q3",
+      "display": "10.3.3",
+      "kind": "practice",
+      "title": "Keyset with ties",
+      "level": "Hard",
+      "db": "shop",
+      "tables": [
+        "products"
+      ],
+      "prompt": "Products are listed by price high to low, then product_id high to low. The last row on the current page was price 1499, product_id 21. Return the next 5 rows: product_id, name and price.",
+      "examples": [
+        {
+          "input": "products: product_id 6, name Laptop Stand, price 1499",
+          "output": "6 | Laptop Stand | 1499",
+          "why": "Product 6 also costs 1499 but has a smaller id, so it comes right after product 21."
+        },
+        {
+          "input": "product 21",
+          "output": "(no row)",
+          "why": "Product 21 was the last row of the old page and is not repeated."
+        },
+        {
+          "input": "the rest of the page",
+          "output": "3 | Power Bank 10000mAh | 1299",
+          "why": "After the ties, the next cheaper product follows."
+        }
+      ],
+      "hints": [
+        "price alone is not unique, so use (price, product_id) as the key.",
+        "Either a lower price, or the same price and a lower id."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE price < 1499 OR (price = 1499 AND product_id < 21).",
+          "ORDER BY price DESC, product_id DESC.",
+          "LIMIT 5."
+        ],
+        "why": "With ties on the sort column, a keyset on price alone would skip or repeat rows.",
+        "answer": "SELECT product_id, name, price FROM products\nWHERE price < 1499 OR (price = 1499 AND product_id < 21)\nORDER BY price DESC, product_id DESC\nLIMIT 5;"
+      },
+      "solution": "SELECT product_id, name, price FROM products\nWHERE price < 1499 OR (price = 1499 AND product_id < 21)\nORDER BY price DESC, product_id DESC\nLIMIT 5;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM products;",
+      "mistake": {
+        "sql": "SELECT product_id, name, price FROM products\nWHERE price < 1499\nORDER BY price DESC, product_id DESC\nLIMIT 5;",
+        "why": "price < 1499 skips product 6, which has the same price."
+      }
+    },
+    {
+      "id": "sql-10-3-q4",
+      "display": "10.3.4",
+      "kind": "assignment",
+      "title": "Page 3 of the newest orders",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Assignment: the orders page shows 10 orders per page, newest order_date first, ties by order_id high to low. Return page 3: order_id and order_date.",
+      "examples": [
+        {
+          "input": "rows 21 to 30 of the list",
+          "output": "19 | 2025-10-25",
+          "why": "OFFSET 20 skips pages 1 and 2; this is the first row of page 3."
+        },
+        {
+          "input": "LIMIT 10",
+          "output": "36 | 2025-08-09",
+          "why": "Ten rows, so this is the last row of page 3."
+        },
+        {
+          "input": "the 20 newest orders",
+          "output": "(no row)",
+          "why": "Those were pages 1 and 2."
+        }
+      ],
+      "hints": [
+        "OFFSET = (3 - 1) * 10.",
+        "Sort by two columns so the order is fixed."
+      ],
+      "tutorial": {
+        "steps": [
+          "ORDER BY order_date DESC, order_id DESC.",
+          "LIMIT 10 OFFSET 20."
+        ],
+        "why": "Paging needs a fixed order; order_id breaks ties between orders on the same day.",
+        "answer": "SELECT order_id, order_date FROM orders\nORDER BY order_date DESC, order_id DESC\nLIMIT 10 OFFSET 20;"
+      },
+      "solution": "SELECT order_id, order_date FROM orders\nORDER BY order_date DESC, order_id DESC\nLIMIT 10 OFFSET 20;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT order_id, order_date FROM orders\nORDER BY order_date DESC, order_id DESC\nLIMIT 10 OFFSET 30;",
+        "why": "OFFSET 30 is page 4."
+      }
+    }
+  ]
+}

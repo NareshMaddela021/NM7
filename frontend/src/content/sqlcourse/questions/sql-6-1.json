@@ -1,0 +1,203 @@
+{
+  "lesson": "sql-6-1",
+  "questions": [
+    {
+      "id": "sql-6-1-q1",
+      "display": "6.1.1",
+      "kind": "practice",
+      "title": "Every score next to the match total",
+      "level": "Easy",
+      "db": "cricket",
+      "tables": [
+        "scores"
+      ],
+      "prompt": "For match 18 (the final), return each player_id, their runs, and the total runs of everyone in the match as match_runs on every row.",
+      "examples": [
+        {
+          "input": "scores: score_id 299, match_id 18, player_id 11, runs 63, balls 45, wickets 0",
+          "output": "11 | 63 | 510",
+          "why": "Sravani made 63; match_runs is the same total on every row."
+        },
+        {
+          "input": "scores: score_id 298, match_id 18, player_id 10, runs 81, balls 34, wickets 0",
+          "output": "10 | 81 | 510",
+          "why": "Each player keeps their own row: a window does not squeeze rows together."
+        },
+        {
+          "input": "scores: score_id 2, match_id 1, player_id 11, runs 95, balls 44, wickets 0",
+          "output": "(no row)",
+          "why": "Match 1 is removed by WHERE before the window adds up."
+        }
+      ],
+      "hints": [
+        "SUM(...) OVER () adds up the whole result but keeps every row.",
+        "WHERE runs first, so the total is for match 18 only."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE match_id = 18.",
+          "SELECT player_id, runs.",
+          "Add SUM(runs) OVER () AS match_runs."
+        ],
+        "why": "GROUP BY would give one row for the match; a window gives the same total beside every row.",
+        "answer": "SELECT player_id, runs, SUM(runs) OVER () AS match_runs\nFROM scores\nWHERE match_id = 18;"
+      },
+      "solution": "SELECT player_id, runs, SUM(runs) OVER () AS match_runs\nFROM scores\nWHERE match_id = 18;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM scores;",
+      "mistake": {
+        "sql": "SELECT player_id, runs, SUM(runs) AS match_runs\nFROM scores\nWHERE match_id = 18;",
+        "why": "Without OVER, SUM squeezes the match into one row."
+      }
+    },
+    {
+      "id": "sql-6-1-q2",
+      "display": "6.1.2",
+      "kind": "practice",
+      "title": "Above or below the match average",
+      "level": "Medium",
+      "db": "cricket",
+      "tables": [
+        "scores",
+        "players"
+      ],
+      "prompt": "For match 3, return each player name, their runs and the average runs of all players in that match rounded to 1 decimal place as match_avg, most runs first; on a tie, by name.",
+      "examples": [
+        {
+          "input": "scores: score_id 48, match_id 3, player_id 39, runs 73, balls 43, fours 1, sixes 0, wickets 0",
+          "output": "Manoj Menon | 73 | 26.2",
+          "why": "The top scorer of match 3 is first; match_avg is the same on every row."
+        },
+        {
+          "input": "scores: score_id 53, match_id 3, player_id 44, runs 0, balls 0, fours 0, sixes 0, wickets 3",
+          "output": "Tanvi Shetty | 0 | 26.2",
+          "why": "The lowest score is last, far below match_avg."
+        },
+        {
+          "input": "scores: score_id 1, match_id 1, player_id 10, runs 41, balls 20, wickets 0",
+          "output": "(no row)",
+          "why": "Match 1 rows are not part of this average."
+        }
+      ],
+      "hints": [
+        "AVG(...) OVER ().",
+        "Round it with ROUND(..., 1)."
+      ],
+      "tutorial": {
+        "steps": [
+          "Join scores to players for the name.",
+          "WHERE s.match_id = 3.",
+          "ROUND(AVG(s.runs) OVER (), 1) AS match_avg, then ORDER BY."
+        ],
+        "why": "A window lets you compare each row with the whole set in the same query.",
+        "answer": "SELECT p.name, s.runs, ROUND(AVG(s.runs) OVER (), 1) AS match_avg\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nWHERE s.match_id = 3\nORDER BY s.runs DESC, p.name;"
+      },
+      "solution": "SELECT p.name, s.runs, ROUND(AVG(s.runs) OVER (), 1) AS match_avg\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nWHERE s.match_id = 3\nORDER BY s.runs DESC, p.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM scores;",
+      "mistake": {
+        "sql": "SELECT p.name, s.runs, ROUND(AVG(s.runs) OVER (), 1) AS match_avg\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nORDER BY s.runs DESC, p.name;",
+        "why": "Without WHERE the average covers the whole season."
+      }
+    },
+    {
+      "id": "sql-6-1-q3",
+      "display": "6.1.3",
+      "kind": "practice",
+      "title": "Squad size against the league",
+      "level": "Hard",
+      "db": "cricket",
+      "tables": [
+        "players",
+        "teams"
+      ],
+      "prompt": "Return each team name, its number of players as players and the number of players in the whole league as league_players, by team name.",
+      "examples": [
+        {
+          "input": "teams: team_id 5, name Guntur Gladiators",
+          "output": "Guntur Gladiators | 9 | 54",
+          "why": "Guntur Gladiators is first from A to Z; league_players adds up the counts of all six teams."
+        },
+        {
+          "input": "teams: team_id 1, name Hyderabad Hawks",
+          "output": "Hyderabad Hawks | 9 | 54",
+          "why": "Hyderabad Hawks has 9 players; league_players is 54 on every row."
+        },
+        {
+          "input": "teams: team_id 4, name Warangal Warriors",
+          "output": "Warangal Warriors | 9 | 54",
+          "why": "The window runs after GROUP BY, so it adds the per-team counts."
+        }
+      ],
+      "hints": [
+        "GROUP BY team gives one row per team with COUNT(*).",
+        "A window over that: SUM(COUNT(*)) OVER ()."
+      ],
+      "tutorial": {
+        "steps": [
+          "GROUP BY t.team_id, t.name with COUNT(*) AS players.",
+          "SUM(COUNT(*)) OVER () AS league_players.",
+          "ORDER BY t.name."
+        ],
+        "why": "Windows run after GROUP BY, so they can work on the grouped rows.",
+        "answer": "SELECT t.name, COUNT(*) AS players, SUM(COUNT(*)) OVER () AS league_players\nFROM players p\nJOIN teams t ON t.team_id = p.team_id\nGROUP BY t.team_id, t.name\nORDER BY t.name;"
+      },
+      "solution": "SELECT t.name, COUNT(*) AS players, SUM(COUNT(*)) OVER () AS league_players\nFROM players p\nJOIN teams t ON t.team_id = p.team_id\nGROUP BY t.team_id, t.name\nORDER BY t.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM players;",
+      "mistake": {
+        "sql": "SELECT t.name, COUNT(*) AS players, COUNT(*) OVER () AS league_players\nFROM players p\nJOIN teams t ON t.team_id = p.team_id\nGROUP BY t.team_id, t.name\nORDER BY t.name;",
+        "why": "COUNT(*) OVER () counts the grouped rows: 6 teams, not the players."
+      }
+    },
+    {
+      "id": "sql-6-1-q4",
+      "display": "6.1.4",
+      "kind": "assignment",
+      "title": "Share of the match runs",
+      "level": "Medium",
+      "db": "cricket",
+      "tables": [
+        "scores"
+      ],
+      "prompt": "Assignment: for match 1, return each player_id, their runs and their share of the match's runs as a percentage rounded to 1 decimal place, as share. Biggest share first; on a tie, by player_id.",
+      "examples": [
+        {
+          "input": "scores: score_id 2, match_id 1, player_id 11, runs 95, balls 44, wickets 0",
+          "output": "11 | 95 | 17",
+          "why": "Sravani made 95, the biggest share of match 1."
+        },
+        {
+          "input": "scores: score_id 3, match_id 1, player_id 12, runs 63, balls 34, wickets 0",
+          "output": "12 | 63 | 11.3",
+          "why": "63 runs is the next biggest share."
+        },
+        {
+          "input": "scores: score_id 8, match_id 1, player_id 17, runs 1, balls 1, wickets 1",
+          "output": "17 | 1 | 0.2",
+          "why": "A single run is a tiny share."
+        }
+      ],
+      "hints": [
+        "runs divided by SUM(runs) OVER ().",
+        "Use 100.0 so the division keeps decimals."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE match_id = 1.",
+          "100.0 * runs / SUM(runs) OVER (), rounded to 1 place, AS share.",
+          "ORDER BY share DESC, player_id."
+        ],
+        "why": "With 100 (a whole number) SQLite would divide whole numbers and drop the decimals; 100.0 keeps them.",
+        "answer": "SELECT player_id, runs, ROUND(100.0 * runs / SUM(runs) OVER (), 1) AS share\nFROM scores\nWHERE match_id = 1\nORDER BY share DESC, player_id;"
+      },
+      "solution": "SELECT player_id, runs, ROUND(100.0 * runs / SUM(runs) OVER (), 1) AS share\nFROM scores\nWHERE match_id = 1\nORDER BY share DESC, player_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM scores;",
+      "mistake": {
+        "sql": "SELECT player_id, runs, ROUND(100 * runs / SUM(runs) OVER (), 1) AS share\nFROM scores\nWHERE match_id = 1\nORDER BY share DESC, player_id;",
+        "why": "Whole-number division cuts off the decimals."
+      }
+    }
+  ]
+}

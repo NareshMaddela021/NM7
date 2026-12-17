@@ -69,14 +69,14 @@ export const TAUGHT = [
   ['ROW_NUMBER', /\bROW_NUMBER\b/, '6.3'], ['RANK', /\bRANK\b/, '6.3'], ['DENSE_RANK', /\bDENSE_RANK\b/, '6.3'],
   ['ROWS', /\bROWS\b/, '6.5'], ['PRECEDING', /\bPRECEDING\b/, '6.5'], ['UNBOUNDED', /\bUNBOUNDED\b/, '6.5'],
   ['LAG', /\bLAG\b/, '6.6'], ['LEAD', /\bLEAD\b/, '6.6'],
-  ['strftime', /\bstrftime\s*\(/i, '7.1'], ['date()', /\bdate\s*\(/i, '7.1'], ['julianday', /\bjulianday\s*\(/i, '7.1'],
+  ['strftime', /\bstrftime\s*\(/i, '7.1'], ['date()', /\bdate\s*\(/i, '7.1'], ['julianday', /\bjulianday\s*\(/i, '7.3'],
   ['substr', /\bsubstr\s*\(/i, '7.2'],
   ['TRIM', /\bTRIM\s*\(/, '7.4'], ['UPPER', /\bUPPER\s*\(/, '7.4'], ['LOWER', /\bLOWER\s*\(/, '7.4'],
   ['REPLACE', /\bREPLACE\s*\(/, '7.4'], ['LENGTH', /\bLENGTH\s*\(/, '7.4'], ['INSTR', /\bINSTR\s*\(/, '7.4'],
   ['CREATE TABLE', /\bCREATE\s+TABLE\b/, '8.1'], ['ALTER', /\bALTER\b/, '8.1'], ['DROP', /\bDROP\b/, '8.1'],
   ['INSERT', /\bINSERT\b/, '8.2'], ['UPDATE', /\bUPDATE\b/, '8.2'], ['DELETE', /\bDELETE\b/, '8.2'], ['SET', /\bSET\b/, '8.2'],
   ['OR IGNORE', /\bOR\s+IGNORE\b/, '8.3'], ['PRIMARY KEY', /\bPRIMARY\s+KEY\b/, '8.3'], ['UNIQUE', /\bUNIQUE\b/, '8.3'],
-  ['PRAGMA', /\bPRAGMA\b/, '8.5'], ['FOREIGN KEY', /\bFOREIGN\s+KEY\b/, '8.5'], ['ON CONFLICT', /\bON\s+CONFLICT\b/, '8.6'],
+  ['CHECK', /\bCHECK\b/, '8.4'], ['PRAGMA', /\bPRAGMA\b/, '8.5'], ['FOREIGN KEY', /\bFOREIGN\s+KEY\b/, '8.5'], ['ON CONFLICT', /\bON\s+CONFLICT\b/, '8.6'],
   ['BEGIN', /\bBEGIN\b/, '8.7'], ['COMMIT', /\bCOMMIT\b/, '8.7'], ['ROLLBACK', /\bROLLBACK\b/, '8.7'],
   ['CREATE INDEX', /\bCREATE\s+INDEX\b/, '9.1'], ['EXPLAIN', /\bEXPLAIN\b/, '9.1'], ['sqlite_master', /\bsqlite_master\b/i, '9.3'],
   ['OFFSET', /\bOFFSET\b/, '10.3'],
@@ -191,7 +191,8 @@ describe.skipIf(!HAVE_DBS)('against the sample databases', () => {
         expect(r.error, `${q.id}: ${r.error}`).toBeUndefined();
         expect(r.rows.length, `${q.id} gives rows`).toBeGreaterThan(0);
         const m = meta(q.db);
-        if (m) for (const t of q.tables) expect(m.tables.map((x) => x.name), `${q.id} table ${t}`).toContain(t);
+        const made = [...q.solution.matchAll(/CREATE\s+(?:TABLE|VIEW)\s+(\w+)/gi)].map((x) => x[1].toLowerCase());
+        if (m) for (const t of q.tables) expect([...m.tables.map((x) => x.name), ...made], `${q.id} table ${t}`).toContain(t);
         for (const e of q.examples) {
           if (/^\(no rows?\)$/.test(e.output)) continue;
           for (const line of e.output.split('\n')) {

@@ -1,0 +1,197 @@
+{
+  "lesson": "sql-9-1",
+  "questions": [
+    {
+      "id": "sql-9-1-q1",
+      "display": "9.1.1",
+      "kind": "practice",
+      "title": "A plan with no index",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Show how SQLite would run this query, without running it: SELECT * FROM orders WHERE customer_id = 9. Use EXPLAIN QUERY PLAN.",
+      "examples": [
+        {
+          "input": "no index on orders.customer_id",
+          "output": "2 | 0 | 216 | SCAN orders",
+          "why": "SCAN means SQLite reads every row of orders to find customer 9."
+        },
+        {
+          "input": "95 orders",
+          "output": "2 | 0 | 216 | SCAN orders",
+          "why": "With 95 rows a scan is quick, but with millions it would be slow."
+        },
+        {
+          "input": "SEARCH ... USING INDEX",
+          "output": "(no row)",
+          "why": "There is no index yet, so the plan has no SEARCH line."
+        }
+      ],
+      "hints": [
+        "Put EXPLAIN QUERY PLAN in front of the SELECT.",
+        "Read the detail column."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write EXPLAIN QUERY PLAN.",
+          "Then the exact SELECT."
+        ],
+        "why": "The plan tells you how the database will find the rows before you run anything heavy.",
+        "answer": "EXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 9;"
+      },
+      "solution": "EXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 9;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT * FROM orders WHERE customer_id = 9;",
+        "why": "This runs the query and returns orders, not the plan."
+      }
+    },
+    {
+      "id": "sql-9-1-q2",
+      "display": "9.1.2",
+      "kind": "practice",
+      "title": "Add an index and look again",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Create an index named idx_orders_customer on orders (customer_id). Then show the plan for SELECT * FROM orders WHERE customer_id = 9.",
+      "examples": [
+        {
+          "input": "CREATE INDEX idx_orders_customer ON orders (customer_id)",
+          "output": "3 | 0 | 61 | SEARCH orders USING INDEX idx_orders_customer (customer_id=?)",
+          "why": "Now the plan says SEARCH ... USING INDEX idx_orders_customer (customer_id=?)."
+        },
+        {
+          "input": "customer_id = 9",
+          "output": "3 | 0 | 61 | SEARCH orders USING INDEX idx_orders_customer (customer_id=?)",
+          "why": "customer_id=? shows which column the index jumps on."
+        },
+        {
+          "input": "SCAN orders",
+          "output": "(no row)",
+          "why": "The full scan is gone."
+        }
+      ],
+      "hints": [
+        "CREATE INDEX name ON table (column);",
+        "Use the exact index name, since it appears in the plan."
+      ],
+      "tutorial": {
+        "steps": [
+          "CREATE INDEX idx_orders_customer ON orders (customer_id);",
+          "EXPLAIN QUERY PLAN SELECT * FROM orders WHERE customer_id = 9;"
+        ],
+        "why": "An index is a sorted copy of the column, so SQLite can jump straight to customer 9.",
+        "answer": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 9;"
+      },
+      "solution": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 9;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "CREATE INDEX idx_orders_customer ON orders (order_date);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 9;",
+        "why": "An index on order_date does not help a search on customer_id: it still scans."
+      }
+    },
+    {
+      "id": "sql-9-1-q3",
+      "display": "9.1.3",
+      "kind": "practice",
+      "title": "A function hides the index",
+      "level": "Hard",
+      "db": "shop",
+      "tables": [
+        "products"
+      ],
+      "prompt": "Create an index named idx_products_category on products (category). Then show the plan for SELECT * FROM products WHERE UPPER(category) = 'BOOKS'.",
+      "examples": [
+        {
+          "input": "CREATE INDEX idx_products_category ON products (category)",
+          "output": "2 | 0 | 216 | SCAN products",
+          "why": "The index exists, yet the plan says SCAN."
+        },
+        {
+          "input": "UPPER(category) = 'BOOKS'",
+          "output": "2 | 0 | 216 | SCAN products",
+          "why": "The index is sorted by category, not by UPPER(category), so it cannot be used."
+        },
+        {
+          "input": "WHERE category = 'Books'",
+          "output": "(no row)",
+          "why": "Written without UPPER, the query would SEARCH using the index instead."
+        }
+      ],
+      "hints": [
+        "Compare the plan with and without UPPER.",
+        "An index helps only when the column is used as it is."
+      ],
+      "tutorial": {
+        "steps": [
+          "CREATE INDEX idx_products_category ON products (category);",
+          "EXPLAIN QUERY PLAN SELECT * FROM products WHERE UPPER(category) = 'BOOKS';"
+        ],
+        "why": "Wrapping the column in a function changes the value, and the index only knows the plain values.",
+        "answer": "CREATE INDEX idx_products_category ON products (category);\nEXPLAIN QUERY PLAN\nSELECT * FROM products WHERE UPPER(category) = 'BOOKS';"
+      },
+      "solution": "CREATE INDEX idx_products_category ON products (category);\nEXPLAIN QUERY PLAN\nSELECT * FROM products WHERE UPPER(category) = 'BOOKS';",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM products;",
+      "mistake": {
+        "sql": "CREATE INDEX idx_products_category ON products (category);\nEXPLAIN QUERY PLAN\nSELECT * FROM products WHERE category = 'Books';",
+        "why": "Without UPPER the plan uses the index, which is a different plan."
+      }
+    },
+    {
+      "id": "sql-9-1-q4",
+      "display": "9.1.4",
+      "kind": "assignment",
+      "title": "Find customers by city fast",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "customers"
+      ],
+      "prompt": "Assignment: create an index named idx_customers_city on customers (city), then show the plan for SELECT name FROM customers WHERE city = 'Guntur'.",
+      "examples": [
+        {
+          "input": "CREATE INDEX idx_customers_city ON customers (city)",
+          "output": "3 | 0 | 62 | SEARCH customers USING INDEX idx_customers_city (city=?)",
+          "why": "The plan searches using the new index."
+        },
+        {
+          "input": "city = 'Guntur'",
+          "output": "3 | 0 | 62 | SEARCH customers USING INDEX idx_customers_city (city=?)",
+          "why": "city=? is the column the index jumps on."
+        },
+        {
+          "input": "SCAN customers",
+          "output": "(no row)",
+          "why": "No full scan any more."
+        }
+      ],
+      "hints": [
+        "CREATE INDEX first, then EXPLAIN QUERY PLAN.",
+        "Use the exact names given."
+      ],
+      "tutorial": {
+        "steps": [
+          "CREATE INDEX idx_customers_city ON customers (city);",
+          "EXPLAIN QUERY PLAN SELECT name FROM customers WHERE city = 'Guntur';"
+        ],
+        "why": "Columns you filter on often are the ones worth indexing.",
+        "answer": "CREATE INDEX idx_customers_city ON customers (city);\nEXPLAIN QUERY PLAN\nSELECT name FROM customers WHERE city = 'Guntur';"
+      },
+      "solution": "CREATE INDEX idx_customers_city ON customers (city);\nEXPLAIN QUERY PLAN\nSELECT name FROM customers WHERE city = 'Guntur';",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "EXPLAIN QUERY PLAN\nSELECT name FROM customers WHERE city = 'Guntur';",
+        "why": "Without the index the plan is a SCAN."
+      }
+    }
+  ]
+}
