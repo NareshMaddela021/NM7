@@ -3,95 +3,95 @@
   "cheatSheet": {
     "keyPoints": [
       "Without ORDER BY, the order of the rows is not promised.",
-      "ORDER BY sorts from small to big (ASC) unless you add DESC.",
-      "DESC belongs to one column: ORDER BY marks DESC, name.",
-      "A second ORDER BY column breaks ties on purpose.",
+      "ORDER BY sorts from small to big (ASC). Add DESC to sort from big to small.",
+      "Text sorts A to Z. Dates written year first sort from oldest to newest.",
+      "A second ORDER BY column breaks ties: ORDER BY cgpa DESC, name.",
       "LIMIT n runs last and keeps the first n rows of the sorted result."
     ],
     "syntax": [
       {
-        "code": "SELECT name, marks\nFROM scores\nORDER BY marks DESC;",
-        "note": "Highest marks first."
+        "code": "SELECT name, cgpa\nFROM students\nORDER BY cgpa DESC;",
+        "note": "Highest cgpa first."
       },
       {
-        "code": "ORDER BY marks DESC, name",
-        "note": "Equal marks sorted by name, A to Z."
+        "code": "SELECT name, cgpa\nFROM students\nORDER BY cgpa DESC, name;",
+        "note": "Equal cgpa: sorted by name, A to Z."
       },
       {
-        "code": "ORDER BY marks DESC\nLIMIT 3;",
-        "note": "Keep the top three."
+        "code": "SELECT name, cgpa\nFROM students\nORDER BY cgpa DESC\nLIMIT 3;",
+        "note": "The top three."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Forgetting DESC in a top-N query.",
-        "fix": "Without DESC you get the lowest values. Write ORDER BY marks DESC."
+        "mistake": "Forgetting DESC in a top list.",
+        "fix": "Without DESC you get the lowest values first. Write ORDER BY cgpa DESC."
       },
       {
-        "mistake": "Leaving ties to chance.",
-        "fix": "Add a second ORDER BY column, such as name or id."
+        "mistake": "Leaving a tie to chance.",
+        "fix": "Add a second column to ORDER BY so the order is always the same."
       },
       {
-        "mistake": "Using LIMIT without ORDER BY.",
-        "fix": "Then which rows you keep is not promised. Sort first."
+        "mistake": "Using LIMIT without ORDER BY for a top list.",
+        "fix": "LIMIT only keeps the first rows. Sort first, or the rows are not the top ones."
       }
     ]
   },
   "quiz": [
     {
-      "q": "What order do rows come back in when a query has no ORDER BY?",
+      "q": "What order does SELECT name FROM students give, with no ORDER BY?",
       "options": [
-        "Always by id",
-        "No order is promised",
         "Always A to Z",
-        "Always newest first"
-      ],
-      "answer": 1,
-      "explain": "Without ORDER BY a database may return rows in any order. Today it may look sorted; that can change as the table grows."
-    },
-    {
-      "q": "ORDER BY marks, with no DESC, sorts the rows...",
-      "options": [
-        "from the smallest marks to the biggest",
-        "from the biggest marks to the smallest",
-        "by name",
-        "in the order they were stored"
-      ],
-      "answer": 0,
-      "explain": "Ascending (small to big) is the default. Add DESC for big to small."
-    },
-    {
-      "q": "Ravi and Kiran both have 88. Which ORDER BY puts the highest marks first and Kiran before Ravi?",
-      "options": [
-        "ORDER BY marks DESC LIMIT 1",
-        "ORDER BY name DESC, marks",
-        "ORDER BY marks DESC, name DESC",
-        "ORDER BY marks DESC, name"
-      ],
-      "answer": 3,
-      "explain": "Sort by marks, highest first, then break the tie with name from A to Z: Kiran comes before Ravi."
-    },
-    {
-      "q": "Which runs last, ORDER BY or LIMIT?",
-      "options": [
-        "ORDER BY: it sorts the rows LIMIT kept",
-        "They run at the same time, as one step of the query",
-        "LIMIT: it keeps the first rows of the sorted result",
-        "It depends on the table"
+        "Always by student_id",
+        "No order is promised",
+        "Newest first"
       ],
       "answer": 2,
-      "explain": "LIMIT runs last, so ORDER BY ... LIMIT 3 gives the top three, not three random rows sorted."
+      "explain": "Without ORDER BY the database may return rows in any order. Ask for the order you need."
     },
     {
-      "q": "ORDER BY marks LIMIT 3 is meant to show the top three scorers. What does it really show?",
+      "q": "ORDER BY cgpa with no DESC sorts how?",
       "options": [
-        "The three highest marks",
-        "The three lowest marks",
-        "An error",
-        "Three rows in any order"
+        "From the lowest cgpa to the highest",
+        "From the highest to the lowest",
+        "In the order the rows were stored",
+        "In a random order"
+      ],
+      "answer": 0,
+      "explain": "Ascending (ASC) is the default: small to big."
+    },
+    {
+      "q": "Two students both have a cgpa of 7.6. Which clause makes their order always the same?",
+      "options": [
+        "LIMIT 2",
+        "ORDER BY cgpa DESC, name",
+        "ORDER BY cgpa DESC",
+        "SELECT name, cgpa"
       ],
       "answer": 1,
-      "explain": "Without DESC the sort is small to big, so LIMIT 3 keeps the three lowest. A quiet mistake: there is no error."
+      "explain": "The second column, name, decides the order of rows with the same cgpa."
+    },
+    {
+      "q": "Which query gives the 3 students with the highest cgpa?",
+      "options": [
+        "SELECT name FROM students LIMIT 3;",
+        "SELECT name FROM students ORDER BY cgpa LIMIT 3;",
+        "SELECT name FROM students LIMIT 3 ORDER BY cgpa DESC;",
+        "SELECT name FROM students ORDER BY cgpa DESC LIMIT 3;"
+      ],
+      "answer": 3,
+      "explain": "Sort from high to low first, then LIMIT keeps the first 3. LIMIT is written last."
+    },
+    {
+      "q": "When does LIMIT run?",
+      "options": [
+        "First, before the rows are read",
+        "Last, after the sort",
+        "Before ORDER BY",
+        "Only when there is no ORDER BY"
+      ],
+      "answer": 1,
+      "explain": "LIMIT runs last. It keeps the first rows of the result after the sort."
     }
   ]
 }

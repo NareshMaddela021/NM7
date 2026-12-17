@@ -2,87 +2,96 @@
   "lesson": "sql-3-6",
   "cheatSheet": {
     "keyPoints": [
-      "A self join uses one table twice, with two short names such as e and m.",
-      "manager_id holds the id of another row in the same table.",
-      "ON m.id = e.manager_id pairs each employee with their manager's row.",
-      "An inner self join drops people whose manager_id is NULL; LEFT JOIN keeps them."
+      "A self join reads one table twice: FROM employees e JOIN employees m.",
+      "The two short names are a must: they say which copy each column comes from.",
+      "ON m.employee_id = e.manager_id pairs each employee with their manager.",
+      "Someone with a NULL manager_id has no partner: LEFT JOIN keeps them.",
+      "WHERE can compare the two copies: WHERE e.city = m.city."
     ],
     "syntax": [
       {
-        "code": "SELECT e.name AS employee, m.name AS manager\nFROM staff e\nJOIN staff m ON m.id = e.manager_id;",
-        "note": "Each employee next to their manager."
+        "code": "SELECT e.name, m.name\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id;",
+        "note": "Employee and manager."
       },
       {
-        "code": "FROM staff e\nLEFT JOIN staff m ON m.id = e.manager_id",
-        "note": "Also keeps the person with no manager."
+        "code": "SELECT e.name, m.name\nFROM employees e\nLEFT JOIN employees m ON m.employee_id = e.manager_id;",
+        "note": "Keep the top boss."
+      },
+      {
+        "code": "SELECT e.name\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id\nWHERE e.city = m.city;",
+        "note": "Compare the two copies."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Swapping the sides: ON e.id = m.manager_id.",
-        "fix": "Then e is the manager and m the report, so the columns hold the wrong names. Match m.id to e.manager_id."
+        "mistake": "Pairing the wrong way: ON m.manager_id = e.employee_id.",
+        "fix": "That finds each person's reports, not their manager. Use ON m.employee_id = e.manager_id."
       },
       {
-        "mistake": "Losing the top boss.",
-        "fix": "Their manager_id is NULL, so an inner join drops them. Use LEFT JOIN."
+        "mistake": "Forgetting the short names.",
+        "fix": "Without e and m, name could mean either copy."
+      },
+      {
+        "mistake": "Expecting the CEO to appear in a plain JOIN.",
+        "fix": "A NULL manager_id has no partner. Use LEFT JOIN."
       }
     ]
   },
   "quiz": [
     {
-      "q": "Why does a self join need two short names, such as e and m?",
+      "q": "What is a self join?",
       "options": [
-        "SQL needs two different tables in every join, so one is a copy",
-        "The same table is used twice, and each copy needs its own name",
-        "Short names make the query faster",
-        "staff is a reserved word"
+        "A join with no ON",
+        "A table joined to itself",
+        "A join that removes repeats",
+        "A join of three tables"
       ],
       "answer": 1,
-      "explain": "Without two names the database cannot tell which copy s.name means."
+      "explain": "One table, read twice, with two short names."
     },
     {
       "q": "Which ON pairs each employee e with their manager m?",
       "options": [
-        "ON m.id = e.manager_id",
-        "ON e.id = m.id",
+        "ON m.employee_id = e.manager_id",
+        "ON e.employee_id = m.employee_id",
         "ON m.manager_id = e.manager_id",
-        "ON e.id = e.manager_id"
+        "ON e.name = m.name"
       ],
       "answer": 0,
-      "explain": "The employee's manager_id points at the manager's id."
+      "explain": "The manager's id equals the employee's manager_id."
     },
     {
-      "q": "Meera's manager_id is NULL. In an inner self join, what happens to her as an employee?",
+      "q": "Rajesh Iyer's manager_id is NULL. In a plain self JOIN, what happens to him as an employee?",
       "options": [
-        "She becomes her own manager",
-        "She shows once, with NULL in the manager column",
-        "The query fails",
-        "She is dropped: no row matches her manager_id"
-      ],
-      "answer": 3,
-      "explain": "An inner join keeps only matched pairs. Use LEFT JOIN to keep her."
-    },
-    {
-      "q": "Arjun manages Kabir and Leela. How many rows have Arjun as the manager?",
-      "options": [
-        "0",
-        "1",
-        "2",
-        "3"
+        "He appears with NULL",
+        "He appears twice",
+        "He is left out",
+        "The query fails"
       ],
       "answer": 2,
-      "explain": "One row per pair: Arjun with Kabir and Arjun with Leela."
+      "explain": "He finds no partner, so JOIN drops him."
     },
     {
-      "q": "How do you keep Meera in a list of employees with their managers?",
+      "q": "Why does a self join need short names like e and m?",
       "options": [
-        "Use WHERE e.manager_id = NULL",
-        "Use LEFT JOIN staff m",
-        "Use DISTINCT",
-        "Join on m.id = e.id"
+        "To sort the rows",
+        "To make the query faster",
+        "To remove NULLs",
+        "To say which copy of the table a column comes from"
       ],
-      "answer": 1,
-      "explain": "LEFT JOIN keeps every employee, with NULL for a missing manager."
+      "answer": 3,
+      "explain": "Both copies have the same columns."
+    },
+    {
+      "q": "Which WHERE keeps employees in the same city as their manager?",
+      "options": [
+        "WHERE e.city = m.city",
+        "WHERE e.city = e.city",
+        "WHERE m.city IS NULL",
+        "WHERE e.manager_id = m.manager_id"
+      ],
+      "answer": 0,
+      "explain": "Compare the employee copy with the manager copy."
     }
   ]
 }

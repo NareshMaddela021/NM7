@@ -1,15 +1,15 @@
 {
   "lesson": "sql-3-1",
-  "name": "a key that links tables",
-  "definition": "A primary key names each row; a foreign key is a column holding another table's key.",
-  "when": "When two tables are about related things, like customers and their orders.",
+  "name": "Keys that link tables",
+  "definition": "A primary key names one row. A foreign key in another table holds that key to point at the row.",
+  "when": "Whenever data is split across tables: marks point at students, courses point at departments.",
   "picture": {
     "tables": [
       {
-        "name": "customers",
+        "name": "students",
         "columns": [
           [
-            "id",
+            "student_id",
             "INTEGER"
           ],
           [
@@ -20,104 +20,88 @@
         "rows": [
           [
             1,
-            "Asha"
+            "Asha Reddy"
           ],
           [
-            2,
-            "Ravi"
-          ],
-          [
-            3,
-            "Meena"
+            5,
+            "Meena Iyer"
           ]
         ]
       },
       {
-        "name": "orders",
+        "name": "marks",
         "columns": [
           [
-            "id",
+            "mark_id",
             "INTEGER"
           ],
           [
-            "customer_id",
+            "student_id",
             "INTEGER"
           ],
           [
-            "item",
-            "TEXT"
+            "score",
+            "INTEGER"
           ]
         ],
         "rows": [
           [
             1,
             1,
-            "Kettle"
+            78
           ],
           [
-            2,
-            3,
-            "Bedsheet"
+            7,
+            5,
+            81
           ],
           [
-            3,
-            1,
-            "Lamp"
+            8,
+            5,
+            88
           ]
         ]
       }
     ],
-    "sql": "SELECT item FROM orders\nWHERE customer_id = 1",
+    "sql": "SELECT mark_id, score\nFROM marks\nWHERE student_id = 5",
     "result": {
       "columns": [
-        "item"
+        "mark_id",
+        "score"
       ],
       "rows": [
         [
-          "Kettle"
+          7,
+          81
         ],
         [
-          "Lamp"
+          8,
+          88
         ]
       ]
     },
-    "links": [
-      [
-        [
-          "orders",
-          0
+    "marks": [
+      {
+        "table": "marks",
+        "rows": [
+          1,
+          2
         ],
-        [
-          "customers",
-          0
-        ]
-      ],
-      [
-        [
-          "orders",
+        "as": "match"
+      },
+      {
+        "table": "students",
+        "rows": [
           1
         ],
-        [
-          "customers",
-          2
-        ]
-      ],
-      [
-        [
-          "orders",
-          2
-        ],
-        [
-          "customers",
-          0
-        ]
-      ]
+        "as": "match"
+      }
     ],
-    "caption": "Each order's customer_id points at a customers row."
+    "caption": "Marks 7 and 8 point at student 5, Meena Iyer."
   },
-  "example": "An order does not copy your name and address; it keeps your customer id and points at you.",
+  "example": "A results page shows Meena Iyer's marks. The marks table holds only her id, 5, and the page follows it.",
   "needs": [
-    "sql-2-1"
+    "sql-1-8"
   ],
-  "usedIn": "Every app with users: orders, posts, payments all point at a user id."
+  "usedIn": "Every app with more than one table: orders and customers, marks and students."
 }

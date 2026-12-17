@@ -2,76 +2,96 @@
   "lesson": "sql-7-5",
   "cheatSheet": {
     "keyPoints": [
-      "COALESCE(a, b, ...) returns the first value that is not NULL.",
-      "NULL in arithmetic makes the answer NULL, so use COALESCE(x, 0) first.",
-      "Empty text '' is not NULL, so COALESCE keeps it.",
-      "NULLIF(x, '') turns empty text into NULL, so COALESCE can replace it."
+      "COALESCE(a, b) gives a when it is not NULL, otherwise b.",
+      "It takes more than two values: COALESCE(a, b, c) gives the first one that is not NULL.",
+      "IFNULL(a, b) does the same with exactly two values.",
+      "NULLIF(a, b) does the opposite: it gives NULL when a equals b, otherwise a.",
+      "The table does not change. Pick a fallback that says the value is missing."
     ],
     "syntax": [
       {
-        "code": "COALESCE(city, 'Unknown')",
+        "code": "SELECT name,\n  COALESCE(insurance, 'Self pay') AS cover\nFROM patients;",
         "note": "A fallback for NULL."
       },
       {
-        "code": "COALESCE(bonus, 0) + 100",
-        "note": "Count a missing bonus as 0."
+        "code": "COALESCE(discharged_on, admitted_on)",
+        "note": "The first date that is not NULL."
       },
       {
-        "code": "COALESCE(NULLIF(city, ''), 'Unknown')",
-        "note": "Missing or empty: both become Unknown."
+        "code": "IFNULL(bill, 'Pending')",
+        "note": "Two values only."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Testing with = NULL inside CASE.",
-        "fix": "= NULL is never true. Use COALESCE, or IS NULL."
+        "mistake": "Using a fallback that looks real, like COALESCE(bill, 0).",
+        "fix": "A pending bill is not a free stay. Use a label such as 'Pending'."
       },
       {
-        "mistake": "Forgetting empty text.",
-        "fix": "'' is a value. Wrap it: NULLIF(city, '')."
+        "mistake": "Putting the fallback first: COALESCE('Unknown', blood_group).",
+        "fix": "The column goes first. The fallback comes last."
+      },
+      {
+        "mistake": "Expecting COALESCE to change the table.",
+        "fix": "It only changes what the query shows."
       }
     ]
   },
   "quiz": [
     {
-      "q": "What does COALESCE(NULL, NULL, 'x', 'y') give?",
-      "options": ["NULL", "'y'", "'x'", "'xy'"],
-      "answer": 2,
-      "explain": "It reads from the left and stops at the first value that is not NULL."
-    },
-    {
-      "q": "Ravi's bonus is NULL. What is bonus + 100?",
-      "options": ["100", "NULL", "0", "An error"],
-      "answer": 1,
-      "explain": "Any arithmetic with NULL gives NULL."
-    },
-    {
-      "q": "How do you give Ravi 100 when his bonus is missing?",
-      "options": ["COALESCE(bonus, 0) + 100", "COALESCE(bonus + 100)", "NULLIF(bonus, 0) + 100", "bonus + COALESCE(100)"],
-      "answer": 0,
-      "explain": "Turn the missing bonus into 0 first, then add."
-    },
-    {
-      "q": "Kiran's city is '' (empty text). What does COALESCE(city, 'Unknown') give?",
+      "q": "What does COALESCE(insurance, 'Self pay') give when insurance is 'HDFC Ergo'?",
       "options": [
-        "'Unknown', because empty text counts as missing",
+        "Self pay",
+        "HDFC Ergo",
         "NULL",
-        "An error",
-        "Empty text: '' is not NULL, so it is kept"
+        "Both, joined"
+      ],
+      "answer": 1,
+      "explain": "A value that is not NULL passes through unchanged."
+    },
+    {
+      "q": "What does COALESCE(phone, 'Not given') give when phone is NULL?",
+      "options": [
+        "NULL",
+        "An empty text",
+        "Not given",
+        "An error"
+      ],
+      "answer": 2,
+      "explain": "The phone is NULL, so COALESCE moves on to the next value."
+    },
+    {
+      "q": "COALESCE(discharged_on, admitted_on, 'None'): discharged_on is NULL and admitted_on is '2025-11-26'. The result?",
+      "options": [
+        "'2025-11-26'",
+        "'None'",
+        "NULL",
+        "An error"
+      ],
+      "answer": 0,
+      "explain": "COALESCE gives the first value in the list that is not NULL."
+    },
+    {
+      "q": "Which is the same as COALESCE(bill, 'Pending')?",
+      "options": [
+        "NULLIF(bill, 'Pending')",
+        "bill = 'Pending'",
+        "CASE WHEN bill = NULL THEN 'Pending' END",
+        "IFNULL(bill, 'Pending')"
       ],
       "answer": 3,
-      "explain": "COALESCE replaces only NULL. Use NULLIF(city, '') first."
+      "explain": "IFNULL takes two values and works like COALESCE."
     },
     {
-      "q": "What does NULLIF(city, '') do?",
+      "q": "Why is COALESCE(bill, 0) a poor choice for a bill not made yet?",
       "options": [
-        "Gives empty text '' whenever city is NULL",
-        "Removes every space",
-        "Gives NULL when city is '', else city",
-        "Gives 'Unknown'"
+        "It gives an error",
+        "It makes a pending bill look like a free stay",
+        "It changes the table",
+        "It sorts the rows"
       ],
-      "answer": 2,
-      "explain": "NULLIF(a, b) is NULL when a equals b, otherwise a."
+      "answer": 1,
+      "explain": "A fallback should say the value is missing."
     }
   ]
 }

@@ -11,19 +11,47 @@
   "ordered": false,
   "tables": [
     {
-      "name": "users",
+      "name": "patients",
       "columns": [
-        ["id", "INTEGER"],
-        ["name", "TEXT"],
-        ["handle", "TEXT"]
+        [
+          "patient_id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
+        ],
+        [
+          "blood_group",
+          "TEXT"
+        ]
       ],
       "rows": [
-        [1, "Asha Rao", "asha_r"],
-        [2, "Anand Iyer", "anand.i"],
-        [3, "Ravi Kumar", "ravi"],
-        [4, "Divya Nair", "divya_n"],
-        [5, "Aman Shah", "aman21"],
-        [6, "Kiran Das", "kiran.d"]
+        [
+          1,
+          "Anil Kumar",
+          "B+"
+        ],
+        [
+          5,
+          "Vijay Kumar",
+          "B+"
+        ],
+        [
+          15,
+          "Harish Kumar",
+          "AB-"
+        ],
+        [
+          19,
+          "Suresh Naidu",
+          "A+"
+        ],
+        [
+          20,
+          "Anitha Kumari",
+          "O-"
+        ]
       ]
     }
   ],
@@ -35,11 +63,11 @@
       "actions": [
         {
           "type": "show",
-          "table": "users"
+          "table": "patients"
         },
         {
           "type": "type",
-          "sql": "SELECT name\nFROM users\nWHERE name LIKE 'A%'"
+          "sql": "SELECT name\nFROM patients\nWHERE name LIKE 'A%'"
         },
         {
           "type": "highlight",
@@ -47,41 +75,54 @@
         },
         {
           "type": "result",
-          "columns": ["name"]
+          "columns": [
+            "name"
+          ]
         },
         {
           "type": "mark",
-          "table": "users",
-          "rows": [0, 1, 4],
-          "as": "match"
+          "table": "patients",
+          "rows": [
+            0,
+            4
+          ],
+          "as": "lit"
         },
         {
           "type": "emit",
           "rows": [
-            ["Asha Rao"],
-            ["Anand Iyer"],
-            ["Aman Shah"]
+            [
+              "Anil Kumar"
+            ],
+            [
+              "Anitha Kumari"
+            ]
           ],
           "from": [
-            ["users", 0],
-            ["users", 1],
-            ["users", 4]
+            [
+              "patients",
+              0
+            ],
+            [
+              "patients",
+              4
+            ]
           ]
         }
       ],
-      "sql": "SELECT name\nFROM users\nWHERE name LIKE 'A%'"
+      "sql": "SELECT name\nFROM patients\nWHERE name LIKE 'A%'"
     },
     {
       "label": "result",
       "title": "% at the start",
-      "text": "Put % first and the pattern is about the end: '%r' means anything, then a final r. Asha Rao? No, it ends in o. Anand Iyer and Divya Nair end in r.",
+      "text": "Put % first and the pattern is about the end: '%Kumar' means anything, then Kumar at the very end. Three names end in Kumar.",
       "actions": [
         {
           "type": "unmark"
         },
         {
           "type": "type",
-          "sql": "SELECT name\nFROM users\nWHERE name LIKE '%r'"
+          "sql": "SELECT name\nFROM patients\nWHERE name LIKE '%Kumar'"
         },
         {
           "type": "highlight",
@@ -92,40 +133,62 @@
         },
         {
           "type": "result",
-          "columns": ["name"]
+          "columns": [
+            "name"
+          ]
         },
         {
           "type": "mark",
-          "table": "users",
-          "rows": [1, 3],
-          "as": "match"
+          "table": "patients",
+          "rows": [
+            0,
+            1,
+            2
+          ],
+          "as": "lit"
         },
         {
           "type": "emit",
           "rows": [
-            ["Anand Iyer"],
-            ["Ravi Kumar"],
-            ["Divya Nair"]
+            [
+              "Anil Kumar"
+            ],
+            [
+              "Vijay Kumar"
+            ],
+            [
+              "Harish Kumar"
+            ]
           ],
           "from": [
-            ["users", 1],
-            ["users", 3]
+            [
+              "patients",
+              0
+            ],
+            [
+              "patients",
+              1
+            ],
+            [
+              "patients",
+              2
+            ]
           ]
         }
       ],
-      "sql": "SELECT name\nFROM users\nWHERE name LIKE '%r'"
+      "sql": "SELECT name\nFROM patients\nWHERE name LIKE '%Kumar'"
     },
     {
       "label": "guess",
-      "title": "_ is exactly one character",
-      "text": "An underscore stands for exactly one character. Four underscores: exactly four characters, no more, no fewer.",
+      "title": "% on both sides",
+      "text": "Now put % on both sides: Kumar anywhere in the name.",
       "actions": [
         {
           "type": "unmark"
         },
         {
           "type": "type",
-          "sql": "SELECT handle\nFROM users\nWHERE handle LIKE '____'"
+          "sql": "SELECT name\nFROM patients\nWHERE name LIKE '%Kumar%'"
         },
         {
           "type": "highlight",
@@ -133,12 +196,16 @@
         }
       ],
       "guess": {
-        "question": "How many handles match '____'?",
-        "options": ["0", "1", "2"],
+        "question": "How many names match '%Kumar%'?",
+        "options": [
+          "3",
+          "4",
+          "5"
+        ],
         "answer": 1,
-        "verify": "SELECT COUNT(*) FROM users WHERE handle LIKE '____'",
-        "right": "1. Only ravi has exactly four characters. asha_r has six.",
-        "wrong": "It is 1. Each _ is exactly one character, so only the four-character handle ravi matches."
+        "right": "4. Anitha Kumari matches too: her name has Kumar inside it, followed by an i. % can stand for that i.",
+        "wrong": "It is 4. Anitha Kumari has Kumar inside her name, so '%Kumar%' matches her as well.",
+        "verify": "SELECT COUNT(*) FROM patients WHERE name LIKE '%Kumar%'"
       },
       "reveal": [
         {
@@ -146,37 +213,35 @@
         },
         {
           "type": "result",
-          "columns": ["handle"]
-        },
-        {
-          "type": "mark",
-          "table": "users",
-          "rows": [2],
-          "as": "match"
-        },
-        {
-          "type": "emit",
-          "rows": [
-            ["ravi"]
+          "columns": [
+            "name"
           ],
-          "from": [
-            ["users", 2]
+          "rows": [
+            [
+              "Anil Kumar"
+            ],
+            [
+              "Vijay Kumar"
+            ],
+            [
+              "Harish Kumar"
+            ],
+            [
+              "Anitha Kumari"
+            ]
           ]
         }
       ],
-      "sql": "SELECT handle\nFROM users\nWHERE handle LIKE '____'"
+      "sql": "SELECT name\nFROM patients\nWHERE name LIKE '%Kumar%'"
     },
     {
-      "label": "mistake",
-      "title": "Looking for a real underscore",
-      "text": "To find handles with an underscore in them, '%_%' looks right. But _ is a wildcard, so it means: at least one character. Every handle matches.",
+      "label": "result",
+      "title": "_ is exactly one character",
+      "text": "An underscore stands for exactly one character. '_+' means one character, then a plus sign. B+ and A+ match. AB- and O- do not.",
       "actions": [
         {
-          "type": "unmark"
-        },
-        {
           "type": "type",
-          "sql": "SELECT handle\nFROM users\nWHERE handle LIKE '%_%'"
+          "sql": "SELECT name, blood_group\nFROM patients\nWHERE blood_group LIKE '_+'"
         },
         {
           "type": "highlight",
@@ -187,62 +252,134 @@
         },
         {
           "type": "result",
-          "columns": ["handle"],
+          "columns": [
+            "name",
+            "blood_group"
+          ]
+        },
+        {
+          "type": "mark",
+          "table": "patients",
           "rows": [
-            ["asha_r"],
-            ["anand.i"],
-            ["ravi"],
-            ["divya_n"],
-            ["aman21"],
-            ["kiran.d"]
+            0,
+            1,
+            3
+          ],
+          "as": "lit"
+        },
+        {
+          "type": "emit",
+          "rows": [
+            [
+              "Anil Kumar",
+              "B+"
+            ],
+            [
+              "Vijay Kumar",
+              "B+"
+            ],
+            [
+              "Suresh Naidu",
+              "A+"
+            ]
+          ],
+          "from": [
+            [
+              "patients",
+              0
+            ],
+            [
+              "patients",
+              1
+            ],
+            [
+              "patients",
+              3
+            ]
           ]
         }
       ],
-      "sql": "SELECT handle\nFROM users\nWHERE handle LIKE '%_%'"
+      "sql": "SELECT name, blood_group\nFROM patients\nWHERE blood_group LIKE '_+'"
     },
     {
-      "label": "result",
-      "title": "Escape it",
-      "text": "ESCAPE '!' says: a ! in the pattern makes the next character plain. '%!_%' now means a real underscore anywhere. Two handles have one.",
+      "label": "mistake",
+      "title": "= has no wildcards",
+      "text": "Write = instead of LIKE and the % is just a percent sign. No name is exactly the text %Kumar, so nothing comes back, and there is no error.",
       "actions": [
         {
+          "type": "unmark"
+        },
+        {
           "type": "type",
-          "sql": "SELECT handle\nFROM users\nWHERE handle LIKE '%!_%' ESCAPE '!'"
+          "sql": "SELECT name\nFROM patients\nWHERE name = '%Kumar'"
         },
         {
           "type": "highlight",
           "line": 2
         },
         {
-          "type": "filter",
-          "rows": [1, 2, 4, 5]
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name"
+          ],
+          "rows": []
         }
       ],
-      "sql": "SELECT handle\nFROM users\nWHERE handle LIKE '%!_%' ESCAPE '!'"
+      "sql": "SELECT name\nFROM patients\nWHERE name = '%Kumar'"
     }
   ],
-  "recap": ["LIKE matches text to a pattern.", "% is any run of characters (even none); _ is exactly one character.", "To match a real % or _, escape it: LIKE '%!_%' ESCAPE '!'."],
-  "keyPoints": ["LIKE matches text against a pattern.", "% matches any run of characters, even none; _ matches exactly one character.", "To match a real % or _, escape it, for example LIKE '%!_%' ESCAPE '!'."],
+  "recap": [
+    "LIKE matches text to a pattern.",
+    "% is any run of characters, even none; _ is exactly one character.",
+    "= has no wildcards: use LIKE for a pattern."
+  ],
+  "keyPoints": [
+    "LIKE matches text against a pattern.",
+    "% matches any run of characters, even none; _ matches exactly one character.",
+    "With = the % and _ are plain characters, so use LIKE for patterns."
+  ],
   "tryIt": {
-    "task": "Show the handles that contain a real underscore.",
-    "starter": "SELECT handle\nFROM users\nWHERE handle LIKE '%_%';",
-    "solution": "SELECT handle\nFROM users\nWHERE handle LIKE '%!_%' ESCAPE '!';",
+    "task": "Show the names that end in Kumar.",
+    "starter": "SELECT name\nFROM patients\nWHERE name = '%Kumar';",
+    "solution": "SELECT name\nFROM patients\nWHERE name LIKE '%Kumar';",
     "hints": [
       {
         "when": {
-          "sql": "like\\s*'%_%'"
+          "sql": "=\\s*'%"
         },
-        "text": "_ stands for any one character, so '%_%' matches every handle. Escape it: LIKE '%!_%' ESCAPE '!'."
+        "text": "With = the % is a plain character. Use LIKE '%Kumar'."
+      },
+      {
+        "when": {
+          "result": "empty"
+        },
+        "text": "No row matched. A pattern needs LIKE, not =."
       }
     ],
-    "hint": "Make the underscore plain with ESCAPE.",
+    "hint": "Use LIKE with the pattern '%Kumar'.",
     "expect": {
-      "columns": ["handle"],
+      "columns": [
+        "name"
+      ],
       "rows": [
-        ["asha_r"],
-        ["divya_n"]
+        [
+          "Anil Kumar"
+        ],
+        [
+          "Vijay Kumar"
+        ],
+        [
+          "Harish Kumar"
+        ]
       ]
     }
   },
-  "practice": ["sql-filtering-e9", "sql-filtering-e17", "sql-filtering-m17"]
+  "practice": [
+    "sql-filtering-e9",
+    "sql-filtering-e17",
+    "sql-filtering-m17"
+  ]
 }

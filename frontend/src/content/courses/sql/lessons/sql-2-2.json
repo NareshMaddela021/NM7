@@ -11,20 +11,56 @@
   "ordered": false,
   "tables": [
     {
-      "name": "items",
+      "name": "doctors",
       "columns": [
-        ["id", "INTEGER"],
-        ["name", "TEXT"],
-        ["category", "TEXT"],
-        ["price", "INTEGER"]
+        [
+          "doctor_id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
+        ],
+        [
+          "specialty",
+          "TEXT"
+        ],
+        [
+          "fee",
+          "INTEGER"
+        ]
       ],
       "rows": [
-        [1, "Paneer", "Dairy", 90],
-        [2, "Curd", "Dairy", 40],
-        [3, "Mustard oil", "Oil", 210],
-        [4, "Rice", "Grain", 60],
-        [5, "Ghee", "Dairy", 520],
-        [6, "Groundnut oil", "Oil", 180]
+        [
+          1,
+          "Dr. Ramesh Gupta",
+          "Cardiology",
+          800
+        ],
+        [
+          2,
+          "Dr. Sunita Rao",
+          "Paediatrics",
+          500
+        ],
+        [
+          4,
+          "Dr. Kavitha Reddy",
+          "General Medicine",
+          400
+        ],
+        [
+          5,
+          "Dr. Anil Mehta",
+          "Neurology",
+          1000
+        ],
+        [
+          7,
+          "Dr. Prakash Joshi",
+          "Cardiology",
+          900
+        ]
       ]
     }
   ],
@@ -32,15 +68,15 @@
     {
       "label": "concept",
       "title": "AND needs both",
-      "text": "AND joins two tests, and a row passes only if both are true. Paneer and Curd are Dairy and under 100. Ghee is Dairy but costs 520, so it fails the second test.",
+      "text": "AND joins two tests, and a row passes only if both are true. Dr. Ramesh Gupta is in Cardiology and charges 800: both true. Dr. Prakash Joshi is in Cardiology too, but his fee is 900, so the second test fails.",
       "actions": [
         {
           "type": "show",
-          "table": "items"
+          "table": "doctors"
         },
         {
           "type": "type",
-          "sql": "SELECT name\nFROM items\nWHERE category = 'Dairy' AND price < 100"
+          "sql": "SELECT name\nFROM doctors\nWHERE specialty = 'Cardiology' AND fee < 900"
         },
         {
           "type": "highlight",
@@ -48,39 +84,46 @@
         },
         {
           "type": "result",
-          "columns": ["name"]
+          "columns": [
+            "name"
+          ]
         },
         {
           "type": "mark",
-          "table": "items",
-          "rows": [0, 1],
-          "as": "match"
+          "table": "doctors",
+          "rows": [
+            0
+          ],
+          "as": "lit"
         },
         {
           "type": "emit",
           "rows": [
-            ["Paneer"],
-            ["Curd"]
+            [
+              "Dr. Ramesh Gupta"
+            ]
           ],
           "from": [
-            ["items", 0],
-            ["items", 1]
+            [
+              "doctors",
+              0
+            ]
           ]
         }
       ],
-      "sql": "SELECT name\nFROM items\nWHERE category = 'Dairy' AND price < 100"
+      "sql": "SELECT name\nFROM doctors\nWHERE specialty = 'Cardiology' AND fee < 900"
     },
     {
       "label": "result",
       "title": "OR needs either",
-      "text": "OR passes a row if at least one test is true. Both oils pass the first test, Curd and Rice pass the second. Paneer and Ghee pass neither.",
+      "text": "OR passes a row if at least one test is true. Dr. Anil Mehta passes the first test: Neurology. Dr. Kavitha Reddy passes the second: 400 is under 500. The others pass neither.",
       "actions": [
         {
           "type": "unmark"
         },
         {
           "type": "type",
-          "sql": "SELECT name\nFROM items\nWHERE category = 'Oil' OR price < 70"
+          "sql": "SELECT name\nFROM doctors\nWHERE specialty = 'Neurology' OR fee < 500"
         },
         {
           "type": "highlight",
@@ -91,56 +134,74 @@
         },
         {
           "type": "result",
-          "columns": ["name"]
+          "columns": [
+            "name"
+          ]
         },
         {
           "type": "mark",
-          "table": "items",
-          "rows": [1, 2, 3, 5],
-          "as": "match"
+          "table": "doctors",
+          "rows": [
+            2,
+            3
+          ],
+          "as": "lit"
         },
         {
           "type": "emit",
           "rows": [
-            ["Curd"],
-            ["Mustard oil"],
-            ["Rice"],
-            ["Groundnut oil"]
+            [
+              "Dr. Kavitha Reddy"
+            ],
+            [
+              "Dr. Anil Mehta"
+            ]
           ],
           "from": [
-            ["items", 1],
-            ["items", 2],
-            ["items", 3],
-            ["items", 5]
+            [
+              "doctors",
+              2
+            ],
+            [
+              "doctors",
+              3
+            ]
           ]
         }
       ],
-      "sql": "SELECT name\nFROM items\nWHERE category = 'Oil' OR price < 70"
+      "sql": "SELECT name\nFROM doctors\nWHERE specialty = 'Neurology' OR fee < 500"
     },
     {
       "label": "guess",
       "title": "AND and OR together",
-      "text": "We want Dairy or Oil items under 200, and write it without brackets.",
+      "text": "We want the Cardiology or Neurology doctors who charge under 900, and we write it without brackets.",
       "actions": [
         {
           "type": "unmark"
         },
         {
           "type": "type",
-          "sql": "SELECT name\nFROM items\nWHERE category = 'Dairy' OR category = 'Oil'\n  AND price < 200"
+          "sql": "SELECT name\nFROM doctors\nWHERE specialty = 'Cardiology' OR specialty = 'Neurology'\n  AND fee < 900"
         },
         {
           "type": "highlight",
-          "lines": [2, 3]
+          "lines": [
+            2,
+            3
+          ]
         }
       ],
       "guess": {
         "question": "How many rows does this query give?",
-        "options": ["3", "4", "6"],
+        "options": [
+          "1",
+          "2",
+          "3"
+        ],
         "answer": 1,
-        "verify": "SELECT COUNT(*) FROM items WHERE category = 'Dairy' OR category = 'Oil' AND price < 200",
-        "right": "4. AND is worked out before OR, so this reads: Dairy, OR (Oil AND under 200). Every Dairy item gets in, Ghee at 520 too.",
-        "wrong": "It is 4. AND is worked out before OR, so this reads: Dairy, OR (Oil AND under 200). Every Dairy item gets in, even Ghee at 520."
+        "right": "2. AND is worked out before OR, so this reads: Cardiology, OR (Neurology AND under 900). Every Cardiology doctor gets in, Dr. Prakash Joshi at 900 too.",
+        "wrong": "It is 2. AND is worked out first, so the fee test sticks to Neurology only. Both Cardiology doctors get in, even the one who charges 900.",
+        "verify": "SELECT COUNT(*) FROM doctors WHERE specialty = 'Cardiology' OR specialty = 'Neurology' AND fee < 900"
       },
       "reveal": [
         {
@@ -148,76 +209,84 @@
         },
         {
           "type": "result",
-          "columns": ["name"]
-        },
-        {
-          "type": "emit",
-          "rows": [
-            ["Paneer"],
-            ["Curd"],
-            ["Ghee"],
-            ["Groundnut oil"]
+          "columns": [
+            "name"
           ],
-          "from": [
-            ["items", 0],
-            ["items", 1],
-            ["items", 4],
-            ["items", 5]
+          "rows": [
+            [
+              "Dr. Ramesh Gupta"
+            ],
+            [
+              "Dr. Prakash Joshi"
+            ]
           ]
-        },
-        {
-          "type": "mark",
-          "table": "result",
-          "rows": [2],
-          "as": "lit"
         }
       ],
-      "sql": "SELECT name\nFROM items\nWHERE category = 'Dairy' OR category = 'Oil'\n  AND price < 200"
+      "sql": "SELECT name\nFROM doctors\nWHERE specialty = 'Cardiology' OR specialty = 'Neurology'\n  AND fee < 900"
     },
     {
       "label": "mistake",
       "title": "Brackets say what you mean",
-      "text": "Brackets are worked out first, like in arithmetic. (Dairy OR Oil) AND under 200 tests the price for every row, so Ghee is out. When a WHERE mixes AND and OR, always add brackets.",
+      "text": "Brackets are worked out first, like in arithmetic. (Cardiology OR Neurology) AND under 900 tests the fee on every row, so Dr. Prakash Joshi is out. When a WHERE mixes AND and OR, always add brackets.",
       "actions": [
         {
           "type": "type",
-          "sql": "SELECT name\nFROM items\nWHERE (category = 'Dairy' OR category = 'Oil')\n  AND price < 200"
+          "sql": "SELECT name\nFROM doctors\nWHERE (specialty = 'Cardiology' OR specialty = 'Neurology')\n  AND fee < 900"
         },
         {
           "type": "highlight",
-          "line": 2
+          "lines": [
+            2,
+            3
+          ]
         },
         {
           "type": "filter",
-          "rows": [2]
+          "rows": [
+            1
+          ]
         }
       ],
-      "sql": "SELECT name\nFROM items\nWHERE (category = 'Dairy' OR category = 'Oil')\n  AND price < 200"
+      "sql": "SELECT name\nFROM doctors\nWHERE (specialty = 'Cardiology' OR specialty = 'Neurology')\n  AND fee < 900"
     }
   ],
-  "recap": ["AND: both tests must be true. OR: at least one.", "AND is worked out before OR.", "Mixing AND and OR? Add brackets so the query says what you mean."],
-  "keyPoints": ["AND keeps a row only when both tests are true; OR when at least one is.", "AND is worked out before OR.", "When you mix AND and OR, add brackets so the query means what you mean."],
+  "recap": [
+    "AND: both tests must be true. OR: at least one.",
+    "AND is worked out before OR.",
+    "Mixing AND and OR? Add brackets so the query says what you mean."
+  ],
+  "keyPoints": [
+    "AND keeps a row only when both tests are true; OR when at least one is.",
+    "AND is worked out before OR.",
+    "When you mix AND and OR, add brackets so the query means what you mean."
+  ],
   "tryIt": {
-    "task": "Show the names of the Dairy or Oil items that cost under 200.",
-    "starter": "SELECT name\nFROM items\nWHERE category = 'Dairy' OR category = 'Oil'\n  AND price < 200;",
-    "solution": "SELECT name\nFROM items\nWHERE (category = 'Dairy' OR category = 'Oil')\n  AND price < 200;",
+    "task": "Show the names of the Cardiology or Neurology doctors who charge under Rs 900.",
+    "starter": "SELECT name\nFROM doctors\nWHERE specialty = 'Cardiology' OR specialty = 'Neurology'\n  AND fee < 900;",
+    "solution": "SELECT name\nFROM doctors\nWHERE (specialty = 'Cardiology' OR specialty = 'Neurology')\n  AND fee < 900;",
     "hints": [
       {
         "when": {
           "sql": "^(?![\\s\\S]*\\()"
         },
-        "text": "AND is worked out before OR, so Ghee slips in. Put brackets around the OR part: (category = 'Dairy' OR category = 'Oil') AND price < 200."
+        "text": "AND is worked out before OR, so Dr. Prakash Joshi slips in. Put brackets around the OR part: (specialty = 'Cardiology' OR specialty = 'Neurology') AND fee < 900."
       }
     ],
-    "hint": "The price test must apply to both categories.",
+    "hint": "Put brackets around the two specialty tests.",
     "expect": {
-      "columns": ["name"],
+      "columns": [
+        "name"
+      ],
       "rows": [
-        ["Paneer"],
-        ["Curd"],
-        ["Groundnut oil"]
+        [
+          "Dr. Ramesh Gupta"
+        ]
       ]
     }
   },
-  "practice": ["sql-filtering-e3", "sql-filtering-e4", "sql-filtering-m1"]
+  "practice": [
+    "sql-filtering-e3",
+    "sql-filtering-e4",
+    "sql-filtering-m1"
+  ]
 }

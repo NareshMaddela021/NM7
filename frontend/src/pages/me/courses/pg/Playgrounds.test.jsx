@@ -52,11 +52,12 @@ describe('SQL playground', () => {
     await show(<SqlPlayground lesson={sql13} t={t} Editor={Editor} run={run} />);
     expect(q('editor-stub').value).toBe(startSql(sql13));
     expect(q('pg-empty')).not.toBeNull();
-    expect(host.querySelector('[data-testid="pg-table-products"]')).not.toBeNull();
+    const t0 = sql13.tables[0].name;
+    expect(host.querySelector(`[data-testid="pg-table-${t0}"]`)).not.toBeNull();
     await setValue(q('editor-stub'), 'SELECT name FROM products WHERE price > 100;');
     await click('pg-run');
     expect(jobs[0].user).toBe('SELECT name FROM products WHERE price > 100;');
-    expect(jobs[0].setups[0]).toContain('CREATE TABLE products');
+    expect(jobs[0].setups[0]).toContain(`CREATE TABLE ${t0}`);
     expect(q('pg-result').textContent).toContain('Pen');
     expect(q('pg-result').textContent).toContain('2 rows');
     await click('pg-reset');

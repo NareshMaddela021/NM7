@@ -2,91 +2,96 @@
   "lesson": "sql-2-3",
   "cheatSheet": {
     "keyPoints": [
-      "IN ('a', 'b') is a short way to write a list of ORs.",
-      "BETWEEN low AND high includes both ends.",
-      "NOT IN never keeps a row whose value is NULL.",
-      "Add OR column IS NULL when those rows should count."
+      "IN ('a', 'b') is true when the value is any one in the list. It is a short way to write ORs.",
+      "BETWEEN low AND high includes both ends: fee >= low AND fee <= high.",
+      "NOT IN and NOT BETWEEN keep the rows outside the list or the range.",
+      "NOT IN never keeps a NULL row. Add OR column IS NULL when you want it.",
+      "Dates work with BETWEEN too: appointment_on BETWEEN '2025-11-01' AND '2025-11-15'."
     ],
     "syntax": [
       {
-        "code": "WHERE city IN ('Pune', 'Kochi')",
-        "note": "Any value in the list."
+        "code": "SELECT name\nFROM doctors\nWHERE specialty IN ('Cardiology', 'ENT');",
+        "note": "Either specialty."
       },
       {
-        "code": "WHERE age BETWEEN 40 AND 50",
-        "note": "40 to 50, both ends included."
+        "code": "SELECT name\nFROM doctors\nWHERE fee BETWEEN 500 AND 800;",
+        "note": "500 and 800 are included."
       },
       {
-        "code": "WHERE city NOT IN ('Pune', 'Kochi')\n   OR city IS NULL",
-        "note": "Not in the list, or not known."
+        "code": "SELECT name\nFROM patients\nWHERE insurance NOT IN ('Star Health')\n   OR insurance IS NULL;",
+        "note": "Outside the list, with NULL kept."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Expecting NOT IN to keep rows with a missing value.",
-        "fix": "A test on NULL is unknown. Add OR city IS NULL."
+        "mistake": "Writing BETWEEN 800 AND 500.",
+        "fix": "Put the smaller value first: BETWEEN 500 AND 800."
       },
       {
-        "mistake": "Writing BETWEEN 50 AND 40.",
-        "fix": "Put the low value first: BETWEEN 40 AND 50."
+        "mistake": "Expecting NOT IN to keep NULL rows.",
+        "fix": "A test on NULL is unknown. Add OR column IS NULL."
+      },
+      {
+        "mistake": "Writing IN without brackets or quotes: IN Cardiology, ENT.",
+        "fix": "Write IN ('Cardiology', 'ENT')."
       }
     ]
   },
   "quiz": [
     {
-      "q": "city IN ('Pune', 'Kochi') is the same as...",
+      "q": "Which WHERE means the same as specialty IN ('Cardiology', 'ENT')?",
       "options": [
-        "city = 'Pune' AND city = 'Kochi'",
-        "city BETWEEN 'Pune' AND 'Kochi'",
-        "city = 'Pune, Kochi'",
-        "city = 'Pune' OR city = 'Kochi'"
-      ],
-      "answer": 3,
-      "explain": "IN is true when the value is any one of the list, which is a list of ORs."
-    },
-    {
-      "q": "Arjun is 40. Is he kept by age BETWEEN 40 AND 50?",
-      "options": [
-        "No: BETWEEN leaves out both ends",
-        "No: BETWEEN leaves out the low end",
-        "Yes: BETWEEN includes both ends",
-        "Only with ORDER BY age"
-      ],
-      "answer": 2,
-      "explain": "BETWEEN 40 AND 50 means age >= 40 AND age <= 50, so 40 and 50 are both in."
-    },
-    {
-      "q": "Kiran's city is NULL. Is he kept by city NOT IN ('Pune', 'Kochi')?",
-      "options": [
-        "Yes: NULL is not Pune",
-        "No: the test is unknown for NULL",
-        "Yes: NOT IN always keeps NULL rows",
-        "The query fails"
+        "specialty = 'Cardiology' AND specialty = 'ENT'",
+        "specialty = 'Cardiology' OR specialty = 'ENT'",
+        "specialty BETWEEN 'Cardiology' AND 'ENT'",
+        "specialty <> 'Cardiology'"
       ],
       "answer": 1,
-      "explain": "The database does not know Kiran's city, so it cannot say it is not Pune. The row is left out."
+      "explain": "IN is a short way to write a list of ORs."
     },
     {
-      "q": "age BETWEEN 30 AND 45 is the same as...",
+      "q": "A doctor charges exactly 800. Does the row pass WHERE fee BETWEEN 500 AND 800?",
       "options": [
-        "age >= 30 AND age <= 45",
-        "age > 30 AND age < 45",
-        "age >= 30 OR age <= 45",
-        "age > 30 AND age <= 45"
+        "Yes: both ends are included",
+        "No",
+        "Only if the fee is REAL",
+        "It gives an error"
       ],
       "answer": 0,
-      "explain": "Both ends are included, so both tests use = as well."
+      "explain": "BETWEEN keeps both ends."
     },
     {
-      "q": "How do you keep Kiran in a NOT IN query?",
+      "q": "Which WHERE keeps the doctors whose fee is below 500 or above 800?",
       "options": [
-        "Add OR city = NULL",
-        "Put NULL in the IN list",
-        "Use BETWEEN instead",
-        "Add OR city IS NULL"
+        "fee BETWEEN 500 AND 800",
+        "fee IN (500, 800)",
+        "fee NOT IN (500, 800)",
+        "fee NOT BETWEEN 500 AND 800"
       ],
       "answer": 3,
-      "explain": "Ask for NULL by name with IS NULL. = NULL is never true."
+      "explain": "NOT BETWEEN keeps the rows outside the range."
+    },
+    {
+      "q": "Sita Devi's insurance is NULL. Does she pass WHERE insurance NOT IN ('Star Health')?",
+      "options": [
+        "Yes",
+        "Only if she has a phone",
+        "No: the test is unknown",
+        "It gives an error"
+      ],
+      "answer": 2,
+      "explain": "NOT IN never keeps a NULL row. Add OR insurance IS NULL."
+    },
+    {
+      "q": "Which query finds the appointments in the first week of December 2025?",
+      "options": [
+        "WHERE appointment_on BETWEEN '2025-12-01' AND '2025-12-07'",
+        "WHERE appointment_on IN ('2025-12-01', '2025-12-07')",
+        "WHERE appointment_on BETWEEN '2025-12-07' AND '2025-12-01'",
+        "WHERE appointment_on = '2025-12'"
+      ],
+      "answer": 0,
+      "explain": "BETWEEN works on dates written year first. The smaller date goes first."
     }
   ]
 }

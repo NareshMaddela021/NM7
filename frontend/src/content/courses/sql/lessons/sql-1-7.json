@@ -6,23 +6,52 @@
   "title": "CASE basics",
   "minutes": 5,
   "topic": "strings",
-  "goal": "Turn values into labels with CASE: tests run top to bottom and the first true one wins.",
+  "goal": "Turn values into labels with CASE: the tests run top to bottom and the first true one wins.",
   "scene": "tables",
   "ordered": false,
   "tables": [
     {
-      "name": "marks",
+      "name": "doctors",
       "columns": [
-        ["id", "INTEGER"],
-        ["name", "TEXT"],
-        ["score", "INTEGER"]
+        [
+          "doctor_id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
+        ],
+        [
+          "fee",
+          "INTEGER"
+        ]
       ],
       "rows": [
-        [1, "Asha", 81],
-        [2, "Ravi", 47],
-        [3, "Divya", null],
-        [4, "Kiran", 65],
-        [5, "Meena", 35]
+        [
+          1,
+          "Dr. Ramesh Gupta",
+          800
+        ],
+        [
+          2,
+          "Dr. Sunita Rao",
+          500
+        ],
+        [
+          3,
+          "Dr. Imran Khan",
+          600
+        ],
+        [
+          4,
+          "Dr. Kavitha Reddy",
+          400
+        ],
+        [
+          5,
+          "Dr. Anil Mehta",
+          1000
+        ]
       ]
     }
   ],
@@ -30,172 +59,314 @@
     {
       "label": "concept",
       "title": "A label for each row",
-      "text": "CASE works out a value for each row. It reads the WHEN tests from the top and uses the THEN of the first one that is true. Asha has 81: the first test, score >= 75, is true, so she gets Distinction.",
+      "text": "CASE works out a new value for each row. It reads the WHEN tests from the top and uses the THEN of the first one that is true. Dr. Ramesh Gupta charges 800: fee >= 800 is true, so his band is High.",
       "actions": [
         {
           "type": "show",
-          "table": "marks"
+          "table": "doctors"
         },
         {
           "type": "type",
-          "sql": "SELECT name,\n  CASE\n    WHEN score >= 75 THEN 'Distinction'\n    WHEN score >= 40 THEN 'Pass'\n    ELSE 'Fail'\n  END AS result\nFROM marks"
+          "sql": "SELECT name, fee,\n  CASE\n    WHEN fee >= 800 THEN 'High'\n    WHEN fee >= 500 THEN 'Mid'\n    ELSE 'Low'\n  END AS band\nFROM doctors"
         },
         {
           "type": "highlight",
-          "lines": [1, 2]
+          "lines": [
+            1,
+            2
+          ]
         },
         {
           "type": "result",
-          "columns": ["name", "result"]
+          "columns": [
+            "name",
+            "fee",
+            "band"
+          ]
         },
         {
           "type": "mark",
-          "table": "marks",
-          "rows": [0],
+          "table": "doctors",
+          "rows": [
+            0
+          ],
           "as": "lit"
         },
         {
           "type": "emit",
           "rows": [
-            ["Asha", "Distinction"]
+            [
+              "Dr. Ramesh Gupta",
+              800,
+              "High"
+            ]
           ],
           "from": [
-            ["marks", 0]
+            [
+              "doctors",
+              0
+            ]
           ]
         }
       ],
-      "sql": "SELECT name,\n  CASE\n    WHEN score >= 75 THEN 'Distinction'\n    WHEN score >= 40 THEN 'Pass'\n    ELSE 'Fail'\n  END AS result\nFROM marks\nWHERE id = 1"
+      "sql": "SELECT name, fee,\n  CASE\n    WHEN fee >= 800 THEN 'High'\n    WHEN fee >= 500 THEN 'Mid'\n    ELSE 'Low'\n  END AS band\nFROM doctors\nWHERE doctor_id = 1"
     },
     {
       "label": "result",
-      "title": "First true test wins",
-      "text": "Ravi has 47. The first test is false, the second, score >= 40, is true: Pass. Kiran's 65 also stops at Pass. Meena's 35 fails both tests and falls through to ELSE: Fail.",
+      "title": "The first true test wins",
+      "text": "Dr. Imran Khan charges 600. The first test, fee >= 800, is false, so CASE tries the next one: fee >= 500 is true, and he gets Mid. Dr. Kavitha Reddy charges 400. No test is true, so ELSE gives Low.",
       "actions": [
         {
           "type": "unmark"
         },
         {
           "type": "highlight",
-          "lines": [3, 4]
-        },
-        {
-          "type": "emit",
-          "rows": [
-            ["Ravi", "Pass"],
-            ["Kiran", "Pass"],
-            ["Meena", "Fail"]
-          ],
-          "from": [
-            ["marks", 1],
-            ["marks", 3],
-            ["marks", 4]
+          "lines": [
+            3,
+            4
           ]
-        }
-      ],
-      "sql": "SELECT name,\n  CASE\n    WHEN score >= 75 THEN 'Distinction'\n    WHEN score >= 40 THEN 'Pass'\n    ELSE 'Fail'\n  END AS result\nFROM marks\nWHERE id <> 3"
-    },
-    {
-      "label": "guess",
-      "title": "A missing score",
-      "text": "Divya's score is NULL: there is no value.",
-      "actions": [
-        {
-          "type": "mark",
-          "table": "marks",
-          "rows": [2],
-          "as": "lit"
-        }
-      ],
-      "guess": {
-        "question": "What label does Divya get?",
-        "options": ["Fail", "Pass", "NULL"],
-        "answer": 0,
-        "verify": "SELECT CASE WHEN score >= 75 THEN 'Distinction' WHEN score >= 40 THEN 'Pass' ELSE 'Fail' END FROM marks WHERE id = 3",
-        "right": "Fail. A test on NULL is never true, so no WHEN matches and ELSE gives Fail. A missing mark looks just like a fail here.",
-        "wrong": "It is Fail. A test on NULL is never true, so no WHEN matches and ELSE decides. A missing mark looks just like a fail."
-      },
-      "reveal": [
-        {
-          "type": "highlight",
-          "line": 4
-        },
-        {
-          "type": "emit",
-          "rows": [
-            ["Divya", "Fail"]
-          ],
-          "from": [
-            ["marks", 2]
-          ]
-        },
-        {
-          "type": "unmark"
-        }
-      ],
-      "sql": "SELECT name,\n  CASE\n    WHEN score >= 75 THEN 'Distinction'\n    WHEN score >= 40 THEN 'Pass'\n    ELSE 'Fail'\n  END AS result\nFROM marks"
-    },
-    {
-      "label": "mistake",
-      "title": "The order of the tests",
-      "text": "Swap the two WHEN lines. Now Asha's 81 meets score >= 40 first and stops at Pass: nobody can reach Distinction. Put the narrowest test first.",
-      "actions": [
-        {
-          "type": "type",
-          "sql": "SELECT name,\n  CASE\n    WHEN score >= 40 THEN 'Pass'\n    WHEN score >= 75 THEN 'Distinction'\n    ELSE 'Fail'\n  END AS result\nFROM marks"
-        },
-        {
-          "type": "highlight",
-          "lines": [2, 3]
         },
         {
           "type": "clearResult"
         },
         {
           "type": "result",
-          "columns": ["name", "result"],
+          "columns": [
+            "name",
+            "fee",
+            "band"
+          ],
           "rows": [
-            ["Asha", "Pass"],
-            ["Ravi", "Pass"],
-            ["Divya", "Fail"],
-            ["Kiran", "Pass"],
-            ["Meena", "Fail"]
+            [
+              "Dr. Ramesh Gupta",
+              800,
+              "High"
+            ],
+            [
+              "Dr. Sunita Rao",
+              500,
+              "Mid"
+            ],
+            [
+              "Dr. Imran Khan",
+              600,
+              "Mid"
+            ],
+            [
+              "Dr. Kavitha Reddy",
+              400,
+              "Low"
+            ],
+            [
+              "Dr. Anil Mehta",
+              1000,
+              "High"
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT name, fee,\n  CASE\n    WHEN fee >= 800 THEN 'High'\n    WHEN fee >= 500 THEN 'Mid'\n    ELSE 'Low'\n  END AS band\nFROM doctors"
+    },
+    {
+      "label": "guess",
+      "title": "The order of the tests",
+      "text": "Now the same tests in the other order: fee >= 500 comes first.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT name, fee,\n  CASE\n    WHEN fee >= 500 THEN 'Mid'\n    WHEN fee >= 800 THEN 'High'\n    ELSE 'Low'\n  END AS band\nFROM doctors"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            2,
+            3
           ]
         },
         {
           "type": "mark",
-          "table": "result",
-          "rows": [0],
+          "table": "doctors",
+          "rows": [
+            4
+          ],
+          "as": "scan"
+        }
+      ],
+      "guess": {
+        "question": "What band does Dr. Anil Mehta, who charges 1000, get now?",
+        "options": [
+          "High",
+          "Mid",
+          "Low"
+        ],
+        "answer": 1,
+        "right": "Mid. 1000 >= 500 is true, and that test is first, so CASE stops there and never reaches High.",
+        "wrong": "It is Mid. CASE stops at the first true test, and fee >= 500 is now first.",
+        "verify": "SELECT CASE WHEN fee >= 500 THEN 'Mid' WHEN fee >= 800 THEN 'High' ELSE 'Low' END FROM doctors WHERE doctor_id = 5"
+      },
+      "reveal": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "fee",
+            "band"
+          ],
+          "rows": [
+            [
+              "Dr. Ramesh Gupta",
+              800,
+              "Mid"
+            ],
+            [
+              "Dr. Sunita Rao",
+              500,
+              "Mid"
+            ],
+            [
+              "Dr. Imran Khan",
+              600,
+              "Mid"
+            ],
+            [
+              "Dr. Kavitha Reddy",
+              400,
+              "Low"
+            ],
+            [
+              "Dr. Anil Mehta",
+              1000,
+              "Mid"
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT name, fee,\n  CASE\n    WHEN fee >= 500 THEN 'Mid'\n    WHEN fee >= 800 THEN 'High'\n    ELSE 'Low'\n  END AS band\nFROM doctors"
+    },
+    {
+      "label": "mistake",
+      "title": "No ELSE gives NULL",
+      "text": "Leave out ELSE and a row where no test is true gets NULL. Dr. Kavitha Reddy charges 400, so her band is now NULL. Add an ELSE when every row needs a label.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name, fee,\n  CASE\n    WHEN fee >= 800 THEN 'High'\n    WHEN fee >= 500 THEN 'Mid'\n  END AS band\nFROM doctors"
+        },
+        {
+          "type": "highlight",
+          "line": 4
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "fee",
+            "band"
+          ],
+          "rows": [
+            [
+              "Dr. Ramesh Gupta",
+              800,
+              "High"
+            ],
+            [
+              "Dr. Sunita Rao",
+              500,
+              "Mid"
+            ],
+            [
+              "Dr. Imran Khan",
+              600,
+              "Mid"
+            ],
+            [
+              "Dr. Kavitha Reddy",
+              400,
+              null
+            ],
+            [
+              "Dr. Anil Mehta",
+              1000,
+              "High"
+            ]
+          ]
+        },
+        {
+          "type": "mark",
+          "table": "doctors",
+          "rows": [
+            3
+          ],
           "as": "lit"
         }
       ],
-      "sql": "SELECT name,\n  CASE\n    WHEN score >= 40 THEN 'Pass'\n    WHEN score >= 75 THEN 'Distinction'\n    ELSE 'Fail'\n  END AS result\nFROM marks"
+      "sql": "SELECT name, fee,\n  CASE\n    WHEN fee >= 800 THEN 'High'\n    WHEN fee >= 500 THEN 'Mid'\n  END AS band\nFROM doctors"
     }
   ],
-  "recap": ["CASE gives each row a value: WHEN tests from the top, the first true one wins.", "No true test means ELSE (or NULL when there is no ELSE).", "A test on NULL is never true: handle missing values with WHEN ... IS NULL first."],
-  "keyPoints": ["CASE gives each row a value: the WHEN tests run from the top and the first true one wins.", "When no test is true, CASE gives the ELSE value, or NULL with no ELSE.", "A comparison with NULL is never true, so test WHEN ... IS NULL first."],
+  "recap": [
+    "CASE gives each row a value from the first true WHEN.",
+    "Put the strictest test first.",
+    "Without ELSE, a row with no true test gets NULL."
+  ],
+  "keyPoints": [
+    "CASE gives each row the THEN of the first WHEN that is true.",
+    "Order the tests with care: put the strictest one first.",
+    "Without ELSE, a row where no test is true gets NULL."
+  ],
   "tryIt": {
-    "task": "Give each student a result: 'Absent' when the score is missing, 'Pass' for 40 or more, otherwise 'Fail'. Return name and result.",
-    "starter": "SELECT name,\n  CASE\n    WHEN score >= 40 THEN 'Pass'\n    ELSE 'Fail'\n  END AS result\nFROM marks;",
-    "solution": "SELECT name,\n  CASE\n    WHEN score IS NULL THEN 'Absent'\n    WHEN score >= 40 THEN 'Pass'\n    ELSE 'Fail'\n  END AS result\nFROM marks;",
+    "task": "Show each doctor's name and price: 'Costly' when the fee is more than 700, otherwise 'Fair'.",
+    "starter": "SELECT name,\n  CASE\n    WHEN fee > 700 THEN 'Costly'\n  END AS price\nFROM doctors;",
+    "solution": "SELECT name,\n  CASE\n    WHEN fee > 700 THEN 'Costly'\n    ELSE 'Fair'\n  END AS price\nFROM doctors;",
     "hints": [
       {
         "when": {
-          "sql": "^(?![\\s\\S]*is\\s+null)"
+          "sql": "^(?![\\s\\S]*\\bELSE\\b)"
         },
-        "text": "Divya has no score, so she falls through to ELSE and gets Fail. Add WHEN score IS NULL THEN 'Absent' as the first test."
+        "text": "Without ELSE the cheaper doctors get NULL. Add ELSE 'Fair' before END."
       }
     ],
-    "hint": "Test for the missing score first, then 40 or more, then ELSE.",
+    "hint": "Add ELSE 'Fair' so every doctor gets a price.",
     "expect": {
-      "columns": ["name", "result"],
+      "columns": [
+        "name",
+        "price"
+      ],
       "rows": [
-        ["Asha", "Pass"],
-        ["Ravi", "Pass"],
-        ["Divya", "Absent"],
-        ["Kiran", "Pass"],
-        ["Meena", "Fail"]
+        [
+          "Dr. Ramesh Gupta",
+          "Costly"
+        ],
+        [
+          "Dr. Sunita Rao",
+          "Fair"
+        ],
+        [
+          "Dr. Imran Khan",
+          "Fair"
+        ],
+        [
+          "Dr. Kavitha Reddy",
+          "Fair"
+        ],
+        [
+          "Dr. Anil Mehta",
+          "Costly"
+        ]
       ]
     }
   },
-  "practice": ["sql-strings-e8", "sql-strings-e9", "sql-strings-e14"]
+  "practice": [
+    "sql-strings-e8",
+    "sql-strings-e9",
+    "sql-strings-e14"
+  ]
 }

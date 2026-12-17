@@ -1,10 +1,76 @@
 {
   "lesson": "sql-2-2",
   "db": "hospital",
+  "finished": true,
   "questions": [
     {
-      "id": "sql-2-2-q1",
+      "id": "sql-2-2-q5",
       "display": "2.2.1",
+      "kind": "practice",
+      "title": "Women patients from Hyderabad",
+      "level": "Easy",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return the name and city of the patients whose gender is 'F' and whose city is 'Hyderabad'.",
+      "examples": [
+        {
+          "rows": {
+            "patients": [
+              1,
+              4
+            ]
+          },
+          "why": "Both live in Hyderabad. Fatima Begum is F and passes; Anil Kumar is M.",
+          "input": "patients\npatient_id | name | gender | city\n1 | Anil Kumar | M | Hyderabad\n4 | Fatima Begum | F | Hyderabad",
+          "output": "name | city\nFatima Begum | Hyderabad"
+        },
+        {
+          "rows": {
+            "patients": [
+              10
+            ]
+          },
+          "why": "Kavya Reddy is F and lives in Hyderabad: both tests are true.",
+          "input": "patients\npatient_id | name | gender | city\n10 | Kavya Reddy | F | Hyderabad",
+          "output": "name | city\nKavya Reddy | Hyderabad"
+        },
+        {
+          "rows": {
+            "patients": [
+              2,
+              6
+            ]
+          },
+          "why": "Both are F, but they live in Vijayawada and Visakhapatnam. The result is empty.",
+          "input": "patients\npatient_id | name | gender | city\n2 | Sita Devi | F | Vijayawada\n6 | Lakshmi Prasad | F | Visakhapatnam",
+          "output": "name | city\n(no rows)"
+        }
+      ],
+      "hints": [
+        "Two tests joined by AND.",
+        "Both must be true."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE gender = 'F'.",
+          "Add AND city = 'Hyderabad'."
+        ],
+        "why": "AND keeps a row only when both tests are true.",
+        "answer": "SELECT name, city\nFROM patients\nWHERE gender = 'F' AND city = 'Hyderabad';"
+      },
+      "solution": "SELECT name, city\nFROM patients\nWHERE gender = 'F' AND city = 'Hyderabad';",
+      "orderMatters": false,
+      "starter": "SELECT name, city\nFROM patients;",
+      "mistake": {
+        "sql": "SELECT name, city\nFROM patients\nWHERE gender = 'F' OR city = 'Hyderabad';",
+        "why": "OR lets in every woman and every Hyderabad patient."
+      }
+    },
+    {
+      "id": "sql-2-2-q1",
+      "display": "2.2.2",
       "kind": "practice",
       "title": "Hyderabad patients with Star Health",
       "level": "Easy",
@@ -15,47 +81,64 @@
       "prompt": "Return the name of every patient who lives in 'Hyderabad' and has the insurance 'Star Health'.",
       "examples": [
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Anil Kumar",
-          "why": "This is row 1 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              1,
+              4
+            ]
+          },
+          "why": "Both live in Hyderabad. Anil Kumar has Star Health; Fatima Begum has Ayushman Bharat.",
+          "input": "patients\npatient_id | name | city | insurance\n1 | Anil Kumar | Hyderabad | Star Health\n4 | Fatima Begum | Hyderabad | Ayushman Bharat",
+          "output": "name\nAnil Kumar"
         },
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Kavya Reddy",
-          "why": "This is row 2 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              6
+            ]
+          },
+          "why": "Lakshmi Prasad has Star Health but lives in Visakhapatnam.",
+          "input": "patients\npatient_id | name | city | insurance\n6 | Lakshmi Prasad | Visakhapatnam | Star Health",
+          "output": "name\n(no rows)"
         },
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Harish Kumar",
-          "why": "This is row 3 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              10,
+              15
+            ]
+          },
+          "why": "Both live in Hyderabad and both have Star Health.",
+          "input": "patients\npatient_id | name | city | insurance\n10 | Kavya Reddy | Hyderabad | Star Health\n15 | Harish Kumar | Hyderabad | Star Health",
+          "output": "name\nKavya Reddy\nHarish Kumar"
         }
       ],
       "hints": [
-        "AND needs both tests to be true.",
-        "WHERE city = 'Hyderabad' AND insurance = 'Star Health'."
+        "Two tests, both must be true.",
+        "Text in single quotes."
       ],
       "tutorial": {
         "steps": [
-          "Write the first test: city.",
-          "Join the second test with AND."
+          "WHERE city = 'Hyderabad'.",
+          "AND insurance = 'Star Health'."
         ],
-        "why": "AND keeps a row only when every test joined by it is true.",
+        "why": "AND needs both tests to be true for the same row.",
         "answer": "SELECT name\nFROM patients\nWHERE city = 'Hyderabad' AND insurance = 'Star Health';"
       },
       "solution": "SELECT name\nFROM patients\nWHERE city = 'Hyderabad' AND insurance = 'Star Health';",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM patients;",
+      "starter": "SELECT name\nFROM patients;",
       "mistake": {
         "sql": "SELECT name\nFROM patients\nWHERE city = 'Hyderabad' OR insurance = 'Star Health';",
-        "why": "OR keeps rows where either test is true, so far too many patients come back."
+        "why": "OR also lets in Star Health patients from other cities."
       }
     },
     {
       "id": "sql-2-2-q2",
-      "display": "2.2.2",
+      "display": "2.2.3",
       "kind": "practice",
       "title": "Children or general medicine",
-      "level": "Medium",
+      "level": "Easy",
       "db": "hospital",
       "tables": [
         "doctors"
@@ -63,138 +146,591 @@
       "prompt": "Return the name and specialty of every doctor in 'Paediatrics' or 'General Medicine'.",
       "examples": [
         {
-          "input": "The sample rows of doctors (open Show tables to see them).",
-          "output": "Dr. Sunita Rao | Paediatrics",
-          "why": "This is row 1 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "doctors": [
+              1,
+              2
+            ]
+          },
+          "why": "Dr. Sunita Rao is in Paediatrics and passes. Dr. Ramesh Gupta is in Cardiology.",
+          "input": "doctors\ndoctor_id | name | specialty\n1 | Dr. Ramesh Gupta | Cardiology\n2 | Dr. Sunita Rao | Paediatrics",
+          "output": "name | specialty\nDr. Sunita Rao | Paediatrics"
         },
         {
-          "input": "The sample rows of doctors (open Show tables to see them).",
-          "output": "Dr. Kavitha Reddy | General Medicine",
-          "why": "This is row 2 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "doctors": [
+              4,
+              8
+            ]
+          },
+          "why": "Both are in General Medicine.",
+          "input": "doctors\ndoctor_id | name | specialty\n4 | Dr. Kavitha Reddy | General Medicine\n8 | Dr. Deepa Nair | General Medicine",
+          "output": "name | specialty\nDr. Kavitha Reddy | General Medicine\nDr. Deepa Nair | General Medicine"
         },
         {
-          "input": "The sample rows of doctors (open Show tables to see them).",
-          "output": "Dr. Deepa Nair | General Medicine",
-          "why": "This is row 3 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "doctors": [
+              3,
+              5
+            ]
+          },
+          "why": "Dermatology and Neurology: neither passes, so the result is empty.",
+          "input": "doctors\ndoctor_id | name | specialty\n3 | Dr. Imran Khan | Dermatology\n5 | Dr. Anil Mehta | Neurology",
+          "output": "name | specialty\n(no rows)"
         }
       ],
       "hints": [
-        "OR keeps a row when at least one test is true.",
-        "Write the column name again in each test."
+        "One row has one specialty, so use OR.",
+        "Write specialty = twice."
       ],
       "tutorial": {
         "steps": [
-          "Test one: specialty = 'Paediatrics'.",
-          "Test two: specialty = 'General Medicine'.",
-          "Join them with OR."
+          "WHERE specialty = 'Paediatrics'.",
+          "OR specialty = 'General Medicine'."
         ],
-        "why": "A doctor has one specialty, so no row can pass both tests; OR is needed to keep either one.",
+        "why": "OR keeps a row when at least one test is true.",
         "answer": "SELECT name, specialty\nFROM doctors\nWHERE specialty = 'Paediatrics' OR specialty = 'General Medicine';"
       },
       "solution": "SELECT name, specialty\nFROM doctors\nWHERE specialty = 'Paediatrics' OR specialty = 'General Medicine';",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM doctors;",
+      "starter": "SELECT name, specialty\nFROM doctors;",
       "mistake": {
         "sql": "SELECT name, specialty\nFROM doctors\nWHERE specialty = 'Paediatrics' AND specialty = 'General Medicine';",
-        "why": "No doctor has two specialties at once, so AND returns nothing."
+        "why": "A doctor has one specialty, so AND is never true here."
+      }
+    },
+    {
+      "id": "sql-2-2-q6",
+      "display": "2.2.4",
+      "kind": "practice",
+      "title": "Completed visits to Dr. Ramesh Gupta",
+      "level": "Easy",
+      "db": "hospital",
+      "tables": [
+        "appointments"
+      ],
+      "prompt": "Return the appointment_id and appointment_on of the appointments with doctor_id 1 whose status is 'Completed'.",
+      "examples": [
+        {
+          "rows": {
+            "appointments": [
+              1,
+              2
+            ]
+          },
+          "why": "Appointment 1 is with doctor 1 and was completed. Appointment 2 is with doctor 4.",
+          "input": "appointments\nappointment_id | doctor_id | appointment_on | status\n1 | 1 | 2025-11-03 | Completed\n2 | 4 | 2025-11-03 | Completed",
+          "output": "appointment_id | appointment_on\n1 | 2025-11-03"
+        },
+        {
+          "rows": {
+            "appointments": [
+              7,
+              12
+            ]
+          },
+          "why": "Both are completed visits to doctor 1.",
+          "input": "appointments\nappointment_id | doctor_id | appointment_on | status\n7 | 1 | 2025-11-07 | Completed\n12 | 1 | 2025-11-12 | Completed",
+          "output": "appointment_id | appointment_on\n7 | 2025-11-07\n12 | 2025-11-12"
+        },
+        {
+          "rows": {
+            "appointments": [
+              25
+            ]
+          },
+          "why": "Doctor 1, but still Booked: the result is empty.",
+          "input": "appointments\nappointment_id | doctor_id | appointment_on | status\n25 | 1 | 2025-12-04 | Booked",
+          "output": "appointment_id | appointment_on\n(no rows)"
+        }
+      ],
+      "hints": [
+        "A number needs no quotes; text does.",
+        "Join the tests with AND."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE doctor_id = 1.",
+          "AND status = 'Completed'."
+        ],
+        "why": "Both tests look at the same row. A Booked visit to doctor 1 fails the second test.",
+        "answer": "SELECT appointment_id, appointment_on\nFROM appointments\nWHERE doctor_id = 1 AND status = 'Completed';"
+      },
+      "solution": "SELECT appointment_id, appointment_on\nFROM appointments\nWHERE doctor_id = 1 AND status = 'Completed';",
+      "orderMatters": false,
+      "starter": "SELECT appointment_id, appointment_on\nFROM appointments\nWHERE doctor_id = 1;",
+      "mistake": {
+        "sql": "SELECT appointment_id, appointment_on\nFROM appointments\nWHERE doctor_id = 1 OR status = 'Completed';",
+        "why": "OR lets in every completed visit, to any doctor."
+      }
+    },
+    {
+      "id": "sql-2-2-q7",
+      "display": "2.2.5",
+      "kind": "practice",
+      "title": "Fees from 500 to 800",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "doctors"
+      ],
+      "prompt": "Return the name and fee of the doctors whose fee is at least 500 and at most 800. Use AND.",
+      "examples": [
+        {
+          "rows": {
+            "doctors": [
+              1,
+              2
+            ]
+          },
+          "why": "800 and 500 are both inside, because both ends count.",
+          "input": "doctors\ndoctor_id | name | fee\n1 | Dr. Ramesh Gupta | 800\n2 | Dr. Sunita Rao | 500",
+          "output": "name | fee\nDr. Ramesh Gupta | 800\nDr. Sunita Rao | 500"
+        },
+        {
+          "rows": {
+            "doctors": [
+              4,
+              5
+            ]
+          },
+          "why": "400 is too low and 1000 is too high: empty.",
+          "input": "doctors\ndoctor_id | name | fee\n4 | Dr. Kavitha Reddy | 400\n5 | Dr. Anil Mehta | 1000",
+          "output": "name | fee\n(no rows)"
+        },
+        {
+          "rows": {
+            "doctors": [
+              3,
+              6,
+              7
+            ]
+          },
+          "why": "600 and 500 are inside. 900 is too high.",
+          "input": "doctors\ndoctor_id | name | fee\n3 | Dr. Imran Khan | 600\n6 | Dr. Farah Siddiqui | 500\n7 | Dr. Prakash Joshi | 900",
+          "output": "name | fee\nDr. Imran Khan | 600\nDr. Farah Siddiqui | 500"
+        }
+      ],
+      "hints": [
+        "A range is two tests on the same column.",
+        ">= and <= keep both ends."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE fee >= 500.",
+          "AND fee <= 800."
+        ],
+        "why": "Two tests on one column make a range. Both must be true.",
+        "answer": "SELECT name, fee\nFROM doctors\nWHERE fee >= 500 AND fee <= 800;"
+      },
+      "solution": "SELECT name, fee\nFROM doctors\nWHERE fee >= 500 AND fee <= 800;",
+      "orderMatters": false,
+      "starter": "SELECT name, fee\nFROM doctors;",
+      "mistake": {
+        "sql": "SELECT name, fee\nFROM doctors\nWHERE fee > 500 AND fee < 800;",
+        "why": "> and < leave out the doctors who charge exactly 500 or 800."
       }
     },
     {
       "id": "sql-2-2-q3",
-      "display": "2.2.3",
+      "display": "2.2.6",
       "kind": "practice",
       "title": "Brackets change the answer",
-      "level": "Hard",
+      "level": "Medium",
       "db": "hospital",
       "tables": [
         "admissions"
       ],
-      "prompt": "Return the admission_id, ward and bill of admissions in the 'ICU' or 'Private' ward whose bill is more than 50000.",
+      "prompt": "Return the admission_id, ward and bill of admissions in the 'ICU' or 'Cardiac' ward whose bill is more than 200000.",
       "examples": [
         {
-          "input": "The sample rows of admissions (open Show tables to see them).",
-          "output": "9 | ICU | 310000",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "admissions": [
+              1,
+              2
+            ]
+          },
+          "why": "Both are Cardiac. 240000 is more than 200000; 185000 is not.",
+          "input": "admissions\nadmission_id | ward | bill\n1 | Cardiac | 185000\n2 | Cardiac | 240000",
+          "output": "admission_id | ward | bill\n2 | Cardiac | 240000"
         },
         {
-          "input": "The sample rows of admissions (open Show tables to see them).",
-          "output": "9 | ICU | 310000",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "admissions": [
+              9
+            ]
+          },
+          "why": "An ICU stay with a bill of 310000.",
+          "input": "admissions\nadmission_id | ward | bill\n9 | ICU | 310000",
+          "output": "admission_id | ward | bill\n9 | ICU | 310000"
         },
         {
-          "input": "The sample rows of admissions (open Show tables to see them).",
-          "output": "9 | ICU | 310000",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "admissions": [
+              4,
+              5,
+              6
+            ]
+          },
+          "why": "Admission 5 is Cardiac with 210000. The other two are General.",
+          "input": "admissions\nadmission_id | ward | bill\n4 | General | 96000\n5 | Cardiac | 210000\n6 | General | 45000",
+          "output": "admission_id | ward | bill\n5 | Cardiac | 210000"
         }
       ],
       "hints": [
-        "AND is worked out before OR.",
-        "Put the two ward tests in brackets."
+        "The bill test must apply to both wards.",
+        "Put brackets around the OR part."
       ],
       "tutorial": {
         "steps": [
-          "The ward can be ICU or Private: (ward = ... OR ward = ...).",
-          "Then the bill must be over 50000: AND bill > 50000.",
-          "The brackets make the OR happen first."
+          "(ward = 'ICU' OR ward = 'Cardiac').",
+          "AND bill > 200000."
         ],
-        "why": "Without brackets the database reads ward = 'ICU' OR (ward = 'Private' AND bill > 50000), so cheap ICU stays would sneak in.",
-        "answer": "SELECT admission_id, ward, bill\nFROM admissions\nWHERE (ward = 'ICU' OR ward = 'Private') AND bill > 50000;"
+        "why": "Without brackets, AND is worked out first and the bill test sticks to Cardiac only.",
+        "answer": "SELECT admission_id, ward, bill\nFROM admissions\nWHERE (ward = 'ICU' OR ward = 'Cardiac') AND bill > 200000;"
       },
-      "solution": "SELECT admission_id, ward, bill\nFROM admissions\nWHERE (ward = 'ICU' OR ward = 'Private') AND bill > 50000;",
+      "solution": "SELECT admission_id, ward, bill\nFROM admissions\nWHERE (ward = 'ICU' OR ward = 'Cardiac') AND bill > 200000;",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM admissions;",
+      "starter": "SELECT admission_id, ward, bill\nFROM admissions;",
       "mistake": {
-        "sql": "SELECT admission_id, ward, bill\nFROM admissions\nWHERE ward = 'ICU' OR ward = 'Private' AND bill > 50000;",
-        "why": "Without brackets every ICU admission is kept, even with a small bill."
+        "sql": "SELECT admission_id, ward, bill\nFROM admissions\nWHERE ward = 'ICU' OR ward = 'Cardiac' AND bill > 200000;",
+        "why": "Without brackets every ICU row gets in, whatever its bill."
       }
     },
     {
-      "id": "sql-2-2-q4",
-      "display": "2.2.4",
+      "id": "sql-2-2-q8",
+      "display": "2.2.7",
+      "kind": "practice",
+      "title": "Older men from Hyderabad",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return the name and born_on of the patients who are 'M', live in 'Hyderabad' and were born before 1970-01-01.",
+      "examples": [
+        {
+          "rows": {
+            "patients": [
+              1,
+              4
+            ]
+          },
+          "why": "Anil Kumar passes all three tests. Fatima Begum is F.",
+          "input": "patients\npatient_id | name | gender | born_on | city\n1 | Anil Kumar | M | 1968-04-12 | Hyderabad\n4 | Fatima Begum | F | 1990-07-14 | Hyderabad",
+          "output": "name | born_on\nAnil Kumar | 1968-04-12"
+        },
+        {
+          "rows": {
+            "patients": [
+              15,
+              17
+            ]
+          },
+          "why": "Harish Kumar was born in 1979, so he is left out. Abdul Rahman was born in 1955 and passes.",
+          "input": "patients\npatient_id | name | gender | born_on | city\n15 | Harish Kumar | M | 1979-09-23 | Hyderabad\n17 | Abdul Rahman | M | 1955-12-29 | Hyderabad",
+          "output": "name | born_on\nAbdul Rahman | 1955-12-29"
+        },
+        {
+          "rows": {
+            "patients": [
+              3,
+              9
+            ]
+          },
+          "why": "Rajesh Patel was born in 1982, and Mohan Das lives in Chennai. The result is empty.",
+          "input": "patients\npatient_id | name | gender | born_on | city\n3 | Rajesh Patel | M | 1982-01-25 | Pune\n9 | Mohan Das | M | 1949-02-17 | Chennai",
+          "output": "name | born_on\n(no rows)"
+        }
+      ],
+      "hints": [
+        "Three tests, all joined by AND.",
+        "Dates go in quotes."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE gender = 'M'.",
+          "AND city = 'Hyderabad'.",
+          "AND born_on < '1970-01-01'."
+        ],
+        "why": "With AND, every test must be true. One false test is enough to drop the row.",
+        "answer": "SELECT name, born_on\nFROM patients\nWHERE gender = 'M' AND city = 'Hyderabad' AND born_on < '1970-01-01';"
+      },
+      "solution": "SELECT name, born_on\nFROM patients\nWHERE gender = 'M' AND city = 'Hyderabad' AND born_on < '1970-01-01';",
+      "orderMatters": false,
+      "starter": "SELECT name, born_on\nFROM patients\nWHERE gender = 'M';",
+      "mistake": {
+        "sql": "SELECT name, born_on\nFROM patients\nWHERE gender = 'M' AND city = 'Hyderabad';",
+        "why": "The birth date test is missing."
+      }
+    },
+    {
+      "id": "sql-2-2-q9",
+      "display": "2.2.8",
+      "kind": "practice",
+      "title": "ENT or new doctors",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "doctors"
+      ],
+      "prompt": "Return the name, specialty and joined_on of the doctors who are in 'ENT' or joined on or after 2020-01-01.",
+      "examples": [
+        {
+          "rows": {
+            "doctors": [
+              5,
+              6
+            ]
+          },
+          "why": "Dr. Farah Siddiqui is in ENT. Dr. Anil Mehta is neither ENT nor new.",
+          "input": "doctors\ndoctor_id | name | specialty | joined_on\n5 | Dr. Anil Mehta | Neurology | 2018-11-05\n6 | Dr. Farah Siddiqui | ENT | 2019-07-01",
+          "output": "name | specialty | joined_on\nDr. Farah Siddiqui | ENT | 2019-07-01"
+        },
+        {
+          "rows": {
+            "doctors": [
+              7,
+              8
+            ]
+          },
+          "why": "Both joined after 2020.",
+          "input": "doctors\ndoctor_id | name | specialty | joined_on\n7 | Dr. Prakash Joshi | Cardiology | 2021-02-12\n8 | Dr. Deepa Nair | General Medicine | 2025-10-01",
+          "output": "name | specialty | joined_on\nDr. Prakash Joshi | Cardiology | 2021-02-12\nDr. Deepa Nair | General Medicine | 2025-10-01"
+        },
+        {
+          "rows": {
+            "doctors": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "None is in ENT and all joined before 2020: empty.",
+          "input": "doctors\ndoctor_id | name | specialty | joined_on\n1 | Dr. Ramesh Gupta | Cardiology | 2012-06-01\n2 | Dr. Sunita Rao | Paediatrics | 2014-01-15\n3 | Dr. Imran Khan | Dermatology | 2016-08-10",
+          "output": "name | specialty | joined_on\n(no rows)"
+        }
+      ],
+      "hints": [
+        "OR can join tests on different columns.",
+        "Dates in quotes."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE specialty = 'ENT'.",
+          "OR joined_on >= '2020-01-01'."
+        ],
+        "why": "A row passes if either test is true. The two tests can be about different columns.",
+        "answer": "SELECT name, specialty, joined_on\nFROM doctors\nWHERE specialty = 'ENT' OR joined_on >= '2020-01-01';"
+      },
+      "solution": "SELECT name, specialty, joined_on\nFROM doctors\nWHERE specialty = 'ENT' OR joined_on >= '2020-01-01';",
+      "orderMatters": false,
+      "starter": "SELECT name, specialty, joined_on\nFROM doctors;",
+      "mistake": {
+        "sql": "SELECT name, specialty, joined_on\nFROM doctors\nWHERE specialty = 'ENT' AND joined_on >= '2020-01-01';",
+        "why": "AND needs both, and no ENT doctor joined after 2020."
+      }
+    },
+    {
+      "id": "sql-2-2-q10",
+      "display": "2.2.9",
+      "kind": "practice",
+      "title": "Costly heart and brain doctors",
+      "level": "Hard",
+      "db": "hospital",
+      "tables": [
+        "doctors"
+      ],
+      "prompt": "Return the name, specialty and fee of the doctors in 'Cardiology' or 'Neurology' whose fee is 900 or more. Sort by fee, highest first.",
+      "examples": [
+        {
+          "rows": {
+            "doctors": [
+              1,
+              7
+            ]
+          },
+          "why": "Both are in Cardiology. Only Dr. Prakash Joshi charges 900 or more.",
+          "input": "doctors\ndoctor_id | name | specialty | fee\n1 | Dr. Ramesh Gupta | Cardiology | 800\n7 | Dr. Prakash Joshi | Cardiology | 900",
+          "output": "name | specialty | fee\nDr. Prakash Joshi | Cardiology | 900"
+        },
+        {
+          "rows": {
+            "doctors": [
+              5,
+              7
+            ]
+          },
+          "why": "1000, then 900.",
+          "input": "doctors\ndoctor_id | name | specialty | fee\n5 | Dr. Anil Mehta | Neurology | 1000\n7 | Dr. Prakash Joshi | Cardiology | 900",
+          "output": "name | specialty | fee\nDr. Anil Mehta | Neurology | 1000\nDr. Prakash Joshi | Cardiology | 900"
+        },
+        {
+          "rows": {
+            "doctors": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "Dr. Ramesh Gupta charges 800 and the others are in other specialties: empty.",
+          "input": "doctors\ndoctor_id | name | specialty | fee\n1 | Dr. Ramesh Gupta | Cardiology | 800\n2 | Dr. Sunita Rao | Paediatrics | 500\n3 | Dr. Imran Khan | Dermatology | 600",
+          "output": "name | specialty | fee\n(no rows)"
+        }
+      ],
+      "hints": [
+        "Brackets around the two specialties.",
+        "Then AND fee >= 900, then ORDER BY."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE (specialty = 'Cardiology' OR specialty = 'Neurology').",
+          "AND fee >= 900.",
+          "ORDER BY fee DESC."
+        ],
+        "why": "The brackets make the fee test apply to both specialties. ORDER BY then sorts the rows that are left.",
+        "answer": "SELECT name, specialty, fee\nFROM doctors\nWHERE (specialty = 'Cardiology' OR specialty = 'Neurology') AND fee >= 900\nORDER BY fee DESC;"
+      },
+      "solution": "SELECT name, specialty, fee\nFROM doctors\nWHERE (specialty = 'Cardiology' OR specialty = 'Neurology') AND fee >= 900\nORDER BY fee DESC;",
+      "orderMatters": true,
+      "starter": "SELECT name, specialty, fee\nFROM doctors\nORDER BY fee DESC;",
+      "mistake": {
+        "sql": "SELECT name, specialty, fee\nFROM doctors\nWHERE specialty = 'Cardiology' OR specialty = 'Neurology' AND fee >= 900\nORDER BY fee DESC;",
+        "why": "Without brackets, Dr. Ramesh Gupta at 800 gets in."
+      }
+    },
+    {
+      "id": "sql-2-2-q11",
+      "display": "2.2.10",
+      "kind": "practice",
+      "title": "Cities of younger women patients",
+      "level": "Hard",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return each city, once, that has a patient who is 'F' and was born on or after 1980-01-01. Sort the cities from A to Z.",
+      "examples": [
+        {
+          "rows": {
+            "patients": [
+              2,
+              4
+            ]
+          },
+          "why": "Fatima Begum was born in 1990. Sita Devi was born in 1975 and is left out.",
+          "input": "patients\npatient_id | gender | born_on | city\n2 | F | 1975-09-03 | Vijayawada\n4 | F | 1990-07-14 | Hyderabad",
+          "output": "city\nHyderabad"
+        },
+        {
+          "rows": {
+            "patients": [
+              8,
+              18
+            ]
+          },
+          "why": "Nisha and Neha both live in Delhi: Delhi comes once.",
+          "input": "patients\npatient_id | gender | born_on | city\n8 | F | 2001-12-02 | Delhi\n18 | F | 1993-07-07 | Delhi",
+          "output": "city\nDelhi"
+        },
+        {
+          "rows": {
+            "patients": [
+              10,
+              16,
+              20
+            ]
+          },
+          "why": "Chennai, Hyderabad and Visakhapatnam, A to Z.",
+          "input": "patients\npatient_id | gender | born_on | city\n10 | F | 2018-08-09 | Hyderabad\n16 | F | 2010-04-15 | Chennai\n20 | F | 1984-02-28 | Visakhapatnam",
+          "output": "city\nChennai\nHyderabad\nVisakhapatnam"
+        }
+      ],
+      "hints": [
+        "WHERE with AND, then DISTINCT, then ORDER BY.",
+        "Dates in quotes."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT DISTINCT city FROM patients.",
+          "WHERE gender = 'F' AND born_on >= '1980-01-01'.",
+          "ORDER BY city."
+        ],
+        "why": "WHERE keeps the right patients first. DISTINCT then keeps each city once and ORDER BY sorts them.",
+        "answer": "SELECT DISTINCT city\nFROM patients\nWHERE gender = 'F' AND born_on >= '1980-01-01'\nORDER BY city;"
+      },
+      "solution": "SELECT DISTINCT city\nFROM patients\nWHERE gender = 'F' AND born_on >= '1980-01-01'\nORDER BY city;",
+      "orderMatters": true,
+      "starter": "SELECT city\nFROM patients\nWHERE gender = 'F';",
+      "mistake": {
+        "sql": "SELECT city\nFROM patients\nWHERE gender = 'F' AND born_on >= '1980-01-01'\nORDER BY city;",
+        "why": "Without DISTINCT, Delhi and Hyderabad come back twice."
+      }
+    },
+    {
+      "id": "sql-2-2-q12",
+      "display": "Assignment 2.2",
       "kind": "assignment",
-      "title": "Booked appointments for knee pain",
+      "title": "Completed or upcoming chest pain visits",
       "level": "Medium",
       "db": "hospital",
       "tables": [
         "appointments"
       ],
-      "prompt": "Assignment: return the appointment_id, appointment_on and status of appointments whose reason is 'Chest pain' and whose status is 'Booked' or 'Cancelled'.",
+      "prompt": "Assignment: return the appointment_id, appointment_on and status of appointments whose reason is 'Chest pain' and whose status is 'Booked' or 'Completed'.",
       "examples": [
         {
-          "input": "The sample rows of appointments (open Show tables to see them).",
-          "output": "24 | 2025-12-03 | Booked",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "appointments": [
+              1,
+              2
+            ]
+          },
+          "why": "Appointment 1 is a completed chest pain visit. Appointment 2 was for fever.",
+          "input": "appointments\nappointment_id | appointment_on | status | reason\n1 | 2025-11-03 | Completed | Chest pain\n2 | 2025-11-03 | Completed | Fever",
+          "output": "appointment_id | appointment_on | status\n1 | 2025-11-03 | Completed"
         },
         {
-          "input": "The sample rows of appointments (open Show tables to see them).",
-          "output": "24 | 2025-12-03 | Booked",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "appointments": [
+              14,
+              24
+            ]
+          },
+          "why": "Both are for chest pain: one Completed, one Booked.",
+          "input": "appointments\nappointment_id | appointment_on | status | reason\n14 | 2025-11-14 | Completed | Chest pain\n24 | 2025-12-03 | Booked | Chest pain",
+          "output": "appointment_id | appointment_on | status\n14 | 2025-11-14 | Completed\n24 | 2025-12-03 | Booked"
         },
         {
-          "input": "The sample rows of appointments (open Show tables to see them).",
-          "output": "24 | 2025-12-03 | Booked",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "appointments": [
+              3,
+              4
+            ]
+          },
+          "why": "Neither is for chest pain: empty.",
+          "input": "appointments\nappointment_id | appointment_on | status | reason\n3 | 2025-11-04 | Completed | Skin rash\n4 | 2025-11-04 | Completed | Cough and cold",
+          "output": "appointment_id | appointment_on | status\n(no rows)"
         }
       ],
       "hints": [
-        "Two status values: OR them inside brackets.",
-        "reason = 'Chest pain' AND (... OR ...)."
+        "Brackets around the two statuses.",
+        "AND joins the reason test to the bracket."
       ],
       "tutorial": {
         "steps": [
-          "Test the reason.",
-          "Put the two status tests in brackets with OR.",
-          "Join with AND."
+          "WHERE reason = 'Chest pain'.",
+          "AND (status = 'Booked' OR status = 'Completed')."
         ],
-        "why": "The brackets keep the OR together, so the reason test applies to both statuses.",
-        "answer": "SELECT appointment_id, appointment_on, status\nFROM appointments\nWHERE reason = 'Chest pain' AND (status = 'Booked' OR status = 'Cancelled');"
+        "why": "The brackets make both statuses go with the reason test.",
+        "answer": "SELECT appointment_id, appointment_on, status\nFROM appointments\nWHERE reason = 'Chest pain' AND (status = 'Booked' OR status = 'Completed');"
       },
-      "solution": "SELECT appointment_id, appointment_on, status\nFROM appointments\nWHERE reason = 'Chest pain' AND (status = 'Booked' OR status = 'Cancelled');",
+      "solution": "SELECT appointment_id, appointment_on, status\nFROM appointments\nWHERE reason = 'Chest pain' AND (status = 'Booked' OR status = 'Completed');",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM appointments;",
+      "starter": "SELECT appointment_id, appointment_on, status\nFROM appointments;",
       "mistake": {
-        "sql": "SELECT appointment_id, appointment_on, status\nFROM appointments\nWHERE reason = 'Chest pain' AND status = 'Booked' OR status = 'Cancelled';",
-        "why": "Without brackets every Cancelled appointment comes back, whatever its reason."
+        "sql": "SELECT appointment_id, appointment_on, status\nFROM appointments\nWHERE reason = 'Chest pain' AND status = 'Booked' OR status = 'Completed';",
+        "why": "Without brackets, every completed visit gets in, whatever the reason."
       }
     }
   ]

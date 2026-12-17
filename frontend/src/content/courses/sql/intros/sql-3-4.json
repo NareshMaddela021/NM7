@@ -1,16 +1,16 @@
 {
   "lesson": "sql-3-4",
-  "name": "a test in ON",
-  "definition": "A WHERE on the right table throws away the NULL rows a LEFT JOIN kept; put that test in ON instead.",
-  "when": "When you LEFT JOIN and also want only some of the right table's rows.",
+  "name": "The WHERE that undoes a LEFT JOIN",
+  "definition": "A WHERE test on the right table of a LEFT JOIN drops its NULL rows. Put that test in ON to keep every left row.",
+  "when": "When you want every row of one table and only some of its partners, like every department and its year 4 students.",
   "picture": {
     "tables": [
       {
-        "name": "students",
+        "name": "departments",
         "columns": [
           [
-            "id",
-            "INTEGER"
+            "dept",
+            "TEXT"
           ],
           [
             "name",
@@ -19,87 +19,83 @@
         ],
         "rows": [
           [
-            1,
-            "Asha"
+            "CSE",
+            "Computer Science"
           ],
           [
-            2,
-            "Ravi"
-          ],
-          [
-            3,
-            "Meena"
+            "AIML",
+            "AI and Machine Learning"
           ]
         ]
       },
       {
-        "name": "submissions",
+        "name": "students",
         "columns": [
           [
-            "student_id",
+            "name",
+            "TEXT"
+          ],
+          [
+            "dept",
+            "TEXT"
+          ],
+          [
+            "year",
             "INTEGER"
-          ],
-          [
-            "problem",
-            "TEXT"
-          ],
-          [
-            "verdict",
-            "TEXT"
           ]
         ],
         "rows": [
           [
-            1,
-            "Busy days",
-            "pass"
+            "Asha Reddy",
+            "CSE",
+            2
           ],
           [
-            3,
-            "Repeat buyers",
-            "fail"
+            "Rahul Verma",
+            "CSE",
+            4
           ]
         ]
       }
     ],
-    "sql": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id AND x.verdict = 'pass'",
+    "sql": "SELECT d.dept, s.name\nFROM departments d\nLEFT JOIN students s\n  ON s.dept = d.dept AND s.year = 4",
     "result": {
       "columns": [
-        "name",
-        "problem"
+        "dept",
+        "name"
       ],
       "rows": [
         [
-          "Asha",
-          "Busy days"
+          "CSE",
+          "Rahul Verma"
         ],
         [
-          "Ravi",
-          null
-        ],
-        [
-          "Meena",
+          "AIML",
           null
         ]
       ]
     },
-    "links": [
-      [
-        [
-          "students",
-          0
+    "marks": [
+      {
+        "table": "students",
+        "rows": [
+          1
         ],
-        [
-          "submissions",
-          0
-        ]
-      ]
+        "as": "match"
+      },
+      {
+        "table": "departments",
+        "rows": [
+          1
+        ],
+        "as": "miss"
+      }
     ],
-    "caption": "Every student stays; only passed problems are filled in."
+    "caption": "The year test sits in ON, so AIML keeps its row."
   },
-  "example": "A report shows every student with their passed problems, and NULL for those with none.",
+  "example": "The placement cell wants every department listed with its final-year students, even a department with none.",
   "needs": [
     "sql-3-3"
   ],
-  "usedIn": "Dashboards that must list everyone, even with no matching activity."
+  "usedIn": "Reports that list everything with only some of the details: this month, this year, this status."
 }

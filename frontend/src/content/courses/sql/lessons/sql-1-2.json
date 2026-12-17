@@ -8,17 +8,59 @@
   "topic": "select",
   "goal": "See how a table keeps data: one row per thing, one column per fact, and how SELECT reads it.",
   "scene": "tables",
-  "ordered": false,
+  "ordered": true,
   "tables": [
     {
       "name": "students",
-      "columns": [["id", "INTEGER"], ["name", "TEXT"], ["city", "TEXT"], ["cgpa", "REAL"]],
+      "columns": [
+        [
+          "student_id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
+        ],
+        [
+          "city",
+          "TEXT"
+        ],
+        [
+          "cgpa",
+          "REAL"
+        ]
+      ],
       "rows": [
-        [1, "Asha", "Pune", 8.4],
-        [2, "Ravi", "Nagpur", 7.9],
-        [3, "Divya", "Pune", 9.1],
-        [4, "Kiran", "Kochi", 6.8],
-        [5, "Meena", "Nagpur", 8.2]
+        [
+          1,
+          "Asha Reddy",
+          "Hyderabad",
+          8.7
+        ],
+        [
+          2,
+          "Ravi Kumar",
+          "Vijayawada",
+          7.9
+        ],
+        [
+          3,
+          "Priya Sharma",
+          "Hyderabad",
+          9.1
+        ],
+        [
+          4,
+          "Arjun Naidu",
+          "Guntur",
+          6.8
+        ],
+        [
+          5,
+          "Meena Iyer",
+          "Chennai",
+          8.2
+        ]
       ]
     }
   ],
@@ -26,7 +68,7 @@
     {
       "label": "concept",
       "title": "A table is a grid",
-      "text": "This is a table called students. Every table has a name, a fixed set of columns across the top, and any number of rows below. Five students, four columns.",
+      "text": "This is a table called students. Every table has a name, a fixed set of columns across the top, and rows below. Here you see five students and four columns.",
       "actions": [
         {
           "type": "show",
@@ -37,12 +79,14 @@
     {
       "label": "concept",
       "title": "A row is one thing",
-      "text": "Each row is one student. Divya's row holds everything the table knows about her: her id, name, city and CGPA. The id is different on every row, so it can point at exactly one student.",
+      "text": "Each row is one student. Priya Sharma's row holds everything this table knows about her: her student_id, name, city and cgpa. The student_id is different on every row, so it points at exactly one student.",
       "actions": [
         {
           "type": "mark",
           "table": "students",
-          "rows": [2],
+          "rows": [
+            2
+          ],
           "as": "lit"
         }
       ]
@@ -50,7 +94,7 @@
     {
       "label": "concept",
       "title": "A column is one fact",
-      "text": "Each column is one fact, with the same kind of value on every row: name is always text, cgpa is always a number. SELECT name FROM students reads one column, top to bottom, one value per row.",
+      "text": "Each column is one fact, with the same kind of value on every row. name is always text, and cgpa is always a number. SELECT name FROM students reads one column, top to bottom, one value per row.",
       "actions": [
         {
           "type": "unmark"
@@ -61,16 +105,55 @@
         },
         {
           "type": "highlight",
-          "lines": [1, 0]
+          "line": 0
         },
         {
           "type": "result",
-          "columns": ["name"]
+          "columns": [
+            "name"
+          ]
         },
         {
           "type": "emit",
-          "rows": [["Asha"], ["Ravi"], ["Divya"], ["Kiran"], ["Meena"]],
-          "from": [["students", 0], ["students", 1], ["students", 2], ["students", 3], ["students", 4]]
+          "rows": [
+            [
+              "Asha Reddy"
+            ],
+            [
+              "Ravi Kumar"
+            ],
+            [
+              "Priya Sharma"
+            ],
+            [
+              "Arjun Naidu"
+            ],
+            [
+              "Meena Iyer"
+            ]
+          ],
+          "from": [
+            [
+              "students",
+              0
+            ],
+            [
+              "students",
+              1
+            ],
+            [
+              "students",
+              2
+            ],
+            [
+              "students",
+              3
+            ],
+            [
+              "students",
+              4
+            ]
+          ]
         }
       ],
       "sql": "SELECT name\nFROM students"
@@ -78,20 +161,28 @@
     {
       "label": "guess",
       "title": "How many rows come back?",
-      "text": "Now read the city column instead. Two students live in Pune and two in Nagpur.",
+      "text": "Now read the city column instead. Asha and Priya both live in Hyderabad.",
       "actions": [
         {
           "type": "type",
           "sql": "SELECT city\nFROM students"
+        },
+        {
+          "type": "highlight",
+          "line": 0
         }
       ],
       "guess": {
         "question": "How many rows does SELECT city FROM students give?",
-        "options": ["3", "5", "2"],
+        "options": [
+          "4",
+          "5",
+          "3"
+        ],
         "answer": 1,
-        "verify": "SELECT COUNT(*) FROM (SELECT city FROM students)",
-        "right": "5. One row comes back for every row in the table. Repeated values stay; removing them is a separate step (DISTINCT, four lessons on).",
-        "wrong": "It is 5. SELECT gives one row for every row in the table, so Pune and Nagpur each come back twice."
+        "right": "5. One row comes back for every row in the table. Hyderabad comes back twice. Removing repeats is a separate step, four lessons from now.",
+        "wrong": "It is 5. SELECT gives one row for every row in the table, so Hyderabad comes back twice.",
+        "verify": "SELECT COUNT(*) FROM (SELECT city FROM students)"
       },
       "reveal": [
         {
@@ -99,12 +190,35 @@
         },
         {
           "type": "result",
-          "columns": ["city"]
+          "columns": [
+            "city"
+          ],
+          "rows": [
+            [
+              "Hyderabad"
+            ],
+            [
+              "Vijayawada"
+            ],
+            [
+              "Hyderabad"
+            ],
+            [
+              "Guntur"
+            ],
+            [
+              "Chennai"
+            ]
+          ]
         },
         {
-          "type": "emit",
-          "rows": [["Pune"], ["Nagpur"], ["Pune"], ["Kochi"], ["Nagpur"]],
-          "from": [["students", 0], ["students", 1], ["students", 2], ["students", 3], ["students", 4]]
+          "type": "mark",
+          "table": "students",
+          "rows": [
+            0,
+            2
+          ],
+          "as": "lit"
         }
       ],
       "sql": "SELECT city\nFROM students"
@@ -112,8 +226,11 @@
     {
       "label": "result",
       "title": "Every column at once",
-      "text": "SELECT * means every column, in the order the table keeps them. Handy for a first look at a table. In real queries, name the columns you need: the result stays small and clear.",
+      "text": "SELECT * means every column, in the order the table keeps them. It is handy for a first look at a table. In real queries, name the columns you need: the result stays small and clear.",
       "actions": [
+        {
+          "type": "unmark"
+        },
         {
           "type": "type",
           "sql": "SELECT *\nFROM students"
@@ -123,13 +240,43 @@
         },
         {
           "type": "result",
-          "columns": ["id", "name", "city", "cgpa"],
+          "columns": [
+            "student_id",
+            "name",
+            "city",
+            "cgpa"
+          ],
           "rows": [
-            [1, "Asha", "Pune", 8.4],
-            [2, "Ravi", "Nagpur", 7.9],
-            [3, "Divya", "Pune", 9.1],
-            [4, "Kiran", "Kochi", 6.8],
-            [5, "Meena", "Nagpur", 8.2]
+            [
+              1,
+              "Asha Reddy",
+              "Hyderabad",
+              8.7
+            ],
+            [
+              2,
+              "Ravi Kumar",
+              "Vijayawada",
+              7.9
+            ],
+            [
+              3,
+              "Priya Sharma",
+              "Hyderabad",
+              9.1
+            ],
+            [
+              4,
+              "Arjun Naidu",
+              "Guntur",
+              6.8
+            ],
+            [
+              5,
+              "Meena Iyer",
+              "Chennai",
+              8.2
+            ]
           ]
         }
       ],
@@ -138,13 +285,14 @@
   ],
   "recap": [
     "A table has a name, columns across the top and rows below.",
-    "A row is one thing (one student); a column is one fact about every row.",
-    "SELECT gives one row per row of the table, repeats included."
+    "A row is one thing (one student). A column is one fact about every row.",
+    "SELECT gives one row for each row of the table, repeats included."
   ],
   "keyPoints": [
     "A table has a name, columns across the top and rows underneath.",
     "Each row is one thing; each column is one fact about every row.",
-    "SELECT returns one result row for each table row, repeats included."
+    "SELECT returns one result row for each table row, repeats included.",
+    "SELECT * returns every column, in the table's own order."
   ],
   "tryIt": {
     "task": "Show the name and the city of every student.",
@@ -160,9 +308,37 @@
     ],
     "hint": "Read the name and city columns from students.",
     "expect": {
-      "columns": ["name", "city"],
-      "rows": [["Asha", "Pune"], ["Ravi", "Nagpur"], ["Divya", "Pune"], ["Kiran", "Kochi"], ["Meena", "Nagpur"]]
+      "columns": [
+        "name",
+        "city"
+      ],
+      "rows": [
+        [
+          "Asha Reddy",
+          "Hyderabad"
+        ],
+        [
+          "Ravi Kumar",
+          "Vijayawada"
+        ],
+        [
+          "Priya Sharma",
+          "Hyderabad"
+        ],
+        [
+          "Arjun Naidu",
+          "Guntur"
+        ],
+        [
+          "Meena Iyer",
+          "Chennai"
+        ]
+      ]
     }
   },
-  "practice": ["sql-select-e1", "sql-select-e2", "sql-select-e16"]
+  "practice": [
+    "sql-select-e1",
+    "sql-select-e2",
+    "sql-select-e16"
+  ]
 }
