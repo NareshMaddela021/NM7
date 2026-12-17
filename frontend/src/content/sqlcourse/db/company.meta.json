@@ -1,0 +1,226 @@
+{
+  "id": "company",
+  "title": "Company",
+  "description": "A software company: its departments, employees (each with a manager), salary history and projects.",
+  "rules": [
+    "A department has many employees.",
+    "An employee has one manager, who is also an employee (manager_id points back to employees). The CEO has no manager.",
+    "An employee has many salary rows over time; the current one has no to_date (NULL).",
+    "A department owns many projects; a project has one lead.",
+    "An employee works on many projects and a project has many employees (through project_assignments)."
+  ],
+  "tables": [
+    {
+      "name": "departments",
+      "columns": [
+        {
+          "name": "dept_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT"
+        },
+        {
+          "name": "location",
+          "type": "TEXT"
+        },
+        {
+          "name": "budget",
+          "type": "REAL"
+        }
+      ]
+    },
+    {
+      "name": "employees",
+      "columns": [
+        {
+          "name": "emp_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT"
+        },
+        {
+          "name": "email",
+          "type": "TEXT"
+        },
+        {
+          "name": "job_title",
+          "type": "TEXT"
+        },
+        {
+          "name": "dept_id",
+          "type": "INTEGER",
+          "fk": "departments.dept_id"
+        },
+        {
+          "name": "manager_id",
+          "type": "INTEGER",
+          "fk": "employees.emp_id"
+        },
+        {
+          "name": "hire_date",
+          "type": "TEXT"
+        },
+        {
+          "name": "city",
+          "type": "TEXT"
+        }
+      ]
+    },
+    {
+      "name": "salaries",
+      "columns": [
+        {
+          "name": "salary_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "emp_id",
+          "type": "INTEGER",
+          "fk": "employees.emp_id"
+        },
+        {
+          "name": "amount",
+          "type": "INTEGER"
+        },
+        {
+          "name": "from_date",
+          "type": "TEXT"
+        },
+        {
+          "name": "to_date",
+          "type": "TEXT"
+        }
+      ]
+    },
+    {
+      "name": "projects",
+      "columns": [
+        {
+          "name": "project_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT"
+        },
+        {
+          "name": "dept_id",
+          "type": "INTEGER",
+          "fk": "departments.dept_id"
+        },
+        {
+          "name": "lead_id",
+          "type": "INTEGER",
+          "fk": "employees.emp_id"
+        },
+        {
+          "name": "start_date",
+          "type": "TEXT"
+        },
+        {
+          "name": "end_date",
+          "type": "TEXT"
+        },
+        {
+          "name": "budget",
+          "type": "REAL"
+        }
+      ]
+    },
+    {
+      "name": "project_assignments",
+      "columns": [
+        {
+          "name": "assignment_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "project_id",
+          "type": "INTEGER",
+          "fk": "projects.project_id"
+        },
+        {
+          "name": "emp_id",
+          "type": "INTEGER",
+          "fk": "employees.emp_id"
+        },
+        {
+          "name": "role",
+          "type": "TEXT"
+        },
+        {
+          "name": "hours_per_week",
+          "type": "INTEGER"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "employees.dept_id",
+      "to": "departments.dept_id",
+      "verb": "has"
+    },
+    {
+      "from": "employees.manager_id",
+      "to": "employees.emp_id",
+      "verb": "manages"
+    },
+    {
+      "from": "salaries.emp_id",
+      "to": "employees.emp_id",
+      "verb": "earns"
+    },
+    {
+      "from": "projects.dept_id",
+      "to": "departments.dept_id",
+      "verb": "owns"
+    },
+    {
+      "from": "projects.lead_id",
+      "to": "employees.emp_id",
+      "verb": "leads"
+    },
+    {
+      "from": "project_assignments.project_id",
+      "to": "projects.project_id",
+      "verb": "has"
+    },
+    {
+      "from": "project_assignments.emp_id",
+      "to": "employees.emp_id",
+      "verb": "on"
+    }
+  ],
+  "layout": {
+    "salaries": [
+      0,
+      0
+    ],
+    "employees": [
+      1,
+      0
+    ],
+    "departments": [
+      2,
+      0
+    ],
+    "project_assignments": [
+      1,
+      1
+    ],
+    "projects": [
+      2,
+      1
+    ]
+  }
+}
