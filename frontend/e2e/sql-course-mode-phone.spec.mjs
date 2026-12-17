@@ -18,18 +18,18 @@ async function noSidewaysScroll(page, where) {
 }
 
 const SCREENS = [
-  ['/me/courses/sql/start/what-is-sql', 'cm-video-screen'],
-  ['/me/courses/sql/start/sql-in-real-life', 'cm-real-life'],
+  ['/me/courses/sql', 'cm-video-screen'], // the first item: the Start here video (its address comes from the order)
+  ['next', 'cm-real-life'], // Next unit: SQL in real life
   ['/me/courses/sql/sql-3-2?part=cheatsheet', 'cm-cheat'],
   ['/me/courses/sql/sql-3-2?part=quiz', 'cm-mcq'],
-  ['/me/courses/sql/sql-3-2?part=practise', 'cm-q-soon'],
+  ['/me/courses/sql/sql-3-2?part=practise', 'cm-coding-list|cm-q-soon'], // the question table once CM4's questions are in
   ['/me/courses/sql/exam', 'cm-title'],
 ];
 
 test('SQL course mode at 390px: no sideways scroll on any screen, left menu hidden', async ({ page }) => {
   for (const [path, id] of SCREENS) {
-    await page.goto(path);
-    await expect(page.getByTestId(id).first()).toBeVisible({ timeout: 45_000 });
+    if (path === 'next') await page.getByTestId('cm-next').click(); else await page.goto(path);
+    await expect(page.locator(id.split('|').map((x) => `[data-testid="${x}"]`).join(', ')).first()).toBeVisible({ timeout: 45_000 });
     await page.waitForTimeout(400);
     await noSidewaysScroll(page, path);
     await expect(page.locator('.app-side')).toBeHidden();
