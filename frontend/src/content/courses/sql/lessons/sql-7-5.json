@@ -1,66 +1,24 @@
 {
   "id": "sql-7-5",
   "course": "sql",
-  "chapter": 7,
-  "n": 5,
+  "chapter": 2,
+  "n": 8,
   "title": "COALESCE",
   "minutes": 5,
   "topic": "strings",
-  "goal": "COALESCE picks the first value that is not NULL: a fallback for missing data, in text and in sums.",
+  "goal": "COALESCE picks the first value that is not NULL: a fallback for missing data, in text and in arithmetic.",
   "scene": "tables",
   "ordered": false,
   "tables": [
     {
       "name": "users",
-      "columns": [
-        [
-          "id",
-          "INTEGER"
-        ],
-        [
-          "name",
-          "TEXT"
-        ],
-        [
-          "city",
-          "TEXT"
-        ],
-        [
-          "bonus",
-          "INTEGER"
-        ]
-      ],
+      "columns": [["id", "INTEGER"], ["name", "TEXT"], ["city", "TEXT"], ["bonus", "INTEGER"]],
       "rows": [
-        [
-          1,
-          "Asha",
-          "Pune",
-          50
-        ],
-        [
-          2,
-          "Ravi",
-          null,
-          null
-        ],
-        [
-          3,
-          "Meena",
-          "Delhi",
-          20
-        ],
-        [
-          4,
-          "Kiran",
-          "",
-          null
-        ],
-        [
-          5,
-          "Divya",
-          null,
-          80
-        ]
+        [1, "Asha", "Pune", 50],
+        [2, "Ravi", null, null],
+        [3, "Meena", "Delhi", 20],
+        [4, "Kiran", "", null],
+        [5, "Divya", null, 80]
       ]
     }
   ],
@@ -68,7 +26,7 @@
     {
       "label": "concept",
       "title": "Gaps in the data",
-      "text": "Five users. Two have no city (NULL) and Kiran's city is an empty text. Two have no bonus. Missing values show up as blanks on a page and break sums.",
+      "text": "Five users. Two have no city (NULL) and Kiran's city is an empty text. Two have no bonus. Missing values show up as blanks on a page and break arithmetic.",
       "actions": [
         {
           "type": "show",
@@ -77,18 +35,13 @@
         {
           "type": "mark",
           "table": "users",
-          "rows": [
-            1,
-            4
-          ],
+          "rows": [1, 4],
           "as": "miss"
         },
         {
           "type": "mark",
           "table": "users",
-          "rows": [
-            3
-          ],
+          "rows": [3],
           "as": "lit"
         }
       ]
@@ -112,37 +65,13 @@
         },
         {
           "type": "result",
-          "columns": [
-            "name",
-            "city",
-            "shown"
-          ],
+          "columns": ["name", "city", "shown"],
           "rows": [
-            [
-              "Asha",
-              "Pune",
-              "Pune"
-            ],
-            [
-              "Ravi",
-              null,
-              "Unknown"
-            ],
-            [
-              "Meena",
-              "Delhi",
-              "Delhi"
-            ],
-            [
-              "Kiran",
-              "",
-              ""
-            ],
-            [
-              "Divya",
-              null,
-              "Unknown"
-            ]
+            ["Asha", "Pune", "Pune"],
+            ["Ravi", null, "Unknown"],
+            ["Meena", "Delhi", "Delhi"],
+            ["Kiran", "", ""],
+            ["Divya", null, "Unknown"]
           ]
         }
       ],
@@ -167,11 +96,7 @@
       ],
       "guess": {
         "question": "What is bonus + 100 for Ravi, whose bonus is NULL?",
-        "options": [
-          "100",
-          "NULL",
-          "0"
-        ],
+        "options": ["100", "NULL", "0"],
         "answer": 1,
         "right": "Anything plus NULL is NULL: an unknown plus 100 is still unknown. COALESCE(bonus, 0) + 100 gives 100.",
         "wrong": "It is NULL. Anything plus NULL is NULL, so Ravi and Kiran lose their 100. COALESCE(bonus, 0) + 100 fixes it."
@@ -179,131 +104,41 @@
       "reveal": [
         {
           "type": "result",
-          "columns": [
-            "name",
-            "bonus",
-            "total",
-            "fixed"
-          ],
+          "columns": ["name", "bonus", "total", "fixed"],
           "rows": [
-            [
-              "Asha",
-              50,
-              150,
-              150
-            ],
-            [
-              "Ravi",
-              null,
-              null,
-              100
-            ],
-            [
-              "Meena",
-              20,
-              120,
-              120
-            ],
-            [
-              "Kiran",
-              null,
-              null,
-              100
-            ],
-            [
-              "Divya",
-              80,
-              180,
-              180
-            ]
+            ["Asha", 50, 150, 150],
+            ["Ravi", null, null, 100],
+            ["Meena", 20, 120, 120],
+            ["Kiran", null, null, 100],
+            ["Divya", 80, 180, 180]
           ]
         }
       ],
       "sql": "SELECT name, bonus,\n  bonus + 100 AS total,\n  COALESCE(bonus, 0) + 100 AS fixed\nFROM users"
     },
     {
-      "label": "result",
-      "title": "Group the missing ones",
-      "text": "Use the same COALESCE in GROUP BY and the users without a city land in one Unknown group instead of a blank one.",
-      "actions": [
-        {
-          "type": "clearResult"
-        },
-        {
-          "type": "type",
-          "sql": "SELECT COALESCE(city, 'Unknown') AS city,\n  COUNT(*) AS users\nFROM users\nGROUP BY COALESCE(city, 'Unknown')"
-        },
-        {
-          "type": "highlight",
-          "line": 3
-        },
-        {
-          "type": "result",
-          "columns": [
-            "city",
-            "users"
-          ],
-          "rows": [
-            [
-              "",
-              1
-            ],
-            [
-              "Delhi",
-              1
-            ],
-            [
-              "Pune",
-              1
-            ],
-            [
-              "Unknown",
-              2
-            ]
-          ]
-        }
-      ],
-      "sql": "SELECT COALESCE(city, 'Unknown') AS city,\n  COUNT(*) AS users\nFROM users\nGROUP BY COALESCE(city, 'Unknown')"
-    },
-    {
       "label": "mistake",
       "title": "Empty is not NULL",
-      "text": "Kiran still has a group of his own: '' is an empty text, not NULL, so COALESCE keeps it. NULLIF(city, '') turns '' into NULL first, then COALESCE gives Unknown. Now Ravi, Kiran and Divya share it.",
+      "text": "Kiran still shows an empty city: '' is an empty text, not NULL, so COALESCE keeps it. NULLIF(city, '') turns '' into NULL first, then COALESCE gives Unknown. Now Ravi, Kiran and Divya all show Unknown.",
       "actions": [
         {
           "type": "clearResult"
         },
         {
           "type": "type",
-          "sql": "SELECT COALESCE(NULLIF(city, ''), 'Unknown')\n    AS city,\n  COUNT(*) AS users\nFROM users\nGROUP BY 1"
+          "sql": "SELECT name,\n  COALESCE(NULLIF(city, ''), 'Unknown') AS city\nFROM users"
         },
         {
           "type": "highlight",
-          "line": 0
+          "line": 1
         },
         {
           "type": "result",
-          "columns": [
-            "city",
-            "users"
-          ],
-          "rows": [
-            [
-              "Delhi",
-              1
-            ],
-            [
-              "Pune",
-              1
-            ],
-            [
-              "Unknown",
-              3
-            ]
-          ]
+          "columns": ["name", "city"],
+          "rows": [["Asha", "Pune"], ["Ravi", "Unknown"], ["Meena", "Delhi"], ["Kiran", "Unknown"], ["Divya", "Unknown"]]
         }
       ],
-      "sql": "SELECT COALESCE(NULLIF(city, ''), 'Unknown')\n    AS city,\n  COUNT(*) AS users\nFROM users\nGROUP BY 1"
+      "sql": "SELECT name,\n  COALESCE(NULLIF(city, ''), 'Unknown') AS city\nFROM users"
     }
   ],
   "recap": [
@@ -342,37 +177,9 @@
     ],
     "hint": "COALESCE(NULLIF(city, ''), 'Unknown').",
     "expect": {
-      "columns": [
-        "name",
-        "city"
-      ],
-      "rows": [
-        [
-          "Asha",
-          "Pune"
-        ],
-        [
-          "Ravi",
-          "Unknown"
-        ],
-        [
-          "Meena",
-          "Delhi"
-        ],
-        [
-          "Kiran",
-          "Unknown"
-        ],
-        [
-          "Divya",
-          "Unknown"
-        ]
-      ]
+      "columns": ["name", "city"],
+      "rows": [["Asha", "Pune"], ["Ravi", "Unknown"], ["Meena", "Delhi"], ["Kiran", "Unknown"], ["Divya", "Unknown"]]
     }
   },
-  "practice": [
-    "sql-filtering-e20",
-    "sql-strings-e7",
-    "sql-aggregates-m6"
-  ]
+  "practice": ["sql-filtering-e20", "sql-strings-e7", "sql-aggregates-m6"]
 }

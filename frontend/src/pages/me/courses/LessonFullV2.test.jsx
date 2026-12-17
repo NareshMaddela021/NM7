@@ -7,7 +7,7 @@
 // - the divider: drag clamps to 18-60%, arrows move it, double-click puts it back at 32%, remembered per student;
 // - zoom and pan: 50-250%, Ctrl + wheel, pan only when zoomed in, Fit puts both back;
 // - moving between parts inside full screen: Next: Try it on the last step, Back / Next in Try it and Practise (a
-//   locked part disabled with its reason), the switch, Next lesson to 3.4 staying in full screen, 3.7 leading to 4.1
+//   locked part disabled with its reason), the switch, Next lesson to 3.4 staying in full screen, 3.6 leading to 4.1
 //   across the chapter, still in full screen, the course's last lesson offering Back to course, arrows ignored in the editor;
 // - the scale correction (sceneScale.js): 1 outside full screen, the transform's scale inside it.
 // Reduced motion is on for the page, so steps show their end state at once.
@@ -117,7 +117,7 @@ describe('every lesson', () => {
     const ALL = Object.values(import.meta.glob('../../../content/courses/*/lessons/*.json', { eager: true, import: 'default' }));
     expect(ALL.length).toBeGreaterThan(300);
     expect(ALL.filter((l) => 'fsV2' in l).map((l) => l.id)).toEqual([]);
-    expect(CH3).toHaveLength(7);
+    expect(CH3).toHaveLength(6);
   });
 
   it.each(['sql-1-2', 'sql-1-3'])('%s (no flag, another chapter) opens in the full screen layout', async (id) => {
@@ -487,9 +487,9 @@ describe('moving between parts without leaving full screen', () => {
     expect(q('cx-full').textContent).toBe('Exit full screen');
   });
 
-  it('3.7 leads to 4.1 across the chapter, still in full screen in the same layout', async () => {
-    marks('sql-3-7', { watched: true, tried: true });
-    await showFull('/me/courses/sql/sql-3-7');
+  it('3.6 leads to 4.1 across the chapter, still in full screen in the same layout', async () => {
+    marks('sql-3-6', { watched: true, tried: true });
+    await showFull('/me/courses/sql/sql-3-6');
     await ready('[data-testid="practise-mock"]');
     expect(q('cx-v2-next-lesson').textContent).toBe('Next lesson: 4.1');
     const wrapper = q('cx-fs-host');

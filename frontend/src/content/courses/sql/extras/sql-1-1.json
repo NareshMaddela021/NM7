@@ -9,15 +9,32 @@
       "A page shows a copy from the moment it asked. It sees new rows only when it asks again."
     ],
     "syntax": [
-      { "code": "SELECT title, city FROM jobs;", "note": "Read two columns of every row." },
-      { "code": "SELECT * FROM jobs WHERE city = 'Pune';", "note": "Keep only the rows where the test is true." },
-      { "code": "SELECT id, title FROM jobs ORDER BY id LIMIT 4;", "note": "Sort the rows, then keep the first 4." },
-      { "code": "SELECT ... FROM ... WHERE ... ORDER BY ... LIMIT ...;", "note": "The order the parts are written in." }
+      {
+        "code": "SELECT title, city FROM jobs;",
+        "note": "Read two columns of every row."
+      },
+      {
+        "code": "SELECT * FROM jobs;",
+        "note": "Read every column of every row."
+      },
+      {
+        "code": "SELECT ... FROM ...;",
+        "note": "SELECT says what to show, FROM says which table. Other parts come later in the course."
+      }
     ],
     "mistakes": [
-      { "mistake": "Writing WHERE after ORDER BY or LIMIT.", "fix": "WHERE always comes right after FROM: SELECT, FROM, WHERE, ORDER BY, LIMIT." },
-      { "mistake": "Expecting a page to show a new row on its own.", "fix": "The page has a copy. It shows new rows only after it asks the server again (for example on refresh)." },
-      { "mistake": "Thinking a SELECT changes or sorts the table.", "fix": "SELECT only reads. ORDER BY sorts the result you get back, not the stored table." }
+      {
+        "mistake": "Writing FROM before SELECT.",
+        "fix": "A query starts with SELECT (what to show), then FROM (which table)."
+      },
+      {
+        "mistake": "Expecting a page to show a new row on its own.",
+        "fix": "The page has a copy. It shows new rows only after it asks the server again (for example on refresh)."
+      },
+      {
+        "mistake": "Thinking a SELECT changes the table.",
+        "fix": "SELECT only reads. The table has the same rows after it runs."
+      }
     ]
   },
   "quiz": [
@@ -29,39 +46,64 @@
     },
     {
       "q": "What does a SELECT do to the table it reads?",
-      "options": ["Removes the rows it returns", "Sorts the stored table for next time", "Nothing: it only reads the rows", "Adds a copy of each row"],
+      "options": [
+        "Removes the rows it returns",
+        "Sorts the stored table for next time",
+        "Nothing: it only reads the rows",
+        "Adds a copy of each row"
+      ],
       "answer": 2,
       "explain": "SELECT is a read. The table has the same rows in the same place after it runs; only your result is sorted or filtered."
     },
     {
-      "q": "Which order is right for the parts of a query?",
-      "options": ["SELECT, WHERE, FROM, LIMIT, ORDER BY", "FROM, SELECT, LIMIT, WHERE, ORDER BY", "SELECT, FROM, LIMIT, WHERE, ORDER BY", "SELECT, FROM, WHERE, ORDER BY, LIMIT"],
-      "answer": 3,
-      "explain": "The parts are written as SELECT, FROM, WHERE, ORDER BY, LIMIT. Any other order is a syntax error."
+      "q": "In SELECT title FROM jobs, what does FROM jobs say?",
+      "options": ["Which columns to show", "Which table to read", "How to sort the rows", "How many rows to return"],
+      "answer": 1,
+      "explain": "SELECT names the columns to show; FROM names the table they come from."
     },
     {
       "q": "A new job is added to the table after your page loaded. When do you see it?",
-      "options": ["When the page asks the server again", "At once, without asking", "Never on this phone", "Only after the database restarts"],
+      "options": [
+        "When the page asks the server again",
+        "At once, without asking",
+        "Never on this phone",
+        "Only after the database restarts"
+      ],
       "answer": 0,
       "explain": "The page holds a copy of the rows from when it asked. It sees the new job only when it sends a new request, for example on refresh."
     },
     {
-      "q": "Which query gives every job in Pune?",
-      "options": ["SELECT Pune FROM jobs;", "SELECT * FROM jobs WHERE city = 'Pune';", "SELECT * FROM Pune;", "SELECT * FROM jobs ORDER BY 'Pune';"],
+      "q": "Which query gives the title of every job?",
+      "options": ["SELECT jobs FROM title;", "SELECT title FROM jobs;", "FROM jobs SELECT title;", "SELECT * FROM title;"],
       "answer": 1,
-      "explain": "WHERE city = 'Pune' keeps only the rows whose city is Pune. The text value goes in single quotes."
+      "explain": "SELECT comes first with the column, then FROM with the table: SELECT title FROM jobs."
     }
   ],
   "assignment": {
     "engine": "sql",
-    "prompt": "The app's Well paid jobs page needs the title and lpa of every job that pays more than 7 LPA, highest pay first. For the same pay, show the lower id first.",
+    "prompt": "The app's job list needs the title, city and lpa of every job, in that column order.",
     "starter": "SELECT title, lpa\nFROM jobs;",
-    "solution": "SELECT title, lpa\nFROM jobs\nWHERE lpa > 7\nORDER BY lpa DESC, id;",
+    "solution": "SELECT title, city, lpa\nFROM jobs;",
     "checks": [
-      { "label": "Returns two columns: title and lpa", "type": "columns", "columns": ["title", "lpa"] },
-      { "label": "Keeps only the 4 jobs that pay more than 7 LPA", "type": "rowCount", "n": 4 },
-      { "label": "Filters the rows with WHERE", "type": "uses", "pattern": "\\bwhere\\b" },
-      { "label": "Highest pay first, the lower id first for the same pay", "type": "result", "ordered": true }
+      {
+        "label": "Returns three columns: title, city and lpa",
+        "type": "columns",
+        "columns": ["title", "city", "lpa"]
+      },
+      {
+        "label": "One row per job: 7 rows",
+        "type": "rowCount",
+        "n": 7
+      },
+      {
+        "label": "Reads the jobs table",
+        "type": "uses",
+        "pattern": "\\bfrom\\s+jobs\\b"
+      },
+      {
+        "label": "The right values for every job",
+        "type": "result"
+      }
     ]
   }
 }

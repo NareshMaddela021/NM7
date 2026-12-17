@@ -79,7 +79,7 @@ describe('certificate row', () => {
     progress.done = { 'sql-1-1': 1 };
     progress.quizzes = { 'sql-q1': { passed: true, best: 5, tries: 1 } };
     await show();
-    expect(q('cx-cert-needs').textContent).toContain('Lessons 1 of 61, quizzes 1 of 10');
+    expect(q('cx-cert-needs').textContent).toContain('Lessons 1 of 64, quizzes 1 of 10');
   });
   it('once earned: the certificate, the Job Profile note and Share', async () => {
     progress.certificates = { sql: { earned: true, at: Date.UTC(2026, 11, 8), lessons: 60, quizzes: 10, showOnJobProfile: false } };

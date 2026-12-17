@@ -108,7 +108,7 @@ async def test_finish_endpoint_saves_once_and_reports_progress():
     await do_checked_steps(db, AUTH, "sql-1-1")
     r = await L.finish("sql-1-1", L.DoneIn(tries=2), AUTH, db)
     assert r["first"] is True and r["points"] == 5
-    assert r["courses"]["sql"]["done"] == 1 and r["courses"]["sql"]["total"] == 61
+    assert r["courses"]["sql"]["done"] == 1 and r["courses"]["sql"]["total"] == 64
     assert r["courses"]["sql"]["finished"] is False
     doc = db[LESSON_PROGRESS].docs[f"{UID}:sql-1-1"]
     assert doc["course"] == "sql" and doc["tries"] == 2 and doc["user_id"] == UID
@@ -124,8 +124,8 @@ async def test_finish_endpoint_saves_once_and_reports_progress():
 
 
 def test_progress_finishes_only_when_every_planned_lesson_is_done():
-    assert C.progress(set())["sql"] == {"done": 0, "live": len(C.LESSONS["sql"]), "total": 61, "finished": False}
-    assert C.progress(set(C.LESSONS["sql"]))["sql"]["finished"] is (len(C.LESSONS["sql"]) == 61)
+    assert C.progress(set())["sql"] == {"done": 0, "live": len(C.LESSONS["sql"]), "total": 64, "finished": False}
+    assert C.progress(set(C.LESSONS["sql"]))["sql"]["finished"] is (len(C.LESSONS["sql"]) == 64)
 
 
 def test_dsa_practice_problems_are_coding_practice_problems_of_the_lesson_topic():

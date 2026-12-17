@@ -51,8 +51,8 @@ describe('SQL is complete', () => {
     expect(SQL_COURSE.chapters).toHaveLength(10);
     for (const ch of SQL_COURSE.chapters) expect(hasIntroFile('sql', ch.id), ch.id).toBe(true);
   });
-  it('every SQL lesson has an intro card (61)', () => {
-    expect(SQL_COURSE.lessons).toHaveLength(61);
+  it('every SQL lesson has an intro card (64)', () => {
+    expect(SQL_COURSE.lessons).toHaveLength(64);
     for (const l of SQL_COURSE.lessons) expect(hasIntroFile('sql', l.id), l.id).toBe(true);
   });
   it('the course page lists Topic intro rows exactly for the courses whose every chapter has one', () => {

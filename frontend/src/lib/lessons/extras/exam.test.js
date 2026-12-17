@@ -82,8 +82,8 @@ describe('the SQL course: grand assignments and exam bank', () => {
   it('every chapter has its grand assignment', () => {
     expect(GRAND_FILES.filter((g) => g[1] === 'sql').map((g) => g[2]).sort()).toEqual([...chaptersOf('sql')].sort());
   });
-  it('the bank has 50 questions and every chapter has some', () => {
-    expect(bank.questions).toHaveLength(50);
+  it('the bank has 53 questions and every chapter has some', () => {
+    expect(bank.questions).toHaveLength(53);
     for (const ch of chaptersOf('sql')) expect(bank.questions.some((q) => q.chapter === ch), ch).toBe(true);
   });
   it('each of the 4 places holds 15% or more of the right answers', () => {

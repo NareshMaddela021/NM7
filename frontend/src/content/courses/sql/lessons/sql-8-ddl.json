@@ -1,0 +1,213 @@
+{
+  "id": "sql-8-ddl",
+  "course": "sql",
+  "chapter": 8,
+  "n": 1,
+  "title": "CREATE, ALTER and DROP TABLE",
+  "minutes": 6,
+  "topic": "interview",
+  "goal": "Make a table with CREATE TABLE, change its columns with ALTER TABLE, and remove it with DROP TABLE.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "students",
+      "columns": [["id", "INTEGER"], ["name", "TEXT"], ["city", "TEXT"]],
+      "rows": [[1, "Asha", "Pune"], [2, "Ravi", "Chennai"], [3, "Meena", "Pune"]]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Where tables come from",
+      "text": "Every table so far was already there when you started. Someone made each one with CREATE TABLE: a name, then each column with its data type. students was made that way, with id INTEGER, name TEXT and city TEXT.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "students"
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "CREATE TABLE makes an empty table",
+      "text": "CREATE TABLE courses lists three columns and their types, inside brackets, with commas between them. The new table has its columns but no rows yet: adding rows is the next lesson.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "CREATE TABLE courses (\n  code TEXT,\n  title TEXT,\n  credits INTEGER\n);\nSELECT * FROM courses"
+        },
+        {
+          "type": "highlight",
+          "lines": [0, 1, 2, 3, 4]
+        },
+        {
+          "type": "result",
+          "columns": ["code", "title", "credits"]
+        }
+      ],
+      "exec": "CREATE TABLE courses (\n  code TEXT,\n  title TEXT,\n  credits INTEGER\n)",
+      "sql": "SELECT * FROM courses"
+    },
+    {
+      "label": "result",
+      "title": "A table from a query",
+      "text": "CREATE TABLE ... AS SELECT makes a table out of a query's rows: a real copy, here of the Pune students. Unlike a view, the copy does not change when students changes later.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "CREATE TABLE pune_students AS\nSELECT id, name\nFROM students\nWHERE city = 'Pune';\nSELECT * FROM pune_students"
+        },
+        {
+          "type": "highlight",
+          "line": 0
+        },
+        {
+          "type": "mark",
+          "table": "students",
+          "rows": [0, 2],
+          "as": "match"
+        },
+        {
+          "type": "result",
+          "columns": ["id", "name"]
+        },
+        {
+          "type": "emit",
+          "rows": [[1, "Asha"], [3, "Meena"]],
+          "from": [["students", 0], ["students", 2]]
+        }
+      ],
+      "exec": "CREATE TABLE pune_students AS\nSELECT id, name\nFROM students\nWHERE city = 'Pune'",
+      "sql": "SELECT * FROM pune_students"
+    },
+    {
+      "label": "guess",
+      "title": "Add a column later",
+      "text": "The college now wants a phone number for every student. ALTER TABLE students ADD COLUMN phone TEXT adds the column to the table that is already there.",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "students"
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "hide",
+          "table": "students"
+        },
+        {
+          "type": "type",
+          "sql": "ALTER TABLE students\nADD COLUMN phone TEXT;\nSELECT * FROM students"
+        },
+        {
+          "type": "highlight",
+          "lines": [0, 1]
+        }
+      ],
+      "exec": "ALTER TABLE students ADD COLUMN phone TEXT",
+      "guess": {
+        "question": "students already has 3 rows. What is phone for them after the ALTER TABLE?",
+        "options": ["NULL: no value yet", "Empty text ''", "0"],
+        "answer": 0,
+        "right": "Nobody has given a phone number yet, so every old row gets NULL in the new column.",
+        "wrong": "Every old row gets NULL in the new column: no phone number has been given yet. Empty text and 0 would be values."
+      },
+      "reveal": [
+        {
+          "type": "result",
+          "columns": ["id", "name", "city", "phone"],
+          "rows": [[1, "Asha", "Pune", null], [2, "Ravi", "Chennai", null], [3, "Meena", "Pune", null]]
+        }
+      ],
+      "sql": "SELECT * FROM students"
+    },
+    {
+      "label": "result",
+      "title": "Rename a column",
+      "text": "ALTER TABLE can also rename. RENAME COLUMN city TO home_city changes the column's name and keeps every value in it. A query that still says city now fails, so tell everyone who reads the table.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "ALTER TABLE students\nRENAME COLUMN city TO home_city;\nSELECT * FROM students"
+        },
+        {
+          "type": "highlight",
+          "lines": [0, 1]
+        },
+        {
+          "type": "result",
+          "columns": ["id", "name", "home_city", "phone"],
+          "rows": [[1, "Asha", "Pune", null], [2, "Ravi", "Chennai", null], [3, "Meena", "Pune", null]]
+        }
+      ],
+      "exec": "ALTER TABLE students RENAME COLUMN city TO home_city",
+      "sql": "SELECT * FROM students"
+    },
+    {
+      "label": "mistake",
+      "title": "DROP TABLE has no undo",
+      "text": "DROP TABLE pune_students removes the table, its columns and every row in it, at once. SQLite asks no question and keeps no copy. Check the table name twice before you run it: dropping the wrong table loses its data for good.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "DROP TABLE pune_students;"
+        },
+        {
+          "type": "highlight",
+          "line": 0
+        }
+      ],
+      "exec": "DROP TABLE pune_students"
+    }
+  ],
+  "recap": [
+    "CREATE TABLE name (column type, ...) makes an empty table; CREATE TABLE name AS SELECT copies a query's rows.",
+    "ALTER TABLE adds a column (old rows get NULL) or renames one.",
+    "DROP TABLE removes the table and all its rows, with no undo."
+  ],
+  "keyPoints": [
+    "CREATE TABLE name (column type, ...) makes a new, empty table.",
+    "CREATE TABLE name AS SELECT ... copies a query's rows into a new table.",
+    "ALTER TABLE ... ADD COLUMN adds a column; the rows already there get NULL in it.",
+    "DROP TABLE removes the table and every row in it; there is no undo."
+  ],
+  "level": "beginner",
+  "video": null,
+  "tryIt": {
+    "task": "Make a table named rooms with three columns: id INTEGER, block TEXT and seats INTEGER. Then show every row of rooms (it has none yet, so you see only the column names).",
+    "starter": "CREATE TABLE rooms (\n  id INTEGER,\n  block TEXT\n);\nSELECT * FROM rooms;",
+    "solution": "CREATE TABLE rooms (\n  id INTEGER,\n  block TEXT,\n  seats INTEGER\n);\nSELECT * FROM rooms;",
+    "names": true,
+    "hints": [
+      {
+        "when": {
+          "result": "columns"
+        },
+        "text": "The table needs three columns: id INTEGER, block TEXT and seats INTEGER, with commas between them."
+      },
+      {
+        "when": {
+          "result": "error"
+        },
+        "text": "Put the columns inside brackets, end CREATE TABLE with a semicolon, then SELECT * FROM rooms."
+      }
+    ],
+    "hint": "CREATE TABLE rooms (id INTEGER, block TEXT, seats INTEGER); then SELECT * FROM rooms;",
+    "expect": {
+      "columns": ["id", "block", "seats"],
+      "rows": []
+    }
+  },
+  "practice": ["sql-interview-m2", "sql-interview-m3", "sql-interview-m15"]
+}
