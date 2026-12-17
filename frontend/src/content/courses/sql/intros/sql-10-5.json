@@ -1,15 +1,15 @@
 {
   "lesson": "sql-10-5",
-  "name": "the whole query",
-  "definition": "A full query puts every idea together, and the database runs it FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY.",
-  "when": "When a real question needs joins, filters, groups and sorting at once.",
+  "name": "Final review",
+  "definition": "Every query runs in the same order: FROM and JOIN, WHERE, GROUP BY, HAVING, SELECT with its windows, then ORDER BY and LIMIT. Knowing that order explains most mistakes.",
+  "when": "Every time a query gives a surprising answer: missing rows, wrong counts, a filter that does nothing. Walk through the order.",
   "picture": {
     "tables": [
       {
-        "name": "students",
+        "name": "doctors",
         "columns": [
           [
-            "id",
+            "doctor_id",
             "INTEGER"
           ],
           [
@@ -20,65 +20,67 @@
         "rows": [
           [
             1,
-            "Asha"
+            "Dr. Ramesh Gupta"
           ],
           [
-            2,
-            "Ravi"
+            8,
+            "Dr. Deepa Nair"
           ]
         ]
       },
       {
-        "name": "submissions",
+        "name": "appointments",
         "columns": [
           [
-            "student_id",
+            "appointment_id",
             "INTEGER"
           ],
           [
-            "score",
+            "doctor_id",
             "INTEGER"
+          ],
+          [
+            "status",
+            "TEXT"
           ]
         ],
         "rows": [
           [
             1,
-            80
-          ],
-          [
             1,
-            40
+            "Completed"
           ],
           [
-            2,
-            65
+            12,
+            1,
+            "Completed"
           ]
         ]
       }
     ],
-    "sql": "SELECT s.name, COUNT(x.score) AS passed\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id AND x.score >= 50\nGROUP BY s.name",
+    "sql": "SELECT d.name, COUNT(ap.appointment_id) AS completed\nFROM doctors d\nLEFT JOIN appointments ap\n  ON ap.doctor_id = d.doctor_id AND ap.status = 'Completed'\nGROUP BY d.name",
     "result": {
       "columns": [
         "name",
-        "passed"
+        "completed"
       ],
       "rows": [
         [
-          "Asha",
-          1
+          "Dr. Deepa Nair",
+          0
         ],
         [
-          "Ravi",
-          1
+          "Dr. Ramesh Gupta",
+          2
         ]
       ]
     },
-    "caption": "Join, test in ON, group, count: each student's passed problems."
+    "caption": "Dr. Deepa Nair stays, with 0, because the condition is in ON."
   },
-  "example": "A placement cell lists each student with how many problems they passed.",
+  "example": "The hospital's monthly report lists every doctor with their completed appointments and admissions, ranked by bills. One query does it, step by step.",
   "needs": [
     "sql-4-4",
     "sql-3-4"
   ],
-  "usedIn": "Real reports and the last round of an SQL interview."
+  "usedIn": "Reports, dashboards, interviews: the questions that need joins, groups and windows together."
 }

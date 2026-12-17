@@ -11,10 +11,10 @@
   "ordered": false,
   "tables": [
     {
-      "name": "students",
+      "name": "doctors",
       "columns": [
         [
-          "id",
+          "doctor_id",
           "INTEGER"
         ],
         [
@@ -22,89 +22,83 @@
           "TEXT"
         ],
         [
-          "college",
+          "specialty",
           "TEXT"
         ]
       ],
       "rows": [
         [
           1,
-          "Asha",
-          "Sandstone"
-        ],
-        [
-          2,
-          "Ravi",
-          "Riverside"
+          "Dr. Ramesh Gupta",
+          "Cardiology"
         ],
         [
           3,
-          "Meena",
-          "Sandstone"
+          "Dr. Imran Khan",
+          "Dermatology"
         ],
         [
-          4,
-          "Kiran",
-          "Riverside"
+          6,
+          "Dr. Farah Siddiqui",
+          "ENT"
+        ],
+        [
+          8,
+          "Dr. Deepa Nair",
+          "General Medicine"
         ]
       ]
     },
     {
-      "name": "submissions",
+      "name": "appointments",
       "columns": [
         [
-          "id",
+          "appointment_id",
           "INTEGER"
         ],
         [
-          "student_id",
+          "doctor_id",
           "INTEGER"
         ],
         [
-          "problem",
+          "appointment_on",
           "TEXT"
         ],
         [
-          "score",
-          "INTEGER"
+          "status",
+          "TEXT"
         ]
       ],
       "rows": [
         [
           1,
           1,
-          "Busy days",
-          80
-        ],
-        [
-          2,
-          1,
-          "Late fees",
-          40
+          "2025-11-03",
+          "Completed"
         ],
         [
           3,
-          2,
-          "Busy days",
-          90
-        ],
-        [
-          4,
-          1,
-          "Top sellers",
-          70
-        ],
-        [
-          5,
           3,
-          "Late fees",
-          30
+          "2025-11-04",
+          "Completed"
         ],
         [
+          12,
+          1,
+          "2025-11-12",
+          "Completed"
+        ],
+        [
+          16,
           6,
-          2,
-          "Top sellers",
-          60
+          "2025-11-18",
+          "Cancelled"
+        ],
+        [
+          18,
+          3,
+          "2025-11-20",
+          "Completed"
         ]
       ]
     }
@@ -113,144 +107,27 @@
     {
       "label": "concept",
       "title": "The question",
-      "text": "Four students from two colleges and their submissions, each with a score. A score of 50 or more is a pass. The question: how many problems did each student pass, and who is on top? Every student must be in the answer, even with no pass.",
+      "text": "Four doctors of the hospital and five appointments. Only a Completed appointment counts. The question: how many completed appointments did each doctor have, and who is on top? Every doctor must be in the answer, even with none.",
       "actions": [
         {
           "type": "show",
-          "table": "students"
+          "table": "doctors"
         },
         {
           "type": "show",
-          "table": "submissions"
+          "table": "appointments"
         }
       ]
     },
     {
       "label": "result",
       "title": "JOIN, then WHERE",
-      "text": "FROM and JOIN pair each submission with its student, and WHERE keeps the passes. Asha's 40 and Meena's 30 drop out.",
+      "text": "FROM and JOIN pair each appointment with its doctor, and WHERE keeps the completed ones. Appointment 16 of Dr. Farah Siddiqui was cancelled, so it drops out.",
+      "sql": "SELECT d.name, ap.appointment_id, ap.status\nFROM doctors d\nJOIN appointments ap ON ap.doctor_id = d.doctor_id\nWHERE ap.status = 'Completed'",
       "actions": [
         {
           "type": "type",
-          "sql": "SELECT s.name, x.problem, x.score\nFROM students s\nJOIN submissions x ON x.student_id = s.id\nWHERE x.score >= 50"
-        },
-        {
-          "type": "highlight",
-          "lines": [
-            1,
-            2
-          ]
-        },
-        {
-          "type": "highlight",
-          "line": 3
-        },
-        {
-          "type": "mark",
-          "table": "submissions",
-          "rows": [
-            1,
-            4
-          ],
-          "as": "out"
-        },
-        {
-          "type": "result",
-          "columns": [
-            "name",
-            "problem",
-            "score"
-          ],
-          "rows": [
-            [
-              "Asha",
-              "Busy days",
-              80
-            ],
-            [
-              "Ravi",
-              "Busy days",
-              90
-            ],
-            [
-              "Asha",
-              "Top sellers",
-              70
-            ],
-            [
-              "Ravi",
-              "Top sellers",
-              60
-            ]
-          ]
-        }
-      ],
-      "sql": "SELECT s.name, x.problem, x.score\nFROM students s\nJOIN submissions x ON x.student_id = s.id\nWHERE x.score >= 50"
-    },
-    {
-      "label": "guess",
-      "title": "GROUP BY, and who is missing",
-      "text": "Group by name and count the passes.",
-      "actions": [
-        {
-          "type": "unmark"
-        },
-        {
-          "type": "clearResult"
-        },
-        {
-          "type": "type",
-          "sql": "SELECT s.name, COUNT(*) AS passed\nFROM students s\nJOIN submissions x ON x.student_id = s.id\nWHERE x.score >= 50\nGROUP BY s.name"
-        },
-        {
-          "type": "highlight",
-          "line": 4
-        }
-      ],
-      "guess": {
-        "question": "How many rows does this give for the four students?",
-        "options": [
-          "2",
-          "3",
-          "4"
-        ],
-        "answer": 0,
-        "verify": "SELECT COUNT(*) FROM (SELECT s.name, COUNT(*) AS passed\nFROM students s\nJOIN submissions x ON x.student_id = s.id\nWHERE x.score >= 50\nGROUP BY s.name)",
-        "right": "Only Asha and Ravi. Meena's one submission failed, so the WHERE removed her, and Kiran never submitted, so the inner JOIN had nothing for him.",
-        "wrong": "It is 2: Asha and Ravi. Meena's only submission failed and the WHERE removed it, and Kiran never submitted, so the inner JOIN had nothing for him."
-      },
-      "reveal": [
-        {
-          "type": "result",
-          "columns": [
-            "name",
-            "passed"
-          ],
-          "rows": [
-            [
-              "Asha",
-              2
-            ],
-            [
-              "Ravi",
-              2
-            ]
-          ]
-        }
-      ],
-      "sql": "SELECT s.name, COUNT(*) AS passed\nFROM students s\nJOIN submissions x ON x.student_id = s.id\nWHERE x.score >= 50\nGROUP BY s.name"
-    },
-    {
-      "label": "mistake",
-      "title": "Keep everyone: LEFT JOIN, condition in ON",
-      "text": "LEFT JOIN keeps every student, but a WHERE on x.score would throw the unmatched ones away again (chapter 3). Put the pass rule in ON instead, and count x.id, which is NULL when there is no pass: Meena and Kiran show 0.",
-      "actions": [
-        {
-          "type": "clearResult"
-        },
-        {
-          "type": "type",
-          "sql": "SELECT s.name, COUNT(x.id) AS passed\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id AND x.score >= 50\nGROUP BY s.name"
+          "sql": "SELECT d.name, ap.appointment_id, ap.status\nFROM doctors d\nJOIN appointments ap ON ap.doctor_id = d.doctor_id\nWHERE ap.status = 'Completed'"
         },
         {
           "type": "highlight",
@@ -263,155 +140,233 @@
           "type": "result",
           "columns": [
             "name",
-            "passed"
+            "appointment_id",
+            "status"
           ],
           "rows": [
             [
-              "Asha",
-              2
+              "Dr. Ramesh Gupta",
+              1,
+              "Completed"
             ],
             [
-              "Kiran",
-              0
+              "Dr. Imran Khan",
+              3,
+              "Completed"
             ],
             [
-              "Meena",
-              0
+              "Dr. Ramesh Gupta",
+              12,
+              "Completed"
             ],
             [
-              "Ravi",
-              2
+              "Dr. Imran Khan",
+              18,
+              "Completed"
             ]
           ]
         }
-      ],
-      "sql": "SELECT s.name, COUNT(x.id) AS passed\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id AND x.score >= 50\nGROUP BY s.name"
+      ]
     },
     {
-      "label": "result",
-      "title": "Rank, sort, done",
-      "text": "Add a window to rank by passes and sort. The database works in this order: FROM and JOIN, then WHERE, GROUP BY and HAVING, then SELECT with its windows, then ORDER BY and LIMIT. That one order explains most of the common mistakes in this course.",
+      "label": "guess",
+      "title": "GROUP BY, and who is missing",
+      "text": "Group by name and count the completed appointments.",
+      "sql": "SELECT d.name, COUNT(*) AS completed\nFROM doctors d\nJOIN appointments ap ON ap.doctor_id = d.doctor_id\nWHERE ap.status = 'Completed'\nGROUP BY d.name",
       "actions": [
         {
           "type": "clearResult"
         },
         {
           "type": "type",
-          "sql": "SELECT s.name, COUNT(x.id) AS passed,\n  RANK() OVER (ORDER BY COUNT(x.id) DESC) AS place\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id AND x.score >= 50\nGROUP BY s.name\nORDER BY place, s.name"
+          "sql": "SELECT d.name, COUNT(*) AS completed\nFROM doctors d\nJOIN appointments ap ON ap.doctor_id = d.doctor_id\nWHERE ap.status = 'Completed'\nGROUP BY d.name"
+        },
+        {
+          "type": "highlight",
+          "line": 4
+        }
+      ],
+      "guess": {
+        "question": "Which doctors are missing from the answer?",
+        "options": [
+          "Nobody",
+          "Dr. Farah Siddiqui and Dr. Deepa Nair",
+          "Only Dr. Deepa Nair"
+        ],
+        "answer": 1,
+        "right": "Right. Dr. Deepa Nair has no appointment, and Dr. Farah Siddiqui only a cancelled one: the JOIN and the WHERE drop them before GROUP BY sees them.",
+        "wrong": "Both Dr. Farah Siddiqui (only a cancelled appointment) and Dr. Deepa Nair (none) are gone: the JOIN and the WHERE drop them before GROUP BY."
+      },
+      "reveal": [
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "completed"
+          ],
+          "rows": [
+            [
+              "Dr. Imran Khan",
+              2
+            ],
+            [
+              "Dr. Ramesh Gupta",
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "mistake",
+      "title": "Keep everyone: LEFT JOIN, condition in ON",
+      "text": "LEFT JOIN keeps every doctor, but a WHERE on ap.status would throw the unmatched ones away again. Put the Completed rule in ON instead, and count ap.appointment_id, which is NULL when there is no match: Dr. Farah Siddiqui and Dr. Deepa Nair show 0.",
+      "sql": "SELECT d.name, COUNT(ap.appointment_id) AS completed\nFROM doctors d\nLEFT JOIN appointments ap\n  ON ap.doctor_id = d.doctor_id AND ap.status = 'Completed'\nGROUP BY d.name",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT d.name, COUNT(ap.appointment_id) AS completed\nFROM doctors d\nLEFT JOIN appointments ap\n  ON ap.doctor_id = d.doctor_id AND ap.status = 'Completed'\nGROUP BY d.name"
         },
         {
           "type": "highlight",
           "lines": [
             2,
-            3,
-            4
+            3
           ]
-        },
-        {
-          "type": "highlight",
-          "line": 5
-        },
-        {
-          "type": "highlight",
-          "lines": [
-            0,
-            1
-          ]
-        },
-        {
-          "type": "highlight",
-          "line": 6
         },
         {
           "type": "result",
           "columns": [
             "name",
-            "passed",
+            "completed"
+          ],
+          "rows": [
+            [
+              "Dr. Deepa Nair",
+              0
+            ],
+            [
+              "Dr. Farah Siddiqui",
+              0
+            ],
+            [
+              "Dr. Imran Khan",
+              2
+            ],
+            [
+              "Dr. Ramesh Gupta",
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Rank, sort, done",
+      "text": "Add a window to rank by the count, and sort. The database works in this order: FROM and JOIN, then WHERE, GROUP BY and HAVING, then SELECT with its windows, then ORDER BY and LIMIT. That one order explains most of the common mistakes in this course.",
+      "sql": "SELECT d.name, COUNT(ap.appointment_id) AS completed,\n  RANK() OVER (ORDER BY COUNT(ap.appointment_id) DESC) AS place\nFROM doctors d\nLEFT JOIN appointments ap\n  ON ap.doctor_id = d.doctor_id AND ap.status = 'Completed'\nGROUP BY d.name\nORDER BY place, d.name",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT d.name, COUNT(ap.appointment_id) AS completed,\n  RANK() OVER (ORDER BY COUNT(ap.appointment_id) DESC) AS place\nFROM doctors d\nLEFT JOIN appointments ap\n  ON ap.doctor_id = d.doctor_id AND ap.status = 'Completed'\nGROUP BY d.name\nORDER BY place, d.name"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            1,
+            6
+          ]
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "completed",
             "place"
           ],
           "rows": [
             [
-              "Asha",
+              "Dr. Imran Khan",
               2,
               1
             ],
             [
-              "Ravi",
+              "Dr. Ramesh Gupta",
               2,
               1
             ],
             [
-              "Kiran",
+              "Dr. Deepa Nair",
               0,
               3
             ],
             [
-              "Meena",
+              "Dr. Farah Siddiqui",
               0,
               3
             ]
           ]
         }
-      ],
-      "sql": "SELECT s.name, COUNT(x.id) AS passed,\n  RANK() OVER (ORDER BY COUNT(x.id) DESC) AS place\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id AND x.score >= 50\nGROUP BY s.name\nORDER BY place, s.name",
-      "ordered": true
+      ]
     }
   ],
   "recap": [
-    "FROM/JOIN, WHERE, GROUP BY, HAVING, SELECT (windows), ORDER BY, LIMIT: the order the work happens.",
-    "To keep rows with no match, LEFT JOIN and put conditions on the right table in ON.",
-    "COUNT(column) counts only real matches: 0 for none."
+    "FROM and JOIN, then WHERE, GROUP BY and HAVING, then SELECT and windows, then ORDER BY and LIMIT.",
+    "An inner JOIN or a WHERE drops rows with no match before GROUP BY sees them.",
+    "To keep everyone: LEFT JOIN with the condition in ON, and COUNT a column of the joined table.",
+    "A window like RANK runs after GROUP BY, on the grouped rows."
   ],
   "keyPoints": [
-    "The work runs FROM and JOIN, WHERE, GROUP BY, HAVING, SELECT (windows), ORDER BY, LIMIT.",
-    "To keep rows with no match, use LEFT JOIN and put conditions on the right table in ON.",
-    "COUNT(column) counts only real matches, so a row with none gets 0."
+    "The database runs FROM/JOIN, WHERE, GROUP BY, HAVING, SELECT and windows, then ORDER BY and LIMIT.",
+    "To keep rows with no match, LEFT JOIN with the condition in ON and COUNT a joined column.",
+    "A window such as RANK runs on the grouped rows, after GROUP BY."
   ],
   "tryIt": {
-    "task": "Show every student's name and how many problems they passed (score of 50 or more), including the students with 0 (columns name and passed). The starter loses two students: run it, then fix it.",
-    "starter": "SELECT s.name, COUNT(x.id) AS passed\nFROM students s\nLEFT JOIN submissions x ON x.student_id = s.id\nWHERE x.score >= 50\nGROUP BY s.name;",
-    "solution": "SELECT s.name, COUNT(x.id) AS passed\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id AND x.score >= 50\nGROUP BY s.name;",
+    "task": "Show every doctor's name and how many completed appointments they had, including the doctors with 0 (columns name and completed). The starter loses two doctors: run it, then fix it.",
+    "starter": "SELECT d.name, COUNT(ap.appointment_id) AS completed\nFROM doctors d\nLEFT JOIN appointments ap ON ap.doctor_id = d.doctor_id\nWHERE ap.status = 'Completed'\nGROUP BY d.name;",
+    "solution": "SELECT d.name, COUNT(ap.appointment_id) AS completed\nFROM doctors d\nLEFT JOIN appointments ap\n  ON ap.doctor_id = d.doctor_id AND ap.status = 'Completed'\nGROUP BY d.name;",
     "hints": [
       {
         "when": {
-          "sql": "where\\s+x\\.score"
+          "sql": "where\\s+ap\\.status"
         },
-        "text": "The WHERE runs after the LEFT JOIN and throws away the rows where x.score is NULL or below 50, so Meena and Kiran vanish. Move the rule into ON: ON x.student_id = s.id AND x.score >= 50."
+        "text": "The WHERE runs after the LEFT JOIN and throws away the doctors with no completed appointment. Move the status test into ON: ON ap.doctor_id = d.doctor_id AND ap.status = 'Completed'."
       },
       {
         "when": {
-          "sql": "count\\s*\\(\\s*\\*"
+          "sql": "count\\(\\s*\\*\\s*\\)"
         },
-        "text": "COUNT(*) counts the NULL row of a student with no pass as 1. Count x.id instead."
-      },
-      {
-        "when": {
-          "result": "rows"
-        },
-        "text": "All four students should be there."
+        "text": "COUNT(*) counts the empty row a LEFT JOIN makes. Count ap.appointment_id."
       }
     ],
-    "hint": "LEFT JOIN with the score rule in ON, and COUNT(x.id).",
+    "hint": "Put the status test in ON, not WHERE.",
     "expect": {
       "columns": [
         "name",
-        "passed"
+        "completed"
       ],
       "rows": [
         [
-          "Asha",
+          "Dr. Deepa Nair",
+          0
+        ],
+        [
+          "Dr. Farah Siddiqui",
+          0
+        ],
+        [
+          "Dr. Imran Khan",
           2
         ],
         [
-          "Kiran",
-          0
-        ],
-        [
-          "Meena",
-          0
-        ],
-        [
-          "Ravi",
+          "Dr. Ramesh Gupta",
           2
         ]
       ]

@@ -1,203 +1,926 @@
 {
   "lesson": "sql-10-5",
   "db": "hospital",
+  "finished": true,
   "questions": [
     {
       "id": "sql-10-5-q1",
       "display": "10.5.1",
       "kind": "practice",
-      "title": "Toppers per department",
+      "title": "Insured patients per city",
       "level": "Easy",
-      "db": "college",
+      "db": "hospital",
       "tables": [
-        "students"
+        "patients"
       ],
-      "prompt": "Count the students with cgpa 8.5 or more in each dept, as toppers. Most toppers first, ties by dept.",
+      "prompt": "Count the patients with an insurance plan (insurance is not NULL) in each city, as insured. Most first, ties by city.",
       "examples": [
         {
-          "input": "The sample rows of students (open Show tables to see them).",
-          "output": "ECE | 3",
-          "why": "This is row 1 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              1,
+              4,
+              10,
+              17
+            ]
+          },
+          "why": "Abdul Rahman has no plan, so Hyderabad has 3.",
+          "input": "patients\npatient_id | city | insurance\n1 | Hyderabad | Star Health\n4 | Hyderabad | Ayushman Bharat\n10 | Hyderabad | Star Health\n17 | Hyderabad | NULL",
+          "output": "city | insured\nHyderabad | 3"
         },
         {
-          "input": "The sample rows of students (open Show tables to see them).",
-          "output": "CSE | 2",
-          "why": "This is row 2 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              3,
+              12,
+              7,
+              8
+            ]
+          },
+          "why": "Pune 2, Bengaluru 1; Nisha Agarwal of Delhi has no plan.",
+          "input": "patients\npatient_id | city | insurance\n3 | Pune | HDFC Ergo\n7 | Bengaluru | HDFC Ergo\n8 | Delhi | NULL\n12 | Pune | HDFC Ergo",
+          "output": "city | insured\nPune | 2\nBengaluru | 1"
         },
         {
-          "input": "The sample rows of students (open Show tables to see them).",
-          "output": "CIVIL | 1",
-          "why": "This is row 3 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              2,
+              5,
+              11
+            ]
+          },
+          "why": "Nobody here has a plan: no rows.",
+          "input": "patients\npatient_id | city | insurance\n2 | Vijayawada | NULL\n5 | Guntur | NULL\n11 | Mumbai | NULL",
+          "output": "city | insured\n(no rows)"
         }
       ],
       "hints": [
-        "WHERE runs before GROUP BY.",
-        "Sort by the count, then dept."
+        "WHERE filters rows before the groups are made.",
+        "IS NOT NULL, not <> NULL."
       ],
       "tutorial": {
         "steps": [
-          "WHERE cgpa >= 8.5.",
-          "GROUP BY dept with COUNT(*).",
-          "ORDER BY toppers DESC, dept."
+          "WHERE insurance IS NOT NULL.",
+          "GROUP BY city with COUNT(*) AS insured.",
+          "ORDER BY insured DESC, city."
         ],
-        "why": "FROM, WHERE, GROUP BY, SELECT, ORDER BY: the order the database runs the clauses.",
-        "answer": "SELECT dept, COUNT(*) AS toppers\nFROM students\nWHERE cgpa >= 8.5\nGROUP BY dept\nORDER BY toppers DESC, dept;"
+        "why": "WHERE first, then GROUP BY: the count only sees insured patients.",
+        "answer": "SELECT city, COUNT(*) AS insured\nFROM patients\nWHERE insurance IS NOT NULL\nGROUP BY city\nORDER BY insured DESC, city;"
       },
-      "solution": "SELECT dept, COUNT(*) AS toppers\nFROM students\nWHERE cgpa >= 8.5\nGROUP BY dept\nORDER BY toppers DESC, dept;",
+      "solution": "SELECT city, COUNT(*) AS insured\nFROM patients\nWHERE insurance IS NOT NULL\nGROUP BY city\nORDER BY insured DESC, city;",
       "orderMatters": true,
-      "starter": "SELECT *\nFROM students;",
+      "starter": "SELECT *\nFROM patients;",
       "mistake": {
-        "sql": "SELECT dept, COUNT(*) AS toppers\nFROM students\nWHERE cgpa >= 8.5\nGROUP BY dept\nORDER BY dept;",
-        "why": "Sorted by dept only, the department with the most toppers is not first."
+        "sql": "SELECT city, COUNT(*) AS insured\nFROM patients\nGROUP BY city\nORDER BY insured DESC, city",
+        "why": "Without the WHERE every patient is counted."
+      }
+    },
+    {
+      "id": "sql-10-5-q5",
+      "display": "10.5.2",
+      "kind": "practice",
+      "title": "Booked visits in December",
+      "level": "Easy",
+      "db": "hospital",
+      "tables": [
+        "appointments",
+        "patients",
+        "doctors"
+      ],
+      "prompt": "Return every Booked appointment in December 2025 with the patient's name, appointment_on, appointment_time and the doctor's name as doctor. Earliest first.",
+      "examples": [
+        {
+          "rows": {
+            "appointments": [
+              22,
+              23
+            ],
+            "patients": [
+              3,
+              20
+            ],
+            "doctors": [
+              4,
+              5
+            ]
+          },
+          "why": "Anitha Kumari on 1 December, then Rajesh Patel on 2 December.",
+          "input": "appointments\nappointment_id | patient_id | doctor_id | appointment_on | appointment_time | status\n22 | 20 | 4 | 2025-12-01 | 11:00 | Booked\n23 | 3 | 5 | 2025-12-02 | 10:30 | Booked\n\npatients\npatient_id | name\n3 | Rajesh Patel\n20 | Anitha Kumari\n\ndoctors\ndoctor_id | name\n4 | Dr. Kavitha Reddy\n5 | Dr. Anil Mehta",
+          "output": "name | appointment_on | appointment_time | doctor\nAnitha Kumari | 2025-12-01 | 11:00 | Dr. Kavitha Reddy\nRajesh Patel | 2025-12-02 | 10:30 | Dr. Anil Mehta"
+        },
+        {
+          "rows": {
+            "appointments": [
+              21,
+              25
+            ],
+            "patients": [
+              9,
+              13
+            ],
+            "doctors": [
+              1,
+              6
+            ]
+          },
+          "why": "Appointment 21 was in November and completed. Only Mohan Das.",
+          "input": "appointments\nappointment_id | patient_id | doctor_id | appointment_on | appointment_time | status\n21 | 13 | 6 | 2025-11-25 | 15:30 | Completed\n25 | 9 | 1 | 2025-12-04 | 09:30 | Booked\n\npatients\npatient_id | name\n9 | Mohan Das\n13 | Ravi Teja\n\ndoctors\ndoctor_id | name\n1 | Dr. Ramesh Gupta\n6 | Dr. Farah Siddiqui",
+          "output": "name | appointment_on | appointment_time | doctor\nMohan Das | 2025-12-04 | 09:30 | Dr. Ramesh Gupta"
+        },
+        {
+          "rows": {
+            "appointments": [
+              5,
+              24
+            ],
+            "patients": [
+              6
+            ],
+            "doctors": [
+              7
+            ]
+          },
+          "why": "Appointment 5 was cancelled in November. Lakshmi Prasad is booked for 3 December.",
+          "input": "appointments\nappointment_id | patient_id | doctor_id | appointment_on | appointment_time | status\n5 | 6 | 7 | 2025-11-05 | 12:00 | Cancelled\n24 | 6 | 7 | 2025-12-03 | 12:00 | Booked\n\npatients\npatient_id | name\n6 | Lakshmi Prasad\n\ndoctors\ndoctor_id | name\n7 | Dr. Prakash Joshi",
+          "output": "name | appointment_on | appointment_time | doctor\nLakshmi Prasad | 2025-12-03 | 12:00 | Dr. Prakash Joshi"
+        }
+      ],
+      "hints": [
+        "Two joins bring the two names.",
+        "A date range on the bare column."
+      ],
+      "tutorial": {
+        "steps": [
+          "Join appointments to patients and to doctors.",
+          "WHERE ap.status = 'Booked' and the December range.",
+          "ORDER BY ap.appointment_on, ap.appointment_time."
+        ],
+        "why": "A daily list for the front desk: joins for names, WHERE for the rows, ORDER BY for the time.",
+        "answer": "SELECT p.name, ap.appointment_on, ap.appointment_time, d.name AS doctor\nFROM appointments ap\nJOIN patients p ON p.patient_id = ap.patient_id\nJOIN doctors d ON d.doctor_id = ap.doctor_id\nWHERE ap.status = 'Booked'\n  AND ap.appointment_on >= '2025-12-01' AND ap.appointment_on < '2026-01-01'\nORDER BY ap.appointment_on, ap.appointment_time;"
+      },
+      "solution": "SELECT p.name, ap.appointment_on, ap.appointment_time, d.name AS doctor\nFROM appointments ap\nJOIN patients p ON p.patient_id = ap.patient_id\nJOIN doctors d ON d.doctor_id = ap.doctor_id\nWHERE ap.status = 'Booked'\n  AND ap.appointment_on >= '2025-12-01' AND ap.appointment_on < '2026-01-01'\nORDER BY ap.appointment_on, ap.appointment_time;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM appointments;",
+      "mistake": {
+        "sql": "SELECT p.name, ap.appointment_on, ap.appointment_time, d.name AS doctor\nFROM appointments ap\nJOIN patients p ON p.patient_id = ap.patient_id\nJOIN doctors d ON d.doctor_id = ap.patient_id\nWHERE ap.status = 'Booked'\n  AND ap.appointment_on >= '2025-12-01' AND ap.appointment_on < '2026-01-01'\nORDER BY ap.appointment_on, ap.appointment_time",
+        "why": "Joining doctors on patient_id puts the wrong doctor on each row."
+      }
+    },
+    {
+      "id": "sql-10-5-q6",
+      "display": "10.5.3",
+      "kind": "practice",
+      "title": "Doctors with no appointments",
+      "level": "Easy",
+      "db": "hospital",
+      "tables": [
+        "doctors",
+        "appointments"
+      ],
+      "prompt": "Return the name of every doctor who has no appointment at all, A to Z.",
+      "examples": [
+        {
+          "rows": {
+            "doctors": [
+              1,
+              8
+            ],
+            "appointments": [
+              1,
+              7
+            ]
+          },
+          "why": "Dr. Ramesh Gupta has appointments; Dr. Deepa Nair has none.",
+          "input": "doctors\ndoctor_id | name\n1 | Dr. Ramesh Gupta\n8 | Dr. Deepa Nair\n\nappointments\nappointment_id | doctor_id\n1 | 1\n7 | 1",
+          "output": "name\nDr. Deepa Nair"
+        },
+        {
+          "rows": {
+            "doctors": [
+              6,
+              3
+            ],
+            "appointments": [
+              16
+            ]
+          },
+          "why": "Dr. Farah Siddiqui's only appointment was cancelled, but it still counts. Dr. Imran Khan has none here.",
+          "input": "doctors\ndoctor_id | name\n3 | Dr. Imran Khan\n6 | Dr. Farah Siddiqui\n\nappointments\nappointment_id | doctor_id\n16 | 6",
+          "output": "name\nDr. Imran Khan"
+        },
+        {
+          "rows": {
+            "doctors": [
+              2
+            ],
+            "appointments": [
+              4,
+              8
+            ]
+          },
+          "why": "Dr. Sunita Rao has two: no rows.",
+          "input": "doctors\ndoctor_id | name\n2 | Dr. Sunita Rao\n\nappointments\nappointment_id | doctor_id\n4 | 2\n8 | 2",
+          "output": "name\n(no rows)"
+        }
+      ],
+      "hints": [
+        "NOT EXISTS keeps a doctor when the subquery finds nothing.",
+        "The subquery looks at the same doctor_id."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM doctors d.",
+          "WHERE NOT EXISTS (SELECT 1 FROM appointments ap WHERE ap.doctor_id = d.doctor_id).",
+          "ORDER BY d.name."
+        ],
+        "why": "NOT EXISTS is the clearest anti-join, and it is safe with NULLs, unlike NOT IN.",
+        "answer": "SELECT d.name\nFROM doctors d\nWHERE NOT EXISTS (SELECT 1 FROM appointments ap\n                  WHERE ap.doctor_id = d.doctor_id)\nORDER BY d.name;"
+      },
+      "solution": "SELECT d.name\nFROM doctors d\nWHERE NOT EXISTS (SELECT 1 FROM appointments ap\n                  WHERE ap.doctor_id = d.doctor_id)\nORDER BY d.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM doctors;",
+      "mistake": {
+        "sql": "SELECT d.name\nFROM doctors d\nWHERE EXISTS (SELECT 1 FROM appointments ap\n              WHERE ap.doctor_id = d.doctor_id)\nORDER BY d.name",
+        "why": "EXISTS keeps the doctors who do have appointments."
+      }
+    },
+    {
+      "id": "sql-10-5-q7",
+      "display": "10.5.4",
+      "kind": "practice",
+      "title": "Days in hospital",
+      "level": "Easy",
+      "db": "hospital",
+      "tables": [
+        "admissions",
+        "patients"
+      ],
+      "prompt": "For every discharged admission, return the patient name, ward and days (discharged_on minus admitted_on, as a whole number). Longest stay first; on a tie, by name.",
+      "examples": [
+        {
+          "rows": {
+            "admissions": [
+              1,
+              2
+            ],
+            "patients": [
+              1,
+              9
+            ]
+          },
+          "why": "Mohan Das stayed 9 days, Anil Kumar 6.",
+          "input": "admissions\nadmission_id | patient_id | ward | admitted_on | discharged_on\n1 | 1 | Cardiac | 2025-10-02 | 2025-10-08\n2 | 9 | Cardiac | 2025-10-11 | 2025-10-20\n\npatients\npatient_id | name\n1 | Anil Kumar\n9 | Mohan Das",
+          "output": "name | ward | days\nMohan Das | Cardiac | 9\nAnil Kumar | Cardiac | 6"
+        },
+        {
+          "rows": {
+            "admissions": [
+              3,
+              7,
+              10
+            ],
+            "patients": [
+              5,
+              10,
+              15
+            ]
+          },
+          "why": "Harish Kumar is still in hospital. Kavya Reddy and Vijay Kumar both stayed 3 days: by name.",
+          "input": "admissions\nadmission_id | patient_id | ward | admitted_on | discharged_on\n3 | 5 | Children | 2025-10-15 | 2025-10-18\n7 | 10 | Children | 2025-11-08 | 2025-11-11\n10 | 15 | Cardiac | 2025-11-26 | NULL\n\npatients\npatient_id | name\n5 | Vijay Kumar\n10 | Kavya Reddy\n15 | Harish Kumar",
+          "output": "name | ward | days\nKavya Reddy | Children | 3\nVijay Kumar | Children | 3"
+        },
+        {
+          "rows": {
+            "admissions": [
+              11,
+              12
+            ],
+            "patients": [
+              11,
+              12
+            ]
+          },
+          "why": "Neither is discharged yet: no rows.",
+          "input": "admissions\nadmission_id | patient_id | ward | admitted_on | discharged_on\n11 | 12 | General | 2025-11-28 | NULL\n12 | 11 | ICU | 2025-11-29 | NULL\n\npatients\npatient_id | name\n11 | Sanjay Mishra\n12 | Geeta Sharma",
+          "output": "name | ward | days\n(no rows)"
+        }
+      ],
+      "hints": [
+        "julianday turns a date into a day number, so two can be subtracted.",
+        "Leave out the stays with no discharge date."
+      ],
+      "tutorial": {
+        "steps": [
+          "Join admissions to patients.",
+          "WHERE a.discharged_on IS NOT NULL.",
+          "CAST(julianday(...) - julianday(...) AS INTEGER) AS days.",
+          "ORDER BY days DESC, p.name."
+        ],
+        "why": "Date maths in SQLite goes through julianday; the result is a number of days.",
+        "answer": "SELECT p.name, a.ward,\n  CAST(julianday(a.discharged_on) - julianday(a.admitted_on) AS INTEGER) AS days\nFROM admissions a\nJOIN patients p ON p.patient_id = a.patient_id\nWHERE a.discharged_on IS NOT NULL\nORDER BY days DESC, p.name;"
+      },
+      "solution": "SELECT p.name, a.ward,\n  CAST(julianday(a.discharged_on) - julianday(a.admitted_on) AS INTEGER) AS days\nFROM admissions a\nJOIN patients p ON p.patient_id = a.patient_id\nWHERE a.discharged_on IS NOT NULL\nORDER BY days DESC, p.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM admissions;",
+      "mistake": {
+        "sql": "SELECT p.name, a.ward,\n  CAST(julianday(a.discharged_on) - julianday(a.admitted_on) AS INTEGER) AS days\nFROM admissions a\nJOIN patients p ON p.patient_id = a.patient_id\nORDER BY days DESC, p.name",
+        "why": "Without the IS NOT NULL test, patients still in hospital appear with an empty days."
       }
     },
     {
       "id": "sql-10-5-q2",
-      "display": "10.5.2",
+      "display": "10.5.5",
       "kind": "practice",
-      "title": "Strong courses",
+      "title": "Doctors with big bills",
       "level": "Medium",
-      "db": "college",
+      "db": "hospital",
       "tables": [
-        "courses",
-        "marks"
+        "doctors",
+        "admissions"
       ],
-      "prompt": "For each course, compute the average Final exam score rounded to 1 decimal as avg_final. Keep courses with an average of 70 or more. Return name and avg_final, highest first, ties by name.",
+      "prompt": "For each doctor, work out the average bill of their discharged admissions as avg_bill (a whole number). Keep doctors whose average is 100000 or more. Return name and avg_bill, highest first.",
       "examples": [
         {
-          "input": "The sample rows of courses, marks (open Show tables to see them).",
-          "output": "Digital Electronics | 95.0",
-          "why": "This is row 1 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "doctors": [
+              1,
+              4
+            ],
+            "admissions": [
+              1,
+              2,
+              6,
+              8
+            ]
+          },
+          "why": "Dr. Ramesh Gupta averages (185000 + 240000) / 2 = 212500. Dr. Kavitha Reddy averages 48500, below the line.",
+          "input": "doctors\ndoctor_id | name\n1 | Dr. Ramesh Gupta\n4 | Dr. Kavitha Reddy\n\nadmissions\nadmission_id | doctor_id | discharged_on | bill\n1 | 1 | 2025-10-08 | 185000\n2 | 1 | 2025-10-20 | 240000\n6 | 4 | 2025-11-06 | 45000\n8 | 4 | 2025-11-19 | 52000",
+          "output": "name | avg_bill\nDr. Ramesh Gupta | 212500"
         },
         {
-          "input": "The sample rows of courses, marks (open Show tables to see them).",
-          "output": "Data Structures | 77.5",
-          "why": "This is row 3 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "doctors": [
+              7
+            ],
+            "admissions": [
+              5,
+              10
+            ]
+          },
+          "why": "Admission 10 is not discharged; the one left is 210000.",
+          "input": "doctors\ndoctor_id | name\n7 | Dr. Prakash Joshi\n\nadmissions\nadmission_id | doctor_id | discharged_on | bill\n5 | 7 | 2025-11-04 | 210000\n10 | 7 | NULL | NULL",
+          "output": "name | avg_bill\nDr. Prakash Joshi | 210000"
         },
         {
-          "input": "The sample rows of courses, marks (open Show tables to see them).",
-          "output": "Surveying | 72.3",
-          "why": "This is row 4 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "doctors": [
+              5,
+              2
+            ],
+            "admissions": [
+              3,
+              4,
+              7
+            ]
+          },
+          "why": "Dr. Anil Mehta 96000 and Dr. Sunita Rao 30000: both below, no rows.",
+          "input": "doctors\ndoctor_id | name\n2 | Dr. Sunita Rao\n5 | Dr. Anil Mehta\n\nadmissions\nadmission_id | doctor_id | discharged_on | bill\n3 | 2 | 2025-10-18 | 32000\n4 | 5 | 2025-10-29 | 96000\n7 | 2 | 2025-11-11 | 28000",
+          "output": "name | avg_bill\n(no rows)"
         }
       ],
       "hints": [
-        "WHERE filters rows, HAVING filters groups.",
-        "ROUND only for display."
+        "WHERE for the rows, HAVING for the groups.",
+        "The test is on AVG, so it goes in HAVING."
       ],
       "tutorial": {
         "steps": [
-          "JOIN courses and marks, WHERE exam = 'Final'.",
-          "GROUP BY course, HAVING AVG(score) >= 70.",
-          "ORDER BY avg_final DESC, name."
+          "Join doctors to admissions.",
+          "WHERE a.discharged_on IS NOT NULL.",
+          "GROUP BY the doctor with AVG(a.bill).",
+          "HAVING AVG(a.bill) >= 100000, ORDER BY avg_bill DESC."
         ],
-        "why": "Exam type is a row filter; the average is a group filter.",
-        "answer": "SELECT c.name, ROUND(AVG(m.score), 1) AS avg_final\nFROM courses c\nJOIN marks m ON m.course_id = c.course_id\nWHERE m.exam = 'Final'\nGROUP BY c.course_id, c.name\nHAVING AVG(m.score) >= 70\nORDER BY avg_final DESC, c.name;"
+        "why": "WHERE picks the stays, GROUP BY makes one row per doctor, HAVING keeps the big ones.",
+        "answer": "SELECT d.name, CAST(ROUND(AVG(a.bill)) AS INTEGER) AS avg_bill\nFROM doctors d\nJOIN admissions a ON a.doctor_id = d.doctor_id\nWHERE a.discharged_on IS NOT NULL\nGROUP BY d.doctor_id, d.name\nHAVING AVG(a.bill) >= 100000\nORDER BY avg_bill DESC;"
       },
-      "solution": "SELECT c.name, ROUND(AVG(m.score), 1) AS avg_final\nFROM courses c\nJOIN marks m ON m.course_id = c.course_id\nWHERE m.exam = 'Final'\nGROUP BY c.course_id, c.name\nHAVING AVG(m.score) >= 70\nORDER BY avg_final DESC, c.name;",
+      "solution": "SELECT d.name, CAST(ROUND(AVG(a.bill)) AS INTEGER) AS avg_bill\nFROM doctors d\nJOIN admissions a ON a.doctor_id = d.doctor_id\nWHERE a.discharged_on IS NOT NULL\nGROUP BY d.doctor_id, d.name\nHAVING AVG(a.bill) >= 100000\nORDER BY avg_bill DESC;",
       "orderMatters": true,
-      "starter": "SELECT *\nFROM courses;",
+      "starter": "SELECT *\nFROM doctors;",
       "mistake": {
-        "sql": "SELECT c.name, ROUND(AVG(m.score), 1) AS avg_final\nFROM courses c\nJOIN marks m ON m.course_id = c.course_id\nGROUP BY c.course_id, c.name\nHAVING AVG(m.score) >= 70\nORDER BY avg_final DESC, c.name;",
-        "why": "Without the exam filter, Mid scores are averaged in."
-      }
-    },
-    {
-      "id": "sql-10-5-q3",
-      "display": "10.5.3",
-      "kind": "practice",
-      "title": "Every department, even with no toppers",
-      "level": "Hard",
-      "db": "college",
-      "tables": [
-        "departments",
-        "students"
-      ],
-      "prompt": "Return every department name with its number of students at cgpa 8.5 or more as toppers (0 when none). Most first, ties by name.",
-      "examples": [
-        {
-          "input": "The sample rows of departments, students (open Show tables to see them).",
-          "output": "Electronics and Communication | 3",
-          "why": "This is row 1 of the 5 rows the query returns on the sample data."
-        },
-        {
-          "input": "The sample rows of departments, students (open Show tables to see them).",
-          "output": "Civil | 1",
-          "why": "This is row 3 of the 5 rows the query returns on the sample data."
-        },
-        {
-          "input": "The sample rows of departments, students (open Show tables to see them).",
-          "output": "Mechanical | 0",
-          "why": "This is row 5 of the 5 rows the query returns on the sample data."
-        }
-      ],
-      "hints": [
-        "Put the cgpa test in the ON, not in WHERE.",
-        "COUNT a students column."
-      ],
-      "tutorial": {
-        "steps": [
-          "FROM departments d LEFT JOIN students s ON s.dept = d.dept AND s.cgpa >= 8.5.",
-          "GROUP BY d.dept, d.name with COUNT(s.student_id).",
-          "ORDER BY toppers DESC, d.name."
-        ],
-        "why": "A WHERE on the right table after a LEFT JOIN removes the NULL rows, which turns it back into an inner join.",
-        "answer": "SELECT d.name, COUNT(s.student_id) AS toppers\nFROM departments d\nLEFT JOIN students s ON s.dept = d.dept AND s.cgpa >= 8.5\nGROUP BY d.dept, d.name\nORDER BY toppers DESC, d.name;"
-      },
-      "solution": "SELECT d.name, COUNT(s.student_id) AS toppers\nFROM departments d\nLEFT JOIN students s ON s.dept = d.dept AND s.cgpa >= 8.5\nGROUP BY d.dept, d.name\nORDER BY toppers DESC, d.name;",
-      "orderMatters": true,
-      "starter": "SELECT *\nFROM departments;",
-      "mistake": {
-        "sql": "SELECT d.name, COUNT(s.student_id) AS toppers\nFROM departments d\nLEFT JOIN students s ON s.dept = d.dept\nWHERE s.cgpa >= 8.5\nGROUP BY d.dept, d.name\nORDER BY toppers DESC, d.name;",
-        "why": "The WHERE drops Civil and AI and Machine Learning."
+        "sql": "SELECT d.name, CAST(ROUND(AVG(a.bill)) AS INTEGER) AS avg_bill\nFROM doctors d\nJOIN admissions a ON a.doctor_id = d.doctor_id\nWHERE a.discharged_on IS NOT NULL AND AVG(a.bill) >= 100000\nGROUP BY d.doctor_id, d.name\nORDER BY avg_bill DESC",
+        "why": "WHERE runs before the groups exist, so AVG cannot be used there: SQLite gives an error. Test it in HAVING."
       }
     },
     {
       "id": "sql-10-5-q4",
-      "display": "10.5.4",
-      "kind": "assignment",
-      "title": "Best student in each department",
+      "display": "10.5.6",
+      "kind": "practice",
+      "title": "Top bill in each ward",
       "level": "Medium",
-      "db": "college",
+      "db": "hospital",
       "tables": [
-        "students"
+        "admissions",
+        "patients"
       ],
-      "prompt": "Assignment: for each dept, return the student with the highest cgpa (ties by name A to Z): dept, name and cgpa, by dept.",
+      "prompt": "For each ward, return the admission with the highest bill (ties by patient name A to Z): ward, the patient name and bill, by ward. Leave out admissions with no bill yet.",
       "examples": [
         {
-          "input": "The sample rows of students (open Show tables to see them).",
-          "output": "CIVIL | Divya Menon | 8.9",
-          "why": "This is row 1 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "admissions": [
+              1,
+              2,
+              3
+            ],
+            "patients": [
+              1,
+              5,
+              9
+            ]
+          },
+          "why": "Cardiac: Mohan Das, 240000, beats Anil Kumar. Children: Vijay Kumar.",
+          "input": "admissions\nadmission_id | patient_id | ward | bill\n1 | 1 | Cardiac | 185000\n2 | 9 | Cardiac | 240000\n3 | 5 | Children | 32000\n\npatients\npatient_id | name\n1 | Anil Kumar\n5 | Vijay Kumar\n9 | Mohan Das",
+          "output": "ward | name | bill\nCardiac | Mohan Das | 240000\nChildren | Vijay Kumar | 32000"
         },
         {
-          "input": "The sample rows of students (open Show tables to see them).",
-          "output": "ECE | Lakshmi Devi | 9.4",
-          "why": "This is row 3 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "admissions": [
+              4,
+              6,
+              8
+            ],
+            "patients": [
+              2,
+              14,
+              17
+            ]
+          },
+          "why": "General: Abdul Rahman, 96000.",
+          "input": "admissions\nadmission_id | patient_id | ward | bill\n4 | 17 | General | 96000\n6 | 14 | General | 45000\n8 | 2 | General | 52000\n\npatients\npatient_id | name\n2 | Sita Devi\n14 | Padma Rao\n17 | Abdul Rahman",
+          "output": "ward | name | bill\nGeneral | Abdul Rahman | 96000"
         },
         {
-          "input": "The sample rows of students (open Show tables to see them).",
-          "output": "MECH | Harini Krishnan | 8.4",
-          "why": "This is row 4 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "admissions": [
+              9,
+              12
+            ],
+            "patients": [
+              11,
+              19
+            ]
+          },
+          "why": "ICU: admission 12 has no bill yet, so Suresh Naidu's 310000.",
+          "input": "admissions\nadmission_id | patient_id | ward | bill\n9 | 19 | ICU | 310000\n12 | 11 | ICU | NULL\n\npatients\npatient_id | name\n11 | Sanjay Mishra\n19 | Suresh Naidu",
+          "output": "ward | name | bill\nICU | Suresh Naidu | 310000"
         }
       ],
       "hints": [
-        "ROW_NUMBER() OVER (PARTITION BY dept ORDER BY cgpa DESC, name).",
-        "Keep rn = 1."
+        "ROW_NUMBER() OVER (PARTITION BY ward ORDER BY bill DESC, name).",
+        "Filter rn = 1 outside the CTE."
       ],
       "tutorial": {
         "steps": [
-          "Number the students inside each dept by cgpa high to low.",
-          "Keep row 1.",
-          "ORDER BY dept."
+          "In a CTE: join admissions to patients, keep bills, number the rows in each ward.",
+          "Keep rn = 1.",
+          "ORDER BY ward."
         ],
-        "why": "ROW_NUMBER gives exactly one winner per group; name breaks ties so the answer is fixed.",
-        "answer": "WITH ranked AS (\n  SELECT dept, name, cgpa,\n         ROW_NUMBER() OVER (PARTITION BY dept ORDER BY cgpa DESC, name) AS rn\n  FROM students\n)\nSELECT dept, name, cgpa\nFROM ranked\nWHERE rn = 1\nORDER BY dept;"
+        "why": "The top row per group: number inside each group, then keep number 1.",
+        "answer": "WITH ranked AS (\n  SELECT a.ward, p.name, a.bill,\n    ROW_NUMBER() OVER (PARTITION BY a.ward ORDER BY a.bill DESC, p.name) AS rn\n  FROM admissions a\n  JOIN patients p ON p.patient_id = a.patient_id\n  WHERE a.bill IS NOT NULL\n)\nSELECT ward, name, bill\nFROM ranked\nWHERE rn = 1\nORDER BY ward;"
       },
-      "solution": "WITH ranked AS (\n  SELECT dept, name, cgpa,\n         ROW_NUMBER() OVER (PARTITION BY dept ORDER BY cgpa DESC, name) AS rn\n  FROM students\n)\nSELECT dept, name, cgpa\nFROM ranked\nWHERE rn = 1\nORDER BY dept;",
+      "solution": "WITH ranked AS (\n  SELECT a.ward, p.name, a.bill,\n    ROW_NUMBER() OVER (PARTITION BY a.ward ORDER BY a.bill DESC, p.name) AS rn\n  FROM admissions a\n  JOIN patients p ON p.patient_id = a.patient_id\n  WHERE a.bill IS NOT NULL\n)\nSELECT ward, name, bill\nFROM ranked\nWHERE rn = 1\nORDER BY ward;",
       "orderMatters": true,
-      "starter": "SELECT *\nFROM students;",
+      "starter": "SELECT *\nFROM admissions;",
       "mistake": {
-        "sql": "WITH ranked AS (\n  SELECT dept, name, cgpa,\n         ROW_NUMBER() OVER (PARTITION BY dept ORDER BY cgpa, name) AS rn\n  FROM students\n)\nSELECT dept, name, cgpa\nFROM ranked\nWHERE rn = 1\nORDER BY dept;",
-        "why": "Without DESC this picks the lowest cgpa."
+        "sql": "WITH ranked AS (\n  SELECT a.ward, p.name, a.bill,\n    ROW_NUMBER() OVER (ORDER BY a.bill DESC, p.name) AS rn\n  FROM admissions a\n  JOIN patients p ON p.patient_id = a.patient_id\n  WHERE a.bill IS NOT NULL\n)\nSELECT ward, name, bill\nFROM ranked\nWHERE rn = 1\nORDER BY ward",
+        "why": "Without PARTITION BY there is one number 1 for the whole hospital."
+      }
+    },
+    {
+      "id": "sql-10-5-q8",
+      "display": "10.5.7",
+      "kind": "practice",
+      "title": "Patients by age group",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "On '2025-12-01', a patient born after '2007-12-01' is a Child, born after '1965-12-01' is an Adult, and older is a Senior. Return age_group and patients (how many), most first.",
+      "examples": [
+        {
+          "rows": {
+            "patients": [
+              1,
+              5,
+              6,
+              7
+            ]
+          },
+          "why": "Anil Kumar and Arun Joshi are adults, Vijay Kumar a child, Lakshmi Prasad a senior.",
+          "input": "patients\npatient_id | born_on\n1 | 1968-04-12\n5 | 2015-03-30\n6 | 1958-11-08\n7 | 1995-05-21",
+          "output": "age_group | patients\nAdult | 2\nSenior | 1\nChild | 1"
+        },
+        {
+          "rows": {
+            "patients": [
+              10,
+              16,
+              9
+            ]
+          },
+          "why": "Kavya Reddy and Shreya Iyer are children; Mohan Das is a senior.",
+          "input": "patients\npatient_id | born_on\n9 | 1949-02-17\n10 | 2018-08-09\n16 | 2010-04-15",
+          "output": "age_group | patients\nChild | 2\nSenior | 1"
+        },
+        {
+          "rows": {
+            "patients": [
+              14,
+              17
+            ]
+          },
+          "why": "Born in 1965 and 1955: both seniors.",
+          "input": "patients\npatient_id | born_on\n14 | 1965-01-04\n17 | 1955-12-29",
+          "output": "age_group | patients\nSenior | 2"
+        }
+      ],
+      "hints": [
+        "CASE checks its WHEN lines in order, so the youngest test goes first.",
+        "Dates as YYYY-MM-DD compare in time order."
+      ],
+      "tutorial": {
+        "steps": [
+          "CASE on born_on with the two dates.",
+          "GROUP BY age_group.",
+          "COUNT(*) AS patients, ORDER BY patients DESC."
+        ],
+        "why": "Label each row with CASE, then group on the label: the usual way to build buckets.",
+        "answer": "SELECT CASE\n    WHEN born_on > '2007-12-01' THEN 'Child'\n    WHEN born_on > '1965-12-01' THEN 'Adult'\n    ELSE 'Senior'\n  END AS age_group,\n  COUNT(*) AS patients\nFROM patients\nGROUP BY age_group\nORDER BY patients DESC;"
+      },
+      "solution": "SELECT CASE\n    WHEN born_on > '2007-12-01' THEN 'Child'\n    WHEN born_on > '1965-12-01' THEN 'Adult'\n    ELSE 'Senior'\n  END AS age_group,\n  COUNT(*) AS patients\nFROM patients\nGROUP BY age_group\nORDER BY patients DESC;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM patients;",
+      "mistake": {
+        "sql": "SELECT CASE\n    WHEN born_on > '1965-12-01' THEN 'Adult'\n    WHEN born_on > '2007-12-01' THEN 'Child'\n    ELSE 'Senior'\n  END AS age_group,\n  COUNT(*) AS patients\nFROM patients\nGROUP BY age_group\nORDER BY patients DESC",
+        "why": "The Adult test comes first and catches the children too, so nobody is a Child."
+      }
+    },
+    {
+      "id": "sql-10-5-q9",
+      "display": "10.5.8",
+      "kind": "practice",
+      "title": "Back to the same doctor",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "appointments",
+        "patients",
+        "doctors"
+      ],
+      "prompt": "Return each patient who had more than one Completed appointment with the same doctor: the patient name, the doctor name as doctor, and visits. By name.",
+      "examples": [
+        {
+          "rows": {
+            "appointments": [
+              1,
+              12,
+              19
+            ],
+            "patients": [
+              1,
+              19
+            ],
+            "doctors": [
+              1
+            ]
+          },
+          "why": "Anil Kumar saw Dr. Ramesh Gupta twice; Suresh Naidu once.",
+          "input": "appointments\nappointment_id | patient_id | doctor_id | status\n1 | 1 | 1 | Completed\n12 | 1 | 1 | Completed\n19 | 19 | 1 | Completed\n\npatients\npatient_id | name\n1 | Anil Kumar\n19 | Suresh Naidu\n\ndoctors\ndoctor_id | name\n1 | Dr. Ramesh Gupta",
+          "output": "name | doctor | visits\nAnil Kumar | Dr. Ramesh Gupta | 2"
+        },
+        {
+          "rows": {
+            "appointments": [
+              2,
+              20,
+              13
+            ],
+            "patients": [
+              2,
+              14
+            ],
+            "doctors": [
+              4
+            ]
+          },
+          "why": "Sita Devi saw Dr. Kavitha Reddy twice.",
+          "input": "appointments\nappointment_id | patient_id | doctor_id | status\n2 | 2 | 4 | Completed\n13 | 14 | 4 | Completed\n20 | 2 | 4 | Completed\n\npatients\npatient_id | name\n2 | Sita Devi\n14 | Padma Rao\n\ndoctors\ndoctor_id | name\n4 | Dr. Kavitha Reddy",
+          "output": "name | doctor | visits\nSita Devi | Dr. Kavitha Reddy | 2"
+        },
+        {
+          "rows": {
+            "appointments": [
+              7,
+              25
+            ],
+            "patients": [
+              9
+            ],
+            "doctors": [
+              1
+            ]
+          },
+          "why": "Mohan Das's second visit is only booked: no rows.",
+          "input": "appointments\nappointment_id | patient_id | doctor_id | status\n7 | 9 | 1 | Completed\n25 | 9 | 1 | Booked\n\npatients\npatient_id | name\n9 | Mohan Das\n\ndoctors\ndoctor_id | name\n1 | Dr. Ramesh Gupta",
+          "output": "name | doctor | visits\n(no rows)"
+        }
+      ],
+      "hints": [
+        "GROUP BY the pair: patient and doctor.",
+        "WHERE for the status, HAVING for the count."
+      ],
+      "tutorial": {
+        "steps": [
+          "Join appointments to patients and doctors.",
+          "WHERE ap.status = 'Completed'.",
+          "GROUP BY ap.patient_id, ap.doctor_id, p.name, d.name.",
+          "HAVING COUNT(*) > 1, ORDER BY p.name."
+        ],
+        "why": "Grouping by two columns counts each patient and doctor pair on its own.",
+        "answer": "SELECT p.name, d.name AS doctor, COUNT(*) AS visits\nFROM appointments ap\nJOIN patients p ON p.patient_id = ap.patient_id\nJOIN doctors d ON d.doctor_id = ap.doctor_id\nWHERE ap.status = 'Completed'\nGROUP BY ap.patient_id, ap.doctor_id, p.name, d.name\nHAVING COUNT(*) > 1\nORDER BY p.name;"
+      },
+      "solution": "SELECT p.name, d.name AS doctor, COUNT(*) AS visits\nFROM appointments ap\nJOIN patients p ON p.patient_id = ap.patient_id\nJOIN doctors d ON d.doctor_id = ap.doctor_id\nWHERE ap.status = 'Completed'\nGROUP BY ap.patient_id, ap.doctor_id, p.name, d.name\nHAVING COUNT(*) > 1\nORDER BY p.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM appointments;",
+      "mistake": {
+        "sql": "SELECT p.name, d.name AS doctor, COUNT(*) AS visits\nFROM appointments ap\nJOIN patients p ON p.patient_id = ap.patient_id\nJOIN doctors d ON d.doctor_id = ap.doctor_id\nGROUP BY ap.patient_id, ap.doctor_id, p.name, d.name\nHAVING COUNT(*) > 1\nORDER BY p.name",
+        "why": "Without the status test, booked and cancelled visits count too."
+      }
+    },
+    {
+      "id": "sql-10-5-q3",
+      "display": "10.5.9",
+      "kind": "practice",
+      "title": "Every doctor, even with no big bills",
+      "level": "Hard",
+      "db": "hospital",
+      "tables": [
+        "doctors",
+        "admissions"
+      ],
+      "prompt": "Return every doctor name with their number of admissions with a bill of 100000 or more, as big_bills (0 when none). Most first, ties by name.",
+      "examples": [
+        {
+          "rows": {
+            "doctors": [
+              1,
+              2
+            ],
+            "admissions": [
+              1,
+              3
+            ]
+          },
+          "why": "Dr. Ramesh Gupta has one big bill; Dr. Sunita Rao has a 32000 bill, so 0.",
+          "input": "doctors\ndoctor_id | name\n1 | Dr. Ramesh Gupta\n2 | Dr. Sunita Rao\n\nadmissions\nadmission_id | doctor_id | bill\n1 | 1 | 185000\n3 | 2 | 32000",
+          "output": "name | big_bills\nDr. Ramesh Gupta | 1\nDr. Sunita Rao | 0"
+        },
+        {
+          "rows": {
+            "doctors": [
+              7,
+              8
+            ],
+            "admissions": [
+              5,
+              10
+            ]
+          },
+          "why": "Dr. Prakash Joshi: 210000 counts, the open admission with no bill does not. Dr. Deepa Nair has none.",
+          "input": "doctors\ndoctor_id | name\n7 | Dr. Prakash Joshi\n8 | Dr. Deepa Nair\n\nadmissions\nadmission_id | doctor_id | bill\n5 | 7 | 210000\n10 | 7 | NULL",
+          "output": "name | big_bills\nDr. Prakash Joshi | 1\nDr. Deepa Nair | 0"
+        },
+        {
+          "rows": {
+            "doctors": [
+              4,
+              5
+            ],
+            "admissions": [
+              4,
+              6
+            ]
+          },
+          "why": "Both doctors have only small bills: 0 each, by name.",
+          "input": "doctors\ndoctor_id | name\n4 | Dr. Kavitha Reddy\n5 | Dr. Anil Mehta\n\nadmissions\nadmission_id | doctor_id | bill\n4 | 5 | 96000\n6 | 4 | 45000",
+          "output": "name | big_bills\nDr. Anil Mehta | 0\nDr. Kavitha Reddy | 0"
+        }
+      ],
+      "hints": [
+        "LEFT JOIN keeps every doctor.",
+        "The bill test goes in ON, not WHERE."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM doctors d LEFT JOIN admissions a ON a.doctor_id = d.doctor_id AND a.bill >= 100000.",
+          "GROUP BY d.doctor_id, d.name.",
+          "COUNT(a.admission_id) AS big_bills, ORDER BY big_bills DESC, d.name."
+        ],
+        "why": "A WHERE on a.bill would drop the doctors with no big bill; in ON it only decides which admissions match.",
+        "answer": "SELECT d.name, COUNT(a.admission_id) AS big_bills\nFROM doctors d\nLEFT JOIN admissions a\n  ON a.doctor_id = d.doctor_id AND a.bill >= 100000\nGROUP BY d.doctor_id, d.name\nORDER BY big_bills DESC, d.name;"
+      },
+      "solution": "SELECT d.name, COUNT(a.admission_id) AS big_bills\nFROM doctors d\nLEFT JOIN admissions a\n  ON a.doctor_id = d.doctor_id AND a.bill >= 100000\nGROUP BY d.doctor_id, d.name\nORDER BY big_bills DESC, d.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM doctors;",
+      "mistake": {
+        "sql": "SELECT d.name, COUNT(a.admission_id) AS big_bills\nFROM doctors d\nLEFT JOIN admissions a ON a.doctor_id = d.doctor_id\nWHERE a.bill >= 100000\nGROUP BY d.doctor_id, d.name\nORDER BY big_bills DESC, d.name",
+        "why": "The WHERE removes every doctor without a big bill, so no 0 rows are left."
+      }
+    },
+    {
+      "id": "sql-10-5-q10",
+      "display": "10.5.10",
+      "kind": "practice",
+      "title": "The first visit after going home",
+      "level": "Hard",
+      "db": "hospital",
+      "tables": [
+        "admissions",
+        "patients",
+        "appointments"
+      ],
+      "prompt": "For each discharged admission, find the first appointment (not cancelled) with the same patient and the same doctor after the discharge date. Return the patient name, discharged_on, follow_up (that appointment date) and days between them. Fewest days first, ties by name.",
+      "examples": [
+        {
+          "rows": {
+            "admissions": [
+              1
+            ],
+            "patients": [
+              1
+            ],
+            "appointments": [
+              1,
+              12
+            ]
+          },
+          "why": "Anil Kumar went home on 8 October; his first visit after that was 3 November, 26 days later.",
+          "input": "admissions\nadmission_id | patient_id | doctor_id | discharged_on\n1 | 1 | 1 | 2025-10-08\n\npatients\npatient_id | name\n1 | Anil Kumar\n\nappointments\nappointment_id | patient_id | doctor_id | appointment_on | status\n1 | 1 | 1 | 2025-11-03 | Completed\n12 | 1 | 1 | 2025-11-12 | Completed",
+          "output": "name | discharged_on | follow_up | days\nAnil Kumar | 2025-10-08 | 2025-11-03 | 26"
+        },
+        {
+          "rows": {
+            "admissions": [
+              5,
+              8
+            ],
+            "patients": [
+              2,
+              6
+            ],
+            "appointments": [
+              5,
+              20,
+              24
+            ]
+          },
+          "why": "Sita Devi came back after 5 days. Lakshmi Prasad's 5 November visit was cancelled, so her first is 3 December: 29 days.",
+          "input": "admissions\nadmission_id | patient_id | doctor_id | discharged_on\n5 | 6 | 7 | 2025-11-04\n8 | 2 | 4 | 2025-11-19\n\npatients\npatient_id | name\n2 | Sita Devi\n6 | Lakshmi Prasad\n\nappointments\nappointment_id | patient_id | doctor_id | appointment_on | status\n5 | 6 | 7 | 2025-11-05 | Cancelled\n20 | 2 | 4 | 2025-11-24 | Completed\n24 | 6 | 7 | 2025-12-03 | Booked",
+          "output": "name | discharged_on | follow_up | days\nSita Devi | 2025-11-19 | 2025-11-24 | 5\nLakshmi Prasad | 2025-11-04 | 2025-12-03 | 29"
+        },
+        {
+          "rows": {
+            "admissions": [
+              7
+            ],
+            "patients": [
+              10
+            ],
+            "appointments": [
+              8
+            ]
+          },
+          "why": "Kavya Reddy's visit on 7 November was before her stay: no rows.",
+          "input": "admissions\nadmission_id | patient_id | doctor_id | discharged_on\n7 | 10 | 2 | 2025-11-11\n\npatients\npatient_id | name\n10 | Kavya Reddy\n\nappointments\nappointment_id | patient_id | doctor_id | appointment_on | status\n8 | 10 | 2 | 2025-11-07 | Completed",
+          "output": "name | discharged_on | follow_up | days\n(no rows)"
+        }
+      ],
+      "hints": [
+        "Join on three things: same patient, same doctor, a later date.",
+        "MIN of the dates, per admission."
+      ],
+      "tutorial": {
+        "steps": [
+          "Join admissions to patients.",
+          "Join appointments on patient, doctor, a later date and not cancelled.",
+          "GROUP BY a.admission_id, p.name, a.discharged_on with MIN(ap.appointment_on).",
+          "julianday for the days, then ORDER BY days, p.name."
+        ],
+        "why": "A join condition can hold any test, even a comparison of dates; MIN then picks the first match per admission.",
+        "answer": "SELECT p.name, a.discharged_on,\n  MIN(ap.appointment_on) AS follow_up,\n  CAST(julianday(MIN(ap.appointment_on)) - julianday(a.discharged_on) AS INTEGER) AS days\nFROM admissions a\nJOIN patients p ON p.patient_id = a.patient_id\nJOIN appointments ap\n  ON ap.patient_id = a.patient_id\n  AND ap.doctor_id = a.doctor_id\n  AND ap.appointment_on > a.discharged_on\n  AND ap.status <> 'Cancelled'\nGROUP BY a.admission_id, p.name, a.discharged_on\nORDER BY days, p.name;"
+      },
+      "solution": "SELECT p.name, a.discharged_on,\n  MIN(ap.appointment_on) AS follow_up,\n  CAST(julianday(MIN(ap.appointment_on)) - julianday(a.discharged_on) AS INTEGER) AS days\nFROM admissions a\nJOIN patients p ON p.patient_id = a.patient_id\nJOIN appointments ap\n  ON ap.patient_id = a.patient_id\n  AND ap.doctor_id = a.doctor_id\n  AND ap.appointment_on > a.discharged_on\n  AND ap.status <> 'Cancelled'\nGROUP BY a.admission_id, p.name, a.discharged_on\nORDER BY days, p.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM admissions;",
+      "mistake": {
+        "sql": "SELECT p.name, a.discharged_on,\n  MIN(ap.appointment_on) AS follow_up,\n  CAST(julianday(MIN(ap.appointment_on)) - julianday(a.discharged_on) AS INTEGER) AS days\nFROM admissions a\nJOIN patients p ON p.patient_id = a.patient_id\nJOIN appointments ap\n  ON ap.patient_id = a.patient_id\n  AND ap.doctor_id = a.doctor_id\n  AND ap.appointment_on > a.discharged_on\nGROUP BY a.admission_id, p.name, a.discharged_on\nORDER BY days, p.name",
+        "why": "A cancelled visit is not a follow-up; without the status test it can be picked."
+      }
+    },
+    {
+      "id": "sql-10-5-q11",
+      "display": "Assignment 10.5",
+      "kind": "assignment",
+      "title": "The doctor scorecard",
+      "level": "Hard",
+      "db": "hospital",
+      "tables": [
+        "doctors",
+        "appointments",
+        "admissions"
+      ],
+      "prompt": "For every doctor, return name, completed (Completed appointments), admissions (all admissions), bills (the total of their bills, 0 when none) and place (RANK by bills, highest first). Sort by place, then name.",
+      "examples": [
+        {
+          "rows": {
+            "doctors": [
+              1,
+              7
+            ],
+            "appointments": [
+              1,
+              12,
+              14,
+              24
+            ],
+            "admissions": [
+              1,
+              2,
+              5,
+              10
+            ]
+          },
+          "why": "Dr. Ramesh Gupta: 2 completed, 2 admissions, 425000. Dr. Prakash Joshi: 1 completed (24 is only booked), 2 admissions, 210000.",
+          "input": "doctors\ndoctor_id | name\n1 | Dr. Ramesh Gupta\n7 | Dr. Prakash Joshi\n\nappointments\nappointment_id | doctor_id | status\n1 | 1 | Completed\n12 | 1 | Completed\n14 | 7 | Completed\n24 | 7 | Booked\n\nadmissions\nadmission_id | doctor_id | bill\n1 | 1 | 185000\n2 | 1 | 240000\n5 | 7 | 210000\n10 | 7 | NULL",
+          "output": "name | completed | admissions | bills | place\nDr. Ramesh Gupta | 2 | 2 | 425000 | 1\nDr. Prakash Joshi | 1 | 2 | 210000 | 2"
+        },
+        {
+          "rows": {
+            "doctors": [
+              3,
+              8
+            ],
+            "appointments": [
+              3,
+              11
+            ],
+            "admissions": []
+          },
+          "why": "No admissions: both have 0 bills and share place 1. Dr. Imran Khan has 2 completed.",
+          "input": "doctors\ndoctor_id | name\n3 | Dr. Imran Khan\n8 | Dr. Deepa Nair\n\nappointments\nappointment_id | doctor_id | status\n3 | 3 | Completed\n11 | 3 | Completed\n\nadmissions\nadmission_id | doctor_id | bill\n(no rows)",
+          "output": "name | completed | admissions | bills | place\nDr. Deepa Nair | 0 | 0 | 0 | 1\nDr. Imran Khan | 2 | 0 | 0 | 1"
+        },
+        {
+          "rows": {
+            "doctors": [
+              4,
+              2
+            ],
+            "appointments": [
+              2,
+              4,
+              9
+            ],
+            "admissions": [
+              3,
+              6,
+              11
+            ]
+          },
+          "why": "Dr. Kavitha Reddy: 1 completed (9 was cancelled), 2 admissions, 45000. Dr. Sunita Rao: 1, 1, 32000.",
+          "input": "doctors\ndoctor_id | name\n2 | Dr. Sunita Rao\n4 | Dr. Kavitha Reddy\n\nappointments\nappointment_id | doctor_id | status\n2 | 4 | Completed\n4 | 2 | Completed\n9 | 4 | Cancelled\n\nadmissions\nadmission_id | doctor_id | bill\n3 | 2 | 32000\n6 | 4 | 45000\n11 | 4 | NULL",
+          "output": "name | completed | admissions | bills | place\nDr. Kavitha Reddy | 1 | 2 | 45000 | 1\nDr. Sunita Rao | 1 | 1 | 32000 | 2"
+        }
+      ],
+      "hints": [
+        "Count each table in its own CTE first, so the two joins cannot multiply each other.",
+        "COALESCE turns a missing count into 0."
+      ],
+      "tutorial": {
+        "steps": [
+          "CTE appt: completed appointments per doctor.",
+          "CTE adm: admissions and SUM(bill) per doctor.",
+          "LEFT JOIN both to doctors, with COALESCE.",
+          "RANK() OVER (ORDER BY bills DESC) AS place, then ORDER BY place, d.name."
+        ],
+        "why": "Joining appointments and admissions straight to doctors would pair every appointment with every admission and blow up the counts. Count apart, then join.",
+        "answer": "WITH appt AS (\n  SELECT doctor_id, COUNT(*) AS completed\n  FROM appointments\n  WHERE status = 'Completed'\n  GROUP BY doctor_id\n),\nadm AS (\n  SELECT doctor_id, COUNT(*) AS admissions, SUM(bill) AS bills\n  FROM admissions\n  GROUP BY doctor_id\n)\nSELECT d.name,\n  COALESCE(ap.completed, 0) AS completed,\n  COALESCE(ad.admissions, 0) AS admissions,\n  COALESCE(ad.bills, 0) AS bills,\n  RANK() OVER (ORDER BY COALESCE(ad.bills, 0) DESC) AS place\nFROM doctors d\nLEFT JOIN appt ap ON ap.doctor_id = d.doctor_id\nLEFT JOIN adm ad ON ad.doctor_id = d.doctor_id\nORDER BY place, d.name;"
+      },
+      "solution": "WITH appt AS (\n  SELECT doctor_id, COUNT(*) AS completed\n  FROM appointments\n  WHERE status = 'Completed'\n  GROUP BY doctor_id\n),\nadm AS (\n  SELECT doctor_id, COUNT(*) AS admissions, SUM(bill) AS bills\n  FROM admissions\n  GROUP BY doctor_id\n)\nSELECT d.name,\n  COALESCE(ap.completed, 0) AS completed,\n  COALESCE(ad.admissions, 0) AS admissions,\n  COALESCE(ad.bills, 0) AS bills,\n  RANK() OVER (ORDER BY COALESCE(ad.bills, 0) DESC) AS place\nFROM doctors d\nLEFT JOIN appt ap ON ap.doctor_id = d.doctor_id\nLEFT JOIN adm ad ON ad.doctor_id = d.doctor_id\nORDER BY place, d.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM doctors;",
+      "mistake": {
+        "sql": "SELECT d.name,\n  COUNT(ap.appointment_id) AS completed,\n  COUNT(a.admission_id) AS admissions,\n  COALESCE(SUM(a.bill), 0) AS bills,\n  RANK() OVER (ORDER BY COALESCE(SUM(a.bill), 0) DESC) AS place\nFROM doctors d\nLEFT JOIN appointments ap ON ap.doctor_id = d.doctor_id AND ap.status = 'Completed'\nLEFT JOIN admissions a ON a.doctor_id = d.doctor_id\nGROUP BY d.doctor_id, d.name\nORDER BY place, d.name",
+        "why": "Two LEFT JOINs pair each appointment with each admission, so counts and bills are multiplied."
       }
     }
   ]
