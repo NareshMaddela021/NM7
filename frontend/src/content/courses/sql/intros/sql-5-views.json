@@ -1,34 +1,76 @@
 {
   "lesson": "sql-5-views",
-  "name": "a view",
-  "definition": "A view is a saved query with a name. You read it like a table, and it works out its rows again each time.",
-  "when": "When many people need the same query, or a long query should hide behind one simple name.",
+  "name": "Views",
+  "definition": "A view is a saved query with a name. You read it like a table, and it works its rows out again every time.",
+  "when": "When many reports start with the same query: open accounts, current salaries, customer totals.",
   "picture": {
     "tables": [
       {
-        "name": "customers",
-        "columns": [["id", "INTEGER"], ["name", "TEXT"]],
-        "rows": [[1, "Asha"], [2, "Ravi"]]
-      },
-      {
-        "name": "orders",
-        "columns": [["customer_id", "INTEGER"], ["amount", "INTEGER"]],
-        "rows": [[1, 450], [2, 700], [1, 800]]
+        "name": "accounts",
+        "columns": [
+          [
+            "account_id",
+            "INTEGER"
+          ],
+          [
+            "balance",
+            "INTEGER"
+          ],
+          [
+            "status",
+            "TEXT"
+          ]
+        ],
+        "rows": [
+          [
+            7,
+            98000,
+            "Active"
+          ],
+          [
+            8,
+            0,
+            "Closed"
+          ],
+          [
+            9,
+            47000,
+            "Active"
+          ]
+        ]
       }
     ],
-    "sql": "SELECT c.name, SUM(o.amount) AS total\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nGROUP BY c.name",
+    "sql": "CREATE VIEW open_accounts AS\nSELECT account_id, balance FROM accounts\nWHERE status = 'Active';\nSELECT * FROM open_accounts",
     "result": {
-      "columns": ["name", "total"],
-      "rows": [["Asha", 1250], ["Ravi", 700]]
+      "columns": [
+        "account_id",
+        "balance"
+      ],
+      "rows": [
+        [
+          7,
+          98000
+        ],
+        [
+          9,
+          47000
+        ]
+      ]
     },
-    "links": [
-      [["orders", 0], ["customers", 0]],
-      [["orders", 1], ["customers", 1]],
-      [["orders", 2], ["customers", 0]]
+    "marks": [
+      {
+        "table": "accounts",
+        "rows": [
+          1
+        ],
+        "as": "out"
+      }
     ],
-    "caption": "Save this query as a view, and anyone can read these totals by its name."
+    "caption": "Account 8 is closed, so the view leaves it out."
   },
-  "example": "A bank keeps a view of each customer's total balance. The app, the reports and the support team all read the same view.",
-  "needs": ["sql-5-3"],
-  "usedIn": "Shared reports, dashboards, giving a team a simple table to read."
+  "example": "Every bank report should only look at open accounts, without anyone typing the filter again.",
+  "needs": [
+    "sql-5-3"
+  ],
+  "usedIn": "Shared reports, hiding a long query behind a simple name."
 }

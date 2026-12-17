@@ -6,111 +6,210 @@
   "title": "Views",
   "minutes": 6,
   "topic": "ctes",
-  "goal": "A view is a saved query with a name. You read it like a table, and it works its rows out again every time you ask.",
+  "level": "intermediate",
+  "video": null,
+  "goal": "A view is a saved query with a name. You read it like a table, and it works its rows out again every time.",
   "scene": "tables",
   "ordered": false,
   "tables": [
     {
-      "name": "customers",
-      "columns": [["id", "INTEGER"], ["name", "TEXT"], ["city", "TEXT"]],
-      "rows": [[1, "Asha", "Pune"], [2, "Ravi", "Chennai"], [3, "Meena", "Pune"], [4, "Kiran", "Kochi"]]
-    },
-    {
-      "name": "orders",
-      "columns": [["id", "INTEGER"], ["customer_id", "INTEGER"], ["amount", "INTEGER"], ["status", "TEXT"]],
+      "name": "accounts",
+      "columns": [
+        [
+          "account_id",
+          "INTEGER"
+        ],
+        [
+          "customer_id",
+          "INTEGER"
+        ],
+        [
+          "type",
+          "TEXT"
+        ],
+        [
+          "balance",
+          "INTEGER"
+        ],
+        [
+          "status",
+          "TEXT"
+        ]
+      ],
       "rows": [
-        [1, 1, 450, "delivered"],
-        [2, 2, 700, "delivered"],
-        [3, 1, 800, "delivered"],
-        [4, 3, 300, "cancelled"],
-        [5, 3, 650, "delivered"],
-        [6, 2, 500, "pending"]
+        [
+          7,
+          5,
+          "Savings",
+          98000,
+          "Active"
+        ],
+        [
+          8,
+          5,
+          "Current",
+          0,
+          "Closed"
+        ],
+        [
+          9,
+          6,
+          "Savings",
+          47000,
+          "Active"
+        ],
+        [
+          10,
+          7,
+          "Savings",
+          176000,
+          "Active"
+        ],
+        [
+          11,
+          7,
+          "Fixed Deposit",
+          300000,
+          "Active"
+        ],
+        [
+          12,
+          8,
+          "Savings",
+          12000,
+          "Active"
+        ]
       ]
     }
   ],
   "steps": [
     {
       "label": "concept",
-      "title": "The same query every day",
-      "text": "Every morning the sales team asks for each customer's delivered total. That is a join, a WHERE and a GROUP BY: six lines, typed again and again, and one slip gives a wrong report.",
+      "title": "The same filter every day",
+      "text": "Every report at the bank starts the same way: take the accounts, keep the ones whose status is Active. Typing that WHERE again and again is slow, and one slip gives a wrong report.",
       "actions": [
         {
           "type": "show",
-          "table": "customers"
+          "table": "accounts"
         },
         {
-          "type": "show",
-          "table": "orders"
+          "type": "mark",
+          "table": "accounts",
+          "rows": [
+            1
+          ],
+          "as": "dim"
         }
       ]
     },
     {
       "label": "concept",
       "title": "CREATE VIEW saves the query",
-      "text": "CREATE VIEW delivered_totals AS, then the query. The database keeps the query under that name. Nothing is copied: no rows are stored, only the query.",
+      "text": "CREATE VIEW open_accounts AS, then the query. The database keeps the query under that name. No rows are copied: only the query is stored.",
       "actions": [
         {
+          "type": "unmark",
+          "table": "accounts"
+        },
+        {
           "type": "type",
-          "sql": "CREATE VIEW delivered_totals AS\nSELECT c.name, SUM(o.amount) AS total\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nWHERE o.status = 'delivered'\nGROUP BY c.name"
+          "sql": "CREATE VIEW open_accounts AS\nSELECT account_id, customer_id, type, balance\nFROM accounts\nWHERE status = 'Active'"
         },
         {
           "type": "highlight",
           "line": 0
         }
       ],
-      "exec": "CREATE VIEW delivered_totals AS\nSELECT c.name, SUM(o.amount) AS total\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nWHERE o.status = 'delivered'\nGROUP BY c.name"
+      "exec": "CREATE VIEW open_accounts AS\nSELECT account_id, customer_id, type, balance\nFROM accounts\nWHERE status = 'Active'"
     },
     {
       "label": "result",
       "title": "Read it like a table",
-      "text": "Now SELECT * FROM delivered_totals is enough. The database runs the saved query and hands back its rows: Asha 1250, Ravi 700, Meena 650. Kiran has no delivered order, so the join leaves him out.",
+      "text": "SELECT * FROM open_accounts runs the saved query and hands back its rows. Account 8 is closed, so 5 accounts come back.",
+      "sql": "SELECT *\nFROM open_accounts",
       "actions": [
         {
           "type": "type",
-          "sql": "SELECT *\nFROM delivered_totals"
-        },
-        {
-          "type": "highlight",
-          "line": 1
+          "sql": "SELECT *\nFROM open_accounts"
         },
         {
           "type": "result",
-          "columns": ["name", "total"],
-          "rows": [["Asha", 1250], ["Ravi", 700], ["Meena", 650]]
+          "columns": [
+            "account_id",
+            "customer_id",
+            "type",
+            "balance"
+          ],
+          "rows": [
+            [
+              7,
+              5,
+              "Savings",
+              98000
+            ],
+            [
+              9,
+              6,
+              "Savings",
+              47000
+            ],
+            [
+              10,
+              7,
+              "Savings",
+              176000
+            ],
+            [
+              11,
+              7,
+              "Fixed Deposit",
+              300000
+            ],
+            [
+              12,
+              8,
+              "Savings",
+              12000
+            ]
+          ]
         }
-      ],
-      "sql": "SELECT *\nFROM delivered_totals"
+      ]
     },
     {
       "label": "guess",
-      "title": "An order is delivered",
-      "text": "Ravi's pending order of 500 reaches him, and its status in orders now says delivered.",
+      "title": "An account is closed",
+      "text": "Nitin Saxena closes account 12. Its status in accounts now says Closed.",
+      "exec": "UPDATE accounts SET status = 'Closed' WHERE account_id = 12",
+      "sql": "SELECT *\nFROM open_accounts",
       "actions": [
         {
           "type": "set",
-          "table": "orders",
+          "table": "accounts",
           "row": 5,
           "col": "status",
-          "value": "delivered"
+          "value": "Closed"
         },
         {
           "type": "mark",
-          "table": "orders",
-          "rows": [5],
+          "table": "accounts",
+          "rows": [
+            5
+          ],
           "as": "fresh"
         }
       ],
-      "exec": "UPDATE orders SET status = 'delivered' WHERE id = 6",
       "guess": {
-        "question": "You run SELECT * FROM delivered_totals again. What is Ravi's total?",
+        "question": "You run SELECT * FROM open_accounts again. How many rows come back?",
         "options": [
-          "700, the total from when the view was made",
-          "1200, worked out again now",
-          "An error: the view must be made again"
+          "3",
+          "4",
+          "5",
+          "6"
         ],
         "answer": 1,
-        "right": "A view keeps the query, not the rows, so every SELECT works the rows out again from today's orders: 700 + 500 = 1200.",
-        "wrong": "A view keeps the query, not the rows. Every SELECT runs it again on today's orders, so Ravi now has 700 + 500 = 1200."
+        "verify": "SELECT COUNT(*) FROM open_accounts",
+        "right": "A view keeps the query, not the rows. It runs again on today's accounts, so account 12 is gone: 4 rows.",
+        "wrong": "It is 4. A view keeps the query, not the rows, so it sees that account 12 is now closed."
       },
       "reveal": [
         {
@@ -118,92 +217,153 @@
         },
         {
           "type": "result",
-          "columns": ["name", "total"],
-          "rows": [["Asha", 1250], ["Ravi", 1200], ["Meena", 650]]
+          "columns": [
+            "account_id",
+            "customer_id",
+            "type",
+            "balance"
+          ],
+          "rows": [
+            [
+              7,
+              5,
+              "Savings",
+              98000
+            ],
+            [
+              9,
+              6,
+              "Savings",
+              47000
+            ],
+            [
+              10,
+              7,
+              "Savings",
+              176000
+            ],
+            [
+              11,
+              7,
+              "Fixed Deposit",
+              300000
+            ]
+          ]
         }
-      ],
-      "sql": "SELECT *\nFROM delivered_totals"
+      ]
     },
     {
       "label": "result",
-      "title": "Filter a view like a table",
-      "text": "A view takes WHERE, ORDER BY and joins like any table. Customers with more than 1000 delivered: Asha and Ravi. Whoever reads the view never sees the join inside it.",
+      "title": "Use a view like any table",
+      "text": "A view takes WHERE, GROUP BY and joins like a table. Here: the open balance of each type. Whoever reads the view never has to remember the status test.",
+      "sql": "SELECT type, SUM(balance) AS total\nFROM open_accounts\nGROUP BY type",
       "actions": [
         {
           "type": "unmark",
-          "table": "orders"
+          "table": "accounts"
         },
         {
           "type": "type",
-          "sql": "SELECT name, total\nFROM delivered_totals\nWHERE total > 1000"
+          "sql": "SELECT type, SUM(balance) AS total\nFROM open_accounts\nGROUP BY type"
         },
         {
           "type": "highlight",
-          "line": 2
+          "line": 1
         },
         {
-          "type": "filter",
-          "rows": [2]
+          "type": "result",
+          "columns": [
+            "type",
+            "total"
+          ],
+          "rows": [
+            [
+              "Fixed Deposit",
+              300000
+            ],
+            [
+              "Savings",
+              321000
+            ]
+          ]
         }
-      ],
-      "sql": "SELECT name, total\nFROM delivered_totals\nWHERE total > 1000"
+      ]
     },
     {
       "label": "mistake",
-      "title": "DROP VIEW removes the name, not the data",
-      "text": "DROP VIEW delivered_totals forgets the saved query. The orders and customers tables keep every row: a view never held any. The common mistake is the other way round: thinking a view is a copy you can fall back on.",
+      "title": "A view is not a copy",
+      "text": "A view stores no rows, so it is never out of date. But the name is taken: CREATE VIEW with a name that exists fails. Remove a view with DROP VIEW name.",
       "actions": [
         {
-          "type": "clearResult"
-        },
-        {
-          "type": "type",
-          "sql": "DROP VIEW delivered_totals"
-        },
-        {
           "type": "highlight",
-          "line": 0
+          "line": 1
         }
-      ],
-      "exec": "DROP VIEW delivered_totals"
+      ]
     }
   ],
   "recap": [
-    "CREATE VIEW name AS query keeps the query under a name; no rows are stored.",
-    "SELECT from a view runs its query again, so it always shows today's data.",
-    "DROP VIEW removes only the saved query; the tables keep their rows."
+    "CREATE VIEW name AS query saves a query under a name.",
+    "Read a view with SELECT, like a table.",
+    "A view stores no rows: it runs again every time."
   ],
   "keyPoints": [
-    "A view is a saved query with a name: CREATE VIEW name AS SELECT ...",
-    "You read a view like a table, with WHERE, ORDER BY and joins.",
-    "A view stores no rows: every SELECT works them out again from the tables.",
-    "DROP VIEW removes the view only; the tables and their rows stay."
+    "CREATE VIEW name AS query saves the query, not its rows.",
+    "Read a view like a table: WHERE, GROUP BY and joins all work.",
+    "Every read runs the query again, so a view is never out of date."
   ],
-  "level": "intermediate",
-  "video": null,
   "tryIt": {
-    "task": "Make a view named pune_customers with the id and name of the customers in Pune, then show every row of it.",
-    "starter": "CREATE VIEW pune_customers AS\nSELECT id, name\nFROM customers;\nSELECT * FROM pune_customers;",
-    "solution": "CREATE VIEW pune_customers AS\nSELECT id, name\nFROM customers\nWHERE city = 'Pune';\nSELECT * FROM pune_customers;",
+    "task": "Make a view named savings with the account_id and balance of the Savings accounts, then show every row of it. The view below keeps every account: run it, then fix it.",
+    "starter": "CREATE VIEW savings AS\nSELECT account_id, balance\nFROM accounts;\nSELECT * FROM savings;",
+    "solution": "CREATE VIEW savings AS\nSELECT account_id, balance\nFROM accounts\nWHERE type = 'Savings';\nSELECT * FROM savings;",
     "hints": [
       {
         "when": {
           "sql": "^(?![\\s\\S]*\\bwhere\\b)"
         },
-        "text": "The view keeps every customer. Add WHERE city = 'Pune' to the view's query."
+        "text": "The view keeps every account. Add WHERE type = 'Savings' to its query."
       },
       {
         "when": {
           "result": "error"
         },
-        "text": "Make the view first, end it with a semicolon, then SELECT * FROM pune_customers."
+        "text": "Make the view first, end it with a semicolon, then SELECT * FROM savings."
+      },
+      {
+        "when": {
+          "result": "rows"
+        },
+        "text": "Four of these six accounts are Savings accounts."
       }
     ],
-    "hint": "CREATE VIEW pune_customers AS SELECT id, name FROM customers WHERE city = 'Pune'; then SELECT * FROM pune_customers;",
+    "hint": "CREATE VIEW savings AS SELECT account_id, balance FROM accounts WHERE type = 'Savings'; then SELECT * FROM savings;",
     "expect": {
-      "columns": ["id", "name"],
-      "rows": [[1, "Asha"], [3, "Meena"]]
+      "columns": [
+        "account_id",
+        "balance"
+      ],
+      "rows": [
+        [
+          7,
+          98000
+        ],
+        [
+          9,
+          47000
+        ],
+        [
+          10,
+          176000
+        ],
+        [
+          12,
+          12000
+        ]
+      ]
     }
   },
-  "practice": ["sql-ctes-e3", "sql-ctes-e10", "sql-ctes-e16"]
+  "practice": [
+    "sql-ctes-e3",
+    "sql-ctes-e10",
+    "sql-ctes-e16"
+  ]
 }
