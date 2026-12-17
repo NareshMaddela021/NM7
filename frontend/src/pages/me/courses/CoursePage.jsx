@@ -8,21 +8,24 @@
 // before the certificate row; its certificate is earned by the exam and shows the verify code (CourseTests.jsx).
 // Until my progress arrives (lib/lessons/store useLessons loading) the bar, Continue, the chapter counts and the
 // certificate row show as skeletons: never "0 of 60" and Start before the real "1 of 60" and Continue.
+// PR L4: a college that gave this course with chapters opening week by week locks the chapters not open yet for its
+// students only: "Chapter N opens on <date>" (lib/lessons/locks). Lessons already finished stay open.
 // PR L2: under the progress, About this course, What you'll learn, total hours and This course includes; each live
 // lesson shows its 6 step dots (Watch only with a video) and the page ends with Download all cheat sheets, one PDF per
 // chapter (CourseOverview.jsx, lib/lessons/overview.js). The bar's % is lessons complete; x of y lesson steps sits under it.
-import { Suspense, lazy, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { lazyRetry } from '../../../lib/chunks';
 import { Link, useParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
-import { IcArrowLeft, IcArrowRight, IcCap, IcCheckCircle, IcLock, IcPlay, IcShare, IcStar } from '../../../components/icons';
+import { IcArrowLeft, IcArrowRight, IcCheckCircle, IcLock, IcPlay, IcStar } from '../../../components/icons';
 import { courseById, currentLesson, lessonPath, progressOf } from '../../../lib/lessons';
 import { useLessons } from '../../../lib/lessons/store';
 import { useCoding } from '../../../lib/codingStore';
 import { useCourseT } from '../../../lib/lessons/strings';
-import { POINTS_PER_QUIZ, certDate, hasQuiz, quizProgress } from '../../../lib/lessons/quiz';
+import { POINTS_PER_QUIZ, hasQuiz, quizProgress } from '../../../lib/lessons/quiz';
 import { ContinueSkeleton, CourseProgress } from './CoursesHome';
 import '../../../styles/courses.css';
+import '../../../styles/college-courses.css';
 
 const BASICS_BASE = '/me/practice/basics'; // lib/basics BASICS_BASE (not imported: it brings the basics topics)
 const Quiz = lazy(() => import('./Quiz'));
@@ -49,6 +52,12 @@ export default function CoursePage() {
   const [taken, setTaken] = useState(null); // { quizzes, certificates } from a quiz just taken
   const myQuizzes = taken?.quizzes || quizzesIn || {};
   const coding = useCoding();
+  const [lk, setLk] = useState(null); // { locks, m }: the lock code loads after the page shows, so the page stays small
+  useEffect(() => {
+    let on = true;
+    import('../../../lib/lessons/locks').then((m) => m.loadMyCourses().then((r) => { if (on) setLk({ locks: r.locks, m }); }));
+    return () => { on = false; };
+  }, []);
   if (!course) {
     return (
       <div className="stack g12">
@@ -83,16 +92,18 @@ export default function CoursePage() {
         {course.chapters.map((ch) => {
           const p = progressOf(ch.lessons, done);
           const here = !loading && ch.lessons.some((l) => l.id === cur?.id);
+          const opens = lk ? lk.m.chapterOpensOn(lk.locks, course.id, ch.n) : '';
           return (
             <details key={ch.id} className="mcard cx-chapter" open={here || undefined} data-testid={`cx-ch-${ch.n}`}>
               <summary>
                 <span className="cx-ch-n">{ch.n}</span>
-                <span className="cx-ch-t"><strong>{ch.title}</strong><span className="xs muted" data-testid={`cx-ch-${ch.n}-count`}>{loading ? t('cx.lessons', { n: p.total }) : `${p.done} of ${p.total}`}</span></span>
+                <span className="cx-ch-t"><strong>{ch.title}</strong><span className="xs muted" data-testid={`cx-ch-${ch.n}-count`}>{loading ? t('cx.lessons', { n: p.total }) : `${p.done} of ${p.total}`}</span>{opens && <span className="xs cc-lock" data-testid={`cx-ch-${ch.n}-opens`}><IcLock size={14} />{lk.m.opensText(ch.n, opens)}</span>}</span>
               </summary>
               <ol className="cx-lessons">
                 {ch.lessons.map((l) => {
                   const isDone = !!done[l.id];
                   const isCur = !loading && l.id === cur?.id;
+                  const shut = l.live && opens && lk.m.lockedOn(lk.locks, course.id, ch.n, l.id, done); // never a lesson already done
                   const inner = (
                     <>
                       <span className="cx-tick">{isDone ? <IcCheckCircle size={20} label="Done" /> : l.live ? <IcPlay size={16} /> : <IcLock size={16} />}</span>
@@ -104,7 +115,9 @@ export default function CoursePage() {
                   );
                   return (
                     <li key={l.id} data-done={isDone || undefined} data-current={isCur || undefined}>
-                      {l.live
+                      {shut
+                        ? <span className="cx-lesson cx-off cc-locked" data-testid={`cx-locked-${l.id}`}><span className="cx-tick"><IcLock size={16} /></span><span className="cx-l-t">{ch.n}.{l.n} {l.title}</span></span>
+                        : l.live
                         ? <Link className="cx-lesson" to={lessonPath(course.id, l.id)} aria-current={isCur ? 'step' : undefined} data-testid={`cx-lesson-${l.id}`}>{inner}</Link>
                         : <span className="cx-lesson cx-off">{inner}</span>}
                     </li>
@@ -127,7 +140,10 @@ export default function CoursePage() {
           );
         })}
         <Suspense fallback={null}><Tests part="exam" course={course.id} /></Suspense>
-        <CertRow course={course} t={t} prog={prog} quiz={quizProgress(course, myQuizzes)} cert={cert} onShare={() => setShare(true)} loading={loading} />
+        {/* the certificate row loads with the exam parts, after the page shows; meanwhile the same "loading" line */}
+        <Suspense fallback={<section className="mcard mcard-flat cx-cert" data-testid="cx-cert"><span className="small muted" data-testid="cx-cert-loading">{t('cx.loadingProgress')}</span></section>}>
+          <Tests part="row" course={course} t={t} prog={prog} quiz={quizProgress(course, myQuizzes)} cert={cert} onShare={() => setShare(true)} loading={loading} />
+        </Suspense>
       </div>
       <Suspense fallback={null}><CheatSheets course={course} t={t} /></Suspense>
       {quizOpen && (
@@ -137,28 +153,5 @@ export default function CoursePage() {
       )}
       {share && <Suspense fallback={null}><ShareCardSheet what={{ kind: 'course', item: course.id }} onClose={() => setShare(false)} /></Suspense>}
     </div>
-  );
-}
-
-/** The certificate row: what is left to do, or the earned certificate with Share and the Job Profile note. */
-function CertRow({ course, t, prog, quiz, cert, onShare, loading }) {
-  const earned = !!cert?.earned;
-  return (
-    <section className="mcard mcard-flat cx-cert" data-testid="cx-cert" data-earned={earned || undefined}>
-      <span className="row g8"><IcCap size={18} /><strong>{t('cx.cert')}</strong></span>
-      {earned
-        ? (
-          <div className="cx-cert-earned" data-testid="cx-cert-earned">
-            <strong>{course.title}{cert.at ? `, ${certDate(cert.at)}` : ''}</strong>
-            <span className="small">{t('cx.certEarned', { c: course.title })}</span>
-            {cert.code && <Suspense fallback={null}><Tests part="cert" cert={cert} /></Suspense>}
-            <span className="xs muted">{cert.showOnJobProfile ? t('cx.certOn') : t('cx.certProfile')}</span>
-            <button type="button" className="btn btn-signal cx-self" onClick={onShare} data-testid="cx-cert-share"><IcShare size={16} />{t('cx.certShare')}</button>
-          </div>
-        )
-        : loading ? <span className="small muted" data-testid="cx-cert-loading">{t('cx.loadingProgress')}</span>
-        : cert?.rule === 'exam' ? <Suspense fallback={null}><Tests part="cert" cert={cert} /></Suspense>
-        : <span className="small muted" data-testid="cx-cert-needs">{t('cx.certNeeds', { l: prog.total, q: quiz.total, ld: prog.done, qd: quiz.done })}</span>}
-    </section>
   );
 }

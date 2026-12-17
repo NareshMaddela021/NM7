@@ -4,7 +4,8 @@ weighting, thresholds, bands) are in app/college/readiness_rules.py.
 
   GET /api/me/readiness   the signed-in student's own readiness, worked out now: five skill scores, Overall, points
                           (total, this week), activity streak, where points came from, whether a college can see it
-                          (and which), and the plans area (drive prep sprints, C4)
+                          (and which), the plans area (drive prep sprints, C4) and `courses`, the nm7 courses my
+                          college gave me with a deadline (PR L4, app/college/course_assign.py)
 
 Service functions for later PRs (every one starts from the server-side Scope, app/orgs/scope.py):
   consenting_students(db, scope, group_ids)        the college's students who may be shown: the SAME rule as the
@@ -41,6 +42,7 @@ from fastapi import APIRouter
 from app.auth.deps import CustomerAuth
 from app.college import readiness_rules as R
 from app.college.common import scoped_groups
+from app.college.course_assign_rules import EXAM_COLLECTION, exam_result
 from app.core.db import (
     APTITUDE_ANSWERS,
     APTITUDE_TESTS,
@@ -52,6 +54,7 @@ from app.core.db import (
     INTERVIEW_REVIEWS,
     JOB_MATCHES,
     JOB_PROFILES,
+    LESSON_STEPS,
     LINKEDIN,
     LOCKS,
     MEMBERSHIPS,
@@ -207,6 +210,14 @@ async def inputs(db, uids: list[str], at: datetime) -> dict[str, dict[str, dict[
         profiles = {d["_id"]: d async for d in db[JOB_PROFILES].find({"_id": inn}, {"data": 1})}
         linkedin = {d["_id"]: d async for d in db[LINKEDIN].find({"_id": inn}, {"result.score": 1})}  # the score only
         ats = await _ats(db, part)
+        # L4: the 6-step lessons' Quiz and Assignment results, and the course exam (L3) through its one adapter
+        step_proj = {"user_id": 1, "lesson": 1, "course": 1, "quiz": 1, "assignment": 1, "updated_at": 1,
+                     "created_at": 1}  # fmt: skip
+        steps = await _by_user(db, LESSON_STEPS, {"user_id": inn}, step_proj)
+        exams: dict[str, list[dict[str, Any]]] = {}
+        async for d in db[EXAM_COLLECTION].find({"user_id": inn}):
+            if r := exam_result(d):
+                exams.setdefault(d["user_id"], []).append(r)
         for uid in part:
             s = out[uid]
             q = quizzes.get(uid, [])
@@ -219,6 +230,8 @@ async def inputs(db, uids: list[str], at: datetime) -> dict[str, dict[str, dict[
                 "aptitude_quizzes": R.quiz_items(q, "aptitude"),
                 "aptitude_contests": R.contest_items(e, contests, "aptitude"),
                 "college_tests": R.college_test_items(college_tests.get(uid, []), "aptitude"),
+                "course_lessons": R.lesson_step_items(steps.get(uid, []), "aptitude"),
+                "course_exams": R.exam_items(exams.get(uid, []), "aptitude"),
             }
             s["coding"] = {
                 "coding_practice": R.problem_items(p, kinds, "coding"),
@@ -226,12 +239,16 @@ async def inputs(db, uids: list[str], at: datetime) -> dict[str, dict[str, dict[
                 "dsa_quizzes": R.quiz_items(q, "dsa"),
                 "coding_contests": R.contest_items(e, contests, "coding"),
                 "college_tests": R.college_test_items(college_tests.get(uid, []), "coding"),
+                "course_lessons": R.lesson_step_items(steps.get(uid, []), "coding"),
+                "course_exams": R.exam_items(exams.get(uid, []), "coding"),
             }
             s["sql"] = {
                 "sql_practice": R.problem_items(p, kinds, "sql"),
                 "sql_quizzes": R.quiz_items(q, "sql"),
                 "sql_contests": R.contest_items(e, contests, "sql"),
                 "college_tests": R.college_test_items(college_tests.get(uid, []), "sql"),
+                "course_lessons": R.lesson_step_items(steps.get(uid, []), "sql"),
+                "course_exams": R.exam_items(exams.get(uid, []), "sql"),
             }
             li = (linkedin.get(uid) or {}).get("result")
             li_score = li.get("score") if isinstance(li, dict) and isinstance(li.get("score"), int | float) else None
@@ -405,7 +422,7 @@ async def _demo_snapshot(db, user) -> dict[str, Any] | None:
 
 @me.get("")
 async def mine(auth: CustomerAuth, db: DB) -> dict[str, Any]:
-    from app.college import sprints
+    from app.college import course_assign, sprints
 
     uid = auth.user.id
     colleges = await sharing_colleges(db, uid)
@@ -421,6 +438,7 @@ async def mine(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         "sharing": {"shared": bool(colleges), "colleges": colleges},
         "plans": await plans.student_plans(db, uid)
         + await sprints.my_plans(db, uid),  # plans from my college: C3 catch-up plans, C4 drive prep sprints
+        "courses": (await course_assign.my_courses(db, uid))["courses"],  # PR L4: courses my college gave me
         "rules": R.RULES,
     }
 

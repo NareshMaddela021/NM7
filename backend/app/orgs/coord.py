@@ -55,13 +55,15 @@ RULES: tuple[tuple[tuple[str, ...], re.Pattern[str], str], ...] = (
     ),  # fmt: skip
     (("PUT",), re.compile(r"^/readiness/weekly-email$"), "readiness"),
     (_RW, re.compile(r"^/sprints(/|$)"), "plans"),
+    (_RW, re.compile(r"^/courses(/|$)"), "plans"),  # PR L4: assign a course
+    (("GET",), re.compile(r"^/courses(/|$)"), "readiness"),  # PR L4: course numbers per batch
     (_RW, re.compile(r"^/test-hall(/|$)"), "tests"),
     (("GET", *_RW), re.compile(r"^/(drives|hiring-drives)(/|$)"), "drives"),
     (("GET",), re.compile(r"^/coordinators/billing$"), "billing"),
 )
 # the parts of the portal a department-limited coordinator may open (each filters students by department)
 DEPT_AREAS = re.compile(
-    r"^(|/readiness(/.*)?|/placement(/remind|/missing\.csv)?|/sprints(/.*)?|/test-hall(/.*)?|/drives(/.*)?"
+    r"^(|/readiness(/.*)?|/placement(/remind|/missing\.csv)?|/sprints(/.*)?|/courses(/.*)?|/test-hall(/.*)?|/drives(/.*)?"
     r"|/hiring-drives(/.*)?|/coordinators/.*)$"
 )
 _ORG_PATH = re.compile(r"^/api/org/[^/]+")

@@ -82,7 +82,9 @@ async def test_aadhaar_pan_in_resume_text_are_removed_on_save(client, outbox, db
     assert saved["exp"][0]["desc"] == "Handled A/c no and 2019-2023 audits"
     assert saved["pinfo"] == data["pinfo"] and saved["personal"] == RESUME["personal"]
     stored = await db[RESUMES].find_one({"key": "r1"})
-    assert stored["data"] == saved and "2345" not in str(stored) and "ABCPE" not in str(stored)
+    # only what the student wrote: the generated id, user id and times are random and can hold "2345" by chance
+    kept = str({k: v for k, v in stored.items() if k not in ("_id", "user_id", "created_at", "updated_at")})
+    assert stored["data"] == saved and "2345" not in kept and "ABCPE" not in kept
     assert (await client.get("/api/me/resumes/r1")).json()["data"] == saved
     # the log says how many, never what
     assert caplog.messages == ["resume save: removed 3 ID-like number(s) from the text"]

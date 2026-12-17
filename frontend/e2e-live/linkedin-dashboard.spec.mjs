@@ -24,6 +24,7 @@ for (const [label, opts] of SIZES) {
 
     test('dashboard card: free check first, then the latest score with top 3 fixes and Re-check', async ({ page }) => {
       await signIn(page, `li-dash-${label}`);
+      await page.goto('/me/profile'); // PR D1: the LinkedIn card moved from Home to Profile
       const card = page.getByTestId('me-linkedin');
       await expect(card.getByRole('link', { name: 'Check my LinkedIn' })).toBeVisible();
       await card.getByRole('link', { name: 'Check my LinkedIn' }).click();
@@ -34,7 +35,7 @@ for (const [label, opts] of SIZES) {
       await page.getByTestId('li-check').click();
       await expect(page.getByTestId('li-saved')).toHaveText('Saved to your account.');
       const score = (await page.getByTestId('li-score').innerText()).split('/')[0];
-      await page.goto('/me');
+      await page.goto('/me/profile'); // PR D1: the LinkedIn card moved from Home to Profile
       await expect(card.getByTestId('me-li-score')).toHaveText(score);
       await expect(card.getByTestId('me-li-fixes').locator('li')).toHaveCount(3);
       await card.getByRole('link', { name: 'Re-check' }).click();
@@ -47,7 +48,7 @@ for (const [label, opts] of SIZES) {
     test('Re-check after a PDF upload reuses the saved PDF text', async ({ page }) => {
       await signIn(page, `li-pdfre-${label}`);
       await api(page, '/api/me/linkedin', { method: 'PUT', body: JSON.stringify({ path: 'fix', source: 'pdf', targetRole: 'Data Analyst', sections: { headline: 'Student at JNTU Hyderabad', skills: ['SQL'], experience: [], education: [] }, result: { score: 20, top: [] } }) });
-      await page.goto('/me');
+      await page.goto('/me/profile'); // PR D1: the LinkedIn card moved from Home to Profile
       await page.getByTestId('me-linkedin').getByRole('link', { name: 'Re-check' }).click();
       await expect(page.getByTestId('li-pdf-read')).toContainText('your saved LinkedIn PDF');
       await page.getByTestId('li-check').click();
@@ -62,7 +63,7 @@ for (const [label, opts] of SIZES) {
       await page.getByTestId('li-make').click();
       await expect(page.getByTestId('li-option')).toHaveCount(5);
       await expect.poll(async () => (await api(page, '/api/me/linkedin')).path).toBe('create');
-      await page.goto('/me');
+      await page.goto('/me/profile'); // PR D1: the LinkedIn card moved from Home to Profile
       const card = page.getByTestId('me-linkedin');
       await expect(card).toContainText('5 headline options');
       await card.getByRole('link', { name: 'Create your LinkedIn' }).click();

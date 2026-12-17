@@ -206,6 +206,9 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
     from app.college import sprints as college_sprints
 
     out.update(await college_sprints.erase(db, user_id))  # Plan C: drive prep sprints my college gave me
+    from app.college import course_assign as college_courses
+
+    out.update(await college_courses.erase(db, user_id))  # PR L4: courses my college gave me (deadline, notice)
     from app.college import hiring_drives as college_hiring_drives
 
     out.update(await college_hiring_drives.erase(db, user_id))  # PR H: hiring drives I opted in to

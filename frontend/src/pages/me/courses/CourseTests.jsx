@@ -4,7 +4,8 @@
 // the rows), so it adds nothing to the course page's own JavaScript. Nothing shows in the preview build (no API).
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { IcArrowRight, IcCheckCircle, IcClock, IcTarget, IcTrophy } from '../../../components/icons';
+import { IcArrowRight, IcCap, IcCheckCircle, IcClock, IcShare, IcTarget, IcTrophy } from '../../../components/icons';
+import { certDate } from '../../../lib/lessons/quiz';
 import { examPath, grandPath, loadExams, loadGrandList, whenText } from '../../../lib/lessons/exam';
 import { useExamT } from '../../../lib/lessons/exam/pageStrings';
 import { LIVE } from '../../../services/http';
@@ -77,11 +78,35 @@ function useCourseTests(course) {
 }
 
 /** The course page loads every part from here through one lazy wrapper (so its own JavaScript stays small): part
- *  grand (the chapter's GrandRow), exam (ExamCard) or cert (ExamCert). grand and exam load their data themselves. */
-export function TestsPart({ part, course, chapter, cert }) {
-  const tests = useCourseTests(part === 'cert' ? null : course);
-  if (part === 'cert') return <ExamCert cert={cert} />;
+ *  grand (the chapter's GrandRow), exam (ExamCard) or row (the course page's certificate row, CertRow). grand and exam load their data themselves. */
+export function TestsPart({ part, course, chapter, cert, ...rest }) {
+  const tests = useCourseTests(part === 'row' ? null : course);
+  if (part === 'row') return <CertRow course={course} cert={cert} {...rest} />;
   if (!tests) return null;
   if (part === 'grand') return <GrandRow course={course} chapter={chapter} g={tests.grand[chapter.id]} points={tests.points} />;
   return <ExamCard course={course} exam={tests.exam} />;
+}
+
+/** The course page's certificate row (here so the course page's own JavaScript stays small): what is left to do, or
+ *  the earned certificate with Share and the Job Profile note. */
+export function CertRow({ course, t, prog, quiz, cert, onShare, loading }) {
+  const earned = !!cert?.earned;
+  return (
+    <section className="mcard mcard-flat cx-cert" data-testid="cx-cert" data-earned={earned || undefined}>
+      <span className="row g8"><IcCap size={18} /><strong>{t('cx.cert')}</strong></span>
+      {earned
+        ? (
+          <div className="cx-cert-earned" data-testid="cx-cert-earned">
+            <strong>{course.title}{cert.at ? `, ${certDate(cert.at)}` : ''}</strong>
+            <span className="small">{t('cx.certEarned', { c: course.title })}</span>
+            {cert.code && <ExamCert cert={cert} />}
+            <span className="xs muted">{cert.showOnJobProfile ? t('cx.certOn') : t('cx.certProfile')}</span>
+            <button type="button" className="btn btn-signal cx-self" onClick={onShare} data-testid="cx-cert-share"><IcShare size={16} />{t('cx.certShare')}</button>
+          </div>
+        )
+        : loading ? <span className="small muted" data-testid="cx-cert-loading">{t('cx.loadingProgress')}</span>
+        : cert?.rule === 'exam' ? <ExamCert cert={cert} />
+        : <span className="small muted" data-testid="cx-cert-needs">{t('cx.certNeeds', { l: prog.total, q: quiz.total, ld: prog.done, qd: quiz.done })}</span>}
+    </section>
+  );
 }
