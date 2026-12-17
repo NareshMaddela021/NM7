@@ -6,35 +6,36 @@
 // a New or Moved badge on a lesson's Video, and the time. On a phone it slides in over the page (Esc or a pick closes).
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { IcBook, IcCheck, IcChevronDown, IcChevronRight, IcClock, IcCode, IcEdit, IcLock, IcVideo, IcX } from '../../../../components/icons';
+import { IcBookOpen, IcChevronRight, IcClock, IcCode, IcLock, IcPen, IcVideo, IcX } from '../../../../components/icons';
 import { countOf, timeText } from './items';
 
-const ICONS = { video: IcVideo, read: IcBook, pen: IcEdit, code: IcCode, lock: IcLock };
+const ICONS = { video: IcVideo, read: IcBookOpen, pen: IcPen, code: IcCode, lock: IcLock };
 const BADGE = { new: 'New', moved: 'Moved' };
 
 function ItemRow({ item, done, now, locked, onPick }) {
-  const Icon = ICONS[item.icon] || IcBook;
+  const Icon = ICONS[item.icon] || IcBookOpen;
   const inner = (
     <>
-      <span className="cm-dot" data-done={done || undefined} aria-hidden="true">{done ? <IcCheck size={12} /> : null}</span>
-      <Icon size={15} className="cm-type" />
-      <span className="cm-item-name">{item.title}</span>
-      {item.badge && <span className={`cm-badge cm-badge-${item.badge}`} data-testid={`cm-badge-${item.key}`}>{BADGE[item.badge]}</span>}
+      <span className="cm-dot" aria-hidden="true" />
+      <span className="cm-item-name">
+        <span>{item.title}{item.badge && <span className={`cm-badge cm-badge-${item.badge}`} data-testid={`cm-badge-${item.key}`}>{BADGE[item.badge]}</span>}</span>
+        <Icon size={15} className="cm-type" />
+      </span>
       <span className="cm-item-time"><IcClock size={11} />{timeText(item.minutes)}</span>
       {done && <span className="sr-only">Done</span>}
     </>
   );
-  if (locked) return <li><span className="cm-item cm-item-off" aria-disabled="true" data-testid={`cm-item-${item.key}`}>{inner}<span className="sr-only">Locked</span></span></li>;
+  const cls = `cm-item${done ? ' cm-item-done' : ''}${locked ? ' cm-item-lock' : ''}${now ? ' cm-item-on' : ''}`;
   return (
     <li>
-      <Link className="cm-item" to={item.path} onClick={onPick} data-done={done || undefined} aria-current={now ? 'page' : undefined} data-testid={`cm-item-${item.key}`}>{inner}</Link>
+      <Link className={cls} to={item.path} onClick={onPick} data-done={done || undefined} aria-current={now ? 'page' : undefined} data-testid={`cm-item-${item.key}`}>{inner}</Link>
     </li>
   );
 }
 
 export default function CourseSidebar({ title, rows, items, isDone, exam, current, open, phone, onClose }) {
   const here = items.find((i) => i.key === current)?.group || null;
-  const [openRows, setOpenRows] = useState(() => new Set(here ? [here] : ['start']));
+  const [openRows, setOpenRows] = useState(() => new Set(here ? ['start', here] : ['start']));
   useEffect(() => { if (here) setOpenRows((s) => (s.has(here) ? s : new Set([...s, here]))); }, [here]);
   useEffect(() => {
     if (!phone || !open) return undefined;
@@ -43,10 +44,11 @@ export default function CourseSidebar({ title, rows, items, isDone, exam, curren
     return () => document.removeEventListener('keydown', onKey);
   }, [phone, open, onClose]);
   const toggle = (id) => setOpenRows((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  const all = countOf(items.filter((i) => i.kind !== 'exam'), isDone);
+  const all = countOf(items, isDone);
   const chapters = rows.filter((r) => r.n).length;
   const pct = all.total ? Math.round((all.done / all.total) * 100) : 0;
   const pick = phone ? onClose : undefined;
+  const examLocked = !!exam?.locked && !exam?.passed;
   return (
     <>
       {phone && open && <button type="button" className="cm-backdrop" aria-label="Close the course menu" onClick={onClose} data-testid="cm-backdrop" />}
@@ -57,35 +59,33 @@ export default function CourseSidebar({ title, rows, items, isDone, exam, curren
             {phone && <button type="button" className="cm-side-close" onClick={onClose} aria-label="Close the course menu" data-testid="cm-side-close"><IcX size={16} /></button>}
           </div>
           <strong className="cm-side-title">{title}</strong>
-          <span className="cm-side-sum" data-testid="cm-summary">{all.done} of {all.total} done</span>
-          <span className="cm-side-meta"><span>{chapters} chapters</span><span><IcClock size={12} />{timeText(all.minutes)}</span></span>
+          <span className="cm-side-sum" data-testid="cm-summary">{all.done} of {all.total} done · {chapters} chapters · {timeText(all.minutes)}</span>
           <span className="cm-bar" role="progressbar" aria-valuemin={0} aria-valuemax={all.total} aria-valuenow={all.done} aria-label="Course progress" data-testid="cm-bar"><span style={{ width: `${pct}%` }} /></span>
         </div>
         <ol className="cm-rows">
           {rows.map((r) => {
             const isExam = r.id === 'exam';
+            const isStart = r.id === 'start';
             const c = countOf(r.items, isDone);
             const complete = c.total > 0 && c.done === c.total;
             const isOpen = openRows.has(r.id);
-            const locked = isExam && exam?.locked && !exam?.passed;
             const status = isExam
-              ? (exam?.passed ? <span className="cm-row-ok">Completed</span> : locked ? <span className="cm-row-lock"><IcLock size={12} />Locked</span> : <span className="cm-row-count">Open</span>)
-              : complete ? <span className="cm-row-ok" data-testid={`cm-row-status-${r.id}`}>Completed</span> : <span className="cm-row-count" data-testid={`cm-row-status-${r.id}`}>{c.done}/{c.total} done</span>;
+              ? (exam?.passed ? <span className="cm-row-ok">Completed</span> : examLocked ? <span className="cm-row-lock" data-testid="cm-exam-locked">Locked</span> : <span>Open</span>)
+              : isStart ? <span data-testid="cm-row-status-start">{complete ? <span className="cm-row-ok">Completed</span> : 'Begin with this'}</span>
+                : complete ? <span className="cm-row-ok" data-testid={`cm-row-status-${r.id}`}>Completed</span> : <span data-testid={`cm-row-status-${r.id}`}>{c.done}/{c.total} done</span>;
+            const label = isStart ? 'Start here · What is SQL?' : r.n ? `Chapter ${r.n} · ${r.title}` : r.title;
             return (
               <li key={r.id} className="cm-row" data-open={isOpen || undefined} data-complete={complete || undefined} data-current={here === r.id || undefined}>
-                <button type="button" className="cm-row-btn" aria-expanded={isOpen} onClick={() => toggle(r.id)} data-testid={`cm-row-${r.id}`}>
-                  {isOpen ? <IcChevronDown size={14} /> : <IcChevronRight size={14} />}
-                  <span className="cm-row-text">
-                    <span className="cm-row-title">{r.n ? <><span className="cm-row-n">Chapter {r.n}</span>{r.title}</> : r.title}</span>
-                    <span className="cm-row-meta"><span className="cm-row-time"><IcClock size={11} />{timeText(c.minutes)}</span>{status}</span>
+                <button type="button" className="cm-topic" aria-expanded={isOpen} onClick={() => toggle(r.id)} data-testid={`cm-row-${r.id}`}>
+                  <span className="cm-topic-text">
+                    <span className="cm-topic-title">{label}</span>
+                    <small className="cm-topic-meta"><IcClock size={11} />{timeText(c.minutes)} · {status}</small>
                   </span>
+                  <IcChevronRight size={14} className="cm-chev" />
                 </button>
                 {isOpen && (
                   <ol className="cm-items" data-testid={`cm-items-${r.id}`}>
-                    {isExam && locked && (
-                      <li className="cm-exam-note" data-testid="cm-exam-locked">Finish all chapters to open the exam. {exam.chapters_done ?? 0} of {exam.chapters_total ?? chapters} chapters complete.</li>
-                    )}
-                    {r.items.map((it) => <ItemRow key={it.key} item={it} done={isDone(it)} now={it.key === current} locked={false} onPick={pick} />)}
+                    {r.items.map((it) => <ItemRow key={it.key} item={it} done={isDone(it)} now={it.key === current} locked={isExam && examLocked} onPick={pick} />)}
                   </ol>
                 )}
               </li>

@@ -11,11 +11,11 @@
 // Nothing in the course mode links to Practice (/me/practice).
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
-import { IcArrowLeft, IcArrowRight, IcCheckCircle, IcPanelLeft } from '../../../../components/icons';
+import { IcArrowLeft, IcArrowRight, IcPanelLeft } from '../../../../components/icons';
 import { courseById } from '../../../../lib/lessons';
 import { lazyRetry } from '../../../../lib/chunks';
 import { useMedia } from '../../../../lib/useMedia';
-import { BASE, MARKABLE, PART_NAME, buildItems, buildRows, firstOpen, itemOfLocation, nextItem, prevItem } from './items';
+import { BASE, MARKABLE, buildItems, buildRows, firstOpen, itemOfLocation, nextItem, prevItem } from './items';
 import { COURSE_ID, loadOrder } from './sources';
 import { useCourseProgress, useLessonRecord } from './progress';
 import { markIntro, markStart } from './localStore';
@@ -57,17 +57,19 @@ function Wait() {
   return <div className="cm-wait" aria-busy="true" data-testid="cm-wait" />;
 }
 
-/** The bar under every item: Previous, Mark as complete (what you watch or read, until it is done) and Next unit. */
-export function BottomBar({ prev, next, canMark, onMark }) {
+/** The bar under every item: Previous, Mark as complete (what you watch or read; "Marked as complete" once done) and
+ *  Next unit, as the approved mock draws it. */
+export function BottomBar({ prev, next, canMark, marked, onMark }) {
   return (
     <div className="cm-bottom" data-testid="cm-bottom">
       {prev
-        ? <Link className="btn btn-outline cm-prev" to={prev.path} data-testid="cm-prev"><IcArrowLeft size={16} /><span>Previous</span></Link>
-        : <span className="cm-bottom-gap" />}
-      {canMark && <button type="button" className="btn btn-outline cm-mark" onClick={onMark} data-testid="cm-mark"><IcCheckCircle size={16} />Mark as complete</button>}
-      {next
-        ? <Link className="btn btn-ink cm-next" to={next.path} data-testid="cm-next"><span>Next unit<span className="cm-next-name">: {next.lessonTitle && next.part !== 'watch' ? `${next.display} ${next.title}` : next.title}</span></span><IcArrowRight size={16} /></Link>
-        : <span className="cm-bottom-gap" />}
+        ? <Link className="cm-btn cm-prev" to={prev.path} data-testid="cm-prev"><IcArrowLeft size={15} /><span>Previous</span></Link>
+        : <button type="button" className="cm-btn cm-prev" disabled data-testid="cm-prev-off"><IcArrowLeft size={15} /><span>Previous</span></button>}
+      <div className="cm-bottom-right">
+        {canMark && <button type="button" className="cm-btn cm-btn-o cm-mark" onClick={onMark} data-testid="cm-mark">Mark as complete</button>}
+        {marked && <span className="cm-btn cm-marked" data-testid="cm-marked">Marked as complete</span>}
+        {next && <Link className="cm-btn cm-btn-p cm-next" to={next.path} data-testid="cm-next" aria-label={`Next unit: ${next.title}`}><span>Next unit</span><IcArrowRight size={15} /></Link>}
+      </div>
     </div>
   );
 }
@@ -83,7 +85,7 @@ export default function CourseMode() {
   const loc = useMemo(() => (order ? itemOfLocation(pathname, search, items) : null), [order, pathname, search, items]);
   const item = loc?.key ? items.find((i) => i.key === loc.key) || null : null;
   // the sidebar steps aside by itself on a video and on an open question in the workspace (the button brings it back)
-  const inWorkspace = (item?.screen === 'coding' && !!loc?.q) || item?.screen === 'assignment';
+  const inWorkspace = (item?.screen === 'coding' || item?.screen === 'assignment') && !!loc?.q;
   const autoHide = item?.screen === 'video' || inWorkspace;
   const [sideOpen, setSide, phone] = useSidebar(`${item?.key || ''}${loc?.q ? `:${loc.q}` : ''}`, autoHide);
   const lessonId = item?.lessonId || (item?.kind === 'topic' ? item.firstLesson : null);
@@ -104,7 +106,8 @@ export default function CourseMode() {
   const prev = item ? prevItem(items, item.key) : null;
   const next = item ? nextItem(items, item.key) : null;
   const done = item ? progress.isDone(item) : false;
-  const canMark = !!item && MARKABLE.includes(item.screen) && !done;
+  const markable = !!item && MARKABLE.includes(item.screen);
+  const canMark = markable && !done;
   const mark = async () => {
     if (!item) return;
     if (item.kind === 'start') { markStart(item.startId); return; }
@@ -114,26 +117,25 @@ export default function CourseMode() {
   };
   const Screen = item ? SCREENS[item.screen] : null;
   const ch = item?.chapter ? order.chapters.find((c) => c.n === item.chapter) : null;
-  const kicker = item ? (item.kind === 'start' ? 'Start here' : item.kind === 'exam' ? 'SQL step by step' : `Chapter ${ch?.n}: ${ch?.title || ''}`) : '';
-  const heading = item ? (item.lessonTitle ? `${item.display} ${item.lessonTitle}`.trim() : item.title) : 'Not found';
+  const kicker = item ? (item.kind === 'start' ? 'Start here' : item.kind === 'exam' ? 'Course exam' : `Chapter ${ch?.n} · ${ch?.title || ''}`) : 'SQL, step by step';
+  // one coding question (or the assignment) open in the workspace: the workspace's own top bar replaces the title line
+  // and the bottom bar, as in the mock
+  const workspace = !!item && !!loc?.q && (item.screen === 'coding' || item.screen === 'assignment');
   return (
-    <div className="cm" data-side={sideOpen ? 'open' : 'closed'} data-phone={phone || undefined} data-screen={item?.screen || 'none'} data-testid="course-mode">
+    <div className="cm" data-side={sideOpen ? 'open' : 'closed'} data-phone={phone || undefined} data-screen={workspace ? 'workspace' : item?.screen || 'none'} data-testid="course-mode">
       <CourseSidebar title={course?.title || 'SQL, step by step'} rows={rows} items={items} isDone={progress.isDone} exam={progress.exam} current={item?.key}
         open={sideOpen} phone={phone} onClose={() => setSide(false)} />
       <section className="cm-main" aria-labelledby="cm-h">
-        <header className="cm-titlebar">
-          <button type="button" className="btn btn-ghost cm-side-toggle" aria-expanded={sideOpen} aria-controls="cm-side" onClick={() => setSide(!sideOpen)}
-            title={sideOpen ? 'Hide the course menu' : 'Show the course menu'} data-testid="cm-side-toggle">
-            <IcPanelLeft size={18} /><span className="sr-only">{sideOpen ? 'Hide the course menu' : 'Show the course menu'}</span>
+        <header className="cm-crumb" hidden={workspace || undefined}>
+          <button type="button" className="cm-side-toggle" aria-expanded={sideOpen} aria-controls="cm-side" onClick={() => setSide(!sideOpen)}
+            title="Show or hide contents" data-testid="cm-side-toggle">
+            <IcPanelLeft size={16} /><span className="sr-only">{sideOpen ? 'Hide the course menu' : 'Show the course menu'}</span>
           </button>
-          <div className="cm-title-text">
+          <span className="cm-crumb-text">
             <span className="cm-kicker" data-testid="cm-kicker">{kicker}</span>
-            <h1 className="cm-h1" id="cm-h" data-testid="cm-title">
-              {heading}
-              {item?.lessonTitle && <span className="cm-part-chip" data-testid="cm-part">{PART_NAME[item.part]}</span>}
-              {done && <span className="cm-done-chip" data-testid="cm-done"><IcCheckCircle size={14} />Completed</span>}
-            </h1>
-          </div>
+            <span className="cm-crumb-sep" aria-hidden="true">&rsaquo;</span>
+            <h1 className="cm-h1" id="cm-h" data-testid="cm-title">{item ? item.title : 'Not found'}</h1>
+          </span>
         </header>
         <div className="cm-screen" data-testid="cm-screen">
           {!item && (
@@ -148,7 +150,7 @@ export default function CourseMode() {
             </Suspense>
           )}
         </div>
-        {item && <BottomBar prev={prev} next={next} canMark={canMark} onMark={mark} />}
+        {item && !workspace && <BottomBar prev={prev} next={next} canMark={canMark} marked={markable && done} onMark={mark} />}
       </section>
     </div>
   );

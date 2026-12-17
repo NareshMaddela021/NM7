@@ -19,7 +19,8 @@ import { loadLesson } from '../../../../lib/lessons/load';
 import { loadExtras } from '../../../../lib/lessons/extras';
 import { loadLessonIntros } from '../../../../lib/lessons/extras/intros';
 import { withOverrides } from '../../../../lib/lessons';
-import { localCourse, questionState, useLocalCourse } from './localStore';
+import { localCourse, useLocalCourse } from './localStore';
+import { questionState } from './questionStore';
 import { COURSE_ID } from './sources';
 
 const grandCache = { p: null };

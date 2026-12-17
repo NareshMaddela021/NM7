@@ -26,7 +26,7 @@ export function ThemeToggle() {
 const AccountPanel = lazy(() => import('./AccountRoles'));
 
 /** Signed in: name + menu (my home, roles, sign out). Signed out: "Sign in" and "Create free account". */
-export function AccountMenu() {
+export function AccountMenu({ initials = false } = {}) {
   const { user } = useAuth();
   const { photo } = useProfilePhoto(); // customers only (none for other roles)
   const [open, setOpen] = useState(false);
@@ -51,7 +51,7 @@ export function AccountMenu() {
   return (
     <span ref={ref} style={{ position: 'relative' }}>
       <button type="button" className="btn btn-outline" style={{ minHeight: 40, gap: 8 }} aria-expanded={open} aria-haspopup="menu" aria-label={`Account menu: ${user.name}`} onClick={() => setOpen(!open)}>
-        <span aria-hidden="true" className="hdr-avatar" style={{ width: 24, height: 24, borderRadius: '50%', background: 'var(--ink)', color: 'var(--onink)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, overflow: 'hidden' }}>{photo ? <img src={photo} alt="" /> : user.name.trim()[0]?.toUpperCase()}</span>
+        <span aria-hidden="true" className="hdr-avatar" style={{ width: 24, height: 24, borderRadius: '50%', background: 'var(--ink)', color: 'var(--onink)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, overflow: 'hidden' }}>{photo ? <img src={photo} alt="" /> : initials ? user.name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() : user.name.trim()[0]?.toUpperCase()}</span>
         <span className="hide-sm">{user.name.split(' ')[0]}</span>
       </button>
       {open && <Suspense fallback={null}><AccountPanel user={user} onClose={() => setOpen(false)} /></Suspense>}
@@ -143,7 +143,7 @@ export default function Header({ variant = 'public', left, right, labels, lang, 
   useEffect(() => { setMenu(false); }, [pathname, hash]);
 
   return (
-    <header className="site-header" data-variant={variant} data-menu={menu} lang="en">
+    <header className="site-header" data-variant={variant} data-menu={menu} data-minimal={minimal || undefined} lang="en">
       <div className="bar">
         {left}
         <Logo to={variant === 'me' && user ? '/me' : '/'} />
@@ -207,7 +207,7 @@ export default function Header({ variant = 'public', left, right, labels, lang, 
         <div className="row g8 hdr-right">
           {right}
           {!minimal && <ThemeToggle />}
-          <AccountMenu />
+          <AccountMenu initials={minimal} />
         </div>
       </div>
     </header>

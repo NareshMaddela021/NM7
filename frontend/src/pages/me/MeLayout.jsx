@@ -148,9 +148,9 @@ export const isCourseMode = (pathname) => /^\/me\/courses\/sql(\/|$)/.test(Strin
 /** The course mode's top bar links: Home and Code playground. */
 function CourseTopLinks() {
   return (
-    <nav className="row g8 cm-top" aria-label="Course top bar">
-      <Link to="/me" className="btn btn-ghost" style={{ minHeight: 40 }} aria-label="Home" data-testid="cm-top-home"><IcHome size={18} /><span className="hide-sm">Home</span></Link>
-      <Link to="/me/playground" className="btn btn-ghost" style={{ minHeight: 40 }} aria-label="Code playground" data-testid="cm-top-playground"><IcPlay size={18} /><span className="hide-sm">Code playground</span></Link>
+    <nav className="row cm-top" aria-label="Course top bar">
+      <Link to="/me" data-testid="cm-top-home">Home</Link>
+      <Link to="/me/playground" data-testid="cm-top-playground">Code playground</Link>
     </nav>
   );
 }

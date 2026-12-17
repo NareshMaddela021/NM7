@@ -7,14 +7,14 @@
 // practise/InCoursePractise.jsx, Assignment.jsx), solved inside the course as before.
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { IcChevronRight, IcCheck } from '../../../../components/icons';
+import { IcArrowRight } from '../../../../components/icons';
 import { lazyRetry } from '../../../../lib/chunks';
 import { useStepT } from '../../../../lib/lessons/stepStrings';
 import { useCoding } from '../../../../lib/codingStore';
 import { setMark } from '../../../../lib/lessons/marks';
 import { DB_NAMES, chapterDbs, loadCourseQuestions, loadDatabase } from './sources';
 import { questionPath } from './items';
-import { questionState, useLocalCourse } from './localStore';
+import { questionState, useQuestionStore as useLocalCourse } from './questionStore';
 import { rememberQuestions } from './progress';
 
 const Workspace = lazy(lazyRetry(() => import('./Workspace')));
@@ -31,43 +31,66 @@ export function statusOf(st) {
   return { key: 'todo', label: 'Not started' };
 }
 
-/** The chapter's databases as names ("College, Company"), from CM2's meta titles when they are in the app. */
-function useDbLine(chapter, fromOrder) {
-  const [names, setNames] = useState(() => (fromOrder || []).map((d) => DB_NAMES[d] || d));
+/** The chapter's databases: [{ id, name, tables }] (names and tables from CM2's meta when it is in the app). */
+function useChapterDbs(chapter, fromOrder) {
+  const [dbs, setDbs] = useState(() => (fromOrder || []).map((d) => ({ id: d, name: DB_NAMES[d] || d, tables: [] })));
   useEffect(() => {
     let on = true;
-    chapterDbs(chapter, fromOrder).then((ids) => Promise.all(ids.map((d) => loadDatabase(d).then((x) => x?.meta?.title || DB_NAMES[d] || d)))).then((n) => on && setNames(n));
+    chapterDbs(chapter, fromOrder)
+      .then((ids) => Promise.all(ids.map((d) => loadDatabase(d).then((x) => ({ id: d, name: x?.meta?.title || DB_NAMES[d] || d, tables: (x?.meta?.tables || []).map((t) => t.name).filter(Boolean) })))))
+      .then((n) => on && setDbs(n));
     return () => { on = false; };
   }, [chapter, fromOrder]);
-  return names.join(', ');
+  return dbs;
 }
 
-export function CodingList({ item, list, local, dbLine }) {
+/** A small progress bar under "x/3" and "x/10". */
+const Mini = ({ v }) => <span className="cm-mini" aria-hidden="true"><i style={{ width: `${Math.max(0, Math.min(100, v * 100))}%` }} /></span>;
+
+export function CodingList({ item, list, local, dbs }) {
   return (
     <div className="cm-coding" data-testid="cm-coding-list">
-      <p className="cm-dbline" data-testid="cm-dbline">Database: <strong>{dbLine || 'to be added'}</strong></p>
+      <div className="cm-dbchip" data-testid="cm-dbline">
+        Databases in this chapter: {dbs.length ? dbs.map((d, k) => (
+          <span key={d.id}>{k > 0 && <> &middot; </>}<b>{d.name}</b>{d.tables.length > 0 && <span className="cm-mut"> ({d.tables.join(', ')})</span>}</span>
+        )) : <span className="cm-mut">to be added</span>}
+      </div>
       <div className="cm-table-wrap">
-        <table className="cm-table cm-qtable">
+        <table className="cm-qt">
           <thead><tr><th scope="col">Question</th><th scope="col">Difficulty</th><th scope="col">Checks passed</th><th scope="col">Score</th><th scope="col">Status</th><th scope="col"><span className="sr-only">Open</span></th></tr></thead>
           <tbody>
             {list.map((qq) => {
               const st = questionState(local, qq.id);
               const s = statusOf(st);
+              const checks = st.best?.checks ?? 0;
+              const score = st.best?.score ?? 0;
               return (
                 <tr key={qq.id} data-testid={`cm-qrow-${qq.id}`}>
-                  <td><Link to={questionPath(item, qq.id)} className="cm-qlink"><span className="cm-qnum">{qq.display}</span>{qq.title}</Link></td>
-                  <td><span className={`px-lv px-lv-${String(qq.level || 'easy').toLowerCase()}`}>{qq.level}</span></td>
-                  <td data-testid={`cm-qrow-${qq.id}-checks`}>{st.best?.checks ?? 0}/3</td>
-                  <td data-testid={`cm-qrow-${qq.id}-score`}>{st.best?.score ?? 0}/10</td>
-                  <td><span className={`cm-status cm-status-${s.key}`} data-testid={`cm-qrow-${qq.id}-status`}>{s.key === 'solved' && <IcCheck size={13} />}{s.label}</span></td>
-                  <td><Link to={questionPath(item, qq.id)} className="cm-open" aria-label={`Open ${qq.display} ${qq.title}`} data-testid={`cm-qrow-${qq.id}-open`}><IcChevronRight size={16} /></Link></td>
+                  <td><Link to={questionPath(item, qq.id)} className="cm-qlink"><span className="sr-only">{qq.display} </span>{qq.title}</Link></td>
+                  <td><span className={`cm-diff cm-diff-${String(qq.level || 'easy').toLowerCase()}`}>{qq.level}</span></td>
+                  <td><span data-testid={`cm-qrow-${qq.id}-checks`}><b>{checks}</b>/3</span><Mini v={checks / 3} /></td>
+                  <td><span data-testid={`cm-qrow-${qq.id}-score`}><b>{score}</b>/10</span><Mini v={score / 10} /></td>
+                  <td><span className={`cm-pill ${s.key === 'solved' ? 'cm-pill-g' : s.key === 'tried' ? 'cm-pill-a' : 'cm-pill-n'}`} data-testid={`cm-qrow-${qq.id}-status`}>{s.label}</span></td>
+                  <td><Link to={questionPath(item, qq.id)} className="cm-go" aria-label={`Open ${qq.display} ${qq.title}`} data-testid={`cm-qrow-${qq.id}-open`}><IcArrowRight size={14} /></Link></td>
                 </tr>
               );
             })}
           </tbody>
         </table>
       </div>
-      <p className="xs muted">Each question is checked 3 ways on a fresh copy of the database: the columns, the number of rows and the exact rows. Solve every question to complete this part.</p>
+      <p className="cm-mut cm-coding-note">Open a question to solve it in the editor. You stay inside the course: Back returns here, Next unit moves on.</p>
+    </div>
+  );
+}
+
+/** The Assignment before it opens: its task and Open the assignment (the same workspace as the coding questions). */
+function AssignmentCard({ item, question }) {
+  return (
+    <div className="cm-card cm-read" data-testid="cm-asg-card">
+      <h1>{item.title}</h1>
+      <p>{question.prompt}</p>
+      <p className="cm-mut">Opens in the same full-screen editor as coding questions, with Submit and each check shown as passed or failed.</p>
+      <Link className="cm-btn cm-btn-p" to={questionPath(item, question.id)} data-testid="cm-asg-open">Open the assignment<IcArrowRight size={15} /></Link>
     </div>
   );
 }
@@ -116,7 +139,7 @@ export default function CodingScreen({ item, items, order, progress, lr, q, phon
     return () => { on = false; };
   }, [item.lessonId]); // eslint-disable-line react-hooks/exhaustive-deps
   const ch = order.chapters.find((c) => c.n === item.chapter);
-  const dbLine = useDbLine(item.chapter, ch?.db);
+  const dbs = useChapterDbs(item.chapter, ch?.db);
   const practice = useMemo(() => (set?.questions || []).filter((x) => x.kind !== 'assignment'), [set]);
   const assignment = useMemo(() => (set?.questions || []).find((x) => x.kind === 'assignment') || null, [set]);
   // the lesson's steps once its course questions are solved here
@@ -137,10 +160,11 @@ export default function CodingScreen({ item, items, order, progress, lr, q, phon
   const listItem = items.find((i) => i.lessonId === item.lessonId && i.part === 'practise') || item;
   if (item.part === 'assignment') {
     if (!assignment) return <OldAssignment lr={lr} t={t} done={done} />;
+    if (q !== assignment.id) return <AssignmentCard item={item} question={assignment} />;
     return <Suspense fallback={<Wait />}><Workspace key={assignment.id} question={assignment} list={[assignment]} item={item} listItem={listItem} phone={phone} assignment /></Suspense>;
   }
   if (!set || !practice.length) return <OldPractise lr={lr} t={t} />;
   const open = q ? practice.find((x) => x.id === q) : null;
   if (open) return <Suspense fallback={<Wait />}><Workspace key={open.id} question={open} list={practice} item={item} listItem={listItem} phone={phone} /></Suspense>;
-  return <CodingList item={item} list={practice} local={local} dbLine={dbLine} />;
+  return <CodingList item={item} list={practice} local={local} dbs={dbs} />;
 }

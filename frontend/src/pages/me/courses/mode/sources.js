@@ -33,10 +33,10 @@ export const CHAPTER_DB_DEFAULT = { 1: ['college'], 2: ['hospital'], 3: ['colleg
 
 /** The Start here section (CM3 lists it in order.json; these are the same four items until then). */
 export const START_HERE_DEFAULT = [
-  { id: 'what-is-sql', kind: 'video', title: 'What is SQL, where it is used and why', minutes: 6 },
-  { id: 'sql-in-real-life', kind: 'reading', title: 'SQL in real life', minutes: 5 },
+  { id: 'what-is-sql', kind: 'video', title: 'What is SQL, where and why', minutes: 5 },
+  { id: 'sql-in-real-life', kind: 'reading', title: 'SQL in real life | Read', minutes: 8 },
   { id: 'syllabus', kind: 'syllabus', title: 'Course syllabus', minutes: 3 },
-  { id: 'quick-check', kind: 'quiz', title: 'Quick check', minutes: 3 },
+  { id: 'quick-check', kind: 'quiz', title: 'Quick check', minutes: 5 },
 ];
 
 /** The order worked out from the course catalog: chapters and lessons as course.json lists them. */

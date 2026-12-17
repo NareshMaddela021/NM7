@@ -19,17 +19,18 @@ import '../../../../styles/practice.css';
  * ready: false shows `waiting` (the page's code is still loading) instead of the editor
  * plain: { testid, onKeyDown, onSelect, onFocus } for the plain text box shown when the editor can't load
  * extra: more toolbar buttons after Format and Reset (the SQL course workspace's Show tables, Focus and Full screen)
+ * darkEditor: a dark editor without the view tools (the SQL course mode's editors)
  */
 export default function PracticeEditor({
   toolsLabel = 'Code tools', picker, onFormat, formatDisabled = false, formatTestid = 'pp-format', formatLabel = 'Format',
   onReset, resetDisabled = false, resetTestid = 'pp-reset', resetLabel = 'Reset', view, more = false, children,
   boxRef, boxClass = '', boxStyle, ready = true, waiting = 'Loading your code...',
   editorRef, file, text, docKey, onChange, tabSize = 2, label, loadingText = 'Loading the editor...', failedText = 'The editor did not load.',
-  onSelection, onCursor, onState, plain = {}, Editor = CodeEditor, extra = null,
+  onSelection, onCursor, onState, plain = {}, Editor = CodeEditor, extra = null, darkEditor = false,
 }) {
   const [state, setState] = useState('loading');
   const tell = (s) => { setState(s); onState?.(s); };
-  const dark = !!view?.dark;
+  const dark = darkEditor || !!view?.dark;
   // Format and Reset: in the toolbar, or in the More menu (close shuts it after one is used)
   const tools = (close) => (
     <>

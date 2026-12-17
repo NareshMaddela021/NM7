@@ -6,7 +6,7 @@
 //   TablesPanel  a tab per table with its sample rows; View schema (column, type, Primary key / Foreign key ->
 //                table.col) and Back to rows
 import { useEffect, useState } from 'react';
-import { IcArrowRight, IcGrid } from '../../../../components/icons';
+import { IcArrowLeft, IcArrowRight } from '../../../../components/icons';
 import { runSql } from '../../../../lib/sql/run';
 import { DataTable } from '../../practice/SqlProblem';
 import { DB_NAMES, loadDatabase } from './sources';
@@ -25,24 +25,31 @@ function useDbs(dbIds) {
 
 export function DbBox({ dbIds, tables, onShowTables }) {
   const dbs = useDbs(dbIds);
+  const uses = tables || [];
   return (
     <section className="cm-dbbox" aria-label="Database" data-testid="cm-dbbox">
-      <div className="cm-dbbox-head"><IcGrid size={16} /><strong>Database: {(dbIds || []).map((d) => dbs?.find((x) => x.id === d)?.meta?.title || DB_NAMES[d] || d).join(', ')}</strong></div>
-      {dbs === undefined && <p className="small muted" role="status">Loading the database...</p>}
-      {dbs && !dbs.length && <p className="small muted" data-testid="cm-dbbox-soon">The sample database for this question is coming soon.</p>}
+      <div className="cm-dbbox-head">
+        <b>Database: {(dbIds || []).map((d) => dbs?.find((x) => x.id === d)?.meta?.title || DB_NAMES[d] || d).join(', ')}</b>
+        {onShowTables && <button type="button" className="cm-lnkb" onClick={onShowTables} data-testid="cm-dbbox-show">Show tables</button>}
+      </div>
+      {dbs === undefined && <p className="cm-mut" role="status">Loading the database...</p>}
+      {dbs && !dbs.length && <p className="cm-mut" data-testid="cm-dbbox-soon">The sample database for this question is coming soon.</p>}
       {(dbs || []).map((d) => (
-        <div key={d.id} className="stack g8">
-          {d.meta?.description && <p className="small">{d.meta.description}</p>}
+        <div key={d.id}>
+          {d.meta?.description && <p>{d.meta.description}</p>}
           {d.meta?.links?.length > 0 && (
             <ul className="cm-links" aria-label="How the tables link" data-testid="cm-dbbox-links">
               {d.meta.links.map((l) => <li key={`${l.from}-${l.to}`}><code>{l.from}</code><IcArrowRight size={13} /><code>{l.to}</code></li>)}
             </ul>
           )}
-          {d.meta?.rules?.length > 0 && <ul className="cm-rules small">{d.meta.rules.map((r) => <li key={r}>{r}</li>)}</ul>}
+          {d.meta?.rules?.length > 0 && <ul className="cm-dbrules">{d.meta.rules.map((r) => <li key={r}>{r}</li>)}</ul>}
         </div>
       ))}
-      {tables?.length > 0 && <p className="small" data-testid="cm-dbbox-uses">This question uses: {tables.map((x) => <code key={x} className="cm-tname">{x}</code>)}</p>}
-      {onShowTables && <button type="button" className="btn btn-ghost btn-sm cm-showtables-link" onClick={onShowTables} data-testid="cm-dbbox-show">Show tables</button>}
+      {uses.length > 0 && (
+        <p className="cm-mut cm-dbuses" data-testid="cm-dbbox-uses">
+          This question uses {uses.map((x, k) => <span key={x}>{k > 0 && (k === uses.length - 1 ? ' and ' : ', ')}<b>{x}</b></span>)}. Open Show tables in the editor to see every row and column.
+        </p>
+      )}
     </section>
   );
 }
@@ -68,22 +75,24 @@ export function TablesPanel({ dbIds }) {
   const cur = data[Math.min(at, data.length - 1)];
   return (
     <div className="cm-tables" data-testid="cm-tables">
-      <div className="pp-tabs" role="tablist" aria-label="Tables">
-        {data.map((t, k) => <button key={`${t.db}.${t.name}`} type="button" role="tab" aria-selected={k === at} className="pp-tab" onClick={() => { setAt(k); setSchema(false); }} data-testid={`cm-tables-tab-${t.name}`}>{t.name}</button>)}
+      <div className="cm-tdr-tabs" role="tablist" aria-label="Tables">
+        {data.map((t, k) => <button key={`${t.db}.${t.name}`} type="button" role="tab" aria-selected={k === at} className="cm-tdr-tab" onClick={() => { setAt(k); setSchema(false); }} data-testid={`cm-tables-tab-${t.name}`}>{t.name}</button>)}
       </div>
-      {cur && (schema
-        ? (
-          <div className="stack g8" data-testid="cm-schema">
-            <DataTable columns={['Column', 'Type', 'Key']} rows={cur.schema.map((c) => [c.name, c.type || '', c.pk ? 'Primary key' : c.fk ? `Foreign key -> ${c.fk}` : ''])} label={`Schema of ${cur.name}`} />
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSchema(false)} data-testid="cm-schema-back">Back to rows</button>
+      {cur && (
+        <>
+          <div className="cm-tdr-row">
+            <span className="cm-mut">{schema ? 'Columns and keys' : `${cur.rows.length} rows`}</span>
+            {schema
+              ? <button type="button" className="cm-lnkb" onClick={() => setSchema(false)} data-testid="cm-schema-back"><IcArrowLeft size={12} />Back to rows</button>
+              : <button type="button" className="cm-lnkb" onClick={() => setSchema(true)} data-testid="cm-schema-open">View schema</button>}
           </div>
-        )
-        : (
-          <div className="stack g8">
-            <DataTable columns={cur.columns} rows={cur.rows} label={`Table ${cur.name}`} max={50} />
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSchema(true)} data-testid="cm-schema-open">View schema</button>
+          <div className="cm-tdr-body" data-testid={schema ? 'cm-schema' : undefined}>
+            {schema
+              ? <DataTable columns={['Column', 'Type', 'Key']} rows={cur.schema.map((c) => [c.name, c.type || '', c.pk ? 'Primary key' : c.fk ? `Foreign key -> ${c.fk}` : ''])} label={`Schema of ${cur.name}`} />
+              : <DataTable columns={cur.columns} rows={cur.rows} label={`Table ${cur.name}`} max={50} />}
           </div>
-        ))}
+        </>
+      )}
     </div>
   );
 }

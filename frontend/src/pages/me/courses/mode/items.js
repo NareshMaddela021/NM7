@@ -14,10 +14,19 @@
 //   /me/courses/sql/exam                       the Course exam
 export const BASE = '/me/courses/sql';
 export const LESSON_PARTS = ['watch', 'cheatsheet', 'quiz', 'practise', 'assignment'];
-/** About how long each item takes, in minutes (the lesson playlist's own numbers, lib/lessons/playlist.js). */
-export const ITEM_MINUTES = { topic: 3, watch: 5, cheatsheet: 2, quiz: 3, practise: 15, assignment: 10, grand: 20, chquiz: 5, exam: 75 };
-/** Each item's name in the sidebar. */
-export const PART_NAME = { topic: 'Introduction', watch: 'Video', cheatsheet: 'Cheat sheet', quiz: 'MCQ practice', practise: 'Coding practice', assignment: 'Assignment', grand: 'Grand assignment', chquiz: 'Chapter quiz', exam: 'Course exam' };
+/** About how long each item takes, in minutes (the approved course mode mock's numbers). */
+export const ITEM_MINUTES = { topic: 3, watch: 6, cheatsheet: 10, quiz: 15, practise: 45, assignment: 30, grand: 60, chquiz: 20, exam: 75 };
+/** Each part's short name (the title line and the workspace). */
+export const PART_NAME = { topic: 'Introduction', watch: 'Video', cheatsheet: 'Cheat Sheet', quiz: 'MCQ Practice', practise: 'Coding Practice', assignment: 'Assignment', grand: 'Grand Assignment', chquiz: 'Chapter Quiz', exam: 'Course Exam' };
+/** Each item's name in the sidebar, as the mock words it: "3.2 INNER JOIN", "INNER JOIN | Cheat Sheet", "MCQ Practice",
+ *  "Coding Practice · 3.2", "Assignment · 3.2". */
+const lessonItemTitle = (part, l) => ({
+  watch: `${l.display} ${l.title}`.trim(),
+  cheatsheet: `${l.title} | Cheat Sheet`,
+  quiz: 'MCQ Practice',
+  practise: `Coding Practice · ${l.display}`,
+  assignment: `Assignment · ${l.display}`,
+}[part]);
 /** The screen that draws each item (a to f of the plan). */
 const SCREEN = { topic: 'intro', watch: 'video', cheatsheet: 'reading', quiz: 'mcq', practise: 'coding', assignment: 'assignment', grand: 'grand', chquiz: 'chquiz', exam: 'exam' };
 const START_SCREEN = { video: 'video', reading: 'reading', syllabus: 'syllabus', quiz: 'mcq' };
@@ -42,18 +51,18 @@ export function buildItems(order, course) {
     const chId = cat?.id || `sql-ch${ch.n}`;
     const group = `ch:${ch.n}`;
     const base = { group, chapter: ch.n, chapterId: chId };
-    items.push({ ...base, key: `topic:${ch.n}`, kind: 'topic', part: 'topic', screen: SCREEN.topic, title: PART_NAME.topic, minutes: ITEM_MINUTES.topic, icon: ICON.topic, path: `${BASE}/topic/${chId}`, firstLesson: ch.lessons[0]?.id || null });
+    items.push({ ...base, key: `topic:${ch.n}`, kind: 'topic', part: 'topic', screen: SCREEN.topic, title: `Introduction: ${ch.title}`, minutes: ITEM_MINUTES.topic, icon: ICON.topic, path: `${BASE}/topic/${chId}`, firstLesson: ch.lessons[0]?.id || null });
     for (const l of ch.lessons) {
       for (const part of LESSON_PARTS) {
         items.push({
           ...base, key: `${l.id}:${part}`, kind: 'lesson', part, screen: SCREEN[part], lessonId: l.id, display: l.display, lessonTitle: l.title,
-          title: part === 'watch' ? `${l.display} ${l.title}`.trim() : PART_NAME[part], badge: part === 'watch' ? l.badge : null,
+          title: lessonItemTitle(part, l), badge: part === 'watch' ? l.badge : null,
           minutes: ITEM_MINUTES[part], icon: ICON[part], path: `${BASE}/${l.id}?part=${part}`,
         });
       }
     }
-    items.push({ ...base, key: `grand:${ch.n}`, kind: 'grand', part: 'grand', screen: SCREEN.grand, title: PART_NAME.grand, minutes: ITEM_MINUTES.grand, icon: ICON.grand, path: `${BASE}/grand/${chId}` });
-    items.push({ ...base, key: `chquiz:${ch.n}`, kind: 'chquiz', part: 'chquiz', screen: SCREEN.chquiz, quizId: cat?.quiz || null, title: PART_NAME.chquiz, minutes: ITEM_MINUTES.chquiz, icon: ICON.chquiz, path: `${BASE}/quiz/${chId}` });
+    items.push({ ...base, key: `grand:${ch.n}`, kind: 'grand', part: 'grand', screen: SCREEN.grand, title: `Grand Assignment ${ch.n}`, minutes: ITEM_MINUTES.grand, icon: ICON.grand, path: `${BASE}/grand/${chId}` });
+    items.push({ ...base, key: `chquiz:${ch.n}`, kind: 'chquiz', part: 'chquiz', screen: SCREEN.chquiz, quizId: cat?.quiz || null, title: `Chapter ${ch.n} Quiz`, minutes: ITEM_MINUTES.chquiz, icon: ICON.chquiz, path: `${BASE}/quiz/${chId}` });
   }
   items.push({ key: 'exam', group: 'exam', kind: 'exam', part: 'exam', screen: SCREEN.exam, title: PART_NAME.exam, minutes: ITEM_MINUTES.exam, icon: ICON.exam, path: `${BASE}/exam` });
   return items;
@@ -110,13 +119,14 @@ export function countOf(list, isDone) {
   return { done: list.filter(isDone).length, total: list.length, minutes: list.reduce((n, i) => n + (i.minutes || 0), 0) };
 }
 
-/** "1 h 30 min", "45 min": a total time. */
+/** "13 hrs 45 mins", "1 hr", "5 mins": a time, worded as the mock words it. */
 export function timeText(minutes) {
   const m = Math.max(0, Math.round(minutes || 0));
-  if (m < 60) return `${m} min`;
   const h = Math.floor(m / 60);
   const r = m % 60;
-  return r ? `${h} h ${r} min` : `${h} h`;
+  const hs = h ? `${h} hr${h > 1 ? 's' : ''}` : '';
+  const ms = r || !h ? `${r} min${r === 1 ? '' : 's'}` : '';
+  return [hs, ms].filter(Boolean).join(' ');
 }
 
 /** A coding question's workspace address. */

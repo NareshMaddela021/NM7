@@ -6,7 +6,7 @@
 // (the server marks it against its key, keeps every attempt and counts the part only at full marks); the Start here
 // Quick check is kept in this browser (localStore.js).
 import { useState } from 'react';
-import { IcCheck, IcCheckCircle, IcInfo, IcRefresh, IcX } from '../../../../components/icons';
+import { IcArrowRight, IcChevronRight } from '../../../../components/icons';
 import { addQuizAttempt, markStart, useLocalCourse } from './localStore';
 
 /** The Start here Quick check: 5 beginner questions (CM3 may give its own as item.questions). Never a JOIN. */
@@ -18,7 +18,7 @@ export const QUICK_CHECK = [
   { q: 'Why is SQL worth learning for your career?', options: ['It is only used in games', 'Many jobs and placement tests ask for it', 'It is never used any more', 'Only teachers use it'], answer: 1, explain: 'Data analysts, developers and testers use SQL, and placement tests often include it.' },
 ];
 
-const when = (ms) => { try { return ms ? new Date(ms).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : ''; } catch { return ''; } };
+const when = (ms) => { try { return ms ? new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; } catch { return ''; } };
 /** { right, wrong, unanswered, total } of one attempt (answers: -1 or missing for a question left out). */
 export function attemptCounts(attempt, total) {
   const results = attempt.results || [];
@@ -38,8 +38,7 @@ function Attempts({ list, questions }) {
   const total = questions.length;
   return (
     <aside className="cm-attempts" aria-labelledby="cm-att-h" data-testid="cm-attempts">
-      <h2 className="cm-h2" id="cm-att-h">Attempts</h2>
-      {!list.length && <p className="small muted" data-testid="cm-att-none">No attempts yet. Your attempts and scores will show here.</p>}
+      <h2 className="cm-att-h" id="cm-att-h">Attempts</h2>
       <ol className="cm-att-list">
         {list.map((a, i) => {
           const n = list.length - i;
@@ -48,17 +47,24 @@ function Attempts({ list, questions }) {
           const wrong = questions.map((it, k) => ({ it, k })).filter(({ k }) => !a.results?.[k]);
           return (
             <li key={`${n}-${a.at || i}`} className="cm-att" data-full={full || undefined} data-testid={`cm-att-${n}`}>
-              <div className="cm-att-top">
-                <strong>Attempt {n}</strong>
-                <span className="xs muted">{when(a.at)}</span>
-                <span className={`cm-att-state ${full ? 'ok' : 'bad'}`} data-testid={`cm-att-${n}-state`}>{full ? 'Completed' : 'Needs improvement'}</span>
+              <div className="cm-atth">
+                <div className="cm-att-top">
+                  <strong>Attempt {String(n).padStart(2, '0')}</strong>
+                  <span className={`cm-pill ${full ? 'cm-pill-g' : 'cm-pill-a'}`} data-testid={`cm-att-${n}-state`}>{full ? 'Completed' : 'Needs improvement'}</span>
+                </div>
+                <div className="cm-att-date">{when(a.at)}</div>
+                <div className="cm-sc">
+                  <div className="cm-sc-l">Your score</div>
+                  <div className="cm-sc-row"><span data-testid={`cm-att-${n}-score`}><b>{c.right}</b>/{c.total}</span><span className="cm-sc-pass">Passing score ({total})</span></div>
+                  <div className="cm-sbar" aria-hidden="true"><i style={{ width: `${c.total ? (c.right / c.total) * 100 : 0}%`, ...(full ? { background: '#16a34a' } : {}) }} /></div>
+                </div>
               </div>
-              <div className="cm-att-score"><span className="cm-scorebar" aria-hidden="true"><span style={{ width: `${c.total ? (c.right / c.total) * 100 : 0}%` }} /></span><span data-testid={`cm-att-${n}-score`}>{c.right}/{c.total}</span></div>
-              <span className="xs muted">Passing score: {total}/{total}</span>
-              <span className="cm-att-counts small"><span className="ok">Correct {c.right}</span><span className="bad">Wrong {c.wrong}</span><span>Unanswered {c.unanswered}</span></span>
-              {!full && (
-                <button type="button" className="btn btn-ghost btn-sm" aria-expanded={open === n} onClick={() => setOpen(open === n ? null : n)} data-testid={`cm-att-${n}-review`}>{open === n ? 'Hide mistakes' : 'Review mistakes'}</button>
-              )}
+              <div className="cm-cwu">
+                <div><b className="cm-ok">{c.right}</b>Correct</div>
+                <div><b className="cm-no">{c.wrong}</b>Wrong</div>
+                <div><b>{c.unanswered}</b>Unanswered</div>
+              </div>
+              {!full && <button type="button" className="cm-rev" aria-expanded={open === n} onClick={() => setOpen(open === n ? null : n)} data-testid={`cm-att-${n}-review`}>{open === n ? 'Hide mistakes' : 'Review mistakes'}<IcChevronRight size={13} /></button>}
               {open === n && (
                 <ol className="cm-mistakes" data-testid={`cm-att-${n}-mistakes`}>
                   {wrong.map(({ it, k }) => <li key={it.q}><span>{k + 1}. {it.q}</span><span className="small"><strong>{it.options[it.answer]}</strong>. {it.explain}</span></li>)}
@@ -72,7 +78,7 @@ function Attempts({ list, questions }) {
   );
 }
 
-/** The practice itself: instructions, Start practice, the questions, Submit, explanations, Try again. */
+/** The practice itself: instructions, Start practice, the questions, Submit answers, explanations, Try again. */
 export function McqPractice({ questions, attempts, onSubmit, done }) {
   const [stage, setStage] = useState('intro'); // intro | answering | marked
   const [answers, setAnswers] = useState([]);
@@ -93,53 +99,46 @@ export function McqPractice({ questions, attempts, onSubmit, done }) {
   return (
     <div className="cm-mcq" data-testid="cm-mcq">
       <div className="cm-mcq-main">
-        <section className="cm-card cm-instructions" data-testid="cm-mcq-intro">
+        <section className="cm-card cm-instr" data-testid="cm-mcq-intro">
           <h2 className="cm-h2">Instructions</h2>
-          <ul className="cm-rules">
-            <li data-testid="cm-mcq-count">{total} questions</li>
-            <li>Multiple choice: one right answer each</li>
-            <li>+1 for each right answer, no negative marks</li>
-            <li>Get every answer right to complete this part</li>
-          </ul>
-          {done && <p className="cx-feedback cx-feedback-right" data-testid="cm-mcq-done"><IcCheckCircle size={16} /><span>Completed. You can practise again any time.</span></p>}
-          {stage === 'intro' && <button type="button" className="btn btn-signal" onClick={start} data-testid="cm-mcq-start">Start practice</button>}
+          <ol>
+            <li><b>Number of questions:</b> <span data-testid="cm-mcq-count">{total}</span></li>
+            <li><b>Type:</b> multiple choice</li>
+            <li><b>Marking:</b> each correct answer gets +1. No negative marks.</li>
+            <li>You must answer <b>all {total} correctly</b> to complete this practice.</li>
+          </ol>
+          {done && stage === 'intro' && <p className="cm-ok cm-center" data-testid="cm-mcq-done">Completed. You can practise again any time.</p>}
+          {stage === 'intro' && <div className="cm-center"><button type="button" className="cm-btn cm-btn-p" onClick={start} data-testid="cm-mcq-start">Start practice<IcArrowRight size={15} /></button></div>}
         </section>
         {stage !== 'intro' && (
-          <ol className="cm-questions">
-            {questions.map((it, k) => {
-              const picked = (marked?.answers || answers)[k];
-              const right = marked ? marked.results[k] : null;
-              return (
-                <li key={it.q} className="cm-card cm-question" data-right={right === null ? undefined : String(right)} data-testid={`cm-q-${k + 1}`}>
-                  <span className="cm-qtext"><strong>{k + 1}.</strong> {it.q}</span>
-                  <div className="cm-options" role="radiogroup" aria-label={`Question ${k + 1}`}>
-                    {it.options.map((o, j) => (
-                      <label key={o} className="cm-option" data-picked={picked === j || undefined} data-answer={marked && j === it.answer ? 'true' : undefined}>
-                        <input type="radio" name={`cm-q-${k}`} checked={picked === j} disabled={!!marked} onChange={() => setAnswers((a) => { const n = [...a]; n[k] = j; return n; })} data-testid={`cm-q-${k + 1}-${j}`} />
-                        <span>{o}</span>
-                      </label>
-                    ))}
-                  </div>
-                  {marked && (
-                    <p className={`cm-explain ${right ? 'ok' : 'bad'}`} data-testid={`cm-q-${k + 1}-explain`}>
-                      {right ? <IcCheck size={15} label="Right" /> : <IcX size={15} label="Wrong" />}
-                      <span>{right ? 'Right.' : picked >= 0 ? `Not quite. The answer is ${it.options[it.answer]}.` : `Not answered. The answer is ${it.options[it.answer]}.`} {it.explain}</span>
-                    </p>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-        )}
-        {stage === 'answering' && <div className="cm-mcq-actions"><button type="button" className="btn btn-signal" onClick={submit} disabled={busy} data-testid="cm-mcq-submit">Submit</button><span className="small muted">{answers.filter(Number.isInteger).length} of {total} answered</span></div>}
-        {stage === 'marked' && (
-          <div className="cm-mcq-actions" aria-live="polite">
-            <p className={`cx-feedback ${allRight ? 'cx-feedback-right' : 'cx-feedback-hint'}`} data-testid="cm-mcq-result">
-              {allRight ? <IcCheckCircle size={16} /> : <IcInfo size={16} />}
-              <span><strong>{marked.right} of {marked.total}.</strong> {allRight ? 'Every answer right: this part is complete.' : 'Get every answer right to complete this part. Read the explanations and try again.'}</span>
-            </p>
-            <button type="button" className="btn btn-outline" onClick={start} data-testid="cm-mcq-again"><IcRefresh size={16} />Try again</button>
-          </div>
+          <section className="cm-card">
+            <ol className="cm-questions">
+              {questions.map((it, k) => {
+                const picked = (marked?.answers || answers)[k];
+                const right = marked ? marked.results[k] : null;
+                return (
+                  <li key={it.q} className="cm-q" data-right={right === null ? undefined : String(right)} data-testid={`cm-q-${k + 1}`}>
+                    <b className="cm-qtext">{k + 1}. {it.q}</b>
+                    <div className="cm-options" role="radiogroup" aria-label={`Question ${k + 1}`}>
+                      {it.options.map((o, j) => (
+                        <label key={o} className={`cm-op${marked ? (j === it.answer ? ' cm-op-ok' : picked === j ? ' cm-op-no' : '') : ''}`} data-picked={picked === j || undefined} data-answer={marked && j === it.answer ? 'true' : undefined}>
+                          <input type="radio" name={`cm-q-${k}`} checked={picked === j} disabled={!!marked} onChange={() => setAnswers((a) => { const n = [...a]; n[k] = j; return n; })} data-testid={`cm-q-${k + 1}-${j}`} />
+                          {o}
+                        </label>
+                      ))}
+                    </div>
+                    {marked && <div className="cm-mut cm-explain" data-testid={`cm-q-${k + 1}-explain`}>{right ? '' : picked >= 0 ? `The answer is ${it.options[it.answer]}. ` : `Not answered. The answer is ${it.options[it.answer]}. `}{it.explain}</div>}
+                  </li>
+                );
+              })}
+            </ol>
+            <div className="cm-mcq-actions" aria-live="polite">
+              {stage === 'marked' && <span className={allRight ? 'cm-ok' : 'cm-no'} data-testid="cm-mcq-result">{marked.right} of {marked.total} correct. {allRight ? 'This practice is complete.' : 'Answer all correctly to complete it.'}</span>}
+              {stage === 'answering'
+                ? <button type="button" className="cm-btn cm-btn-p" onClick={submit} disabled={busy} data-testid="cm-mcq-submit">Submit answers</button>
+                : <button type="button" className="cm-btn" onClick={start} data-testid="cm-mcq-again">Try again</button>}
+            </div>
+          </section>
         )}
       </div>
       <Attempts list={[...attempts].reverse()} questions={questions} />

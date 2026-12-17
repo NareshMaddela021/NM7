@@ -9,22 +9,21 @@
 //   editor bar   SQLite (MySQL and Pandas coming soon), Show tables, Format, Reset, Focus, Full screen
 //   under it     Reset DB, Saved, Debug, Run, Submit
 // The question runs on a fresh copy of its database each time (CM2's file), checked 3 ways for a score out of 10
-// (courseCheck.js). A wrong Submit opens Compare. Code, checks and scores are kept in this browser (localStore.js):
+// (courseCheck.js). A wrong Submit opens Compare. Code, checks and scores are recorded through questionStore.js:
 // the course questions are a separate set, never written into Practice. The Assignment opens here too.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { IcArrowLeft, IcArrowRight, IcBug, IcCheck, IcFocus, IcGrid, IcMaximize, IcMinimize, IcPlay, IcRefresh, IcStop, IcUpload, IcX } from '../../../../components/icons';
+import { IcArrowLeft, IcArrowRight, IcCheck, IcPlay, IcStop, IcX } from '../../../../components/icons';
 import { runSql } from '../../../../lib/sql/run';
 import { formatSql, isBlankSql } from '../../../../lib/sql/formatSql';
 import PracticeEditor from '../../practice/problem/PracticeEditor';
-import { Hints } from '../../practice/problem/Question';
 import Divider, { clampTo } from '../../practice/problem/Divider';
 import { useFullscreen } from '../../practice/problem/EditorTools';
-import { CompareView, DataTable, SQL_EDITOR, SQL_SPLIT, editorRoom } from '../../practice/SqlProblem';
+import { CompareView, DataTable, SQL_SPLIT } from '../../practice/SqlProblem';
 import { CHECK_NAMES, checkResult, judgedOf } from './courseCheck';
 import { loadDatabase, loadDatabaseBox, loadShowTables } from './sources';
 import { questionPath } from './items';
-import { questionState, saveCode, saveSubmit, useLocalCourse } from './localStore';
+import { questionState, recordSubmit, saveCode, useQuestionStore as useLocalCourse } from './questionStore';
 import { DbBox, TablesPanel } from './DbFallback';
 
 const TABS = [['desc', 'Description'], ['tutorial', 'Tutorial'], ['hints', 'Hints'], ['discuss', 'Discuss'], ['subs', 'My submissions']];
@@ -32,11 +31,12 @@ const RESULT_TABS = [['result', 'Result'], ['compare', 'Compare']];
 const DIALECTS = [{ id: 'sqlite', label: 'SQLite' }, { id: 'mysql', label: 'MySQL (coming soon)', disabled: true }, { id: 'pandas', label: 'Pandas (coming soon)', disabled: true }];
 const STATUS = { timeout: 'Your query took longer than 10 seconds and was stopped.', loadfail: 'SQLite did not load. Check your connection and try again.', stopped: 'Stopped.' };
 const VERDICT = { accepted: 'Accepted', wrong: 'Wrong answer', error: 'Error' };
-const PREF = 'nm7-sqlcourse-ws'; // { split, editor } in this browser (the course's own, so Practice's layout never changes)
+const PREF = 'nm7-sqlcourse-ws'; // { split } in this browser (the course's own, so Practice's layout never changes)
 const readPref = () => { try { return JSON.parse(localStorage.getItem(PREF) || '{}') || {}; } catch { return {}; } };
 const savePref = (v) => { try { localStorage.setItem(PREF, JSON.stringify(v)); } catch { /* not remembered */ } };
-const fitSplit = clampTo(SQL_SPLIT.min, SQL_SPLIT.max, SQL_SPLIT.def);
-const fitEditor = clampTo(SQL_EDITOR.min, SQL_EDITOR.max, SQL_EDITOR.def);
+/** The question | answer split, as the mock sets it (the practice page's bar and steps, its own limits). */
+export const WS_SPLIT = { ...SQL_SPLIT, min: 28, max: 65, def: 42 };
+const fitSplit = clampTo(WS_SPLIT.min, WS_SPLIT.max, WS_SPLIT.def);
 export const starterOf = (q) => `-- Write your SQL here (SQLite)\n-- Tables: ${(q?.tables || []).join(', ')}\n`;
 const when = (ms) => { try { return ms ? new Date(ms).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : ''; } catch { return ''; } };
 
@@ -58,7 +58,7 @@ function Checks({ check }) {
 }
 
 function ResultBody({ res }) {
-  if (!res) return <p className="muted" data-testid="cm-result">Press Run to see your rows next to the expected ones, or Submit to check your answer.</p>;
+  if (!res) return <p className="muted" data-testid="cm-result">Run your query to see the rows here.</p>;
   if (res.status === 'running') return <p className="px-note" role="status" data-testid="cm-result">{res.kind === 'submit' ? 'Checking...' : 'Running...'}</p>;
   if (res.status !== 'ok') return <p className="px-note bad" role="alert" data-testid="cm-result">{res.error || STATUS[res.status] || 'Something went wrong.'}</p>;
   const { run, check } = res;
@@ -153,7 +153,7 @@ export default function Workspace({ question: q, list, item, listItem, phone, as
     const judged = judgedOf(run, check);
     setRes({ status: 'ok', kind, run, check, judged, ordered: !!q.orderMatters });
     if (kind === 'submit') {
-      saveSubmit(q.id, { checks: check.checks, score: check.score, verdict: check.verdict });
+      recordSubmit(q.id, code, { checks: check.checks, score: check.score, verdict: check.verdict });
       if (check.verdict !== 'accepted') setResTab('compare'); // a wrong answer opens Compare
     }
   }, [db, code, q]);
@@ -171,96 +171,107 @@ export default function Workspace({ question: q, list, item, listItem, phone, as
   const focusOn = focus && !phone;
   const resizable = !phone && !focusOn;
   const split = fitSplit(pref.split);
-  const editorH = fitEditor(pref.editor);
-  const fitEditorRoom = (n) => Math.max(SQL_EDITOR.min, Math.min(fitEditor(n), editorRoom(right.current, answer.current, editorBox.current)));
   const running = res?.status === 'running';
   const dbIds = [q.db].filter(Boolean);
   const BoxC = Box || DbBox;
   const TablesC = Tables || TablesPanel;
-  const tool = (testid, icon, label, onClick, pressed) => <button type="button" className="pp-tool" onClick={onClick} aria-pressed={pressed} data-testid={testid}>{icon}{label}</button>;
+  const back = assignment ? item : listItem;
+  const solvedNow = res?.kind === 'submit' && res.status === 'ok' ? res.check.verdict === 'accepted' : null;
   return (
     <div className="cm-wsroot" data-testid="cm-workspace">
-      <nav className="pp-top" aria-label="Questions">
-        <Link className="px-back" to={listItem.path} data-testid="cm-ws-back"><IcArrowLeft size={16} />{assignment ? `${item.display} Coding practice` : `${item.display} Coding practice: all questions`}</Link>
-        <span className="row g8">
-          {prev && <Link className="btn btn-outline pp-navbtn" to={questionPath(listItem, prev.id)} data-testid="cm-ws-prev"><IcArrowLeft size={16} />Previous</Link>}
-          {next && <Link className="btn btn-outline pp-navbtn" to={questionPath(listItem, next.id)} data-testid="cm-ws-next">Next<IcArrowRight size={16} /></Link>}
+      <nav className="cm-pqtop" aria-label="Questions">
+        <Link className="cm-pqback" to={back.path} data-testid="cm-ws-back"><IcArrowLeft size={15} />{back.title}</Link>
+        <span className="cm-pqnav">
+          {prev
+            ? <Link className="cm-btn cm-btn-sm" to={questionPath(listItem, prev.id)} data-testid="cm-ws-prev"><IcArrowLeft size={13} />Previous</Link>
+            : <button type="button" className="cm-btn cm-btn-sm" disabled><IcArrowLeft size={13} />Previous</button>}
+          {next
+            ? <Link className="cm-btn cm-btn-sm" to={questionPath(listItem, next.id)} data-testid="cm-ws-next">Next<IcArrowRight size={13} /></Link>
+            : <Link className="cm-btn cm-btn-sm" to={back.path} data-testid="cm-ws-list">{assignment ? 'Back' : 'Back to list'}</Link>}
         </span>
       </nav>
-      <div className={`pp-ws sq-ws cm-ws ${full ? 'pp-full' : ''}`} ref={root} data-focus={focusOn ? '1' : undefined}>
-        <div className={`pp-grid sq-grid ${focusOn ? 'sq-focus' : ''} ${resizable ? 'sq-split' : ''}`} ref={grid} style={resizable ? { '--sq-split': `${split}%` } : undefined}>
+      <div className={`cm-pqws ${full ? 'pp-full' : ''}`} ref={root} data-focus={focusOn ? '1' : undefined}>
+        <div className={`cm-pqgrid ${resizable ? 'cm-pqsplit' : ''}`} ref={grid} style={resizable ? { '--cm-split': `${split}%` } : undefined}>
           {!focusOn && (
-            <section className="pp-pane" aria-label="Question">
-              <div className="pp-tabs" role="tablist" aria-label="Question">
-                {TABS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className="pp-tab" onClick={() => setTab(k)} data-testid={`cm-tab-${k}`}>{l}</button>)}
+            <section className="cm-panel cm-pqq" aria-label="Question">
+              <div className="cm-tabs" role="tablist" aria-label="Question">
+                {TABS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className="cm-tab" onClick={() => setTab(k)} data-testid={`cm-tab-${k}`}>{l}</button>)}
               </div>
-              <div className="pp-body stack g16">
+              <div className="cm-desc">
                 {tab === 'desc' && (
                   <>
-                    <div className="stack g8">
-                      <h2 className="pp-title" data-testid="cm-q-title">{q.display} {q.title}</h2>
-                      <span className="row g8">
-                        {assignment && <span className="cm-part-chip">Assignment</span>}
-                        <span className={`px-lv px-lv-${String(q.level || 'easy').toLowerCase()}`} data-testid="cm-q-level">{q.level}</span>
-                        {st.solved && <span className="px-solved" data-testid="cm-q-solved"><IcCheck size={14} />Solved</span>}
-                      </span>
+                    <h2 className="cm-qtitle" data-testid="cm-q-title">{q.display}. {q.title}</h2>
+                    <div className="cm-qmeta">
+                      <span className={`cm-lv cm-lv-${String(q.level || 'easy').toLowerCase()}`} data-testid="cm-q-level">{q.level}</span>
+                      {st.solved && <span className="cm-solved" data-testid="cm-q-solved"><IcCheck size={12} />Solved</span>}
                     </div>
                     <p data-testid="cm-q-prompt">{q.prompt}</p>
                     {Box === undefined ? <div className="cm-wait cm-wait-sm" aria-busy="true" /> : <BoxC dbIds={dbIds} tables={q.tables || []} onShowTables={() => setTables(true)} />}
                     {(q.examples || []).slice(0, 3).map((e, k) => (
-                      <div key={k} className="stack g4 pp-example" data-testid={`cm-example-${k + 1}`}>
-                        <strong className="small">Example {k + 1}</strong>
-                        <pre className="px-pre">{`Input: ${e.input}\nOutput: ${e.output}`}</pre>
-                        {e.why && <p className="small muted">Why: {e.why}</p>}
+                      <div key={k} className="cm-example" data-testid={`cm-example-${k + 1}`}>
+                        <b className="cm-ex-h">Example {k + 1}</b>
+                        <pre className="cm-pre"><b>Input</b>{`\n${e.input}\n\n`}<b>Output</b>{`\n${e.output}`}</pre>
+                        {e.why && <p className="cm-mut cm-why"><b>Why:</b> {e.why}</p>}
                       </div>
                     ))}
-                    {q.hints?.length > 0 && <div className="stack g8"><strong className="small">Hints</strong><Hints hints={q.hints} idPrefix="cm-dhint" /></div>}
+                    {q.hints?.length > 0 && <div className="cm-example"><b className="cm-ex-h">Hints</b>{q.hints.map((h, k) => <details key={h} className="cm-hint" data-testid={`cm-dhint-${k + 1}`}><summary>Hint {k + 1}</summary>{h}</details>)}</div>}
                   </>
                 )}
                 {tab === 'tutorial' && <Tutorial q={q} />}
-                {tab === 'hints' && <Hints hints={q.hints || []} idPrefix="cm-hint" />}
-                {tab === 'discuss' && <p className="muted" data-testid="cm-ws-discuss">Discussion is coming soon.</p>}
+                {tab === 'hints' && (q.hints || []).map((h, k) => <details key={h} className="cm-hint" open data-testid={`cm-hint-${k + 1}`}><summary>Hint {k + 1}</summary>{h}</details>)}
+                {tab === 'discuss' && <p className="cm-mut" data-testid="cm-ws-discuss">Questions and answers from other students appear here.</p>}
                 {tab === 'subs' && <Submissions list={st.subs} />}
               </div>
             </section>
           )}
-          {resizable && <Divider value={split} min={SQL_SPLIT.min} max={SQL_SPLIT.max} def={SQL_SPLIT.def} step={SQL_SPLIT.step} set={(n) => set({ split: n })} boxRef={grid} label="Resize the question panel" testid="cm-ws-divider" />}
-          <div className="sq-right" ref={right}>
-            <section className="pp-pane" aria-label="Your answer" ref={answer}>
-              <PracticeEditor toolsLabel="Answer tools" picker={{ label: 'Dialect', value: 'sqlite', options: DIALECTS, onChange: () => {}, testid: 'cm-dialect' }}
-                onFormat={format} formatTestid="cm-format" onReset={() => { setCode(starterOf(q)); setDocV((v) => v + 1); }} resetTestid="cm-reset"
-                extra={(
-                  <>
-                    {tool('cm-showtables', <IcGrid size={16} />, tables ? 'Hide tables' : 'Show tables', () => setTables(!tables), tables)}
-                    {!phone && tool('cm-focus', <IcFocus size={16} />, focusOn ? 'Exit focus' : 'Focus', () => setFocus(!focusOn), focusOn)}
-                    {!phone && tool('cm-full', full ? <IcMinimize size={16} /> : <IcMaximize size={16} />, full ? 'Exit full screen' : 'Full screen', fullscreen)}
-                  </>
-                )}
-                boxRef={editorBox} boxClass={`sq-editor ${!phone ? 'sq-sized' : ''}`} boxStyle={!phone ? { '--sq-editor-h': `${editorH}px` } : undefined}
-                editorRef={editor} file="query.sql" text={code} docKey={`${q.id}:${docV}`} onChange={setCode} tabSize={2} label={`SQL for ${q.title}`} plain={{ testid: 'cm-code' }}>
-                {note && <p className="px-note pp-flash" role="status" data-testid="cm-note">{note}</p>}
-                {tables && <div className="cm-tables-box" data-testid="cm-tables-box">{Tables === undefined ? <div className="cm-wait cm-wait-sm" aria-busy="true" /> : <TablesC dbIds={dbIds} />}</div>}
-              </PracticeEditor>
-              <div className="pp-actions">
-                <button type="button" className="btn btn-outline" onClick={resetDb} data-testid="cm-resetdb"><IcRefresh size={16} />Reset DB</button>
-                <span className="xs muted" data-testid="cm-saved">Saved</span>
-                <button type="button" className="btn btn-outline" onClick={debug} disabled={db === undefined} data-testid="cm-debug"><IcBug size={16} />Debug</button>
+          {resizable && <Divider value={split} min={WS_SPLIT.min} max={WS_SPLIT.max} def={WS_SPLIT.def} step={WS_SPLIT.step} set={(n) => set({ split: n })} boxRef={grid} label="Resize the question panel" testid="cm-ws-divider" />}
+          <div className="cm-pqr" ref={right}>
+            <section className="cm-panel cm-pqed" aria-label="Your answer" ref={answer}>
+              {tables && (
+                <div className="cm-tdr" data-testid="cm-tables-box">
+                  {Tables === undefined ? <div className="cm-wait cm-wait-sm" aria-busy="true" /> : <TablesC dbIds={dbIds} />}
+                </div>
+              )}
+              <div className="cm-pqtools" role="toolbar" aria-label="Answer tools">
+                <label><span className="sr-only">Dialect</span>
+                  <select className="cm-pqsel" value="sqlite" onChange={() => {}} aria-label="Dialect" data-testid="cm-dialect">
+                    {DIALECTS.map((o) => <option key={o.id} value={o.id} disabled={o.disabled}>{o.label}</option>)}
+                  </select>
+                </label>
+                <span className="cm-pqtools-r">
+                  <button type="button" className="cm-ibtn" aria-pressed={tables} onClick={() => setTables(!tables)} data-testid="cm-showtables">{tables ? 'Hide tables' : 'Show tables'}</button>
+                  <button type="button" className="cm-ibtn" onClick={format} data-testid="cm-format">Format</button>
+                  <button type="button" className="cm-ibtn" onClick={() => { setCode(starterOf(q)); setDocV((v) => v + 1); }} data-testid="cm-reset">Reset</button>
+                  {!phone && <button type="button" className="cm-ibtn" aria-pressed={focusOn} onClick={() => setFocus(!focusOn)} title="Focus mode" data-testid="cm-focus">{focusOn ? 'Exit focus' : 'Focus'}</button>}
+                  {!phone && <button type="button" className="cm-ibtn" aria-pressed={full} onClick={fullscreen} title="Full screen" data-testid="cm-full">{full ? 'Exit full screen' : 'Full screen'}</button>}
+                </span>
+              </div>
+              {note && <p className="cm-flash" role="status" data-testid="cm-note">{note}</p>}
+              <div className="cm-ed cm-pqeditor">
+                <PracticeEditor toolsLabel="Answer tools" darkEditor boxRef={editorBox}
+                  editorRef={editor} file="query.sql" text={code} docKey={`${q.id}:${docV}`} onChange={setCode} tabSize={2} label={`SQL for ${q.title}`} plain={{ testid: 'cm-code' }} />
+              </div>
+              <div className="cm-pqact">
+                <button type="button" className="cm-btn cm-btn-sm" onClick={resetDb} title="Put the sample tables back to how they started" data-testid="cm-resetdb">Reset DB</button>
+                <span className="cm-mut cm-saved" data-testid="cm-saved">Saved</span>
+                <button type="button" className="cm-btn" onClick={debug} disabled={db === undefined} data-testid="cm-debug">Debug</button>
                 {running
-                  ? <button type="button" className="btn btn-ink" onClick={() => { job.current?.stop(); job.current = null; setRes(null); }}><IcStop size={16} />Stop</button>
-                  : <button type="button" className="btn btn-outline" onClick={() => go('run')} disabled={db === undefined} data-testid="cm-run"><IcPlay size={16} />Run</button>}
-                <button type="button" className="btn btn-signal" onClick={() => go('submit')} disabled={db === undefined || running} data-testid="cm-submit"><IcUpload size={16} />Submit</button>
+                  ? <button type="button" className="cm-btn" onClick={() => { job.current?.stop(); job.current = null; setRes(null); }}><IcStop size={14} />Stop</button>
+                  : <button type="button" className="cm-btn" onClick={() => go('run')} disabled={db === undefined} data-testid="cm-run"><IcPlay size={14} />Run</button>}
+                <button type="button" className="cm-btn cm-btn-sig" onClick={() => go('submit')} disabled={db === undefined || running} data-testid="cm-submit">Submit</button>
               </div>
             </section>
-            {!phone && <Divider axis="y" value={editorH} min={SQL_EDITOR.min} max={SQL_EDITOR.max} def={SQL_EDITOR.def} step={SQL_EDITOR.step} clamp={fitEditorRoom} set={(n) => set({ editor: n })} boxRef={editorBox} label="Resize the editor" testid="cm-ws-divider-y" />}
-            <section className="pp-pane" aria-label="Result" data-testid="cm-result-pane">
-              <div className="pp-tabs" role="tablist" aria-label="Result">
-                {RESULT_TABS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={resTab === k} className="pp-tab" onClick={() => setResTab(k)} data-testid={`cm-rtab-${k}`}>{l}</button>)}
-                <button type="button" role="tab" aria-selected="false" aria-disabled="true" disabled className="pp-tab" title="Coming soon" data-testid="cm-rtab-steps">Steps<span className="xs muted">Coming soon</span></button>
+            <section className="cm-panel cm-pqres" aria-label="Result" data-testid="cm-result-pane">
+              <div className="cm-tabs" role="tablist" aria-label="Result">
+                {RESULT_TABS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={resTab === k} className="cm-tab" onClick={() => setResTab(k)} data-testid={`cm-rtab-${k}`}>{l}</button>)}
+                <button type="button" role="tab" aria-selected="false" aria-disabled="true" disabled className="cm-tab" title="Coming soon" data-testid="cm-rtab-steps">Steps <small>Coming soon</small></button>
               </div>
-              <div className="pp-body">
+              <div className="cm-pqres-body">
                 {resTab === 'compare'
                   ? <CompareView res={res} dialect="sqlite" />
                   : <ResultBody res={res} />}
+                {solvedNow === true && <div className="cm-ok cm-resmsg" data-testid="cm-accepted"><IcCheck size={14} />Accepted. All 3 checks passed.</div>}
+                {solvedNow === false && <div className="cm-no cm-resmsg" data-testid="cm-wrong">Wrong answer. Compare shows which rows differ.</div>}
               </div>
             </section>
           </div>
