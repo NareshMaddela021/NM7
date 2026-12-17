@@ -62,7 +62,10 @@ beforeEach(() => {
   document.body.appendChild(host);
   root = createRoot(host);
 });
-afterEach(() => {
+afterEach(async () => {
+  // let lazy parts still loading (the playground, the lesson's chunks) finish inside act before unmounting: on a busy
+  // CI runner one once logged after the test file had closed, which vitest counts as an error
+  await act(async () => { await new Promise((r) => setTimeout(r, 30)); });
   act(() => root.unmount());
   host.remove();
   document.body.classList.remove(BODY_CLASS);
