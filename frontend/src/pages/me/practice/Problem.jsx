@@ -62,7 +62,9 @@ export function onCodeKey(e, setValue) {
 
 const PHONE_TABS = [['question', 'Question'], ['code', 'Code'], ['result', 'Result'], ['debug', 'Debug']];
 
-function Workspace({ p: problem }) {
+/** The coding workspace. inCourse (nm7 Courses, PR L7: Coding practice inside a lesson): no links out to Practice,
+ *  and onPassed(id) after an accepted Submit (the same submission as here, so it counts in Practice once). */
+export function Workspace({ p: problem, inCourse = false, onPassed }) {
   const [prefs, setPrefs] = usePracticePrefs();
   const { layout, split, dark, fontSize } = prefs;
   useBasicsLangs(isBasics(problem) ? problem.topic : null); // Programming basics: C, C++, Java and JavaScript load now
@@ -115,10 +117,10 @@ function Workspace({ p: problem }) {
       const total = list.length;
       const passedN = out.status === 'ok' ? out.cases.filter((c) => c.ok).length : 0;
       const sub = { lang, verdict: out.status === 'error' ? 'error' : allPassed(out) ? 'accepted' : 'wrong', passed: passedN, total, ms: Date.now() - at };
-      if (sub.verdict === 'accepted') store.passed(lang, code, sub); else store.submitted(lang, code, sub);
+      if (sub.verdict === 'accepted') { store.passed(lang, code, sub); onPassed?.(problem.id); } else store.submitted(lang, code, sub);
     }
     return result;
-  }, [saved, p, cases, lang, code, store]);
+  }, [saved, p, cases, lang, code, store, onPassed, problem.id]);
 
   const run = async (kind) => {
     setBottomTab('result');
@@ -201,14 +203,14 @@ function Workspace({ p: problem }) {
   // after an accepted submit: share a card (never the code) or challenge a friend to the same problem; the server's
   // share block may add the once-a-day "Today's set done" panel or the first-practice note
   const solvedNow = res?.kind === 'submit' && res.status === 'ok' && allPassed(res);
-  const share = (
+  const share = inCourse ? null : (
     <>
       <PracticeShare share={store.share} />
       {solvedNow && <SharePrompt what={{ kind: 'solve', item: p.id, title: p.title }} label="Share this solve" text="Solved. Nice work!" challenge={p.id} title={p.title} testid="pp-share" />}
     </>
   );
   const tests = <TestPanel p={p} tab={bottomTab} setTab={setBottomTab} cases={cases} setCases={setCases} res={res} loadingPython={loadingPython} lang={lang} />;
-  const question = <Question p={p} tab={leftTab} setTab={setLeftTab} lang={lang} saved={saved} onSawSolution={store.sawSolution} />;
+  const question = <Question p={p} tab={leftTab} setTab={setLeftTab} lang={lang} saved={saved} onSawSolution={store.sawSolution} inCourse={inCourse} />;
 
   if (phone) {
     return (

@@ -39,9 +39,10 @@ export const barSteps = (lesson, extras) => ALL_STEPS.filter((k) => stepMissing(
 export const applicableSteps = (lesson, extras) => ALL_STEPS.filter((k) => !stepMissing(k, lesson, extras));
 
 /** Which steps are done, from everything known: the server's record (`saved`: step names), this browser's marks,
- *  the player on screen, Try it and Practise. Practise is done once Try it is right and at least 1 of the lesson's
- *  practice problems is solved (the old rule), or the server recorded it. */
-export function stepsDone({ lesson, p, saved = [], marks = {}, tried = false, solvedHere = 0, local = {} }) {
+ *  the player on screen, Try it and Practise. Practise (Coding practice, PR L7) is done once Try it is right and every
+ *  one of the lesson's practice problems is solved (`practiceTotal`; without it, at least 1, the old rule), or the
+ *  server recorded it (a Practise recorded before stays done). */
+export function stepsDone({ lesson, p, saved = [], marks = {}, tried = false, solvedHere = 0, practiceTotal = 1, local = {} }) {
   const has = (k) => saved.includes(k) || !!local[k];
   return {
     topic: has('topic') || !!marks.topic,
@@ -50,7 +51,7 @@ export function stepsDone({ lesson, p, saved = [], marks = {}, tried = false, so
     understand: has('understand') || !!marks.watched || (!!p && watchDone(p, lesson)),
     cheatsheet: has('cheatsheet'),
     quiz: has('quiz'),
-    practise: has('practise') || (!!(tried || marks.tried) && solvedHere > 0),
+    practise: has('practise') || (!!(tried || marks.tried) && solvedHere > 0 && solvedHere >= practiceTotal),
     assignment: has('assignment'),
   };
 }

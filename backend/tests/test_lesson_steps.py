@@ -1,9 +1,9 @@
 """nm7 Courses, the 6-step lesson (PR L1), with no database (runs with `pytest --noconftest`): lesson_extras.json is in
 step with the frontend extras files; which steps a lesson has (Watch only with a video, the extras steps only with
-content); the Quiz marked on the server and done once all 5 are answered; the Assignment done only when every check
-passed; Practise needs a solved problem; a lesson with extras completes only when its steps are done; a lesson
-finished before stays finished and its 5 points are never given twice; My notes (save, list, delete, owner only); the
-DPDP lines (retention, erase, Download my data). Fake people only."""
+content); the Quiz marked on the server and done only at full marks, every attempt kept (PR L7); the Assignment done
+only when every check passed; Practise needs a solved problem; a lesson with extras completes only when its steps are
+done; a lesson finished before stays finished and its 5 points are never given twice; My notes (save, list, delete,
+owner only); the DPDP lines (retention, erase, Download my data). Fake people only."""
 
 import json
 from pathlib import Path
@@ -65,17 +65,26 @@ async def test_a_step_the_lesson_does_not_have_is_refused():
     assert e.value.status == 404
 
 
-async def test_quiz_is_marked_here_and_done_once_answered():
+async def test_quiz_is_marked_here_and_done_only_at_full_marks():
     db = FakeDB()
     key = S.extras_of("sql-3-2")["quiz"]
     wrong = [(a + 1) % 4 for a in key]
     r = await S.save_step("sql-3-2", "quiz", S.StepIn(answers=[*key[:3], *wrong[3:]]), AUTH, db)
     assert r["marked"] == {"results": [True, True, True, False, False], "right": 3, "total": 5}
-    assert "quiz" in r["steps"] and r["quiz"] == {"best": 3, "tries": 1, "last": [True, True, True, False, False]}
+    assert "quiz" not in r["steps"]  # PR L7: 3 of 5 is not done
+    first = r["quiz"]["attempts"]
+    assert [(a["right"], a["total"], a["results"]) for a in first] == [(3, 5, [True, True, True, False, False])]
+    last = [True, True, True, False, False]
+    assert {k: r["quiz"][k] for k in ("best", "tries", "last")} == {"best": 3, "tries": 1, "last": last}
     r = await S.save_step("sql-3-2", "quiz", S.StepIn(answers=key), AUTH, db)
-    assert r["quiz"]["best"] == 5 and r["quiz"]["tries"] == 2
+    assert "quiz" in r["steps"] and r["quiz"]["best"] == 5 and r["quiz"]["tries"] == 2
+    assert [a["right"] for a in r["quiz"]["attempts"]] == [3, 5]  # every attempt kept, oldest first
     r = await S.save_step("sql-3-2", "quiz", S.StepIn(answers=wrong), AUTH, db)
     assert r["quiz"]["best"] == 5 and r["marked"]["right"] == 0  # the best score is kept
+    assert "quiz" in r["steps"]  # once done, it stays done
+    for _ in range(S.ATTEMPTS_KEPT):
+        r = await S.save_step("sql-3-2", "quiz", S.StepIn(answers=wrong), AUTH, db)
+    assert len(r["quiz"]["attempts"]) == S.ATTEMPTS_KEPT and r["quiz"]["tries"] == 3 + S.ATTEMPTS_KEPT
     with pytest.raises(ApiError) as e:
         await S.save_step("sql-3-2", "quiz", S.StepIn(answers=key[:4]), AUTH, db)
     assert e.value.status == 422
@@ -112,7 +121,12 @@ async def test_a_lesson_with_extras_completes_only_when_its_steps_are_done():
         await L.finish("sql-3-2", L.DoneIn(), AUTH, db)
     assert e.value.code == "steps_first" and e.value.extra["missing"] == ["cheatsheet", "quiz", "assignment"]
     await S.save_step("sql-3-2", "cheatsheet", S.StepIn(), AUTH, db)
-    await S.save_step("sql-3-2", "quiz", S.StepIn(answers=[0, 0, 0, 0, 0]), AUTH, db)  # any score: all answered
+    wrong = [(a + 1) % 4 for a in S.extras_of("sql-3-2")["quiz"]]
+    await S.save_step("sql-3-2", "quiz", S.StepIn(answers=wrong), AUTH, db)
+    with pytest.raises(ApiError) as e:
+        await L.finish("sql-3-2", L.DoneIn(), AUTH, db)
+    assert e.value.extra["missing"] == ["quiz", "assignment"]  # PR L7: a quiz below full marks is not done
+    await S.save_step("sql-3-2", "quiz", S.StepIn(answers=S.extras_of("sql-3-2")["quiz"]), AUTH, db)
     with pytest.raises(ApiError) as e:
         await L.finish("sql-3-2", L.DoneIn(), AUTH, db)
     assert e.value.extra["missing"] == ["assignment"]

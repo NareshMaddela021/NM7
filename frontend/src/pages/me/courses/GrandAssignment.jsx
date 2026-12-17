@@ -2,6 +2,7 @@
 // whole chapter, with its own tables. Run tries the query in this browser; Check sends it to the server, which runs
 // every check (backend app/lessons/exams.py, the same SQLite, locked down) and answers pass or not per check, with my
 // rows. Passed once gives 10 points, once. The task comes from the server without its solution.
+// PR L7: GrandBody is the task itself, also opened inside a lesson from the playlist (ChapterParts.jsx).
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
@@ -18,33 +19,38 @@ export default function GrandAssignment() {
   const t = useExamT();
   const course = courseById(id);
   const ch = course?.chapters.find((c) => c.id === chapter);
+  const [title, setTitle] = useState('');
+  const back = <Link className="px-back" to={`/me/courses/${id}`}><IcArrowLeft size={16} />{t('ex.back')}</Link>;
+  const head = <MeHead title={t('ex.grandOf', { t: title || ch?.title || chapter })} sub={ch ? t('ex.chapter', { n: ch.n, t: ch.title }) : undefined} />;
+  return <div className="stack g16">{back}{head}<GrandBody chapter={chapter} onTitle={setTitle} /></div>;
+}
+
+/** The grand assignment's task, tables, SQL box, Check and the checks. onPassed: told when every check passed. */
+export function GrandBody({ chapter, onTitle, onPassed }) {
+  const t = useExamT();
   const [g, setG] = useState(undefined);
   const [sql, setSql] = useState('');
   const [res, setRes] = useState(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   useEffect(() => {
-    loadGrand(chapter).then((x) => { setG(x || null); setSql(x?.mine?.sql || x?.starter || ''); }, (e) => { setG(null); if (e.status !== 404) setErr(e.message); });
-  }, [chapter]);
+    loadGrand(chapter).then((x) => { setG(x || null); setSql(x?.mine?.sql || x?.starter || ''); if (x?.title) onTitle?.(x.title); }, (e) => { setG(null); if (e.status !== 404) setErr(e.message); });
+  }, [chapter]); // eslint-disable-line react-hooks/exhaustive-deps
   const check = async () => {
     setBusy(true); setErr('');
     try {
       const r = await checkGrand(chapter, sql);
       setRes(r);
-      if (r.passed) setG((x) => ({ ...x, mine: { ...x.mine, passed: true } }));
+      if (r.passed) { setG((x) => ({ ...x, mine: { ...x.mine, passed: true } })); onPassed?.(); }
     } catch (e) { setErr(e.code === 'judge_busy' ? t('ex.busy') : e.message); }
     setBusy(false);
   };
-  const back = <Link className="px-back" to={`/me/courses/${id}`}><IcArrowLeft size={16} />{t('ex.back')}</Link>;
-  const head = <MeHead title={t('ex.grandOf', { t: g?.title || ch?.title || chapter })} sub={ch ? t('ex.chapter', { n: ch.n, t: ch.title }) : undefined} />;
-  if (g === undefined) return <div className="stack g16">{back}{head}<p className="muted" role="status">{t('ex.loading')}</p></div>;
-  if (!g) return <div className="stack g16">{back}{head}{err ? <p className="error" role="alert">{err}</p> : <p className="mcard mcard-tight" data-testid="ga-none">{t('ex.grandNone')}</p>}</div>;
+  if (g === undefined) return <p className="muted" role="status">{t('ex.loading')}</p>;
+  if (!g) return err ? <p className="error" role="alert">{err}</p> : <p className="mcard mcard-tight" data-testid="ga-none">{t('ex.grandNone')}</p>;
   const results = res?.results;
   const passedN = results ? results.filter((x) => x.pass).length : 0;
   return (
     <div className="stack g16" data-testid="ga-page">
-      {back}
-      {head}
       <section className="mcard stack g12" aria-label={t('ex.grand')}>
         <p className="ex-prompt" data-testid="ga-prompt">{g.prompt}</p>
         {g.mine?.passed && <p className="cx-feedback cx-feedback-right" data-testid="ga-passed"><IcCheckCircle size={18} /><span>{t('ex.grandPassed')}</span></p>}

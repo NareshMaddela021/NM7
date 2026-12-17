@@ -129,6 +129,11 @@ class Coll:
         for k, v in (upd.get("$min") or {}).items():
             cur = _get(doc, k)
             _set(doc, k, v if cur is None or v < cur else cur)
+        for k, v in (upd.get("$push") or {}).items():  # $push, with $each and a negative $slice (keep the last n)
+            each = v["$each"] if isinstance(v, dict) and "$each" in v else [v]
+            items = [*(_get(doc, k) or []), *each]
+            cut = v.get("$slice") if isinstance(v, dict) else None
+            _set(doc, k, items[cut:] if isinstance(cut, int) and cut < 0 else items)
         return SimpleNamespace(matched_count=0 if upserted else 1, modified_count=1, upserted_id=upserted)
 
 

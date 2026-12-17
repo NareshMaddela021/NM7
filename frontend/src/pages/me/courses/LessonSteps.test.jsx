@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
-// nm7 Courses, the 6-step lesson (PR L1) on a lesson with extras (sql-3-2, INNER JOIN): the step bar with done ticks
-// (Watch "No video"), Next always going on, the Cheat sheet (key points, syntax, Common mistakes, Download PDF) counted
-// once opened, the Quiz (the explanation after each answer, then the score; recorded with its answers), the Assignment
+// nm7 Courses, the 6-step lesson (PR L1) on a lesson with extras (sql-3-2, INNER JOIN): the playlist's rows of this
+// lesson with done ticks (PR L7: no Video row without a video), Next always going to the next row, the Cheat sheet (key
+// points, syntax, Common mistakes, Download PDF) counted once opened, the Quiz (the explanation after each answer, then
+// the score; recorded with its answers; done only at full marks, every attempt listed with Review mistakes), the Assignment
 // (each check shown Passed or Not yet; the runner is stubbed), the lesson completing only once every step is done,
 // a lesson completed before the 6 steps staying complete, and My notes saved. Fake data only; reduced motion on.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -15,9 +16,9 @@ vi.mock('../../../lib/lessons/store', () => ({ useLessons: () => progress, finis
 const steps = { saved: [], calls: [], note: null };
 vi.mock('../../../lib/lessons/stepStore', () => ({
   loadLessonState: vi.fn(async () => ({ steps: [...steps.saved], quiz: null, assignment: null, note: steps.note })),
-  saveStep: vi.fn(async (id, step, body) => {
+  saveStep: vi.fn(async (id, step, body, mark) => {
     steps.calls.push([id, step, body]);
-    const ok = step !== 'assignment' || body.results.every(Boolean);
+    const ok = step === 'quiz' ? mark.right === mark.total : step !== 'assignment' || body.results.every(Boolean);
     if (ok && !steps.saved.includes(step)) steps.saved.push(step);
     return { steps: [...steps.saved], quiz: null, assignment: step === 'assignment' ? { passed: ok, results: body.results, tries: 1 } : null };
   }),
@@ -26,7 +27,7 @@ vi.mock('../../../lib/lessons/stepStore', () => ({
 const coding = { solved: [] };
 vi.mock('../../../lib/codingStore', () => ({ useCoding: () => coding }));
 vi.mock('./TryIt', () => ({ default: ({ onSolved }) => <div data-testid="tryit-mock"><button type="button" data-testid="tryit-right" onClick={() => onSolved(0)}>right</button></div> }));
-vi.mock('./Practise', () => ({ default: ({ lesson }) => <div data-testid="practise-mock">{lesson.practice.join(',')}</div> }));
+vi.mock('./practise/InCoursePractise', () => ({ default: ({ lesson }) => <div data-testid="practise-mock">{lesson.practice.join(',')}</div> }));
 const reply = { current: null };
 vi.mock('../../../lib/sql/run', () => ({ runSql: () => ({ done: Promise.resolve(reply.current), stop() {} }) }));
 vi.mock('../../playground/CodeEditor', () => ({
@@ -52,6 +53,7 @@ const show = async (path, sel = '[data-testid="cx-label"]') => {
     root.render(<MemoryRouter initialEntries={[path]}><Routes><Route path="/me/courses/:course/:lesson" element={<LessonPage />} /></Routes></MemoryRouter>);
   });
   await ready(sel);
+  await ready('[data-testid="ls-playlist"] [aria-current="step"]'); // the playlist (its own chunk)
 };
 const type = async (el, text) => {
   await act(async () => {
@@ -78,15 +80,18 @@ beforeEach(() => {
 afterEach(() => { act(() => root.unmount()); host.remove(); });
 
 describe('the 6-step lesson with extras', () => {
-  it('the step bar: 6 steps, Watch skipped without a video, the extras steps there, Next always goes on', async () => {
+  it('the playlist: this lesson open with its parts (no Video without a video), 0/6, Next always the next row', async () => {
     await show('/me/courses/sql/sql-3-2');
-    const texts = [...q('ls-bar').querySelectorAll('button')].map((b) => b.textContent);
-    expect(texts).toEqual(['1Introwhat it is, in a minute', '2WatchNo video', '3Understandstep through', '4Cheat sheetone page', '5Quiz5 questions', '6PractiseTry it and problems', '7Assignment1 task, checked']); // the intro card first (PR L6-SQL)
+    expect(q('ls-bar')).toBeNull(); // PR L7: the playlist replaces the step bar
+    const rows = [...q('ls-playlist').querySelectorAll('[data-testid^="cx-part-"]')].map((b) => [b.dataset.testid.slice(8), b.querySelector('.ls-pl-name').textContent, b.querySelector('.ls-pl-time').textContent]);
+    expect(rows).toEqual([['intro', 'Intro card', '1 min'], ['understand', 'Step-through', '5 min'], ['cheatsheet', 'Cheat sheet', '2 min'], ['quiz', 'Quiz', '3 min'], ['practise', 'Coding practice', '15 min'], ['assignment', 'Assignment', '10 min']]);
+    expect(q('ls-pl-count-sql-3-2').textContent).toBe('0/6');
     expect(q('cx-steps-done').textContent).toBe('0 of 6 steps in this lesson');
+    expect(q('cx-part-understand').getAttribute('aria-current')).toBe('step');
     expect(q('cx-nav-next').textContent).toBe('Next: Cheat sheet'); // before Step through is done
     await click('cx-nav-next');
     await ready('[data-testid="ls-cheat"]');
-    expect(q('cx-nav-back').textContent).toBe('Back: Understand');
+    expect(q('cx-nav-back').textContent).toBe('Previous: Step-through');
     expect(q('cx-nav-next').textContent).toBe('Next: Quiz');
   });
 
@@ -101,7 +106,8 @@ describe('the 6-step lesson with extras', () => {
     expect(q('ls-pdf').textContent).toBe('Download PDF');
     await ready('[data-testid="cx-part-cheatsheet"][data-done]');
     expect(steps.calls.filter((c) => c[1] === 'cheatsheet')).toHaveLength(1);
-    expect(q('cx-part-cheatsheet').querySelector('.cx-part-n svg')).not.toBeNull(); // the done tick is drawn (SVG)
+    expect(q('cx-part-cheatsheet').querySelector('.ls-pl-tick svg')).not.toBeNull(); // the done tick is drawn (SVG)
+    expect(q('ls-pl-count-sql-3-2').textContent).toBe('1/6');
   });
 
   it('Quiz: an explanation after each answer, the first pick counts, then the score; the answers are recorded', async () => {
@@ -121,10 +127,22 @@ describe('the 6-step lesson with extras', () => {
       await click('ls-quiz-next');
     }
     expect(q('ls-quiz-score').textContent).toBe('You got 4 of 5 right.');
-    await ready('[data-testid="cx-part-quiz"][data-done]');
     expect(steps.calls.find((c) => c[1] === 'quiz')[2]).toEqual({ answers: picks });
+    // PR L7: done only at full marks; the mistake is shown, and the attempt is kept with its score
+    expect(q('ls-quiz-notyet').textContent).toContain('Get every answer right');
+    expect(q('ls-quiz-mistakes').querySelectorAll('li')).toHaveLength(1);
+    expect(q('ls-quiz-attempt-1-score').textContent).toBe('4 of 5');
+    await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+    expect(done('quiz')).toBe(false);
     await click('ls-quiz-again');
     expect(q('ls-quiz-of').textContent).toBe('Question 1 of 5');
+    for (let k = 0; k < 5; k += 1) { await click(`ls-opt-${extras.quiz[k].answer}`); await click('ls-quiz-next'); }
+    expect(q('ls-quiz-full').textContent).toContain('Full marks');
+    await ready('[data-testid="cx-part-quiz"][data-done]');
+    expect(q('ls-quiz-attempt-2-score').textContent).toBe('5 of 5');
+    expect(q('ls-quiz-attempt-1-score').textContent).toBe('4 of 5'); // every attempt kept
+    await click('ls-quiz-review-1');
+    expect(q('ls-quiz-attempt-1').querySelector('[data-testid="ls-quiz-mistakes"]').textContent).toContain(extras.quiz[1].q);
   });
 
   it('Assignment: every check shown Passed or Not yet; done only when all pass', async () => {
@@ -155,9 +173,9 @@ describe('the 6-step lesson with extras', () => {
 
   it('completes only once every step is done (5 points once), not when Practise alone is done', async () => {
     localStorage.setItem('nm7-lesson-steps-v1', JSON.stringify({ 'sql-3-2': { watched: true, tried: true, tries: 1 } }));
-    coding.solved = ['sql-joins-e3'];
+    coding.solved = ['sql-joins-e3', 'sql-joins-e5', 'sql-joins-e8']; // PR L7: Coding practice is done when every problem is solved
     steps.saved = ['intro', 'understand', 'cheatsheet', 'quiz'];
-    await show('/me/courses/sql/sql-3-2', '[data-testid="ls-bar"]');
+    await show('/me/courses/sql/sql-3-2', '[data-testid="ls-playlist"]');
     await ready('[data-testid="cx-part-practise"][data-done]');
     expect(store.finishLesson).not.toHaveBeenCalled(); // the Assignment is still to do
     expect(q('ls-count').textContent).toContain('5 of 6 steps done');
@@ -174,7 +192,7 @@ describe('the 6-step lesson with extras', () => {
 
   it('a lesson completed before the 6 steps stays complete: no new points, the new steps still open', async () => {
     progress.done = { 'sql-3-2': 1700000000000 };
-    await show('/me/courses/sql/sql-3-2', '[data-testid="ls-bar"]');
+    await show('/me/courses/sql/sql-3-2', '[data-testid="ls-playlist"]');
     expect(done('understand') && done('practise')).toBe(true);
     expect(done('quiz')).toBe(false); // not done, and not needed
     expect(store.finishLesson).not.toHaveBeenCalled();

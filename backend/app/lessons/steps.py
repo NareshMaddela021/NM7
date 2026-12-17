@@ -17,8 +17,10 @@ ever). Steps give no points of their own.
                                                  quiz: {best, tries, last} | null, assignment: {passed, results,
                                                  tries} | null, note: {text, updatedAt} | null}
   POST /api/me/lessons/{lesson}/steps/{step}     record a step. watch, understand, cheatsheet: {}. quiz: {answers: [5
-                                                 option indices]}, marked here against the key; done once all are
-                                                 answered, whatever the score (the score is kept: best, last). practise:
+                                                 option indices]}, marked here against the key; done only at full
+                                                 marks (PR L7; a quiz recorded done before stays done). Every attempt
+                                                 is kept (attempts: the last 20, each {at, right, total, results}), with
+                                                 best and last. practise:
                                                  {} and a practice problem must be solved (409 practice_first).
                                                  assignment: {results: [bool per check]}, judged in the browser by the
                                                  same engine as Try it and the SQL practice judge; done when every check
@@ -28,9 +30,9 @@ ever). Steps give no points of their own.
   GET  /api/me/lessons/notes                     {notes: [{lesson, course, text, updatedAt}]}, newest first
                                                  (listed on My progress)
 
-Owner only. DPDP: lesson_steps and lesson_notes are in the retention schedule (3 years after the last change, the owner
-can choose 90 days to 5 years), erased with the account (app/me/erase.py) and in Download my data
-(app/hire/vetting/trust.py). Notes are never shown to anyone else, colleges included.
+Owner only. DPDP: lesson_steps (with the quiz attempts) and lesson_notes are in the retention schedule (3 years after
+the last change, the owner can choose 90 days to 5 years), erased with the account (app/me/erase.py) and in Download
+my data (app/hire/vetting/trust.py). Notes are never shown to anyone else, colleges included.
 """
 
 import json
@@ -58,8 +60,9 @@ me = APIRouter(prefix="/api/me/lessons", tags=["job seekers"])
 # recorded here, not checked by POST /done (reading cannot be checked by a server); the lesson page counts them.
 STEPS = ("topic", "intro", "watch", "understand", "cheatsheet", "quiz", "practise", "assignment")
 NOTE_MAX = 4000
+ATTEMPTS_KEPT = 20  # PR L7: a lesson quiz keeps my last 20 attempts (score and right or wrong per question)
 
-R.register(R.DataType("course_steps", "Courses: the lesson steps you did (quiz scores, assignment checks)",
+R.register(R.DataType("course_steps", "Courses: the lesson steps you did (quiz attempts and scores, assignment checks)",
                       1095, 90, 1825, LESSON_STEPS, field="updated_at",
                       note="Deleted by the daily job 3 years after the last change, or with the account"))  # fmt: skip
 R.register(R.DataType("course_notes", "Courses: My notes on each lesson",
@@ -103,7 +106,13 @@ async def missing_steps(db, uid: str, lesson: str) -> list[str]:
 def view(doc: dict[str, Any] | None) -> dict[str, Any]:
     d = doc or {}
     q, a = d.get("quiz") or {}, d.get("assignment") or {}
-    quiz = {"best": int(q.get("best") or 0), "tries": int(q.get("tries") or 0), "last": list(q.get("last") or [])}
+    attempts = [
+        {"at": ms(a.get("at")), "right": int(a.get("right") or 0), "total": int(a.get("total") or 0),
+         "results": [bool(x) for x in a.get("results") or []]}
+        for a in q.get("attempts") or []
+    ]  # fmt: skip
+    quiz = {"best": int(q.get("best") or 0), "tries": int(q.get("tries") or 0), "last": list(q.get("last") or []),
+            "attempts": attempts}  # fmt: skip
     work = {"passed": bool(a.get("passed")), "results": list(a.get("results") or []), "tries": int(a.get("tries") or 0)}
     return {
         "steps": [k for k in STEPS if k in (d.get("steps") or {})],
@@ -173,9 +182,12 @@ async def save_step(lesson: str, step: str, body: StepIn, auth: CustomerAuth, db
         results = [a == k for a, k in zip(answers, key, strict=True)]
         right = sum(results)
         marked = {"results": results, "right": right, "total": len(key)}
+        done = right == len(key)  # PR L7: the Quiz part is done only at full marks
         upd["$set"]["quiz.last"] = results
         upd["$max"] = {"quiz.best": right}
         upd["$inc"] = {"quiz.tries": 1}
+        attempt = {"at": t, "right": right, "total": len(key), "results": results}
+        upd["$push"] = {"quiz.attempts": {"$each": [attempt], "$slice": -ATTEMPTS_KEPT}}
     elif step == "assignment":
         n = int(extras_of(lesson)["checks"])
         results = body.results or []

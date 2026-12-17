@@ -26,7 +26,7 @@ vi.mock('../../../lib/codingStore', () => ({ useCoding: () => ({ solved: [] }) }
 const auth = { user: null };
 vi.mock('../../../lib/auth', () => ({ useAuth: () => auth }));
 vi.mock('./TryIt', () => ({ default: () => <div data-testid="tryit-mock"><div className="monaco-editor"><textarea data-testid="try-text" /></div></div> }));
-vi.mock('./Practise', () => ({ default: () => <div data-testid="practise-mock" /> }));
+vi.mock('./practise/InCoursePractise', () => ({ default: () => <div data-testid="practise-mock" /> }));
 // These tests cover the page with and without extras as they were in PR L1, when only SQL 1.1 and 3.2 had them; keep
 // that so here. Every SQL lesson has its extras since PR L5-SQL (checked in lib/lessons/extras and LessonSteps.test).
 vi.mock('../../../lib/lessons/extras', async (real) => {

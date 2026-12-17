@@ -64,9 +64,18 @@
 // Excel sheet, request tester, Git terminal; none for Aptitude and AI basics) sits right of the lesson, can be resized
 // and hidden (remembered in this browser); on phones it is a tab next to the lesson. Focus mode keeps it; full screen
 // shows the lesson alone.
+// PR L7, the lesson playlist (LessonPlaylist.jsx, in place of the step bar): a dark panel left of the lesson with the
+// chapter (N of M done, about X hours, a bar), the Topic intro row, each lesson with its parts done (opened to list its
+// parts, the lesson on screen always open), the Grand assignment and the Chapter quiz; any row opens its part. The
+// Lessons button hides it (remembered in this browser); on a phone it slides in over the lesson. Under the part:
+// Previous, Mark as done (the parts you read or watch) and Next (the next row). Everything is solved inside the course:
+// Coding practice (practise/InCoursePractise.jsx: Problem 1/2/3 tabs, each solved here with the same engine and save as
+// Practice, so it counts there once; done when every problem is solved), the Quiz (done only at full marks, every
+// attempt kept), the Assignment, and the chapter's Grand assignment and Chapter quiz (ChapterParts.jsx). No link on a
+// course page goes to Practice. Focus mode and full screen hide the playlist.
 import { Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { IcArrowLeft, IcArrowRight, IcCheck, IcCheckCircle, IcChevronRight, IcClock, IcFlame, IcFocus, IcLock, IcMaximize, IcPause, IcPlay, IcRefresh, IcStar, IcUndo, IcX } from '../../../components/icons';
+import { Link, useLocation, useParams } from 'react-router-dom';
+import { IcArrowLeft, IcArrowRight, IcCheck, IcCheckCircle, IcChevronRight, IcClock, IcFlame, IcFocus, IcLock, IcMaximize, IcPanelLeft, IcPause, IcPlay, IcRefresh, IcStar, IcUndo, IcX } from '../../../components/icons';
 import { useToast } from '../../../components/ui';
 import { LABELS, buildStates, framesOf } from '../../../lib/lessons/engine';
 import { useApiPractice } from '../../../lib/lessons/web/tester';
@@ -94,7 +103,7 @@ import useAptSolved from './apt/useAptSolved';
 import LessonSide from './LessonSide';
 import LessonInfoPanel, { LessonInfoButton, useLessonInfo } from './LessonInfoPanel';
 import { PlaygroundSide, PlaygroundTabs, PlaygroundToggle, lessonPane, usePlayground } from './PlaygroundPanel';
-import { typingIn, useFitHeight, useFocusMode, useLessonFullscreen } from './lessonFocus';
+import { typingIn, useFitHeight, useFocusMode, useLessonFullscreen, usePlaylistOpen } from './lessonFocus';
 import '../../../styles/courses.css';
 import '../../../styles/practice.css'; // the shared code editor's box rules (Try it), on the lesson page itself
 import ChapterGate from './ChapterGate'; // PR L4: a chapter my college opens later
@@ -115,7 +124,14 @@ const WebTryIt = lazy(lazyRetry(() => import('./WebTryIt')));
 const AptTryIt = lazy(lazyRetry(() => import('./apt/AptTryIt')));
 const AiTryIt = lazy(lazyRetry(() => import('./AiTryIt')));
 const GitTryIt = lazy(lazyRetry(() => import('./git/GitTryIt')));
-const Practise = lazy(lazyRetry(() => import('./Practise')));
+// PR L7: Coding practice solved inside the lesson, the playlist and the chapter's parts: each its own chunk
+const InCoursePractise = lazy(lazyRetry(() => import('./practise/InCoursePractise')));
+const loadPlaylist = () => import('./LessonPlaylist');
+const LessonPlaylist = lazy(lazyRetry(loadPlaylist));
+const PlaylistNav = lazy(lazyRetry(() => loadPlaylist().then((m) => ({ default: m.PlaylistNav }))));
+const ChapterPart = lazy(lazyRetry(() => import('./ChapterParts')));
+const CHAPTER_PARTS = ['grand', 'chquiz'];
+const CHAPTER_NAME = { grand: 'Grand assignment', chquiz: 'Chapter quiz' };
 // The 6-step lesson's own steps (PR L1): each its own chunk, loaded when that step opens
 const CheatSheet = lazy(lazyRetry(() => import('./CheatSheet')));
 const LessonQuiz = lazy(lazyRetry(() => import('./LessonQuiz')));
@@ -448,8 +464,15 @@ function useLessonState(id) {
   return [st, setSt];
 }
 
+/** The part a link asked for (?part=, from the playlist on another lesson's page), when this lesson has it. */
+function askedPart(search, has) {
+  const k = new URLSearchParams(search || '').get('part');
+  return k && (CHAPTER_PARTS.includes(k) || has(k)) ? k : null;
+}
+
 function Lesson({ lesson, extras, course, fsHost }) {
   const t = useStepT();
+  const location = useLocation();
   const toast = useToast();
   const states = useMemo(() => playerOf(lesson).states(lesson), [lesson]);
   const [p, dispatch] = useReducer(useMemo(() => playerReducer(lesson), [lesson]), undefined, initPlayer);
@@ -465,11 +488,14 @@ function Lesson({ lesson, extras, course, fsHost }) {
   const api = useApiPractice(lesson.scene === 'web'); // How the web works and APIs: its Practise is API practice tasks
   const gitTasks = useGitTasks(lesson.course === 'git'); // Git and GitHub basics: its Practise is Git tasks in the practice terminal
   const aptSolved = useAptSolved(lesson.scene === 'apt' || lesson.scene === 'ai' ? lesson.practice : null); // Aptitude, AI basics: Placement aptitude answers
-  const solvedList = (lesson.course === 'git' ? gitTasks.solved : lesson.course === 'excel' ? excel.solved : lesson.scene === 'web' ? api.solved : lesson.scene === 'apt' || lesson.scene === 'ai' ? aptSolved : coding.solved) || [];
+  const [solvedNow, setSolvedNow] = useState([]); // PR L7: problems solved inside the lesson on this visit
+  const solvedList = [...((lesson.course === 'git' ? gitTasks.solved : lesson.course === 'excel' ? excel.solved : lesson.scene === 'web' ? api.solved : lesson.scene === 'apt' || lesson.scene === 'ai' ? aptSolved : coding.solved) || []), ...solvedNow];
   const solvedHere = lesson.practice.filter((id) => solvedList.includes(id));
+  const [grandPassed, setGrandPassed] = useState(false); // PR L7: the chapter's grand assignment passed on this page
+  const onPracticeSolved = useCallback((id) => setSolvedNow((l) => (l.includes(id) ? l : [...l, id])), []);
   const wasDone = !!progress.done[lesson.id]; // complete before (also before the 6 steps): stays complete
   const applicable = applicableSteps(lesson, extras);
-  const done0 = stepsDone({ lesson, p, saved: saved.steps, marks, tried, solvedHere: solvedHere.length, local });
+  const done0 = stepsDone({ lesson, p, saved: saved.steps, marks, tried, solvedHere: solvedHere.length, practiceTotal: lesson.practice.length, local });
   // a lesson completed under the old rule had Step through and Practise (and its video) done
   const done = wasDone ? { ...done0, watch: true, understand: true, practise: true } : done0;
   const allDone = lessonComplete(applicable, done);
@@ -479,7 +505,8 @@ function Lesson({ lesson, extras, course, fsHost }) {
     const first = firstStep(lesson, extras, d);
     return marks.tried && (!d.practise || (first === 'understand' && d.understand)) ? 'practise' : first;
   };
-  const [part, setPart] = useState(() => startAt(done0));
+  const asked = askedPart(location.search, (k) => applicable.includes(k));
+  const [part, setPart] = useState(() => asked || startAt(done0));
   const bar = stepBar({ lesson, extras, part, done });
   const steps = barSteps(lesson, extras); // the 6 steps, after Topic and Intro where the lesson has them (PR L6-SQL)
   const count = stepCount(applicable, done);
@@ -487,6 +514,7 @@ function Lesson({ lesson, extras, course, fsHost }) {
   const ch = chapterOf(course, lesson.chapter);
   const level = LEVELS.includes(lesson.level) ? lesson.level : 'beginner';
   const head = useRef(null);
+  const [plOpen, setPlOpen, phone] = usePlaylistOpen(); // PR L7: the playlist shown or hidden (a slide-in on a phone)
   const info = useLessonInfo(); // the Lesson info panel (LessonInfoPanel.jsx)
   const pg = usePlayground(lesson); // the side playground (PR L2)
   // Focus mode, Full screen and the keys (lessonFocus.js); a browser without full screen gets focus mode instead
@@ -525,11 +553,11 @@ function Lesson({ lesson, extras, course, fsHost }) {
   // Recording a step for the account: once per visit. Cheat sheet, Quiz and Assignment count once the server has them
   // (POST /done checks them there); Watch, Understand and Practise are recorded as they happen.
   const sent = useRef({});
-  const record = useCallback(async (k, body, { once = true } = {}) => {
+  const record = useCallback(async (k, body, { once = true, mark = null } = {}) => {
     if (once && sent.current[k]) return null;
     sent.current[k] = true;
     try {
-      const r = await saveStep(lesson.id, k, body);
+      const r = await saveStep(lesson.id, k, body, mark);
       if (r?.steps) setSaved((s) => ({ ...s, steps: r.steps, quiz: r.quiz ?? s.quiz, assignment: r.assignment ?? s.assignment }));
       if (r?.steps?.includes(k)) setLocal((l) => (l[k] ? l : { ...l, [k]: true }));
       return r;
@@ -555,18 +583,25 @@ function Lesson({ lesson, extras, course, fsHost }) {
   };
   const watchedVideo = () => { if (bar.watch.open && !saved.steps.includes('watch')) record('watch'); };
   // once the account's steps arrive: open on the first step not done, unless a step was already picked
-  const picked = useRef(false);
+  const picked = useRef(!!asked);
   useEffect(() => {
     if (!saved.loading && !picked.current) setPart(startAt(done));
   }, [saved.loading]); // eslint-disable-line react-hooks/exhaustive-deps
   const go = (k) => {
-    if (!bar[k]?.open) return;
+    if (!CHAPTER_PARTS.includes(k) && !bar[k]?.open) return;
     picked.current = true;
     if (part === 'watch' && k !== 'watch') watchedVideo();
     setPart(k);
     // the intro card sits above the step bar: Intro opens it there and scrolls to it
     if (k === 'intro' && !v2) { setIntroOpen(true); (introRef.current || head.current)?.scrollIntoView?.({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' }); return; }
     if (!v2) head.current?.scrollIntoView?.({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' });
+  };
+  // Mark as done (the playlist's bar): the parts you read or watch
+  const markDone = (k) => {
+    if (k === 'topic' || k === 'intro') { markRead(k); if (k === 'intro') setIntroOpen(false); return; }
+    if (k === 'understand') setMark(lesson.id, { watched: true });
+    setLocal((l) => (l[k] ? l : { ...l, [k]: true }));
+    if (!saved.steps.includes(k)) record(k);
   };
   const onSolved = useCallback((n) => {
     tries.current = n;
@@ -622,7 +657,7 @@ function Lesson({ lesson, extras, course, fsHost }) {
     <>
       <p className="small muted ls-practise-sub" data-testid="ls-practise-sub">{t('cx.try')}: {t(trySub(lesson))}. {t('cx.practise')}: {t(problemsSub(lesson))}.</p>
       {tryEl}
-      <Wait h={200}><Practise lesson={lesson} t={t} solved={solvedList} /></Wait>
+      <Wait h={320}><InCoursePractise lesson={lesson} t={t} solved={solvedList} onSolved={onPracticeSolved} /></Wait>
     </>
   );
   const soonEl = (k) => (
@@ -632,12 +667,16 @@ function Lesson({ lesson, extras, course, fsHost }) {
     </section>
   );
   const partBody = (k) => {
+    if (CHAPTER_PARTS.includes(k)) return <Wait h={320}><ChapterPart part={k} course={course} lesson={lesson} t={t} onDone={(r) => { if (r?.grand) setGrandPassed(true); progress.reload?.(); }} /></Wait>;
     if (!bar[k].open) return soonEl(k);
     if (k === 'topic') return <Wait h={480}><TopicIntroPart intro={extras.topicIntro} course={course} lesson={lesson} t={t} onStart={() => { markRead('topic'); go(after || 'understand'); }} /></Wait>;
     if (k === 'intro') return v2 ? introCard(true) : <p className="small muted" data-testid="ix-above">{t('ix.above')}</p>;
     if (k === 'watch') return <VideoPart lesson={lesson} t={t} onEnded={watchedVideo} />;
     if (k === 'cheatsheet') return <Wait h={320}><CheatSheet lesson={lesson} course={course} sheet={extras.cheatSheet} t={t} /></Wait>;
-    if (k === 'quiz') return <Wait h={280}><LessonQuiz quiz={extras.quiz} t={t} best={saved.quiz?.best} onFinished={(answers) => record('quiz', { answers }, { once: false })} /></Wait>;
+    if (k === 'quiz') {
+      const mark = (answers) => { const results = extras.quiz.map((it, n) => answers[n] === it.answer); return { right: results.filter(Boolean).length, total: results.length, results }; };
+      return <Wait h={280}><LessonQuiz quiz={extras.quiz} t={t} attempts={saved.quiz?.attempts} done={!!done.quiz} onFinished={(answers) => record('quiz', { answers }, { once: false, mark: mark(answers) })} /></Wait>;
+    }
     if (k === 'practise') return practiseEl;
     if (k === 'assignment') {
       return (
@@ -657,7 +696,7 @@ function Lesson({ lesson, extras, course, fsHost }) {
     </Wait>
   );
   const notesEl = !saved.loading && <Wait h={0}><LessonNotes lessonId={lesson.id} note={saved.note} t={t} onSaved={(note) => setSaved((s) => ({ ...s, note }))} /></Wait>;
-  const partName = (k) => t(PART_NAME[k]);
+  const partName = (k) => (CHAPTER_NAME[k] || t(PART_NAME[k]));
   if (v2) {
     return (
       <Suspense fallback={<div className="cx-fs2" aria-busy="true" />}>
@@ -692,6 +731,11 @@ function Lesson({ lesson, extras, course, fsHost }) {
             <span className="mchip mchip-ok"><IcStar size={14} />{t('cx.points', { n: POINTS_PER_LESSON })}</span>
           </div>
           <div className="cx-tools" role="group" aria-label={t('cx.view')} data-testid="cx-tools">
+            {!focus && (
+              <button type="button" className="btn btn-outline cx-tool" aria-pressed={plOpen} aria-expanded={plOpen} onClick={() => setPlOpen(!plOpen)} data-testid="ls-pl-toggle">
+                <IcPanelLeft size={16} /><span>Lessons</span>
+              </button>
+            )}
             <button type="button" className="btn btn-outline cx-tool" aria-pressed={focus} title={t('cx.focusKey')} onClick={() => setFocus(!focus)} data-testid="cx-focus">
               {focus ? <IcX size={16} /> : <IcFocus size={16} />}<span>{focus ? t('cx.focusExit') : t('cx.focusMode')}</span>
             </button>
@@ -705,21 +749,14 @@ function Lesson({ lesson, extras, course, fsHost }) {
       </header>
       {lesson.scene !== 'apt' && lesson.scene !== 'ai' && lesson.scene !== 'git' && lesson.newWords?.length > 0 && <Wait h={0}><NewWords words={lesson.newWords} t={t} /></Wait>}
       {extras?.lessonIntro && <div ref={introRef} className="ix-card-slot">{introCard(false)}</div>}
-      <nav className="cx-topbar ls-bar" aria-label={t('cx.lessonSteps')} data-testid="ls-bar">
-        <ol style={{ '--parts': steps.length }}>
-          {steps.map((k, n) => (
-            <li key={k}>
-              <button type="button" data-state={bar[k].state} data-done={bar[k].done || undefined} aria-current={bar[k].state === 'now' ? 'step' : undefined}
-                aria-disabled={!bar[k].open || undefined} title={bar[k].open ? undefined : t(bar[k].missing === 'novideo' ? 'ls.novideoWhy' : 'ls.soonWhy')}
-                onClick={() => go(k)} data-testid={`cx-part-${k}`}>
-                <span className="cx-part-n">{bar[k].done ? <IcCheck size={14} label={t('cx.doneMark')} /> : n + 1}</span>
-                <span className="cx-part-t"><span className="cx-part-l">{t(PART_NAME[k])}</span><span className="cx-part-s">{t(partSub(k, bar[k].missing))}</span></span>
-              </button>
-            </li>
-          ))}
-        </ol>
-      </nav>
       <PlaygroundTabs pg={pg} t={t} />
+      <div className="ls-shell" data-pl={plOpen && !focus ? 'open' : 'closed'}>
+      {!focus && (
+        <Suspense fallback={plOpen && !phone ? <div className="ls-pl ls-pl-wait" aria-busy="true" /> : null}>
+          <LessonPlaylist course={course} lesson={lesson} extras={extras} done={done} complete={complete} part={part} go={go} progress={progress} grandPassed={grandPassed}
+            open={plOpen} phone={phone} onClose={() => setPlOpen(false)} />
+        </Suspense>
+      )}
       <div className="cx-layout" data-pg={pg.mode}>
         <div className="cx-main stack g16" {...lessonPane(pg)}>
           {part === 'understand' && (
@@ -735,16 +772,9 @@ function Lesson({ lesson, extras, course, fsHost }) {
           )}
           {part !== 'understand' && partBody(part)}
           {finishEl}
-          <div className="cx-controls cx-stepnav" data-testid="cx-stepnav">
-            {prev
-              ? <button type="button" className="btn btn-outline" onClick={() => go(prev)} data-testid="cx-nav-back"><IcArrowLeft size={16} />{t('cx.backTo', { s: partName(prev) })}</button>
-              : <Link className="btn btn-outline" to={coursePath(course.id)} data-testid="cx-nav-back"><IcArrowLeft size={16} />{t('cx.toCourse')}</Link>}
-            {after
-              ? <button type="button" className="btn btn-ink cx-next" onClick={() => go(after)} data-testid="cx-nav-next">{t('cx.nextTo', { s: partName(after) })}<IcArrowRight size={16} /></button>
-              : next
-                ? <Link className="btn btn-ink cx-next" to={lessonPath(course.id, next.id)} data-testid="cx-nav-next">{t('ls.nextLesson')}<IcArrowRight size={16} /></Link>
-                : <Link className="btn btn-ink cx-next" to={coursePath(course.id)} data-testid="cx-nav-next">{t('cx.backCourse')}</Link>}
-          </div>
+          <Suspense fallback={<div className="cx-controls cx-stepnav" style={{ minHeight: 44 }} aria-busy="true" />}>
+            <PlaylistNav course={course} lesson={lesson} extras={extras} done={done} complete={complete} part={part} go={go} progress={progress} grandPassed={grandPassed} onMark={markDone} />
+          </Suspense>
           {!complete && <p className="xs muted" data-testid="ls-count">{t('ls.stepsDone', { d: count.done, n: count.total })}. {t('ls.allSteps')}</p>}
           {notesEl}
         </div>
@@ -752,6 +782,7 @@ function Lesson({ lesson, extras, course, fsHost }) {
         <LessonInfoPanel info={info} t={t}>
           <LessonSide course={course} lesson={lesson} done={progress.done} stepsDone={count.done} stepsTotal={count.total} quizzes={progress.quizzes} t={t} />
         </LessonInfoPanel>
+      </div>
       </div>
     </div>
   );

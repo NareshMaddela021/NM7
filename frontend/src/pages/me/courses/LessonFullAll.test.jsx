@@ -21,7 +21,7 @@ vi.mock('./apt/useAptSolved', () => ({ default: () => [] }));
 vi.mock('../../../services/http', () => ({ LIVE: true, API_BASE: '', http: vi.fn(async () => ({ solved: [] })) }));
 vi.mock('./TryIt', () => ({ default: () => <div data-testid="tryit-mock"><div className="monaco-editor"><textarea /></div></div> }));
 vi.mock('./CodeTryIt', () => ({ default: () => <div data-testid="codetry-mock"><div className="monaco-editor"><textarea /></div></div> }));
-vi.mock('./Practise', () => ({ default: () => <div data-testid="practise-mock" /> }));
+vi.mock('./practise/InCoursePractise', () => ({ default: () => <div data-testid="practise-mock" /> }));
 vi.mock('../MeLayout', () => ({ MeHead: ({ title }) => <header><h1>{title}</h1></header> }));
 
 const { default: LessonPage } = await import('./LessonPage');

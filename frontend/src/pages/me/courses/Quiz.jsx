@@ -3,6 +3,7 @@
 // key never reaches the browser before that) and replies with each question right or wrong, the right options and a
 // short note per question. 4 of 5 right passes; the first pass gives 10 points once. Try again resets the answers.
 // A question that names its lesson (Excel, E3: "lesson": id) links Review: <lesson> when it is wrong and the lesson is live.
+// PR L7: QuizBody is the quiz itself, also opened inside a lesson from the playlist (ChapterParts.jsx).
 import { useEffect, useState } from 'react';
 import { Dialog } from '../../../components/ui';
 import { IcCheckCircle, IcX } from '../../../components/icons';
@@ -11,6 +12,15 @@ import { liveLessons } from '../../../lib/lessons/links';
 import { ReviewLesson } from './LessonLinks';
 
 export default function Quiz({ course, quizId, title, t, onClose, onDone }) {
+  return (
+    <Dialog title={title} onClose={onClose} showTitle wide>
+      <QuizBody course={course} quizId={quizId} t={t} onDone={onDone} onClose={onClose} />
+    </Dialog>
+  );
+}
+
+/** The questions, Check my answers, the result, Try again (and Close, when it is in a dialog). */
+export function QuizBody({ course, quizId, t, onClose, onDone }) {
   const [quiz, setQuiz] = useState(null);
   const [error, setError] = useState('');
   const [answers, setAnswers] = useState([]);
@@ -34,8 +44,7 @@ export default function Quiz({ course, quizId, title, t, onClose, onDone }) {
   };
   const again = () => { setAnswers([]); setRes(null); setError(''); };
   return (
-    <Dialog title={title} onClose={onClose} showTitle wide>
-      <div className="stack g16" data-testid="cx-quiz-dialog">
+    <div className="stack g16" data-testid="cx-quiz-dialog">
         {!quiz && !error && <p className="small muted">Loading...</p>}
         {quiz && !res && <p className="small muted">{t('cx.quizOpen', { n: POINTS_PER_QUIZ })}</p>}
         {res && (
@@ -80,9 +89,8 @@ export default function Quiz({ course, quizId, title, t, onClose, onDone }) {
         <div className="row g8 wrap">
           {quiz && !res && <button type="button" className="btn btn-ink" disabled={busy} onClick={check} data-testid="cx-quiz-check">{t('cx.quizSubmit')}</button>}
           {res && !res.passed && <button type="button" className="btn btn-ink" onClick={again} data-testid="cx-quiz-again">{t('cx.quizAgain')}</button>}
-          <button type="button" className="btn btn-outline" onClick={onClose}>{t('cx.quizClose')}</button>
+          {onClose && <button type="button" className="btn btn-outline" onClick={onClose}>{t('cx.quizClose')}</button>}
         </div>
-      </div>
-    </Dialog>
+    </div>
   );
 }

@@ -94,7 +94,8 @@ describe('the reference lesson', () => {
     expect(host.querySelector('h1').textContent).toBe('Time and work: two people, one wall');
     expect([...q('cx-crumbs').querySelectorAll('li')].map((li) => li.textContent)).toEqual(['Courses', 'Aptitude, visually', 'Chapter 4', 'Lesson 1 of 4']);
     expect([...q('ax-newwords').querySelectorAll('dt')].map((d) => d.textContent)).toEqual(['Rate', 'Units of work', 'Total work']);
-    expect(q('cx-part-practise').textContent).toBe('5PractiseTry it and problems');
+    await ready('[data-testid="ls-playlist"] [aria-current="step"]');
+    expect(q('cx-part-practise').textContent).toBe('Practice15 min');
     expect(q('cx-course-done').textContent).toBe('0 of 46 lessons');
   });
 
@@ -150,15 +151,17 @@ describe('the reference lesson', () => {
       'LCM(10, 15) = 30 units of work', 'A 30 / 10 = 3 a day, B 30 / 15 = 2 a day', 'Together 3 + 2 = 5 a day: 30 / 5 = 6 days',
     ]);
     expect(q('ax-clock')).toBeNull();
-    await ready('[data-testid^="cx-solve-"]');
-    expect(lesson.practice.map((id) => q(`cx-solve-${id}`).getAttribute('href'))).toEqual(lesson.practice.map((id) => `/me/practice/aptitude/time-work?q=${id}`));
-    expect(q(`cx-problem-${lesson.practice[0]}`).textContent).toContain('Ravi can whitewash a classroom');
+    // PR L7: the 3 questions as tabs, answered right here (never a link to Practice)
+    await ready('[data-testid="ip-solve-1"] [data-testid="ip1-opt-0"]');
+    expect(q('ip-solve-1').textContent).toContain('Ravi can whitewash a classroom');
+    expect([1, 2, 3].map((n) => q(`ip-tab-${n}`).textContent)).toEqual(['Problem 1', 'Problem 2', 'Problem 3']);
+    expect(host.querySelector('a[href^="/me/practice"]')).toBeNull();
     expect(store.finishLesson).not.toHaveBeenCalled();
   });
 
   it('back from a question answered right: the lesson completes with +5 points', async () => {
     marks('aptitude-4-1', { watched: true, tried: true, tries: 2 });
-    apt.solved = [lesson.practice[1]];
+    apt.solved = [...lesson.practice]; // PR L7: every question answered right
     await show(PATH, '[data-testid="cx-complete"]');
     expect(store.finishLesson).toHaveBeenCalledWith('aptitude-4-1', 2);
     expect(q('cx-complete-points').textContent).toBe('+5 points');

@@ -1,6 +1,7 @@
 // Prompt challenges: where other parts of nm7 link to them. Kept free of content imports so a lesson page stays small.
 // The AI basics course's "Prompting well" chapter (course "ai", lessons ai-3-1 to ai-3-5; the plan calls it Chapter 2)
-// shows a link to Prompt challenges in its Practise step (pages/me/courses/Practise.jsx).
+// names Prompt challenges (as text, no link: PR L7 keeps students inside the course) in its Coding practice part
+// (pages/me/courses/practise/InCoursePractise.jsx).
 export const PROMPT_CHALLENGES_PATH = '/me/practice/prompts?tab=challenges'; // PR D1: the Real-work challenges tab of Prompts
 export const PROMPTING_CHAPTER = { course: 'ai', chapter: 3 };
 

@@ -2,8 +2,8 @@
 // a done tick, the current lesson marked "Up next", x of y per chapter, the chapter quiz row and the certificate row
 // (course.json chapter.quiz opens the quiz dialog, Quiz.jsx; the certificate row shows what is left, or the earned
 // certificate with Share: a course share card through ShareCardSheet, kind "course"). Lessons not in the app yet say
-// Coming soon. DSA, visually suggests Programming basics first to a student with no coding solves yet (a note with a
-// link, never a lock: the course opens anyway). A chapter with a topic intro (PR L6-SQL) lists it first.
+// Coming soon. DSA, visually suggests Programming basics first to a student with no coding solves yet (a note, never a
+// lock: the course opens anyway; PR L7: no link, since no course page sends students to Practice). A chapter with a topic intro (PR L6-SQL) lists it first.
 // PR L3: each chapter ends with its grand assignment row (when it has one) and a course with an exam shows the exam card
 // before the certificate row; its certificate is earned by the exam and shows the verify code (CourseTests.jsx).
 // Until my progress arrives (lib/lessons/store useLessons loading) the bar, Continue, the chapter counts and the
@@ -28,7 +28,6 @@ import { ContinueSkeleton, CourseProgress } from './CoursesHome';
 import '../../../styles/courses.css';
 import '../../../styles/college-courses.css';
 
-const BASICS_BASE = '/me/practice/basics'; // lib/basics BASICS_BASE (not imported: it brings the basics topics)
 const Quiz = lazy(() => import('./Quiz'));
 const ShareCardSheet = lazy(() => import('../../../components/ShareCardSheet'));
 // PR L3, loaded after the page shows: the grand assignment rows, the course exam card and the verify code
@@ -85,7 +84,6 @@ export default function CoursePage() {
       {course.id === 'dsa' && !coding.loading && !coding.error && !coding.solved?.length && (
         <p className="px-note small row g8 wrap" role="note" data-testid="cx-basics-first">
           <span>{t('cx.basicsFirst')}</span>
-          <Link className="btn btn-outline btn-sm" to={BASICS_BASE} data-testid="cx-basics-go">{t('cx.basicsGo')}</Link>
         </p>
       )}
       <div className="stack g12">
