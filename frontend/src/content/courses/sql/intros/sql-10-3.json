@@ -1,69 +1,80 @@
 {
   "lesson": "sql-10-3",
-  "name": "keyset pagination",
-  "definition": "Keyset pagination asks for the rows after the last one you saw, instead of skipping rows with OFFSET.",
-  "when": "When a feed or list is long and new rows keep arriving.",
+  "name": "Pagination",
+  "definition": "Pagination splits a long list into pages. LIMIT with OFFSET counts rows from the top; keyset pagination continues after the last row seen.",
+  "when": "Any long list: order history, search results, a feed. Use keyset when the list is big or changes while people read it.",
   "picture": {
     "tables": [
       {
-        "name": "posts",
+        "name": "deliveries",
         "columns": [
           [
-            "id",
+            "delivery_id",
             "INTEGER"
           ],
           [
-            "title",
+            "customer_name",
             "TEXT"
+          ],
+          [
+            "amount",
+            "INTEGER"
           ]
         ],
         "rows": [
           [
-            1,
-            "Hello nm7"
+            21,
+            "Ananya Bhat",
+            299
           ],
           [
-            2,
-            "First SQL win"
+            22,
+            "Neelima Reddy",
+            440
           ],
           [
-            3,
-            "Joins at last"
+            23,
+            "Ravi Kumar",
+            360
           ],
           [
-            4,
-            "My streak"
+            24,
+            "Rakesh Gowda",
+            249
           ],
           [
-            5,
-            "Placed"
+            25,
+            "Sowmya Iyer",
+            200
           ]
         ]
       }
     ],
-    "sql": "SELECT id, title FROM posts\nWHERE id < 4\nORDER BY id DESC LIMIT 2",
+    "sql": "SELECT delivery_id, customer_name, amount\nFROM deliveries\nWHERE delivery_id < 23\nORDER BY delivery_id DESC\nLIMIT 2",
     "result": {
       "columns": [
-        "id",
-        "title"
+        "delivery_id",
+        "customer_name",
+        "amount"
       ],
       "rows": [
         [
-          3,
-          "Joins at last"
+          22,
+          "Neelima Reddy",
+          440
         ],
         [
-          2,
-          "First SQL win"
+          21,
+          "Ananya Bhat",
+          299
         ]
       ]
     },
-    "ordered": true,
-    "caption": "The last post seen was 4, so the next page starts below it."
+    "caption": "The page after delivery 23: the next two, newest first."
   },
-  "example": "A feed loads the next posts after the last one on your screen, with no repeats when new posts arrive.",
+  "example": "The food app's order history loads 20 deliveries at a time. Each Next asks for the 20 after the last delivery on screen.",
   "needs": [
     "sql-1-4"
   ],
-  "usedIn": "Feeds, chat history, long tables in admin pages."
+  "usedIn": "Feeds, search results, admin tables, APIs that return a page and a next cursor."
 }

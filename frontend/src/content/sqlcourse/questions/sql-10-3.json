@@ -1,6 +1,7 @@
 {
   "lesson": "sql-10-3",
   "db": "food",
+  "finished": true,
   "questions": [
     {
       "id": "sql-10-3-q1",
@@ -8,191 +9,871 @@
       "kind": "practice",
       "title": "Page 2 with OFFSET",
       "level": "Easy",
-      "db": "shop",
+      "db": "food",
       "tables": [
-        "products"
+        "menu_items"
       ],
-      "prompt": "A catalogue shows 5 products per page, by product_id. Return page 2: product_id and name.",
+      "prompt": "The menu page shows 5 items per page, by item_id. Return page 2: item_id and name.",
       "examples": [
         {
-          "input": "The sample rows of products (open Show tables to see them).",
-          "output": "6 | Running Shoes",
-          "why": "This is row 1 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "menu_items": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          },
+          "why": "Items 1 to 5 are page 1, so page 2 starts at item 6: 6 and 7.",
+          "input": "menu_items\nitem_id | name\n1 | Chicken Biryani\n2 | Veg Biryani\n3 | Masala Dosa\n4 | Idli Vada\n5 | Paneer Butter Masala\n6 | Butter Naan\n7 | Veg Hakka Noodles",
+          "output": "item_id | name\n6 | Butter Naan\n7 | Veg Hakka Noodles"
         },
         {
-          "input": "The sample rows of products (open Show tables to see them).",
-          "output": "8 | Pressure Cooker",
-          "why": "This is row 3 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "menu_items": [
+              2,
+              4,
+              6,
+              8,
+              10,
+              12,
+              14,
+              16
+            ]
+          },
+          "why": "Page 1 is items 2 to 10; page 2 is 12, 14 and 16.",
+          "input": "menu_items\nitem_id | name\n2 | Veg Biryani\n4 | Idli Vada\n6 | Butter Naan\n8 | Chilli Chicken\n10 | Gongura Mutton\n12 | Garlic Bread\n14 | Fruit Bowl\n16 | Osmania Biscuits",
+          "output": "item_id | name\n12 | Garlic Bread\n14 | Fruit Bowl\n16 | Osmania Biscuits"
         },
         {
-          "input": "The sample rows of products (open Show tables to see them).",
-          "output": "10 | Ball Pen Box",
-          "why": "This is row 5 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "menu_items": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "Only 3 items, all on page 1: page 2 is empty.",
+          "input": "menu_items\nitem_id | name\n1 | Chicken Biryani\n2 | Veg Biryani\n3 | Masala Dosa",
+          "output": "item_id | name\n(no rows)"
         }
       ],
       "hints": [
-        "OFFSET = (page - 1) * page size.",
-        "Always ORDER BY when paging."
+        "Page 2 skips the 5 rows of page 1.",
+        "LIMIT 5 OFFSET 5."
       ],
       "tutorial": {
         "steps": [
-          "ORDER BY product_id.",
+          "ORDER BY item_id.",
           "LIMIT 5 OFFSET 5."
         ],
-        "why": "OFFSET skips rows, but the database still has to walk past them.",
-        "answer": "SELECT product_id, name FROM products\nORDER BY product_id\nLIMIT 5 OFFSET 5;"
+        "why": "OFFSET skips the rows of the earlier pages; LIMIT takes one page.",
+        "answer": "SELECT item_id, name FROM menu_items\nORDER BY item_id\nLIMIT 5 OFFSET 5;"
       },
-      "solution": "SELECT product_id, name FROM products\nORDER BY product_id\nLIMIT 5 OFFSET 5;",
+      "solution": "SELECT item_id, name FROM menu_items\nORDER BY item_id\nLIMIT 5 OFFSET 5;",
       "orderMatters": true,
-      "starter": "SELECT *\nFROM products;",
+      "starter": "SELECT *\nFROM menu_items;",
       "mistake": {
-        "sql": "SELECT product_id, name FROM products\nORDER BY product_id\nLIMIT 5 OFFSET 10;",
-        "why": "OFFSET 10 is page 3."
+        "sql": "SELECT item_id, name FROM menu_items\nORDER BY item_id\nLIMIT 5 OFFSET 10",
+        "why": "OFFSET 10 skips two pages: that is page 3."
+      }
+    },
+    {
+      "id": "sql-10-3-q5",
+      "display": "10.3.2",
+      "kind": "practice",
+      "title": "Restaurants, page 3",
+      "level": "Easy",
+      "db": "food",
+      "tables": [
+        "restaurants"
+      ],
+      "prompt": "A list of restaurants by name shows 3 per page. Return page 3: name and city.",
+      "examples": [
+        {
+          "rows": {
+            "restaurants": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          },
+          "why": "By name, the 7th and 8th are Punjab Dhaba and Udupi Tiffins.",
+          "input": "restaurants\nrestaurant_id | name | city\n1 | Nawab Biryani House | Hyderabad\n2 | Udupi Tiffins | Hyderabad\n3 | Punjab Dhaba | Hyderabad\n4 | Dragon Wok | Hyderabad\n5 | Andhra Ruchulu | Hyderabad\n6 | Pizza Corner | Bengaluru\n7 | Green Bowl | Bengaluru\n8 | Irani Chai Cafe | Hyderabad",
+          "output": "name | city\nPunjab Dhaba | Hyderabad\nUdupi Tiffins | Hyderabad"
+        },
+        {
+          "rows": {
+            "restaurants": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          },
+          "why": "Seven restaurants: page 3 holds only the 7th, Udupi Tiffins.",
+          "input": "restaurants\nrestaurant_id | name | city\n1 | Nawab Biryani House | Hyderabad\n2 | Udupi Tiffins | Hyderabad\n3 | Punjab Dhaba | Hyderabad\n4 | Dragon Wok | Hyderabad\n5 | Andhra Ruchulu | Hyderabad\n6 | Pizza Corner | Bengaluru\n7 | Green Bowl | Bengaluru",
+          "output": "name | city\nUdupi Tiffins | Hyderabad"
+        },
+        {
+          "rows": {
+            "restaurants": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          "why": "Four restaurants fit on two pages: page 3 is empty.",
+          "input": "restaurants\nrestaurant_id | name | city\n1 | Nawab Biryani House | Hyderabad\n2 | Udupi Tiffins | Hyderabad\n3 | Punjab Dhaba | Hyderabad\n4 | Dragon Wok | Hyderabad",
+          "output": "name | city\n(no rows)"
+        }
+      ],
+      "hints": [
+        "Page 3 skips 2 pages of 3.",
+        "OFFSET (3 - 1) * 3 = 6."
+      ],
+      "tutorial": {
+        "steps": [
+          "ORDER BY name.",
+          "LIMIT 3 OFFSET 6."
+        ],
+        "why": "Page p of size n starts after (p - 1) * n rows.",
+        "answer": "SELECT name, city FROM restaurants\nORDER BY name\nLIMIT 3 OFFSET 6;"
+      },
+      "solution": "SELECT name, city FROM restaurants\nORDER BY name\nLIMIT 3 OFFSET 6;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM restaurants;",
+      "mistake": {
+        "sql": "SELECT name, city FROM restaurants\nORDER BY name\nLIMIT 3 OFFSET 9",
+        "why": "OFFSET 9 is page 4; page 3 skips only 6."
+      }
+    },
+    {
+      "id": "sql-10-3-q6",
+      "display": "10.3.3",
+      "kind": "practice",
+      "title": "How many pages",
+      "level": "Easy",
+      "db": "food",
+      "tables": [
+        "deliveries"
+      ],
+      "prompt": "The delivery history shows 5 rows per page. Return pages: how many pages the whole table needs (a last page that is not full still counts).",
+      "examples": [
+        {
+          "rows": {
+            "deliveries": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ]
+          },
+          "why": "Six rows: one full page and one with a single row, so 2.",
+          "input": "deliveries\ndelivery_id\n1\n2\n3\n4\n5\n6",
+          "output": "pages\n2"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          "why": "Five rows fill exactly one page.",
+          "input": "deliveries\ndelivery_id\n1\n2\n3\n4\n5",
+          "output": "pages\n1"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11
+            ]
+          },
+          "why": "Eleven rows: 5 + 5 + 1, so 3 pages.",
+          "input": "deliveries\ndelivery_id\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11",
+          "output": "pages\n3"
+        }
+      ],
+      "hints": [
+        "Whole-number division drops the remainder.",
+        "Adding 4 before dividing by 5 rounds up."
+      ],
+      "tutorial": {
+        "steps": [
+          "COUNT(*) the rows.",
+          "Add 4, then divide by 5."
+        ],
+        "why": "A page counter needs the total; adding n - 1 before dividing rounds up for the last, partly filled page.",
+        "answer": "SELECT (COUNT(*) + 4) / 5 AS pages\nFROM deliveries;"
+      },
+      "solution": "SELECT (COUNT(*) + 4) / 5 AS pages\nFROM deliveries;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "SELECT COUNT(*) / 5 + 1 AS pages\nFROM deliveries",
+        "why": "When the rows fill the last page exactly, + 1 adds an empty page: 25 rows give 6, not 5."
+      }
+    },
+    {
+      "id": "sql-10-3-q7",
+      "display": "10.3.4",
+      "kind": "practice",
+      "title": "The 4 biggest orders",
+      "level": "Easy",
+      "db": "food",
+      "tables": [
+        "deliveries"
+      ],
+      "prompt": "A \"top orders\" box shows the first page of deliveries by amount, highest first, 4 rows. On a tie, the lower delivery_id first. Return delivery_id, customer_name and amount.",
+      "examples": [
+        {
+          "rows": {
+            "deliveries": [
+              2,
+              8,
+              9,
+              19,
+              20
+            ]
+          },
+          "why": "Amounts 560, 598, 380, 520 and 760: the 380 of delivery 9 is left off the page.",
+          "input": "deliveries\ndelivery_id | customer_name | amount\n2 | Ravi Kumar | 560\n8 | Rakesh Gowda | 598\n9 | RAVI KUMAR  | 380\n19 | Mohit Jain | 520\n20 | Harsha Vardhan | 760",
+          "output": "delivery_id | customer_name | amount\n20 | Harsha Vardhan | 760\n8 | Rakesh Gowda | 598\n2 | Ravi Kumar | 560\n19 | Mohit Jain | 520"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              12,
+              18,
+              22
+            ]
+          },
+          "why": "Only three rows; 12 and 18 tie at 280, so 12 comes first.",
+          "input": "deliveries\ndelivery_id | customer_name | amount\n12 | Mohit  Jain | 280\n18 | Ravi Kumar | 280\n22 | Neelima Reddy | 440",
+          "output": "delivery_id | customer_name | amount\n22 | Neelima Reddy | 440\n12 | Mohit  Jain | 280\n18 | Ravi Kumar | 280"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              3,
+              11,
+              25,
+              4,
+              6
+            ]
+          },
+          "why": "The three 200s tie: 260, 220, then deliveries 3 and 11; 25 does not fit.",
+          "input": "deliveries\ndelivery_id | customer_name | amount\n3 | Harsha Vardhan | 200\n4 |  ravi kumar | 260\n6 | Sowmya Iyer | 220\n11 | Neelima Reddy | 200\n25 | Sowmya Iyer | 200",
+          "output": "delivery_id | customer_name | amount\n4 |  ravi kumar | 260\n6 | Sowmya Iyer | 220\n3 | Harsha Vardhan | 200\n11 | Neelima Reddy | 200"
+        }
+      ],
+      "hints": [
+        "ORDER BY amount DESC, then delivery_id for ties.",
+        "LIMIT 4."
+      ],
+      "tutorial": {
+        "steps": [
+          "ORDER BY amount DESC, delivery_id.",
+          "LIMIT 4."
+        ],
+        "why": "Page 1 is just ORDER BY and LIMIT. The tie-breaker makes the page the same every time.",
+        "answer": "SELECT delivery_id, customer_name, amount\nFROM deliveries\nORDER BY amount DESC, delivery_id\nLIMIT 4;"
+      },
+      "solution": "SELECT delivery_id, customer_name, amount\nFROM deliveries\nORDER BY amount DESC, delivery_id\nLIMIT 4;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "SELECT delivery_id, customer_name, amount\nFROM deliveries\nORDER BY amount, delivery_id\nLIMIT 4",
+        "why": "Without DESC these are the 4 smallest orders."
       }
     },
     {
       "id": "sql-10-3-q2",
-      "display": "10.3.2",
+      "display": "10.3.5",
       "kind": "practice",
       "title": "Next page with a keyset",
       "level": "Medium",
-      "db": "shop",
+      "db": "food",
       "tables": [
-        "products"
+        "menu_items"
       ],
-      "prompt": "The last product on the current page was product_id 10. Return the next 5 products (product_id and name) by continuing after it, without OFFSET.",
+      "prompt": "The last menu item on the current page was item_id 10. Return the next 5 items (item_id and name) by continuing after it, without OFFSET.",
       "examples": [
         {
-          "input": "The sample rows of products (open Show tables to see them).",
-          "output": "11 | Yoga Mat",
-          "why": "This is row 1 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "menu_items": [
+              9,
+              10,
+              11,
+              12
+            ]
+          },
+          "why": "After item 10 come 11 and 12.",
+          "input": "menu_items\nitem_id | name\n9 | Andhra Meals\n10 | Gongura Mutton\n11 | Margherita Pizza\n12 | Garlic Bread",
+          "output": "item_id | name\n11 | Margherita Pizza\n12 | Garlic Bread"
         },
         {
-          "input": "The sample rows of products (open Show tables to see them).",
-          "output": "12 | Smart Watch",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "menu_items": [
+              11,
+              12,
+              13,
+              14,
+              15,
+              16
+            ]
+          },
+          "why": "Six items after 10; the page takes 5, so 16 waits for the next page.",
+          "input": "menu_items\nitem_id | name\n11 | Margherita Pizza\n12 | Garlic Bread\n13 | Quinoa Salad\n14 | Fruit Bowl\n15 | Irani Chai\n16 | Osmania Biscuits",
+          "output": "item_id | name\n11 | Margherita Pizza\n12 | Garlic Bread\n13 | Quinoa Salad\n14 | Fruit Bowl\n15 | Irani Chai"
         },
         {
-          "input": "The sample rows of products (open Show tables to see them).",
-          "output": "12 | Smart Watch",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "menu_items": [
+              1,
+              5,
+              10
+            ]
+          },
+          "why": "Nothing after item 10: the list is over.",
+          "input": "menu_items\nitem_id | name\n1 | Chicken Biryani\n5 | Paneer Butter Masala\n10 | Gongura Mutton",
+          "output": "item_id | name\n(no rows)"
         }
       ],
       "hints": [
-        "WHERE product_id > last id seen.",
-        "Then ORDER BY and LIMIT."
+        "Continue from the last id: WHERE item_id > 10.",
+        "Same ORDER BY, LIMIT 5."
       ],
       "tutorial": {
         "steps": [
-          "WHERE product_id > 10.",
-          "ORDER BY product_id LIMIT 5."
+          "WHERE item_id > 10.",
+          "ORDER BY item_id LIMIT 5."
         ],
-        "why": "A keyset page jumps straight to the right place, and new rows added earlier do not shift it.",
-        "answer": "SELECT product_id, name FROM products\nWHERE product_id > 10\nORDER BY product_id\nLIMIT 5;"
+        "why": "Keyset pagination starts right after the last row seen, so it never re-reads earlier pages.",
+        "answer": "SELECT item_id, name FROM menu_items\nWHERE item_id > 10\nORDER BY item_id\nLIMIT 5;"
       },
-      "solution": "SELECT product_id, name FROM products\nWHERE product_id > 10\nORDER BY product_id\nLIMIT 5;",
+      "solution": "SELECT item_id, name FROM menu_items\nWHERE item_id > 10\nORDER BY item_id\nLIMIT 5;",
       "orderMatters": true,
-      "starter": "SELECT *\nFROM products;",
+      "starter": "SELECT *\nFROM menu_items;",
       "mistake": {
-        "sql": "SELECT product_id, name FROM products\nWHERE product_id >= 10\nORDER BY product_id\nLIMIT 5;",
-        "why": ">= repeats product 10 from the previous page."
-      }
-    },
-    {
-      "id": "sql-10-3-q3",
-      "display": "10.3.3",
-      "kind": "practice",
-      "title": "Keyset with ties",
-      "level": "Hard",
-      "db": "shop",
-      "tables": [
-        "products"
-      ],
-      "prompt": "Products are listed by price high to low, then product_id high to low. The last row on the current page was price 899, product_id 4. Return the next 5 rows: product_id, name and price.",
-      "examples": [
-        {
-          "input": "The sample rows of products (open Show tables to see them).",
-          "output": "11 | Yoga Mat | 799",
-          "why": "This is row 1 of the 5 rows the query returns on the sample data."
-        },
-        {
-          "input": "The sample rows of products (open Show tables to see them).",
-          "output": "7 | Steel Water Bottle | 449",
-          "why": "This is row 3 of the 5 rows the query returns on the sample data."
-        },
-        {
-          "input": "The sample rows of products (open Show tables to see them).",
-          "output": "10 | Ball Pen Box | 120",
-          "why": "This is row 5 of the 5 rows the query returns on the sample data."
-        }
-      ],
-      "hints": [
-        "price alone is not unique, so use (price, product_id) as the key.",
-        "Either a lower price, or the same price and a lower id."
-      ],
-      "tutorial": {
-        "steps": [
-          "WHERE price < 899 OR (price = 899 AND product_id < 4).",
-          "ORDER BY price DESC, product_id DESC.",
-          "LIMIT 5."
-        ],
-        "why": "With ties on the sort column, a keyset on price alone would skip or repeat rows.",
-        "answer": "SELECT product_id, name, price FROM products\nWHERE price < 899 OR (price = 899 AND product_id < 4)\nORDER BY price DESC, product_id DESC\nLIMIT 5;"
-      },
-      "solution": "SELECT product_id, name, price FROM products\nWHERE price < 899 OR (price = 899 AND product_id < 4)\nORDER BY price DESC, product_id DESC\nLIMIT 5;",
-      "orderMatters": true,
-      "starter": "SELECT *\nFROM products;",
-      "mistake": {
-        "sql": "SELECT product_id, name, price FROM products\nWHERE price <= 899\nORDER BY price DESC, product_id DESC\nLIMIT 5;",
-        "why": "price <= 899 brings back product 4, the last row of the page before."
+        "sql": "SELECT item_id, name FROM menu_items\nWHERE item_id >= 10\nORDER BY item_id\nLIMIT 5",
+        "why": "item_id >= 10 shows item 10 again."
       }
     },
     {
       "id": "sql-10-3-q4",
-      "display": "10.3.4",
-      "kind": "assignment",
-      "title": "Page 3 of the newest orders",
+      "display": "10.3.6",
+      "kind": "practice",
+      "title": "Page 3 of the newest deliveries",
       "level": "Medium",
-      "db": "shop",
+      "db": "food",
       "tables": [
-        "orders"
+        "deliveries"
       ],
-      "prompt": "Assignment: the orders page shows 5 orders per page, newest ordered_on first, ties by order_id high to low. Return page 3: order_id and ordered_on.",
+      "prompt": "The deliveries page shows 5 per page, newest placed_at first, ties by delivery_id high to low. Return page 3: delivery_id and placed_at.",
       "examples": [
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "8 | 2025-03-19",
-          "why": "This is row 1 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ]
+          },
+          "why": "Newest first, deliveries 12 to 3 fill pages 1 and 2; page 3 is 2 and 1.",
+          "input": "deliveries\ndelivery_id | placed_at\n1 | 2025-11-01 08:30:00\n2 | 2025-11-01 12:10:00\n3 | 2025-11-02 13:05:00\n4 | 2025-11-02 20:15:00\n5 | 2025-11-03 12:40:00\n6 | 2025-11-03 13:20:00\n7 | 2025-11-06 13:30:00\n8 | 2025-11-06 21:00:00\n9 | 2025-11-07 14:00:00\n10 | 2025-11-08 08:05:00\n11 | 2025-11-08 20:40:00\n12 | 2025-11-09 12:50:00",
+          "output": "delivery_id | placed_at\n2 | 2025-11-01 12:10:00\n1 | 2025-11-01 08:30:00"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "6 | 2025-02-25",
-          "why": "This is row 3 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11
+            ]
+          },
+          "why": "Eleven rows: page 3 is the oldest, delivery 1.",
+          "input": "deliveries\ndelivery_id | placed_at\n1 | 2025-11-01 08:30:00\n2 | 2025-11-01 12:10:00\n3 | 2025-11-02 13:05:00\n4 | 2025-11-02 20:15:00\n5 | 2025-11-03 12:40:00\n6 | 2025-11-03 13:20:00\n7 | 2025-11-06 13:30:00\n8 | 2025-11-06 21:00:00\n9 | 2025-11-07 14:00:00\n10 | 2025-11-08 08:05:00\n11 | 2025-11-08 20:40:00",
+          "output": "delivery_id | placed_at\n1 | 2025-11-01 08:30:00"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "4 | 2025-02-03",
-          "why": "This is row 5 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              20,
+              21,
+              22,
+              23,
+              24,
+              25
+            ]
+          },
+          "why": "Six rows end on page 2: page 3 is empty.",
+          "input": "deliveries\ndelivery_id | placed_at\n20 | 2025-11-18 14:15:00\n21 | 2025-11-18 20:05:00\n22 | 2025-11-19 12:25:00\n23 | 2025-11-19 19:50:00\n24 | 2025-11-20 13:00:00\n25 | 2025-11-20 13:35:00",
+          "output": "delivery_id | placed_at\n(no rows)"
         }
       ],
       "hints": [
-        "OFFSET = (3 - 1) * 5.",
-        "Sort by two columns so the order is fixed."
+        "Page 3 skips 10 rows.",
+        "Order by placed_at DESC, then delivery_id DESC."
       ],
       "tutorial": {
         "steps": [
-          "ORDER BY ordered_on DESC, order_id DESC.",
+          "ORDER BY placed_at DESC, delivery_id DESC.",
           "LIMIT 5 OFFSET 10."
         ],
-        "why": "Paging needs a fixed order; order_id breaks ties between orders on the same day.",
-        "answer": "SELECT order_id, ordered_on FROM orders\nORDER BY ordered_on DESC, order_id DESC\nLIMIT 5 OFFSET 10;"
+        "why": "A tie-breaker makes the order fixed, so the same row never moves between pages on a reload.",
+        "answer": "SELECT delivery_id, placed_at FROM deliveries\nORDER BY placed_at DESC, delivery_id DESC\nLIMIT 5 OFFSET 10;"
       },
-      "solution": "SELECT order_id, ordered_on FROM orders\nORDER BY ordered_on DESC, order_id DESC\nLIMIT 5 OFFSET 10;",
+      "solution": "SELECT delivery_id, placed_at FROM deliveries\nORDER BY placed_at DESC, delivery_id DESC\nLIMIT 5 OFFSET 10;",
       "orderMatters": true,
-      "starter": "SELECT *\nFROM orders;",
+      "starter": "SELECT *\nFROM deliveries;",
       "mistake": {
-        "sql": "SELECT order_id, ordered_on FROM orders\nORDER BY ordered_on DESC, order_id DESC\nLIMIT 5 OFFSET 15;",
-        "why": "OFFSET 15 is page 4."
+        "sql": "SELECT delivery_id, placed_at FROM deliveries\nORDER BY placed_at, delivery_id\nLIMIT 5 OFFSET 10",
+        "why": "This is oldest first; the page wants newest first."
+      }
+    },
+    {
+      "id": "sql-10-3-q8",
+      "display": "10.3.7",
+      "kind": "practice",
+      "title": "Keyset on a date",
+      "level": "Medium",
+      "db": "food",
+      "tables": [
+        "deliveries"
+      ],
+      "prompt": "The history lists deliveries newest placed_at first. The last row on screen was placed at '2025-11-14 08:45:00'. Return the next 4 rows: delivery_id, customer_name and placed_at.",
+      "examples": [
+        {
+          "rows": {
+            "deliveries": [
+              13,
+              14,
+              15,
+              16,
+              17
+            ]
+          },
+          "why": "Deliveries 16 and 17 are newer. The next are 15, 14 and 13.",
+          "input": "deliveries\ndelivery_id | customer_name | placed_at\n13 | rakesh gowda | 2025-11-10 22:10:00\n14 | Harsha Vardhan | 2025-11-12 13:10:00\n15 | Sowmya Iyer | 2025-11-12 19:15:00\n16 | Ananya Bhat | 2025-11-13 16:20:00\n17 | Sowmya Iyer | 2025-11-14 08:45:00",
+          "output": "delivery_id | customer_name | placed_at\n16 | Ananya Bhat | 2025-11-13 16:20:00\n15 | Sowmya Iyer | 2025-11-12 19:15:00\n14 | Harsha Vardhan | 2025-11-12 13:10:00\n13 | rakesh gowda | 2025-11-10 22:10:00"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ]
+          },
+          "why": "All are older: the 4 newest of them are 12, 11, 10 and 9.",
+          "input": "deliveries\ndelivery_id | customer_name | placed_at\n7 | Ananya Bhat | 2025-11-06 13:30:00\n8 | Rakesh Gowda | 2025-11-06 21:00:00\n9 | RAVI KUMAR  | 2025-11-07 14:00:00\n10 | Harsha Vardhan | 2025-11-08 08:05:00\n11 | Neelima Reddy | 2025-11-08 20:40:00\n12 | Mohit  Jain | 2025-11-09 12:50:00",
+          "output": "delivery_id | customer_name | placed_at\n12 | Mohit  Jain | 2025-11-09 12:50:00\n11 | Neelima Reddy | 2025-11-08 20:40:00\n10 | Harsha Vardhan | 2025-11-08 08:05:00\n9 | RAVI KUMAR  | 2025-11-07 14:00:00"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              17,
+              18,
+              19
+            ]
+          },
+          "why": "Delivery 17 is the last row itself, and the others are newer: no rows.",
+          "input": "deliveries\ndelivery_id | customer_name | placed_at\n17 | Sowmya Iyer | 2025-11-14 08:45:00\n18 | Ravi Kumar | 2025-11-14 20:30:00\n19 | Mohit Jain | 2025-11-17 13:40:00",
+          "output": "delivery_id | customer_name | placed_at\n(no rows)"
+        }
+      ],
+      "hints": [
+        "Newest first, so the next rows are older: <.",
+        "Same ORDER BY placed_at DESC, then LIMIT 4."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE placed_at < '2025-11-14 08:45:00'.",
+          "ORDER BY placed_at DESC LIMIT 4."
+        ],
+        "why": "Timestamps as YYYY-MM-DD HH:MM:SS sort in time order, so they work as a keyset key when no two are the same.",
+        "answer": "SELECT delivery_id, customer_name, placed_at\nFROM deliveries\nWHERE placed_at < '2025-11-14 08:45:00'\nORDER BY placed_at DESC\nLIMIT 4;"
+      },
+      "solution": "SELECT delivery_id, customer_name, placed_at\nFROM deliveries\nWHERE placed_at < '2025-11-14 08:45:00'\nORDER BY placed_at DESC\nLIMIT 4;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "SELECT delivery_id, customer_name, placed_at\nFROM deliveries\nWHERE placed_at > '2025-11-14 08:45:00'\nORDER BY placed_at DESC\nLIMIT 4",
+        "why": "> goes back to newer rows, the ones already seen."
+      }
+    },
+    {
+      "id": "sql-10-3-q9",
+      "display": "10.3.8",
+      "kind": "practice",
+      "title": "Which page is a row on",
+      "level": "Medium",
+      "db": "food",
+      "tables": [
+        "deliveries"
+      ],
+      "prompt": "The history shows 5 deliveries per page, newest delivery_id first. Return page: the page number that delivery 16 is on.",
+      "examples": [
+        {
+          "rows": {
+            "deliveries": [
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25
+            ]
+          },
+          "why": "Ten rows come before or at 16, so it is the 10th row: the last one on page 2.",
+          "input": "deliveries\ndelivery_id\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25",
+          "output": "page\n2"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              14,
+              16,
+              17,
+              18
+            ]
+          },
+          "why": "Only 17 and 18 are newer, so 16 is 3rd: page 1.",
+          "input": "deliveries\ndelivery_id\n14\n16\n17\n18",
+          "output": "page\n1"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              11,
+              12,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ]
+          },
+          "why": "Five rows are newer, so 16 is 6th: the first row of page 2.",
+          "input": "deliveries\ndelivery_id\n11\n12\n16\n17\n18\n19\n20\n21",
+          "output": "page\n2"
+        }
+      ],
+      "hints": [
+        "Count the rows from the top down to 16.",
+        "Row r is on page (r - 1) / 5 + 1."
+      ],
+      "tutorial": {
+        "steps": [
+          "COUNT(*) WHERE delivery_id >= 16 gives the place of 16.",
+          "Subtract 1, divide by 5, add 1."
+        ],
+        "why": "A link to \"the page with this order\" needs its place in the list, which is a count of the rows before it.",
+        "answer": "SELECT (COUNT(*) - 1) / 5 + 1 AS page\nFROM deliveries\nWHERE delivery_id >= 16;"
+      },
+      "solution": "SELECT (COUNT(*) - 1) / 5 + 1 AS page\nFROM deliveries\nWHERE delivery_id >= 16;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "SELECT COUNT(*) / 5 + 1 AS page\nFROM deliveries\nWHERE delivery_id >= 16",
+        "why": "The 10th row is the last of page 2, but 10 / 5 + 1 says page 3. Subtract 1 before dividing."
+      }
+    },
+    {
+      "id": "sql-10-3-q3",
+      "display": "10.3.9",
+      "kind": "practice",
+      "title": "Keyset with ties",
+      "level": "Hard",
+      "db": "food",
+      "tables": [
+        "deliveries"
+      ],
+      "prompt": "Deliveries are listed by amount high to low, then delivery_id high to low. The last row on the current page was amount 280, delivery_id 18. Return the next 5 rows: delivery_id, customer_name and amount.",
+      "examples": [
+        {
+          "rows": {
+            "deliveries": [
+              4,
+              12,
+              16,
+              18,
+              22
+            ]
+          },
+          "why": "Delivery 12 also has 280 and a smaller id, so it comes next, then 260 and 258.",
+          "input": "deliveries\ndelivery_id | customer_name | amount\n4 |  ravi kumar | 260\n12 | Mohit  Jain | 280\n16 | Ananya Bhat | 258\n18 | Ravi Kumar | 280\n22 | Neelima Reddy | 440",
+          "output": "delivery_id | customer_name | amount\n12 | Mohit  Jain | 280\n4 |  ravi kumar | 260\n16 | Ananya Bhat | 258"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              7,
+              12,
+              18,
+              24
+            ]
+          },
+          "why": "Delivery 12 ties at 280, then the two 249s, 24 before 7.",
+          "input": "deliveries\ndelivery_id | customer_name | amount\n7 | Ananya Bhat | 249\n12 | Mohit  Jain | 280\n18 | Ravi Kumar | 280\n24 | Rakesh Gowda | 249",
+          "output": "delivery_id | customer_name | amount\n12 | Mohit  Jain | 280\n24 | Rakesh Gowda | 249\n7 | Ananya Bhat | 249"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              2,
+              9,
+              18,
+              20
+            ]
+          },
+          "why": "Every other row is bigger than 280: no rows.",
+          "input": "deliveries\ndelivery_id | customer_name | amount\n2 | Ravi Kumar | 560\n9 | RAVI KUMAR  | 380\n18 | Ravi Kumar | 280\n20 | Harsha Vardhan | 760",
+          "output": "delivery_id | customer_name | amount\n(no rows)"
+        }
+      ],
+      "hints": [
+        "A row comes after the last one if its amount is lower, or the same with a lower id.",
+        "Keep the same ORDER BY."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE amount < 280 OR (amount = 280 AND delivery_id < 18).",
+          "ORDER BY amount DESC, delivery_id DESC.",
+          "LIMIT 5."
+        ],
+        "why": "With ties, the amount alone is not a place in the list; the pair (amount, delivery_id) is.",
+        "answer": "SELECT delivery_id, customer_name, amount\nFROM deliveries\nWHERE amount < 280 OR (amount = 280 AND delivery_id < 18)\nORDER BY amount DESC, delivery_id DESC\nLIMIT 5;"
+      },
+      "solution": "SELECT delivery_id, customer_name, amount\nFROM deliveries\nWHERE amount < 280 OR (amount = 280 AND delivery_id < 18)\nORDER BY amount DESC, delivery_id DESC\nLIMIT 5;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "SELECT delivery_id, customer_name, amount\nFROM deliveries\nWHERE amount < 280\nORDER BY amount DESC, delivery_id DESC\nLIMIT 5",
+        "why": "amount < 280 skips delivery 12, which ties with the last row."
+      }
+    },
+    {
+      "id": "sql-10-3-q10",
+      "display": "10.3.10",
+      "kind": "practice",
+      "title": "The previous page",
+      "level": "Hard",
+      "db": "food",
+      "tables": [
+        "deliveries"
+      ],
+      "prompt": "The history lists deliveries newest delivery_id first, 3 per page. The first row of the current page is delivery 15. Return the previous page, still newest first: delivery_id and customer_name.",
+      "examples": [
+        {
+          "rows": {
+            "deliveries": [
+              14,
+              15,
+              16,
+              17,
+              18,
+              19
+            ]
+          },
+          "why": "The 3 rows just above 15 are 16, 17 and 18; shown newest first.",
+          "input": "deliveries\ndelivery_id | customer_name\n14 | Harsha Vardhan\n15 | Sowmya Iyer\n16 | Ananya Bhat\n17 | Sowmya Iyer\n18 | Ravi Kumar\n19 | Mohit Jain",
+          "output": "delivery_id | customer_name\n18 | Ravi Kumar\n17 | Sowmya Iyer\n16 | Ananya Bhat"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              15,
+              16,
+              17
+            ]
+          },
+          "why": "Only 16 and 17 are newer: a short first page.",
+          "input": "deliveries\ndelivery_id | customer_name\n15 | Sowmya Iyer\n16 | Ananya Bhat\n17 | Sowmya Iyer",
+          "output": "delivery_id | customer_name\n17 | Sowmya Iyer\n16 | Ananya Bhat"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              12,
+              15,
+              20,
+              21,
+              22,
+              23
+            ]
+          },
+          "why": "20, 21 and 22 are the closest above 15; 23 belongs to the page before.",
+          "input": "deliveries\ndelivery_id | customer_name\n12 | Mohit  Jain\n15 | Sowmya Iyer\n20 | Harsha Vardhan\n21 | Ananya Bhat\n22 | Neelima Reddy\n23 | Ravi Kumar",
+          "output": "delivery_id | customer_name\n22 | Neelima Reddy\n21 | Ananya Bhat\n20 | Harsha Vardhan"
+        }
+      ],
+      "hints": [
+        "The rows just before 15 in the list are the smallest ids above it.",
+        "Take them in rising order with LIMIT 3, then turn them around."
+      ],
+      "tutorial": {
+        "steps": [
+          "Inner query: WHERE delivery_id > 15 ORDER BY delivery_id LIMIT 3.",
+          "Outer query: ORDER BY delivery_id DESC."
+        ],
+        "why": "Going back means walking the key the other way, then putting the page back in screen order.",
+        "answer": "SELECT delivery_id, customer_name\nFROM (\n  SELECT delivery_id, customer_name\n  FROM deliveries\n  WHERE delivery_id > 15\n  ORDER BY delivery_id\n  LIMIT 3\n)\nORDER BY delivery_id DESC;"
+      },
+      "solution": "SELECT delivery_id, customer_name\nFROM (\n  SELECT delivery_id, customer_name\n  FROM deliveries\n  WHERE delivery_id > 15\n  ORDER BY delivery_id\n  LIMIT 3\n)\nORDER BY delivery_id DESC;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "SELECT delivery_id, customer_name\nFROM deliveries\nWHERE delivery_id > 15\nORDER BY delivery_id DESC\nLIMIT 3",
+        "why": "That takes the 3 newest rows of all, not the 3 just above 15."
+      }
+    },
+    {
+      "id": "sql-10-3-q11",
+      "display": "Assignment 10.3",
+      "kind": "assignment",
+      "title": "The next page of a filtered list",
+      "level": "Hard",
+      "db": "food",
+      "tables": [
+        "deliveries",
+        "restaurants"
+      ],
+      "prompt": "A page lists Delivered orders from Hyderabad restaurants, newest placed_at first, ties by delivery_id high to low, 4 per page. The last row seen was placed at '2025-11-14 20:30:00', delivery_id 18. Return the next page: delivery_id, the restaurant name as restaurant, and amount.",
+      "examples": [
+        {
+          "rows": {
+            "deliveries": [
+              13,
+              14,
+              15,
+              16,
+              17
+            ],
+            "restaurants": [
+              2,
+              4,
+              5,
+              6,
+              7
+            ]
+          },
+          "why": "Delivery 16 is from Green Bowl in Bengaluru and 13 from Pizza Corner; the Hyderabad ones are 17, 15 and 14.",
+          "input": "deliveries\ndelivery_id | restaurant_id | amount | status | placed_at\n13 | 6 | 298 | Cancelled | 2025-11-10 22:10:00\n14 | 5 | 400 | Delivered | 2025-11-12 13:10:00\n15 | 4 | 180 | Delivered | 2025-11-12 19:15:00\n16 | 7 | 258 | Delivered | 2025-11-13 16:20:00\n17 | 2 | 90 | Delivered | 2025-11-14 08:45:00\n\nrestaurants\nrestaurant_id | name | city\n2 | Udupi Tiffins | Hyderabad\n4 | Dragon Wok | Hyderabad\n5 | Andhra Ruchulu | Hyderabad\n6 | Pizza Corner | Bengaluru\n7 | Green Bowl | Bengaluru",
+          "output": "delivery_id | restaurant | amount\n17 | Udupi Tiffins | 90\n15 | Dragon Wok | 180\n14 | Andhra Ruchulu | 400"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              5,
+              9,
+              10,
+              11,
+              12,
+              19
+            ],
+            "restaurants": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          "why": "Delivery 19 is newer than the last row, and 5 was cancelled. The next four are 12, 11, 10 and 9.",
+          "input": "deliveries\ndelivery_id | restaurant_id | amount | status | placed_at\n5 | 4 | 240 | Cancelled | 2025-11-03 12:40:00\n9 | 5 | 380 | Delivered | 2025-11-07 14:00:00\n10 | 2 | 210 | Delivered | 2025-11-08 08:05:00\n11 | 3 | 200 | Delivered | 2025-11-08 20:40:00\n12 | 1 | 280 | Delivered | 2025-11-09 12:50:00\n19 | 3 | 520 | Delivered | 2025-11-17 13:40:00\n\nrestaurants\nrestaurant_id | name | city\n1 | Nawab Biryani House | Hyderabad\n2 | Udupi Tiffins | Hyderabad\n3 | Punjab Dhaba | Hyderabad\n4 | Dragon Wok | Hyderabad\n5 | Andhra Ruchulu | Hyderabad",
+          "output": "delivery_id | restaurant | amount\n12 | Nawab Biryani House | 280\n11 | Punjab Dhaba | 200\n10 | Udupi Tiffins | 210\n9 | Andhra Ruchulu | 380"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              7,
+              8
+            ],
+            "restaurants": [
+              6,
+              7
+            ]
+          },
+          "why": "Both restaurants are in Bengaluru: no rows.",
+          "input": "deliveries\ndelivery_id | restaurant_id | amount | status | placed_at\n7 | 7 | 249 | Delivered | 2025-11-06 13:30:00\n8 | 6 | 598 | Delivered | 2025-11-06 21:00:00\n\nrestaurants\nrestaurant_id | name | city\n6 | Pizza Corner | Bengaluru\n7 | Green Bowl | Bengaluru",
+          "output": "delivery_id | restaurant | amount\n(no rows)"
+        }
+      ],
+      "hints": [
+        "Filter first, then compare (placed_at, delivery_id) with the last row seen.",
+        "Keep the same ORDER BY, LIMIT 4."
+      ],
+      "tutorial": {
+        "steps": [
+          "Join deliveries to restaurants.",
+          "WHERE r.city = 'Hyderabad' AND d.status = 'Delivered'.",
+          "AND (d.placed_at, d.delivery_id) < ('2025-11-14 20:30:00', 18).",
+          "ORDER BY d.placed_at DESC, d.delivery_id DESC LIMIT 4."
+        ],
+        "why": "Keyset works with any filter: the filter picks the rows, and the key says where the next page starts.",
+        "answer": "SELECT d.delivery_id, r.name AS restaurant, d.amount\nFROM deliveries d\nJOIN restaurants r ON r.restaurant_id = d.restaurant_id\nWHERE r.city = 'Hyderabad' AND d.status = 'Delivered'\n  AND (d.placed_at, d.delivery_id) < ('2025-11-14 20:30:00', 18)\nORDER BY d.placed_at DESC, d.delivery_id DESC\nLIMIT 4;"
+      },
+      "solution": "SELECT d.delivery_id, r.name AS restaurant, d.amount\nFROM deliveries d\nJOIN restaurants r ON r.restaurant_id = d.restaurant_id\nWHERE r.city = 'Hyderabad' AND d.status = 'Delivered'\n  AND (d.placed_at, d.delivery_id) < ('2025-11-14 20:30:00', 18)\nORDER BY d.placed_at DESC, d.delivery_id DESC\nLIMIT 4;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "SELECT d.delivery_id, r.name AS restaurant, d.amount\nFROM deliveries d\nJOIN restaurants r ON r.restaurant_id = d.restaurant_id\nWHERE r.city = 'Hyderabad' AND d.status = 'Delivered'\nORDER BY d.placed_at DESC, d.delivery_id DESC\nLIMIT 4",
+        "why": "Without the keyset test this is page 1 again."
       }
     }
   ]

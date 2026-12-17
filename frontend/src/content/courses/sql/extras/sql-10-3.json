@@ -2,91 +2,96 @@
   "lesson": "sql-10-3",
   "cheatSheet": {
     "keyPoints": [
-      "LIMIT n OFFSET m skips m rows: deep pages are slow, and new rows shift the pages.",
-      "Keyset pagination continues from the last row seen: WHERE key < last key ORDER BY key DESC LIMIT n.",
-      "The key needs a fixed, unique order; add the id as a tie-breaker.",
-      "Keyset cannot jump to page 37, but Next and Previous stay right."
+      "LIMIT n OFFSET m skips m rows, then takes n. Page p of size n is OFFSET (p - 1) * n.",
+      "OFFSET still reads every skipped row, so deep pages get slow.",
+      "New or deleted rows shift OFFSET pages: a row can show twice or be skipped.",
+      "Keyset pagination: WHERE key < last key seen, with the same ORDER BY and LIMIT.",
+      "The keyset order must be unique; add the id as a tie-breaker: (a, id) < (last a, last id)."
     ],
     "syntax": [
       {
-        "code": "SELECT id, title FROM posts\nORDER BY id DESC\nLIMIT 3;",
-        "note": "Page 1, newest first."
+        "code": "SELECT item_id, name FROM menu_items\nORDER BY item_id\nLIMIT 5 OFFSET 5;",
+        "note": "Page 2, 5 per page."
       },
       {
-        "code": "SELECT id, title FROM posts\nWHERE id < 6\nORDER BY id DESC\nLIMIT 3;",
-        "note": "The next page after id 6."
+        "code": "SELECT item_id, name FROM menu_items\nWHERE item_id > 10\nORDER BY item_id\nLIMIT 5;",
+        "note": "Keyset: the 5 after item 10."
       },
       {
-        "code": "WHERE (created, id) < ('2026-03-01 10:00', 42)",
-        "note": "A tie-breaker with a second column."
+        "code": "SELECT delivery_id, placed_at FROM deliveries\nWHERE (placed_at, delivery_id) < ('2025-11-19 19:50:00', 23)\nORDER BY placed_at DESC, delivery_id DESC\nLIMIT 3;",
+        "note": "Keyset with a tie-breaker."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Keyset without ORDER BY.",
-        "fix": "Without a sort there is no next. Always ORDER BY the key."
+        "mistake": "OFFSET without ORDER BY.",
+        "fix": "With no order there is no \"next page\"; the rows can come in any order."
       },
       {
-        "mistake": "Paging on a column with ties.",
-        "fix": "Add the id so every row has its own place."
+        "mistake": "Keyset on a column with ties.",
+        "fix": "Rows that tie with the last one are skipped; add the id as a tie-breaker."
+      },
+      {
+        "mistake": "Page p as OFFSET p * n.",
+        "fix": "Page 1 starts at OFFSET 0, so page p is OFFSET (p - 1) * n."
       }
     ]
   },
   "quiz": [
     {
-      "q": "What does LIMIT 3 OFFSET 3 do?",
+      "q": "A list shows 10 per page. Which OFFSET gives page 4?",
       "options": [
-        "Takes the rows with ids 3 to 6",
-        "Takes 3 rows starting at id 3",
-        "Skips every third row",
-        "Skips 3 rows, then takes the next 3"
-      ],
-      "answer": 3,
-      "explain": "OFFSET counts rows of the sorted result, not ids."
-    },
-    {
-      "q": "Why is OFFSET slow on page 1000?",
-      "options": [
-        "OFFSET cannot use numbers that big, so it starts again from page 1",
-        "It sorts the table twice",
-        "The database still finds and throws away every row before the page",
-        "It is not slow"
-      ],
-      "answer": 2,
-      "explain": "To skip 2997 rows it has to walk past all of them."
-    },
-    {
-      "q": "You are on page 1 (posts 8, 7, 6) when post 9 is added. What does page 2 with OFFSET 3 show now?",
-      "options": [
-        "Posts 5, 4 and 3, as planned",
-        "Post 6 again, then 5 and 4",
-        "Post 9 first",
-        "Nothing"
+        "40",
+        "30",
+        "4",
+        "10"
       ],
       "answer": 1,
-      "explain": "The new post pushed every row down by one, so the pages slip."
+      "explain": "Skip pages 1 to 3: 3 x 10 = 30 rows."
     },
     {
-      "q": "Which query is keyset pagination for the next page after id 6, newest first?",
+      "q": "Why do deep OFFSET pages get slow?",
       "options": [
-        "WHERE id < 6 ORDER BY id DESC LIMIT 3",
-        "WHERE id > 6 ORDER BY id DESC LIMIT 3",
-        "ORDER BY id DESC LIMIT 3 OFFSET 6",
-        "WHERE id < 6 LIMIT 3"
+        "The skipped rows are still read",
+        "OFFSET sorts twice",
+        "LIMIT stops working",
+        "Indexes are dropped"
       ],
       "answer": 0,
-      "explain": "Continue below the last id seen, in the same order, and take 3."
+      "explain": "To skip 10000 rows the database must find them first."
     },
     {
-      "q": "Why add the id as a tie-breaker when paging by created time?",
+      "q": "A new row arrives at the top while you read page 1. What can happen on OFFSET page 2?",
       "options": [
-        "id is faster to type",
-        "Created time cannot be sorted from newest to oldest on its own",
-        "It is not needed",
-        "Two posts made in the same second would make the order not unique"
+        "Nothing",
+        "An error",
+        "A row from page 1 shows again",
+        "The page is empty"
+      ],
+      "answer": 2,
+      "explain": "Every row moved down one place."
+    },
+    {
+      "q": "Keyset pagination for a list newest first by delivery_id. The last row seen is 23. Which WHERE?",
+      "options": [
+        "delivery_id > 23",
+        "delivery_id = 23",
+        "OFFSET 23",
+        "delivery_id < 23"
       ],
       "answer": 3,
-      "explain": "With ties, a row could be skipped or shown twice between pages."
+      "explain": "Newest first, so the next rows have smaller ids."
+    },
+    {
+      "q": "Why add delivery_id to a keyset on placed_at?",
+      "options": [
+        "To make the order unique, so no tied row is skipped",
+        "To make it faster",
+        "To sort by id first",
+        "It is not needed"
+      ],
+      "answer": 0,
+      "explain": "Two rows with the same placed_at need a second key."
     }
   ]
 }
