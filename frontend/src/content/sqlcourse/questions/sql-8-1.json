@@ -1,6 +1,7 @@
 {
   "lesson": "sql-8-1",
   "db": "company",
+  "finished": true,
   "questions": [
     {
       "id": "sql-8-1-q1",
@@ -12,42 +13,57 @@
       "tables": [
         "departments"
       ],
-      "prompt": "Add a department with dept_id 8, name 'Support', city 'Vijayawada' and budget 3000000. Then show every department (all columns) by dept_id.",
+      "prompt": "Add a department with dept_id 7, name 'Support', city 'Vijayawada' and budget 3000000. Then show every department (all columns) by dept_id.",
       "examples": [
         {
-          "input": "The sample rows of departments (open Show tables to see them).",
-          "output": "1 | Leadership | Hyderabad | 20000000",
-          "why": "This is row 1 of the 7 rows the query returns on the sample data."
+          "rows": {
+            "departments": [
+              1
+            ]
+          },
+          "why": "Leadership was there already, and Support is added after it.",
+          "input": "departments\ndept_id | name | city | budget\n1 | Leadership | Hyderabad | 20000000",
+          "output": "dept_id | name | city | budget\n1 | Leadership | Hyderabad | 20000000\n7 | Support | Vijayawada | 3000000"
         },
         {
-          "input": "The sample rows of departments (open Show tables to see them).",
-          "output": "4 | Finance | Mumbai | 4000000",
-          "why": "This is row 4 of the 7 rows the query returns on the sample data."
+          "rows": {
+            "departments": [
+              5,
+              6
+            ]
+          },
+          "why": "Two old rows and the new one: dept_id 5, 6 and 7.",
+          "input": "departments\ndept_id | name | city | budget\n5 | Human Resources | Hyderabad | 2500000\n6 | Legal | Delhi | 1500000",
+          "output": "dept_id | name | city | budget\n5 | Human Resources | Hyderabad | 2500000\n6 | Legal | Delhi | 1500000\n7 | Support | Vijayawada | 3000000"
         },
         {
-          "input": "The sample rows of departments (open Show tables to see them).",
-          "output": "8 | Support | Vijayawada | 3000000",
-          "why": "This is row 7 of the 7 rows the query returns on the sample data."
+          "rows": {
+            "departments": []
+          },
+          "why": "An empty table: the new row is the only one.",
+          "input": "departments\ndept_id | name | city | budget\n(no rows)",
+          "output": "dept_id | name | city | budget\n7 | Support | Vijayawada | 3000000"
         }
       ],
       "hints": [
         "INSERT INTO table (columns) VALUES (values).",
-        "End with a SELECT so there is a result to check."
+        "Text values go in single quotes."
       ],
       "tutorial": {
         "steps": [
-          "INSERT INTO departments (dept_id, name, city, budget) VALUES (8, 'Support', 'Vijayawada', 3000000);",
-          "SELECT * FROM departments ORDER BY dept_id;"
+          "List the four columns.",
+          "VALUES (7, 'Support', 'Vijayawada', 3000000).",
+          "Then SELECT * by dept_id."
         ],
-        "why": "INSERT adds one row; listing the columns makes it clear which value goes where.",
-        "answer": "INSERT INTO departments (dept_id, name, city, budget)\nVALUES (8, 'Support', 'Vijayawada', 3000000);\nSELECT * FROM departments ORDER BY dept_id;"
+        "why": "INSERT adds one row; the values go into the columns in the order you list them.",
+        "answer": "INSERT INTO departments (dept_id, name, city, budget)\nVALUES (7, 'Support', 'Vijayawada', 3000000);\nSELECT * FROM departments\nORDER BY dept_id;"
       },
-      "solution": "INSERT INTO departments (dept_id, name, city, budget)\nVALUES (8, 'Support', 'Vijayawada', 3000000);\nSELECT * FROM departments ORDER BY dept_id;",
+      "solution": "INSERT INTO departments (dept_id, name, city, budget)\nVALUES (7, 'Support', 'Vijayawada', 3000000);\nSELECT * FROM departments\nORDER BY dept_id;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM departments;",
       "mistake": {
-        "sql": "INSERT INTO departments (dept_id, name, city, budget)\nVALUES (8, 'Support', 'Vijayawada', 300000);\nSELECT * FROM departments ORDER BY dept_id;",
-        "why": "One zero is missing from the budget."
+        "sql": "INSERT INTO departments (dept_id, name, city, budget)\nVALUES (7, 'Support', 'Vijayawada', 300000);\nSELECT * FROM departments\nORDER BY dept_id",
+        "why": "One zero is missing: the budget is 3000000."
       }
     },
     {
@@ -55,101 +71,268 @@
       "display": "8.2.2",
       "kind": "practice",
       "title": "Move Legal to Hyderabad",
-      "level": "Medium",
+      "level": "Easy",
       "db": "company",
       "tables": [
         "departments"
       ],
-      "prompt": "Legal (dept_id 6) is moving to 'Hyderabad' and its budget becomes 6000000. Change only that row, then show dept_id, name, city and budget of department 6.",
+      "prompt": "Legal (dept_id 6) is moving to 'Hyderabad' and its budget becomes 6000000. Change only that row, then show dept_id, name, city and budget of every department, by dept_id.",
       "examples": [
         {
-          "input": "The sample rows of departments (open Show tables to see them).",
-          "output": "6 | Legal | Hyderabad | 6000000",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "departments": [
+              6
+            ]
+          },
+          "why": "Legal was in Delhi with 1500000. Now it is in Hyderabad with 6000000.",
+          "input": "departments\ndept_id | name | city | budget\n6 | Legal | Delhi | 1500000",
+          "output": "dept_id | name | city | budget\n6 | Legal | Hyderabad | 6000000"
         },
         {
-          "input": "The sample rows of departments (open Show tables to see them).",
-          "output": "6 | Legal | Hyderabad | 6000000",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "departments": [
+              3,
+              6
+            ]
+          },
+          "why": "Sales is not picked by the WHERE, so it keeps Bengaluru and 6000000.",
+          "input": "departments\ndept_id | name | city | budget\n3 | Sales | Bengaluru | 6000000\n6 | Legal | Delhi | 1500000",
+          "output": "dept_id | name | city | budget\n3 | Sales | Bengaluru | 6000000\n6 | Legal | Hyderabad | 6000000"
         },
         {
-          "input": "The sample rows of departments (open Show tables to see them).",
-          "output": "6 | Legal | Hyderabad | 6000000",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "departments": [
+              5,
+              6
+            ]
+          },
+          "why": "Human Resources stays as it was; only Legal changes.",
+          "input": "departments\ndept_id | name | city | budget\n5 | Human Resources | Hyderabad | 2500000\n6 | Legal | Delhi | 1500000",
+          "output": "dept_id | name | city | budget\n5 | Human Resources | Hyderabad | 2500000\n6 | Legal | Hyderabad | 6000000"
         }
       ],
       "hints": [
-        "UPDATE table SET col = value, col = value WHERE ...",
-        "Never forget the WHERE."
+        "SET can change two columns: SET a = 1, b = 2.",
+        "WHERE dept_id = 6 picks one row."
       ],
       "tutorial": {
         "steps": [
-          "UPDATE departments SET city = 'Hyderabad', budget = 6000000 WHERE dept_id = 6;",
-          "SELECT the row to see the change."
+          "SET city = 'Hyderabad', budget = 6000000.",
+          "WHERE dept_id = 6.",
+          "Then select every department by dept_id."
         ],
-        "why": "SET lists the new values; WHERE picks the rows. Leave WHERE out and it changes every row.",
-        "answer": "UPDATE departments\nSET city = 'Hyderabad', budget = 6000000\nWHERE dept_id = 6;\nSELECT dept_id, name, city, budget FROM departments WHERE dept_id = 6;"
+        "why": "One UPDATE can set several columns; the WHERE keeps the change to one row.",
+        "answer": "UPDATE departments\nSET city = 'Hyderabad', budget = 6000000\nWHERE dept_id = 6;\nSELECT dept_id, name, city, budget FROM departments\nORDER BY dept_id;"
       },
-      "solution": "UPDATE departments\nSET city = 'Hyderabad', budget = 6000000\nWHERE dept_id = 6;\nSELECT dept_id, name, city, budget FROM departments WHERE dept_id = 6;",
-      "orderMatters": false,
+      "solution": "UPDATE departments\nSET city = 'Hyderabad', budget = 6000000\nWHERE dept_id = 6;\nSELECT dept_id, name, city, budget FROM departments\nORDER BY dept_id;",
+      "orderMatters": true,
       "starter": "SELECT *\nFROM departments;",
       "mistake": {
-        "sql": "UPDATE departments\nSET city = 'Hyderabad'\nWHERE dept_id = 6;\nSELECT dept_id, name, city, budget FROM departments WHERE dept_id = 6;",
+        "sql": "UPDATE departments\nSET city = 'Hyderabad'\nWHERE dept_id = 6;\nSELECT dept_id, name, city, budget FROM departments\nORDER BY dept_id",
         "why": "The budget was not changed."
       }
     },
     {
-      "id": "sql-8-1-q3",
+      "id": "sql-8-1-q5",
       "display": "8.2.3",
       "kind": "practice",
-      "title": "Remove light reviewer work",
-      "level": "Hard",
+      "title": "Close the Tax Filing team",
+      "level": "Easy",
       "db": "company",
       "tables": [
         "project_members"
       ],
-      "prompt": "Delete every assignment whose role is 'Reviewer' and whose hours_per_week is 10 or less. Then return each role and how many assignments it has left as assignments, by role.",
+      "prompt": "Tax Filing Tool (project_id 4) has ended. Delete its rows from project_members. Then return each project_id with its number of members as members, by project_id.",
       "examples": [
         {
-          "input": "The sample rows of project_members (open Show tables to see them).",
-          "output": "Analyst | 3",
-          "why": "This is row 1 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "project_members": [
+              12,
+              13
+            ]
+          },
+          "why": "Both rows are on project 4, so nothing is left.",
+          "input": "project_members\nmember_id | project_id\n12 | 4\n13 | 4",
+          "output": "project_id | members\n(no rows)"
         },
         {
-          "input": "The sample rows of project_members (open Show tables to see them).",
-          "output": "Lead | 4",
-          "why": "This is row 3 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "project_members": [
+              1,
+              12
+            ]
+          },
+          "why": "The project 4 row goes; project 1 keeps its member.",
+          "input": "project_members\nmember_id | project_id\n1 | 1\n12 | 4",
+          "output": "project_id | members\n1 | 1"
         },
         {
-          "input": "The sample rows of project_members (open Show tables to see them).",
-          "output": "Tester | 1",
-          "why": "This is row 4 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "project_members": [
+              4,
+              5,
+              13
+            ]
+          },
+          "why": "Project 2 keeps 2 members.",
+          "input": "project_members\nmember_id | project_id\n4 | 2\n5 | 2\n13 | 4",
+          "output": "project_id | members\n2 | 2"
         }
       ],
       "hints": [
         "DELETE FROM table WHERE ...",
-        "Both tests must be true: AND."
+        "Count what is left with GROUP BY."
       ],
       "tutorial": {
         "steps": [
-          "DELETE FROM project_members WHERE role = 'Reviewer' AND hours_per_week <= 10;",
-          "Then count per role."
+          "DELETE FROM project_members WHERE project_id = 4.",
+          "Then count members per project.",
+          "Sort by project_id."
         ],
-        "why": "DELETE removes every row the WHERE matches, so the test must be exact.",
-        "answer": "DELETE FROM project_members\nWHERE role = 'Reviewer' AND hours_per_week <= 10;\nSELECT role, COUNT(*) AS assignments\nFROM project_members\nGROUP BY role\nORDER BY role;"
+        "why": "DELETE removes only the rows the WHERE picks; the other projects keep their members.",
+        "answer": "DELETE FROM project_members\nWHERE project_id = 4;\nSELECT project_id, COUNT(*) AS members\nFROM project_members\nGROUP BY project_id\nORDER BY project_id;"
       },
-      "solution": "DELETE FROM project_members\nWHERE role = 'Reviewer' AND hours_per_week <= 10;\nSELECT role, COUNT(*) AS assignments\nFROM project_members\nGROUP BY role\nORDER BY role;",
+      "solution": "DELETE FROM project_members\nWHERE project_id = 4;\nSELECT project_id, COUNT(*) AS members\nFROM project_members\nGROUP BY project_id\nORDER BY project_id;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM project_members;",
       "mistake": {
-        "sql": "DELETE FROM project_members\nWHERE role = 'Reviewer' OR hours_per_week <= 10;\nSELECT role, COUNT(*) AS assignments\nFROM project_members\nGROUP BY role\nORDER BY role;",
-        "why": "OR also deletes every short Member and Lead assignment."
+        "sql": "DELETE FROM project_members\nWHERE project_id = 3;\nSELECT project_id, COUNT(*) AS members\nFROM project_members\nGROUP BY project_id\nORDER BY project_id",
+        "why": "Project 3 is Sales Dashboard. Tax Filing Tool is project 4."
+      }
+    },
+    {
+      "id": "sql-8-1-q6",
+      "display": "8.2.4",
+      "kind": "practice",
+      "title": "Two people for the Hiring Tracker",
+      "level": "Easy",
+      "db": "company",
+      "tables": [
+        "project_members"
+      ],
+      "prompt": "Add two rows to project_members in one INSERT: (14, 5, 6, 'Lead', 10) and (15, 5, 14, 'Analyst', 20), for member_id, project_id, employee_id, role and hours_per_week. Then return member_id, project_id, employee_id and role of every row, by member_id.",
+      "examples": [
+        {
+          "rows": {
+            "project_members": [
+              1
+            ]
+          },
+          "why": "The Lead row of project 1 stays, and the two new rows come after it.",
+          "input": "project_members\nmember_id | project_id | employee_id | role | hours_per_week\n1 | 1 | 5 | Lead | 10",
+          "output": "member_id | project_id | employee_id | role\n1 | 1 | 5 | Lead\n14 | 5 | 6 | Lead\n15 | 5 | 14 | Analyst"
+        },
+        {
+          "rows": {
+            "project_members": []
+          },
+          "why": "An empty table: only the two new rows.",
+          "input": "project_members\nmember_id | project_id | employee_id | role | hours_per_week\n(no rows)",
+          "output": "member_id | project_id | employee_id | role\n14 | 5 | 6 | Lead\n15 | 5 | 14 | Analyst"
+        },
+        {
+          "rows": {
+            "project_members": [
+              12,
+              13
+            ]
+          },
+          "why": "The two project 4 rows stay; the new rows are 14 and 15.",
+          "input": "project_members\nmember_id | project_id | employee_id | role | hours_per_week\n12 | 4 | 4 | Lead | 15\n13 | 4 | 10 | Analyst | 30",
+          "output": "member_id | project_id | employee_id | role\n12 | 4 | 4 | Lead\n13 | 4 | 10 | Analyst\n14 | 5 | 6 | Lead\n15 | 5 | 14 | Analyst"
+        }
+      ],
+      "hints": [
+        "One VALUES list can hold several rows, with a comma between them.",
+        "Then select every row."
+      ],
+      "tutorial": {
+        "steps": [
+          "INSERT INTO project_members with the five columns.",
+          "VALUES (...), (...).",
+          "Select every row by member_id."
+        ],
+        "why": "Each bracket in VALUES is one new row, so one INSERT adds both.",
+        "answer": "INSERT INTO project_members (member_id, project_id, employee_id, role, hours_per_week)\nVALUES (14, 5, 6, 'Lead', 10),\n  (15, 5, 14, 'Analyst', 20);\nSELECT member_id, project_id, employee_id, role FROM project_members\nORDER BY member_id;"
+      },
+      "solution": "INSERT INTO project_members (member_id, project_id, employee_id, role, hours_per_week)\nVALUES (14, 5, 6, 'Lead', 10),\n  (15, 5, 14, 'Analyst', 20);\nSELECT member_id, project_id, employee_id, role FROM project_members\nORDER BY member_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM project_members;",
+      "mistake": {
+        "sql": "INSERT INTO project_members (member_id, project_id, employee_id, role, hours_per_week)\nVALUES (14, 5, 6, 'Lead', 10);\nSELECT member_id, project_id, employee_id, role FROM project_members\nORDER BY member_id",
+        "why": "Only one of the two rows was added."
+      }
+    },
+    {
+      "id": "sql-8-1-q7",
+      "display": "8.2.5",
+      "kind": "practice",
+      "title": "Smaller budgets for ended projects",
+      "level": "Medium",
+      "db": "company",
+      "tables": [
+        "projects"
+      ],
+      "prompt": "Cut the budget of every project that has ended (ends_on is not NULL) by one tenth: budget - budget / 10. Then return name and budget of every project, by project_id.",
+      "examples": [
+        {
+          "rows": {
+            "projects": [
+              1
+            ]
+          },
+          "why": "Payroll App has ended: 2500000 becomes 2250000.",
+          "input": "projects\nproject_id | name | ends_on | budget\n1 | Payroll App | 2024-09-30 | 2500000",
+          "output": "name | budget\nPayroll App | 2250000"
+        },
+        {
+          "rows": {
+            "projects": [
+              2,
+              4
+            ]
+          },
+          "why": "Customer Portal is still running and keeps its budget. Tax Filing Tool goes from 800000 to 720000.",
+          "input": "projects\nproject_id | name | ends_on | budget\n2 | Customer Portal | NULL | 4000000\n4 | Tax Filing Tool | 2025-08-31 | 800000",
+          "output": "name | budget\nCustomer Portal | 4000000\nTax Filing Tool | 720000"
+        },
+        {
+          "rows": {
+            "projects": [
+              3,
+              5
+            ]
+          },
+          "why": "Neither has ended, so nothing changes.",
+          "input": "projects\nproject_id | name | ends_on | budget\n3 | Sales Dashboard | NULL | 1500000\n5 | Hiring Tracker | NULL | 600000",
+          "output": "name | budget\nSales Dashboard | 1500000\nHiring Tracker | 600000"
+        }
+      ],
+      "hints": [
+        "SET can use the old value of the column.",
+        "Ended projects have a date in ends_on."
+      ],
+      "tutorial": {
+        "steps": [
+          "SET budget = budget - budget / 10.",
+          "WHERE ends_on IS NOT NULL.",
+          "Then select every project by project_id."
+        ],
+        "why": "SET works out the new value from each row's own budget, so each ended project loses its own tenth.",
+        "answer": "UPDATE projects\nSET budget = budget - budget / 10\nWHERE ends_on IS NOT NULL;\nSELECT name, budget FROM projects\nORDER BY project_id;"
+      },
+      "solution": "UPDATE projects\nSET budget = budget - budget / 10\nWHERE ends_on IS NOT NULL;\nSELECT name, budget FROM projects\nORDER BY project_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM projects;",
+      "mistake": {
+        "sql": "UPDATE projects\nSET budget = budget - budget / 10\nWHERE ends_on IS NULL;\nSELECT name, budget FROM projects\nORDER BY project_id",
+        "why": "This cuts the projects that are still running."
       }
     },
     {
       "id": "sql-8-1-q4",
-      "display": "8.2.4",
-      "kind": "assignment",
+      "display": "8.2.6",
+      "kind": "practice",
       "title": "A raise for engineering",
       "level": "Medium",
       "db": "company",
@@ -157,43 +340,468 @@
         "salaries",
         "employees"
       ],
-      "prompt": "Assignment: give every current salary (ends_on is NULL) of employees in department 2 a 10 percent raise, rounded to whole rupees. Then return employee_id and amount of those current salaries, by employee_id.",
+      "prompt": "Give every current salary (ends_on is NULL) of employees in department 2 a 10 percent raise, rounded to whole rupees. Then return employee_id and amount of those current salaries, by employee_id.",
       "examples": [
         {
-          "input": "The sample rows of salaries, employees (open Show tables to see them).",
-          "output": "2 | 330000",
-          "why": "This is row 1 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "salaries": [
+              3
+            ],
+            "employees": [
+              2
+            ]
+          },
+          "why": "Anita Desai: 300000 becomes 330000.",
+          "input": "salaries\nsalary_id | employee_id | amount | ends_on\n3 | 2 | 300000 | NULL\n\nemployees\nemployee_id | dept_id\n2 | 2",
+          "output": "employee_id | amount\n2 | 330000"
         },
         {
-          "input": "The sample rows of salaries, employees (open Show tables to see them).",
-          "output": "11 | 93500",
-          "why": "This is row 5 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "salaries": [
+              6,
+              7
+            ],
+            "employees": [
+              5
+            ]
+          },
+          "why": "Only the current salary of Sanjay Kulkarni changes: 190000 becomes 209000.",
+          "input": "salaries\nsalary_id | employee_id | amount | ends_on\n6 | 5 | 150000 | 2023-03-31\n7 | 5 | 190000 | NULL\n\nemployees\nemployee_id | dept_id\n5 | 2",
+          "output": "employee_id | amount\n5 | 209000"
         },
         {
-          "input": "The sample rows of salaries, employees (open Show tables to see them).",
-          "output": "16 | 44000",
-          "why": "This is row 8 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "salaries": [
+              12,
+              19
+            ],
+            "employees": [
+              9,
+              15
+            ]
+          },
+          "why": "Rohit Bansal is in Sales. Tarun Bose: 40000 becomes 44000.",
+          "input": "salaries\nsalary_id | employee_id | amount | ends_on\n12 | 9 | 60000 | NULL\n19 | 15 | 40000 | NULL\n\nemployees\nemployee_id | dept_id\n9 | 3\n15 | 2",
+          "output": "employee_id | amount\n15 | 44000"
         }
       ],
       "hints": [
-        "UPDATE can use a subquery in WHERE.",
-        "Only the current salary: ends_on IS NULL."
+        "The department is in employees, the amount in salaries.",
+        "Use a subquery in the WHERE of the UPDATE."
       ],
       "tutorial": {
         "steps": [
-          "UPDATE salaries SET amount = ROUND(amount * 1.1).",
-          "WHERE ends_on IS NULL AND employee_id IN (department 2 employees).",
-          "SELECT the changed rows."
+          "WHERE ends_on IS NULL AND employee_id IN (subquery of department 2).",
+          "SET amount = ROUND(amount * 1.1).",
+          "Then select those current salaries."
         ],
-        "why": "Old salary rows are history; changing them would rewrite the past.",
+        "why": "UPDATE changes one table, but its WHERE can ask another table through a subquery.",
         "answer": "UPDATE salaries\nSET amount = ROUND(amount * 1.1)\nWHERE ends_on IS NULL\n  AND employee_id IN (SELECT employee_id FROM employees WHERE dept_id = 2);\nSELECT s.employee_id, s.amount\nFROM salaries s\nJOIN employees e ON e.employee_id = s.employee_id\nWHERE s.ends_on IS NULL AND e.dept_id = 2\nORDER BY s.employee_id;"
       },
       "solution": "UPDATE salaries\nSET amount = ROUND(amount * 1.1)\nWHERE ends_on IS NULL\n  AND employee_id IN (SELECT employee_id FROM employees WHERE dept_id = 2);\nSELECT s.employee_id, s.amount\nFROM salaries s\nJOIN employees e ON e.employee_id = s.employee_id\nWHERE s.ends_on IS NULL AND e.dept_id = 2\nORDER BY s.employee_id;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM salaries;",
       "mistake": {
-        "sql": "UPDATE salaries\nSET amount = ROUND(amount * 1.1)\nWHERE employee_id IN (SELECT employee_id FROM employees WHERE dept_id = 2);\nSELECT s.employee_id, s.amount\nFROM salaries s\nJOIN employees e ON e.employee_id = s.employee_id\nWHERE e.dept_id = 2\nORDER BY s.employee_id;",
-        "why": "Without ends_on IS NULL every old salary row is raised too, and they all show up."
+        "sql": "UPDATE salaries\nSET amount = ROUND(amount * 1.1)\nWHERE employee_id IN (SELECT employee_id FROM employees WHERE dept_id = 2);\nSELECT s.employee_id, s.amount\nFROM salaries s\nJOIN employees e ON e.employee_id = s.employee_id\nWHERE e.dept_id = 2\nORDER BY s.employee_id",
+        "why": "Old salaries get the raise too, and they appear in the result."
+      }
+    },
+    {
+      "id": "sql-8-1-q8",
+      "display": "8.2.7",
+      "kind": "practice",
+      "title": "Clear out ended projects",
+      "level": "Medium",
+      "db": "company",
+      "tables": [
+        "project_members",
+        "projects"
+      ],
+      "prompt": "Delete the project_members rows of every project that has ended (ends_on is not NULL). Then return each role and how many rows it has left as members, by role.",
+      "examples": [
+        {
+          "rows": {
+            "project_members": [
+              1,
+              4
+            ],
+            "projects": [
+              1,
+              2
+            ]
+          },
+          "why": "Payroll App has ended, so its Lead row goes. Customer Portal keeps its Lead.",
+          "input": "project_members\nmember_id | project_id | role\n1 | 1 | Lead\n4 | 2 | Lead\n\nprojects\nproject_id | ends_on\n1 | 2024-09-30\n2 | NULL",
+          "output": "role | members\nLead | 1"
+        },
+        {
+          "rows": {
+            "project_members": [
+              9,
+              13
+            ],
+            "projects": [
+              3,
+              4
+            ]
+          },
+          "why": "Tax Filing Tool has ended: its Analyst goes and Sales Dashboard's Analyst stays.",
+          "input": "project_members\nmember_id | project_id | role\n9 | 3 | Analyst\n13 | 4 | Analyst\n\nprojects\nproject_id | ends_on\n3 | NULL\n4 | 2025-08-31",
+          "output": "role | members\nAnalyst | 1"
+        },
+        {
+          "rows": {
+            "project_members": [
+              5,
+              7
+            ],
+            "projects": [
+              2
+            ]
+          },
+          "why": "Customer Portal is still running: nothing is deleted.",
+          "input": "project_members\nmember_id | project_id | role\n5 | 2 | Developer\n7 | 2 | Tester\n\nprojects\nproject_id | ends_on\n2 | NULL",
+          "output": "role | members\nDeveloper | 1\nTester | 1"
+        }
+      ],
+      "hints": [
+        "The end date is in projects; the rows to delete are in project_members.",
+        "A subquery in the WHERE links them."
+      ],
+      "tutorial": {
+        "steps": [
+          "Subquery: SELECT project_id FROM projects WHERE ends_on IS NOT NULL.",
+          "DELETE FROM project_members WHERE project_id IN (that).",
+          "Count the rows left per role."
+        ],
+        "why": "DELETE removes rows from one table, and the subquery decides which by reading another.",
+        "answer": "DELETE FROM project_members\nWHERE project_id IN (SELECT project_id FROM projects WHERE ends_on IS NOT NULL);\nSELECT role, COUNT(*) AS members\nFROM project_members\nGROUP BY role\nORDER BY role;"
+      },
+      "solution": "DELETE FROM project_members\nWHERE project_id IN (SELECT project_id FROM projects WHERE ends_on IS NOT NULL);\nSELECT role, COUNT(*) AS members\nFROM project_members\nGROUP BY role\nORDER BY role;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM project_members;",
+      "mistake": {
+        "sql": "DELETE FROM project_members\nWHERE project_id IN (SELECT project_id FROM projects WHERE ends_on IS NULL);\nSELECT role, COUNT(*) AS members\nFROM project_members\nGROUP BY role\nORDER BY role",
+        "why": "This removes the members of the projects that are still running."
+      }
+    },
+    {
+      "id": "sql-8-1-q9",
+      "display": "8.2.8",
+      "kind": "practice",
+      "title": "HR joins the Hiring Tracker",
+      "level": "Medium",
+      "db": "company",
+      "tables": [
+        "project_members",
+        "employees"
+      ],
+      "prompt": "Add every employee of department 5 to project 5 with role 'Interviewer' and 5 hours a week, using INSERT ... SELECT. Leave member_id out: it gets the next free number. Then return member_id, employee_id and role of project 5, by member_id.",
+      "examples": [
+        {
+          "rows": {
+            "project_members": [
+              13
+            ],
+            "employees": [
+              6,
+              14
+            ]
+          },
+          "why": "Pooja Shetty and Shalini Das are in department 5. They get member_id 14 and 15, after 13.",
+          "input": "project_members\nmember_id | project_id | employee_id | role | hours_per_week\n13 | 4 | 10 | Analyst | 30\n\nemployees\nemployee_id | dept_id\n6 | 5\n14 | 5",
+          "output": "member_id | employee_id | role\n14 | 6 | Interviewer\n15 | 14 | Interviewer"
+        },
+        {
+          "rows": {
+            "project_members": [
+              1,
+              2
+            ],
+            "employees": [
+              6
+            ]
+          },
+          "why": "One HR employee: one new row, member_id 3.",
+          "input": "project_members\nmember_id | project_id | employee_id | role | hours_per_week\n1 | 1 | 5 | Lead | 10\n2 | 1 | 7 | Developer | 30\n\nemployees\nemployee_id | dept_id\n6 | 5",
+          "output": "member_id | employee_id | role\n3 | 6 | Interviewer"
+        },
+        {
+          "rows": {
+            "project_members": [
+              13
+            ],
+            "employees": [
+              10,
+              14
+            ]
+          },
+          "why": "Neha Joshi is in Finance. Only Shalini Das is added.",
+          "input": "project_members\nmember_id | project_id | employee_id | role | hours_per_week\n13 | 4 | 10 | Analyst | 30\n\nemployees\nemployee_id | dept_id\n10 | 4\n14 | 5",
+          "output": "member_id | employee_id | role\n14 | 14 | Interviewer"
+        }
+      ],
+      "hints": [
+        "INSERT INTO ... SELECT adds one row for each row the query returns.",
+        "The SELECT can give fixed values: 5, 'Interviewer', 5."
+      ],
+      "tutorial": {
+        "steps": [
+          "List the four columns you fill.",
+          "SELECT 5, employee_id, 'Interviewer', 5 FROM employees WHERE dept_id = 5.",
+          "Then select project 5 by member_id."
+        ],
+        "why": "INSERT ... SELECT adds as many rows as the query returns, and member_id is filled in with the next number.",
+        "answer": "INSERT INTO project_members (project_id, employee_id, role, hours_per_week)\nSELECT 5, employee_id, 'Interviewer', 5\nFROM employees\nWHERE dept_id = 5;\nSELECT member_id, employee_id, role FROM project_members\nWHERE project_id = 5\nORDER BY member_id;"
+      },
+      "solution": "INSERT INTO project_members (project_id, employee_id, role, hours_per_week)\nSELECT 5, employee_id, 'Interviewer', 5\nFROM employees\nWHERE dept_id = 5;\nSELECT member_id, employee_id, role FROM project_members\nWHERE project_id = 5\nORDER BY member_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM project_members;",
+      "mistake": {
+        "sql": "INSERT INTO project_members (project_id, employee_id, role, hours_per_week)\nSELECT 5, employee_id, 'Interviewer', 5\nFROM employees\nWHERE dept_id = 6;\nSELECT member_id, employee_id, role FROM project_members\nWHERE project_id = 5\nORDER BY member_id",
+        "why": "Department 6 is Legal, with no employees, so nobody is added."
+      }
+    },
+    {
+      "id": "sql-8-1-q10",
+      "display": "8.2.9",
+      "kind": "practice",
+      "title": "Farhan leaves the company",
+      "level": "Hard",
+      "db": "company",
+      "tables": [
+        "employees"
+      ],
+      "prompt": "Farhan Qureshi (employee 11) leaves. First give his reports his own manager (UPDATE with a subquery), then delete his row. Return employee_id, name and manager_id of everyone who now reports to employee 7, by employee_id.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              7,
+              11,
+              15
+            ]
+          },
+          "why": "Tarun Bose reported to Farhan, so he now reports to Farhan's manager, employee 7.",
+          "input": "employees\nemployee_id | name | manager_id\n7 | Arjun Menon | 5\n11 | Farhan Qureshi | 7\n15 | Tarun Bose | 11",
+          "output": "employee_id | name | manager_id\n15 | Tarun Bose | 7"
+        },
+        {
+          "rows": {
+            "employees": [
+              11,
+              12
+            ]
+          },
+          "why": "Divya Krishnan already reported to 7. Farhan is deleted, so only she is left.",
+          "input": "employees\nemployee_id | name | manager_id\n11 | Farhan Qureshi | 7\n12 | Divya Krishnan | 7",
+          "output": "employee_id | name | manager_id\n12 | Divya Krishnan | 7"
+        },
+        {
+          "rows": {
+            "employees": [
+              7,
+              11,
+              12,
+              15
+            ]
+          },
+          "why": "Divya Krishnan and Tarun Bose both report to 7 now.",
+          "input": "employees\nemployee_id | name | manager_id\n7 | Arjun Menon | 5\n11 | Farhan Qureshi | 7\n12 | Divya Krishnan | 7\n15 | Tarun Bose | 11",
+          "output": "employee_id | name | manager_id\n12 | Divya Krishnan | 7\n15 | Tarun Bose | 7"
+        }
+      ],
+      "hints": [
+        "Do the UPDATE before the DELETE, while Farhan's row is still there.",
+        "A subquery in SET can read his manager_id."
+      ],
+      "tutorial": {
+        "steps": [
+          "SET manager_id = (SELECT manager_id FROM employees WHERE employee_id = 11) WHERE manager_id = 11.",
+          "Then DELETE employee 11.",
+          "Select the people with manager_id 7."
+        ],
+        "why": "The order matters: once his row is deleted, the subquery has no manager_id to read and would give NULL.",
+        "answer": "UPDATE employees\nSET manager_id = (SELECT manager_id FROM employees WHERE employee_id = 11)\nWHERE manager_id = 11;\nDELETE FROM employees\nWHERE employee_id = 11;\nSELECT employee_id, name, manager_id FROM employees\nWHERE manager_id = 7\nORDER BY employee_id;"
+      },
+      "solution": "UPDATE employees\nSET manager_id = (SELECT manager_id FROM employees WHERE employee_id = 11)\nWHERE manager_id = 11;\nDELETE FROM employees\nWHERE employee_id = 11;\nSELECT employee_id, name, manager_id FROM employees\nWHERE manager_id = 7\nORDER BY employee_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "DELETE FROM employees\nWHERE employee_id = 11;\nUPDATE employees\nSET manager_id = (SELECT manager_id FROM employees WHERE employee_id = 11)\nWHERE manager_id = 11;\nSELECT employee_id, name, manager_id FROM employees\nWHERE manager_id = 7\nORDER BY employee_id",
+        "why": "Deleting first leaves the subquery nothing to read, so Tarun Bose gets manager_id NULL."
+      }
+    },
+    {
+      "id": "sql-8-1-q11",
+      "display": "8.2.10",
+      "kind": "practice",
+      "title": "New salary rows for the juniors",
+      "level": "Hard",
+      "db": "company",
+      "tables": [
+        "salaries",
+        "employees"
+      ],
+      "prompt": "Every Junior Developer gets a new salary from '2026-01-01'. Close each of their current salaries with ends_on '2025-12-31', then insert a new row with the old amount + 5000 and starts_on '2026-01-01' (salary_id is filled in for you). Return employee_id, amount, starts_on and ends_on of their salaries, by employee_id, then starts_on.",
+      "examples": [
+        {
+          "rows": {
+            "salaries": [
+              19
+            ],
+            "employees": [
+              15
+            ]
+          },
+          "why": "Tarun Bose: the 40000 row now ends on 2025-12-31, and a 45000 row starts on 2026-01-01.",
+          "input": "salaries\nsalary_id | employee_id | amount | starts_on | ends_on\n19 | 15 | 40000 | 2024-07-15 | NULL\n\nemployees\nemployee_id | job_title\n15 | Junior Developer",
+          "output": "employee_id | amount | starts_on | ends_on\n15 | 40000 | 2024-07-15 | 2025-12-31\n15 | 45000 | 2026-01-01 | NULL"
+        },
+        {
+          "rows": {
+            "salaries": [
+              18,
+              20
+            ],
+            "employees": [
+              14,
+              16
+            ]
+          },
+          "why": "Shalini Das is not a Junior Developer. Ishita Malhotra gets the new row.",
+          "input": "salaries\nsalary_id | employee_id | amount | starts_on | ends_on\n18 | 14 | 45000 | 2023-06-19 | NULL\n20 | 16 | 40000 | 2025-01-06 | NULL\n\nemployees\nemployee_id | job_title\n14 | HR Executive\n16 | Junior Developer",
+          "output": "employee_id | amount | starts_on | ends_on\n16 | 40000 | 2025-01-06 | 2025-12-31\n16 | 45000 | 2026-01-01 | NULL"
+        },
+        {
+          "rows": {
+            "salaries": [
+              16,
+              19,
+              20
+            ],
+            "employees": [
+              12,
+              15,
+              16
+            ]
+          },
+          "why": "Two juniors, two rows each. Divya Krishnan is a Developer and is left out.",
+          "input": "salaries\nsalary_id | employee_id | amount | starts_on | ends_on\n16 | 12 | 80000 | 2022-07-04 | NULL\n19 | 15 | 40000 | 2024-07-15 | NULL\n20 | 16 | 40000 | 2025-01-06 | NULL\n\nemployees\nemployee_id | job_title\n12 | Developer\n15 | Junior Developer\n16 | Junior Developer",
+          "output": "employee_id | amount | starts_on | ends_on\n15 | 40000 | 2024-07-15 | 2025-12-31\n15 | 45000 | 2026-01-01 | NULL\n16 | 40000 | 2025-01-06 | 2025-12-31\n16 | 45000 | 2026-01-01 | NULL"
+        }
+      ],
+      "hints": [
+        "Close the old rows first, then copy them with INSERT ... SELECT.",
+        "The rows you just closed are the ones with ends_on = '2025-12-31'."
+      ],
+      "tutorial": {
+        "steps": [
+          "UPDATE their current rows: SET ends_on = '2025-12-31'.",
+          "INSERT INTO salaries (employee_id, amount, starts_on) SELECT employee_id, amount + 5000, '2026-01-01' from those closed rows.",
+          "Select their salaries by employee_id, then starts_on."
+        ],
+        "why": "The history stays: the old row is closed with an end date, and the new pay is a new row with ends_on NULL.",
+        "answer": "UPDATE salaries\nSET ends_on = '2025-12-31'\nWHERE ends_on IS NULL\n  AND employee_id IN (SELECT employee_id FROM employees WHERE job_title = 'Junior Developer');\nINSERT INTO salaries (employee_id, amount, starts_on)\nSELECT employee_id, amount + 5000, '2026-01-01'\nFROM salaries\nWHERE ends_on = '2025-12-31'\n  AND employee_id IN (SELECT employee_id FROM employees WHERE job_title = 'Junior Developer');\nSELECT employee_id, amount, starts_on, ends_on FROM salaries\nWHERE employee_id IN (SELECT employee_id FROM employees WHERE job_title = 'Junior Developer')\nORDER BY employee_id, starts_on;"
+      },
+      "solution": "UPDATE salaries\nSET ends_on = '2025-12-31'\nWHERE ends_on IS NULL\n  AND employee_id IN (SELECT employee_id FROM employees WHERE job_title = 'Junior Developer');\nINSERT INTO salaries (employee_id, amount, starts_on)\nSELECT employee_id, amount + 5000, '2026-01-01'\nFROM salaries\nWHERE ends_on = '2025-12-31'\n  AND employee_id IN (SELECT employee_id FROM employees WHERE job_title = 'Junior Developer');\nSELECT employee_id, amount, starts_on, ends_on FROM salaries\nWHERE employee_id IN (SELECT employee_id FROM employees WHERE job_title = 'Junior Developer')\nORDER BY employee_id, starts_on;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM salaries;",
+      "mistake": {
+        "sql": "UPDATE salaries\nSET amount = amount + 5000\nWHERE ends_on IS NULL\n  AND employee_id IN (SELECT employee_id FROM employees WHERE job_title = 'Junior Developer');\nSELECT employee_id, amount, starts_on, ends_on FROM salaries\nWHERE employee_id IN (SELECT employee_id FROM employees WHERE job_title = 'Junior Developer')\nORDER BY employee_id, starts_on",
+        "why": "This overwrites the old amount, so the history of what they earned before is lost."
+      }
+    },
+    {
+      "id": "sql-8-1-q12",
+      "display": "Assignment 8.2",
+      "kind": "assignment",
+      "title": "Budgets from the pay bill",
+      "level": "Hard",
+      "db": "company",
+      "tables": [
+        "departments",
+        "salaries",
+        "employees"
+      ],
+      "prompt": "Set each department's budget to 1000000 plus 12 times the sum of the current salaries (ends_on is NULL) of its employees (0 when it has none). Use a subquery in SET that reads departments.dept_id. Then return dept_id, name and budget, by dept_id.",
+      "examples": [
+        {
+          "rows": {
+            "departments": [
+              4
+            ],
+            "salaries": [
+              5,
+              13
+            ],
+            "employees": [
+              4,
+              10
+            ]
+          },
+          "why": "Finance pays 180000 + 70000 = 250000 a month: 1000000 + 3000000 = 4000000.",
+          "input": "departments\ndept_id | name | budget\n4 | Finance | 4000000\n\nsalaries\nsalary_id | employee_id | amount | ends_on\n5 | 4 | 180000 | NULL\n13 | 10 | 70000 | NULL\n\nemployees\nemployee_id | name | dept_id\n4 | Meera Pillai | 4\n10 | Neha Joshi | 4",
+          "output": "dept_id | name | budget\n4 | Finance | 4000000"
+        },
+        {
+          "rows": {
+            "departments": [
+              1,
+              6
+            ],
+            "salaries": [
+              1,
+              2
+            ],
+            "employees": [
+              1
+            ]
+          },
+          "why": "Leadership: only the current 550000 counts, so 7600000. Legal has nobody: 1000000.",
+          "input": "departments\ndept_id | name | budget\n1 | Leadership | 20000000\n6 | Legal | 1500000\n\nsalaries\nsalary_id | employee_id | amount | ends_on\n1 | 1 | 400000 | 2022-03-31\n2 | 1 | 550000 | NULL\n\nemployees\nemployee_id | name | dept_id\n1 | Rajesh Iyer | 1",
+          "output": "dept_id | name | budget\n1 | Leadership | 7600000\n6 | Legal | 1000000"
+        },
+        {
+          "rows": {
+            "departments": [
+              5
+            ],
+            "salaries": [
+              8,
+              18
+            ],
+            "employees": [
+              6,
+              14
+            ]
+          },
+          "why": "Human Resources pays 165000 a month: 2980000.",
+          "input": "departments\ndept_id | name | budget\n5 | Human Resources | 2500000\n\nsalaries\nsalary_id | employee_id | amount | ends_on\n8 | 6 | 120000 | NULL\n18 | 14 | 45000 | NULL\n\nemployees\nemployee_id | name | dept_id\n6 | Pooja Shetty | 5\n14 | Shalini Das | 5",
+          "output": "dept_id | name | budget\n5 | Human Resources | 2980000"
+        }
+      ],
+      "hints": [
+        "The subquery runs once for each department row.",
+        "departments.dept_id inside the subquery is the department being updated.",
+        "COALESCE turns the NULL sum of no rows into 0."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write the subquery: the sum of current salaries of employees with e.dept_id = departments.dept_id.",
+          "Wrap the sum in COALESCE(..., 0).",
+          "SET budget = 1000000 + 12 * (that).",
+          "Select every department by dept_id."
+        ],
+        "why": "A correlated subquery in SET is worked out again for each row, so each department gets its own pay bill.",
+        "answer": "UPDATE departments\nSET budget = 1000000 + 12 * (\n  SELECT COALESCE(SUM(s.amount), 0)\n  FROM salaries s\n  JOIN employees e ON e.employee_id = s.employee_id\n  WHERE e.dept_id = departments.dept_id AND s.ends_on IS NULL\n);\nSELECT dept_id, name, budget FROM departments\nORDER BY dept_id;"
+      },
+      "solution": "UPDATE departments\nSET budget = 1000000 + 12 * (\n  SELECT COALESCE(SUM(s.amount), 0)\n  FROM salaries s\n  JOIN employees e ON e.employee_id = s.employee_id\n  WHERE e.dept_id = departments.dept_id AND s.ends_on IS NULL\n);\nSELECT dept_id, name, budget FROM departments\nORDER BY dept_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM departments;",
+      "mistake": {
+        "sql": "UPDATE departments\nSET budget = 1000000 + 12 * (\n  SELECT SUM(s.amount)\n  FROM salaries s\n  JOIN employees e ON e.employee_id = s.employee_id\n  WHERE e.dept_id = departments.dept_id AND s.ends_on IS NULL\n);\nSELECT dept_id, name, budget FROM departments\nORDER BY dept_id",
+        "why": "Legal has no employees, so the SUM is NULL and its budget becomes NULL."
       }
     }
   ]

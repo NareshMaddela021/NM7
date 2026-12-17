@@ -6,15 +6,15 @@
   "title": "INSERT, UPDATE, DELETE",
   "minutes": 5,
   "topic": "interview",
-  "goal": "INSERT adds rows, UPDATE changes them and DELETE removes them. WHERE decides which rows; leave it out and it is every row.",
+  "goal": "Add rows with INSERT, change values with UPDATE and remove rows with DELETE, always with the right WHERE.",
   "scene": "tables",
   "ordered": false,
   "tables": [
     {
-      "name": "students",
+      "name": "departments",
       "columns": [
         [
-          "id",
+          "dept_id",
           "INTEGER"
         ],
         [
@@ -26,28 +26,34 @@
           "TEXT"
         ],
         [
-          "paid",
+          "budget",
           "INTEGER"
         ]
       ],
       "rows": [
         [
-          1,
-          "Asha",
-          "Pune",
-          1
-        ],
-        [
-          2,
-          "Ravi",
-          "Chennai",
-          0
-        ],
-        [
           3,
-          "Meena",
-          "Pune",
-          0
+          "Sales",
+          "Bengaluru",
+          6000000
+        ],
+        [
+          4,
+          "Finance",
+          "Mumbai",
+          4000000
+        ],
+        [
+          5,
+          "Human Resources",
+          "Hyderabad",
+          2500000
+        ],
+        [
+          6,
+          "Legal",
+          "Delhi",
+          1500000
         ]
       ]
     }
@@ -55,230 +61,363 @@
   "steps": [
     {
       "label": "concept",
-      "title": "Reading vs changing",
-      "text": "Every query so far only read rows. Three statements change a table: INSERT adds rows, UPDATE changes values in rows that are there, DELETE removes rows. Here is a small fees table.",
+      "title": "Four departments",
+      "text": "Four departments of the company. SELECT only reads them. Three statements change them: UPDATE changes values, DELETE removes rows and INSERT adds rows.",
       "actions": [
         {
           "type": "show",
-          "table": "students"
+          "table": "departments"
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "UPDATE changes one row",
+      "text": "Legal is moving to Hyderabad. UPDATE names the table, SET gives the new value and WHERE picks the rows. Only the row with dept_id 6 changes.",
+      "exec": "UPDATE departments\nSET city = 'Hyderabad'\nWHERE dept_id = 6",
+      "sql": "SELECT * FROM departments",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "UPDATE departments\nSET city = 'Hyderabad'\nWHERE dept_id = 6;\nSELECT * FROM departments"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "set",
+          "table": "departments",
+          "row": 3,
+          "col": "city",
+          "value": "Hyderabad"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "dept_id",
+            "name",
+            "city",
+            "budget"
+          ],
+          "rows": [
+            [
+              3,
+              "Sales",
+              "Bengaluru",
+              6000000
+            ],
+            [
+              4,
+              "Finance",
+              "Mumbai",
+              4000000
+            ],
+            [
+              5,
+              "Human Resources",
+              "Hyderabad",
+              2500000
+            ],
+            [
+              6,
+              "Legal",
+              "Hyderabad",
+              1500000
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "A new value from the old one",
+      "text": "SET can use the old value: budget + 1000000 adds to each budget. The WHERE now picks every department in Hyderabad.",
+      "exec": "UPDATE departments\nSET budget = budget + 1000000\nWHERE city = 'Hyderabad'",
+      "sql": "SELECT * FROM departments",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "UPDATE departments\nSET budget = budget + 1000000\nWHERE city = 'Hyderabad';\nSELECT * FROM departments"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "set",
+          "table": "departments",
+          "row": 2,
+          "col": "budget",
+          "value": 3500000
+        },
+        {
+          "type": "set",
+          "table": "departments",
+          "row": 3,
+          "col": "budget",
+          "value": 2500000
+        }
+      ],
+      "guess": {
+        "question": "How many rows does this UPDATE change?",
+        "options": [
+          "1",
+          "2",
+          "4"
+        ],
+        "answer": 1,
+        "verify": "SELECT COUNT(*) FROM departments WHERE city = 'Hyderabad'",
+        "right": "Human Resources and Legal, which moved to Hyderabad one step ago.",
+        "wrong": "UPDATE changes every row its WHERE picks. Human Resources and Legal are both in Hyderabad now: 2 rows."
+      },
+      "reveal": [
+        {
+          "type": "result",
+          "columns": [
+            "dept_id",
+            "name",
+            "city",
+            "budget"
+          ],
+          "rows": [
+            [
+              3,
+              "Sales",
+              "Bengaluru",
+              6000000
+            ],
+            [
+              4,
+              "Finance",
+              "Mumbai",
+              4000000
+            ],
+            [
+              5,
+              "Human Resources",
+              "Hyderabad",
+              3500000
+            ],
+            [
+              6,
+              "Legal",
+              "Hyderabad",
+              2500000
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "DELETE removes rows",
+      "text": "DELETE FROM removes the rows its WHERE picks. Here Finance goes. The other rows stay as they are.",
+      "exec": "DELETE FROM departments\nWHERE dept_id = 4",
+      "sql": "SELECT * FROM departments",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "DELETE FROM departments\nWHERE dept_id = 4;\nSELECT * FROM departments"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            1,
+            2
+          ]
+        },
+        {
+          "type": "hide",
+          "table": "departments"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "dept_id",
+            "name",
+            "city",
+            "budget"
+          ],
+          "rows": [
+            [
+              3,
+              "Sales",
+              "Bengaluru",
+              6000000
+            ],
+            [
+              5,
+              "Human Resources",
+              "Hyderabad",
+              3500000
+            ],
+            [
+              6,
+              "Legal",
+              "Hyderabad",
+              2500000
+            ]
+          ]
         }
       ]
     },
     {
       "label": "result",
       "title": "INSERT adds a row",
-      "text": "INSERT INTO names the table and the columns, VALUES gives one value per column in the same order. Divya's row lands at the end. The table now has 4 rows.",
-      "exec": "INSERT INTO students (id, name, city, paid)\nVALUES (4, 'Divya', 'Goa', 0)",
+      "text": "INSERT INTO lists the columns, and VALUES gives one value for each, in the same order. The new department is added.",
+      "exec": "INSERT INTO departments (dept_id, name, city, budget)\nVALUES (7, 'Support', 'Vijayawada', 3000000)",
+      "sql": "SELECT * FROM departments",
       "actions": [
         {
-          "type": "type",
-          "sql": "INSERT INTO students (id, name, city, paid)\nVALUES (4, 'Divya', 'Goa', 0)"
+          "type": "clearResult"
         },
         {
-          "type": "hide",
-          "table": "students"
+          "type": "type",
+          "sql": "INSERT INTO departments (dept_id, name, city, budget)\nVALUES (7, 'Support', 'Vijayawada', 3000000);\nSELECT * FROM departments"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            1,
+            2
+          ]
         },
         {
           "type": "result",
           "columns": [
-            "id",
+            "dept_id",
             "name",
             "city",
-            "paid"
+            "budget"
           ],
           "rows": [
-            [
-              1,
-              "Asha",
-              "Pune",
-              1
-            ],
-            [
-              2,
-              "Ravi",
-              "Chennai",
-              0
-            ],
             [
               3,
-              "Meena",
-              "Pune",
-              0
-            ]
-          ]
-        },
-        {
-          "type": "emit",
-          "rows": [
+              "Sales",
+              "Bengaluru",
+              6000000
+            ],
             [
-              4,
-              "Divya",
-              "Goa",
-              0
+              5,
+              "Human Resources",
+              "Hyderabad",
+              3500000
+            ],
+            [
+              6,
+              "Legal",
+              "Hyderabad",
+              2500000
+            ],
+            [
+              7,
+              "Support",
+              "Vijayawada",
+              3000000
             ]
           ]
         }
-      ],
-      "sql": "SELECT * FROM students"
+      ]
     },
     {
-      "label": "result",
-      "title": "UPDATE changes values",
-      "text": "Ravi paid. UPDATE students SET paid = 1 changes the paid column, and WHERE id = 2 says in which rows: only Ravi's. Every other row is left alone.",
-      "exec": "UPDATE students\nSET paid = 1\nWHERE id = 2",
+      "label": "mistake",
+      "title": "A DELETE with no WHERE",
+      "text": "With no WHERE, DELETE removes every row of the table. UPDATE with no WHERE changes every row in the same way. Run the WHERE as a SELECT first to see which rows it picks.",
+      "exec": "DELETE FROM departments",
+      "sql": "SELECT COUNT(*) AS rows_left FROM departments",
       "actions": [
         {
-          "type": "type",
-          "sql": "UPDATE students\nSET paid = 1\nWHERE id = 2"
-        },
-        {
-          "type": "highlight",
-          "line": 2
-        },
-        {
-          "type": "mark",
-          "table": "result",
-          "rows": [
-            1
-          ],
-          "as": "lit"
-        },
-        {
-          "type": "set",
-          "table": "result",
-          "row": 1,
-          "col": "paid",
-          "value": 1
-        }
-      ],
-      "sql": "SELECT * FROM students"
-    },
-    {
-      "label": "guess",
-      "title": "DELETE removes rows",
-      "text": "The Pune centre closes and its students move out of this table: DELETE FROM students WHERE city = 'Pune'.",
-      "exec": "DELETE FROM students\nWHERE city = 'Pune'",
-      "actions": [
-        {
-          "type": "unmark",
-          "table": "result"
+          "type": "clearResult"
         },
         {
           "type": "type",
-          "sql": "DELETE FROM students\nWHERE city = 'Pune'"
+          "sql": "DELETE FROM departments;\nSELECT COUNT(*) AS rows_left FROM departments"
         },
         {
           "type": "highlight",
           "line": 1
-        }
-      ],
-      "guess": {
-        "question": "How many rows does this DELETE remove?",
-        "options": [
-          "1",
-          "2",
-          "3"
-        ],
-        "answer": 1,
-        "verify": "SELECT 4 - COUNT(*) FROM students",
-        "right": "Asha and Meena are in Pune: 2 rows go, Ravi and Divya stay.",
-        "wrong": "It removes 2: Asha and Meena are both in Pune. Ravi and Divya stay."
-      },
-      "reveal": [
+        },
         {
-          "type": "filter",
+          "type": "result",
+          "columns": [
+            "rows_left"
+          ],
           "rows": [
-            0,
-            2
+            [
+              0
+            ]
           ]
         }
-      ],
-      "sql": "SELECT * FROM students"
-    },
-    {
-      "label": "mistake",
-      "title": "An UPDATE with no WHERE",
-      "text": "Forget the WHERE and the change hits every row: UPDATE students SET paid = 0 marks Ravi unpaid again, along with everyone else. There is no undo button. Before an UPDATE or DELETE, run a SELECT with the same WHERE to see exactly which rows it will touch.",
-      "exec": "UPDATE students\nSET paid = 0",
-      "actions": [
-        {
-          "type": "type",
-          "sql": "UPDATE students\nSET paid = 0"
-        },
-        {
-          "type": "mark",
-          "table": "result",
-          "rows": [
-            1,
-            3
-          ],
-          "as": "stale"
-        },
-        {
-          "type": "set",
-          "table": "result",
-          "row": 1,
-          "col": "paid",
-          "value": 0
-        }
-      ],
-      "sql": "SELECT * FROM students"
+      ]
     }
   ],
   "recap": [
-    "INSERT INTO t (cols) VALUES (...) adds a row.",
-    "UPDATE t SET col = value WHERE ... changes the rows WHERE picks; DELETE FROM t WHERE ... removes them.",
-    "No WHERE means every row. Check with a SELECT first."
+    "UPDATE table SET column = value WHERE ... changes the rows the WHERE picks.",
+    "DELETE FROM table WHERE ... removes them.",
+    "INSERT INTO table (columns) VALUES (...) adds a row.",
+    "With no WHERE, UPDATE and DELETE touch every row."
   ],
   "keyPoints": [
-    "INSERT INTO t (cols) VALUES (...) adds a row.",
-    "UPDATE ... SET ... WHERE changes the rows WHERE picks; DELETE FROM ... WHERE removes them.",
-    "With no WHERE, UPDATE and DELETE hit every row, so check with a SELECT first."
+    "UPDATE ... SET ... WHERE changes the values of the rows the WHERE picks; SET can use the old value.",
+    "DELETE FROM ... WHERE removes the rows the WHERE picks.",
+    "INSERT INTO table (columns) VALUES (...) adds rows; the values follow the column order.",
+    "With no WHERE, UPDATE and DELETE touch every row: test the WHERE with a SELECT first."
   ],
   "tryIt": {
-    "task": "Ravi (id 2) has paid his fee. Set paid to 1 for Ravi only, then show the whole table with SELECT * FROM students. The starter changes too much: run it, then fix it.",
-    "starter": "UPDATE students\nSET paid = 1;\nSELECT * FROM students;",
-    "solution": "UPDATE students\nSET paid = 1\nWHERE id = 2;\nSELECT * FROM students;",
+    "task": "The Sales budget (dept_id 3) goes up by 1000000. Change only that row, then return dept_id, name and budget of every department. The query below changes every budget: run it, then fix it.",
+    "starter": "UPDATE departments\nSET budget = budget + 1000000;\nSELECT dept_id, name, budget FROM departments;",
+    "solution": "UPDATE departments\nSET budget = budget + 1000000\nWHERE dept_id = 3;\nSELECT dept_id, name, budget FROM departments;",
     "hints": [
       {
         "when": {
-          "sql": "^(?![\\s\\S]*\\bwhere\\b)"
+          "sql": "^(?![\\s\\S]*where)"
         },
-        "text": "Without WHERE every student is marked paid, Meena too. Add WHERE id = 2 to the UPDATE."
+        "text": "With no WHERE every department gets the money. Add WHERE dept_id = 3."
       },
       {
         "when": {
-          "result": "error"
+          "result": "columns"
         },
-        "text": "Check the spelling: UPDATE students SET paid = 1 WHERE id = 2; then SELECT * FROM students;"
+        "text": "Return dept_id, name and budget."
       }
     ],
-    "hint": "UPDATE ... SET paid = 1 WHERE id = 2, then SELECT * FROM students.",
+    "hint": "UPDATE changes only the rows its WHERE picks.",
     "expect": {
       "columns": [
-        "id",
+        "dept_id",
         "name",
-        "city",
-        "paid"
+        "budget"
       ],
       "rows": [
         [
-          1,
-          "Asha",
-          "Pune",
-          1
-        ],
-        [
-          2,
-          "Ravi",
-          "Chennai",
-          1
-        ],
-        [
           3,
-          "Meena",
-          "Pune",
-          0
+          "Sales",
+          7000000
+        ],
+        [
+          4,
+          "Finance",
+          4000000
+        ],
+        [
+          5,
+          "Human Resources",
+          2500000
+        ],
+        [
+          6,
+          "Legal",
+          1500000
         ]
       ]
     }
