@@ -26,15 +26,22 @@ export const cellText = (v) => (v == null ? 'NULL' : String(v));
 
 const lit = (v) => (typeof v === 'number' ? String(v) : `'${String(v).replace(/'/g, "''")}'`);
 const words = (sql) => new Set((String(sql).toLowerCase().match(/[a-z_][a-z0-9_]*/g) || []));
-const selectsAll = (sql) => /(^|[\s,(.])\*(?=\s*(,|from\b|$))/im.test(String(sql).replace(/count\s*\(\s*\*\s*\)/gi, ''));
+/** Whether the solution selects every column of `table` (SELECT * FROM table, or t.* with table in the FROM): a * on
+ *  another table (a new table, a view or a WITH step) does not show all of this one. */
+const selectsAll = (sql, table) => {
+  const text = String(sql).replace(/count\s*\(\s*\*\s*\)/gi, '');
+  const star = /(?:^|[\s,(.])\*\s*(?:,[^;]*?)?\bfrom\s+([a-z_]\w*)/gim;
+  for (let m = star.exec(text); m; m = star.exec(text)) if (m[1].toLowerCase() === String(table).toLowerCase()) return true;
+  return false;
+};
 
 /** The columns of `table` an example shows: its own `columns` pick, else the primary key and every column the
- *  solution names (all of them when the solution selects *), in the table's order. */
+ *  solution names (all of them when the solution selects * from this table), in the table's order. */
 export function shownColumns(meta, table, solution, pick) {
   const t = meta.tables.find((x) => x.name === table);
   if (!t) throw new Error(`${meta.id} has no table ${table}`);
   if (Array.isArray(pick) && pick.length) return t.columns.map((c) => c.name).filter((c) => pick.includes(c));
-  if (selectsAll(solution)) return t.columns.map((c) => c.name);
+  if (selectsAll(solution, table)) return t.columns.map((c) => c.name);
   const used = words(solution);
   return t.columns.filter((c) => c.pk || used.has(c.name.toLowerCase())).map((c) => c.name);
 }
