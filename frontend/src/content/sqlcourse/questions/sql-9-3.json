@@ -728,24 +728,24 @@
       ],
       "hints": [
         "pragma_index_info(index name) has one row per column, with seqno 0 for the first.",
-        "Count the columns of each index, then join the list to itself on the first column."
+        "Pair the index list with itself: a is the short index, b the longer one."
       ],
       "tutorial": {
         "steps": [
           "Create the five indexes.",
-          "A CTE cols: index_name, seqno, column_name for each index on orders.",
-          "A CTE size: the number of columns of each index.",
-          "Join a one-column index to a longer index with the same first column."
+          "FROM sqlite_master AS a, sqlite_master AS b, both type = 'index' on orders.",
+          "a has 1 column and b more than 1, counted with pragma_index_info.",
+          "a's column equals b's column with seqno = 0."
         ],
         "why": "This is how to audit a big schema: let SQL find the indexes another one already serves, then drop them.",
-        "answer": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nCREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nCREATE INDEX idx_orders_status ON orders (status);\nCREATE INDEX idx_orders_status_date ON orders (status, ordered_on);\nCREATE INDEX idx_orders_date ON orders (ordered_on);\nWITH cols AS (\n  SELECT m.name AS index_name, ii.seqno, ii.name AS column_name\n  FROM sqlite_master AS m, pragma_index_info(m.name) AS ii\n  WHERE m.type = 'index' AND m.tbl_name = 'orders'\n),\nsize AS (\n  SELECT index_name, COUNT(*) AS n FROM cols GROUP BY index_name\n)\nSELECT a.index_name AS redundant, b.index_name AS covered_by\nFROM cols a\nJOIN size sa ON sa.index_name = a.index_name\nJOIN cols b ON b.column_name = a.column_name AND b.seqno = 0\n  AND b.index_name <> a.index_name\nJOIN size sb ON sb.index_name = b.index_name\nWHERE a.seqno = 0 AND sa.n = 1 AND sb.n > 1\nORDER BY redundant;"
+        "answer": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nCREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nCREATE INDEX idx_orders_status ON orders (status);\nCREATE INDEX idx_orders_status_date ON orders (status, ordered_on);\nCREATE INDEX idx_orders_date ON orders (ordered_on);\nSELECT a.name AS redundant, b.name AS covered_by\nFROM sqlite_master AS a, sqlite_master AS b\nWHERE a.type = 'index' AND a.tbl_name = 'orders'\n  AND b.type = 'index' AND b.tbl_name = 'orders'\n  AND (SELECT COUNT(*) FROM pragma_index_info(a.name)) = 1\n  AND (SELECT COUNT(*) FROM pragma_index_info(b.name)) > 1\n  AND (SELECT name FROM pragma_index_info(a.name))\n    = (SELECT name FROM pragma_index_info(b.name) WHERE seqno = 0)\nORDER BY redundant;"
       },
-      "solution": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nCREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nCREATE INDEX idx_orders_status ON orders (status);\nCREATE INDEX idx_orders_status_date ON orders (status, ordered_on);\nCREATE INDEX idx_orders_date ON orders (ordered_on);\nWITH cols AS (\n  SELECT m.name AS index_name, ii.seqno, ii.name AS column_name\n  FROM sqlite_master AS m, pragma_index_info(m.name) AS ii\n  WHERE m.type = 'index' AND m.tbl_name = 'orders'\n),\nsize AS (\n  SELECT index_name, COUNT(*) AS n FROM cols GROUP BY index_name\n)\nSELECT a.index_name AS redundant, b.index_name AS covered_by\nFROM cols a\nJOIN size sa ON sa.index_name = a.index_name\nJOIN cols b ON b.column_name = a.column_name AND b.seqno = 0\n  AND b.index_name <> a.index_name\nJOIN size sb ON sb.index_name = b.index_name\nWHERE a.seqno = 0 AND sa.n = 1 AND sb.n > 1\nORDER BY redundant;",
+      "solution": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nCREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nCREATE INDEX idx_orders_status ON orders (status);\nCREATE INDEX idx_orders_status_date ON orders (status, ordered_on);\nCREATE INDEX idx_orders_date ON orders (ordered_on);\nSELECT a.name AS redundant, b.name AS covered_by\nFROM sqlite_master AS a, sqlite_master AS b\nWHERE a.type = 'index' AND a.tbl_name = 'orders'\n  AND b.type = 'index' AND b.tbl_name = 'orders'\n  AND (SELECT COUNT(*) FROM pragma_index_info(a.name)) = 1\n  AND (SELECT COUNT(*) FROM pragma_index_info(b.name)) > 1\n  AND (SELECT name FROM pragma_index_info(a.name))\n    = (SELECT name FROM pragma_index_info(b.name) WHERE seqno = 0)\nORDER BY redundant;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM orders;",
       "mistake": {
-        "sql": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nCREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nCREATE INDEX idx_orders_status ON orders (status);\nCREATE INDEX idx_orders_status_date ON orders (status, ordered_on);\nCREATE INDEX idx_orders_date ON orders (ordered_on);\nWITH cols AS (\n  SELECT m.name AS index_name, ii.seqno, ii.name AS column_name\n  FROM sqlite_master AS m, pragma_index_info(m.name) AS ii\n  WHERE m.type = 'index' AND m.tbl_name = 'orders'\n)\nSELECT a.index_name AS redundant, b.index_name AS covered_by\nFROM cols a\nJOIN cols b ON b.column_name = a.column_name\n  AND b.index_name <> a.index_name\nORDER BY redundant",
-        "why": "Matching any column, in any place, pairs indexes both ways and lists idx_orders_date too."
+        "sql": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nCREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nCREATE INDEX idx_orders_status ON orders (status);\nCREATE INDEX idx_orders_status_date ON orders (status, ordered_on);\nCREATE INDEX idx_orders_date ON orders (ordered_on);\nSELECT a.name AS redundant, b.name AS covered_by\nFROM sqlite_master AS a, sqlite_master AS b\nWHERE a.type = 'index' AND a.tbl_name = 'orders'\n  AND b.type = 'index' AND b.tbl_name = 'orders'\n  AND (SELECT COUNT(*) FROM pragma_index_info(a.name)) = 1\n  AND (SELECT name FROM pragma_index_info(a.name))\n    = (SELECT name FROM pragma_index_info(b.name) WHERE seqno = 0)\nORDER BY redundant",
+        "why": "Without the test that b is longer, each one-column index is also paired with itself."
       }
     }
   ]
