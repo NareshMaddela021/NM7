@@ -41,7 +41,8 @@ the same values everywhere: Asha Reddy is always student 1, CSE, Hyderabad.
 
 Column names are simple `lower_snake_case` English and mean the same thing in every table: `name`, `city`,
 `joined_on` (the day a person joined), `born_on` (date of birth), `<thing>_id` for keys. Dates end in `_on`; date and
-time values end in `_at`.
+time values end in `_at`; a time of day (`HH:MM`) ends in `_time`. Tables stay small enough to read: 4 to 30 rows
+(most have 25 or fewer).
 
 Each database lists its **edge rows**: the NULLs, rows with no match, ties and messy text that some lessons need. Use
 them on purpose, and say so in the text (for example: "Suresh Babu has no marks yet, so INNER JOIN drops him").
@@ -138,6 +139,9 @@ Each problem:
   keep that assignment. A new problem takes the next free number (`-q5`, `-q6`, ...). Never give an old id to a
   different problem; a rewritten problem that asks something new gets a new id.
 - `tables`: every table the solution reads.
+- `names` (on the file, next to `db`, optional): names the lesson makes up on purpose that are not in its database,
+  such as a new table in 8.1 (`"names": ["clubs"]`). The name check allows them. Names a query makes itself (a CTE,
+  an alias, a table it creates) are found without it.
 - `orderMatters: true` only when the prompt asks for an order and the solution has `ORDER BY`. Make the order total
   (add a tie-breaker such as the id), so there is only one right order.
 - `hints`: 2 or 3, from a nudge to almost the answer. `tutorial.steps`: 2 to 5 steps. `tutorial.why`: why it works.
@@ -511,7 +515,7 @@ A food delivery app: restaurants, their menu items, delivery riders and every de
 ```
 1 | Nawab Biryani House | Biryani | Hyderabad | Ameerpet | 4.4
 2 | Udupi Tiffins | South Indian | Hyderabad | Kukatpally | 4.2
-3 | Punjab Dhaba | North Indian | Hyderabad | Madhapur | 4.0
+3 | Punjab Dhaba | North Indian | Hyderabad | Madhapur | 4
 4 | Dragon Wok | Chinese | Hyderabad | Gachibowli | 3.8
 5 | Andhra Ruchulu | Andhra | Hyderabad | Ameerpet | 4.5
 6 | Pizza Corner | Italian | Bengaluru | Koramangala | 3.9

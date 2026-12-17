@@ -1,7 +1,9 @@
-// SQL course mode (PR CM4): every course coding question file in content/sqlcourse/questions/.
-//   - the shape (4 questions: 3 practice with an Easy, a Medium and a Hard, then 1 assignment; exactly 3 examples;
-//     hints; a tutorial with steps, why and the full answer), the display numbers of the new lesson order, the
-//     chapter's database (content/sqlcourse/db/chapters.json; 5.8 uses company);
+// SQL course mode (PR CM4, Plan SQLP): every course coding question file in content/sqlcourse/questions/.
+//   - the shape: a finished lesson ("finished": true, WRITING.md) has 10 practice problems (4 Easy, 4 Medium, 2 Hard,
+//     x.y.1 to x.y.10) and exactly one assignment, last ("Assignment x.y"); the others still have the old 4 (3 practice
+//     with an Easy, a Medium and a Hard, then 1 assignment). Every question has exactly 3 examples, hints, a tutorial
+//     with steps, why and the full answer, and a common mistake. The display numbers follow the new lesson order and
+//     the database is the chapter's (content/sqlcourse/db/chapters.json; 5.8 uses company);
 //   - strict rule 2: no SQL keyword before the lesson that teaches it (the map below, by display number);
 //   - the course never links to Practice > SQL (/me/practice) and never reuses a Practice problem;
 //   - with the sample databases (CM2: content/sqlcourse/db/<dbId>.sql, or SQLCOURSE_DB_DIR): every solution runs and
@@ -127,35 +129,62 @@ describe.each(QFILES.map((x) => [x.name, x]))('%s', (name, { file }) => {
     expect(file.lesson).toBe(name);
   });
 
-  it('has 3 practice questions (Easy, Medium, Hard) and 1 assignment, each in the shared shape', () => {
-    expect(file.questions).toHaveLength(4);
-    file.questions.forEach((q, k) => {
-      const where = q.id;
-      expect(q.id).toBe(`${name}-q${k + 1}`);
-      expect(q.display).toBe(`${display}.${k + 1}`);
-      expect(q.kind).toBe(k === 3 ? 'assignment' : 'practice');
-      expect(['Easy', 'Medium', 'Hard'], where).toContain(q.level);
-      for (const f of ['title', 'prompt', 'solution', 'starter']) expect(typeof q[f] === 'string' && q[f].trim().length > 0, `${where} ${f}`).toBe(true);
-      expect(Array.isArray(q.tables) && q.tables.length > 0, where).toBe(true);
-      for (const t of q.tables) expect(new RegExp(`\\b${t}\\b`, 'i').test(q.solution), `${where} uses ${t}`).toBe(true);
-      expect(q.examples, where).toHaveLength(3);
-      for (const e of q.examples) for (const f of ['input', 'output', 'why']) expect(typeof e[f] === 'string' && e[f].trim().length > 0, `${where} example ${f}`).toBe(true);
-      expect(q.hints.length, where).toBeGreaterThanOrEqual(2);
-      expect(q.tutorial.steps.length, where).toBeGreaterThanOrEqual(2);
-      expect(q.tutorial.why.length, where).toBeGreaterThan(0);
-      expect(q.tutorial.answer).toBe(q.solution);
-      expect(typeof q.orderMatters).toBe('boolean');
-      expect(q.orderMatters, `${where}: orderMatters needs ORDER BY`).toBe(q.orderMatters ? /\bORDER\s+BY\b/i.test(q.solution) : false);
-      expect(q.mistake && q.mistake.sql && q.mistake.why, `${where} mistake`).toBeTruthy();
+  // Every question, in either shape, has these parts.
+  const parts = (q) => {
+    const where = q.id;
+    expect(q.id, where).toMatch(new RegExp(`^${name}-q\\d+$`));
+    expect(['Easy', 'Medium', 'Hard'], where).toContain(q.level);
+    for (const f of ['title', 'prompt', 'solution', 'starter']) expect(typeof q[f] === 'string' && q[f].trim().length > 0, `${where} ${f}`).toBe(true);
+    expect(Array.isArray(q.tables) && q.tables.length > 0, where).toBe(true);
+    for (const t of q.tables) expect(new RegExp(`\\b${t}\\b`, 'i').test(q.solution), `${where} uses ${t}`).toBe(true);
+    expect(q.examples, `${where}: 3 examples`).toHaveLength(3);
+    for (const e of q.examples) for (const f of ['input', 'output', 'why']) expect(typeof e[f] === 'string' && e[f].trim().length > 0, `${where} example ${f}`).toBe(true);
+    expect(q.hints?.length, `${where}: hints`).toBeGreaterThanOrEqual(2);
+    expect(q.tutorial?.steps?.length, `${where}: tutorial steps`).toBeGreaterThanOrEqual(2);
+    expect(q.tutorial.why?.length, `${where}: tutorial why`).toBeGreaterThan(0);
+    expect(q.tutorial.answer, `${where}: tutorial answer`).toBe(q.solution);
+    expect(typeof q.orderMatters).toBe('boolean');
+    expect(q.orderMatters, `${where}: orderMatters needs ORDER BY`).toBe(q.orderMatters ? /\bORDER\s+BY\b/i.test(q.solution) : false);
+    expect(q.mistake && q.mistake.sql && q.mistake.why, `${where} mistake`).toBeTruthy();
+    expect(q.starter, `${where}: the starter is not the answer`).not.toBe(q.solution);
+    expect(q.mistake.sql, `${where}: the mistake is not the answer`).not.toBe(q.solution);
+  };
+
+  if (file.finished === true) {
+    // Plan SQLP (WRITING.md section 5): 10 practice problems, 4 Easy, 4 Medium, 2 Hard (x.y.1 to x.y.10), then exactly
+    // one assignment, last. Each message names what is missing.
+    it('has 10 practice problems (4 Easy, 4 Medium, 2 Hard) and exactly one assignment, last', () => {
+      const qs = file.questions;
+      const practice = qs.filter((q) => q.kind === 'practice');
+      const level = (l) => practice.filter((q) => q.level === l).length;
+      expect({ practice: practice.length, easy: level('Easy'), medium: level('Medium'), hard: level('Hard') }, `${name}: the practice problems`)
+        .toEqual({ practice: 10, easy: 4, medium: 4, hard: 2 });
+      expect(qs.filter((q) => q.kind === 'assignment').length, `${name}: exactly one assignment`).toBe(1);
+      expect(qs.length, `${name}: nothing but 10 practice problems and the assignment`).toBe(11);
+      expect(qs.at(-1).kind, `${name}: the assignment comes last`).toBe('assignment');
+      expect(qs.slice(0, 10).map((q) => q.level), `${name}: Easy, then Medium, then Hard`).toEqual([...Array(4).fill('Easy'), ...Array(4).fill('Medium'), 'Hard', 'Hard']);
+      qs.slice(0, 10).forEach((q, k) => expect(q.display, q.id).toBe(`${display}.${k + 1}`));
+      expect(qs.at(-1).display).toBe(`Assignment ${display}`);
+      expect(new Set(qs.map((q) => q.id)).size, `${name}: ids unique`).toBe(qs.length);
+      qs.forEach(parts);
     });
-    expect(file.questions.slice(0, 3).map((q) => q.level).sort()).toEqual(['Easy', 'Hard', 'Medium']);
-  });
+  } else {
+    it('has 3 practice questions (Easy, Medium, Hard) and 1 assignment, each in the shared shape', () => {
+      expect(file.questions).toHaveLength(4);
+      file.questions.forEach((q, k) => {
+        expect(q.id).toBe(`${name}-q${k + 1}`);
+        expect(q.display).toBe(`${display}.${k + 1}`);
+        expect(q.kind).toBe(k === 3 ? 'assignment' : 'practice');
+        parts(q);
+      });
+      expect(file.questions.slice(0, 3).map((q) => q.level).sort()).toEqual(['Easy', 'Hard', 'Medium']);
+    });
+  }
 
   it("uses the chapter's database", () => {
-    for (const q of file.questions) {
-      const want = display === '5.8' ? ['company'] : CHAPTER_DBS[chapter];
-      expect(want, q.id).toContain(q.db);
-    }
+    const want = display === '5.8' ? ['company'] : CHAPTER_DBS[chapter];
+    expect(want, `${name} db`).toContain(file.db);
+    for (const q of file.questions) expect(want, q.id).toContain(q.db);
   });
 
   it('uses no SQL before the lesson that teaches it (strict rule 2)', () => {
@@ -200,7 +229,7 @@ describe.skipIf(!HAVE_DBS)('against the sample databases', () => {
         const made = [...q.solution.matchAll(/CREATE\s+(?:TABLE|VIEW)\s+(\w+)/gi)].map((x) => x[1].toLowerCase());
         if (m) for (const t of q.tables) expect([...m.tables.map((x) => x.name), ...made], `${q.id} table ${t}`).toContain(t);
         for (const e of q.examples) {
-          if (/^\(no rows?\)$/.test(e.output)) continue;
+          if (file.finished === true || /^\(no rows?\)$/.test(e.output)) continue; // finished: content.test.js checks them exactly
           for (const line of e.output.split('\n')) {
             const cells = line.split(' | ').map((c) => (c === 'NULL' || c === '(empty)' ? null : c));
             const hit = r.rows.some((row) => row.length === cells.length && row.every((v, i) => sameCell(v, cells[i])));
