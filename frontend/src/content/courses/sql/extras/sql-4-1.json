@@ -1,0 +1,118 @@
+{
+  "lesson": "sql-4-1",
+  "cheatSheet": {
+    "keyPoints": [
+      "An aggregate reads many rows and gives back one value.",
+      "COUNT(*) counts rows; SUM adds up; AVG is the average; MIN and MAX give the smallest and biggest.",
+      "WHERE runs first, so the aggregates see only the rows it keeps.",
+      "Several aggregates in one SELECT still give a single row."
+    ],
+    "syntax": [
+      {
+        "code": "SELECT COUNT(*) AS orders,\n  SUM(amount) AS total,\n  AVG(amount) AS average\nFROM orders;",
+        "note": "Three answers in one row."
+      },
+      {
+        "code": "SELECT MAX(amount)\nFROM orders\nWHERE city = 'Pune';",
+        "note": "The biggest Pune order."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Using COUNT when you want a total.",
+        "fix": "COUNT counts rows. SUM(amount) adds the amounts."
+      },
+      {
+        "mistake": "Putting a plain column next to an aggregate: SELECT customer, SUM(amount).",
+        "fix": "With no GROUP BY you get one row, so customer is just one row's value. GROUP BY comes in the next lesson."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "The orders table has 5 rows. What does SELECT COUNT(*) FROM orders give?",
+      "options": [
+        "1",
+        "5",
+        "The sum of the amounts"
+      ],
+      "answer": 1,
+      "explain": "COUNT(*) counts the rows that reach it: 5. The answer comes back as one row."
+    },
+    {
+      "q": "What does SUM(amount) do?",
+      "options": [
+        "Counts the rows",
+        "Gives the biggest amount",
+        "Adds up the amount of every row that reaches it",
+        "Adds a new column called sum to the table"
+      ],
+      "answer": 2,
+      "explain": "SUM adds the values of one column. COUNT counts and MAX gives the biggest."
+    },
+    {
+      "q": "How many rows does SELECT COUNT(*), SUM(amount), AVG(amount) FROM orders return?",
+      "options": [
+        "One per order",
+        "One",
+        "Three: one per aggregate",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "All the aggregates read the same rows, and together they give a single result row."
+    },
+    {
+      "q": "The amounts are 100, 200 and 600. What is AVG(amount)?",
+      "options": [
+        "200",
+        "300",
+        "600",
+        "900"
+      ],
+      "answer": 1,
+      "explain": "AVG is the sum divided by the number of values: 900 / 3 = 300."
+    },
+    {
+      "q": "Which query gives the total money from the Pune orders?",
+      "options": [
+        "SELECT COUNT(amount) FROM orders WHERE city = 'Pune';",
+        "SELECT MAX(amount) FROM orders WHERE city = 'Pune';",
+        "SELECT amount FROM orders WHERE city = 'Pune';",
+        "SELECT SUM(amount) FROM orders WHERE city = 'Pune';"
+      ],
+      "answer": 3,
+      "explain": "WHERE keeps the Pune rows, then SUM adds their amounts. COUNT counts, MAX gives one amount, and the last one lists rows."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "Give a one-row summary of the Chennai orders: how many there are (orders), their total (total) and the biggest one (biggest).",
+    "starter": "SELECT COUNT(*) AS orders,\n  SUM(amount) AS total,\n  MAX(amount) AS biggest\nFROM orders;",
+    "solution": "SELECT COUNT(*) AS orders,\n  SUM(amount) AS total,\n  MAX(amount) AS biggest\nFROM orders\nWHERE city = 'Chennai';",
+    "checks": [
+      {
+        "label": "Returns three columns: orders, total, biggest",
+        "type": "columns",
+        "columns": [
+          "orders",
+          "total",
+          "biggest"
+        ]
+      },
+      {
+        "label": "One summary row",
+        "type": "rowCount",
+        "n": 1
+      },
+      {
+        "label": "Keeps the Chennai rows with WHERE",
+        "type": "uses",
+        "pattern": "\\bwhere\\b"
+      },
+      {
+        "label": "The right numbers for Chennai",
+        "type": "result"
+      }
+    ]
+  }
+}

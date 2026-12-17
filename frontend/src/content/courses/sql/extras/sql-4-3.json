@@ -1,0 +1,118 @@
+{
+  "lesson": "sql-4-3",
+  "cheatSheet": {
+    "keyPoints": [
+      "HAVING runs after GROUP BY and keeps or drops whole groups.",
+      "HAVING can test aggregates: COUNT(*) >= 2, SUM(amount) > 1000.",
+      "WHERE cannot use an aggregate: it runs before the groups exist.",
+      "Written order: SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY."
+    ],
+    "syntax": [
+      {
+        "code": "SELECT customer, COUNT(*) AS orders\nFROM orders\nGROUP BY customer\nHAVING COUNT(*) >= 2;",
+        "note": "Repeat customers."
+      },
+      {
+        "code": "... GROUP BY customer\nHAVING SUM(amount) > 1000;",
+        "note": "Big spenders."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Putting an aggregate in WHERE.",
+        "fix": "The database refuses: misuse of aggregate. Move the test to HAVING."
+      },
+      {
+        "mistake": "Writing HAVING before GROUP BY.",
+        "fix": "HAVING comes right after GROUP BY."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "HAVING keeps or drops...",
+      "options": [
+        "single rows, before grouping",
+        "whole groups",
+        "columns",
+        "repeated rows"
+      ],
+      "answer": 1,
+      "explain": "HAVING runs after GROUP BY and looks at each group's aggregates."
+    },
+    {
+      "q": "Which HAVING keeps the customers with 2 or more orders?",
+      "options": [
+        "HAVING COUNT(*) >= 2",
+        "HAVING customer >= 2",
+        "HAVING COUNT(*) = 2",
+        "WHERE COUNT(*) >= 2"
+      ],
+      "answer": 0,
+      "explain": "Count the rows of each group and keep 2 or more. = 2 would drop a customer with 3."
+    },
+    {
+      "q": "Why does WHERE SUM(amount) > 1000 fail?",
+      "options": [
+        "SUM cannot be compared with a number",
+        "WHERE must be written after GROUP BY, not before it",
+        "1000 is too big",
+        "WHERE runs on single rows, before any group exists"
+      ],
+      "answer": 3,
+      "explain": "There is no group total yet when WHERE runs, so the database refuses it."
+    },
+    {
+      "q": "Where is HAVING written?",
+      "options": [
+        "Before FROM",
+        "Before WHERE",
+        "After GROUP BY",
+        "Right after SELECT"
+      ],
+      "answer": 2,
+      "explain": "The written order is SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY."
+    },
+    {
+      "q": "Totals: Asha 900, Ravi 1450, Meena 800. Who is kept by HAVING SUM(amount) > 850?",
+      "options": [
+        "Only Ravi",
+        "Asha and Ravi",
+        "Only Meena",
+        "All three"
+      ],
+      "answer": 1,
+      "explain": "900 and 1450 are above 850; 800 is not."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "List the customers whose average order is 500 or more, with that average (columns customer and average). The starter drops the small orders before averaging, so Ravi's average is wrong.",
+    "starter": "SELECT customer, AVG(amount) AS average\nFROM orders\nWHERE amount >= 500\nGROUP BY customer;",
+    "solution": "SELECT customer, AVG(amount) AS average\nFROM orders\nGROUP BY customer\nHAVING AVG(amount) >= 500;",
+    "checks": [
+      {
+        "label": "Returns two columns: customer and average",
+        "type": "columns",
+        "columns": [
+          "customer",
+          "average"
+        ]
+      },
+      {
+        "label": "Tests the average with HAVING",
+        "type": "uses",
+        "pattern": "\\bhaving\\b"
+      },
+      {
+        "label": "Keeps 3 customers",
+        "type": "rowCount",
+        "n": 3
+      },
+      {
+        "label": "The right customers with their real average",
+        "type": "result"
+      }
+    ]
+  }
+}

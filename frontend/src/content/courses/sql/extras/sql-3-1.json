@@ -1,0 +1,119 @@
+{
+  "lesson": "sql-3-1",
+  "cheatSheet": {
+    "keyPoints": [
+      "A primary key, such as id, names each row exactly once.",
+      "A foreign key, such as customer_id, holds another table's id.",
+      "The customer's details live in one place; orders only point at them.",
+      "To find a customer's orders, match their id against customer_id."
+    ],
+    "syntax": [
+      {
+        "code": "SELECT item\nFROM orders\nWHERE customer_id = 3;",
+        "note": "The orders of customer 3."
+      },
+      {
+        "code": "SELECT name\nFROM customers\nWHERE id = 2;",
+        "note": "Who customer 2 is."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Filtering orders by id when you mean the customer.",
+        "fix": "orders.id is the order's own number. Use customer_id."
+      },
+      {
+        "mistake": "Copying the customer's name into every order.",
+        "fix": "Keep one row per customer and point at it with its id."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "What is a primary key?",
+      "options": [
+        "The first column of every table",
+        "A column whose values can repeat, like a name",
+        "A column that names each row exactly once, like id",
+        "A password for the table"
+      ],
+      "answer": 2,
+      "explain": "A primary key is never repeated, so it points at exactly one row."
+    },
+    {
+      "q": "What does orders.customer_id hold?",
+      "options": [
+        "The order's own number",
+        "The id of the customer who placed the order",
+        "The customer's name, copied from the customers table",
+        "How many orders the customer has"
+      ],
+      "answer": 1,
+      "explain": "customer_id is a foreign key: it holds an id from the customers table."
+    },
+    {
+      "q": "Order 4 has customer_id 2. Who placed it?",
+      "options": [
+        "The customer whose id is 2",
+        "The fourth customer in the table",
+        "Nobody: 2 is the order's number",
+        "The customer whose id is 4"
+      ],
+      "answer": 0,
+      "explain": "Follow the key: customer_id 2 points at the customer row with id 2."
+    },
+    {
+      "q": "Why do orders keep customer_id instead of the customer's name and city?",
+      "options": [
+        "A name can be stored only once in the whole database",
+        "SQL cannot store text in two tables",
+        "To make the orders table bigger",
+        "The details live in one place, so they are never copied or out of step"
+      ],
+      "answer": 3,
+      "explain": "If a customer moves, you change one row in customers. Every order still points at the right person."
+    },
+    {
+      "q": "Which query lists the items Divya ordered? Her id is 3.",
+      "options": [
+        "SELECT item FROM orders WHERE id = 3;",
+        "SELECT item FROM customers WHERE id = 3;",
+        "SELECT item FROM orders WHERE customer_id = 3;",
+        "SELECT item FROM orders WHERE name = 'Divya';"
+      ],
+      "answer": 2,
+      "explain": "Match her id against the foreign key customer_id. orders.id is the order's own number, and orders has no name column."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "Show the item and amount of every order placed by Asha (her id is 1), biggest amount first.",
+    "starter": "SELECT item, amount\nFROM orders\nWHERE id = 1;",
+    "solution": "SELECT item, amount\nFROM orders\nWHERE customer_id = 1\nORDER BY amount DESC;",
+    "checks": [
+      {
+        "label": "Returns two columns: item and amount",
+        "type": "columns",
+        "columns": [
+          "item",
+          "amount"
+        ]
+      },
+      {
+        "label": "Matches Asha's id against customer_id",
+        "type": "uses",
+        "pattern": "customer_id"
+      },
+      {
+        "label": "Asha has 2 orders",
+        "type": "rowCount",
+        "n": 2
+      },
+      {
+        "label": "Biggest amount first",
+        "type": "result",
+        "ordered": true
+      }
+    ]
+  }
+}

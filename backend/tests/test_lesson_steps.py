@@ -39,22 +39,24 @@ def test_the_server_copy_matches_the_frontend_extras_files():
     spec.loader.exec_module(mod)
     have = (ROOT / "backend" / "app" / "lessons" / "lesson_extras.json").read_text(encoding="utf-8")
     assert have == mod.text(), "run: cd backend && uv run python scripts/lesson_extras.py"
+    # SQL 8.6 (Transactions, today's 8.5) goes live with the new lesson 8.3 'All types of keys', on its own branch
+    waiting = {"sql-8-6"} if not C.course_of("sql-8-6") else set()
     for lesson in json.loads(have)["lessons"]:
-        assert C.course_of(lesson), f"{lesson} is not a live lesson"
+        assert lesson in waiting or C.course_of(lesson), f"{lesson} is not a live lesson"
 
 
 def test_which_steps_a_lesson_has():
     # PR L6-SQL: Topic (on a chapter's first lesson) and Intro come first where the lesson has them
     assert S.applicable("sql-1-1") == ["topic", "intro", "understand", "cheatsheet", "quiz", "practise", "assignment"]
-    assert S.applicable("sql-2-2") == ["intro", "understand", "practise"]  # no extras yet: Coming soon, skipped
-    assert S.applicable("dsa-1-1") == ["understand", "practise"]  # no intros outside SQL yet
+    assert S.applicable("sql-2-2") == ["intro", "understand", "cheatsheet", "quiz", "practise", "assignment"]
+    assert S.applicable("dsa-2-2") == ["understand", "practise"]  # no extras or intros yet: Coming soon, skipped
     assert "watch" not in S.applicable("sql-1-1")  # no video
     assert len(S.extras_of("sql-1-1")["quiz"]) == 5
 
 
 async def test_a_step_the_lesson_does_not_have_is_refused():
     db = FakeDB()
-    for lesson, step in (("sql-2-1", "quiz"), ("sql-1-1", "watch"), ("sql-1-1", "nope")):
+    for lesson, step in (("dsa-2-2", "quiz"), ("sql-1-1", "watch"), ("sql-1-1", "nope")):
         with pytest.raises(ApiError) as e:
             await S.save_step(lesson, step, S.StepIn(), AUTH, db)
         assert e.value.status == 409 and e.value.code == "no_step"
@@ -97,10 +99,10 @@ async def test_assignment_is_done_only_when_every_check_passed():
 async def test_practise_needs_a_solved_problem():
     db = FakeDB()
     with pytest.raises(ApiError) as e:
-        await S.save_step("sql-2-1", "practise", S.StepIn(), AUTH, db)
+        await S.save_step("dsa-2-2", "practise", S.StepIn(), AUTH, db)
     assert e.value.code == "practice_first"
-    solve(db, C.PRACTICE["sql-2-1"][1])
-    assert (await S.save_step("sql-2-1", "practise", S.StepIn(), AUTH, db))["steps"] == ["practise"]
+    solve(db, C.PRACTICE["dsa-2-2"][1])
+    assert (await S.save_step("dsa-2-2", "practise", S.StepIn(), AUTH, db))["steps"] == ["practise"]
 
 
 async def test_a_lesson_with_extras_completes_only_when_its_steps_are_done():
@@ -124,8 +126,8 @@ async def test_a_lesson_with_extras_completes_only_when_its_steps_are_done():
 
 async def test_a_lesson_without_extras_keeps_the_old_rule():
     db = FakeDB()
-    solve(db, C.PRACTICE["sql-2-1"][0])
-    assert (await L.finish("sql-2-1", L.DoneIn(), AUTH, db))["points"] == 5
+    solve(db, C.PRACTICE["dsa-2-2"][0])
+    assert (await L.finish("dsa-2-2", L.DoneIn(), AUTH, db))["points"] == 5
 
 
 async def test_existing_progress_is_kept_and_never_paid_twice():

@@ -1,0 +1,121 @@
+{
+  "lesson": "sql-9-1",
+  "cheatSheet": {
+    "keyPoints": [
+      "With no index, a filter reads every row: the plan says SCAN.",
+      "An index is a sorted copy of a column with pointers to its rows.",
+      "With an index the plan says SEARCH ... USING INDEX: it jumps to the matches.",
+      "An index changes no rows, only how fast they are found.",
+      "A function around the column, or LIKE with a leading %, cannot use the index."
+    ],
+    "syntax": [
+      {
+        "code": "CREATE INDEX idx_users_city ON users (city);",
+        "note": "Build the index."
+      },
+      {
+        "code": "EXPLAIN QUERY PLAN\nSELECT * FROM users WHERE city = 'Goa';",
+        "note": "See how SQLite will run it."
+      },
+      {
+        "code": "DROP INDEX idx_users_city;",
+        "note": "Remove it."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Wrapping the column: WHERE UPPER(city) = 'GOA'.",
+        "fix": "The index holds city, not UPPER(city). Compare the column as it is stored."
+      },
+      {
+        "mistake": "Using LIKE '%oa' and expecting the index to help.",
+        "fix": "A leading % means any start, so the sorted order cannot help."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "With no index on city, how does WHERE city = 'Goa' find the rows?",
+      "options": [
+        "It reads every row and tests each one",
+        "It jumps straight to the Goa rows",
+        "It reads only the first row",
+        "It asks the app"
+      ],
+      "answer": 0,
+      "explain": "Without an index the database has no idea where the Goa rows are."
+    },
+    {
+      "q": "What does SCAN users in a query plan mean?",
+      "options": [
+        "Only the matching rows are read",
+        "The table is being copied",
+        "An index is used",
+        "Every row of users is read"
+      ],
+      "answer": 3,
+      "explain": "SCAN is a full read from the first row to the last."
+    },
+    {
+      "q": "What is an index?",
+      "options": [
+        "A copy of the whole table",
+        "A list of the table's columns and their types",
+        "A sorted copy of a column with pointers to the rows",
+        "A backup of the database"
+      ],
+      "answer": 2,
+      "explain": "Like the index at the back of a book: sorted words, each with a page number."
+    },
+    {
+      "q": "Does CREATE INDEX change the rows a query returns?",
+      "options": [
+        "Yes: it sorts the rows of the table itself",
+        "No: the same rows, only found faster",
+        "Yes: it removes repeats",
+        "Only for the first query"
+      ],
+      "answer": 1,
+      "explain": "An index changes how rows are found, never which rows match."
+    },
+    {
+      "q": "Which WHERE cannot use an index on city?",
+      "options": [
+        "WHERE UPPER(city) = 'GOA'",
+        "WHERE city = 'Goa'",
+        "WHERE city IN ('Goa', 'Pune')",
+        "WHERE city = 'Goa' AND id > 2"
+      ],
+      "answer": 0,
+      "explain": "The index is sorted by city, not by UPPER(city), so it cannot jump."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "Create an index named idx_users_name on users (name), then show the plan for finding Neha by name with EXPLAIN QUERY PLAN and SELECT * FROM users WHERE name = 'Neha'. The starter wraps the column in a function, so the plan still says SCAN.",
+    "starter": "CREATE INDEX idx_users_name ON users (name);\nEXPLAIN QUERY PLAN\nSELECT * FROM users WHERE LOWER(name) = 'neha';",
+    "solution": "CREATE INDEX idx_users_name ON users (name);\nEXPLAIN QUERY PLAN\nSELECT * FROM users WHERE name = 'Neha';",
+    "checks": [
+      {
+        "label": "Creates idx_users_name on users (name)",
+        "type": "uses",
+        "pattern": "create\\s+index\\s+idx_users_name\\s+on\\s+users\\s*\\(\\s*name\\s*\\)"
+      },
+      {
+        "label": "No function around the column",
+        "type": "avoids",
+        "pattern": "(lower|upper)\\s*\\("
+      },
+      {
+        "label": "Shows the plan with EXPLAIN QUERY PLAN",
+        "type": "uses",
+        "pattern": "explain\\s+query\\s+plan"
+      },
+      {
+        "label": "The plan says SEARCH ... USING INDEX idx_users_name",
+        "type": "result",
+        "ordered": true
+      }
+    ]
+  }
+}

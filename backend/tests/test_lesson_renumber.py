@@ -11,6 +11,8 @@ from types import SimpleNamespace
 from app.college import atrisk_rules as A
 from app.core.db import (
     CODING_PROGRESS,
+    COURSE_CERTIFICATES,
+    COURSE_QUIZZES,
     LESSON_NOTES,
     LESSON_OVERRIDES,
     LESSON_PROGRESS,
@@ -19,6 +21,7 @@ from app.core.db import (
     SETTINGS,
 )
 from app.lessons import catalog as C
+from app.lessons import exams as EX
 from app.lessons import overrides as O
 from app.lessons import router as L
 from app.lessons import steps as S
@@ -155,6 +158,63 @@ def test_a_new_lesson_never_takes_a_certificate_away():
     assert C.certificate("sql", before, passed)["earned"] is False  # no stored go-live: 8.3 is asked of everyone
     naive = {k: v.replace(tzinfo=None) for k, v in before.items()}  # Mongo hands back naive UTC times
     assert C.certificate("sql", naive, {k: v.replace(tzinfo=None) for k, v in passed.items()}, added)["earned"] is True
+
+
+async def test_the_certificate_checks_both_the_exam_and_the_lesson_8_3_go_live(monkeypatch):
+    """The course exam (PR L3) went live before lesson 8.3. An old-way certificate (every lesson and chapter quiz) is
+    kept only when earned before the exam went live, and 8.3 is not asked of it when every other lesson was done before
+    8.3 went live. After the exam went live only the exam earns it; a missing stored time counts as already live."""
+    exam_live = LIVE - timedelta(days=2)
+    db = FakeDB()
+    monkeypatch.setattr(EX, "now", lambda: exam_live)
+    monkeypatch.setattr(EX, "get_settings", lambda: SimpleNamespace(site_url="https://nm7.example/"))
+    await EX.mark_live(db)
+    monkeypatch.setattr(L, "now", lambda: LIVE)
+    await L.mark_added(db)
+    for q in C.QUIZZES["sql"].values():
+        db[COURSE_QUIZZES].docs[f"{UID}:{q}"] = {"_id": f"{UID}:{q}", "user_id": UID, "quiz": q, "passed": True,
+                                                 "passed_at": OLD}  # fmt: skip
+    for x in C.LESSONS["sql"]:
+        if x != "sql-8-3":  # the 60 old lessons, saved under their old ids, finished before both go-lives
+            old_done(db, C.stored_id(x))
+
+    cert = (await L.certificates_of(db, UID))["sql"]
+    assert cert["earned"] is True and cert["rule"] == "exam" and "code" not in cert  # old-style, kept
+    assert cert["lessons"] == 61
+
+    last = db[LESSON_PROGRESS].docs[f"{UID}:sql-9-1"]
+    last["done_at"] = exam_live + timedelta(hours=1)  # done after the exam went live, before 8.3 did
+    passed = dict.fromkeys(C.QUIZZES["sql"].values(), OLD)
+    assert C.certificate("sql", await L.done_map(db, UID), passed, await L.added_times(db))["earned"] is True
+    assert (await L.certificates_of(db, UID))["sql"]["earned"] is False  # the exam is needed
+
+    last["done_at"] = LIVE + timedelta(hours=1)  # done after 8.3 went live too: 8.3 is needed as well
+    assert C.certificate("sql", await L.done_map(db, UID), passed, await L.added_times(db))["earned"] is False
+    old_done(db, C.stored_id("sql-8-3"), LIVE + timedelta(hours=2))  # 8.3 itself, done after both go-lives
+    assert C.certificate("sql", await L.done_map(db, UID), passed, await L.added_times(db))["earned"] is True
+    assert (await L.certificates_of(db, UID))["sql"]["earned"] is False  # every lesson, but after the exam: no
+
+    code = "NMC-FAKE-0001"
+    db[COURSE_CERTIFICATES].docs[code] = {"_id": code, "user_id": UID, "course": "sql", "issued_at": LIVE,
+                                          "percent": 90}  # fmt: skip
+    cert = (await L.certificates_of(db, UID))["sql"]
+    assert cert["earned"] is True and cert["code"] == code  # passing the exam earns it
+
+    del db[COURSE_CERTIFICATES].docs[code]
+    last["done_at"] = OLD  # back to all 60 before both go-lives
+    del db[LESSON_PROGRESS].docs[f"{UID}:{C.stored_id('sql-8-3')}"]
+    assert (await L.certificates_of(db, UID))["sql"]["earned"] is True
+    added = db[SETTINGS].docs.pop("sql_lesson_8_3_live_at")  # no stored 8.3 go-live: 8.3 is asked of everyone
+    assert (await L.certificates_of(db, UID))["sql"]["earned"] is False
+    db[SETTINGS].docs["sql_lesson_8_3_live_at"] = added
+    del db[SETTINGS].docs[f"{EX.LIVE_AT}.sql"]  # no stored exam go-live: the exam counts as live
+    assert (await L.certificates_of(db, UID))["sql"]["earned"] is False
+
+
+def test_server_start_stores_both_go_lives():
+    main = (Path(__file__).resolve().parents[1] / "app/main.py").read_text(encoding="utf-8")
+    work = main.split("async def startup_work(db)", 1)[1].split("\nasync def ", 1)[0]
+    assert "await lessons_exams.mark_live(db)" in work and "await lessons_router.mark_added(db)" in work
 
 
 def test_download_my_data_names_todays_lesson():

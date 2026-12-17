@@ -1,0 +1,119 @@
+{
+  "lesson": "sql-4-4",
+  "cheatSheet": {
+    "keyPoints": [
+      "WHERE drops single rows before they are grouped.",
+      "HAVING drops whole groups after the aggregates are worked out.",
+      "Run order: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY.",
+      "A test on a row value goes in WHERE; a test on an aggregate goes in HAVING."
+    ],
+    "syntax": [
+      {
+        "code": "SELECT customer, SUM(amount) AS total\nFROM orders\nWHERE status = 'delivered'\nGROUP BY customer\nHAVING SUM(amount) >= 700;",
+        "note": "Both filters, each in its place."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Using only HAVING when some rows should not count at all.",
+        "fix": "Drop those rows first with WHERE, or they are added into the groups."
+      },
+      {
+        "mistake": "Testing a row value in HAVING.",
+        "fix": "status is a row value: test it in WHERE."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "When does WHERE run?",
+      "options": [
+        "Before grouping, on single rows",
+        "After grouping, on groups",
+        "After ORDER BY",
+        "Only when there is no HAVING"
+      ],
+      "answer": 0,
+      "explain": "WHERE tests each row first. Only the rows it keeps go into the buckets."
+    },
+    {
+      "q": "When does HAVING run?",
+      "options": [
+        "Before grouping, on single rows",
+        "Before FROM",
+        "After LIMIT",
+        "After grouping, on groups"
+      ],
+      "answer": 3,
+      "explain": "HAVING tests each group once its aggregates are known."
+    },
+    {
+      "q": "status = 'delivered' is a test on...",
+      "options": [
+        "groups, so it goes in HAVING",
+        "columns, so it goes in SELECT",
+        "single rows, so it goes in WHERE",
+        "the table, so it goes in FROM"
+      ],
+      "answer": 2,
+      "explain": "Each order has its own status. Test it on the rows, before grouping."
+    },
+    {
+      "q": "What is the run order?",
+      "options": [
+        "FROM, GROUP BY, WHERE, HAVING, SELECT, ORDER BY",
+        "FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY",
+        "SELECT, FROM, WHERE, HAVING, GROUP BY, ORDER BY",
+        "FROM, HAVING, GROUP BY, WHERE, SELECT, ORDER BY"
+      ],
+      "answer": 1,
+      "explain": "Rows are filtered, then grouped, then the groups are filtered, then the columns are picked and sorted."
+    },
+    {
+      "q": "You leave out WHERE status = 'delivered' and keep only HAVING SUM(amount) >= 700. What goes wrong?",
+      "options": [
+        "Cancelled orders are added into the totals",
+        "The query fails",
+        "Nothing: HAVING drops cancelled orders",
+        "Every customer is dropped"
+      ],
+      "answer": 0,
+      "explain": "Without WHERE every row goes into the buckets, cancelled ones too."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "Show each customer with how many delivered orders they have (columns customer and delivered). Keep only customers with 2 or more delivered orders. The starter counts the cancelled orders too.",
+    "starter": "SELECT customer, COUNT(*) AS delivered\nFROM orders\nGROUP BY customer\nHAVING COUNT(*) >= 2;",
+    "solution": "SELECT customer, COUNT(*) AS delivered\nFROM orders\nWHERE status = 'delivered'\nGROUP BY customer\nHAVING COUNT(*) >= 2;",
+    "checks": [
+      {
+        "label": "Returns two columns: customer and delivered",
+        "type": "columns",
+        "columns": [
+          "customer",
+          "delivered"
+        ]
+      },
+      {
+        "label": "Drops the cancelled orders in WHERE, before grouping",
+        "type": "uses",
+        "pattern": "where\\s+status"
+      },
+      {
+        "label": "Keeps 2 or more with HAVING",
+        "type": "uses",
+        "pattern": "\\bhaving\\b"
+      },
+      {
+        "label": "Only 1 customer has 2 delivered orders",
+        "type": "rowCount",
+        "n": 1
+      },
+      {
+        "label": "The right customer and count",
+        "type": "result"
+      }
+    ]
+  }
+}

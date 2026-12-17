@@ -94,7 +94,7 @@ async def numbers(db: AsyncDatabase, day: date, until: datetime | None = None) -
     return {
         "day": day.isoformat(),
         "newUsers": await db[USERS].count_documents({"role": "customer", "created_at": w, "demo": {"$ne": True}}),
-        "resumes": await db[RESUMES].count_documents({"created_at": w}),
+        "resumes": await db[RESUMES].count_documents({"created_at": w, "demo": {"$ne": True}}),  # D3: not demo ones
         "ordersPaid": await db[ORDERS].count_documents({"paid_at": w}),
         "passesSold": await db[ORDERS].count_documents({"paid_at": w, "plan": "annual_pass"}),
         "revenue": (paid[0]["n"] if paid else 0) - (refunded[0]["n"] if refunded else 0),  # paise

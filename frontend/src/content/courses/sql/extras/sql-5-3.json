@@ -1,0 +1,112 @@
+{
+  "lesson": "sql-5-3",
+  "cheatSheet": {
+    "keyPoints": [
+      "WITH name AS (query) gives one step of the work a name.",
+      "The main query, and later steps, read that name like a table.",
+      "Steps are separated by commas; each can read the ones before it.",
+      "The names exist only inside that one query."
+    ],
+    "syntax": [
+      {
+        "code": "WITH totals AS (\n  SELECT customer, SUM(amount) AS total\n  FROM orders\n  GROUP BY customer\n)\nSELECT customer, total\nFROM totals\nWHERE total > (SELECT AVG(total) FROM totals);",
+        "note": "Two steps, one query."
+      },
+      {
+        "code": "WITH a AS (...),\n     b AS (SELECT ... FROM a)\nSELECT ... FROM b;",
+        "note": "More steps, separated by commas."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Writing WITH twice for two steps.",
+        "fix": "Write WITH once and separate the steps with commas."
+      },
+      {
+        "mistake": "Mixing up the average order and the average customer total.",
+        "fix": "Average the totals step: SELECT AVG(total) FROM totals."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "What does WITH totals AS (...) do?",
+      "options": [
+        "Creates a new table called totals in the database",
+        "Sorts the result",
+        "Gives the result of the inner query the name totals",
+        "Renames a column"
+      ],
+      "answer": 2,
+      "explain": "The main query can then read totals as if it were a table."
+    },
+    {
+      "q": "How long does the name totals last?",
+      "options": [
+        "Until the database restarts",
+        "Only inside that one query",
+        "Forever, like a table",
+        "Until the next WITH"
+      ],
+      "answer": 1,
+      "explain": "A CTE is part of the query. Nothing is saved."
+    },
+    {
+      "q": "How do you write two steps?",
+      "options": [
+        "WITH a AS (...), b AS (...) SELECT ...",
+        "WITH a AS (...) WITH b AS (...) SELECT ...",
+        "WITH a, b AS (...) SELECT ...",
+        "WITH a AS (...); b AS (...); SELECT ..."
+      ],
+      "answer": 0,
+      "explain": "WITH is written once; the steps are separated by commas."
+    },
+    {
+      "q": "Can a later step read an earlier one?",
+      "options": [
+        "No, steps cannot see each other",
+        "Only the main query can",
+        "Only if they have the same columns",
+        "Yes, each step can read the ones before it"
+      ],
+      "answer": 3,
+      "explain": "That is how a question is broken into small, named steps."
+    },
+    {
+      "q": "The customer totals are 1100, 1100, 800 and 1500, so their average is 1125. Who is above the average?",
+      "options": [
+        "The two with 1100 and the one with 1500",
+        "Every customer",
+        "Only the customer with 1500",
+        "Nobody"
+      ],
+      "answer": 2,
+      "explain": "1100 and 800 are below 1125; only 1500 is above."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "How many customers spent 1000 or more in total? Work it out in two steps with WITH: first each customer's total, then count the totals of 1000 or more (one column big_spenders). The starter looks at single orders instead of totals.",
+    "starter": "SELECT COUNT(*) AS big_spenders\nFROM orders\nWHERE amount >= 1000;",
+    "solution": "WITH totals AS (\n  SELECT customer, SUM(amount) AS total\n  FROM orders\n  GROUP BY customer\n)\nSELECT COUNT(*) AS big_spenders\nFROM totals\nWHERE total >= 1000;",
+    "checks": [
+      {
+        "label": "Returns one column: big_spenders",
+        "type": "columns",
+        "columns": [
+          "big_spenders"
+        ]
+      },
+      {
+        "label": "Names the first step with WITH",
+        "type": "uses",
+        "pattern": "\\bwith\\b"
+      },
+      {
+        "label": "The right count",
+        "type": "result"
+      }
+    ]
+  }
+}

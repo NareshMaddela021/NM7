@@ -1,0 +1,123 @@
+{
+  "lesson": "sql-1-7",
+  "cheatSheet": {
+    "keyPoints": [
+      "CASE gives each row one value.",
+      "The WHEN tests run from the top; the first true one wins.",
+      "When no test is true, CASE gives the ELSE value, or NULL when there is no ELSE.",
+      "A comparison with NULL is never true: test WHEN score IS NULL first.",
+      "Put the narrowest test first."
+    ],
+    "syntax": [
+      {
+        "code": "CASE\n  WHEN score IS NULL THEN 'Absent'\n  WHEN score >= 40 THEN 'Pass'\n  ELSE 'Fail'\nEND AS result",
+        "note": "A label for each row."
+      },
+      {
+        "code": "SELECT name, CASE ... END AS result\nFROM marks;",
+        "note": "CASE is one item in the SELECT list."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "A wide test first: WHEN score >= 40 above WHEN score >= 80.",
+        "fix": "The first true test wins, so nobody reaches the 80 rule. Put the narrowest test first."
+      },
+      {
+        "mistake": "Forgetting the missing score.",
+        "fix": "NULL fails every comparison and falls to ELSE. Add WHEN score IS NULL first."
+      },
+      {
+        "mistake": "Leaving out ELSE.",
+        "fix": "Rows that match nothing get NULL. Say what the rest should be."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Kiran has 65. What does CASE WHEN score >= 80 THEN 'A' WHEN score >= 60 THEN 'B' ELSE 'C' END give?",
+      "options": [
+        "A",
+        "C",
+        "B",
+        "NULL"
+      ],
+      "answer": 2,
+      "explain": "65 >= 80 is false, 65 >= 60 is true, so CASE stops at B."
+    },
+    {
+      "q": "A row matches no WHEN, and there is no ELSE. What does CASE give?",
+      "options": [
+        "An error",
+        "NULL",
+        "The first THEN value",
+        "0"
+      ],
+      "answer": 1,
+      "explain": "Without ELSE, a row that matches nothing gets NULL: no value."
+    },
+    {
+      "q": "Divya's score is NULL. Which test is true for her?",
+      "options": [
+        "score IS NULL",
+        "score = NULL",
+        "score >= 0",
+        "score < 40"
+      ],
+      "answer": 0,
+      "explain": "Any comparison with NULL is unknown, never true. IS NULL is the test made for a missing value."
+    },
+    {
+      "q": "Why put the narrowest test first?",
+      "options": [
+        "CASE reads the tests from the bottom, so the last test is checked first",
+        "SQL sorts the tests by size",
+        "Every true test adds its label",
+        "The first true WHEN wins, so a wider test above it would catch the row"
+      ],
+      "answer": 3,
+      "explain": "CASE stops at the first true test. If score >= 40 comes first, an 81 stops there and never reaches score >= 80."
+    },
+    {
+      "q": "What does a CASE make for each row?",
+      "options": [
+        "A new row in the table",
+        "One value for every WHEN that is true",
+        "One value, which you can name with AS",
+        "A filter that removes rows"
+      ],
+      "answer": 2,
+      "explain": "CASE is like a column you work out: one value per row, and AS gives it a heading."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "Give each student a grade (columns name and grade): 'Absent' when the score is missing, 'A' for 80 or more, 'B' for 60 or more, 'C' for 40 or more, and 'Retry' for the rest. The starter has the tests in the wrong order.",
+    "starter": "SELECT name,\n  CASE\n    WHEN score >= 40 THEN 'C'\n    WHEN score >= 60 THEN 'B'\n    WHEN score >= 80 THEN 'A'\n    ELSE 'Retry'\n  END AS grade\nFROM marks;",
+    "solution": "SELECT name,\n  CASE\n    WHEN score IS NULL THEN 'Absent'\n    WHEN score >= 80 THEN 'A'\n    WHEN score >= 60 THEN 'B'\n    WHEN score >= 40 THEN 'C'\n    ELSE 'Retry'\n  END AS grade\nFROM marks;",
+    "checks": [
+      {
+        "label": "Returns two columns: name and grade",
+        "type": "columns",
+        "columns": [
+          "name",
+          "grade"
+        ]
+      },
+      {
+        "label": "Tests for the missing score with IS NULL",
+        "type": "uses",
+        "pattern": "is\\s+null"
+      },
+      {
+        "label": "One row per student: 5 rows",
+        "type": "rowCount",
+        "n": 5
+      },
+      {
+        "label": "The right grade for every student",
+        "type": "result"
+      }
+    ]
+  }
+}

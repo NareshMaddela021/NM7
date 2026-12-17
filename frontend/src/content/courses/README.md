@@ -39,6 +39,12 @@ block) and its 3 practice ids to `PRACTICE`, run the tests.
 
 Lesson ids are `<course>-<chapter>-<n>`. `quiz` (per chapter) and `certificate` are the hooks for K2.
 
+The course page (PR L2) also reads `<course>/overview.json`: `intro` (About this course, a short paragraph: what the
+course is and how it teaches) and `learn` (What you'll learn: 5 or 6 short points written from the course's real
+chapters), nm7's own words, loaded only by the course page (so every lesson page stays small). Total hours
+and "This course includes" are never typed in: `lib/lessons/overview.js` works them out from the lesson files (their
+`minutes`, `video`) and the lesson extras (cheat sheets, quizzes, assignments), and shows how.
+
 ## A lesson file
 
 ```json

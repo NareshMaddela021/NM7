@@ -1,0 +1,116 @@
+{
+  "lesson": "sql-5-2",
+  "cheatSheet": {
+    "keyPoints": [
+      "A correlated subquery uses a column of the outer row, such as s.dept.",
+      "It runs again for every outer row, with that row's values.",
+      "Give the table two names (s outside, s2 inside) so they do not mix.",
+      "Without the link it is a plain subquery that ignores the row."
+    ],
+    "syntax": [
+      {
+        "code": "SELECT s.name\nFROM staff s\nWHERE s.salary > (\n  SELECT AVG(s2.salary)\n  FROM staff s2\n  WHERE s2.dept = s.dept\n);",
+        "note": "Above the average of their own department."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Forgetting the link to the outer row.",
+        "fix": "Add WHERE s2.dept = s.dept inside the brackets."
+      },
+      {
+        "mistake": "Using the same name inside and outside.",
+        "fix": "Then dept = dept compares a row with itself. Use s and s2."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "What makes a subquery correlated?",
+      "options": [
+        "It reads a different table from the outer query",
+        "It has GROUP BY",
+        "It is written after FROM",
+        "It uses a column of the outer row, such as s.dept"
+      ],
+      "answer": 3,
+      "explain": "The link to the outer row is what makes it correlated."
+    },
+    {
+      "q": "How often does a correlated subquery run?",
+      "options": [
+        "Once for the whole query",
+        "Once per table",
+        "Once for every outer row",
+        "Only for the first row"
+      ],
+      "answer": 2,
+      "explain": "Each outer row has its own values, so the inner query runs again with them."
+    },
+    {
+      "q": "For Asha, who is in Sales, what does SELECT AVG(s2.salary) FROM staff s2 WHERE s2.dept = s.dept average?",
+      "options": [
+        "Every salary",
+        "Only the Sales salaries",
+        "Only Asha's salary",
+        "The Tech salaries"
+      ],
+      "answer": 1,
+      "explain": "s.dept is Sales for Asha's row, so the inner query keeps only Sales rows."
+    },
+    {
+      "q": "You remove WHERE s2.dept = s.dept. What does the inner query become?",
+      "options": [
+        "A plain subquery: the overall average, the same for every row",
+        "An error",
+        "A join between the two copies of staff",
+        "The same as before"
+      ],
+      "answer": 0,
+      "explain": "Without the link it ignores the outer row and averages the whole table."
+    },
+    {
+      "q": "Why use two names for staff, s and s2?",
+      "options": [
+        "It makes the query run faster",
+        "staff has two columns named dept",
+        "s2 is a second copy of the table saved in the database",
+        "So the inner query can tell its rows apart from the outer row"
+      ],
+      "answer": 3,
+      "explain": "s.dept is the outer row's department; s2.dept is the inner rows'. One name would mix them up."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "Show the name, dept and salary of the top earner in each department (the person whose salary is the highest of their own department), sorted by dept. The starter compares with the highest salary of the whole company.",
+    "starter": "SELECT s.name, s.dept, s.salary\nFROM staff s\nWHERE s.salary = (SELECT MAX(s2.salary)\n                  FROM staff s2)\nORDER BY s.dept;",
+    "solution": "SELECT s.name, s.dept, s.salary\nFROM staff s\nWHERE s.salary = (SELECT MAX(s2.salary)\n                  FROM staff s2\n                  WHERE s2.dept = s.dept)\nORDER BY s.dept;",
+    "checks": [
+      {
+        "label": "Returns three columns: name, dept, salary",
+        "type": "columns",
+        "columns": [
+          "name",
+          "dept",
+          "salary"
+        ]
+      },
+      {
+        "label": "Links the inner query to the outer row's dept",
+        "type": "uses",
+        "pattern": "\\w+\\.dept\\s*=\\s*\\w+\\.dept"
+      },
+      {
+        "label": "One top earner per department: 3 rows",
+        "type": "rowCount",
+        "n": 3
+      },
+      {
+        "label": "The right person for each department, sorted by dept",
+        "type": "result",
+        "ordered": true
+      }
+    ]
+  }
+}

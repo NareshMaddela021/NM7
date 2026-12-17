@@ -1,0 +1,119 @@
+{
+  "lesson": "sql-4-8",
+  "cheatSheet": {
+    "keyPoints": [
+      "Grouping by the full date gives one group for every day.",
+      "Cut the date to the part you want first, then group on it.",
+      "In SQLite, strftime('%Y-%m', d) or substr(d, 1, 7) gives the month as 2026-02.",
+      "A month with no rows does not appear at all."
+    ],
+    "syntax": [
+      {
+        "code": "SELECT strftime('%Y-%m', joined) AS month,\n  COUNT(*) AS signups\nFROM signups\nGROUP BY month;",
+        "note": "Sign-ups per month."
+      },
+      {
+        "code": "substr(joined, 1, 7)",
+        "note": "Another way to get 2026-02."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "GROUP BY the full date when you want months.",
+        "fix": "Cut the date to its month first."
+      },
+      {
+        "mistake": "Expecting a row for an empty month.",
+        "fix": "Grouping shows only months that have rows. A calendar table can fill the gaps."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Why does GROUP BY joined give one group per sign-up here?",
+      "options": [
+        "Every date is different, so every day is its own group",
+        "GROUP BY cannot read dates",
+        "joined is stored as text, and text cannot be grouped",
+        "Each name is different"
+      ],
+      "answer": 0,
+      "explain": "Six different dates make six groups of 1."
+    },
+    {
+      "q": "What does strftime('%Y-%m', '2026-02-14') give?",
+      "options": [
+        "'2026'",
+        "'02-14'",
+        "'14'",
+        "'2026-02'"
+      ],
+      "answer": 3,
+      "explain": "%Y is the year and %m the month, joined by the dash you wrote."
+    },
+    {
+      "q": "Which also gives '2026-02' from '2026-02-14'?",
+      "options": [
+        "substr('2026-02-14', 1, 4)",
+        "substr('2026-02-14', 6, 5)",
+        "substr('2026-02-14', 1, 7)",
+        "substr('2026-02-14', 7, 1)"
+      ],
+      "answer": 2,
+      "explain": "The first 7 characters are the year, the dash and the month."
+    },
+    {
+      "q": "No one signed up in April. What does the per-month query show for April?",
+      "options": [
+        "A row for April with 0 sign-ups",
+        "Nothing: a month with no rows does not appear",
+        "A row with NULL",
+        "An error"
+      ],
+      "answer": 1,
+      "explain": "Groups come from rows. With no April rows there is no April group."
+    },
+    {
+      "q": "Why can a date stored as text be cut to its month with substr?",
+      "options": [
+        "The text starts with the year, then the month: 2026-02-14",
+        "SQLite stores dates as numbers",
+        "substr knows where the month is in any date format",
+        "Every month has 30 days"
+      ],
+      "answer": 0,
+      "explain": "The biggest part comes first, so the first 7 characters are always the month."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "Count the sign-ups per month (columns month and signups, month written like 2026-02). Keep only months with 2 or more sign-ups, latest month first.",
+    "starter": "SELECT joined AS month, COUNT(*) AS signups\nFROM signups\nGROUP BY joined\nHAVING COUNT(*) >= 2\nORDER BY month DESC;",
+    "solution": "SELECT strftime('%Y-%m', joined) AS month,\n  COUNT(*) AS signups\nFROM signups\nGROUP BY month\nHAVING COUNT(*) >= 2\nORDER BY month DESC;",
+    "checks": [
+      {
+        "label": "Returns two columns: month and signups",
+        "type": "columns",
+        "columns": [
+          "month",
+          "signups"
+        ]
+      },
+      {
+        "label": "Cuts the date to its month",
+        "type": "uses",
+        "pattern": "strftime|substr"
+      },
+      {
+        "label": "2 months have 2 or more sign-ups",
+        "type": "rowCount",
+        "n": 2
+      },
+      {
+        "label": "Latest month first",
+        "type": "result",
+        "ordered": true
+      }
+    ]
+  }
+}

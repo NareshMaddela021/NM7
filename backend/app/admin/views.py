@@ -5,6 +5,9 @@
                                          company: the demo company (→ {session}, kept like a company sign-in);
                                          college: the demo college as its coordinator → {path, view}
   POST /api/admin/views/user {userId, reason}   owner only: a real person's screens, read-only (30 minutes)
+  POST /api/admin/views/demo {view, userId?}    D3: "Open demo (college view)" / "Open demo (student view)": the demo
+                                         college as its made-up coordinator, or one of its made-up students (default
+                                         the featured one), read-only, 2 hours; only demo people (never a real one)
   POST /api/admin/views/stop             Back to Admin → {path: "/admin"}
 
 Every call checks the admin's own session (two-step login done), never the view's person, so a view can't open
@@ -13,6 +16,7 @@ number, report and company search), with a made-up @persona.nm7.invalid address 
 password (the only way in is this menu).
 """
 
+import re
 import uuid
 from datetime import timedelta
 from typing import Annotated, Any, Literal
@@ -178,6 +182,52 @@ async def switch(body: SwitchIn, request: Request, response: Response, db: DB, a
     await audit(db, admin.id, "admin.view_switch", target=kw.get("user_id"), data={"role": role},
                 ip=client_ip(request))  # fmt: skip
     return {**out, "path": path, "view": public(v)}
+
+
+class DemoIn(CamelModel):
+    view: Literal["college", "student"]
+    user_id: str | None = Field(None, max_length=64)
+
+
+NOT_DEMO = ApiError(404, "not_demo", "Pick one of the demo college’s students.")
+
+
+@router.post("/demo")
+async def demo_view(body: DemoIn, request: Request, response: Response, db: DB, auth: AdminSelf) -> dict[str, Any]:
+    """Opens the demo college read-only, as its coordinator (college view) or one of its students (student view).
+    Admins who may open Organizations only; audit-logged (admin.demo_view, start and end); 2 hours at most. Only a
+    made-up person of the demo college can be opened: a real account is refused here and again on every request."""
+    from app.core.db import MEMBERSHIPS
+    from app.orgs.demo import COORDINATOR_ID, EMAIL_DOMAIN, ORG_ID
+    from app.orgs.demo_story import FEATURED_ID
+
+    if not _allowed(auth.user, "college"):
+        raise ApiError(403, "no_permission", "Your admin role can’t open the demo college.")
+    await rate_limit.check(db, f"admin-view:{auth.user.id}", [(120, timedelta(hours=1))])
+    await rate_limit.record(db, f"admin-view:{auth.user.id}")
+    if not await db[ORGANIZATIONS].find_one({"_id": ORG_ID, "demo": True}, {"_id": 1}):
+        from app.core.heavy import heavy_or_busy
+        from app.orgs.demo import create_demo
+
+        async with heavy_or_busy(db):  # made once; Admin → Demo college → Reset puts it back
+            await create_demo(db, auth.user.id)
+    demo_person = {"demo": True, "disabled_at": None, "email": {"$regex": f"@{re.escape(EMAIL_DOMAIN)}$"}}
+    if body.view == "college":
+        person = await db[USERS].find_one({"_id": COORDINATOR_ID, **demo_person})
+        kw: dict[str, Any] = {"org_id": ORG_ID}
+        path = f"/org/{ORG_ID}"
+    else:
+        uid = body.user_id or FEATURED_ID
+        member = await db[MEMBERSHIPS].find_one({"user_id": uid, "org_id": ORG_ID}, {"_id": 1})
+        person = await db[USERS].find_one({"_id": uid, "role": "customer", **demo_person}) if member else None
+        kw = {}
+        path = "/me"
+    if not person:
+        raise NOT_DEMO
+    v = await start_view(db, request, response, auth.session, auth.user, mode="demo", role=body.view, path=path,
+                         user_id=person["_id"], user_name=person.get("name") or "", reason="Demo college",
+                         **kw)  # fmt: skip
+    return {"path": path, "view": public(v, person)}
 
 
 class ViewUserIn(CamelModel):

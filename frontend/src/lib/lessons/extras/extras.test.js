@@ -31,14 +31,14 @@ const run = (lesson, a, sql) => {
 export const judge = (lesson, a, sql) => runSqlChecks(a.checks, { sql, got: run(lesson, a, sql), expected: run(lesson, a, a.solution) });
 
 describe('lesson extras files', () => {
-  it('there are some (SQL 1.1 and 3.2 are the examples)', () => {
+  it('there are some (SQL 1.1 and 3.2 were the first examples)', () => {
     expect(FILES.map((f) => f.file)).toEqual(expect.arrayContaining(['sql-1-1', 'sql-3-2']));
     expect(hasExtrasFile('sql', 'sql-1-1')).toBe(true);
     expect(hasExtrasFile('sql', 'sql-9-9')).toBe(false);
   });
   it('loads one lazily, and none for a lesson without a file', async () => {
     expect((await loadExtras('sql', 'sql-3-2')).lesson).toBe('sql-3-2');
-    expect(await loadExtras('sql', 'sql-2-1')).toBeNull();
+    expect(await loadExtras('sql', 'sql-9-9')).toBeNull();
   });
 });
 
@@ -65,6 +65,41 @@ describe.each(FILES.map((f) => [`${f.course}/${f.file}`, f]))('%s', (_, { file, 
     expect(good.filter((c) => !c.pass).map((c) => c.label), 'checks failing on the reference solution').toEqual([]);
     const start = judge(lesson, a, a.starter);
     expect(start.some((c) => !c.pass), 'the starter must not already pass every check').toBe(true);
+  });
+});
+
+// PR L5: a course's extras as a whole. Every lesson of a finished course has all three parts, and the right
+// answers are spread over the option positions (never always the same letter, not usually the longest option).
+const COURSES = import.meta.glob('../../../content/courses/*/course.json', { eager: true, import: 'default' });
+const COMPLETE = ['sql']; // courses whose every lesson has its Cheat sheet, Quiz and Assignment
+const quizOf = (course) => FILES.filter((f) => f.course === course).flatMap((f) => f.x.quiz || []);
+
+describe.each(COMPLETE)('course %s: every lesson has its extras', (course) => {
+  const ids = COURSES[`../../../content/courses/${course}/course.json`].chapters.flatMap((c) => c.lessons.map((l) => l.id));
+  it.each(ids)('%s has a Cheat sheet, a Quiz and an Assignment', (id) => {
+    const f = FILES.find((x) => x.course === course && x.file === id);
+    expect(f, `no extras file for ${id}`).toBeTruthy();
+    expect(extrasParts(f.x)).toMatchObject({ cheatsheet: true, quiz: true, assignment: true }); // intros: intros.test.js
+  });
+});
+
+describe('quiz answers are spread over the options', () => {
+  it.each(FILES.filter((f) => f.x.quiz).map((f) => [`${f.course}/${f.file}`, f]))('%s: not every answer in the same place', (_, { x }) => {
+    expect(new Set(x.quiz.map((q) => q.answer)).size).toBeGreaterThan(1);
+  });
+  it.each(COMPLETE)('%s: each of the 4 places holds 15% or more of the right answers', (course) => {
+    const four = quizOf(course).filter((q) => q.options.length === 4);
+    expect(four.length).toBeGreaterThanOrEqual(40);
+    for (const k of [0, 1, 2, 3]) expect(four.filter((q) => q.answer === k).length / four.length).toBeGreaterThanOrEqual(0.15);
+  });
+  it.each(COMPLETE)('%s: the right answer is the longest option in under 45% of questions', (course) => {
+    const qs = quizOf(course);
+    const longest = qs.filter((q) => {
+      const len = q.options.map((o) => o.length);
+      const max = Math.max(...len);
+      return len[q.answer] === max && len.filter((n) => n === max).length === 1;
+    });
+    expect(longest.length / qs.length).toBeLessThan(0.45);
   });
 });
 

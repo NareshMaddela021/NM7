@@ -5,12 +5,13 @@
 // The certificate is earned with every lesson done and every chapter quiz passed (server: catalog.certificate).
 import { LIVE, http } from '../../services/http';
 
+export { POINTS_PER_QUIZ, certDate, quizProgress } from './quizLite'; // the course page imports quizLite.js itself
+
 const QUIZ_FILES = import.meta.glob('../../content/courses/*/quizzes/*.json', { import: 'default' });
 const pathOf = (course, id) => `../../content/courses/${course}/quizzes/${id}.json`;
 
 export const QUIZ_QUESTIONS = 5;
 export const QUIZ_PASS = 4; // backend catalog.QUIZ_PASS
-export const POINTS_PER_QUIZ = 10; // backend points_rules.COURSE_QUIZ
 
 /** Is the quiz in the app (its question file exists)? */
 export const hasQuiz = (course, id) => !!(id && QUIZ_FILES[pathOf(course, id)]);
@@ -27,12 +28,3 @@ export async function submitQuiz(id, answers) {
   if (!LIVE) throw new Error('Quizzes are marked on the nm7 server. Sign in on nm7 to take this quiz.');
   return http(`/api/me/lessons/quizzes/${encodeURIComponent(id)}`, { method: 'POST', body: { answers } });
 }
-
-/** { done, total } of a course's chapter quizzes passed. */
-export function quizProgress(course, quizzes) {
-  const ids = (course?.chapters || []).map((c) => c.quiz).filter(Boolean);
-  return { done: ids.filter((q) => quizzes?.[q]?.passed).length, total: ids.length };
-}
-
-/** "8 Dec 2026" for a time in ms (or ''). */
-export const certDate = (ms) => { try { return ms ? new Date(ms).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; } catch { return ''; } };

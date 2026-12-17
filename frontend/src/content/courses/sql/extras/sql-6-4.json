@@ -1,0 +1,116 @@
+{
+  "lesson": "sql-6-4",
+  "cheatSheet": {
+    "keyPoints": [
+      "ROW_NUMBER() OVER (PARTITION BY group ORDER BY measure DESC) numbers each group from 1.",
+      "Put the numbering in a WITH step, then keep WHERE rn <= N.",
+      "LIMIT cuts the whole result, never each group.",
+      "Use RANK or DENSE_RANK instead when tied rows should all be kept."
+    ],
+    "syntax": [
+      {
+        "code": "WITH ranked AS (\n  SELECT name, category, price,\n    ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC) AS rn\n  FROM products\n)\nSELECT name, category, price\nFROM ranked\nWHERE rn <= 2;",
+        "note": "The 2 dearest of each category."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Using LIMIT for the top N per group.",
+        "fix": "LIMIT is for the whole result. Number the rows per group and filter on the number."
+      },
+      {
+        "mistake": "Filtering on rn in the same SELECT that makes it.",
+        "fix": "Window values are not ready in WHERE. Use a WITH step."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC). What number does the dearest phone get?",
+      "options": [
+        "0",
+        "Its place among all 7 products",
+        "1",
+        "NULL"
+      ],
+      "answer": 2,
+      "explain": "The numbering starts again at 1 in every category."
+    },
+    {
+      "q": "Why does the numbering go in a WITH step?",
+      "options": [
+        "WITH makes windows faster",
+        "A window value cannot be used in WHERE of the same query",
+        "ROW_NUMBER only works inside a WITH step, never in a plain SELECT",
+        "To sort the result"
+      ],
+      "answer": 1,
+      "explain": "Windows are worked out after WHERE, so the filter on rn needs a later step."
+    },
+    {
+      "q": "What does ORDER BY price DESC LIMIT 2 give?",
+      "options": [
+        "The two dearest products overall",
+        "The two dearest of each category",
+        "Two random products",
+        "An error"
+      ],
+      "answer": 0,
+      "explain": "LIMIT cuts the whole sorted result. Here both are laptops."
+    },
+    {
+      "q": "To keep the top 3 of each group, the main query uses...",
+      "options": [
+        "LIMIT 3",
+        "WHERE rn = 3",
+        "HAVING rn <= 3",
+        "WHERE rn <= 3"
+      ],
+      "answer": 3,
+      "explain": "rn is 1, 2, 3 ... in each group, so rn <= 3 keeps three per group."
+    },
+    {
+      "q": "Which window numbers each category from 1, cheapest first?",
+      "options": [
+        "ROW_NUMBER() OVER (ORDER BY price)",
+        "ROW_NUMBER() OVER (PARTITION BY price ORDER BY category)",
+        "ROW_NUMBER() OVER (PARTITION BY category ORDER BY price)",
+        "COUNT(*) OVER (PARTITION BY category)"
+      ],
+      "answer": 2,
+      "explain": "Partition by the group, order by the measure. Without ORDER BY DESC the cheapest is first."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "Show the 2 cheapest products of each category (columns name, category, price), sorted by category, then price. The starter keeps 2 products in all.",
+    "starter": "SELECT name, category, price\nFROM products\nORDER BY category, price\nLIMIT 2;",
+    "solution": "WITH ranked AS (\n  SELECT name, category, price,\n    ROW_NUMBER() OVER (PARTITION BY category ORDER BY price) AS rn\n  FROM products\n)\nSELECT name, category, price\nFROM ranked\nWHERE rn <= 2\nORDER BY category, price;",
+    "checks": [
+      {
+        "label": "Returns three columns: name, category, price",
+        "type": "columns",
+        "columns": [
+          "name",
+          "category",
+          "price"
+        ]
+      },
+      {
+        "label": "Numbers the rows per category",
+        "type": "uses",
+        "pattern": "partition\\s+by\\s+category"
+      },
+      {
+        "label": "2 per category: 4 rows",
+        "type": "rowCount",
+        "n": 4
+      },
+      {
+        "label": "The 2 cheapest of each category, sorted",
+        "type": "result",
+        "ordered": true
+      }
+    ]
+  }
+}

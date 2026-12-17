@@ -1,0 +1,38 @@
+{
+  "chapter": "sql-ch6",
+  "title": "Batch toppers",
+  "engine": "sql",
+  "prompt": "For each batch, show the top 2 students by score (columns batch, name, score, gap). gap is how far the score is below the batch's best score. For equal scores, the name from A to Z comes first. Sort by batch, then score from high to low, then name.",
+  "tables": [
+    {
+      "name": "scores",
+      "columns": [
+        ["batch", "TEXT"],
+        ["name", "TEXT"],
+        ["score", "INTEGER"]
+      ],
+      "rows": [
+        ["A", "Asha", 88],
+        ["A", "Ravi", 92],
+        ["A", "Meena", 88],
+        ["A", "Kiran", 70],
+        ["B", "Divya", 81],
+        ["B", "Imran", 95],
+        ["B", "Neha", 77],
+        ["B", "Arjun", 81]
+      ]
+    }
+  ],
+  "starter": "SELECT batch, name, score, 0 AS gap\nFROM scores\nORDER BY score DESC\nLIMIT 2;",
+  "solution": "WITH r AS (\n  SELECT batch, name, score,\n    MAX(score) OVER (PARTITION BY batch) - score AS gap,\n    ROW_NUMBER() OVER (PARTITION BY batch ORDER BY score DESC, name) AS rn\n  FROM scores\n)\nSELECT batch, name, score, gap\nFROM r\nWHERE rn <= 2\nORDER BY batch, score DESC, name;",
+  "checks": [
+    {
+      "label": "Returns four columns: batch, name, score, gap",
+      "type": "columns",
+      "columns": ["batch", "name", "score", "gap"]
+    },
+    {"label": "Works per batch with PARTITION BY", "type": "uses", "pattern": "partition\\s+by\\s+batch"},
+    {"label": "2 per batch: 4 rows", "type": "rowCount", "n": 4},
+    {"label": "The right toppers and gaps, sorted", "type": "result", "ordered": true}
+  ]
+}

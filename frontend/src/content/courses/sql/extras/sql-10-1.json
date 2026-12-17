@@ -1,0 +1,117 @@
+{
+  "lesson": "sql-10-1",
+  "cheatSheet": {
+    "keyPoints": [
+      "Gluing typed text into SQL lets a quote end your string and add SQL of the user's own.",
+      "OR '1'='1' removes a filter; UNION can read other columns and tables.",
+      "Use parameters (?): the database treats the typed text only as a value.",
+      "Never build SQL by adding strings, even for a search box or a sort option."
+    ],
+    "syntax": [
+      {
+        "code": "cursor.execute(\"SELECT name FROM students WHERE name = ?\", (typed,))",
+        "note": "Python: the typed text goes in as a parameter."
+      },
+      {
+        "code": "WHERE name = 'x'' OR ''1''=''1'",
+        "note": "What a parameter means: the whole text is one value."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Building SQL like \"... WHERE name = '\" + typed + \"'\".",
+        "fix": "Never glue. Write ? and pass the value."
+      },
+      {
+        "mistake": "Trying to clean the typed text by hand.",
+        "fix": "Removing quotes misses cases. Parameters are the safe way."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "The server builds SQL as \"... WHERE name = '\" + typed + \"'\". What is the danger?",
+      "options": [
+        "The query gets slower",
+        "A quote in the typed text ends the string, and the rest runs as SQL",
+        "Names with spaces fail",
+        "Nothing: the database removes every quote before it runs the query"
+      ],
+      "answer": 1,
+      "explain": "The user's quote closes yours, so what they type next becomes part of your query."
+    },
+    {
+      "q": "Someone types x' OR '1'='1, and the glued WHERE becomes name = 'x' OR '1'='1'. What comes back?",
+      "options": [
+        "Every row: '1'='1' is always true",
+        "No rows",
+        "Only the row whose name is x, if there is one",
+        "An error"
+      ],
+      "answer": 0,
+      "explain": "OR with an always-true test lets every row through."
+    },
+    {
+      "q": "What can typed text like x' UNION SELECT name, phone FROM students -- do?",
+      "options": [
+        "Delete the table",
+        "Nothing: UNION only works when both queries read different tables",
+        "Only sort the result",
+        "Put other columns, such as phone numbers, on the page"
+      ],
+      "answer": 3,
+      "explain": "UNION adds rows of the attacker's own query to the result."
+    },
+    {
+      "q": "What is the real fix?",
+      "options": [
+        "Remove spaces from the typed text",
+        "Use LIKE instead of =",
+        "Use parameters: WHERE name = ? and send the typed text separately",
+        "Put the typed text in double quotes so the database reads it as text"
+      ],
+      "answer": 2,
+      "explain": "With a parameter the database never reads the typed text as SQL."
+    },
+    {
+      "q": "In SQLite, how is a single quote written inside a text value?",
+      "options": [
+        "With a backslash in front",
+        "Twice: ''",
+        "As two double quotes",
+        "It cannot be written"
+      ],
+      "answer": 1,
+      "explain": "'D''Souza' is the text D'Souza. That is also what a parameter does for you."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "The search box runs a contains search: WHERE name LIKE '%' + typed + '%'. Someone typed: a%' OR 1=1 --. Write by hand what a parameter would do: keep the whole typed text inside the one LIKE value (a quote inside a text is written twice), so nobody matches. Return the name column.",
+    "starter": "SELECT name FROM students\nWHERE name LIKE '%a%' OR 1=1 --%';",
+    "solution": "SELECT name FROM students\nWHERE name LIKE '%a%'' OR 1=1 --%';",
+    "checks": [
+      {
+        "label": "Returns one column: name",
+        "type": "columns",
+        "columns": [
+          "name"
+        ]
+      },
+      {
+        "label": "Writes the typed quote twice, so it stays text",
+        "type": "uses",
+        "pattern": "''"
+      },
+      {
+        "label": "Nobody's name has that text in it: 0 rows",
+        "type": "rowCount",
+        "n": 0
+      },
+      {
+        "label": "The attack text matches nothing",
+        "type": "result"
+      }
+    ]
+  }
+}

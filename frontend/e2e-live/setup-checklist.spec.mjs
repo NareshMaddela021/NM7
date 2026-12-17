@@ -45,7 +45,7 @@ for (const [label, opts] of SIZES) {
       await seeded(page, `sc-new-${label}`, ['jobseeker']);
       const r = await call(page, '/api/me/setup/jobseeker', json('PUT', { answers: { job: 'Store manager', remote: true, experience: '1_3', linkedin: 'linkedin.com/in/kiran-rao-sc' }, skip: ['pay', 'style'], step: 'results', done: true }));
       expect(r.status).toBe(200);
-      await page.goto('/me');
+      await page.goto('/me/profile'); // PR D1: the setup checklist moved from Home to Profile
       await expect(card(page)).toBeVisible();
       await expect(page.getByTestId('sc-ring')).toHaveAttribute('aria-label', /^0 of \d steps done$/);
       await expect(page.getByTestId('sc-next-title')).toHaveText('Add your job preferences in Ready to join');
@@ -68,7 +68,7 @@ for (const [label, opts] of SIZES) {
       await page.getByTestId('hire-save').click();
       await expect(page.getByTestId('hire-badge')).toBeVisible();
       await expect(page.getByTestId('hire-badge')).not.toHaveText('Off');
-      await page.goto('/me');
+      await page.goto('/me/profile');
       await expect(page.getByTestId('sc-next-title')).toHaveText('Get your resume to an ATS score of 60+');
       await openAll(page);
       await expect(row(page, 'preferences')).toHaveAttribute('data-status', 'done');
@@ -118,7 +118,7 @@ for (const [label, opts] of SIZES) {
       await page.waitForURL(/\/me$/);
       await hirePrefs(page);
       await fresh(page);
-      await page.reload();
+      await page.goto('/me/profile'); // PR D1: the checklist is on Profile now
       await expect(card(page)).toBeVisible();
       await openAll(page);
       for (const id of ['preferences', 'resume', 'skill']) await expect(row(page, id)).toHaveAttribute('data-status', 'done');

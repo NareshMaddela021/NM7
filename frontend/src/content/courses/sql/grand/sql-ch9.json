@@ -1,0 +1,50 @@
+{
+  "chapter": "sql-ch9",
+  "title": "March's big orders, index-friendly",
+  "engine": "sql",
+  "prompt": "The live database has an index on orders (placed). The report below wraps placed in strftime, so it reads every order. Rewrite it so an index on placed can be used (compare placed itself with a range: from '2026-03-01' up to, but not including, '2026-04-01'), with the same rows: name, amount and placed of March 2026 orders of 500 or more, sorted by placed. Watch the order placed late on 31 March.",
+  "tables": [
+    {
+      "name": "customers",
+      "columns": [
+        ["id", "INTEGER PRIMARY KEY"],
+        ["name", "TEXT"]
+      ],
+      "rows": [
+        [1, "Asha"],
+        [2, "Ravi"],
+        [3, "Meena"]
+      ]
+    },
+    {
+      "name": "orders",
+      "columns": [
+        ["id", "INTEGER PRIMARY KEY"],
+        ["customer_id", "INTEGER"],
+        ["amount", "INTEGER"],
+        ["placed", "TEXT"]
+      ],
+      "rows": [
+        [1, 1, 700, "2026-02-28 21:40"],
+        [2, 2, 650, "2026-03-01 09:05"],
+        [3, 1, 300, "2026-03-12 13:30"],
+        [4, 3, 900, "2026-03-18 18:00"],
+        [5, 2, 520, "2026-03-31 22:15"],
+        [6, 3, 800, "2026-04-01 00:00"]
+      ]
+    }
+  ],
+  "starter": "SELECT c.name, o.amount, o.placed\nFROM orders o\nJOIN customers c ON c.id = o.customer_id\nWHERE strftime('%Y-%m', o.placed) = '2026-03' AND o.amount >= 500\nORDER BY o.placed;",
+  "solution": "SELECT c.name, o.amount, o.placed\nFROM orders o\nJOIN customers c ON c.id = o.customer_id\nWHERE o.placed >= '2026-03-01' AND o.placed < '2026-04-01'\n  AND o.amount >= 500\nORDER BY o.placed;",
+  "checks": [
+    {
+      "label": "Returns three columns: name, amount, placed",
+      "type": "columns",
+      "columns": ["name", "amount", "placed"]
+    },
+    {"label": "No function wrapped around placed", "type": "avoids", "pattern": "(strftime|substr|date)\\s*\\(\\s*o?\\.?placed"},
+    {"label": "Ends the range with placed < '2026-04-01'", "type": "uses", "pattern": "placed\\s*<\\s*\\'2026-04-01\\'"},
+    {"label": "3 orders", "type": "rowCount", "n": 3},
+    {"label": "The 3 big March orders, the late 31 March one too", "type": "result", "ordered": true}
+  ]
+}

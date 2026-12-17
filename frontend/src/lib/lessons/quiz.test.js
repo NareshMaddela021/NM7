@@ -8,11 +8,25 @@ import EXCEL from '../../content/courses/excel/course.json';
 import WEB from '../../content/courses/web/course.json';
 import APT from '../../content/courses/aptitude/course.json';
 import { QUIZ_PASS, QUIZ_QUESTIONS, hasQuiz, loadQuiz, quizProgress } from './quiz';
+import { listedQuizzes, quizListed } from './quizLite';
 
 const FILES = import.meta.glob('../../content/courses/*/quizzes/*.json', { eager: true, import: 'default' });
 const PLANS = import.meta.glob('../../content/courses/*/course.json', { eager: true, import: 'default' });
 
 describe('chapter quizzes', () => {
+  it('the course page list of quizzes (quizLite.js) is exactly the quiz files', () => {
+    const files = Object.keys(FILES).map((p) => p.match(/courses\/(\w+)\/quizzes\/([\w-]+)\.json$/)).map((m) => `${m[1]}/${m[2]}`).sort();
+    expect(listedQuizzes().map((id) => `${id.split('-q')[0]}/${id}`).sort()).toEqual(files);
+    for (const plan of Object.values(PLANS)) {
+      for (const ch of plan.chapters || []) expect(quizListed(plan.id, ch.quiz), ch.id).toBe(hasQuiz(plan.id, ch.quiz));
+    }
+    expect(quizListed('sql', 'sql-q11')).toBe(false);
+    expect(quizListed('sql', 'sql-q01')).toBe(false);
+    expect(quizListed('sql', 'dsa-q1')).toBe(false);
+    expect(quizListed('nope', 'nope-q1')).toBe(false);
+    expect(quizListed('sql', undefined)).toBe(false);
+  });
+
   it('every chapter has a quiz of 5 questions', async () => {
     expect(COURSE.chapters).toHaveLength(10);
     for (const ch of COURSE.chapters) {

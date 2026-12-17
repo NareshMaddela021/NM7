@@ -1,0 +1,31 @@
+{
+  "chapter": "sql-ch3",
+  "title": "Every student and their club",
+  "engine": "sql",
+  "prompt": "A college keeps its students in one table and club sign-ups in another. Make the list for the notice board: every student's name and the name of the club they joined, with students who joined no club still on the list (their club is empty, NULL). Return two columns named student and club, sorted by student, then by club.",
+  "tables": [
+    {
+      "name": "students",
+      "columns": [["id", "INTEGER"], ["name", "TEXT"]],
+      "rows": [[1, "Bhavana"], [2, "Charan"], [3, "Ishita"], [4, "Nikhil"], [5, "Zoya"]]
+    },
+    {
+      "name": "clubs",
+      "columns": [["id", "INTEGER"], ["name", "TEXT"]],
+      "rows": [[10, "Coding"], [20, "Drama"], [30, "Robotics"]]
+    },
+    {
+      "name": "signups",
+      "columns": [["student_id", "INTEGER"], ["club_id", "INTEGER"]],
+      "rows": [[1, 10], [1, 30], [3, 20], [5, 10]]
+    }
+  ],
+  "starter": "SELECT s.name AS student, c.name AS club\nFROM students s\nJOIN signups x ON x.student_id = s.id\nJOIN clubs c ON c.id = x.club_id\nORDER BY student, club;",
+  "solution": "SELECT s.name AS student, c.name AS club\nFROM students s\nLEFT JOIN signups x ON x.student_id = s.id\nLEFT JOIN clubs c ON c.id = x.club_id\nORDER BY student, club;",
+  "checks": [
+    { "label": "Returns two columns named student and club", "type": "columns", "columns": ["student", "club"] },
+    { "label": "Keeps students with no club: uses LEFT JOIN", "type": "uses", "pattern": "\\bleft\\s+(outer\\s+)?join\\b" },
+    { "label": "One row per sign-up, plus one for each student with none: 6 rows", "type": "rowCount", "n": 6 },
+    { "label": "The right pairs, sorted by student then club", "type": "result", "ordered": true }
+  ]
+}

@@ -1,0 +1,3273 @@
+{
+ "_note": "nm7 Courses (L3): written by backend/scripts/lesson_extras.py from the frontend exam banks and grand assignments (do not edit by hand). The server alone reads it: questions go to the browser without their answers.",
+ "exams": {
+  "sql": {
+   "title": "SQL, step by step",
+   "settings": {
+    "minutes": 75,
+    "count": 30,
+    "practicalMarks": 2,
+    "mix": [
+     {
+      "chapters": [
+       "sql-ch1",
+       "sql-ch2"
+      ],
+      "mcq": 5,
+      "practical": 1
+     },
+     {
+      "chapters": [
+       "sql-ch3",
+       "sql-ch4"
+      ],
+      "mcq": 5,
+      "practical": 2
+     },
+     {
+      "chapters": [
+       "sql-ch5",
+       "sql-ch6"
+      ],
+      "mcq": 4,
+      "practical": 2
+     },
+     {
+      "chapters": [
+       "sql-ch7",
+       "sql-ch8"
+      ],
+      "mcq": 5,
+      "practical": 1
+     },
+     {
+      "chapters": [
+       "sql-ch9",
+       "sql-ch10"
+      ],
+      "mcq": 4,
+      "practical": 1
+     }
+    ]
+   },
+   "questions": [
+    {
+     "id": "sql-ch1-m1",
+     "chapter": "sql-ch1",
+     "type": "mcq",
+     "q": "Which part of a query runs first?",
+     "options": [
+      "SELECT",
+      "FROM",
+      "ORDER BY",
+      "LIMIT"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "sql-ch1-m2",
+     "chapter": "sql-ch1",
+     "type": "mcq",
+     "q": "SELECT DISTINCT city, dept FROM staff. Which rows are removed?",
+     "options": [
+      "Rows whose city and dept are both the same as another row's",
+      "Rows whose city is the same as another row's, whatever the dept",
+      "Every row with a NULL",
+      "Nothing: DISTINCT works only with one column"
+     ],
+     "answer": 0
+    },
+    {
+     "id": "sql-ch1-m3",
+     "chapter": "sql-ch1",
+     "type": "mcq",
+     "q": "What does ORDER BY salary DESC, name do for two people with the same salary?",
+     "options": [
+      "Puts them in name order, Z to A",
+      "Leaves their order to chance",
+      "Removes one of them",
+      "Puts them in name order, A to Z"
+     ],
+     "answer": 3
+    },
+    {
+     "id": "sql-ch1-p1",
+     "chapter": "sql-ch1",
+     "type": "practical",
+     "engine": "sql",
+     "prompt": "Show the name and monthly pay (salary divided by 12, rounded to the nearest whole number, column monthly) of the 3 best-paid people. Highest first; for the same salary, name from A to Z.",
+     "tables": [
+      {
+       "name": "staff",
+       "columns": [
+        [
+         "id",
+         "INTEGER"
+        ],
+        [
+         "name",
+         "TEXT"
+        ],
+        [
+         "dept",
+         "TEXT"
+        ],
+        [
+         "city",
+         "TEXT"
+        ],
+        [
+         "salary",
+         "INTEGER"
+        ],
+        [
+         "manager_id",
+         "INTEGER"
+        ]
+       ],
+       "rows": [
+        [
+         1,
+         "Lakshmi",
+         "Tech",
+         "Pune",
+         95000,
+         null
+        ],
+        [
+         2,
+         "Arjun",
+         "Tech",
+         "Pune",
+         70000,
+         1
+        ],
+        [
+         3,
+         "Fatima",
+         "Sales",
+         "Chennai",
+         52000,
+         1
+        ],
+        [
+         4,
+         "Vikram",
+         "Tech",
+         "Hyderabad",
+         70000,
+         2
+        ],
+        [
+         5,
+         "Neha",
+         "Sales",
+         null,
+         48000,
+         3
+        ],
+        [
+         6,
+         "Sameer",
+         "Support",
+         "Pune",
+         36000,
+         3
+        ],
+        [
+         7,
+         "Divya",
+         "Support",
+         "Kochi",
+         39000,
+         6
+        ]
+       ]
+      }
+     ],
+     "starter": "SELECT name, salary / 12 AS monthly\nFROM staff\nLIMIT 3;",
+     "solution": "SELECT name, ROUND(salary / 12.0) AS monthly\nFROM staff\nORDER BY salary DESC, name\nLIMIT 3;",
+     "checks": [
+      {
+       "label": "Returns two columns: name and monthly",
+       "type": "columns",
+       "columns": [
+        "name",
+        "monthly"
+       ]
+      },
+      {
+       "label": "Keeps 3 people",
+       "type": "rowCount",
+       "n": 3
+      },
+      {
+       "label": "The 3 best paid, in order, with the right monthly pay",
+       "type": "result",
+       "ordered": true
+      }
+     ]
+    },
+    {
+     "id": "sql-ch2-m1",
+     "chapter": "sql-ch2",
+     "type": "mcq",
+     "q": "Which WHERE keeps the rows whose city is missing?",
+     "options": [
+      "WHERE city = NULL",
+      "WHERE city = ''",
+      "WHERE city IS NULL",
+      "WHERE city <> 'Pune'"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "sql-ch2-m2",
+     "chapter": "sql-ch2",
+     "type": "mcq",
+     "q": "WHERE dept = 'Tech' OR dept = 'Sales' AND salary > 60000. Fatima is in Sales with 52000; Vikram is in Tech with 70000. Who is kept?",
+     "options": [
+      "Only Fatima",
+      "Only Vikram",
+      "Both",
+      "Neither"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "sql-ch2-m3",
+     "chapter": "sql-ch2",
+     "type": "mcq",
+     "q": "salary BETWEEN 48000 AND 52000 keeps a salary of...",
+     "options": [
+      "48000, 50000 and 52000 alike",
+      "only 50000, since the two ends are left out",
+      "48000 and 50000, not 52000",
+      "50000 and 52000, not 48000"
+     ],
+     "answer": 0
+    },
+    {
+     "id": "sql-ch2-m4",
+     "chapter": "sql-ch2",
+     "type": "mcq",
+     "q": "Neha's city is NULL. Is she kept by WHERE city NOT IN ('Pune', 'Kochi')?",
+     "options": [
+      "Yes: a missing city is clearly not Pune and not Kochi",
+      "Yes, but only with DISTINCT",
+      "The query fails",
+      "No: the test is unknown for NULL"
+     ],
+     "answer": 3
+    },
+    {
+     "id": "sql-ch2-p1",
+     "chapter": "sql-ch2",
+     "type": "practical",
+     "engine": "sql",
+     "prompt": "Show the member and book of every loan that is not returned yet or has a fine above 0 (columns member and book). Sort by member, then book.",
+     "tables": [
+      {
+       "name": "loans",
+       "columns": [
+        [
+         "id",
+         "INTEGER"
+        ],
+        [
+         "member",
+         "TEXT"
+        ],
+        [
+         "book",
+         "TEXT"
+        ],
+        [
+         "taken",
+         "TEXT"
+        ],
+        [
+         "returned",
+         "TEXT"
+        ],
+        [
+         "fine",
+         "INTEGER"
+        ]
+       ],
+       "rows": [
+        [
+         1,
+         "Asha",
+         "Clean Code Notes",
+         "2026-02-02",
+         "2026-02-10",
+         0
+        ],
+        [
+         2,
+         "Ravi",
+         "Data at Scale",
+         "2026-02-05",
+         null,
+         null
+        ],
+        [
+         3,
+         "Asha",
+         "Graphs Made Easy",
+         "2026-02-11",
+         "2026-03-01",
+         20
+        ],
+        [
+         4,
+         "Meena",
+         "Data at Scale",
+         "2026-02-20",
+         "2026-02-25",
+         0
+        ],
+        [
+         5,
+         "Kiran",
+         "SQL Pocket Guide",
+         "2026-03-03",
+         null,
+         null
+        ],
+        [
+         6,
+         "Ravi",
+         "Graphs Made Easy",
+         "2026-03-04",
+         "2026-03-20",
+         10
+        ]
+       ]
+      }
+     ],
+     "starter": "SELECT member, book\nFROM loans\nWHERE returned = NULL OR fine > 0\nORDER BY member, book;",
+     "solution": "SELECT member, book\nFROM loans\nWHERE returned IS NULL OR fine > 0\nORDER BY member, book;",
+     "checks": [
+      {
+       "label": "Returns two columns: member and book",
+       "type": "columns",
+       "columns": [
+        "member",
+        "book"
+       ]
+      },
+      {
+       "label": "Finds the open loans with IS NULL",
+       "type": "uses",
+       "pattern": "is\\s+null"
+      },
+      {
+       "label": "4 loans",
+       "type": "rowCount",
+       "n": 4
+      },
+      {
+       "label": "The right loans, sorted",
+       "type": "result",
+       "ordered": true
+      }
+     ]
+    },
+    {
+     "id": "sql-ch3-m1",
+     "chapter": "sql-ch3",
+     "type": "mcq",
+     "q": "customers LEFT JOIN orders. Kiran has no orders. What happens to him?",
+     "options": [
+      "He is dropped",
+      "He appears once for every order in the orders table",
+      "He appears once, with NULL in the order columns",
+      "The query fails"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "sql-ch3-m2",
+     "chapter": "sql-ch3",
+     "type": "mcq",
+     "q": "After customers c LEFT JOIN orders o, you add WHERE o.amount > 400. What happens to customers with no orders?",
+     "options": [
+      "They stay, with NULL",
+      "They are dropped, as with an inner join",
+      "They stay, but are counted twice in the result",
+      "The query fails"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "sql-ch3-m3",
+     "chapter": "sql-ch3",
+     "type": "mcq",
+     "q": "Which ON pairs each person e with their manager m in staff?",
+     "options": [
+      "ON m.id = e.manager_id",
+      "ON e.id = m.id",
+      "ON e.manager_id = m.manager_id",
+      "ON e.id = m.manager_id"
+     ],
+     "answer": 0
+    },
+    {
+     "id": "sql-ch3-p1",
+     "chapter": "sql-ch3",
+     "type": "practical",
+     "engine": "sql",
+     "prompt": "List every customer with the number of orders they placed (columns name and orders), including customers with none (0). Sort by name.",
+     "tables": [
+      {
+       "name": "customers",
+       "columns": [
+        [
+         "id",
+         "INTEGER"
+        ],
+        [
+         "name",
+         "TEXT"
+        ],
+        [
+         "city",
+         "TEXT"
+        ]
+       ],
+       "rows": [
+        [
+         1,
+         "Asha",
+         "Pune"
+        ],
+        [
+         2,
+         "Ravi",
+         "Chennai"
+        ],
+        [
+         3,
+         "Meena",
+         "Pune"
+        ],
+        [
+         4,
+         "Kiran",
+         "Kochi"
+        ]
+       ]
+      },
+      {
+       "name": "orders",
+       "columns": [
+        [
+         "id",
+         "INTEGER"
+        ],
+        [
+         "customer_id",
+         "INTEGER"
+        ],
+        [
+         "placed",
+         "TEXT"
+        ],
+        [
+         "amount",
+         "INTEGER"
+        ]
+       ],
+       "rows": [
+        [
+         1,
+         1,
+         "2026-01-15",
+         500
+        ],
+        [
+         2,
+         2,
+         "2026-01-20",
+         1200
+        ],
+        [
+         3,
+         1,
+         "2026-02-03",
+         300
+        ],
+        [
+         4,
+         3,
+         "2026-02-14",
+         800
+        ],
+        [
+         5,
+         1,
+         "2026-02-28",
+         450
+        ],
+        [
+         6,
+         2,
+         "2026-03-02",
+         200
+        ]
+       ]
+      }
+     ],
+     "starter": "SELECT c.name, COUNT(*) AS orders\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nGROUP BY c.name\nORDER BY c.name;",
+     "solution": "SELECT c.name, COUNT(o.id) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.name\nORDER BY c.name;",
+     "checks": [
+      {
+       "label": "Returns two columns: name and orders",
+       "type": "columns",
+       "columns": [
+        "name",
+        "orders"
+       ]
+      },
+      {
+       "label": "Keeps every customer with LEFT JOIN",
+       "type": "uses",
+       "pattern": "left\\s+(outer\\s+)?join"
+      },
+      {
+       "label": "Every customer: 4 rows",
+       "type": "rowCount",
+       "n": 4
+      },
+      {
+       "label": "The right counts, 0 for Kiran",
+       "type": "result",
+       "ordered": true
+      }
+     ]
+    },
+    {
+     "id": "sql-ch3-p2",
+     "chapter": "sql-ch3",
+     "type": "practical",
+     "engine": "sql",
+     "prompt": "Show each person in staff with their manager's name (columns employee and manager), only where the person earns the same as or more than their manager. Sort by employee.",
+     "tables": [
+      {
+       "name": "staff",
+       "columns": [
+        [
+         "id",
+         "INTEGER"
+        ],
+        [
+         "name",
+         "TEXT"
+        ],
+        [
+         "dept",
+         "TEXT"
+        ],
+        [
+         "city",
+         "TEXT"
+        ],
+        [
+         "salary",
+         "INTEGER"
+        ],
+        [
+         "manager_id",
+         "INTEGER"
+        ]
+       ],
+       "rows": [
+        [
+         1,
+         "Lakshmi",
+         "Tech",
+         "Pune",
+         95000,
+         null
+        ],
+        [
+         2,
+         "Arjun",
+         "Tech",
+         "Pune",
+         70000,
+         1
+        ],
+        [
+         3,
+         "Fatima",
+         "Sales",
+         "Chennai",
+         52000,
+         1
+        ],
+        [
+         4,
+         "Vikram",
+         "Tech",
+         "Hyderabad",
+         70000,
+         2
+        ],
+        [
+         5,
+         "Neha",
+         "Sales",
+         null,
+         48000,
+         3
+        ],
+        [
+         6,
+         "Sameer",
+         "Support",
+         "Pune",
+         36000,
+         3
+        ],
+        [
+         7,
+         "Divya",
+         "Support",
+         "Kochi",
+         39000,
+         6
+        ]
+       ]
+      }
+     ],
+     "starter": "SELECT e.name AS employee, m.name AS manager\nFROM staff e\nJOIN staff m ON e.id = m.manager_id\nWHERE e.salary >= m.salary\nORDER BY employee;",
+     "solution": "SELECT e.name AS employee, m.name AS manager\nFROM staff e\nJOIN staff m ON m.id = e.manager_id\nWHERE e.salary >= m.salary\nORDER BY employee;",
+     "checks": [
+      {
+       "label": "Returns two columns: employee and manager",
+       "type": "columns",
+       "columns": [
+        "employee",
+        "manager"
+       ]
+      },
+      {
+       "label": "2 people",
+       "type": "rowCount",
+       "n": 2
+      },
+      {
+       "label": "The right people and managers",
+       "type": "result",
+       "ordered": true
+      }
+     ]
+    },
+    {
+     "id": "sql-ch4-m1",
+     "chapter": "sql-ch4",
+     "type": "mcq",
+     "q": "Which can use an aggregate such as SUM(amount) > 1000?",
+     "options": [
+      "WHERE",
+      "FROM",
+      "ON",
+      "HAVING"
+     ],
+     "answer": 3
+    },
+    {
+     "id": "sql-ch4-m2",
+     "chapter": "sql-ch4",
+     "type": "mcq",
+     "q": "Same fines: 0, NULL, 20, 0, NULL, 10. What is AVG(fine)?",
+     "options": [
+      "5",
+      "7.5",
+      "30"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "sql-ch4-m3",
+     "chapter": "sql-ch4",
+     "type": "mcq",
+     "q": "A customer has 3 orders and 2 support tickets. You join customers to both and SUM the order amounts. What goes wrong?",
+     "options": [
+      "The tickets' numbers are added in",
+      "Nothing: joins never copy rows",
+      "Each order is counted twice",
+      "The customer is dropped"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "sql-ch4-m4",
+     "chapter": "sql-ch4",
+     "type": "mcq",
+     "q": "COUNT(CASE WHEN status = 'done' THEN 1 ELSE 0 END) counts...",
+     "options": [
+      "only the done rows",
+      "every row of the group",
+      "only the rows that are not done",
+      "nothing: it gives NULL"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "sql-ch4-p1",
+     "chapter": "sql-ch4",
+     "type": "practical",
+     "engine": "sql",
+     "prompt": "Show the total order amount per month (columns month like 2026-02, and total), only months with a total above 1000, latest month first.",
+     "tables": [
+      {
+       "name": "orders",
+       "columns": [
+        [
+         "id",
+         "INTEGER"
+        ],
+        [
+         "customer_id",
+         "INTEGER"
+        ],
+        [
+         "placed",
+         "TEXT"
+        ],
+        [
+         "amount",
+         "INTEGER"
+        ]
+       ],
+       "rows": [
+        [
+         1,
+         1,
+         "2026-01-15",
+         500
+        ],
+        [
+         2,
+         2,
+         "2026-01-20",
+         1200
+        ],
+        [
+         3,
+         1,
+         "2026-02-03",
+         300
+        ],
+        [
+         4,
+         3,
+         "2026-02-14",
+         800
+        ],
+        [
+         5,
+         1,
+         "2026-02-28",
+         450
+        ],
+        [
+         6,
+         2,
+         "2026-03-02",
+         200
+        ]
+       ]
+      }
+     ],
+     "starter": "SELECT placed AS month, SUM(amount) AS total\nFROM orders\nGROUP BY placed\nHAVING SUM(amount) > 1000\nORDER BY month DESC;",
+     "solution": "SELECT strftime('%Y-%m', placed) AS month, SUM(amount) AS total\nFROM orders\nGROUP BY month\nHAVING SUM(amount) > 1000\nORDER BY month DESC;",
+     "checks": [
+      {
+       "label": "Returns two columns: month and total",
+       "type": "columns",
+       "columns": [
+        "month",
+        "total"
+       ]
+      },
+      {
+       "label": "Cuts the date to its month",
+       "type": "uses",
+       "pattern": "strftime|substr"
+      },
+      {
+       "label": "2 months are above 1000",
+       "type": "rowCount",
+       "n": 2
+      },
+      {
+       "label": "The right months and totals, latest first",
+       "type": "result",
+       "ordered": true
+      }
+     ]
+    },
+    {
+     "id": "sql-ch4-p2",
+     "chapter": "sql-ch4",
+     "type": "practical",
+     "engine": "sql",
+     "prompt": "One row per dept with columns dept, people and pune: how many people work in the dept and how many of them are in Pune. Sort by dept.",
+     "tables": [
+      {
+       "name": "staff",
+       "columns": [
+        [
+         "id",
+         "INTEGER"
+        ],
+        [
+         "name",
+         "TEXT"
+        ],
+        [
+         "dept",
+         "TEXT"
+        ],
+        [
+         "city",
+         "TEXT"
+        ],
+        [
+         "salary",
+         "INTEGER"
+        ],
+        [
+         "manager_id",
+         "INTEGER"
+        ]
+       ],
+       "rows": [
+        [
+         1,
+         "Lakshmi",
+         "Tech",
+         "Pune",
+         95000,
+         null
+        ],
+        [
+         2,
+         "Arjun",
+         "Tech",
+         "Pune",
+         70000,
+         1
+        ],
+        [
+         3,
+         "Fatima",
+         "Sales",
+         "Chennai",
+         52000,
+         1
+        ],
+        [
+         4,
+         "Vikram",
+         "Tech",
+         "Hyderabad",
+         70000,
+         2
+        ],
+        [
+         5,
+         "Neha",
+         "Sales",
+         null,
+         48000,
+         3
+        ],
+        [
+         6,
+         "Sameer",
+         "Support",
+         "Pune",
+         36000,
+         3
+        ],
+        [
+         7,
+         "Divya",
+         "Support",
+         "Kochi",
+         39000,
+         6
+        ]
+       ]
+      }
+     ],
+     "starter": "SELECT dept, COUNT(*) AS people, COUNT(city) AS pune\nFROM staff\nGROUP BY dept\nORDER BY dept;",
+     "solution": "SELECT dept, COUNT(*) AS people,\n  SUM(CASE WHEN city = 'Pune' THEN 1 ELSE 0 END) AS pune\nFROM staff\nGROUP BY dept\nORDER BY dept;",
+     "checks": [
+      {
+       "label": "Returns three columns: dept, people, pune",
+       "type": "columns",
+       "columns": [
+        "dept",
+        "people",
+        "pune"
+       ]
+      },
+      {
+       "label": "One row per dept: 3 rows",
+       "type": "rowCount",
+       "n": 3
+      },
+      {
+       "label": "The right counts, sorted by dept",
+       "type": "result",
+       "ordered": true
+      }
+     ]
+    },
+    {
+     "id": "sql-ch5-m1",
+     "chapter": "sql-ch5",
+     "type": "mcq",
+     "q": "WHERE salary > (SELECT AVG(salary) FROM staff). When does the part in brackets run?",
+     "options": [
+      "First, once, giving one number",
+      "After the outer query",
+      "Once for every row, giving a different number each time",
+      "Never: it is only a label"
+     ],
+     "answer": 0
+    },
+    {
+     "id": "sql-ch5-m2",
+     "chapter": "sql-ch5",
+     "type": "mcq",
+     "q": "What makes a subquery correlated?",
+     "options": [
+      "It has a GROUP BY",
+      "It is written in FROM",
+      "It returns many rows instead of one single value",
+      "It uses a column of the outer row"
+     ],
+     "answer": 3
+    },
+    {
+     "id": "sql-ch5-m3",
+     "chapter": "sql-ch5",
+     "type": "mcq",
+     "q": "A has the rows x, y, y. B has y, z. How many rows does A UNION ALL B give?",
+     "options": [
+      "3",
+      "4",
+      "5"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "sql-ch5-p1",
+     "chapter": "sql-ch5",
+     "type": "practical",
+     "engine": "sql",
+     "prompt": "List the name, dept and salary of everyone who earns more than the average of their own department. Sort by name.",
+     "tables": [
+      {
+       "name": "staff",
+       "columns": [
+        [
+         "id",
+         "INTEGER"
+        ],
+        [
+         "name",
+         "TEXT"
+        ],
+        [
+         "dept",
+         "TEXT"
+        ],
+        [
+         "city",
+         "TEXT"
+        ],
+        [
+         "salary",
+         "INTEGER"
+        ],
+        [
+         "manager_id",
+         "INTEGER"
+        ]
+       ],
+       "rows": [
+        [
+         1,
+         "Lakshmi",
+         "Tech",
+         "Pune",
+         95000,
+         null
+        ],
+        [
+         2,
+         "Arjun",
+         "Tech",
+         "Pune",
+         70000,
+         1
+        ],
+        [
+         3,
+         "Fatima",
+         "Sales",
+         "Chennai",
+         52000,
+         1
+        ],
+        [
+         4,
+         "Vikram",
+         "Tech",
+         "Hyderabad",
+         70000,
+         2
+        ],
+        [
+         5,
+         "Neha",
+         "Sales",
+         null,
+         48000,
+         3
+        ],
+        [
+         6,
+         "Sameer",
+         "Support",
+         "Pune",
+         36000,
+         3
+        ],
+        [
+         7,
+         "Divya",
+         "Support",
+         "Kochi",
+         39000,
+         6
+        ]
+       ]
+      }
+     ],
+     "starter": "SELECT name, dept, salary\nFROM staff\nWHERE salary > (SELECT AVG(salary) FROM staff)\nORDER BY name;",
+     "solution": "SELECT s.name, s.dept, s.salary\nFROM staff s\nWHERE s.salary > (SELECT AVG(s2.salary) FROM staff s2 WHERE s2.dept = s.dept)\nORDER BY s.name;",
+     "checks": [
+      {
+       "label": "Returns three columns: name, dept, salary",
+       "type": "columns",
+       "columns": [
+        "name",
+        "dept",
+        "salary"
+       ]
+      },
+      {
+       "label": "3 people",
+       "type": "rowCount",
+       "n": 3
+      },
+      {
+       "label": "The right people, sorted by name",
+       "type": "result",
+       "ordered": true
+      }
+     ]
+    },
+    {
+     "id": "sql-ch5-p2",
+     "chapter": "sql-ch5",
+     "type": "practical",
+     "engine": "sql",
+     "prompt": "Each customer's total is the sum of their orders. Show the customers whose total is above the average total of the customers who ordered (columns name and total), sorted by name. Use WITH for the totals.",
+     "tables": [
+      {
+       "name": "customers",
+       "columns": [
+        [
+         "id",
+         "INTEGER"
+        ],
+        [
+         "name",
+         "TEXT"
+        ],
+        [
+         "city",
+         "TEXT"
+        ]
+       ],
+       "rows": [
+        [
+         1,
+         "Asha",
+         "Pune"
+        ],
+        [
+         2,
+         "Ravi",
+         "Chennai"
+        ],
+        [
+         3,
+         "Meena",
+         "Pune"
+        ],
+        [
+         4,
+         "Kiran",
+         "Kochi"
+        ]
+       ]
+      },
+      {
+       "name": "orders",
+       "columns": [
+        [
+         "id",
+         "INTEGER"
+        ],
+        [
+         "customer_id",
+         "INTEGER"
+        ],
+        [
+         "placed",
+         "TEXT"
+        ],
+        [
+         "amount",
+         "INTEGER"
+        ]
+       ],
+       "rows": [
+        [
+         1,
+         1,
+         "2026-01-15",
+         500
+        ],
+        [
+         2,
+         2,
+         "2026-01-20",
+         1200
+        ],
+        [
+         3,
+         1,
+         "2026-02-03",
+         300
+        ],
+        [
+         4,
+         3,
+         "2026-02-14",
+         800
+        ],
+        [
+         5,
+         1,
+         "2026-02-28",
+         450
+        ],
+        [
+         6,
+         2,
+         "2026-03-02",
+         200
+        ]
+       ]
+      }
+     ],
+     "starter": "SELECT c.name, o.amount AS total\nFROM orders o\nJOIN customers c ON c.id = o.customer_id\nWHERE o.amount > (SELECT AVG(amount) FROM orders)\nORDER BY c.name;",
+     "solution": "WITH t AS (\n  SELECT customer_id, SUM(amount) AS total\n  FROM orders\n  GROUP BY customer_id\n)\nSELECT c.name, t.total\nFROM t\nJOIN customers c ON c.id = t.customer_id\nWHERE t.total > (SELECT AVG(total) FROM t)\nORDER BY c.name;",
+     "checks": [
+      {
+       "label": "Returns two columns: name and total",
+       "type": "columns",
+       "columns": [
+        "name",
+        "total"
+       ]
+      },
+      {
+       "label": "Works out the totals in a WITH step",
+       "type": "uses",
+       "pattern": "\\bwith\\b"
+      },
+      {
+       "label": "2 customers",
+       "type": "rowCount",
+       "n": 2
+      },
+      {
+       "label": "The right customers and totals",
+       "type": "result",
+       "ordered": true
+      }
+     ]
+    },
+    {
+     "id": "sql-ch6-m1",
+     "chapter": "sql-ch6",
+     "type": "mcq",
+     "q": "Scores 90, 90, 80. What does RANK() OVER (ORDER BY score DESC) give?",
+     "options": [
+      "1, 2, 3",
+      "1, 1, 2",
+      "1, 1, 3",
+      "2, 2, 1"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "sql-ch6-m2",
+     "chapter": "sql-ch6",
+     "type": "mcq",
+     "q": "How is SUM(salary) OVER (PARTITION BY dept) different from SUM(salary) ... GROUP BY dept?",
+     "options": [
+      "They give exactly the same rows",
+      "The window keeps every row; GROUP BY gives one row per dept",
+      "The window gives one row per dept and hides the other rows",
+      "GROUP BY keeps every row"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "sql-ch6-m3",
+     "chapter": "sql-ch6",
+     "type": "mcq",
+     "q": "Why can't you write WHERE ROW_NUMBER() OVER (...) <= 2?",
+     "options": [
+      "Window values come after WHERE; filter in a later step",
+      "ROW_NUMBER needs GROUP BY",
+      "WHERE cannot compare a number that a function returns",
+      "You can: it is fine"
+     ],
+     "answer": 0
+    },
+    {
+     "id": "sql-ch6-p1",
+     "chapter": "sql-ch6",
+     "type": "practical",
+     "engine": "sql",
+     "prompt": "Show each day, its visits and the change from the day before in the table (columns day, visits, change), with NULL for the first day. In day order.",
+     "tables": [
+      {
+       "name": "daily",
+       "columns": [
+        [
+         "day",
+         "TEXT"
+        ],
+        [
+         "visits",
+         "INTEGER"
+        ]
+       ],
+       "rows": [
+        [
+         "2026-03-01",
+         120
+        ],
+        [
+         "2026-03-02",
+         150
+        ],
+        [
+         "2026-03-03",
+         90
+        ],
+        [
+         "2026-03-05",
+         200
+        ],
+        [
+         "2026-03-06",
+         170
+        ]
+       ]
+      }
+     ],
+     "starter": "SELECT day, visits,\n  visits - LEAD(visits) OVER (ORDER BY day) AS change\nFROM daily\nORDER BY day;",
+     "solution": "SELECT day, visits,\n  visits - LAG(visits) OVER (ORDER BY day) AS change\nFROM daily\nORDER BY day;",
+     "checks": [
+      {
+       "label": "Returns three columns: day, visits, change",
+       "type": "columns",
+       "columns": [
+        "day",
+        "visits",
+        "change"
+       ]
+      },
+      {
+       "label": "Reads the day before with LAG",
+       "type": "uses",
+       "pattern": "lag\\s*\\("
+      },
+      {
+       "label": "The right changes, in day order",
+       "type": "result",
+       "ordered": true
+      }
+     ]
+    },
+    {
+     "id": "sql-ch6-p2",
+     "chapter": "sql-ch6",
+     "type": "practical",
+     "engine": "sql",
+     "prompt": "Show the most expensive product of each category (columns category, name, price), sorted by category.",
+     "tables": [
+      {
+       "name": "products",
+       "columns": [
+        [
+         "id",
+         "INTEGER PRIMARY KEY"
+        ],
+        [
+         "name",
+         "TEXT"
+        ],
+        [
+         "category",
+         "TEXT"
+        ],
+        [
+         "price",
+         "INTEGER"
+        ]
+       ],
+       "rows": [
+        [
+         1,
+         "Orbit 5",
+         "Phone",
+         30000
+        ],
+        [
+         2,
+         "Zest 2",
+         "Phone",
+         18000
+        ],
+        [
+         3,
+         "Atlas 14",
+         "Laptop",
+         60000
+        ],
+        [
+         4,
+         "Breeze",
+         "Laptop",
+         45000
+        ],
+        [
+         5,
+         "Pulse",
+         "Watch",
+         9000
+        ],
+        [
+         6,
+         "Comet",
+         "Laptop",
+         52000
+        ]
+       ]
+      }
+     ],
+     "starter": "SELECT category, name, price\nFROM products\nORDER BY price DESC\nLIMIT 3;",
+     "solution": "WITH r AS (\n  SELECT category, name, price,\n    ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC) AS rn\n  FROM products\n)\nSELECT category, name, price\nFROM r\nWHERE rn = 1\nORDER BY category;",
+     "checks": [
+      {
+       "label": "Returns three columns: category, name, price",
+       "type": "columns",
+       "columns": [
+        "category",
+        "name",
+        "price"
+       ]
+      },
+      {
+       "label": "One per category: 3 rows",
+       "type": "rowCount",
+       "n": 3
+      },
+      {
+       "label": "The dearest product of each category",
+       "type": "result",
+       "ordered": true
+      }
+     ]
+    },
+    {
+     "id": "sql-ch7-m1",
+     "chapter": "sql-ch7",
+     "type": "mcq",
+     "q": "What does date('2026-02-25', '+7 days') give?",
+     "options": [
+      "'2026-02-32'",
+      "'2026-03-07'",
+      "An error",
+      "'2026-03-04'"
+     ],
+     "answer": 3
+    },
+    {
+     "id": "sql-ch7-m2",
+     "chapter": "sql-ch7",
+     "type": "mcq",
+     "q": "Which turns ' pune', 'PUNE ' and 'Pune' into the same text?",
+     "options": [
+      "UPPER(city)",
+      "TRIM(city)",
+      "UPPER(TRIM(city))",
+      "REPLACE(city, ' ', '-')"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "sql-ch7-m3",
+     "chapter": "sql-ch7",
+     "type": "mcq",
+     "q": "COALESCE(NULLIF(city, ''), 'Unknown') gives what for an empty city ''?",
+     "options": [
+      "''",
+      "'Unknown'",
+      "NULL",
+      "An error"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "sql-ch7-m4",
+     "chapter": "sql-ch7",
+     "type": "mcq",
+     "q": "strftime('%w', d) IN (0, 6) finds no weekend days. Why?",
+     "options": [
+      "strftime gives text, and '0' is not equal to the number 0",
+      "%w counts from Monday",
+      "IN cannot hold two values when they are numbers, only text",
+      "Weekends are 6 and 7"
+     ],
+     "answer": 0
+    },
+    {
+     "id": "sql-ch7-p1",
+     "chapter": "sql-ch7",
+     "type": "practical",
+     "engine": "sql",
+     "prompt": "Show each loan's member and how many days the book was kept (julianday of returned minus julianday of taken, column days), only for returned books, longest first; for the same days, member from A to Z.",
+     "tables": [
+      {
+       "name": "loans",
+       "columns": [
+        [
+         "id",
+         "INTEGER"
+        ],
+        [
+         "member",
+         "TEXT"
+        ],
+        [
+         "book",
+         "TEXT"
+        ],
+        [
+         "taken",
+         "TEXT"
+        ],
+        [
+         "returned",
+         "TEXT"
+        ],
+        [
+         "fine",
+         "INTEGER"
+        ]
+       ],
+       "rows": [
+        [
+         1,
+         "Asha",
+         "Clean Code Notes",
+         "2026-02-02",
+         "2026-02-10",
+         0
+        ],
+        [
+         2,
+         "Ravi",
+         "Data at Scale",
+         "2026-02-05",
+         null,
+         null
+        ],
+        [
+         3,
+         "Asha",
+         "Graphs Made Easy",
+         "2026-02-11",
+         "2026-03-01",
+         20
+        ],
+        [
+         4,
+         "Meena",
+         "Data at Scale",
+         "2026-02-20",
+         "2026-02-25",
+         0
+        ],
+        [
+         5,
+         "Kiran",
+         "SQL Pocket Guide",
+         "2026-03-03",
+         null,
+         null
+        ],
+        [
+         6,
+         "Ravi",
+         "Graphs Made Easy",
+         "2026-03-04",
+         "2026-03-20",
+         10
+        ]
+       ]
+      }
+     ],
+     "starter": "SELECT member, returned - taken AS days\nFROM loans\nORDER BY days DESC;",
+     "solution": "SELECT member, julianday(returned) - julianday(taken) AS days\nFROM loans\nWHERE returned IS NOT NULL\nORDER BY days DESC, member;",
+     "checks": [
+      {
+       "label": "Returns two columns: member and days",
+       "type": "columns",
+       "columns": [
+        "member",
+        "days"
+       ]
+      },
+      {
+       "label": "Counts the days with julianday",
+       "type": "uses",
+       "pattern": "julianday"
+      },
+      {
+       "label": "4 returned loans",
+       "type": "rowCount",
+       "n": 4
+      },
+      {
+       "label": "The right days, longest first",
+       "type": "result",
+       "ordered": true
+      }
+     ]
+    },
+    {
+     "id": "sql-ch8-m1",
+     "chapter": "sql-ch8",
+     "type": "mcq",
+     "q": "students has id (the row number), roll_no and email; each of the three is different for every student. id was picked as the primary key. What are roll_no and email called?",
+     "options": [
+      "Foreign keys",
+      "Composite keys",
+      "Surrogate keys",
+      "Alternate keys"
+     ],
+     "answer": 3
+    },
+    {
+     "id": "sql-ch8-m2",
+     "chapter": "sql-ch8",
+     "type": "mcq",
+     "q": "UPDATE wallets SET balance = 0; runs with no WHERE. What happens?",
+     "options": [
+      "Only the first wallet changes",
+      "Nothing: UPDATE needs WHERE",
+      "Every wallet is set to 0",
+      "An error"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "sql-ch8-m3",
+     "chapter": "sql-ch8",
+     "type": "mcq",
+     "q": "wallets has CHECK (balance >= 0). What happens to UPDATE wallets SET balance = balance - 200 WHERE owner = 'Ravi' when Ravi has 120?",
+     "options": [
+      "Ravi's balance becomes -80 and the app must fix it later",
+      "It is refused: the CHECK fails",
+      "Ravi's balance becomes 0",
+      "The row is deleted"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "sql-ch8-m4",
+     "chapter": "sql-ch8",
+     "type": "mcq",
+     "q": "A transfer runs BEGIN, the first UPDATE, and then the app crashes. What happens to the first UPDATE?",
+     "options": [
+      "It is rolled back",
+      "It stays",
+      "It is saved twice",
+      "It waits for the next BEGIN"
+     ],
+     "answer": 0
+    },
+    {
+     "id": "sql-ch8-m5",
+     "chapter": "sql-ch8",
+     "type": "mcq",
+     "q": "INSERT ... ON CONFLICT (sku) DO UPDATE SET qty = qty + excluded.qty. What is excluded.qty?",
+     "options": [
+      "The qty already stored",
+      "The deleted row's qty",
+      "Always 0",
+      "The qty you tried to insert"
+     ],
+     "answer": 3
+    },
+    {
+     "id": "sql-ch8-p1",
+     "chapter": "sql-ch8",
+     "type": "practical",
+     "engine": "sql",
+     "prompt": "The team wants to add a UNIQUE rule on users' email that ignores capital letters. First find the emails that would break it: each email in small letters (column email) and how many accounts use it (column accounts), only those used more than once, sorted by email.",
+     "tables": [
+      {
+       "name": "users",
+       "columns": [
+        [
+         "id",
+         "INTEGER PRIMARY KEY"
+        ],
+        [
+         "name",
+         "TEXT"
+        ],
+        [
+         "email",
+         "TEXT"
+        ]
+       ],
+       "rows": [
+        [
+         1,
+         "Asha",
+         "asha@mail.test"
+        ],
+        [
+         2,
+         "Ravi",
+         "ravi@mail.test"
+        ],
+        [
+         3,
+         "Asha R",
+         "Asha@Mail.test"
+        ],
+        [
+         4,
+         "Meena",
+         "meena@mail.test"
+        ],
+        [
+         5,
+         "Ravi K",
+         "RAVI@mail.test"
+        ],
+        [
+         6,
+         "Kiran",
+         "kiran@mail.test"
+        ],
+        [
+         7,
+         "Ravi",
+         "ravi@mail.test"
+        ]
+       ]
+      }
+     ],
+     "starter": "SELECT email, COUNT(*) AS accounts\nFROM users\nGROUP BY email\nHAVING COUNT(*) > 1\nORDER BY email;",
+     "solution": "SELECT LOWER(email) AS email, COUNT(*) AS accounts\nFROM users\nGROUP BY LOWER(email)\nHAVING COUNT(*) > 1\nORDER BY email;",
+     "checks": [
+      {
+       "label": "Returns two columns: email and accounts",
+       "type": "columns",
+       "columns": [
+        "email",
+        "accounts"
+       ]
+      },
+      {
+       "label": "Ignores capitals with LOWER",
+       "type": "uses",
+       "pattern": "lower\\s*\\("
+      },
+      {
+       "label": "2 emails",
+       "type": "rowCount",
+       "n": 2
+      },
+      {
+       "label": "The right emails and counts",
+       "type": "result",
+       "ordered": true
+      }
+     ]
+    },
+    {
+     "id": "sql-ch9-m1",
+     "chapter": "sql-ch9",
+     "type": "mcq",
+     "q": "A query plan line says SCAN orders. What does it mean?",
+     "options": [
+      "An index is used",
+      "Only one row is read",
+      "Every row of orders is read",
+      "orders is being sorted"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "sql-ch9-m2",
+     "chapter": "sql-ch9",
+     "type": "mcq",
+     "q": "An index on (customer_id, placed). Which WHERE can jump into it?",
+     "options": [
+      "WHERE placed > '2026-02-01'",
+      "WHERE customer_id = 2",
+      "WHERE amount > 100",
+      "WHERE UPPER(placed) = 'X'"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "sql-ch9-m3",
+     "chapter": "sql-ch9",
+     "type": "mcq",
+     "q": "Which WHERE cannot use an index on name?",
+     "options": [
+      "WHERE LOWER(name) = 'asha'",
+      "WHERE name = 'Asha'",
+      "WHERE name IN ('Asha', 'Ravi')",
+      "WHERE name LIKE 'As%'"
+     ],
+     "answer": 0
+    },
+    {
+     "id": "sql-ch9-m4",
+     "chapter": "sql-ch9",
+     "type": "mcq",
+     "q": "What is the cost of adding many indexes to a table?",
+     "options": [
+      "Every SELECT on the table gets slower, even the ones that use an index",
+      "Rows can no longer be deleted",
+      "Nothing",
+      "Every INSERT, UPDATE and DELETE must update each of them"
+     ],
+     "answer": 3
+    },
+    {
+     "id": "sql-ch10-m1",
+     "chapter": "sql-ch10",
+     "type": "mcq",
+     "q": "A server builds SQL by gluing in what a user typed. What is the fix?",
+     "options": [
+      "Remove spaces from the text",
+      "Put the typed text inside double quotes before gluing it in",
+      "Parameters: WHERE name = ? with the text sent separately",
+      "Use LIKE instead of ="
+     ],
+     "answer": 2
+    },
+    {
+     "id": "sql-ch10-m2",
+     "chapter": "sql-ch10",
+     "type": "mcq",
+     "q": "A page loads 20 orders, then asks for each order's customer one by one. How many queries is that?",
+     "options": [
+      "1",
+      "20",
+      "21",
+      "40"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "sql-ch10-m3",
+     "chapter": "sql-ch10",
+     "type": "mcq",
+     "q": "Which is keyset pagination for the next page after id 40, newest first?",
+     "options": [
+      "ORDER BY id DESC LIMIT 10 OFFSET 40",
+      "WHERE id < 40 ORDER BY id DESC LIMIT 10",
+      "WHERE id > 40 ORDER BY id DESC LIMIT 10",
+      "WHERE id < 40 LIMIT 10"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "sql-ch10-p1",
+     "chapter": "sql-ch10",
+     "type": "practical",
+     "engine": "sql",
+     "prompt": "Show the third highest different salary in staff (one column salary). Careful: two people share a salary.",
+     "tables": [
+      {
+       "name": "staff",
+       "columns": [
+        [
+         "id",
+         "INTEGER"
+        ],
+        [
+         "name",
+         "TEXT"
+        ],
+        [
+         "dept",
+         "TEXT"
+        ],
+        [
+         "city",
+         "TEXT"
+        ],
+        [
+         "salary",
+         "INTEGER"
+        ],
+        [
+         "manager_id",
+         "INTEGER"
+        ]
+       ],
+       "rows": [
+        [
+         1,
+         "Lakshmi",
+         "Tech",
+         "Pune",
+         95000,
+         null
+        ],
+        [
+         2,
+         "Arjun",
+         "Tech",
+         "Pune",
+         70000,
+         1
+        ],
+        [
+         3,
+         "Fatima",
+         "Sales",
+         "Chennai",
+         52000,
+         1
+        ],
+        [
+         4,
+         "Vikram",
+         "Tech",
+         "Hyderabad",
+         70000,
+         2
+        ],
+        [
+         5,
+         "Neha",
+         "Sales",
+         null,
+         48000,
+         3
+        ],
+        [
+         6,
+         "Sameer",
+         "Support",
+         "Pune",
+         36000,
+         3
+        ],
+        [
+         7,
+         "Divya",
+         "Support",
+         "Kochi",
+         39000,
+         6
+        ]
+       ]
+      }
+     ],
+     "starter": "SELECT salary\nFROM staff\nORDER BY salary DESC\nLIMIT 1 OFFSET 2;",
+     "solution": "SELECT DISTINCT salary\nFROM staff\nORDER BY salary DESC\nLIMIT 1 OFFSET 2;",
+     "checks": [
+      {
+       "label": "Returns one column: salary",
+       "type": "columns",
+       "columns": [
+        "salary"
+       ]
+      },
+      {
+       "label": "One row",
+       "type": "rowCount",
+       "n": 1
+      },
+      {
+       "label": "The third highest different salary",
+       "type": "result"
+      }
+     ]
+    },
+    {
+     "id": "sql-ch10-p2",
+     "chapter": "sql-ch10",
+     "type": "practical",
+     "engine": "sql",
+     "prompt": "Find the books that were borrowed more than once (columns book and loans), most loans first, then book from A to Z.",
+     "tables": [
+      {
+       "name": "loans",
+       "columns": [
+        [
+         "id",
+         "INTEGER"
+        ],
+        [
+         "member",
+         "TEXT"
+        ],
+        [
+         "book",
+         "TEXT"
+        ],
+        [
+         "taken",
+         "TEXT"
+        ],
+        [
+         "returned",
+         "TEXT"
+        ],
+        [
+         "fine",
+         "INTEGER"
+        ]
+       ],
+       "rows": [
+        [
+         1,
+         "Asha",
+         "Clean Code Notes",
+         "2026-02-02",
+         "2026-02-10",
+         0
+        ],
+        [
+         2,
+         "Ravi",
+         "Data at Scale",
+         "2026-02-05",
+         null,
+         null
+        ],
+        [
+         3,
+         "Asha",
+         "Graphs Made Easy",
+         "2026-02-11",
+         "2026-03-01",
+         20
+        ],
+        [
+         4,
+         "Meena",
+         "Data at Scale",
+         "2026-02-20",
+         "2026-02-25",
+         0
+        ],
+        [
+         5,
+         "Kiran",
+         "SQL Pocket Guide",
+         "2026-03-03",
+         null,
+         null
+        ],
+        [
+         6,
+         "Ravi",
+         "Graphs Made Easy",
+         "2026-03-04",
+         "2026-03-20",
+         10
+        ]
+       ]
+      }
+     ],
+     "starter": "SELECT book, COUNT(*) AS loans\nFROM loans\nGROUP BY book\nORDER BY loans DESC, book;",
+     "solution": "SELECT book, COUNT(*) AS loans\nFROM loans\nGROUP BY book\nHAVING COUNT(*) > 1\nORDER BY loans DESC, book;",
+     "checks": [
+      {
+       "label": "Returns two columns: book and loans",
+       "type": "columns",
+       "columns": [
+        "book",
+        "loans"
+       ]
+      },
+      {
+       "label": "Keeps the repeats with HAVING",
+       "type": "uses",
+       "pattern": "\\bhaving\\b"
+      },
+      {
+       "label": "2 books",
+       "type": "rowCount",
+       "n": 2
+      },
+      {
+       "label": "The right books, sorted",
+       "type": "result",
+       "ordered": true
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "grand": {
+  "sql-ch1": {
+   "course": "sql",
+   "chapter": "sql-ch1",
+   "title": "The library's newest books",
+   "engine": "sql",
+   "prompt": "A small college library keeps its books in one table. The librarian wants the 3 newest books for the front shelf. Return two columns named title and published (the year), newest first. When two books came out in the same year, put them in A to Z order of title.",
+   "tables": [
+    {
+     "name": "books",
+     "columns": [
+      [
+       "id",
+       "INTEGER"
+      ],
+      [
+       "title",
+       "TEXT"
+      ],
+      [
+       "author",
+       "TEXT"
+      ],
+      [
+       "year",
+       "INTEGER"
+      ],
+      [
+       "copies",
+       "INTEGER"
+      ]
+     ],
+     "rows": [
+      [
+       1,
+       "Rivers of the Deccan",
+       "M. Rao",
+       2016,
+       2
+      ],
+      [
+       2,
+       "Small Steps in Python",
+       "A. Iyer",
+       2023,
+       4
+      ],
+      [
+       3,
+       "The Chai Shop Ledger",
+       "K. Menon",
+       2021,
+       1
+      ],
+      [
+       4,
+       "Monsoon Maths",
+       "S. Das",
+       2023,
+       3
+      ],
+      [
+       5,
+       "Data on a Budget",
+       "P. Shah",
+       2019,
+       2
+      ],
+      [
+       6,
+       "Night Trains",
+       "R. Gill",
+       2022,
+       1
+      ]
+     ]
+    }
+   ],
+   "starter": "SELECT title, year\nFROM books\nORDER BY year;",
+   "solution": "SELECT title, year AS published\nFROM books\nORDER BY year DESC, title\nLIMIT 3;",
+   "checks": [
+    {
+     "label": "Returns two columns named title and published",
+     "type": "columns",
+     "columns": [
+      "title",
+      "published"
+     ]
+    },
+    {
+     "label": "Sorts with ORDER BY",
+     "type": "uses",
+     "pattern": "\\border\\s+by\\b"
+    },
+    {
+     "label": "Keeps only 3 rows with LIMIT",
+     "type": "uses",
+     "pattern": "\\blimit\\b"
+    },
+    {
+     "label": "Exactly 3 rows",
+     "type": "rowCount",
+     "n": 3
+    },
+    {
+     "label": "The 3 newest books, newest first, same year in A to Z order",
+     "type": "result",
+     "ordered": true
+    }
+   ]
+  },
+  "sql-ch10": {
+   "course": "sql",
+   "chapter": "sql-ch10",
+   "title": "Leaderboard, page 2",
+   "engine": "sql",
+   "prompt": "The leaderboard shows each student's best score, highest first; for the same best score the lower id comes first. Page 1 (3 rows) ended with the student whose best is 95 and id is 6. Show page 2: the next 3 rows (columns id, name, best), in one query with a join, using keyset pagination (continue after best 95 and id 6), not OFFSET.",
+   "tables": [
+    {
+     "name": "students",
+     "columns": [
+      [
+       "id",
+       "INTEGER"
+      ],
+      [
+       "name",
+       "TEXT"
+      ]
+     ],
+     "rows": [
+      [
+       1,
+       "Asha"
+      ],
+      [
+       2,
+       "Ravi"
+      ],
+      [
+       3,
+       "Meena"
+      ],
+      [
+       4,
+       "Kiran"
+      ],
+      [
+       5,
+       "Divya"
+      ],
+      [
+       6,
+       "Imran"
+      ],
+      [
+       7,
+       "Neha"
+      ]
+     ]
+    },
+    {
+     "name": "submissions",
+     "columns": [
+      [
+       "id",
+       "INTEGER"
+      ],
+      [
+       "student_id",
+       "INTEGER"
+      ],
+      [
+       "score",
+       "INTEGER"
+      ]
+     ],
+     "rows": [
+      [
+       1,
+       1,
+       80
+      ],
+      [
+       2,
+       2,
+       90
+      ],
+      [
+       3,
+       1,
+       70
+      ],
+      [
+       4,
+       3,
+       60
+      ],
+      [
+       5,
+       4,
+       100
+      ],
+      [
+       6,
+       5,
+       55
+      ],
+      [
+       7,
+       6,
+       95
+      ],
+      [
+       8,
+       2,
+       60
+      ],
+      [
+       9,
+       7,
+       40
+      ],
+      [
+       10,
+       5,
+       95
+      ]
+     ]
+    }
+   ],
+   "starter": "SELECT s.id, s.name, MAX(x.score) AS best\nFROM students s\nJOIN submissions x ON x.student_id = s.id\nGROUP BY s.id, s.name\nORDER BY best DESC, s.id\nLIMIT 3 OFFSET 3;",
+   "solution": "WITH b AS (\n  SELECT s.id, s.name, MAX(x.score) AS best\n  FROM students s\n  JOIN submissions x ON x.student_id = s.id\n  GROUP BY s.id, s.name\n)\nSELECT id, name, best\nFROM b\nWHERE best < 95 OR (best = 95 AND id > 6)\nORDER BY best DESC, id\nLIMIT 3;",
+   "checks": [
+    {
+     "label": "Returns three columns: id, name, best",
+     "type": "columns",
+     "columns": [
+      "id",
+      "name",
+      "best"
+     ]
+    },
+    {
+     "label": "Does not use OFFSET",
+     "type": "avoids",
+     "pattern": "\\boffset\\b"
+    },
+    {
+     "label": "Gets the names with a JOIN",
+     "type": "uses",
+     "pattern": "\\bjoin\\b"
+    },
+    {
+     "label": "A page of 3 rows",
+     "type": "rowCount",
+     "n": 3
+    },
+    {
+     "label": "The right 3 students, in leaderboard order",
+     "type": "result",
+     "ordered": true
+    }
+   ]
+  },
+  "sql-ch2": {
+   "course": "sql",
+   "chapter": "sql-ch2",
+   "title": "Orders that need a call",
+   "engine": "sql",
+   "prompt": "A tiffin service keeps its orders in one table. The team calls every order that is still waiting for payment (status 'unpaid') and is worth 200 rupees or more, and every order with no phone number saved yet (phone is NULL), whatever its status. Return the id and customer of those orders, sorted by id.",
+   "tables": [
+    {
+     "name": "orders",
+     "columns": [
+      [
+       "id",
+       "INTEGER"
+      ],
+      [
+       "customer",
+       "TEXT"
+      ],
+      [
+       "amount",
+       "INTEGER"
+      ],
+      [
+       "status",
+       "TEXT"
+      ],
+      [
+       "phone",
+       "TEXT"
+      ]
+     ],
+     "rows": [
+      [
+       1,
+       "Lakshmi",
+       250,
+       "unpaid",
+       "98480 11111"
+      ],
+      [
+       2,
+       "Farhan",
+       120,
+       "unpaid",
+       "98480 22222"
+      ],
+      [
+       3,
+       "Meera",
+       300,
+       "paid",
+       null
+      ],
+      [
+       4,
+       "Tenzin",
+       200,
+       "unpaid",
+       "98480 33333"
+      ],
+      [
+       5,
+       "Joseph",
+       180,
+       "paid",
+       "98480 44444"
+      ],
+      [
+       6,
+       "Anita",
+       90,
+       "unpaid",
+       null
+      ],
+      [
+       7,
+       "Gurpreet",
+       420,
+       "paid",
+       "98480 55555"
+      ]
+     ]
+    }
+   ],
+   "starter": "SELECT id, customer\nFROM orders\nWHERE status = 'unpaid' AND amount >= 200 OR phone = NULL\nORDER BY id;",
+   "solution": "SELECT id, customer\nFROM orders\nWHERE (status = 'unpaid' AND amount >= 200) OR phone IS NULL\nORDER BY id;",
+   "checks": [
+    {
+     "label": "Returns two columns: id and customer",
+     "type": "columns",
+     "columns": [
+      "id",
+      "customer"
+     ]
+    },
+    {
+     "label": "Finds a missing phone with IS NULL (never = NULL)",
+     "type": "uses",
+     "pattern": "\\bis\\s+null\\b"
+    },
+    {
+     "label": "No = NULL anywhere",
+     "type": "avoids",
+     "pattern": "=\\s*null\\b"
+    },
+    {
+     "label": "Exactly 4 orders to call",
+     "type": "rowCount",
+     "n": 4
+    },
+    {
+     "label": "The right orders, sorted by id",
+     "type": "result",
+     "ordered": true
+    }
+   ]
+  },
+  "sql-ch3": {
+   "course": "sql",
+   "chapter": "sql-ch3",
+   "title": "Every student and their club",
+   "engine": "sql",
+   "prompt": "A college keeps its students in one table and club sign-ups in another. Make the list for the notice board: every student's name and the name of the club they joined, with students who joined no club still on the list (their club is empty, NULL). Return two columns named student and club, sorted by student, then by club.",
+   "tables": [
+    {
+     "name": "students",
+     "columns": [
+      [
+       "id",
+       "INTEGER"
+      ],
+      [
+       "name",
+       "TEXT"
+      ]
+     ],
+     "rows": [
+      [
+       1,
+       "Bhavana"
+      ],
+      [
+       2,
+       "Charan"
+      ],
+      [
+       3,
+       "Ishita"
+      ],
+      [
+       4,
+       "Nikhil"
+      ],
+      [
+       5,
+       "Zoya"
+      ]
+     ]
+    },
+    {
+     "name": "clubs",
+     "columns": [
+      [
+       "id",
+       "INTEGER"
+      ],
+      [
+       "name",
+       "TEXT"
+      ]
+     ],
+     "rows": [
+      [
+       10,
+       "Coding"
+      ],
+      [
+       20,
+       "Drama"
+      ],
+      [
+       30,
+       "Robotics"
+      ]
+     ]
+    },
+    {
+     "name": "signups",
+     "columns": [
+      [
+       "student_id",
+       "INTEGER"
+      ],
+      [
+       "club_id",
+       "INTEGER"
+      ]
+     ],
+     "rows": [
+      [
+       1,
+       10
+      ],
+      [
+       1,
+       30
+      ],
+      [
+       3,
+       20
+      ],
+      [
+       5,
+       10
+      ]
+     ]
+    }
+   ],
+   "starter": "SELECT s.name AS student, c.name AS club\nFROM students s\nJOIN signups x ON x.student_id = s.id\nJOIN clubs c ON c.id = x.club_id\nORDER BY student, club;",
+   "solution": "SELECT s.name AS student, c.name AS club\nFROM students s\nLEFT JOIN signups x ON x.student_id = s.id\nLEFT JOIN clubs c ON c.id = x.club_id\nORDER BY student, club;",
+   "checks": [
+    {
+     "label": "Returns two columns named student and club",
+     "type": "columns",
+     "columns": [
+      "student",
+      "club"
+     ]
+    },
+    {
+     "label": "Keeps students with no club: uses LEFT JOIN",
+     "type": "uses",
+     "pattern": "\\bleft\\s+(outer\\s+)?join\\b"
+    },
+    {
+     "label": "One row per sign-up, plus one for each student with none: 6 rows",
+     "type": "rowCount",
+     "n": 6
+    },
+    {
+     "label": "The right pairs, sorted by student then club",
+     "type": "result",
+     "ordered": true
+    }
+   ]
+  },
+  "sql-ch4": {
+   "course": "sql",
+   "chapter": "sql-ch4",
+   "title": "City sales report",
+   "engine": "sql",
+   "prompt": "Make the city sales report: one row per city with delivered (number of delivered orders), revenue (total of delivered orders) and cancelled (number of cancelled orders). Keep only cities whose revenue is 1000 or more. Biggest revenue first.",
+   "tables": [
+    {
+     "name": "orders",
+     "columns": [
+      [
+       "id",
+       "INTEGER"
+      ],
+      [
+       "city",
+       "TEXT"
+      ],
+      [
+       "status",
+       "TEXT"
+      ],
+      [
+       "amount",
+       "INTEGER"
+      ]
+     ],
+     "rows": [
+      [
+       1,
+       "Pune",
+       "delivered",
+       650
+      ],
+      [
+       2,
+       "Pune",
+       "cancelled",
+       400
+      ],
+      [
+       3,
+       "Chennai",
+       "delivered",
+       300
+      ],
+      [
+       4,
+       "Pune",
+       "delivered",
+       520
+      ],
+      [
+       5,
+       "Kochi",
+       "delivered",
+       1200
+      ],
+      [
+       6,
+       "Chennai",
+       "cancelled",
+       900
+      ],
+      [
+       7,
+       "Chennai",
+       "delivered",
+       450
+      ],
+      [
+       8,
+       "Kochi",
+       "cancelled",
+       150
+      ],
+      [
+       9,
+       "Chennai",
+       "delivered",
+       380
+      ]
+     ]
+    }
+   ],
+   "starter": "SELECT city, COUNT(*) AS delivered, SUM(amount) AS revenue\nFROM orders\nGROUP BY city\nORDER BY revenue DESC;",
+   "solution": "SELECT city,\n  SUM(CASE WHEN status = 'delivered' THEN 1 ELSE 0 END) AS delivered,\n  SUM(CASE WHEN status = 'delivered' THEN amount ELSE 0 END) AS revenue,\n  SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled\nFROM orders\nGROUP BY city\nHAVING SUM(CASE WHEN status = 'delivered' THEN amount ELSE 0 END) >= 1000\nORDER BY revenue DESC;",
+   "checks": [
+    {
+     "label": "Returns four columns: city, delivered, revenue, cancelled",
+     "type": "columns",
+     "columns": [
+      "city",
+      "delivered",
+      "revenue",
+      "cancelled"
+     ]
+    },
+    {
+     "label": "Keeps the cities with HAVING",
+     "type": "uses",
+     "pattern": "\\bhaving\\b"
+    },
+    {
+     "label": "3 cities have revenue of 1000 or more",
+     "type": "rowCount",
+     "n": 3
+    },
+    {
+     "label": "The right numbers, biggest revenue first",
+     "type": "result",
+     "ordered": true
+    }
+   ]
+  },
+  "sql-ch5": {
+   "course": "sql",
+   "chapter": "sql-ch5",
+   "title": "Departments above the company average",
+   "engine": "sql",
+   "prompt": "Find the departments whose average salary is above the company's average salary. For each, show dept, avg_salary (rounded to the nearest whole number) and above_own_avg: how many people in that department earn more than their own department's average. Sort by dept. Use WITH to name your steps.",
+   "tables": [
+    {
+     "name": "employees",
+     "columns": [
+      [
+       "id",
+       "INTEGER"
+      ],
+      [
+       "name",
+       "TEXT"
+      ],
+      [
+       "dept",
+       "TEXT"
+      ],
+      [
+       "salary",
+       "INTEGER"
+      ]
+     ],
+     "rows": [
+      [
+       1,
+       "Asha",
+       "Tech",
+       72000
+      ],
+      [
+       2,
+       "Ravi",
+       "Tech",
+       64000
+      ],
+      [
+       3,
+       "Meena",
+       "Tech",
+       50000
+      ],
+      [
+       4,
+       "Kiran",
+       "Sales",
+       41000
+      ],
+      [
+       5,
+       "Divya",
+       "Sales",
+       39000
+      ],
+      [
+       6,
+       "Imran",
+       "Support",
+       30000
+      ],
+      [
+       7,
+       "Neha",
+       "Support",
+       34000
+      ],
+      [
+       8,
+       "Arjun",
+       "Sales",
+       61000
+      ]
+     ]
+    }
+   ],
+   "starter": "SELECT dept, AVG(salary) AS avg_salary\nFROM employees\nGROUP BY dept;",
+   "solution": "WITH d AS (\n  SELECT dept, AVG(salary) AS avg_salary\n  FROM employees\n  GROUP BY dept\n)\nSELECT d.dept, ROUND(d.avg_salary) AS avg_salary,\n  (SELECT COUNT(*) FROM employees e\n   WHERE e.dept = d.dept AND e.salary > d.avg_salary) AS above_own_avg\nFROM d\nWHERE d.avg_salary > (SELECT AVG(salary) FROM employees)\nORDER BY d.dept;",
+   "checks": [
+    {
+     "label": "Returns three columns: dept, avg_salary, above_own_avg",
+     "type": "columns",
+     "columns": [
+      "dept",
+      "avg_salary",
+      "above_own_avg"
+     ]
+    },
+    {
+     "label": "Names a step with WITH",
+     "type": "uses",
+     "pattern": "\\bwith\\b"
+    },
+    {
+     "label": "Only 1 department is above the company average",
+     "type": "rowCount",
+     "n": 1
+    },
+    {
+     "label": "The right department and numbers",
+     "type": "result",
+     "ordered": true
+    }
+   ]
+  },
+  "sql-ch6": {
+   "course": "sql",
+   "chapter": "sql-ch6",
+   "title": "Batch toppers",
+   "engine": "sql",
+   "prompt": "For each batch, show the top 2 students by score (columns batch, name, score, gap). gap is how far the score is below the batch's best score. For equal scores, the name from A to Z comes first. Sort by batch, then score from high to low, then name.",
+   "tables": [
+    {
+     "name": "scores",
+     "columns": [
+      [
+       "batch",
+       "TEXT"
+      ],
+      [
+       "name",
+       "TEXT"
+      ],
+      [
+       "score",
+       "INTEGER"
+      ]
+     ],
+     "rows": [
+      [
+       "A",
+       "Asha",
+       88
+      ],
+      [
+       "A",
+       "Ravi",
+       92
+      ],
+      [
+       "A",
+       "Meena",
+       88
+      ],
+      [
+       "A",
+       "Kiran",
+       70
+      ],
+      [
+       "B",
+       "Divya",
+       81
+      ],
+      [
+       "B",
+       "Imran",
+       95
+      ],
+      [
+       "B",
+       "Neha",
+       77
+      ],
+      [
+       "B",
+       "Arjun",
+       81
+      ]
+     ]
+    }
+   ],
+   "starter": "SELECT batch, name, score, 0 AS gap\nFROM scores\nORDER BY score DESC\nLIMIT 2;",
+   "solution": "WITH r AS (\n  SELECT batch, name, score,\n    MAX(score) OVER (PARTITION BY batch) - score AS gap,\n    ROW_NUMBER() OVER (PARTITION BY batch ORDER BY score DESC, name) AS rn\n  FROM scores\n)\nSELECT batch, name, score, gap\nFROM r\nWHERE rn <= 2\nORDER BY batch, score DESC, name;",
+   "checks": [
+    {
+     "label": "Returns four columns: batch, name, score, gap",
+     "type": "columns",
+     "columns": [
+      "batch",
+      "name",
+      "score",
+      "gap"
+     ]
+    },
+    {
+     "label": "Works per batch with PARTITION BY",
+     "type": "uses",
+     "pattern": "partition\\s+by\\s+batch"
+    },
+    {
+     "label": "2 per batch: 4 rows",
+     "type": "rowCount",
+     "n": 4
+    },
+    {
+     "label": "The right toppers and gaps, sorted",
+     "type": "result",
+     "ordered": true
+    }
+   ]
+  },
+  "sql-ch7": {
+   "course": "sql",
+   "chapter": "sql-ch7",
+   "title": "Clean login report",
+   "engine": "sql",
+   "prompt": "Usernames were typed in different ways. For March 2026 only, show each user with the name cleaned to small letters and no spaces (user), their number of logins (logins) and how many of those were on a weekend, Saturday or Sunday (weekend). Sort by user.",
+   "tables": [
+    {
+     "name": "logins",
+     "columns": [
+      [
+       "id",
+       "INTEGER"
+      ],
+      [
+       "username",
+       "TEXT"
+      ],
+      [
+       "at",
+       "TEXT"
+      ]
+     ],
+     "rows": [
+      [
+       1,
+       " Asha",
+       "2026-03-07 10:00"
+      ],
+      [
+       2,
+       "asha",
+       "2026-03-08 09:30"
+      ],
+      [
+       3,
+       "RAVI ",
+       "2026-03-09 18:00"
+      ],
+      [
+       4,
+       "ravi",
+       "2026-03-14 20:15"
+      ],
+      [
+       5,
+       "Meena",
+       "2026-03-10 08:45"
+      ],
+      [
+       6,
+       "ASHA",
+       "2026-03-14 07:05"
+      ],
+      [
+       7,
+       "meena ",
+       "2026-04-04 11:00"
+      ]
+     ]
+    }
+   ],
+   "starter": "SELECT username AS user, COUNT(*) AS logins, 0 AS weekend\nFROM logins\nGROUP BY username\nORDER BY user;",
+   "solution": "SELECT LOWER(TRIM(username)) AS user,\n  COUNT(*) AS logins,\n  SUM(CASE WHEN strftime('%w', at) IN ('0', '6') THEN 1 ELSE 0 END) AS weekend\nFROM logins\nWHERE strftime('%Y-%m', at) = '2026-03'\nGROUP BY LOWER(TRIM(username))\nORDER BY user;",
+   "checks": [
+    {
+     "label": "Returns three columns: user, logins, weekend",
+     "type": "columns",
+     "columns": [
+      "user",
+      "logins",
+      "weekend"
+     ]
+    },
+    {
+     "label": "Cleans the spaces with TRIM",
+     "type": "uses",
+     "pattern": "trim\\s*\\("
+    },
+    {
+     "label": "One row per real user: 3 rows",
+     "type": "rowCount",
+     "n": 3
+    },
+    {
+     "label": "The right counts for March, sorted by user",
+     "type": "result",
+     "ordered": true
+    }
+   ]
+  },
+  "sql-ch8": {
+   "course": "sql",
+   "chapter": "sql-ch8",
+   "title": "Check the shop's day-end update",
+   "engine": "sql",
+   "prompt": "Tonight the shop runs its day-end update on items, whose primary key is sku: each row of deliveries is added with an upsert (a new sku becomes a new item, an old one gets the qty added), today's sales (day '2026-03-10') are taken off, and items that are not active (active = 0) are deleted. sales has the composite primary key (day, sku), so it can also hold other days. Before the update runs, check it: with one SELECT, show what items will look like afterwards, columns sku and qty, sorted by sku.",
+   "tables": [
+    {
+     "name": "items",
+     "columns": [
+      [
+       "sku",
+       "TEXT PRIMARY KEY"
+      ],
+      [
+       "name",
+       "TEXT"
+      ],
+      [
+       "qty",
+       "INTEGER"
+      ],
+      [
+       "price",
+       "INTEGER"
+      ],
+      [
+       "active",
+       "INTEGER"
+      ]
+     ],
+     "rows": [
+      [
+       "PEN",
+       "Gel pen",
+       40,
+       20,
+       1
+      ],
+      [
+       "INK",
+       "Ink bottle",
+       8,
+       60,
+       1
+      ],
+      [
+       "PAD",
+       "Note pad",
+       15,
+       45,
+       1
+      ],
+      [
+       "CLIP",
+       "Paper clip box",
+       30,
+       25,
+       0
+      ]
+     ]
+    },
+    {
+     "name": "deliveries",
+     "columns": [
+      [
+       "sku",
+       "TEXT"
+      ],
+      [
+       "qty",
+       "INTEGER"
+      ]
+     ],
+     "rows": [
+      [
+       "INK",
+       12
+      ],
+      [
+       "TAPE",
+       10
+      ]
+     ]
+    },
+    {
+     "name": "sales",
+     "columns": [
+      [
+       "day",
+       "TEXT"
+      ],
+      [
+       "sku",
+       "TEXT"
+      ],
+      [
+       "qty",
+       "INTEGER"
+      ]
+     ],
+     "rows": [
+      [
+       "2026-03-09",
+       "PEN",
+       4
+      ],
+      [
+       "2026-03-10",
+       "PEN",
+       5
+      ],
+      [
+       "2026-03-10",
+       "PAD",
+       2
+      ],
+      [
+       "2026-03-09",
+       "INK",
+       3
+      ]
+     ]
+    }
+   ],
+   "starter": "SELECT sku, qty\nFROM items\nWHERE active = 1\nORDER BY sku;",
+   "solution": "WITH skus AS (\n  SELECT sku FROM items WHERE active = 1\n  UNION\n  SELECT sku FROM deliveries\n)\nSELECT k.sku,\n  COALESCE((SELECT i.qty FROM items i WHERE i.sku = k.sku), 0)\n  + COALESCE((SELECT SUM(d.qty) FROM deliveries d WHERE d.sku = k.sku), 0)\n  - COALESCE((SELECT SUM(s.qty) FROM sales s WHERE s.sku = k.sku AND s.day = '2026-03-10'), 0) AS qty\nFROM skus k\nORDER BY k.sku;",
+   "checks": [
+    {
+     "label": "Returns two columns: sku and qty",
+     "type": "columns",
+     "columns": [
+      "sku",
+      "qty"
+     ]
+    },
+    {
+     "label": "Takes off only today's sales",
+     "type": "uses",
+     "pattern": "'2026-03-10'"
+    },
+    {
+     "label": "4 items after the update: CLIP is gone and TAPE is new",
+     "type": "rowCount",
+     "n": 4
+    },
+    {
+     "label": "INK 20, PAD 13, PEN 35, TAPE 10",
+     "type": "result",
+     "ordered": true
+    }
+   ]
+  },
+  "sql-ch9": {
+   "course": "sql",
+   "chapter": "sql-ch9",
+   "title": "March's big orders, index-friendly",
+   "engine": "sql",
+   "prompt": "The live database has an index on orders (placed). The report below wraps placed in strftime, so it reads every order. Rewrite it so an index on placed can be used (compare placed itself with a range: from '2026-03-01' up to, but not including, '2026-04-01'), with the same rows: name, amount and placed of March 2026 orders of 500 or more, sorted by placed. Watch the order placed late on 31 March.",
+   "tables": [
+    {
+     "name": "customers",
+     "columns": [
+      [
+       "id",
+       "INTEGER PRIMARY KEY"
+      ],
+      [
+       "name",
+       "TEXT"
+      ]
+     ],
+     "rows": [
+      [
+       1,
+       "Asha"
+      ],
+      [
+       2,
+       "Ravi"
+      ],
+      [
+       3,
+       "Meena"
+      ]
+     ]
+    },
+    {
+     "name": "orders",
+     "columns": [
+      [
+       "id",
+       "INTEGER PRIMARY KEY"
+      ],
+      [
+       "customer_id",
+       "INTEGER"
+      ],
+      [
+       "amount",
+       "INTEGER"
+      ],
+      [
+       "placed",
+       "TEXT"
+      ]
+     ],
+     "rows": [
+      [
+       1,
+       1,
+       700,
+       "2026-02-28 21:40"
+      ],
+      [
+       2,
+       2,
+       650,
+       "2026-03-01 09:05"
+      ],
+      [
+       3,
+       1,
+       300,
+       "2026-03-12 13:30"
+      ],
+      [
+       4,
+       3,
+       900,
+       "2026-03-18 18:00"
+      ],
+      [
+       5,
+       2,
+       520,
+       "2026-03-31 22:15"
+      ],
+      [
+       6,
+       3,
+       800,
+       "2026-04-01 00:00"
+      ]
+     ]
+    }
+   ],
+   "starter": "SELECT c.name, o.amount, o.placed\nFROM orders o\nJOIN customers c ON c.id = o.customer_id\nWHERE strftime('%Y-%m', o.placed) = '2026-03' AND o.amount >= 500\nORDER BY o.placed;",
+   "solution": "SELECT c.name, o.amount, o.placed\nFROM orders o\nJOIN customers c ON c.id = o.customer_id\nWHERE o.placed >= '2026-03-01' AND o.placed < '2026-04-01'\n  AND o.amount >= 500\nORDER BY o.placed;",
+   "checks": [
+    {
+     "label": "Returns three columns: name, amount, placed",
+     "type": "columns",
+     "columns": [
+      "name",
+      "amount",
+      "placed"
+     ]
+    },
+    {
+     "label": "No function wrapped around placed",
+     "type": "avoids",
+     "pattern": "(strftime|substr|date)\\s*\\(\\s*o?\\.?placed"
+    },
+    {
+     "label": "Ends the range with placed < '2026-04-01'",
+     "type": "uses",
+     "pattern": "placed\\s*<\\s*\\'2026-04-01\\'"
+    },
+    {
+     "label": "3 orders",
+     "type": "rowCount",
+     "n": 3
+    },
+    {
+     "label": "The 3 big March orders, the late 31 March one too",
+     "type": "result",
+     "ordered": true
+    }
+   ]
+  }
+ }
+}

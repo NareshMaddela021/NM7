@@ -1,0 +1,123 @@
+{
+  "lesson": "sql-10-3",
+  "cheatSheet": {
+    "keyPoints": [
+      "LIMIT n OFFSET m skips m rows: deep pages are slow, and new rows shift the pages.",
+      "Keyset pagination continues from the last row seen: WHERE key < last key ORDER BY key DESC LIMIT n.",
+      "The key needs a fixed, unique order; add the id as a tie-breaker.",
+      "Keyset cannot jump to page 37, but Next and Previous stay right."
+    ],
+    "syntax": [
+      {
+        "code": "SELECT id, title FROM posts\nORDER BY id DESC\nLIMIT 3;",
+        "note": "Page 1, newest first."
+      },
+      {
+        "code": "SELECT id, title FROM posts\nWHERE id < 6\nORDER BY id DESC\nLIMIT 3;",
+        "note": "The next page after id 6."
+      },
+      {
+        "code": "WHERE (created, id) < ('2026-03-01 10:00', 42)",
+        "note": "A tie-breaker with a second column."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Keyset without ORDER BY.",
+        "fix": "Without a sort there is no next. Always ORDER BY the key."
+      },
+      {
+        "mistake": "Paging on a column with ties.",
+        "fix": "Add the id so every row has its own place."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "What does LIMIT 3 OFFSET 3 do?",
+      "options": [
+        "Takes the rows with ids 3 to 6",
+        "Takes 3 rows starting at id 3",
+        "Skips every third row",
+        "Skips 3 rows, then takes the next 3"
+      ],
+      "answer": 3,
+      "explain": "OFFSET counts rows of the sorted result, not ids."
+    },
+    {
+      "q": "Why is OFFSET slow on page 1000?",
+      "options": [
+        "OFFSET cannot use numbers that big, so it starts again from page 1",
+        "It sorts the table twice",
+        "The database still finds and throws away every row before the page",
+        "It is not slow"
+      ],
+      "answer": 2,
+      "explain": "To skip 2997 rows it has to walk past all of them."
+    },
+    {
+      "q": "You are on page 1 (posts 8, 7, 6) when post 9 is added. What does page 2 with OFFSET 3 show now?",
+      "options": [
+        "Posts 5, 4 and 3, as planned",
+        "Post 6 again, then 5 and 4",
+        "Post 9 first",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explain": "The new post pushed every row down by one, so the pages slip."
+    },
+    {
+      "q": "Which query is keyset pagination for the next page after id 6, newest first?",
+      "options": [
+        "WHERE id < 6 ORDER BY id DESC LIMIT 3",
+        "WHERE id > 6 ORDER BY id DESC LIMIT 3",
+        "ORDER BY id DESC LIMIT 3 OFFSET 6",
+        "WHERE id < 6 LIMIT 3"
+      ],
+      "answer": 0,
+      "explain": "Continue below the last id seen, in the same order, and take 3."
+    },
+    {
+      "q": "Why add the id as a tie-breaker when paging by created time?",
+      "options": [
+        "id is faster to type",
+        "Created time cannot be sorted from newest to oldest on its own",
+        "It is not needed",
+        "Two posts made in the same second would make the order not unique"
+      ],
+      "answer": 3,
+      "explain": "With ties, a row could be skipped or shown twice between pages."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "This feed is oldest first, 3 posts per page. Page 1 showed posts 1, 2 and 3. Get page 2 with keyset pagination: continue after the last id seen (columns id and title). The starter uses OFFSET.",
+    "starter": "SELECT id, title FROM posts\nORDER BY id\nLIMIT 3 OFFSET 3;",
+    "solution": "SELECT id, title FROM posts\nWHERE id > 3\nORDER BY id\nLIMIT 3;",
+    "checks": [
+      {
+        "label": "Returns two columns: id and title",
+        "type": "columns",
+        "columns": [
+          "id",
+          "title"
+        ]
+      },
+      {
+        "label": "Does not use OFFSET",
+        "type": "avoids",
+        "pattern": "\\boffset\\b"
+      },
+      {
+        "label": "Continues after the last id seen: WHERE id > 3",
+        "type": "uses",
+        "pattern": "where\\s+id\\s*>\\s*3"
+      },
+      {
+        "label": "Posts 4, 5 and 6, oldest first",
+        "type": "result",
+        "ordered": true
+      }
+    ]
+  }
+}

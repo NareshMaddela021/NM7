@@ -101,7 +101,7 @@ def test_college_detectors_links_and_plan_features():
     links = {s["id"]: s["link"] for s in c["steps"]}
     assert (
         links["basics"] == "/org/o1/billing"
-        and links["groups"] == "/org/o1#og-new"
+        and links["groups"] == "/org/o1/students#og-new"
         and links["reports"] == "/org/o1/dashboard"
     )
     c = C.build("college", {**f, "city": True, "features": {"drives": True, "recruiter_links": True}}, {}, {})

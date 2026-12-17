@@ -1,0 +1,118 @@
+{
+  "lesson": "sql-5-5",
+  "cheatSheet": {
+    "keyPoints": [
+      "UNION ALL stacks every row of both queries.",
+      "UNION also removes rows that repeat.",
+      "Both sides need the same number of columns, matched by position, not by name.",
+      "Add a label column, such as 'online' AS channel, to show where each row came from."
+    ],
+    "syntax": [
+      {
+        "code": "SELECT customer FROM online\nUNION\nSELECT customer FROM store;",
+        "note": "Each customer once."
+      },
+      {
+        "code": "SELECT customer, 'online' AS channel FROM online\nUNION ALL\nSELECT customer, 'store' FROM store;",
+        "note": "Every row, labelled."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Using UNION when every row should count.",
+        "fix": "UNION drops repeats. Use UNION ALL before you count or add up."
+      },
+      {
+        "mistake": "Listing the columns in a different order on each side.",
+        "fix": "Columns match by position. Write them in the same order."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "What does UNION ALL do?",
+      "options": [
+        "Stacks every row of both queries",
+        "Stacks the rows and removes repeats",
+        "Keeps rows found in both",
+        "Joins rows side by side"
+      ],
+      "answer": 0,
+      "explain": "UNION ALL puts the second result under the first and keeps everything."
+    },
+    {
+      "q": "online has 3 rows and store has 3. Two rows are in both. How many rows does UNION give?",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "6"
+      ],
+      "answer": 2,
+      "explain": "6 rows stacked, minus 2 repeats: 4."
+    },
+    {
+      "q": "How are the columns of the two queries matched?",
+      "options": [
+        "By name, whatever order they are written in",
+        "By type",
+        "By position, not by name",
+        "Alphabetically"
+      ],
+      "answer": 2,
+      "explain": "The first column goes under the first, the second under the second."
+    },
+    {
+      "q": "SELECT customer, city FROM online UNION SELECT city, customer FROM store. What happens?",
+      "options": [
+        "An error",
+        "It runs, and cities land in the customer column",
+        "SQL swaps them back by matching the names",
+        "The second query is skipped"
+      ],
+      "answer": 1,
+      "explain": "There is no warning: columns line up by place."
+    },
+    {
+      "q": "When should you choose UNION ALL over UNION?",
+      "options": [
+        "When repeats are real and must be counted",
+        "When the queries have different numbers of columns",
+        "When you want each value once",
+        "Never: UNION is always better"
+      ],
+      "answer": 0,
+      "explain": "Two buys in Pune are two buys. UNION would turn them into one."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "Count the purchases per city across both tables (columns city and buys). Every purchase counts, even when the same city appears in both tables. The starter loses the repeats.",
+    "starter": "WITH all_buys AS (\n  SELECT city FROM online\n  UNION\n  SELECT city FROM store\n)\nSELECT city, COUNT(*) AS buys\nFROM all_buys\nGROUP BY city;",
+    "solution": "WITH all_buys AS (\n  SELECT city FROM online\n  UNION ALL\n  SELECT city FROM store\n)\nSELECT city, COUNT(*) AS buys\nFROM all_buys\nGROUP BY city;",
+    "checks": [
+      {
+        "label": "Returns two columns: city and buys",
+        "type": "columns",
+        "columns": [
+          "city",
+          "buys"
+        ]
+      },
+      {
+        "label": "Keeps every row with UNION ALL",
+        "type": "uses",
+        "pattern": "union\\s+all"
+      },
+      {
+        "label": "One row per city: 4 rows",
+        "type": "rowCount",
+        "n": 4
+      },
+      {
+        "label": "The right count for each city",
+        "type": "result"
+      }
+    ]
+  }
+}

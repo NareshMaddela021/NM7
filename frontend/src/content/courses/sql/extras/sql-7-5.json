@@ -1,0 +1,123 @@
+{
+  "lesson": "sql-7-5",
+  "cheatSheet": {
+    "keyPoints": [
+      "COALESCE(a, b, ...) returns the first value that is not NULL.",
+      "NULL in arithmetic makes the answer NULL, so use COALESCE(x, 0) first.",
+      "Empty text '' is not NULL, so COALESCE keeps it.",
+      "NULLIF(x, '') turns empty text into NULL, so COALESCE can replace it."
+    ],
+    "syntax": [
+      {
+        "code": "COALESCE(city, 'Unknown')",
+        "note": "A fallback for NULL."
+      },
+      {
+        "code": "COALESCE(bonus, 0) + 100",
+        "note": "Count a missing bonus as 0."
+      },
+      {
+        "code": "COALESCE(NULLIF(city, ''), 'Unknown')",
+        "note": "Missing or empty: both become Unknown."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Testing with = NULL inside CASE.",
+        "fix": "= NULL is never true. Use COALESCE, or IS NULL."
+      },
+      {
+        "mistake": "Forgetting empty text.",
+        "fix": "'' is a value. Wrap it: NULLIF(city, '')."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "What does COALESCE(NULL, NULL, 'x', 'y') give?",
+      "options": [
+        "NULL",
+        "'y'",
+        "'x'",
+        "'xy'"
+      ],
+      "answer": 2,
+      "explain": "It reads from the left and stops at the first value that is not NULL."
+    },
+    {
+      "q": "Ravi's bonus is NULL. What is bonus + 100?",
+      "options": [
+        "100",
+        "NULL",
+        "0",
+        "An error"
+      ],
+      "answer": 1,
+      "explain": "Any arithmetic with NULL gives NULL."
+    },
+    {
+      "q": "How do you give Ravi 100 when his bonus is missing?",
+      "options": [
+        "COALESCE(bonus, 0) + 100",
+        "COALESCE(bonus + 100)",
+        "NULLIF(bonus, 0) + 100",
+        "bonus + COALESCE(100)"
+      ],
+      "answer": 0,
+      "explain": "Turn the missing bonus into 0 first, then add."
+    },
+    {
+      "q": "Kiran's city is '' (empty text). What does COALESCE(city, 'Unknown') give?",
+      "options": [
+        "'Unknown', because empty text counts as missing",
+        "NULL",
+        "An error",
+        "Empty text: '' is not NULL, so it is kept"
+      ],
+      "answer": 3,
+      "explain": "COALESCE replaces only NULL. Use NULLIF(city, '') first."
+    },
+    {
+      "q": "What does NULLIF(city, '') do?",
+      "options": [
+        "Gives empty text '' whenever city is NULL",
+        "Removes every space",
+        "Gives NULL when city is '', else city",
+        "Gives 'Unknown'"
+      ],
+      "answer": 2,
+      "explain": "NULLIF(a, b) is NULL when a equals b, otherwise a."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "Count the users per city (columns city and users), with every user whose city is missing or empty counted under 'Unknown'. Sort by city. The starter gives empty text a group of its own.",
+    "starter": "SELECT COALESCE(city, 'Unknown') AS city, COUNT(*) AS users\nFROM users\nGROUP BY COALESCE(city, 'Unknown')\nORDER BY city;",
+    "solution": "SELECT COALESCE(NULLIF(city, ''), 'Unknown') AS city, COUNT(*) AS users\nFROM users\nGROUP BY COALESCE(NULLIF(city, ''), 'Unknown')\nORDER BY city;",
+    "checks": [
+      {
+        "label": "Returns two columns: city and users",
+        "type": "columns",
+        "columns": [
+          "city",
+          "users"
+        ]
+      },
+      {
+        "label": "Treats empty text as missing",
+        "type": "uses",
+        "pattern": "nullif\\s*\\(|=\\s*''"
+      },
+      {
+        "label": "Delhi, Pune and Unknown: 3 rows",
+        "type": "rowCount",
+        "n": 3
+      },
+      {
+        "label": "The right counts, sorted by city",
+        "type": "result",
+        "ordered": true
+      }
+    ]
+  }
+}

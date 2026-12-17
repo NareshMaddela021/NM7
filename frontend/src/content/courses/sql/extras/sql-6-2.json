@@ -1,0 +1,120 @@
+{
+  "lesson": "sql-6-2",
+  "cheatSheet": {
+    "keyPoints": [
+      "PARTITION BY splits the window into one part for each value.",
+      "Each row gets the value worked out over its own part, and keeps its place.",
+      "PARTITION BY is like GROUP BY's buckets, without squashing.",
+      "The window sees only the rows that passed WHERE."
+    ],
+    "syntax": [
+      {
+        "code": "SELECT name, dept,\n  AVG(salary) OVER (PARTITION BY dept) AS dept_avg\nFROM staff;",
+        "note": "Each person with their department's average."
+      },
+      {
+        "code": "MAX(salary) OVER (PARTITION BY dept) - salary",
+        "note": "The gap to the top of the department."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Writing OVER () when the value should be per group.",
+        "fix": "Add PARTITION BY dept inside OVER."
+      },
+      {
+        "mistake": "Expecting the window to see rows that WHERE removed.",
+        "fix": "WHERE runs first. The window works only on the rows left."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "What does PARTITION BY dept do inside OVER?",
+      "options": [
+        "Splits the window into one part per department",
+        "Sorts the rows by department",
+        "Squashes each department into one row",
+        "Removes departments with one person"
+      ],
+      "answer": 0,
+      "explain": "Each row is worked out over its own department's rows."
+    },
+    {
+      "q": "For Asha, who is in Sales, SUM(salary) OVER (PARTITION BY dept) adds...",
+      "options": [
+        "every salary",
+        "Asha's salary only",
+        "every department except Sales",
+        "the salaries of Sales only"
+      ],
+      "answer": 3,
+      "explain": "Her window is her own part: the Sales rows."
+    },
+    {
+      "q": "A PARTITION BY window runs over 5 people in 3 departments. How many rows come back?",
+      "options": [
+        "1",
+        "3",
+        "5"
+      ],
+      "answer": 2,
+      "explain": "Windows never squash: 5 rows in, 5 rows out."
+    },
+    {
+      "q": "PARTITION BY or GROUP BY: which keeps every row?",
+      "options": [
+        "GROUP BY",
+        "PARTITION BY",
+        "Both",
+        "Neither"
+      ],
+      "answer": 1,
+      "explain": "GROUP BY makes one row per group; a partitioned window keeps each row."
+    },
+    {
+      "q": "You add WHERE dept <> 'Support'. What does the window see?",
+      "options": [
+        "Only the rows WHERE kept",
+        "Every row of the table",
+        "Only the Support rows",
+        "The rows before WHERE removed them"
+      ],
+      "answer": 0,
+      "explain": "WHERE runs before the window is worked out."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "Show name, dept, salary and gap: how far each person's salary is below the highest salary of their own department (0 for the top earner). Sort by dept, then name. The starter compares with the highest salary of the whole company.",
+    "starter": "SELECT name, dept, salary,\n  MAX(salary) OVER () - salary AS gap\nFROM staff\nORDER BY dept, name;",
+    "solution": "SELECT name, dept, salary,\n  MAX(salary) OVER (PARTITION BY dept) - salary AS gap\nFROM staff\nORDER BY dept, name;",
+    "checks": [
+      {
+        "label": "Returns four columns: name, dept, salary, gap",
+        "type": "columns",
+        "columns": [
+          "name",
+          "dept",
+          "salary",
+          "gap"
+        ]
+      },
+      {
+        "label": "Splits the window by department",
+        "type": "uses",
+        "pattern": "partition\\s+by\\s+dept"
+      },
+      {
+        "label": "Every person stays: 5 rows",
+        "type": "rowCount",
+        "n": 5
+      },
+      {
+        "label": "The right gap for everyone, sorted",
+        "type": "result",
+        "ordered": true
+      }
+    ]
+  }
+}

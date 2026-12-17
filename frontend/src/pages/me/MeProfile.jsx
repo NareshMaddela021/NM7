@@ -36,6 +36,7 @@ import { useShownTasks } from '../../lib/roadmapStore';
 import { ProfileActivity, ShowActivity } from './ActivityCard'; // practice points: "Show my activity" (off by default)
 import { ShowBasicsCert } from './BasicsCertCard'; // Programming basics certificate (off by default)
 import { ShowCourseCert } from './CourseCertCard'; // nm7 Courses certificates (off by default)
+import MyCourseCerts from './MyCourseCerts'; // PR L3: my course certificates with their verify codes
 import { MyContestRecord, ShowContestRating } from './ContestRatingCard'; // Contests C3: rating and badges (off by default)
 import { IcBook, IcBriefcase, IcBuilding, IcCap, IcCheck, IcCheckCircle, IcEdit, IcFile, IcFlag, IcGlobe, IcGrid, IcHeart, IcLock, IcMessage, IcShield, IcStar, IcSun, IcUpload, IcUser } from '../../components/icons';
 
@@ -312,6 +313,7 @@ export default function MeProfile() {
         <ShowCourseCert on={!!pr.privacy.courseCert} onChange={(v) => setPrivacy({ courseCert: v })} />
         <ShowContestRating on={!!pr.privacy.contestRating} onChange={(v) => setPrivacy({ contestRating: v })}><MyContestRecord /></ShowContestRating>
       </Section>
+      <MyCourseCerts showOn={!!pr.privacy.courseCert} hideEmpty testid="pf-course-certs" />
       </div>
       </div>
       <StickyBar label="Job Profile">

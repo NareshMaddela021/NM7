@@ -120,8 +120,9 @@ export function PlanSeats({ orgId }) {
   return <Loading st={st}>{(d) => <PlanSeatsView d={d} />}</Loading>;
 }
 
-/** The portal pages a department-limited coordinator may open (the server answers 404 for the rest). */
-export const DEPT_PAGES = ['/dashboard', '/test-hall', '/drives', '/billing'];
+/** The portal pages a department-limited coordinator may open (the server answers 404 for the rest). Reports and
+ * Company prep packs (D2) are the Dashboard's reports and sprints on their own pages, scoped like the Dashboard. */
+export const DEPT_PAGES = ['/dashboard', '/test-hall', '/prep-packs', '/drives', '/reports', '/billing'];
 
 /** Which side-menu entries to show: everything as before, or (some departments) only the department-aware pages. */
 export function allowedPage(home, to) {
