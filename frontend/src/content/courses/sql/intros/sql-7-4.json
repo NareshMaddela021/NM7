@@ -1,64 +1,64 @@
 {
   "lesson": "sql-7-4",
   "name": "CASE labels",
-  "definition": "CASE gives every row a label from rules checked top to bottom; put the narrowest rule first.",
-  "when": "When you sort rows into bands like small, medium and large.",
+  "definition": "CASE gives every row a label from rules checked top to bottom. It also counts inside SUM and sorts inside ORDER BY.",
+  "when": "When a report needs groups of your own: meal times, price bands, fast or late deliveries.",
   "picture": {
     "tables": [
       {
-        "name": "payments",
+        "name": "deliveries",
         "columns": [
           [
-            "id",
+            "delivery_id",
             "INTEGER"
           ],
           [
-            "amount",
-            "INTEGER"
+            "placed_at",
+            "TEXT"
           ]
         ],
         "rows": [
           [
             1,
-            250
+            "2025-11-01 08:30:00"
           ],
           [
             2,
-            2500
+            "2025-11-01 12:10:00"
           ],
           [
-            3,
-            900
+            4,
+            "2025-11-02 20:15:00"
           ]
         ]
       }
     ],
-    "sql": "SELECT id, CASE WHEN amount >= 2000 THEN 'large'\n  WHEN amount >= 500 THEN 'medium'\n  ELSE 'small' END AS band\nFROM payments",
+    "sql": "SELECT delivery_id,\n  CASE\n    WHEN strftime('%H', placed_at) < '11' THEN 'Breakfast'\n    WHEN strftime('%H', placed_at) < '16' THEN 'Lunch'\n    ELSE 'Dinner'\n  END AS meal\nFROM deliveries",
     "result": {
       "columns": [
-        "id",
-        "band"
+        "delivery_id",
+        "meal"
       ],
       "rows": [
         [
           1,
-          "small"
+          "Breakfast"
         ],
         [
           2,
-          "large"
+          "Lunch"
         ],
         [
-          3,
-          "medium"
+          4,
+          "Dinner"
         ]
       ]
     },
-    "caption": "2500 stops at the first rule; 900 at the second."
+    "caption": "Each order gets one meal label from its hour."
   },
-  "example": "A bank tags each payment as small, medium or large for its fraud team.",
+  "example": "The food app counts its orders by meal time to plan the kitchen staff.",
   "needs": [
     "sql-1-7"
   ],
-  "usedIn": "Grades, price bands, risk levels."
+  "usedIn": "Price bands, status labels, counts of each kind in one row, custom sort orders."
 }

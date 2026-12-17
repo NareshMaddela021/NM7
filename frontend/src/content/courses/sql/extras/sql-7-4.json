@@ -3,86 +3,95 @@
   "cheatSheet": {
     "keyPoints": [
       "CASE WHEN ... THEN ... ELSE ... END gives each row one value.",
-      "The WHEN lines are checked in order and the first true one wins, so put the strictest rule first.",
-      "Without ELSE, a row that matches no rule gets NULL.",
-      "A CASE can be grouped and counted like any column."
+      "The WHEN lines are checked in order and the first true one wins.",
+      "CASE works on any test: a number, a text, or a date part like strftime('%H', d).",
+      "SUM(CASE WHEN test THEN 1 ELSE 0 END) counts the rows that pass the test.",
+      "CASE in ORDER BY sorts rows in an order of your own."
     ],
     "syntax": [
       {
-        "code": "CASE\n  WHEN amount >= 2000 THEN 'large'\n  WHEN amount >= 500 THEN 'medium'\n  ELSE 'small'\nEND AS band",
-        "note": "Three bands."
+        "code": "SELECT name, price,\n  CASE\n    WHEN price >= 300 THEN 'Premium'\n    WHEN price >= 100 THEN 'Regular'\n    ELSE 'Budget'\n  END AS band\nFROM menu_items;",
+        "note": "A band for each menu item."
       },
       {
-        "code": "SELECT CASE ... END AS band, COUNT(*)\nFROM payments\nGROUP BY band;",
-        "note": "Count per band."
+        "code": "SUM(CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END)",
+        "note": "How many orders were cancelled."
+      },
+      {
+        "code": "ORDER BY CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END, delivery_id",
+        "note": "Cancelled orders last."
       }
     ],
     "mistakes": [
       {
-        "mistake": "The wide rule first.",
-        "fix": "Every large payment is also >= 500. Check >= 2000 first."
+        "mistake": "The loosest rule first, so it catches everything.",
+        "fix": "Put the strictest rule first."
       },
       {
-        "mistake": "No ELSE.",
-        "fix": "Rows that match nothing get NULL. Say what the rest are."
+        "mistake": "Leaving out ELSE.",
+        "fix": "Rows that match no rule get NULL. Say what the rest should be."
+      },
+      {
+        "mistake": "COUNT(CASE ... ELSE 0 END) to count matches.",
+        "fix": "COUNT counts the zeros too. Use SUM with 1 and 0."
       }
     ]
   },
   "quiz": [
     {
-      "q": "How does CASE check its WHEN lines?",
+      "q": "A CASE has WHEN price >= 100 THEN 'Regular' first and WHEN price >= 300 THEN 'Premium' second. What does an item at Rs 380 get?",
       "options": [
-        "Bottom to top",
-        "All of them, and the last true one wins",
-        "In any order",
-        "Top to bottom, and the first true one wins"
-      ],
-      "answer": 3,
-      "explain": "CASE stops at the first true WHEN for each row."
-    },
-    {
-      "q": "Rules: WHEN amount >= 500 THEN 'medium', then WHEN amount >= 2000 THEN 'large'. What does a payment of 2500 get?",
-      "options": [
-        "large",
-        "small",
-        "medium",
-        "NULL"
-      ],
-      "answer": 2,
-      "explain": "2500 >= 500 is true first, so CASE stops at medium and never reaches large."
-    },
-    {
-      "q": "A payment matches no WHEN and there is no ELSE. What is its label?",
-      "options": [
-        "small",
+        "'Premium'",
+        "'Regular'",
         "NULL",
-        "Empty text",
-        "The first label"
+        "An error"
       ],
       "answer": 1,
-      "explain": "Without ELSE, CASE gives NULL when nothing matches."
+      "explain": "The first true WHEN wins, and 380 >= 100 is already true."
     },
     {
-      "q": "Can you GROUP BY a CASE?",
+      "q": "What does a row get when no WHEN is true and there is no ELSE?",
       "options": [
-        "Yes, like any column",
-        "No, never",
-        "Only with HAVING",
-        "Only in a window"
-      ],
-      "answer": 0,
-      "explain": "Name the CASE with AS and group by it to count each label."
-    },
-    {
-      "q": "Which rule order is right for: large from 2000, medium from 500, small otherwise?",
-      "options": [
-        ">= 500 first, then >= 2000, then ELSE",
-        "ELSE first, then >= 500, then >= 2000",
-        "Any order gives the same labels",
-        ">= 2000 first, then >= 500, then ELSE"
+        "'ELSE'",
+        "0",
+        "''",
+        "NULL"
       ],
       "answer": 3,
-      "explain": "The strictest rule goes first, or the wider one catches its rows."
+      "explain": "With no ELSE, CASE gives NULL for a row that matches no rule."
+    },
+    {
+      "q": "For orders placed at '08', '12' and '20' o'clock, how many get 'Lunch' from WHEN hour < '11' THEN 'Breakfast' WHEN hour < '16' THEN 'Lunch' ELSE 'Dinner'?",
+      "options": [
+        "0",
+        "2",
+        "1",
+        "3"
+      ],
+      "answer": 2,
+      "explain": "Only '12' is not below '11' but is below '16'."
+    },
+    {
+      "q": "What does SUM(CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END) give for 4 delivered and 1 cancelled order?",
+      "options": [
+        "1",
+        "5",
+        "4",
+        "0"
+      ],
+      "answer": 0,
+      "explain": "Each cancelled row adds 1 and each other row adds 0."
+    },
+    {
+      "q": "What does ORDER BY CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END do?",
+      "options": [
+        "Removes the cancelled orders",
+        "Puts the cancelled orders first",
+        "Puts the cancelled orders last",
+        "Counts the cancelled orders"
+      ],
+      "answer": 2,
+      "explain": "Every other order sorts as 0 and the cancelled ones as 1, so they come last."
     }
   ]
 }

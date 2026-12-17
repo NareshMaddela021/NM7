@@ -1,10 +1,144 @@
 {
   "lesson": "sql-7-3",
   "db": "food",
+  "finished": true,
   "questions": [
     {
-      "id": "sql-7-3-q1",
+      "id": "sql-7-3-q5",
       "display": "7.4.1",
+      "kind": "practice",
+      "title": "Areas without stray spaces",
+      "level": "Easy",
+      "db": "food",
+      "tables": [
+        "deliveries"
+      ],
+      "prompt": "For the deliveries of restaurant 3 (Punjab Dhaba), return delivery_id and the customer_area with the spaces at both ends removed as area. Sort by delivery_id.",
+      "examples": [
+        {
+          "rows": {
+            "deliveries": [
+              4
+            ]
+          },
+          "why": "'Madhapur' has no stray spaces and stays the same.",
+          "input": "deliveries\ndelivery_id | restaurant_id | customer_area\n4 | 3 | Madhapur",
+          "output": "delivery_id | area\n4 | Madhapur"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              9,
+              11
+            ]
+          },
+          "why": "Delivery 9 is from restaurant 5 and drops out. ' Madhapur' loses its space in front.",
+          "input": "deliveries\ndelivery_id | restaurant_id | customer_area\n9 | 5 | ameerpet \n11 | 3 |  Madhapur",
+          "output": "delivery_id | area\n11 | Madhapur"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              11,
+              19
+            ]
+          },
+          "why": "Both areas come out as Madhapur.",
+          "input": "deliveries\ndelivery_id | restaurant_id | customer_area\n11 | 3 |  Madhapur\n19 | 3 | Madhapur",
+          "output": "delivery_id | area\n11 | Madhapur\n19 | Madhapur"
+        }
+      ],
+      "hints": [
+        "TRIM(t) removes spaces at both ends.",
+        "Keep restaurant 3 with WHERE."
+      ],
+      "tutorial": {
+        "steps": [
+          "Keep restaurant 3.",
+          "Select delivery_id and TRIM(customer_area) AS area.",
+          "Sort by delivery_id."
+        ],
+        "why": "TRIM cuts away the spaces at the start and the end of a text, and leaves the rest as it is.",
+        "answer": "SELECT delivery_id, TRIM(customer_area) AS area\nFROM deliveries\nWHERE restaurant_id = 3\nORDER BY delivery_id;"
+      },
+      "solution": "SELECT delivery_id, TRIM(customer_area) AS area\nFROM deliveries\nWHERE restaurant_id = 3\nORDER BY delivery_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "SELECT delivery_id, customer_area AS area\nFROM deliveries\nWHERE restaurant_id = 3\nORDER BY delivery_id",
+        "why": "The space in front of ' Madhapur' is still there."
+      }
+    },
+    {
+      "id": "sql-7-3-q6",
+      "display": "7.4.2",
+      "kind": "practice",
+      "title": "Customer names in capitals",
+      "level": "Easy",
+      "db": "food",
+      "tables": [
+        "deliveries"
+      ],
+      "prompt": "For the deliveries of restaurant 5 (Andhra Ruchulu), return delivery_id and the customer name with no spaces at the ends, in capitals, as customer. Sort by delivery_id.",
+      "examples": [
+        {
+          "rows": {
+            "deliveries": [
+              3
+            ]
+          },
+          "why": "Harsha Vardhan becomes HARSHA VARDHAN.",
+          "input": "deliveries\ndelivery_id | restaurant_id | customer_name\n3 | 5 | Harsha Vardhan",
+          "output": "delivery_id | customer\n3 | HARSHA VARDHAN"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              2,
+              9
+            ]
+          },
+          "why": "Delivery 2 is from restaurant 1. 'RAVI KUMAR ' loses its space at the end.",
+          "input": "deliveries\ndelivery_id | restaurant_id | customer_name\n2 | 1 | Ravi Kumar\n9 | 5 | RAVI KUMAR ",
+          "output": "delivery_id | customer\n9 | RAVI KUMAR"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              14,
+              20,
+              25
+            ]
+          },
+          "why": "Every name comes out in capitals.",
+          "input": "deliveries\ndelivery_id | restaurant_id | customer_name\n14 | 5 | Harsha Vardhan\n20 | 5 | Harsha Vardhan\n25 | 5 | Sowmya Iyer",
+          "output": "delivery_id | customer\n14 | HARSHA VARDHAN\n20 | HARSHA VARDHAN\n25 | SOWMYA IYER"
+        }
+      ],
+      "hints": [
+        "UPPER(t) turns letters into capitals.",
+        "Put TRIM inside: UPPER(TRIM(customer_name))."
+      ],
+      "tutorial": {
+        "steps": [
+          "Keep restaurant 5.",
+          "Select UPPER(TRIM(customer_name)) AS customer.",
+          "Sort by delivery_id."
+        ],
+        "why": "TRIM runs first and removes the spaces; UPPER then changes the case of what is left.",
+        "answer": "SELECT delivery_id, UPPER(TRIM(customer_name)) AS customer\nFROM deliveries\nWHERE restaurant_id = 5\nORDER BY delivery_id;"
+      },
+      "solution": "SELECT delivery_id, UPPER(TRIM(customer_name)) AS customer\nFROM deliveries\nWHERE restaurant_id = 5\nORDER BY delivery_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "SELECT delivery_id, UPPER(customer_name) AS customer\nFROM deliveries\nWHERE restaurant_id = 5\nORDER BY delivery_id",
+        "why": "'RAVI KUMAR ' still has its space at the end."
+      }
+    },
+    {
+      "id": "sql-7-3-q1",
+      "display": "7.4.3",
       "kind": "practice",
       "title": "Orders per area, cleaned",
       "level": "Easy",
@@ -12,48 +146,133 @@
       "tables": [
         "deliveries"
       ],
-      "prompt": "The customer_area was typed by hand ('ameerpet ', 'KUKATPALLY', ' Madhapur'). Return each area cleaned with TRIM and UPPER as area, and its number of orders as orders, by area.",
+      "prompt": "The customer_area was typed by hand ('ameerpet ', 'KUKATPALLY', ' Madhapur'). Return each area cleaned with TRIM and UPPER as area, and its number of orders as orders. Sort by area.",
       "examples": [
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "AMEERPET | 10",
-          "why": "This is row 1 of the 6 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              2,
+              9
+            ]
+          },
+          "why": "'Ameerpet' and 'ameerpet ' both become AMEERPET: 2 orders.",
+          "input": "deliveries\ndelivery_id | customer_area\n2 | Ameerpet\n9 | ameerpet ",
+          "output": "area | orders\nAMEERPET | 2"
         },
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "KORAMANGALA | 3",
-          "why": "This is row 4 of the 6 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              1,
+              17
+            ]
+          },
+          "why": "'Kukatpally' and 'KUKATPALLY' are the same area once cleaned.",
+          "input": "deliveries\ndelivery_id | customer_area\n1 | Kukatpally\n17 | KUKATPALLY",
+          "output": "area | orders\nKUKATPALLY | 2"
         },
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "MADHAPUR | 3",
-          "why": "This is row 6 of the 6 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              4,
+              11,
+              15
+            ]
+          },
+          "why": "Two orders in MADHAPUR and one in GACHIBOWLI.",
+          "input": "deliveries\ndelivery_id | customer_area\n4 | Madhapur\n11 |  Madhapur\n15 | Gachibowli",
+          "output": "area | orders\nGACHIBOWLI | 1\nMADHAPUR | 2"
         }
       ],
       "hints": [
-        "TRIM removes spaces at both ends; UPPER makes the case the same.",
+        "Clean with UPPER(TRIM(customer_area)).",
         "Group by the cleaned value."
       ],
       "tutorial": {
         "steps": [
-          "UPPER(TRIM(customer_area)) AS area.",
-          "GROUP BY the same expression with COUNT(*).",
-          "ORDER BY area."
+          "Select UPPER(TRIM(customer_area)) AS area and COUNT(*) AS orders.",
+          "GROUP BY the same cleaned value.",
+          "Sort by area."
         ],
-        "why": "Without cleaning, the same area splits into several groups.",
+        "why": "Grouping by the cleaned text puts every spelling of an area into one group.",
         "answer": "SELECT UPPER(TRIM(customer_area)) AS area, COUNT(*) AS orders\nFROM deliveries\nGROUP BY UPPER(TRIM(customer_area))\nORDER BY area;"
       },
       "solution": "SELECT UPPER(TRIM(customer_area)) AS area, COUNT(*) AS orders\nFROM deliveries\nGROUP BY UPPER(TRIM(customer_area))\nORDER BY area;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM deliveries;",
       "mistake": {
-        "sql": "SELECT UPPER(customer_area) AS area, COUNT(*) AS orders\nFROM deliveries\nGROUP BY UPPER(customer_area)\nORDER BY area;",
-        "why": "Without TRIM, 'AMEERPET ' and 'AMEERPET' stay apart."
+        "sql": "SELECT UPPER(TRIM(customer_area)) AS area, COUNT(*) AS orders\nFROM deliveries\nGROUP BY customer_area\nORDER BY area",
+        "why": "Grouping by the raw column still splits the area into several groups."
+      }
+    },
+    {
+      "id": "sql-7-3-q7",
+      "display": "7.4.4",
+      "kind": "practice",
+      "title": "Phone numbers of the wrong length",
+      "level": "Easy",
+      "db": "food",
+      "tables": [
+        "riders"
+      ],
+      "prompt": "A clean phone number has 10 characters. Return each rider name, phone and its LENGTH as len, for the riders whose phone is not 10 characters long. Sort by rider_id.",
+      "examples": [
+        {
+          "rows": {
+            "riders": [
+              2
+            ]
+          },
+          "why": "'+91 98480 11224' has 15 characters.",
+          "input": "riders\nrider_id | name | phone\n2 | Mohammed Irfan | +91 98480 11224",
+          "output": "name | phone | len\nMohammed Irfan | +91 98480 11224 | 15"
+        },
+        {
+          "rows": {
+            "riders": [
+              1,
+              3
+            ]
+          },
+          "why": "Srinu Yadav's phone has exactly 10 characters, so it drops out. The dash makes Ramu Naik's 11.",
+          "input": "riders\nrider_id | name | phone\n1 | Srinu Yadav | 9848011223\n3 | Ramu Naik | 98480-11225",
+          "output": "name | phone | len\nRamu Naik | 98480-11225 | 11"
+        },
+        {
+          "rows": {
+            "riders": [
+              5,
+              6
+            ]
+          },
+          "why": "Manjunath Swamy's phone has a space in front: 11 characters.",
+          "input": "riders\nrider_id | name | phone\n5 | Prakash Gowda | 9845011227\n6 | Manjunath Swamy |  9845011228",
+          "output": "name | phone | len\nManjunath Swamy |  9845011228 | 11"
+        }
+      ],
+      "hints": [
+        "LENGTH(t) counts the characters.",
+        "<> means not equal."
+      ],
+      "tutorial": {
+        "steps": [
+          "Work out LENGTH(phone) AS len.",
+          "Keep the rows where it is <> 10.",
+          "Sort by rider_id."
+        ],
+        "why": "Spaces, dashes and +91 all count as characters, so the messy numbers are longer than 10.",
+        "answer": "SELECT name, phone, LENGTH(phone) AS len\nFROM riders\nWHERE LENGTH(phone) <> 10\nORDER BY rider_id;"
+      },
+      "solution": "SELECT name, phone, LENGTH(phone) AS len\nFROM riders\nWHERE LENGTH(phone) <> 10\nORDER BY rider_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM riders;",
+      "mistake": {
+        "sql": "SELECT name, phone, LENGTH(phone) AS len\nFROM riders\nWHERE LENGTH(phone) > 11\nORDER BY rider_id",
+        "why": "This keeps only the 15-character number and misses the two with 11."
       }
     },
     {
       "id": "sql-7-3-q2",
-      "display": "7.4.2",
+      "display": "7.4.5",
       "kind": "practice",
       "title": "Clean rider phone numbers",
       "level": "Medium",
@@ -61,97 +280,409 @@
       "tables": [
         "riders"
       ],
-      "prompt": "Rider phones look like '+91 96316 64237', '099314-83262' or ' 9330648500 '. Return each rider name and the last 10 digits with spaces and dashes removed as phone, by rider_id.",
+      "prompt": "Return each rider name and the phone with spaces and dashes removed, keeping only the last 10 digits, as phone. Sort by rider_id.",
       "examples": [
         {
-          "input": "The sample rows of riders (open Show tables to see them).",
-          "output": "Srinu Yadav | 9848011223",
-          "why": "This is row 1 of the 6 rows the query returns on the sample data."
+          "rows": {
+            "riders": [
+              2
+            ]
+          },
+          "why": "'+91 98480 11224' loses its spaces, then the last 10 digits drop the +91.",
+          "input": "riders\nrider_id | name | phone\n2 | Mohammed Irfan | +91 98480 11224",
+          "output": "name | phone\nMohammed Irfan | 9848011224"
         },
         {
-          "input": "The sample rows of riders (open Show tables to see them).",
-          "output": "Venkat Rao | 9848011226",
-          "why": "This is row 4 of the 6 rows the query returns on the sample data."
+          "rows": {
+            "riders": [
+              3
+            ]
+          },
+          "why": "'98480-11225' loses its dash.",
+          "input": "riders\nrider_id | name | phone\n3 | Ramu Naik | 98480-11225",
+          "output": "name | phone\nRamu Naik | 9848011225"
         },
         {
-          "input": "The sample rows of riders (open Show tables to see them).",
-          "output": "Manjunath Swamy | 9845011228",
-          "why": "This is row 6 of the 6 rows the query returns on the sample data."
+          "rows": {
+            "riders": [
+              1,
+              6
+            ]
+          },
+          "why": "Srinu Yadav's number is already clean. Manjunath Swamy's loses the space in front.",
+          "input": "riders\nrider_id | name | phone\n1 | Srinu Yadav | 9848011223\n6 | Manjunath Swamy |  9845011228",
+          "output": "name | phone\nSrinu Yadav | 9848011223\nManjunath Swamy | 9845011228"
         }
       ],
       "hints": [
-        "REPLACE(x, ' ', '') removes spaces; nest another REPLACE for dashes.",
-        "substr(x, -10) keeps the last 10 characters."
+        "REPLACE(t, ' ', '') removes spaces; REPLACE again removes dashes.",
+        "substr(t, -10) keeps the last 10 characters."
       ],
       "tutorial": {
         "steps": [
-          "TRIM(phone).",
-          "REPLACE spaces, then REPLACE '-'.",
-          "substr(..., -10) AS phone."
+          "TRIM the phone.",
+          "Remove the spaces and the dashes with two REPLACE calls.",
+          "Keep the last 10 characters with substr(..., -10).",
+          "Sort by rider_id."
         ],
-        "why": "Each function fixes one kind of mess; nesting them applies all the fixes.",
+        "why": "A negative start counts from the end of the text, so substr(t, -10) is the last 10 characters.",
         "answer": "SELECT name, substr(REPLACE(REPLACE(TRIM(phone), ' ', ''), '-', ''), -10) AS phone\nFROM riders\nORDER BY rider_id;"
       },
       "solution": "SELECT name, substr(REPLACE(REPLACE(TRIM(phone), ' ', ''), '-', ''), -10) AS phone\nFROM riders\nORDER BY rider_id;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM riders;",
       "mistake": {
-        "sql": "SELECT name, REPLACE(REPLACE(TRIM(phone), ' ', ''), '-', '') AS phone\nFROM riders\nORDER BY rider_id;",
-        "why": "Without substr, the +91 and 0 prefixes stay."
+        "sql": "SELECT name, REPLACE(REPLACE(TRIM(phone), ' ', ''), '-', '') AS phone\nFROM riders\nORDER BY rider_id",
+        "why": "This keeps the +91 at the start of Mohammed Irfan's number."
       }
     },
     {
       "id": "sql-7-3-q3",
-      "display": "7.4.3",
+      "display": "7.4.6",
       "kind": "practice",
       "title": "Find the stray spaces",
+      "level": "Medium",
+      "db": "food",
+      "tables": [
+        "deliveries"
+      ],
+      "prompt": "Return the delivery_id, customer_area, its LENGTH as len and the LENGTH after TRIM as clean_len, for every delivery whose area has spaces at the start or the end. Sort by delivery_id.",
+      "examples": [
+        {
+          "rows": {
+            "deliveries": [
+              9
+            ]
+          },
+          "why": "'ameerpet ' has 9 characters, 8 without the space.",
+          "input": "deliveries\ndelivery_id | customer_area\n9 | ameerpet ",
+          "output": "delivery_id | customer_area | len | clean_len\n9 | ameerpet  | 9 | 8"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              10,
+              11
+            ]
+          },
+          "why": "'Kukatpally' has no stray spaces and drops out. ' Madhapur' has one.",
+          "input": "deliveries\ndelivery_id | customer_area\n10 | Kukatpally\n11 |  Madhapur",
+          "output": "delivery_id | customer_area | len | clean_len\n11 |  Madhapur | 9 | 8"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              17
+            ]
+          },
+          "why": "'KUKATPALLY' has odd capitals but no spaces, so no rows come back.",
+          "input": "deliveries\ndelivery_id | customer_area\n17 | KUKATPALLY",
+          "output": "delivery_id | customer_area | len | clean_len\n(no rows)"
+        }
+      ],
+      "hints": [
+        "TRIM removes spaces only at the ends.",
+        "If the length changes after TRIM, there were stray spaces."
+      ],
+      "tutorial": {
+        "steps": [
+          "Work out LENGTH(customer_area) and LENGTH(TRIM(customer_area)).",
+          "Keep the rows where the two are different.",
+          "Sort by delivery_id."
+        ],
+        "why": "Comparing the two lengths finds exactly the rows that TRIM would change.",
+        "answer": "SELECT delivery_id, customer_area,\n  LENGTH(customer_area) AS len,\n  LENGTH(TRIM(customer_area)) AS clean_len\nFROM deliveries\nWHERE LENGTH(customer_area) <> LENGTH(TRIM(customer_area))\nORDER BY delivery_id;"
+      },
+      "solution": "SELECT delivery_id, customer_area,\n  LENGTH(customer_area) AS len,\n  LENGTH(TRIM(customer_area)) AS clean_len\nFROM deliveries\nWHERE LENGTH(customer_area) <> LENGTH(TRIM(customer_area))\nORDER BY delivery_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "SELECT delivery_id, customer_area,\n  LENGTH(customer_area) AS len,\n  LENGTH(TRIM(customer_area)) AS clean_len\nFROM deliveries\nWHERE customer_area <> UPPER(customer_area)\nORDER BY delivery_id",
+        "why": "This finds areas that are not all capitals, which is almost every row."
+      }
+    },
+    {
+      "id": "sql-7-3-q8",
+      "display": "7.4.7",
+      "kind": "practice",
+      "title": "First names of customers",
+      "level": "Medium",
+      "db": "food",
+      "tables": [
+        "deliveries"
+      ],
+      "prompt": "Return each different customer first name (the text before the first space, after TRIM), in capitals, as first_name. Sort by first_name.",
+      "examples": [
+        {
+          "rows": {
+            "deliveries": [
+              2,
+              4
+            ]
+          },
+          "why": "'Ravi Kumar' and ' ravi kumar' both give RAVI, once.",
+          "input": "deliveries\ndelivery_id | customer_name\n2 | Ravi Kumar\n4 |  ravi kumar",
+          "output": "first_name\nRAVI"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              1,
+              3
+            ]
+          },
+          "why": "Sowmya Iyer and Harsha Vardhan give two first names.",
+          "input": "deliveries\ndelivery_id | customer_name\n1 | Sowmya Iyer\n3 | Harsha Vardhan",
+          "output": "first_name\nHARSHA\nSOWMYA"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              12,
+              13
+            ]
+          },
+          "why": "'Mohit  Jain' gives MOHIT and 'rakesh gowda' gives RAKESH.",
+          "input": "deliveries\ndelivery_id | customer_name\n12 | Mohit  Jain\n13 | rakesh gowda",
+          "output": "first_name\nMOHIT\nRAKESH"
+        }
+      ],
+      "hints": [
+        "INSTR(t, ' ') is the place of the first space.",
+        "substr(t, 1, place - 1) is the text before it.",
+        "TRIM first, so a space in front does not count."
+      ],
+      "tutorial": {
+        "steps": [
+          "TRIM the name.",
+          "Cut it with substr(..., 1, INSTR(..., ' ') - 1).",
+          "UPPER it and use DISTINCT.",
+          "Sort by first_name."
+        ],
+        "why": "After TRIM the first space is the one between the first name and the surname, so the cut gives the first name.",
+        "answer": "SELECT DISTINCT UPPER(substr(TRIM(customer_name), 1, INSTR(TRIM(customer_name), ' ') - 1)) AS first_name\nFROM deliveries\nORDER BY first_name;"
+      },
+      "solution": "SELECT DISTINCT UPPER(substr(TRIM(customer_name), 1, INSTR(TRIM(customer_name), ' ') - 1)) AS first_name\nFROM deliveries\nORDER BY first_name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "SELECT DISTINCT UPPER(substr(customer_name, 1, INSTR(customer_name, ' ') - 1)) AS first_name\nFROM deliveries\nORDER BY first_name",
+        "why": "Without TRIM, ' ravi kumar' has a space at place 1, so it gives an empty first name."
+      }
+    },
+    {
+      "id": "sql-7-3-q9",
+      "display": "7.4.8",
+      "kind": "practice",
+      "title": "Menu labels",
+      "level": "Medium",
+      "db": "food",
+      "tables": [
+        "menu_items"
+      ],
+      "prompt": "For the menu of restaurant 1 (Nawab Biryani House), return item_id and a label like 'Chicken Biryani (Rs 280)' as label. Sort by item_id.",
+      "examples": [
+        {
+          "rows": {
+            "menu_items": [
+              1
+            ]
+          },
+          "why": "Chicken Biryani and 280 make 'Chicken Biryani (Rs 280)'.",
+          "input": "menu_items\nitem_id | restaurant_id | name | price\n1 | 1 | Chicken Biryani | 280",
+          "output": "item_id | label\n1 | Chicken Biryani (Rs 280)"
+        },
+        {
+          "rows": {
+            "menu_items": [
+              2,
+              3
+            ]
+          },
+          "why": "Item 3 is from Udupi Tiffins and drops out.",
+          "input": "menu_items\nitem_id | restaurant_id | name | price\n2 | 1 | Veg Biryani | 220\n3 | 2 | Masala Dosa | 90",
+          "output": "item_id | label\n2 | Veg Biryani (Rs 220)"
+        },
+        {
+          "rows": {
+            "menu_items": [
+              1,
+              2
+            ]
+          },
+          "why": "One label per item, in item_id order.",
+          "input": "menu_items\nitem_id | restaurant_id | name | price\n1 | 1 | Chicken Biryani | 280\n2 | 1 | Veg Biryani | 220",
+          "output": "item_id | label\n1 | Chicken Biryani (Rs 280)\n2 | Veg Biryani (Rs 220)"
+        }
+      ],
+      "hints": [
+        "|| joins texts and numbers into one text.",
+        "Put the fixed parts in quotes: ' (Rs ' and ')'."
+      ],
+      "tutorial": {
+        "steps": [
+          "Keep restaurant 1.",
+          "Join name, ' (Rs ', price and ')' with ||.",
+          "Name it label and sort by item_id."
+        ],
+        "why": "|| turns the number into text and glues all the parts together in order.",
+        "answer": "SELECT item_id, name || ' (Rs ' || price || ')' AS label\nFROM menu_items\nWHERE restaurant_id = 1\nORDER BY item_id;"
+      },
+      "solution": "SELECT item_id, name || ' (Rs ' || price || ')' AS label\nFROM menu_items\nWHERE restaurant_id = 1\nORDER BY item_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM menu_items;",
+      "mistake": {
+        "sql": "SELECT item_id, name || ' Rs ' || price AS label\nFROM menu_items\nWHERE restaurant_id = 1\nORDER BY item_id",
+        "why": "The brackets are missing, so the label does not match."
+      }
+    },
+    {
+      "id": "sql-7-3-q10",
+      "display": "7.4.9",
+      "kind": "practice",
+      "title": "Spend per clean customer",
       "level": "Hard",
       "db": "food",
       "tables": [
         "deliveries"
       ],
-      "prompt": "Return the delivery_id, customer_area, its LENGTH as len and the LENGTH after TRIM as clean_len, for every delivery whose area has spaces at the start or end, by delivery_id.",
+      "prompt": "Clean each customer name with TRIM, then turn two spaces into one, then UPPER. For delivered orders, return the clean name as customer, the number of orders as orders and the total amount as spent. Most spent first; on a tie, by customer.",
       "examples": [
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "9 | ameerpet  | 9 | 8",
-          "why": "This is row 1 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              2,
+              4,
+              9
+            ]
+          },
+          "why": "Three spellings of Ravi Kumar make one customer: 3 orders, Rs 1200.",
+          "input": "deliveries\ndelivery_id | customer_name | amount | status\n2 | Ravi Kumar | 560 | Delivered\n4 |  ravi kumar | 260 | Delivered\n9 | RAVI KUMAR  | 380 | Delivered",
+          "output": "customer | orders | spent\nRAVI KUMAR | 3 | 1200"
         },
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "11 |  Madhapur | 9 | 8",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              12,
+              19
+            ]
+          },
+          "why": "'Mohit  Jain' with two spaces and 'Mohit Jain' become one customer.",
+          "input": "deliveries\ndelivery_id | customer_name | amount | status\n12 | Mohit  Jain | 280 | Delivered\n19 | Mohit Jain | 520 | Delivered",
+          "output": "customer | orders | spent\nMOHIT JAIN | 2 | 800"
         },
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "11 |  Madhapur | 9 | 8",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              8,
+              13,
+              24
+            ]
+          },
+          "why": "Order 13 was cancelled. 'Rakesh Gowda' has 2 delivered orders, Rs 847.",
+          "input": "deliveries\ndelivery_id | customer_name | amount | status\n8 | Rakesh Gowda | 598 | Delivered\n13 | rakesh gowda | 298 | Cancelled\n24 | Rakesh Gowda | 249 | Delivered",
+          "output": "customer | orders | spent\nRAKESH GOWDA | 2 | 847"
         }
       ],
       "hints": [
-        "A value with stray spaces changes length when trimmed.",
-        "Compare LENGTH(x) with LENGTH(TRIM(x))."
+        "TRIM, then REPLACE(..., '  ', ' '), then UPPER.",
+        "Group by the same cleaned value.",
+        "Keep only delivered orders with WHERE."
       ],
       "tutorial": {
         "steps": [
-          "WHERE LENGTH(customer_area) <> LENGTH(TRIM(customer_area)).",
-          "Select both lengths.",
-          "ORDER BY delivery_id."
+          "Build the clean name: UPPER(REPLACE(TRIM(customer_name), '  ', ' ')).",
+          "Keep status 'Delivered'.",
+          "Group by the clean name: COUNT(*) and SUM(amount).",
+          "Sort by spent DESC, then customer."
         ],
-        "why": "Spaces are invisible on screen, but LENGTH counts them.",
-        "answer": "SELECT delivery_id, customer_area, LENGTH(customer_area) AS len, LENGTH(TRIM(customer_area)) AS clean_len\nFROM deliveries\nWHERE LENGTH(customer_area) <> LENGTH(TRIM(customer_area))\nORDER BY delivery_id;"
+        "why": "Each spelling problem needs its own fix: TRIM for the ends, REPLACE for the middle, UPPER for the case.",
+        "answer": "SELECT UPPER(REPLACE(TRIM(customer_name), '  ', ' ')) AS customer,\n  COUNT(*) AS orders, SUM(amount) AS spent\nFROM deliveries\nWHERE status = 'Delivered'\nGROUP BY UPPER(REPLACE(TRIM(customer_name), '  ', ' '))\nORDER BY spent DESC, customer;"
       },
-      "solution": "SELECT delivery_id, customer_area, LENGTH(customer_area) AS len, LENGTH(TRIM(customer_area)) AS clean_len\nFROM deliveries\nWHERE LENGTH(customer_area) <> LENGTH(TRIM(customer_area))\nORDER BY delivery_id;",
+      "solution": "SELECT UPPER(REPLACE(TRIM(customer_name), '  ', ' ')) AS customer,\n  COUNT(*) AS orders, SUM(amount) AS spent\nFROM deliveries\nWHERE status = 'Delivered'\nGROUP BY UPPER(REPLACE(TRIM(customer_name), '  ', ' '))\nORDER BY spent DESC, customer;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM deliveries;",
       "mistake": {
-        "sql": "SELECT delivery_id, customer_area, LENGTH(customer_area) AS len, LENGTH(TRIM(customer_area)) AS clean_len\nFROM deliveries\nWHERE customer_area LIKE ' %'\nORDER BY delivery_id;",
-        "why": "This finds only leading spaces, not trailing ones."
+        "sql": "SELECT UPPER(TRIM(customer_name)) AS customer,\n  COUNT(*) AS orders, SUM(amount) AS spent\nFROM deliveries\nWHERE status = 'Delivered'\nGROUP BY UPPER(TRIM(customer_name))\nORDER BY spent DESC, customer",
+        "why": "Without the REPLACE, 'MOHIT  JAIN' and 'MOHIT JAIN' stay two customers."
+      }
+    },
+    {
+      "id": "sql-7-3-q11",
+      "display": "7.4.10",
+      "kind": "practice",
+      "title": "Customers in many areas",
+      "level": "Hard",
+      "db": "food",
+      "tables": [
+        "deliveries"
+      ],
+      "prompt": "Clean the names as UPPER(REPLACE(TRIM(customer_name), '  ', ' ')) and the areas as UPPER(TRIM(customer_area)). Return each customer who ordered in 3 or more different areas, with the number of areas as areas. Sort by customer.",
+      "examples": [
+        {
+          "rows": {
+            "deliveries": [
+              2,
+              4,
+              23
+            ]
+          },
+          "why": "Ravi Kumar ordered in Ameerpet, Madhapur and Gachibowli: 3 areas.",
+          "input": "deliveries\ndelivery_id | customer_name | customer_area\n2 | Ravi Kumar | Ameerpet\n4 |  ravi kumar | Madhapur\n23 | Ravi Kumar | Gachibowli",
+          "output": "customer | areas\nRAVI KUMAR | 3"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              2,
+              9,
+              18
+            ]
+          },
+          "why": "'Ameerpet' and 'ameerpet ' are one area, so Ravi Kumar has only 1 area and no rows come back.",
+          "input": "deliveries\ndelivery_id | customer_name | customer_area\n2 | Ravi Kumar | Ameerpet\n9 | RAVI KUMAR  | ameerpet \n18 | Ravi Kumar | Ameerpet",
+          "output": "customer | areas\n(no rows)"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              1,
+              6,
+              15,
+              17
+            ]
+          },
+          "why": "Sowmya Iyer: KUKATPALLY twice, AMEERPET and GACHIBOWLI make 3 areas.",
+          "input": "deliveries\ndelivery_id | customer_name | customer_area\n1 | Sowmya Iyer | Kukatpally\n6 | Sowmya Iyer | Ameerpet\n15 | Sowmya Iyer | Gachibowli\n17 | Sowmya Iyer | KUKATPALLY",
+          "output": "customer | areas\nSOWMYA IYER | 3"
+        }
+      ],
+      "hints": [
+        "Clean both columns.",
+        "COUNT(DISTINCT clean area) per clean name.",
+        "HAVING keeps the groups with 3 or more."
+      ],
+      "tutorial": {
+        "steps": [
+          "Group by the clean name.",
+          "Count the different clean areas with COUNT(DISTINCT ...).",
+          "Keep the groups with HAVING ... >= 3.",
+          "Sort by customer."
+        ],
+        "why": "Without cleaning the areas, one area typed two ways would count twice.",
+        "answer": "SELECT UPPER(REPLACE(TRIM(customer_name), '  ', ' ')) AS customer,\n  COUNT(DISTINCT UPPER(TRIM(customer_area))) AS areas\nFROM deliveries\nGROUP BY UPPER(REPLACE(TRIM(customer_name), '  ', ' '))\nHAVING COUNT(DISTINCT UPPER(TRIM(customer_area))) >= 3\nORDER BY customer;"
+      },
+      "solution": "SELECT UPPER(REPLACE(TRIM(customer_name), '  ', ' ')) AS customer,\n  COUNT(DISTINCT UPPER(TRIM(customer_area))) AS areas\nFROM deliveries\nGROUP BY UPPER(REPLACE(TRIM(customer_name), '  ', ' '))\nHAVING COUNT(DISTINCT UPPER(TRIM(customer_area))) >= 3\nORDER BY customer;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "SELECT UPPER(REPLACE(TRIM(customer_name), '  ', ' ')) AS customer,\n  COUNT(DISTINCT customer_area) AS areas\nFROM deliveries\nGROUP BY UPPER(REPLACE(TRIM(customer_name), '  ', ' '))\nHAVING COUNT(DISTINCT customer_area) >= 3\nORDER BY customer",
+        "why": "Raw areas count 'Ameerpet' and 'ameerpet ' as two areas."
       }
     },
     {
       "id": "sql-7-3-q4",
-      "display": "7.4.4",
+      "display": "Assignment 7.4",
       "kind": "assignment",
       "title": "How messy were the areas",
       "level": "Medium",
@@ -159,42 +690,62 @@
       "tables": [
         "deliveries"
       ],
-      "prompt": "Assignment: return the number of different customer_area values as typed as raw_areas, and the number after TRIM and UPPER as clean_areas.",
+      "prompt": "Return the number of different customer_area values as typed as raw_areas, and the number after TRIM and UPPER as clean_areas.",
       "examples": [
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "9 | 6",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              2,
+              9
+            ]
+          },
+          "why": "'Ameerpet' and 'ameerpet ' are 2 raw values but 1 clean area.",
+          "input": "deliveries\ndelivery_id | customer_area\n2 | Ameerpet\n9 | ameerpet ",
+          "output": "raw_areas | clean_areas\n2 | 1"
         },
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "9 | 6",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              1,
+              3
+            ]
+          },
+          "why": "Kukatpally and Ameerpet are different areas either way: 2 and 2.",
+          "input": "deliveries\ndelivery_id | customer_area\n1 | Kukatpally\n3 | Ameerpet",
+          "output": "raw_areas | clean_areas\n2 | 2"
         },
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "9 | 6",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              4,
+              11,
+              17,
+              19
+            ]
+          },
+          "why": "Two spellings of Madhapur and one of Kukatpally: 3 raw values, 2 clean areas.",
+          "input": "deliveries\ndelivery_id | customer_area\n4 | Madhapur\n11 |  Madhapur\n17 | KUKATPALLY\n19 | Madhapur",
+          "output": "raw_areas | clean_areas\n3 | 2"
         }
       ],
       "hints": [
-        "COUNT(DISTINCT x) counts different values.",
-        "Clean x inside it."
+        "COUNT(DISTINCT x) counts the different values.",
+        "Count once raw and once cleaned."
       ],
       "tutorial": {
         "steps": [
           "COUNT(DISTINCT customer_area) AS raw_areas.",
           "COUNT(DISTINCT UPPER(TRIM(customer_area))) AS clean_areas."
         ],
-        "why": "The difference between the two counts shows how many duplicates bad typing made.",
+        "why": "The gap between the two counts shows how many extra values the messy typing made.",
         "answer": "SELECT COUNT(DISTINCT customer_area) AS raw_areas,\n  COUNT(DISTINCT UPPER(TRIM(customer_area))) AS clean_areas\nFROM deliveries;"
       },
       "solution": "SELECT COUNT(DISTINCT customer_area) AS raw_areas,\n  COUNT(DISTINCT UPPER(TRIM(customer_area))) AS clean_areas\nFROM deliveries;",
       "orderMatters": false,
       "starter": "SELECT *\nFROM deliveries;",
       "mistake": {
-        "sql": "SELECT COUNT(DISTINCT customer_area) AS raw_areas,\n  COUNT(DISTINCT UPPER(customer_area)) AS clean_areas\nFROM deliveries;",
-        "why": "Without TRIM, trailing spaces still count as different areas."
+        "sql": "SELECT COUNT(DISTINCT customer_area) AS raw_areas,\n  COUNT(DISTINCT TRIM(customer_area)) AS clean_areas\nFROM deliveries",
+        "why": "Without UPPER, 'KUKATPALLY' still counts as its own area."
       }
     }
   ]
