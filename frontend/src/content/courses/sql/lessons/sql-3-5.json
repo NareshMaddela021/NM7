@@ -6,54 +6,89 @@
   "title": "RIGHT and FULL joins",
   "minutes": 5,
   "topic": "joins",
-  "goal": "LEFT keeps the left table, RIGHT keeps the right one, FULL keeps both, with NULL wherever there is no match.",
+  "goal": "Keep every row of the right table with RIGHT JOIN, or of both tables with FULL JOIN.",
   "scene": "tables",
   "ordered": false,
   "tables": [
     {
-      "name": "teams",
+      "name": "courses",
       "columns": [
-        ["id", "INTEGER"],
-        ["name", "TEXT"]
+        [
+          "course_id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
+        ],
+        [
+          "dept",
+          "TEXT"
+        ]
       ],
       "rows": [
-        [1, "Falcons"],
-        [2, "Tigers"],
-        [3, "Owls"]
+        [
+          1,
+          "Programming in C",
+          "CSE"
+        ],
+        [
+          4,
+          "Digital Electronics",
+          "ECE"
+        ],
+        [
+          8,
+          "Communication Skills",
+          null
+        ]
       ]
     },
     {
-      "name": "players",
+      "name": "departments",
       "columns": [
-        ["id", "INTEGER"],
-        ["name", "TEXT"],
-        ["team_id", "INTEGER"]
+        [
+          "dept",
+          "TEXT"
+        ],
+        [
+          "name",
+          "TEXT"
+        ]
       ],
       "rows": [
-        [1, "Asha", 1],
-        [2, "Ravi", 2],
-        [3, "Divya", 1],
-        [4, "Kiran", null]
+        [
+          "CSE",
+          "Computer Science"
+        ],
+        [
+          "ECE",
+          "Electronics and Communication"
+        ],
+        [
+          "AIML",
+          "AI and Machine Learning"
+        ]
       ]
     }
   ],
   "steps": [
     {
-      "label": "concept",
+      "label": "result",
       "title": "LEFT keeps the left",
-      "text": "Teams on the left, players on the right. A LEFT JOIN keeps every team: the Owls have no players yet, so they come back with NULL. Kiran has no team and is not in the result.",
+      "text": "courses LEFT JOIN departments keeps every course. Communication Skills has no department, so its department is NULL. AIML runs no course, so it is not here.",
       "actions": [
         {
           "type": "show",
-          "table": "teams"
+          "table": "courses"
         },
         {
           "type": "show",
-          "table": "players"
+          "table": "departments"
         },
         {
           "type": "type",
-          "sql": "SELECT t.name AS team, p.name AS player\nFROM teams t\nLEFT JOIN players p\n  ON p.team_id = t.id"
+          "sql": "SELECT c.name AS course, d.name AS department\nFROM courses c\nLEFT JOIN departments d\n  ON d.dept = c.dept"
         },
         {
           "type": "highlight",
@@ -61,45 +96,47 @@
         },
         {
           "type": "result",
-          "columns": ["team", "player"]
-        },
-        {
-          "type": "emit",
-          "rows": [
-            ["Falcons", "Asha"],
-            ["Falcons", "Divya"],
-            ["Tigers", "Ravi"]
+          "columns": [
+            "course",
+            "department"
           ],
-          "from": [
-            ["players", 0],
-            ["players", 2],
-            ["players", 1]
+          "rows": [
+            [
+              "Programming in C",
+              "Computer Science"
+            ],
+            [
+              "Digital Electronics",
+              "Electronics and Communication"
+            ],
+            [
+              "Communication Skills",
+              null
+            ]
           ]
         },
         {
-          "type": "emit",
+          "type": "mark",
+          "table": "courses",
           "rows": [
-            ["Owls", null]
+            2
           ],
-          "from": [
-            ["teams", 2]
-          ],
-          "miss": true
+          "as": "lit"
         }
       ],
-      "sql": "SELECT t.name AS team, p.name AS player\nFROM teams t\nLEFT JOIN players p\n  ON p.team_id = t.id"
+      "sql": "SELECT c.name AS course, d.name AS department\nFROM courses c\nLEFT JOIN departments d\n  ON d.dept = c.dept"
     },
     {
       "label": "result",
       "title": "RIGHT keeps the right",
-      "text": "RIGHT JOIN turns it round: every player is kept. Kiran comes back with NULL for the team, and the Owls, with no players, are gone.",
+      "text": "RIGHT JOIN keeps every row of the table after JOIN instead. Now every department is in the result: AIML appears with a NULL course, and Communication Skills is gone.",
       "actions": [
         {
           "type": "unmark"
         },
         {
           "type": "type",
-          "sql": "SELECT t.name AS team, p.name AS player\nFROM teams t\nRIGHT JOIN players p\n  ON p.team_id = t.id"
+          "sql": "SELECT c.name AS course, d.name AS department\nFROM courses c\nRIGHT JOIN departments d\n  ON d.dept = c.dept"
         },
         {
           "type": "highlight",
@@ -110,45 +147,47 @@
         },
         {
           "type": "result",
-          "columns": ["team", "player"]
-        },
-        {
-          "type": "emit",
-          "rows": [
-            ["Falcons", "Asha"],
-            ["Tigers", "Ravi"],
-            ["Falcons", "Divya"]
+          "columns": [
+            "course",
+            "department"
           ],
-          "from": [
-            ["players", 0],
-            ["players", 1],
-            ["players", 2]
+          "rows": [
+            [
+              "Programming in C",
+              "Computer Science"
+            ],
+            [
+              "Digital Electronics",
+              "Electronics and Communication"
+            ],
+            [
+              null,
+              "AI and Machine Learning"
+            ]
           ]
         },
         {
-          "type": "emit",
+          "type": "mark",
+          "table": "departments",
           "rows": [
-            [null, "Kiran"]
+            2
           ],
-          "from": [
-            ["players", 3]
-          ],
-          "miss": true
+          "as": "lit"
         }
       ],
-      "sql": "SELECT t.name AS team, p.name AS player\nFROM teams t\nRIGHT JOIN players p\n  ON p.team_id = t.id"
+      "sql": "SELECT c.name AS course, d.name AS department\nFROM courses c\nRIGHT JOIN departments d\n  ON d.dept = c.dept"
     },
     {
       "label": "guess",
       "title": "FULL keeps both",
-      "text": "A FULL JOIN keeps the rows with no match from both sides.",
+      "text": "FULL JOIN keeps every row of both tables: the pairs, the courses with no department and the departments with no course.",
       "actions": [
         {
           "type": "unmark"
         },
         {
           "type": "type",
-          "sql": "SELECT t.name AS team, p.name AS player\nFROM teams t\nFULL JOIN players p\n  ON p.team_id = t.id"
+          "sql": "SELECT c.name AS course, d.name AS department\nFROM courses c\nFULL JOIN departments d\n  ON d.dept = c.dept"
         },
         {
           "type": "highlight",
@@ -157,11 +196,15 @@
       ],
       "guess": {
         "question": "How many rows does the FULL JOIN give?",
-        "options": ["4", "5", "6"],
+        "options": [
+          "3",
+          "4",
+          "5"
+        ],
         "answer": 1,
-        "verify": "SELECT COUNT(*) FROM teams t FULL JOIN players p ON p.team_id = t.id",
-        "right": "5. Three matched pairs, the Owls with no player, and Kiran with no team.",
-        "wrong": "It is 5: three matched pairs, plus the Owls with no player and Kiran with no team."
+        "right": "4: two pairs, Communication Skills with no department, and AIML with no course.",
+        "wrong": "It is 4. Each pair once, then each row that found no partner, from either side.",
+        "verify": "SELECT COUNT(*) FROM courses c FULL JOIN departments d ON d.dept = c.dept"
       },
       "reveal": [
         {
@@ -169,101 +212,148 @@
         },
         {
           "type": "result",
-          "columns": ["team", "player"]
-        },
-        {
-          "type": "emit",
-          "rows": [
-            ["Falcons", "Asha"],
-            ["Falcons", "Divya"],
-            ["Tigers", "Ravi"]
+          "columns": [
+            "course",
+            "department"
           ],
-          "from": [
-            ["players", 0],
-            ["players", 2],
-            ["players", 1]
+          "rows": [
+            [
+              "Programming in C",
+              "Computer Science"
+            ],
+            [
+              "Digital Electronics",
+              "Electronics and Communication"
+            ],
+            [
+              "Communication Skills",
+              null
+            ],
+            [
+              null,
+              "AI and Machine Learning"
+            ]
           ]
         },
         {
-          "type": "emit",
+          "type": "mark",
+          "table": "courses",
           "rows": [
-            ["Owls", null]
+            2
           ],
-          "from": [
-            ["teams", 2]
-          ],
-          "miss": true
+          "as": "lit"
         },
         {
-          "type": "emit",
+          "type": "mark",
+          "table": "departments",
           "rows": [
-            [null, "Kiran"]
+            2
           ],
-          "from": [
-            ["players", 3]
-          ],
-          "miss": true
+          "as": "lit"
         }
       ],
-      "sql": "SELECT t.name AS team, p.name AS player\nFROM teams t\nFULL JOIN players p\n  ON p.team_id = t.id"
+      "sql": "SELECT c.name AS course, d.name AS department\nFROM courses c\nFULL JOIN departments d\n  ON d.dept = c.dept"
     },
     {
       "label": "concept",
       "title": "RIGHT is LEFT turned round",
-      "text": "Start from players and LEFT JOIN teams: the same rows as the RIGHT JOIN. Many people only ever write LEFT JOIN and put the table they want to keep first. Both are correct.",
+      "text": "A RIGHT JOIN gives the same rows as a LEFT JOIN with the two tables swapped. Most people write LEFT JOIN and put the table they want to keep first.",
       "actions": [
         {
           "type": "unmark"
         },
         {
           "type": "type",
-          "sql": "SELECT t.name AS team, p.name AS player\nFROM players p\nLEFT JOIN teams t\n  ON p.team_id = t.id"
+          "sql": "SELECT c.name AS course, d.name AS department\nFROM departments d\nLEFT JOIN courses c\n  ON c.dept = d.dept"
         },
         {
           "type": "highlight",
-          "lines": [1, 2]
+          "lines": [
+            1,
+            2
+          ]
         },
         {
           "type": "clearResult"
         },
         {
           "type": "result",
-          "columns": ["team", "player"],
+          "columns": [
+            "course",
+            "department"
+          ],
           "rows": [
-            ["Falcons", "Asha"],
-            ["Tigers", "Ravi"],
-            ["Falcons", "Divya"],
-            [null, "Kiran"]
+            [
+              "Programming in C",
+              "Computer Science"
+            ],
+            [
+              "Digital Electronics",
+              "Electronics and Communication"
+            ],
+            [
+              null,
+              "AI and Machine Learning"
+            ]
           ]
         }
       ],
-      "sql": "SELECT t.name AS team, p.name AS player\nFROM players p\nLEFT JOIN teams t\n  ON p.team_id = t.id"
+      "sql": "SELECT c.name AS course, d.name AS department\nFROM departments d\nLEFT JOIN courses c\n  ON c.dept = d.dept"
     }
   ],
-  "recap": ["LEFT JOIN keeps every row of the left table, RIGHT JOIN every row of the right.", "FULL JOIN keeps unmatched rows from both sides, with NULL on the other.", "A RIGHT JOIN is a LEFT JOIN with the tables swapped."],
-  "keyPoints": ["LEFT JOIN keeps every row of the left table; RIGHT JOIN keeps every row of the right table.", "FULL JOIN keeps unmatched rows from both sides, with NULL on the other side.", "A RIGHT JOIN is the same as a LEFT JOIN with the tables swapped."],
+  "recap": [
+    "RIGHT JOIN keeps every row of the table after JOIN.",
+    "FULL JOIN keeps every row of both tables.",
+    "A RIGHT JOIN is a LEFT JOIN with the tables swapped."
+  ],
+  "keyPoints": [
+    "RIGHT JOIN keeps every row of the table after JOIN, partner or not.",
+    "FULL JOIN keeps every row of both tables, with NULL where there is no partner.",
+    "A RIGHT JOIN is a LEFT JOIN with the tables swapped."
+  ],
   "tryIt": {
-    "task": "List every player with their team name (team, player), including players with no team. Keep teams as the first table.",
-    "starter": "SELECT t.name AS team, p.name AS player\nFROM teams t\nJOIN players p\n  ON p.team_id = t.id;",
-    "solution": "SELECT t.name AS team, p.name AS player\nFROM teams t\nRIGHT JOIN players p\n  ON p.team_id = t.id;",
+    "task": "Show every department name as department and its course names as course. Use RIGHT JOIN with departments on the right.",
+    "starter": "SELECT c.name AS course, d.name AS department\nFROM courses c\nJOIN departments d\n  ON d.dept = c.dept;",
+    "solution": "SELECT c.name AS course, d.name AS department\nFROM courses c\nRIGHT JOIN departments d\n  ON d.dept = c.dept;",
     "hints": [
+      {
+        "when": {
+          "sql": "^(?![\\s\\S]*\\bright\\b)"
+        },
+        "text": "A plain JOIN drops AIML. Write RIGHT JOIN departments d."
+      },
       {
         "when": {
           "result": "rows"
         },
-        "text": "Kiran has no team, so an inner JOIN drops him. Keep every player with RIGHT JOIN players."
+        "text": "A department is missing. RIGHT JOIN keeps every row of the table after JOIN."
       }
     ],
-    "hint": "Use RIGHT JOIN so every row of players stays.",
+    "hint": "Write FROM courses c RIGHT JOIN departments d ON d.dept = c.dept.",
     "expect": {
-      "columns": ["team", "player"],
+      "columns": [
+        "course",
+        "department"
+      ],
       "rows": [
-        ["Falcons", "Asha"],
-        ["Falcons", "Divya"],
-        ["Tigers", "Ravi"],
-        [null, "Kiran"]
+        [
+          "Programming in C",
+          "Computer Science"
+        ],
+        [
+          "Digital Electronics",
+          "Electronics and Communication"
+        ],
+        [
+          null,
+          "AI and Machine Learning"
+        ]
       ]
     }
   },
-  "practice": ["sql-joins-e11", "sql-joins-e13", "sql-joins-e16"]
+  "practice": [
+    "sql-joins-e11",
+    "sql-joins-e13",
+    "sql-joins-e16"
+  ]
 }

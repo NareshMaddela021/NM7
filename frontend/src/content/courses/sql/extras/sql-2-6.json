@@ -2,91 +2,96 @@
   "lesson": "sql-2-6",
   "cheatSheet": {
     "keyPoints": [
-      "= NULL and <> NULL are never true, so they return no rows.",
-      "Test for a missing value with IS NULL, and for a value that is there with IS NOT NULL.",
-      "=, <>, < and > skip NULL rows.",
-      "Add OR column IS NULL when those rows should count."
+      "= NULL and <> NULL are never true. They return no rows and no error.",
+      "IS NULL is true when the value is missing.",
+      "IS NOT NULL is true when there is a value.",
+      "=, <>, < and > skip NULL rows. Add OR column IS NULL when those rows should count.",
+      "With AND and OR together, use brackets."
     ],
     "syntax": [
       {
-        "code": "WHERE coupon IS NULL",
-        "note": "No coupon."
+        "code": "SELECT name\nFROM patients\nWHERE insurance IS NULL;",
+        "note": "Patients with no insurance."
       },
       {
-        "code": "WHERE coupon IS NOT NULL",
-        "note": "Has a coupon."
+        "code": "SELECT name\nFROM patients\nWHERE phone IS NOT NULL;",
+        "note": "Patients with a phone."
       },
       {
-        "code": "WHERE coupon <> 'FEST10'\n   OR coupon IS NULL",
-        "note": "Not FEST10, including no coupon."
+        "code": "SELECT name\nFROM patients\nWHERE insurance <> 'Star Health'\n   OR insurance IS NULL;",
+        "note": "Not Star Health, and no insurance too."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Writing = NULL or <> NULL.",
-        "fix": "They are never true, and there is no error. Write IS NULL or IS NOT NULL."
+        "mistake": "Writing WHERE insurance = NULL.",
+        "fix": "It is never true. Write WHERE insurance IS NULL."
       },
       {
         "mistake": "Forgetting the NULL rows in a <> test.",
-        "fix": "Add OR coupon IS NULL when no value should count too."
+        "fix": "Add OR insurance IS NULL if no insurance should count."
+      },
+      {
+        "mistake": "Writing IS NOT NULL as <> NULL.",
+        "fix": "<> NULL is never true. Write IS NOT NULL."
       }
     ]
   },
   "quiz": [
     {
-      "q": "What does WHERE coupon = NULL return?",
+      "q": "How many rows does WHERE insurance = NULL return?",
       "options": [
-        "No rows, and no error",
-        "The orders with no coupon",
-        "Every order",
+        "Every row with no insurance",
+        "Every row",
+        "None, and there is no error",
         "An error"
       ],
-      "answer": 0,
-      "explain": "Comparing anything with NULL gives unknown, never true. No row passes, and nothing warns you."
-    },
-    {
-      "q": "Which WHERE finds the orders that used a coupon?",
-      "options": [
-        "WHERE coupon <> NULL",
-        "WHERE coupon != NULL",
-        "WHERE coupon = NOT NULL",
-        "WHERE coupon IS NOT NULL"
-      ],
-      "answer": 3,
-      "explain": "<> NULL is never true, just like = NULL. IS NOT NULL is the test made for it."
-    },
-    {
-      "q": "WHERE coupon <> 'FEST10'. Is Ravi's order, with no coupon, kept?",
-      "options": [
-        "Yes: NULL is not FEST10",
-        "Yes: <> always keeps the rows that have no value",
-        "No: comparing NULL gives unknown",
-        "Only with ORDER BY"
-      ],
       "answer": 2,
-      "explain": "<> skips NULL rows like = does. Ask for them by name if they should count."
+      "explain": "Comparing with NULL is unknown, never true. Use IS NULL."
     },
     {
-      "q": "How do you also keep the orders with no coupon?",
+      "q": "Which test finds the patients with no phone saved?",
       "options": [
-        "WHERE coupon <> 'FEST10' AND coupon IS NULL",
-        "WHERE coupon <> 'FEST10' OR coupon IS NULL",
-        "WHERE coupon <> 'FEST10' OR coupon = NULL",
-        "WHERE coupon NOT 'FEST10'"
+        "phone = NULL",
+        "phone IS NULL",
+        "phone = ''",
+        "phone = 0"
       ],
       "answer": 1,
-      "explain": "OR coupon IS NULL brings back the NULL rows. With AND no row could pass both tests."
+      "explain": "IS NULL is true when the value is missing."
     },
     {
-      "q": "Which comparisons skip NULL rows unless you ask for them?",
+      "q": "Which test finds the admissions that have a bill?",
       "options": [
-        "=, <>, < and >",
-        "Only =",
-        "Only <>",
-        "None of them"
+        "bill IS NOT NULL",
+        "bill <> NULL",
+        "bill = NOT NULL",
+        "bill > NULL"
       ],
       "answer": 0,
-      "explain": "Every comparison with NULL is unknown, so all of them skip NULL rows."
+      "explain": "IS NOT NULL is true when there is a value."
+    },
+    {
+      "q": "Sita Devi has no insurance. Does she pass WHERE insurance <> 'Star Health'?",
+      "options": [
+        "Yes",
+        "Only if she lives in Hyderabad",
+        "It gives an error",
+        "No: the test on NULL is unknown"
+      ],
+      "answer": 3,
+      "explain": "<> skips NULL rows. Add OR insurance IS NULL to keep her."
+    },
+    {
+      "q": "Which WHERE keeps every patient who is not with Star Health, including those with no insurance?",
+      "options": [
+        "insurance <> 'Star Health'",
+        "insurance IS NULL",
+        "insurance <> 'Star Health' OR insurance IS NULL",
+        "insurance = NULL OR insurance <> 'Star Health'"
+      ],
+      "answer": 2,
+      "explain": "The <> test skips NULL, so the IS NULL test adds those rows back."
     }
   ]
 }

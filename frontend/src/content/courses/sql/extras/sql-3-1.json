@@ -2,29 +2,38 @@
   "lesson": "sql-3-1",
   "cheatSheet": {
     "keyPoints": [
-      "A primary key, such as id, names each row exactly once.",
-      "A foreign key, such as customer_id, holds another table's id.",
-      "The customer's details live in one place; orders only point at them.",
-      "To find a customer's orders, match their id against customer_id."
+      "A primary key names exactly one row: student_id in students, course_id in courses.",
+      "A foreign key holds the key of a row in another table: student_id and course_id in marks.",
+      "A foreign key can repeat: one student has many marks.",
+      "Follow a key with WHERE on the foreign key column: WHERE student_id = 5.",
+      "A foreign key can be NULL: course 8 has no department."
     ],
     "syntax": [
       {
-        "code": "SELECT item\nFROM orders\nWHERE customer_id = 3;",
-        "note": "The orders of customer 3."
+        "code": "SELECT name\nFROM students\nWHERE student_id = 5;",
+        "note": "Find one row by its primary key."
       },
       {
-        "code": "SELECT name\nFROM customers\nWHERE id = 2;",
-        "note": "Who customer 2 is."
+        "code": "SELECT course_id, score\nFROM marks\nWHERE student_id = 5;",
+        "note": "Follow the foreign key."
+      },
+      {
+        "code": "SELECT name\nFROM courses\nWHERE dept = 'CSE';",
+        "note": "courses.dept points at departments."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Filtering orders by id when you mean the customer.",
-        "fix": "orders.id is the order's own number. Use customer_id."
+        "mistake": "Testing the row's own id, like mark_id, instead of the foreign key.",
+        "fix": "Test the column that holds the other table's key: student_id."
       },
       {
-        "mistake": "Copying the customer's name into every order.",
-        "fix": "Keep one row per customer and point at it with its id."
+        "mistake": "Expecting a foreign key value to be unique.",
+        "fix": "Many marks can point at one student."
+      },
+      {
+        "mistake": "Writing a name where the key is an id: WHERE student_id = 'Meena Iyer'.",
+        "fix": "The foreign key holds the id, 5, not the name."
       }
     ]
   },
@@ -32,57 +41,57 @@
     {
       "q": "What is a primary key?",
       "options": [
-        "The first column of every table",
-        "A column whose values can repeat, like a name",
-        "A column that names each row exactly once, like id",
-        "A password for the table"
-      ],
-      "answer": 2,
-      "explain": "A primary key is never repeated, so it points at exactly one row."
-    },
-    {
-      "q": "What does orders.customer_id hold?",
-      "options": [
-        "The order's own number",
-        "The id of the customer who placed the order",
-        "The customer's name, copied from the customers table",
-        "How many orders the customer has"
-      ],
-      "answer": 1,
-      "explain": "customer_id is a foreign key: it holds an id from the customers table."
-    },
-    {
-      "q": "Order 4 has customer_id 2. Who placed it?",
-      "options": [
-        "The customer whose id is 2",
-        "The fourth customer in the table",
-        "Nobody: 2 is the order's number",
-        "The customer whose id is 4"
+        "A column that names exactly one row",
+        "Any column with numbers",
+        "The first row of a table",
+        "A column that can repeat"
       ],
       "answer": 0,
-      "explain": "Follow the key: customer_id 2 points at the customer row with id 2."
+      "explain": "No two rows share a primary key value."
     },
     {
-      "q": "Why do orders keep customer_id instead of the customer's name and city?",
+      "q": "In marks, what does student_id hold?",
       "options": [
-        "A name can be stored only once in the whole database",
-        "SQL cannot store text in two tables",
-        "To make the orders table bigger",
-        "The details live in one place, so they are never copied or out of step"
+        "The mark's own id",
+        "The id of a row in students",
+        "The student's name",
+        "A score"
       ],
-      "answer": 3,
-      "explain": "If a customer moves, you change one row in customers. Every order still points at the right person."
+      "answer": 1,
+      "explain": "It is a foreign key: it points at a student."
     },
     {
-      "q": "Which query lists the items Divya ordered? Her id is 3.",
+      "q": "Can many marks rows hold the same student_id?",
       "options": [
-        "SELECT item FROM orders WHERE id = 3;",
-        "SELECT item FROM customers WHERE id = 3;",
-        "SELECT item FROM orders WHERE customer_id = 3;",
-        "SELECT item FROM orders WHERE name = 'Divya';"
+        "No, never",
+        "Only if they have the same score",
+        "Yes: one student has many marks",
+        "Only for NULL"
       ],
       "answer": 2,
-      "explain": "Match her id against the foreign key customer_id. orders.id is the order's own number, and orders has no name column."
+      "explain": "A foreign key can repeat. The primary key in students cannot."
+    },
+    {
+      "q": "Which query finds Meena Iyer's marks if her student_id is 5?",
+      "options": [
+        "SELECT * FROM marks WHERE mark_id = 5",
+        "SELECT * FROM students WHERE student_id = 5",
+        "SELECT * FROM marks WHERE score = 5",
+        "SELECT * FROM marks WHERE student_id = 5"
+      ],
+      "answer": 3,
+      "explain": "Test the foreign key column in marks."
+    },
+    {
+      "q": "Course 8 has a NULL dept. What does that mean?",
+      "options": [
+        "It belongs to every department",
+        "It points at no department",
+        "Its dept is 0",
+        "The table is broken"
+      ],
+      "answer": 1,
+      "explain": "A NULL foreign key points at nothing."
     }
   ]
 }

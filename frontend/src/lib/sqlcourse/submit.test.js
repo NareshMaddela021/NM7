@@ -8,6 +8,8 @@ vi.mock('../../services/http', () => ({
 }));
 
 const { loadCourseProgress, submitCourseQuestion, lessonOf } = await import('./submit');
+const lesson11 = (await import('../../content/sqlcourse/questions/sql-1-1.json')).default;
+const practice11 = lesson11.questions.filter((q) => q.kind === 'practice').map((q) => q.id);
 
 const right = { checks: [{ id: 'columns', ok: true }, { id: 'rows', ok: true }, { id: 'exact', ok: true }], passed: 3, score: 10, solved: true, error: null };
 const half = { checks: [{ id: 'columns', ok: true }, { id: 'rows', ok: true }, { id: 'exact', ok: false }], passed: 2, score: 6, solved: false, error: null };
@@ -45,7 +47,7 @@ describe('course question submit helper', () => {
     expect(q).toMatchObject({ best: 10, checks: 3, solved: true, tries: 3 });
     expect(q.submissions.map((s) => s.score)).toEqual([6, 10, 6]);
     expect(r.progress.practiceDone).toBe(false);
-    for (const id of ['sql-1-1-q2', 'sql-1-1-q3']) await submitCourseQuestion(id, 'x', { check: async () => right });
+    for (const id of practice11.filter((x) => x !== 'sql-1-1-q1')) await submitCourseQuestion(id, 'x', { check: async () => right });
     const p = await loadCourseProgress('sql-1-1');
     expect(p.practiceDone).toBe(true);
     expect(p.steps).toEqual(['practise']);

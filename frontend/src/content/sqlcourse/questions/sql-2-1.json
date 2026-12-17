@@ -1,10 +1,77 @@
 {
   "lesson": "sql-2-1",
   "db": "hospital",
+  "finished": true,
   "questions": [
     {
-      "id": "sql-2-1-q1",
+      "id": "sql-2-1-q5",
       "display": "2.1.1",
+      "kind": "practice",
+      "title": "Doctors under Rs 600",
+      "level": "Easy",
+      "db": "hospital",
+      "tables": [
+        "doctors"
+      ],
+      "prompt": "A patient wants a doctor whose fee is under Rs 600. Return the name and fee of these doctors.",
+      "examples": [
+        {
+          "rows": {
+            "doctors": [
+              1,
+              2
+            ]
+          },
+          "why": "Dr. Sunita Rao charges 500, so she passes. Dr. Ramesh Gupta charges 800 and is left out.",
+          "input": "doctors\ndoctor_id | name | fee\n1 | Dr. Ramesh Gupta | 800\n2 | Dr. Sunita Rao | 500",
+          "output": "name | fee\nDr. Sunita Rao | 500"
+        },
+        {
+          "rows": {
+            "doctors": [
+              3
+            ]
+          },
+          "why": "Dr. Imran Khan charges exactly 600. 600 < 600 is false, so the result is empty.",
+          "input": "doctors\ndoctor_id | name | fee\n3 | Dr. Imran Khan | 600",
+          "output": "name | fee\n(no rows)"
+        },
+        {
+          "rows": {
+            "doctors": [
+              4,
+              6,
+              8
+            ]
+          },
+          "why": "400, 500 and 400 are all under 600: all three pass.",
+          "input": "doctors\ndoctor_id | name | fee\n4 | Dr. Kavitha Reddy | 400\n6 | Dr. Farah Siddiqui | 500\n8 | Dr. Deepa Nair | 400",
+          "output": "name | fee\nDr. Kavitha Reddy | 400\nDr. Farah Siddiqui | 500\nDr. Deepa Nair | 400"
+        }
+      ],
+      "hints": [
+        "WHERE comes after FROM.",
+        "The test is fee < 600."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write SELECT name, fee FROM doctors.",
+          "Add WHERE fee < 600."
+        ],
+        "why": "WHERE tests each row. Only rows where fee < 600 is true reach the result.",
+        "answer": "SELECT name, fee\nFROM doctors\nWHERE fee < 600;"
+      },
+      "solution": "SELECT name, fee\nFROM doctors\nWHERE fee < 600;",
+      "orderMatters": false,
+      "starter": "SELECT name, fee\nFROM doctors;",
+      "mistake": {
+        "sql": "SELECT name, fee\nFROM doctors\nWHERE fee <= 600;",
+        "why": "<= 600 also keeps the doctor who charges exactly 600."
+      }
+    },
+    {
+      "id": "sql-2-1-q1",
+      "display": "2.1.2",
       "kind": "practice",
       "title": "Cardiology doctors",
       "level": "Easy",
@@ -15,48 +82,65 @@
       "prompt": "Return the name and fee of every doctor whose specialty is 'Cardiology'.",
       "examples": [
         {
-          "input": "The sample rows of doctors (open Show tables to see them).",
-          "output": "Dr. Ramesh Gupta | 800",
-          "why": "This is row 1 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "doctors": [
+              1,
+              2
+            ]
+          },
+          "why": "Dr. Ramesh Gupta is in Cardiology. Dr. Sunita Rao is in Paediatrics and is left out.",
+          "input": "doctors\ndoctor_id | name | specialty | fee\n1 | Dr. Ramesh Gupta | Cardiology | 800\n2 | Dr. Sunita Rao | Paediatrics | 500",
+          "output": "name | fee\nDr. Ramesh Gupta | 800"
         },
         {
-          "input": "The sample rows of doctors (open Show tables to see them).",
-          "output": "Dr. Prakash Joshi | 900",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "doctors": [
+              7
+            ]
+          },
+          "why": "Dr. Prakash Joshi is in Cardiology too.",
+          "input": "doctors\ndoctor_id | name | specialty | fee\n7 | Dr. Prakash Joshi | Cardiology | 900",
+          "output": "name | fee\nDr. Prakash Joshi | 900"
         },
         {
-          "input": "The sample rows of doctors (open Show tables to see them).",
-          "output": "Dr. Prakash Joshi | 900",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "doctors": [
+              3,
+              4,
+              5
+            ]
+          },
+          "why": "None of these three is in Cardiology, so the result is empty.",
+          "input": "doctors\ndoctor_id | name | specialty | fee\n3 | Dr. Imran Khan | Dermatology | 600\n4 | Dr. Kavitha Reddy | General Medicine | 400\n5 | Dr. Anil Mehta | Neurology | 1000",
+          "output": "name | fee\n(no rows)"
         }
       ],
       "hints": [
-        "WHERE keeps the rows for which a test is true.",
-        "Text values go in single quotes: 'Cardiology'."
+        "Text values go in single quotes.",
+        "WHERE specialty = 'Cardiology'."
       ],
       "tutorial": {
         "steps": [
-          "Start with SELECT name, fee FROM doctors.",
-          "Add WHERE specialty = 'Cardiology'.",
-          "The database checks each row and keeps the ones where the test is true."
+          "SELECT name, fee FROM doctors.",
+          "WHERE specialty = 'Cardiology'."
         ],
-        "why": "WHERE looks at one row at a time. Rows where the test is true stay; the rest are dropped before you see the result.",
+        "why": "= keeps a row only when the text matches exactly.",
         "answer": "SELECT name, fee\nFROM doctors\nWHERE specialty = 'Cardiology';"
       },
       "solution": "SELECT name, fee\nFROM doctors\nWHERE specialty = 'Cardiology';",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM doctors;",
+      "starter": "SELECT name, fee\nFROM doctors;",
       "mistake": {
-        "sql": "SELECT name, fee\nFROM doctors;",
-        "why": "With no WHERE you get every doctor, not only cardiologists."
+        "sql": "SELECT name, fee\nFROM doctors\nWHERE specialty = 'cardiology';",
+        "why": "= is exact: 'cardiology' with a small c does not match 'Cardiology'."
       }
     },
     {
       "id": "sql-2-1-q2",
-      "display": "2.1.2",
+      "display": "2.1.3",
       "kind": "practice",
       "title": "Doctors who charge more than 500",
-      "level": "Medium",
+      "level": "Easy",
       "db": "hospital",
       "tables": [
         "doctors"
@@ -64,46 +148,396 @@
       "prompt": "Return the name, specialty and fee of the doctors whose fee is more than 500.",
       "examples": [
         {
-          "input": "The sample rows of doctors (open Show tables to see them).",
-          "output": "Dr. Ramesh Gupta | Cardiology | 800",
-          "why": "This is row 1 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "doctors": [
+              1,
+              2
+            ]
+          },
+          "why": "800 is more than 500. Dr. Sunita Rao charges exactly 500, which is not more than 500.",
+          "input": "doctors\ndoctor_id | name | specialty | fee\n1 | Dr. Ramesh Gupta | Cardiology | 800\n2 | Dr. Sunita Rao | Paediatrics | 500",
+          "output": "name | specialty | fee\nDr. Ramesh Gupta | Cardiology | 800"
         },
         {
-          "input": "The sample rows of doctors (open Show tables to see them).",
-          "output": "Dr. Anil Mehta | Neurology | 1000",
-          "why": "This is row 3 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "doctors": [
+              3
+            ]
+          },
+          "why": "600 is more than 500, so Dr. Imran Khan passes.",
+          "input": "doctors\ndoctor_id | name | specialty | fee\n3 | Dr. Imran Khan | Dermatology | 600",
+          "output": "name | specialty | fee\nDr. Imran Khan | Dermatology | 600"
         },
         {
-          "input": "The sample rows of doctors (open Show tables to see them).",
-          "output": "Dr. Prakash Joshi | Cardiology | 900",
-          "why": "This is row 4 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "doctors": [
+              5,
+              6,
+              7
+            ]
+          },
+          "why": "1000 and 900 pass. Dr. Farah Siddiqui's 500 does not.",
+          "input": "doctors\ndoctor_id | name | specialty | fee\n5 | Dr. Anil Mehta | Neurology | 1000\n6 | Dr. Farah Siddiqui | ENT | 500\n7 | Dr. Prakash Joshi | Cardiology | 900",
+          "output": "name | specialty | fee\nDr. Anil Mehta | Neurology | 1000\nDr. Prakash Joshi | Cardiology | 900"
         }
       ],
       "hints": [
-        "Use a comparison: > means more than.",
-        "Numbers have no quotes."
+        "More than means >.",
+        "500 itself is not more than 500."
       ],
       "tutorial": {
         "steps": [
           "SELECT name, specialty, fee FROM doctors.",
-          "Add WHERE fee > 500."
+          "WHERE fee > 500."
         ],
-        "why": "> keeps only values strictly bigger than 500; a fee of 500 itself fails the test.",
+        "why": "> leaves out the edge value. A fee of exactly 500 does not pass.",
         "answer": "SELECT name, specialty, fee\nFROM doctors\nWHERE fee > 500;"
       },
       "solution": "SELECT name, specialty, fee\nFROM doctors\nWHERE fee > 500;",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM doctors;",
+      "starter": "SELECT name, specialty, fee\nFROM doctors;",
       "mistake": {
         "sql": "SELECT name, specialty, fee\nFROM doctors\nWHERE fee >= 500;",
-        "why": ">= also keeps fees of exactly 500, which were not asked for."
+        "why": ">= 500 keeps the doctors who charge exactly 500."
+      }
+    },
+    {
+      "id": "sql-2-1-q6",
+      "display": "2.1.4",
+      "kind": "practice",
+      "title": "Women patients",
+      "level": "Easy",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return the patient_id and name of every patient whose gender is 'F'.",
+      "examples": [
+        {
+          "rows": {
+            "patients": [
+              1,
+              2
+            ]
+          },
+          "why": "Sita Devi is F and passes. Anil Kumar is M.",
+          "input": "patients\npatient_id | name | gender\n1 | Anil Kumar | M\n2 | Sita Devi | F",
+          "output": "patient_id | name\n2 | Sita Devi"
+        },
+        {
+          "rows": {
+            "patients": [
+              4
+            ]
+          },
+          "why": "Fatima Begum is F.",
+          "input": "patients\npatient_id | name | gender\n4 | Fatima Begum | F",
+          "output": "patient_id | name\n4 | Fatima Begum"
+        },
+        {
+          "rows": {
+            "patients": [
+              5,
+              6,
+              7
+            ]
+          },
+          "why": "Only Lakshmi Prasad is F here.",
+          "input": "patients\npatient_id | name | gender\n5 | Vijay Kumar | M\n6 | Lakshmi Prasad | F\n7 | Arun Joshi | M",
+          "output": "patient_id | name\n6 | Lakshmi Prasad"
+        }
+      ],
+      "hints": [
+        "The gender column holds 'F' or 'M'.",
+        "Use single quotes."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT patient_id, name FROM patients.",
+          "WHERE gender = 'F'."
+        ],
+        "why": "The test compares the gender text on every row and keeps the 'F' rows.",
+        "answer": "SELECT patient_id, name\nFROM patients\nWHERE gender = 'F';"
+      },
+      "solution": "SELECT patient_id, name\nFROM patients\nWHERE gender = 'F';",
+      "orderMatters": false,
+      "starter": "SELECT patient_id, name\nFROM patients;",
+      "mistake": {
+        "sql": "SELECT patient_id, name\nFROM patients\nWHERE gender = 'M';",
+        "why": "This keeps the men. The task asks for 'F'."
+      }
+    },
+    {
+      "id": "sql-2-1-q7",
+      "display": "2.1.5",
+      "kind": "practice",
+      "title": "Doctors who joined from 2018",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "doctors"
+      ],
+      "prompt": "Return the name and joined_on date of every doctor who joined on or after 2018-01-01.",
+      "examples": [
+        {
+          "rows": {
+            "doctors": [
+              1,
+              5
+            ]
+          },
+          "why": "Dr. Anil Mehta joined on 2018-11-05 and passes. Dr. Ramesh Gupta joined in 2012.",
+          "input": "doctors\ndoctor_id | name | joined_on\n1 | Dr. Ramesh Gupta | 2012-06-01\n5 | Dr. Anil Mehta | 2018-11-05",
+          "output": "name | joined_on\nDr. Anil Mehta | 2018-11-05"
+        },
+        {
+          "rows": {
+            "doctors": [
+              6,
+              7
+            ]
+          },
+          "why": "Both joined after 2018: 2019 and 2021.",
+          "input": "doctors\ndoctor_id | name | joined_on\n6 | Dr. Farah Siddiqui | 2019-07-01\n7 | Dr. Prakash Joshi | 2021-02-12",
+          "output": "name | joined_on\nDr. Farah Siddiqui | 2019-07-01\nDr. Prakash Joshi | 2021-02-12"
+        },
+        {
+          "rows": {
+            "doctors": [
+              2,
+              3,
+              8
+            ]
+          },
+          "why": "Only Dr. Deepa Nair, who joined in 2025, passes.",
+          "input": "doctors\ndoctor_id | name | joined_on\n2 | Dr. Sunita Rao | 2014-01-15\n3 | Dr. Imran Khan | 2016-08-10\n8 | Dr. Deepa Nair | 2025-10-01",
+          "output": "name | joined_on\nDr. Deepa Nair | 2025-10-01"
+        }
+      ],
+      "hints": [
+        "Dates are text, so they go in single quotes.",
+        "On or after means >=."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT name, joined_on FROM doctors.",
+          "WHERE joined_on >= '2018-01-01'."
+        ],
+        "why": "Dates are written year first, so comparing them as text gives the right answer.",
+        "answer": "SELECT name, joined_on\nFROM doctors\nWHERE joined_on >= '2018-01-01';"
+      },
+      "solution": "SELECT name, joined_on\nFROM doctors\nWHERE joined_on >= '2018-01-01';",
+      "orderMatters": false,
+      "starter": "SELECT name, joined_on\nFROM doctors;",
+      "mistake": {
+        "sql": "SELECT name, joined_on\nFROM doctors\nWHERE joined_on >= 2018-01-01;",
+        "why": "Without quotes, 2018-01-01 is a sum: 2018 minus 1 minus 1, which is 2016. Put the date in single quotes."
+      }
+    },
+    {
+      "id": "sql-2-1-q8",
+      "display": "2.1.6",
+      "kind": "practice",
+      "title": "Cancelled appointments",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "appointments"
+      ],
+      "prompt": "Return the appointment_id, patient_id and appointment_on of every appointment whose status is 'Cancelled'.",
+      "examples": [
+        {
+          "rows": {
+            "appointments": [
+              4,
+              5
+            ]
+          },
+          "why": "Appointment 5 was cancelled. Appointment 4 was completed.",
+          "input": "appointments\nappointment_id | patient_id | appointment_on | status\n4 | 5 | 2025-11-04 | Completed\n5 | 6 | 2025-11-05 | Cancelled",
+          "output": "appointment_id | patient_id | appointment_on\n5 | 6 | 2025-11-05"
+        },
+        {
+          "rows": {
+            "appointments": [
+              9
+            ]
+          },
+          "why": "Appointment 9, for patient 4, was cancelled.",
+          "input": "appointments\nappointment_id | patient_id | appointment_on | status\n9 | 4 | 2025-11-10 | Cancelled",
+          "output": "appointment_id | patient_id | appointment_on\n9 | 4 | 2025-11-10"
+        },
+        {
+          "rows": {
+            "appointments": [
+              15,
+              16,
+              17
+            ]
+          },
+          "why": "Only appointment 16 was cancelled.",
+          "input": "appointments\nappointment_id | patient_id | appointment_on | status\n15 | 16 | 2025-11-17 | Completed\n16 | 8 | 2025-11-18 | Cancelled\n17 | 17 | 2025-11-19 | Completed",
+          "output": "appointment_id | patient_id | appointment_on\n16 | 8 | 2025-11-18"
+        }
+      ],
+      "hints": [
+        "The status column holds Completed, Cancelled or Booked.",
+        "Filter on status, but do not show it."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT appointment_id, patient_id, appointment_on FROM appointments.",
+          "WHERE status = 'Cancelled'."
+        ],
+        "why": "WHERE can test a column that is not in the SELECT list.",
+        "answer": "SELECT appointment_id, patient_id, appointment_on\nFROM appointments\nWHERE status = 'Cancelled';"
+      },
+      "solution": "SELECT appointment_id, patient_id, appointment_on\nFROM appointments\nWHERE status = 'Cancelled';",
+      "orderMatters": false,
+      "starter": "SELECT appointment_id, patient_id, appointment_on\nFROM appointments;",
+      "mistake": {
+        "sql": "SELECT appointment_id, patient_id, appointment_on\nFROM appointments\nWHERE status = 'Booked';",
+        "why": "This keeps the Booked appointments, not the Cancelled ones."
+      }
+    },
+    {
+      "id": "sql-2-1-q9",
+      "display": "2.1.7",
+      "kind": "practice",
+      "title": "Not a heart doctor",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "doctors"
+      ],
+      "prompt": "Return the name and specialty of every doctor whose specialty is not 'Cardiology'. Use <>.",
+      "examples": [
+        {
+          "rows": {
+            "doctors": [
+              1,
+              2
+            ]
+          },
+          "why": "Dr. Sunita Rao is in Paediatrics, so she passes. Dr. Ramesh Gupta is in Cardiology.",
+          "input": "doctors\ndoctor_id | name | specialty\n1 | Dr. Ramesh Gupta | Cardiology\n2 | Dr. Sunita Rao | Paediatrics",
+          "output": "name | specialty\nDr. Sunita Rao | Paediatrics"
+        },
+        {
+          "rows": {
+            "doctors": [
+              7,
+              8
+            ]
+          },
+          "why": "Dr. Prakash Joshi is in Cardiology and is left out. Dr. Deepa Nair passes.",
+          "input": "doctors\ndoctor_id | name | specialty\n7 | Dr. Prakash Joshi | Cardiology\n8 | Dr. Deepa Nair | General Medicine",
+          "output": "name | specialty\nDr. Deepa Nair | General Medicine"
+        },
+        {
+          "rows": {
+            "doctors": [
+              3,
+              4,
+              5
+            ]
+          },
+          "why": "None of these is in Cardiology: all three pass.",
+          "input": "doctors\ndoctor_id | name | specialty\n3 | Dr. Imran Khan | Dermatology\n4 | Dr. Kavitha Reddy | General Medicine\n5 | Dr. Anil Mehta | Neurology",
+          "output": "name | specialty\nDr. Imran Khan | Dermatology\nDr. Kavitha Reddy | General Medicine\nDr. Anil Mehta | Neurology"
+        }
+      ],
+      "hints": [
+        "<> means not equal.",
+        "Text in single quotes."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT name, specialty FROM doctors.",
+          "WHERE specialty <> 'Cardiology'."
+        ],
+        "why": "<> keeps every row whose value is different from the one you name.",
+        "answer": "SELECT name, specialty\nFROM doctors\nWHERE specialty <> 'Cardiology';"
+      },
+      "solution": "SELECT name, specialty\nFROM doctors\nWHERE specialty <> 'Cardiology';",
+      "orderMatters": false,
+      "starter": "SELECT name, specialty\nFROM doctors;",
+      "mistake": {
+        "sql": "SELECT name, specialty\nFROM doctors\nWHERE specialty = 'Cardiology';",
+        "why": "= keeps the Cardiology doctors. The task asks for all the others."
+      }
+    },
+    {
+      "id": "sql-2-1-q10",
+      "display": "2.1.8",
+      "kind": "practice",
+      "title": "Fee with GST over Rs 700",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "doctors"
+      ],
+      "prompt": "A fee with 18% GST is fee * 1.18. Return the name and fee of the doctors whose fee with GST is more than 700.",
+      "examples": [
+        {
+          "rows": {
+            "doctors": [
+              1,
+              2
+            ]
+          },
+          "why": "800 * 1.18 is 944, more than 700. 500 * 1.18 is 590, not more.",
+          "input": "doctors\ndoctor_id | name | fee\n1 | Dr. Ramesh Gupta | 800\n2 | Dr. Sunita Rao | 500",
+          "output": "name | fee\nDr. Ramesh Gupta | 800"
+        },
+        {
+          "rows": {
+            "doctors": [
+              3
+            ]
+          },
+          "why": "600 * 1.18 is 708, just over 700.",
+          "input": "doctors\ndoctor_id | name | fee\n3 | Dr. Imran Khan | 600",
+          "output": "name | fee\nDr. Imran Khan | 600"
+        },
+        {
+          "rows": {
+            "doctors": [
+              4,
+              6,
+              8
+            ]
+          },
+          "why": "400 and 500 give 472 and 590: none pass.",
+          "input": "doctors\ndoctor_id | name | fee\n4 | Dr. Kavitha Reddy | 400\n6 | Dr. Farah Siddiqui | 500\n8 | Dr. Deepa Nair | 400",
+          "output": "name | fee\n(no rows)"
+        }
+      ],
+      "hints": [
+        "WHERE can test a calculation.",
+        "fee * 1.18 > 700."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT name, fee FROM doctors.",
+          "WHERE fee * 1.18 > 700."
+        ],
+        "why": "The calculation is worked out for each row inside the test. The result still shows the plain fee.",
+        "answer": "SELECT name, fee\nFROM doctors\nWHERE fee * 1.18 > 700;"
+      },
+      "solution": "SELECT name, fee\nFROM doctors\nWHERE fee * 1.18 > 700;",
+      "orderMatters": false,
+      "starter": "SELECT name, fee\nFROM doctors;",
+      "mistake": {
+        "sql": "SELECT name, fee\nFROM doctors\nWHERE fee > 700;",
+        "why": "This tests the fee without GST, so Dr. Imran Khan's 600 is left out."
       }
     },
     {
       "id": "sql-2-1-q3",
-      "display": "2.1.3",
+      "display": "2.1.9",
       "kind": "practice",
-      "title": "Cancelled appointments",
+      "title": "Booked appointments, earliest first",
       "level": "Hard",
       "db": "hospital",
       "tables": [
@@ -112,45 +546,136 @@
       "prompt": "Return the appointment_id, appointment_on and reason of every appointment whose status is 'Booked', with the earliest date first. If two are on the same date, put the smaller appointment_id first.",
       "examples": [
         {
-          "input": "The sample rows of appointments (open Show tables to see them).",
-          "output": "22 | 2025-12-01 | Back pain",
-          "why": "This is row 1 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "appointments": [
+              21,
+              22
+            ]
+          },
+          "why": "Appointment 22 is Booked for 2025-12-01. Appointment 21 is Completed.",
+          "input": "appointments\nappointment_id | appointment_on | status | reason\n21 | 2025-11-25 | Completed | Sore throat\n22 | 2025-12-01 | Booked | Back pain",
+          "output": "appointment_id | appointment_on | reason\n22 | 2025-12-01 | Back pain"
         },
         {
-          "input": "The sample rows of appointments (open Show tables to see them).",
-          "output": "24 | 2025-12-03 | Chest pain",
-          "why": "This is row 3 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "appointments": [
+              23,
+              24,
+              25
+            ]
+          },
+          "why": "All three are Booked, so they are sorted by date.",
+          "input": "appointments\nappointment_id | appointment_on | status | reason\n23 | 2025-12-02 | Booked | Migraine\n24 | 2025-12-03 | Booked | Chest pain\n25 | 2025-12-04 | Booked | Follow-up",
+          "output": "appointment_id | appointment_on | reason\n23 | 2025-12-02 | Migraine\n24 | 2025-12-03 | Chest pain\n25 | 2025-12-04 | Follow-up"
         },
         {
-          "input": "The sample rows of appointments (open Show tables to see them).",
-          "output": "25 | 2025-12-04 | Follow-up",
-          "why": "This is row 4 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "appointments": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "All three are Completed, so the result is empty.",
+          "input": "appointments\nappointment_id | appointment_on | status | reason\n1 | 2025-11-03 | Completed | Chest pain\n2 | 2025-11-03 | Completed | Fever\n3 | 2025-11-04 | Completed | Skin rash",
+          "output": "appointment_id | appointment_on | reason\n(no rows)"
         }
       ],
       "hints": [
-        "Filter first with WHERE, then sort with ORDER BY.",
-        "ORDER BY appointment_on, appointment_id."
+        "WHERE first, then ORDER BY.",
+        "Sort by appointment_on, then appointment_id."
       ],
       "tutorial": {
         "steps": [
-          "Keep the cancelled ones: WHERE status = 'Booked'.",
-          "Sort by appointment_on, then appointment_id for ties.",
-          "WHERE comes before ORDER BY in the query."
+          "SELECT appointment_id, appointment_on, reason FROM appointments.",
+          "WHERE status = 'Booked'.",
+          "ORDER BY appointment_on, appointment_id."
         ],
-        "why": "WHERE removes the rows you do not want; ORDER BY then sorts the rows that are left.",
+        "why": "WHERE keeps the Booked rows. ORDER BY then sorts only those rows.",
         "answer": "SELECT appointment_id, appointment_on, reason\nFROM appointments\nWHERE status = 'Booked'\nORDER BY appointment_on, appointment_id;"
       },
       "solution": "SELECT appointment_id, appointment_on, reason\nFROM appointments\nWHERE status = 'Booked'\nORDER BY appointment_on, appointment_id;",
       "orderMatters": true,
-      "starter": "SELECT *\nFROM appointments;",
+      "starter": "SELECT appointment_id, appointment_on, reason\nFROM appointments;",
       "mistake": {
-        "sql": "SELECT appointment_id, appointment_on, reason\nFROM appointments\nWHERE status = 'cancelled'\nORDER BY appointment_on, appointment_id;",
-        "why": "Text comparison is exact: 'cancelled' with a small c matches no rows."
+        "sql": "SELECT appointment_id, appointment_on, reason\nFROM appointments\nWHERE status = 'Booked'\nORDER BY appointment_on DESC;",
+        "why": "DESC puts the latest date first. The task wants the earliest first."
+      }
+    },
+    {
+      "id": "sql-2-1-q11",
+      "display": "2.1.10",
+      "kind": "practice",
+      "title": "The three costliest doctors under Rs 1000",
+      "level": "Hard",
+      "db": "hospital",
+      "tables": [
+        "doctors"
+      ],
+      "prompt": "Out of the doctors whose fee is under Rs 1000, return name as doctor and fee for the 3 with the highest fee. Highest first; break ties by doctor from A to Z.",
+      "examples": [
+        {
+          "rows": {
+            "doctors": [
+              1,
+              2,
+              4
+            ]
+          },
+          "why": "All three are under 1000. 800, then 500, then 400.",
+          "input": "doctors\ndoctor_id | name | fee\n1 | Dr. Ramesh Gupta | 800\n2 | Dr. Sunita Rao | 500\n4 | Dr. Kavitha Reddy | 400",
+          "output": "doctor | fee\nDr. Ramesh Gupta | 800\nDr. Sunita Rao | 500\nDr. Kavitha Reddy | 400"
+        },
+        {
+          "rows": {
+            "doctors": [
+              1,
+              5,
+              6,
+              7
+            ]
+          },
+          "why": "Dr. Anil Mehta charges 1000 and is left out. 900, 800 and 500 remain.",
+          "input": "doctors\ndoctor_id | name | fee\n1 | Dr. Ramesh Gupta | 800\n5 | Dr. Anil Mehta | 1000\n6 | Dr. Farah Siddiqui | 500\n7 | Dr. Prakash Joshi | 900",
+          "output": "doctor | fee\nDr. Prakash Joshi | 900\nDr. Ramesh Gupta | 800\nDr. Farah Siddiqui | 500"
+        },
+        {
+          "rows": {
+            "doctors": [
+              2,
+              6
+            ]
+          },
+          "why": "Both charge 500, so the names decide: Farah before Sunita.",
+          "input": "doctors\ndoctor_id | name | fee\n2 | Dr. Sunita Rao | 500\n6 | Dr. Farah Siddiqui | 500",
+          "output": "doctor | fee\nDr. Farah Siddiqui | 500\nDr. Sunita Rao | 500"
+        }
+      ],
+      "hints": [
+        "WHERE, then ORDER BY, then LIMIT.",
+        "ORDER BY fee DESC, doctor.",
+        "AS doctor names the first column."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT name AS doctor, fee FROM doctors.",
+          "WHERE fee < 1000.",
+          "ORDER BY fee DESC, doctor LIMIT 3."
+        ],
+        "why": "WHERE removes the doctors who charge 1000 or more. ORDER BY sorts the rest and LIMIT keeps the top three.",
+        "answer": "SELECT name AS doctor, fee\nFROM doctors\nWHERE fee < 1000\nORDER BY fee DESC, doctor\nLIMIT 3;"
+      },
+      "solution": "SELECT name AS doctor, fee\nFROM doctors\nWHERE fee < 1000\nORDER BY fee DESC, doctor\nLIMIT 3;",
+      "orderMatters": true,
+      "starter": "SELECT name AS doctor, fee\nFROM doctors;",
+      "mistake": {
+        "sql": "SELECT name AS doctor, fee\nFROM doctors\nWHERE fee <= 1000\nORDER BY fee DESC, doctor\nLIMIT 3;",
+        "why": "<= 1000 keeps Dr. Anil Mehta, who charges exactly 1000."
       }
     },
     {
       "id": "sql-2-1-q4",
-      "display": "2.1.4",
+      "display": "Assignment 2.1",
       "kind": "assignment",
       "title": "Patients from Chennai",
       "level": "Easy",
@@ -161,39 +686,57 @@
       "prompt": "Assignment: return the name and phone of every patient whose city is 'Chennai'.",
       "examples": [
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Mohan Das | 9840066009",
-          "why": "This is row 1 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              8,
+              9
+            ]
+          },
+          "why": "Mohan Das lives in Chennai. Nisha Agarwal lives in Delhi.",
+          "input": "patients\npatient_id | name | city | phone\n8 | Nisha Agarwal | Delhi | 9810055008\n9 | Mohan Das | Chennai | 9840066009",
+          "output": "name | phone\nMohan Das | 9840066009"
         },
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Shreya Iyer | 9840066016",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              16
+            ]
+          },
+          "why": "Shreya Iyer lives in Chennai.",
+          "input": "patients\npatient_id | name | city | phone\n16 | Shreya Iyer | Chennai | 9840066016",
+          "output": "name | phone\nShreya Iyer | 9840066016"
         },
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Shreya Iyer | 9840066016",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "Nobody here lives in Chennai, so the result is empty.",
+          "input": "patients\npatient_id | name | city | phone\n1 | Anil Kumar | Hyderabad | 9848022001\n2 | Sita Devi | Vijayawada | 9848022002\n3 | Rajesh Patel | Pune | 9822033003",
+          "output": "name | phone\n(no rows)"
         }
       ],
       "hints": [
-        "WHERE city = 'Chennai'.",
-        "Only two columns in the result."
+        "Text values in single quotes.",
+        "Filter on city, show name and phone."
       ],
       "tutorial": {
         "steps": [
           "SELECT name, phone FROM patients.",
-          "Add WHERE city = 'Chennai'."
+          "WHERE city = 'Chennai'."
         ],
-        "why": "The test is checked on each patient row; only Chennai rows pass.",
+        "why": "WHERE keeps only the rows whose city is exactly 'Chennai'.",
         "answer": "SELECT name, phone\nFROM patients\nWHERE city = 'Chennai';"
       },
       "solution": "SELECT name, phone\nFROM patients\nWHERE city = 'Chennai';",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM patients;",
+      "starter": "SELECT name, phone\nFROM patients;",
       "mistake": {
-        "sql": "SELECT name, phone\nFROM patients\nWHERE city = 'Chennai ';",
-        "why": "The extra space inside the quotes makes 'Chennai ' a different text, so no row matches."
+        "sql": "SELECT name, phone\nFROM patients\nWHERE city = 'Hyderabad';",
+        "why": "This finds Hyderabad patients, not Chennai ones."
       }
     }
   ]

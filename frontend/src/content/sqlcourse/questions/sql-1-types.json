@@ -1,6 +1,7 @@
 {
   "lesson": "sql-1-types",
   "db": "college",
+  "finished": true,
   "questions": [
     {
       "id": "sql-1-types-q1",
@@ -12,51 +13,133 @@
       "tables": [
         "courses"
       ],
-      "prompt": "Return the name of every course and the type SQLite stores in its credits column, using typeof(credits).",
+      "prompt": "Return the name of every course and the type SQLite stores in its credits column. Write it as typeof(credits).",
       "examples": [
         {
-          "input": "The sample rows of courses (open Show tables to see them).",
-          "output": "Programming in C | integer",
-          "why": "This is row 1 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "courses": [
+              1,
+              2
+            ]
+          },
+          "why": "credits holds whole numbers, so each row says integer.",
+          "input": "courses\ncourse_id | name | credits\n1 | Programming in C | 4\n2 | Data Structures | 4",
+          "output": "name | typeof(credits)\nProgramming in C | integer\nData Structures | integer"
         },
         {
-          "input": "The sample rows of courses (open Show tables to see them).",
-          "output": "Signals and Systems | integer",
-          "why": "This is row 5 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "courses": [
+              6
+            ]
+          },
+          "why": "Engineering Drawing has 3 credits, stored as an integer.",
+          "input": "courses\ncourse_id | name | credits\n6 | Engineering Drawing | 3",
+          "output": "name | typeof(credits)\nEngineering Drawing | integer"
         },
         {
-          "input": "The sample rows of courses (open Show tables to see them).",
-          "output": "Communication Skills | integer",
-          "why": "This is row 8 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "courses": [
+              3,
+              4,
+              5
+            ]
+          },
+          "why": "Every row of the same column gives the same type.",
+          "input": "courses\ncourse_id | name | credits\n3 | Database Systems | 3\n4 | Digital Electronics | 4\n5 | Signals and Systems | 3",
+          "output": "name | typeof(credits)\nDatabase Systems | integer\nDigital Electronics | integer\nSignals and Systems | integer"
         }
       ],
       "hints": [
-        "typeof(column) gives the type of the value in that column.",
-        "Put name first, then typeof(credits), after SELECT."
+        "typeof() goes around the column name.",
+        "The result has two columns: name and typeof(credits)."
       ],
       "tutorial": {
         "steps": [
-          "Pick the columns: name, then typeof(credits).",
-          "Name the table: courses.",
-          "SELECT name, typeof(credits) FROM courses."
+          "Write SELECT name, typeof(credits).",
+          "Add FROM courses."
         ],
-        "why": "typeof() looks at each value and names its type: integer, real or text. Credits are whole numbers, so every row says integer.",
+        "why": "typeof() looks at each value and says how it is stored. A column keeps one kind of value, so the answer repeats.",
         "answer": "SELECT name, typeof(credits)\nFROM courses;"
       },
       "solution": "SELECT name, typeof(credits)\nFROM courses;",
       "orderMatters": false,
-      "starter": "SELECT name\nFROM courses;",
+      "starter": "SELECT name, credits\nFROM courses;",
       "mistake": {
-        "sql": "SELECT name, credits\nFROM courses;",
-        "why": "This shows the credits themselves, not their type. Wrap the column in typeof()."
+        "sql": "SELECT name, typeof(name)\nFROM courses;",
+        "why": "This asks for the type of name, which is text. The task asks about credits."
+      }
+    },
+    {
+      "id": "sql-1-types-q5",
+      "display": "1.3.2",
+      "kind": "practice",
+      "title": "A code and a year",
+      "level": "Easy",
+      "db": "college",
+      "tables": [
+        "departments"
+      ],
+      "prompt": "For every department, return dept, typeof(dept) and typeof(started_year), in that order.",
+      "examples": [
+        {
+          "rows": {
+            "departments": [
+              "CSE",
+              "ECE"
+            ]
+          },
+          "why": "dept holds letters, so it is text. started_year holds whole numbers, so it is integer.",
+          "input": "departments\ndept | started_year\nCSE | 1998\nECE | 1998",
+          "output": "dept | typeof(dept) | typeof(started_year)\nCSE | text | integer\nECE | text | integer"
+        },
+        {
+          "rows": {
+            "departments": [
+              "MECH"
+            ]
+          },
+          "why": "MECH is text and 2001 is an integer.",
+          "input": "departments\ndept | started_year\nMECH | 2001",
+          "output": "dept | typeof(dept) | typeof(started_year)\nMECH | text | integer"
+        },
+        {
+          "rows": {
+            "departments": [
+              "CIVIL",
+              "AIML"
+            ]
+          },
+          "why": "Every row gives the same two types.",
+          "input": "departments\ndept | started_year\nCIVIL | 2003\nAIML | 2025",
+          "output": "dept | typeof(dept) | typeof(started_year)\nCIVIL | text | integer\nAIML | text | integer"
+        }
+      ],
+      "hints": [
+        "Use typeof() twice.",
+        "dept first, then the two types."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write SELECT dept, typeof(dept), typeof(started_year).",
+          "Add FROM departments."
+        ],
+        "why": "A department code is letters, so it is text. A year is a whole number, so it is an integer.",
+        "answer": "SELECT dept, typeof(dept), typeof(started_year)\nFROM departments;"
+      },
+      "solution": "SELECT dept, typeof(dept), typeof(started_year)\nFROM departments;",
+      "orderMatters": false,
+      "starter": "SELECT dept, started_year\nFROM departments;",
+      "mistake": {
+        "sql": "SELECT dept, typeof(started_year), typeof(dept)\nFROM departments;",
+        "why": "The two types are in the wrong order."
       }
     },
     {
       "id": "sql-1-types-q2",
-      "display": "1.3.2",
+      "display": "1.3.3",
       "kind": "practice",
       "title": "A number and a date",
-      "level": "Medium",
+      "level": "Easy",
       "db": "college",
       "tables": [
         "students"
@@ -64,48 +147,258 @@
       "prompt": "For every student, return the name, the type of cgpa and the type of joined_on, in that column order.",
       "examples": [
         {
-          "input": "The sample rows of students (open Show tables to see them).",
-          "output": "Asha Reddy | real | text",
-          "why": "This is row 1 of the 20 rows the query returns on the sample data."
+          "rows": {
+            "students": [
+              1,
+              2
+            ]
+          },
+          "why": "cgpa like 8.7 is real. A date like 2024-08-01 is text in SQLite.",
+          "input": "students\nstudent_id | name | cgpa | joined_on\n1 | Asha Reddy | 8.7 | 2024-08-01\n2 | Ravi Kumar | 7.9 | 2023-08-01",
+          "output": "name | typeof(cgpa) | typeof(joined_on)\nAsha Reddy | real | text\nRavi Kumar | real | text"
         },
         {
-          "input": "The sample rows of students (open Show tables to see them).",
-          "output": "Lakshmi Devi | real | text",
-          "why": "This is row 11 of the 20 rows the query returns on the sample data."
+          "rows": {
+            "students": [
+              3
+            ]
+          },
+          "why": "Priya's cgpa 9.1 is real and her joined_on date is text.",
+          "input": "students\nstudent_id | name | cgpa | joined_on\n3 | Priya Sharma | 9.1 | 2025-08-04",
+          "output": "name | typeof(cgpa) | typeof(joined_on)\nPriya Sharma | real | text"
         },
         {
-          "input": "The sample rows of students (open Show tables to see them).",
-          "output": "Karthik Iyer | real | text",
-          "why": "This is row 20 of the 20 rows the query returns on the sample data."
+          "rows": {
+            "students": [
+              4,
+              5,
+              7
+            ]
+          },
+          "why": "The same two types come back on every row.",
+          "input": "students\nstudent_id | name | cgpa | joined_on\n4 | Arjun Naidu | 6.8 | 2022-08-01\n5 | Meena Iyer | 8.2 | 2025-08-04\n7 | Divya Menon | 8.9 | 2023-08-01",
+          "output": "name | typeof(cgpa) | typeof(joined_on)\nArjun Naidu | real | text\nMeena Iyer | real | text\nDivya Menon | real | text"
         }
       ],
       "hints": [
-        "Use typeof() twice, once for each column.",
-        "Separate the three columns with commas."
+        "typeof() works on any column.",
+        "Dates are not a special type in SQLite."
       ],
       "tutorial": {
         "steps": [
-          "Start with name.",
-          "Add typeof(cgpa) and typeof(joined_on).",
-          "Read them all from students."
+          "Write SELECT name, typeof(cgpa), typeof(joined_on).",
+          "Add FROM students."
         ],
-        "why": "SQLite has no separate date type: dates are kept as text in the form YYYY-MM-DD. A number with a decimal part is real.",
+        "why": "cgpa has a decimal part, so it is real. SQLite keeps dates as text, year first.",
         "answer": "SELECT name, typeof(cgpa), typeof(joined_on)\nFROM students;"
       },
       "solution": "SELECT name, typeof(cgpa), typeof(joined_on)\nFROM students;",
       "orderMatters": false,
-      "starter": "SELECT name\nFROM students;",
+      "starter": "SELECT name, cgpa, joined_on\nFROM students;",
       "mistake": {
-        "sql": "SELECT name, typeof(cgpa), typeof(student_id)\nFROM students;",
-        "why": "student_id is not the date. The question asks for the type of joined_on."
+        "sql": "SELECT name, typeof(joined_on), typeof(cgpa)\nFROM students;",
+        "why": "The two types are in the wrong order: cgpa first."
+      }
+    },
+    {
+      "id": "sql-1-types-q6",
+      "display": "1.3.4",
+      "kind": "practice",
+      "title": "Teaching hours",
+      "level": "Easy",
+      "db": "college",
+      "tables": [
+        "courses"
+      ],
+      "prompt": "Each credit means 15 hours of teaching. Return each course's name and credits * 15, written exactly like that.",
+      "examples": [
+        {
+          "rows": {
+            "courses": [
+              1,
+              2
+            ]
+          },
+          "why": "4 credits times 15 is 60 hours.",
+          "input": "courses\ncourse_id | name | credits\n1 | Programming in C | 4\n2 | Data Structures | 4",
+          "output": "name | credits * 15\nProgramming in C | 60\nData Structures | 60"
+        },
+        {
+          "rows": {
+            "courses": [
+              6
+            ]
+          },
+          "why": "3 credits times 15 is 45 hours.",
+          "input": "courses\ncourse_id | name | credits\n6 | Engineering Drawing | 3",
+          "output": "name | credits * 15\nEngineering Drawing | 45"
+        },
+        {
+          "rows": {
+            "courses": [
+              8
+            ]
+          },
+          "why": "Communication Skills has 2 credits: 30 hours.",
+          "input": "courses\ncourse_id | name | credits\n8 | Communication Skills | 2",
+          "output": "name | credits * 15\nCommunication Skills | 30"
+        }
+      ],
+      "hints": [
+        "Multiply the credits column by 15.",
+        "The new column is called credits * 15."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write SELECT name, credits * 15.",
+          "Add FROM courses."
+        ],
+        "why": "The calculation runs on every row. An INTEGER times an INTEGER gives an INTEGER.",
+        "answer": "SELECT name, credits * 15\nFROM courses;"
+      },
+      "solution": "SELECT name, credits * 15\nFROM courses;",
+      "orderMatters": false,
+      "starter": "SELECT name, credits\nFROM courses;",
+      "mistake": {
+        "sql": "SELECT name, credits + 15\nFROM courses;",
+        "why": "+ adds 15 hours. Each credit is 15 hours, so multiply with *."
+      }
+    },
+    {
+      "id": "sql-1-types-q7",
+      "display": "1.3.5",
+      "kind": "practice",
+      "title": "Grace marks",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "marks"
+      ],
+      "prompt": "The college adds 5 grace marks to every score. Return mark_id and score + 5.",
+      "examples": [
+        {
+          "rows": {
+            "marks": [
+              1,
+              2
+            ]
+          },
+          "why": "78 + 5 is 83 and 85 + 5 is 90.",
+          "input": "marks\nmark_id | score\n1 | 78\n2 | 85",
+          "output": "mark_id | score + 5\n1 | 83\n2 | 90"
+        },
+        {
+          "rows": {
+            "marks": [
+              9
+            ]
+          },
+          "why": "Rahul's 49 becomes 54.",
+          "input": "marks\nmark_id | score\n9 | 49",
+          "output": "mark_id | score + 5\n9 | 54"
+        },
+        {
+          "rows": {
+            "marks": [
+              12,
+              13
+            ]
+          },
+          "why": "93 becomes 98 and 95 becomes 100.",
+          "input": "marks\nmark_id | score\n12 | 93\n13 | 95",
+          "output": "mark_id | score + 5\n12 | 98\n13 | 100"
+        }
+      ],
+      "hints": [
+        "Add 5 to the score column.",
+        "The column is called score + 5."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write SELECT mark_id, score + 5.",
+          "Add FROM marks."
+        ],
+        "why": "Adding works on every row. The stored score does not change; only the result shows the new value.",
+        "answer": "SELECT mark_id, score + 5\nFROM marks;"
+      },
+      "solution": "SELECT mark_id, score + 5\nFROM marks;",
+      "orderMatters": false,
+      "starter": "SELECT mark_id, score\nFROM marks;",
+      "mistake": {
+        "sql": "SELECT mark_id, score * 5\nFROM marks;",
+        "why": "* multiplies. Grace marks are added with +."
+      }
+    },
+    {
+      "id": "sql-1-types-q8",
+      "display": "1.3.6",
+      "kind": "practice",
+      "title": "How old is each department?",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "departments"
+      ],
+      "prompt": "In 2026, how many years has each department been running? Return name and 2026 - started_year.",
+      "examples": [
+        {
+          "rows": {
+            "departments": [
+              "CSE",
+              "ECE"
+            ]
+          },
+          "why": "Both started in 1998: 2026 - 1998 is 28.",
+          "input": "departments\ndept | name | started_year\nCSE | Computer Science | 1998\nECE | Electronics and Communication | 1998",
+          "output": "name | 2026 - started_year\nComputer Science | 28\nElectronics and Communication | 28"
+        },
+        {
+          "rows": {
+            "departments": [
+              "MECH"
+            ]
+          },
+          "why": "Mechanical started in 2001: 25 years.",
+          "input": "departments\ndept | name | started_year\nMECH | Mechanical | 2001",
+          "output": "name | 2026 - started_year\nMechanical | 25"
+        },
+        {
+          "rows": {
+            "departments": [
+              "AIML"
+            ]
+          },
+          "why": "AI and Machine Learning started in 2025: 1 year.",
+          "input": "departments\ndept | name | started_year\nAIML | AI and Machine Learning | 2025",
+          "output": "name | 2026 - started_year\nAI and Machine Learning | 1"
+        }
+      ],
+      "hints": [
+        "Take started_year away from 2026.",
+        "Write the number first: 2026 - started_year."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write SELECT name, 2026 - started_year.",
+          "Add FROM departments."
+        ],
+        "why": "A calculation can start with a plain number. It is worked out on every row.",
+        "answer": "SELECT name, 2026 - started_year\nFROM departments;"
+      },
+      "solution": "SELECT name, 2026 - started_year\nFROM departments;",
+      "orderMatters": false,
+      "starter": "SELECT name, started_year\nFROM departments;",
+      "mistake": {
+        "sql": "SELECT name, started_year - 2026\nFROM departments;",
+        "why": "This gives a negative number. Write 2026 first."
       }
     },
     {
       "id": "sql-1-types-q3",
-      "display": "1.3.3",
+      "display": "1.3.7",
       "kind": "practice",
       "title": "Half the credits",
-      "level": "Hard",
+      "level": "Medium",
       "db": "college",
       "tables": [
         "courses"
@@ -113,32 +406,47 @@
       "prompt": "For every course, return the name, credits / 2 and credits / 2.0, in that column order. Look at how the two halves differ.",
       "examples": [
         {
-          "input": "The sample rows of courses (open Show tables to see them).",
-          "output": "Programming in C | 2 | 2.0",
-          "why": "This is row 1 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "courses": [
+              1
+            ]
+          },
+          "why": "4 / 2 and 4 / 2.0 are both 2: nothing is lost.",
+          "input": "courses\ncourse_id | name | credits\n1 | Programming in C | 4",
+          "output": "name | credits / 2 | credits / 2.0\nProgramming in C | 2 | 2"
         },
         {
-          "input": "The sample rows of courses (open Show tables to see them).",
-          "output": "Signals and Systems | 1 | 1.5",
-          "why": "This is row 5 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "courses": [
+              3
+            ]
+          },
+          "why": "3 / 2 gives 1, because both sides are INTEGER. 3 / 2.0 gives 1.5.",
+          "input": "courses\ncourse_id | name | credits\n3 | Database Systems | 3",
+          "output": "name | credits / 2 | credits / 2.0\nDatabase Systems | 1 | 1.5"
         },
         {
-          "input": "The sample rows of courses (open Show tables to see them).",
-          "output": "Communication Skills | 1 | 1.0",
-          "why": "This is row 8 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "courses": [
+              6,
+              7
+            ]
+          },
+          "why": "Both have 3 credits, so both give 1 and 1.5.",
+          "input": "courses\ncourse_id | name | credits\n6 | Engineering Drawing | 3\n7 | Surveying | 3",
+          "output": "name | credits / 2 | credits / 2.0\nEngineering Drawing | 1 | 1.5\nSurveying | 1 | 1.5"
         }
       ],
       "hints": [
-        "An integer divided by an integer gives an integer.",
-        "Write 2.0 to make the division real."
+        "Write the two calculations exactly as given.",
+        "2.0 is REAL, so the second one keeps the decimal part."
       ],
       "tutorial": {
         "steps": [
-          "Pick name.",
-          "Add credits / 2 for the whole-number half.",
-          "Add credits / 2.0 for the exact half."
+          "Write SELECT name, credits / 2, credits / 2.0.",
+          "Add FROM courses."
         ],
-        "why": "When both sides of / are integers, SQLite keeps only the whole part. One real number on either side gives a real answer.",
+        "why": "INTEGER divided by INTEGER drops the rest. With 2.0 one side is REAL, so the answer keeps its decimal part.",
         "answer": "SELECT name, credits / 2, credits / 2.0\nFROM courses;"
       },
       "solution": "SELECT name, credits / 2, credits / 2.0\nFROM courses;",
@@ -146,12 +454,205 @@
       "starter": "SELECT name, credits\nFROM courses;",
       "mistake": {
         "sql": "SELECT name, credits / 2, credits / 2\nFROM courses;",
-        "why": "Both columns divide by the integer 2, so the .5 is lost twice. The third column needs 2.0."
+        "why": "The third column must divide by 2.0 to keep the decimal part."
+      }
+    },
+    {
+      "id": "sql-1-types-q9",
+      "display": "1.3.8",
+      "kind": "practice",
+      "title": "CGPA out of 100",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "students"
+      ],
+      "prompt": "Multiply each cgpa by 10 to put it out of 100. Return name and cgpa * 10.",
+      "examples": [
+        {
+          "rows": {
+            "students": [
+              1,
+              2
+            ]
+          },
+          "why": "8.7 times 10 is 87 and 7.9 times 10 is 79.",
+          "input": "students\nstudent_id | name | cgpa\n1 | Asha Reddy | 8.7\n2 | Ravi Kumar | 7.9",
+          "output": "name | cgpa * 10\nAsha Reddy | 87\nRavi Kumar | 79"
+        },
+        {
+          "rows": {
+            "students": [
+              3
+            ]
+          },
+          "why": "9.1 times 10 is 91.",
+          "input": "students\nstudent_id | name | cgpa\n3 | Priya Sharma | 9.1",
+          "output": "name | cgpa * 10\nPriya Sharma | 91"
+        },
+        {
+          "rows": {
+            "students": [
+              4,
+              5
+            ]
+          },
+          "why": "6.8 becomes 68 and 8.2 becomes 82.",
+          "input": "students\nstudent_id | name | cgpa\n4 | Arjun Naidu | 6.8\n5 | Meena Iyer | 8.2",
+          "output": "name | cgpa * 10\nArjun Naidu | 68\nMeena Iyer | 82"
+        }
+      ],
+      "hints": [
+        "Multiply cgpa by 10.",
+        "The new column is called cgpa * 10."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write SELECT name, cgpa * 10.",
+          "Add FROM students."
+        ],
+        "why": "The calculation runs on every row. cgpa is REAL, so a cgpa like 8.75 would keep its decimal part: 87.5.",
+        "answer": "SELECT name, cgpa * 10\nFROM students;"
+      },
+      "solution": "SELECT name, cgpa * 10\nFROM students;",
+      "orderMatters": false,
+      "starter": "SELECT name, cgpa\nFROM students;",
+      "mistake": {
+        "sql": "SELECT name, cgpa * 100\nFROM students;",
+        "why": "Out of 100 means times 10, because cgpa is out of 10."
+      }
+    },
+    {
+      "id": "sql-1-types-q10",
+      "display": "1.3.9",
+      "kind": "practice",
+      "title": "The type of a division",
+      "level": "Hard",
+      "db": "college",
+      "tables": [
+        "courses"
+      ],
+      "prompt": "Check what type a division gives. For every course, return name, typeof(credits / 2) and typeof(credits / 2.0).",
+      "examples": [
+        {
+          "rows": {
+            "courses": [
+              1,
+              2
+            ]
+          },
+          "why": "credits / 2 is an integer. credits / 2.0 is real, even when it comes out as 2.0.",
+          "input": "courses\ncourse_id | name | credits\n1 | Programming in C | 4\n2 | Data Structures | 4",
+          "output": "name | typeof(credits / 2) | typeof(credits / 2.0)\nProgramming in C | integer | real\nData Structures | integer | real"
+        },
+        {
+          "rows": {
+            "courses": [
+              3
+            ]
+          },
+          "why": "3 / 2 is the integer 1 and 3 / 2.0 is the real 1.5.",
+          "input": "courses\ncourse_id | name | credits\n3 | Database Systems | 3",
+          "output": "name | typeof(credits / 2) | typeof(credits / 2.0)\nDatabase Systems | integer | real"
+        },
+        {
+          "rows": {
+            "courses": [
+              8
+            ]
+          },
+          "why": "2 / 2 is an integer and 2 / 2.0 is real.",
+          "input": "courses\ncourse_id | name | credits\n8 | Communication Skills | 2",
+          "output": "name | typeof(credits / 2) | typeof(credits / 2.0)\nCommunication Skills | integer | real"
+        }
+      ],
+      "hints": [
+        "typeof() can go around a calculation.",
+        "Dividing by 2.0 makes the answer real."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write typeof(credits / 2) and typeof(credits / 2.0).",
+          "Put name first and add FROM courses."
+        ],
+        "why": "The type of an answer comes from the types of its parts. One REAL part makes the answer REAL.",
+        "answer": "SELECT name, typeof(credits / 2), typeof(credits / 2.0)\nFROM courses;"
+      },
+      "solution": "SELECT name, typeof(credits / 2), typeof(credits / 2.0)\nFROM courses;",
+      "orderMatters": false,
+      "starter": "SELECT name, credits / 2, credits / 2.0\nFROM courses;",
+      "mistake": {
+        "sql": "SELECT name, typeof(credits), typeof(credits / 2.0)\nFROM courses;",
+        "why": "The second column must be the type of credits / 2, not of credits."
+      }
+    },
+    {
+      "id": "sql-1-types-q11",
+      "display": "1.3.10",
+      "kind": "practice",
+      "title": "Share of the degree",
+      "level": "Hard",
+      "db": "college",
+      "tables": [
+        "courses"
+      ],
+      "prompt": "A student needs 160 credits to finish the degree. For every course, return name, credits and credits / 160.0, the share of the degree it gives.",
+      "examples": [
+        {
+          "rows": {
+            "courses": [
+              1
+            ]
+          },
+          "why": "4 / 160.0 is 0.025.",
+          "input": "courses\ncourse_id | name | credits\n1 | Programming in C | 4",
+          "output": "name | credits | credits / 160.0\nProgramming in C | 4 | 0.025"
+        },
+        {
+          "rows": {
+            "courses": [
+              3,
+              4
+            ]
+          },
+          "why": "3 credits give 0.01875 and 4 credits give 0.025.",
+          "input": "courses\ncourse_id | name | credits\n3 | Database Systems | 3\n4 | Digital Electronics | 4",
+          "output": "name | credits | credits / 160.0\nDatabase Systems | 3 | 0.01875\nDigital Electronics | 4 | 0.025"
+        },
+        {
+          "rows": {
+            "courses": [
+              8
+            ]
+          },
+          "why": "2 / 160.0 is 0.0125.",
+          "input": "courses\ncourse_id | name | credits\n8 | Communication Skills | 2",
+          "output": "name | credits | credits / 160.0\nCommunication Skills | 2 | 0.0125"
+        }
+      ],
+      "hints": [
+        "Divide by 160.0, not 160.",
+        "credits / 160 would give 0 on every row."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write SELECT name, credits, credits / 160.0.",
+          "Add FROM courses."
+        ],
+        "why": "A course gives only a small part of 160 credits. With 160.0 the decimal part is kept; with 160 every answer would be 0.",
+        "answer": "SELECT name, credits, credits / 160.0\nFROM courses;"
+      },
+      "solution": "SELECT name, credits, credits / 160.0\nFROM courses;",
+      "orderMatters": false,
+      "starter": "SELECT name, credits, credits / 160\nFROM courses;",
+      "mistake": {
+        "sql": "SELECT name, credits, credits / 160\nFROM courses;",
+        "why": "Both sides are INTEGER, so every row gives 0. Divide by 160.0."
       }
     },
     {
       "id": "sql-1-types-q4",
-      "display": "1.3.4",
+      "display": "Assignment 1.3",
       "kind": "assignment",
       "title": "Scores out of ten",
       "level": "Medium",
@@ -159,35 +660,50 @@
       "tables": [
         "marks"
       ],
-      "prompt": "For every mark, return mark_id, score, score / 10 and score / 10.0, in that column order.",
+      "prompt": "Assignment: for every mark, return mark_id, score, score / 10 and score / 10.0, in that column order.",
       "examples": [
         {
-          "input": "The sample rows of marks (open Show tables to see them).",
-          "output": "1 | 78 | 7 | 7.8",
-          "why": "This is row 1 of the 25 rows the query returns on the sample data."
+          "rows": {
+            "marks": [
+              1
+            ]
+          },
+          "why": "78 / 10 is 7 and 78 / 10.0 is 7.8.",
+          "input": "marks\nmark_id | score\n1 | 78",
+          "output": "mark_id | score | score / 10 | score / 10.0\n1 | 78 | 7 | 7.8"
         },
         {
-          "input": "The sample rows of marks (open Show tables to see them).",
-          "output": "13 | 95 | 9 | 9.5",
-          "why": "This is row 13 of the 25 rows the query returns on the sample data."
+          "rows": {
+            "marks": [
+              9
+            ]
+          },
+          "why": "49 / 10 is 4 and 49 / 10.0 is 4.9.",
+          "input": "marks\nmark_id | score\n9 | 49",
+          "output": "mark_id | score | score / 10 | score / 10.0\n9 | 49 | 4 | 4.9"
         },
         {
-          "input": "The sample rows of marks (open Show tables to see them).",
-          "output": "25 | 63 | 6 | 6.3",
-          "why": "This is row 25 of the 25 rows the query returns on the sample data."
+          "rows": {
+            "marks": [
+              13,
+              15
+            ]
+          },
+          "why": "95 gives 9 and 9.5. 87 gives 8 and 8.7.",
+          "input": "marks\nmark_id | score\n13 | 95\n15 | 87",
+          "output": "mark_id | score | score / 10 | score / 10.0\n13 | 95 | 9 | 9.5\n15 | 87 | 8 | 8.7"
         }
       ],
       "hints": [
-        "Four columns after SELECT, separated by commas.",
-        "Use 10 for one division and 10.0 for the other."
+        "Four columns, in the order given.",
+        "10 keeps a whole number; 10.0 keeps the decimal part."
       ],
       "tutorial": {
         "steps": [
-          "Pick mark_id and score.",
-          "Add score / 10, then score / 10.0.",
-          "Read them from marks."
+          "Write SELECT mark_id, score, score / 10, score / 10.0.",
+          "Add FROM marks."
         ],
-        "why": "Dividing by an integer drops the decimal part; dividing by a real number keeps it. Choosing the type of the number you divide by chooses the answer.",
+        "why": "Dividing two INTEGERs drops the rest. Dividing by 10.0 keeps it.",
         "answer": "SELECT mark_id, score, score / 10, score / 10.0\nFROM marks;"
       },
       "solution": "SELECT mark_id, score, score / 10, score / 10.0\nFROM marks;",
@@ -195,7 +711,7 @@
       "starter": "SELECT mark_id, score\nFROM marks;",
       "mistake": {
         "sql": "SELECT mark_id, score, score / 10, score / 10\nFROM marks;",
-        "why": "The last column divides by the integer 10 again, so 6.5 becomes 6. Use 10.0."
+        "why": "The last column must divide by 10.0."
       }
     }
   ]

@@ -3,80 +3,95 @@
   "cheatSheet": {
     "keyPoints": [
       "WHERE tests each row on its own and keeps only the rows where the test is true.",
-      "Compare with =, <>, <, <=, > and >=.",
-      "Check the edge value: < 12 leaves out 12, <= 12 keeps it.",
-      "Text values go in single quotes: WHERE name = 'Asha'."
+      "WHERE comes after FROM.",
+      "Compare with =, <> (not equal), <, <=, > and >=.",
+      "Text and dates go in single quotes: specialty = 'Cardiology', joined_on >= '2018-01-01'.",
+      "Check the edge: fee < 600 leaves out 600; fee <= 600 keeps it."
     ],
     "syntax": [
       {
-        "code": "SELECT name\nFROM tickets\nWHERE age < 12;",
-        "note": "Children under 12."
+        "code": "SELECT name, fee\nFROM doctors\nWHERE fee < 600;",
+        "note": "Doctors who charge under Rs 600."
       },
       {
-        "code": "WHERE age <= 12",
-        "note": "12-year-olds included."
-      },
-      {
-        "code": "WHERE name = 'Asha'",
+        "code": "SELECT name\nFROM doctors\nWHERE specialty = 'Cardiology';",
         "note": "Text in single quotes."
+      },
+      {
+        "code": "SELECT name\nFROM doctors\nWHERE joined_on >= '2018-01-01';",
+        "note": "Dates are compared as text, year first."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Using < when the edge value should count.",
-        "fix": "Read the rule again: \"12 or under\" is <= 12."
+        "mistake": "Writing text without quotes: WHERE city = Pune.",
+        "fix": "Put text in single quotes: WHERE city = 'Pune'."
       },
       {
-        "mistake": "Writing a text value without quotes: WHERE name = Asha.",
-        "fix": "Text goes in single quotes: WHERE name = 'Asha'. Numbers need none."
+        "mistake": "Using < when the edge value should count.",
+        "fix": "Use <= or >= when the edge value belongs in the result."
+      },
+      {
+        "mistake": "Writing WHERE before FROM.",
+        "fix": "The order is SELECT, FROM, WHERE."
       }
     ]
   },
   "quiz": [
     {
-      "q": "How does WHERE work?",
+      "q": "What does WHERE fee < 600 do?",
       "options": [
-        "It looks at the whole table once and keeps it if any row passes",
-        "It tests each row on its own and keeps the rows where the test is true",
-        "It sorts the rows before keeping them",
-        "It removes columns from the result"
+        "Sorts the doctors by fee",
+        "Keeps only the rows where fee is less than 600",
+        "Changes every fee to 600",
+        "Shows the fee column only"
       ],
       "answer": 1,
-      "explain": "WHERE puts every row through the test, one at a time. Only rows where the answer is true go on."
+      "explain": "WHERE tests each row and keeps the rows where the test is true."
     },
     {
-      "q": "Meena is exactly 12. Is she kept by WHERE age < 12?",
+      "q": "Which is the right way to compare with text?",
       "options": [
-        "No: 12 < 12 is false",
-        "Yes: 12 is close enough",
-        "Yes: < includes the edge value",
-        "Only if there is no ORDER BY"
+        "WHERE city = Pune",
+        "WHERE city = \"Pune\" only",
+        "WHERE city = 'Pune'",
+        "WHERE 'city' = Pune"
+      ],
+      "answer": 2,
+      "explain": "Text values go in single quotes. Column names do not."
+    },
+    {
+      "q": "A doctor's fee is exactly 600. Does the row pass WHERE fee < 600?",
+      "options": [
+        "Yes",
+        "No",
+        "Only if the table is sorted",
+        "It gives an error"
+      ],
+      "answer": 1,
+      "explain": "600 is not less than 600. Use fee <= 600 to keep it."
+    },
+    {
+      "q": "What does <> mean in WHERE status <> 'Booked'?",
+      "options": [
+        "Not equal to",
+        "Less than",
+        "Greater than",
+        "Equal to"
       ],
       "answer": 0,
-      "explain": "12 is not less than 12. To keep her, the test must be age <= 12."
+      "explain": "<> means not equal. The test keeps the rows whose status is anything other than Booked."
     },
     {
-      "q": "Which WHERE keeps only Asha's row?",
-      "options": ["WHERE name = Asha", "WHERE name = 'Asha'", "WHERE 'name' = Asha", "WHERE Asha"],
-      "answer": 1,
-      "explain": "Text values go in single quotes. Without them, Asha is read as a column name and the query fails."
-    },
-    {
-      "q": "Which WHERE keeps the passengers aged 60 or more?",
-      "options": ["WHERE age > 60", "WHERE age => 60", "WHERE age >= 60", "WHERE 60 > age"],
-      "answer": 2,
-      "explain": "60 or more includes 60 itself, so use >=. The operator is written >= (not =>)."
-    },
-    {
-      "q": "Does WHERE age < 12 remove rows from the tickets table?",
+      "q": "Where does WHERE go in a query?",
       "options": [
-        "Yes, for good",
-        "No: it only leaves them out of the result",
-        "Yes: the rows that fail are removed until the next query runs",
-        "Only the rows with an age under 12"
+        "Before SELECT",
+        "Between SELECT and FROM",
+        "After ORDER BY",
+        "After FROM"
       ],
-      "answer": 1,
-      "explain": "WHERE filters the result of a SELECT. The table keeps every row."
+      "answer": 3,
+      "explain": "A query is written SELECT, FROM, WHERE, then ORDER BY and LIMIT."
     }
   ]
 }

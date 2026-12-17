@@ -1,10 +1,78 @@
 {
   "lesson": "sql-2-4",
   "db": "hospital",
+  "finished": true,
   "questions": [
     {
-      "id": "sql-2-4-q1",
+      "id": "sql-2-4-q2",
       "display": "2.6.1",
+      "kind": "practice",
+      "title": "Names starting with A",
+      "level": "Easy",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return the name of every patient whose name starts with 'A', from A to Z.",
+      "examples": [
+        {
+          "rows": {
+            "patients": [
+              1,
+              2
+            ]
+          },
+          "why": "Anil Kumar starts with A. Sita Devi does not.",
+          "input": "patients\npatient_id | name\n1 | Anil Kumar\n2 | Sita Devi",
+          "output": "name\nAnil Kumar"
+        },
+        {
+          "rows": {
+            "patients": [
+              7,
+              17,
+              20
+            ]
+          },
+          "why": "Abdul, Anitha and Arun all start with A: sorted A to Z.",
+          "input": "patients\npatient_id | name\n7 | Arun Joshi\n17 | Abdul Rahman\n20 | Anitha Kumari",
+          "output": "name\nAbdul Rahman\nAnitha Kumari\nArun Joshi"
+        },
+        {
+          "rows": {
+            "patients": [
+              3,
+              4
+            ]
+          },
+          "why": "Rajesh and Fatima: empty.",
+          "input": "patients\npatient_id | name\n3 | Rajesh Patel\n4 | Fatima Begum",
+          "output": "name\n(no rows)"
+        }
+      ],
+      "hints": [
+        "LIKE 'A%': A, then anything.",
+        "Sort at the end."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE name LIKE 'A%'.",
+          "ORDER BY name."
+        ],
+        "why": "% after the A lets any characters follow.",
+        "answer": "SELECT name\nFROM patients\nWHERE name LIKE 'A%'\nORDER BY name;"
+      },
+      "solution": "SELECT name\nFROM patients\nWHERE name LIKE 'A%'\nORDER BY name;",
+      "orderMatters": true,
+      "starter": "SELECT name\nFROM patients\nORDER BY name;",
+      "mistake": {
+        "sql": "SELECT name\nFROM patients\nWHERE name LIKE '%A'\nORDER BY name;",
+        "why": "'%A' means names that end with A."
+      }
+    },
+    {
+      "id": "sql-2-4-q1",
+      "display": "2.6.2",
       "kind": "practice",
       "title": "Doctors named Nair",
       "level": "Easy",
@@ -15,95 +83,198 @@
       "prompt": "Return the name and specialty of doctors whose name ends with 'Nair'.",
       "examples": [
         {
-          "input": "The sample rows of doctors (open Show tables to see them).",
-          "output": "Dr. Deepa Nair | General Medicine",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "doctors": [
+              7,
+              8
+            ]
+          },
+          "why": "Dr. Deepa Nair ends with Nair. Dr. Prakash Joshi does not.",
+          "input": "doctors\ndoctor_id | name | specialty\n7 | Dr. Prakash Joshi | Cardiology\n8 | Dr. Deepa Nair | General Medicine",
+          "output": "name | specialty\nDr. Deepa Nair | General Medicine"
         },
         {
-          "input": "The sample rows of doctors (open Show tables to see them).",
-          "output": "Dr. Deepa Nair | General Medicine",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "doctors": [
+              4,
+              8
+            ]
+          },
+          "why": "Dr. Deepa Nair matches. Dr. Kavitha Reddy does not.",
+          "input": "doctors\ndoctor_id | name | specialty\n4 | Dr. Kavitha Reddy | General Medicine\n8 | Dr. Deepa Nair | General Medicine",
+          "output": "name | specialty\nDr. Deepa Nair | General Medicine"
         },
         {
-          "input": "The sample rows of doctors (open Show tables to see them).",
-          "output": "Dr. Deepa Nair | General Medicine",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "doctors": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "No name ends with Nair: empty.",
+          "input": "doctors\ndoctor_id | name | specialty\n1 | Dr. Ramesh Gupta | Cardiology\n2 | Dr. Sunita Rao | Paediatrics\n3 | Dr. Imran Khan | Dermatology",
+          "output": "name | specialty\n(no rows)"
         }
       ],
       "hints": [
-        "% stands for any text, even none.",
-        "LIKE '%Nair'."
+        "% first, then Nair.",
+        "LIKE, not =."
       ],
       "tutorial": {
         "steps": [
-          "The name can start with anything: %.",
-          "It must end with Nair."
+          "SELECT name, specialty FROM doctors.",
+          "WHERE name LIKE '%Nair'."
         ],
-        "why": "% matches any run of characters, so %Nair matches every name that ends with Nair.",
+        "why": "'%Nair' means anything, then Nair at the very end.",
         "answer": "SELECT name, specialty\nFROM doctors\nWHERE name LIKE '%Nair';"
       },
       "solution": "SELECT name, specialty\nFROM doctors\nWHERE name LIKE '%Nair';",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM doctors;",
+      "starter": "SELECT name, specialty\nFROM doctors;",
       "mistake": {
         "sql": "SELECT name, specialty\nFROM doctors\nWHERE name = 'Nair';",
-        "why": "= needs the whole name to be Nair, so nothing matches."
+        "why": "No name is exactly 'Nair'. Use LIKE with %."
       }
     },
     {
-      "id": "sql-2-4-q2",
-      "display": "2.6.2",
+      "id": "sql-2-4-q5",
+      "display": "2.6.3",
       "kind": "practice",
-      "title": "Names starting with A",
-      "level": "Medium",
+      "title": "Kumar anywhere in the name",
+      "level": "Easy",
       "db": "hospital",
       "tables": [
         "patients"
       ],
-      "prompt": "Return the name of every patient whose name starts with 'A', from A to Z.",
+      "prompt": "Return the patient_id and name of every patient with 'Kumar' anywhere in their name.",
       "examples": [
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Abdul Rahman",
-          "why": "This is row 1 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              1,
+              2
+            ]
+          },
+          "why": "Anil Kumar has Kumar in it. Sita Devi does not.",
+          "input": "patients\npatient_id | name\n1 | Anil Kumar\n2 | Sita Devi",
+          "output": "patient_id | name\n1 | Anil Kumar"
         },
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Anitha Kumari",
-          "why": "This is row 3 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              19,
+              20
+            ]
+          },
+          "why": "Anitha Kumari has Kumar inside her name, so she matches.",
+          "input": "patients\npatient_id | name\n19 | Suresh Naidu\n20 | Anitha Kumari",
+          "output": "patient_id | name\n20 | Anitha Kumari"
         },
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Arun Joshi",
-          "why": "This is row 4 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              5,
+              15
+            ]
+          },
+          "why": "Vijay Kumar and Harish Kumar both match.",
+          "input": "patients\npatient_id | name\n5 | Vijay Kumar\n15 | Harish Kumar",
+          "output": "patient_id | name\n5 | Vijay Kumar\n15 | Harish Kumar"
         }
       ],
       "hints": [
-        "'A%' means A, then anything.",
-        "Sort with ORDER BY name."
+        "% on both sides.",
+        "'%Kumar%'."
       ],
       "tutorial": {
         "steps": [
-          "WHERE name LIKE 'A%'.",
-          "ORDER BY name."
+          "SELECT patient_id, name FROM patients.",
+          "WHERE name LIKE '%Kumar%'."
         ],
-        "why": "The pattern A% fixes the first letter and lets the rest be anything.",
-        "answer": "SELECT name\nFROM patients\nWHERE name LIKE 'A%'\nORDER BY name;"
+        "why": "% on both sides means Kumar can be anywhere, with anything before or after it.",
+        "answer": "SELECT patient_id, name\nFROM patients\nWHERE name LIKE '%Kumar%';"
       },
-      "solution": "SELECT name\nFROM patients\nWHERE name LIKE 'A%'\nORDER BY name;",
-      "orderMatters": true,
-      "starter": "SELECT *\nFROM patients;",
+      "solution": "SELECT patient_id, name\nFROM patients\nWHERE name LIKE '%Kumar%';",
+      "orderMatters": false,
+      "starter": "SELECT patient_id, name\nFROM patients;",
       "mistake": {
-        "sql": "SELECT name\nFROM patients\nWHERE name LIKE '%A%'\nORDER BY name;",
-        "why": "%A% matches an A anywhere, so names like Kavya Kumar come back too."
+        "sql": "SELECT patient_id, name\nFROM patients\nWHERE name LIKE '%Kumar';",
+        "why": "'%Kumar' misses Anitha Kumari, whose name does not end in Kumar."
+      }
+    },
+    {
+      "id": "sql-2-4-q6",
+      "display": "2.6.4",
+      "kind": "practice",
+      "title": "Specialties ending in ology",
+      "level": "Easy",
+      "db": "hospital",
+      "tables": [
+        "doctors"
+      ],
+      "prompt": "Return the name and specialty of doctors whose specialty ends with 'ology'.",
+      "examples": [
+        {
+          "rows": {
+            "doctors": [
+              1,
+              2
+            ]
+          },
+          "why": "Cardiology ends with ology. Paediatrics does not.",
+          "input": "doctors\ndoctor_id | name | specialty\n1 | Dr. Ramesh Gupta | Cardiology\n2 | Dr. Sunita Rao | Paediatrics",
+          "output": "name | specialty\nDr. Ramesh Gupta | Cardiology"
+        },
+        {
+          "rows": {
+            "doctors": [
+              3,
+              5
+            ]
+          },
+          "why": "Dermatology and Neurology both match.",
+          "input": "doctors\ndoctor_id | name | specialty\n3 | Dr. Imran Khan | Dermatology\n5 | Dr. Anil Mehta | Neurology",
+          "output": "name | specialty\nDr. Imran Khan | Dermatology\nDr. Anil Mehta | Neurology"
+        },
+        {
+          "rows": {
+            "doctors": [
+              4,
+              6
+            ]
+          },
+          "why": "General Medicine and ENT: empty.",
+          "input": "doctors\ndoctor_id | name | specialty\n4 | Dr. Kavitha Reddy | General Medicine\n6 | Dr. Farah Siddiqui | ENT",
+          "output": "name | specialty\n(no rows)"
+        }
+      ],
+      "hints": [
+        "The pattern is about the end.",
+        "'%ology'."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT name, specialty FROM doctors.",
+          "WHERE specialty LIKE '%ology'."
+        ],
+        "why": "A pattern can match the end of any text column, not only names.",
+        "answer": "SELECT name, specialty\nFROM doctors\nWHERE specialty LIKE '%ology';"
+      },
+      "solution": "SELECT name, specialty\nFROM doctors\nWHERE specialty LIKE '%ology';",
+      "orderMatters": false,
+      "starter": "SELECT name, specialty\nFROM doctors;",
+      "mistake": {
+        "sql": "SELECT name, specialty\nFROM doctors\nWHERE specialty LIKE 'ology%';",
+        "why": "'ology%' means it starts with ology."
       }
     },
     {
       "id": "sql-2-4-q3",
-      "display": "2.6.3",
+      "display": "2.6.5",
       "kind": "practice",
       "title": "Negative blood groups",
-      "level": "Hard",
+      "level": "Medium",
       "db": "hospital",
       "tables": [
         "patients"
@@ -111,44 +282,395 @@
       "prompt": "Return the name and blood_group of patients whose blood group is negative (it ends with a minus sign, like 'O-').",
       "examples": [
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Fatima Begum | O-",
-          "why": "This is row 1 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              3,
+              4
+            ]
+          },
+          "why": "Fatima Begum is O-. Rajesh Patel is A+.",
+          "input": "patients\npatient_id | name | blood_group\n3 | Rajesh Patel | A+\n4 | Fatima Begum | O-",
+          "output": "name | blood_group\nFatima Begum | O-"
         },
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Mohan Das | B-",
-          "why": "This is row 3 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              8,
+              9
+            ]
+          },
+          "why": "A- and B- both end with a minus sign.",
+          "input": "patients\npatient_id | name | blood_group\n8 | Nisha Agarwal | A-\n9 | Mohan Das | B-",
+          "output": "name | blood_group\nNisha Agarwal | A-\nMohan Das | B-"
         },
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Anitha Kumari | O-",
-          "why": "This is row 5 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              1,
+              2
+            ]
+          },
+          "why": "B+ and O+: empty.",
+          "input": "patients\npatient_id | name | blood_group\n1 | Anil Kumar | B+\n2 | Sita Devi | O+",
+          "output": "name | blood_group\n(no rows)"
         }
       ],
       "hints": [
-        "The last character is -.",
-        "LIKE '%-'."
+        "The minus sign is the last character.",
+        "'%-'."
       ],
       "tutorial": {
         "steps": [
-          "Pattern: anything, then '-': '%-'.",
-          "Patients with no blood group drop out on their own."
+          "SELECT name, blood_group FROM patients.",
+          "WHERE blood_group LIKE '%-'."
         ],
-        "why": "LIKE checks the shape of the text. NULL has no text, so it never matches.",
+        "why": "% matches the letters before the minus sign: O, A, B or AB.",
         "answer": "SELECT name, blood_group\nFROM patients\nWHERE blood_group LIKE '%-';"
       },
       "solution": "SELECT name, blood_group\nFROM patients\nWHERE blood_group LIKE '%-';",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM patients;",
+      "starter": "SELECT name, blood_group\nFROM patients;",
       "mistake": {
-        "sql": "SELECT name, blood_group\nFROM patients\nWHERE blood_group LIKE '-%';",
-        "why": "'-%' wants the minus sign first, so nothing matches."
+        "sql": "SELECT name, blood_group\nFROM patients\nWHERE blood_group LIKE '%+';",
+        "why": "'%+' finds the positive groups."
+      }
+    },
+    {
+      "id": "sql-2-4-q7",
+      "display": "2.6.6",
+      "kind": "practice",
+      "title": "Chennai phone numbers",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Phone numbers in Chennai start with 9840. Return the name and phone of patients whose phone starts with '9840'.",
+      "examples": [
+        {
+          "rows": {
+            "patients": [
+              8,
+              9
+            ]
+          },
+          "why": "Mohan Das's phone starts with 9840. Nisha Agarwal's starts with 9810.",
+          "input": "patients\npatient_id | name | phone\n8 | Nisha Agarwal | 9810055008\n9 | Mohan Das | 9840066009",
+          "output": "name | phone\nMohan Das | 9840066009"
+        },
+        {
+          "rows": {
+            "patients": [
+              15,
+              16
+            ]
+          },
+          "why": "Shreya Iyer's phone starts with 9840. Harish Kumar's starts with 9848.",
+          "input": "patients\npatient_id | name | phone\n15 | Harish Kumar | 9848022015\n16 | Shreya Iyer | 9840066016",
+          "output": "name | phone\nShreya Iyer | 9840066016"
+        },
+        {
+          "rows": {
+            "patients": [
+              1,
+              2
+            ]
+          },
+          "why": "Both start with 9848: empty.",
+          "input": "patients\npatient_id | name | phone\n1 | Anil Kumar | 9848022001\n2 | Sita Devi | 9848022002",
+          "output": "name | phone\n(no rows)"
+        }
+      ],
+      "hints": [
+        "A phone number is TEXT, so LIKE works.",
+        "'9840%'."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT name, phone FROM patients.",
+          "WHERE phone LIKE '9840%'."
+        ],
+        "why": "Phone numbers are kept as TEXT, so a pattern can test their first digits.",
+        "answer": "SELECT name, phone\nFROM patients\nWHERE phone LIKE '9840%';"
+      },
+      "solution": "SELECT name, phone\nFROM patients\nWHERE phone LIKE '9840%';",
+      "orderMatters": false,
+      "starter": "SELECT name, phone\nFROM patients;",
+      "mistake": {
+        "sql": "SELECT name, phone\nFROM patients\nWHERE phone LIKE '%9840';",
+        "why": "'%9840' means it ends with 9840."
+      }
+    },
+    {
+      "id": "sql-2-4-q8",
+      "display": "2.6.7",
+      "kind": "practice",
+      "title": "One letter, then plus",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return the name and blood_group of patients whose blood group is exactly one letter followed by '+', like 'B+'. AB+ should not match.",
+      "examples": [
+        {
+          "rows": {
+            "patients": [
+              1,
+              6
+            ]
+          },
+          "why": "B+ is one letter and a plus. AB+ has two letters.",
+          "input": "patients\npatient_id | name | blood_group\n1 | Anil Kumar | B+\n6 | Lakshmi Prasad | AB+",
+          "output": "name | blood_group\nAnil Kumar | B+"
+        },
+        {
+          "rows": {
+            "patients": [
+              3,
+              4
+            ]
+          },
+          "why": "A+ matches. O- ends with a minus.",
+          "input": "patients\npatient_id | name | blood_group\n3 | Rajesh Patel | A+\n4 | Fatima Begum | O-",
+          "output": "name | blood_group\nRajesh Patel | A+"
+        },
+        {
+          "rows": {
+            "patients": [
+              6,
+              15
+            ]
+          },
+          "why": "AB+ and AB-: empty.",
+          "input": "patients\npatient_id | name | blood_group\n6 | Lakshmi Prasad | AB+\n15 | Harish Kumar | AB-",
+          "output": "name | blood_group\n(no rows)"
+        }
+      ],
+      "hints": [
+        "_ is exactly one character.",
+        "'_+'."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT name, blood_group FROM patients.",
+          "WHERE blood_group LIKE '_+'."
+        ],
+        "why": "_ stands for exactly one character, so AB+ with two letters does not match.",
+        "answer": "SELECT name, blood_group\nFROM patients\nWHERE blood_group LIKE '_+';"
+      },
+      "solution": "SELECT name, blood_group\nFROM patients\nWHERE blood_group LIKE '_+';",
+      "orderMatters": false,
+      "starter": "SELECT name, blood_group\nFROM patients;",
+      "mistake": {
+        "sql": "SELECT name, blood_group\nFROM patients\nWHERE blood_group LIKE '%+';",
+        "why": "'%+' also matches AB+."
+      }
+    },
+    {
+      "id": "sql-2-4-q9",
+      "display": "2.6.8",
+      "kind": "practice",
+      "title": "December appointments",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "appointments"
+      ],
+      "prompt": "Return the appointment_id, appointment_on and status of appointments in December 2025. Their date starts with '2025-12-'.",
+      "examples": [
+        {
+          "rows": {
+            "appointments": [
+              21,
+              22
+            ]
+          },
+          "why": "Appointment 22 is on 2025-12-01. Appointment 21 is in November.",
+          "input": "appointments\nappointment_id | appointment_on | status\n21 | 2025-11-25 | Completed\n22 | 2025-12-01 | Booked",
+          "output": "appointment_id | appointment_on | status\n22 | 2025-12-01 | Booked"
+        },
+        {
+          "rows": {
+            "appointments": [
+              24,
+              25
+            ]
+          },
+          "why": "Both are in December.",
+          "input": "appointments\nappointment_id | appointment_on | status\n24 | 2025-12-03 | Booked\n25 | 2025-12-04 | Booked",
+          "output": "appointment_id | appointment_on | status\n24 | 2025-12-03 | Booked\n25 | 2025-12-04 | Booked"
+        },
+        {
+          "rows": {
+            "appointments": [
+              1,
+              2
+            ]
+          },
+          "why": "Both are in November: empty.",
+          "input": "appointments\nappointment_id | appointment_on | status\n1 | 2025-11-03 | Completed\n2 | 2025-11-03 | Completed",
+          "output": "appointment_id | appointment_on | status\n(no rows)"
+        }
+      ],
+      "hints": [
+        "A date is TEXT.",
+        "'2025-12-%'."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT appointment_id, appointment_on, status FROM appointments.",
+          "WHERE appointment_on LIKE '2025-12-%'."
+        ],
+        "why": "Dates are TEXT written year first, so a pattern can pick a month.",
+        "answer": "SELECT appointment_id, appointment_on, status\nFROM appointments\nWHERE appointment_on LIKE '2025-12-%';"
+      },
+      "solution": "SELECT appointment_id, appointment_on, status\nFROM appointments\nWHERE appointment_on LIKE '2025-12-%';",
+      "orderMatters": false,
+      "starter": "SELECT appointment_id, appointment_on, status\nFROM appointments;",
+      "mistake": {
+        "sql": "SELECT appointment_id, appointment_on, status\nFROM appointments\nWHERE appointment_on = '2025-12';",
+        "why": "= needs the whole text. Use LIKE '2025-12-%'."
+      }
+    },
+    {
+      "id": "sql-2-4-q10",
+      "display": "2.6.9",
+      "kind": "practice",
+      "title": "Kumars and Raos",
+      "level": "Hard",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return the name and city of patients with 'Kumar' or 'Rao' anywhere in their name, sorted by name from A to Z.",
+      "examples": [
+        {
+          "rows": {
+            "patients": [
+              1,
+              2
+            ]
+          },
+          "why": "Anil Kumar matches. Sita Devi does not.",
+          "input": "patients\npatient_id | name | city\n1 | Anil Kumar | Hyderabad\n2 | Sita Devi | Vijayawada",
+          "output": "name | city\nAnil Kumar | Hyderabad"
+        },
+        {
+          "rows": {
+            "patients": [
+              14,
+              15,
+              20
+            ]
+          },
+          "why": "Anitha Kumari, Harish Kumar and Padma Rao: sorted A to Z.",
+          "input": "patients\npatient_id | name | city\n14 | Padma Rao | Vijayawada\n15 | Harish Kumar | Hyderabad\n20 | Anitha Kumari | Visakhapatnam",
+          "output": "name | city\nAnitha Kumari | Visakhapatnam\nHarish Kumar | Hyderabad\nPadma Rao | Vijayawada"
+        },
+        {
+          "rows": {
+            "patients": [
+              3,
+              4
+            ]
+          },
+          "why": "Neither name has Kumar or Rao: empty.",
+          "input": "patients\npatient_id | name | city\n3 | Rajesh Patel | Pune\n4 | Fatima Begum | Hyderabad",
+          "output": "name | city\n(no rows)"
+        }
+      ],
+      "hints": [
+        "Two LIKE tests joined by OR.",
+        "Sort at the end."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE name LIKE '%Kumar%' OR name LIKE '%Rao%'.",
+          "ORDER BY name."
+        ],
+        "why": "Each LIKE is a test of its own. OR keeps a row when either pattern matches.",
+        "answer": "SELECT name, city\nFROM patients\nWHERE name LIKE '%Kumar%' OR name LIKE '%Rao%'\nORDER BY name;"
+      },
+      "solution": "SELECT name, city\nFROM patients\nWHERE name LIKE '%Kumar%' OR name LIKE '%Rao%'\nORDER BY name;",
+      "orderMatters": true,
+      "starter": "SELECT name, city\nFROM patients\nORDER BY name;",
+      "mistake": {
+        "sql": "SELECT name, city\nFROM patients\nWHERE name LIKE '%Kumar%' AND name LIKE '%Rao%'\nORDER BY name;",
+        "why": "AND needs both in one name, which never happens."
+      }
+    },
+    {
+      "id": "sql-2-4-q11",
+      "display": "2.6.10",
+      "kind": "practice",
+      "title": "Patients born in the 1990s",
+      "level": "Hard",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return name as patient and born_on for patients born in the 1990s (the date starts with '199'). Sort by born_on, oldest first.",
+      "examples": [
+        {
+          "rows": {
+            "patients": [
+              3,
+              4
+            ]
+          },
+          "why": "Fatima Begum was born in 1990. Rajesh Patel in 1982.",
+          "input": "patients\npatient_id | name | born_on\n3 | Rajesh Patel | 1982-01-25\n4 | Fatima Begum | 1990-07-14",
+          "output": "patient | born_on\nFatima Begum | 1990-07-14"
+        },
+        {
+          "rows": {
+            "patients": [
+              7,
+              13,
+              18
+            ]
+          },
+          "why": "1993, 1995 and 1999, oldest first.",
+          "input": "patients\npatient_id | name | born_on\n7 | Arun Joshi | 1995-05-21\n13 | Ravi Teja | 1999-03-11\n18 | Neha Kapoor | 1993-07-07",
+          "output": "patient | born_on\nNeha Kapoor | 1993-07-07\nArun Joshi | 1995-05-21\nRavi Teja | 1999-03-11"
+        },
+        {
+          "rows": {
+            "patients": [
+              8,
+              10
+            ]
+          },
+          "why": "2001 and 2018: empty.",
+          "input": "patients\npatient_id | name | born_on\n8 | Nisha Agarwal | 2001-12-02\n10 | Kavya Reddy | 2018-08-09",
+          "output": "patient | born_on\n(no rows)"
+        }
+      ],
+      "hints": [
+        "'199%' matches any date in the 1990s.",
+        "AS patient, then ORDER BY born_on."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT name AS patient, born_on FROM patients.",
+          "WHERE born_on LIKE '199%'.",
+          "ORDER BY born_on."
+        ],
+        "why": "A date is TEXT written year first, so '199%' picks the whole decade.",
+        "answer": "SELECT name AS patient, born_on\nFROM patients\nWHERE born_on LIKE '199%'\nORDER BY born_on;"
+      },
+      "solution": "SELECT name AS patient, born_on\nFROM patients\nWHERE born_on LIKE '199%'\nORDER BY born_on;",
+      "orderMatters": true,
+      "starter": "SELECT name AS patient, born_on\nFROM patients\nORDER BY born_on;",
+      "mistake": {
+        "sql": "SELECT name AS patient, born_on\nFROM patients\nWHERE born_on LIKE '19%'\nORDER BY born_on;",
+        "why": "'19%' matches the whole 1900s, not only the 1990s."
       }
     },
     {
       "id": "sql-2-4-q4",
-      "display": "2.6.4",
+      "display": "Assignment 2.6",
       "kind": "assignment",
       "title": "Any kind of pain",
       "level": "Medium",
@@ -159,39 +681,57 @@
       "prompt": "Assignment: return the appointment_id and reason of appointments whose reason has the word 'pain' anywhere in it.",
       "examples": [
         {
-          "input": "The sample rows of appointments (open Show tables to see them).",
-          "output": "1 | Chest pain",
-          "why": "This is row 1 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "appointments": [
+              1,
+              2
+            ]
+          },
+          "why": "Chest pain has pain in it. Fever does not.",
+          "input": "appointments\nappointment_id | reason\n1 | Chest pain\n2 | Fever",
+          "output": "appointment_id | reason\n1 | Chest pain"
         },
         {
-          "input": "The sample rows of appointments (open Show tables to see them).",
-          "output": "14 | Chest pain",
-          "why": "This is row 3 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "appointments": [
+              10,
+              22
+            ]
+          },
+          "why": "Ear pain and Back pain both match.",
+          "input": "appointments\nappointment_id | reason\n10 | Ear pain\n22 | Back pain",
+          "output": "appointment_id | reason\n10 | Ear pain\n22 | Back pain"
         },
         {
-          "input": "The sample rows of appointments (open Show tables to see them).",
-          "output": "24 | Chest pain",
-          "why": "This is row 5 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "appointments": [
+              3,
+              4
+            ]
+          },
+          "why": "Skin rash and Cough and cold: empty.",
+          "input": "appointments\nappointment_id | reason\n3 | Skin rash\n4 | Cough and cold",
+          "output": "appointment_id | reason\n(no rows)"
         }
       ],
       "hints": [
         "% on both sides.",
-        "LIKE '%pain%'."
+        "'%pain%'."
       ],
       "tutorial": {
         "steps": [
-          "Select appointment_id and reason.",
-          "Add WHERE reason LIKE '%pain%'."
+          "SELECT appointment_id, reason FROM appointments.",
+          "WHERE reason LIKE '%pain%'."
         ],
-        "why": "%pain% matches pain at the start, the middle or the end.",
+        "why": "% on both sides finds the word anywhere in the reason.",
         "answer": "SELECT appointment_id, reason\nFROM appointments\nWHERE reason LIKE '%pain%';"
       },
       "solution": "SELECT appointment_id, reason\nFROM appointments\nWHERE reason LIKE '%pain%';",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM appointments;",
+      "starter": "SELECT appointment_id, reason\nFROM appointments;",
       "mistake": {
         "sql": "SELECT appointment_id, reason\nFROM appointments\nWHERE reason LIKE 'pain%';",
-        "why": "'pain%' needs the reason to start with pain, which none do."
+        "why": "'pain%' only matches reasons that start with pain."
       }
     }
   ]

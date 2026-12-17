@@ -6,114 +6,150 @@
   "title": "The WHERE that undoes a LEFT JOIN",
   "minutes": 5,
   "topic": "joins",
-  "goal": "A WHERE on the right table quietly turns a LEFT JOIN into an inner one. Put the test in ON instead.",
+  "goal": "See how a WHERE on the right table undoes a LEFT JOIN, and keep every row by testing in ON.",
   "scene": "tables",
   "ordered": false,
   "tables": [
     {
-      "name": "students",
+      "name": "departments",
       "columns": [
-        ["id", "INTEGER"],
-        ["name", "TEXT"]
+        [
+          "dept",
+          "TEXT"
+        ],
+        [
+          "name",
+          "TEXT"
+        ]
       ],
       "rows": [
-        [1, "Asha"],
-        [2, "Ravi"],
-        [3, "Divya"],
-        [4, "Kiran"]
+        [
+          "CSE",
+          "Computer Science"
+        ],
+        [
+          "MECH",
+          "Mechanical"
+        ],
+        [
+          "AIML",
+          "AI and Machine Learning"
+        ]
       ]
     },
     {
-      "name": "submissions",
+      "name": "students",
       "columns": [
-        ["id", "INTEGER"],
-        ["student_id", "INTEGER"],
-        ["problem", "TEXT"],
-        ["verdict", "TEXT"]
+        [
+          "student_id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
+        ],
+        [
+          "dept",
+          "TEXT"
+        ],
+        [
+          "year",
+          "INTEGER"
+        ]
       ],
       "rows": [
-        [1, 1, "Busy days", "pass"],
-        [2, 3, "Repeat buyers", "fail"],
-        [3, 1, "Late fees", "fail"]
+        [
+          1,
+          "Asha Reddy",
+          "CSE",
+          2
+        ],
+        [
+          4,
+          "Arjun Naidu",
+          "MECH",
+          4
+        ],
+        [
+          5,
+          "Meena Iyer",
+          "CSE",
+          1
+        ],
+        [
+          8,
+          "Rahul Verma",
+          "CSE",
+          4
+        ]
       ]
     }
   ],
   "steps": [
     {
-      "label": "concept",
-      "title": "Every student, every submission",
-      "text": "Now submissions have a verdict. The LEFT JOIN gives every student: Asha twice, Divya once, and Ravi and Kiran with NULL because they sent nothing. The goal: every student, with only the problems that passed.",
+      "label": "result",
+      "title": "Every department, every student",
+      "text": "LEFT JOIN keeps every department. CSE has three students, MECH has one, and AIML has none, so AIML appears once with NULL.",
       "actions": [
+        {
+          "type": "show",
+          "table": "departments"
+        },
         {
           "type": "show",
           "table": "students"
         },
         {
-          "type": "show",
-          "table": "submissions"
+          "type": "type",
+          "sql": "SELECT d.dept, s.name\nFROM departments d\nLEFT JOIN students s\n  ON s.dept = d.dept"
         },
         {
-          "type": "type",
-          "sql": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id"
+          "type": "highlight",
+          "lines": [
+            2,
+            3
+          ]
         },
         {
           "type": "result",
-          "columns": ["name", "problem"]
-        },
-        {
-          "type": "emit",
-          "rows": [
-            ["Asha", "Busy days"],
-            ["Asha", "Late fees"]
+          "columns": [
+            "dept",
+            "name"
           ],
-          "from": [
-            ["submissions", 0],
-            ["submissions", 2]
+          "rows": [
+            [
+              "CSE",
+              "Asha Reddy"
+            ],
+            [
+              "CSE",
+              "Meena Iyer"
+            ],
+            [
+              "CSE",
+              "Rahul Verma"
+            ],
+            [
+              "MECH",
+              "Arjun Naidu"
+            ],
+            [
+              "AIML",
+              null
+            ]
           ]
-        },
-        {
-          "type": "emit",
-          "rows": [
-            ["Ravi", null]
-          ],
-          "from": [
-            ["students", 1]
-          ],
-          "miss": true
-        },
-        {
-          "type": "emit",
-          "rows": [
-            ["Divya", "Repeat buyers"]
-          ],
-          "from": [
-            ["submissions", 1]
-          ]
-        },
-        {
-          "type": "emit",
-          "rows": [
-            ["Kiran", null]
-          ],
-          "from": [
-            ["students", 3]
-          ],
-          "miss": true
         }
       ],
-      "sql": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id"
+      "sql": "SELECT d.dept, s.name\nFROM departments d\nLEFT JOIN students s\n  ON s.dept = d.dept"
     },
     {
       "label": "guess",
       "title": "Add a WHERE",
-      "text": "Add WHERE x.verdict = 'pass' to keep only the passed problems.",
+      "text": "Now we want only the final-year students, year 4, but still every department.",
       "actions": [
         {
-          "type": "unmark"
-        },
-        {
           "type": "type",
-          "sql": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id\nWHERE x.verdict = 'pass'"
+          "sql": "SELECT d.dept, s.name\nFROM departments d\nLEFT JOIN students s\n  ON s.dept = d.dept\nWHERE s.year = 4"
         },
         {
           "type": "highlight",
@@ -121,174 +157,180 @@
         }
       ],
       "guess": {
-        "question": "Is Ravi still in the result?",
-        "options": ["Yes: a LEFT JOIN keeps every student", "No"],
+        "question": "After WHERE s.year = 4, does AIML still appear?",
+        "options": [
+          "Yes, with NULL",
+          "No"
+        ],
         "answer": 1,
-        "right": "No. WHERE runs after the join. On Ravi's row verdict is NULL, NULL = 'pass' is not true, so WHERE drops him, and Kiran, and Divya.",
-        "wrong": "He is gone. WHERE runs after the join, and on Ravi's row verdict is NULL; NULL = 'pass' is not true, so WHERE drops the row."
+        "right": "No. AIML's s.year is NULL, so s.year = 4 is not true, and WHERE drops the row. The WHERE has undone the LEFT JOIN.",
+        "wrong": "It does not. WHERE runs after the join, and a NULL year fails the test, so AIML is dropped."
       },
       "reveal": [
         {
-          "type": "filter",
-          "rows": [1, 2, 3, 4]
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "dept",
+            "name"
+          ],
+          "rows": [
+            [
+              "MECH",
+              "Arjun Naidu"
+            ],
+            [
+              "CSE",
+              "Rahul Verma"
+            ]
+          ]
         }
       ],
-      "sql": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id\nWHERE x.verdict = 'pass'"
+      "sql": "SELECT d.dept, s.name\nFROM departments d\nLEFT JOIN students s\n  ON s.dept = d.dept\nWHERE s.year = 4"
     },
     {
       "label": "result",
       "title": "Move the test into ON",
-      "text": "Put the test in ON: AND x.verdict = 'pass'. ON decides which submissions match; the LEFT JOIN still keeps every student. Asha matches only Busy days. Ravi matches nothing and keeps his row with NULL.",
+      "text": "Put the year test in ON instead. ON only decides which students pair with a department. A department with no year 4 student still keeps its one row with NULL, so AIML is back.",
       "actions": [
         {
           "type": "type",
-          "sql": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id\n AND x.verdict = 'pass'"
+          "sql": "SELECT d.dept, s.name\nFROM departments d\nLEFT JOIN students s\n  ON s.dept = d.dept AND s.year = 4"
         },
         {
           "type": "highlight",
-          "lines": [3, 4]
+          "line": 3
         },
         {
           "type": "clearResult"
         },
         {
           "type": "result",
-          "columns": ["name", "problem"]
-        },
-        {
-          "type": "scan",
-          "table": "students",
-          "row": 0,
-          "against": "submissions",
-          "matches": [0]
-        },
-        {
-          "type": "emit",
-          "rows": [
-            ["Asha", "Busy days"]
+          "columns": [
+            "dept",
+            "name"
           ],
-          "from": [
-            ["submissions", 0]
+          "rows": [
+            [
+              "CSE",
+              "Rahul Verma"
+            ],
+            [
+              "MECH",
+              "Arjun Naidu"
+            ],
+            [
+              "AIML",
+              null
+            ]
           ]
         },
         {
-          "type": "unmark"
-        },
-        {
-          "type": "scan",
-          "table": "students",
-          "row": 1,
-          "against": "submissions",
-          "matches": []
-        },
-        {
-          "type": "emit",
+          "type": "mark",
+          "table": "departments",
           "rows": [
-            ["Ravi", null]
+            2
           ],
-          "from": [
-            ["students", 1]
-          ],
-          "miss": true
+          "as": "lit"
         }
       ],
-      "sql": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id\n AND x.verdict = 'pass'\nWHERE s.id IN (1, 2)"
+      "sql": "SELECT d.dept, s.name\nFROM departments d\nLEFT JOIN students s\n  ON s.dept = d.dept AND s.year = 4"
     },
     {
-      "label": "guess",
-      "title": "Divya's failed problem",
-      "text": "Divya sent one submission, and it failed.",
+      "label": "result",
+      "title": "A test on the kept table stays in WHERE",
+      "text": "A test on the left table is safe in WHERE: it never meets the NULLs. WHERE d.dept <> 'CSE' drops the CSE rows and keeps AIML.",
       "actions": [
         {
           "type": "unmark"
         },
         {
-          "type": "mark",
-          "table": "students",
-          "rows": [2],
-          "as": "lit"
+          "type": "type",
+          "sql": "SELECT d.dept, s.name\nFROM departments d\nLEFT JOIN students s\n  ON s.dept = d.dept\nWHERE d.dept <> 'CSE'"
+        },
+        {
+          "type": "highlight",
+          "line": 4
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "dept",
+            "name"
+          ],
+          "rows": [
+            [
+              "MECH",
+              "Arjun Naidu"
+            ],
+            [
+              "AIML",
+              null
+            ]
+          ]
         }
       ],
-      "guess": {
-        "question": "With the test in ON, what does Divya's row show as the problem?",
-        "options": ["Repeat buyers", "NULL", "She has no row"],
-        "answer": 1,
-        "verify": "SELECT COALESCE(x.problem, 'NULL') FROM students s LEFT JOIN submissions x ON x.student_id = s.id AND x.verdict = 'pass' WHERE s.id = 3",
-        "right": "NULL. Her submission fails ON, so she has no match, and the LEFT JOIN keeps her with NULL. Exactly what we wanted.",
-        "wrong": "It is NULL. Her failed submission does not pass ON, so she has no match, and the LEFT JOIN keeps her row with NULL."
-      },
-      "reveal": [
-        {
-          "type": "unmark"
-        },
-        {
-          "type": "scan",
-          "table": "students",
-          "row": 2,
-          "against": "submissions",
-          "matches": []
-        },
-        {
-          "type": "emit",
-          "rows": [
-            ["Divya", null]
-          ],
-          "from": [
-            ["students", 2]
-          ],
-          "miss": true
-        },
-        {
-          "type": "unmark"
-        },
-        {
-          "type": "scan",
-          "table": "students",
-          "row": 3,
-          "against": "submissions",
-          "matches": []
-        },
-        {
-          "type": "emit",
-          "rows": [
-            ["Kiran", null]
-          ],
-          "from": [
-            ["students", 3]
-          ],
-          "miss": true
-        },
-        {
-          "type": "unmark"
-        }
-      ],
-      "sql": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id\n AND x.verdict = 'pass'"
+      "sql": "SELECT d.dept, s.name\nFROM departments d\nLEFT JOIN students s\n  ON s.dept = d.dept\nWHERE d.dept <> 'CSE'"
     }
   ],
-  "recap": ["WHERE runs after the join, so a test on the right table drops the NULL rows a LEFT JOIN kept.", "Put tests on the right table in ON to keep every left row.", "Tests on the left table can stay in WHERE."],
-  "keyPoints": ["WHERE runs after the join, so a test on the right table drops the NULL rows a LEFT JOIN kept.", "Put tests on the right table in ON to keep every left row.", "Tests on the left table can stay in WHERE."],
+  "recap": [
+    "WHERE on the right table drops the NULL rows.",
+    "A test in ON keeps every left row.",
+    "A test on the left table is safe in WHERE."
+  ],
+  "keyPoints": [
+    "A WHERE test on the right table drops the NULL rows, so the LEFT JOIN acts like a JOIN.",
+    "Put a test on the right table in ON with AND to keep every left row.",
+    "A test on the left table is safe in WHERE."
+  ],
   "tryIt": {
-    "task": "List every student with the problem of each submission that passed. Students with none should show NULL.",
-    "starter": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id\nWHERE x.verdict = 'pass';",
-    "solution": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id\n AND x.verdict = 'pass';",
+    "task": "Show every department code and the names of its year 1 students. Departments with no year 1 student must still appear.",
+    "starter": "SELECT d.dept, s.name\nFROM departments d\nLEFT JOIN students s\n  ON s.dept = d.dept\nWHERE s.year = 1;",
+    "solution": "SELECT d.dept, s.name\nFROM departments d\nLEFT JOIN students s\n  ON s.dept = d.dept AND s.year = 1;",
     "hints": [
       {
         "when": {
-          "sql": "where[\\s\\S]*verdict"
+          "sql": "where\\s+s\\.year"
         },
-        "text": "WHERE runs after the join and drops the rows where verdict is NULL, so most students vanish. Move the test into ON: ON x.student_id = s.id AND x.verdict = 'pass'."
+        "text": "WHERE s.year = 1 drops the departments with no such student. Move the test into ON with AND."
+      },
+      {
+        "when": {
+          "result": "rows"
+        },
+        "text": "A department is missing. Put the year test in ON, not in WHERE."
       }
     ],
-    "hint": "Keep every student with LEFT JOIN, and test the verdict inside ON.",
+    "hint": "Write ON s.dept = d.dept AND s.year = 1.",
     "expect": {
-      "columns": ["name", "problem"],
+      "columns": [
+        "dept",
+        "name"
+      ],
       "rows": [
-        ["Asha", "Busy days"],
-        ["Ravi", null],
-        ["Divya", null],
-        ["Kiran", null]
+        [
+          "CSE",
+          "Meena Iyer"
+        ],
+        [
+          "MECH",
+          null
+        ],
+        [
+          "AIML",
+          null
+        ]
       ]
     }
   },
-  "practice": ["sql-joins-m5", "sql-joins-m8", "sql-joins-m9"]
+  "practice": [
+    "sql-joins-m5",
+    "sql-joins-m8",
+    "sql-joins-m9"
+  ]
 }

@@ -1,10 +1,76 @@
 {
   "lesson": "sql-2-6",
   "db": "hospital",
+  "finished": true,
   "questions": [
     {
-      "id": "sql-2-6-q1",
+      "id": "sql-2-6-q5",
       "display": "2.4.1",
+      "kind": "practice",
+      "title": "Patients with no insurance",
+      "level": "Easy",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return the name and city of the patients who have no insurance saved.",
+      "examples": [
+        {
+          "rows": {
+            "patients": [
+              1,
+              2
+            ]
+          },
+          "why": "Sita Devi has no insurance and passes. Anil Kumar has Star Health.",
+          "input": "patients\npatient_id | name | city | insurance\n1 | Anil Kumar | Hyderabad | Star Health\n2 | Sita Devi | Vijayawada | NULL",
+          "output": "name | city\nSita Devi | Vijayawada"
+        },
+        {
+          "rows": {
+            "patients": [
+              5
+            ]
+          },
+          "why": "Vijay Kumar has no insurance either.",
+          "input": "patients\npatient_id | name | city | insurance\n5 | Vijay Kumar | Guntur | NULL",
+          "output": "name | city\nVijay Kumar | Guntur"
+        },
+        {
+          "rows": {
+            "patients": [
+              3,
+              4
+            ]
+          },
+          "why": "Both have an insurance, so the result is empty.",
+          "input": "patients\npatient_id | name | city | insurance\n3 | Rajesh Patel | Pune | HDFC Ergo\n4 | Fatima Begum | Hyderabad | Ayushman Bharat",
+          "output": "name | city\n(no rows)"
+        }
+      ],
+      "hints": [
+        "A missing value is NULL.",
+        "Use IS NULL, not = NULL."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT name, city FROM patients.",
+          "WHERE insurance IS NULL."
+        ],
+        "why": "IS NULL is true when the value is missing. = NULL is never true.",
+        "answer": "SELECT name, city\nFROM patients\nWHERE insurance IS NULL;"
+      },
+      "solution": "SELECT name, city\nFROM patients\nWHERE insurance IS NULL;",
+      "orderMatters": false,
+      "starter": "SELECT name, city\nFROM patients;",
+      "mistake": {
+        "sql": "SELECT name, city\nFROM patients\nWHERE insurance = NULL;",
+        "why": "= NULL is never true, so this returns no rows."
+      }
+    },
+    {
+      "id": "sql-2-6-q1",
+      "display": "2.4.2",
       "kind": "practice",
       "title": "Blood group not recorded",
       "level": "Easy",
@@ -15,47 +81,65 @@
       "prompt": "Return the name and city of patients whose blood_group is not recorded (NULL).",
       "examples": [
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Ravi Teja | Warangal",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "patients": [
+              12,
+              13
+            ]
+          },
+          "why": "Ravi Teja has no blood group saved. Geeta Sharma is B+.",
+          "input": "patients\npatient_id | name | city | blood_group\n12 | Geeta Sharma | Pune | B+\n13 | Ravi Teja | Warangal | NULL",
+          "output": "name | city\nRavi Teja | Warangal"
         },
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Ravi Teja | Warangal",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "patients": [
+              13
+            ]
+          },
+          "why": "Ravi Teja from Warangal: his blood_group is NULL.",
+          "input": "patients\npatient_id | name | city | blood_group\n13 | Ravi Teja | Warangal | NULL",
+          "output": "name | city\nRavi Teja | Warangal"
         },
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Ravi Teja | Warangal",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "patients": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "All three have a blood group, so the result is empty.",
+          "input": "patients\npatient_id | name | city | blood_group\n1 | Anil Kumar | Hyderabad | B+\n2 | Sita Devi | Vijayawada | O+\n3 | Rajesh Patel | Pune | A+",
+          "output": "name | city\n(no rows)"
         }
       ],
       "hints": [
-        "= NULL never matches anything.",
-        "Use IS NULL."
+        "NULL means not recorded.",
+        "IS NULL."
       ],
       "tutorial": {
         "steps": [
-          "WHERE blood_group IS NULL.",
-          "Select name and city."
+          "SELECT name, city FROM patients.",
+          "WHERE blood_group IS NULL."
         ],
-        "why": "NULL is not equal to anything, not even NULL, so = NULL is never true. IS NULL is the test made for it.",
+        "why": "IS NULL finds the missing value. Every other row has a blood group and is left out.",
         "answer": "SELECT name, city\nFROM patients\nWHERE blood_group IS NULL;"
       },
       "solution": "SELECT name, city\nFROM patients\nWHERE blood_group IS NULL;",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM patients;",
+      "starter": "SELECT name, city\nFROM patients;",
       "mistake": {
-        "sql": "SELECT name, city\nFROM patients\nWHERE blood_group = NULL;",
-        "why": "= NULL is unknown for every row, so it returns nothing."
+        "sql": "SELECT name, city\nFROM patients\nWHERE blood_group = 'NULL';",
+        "why": "'NULL' in quotes is the text N-U-L-L, not a missing value."
       }
     },
     {
       "id": "sql-2-6-q2",
-      "display": "2.4.2",
+      "display": "2.4.3",
       "kind": "practice",
       "title": "Still in the ward",
-      "level": "Medium",
+      "level": "Easy",
       "db": "hospital",
       "tables": [
         "admissions"
@@ -63,47 +147,132 @@
       "prompt": "A patient who has not been discharged has no discharged_on date. Return the admission_id, patient_id and ward of everyone still in the ward.",
       "examples": [
         {
-          "input": "The sample rows of admissions (open Show tables to see them).",
-          "output": "10 | 15 | Cardiac",
-          "why": "This is row 1 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "admissions": [
+              9,
+              10
+            ]
+          },
+          "why": "Admission 10 has no discharge date. Admission 9 left on 2025-11-27.",
+          "input": "admissions\nadmission_id | patient_id | ward | discharged_on\n9 | 19 | ICU | 2025-11-27\n10 | 15 | Cardiac | NULL",
+          "output": "admission_id | patient_id | ward\n10 | 15 | Cardiac"
         },
         {
-          "input": "The sample rows of admissions (open Show tables to see them).",
-          "output": "11 | 12 | General",
-          "why": "This is row 2 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "admissions": [
+              11,
+              12
+            ]
+          },
+          "why": "Both are still in the ward.",
+          "input": "admissions\nadmission_id | patient_id | ward | discharged_on\n11 | 12 | General | NULL\n12 | 11 | ICU | NULL",
+          "output": "admission_id | patient_id | ward\n11 | 12 | General\n12 | 11 | ICU"
         },
         {
-          "input": "The sample rows of admissions (open Show tables to see them).",
-          "output": "12 | 11 | ICU",
-          "why": "This is row 3 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "admissions": [
+              1,
+              2
+            ]
+          },
+          "why": "Both have left, so the result is empty.",
+          "input": "admissions\nadmission_id | patient_id | ward | discharged_on\n1 | 1 | Cardiac | 2025-10-08\n2 | 9 | Cardiac | 2025-10-20",
+          "output": "admission_id | patient_id | ward\n(no rows)"
         }
       ],
       "hints": [
-        "No date means NULL.",
-        "WHERE discharged_on IS NULL."
+        "No discharge date means NULL.",
+        "IS NULL."
       ],
       "tutorial": {
         "steps": [
-          "Find rows with no discharge date: discharged_on IS NULL.",
-          "Select the three columns."
+          "SELECT admission_id, patient_id, ward FROM admissions.",
+          "WHERE discharged_on IS NULL."
         ],
-        "why": "IS NULL finds the empty cells, which here mean the stay has not ended.",
+        "why": "IS NULL keeps the rows with no date: the stays that have not ended.",
         "answer": "SELECT admission_id, patient_id, ward\nFROM admissions\nWHERE discharged_on IS NULL;"
       },
       "solution": "SELECT admission_id, patient_id, ward\nFROM admissions\nWHERE discharged_on IS NULL;",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM admissions;",
+      "starter": "SELECT admission_id, patient_id, ward\nFROM admissions;",
       "mistake": {
-        "sql": "SELECT admission_id, patient_id, ward\nFROM admissions\nWHERE discharged_on IS NOT NULL;",
-        "why": "IS NOT NULL gives the patients who already left."
+        "sql": "SELECT admission_id, patient_id, ward\nFROM admissions\nWHERE discharged_on = NULL;",
+        "why": "= NULL is never true, so nobody comes back."
+      }
+    },
+    {
+      "id": "sql-2-6-q6",
+      "display": "2.4.4",
+      "kind": "practice",
+      "title": "Visits with a reason",
+      "level": "Easy",
+      "db": "hospital",
+      "tables": [
+        "appointments"
+      ],
+      "prompt": "Return the appointment_id and reason of every appointment that has a reason saved.",
+      "examples": [
+        {
+          "rows": {
+            "appointments": [
+              4,
+              5
+            ]
+          },
+          "why": "Appointment 4 was for cough and cold. Appointment 5 was cancelled and has no reason.",
+          "input": "appointments\nappointment_id | reason\n4 | Cough and cold\n5 | NULL",
+          "output": "appointment_id | reason\n4 | Cough and cold"
+        },
+        {
+          "rows": {
+            "appointments": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "All three have a reason.",
+          "input": "appointments\nappointment_id | reason\n1 | Chest pain\n2 | Fever\n3 | Skin rash",
+          "output": "appointment_id | reason\n1 | Chest pain\n2 | Fever\n3 | Skin rash"
+        },
+        {
+          "rows": {
+            "appointments": [
+              9,
+              16
+            ]
+          },
+          "why": "Both were cancelled with no reason: empty.",
+          "input": "appointments\nappointment_id | reason\n9 | NULL\n16 | NULL",
+          "output": "appointment_id | reason\n(no rows)"
+        }
+      ],
+      "hints": [
+        "The opposite of IS NULL.",
+        "IS NOT NULL."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT appointment_id, reason FROM appointments.",
+          "WHERE reason IS NOT NULL."
+        ],
+        "why": "IS NOT NULL is true when there is a value.",
+        "answer": "SELECT appointment_id, reason\nFROM appointments\nWHERE reason IS NOT NULL;"
+      },
+      "solution": "SELECT appointment_id, reason\nFROM appointments\nWHERE reason IS NOT NULL;",
+      "orderMatters": false,
+      "starter": "SELECT appointment_id, reason\nFROM appointments;",
+      "mistake": {
+        "sql": "SELECT appointment_id, reason\nFROM appointments\nWHERE reason <> NULL;",
+        "why": "<> NULL is never true, so this returns no rows."
       }
     },
     {
       "id": "sql-2-6-q3",
-      "display": "2.4.3",
+      "display": "2.4.5",
       "kind": "practice",
       "title": "Blood group known, no insurance",
-      "level": "Hard",
+      "level": "Medium",
       "db": "hospital",
       "tables": [
         "patients"
@@ -111,46 +280,402 @@
       "prompt": "Return the name, blood_group and city of patients whose blood_group is recorded but who have no insurance (insurance is NULL).",
       "examples": [
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Sita Devi | O+ | Vijayawada",
-          "why": "This is row 1 of the 6 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              1,
+              2
+            ]
+          },
+          "why": "Sita Devi has a blood group and no insurance. Anil Kumar has insurance.",
+          "input": "patients\npatient_id | name | city | blood_group | insurance\n1 | Anil Kumar | Hyderabad | B+ | Star Health\n2 | Sita Devi | Vijayawada | O+ | NULL",
+          "output": "name | blood_group | city\nSita Devi | O+ | Vijayawada"
         },
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Sanjay Mishra | A+ | Mumbai",
-          "why": "This is row 4 of the 6 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              13
+            ]
+          },
+          "why": "Ravi Teja has no insurance, but no blood group either, so he is left out.",
+          "input": "patients\npatient_id | name | city | blood_group | insurance\n13 | Ravi Teja | Warangal | NULL | NULL",
+          "output": "name | blood_group | city\n(no rows)"
         },
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Anitha Kumari | O- | Visakhapatnam",
-          "why": "This is row 6 of the 6 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              5,
+              8,
+              11
+            ]
+          },
+          "why": "All three have a blood group and no insurance.",
+          "input": "patients\npatient_id | name | city | blood_group | insurance\n5 | Vijay Kumar | Guntur | B+ | NULL\n8 | Nisha Agarwal | Delhi | A- | NULL\n11 | Sanjay Mishra | Mumbai | A+ | NULL",
+          "output": "name | blood_group | city\nVijay Kumar | B+ | Guntur\nNisha Agarwal | A- | Delhi\nSanjay Mishra | A+ | Mumbai"
         }
       ],
       "hints": [
-        "IS NOT NULL for a value that is there.",
-        "Join two NULL tests with AND."
+        "Two NULL tests joined by AND.",
+        "IS NOT NULL for the first, IS NULL for the second."
       ],
       "tutorial": {
         "steps": [
-          "blood_group IS NOT NULL.",
+          "WHERE blood_group IS NOT NULL.",
           "AND insurance IS NULL."
         ],
-        "why": "IS NOT NULL and IS NULL are the only tests that give true or false on NULL; = and <> give unknown.",
+        "why": "Each test checks one column. AND needs both to be true.",
         "answer": "SELECT name, blood_group, city\nFROM patients\nWHERE blood_group IS NOT NULL AND insurance IS NULL;"
       },
       "solution": "SELECT name, blood_group, city\nFROM patients\nWHERE blood_group IS NOT NULL AND insurance IS NULL;",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM patients;",
+      "starter": "SELECT name, blood_group, city\nFROM patients;",
       "mistake": {
-        "sql": "SELECT name, blood_group, city\nFROM patients\nWHERE blood_group <> NULL AND insurance = NULL;",
-        "why": "<> NULL and = NULL are never true, so nothing comes back."
+        "sql": "SELECT name, blood_group, city\nFROM patients\nWHERE insurance IS NULL;",
+        "why": "This also keeps Ravi Teja, whose blood group is not recorded."
+      }
+    },
+    {
+      "id": "sql-2-6-q7",
+      "display": "2.4.6",
+      "kind": "practice",
+      "title": "Not Star Health, no insurance included",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return the name and insurance of every patient who is not with 'Star Health'. Patients with no insurance count too.",
+      "examples": [
+        {
+          "rows": {
+            "patients": [
+              1,
+              3
+            ]
+          },
+          "why": "Rajesh Patel has HDFC Ergo and passes. Anil Kumar has Star Health.",
+          "input": "patients\npatient_id | name | insurance\n1 | Anil Kumar | Star Health\n3 | Rajesh Patel | HDFC Ergo",
+          "output": "name | insurance\nRajesh Patel | HDFC Ergo"
+        },
+        {
+          "rows": {
+            "patients": [
+              2,
+              5
+            ]
+          },
+          "why": "Neither has insurance. The IS NULL test keeps them.",
+          "input": "patients\npatient_id | name | insurance\n2 | Sita Devi | NULL\n5 | Vijay Kumar | NULL",
+          "output": "name | insurance\nSita Devi | NULL\nVijay Kumar | NULL"
+        },
+        {
+          "rows": {
+            "patients": [
+              6,
+              7,
+              8
+            ]
+          },
+          "why": "Arun has HDFC Ergo and Nisha has none. Lakshmi has Star Health.",
+          "input": "patients\npatient_id | name | insurance\n6 | Lakshmi Prasad | Star Health\n7 | Arun Joshi | HDFC Ergo\n8 | Nisha Agarwal | NULL",
+          "output": "name | insurance\nArun Joshi | HDFC Ergo\nNisha Agarwal | NULL"
+        }
+      ],
+      "hints": [
+        "<> alone skips NULL rows.",
+        "Add OR insurance IS NULL."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE insurance <> 'Star Health'.",
+          "OR insurance IS NULL."
+        ],
+        "why": "The <> test is unknown for NULL. The OR IS NULL part brings those rows back.",
+        "answer": "SELECT name, insurance\nFROM patients\nWHERE insurance <> 'Star Health' OR insurance IS NULL;"
+      },
+      "solution": "SELECT name, insurance\nFROM patients\nWHERE insurance <> 'Star Health' OR insurance IS NULL;",
+      "orderMatters": false,
+      "starter": "SELECT name, insurance\nFROM patients;",
+      "mistake": {
+        "sql": "SELECT name, insurance\nFROM patients\nWHERE insurance <> 'Star Health';",
+        "why": "This drops the patients with no insurance."
+      }
+    },
+    {
+      "id": "sql-2-6-q8",
+      "display": "2.4.7",
+      "kind": "practice",
+      "title": "Stays with no bill yet",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "admissions"
+      ],
+      "prompt": "Return the admission_id, ward and admitted_on of the admissions that have no bill yet, the earliest admitted first.",
+      "examples": [
+        {
+          "rows": {
+            "admissions": [
+              9,
+              10
+            ]
+          },
+          "why": "Admission 10 has no bill. Admission 9 has one.",
+          "input": "admissions\nadmission_id | ward | admitted_on | bill\n9 | ICU | 2025-11-20 | 310000\n10 | Cardiac | 2025-11-26 | NULL",
+          "output": "admission_id | ward | admitted_on\n10 | Cardiac | 2025-11-26"
+        },
+        {
+          "rows": {
+            "admissions": [
+              10,
+              11,
+              12
+            ]
+          },
+          "why": "All three have no bill: sorted by the day they came in.",
+          "input": "admissions\nadmission_id | ward | admitted_on | bill\n10 | Cardiac | 2025-11-26 | NULL\n11 | General | 2025-11-28 | NULL\n12 | ICU | 2025-11-29 | NULL",
+          "output": "admission_id | ward | admitted_on\n10 | Cardiac | 2025-11-26\n11 | General | 2025-11-28\n12 | ICU | 2025-11-29"
+        },
+        {
+          "rows": {
+            "admissions": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "All have a bill: empty.",
+          "input": "admissions\nadmission_id | ward | admitted_on | bill\n1 | Cardiac | 2025-10-02 | 185000\n2 | Cardiac | 2025-10-11 | 240000\n3 | Children | 2025-10-15 | 32000",
+          "output": "admission_id | ward | admitted_on\n(no rows)"
+        }
+      ],
+      "hints": [
+        "IS NULL, then ORDER BY.",
+        "Earliest first is the default."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE bill IS NULL.",
+          "ORDER BY admitted_on."
+        ],
+        "why": "IS NULL finds the stays with no bill. ORDER BY sorts them by date.",
+        "answer": "SELECT admission_id, ward, admitted_on\nFROM admissions\nWHERE bill IS NULL\nORDER BY admitted_on;"
+      },
+      "solution": "SELECT admission_id, ward, admitted_on\nFROM admissions\nWHERE bill IS NULL\nORDER BY admitted_on;",
+      "orderMatters": true,
+      "starter": "SELECT admission_id, ward, admitted_on\nFROM admissions\nORDER BY admitted_on;",
+      "mistake": {
+        "sql": "SELECT admission_id, ward, admitted_on\nFROM admissions\nWHERE bill IS NOT NULL\nORDER BY admitted_on;",
+        "why": "IS NOT NULL keeps the stays that have a bill."
+      }
+    },
+    {
+      "id": "sql-2-6-q9",
+      "display": "2.4.8",
+      "kind": "practice",
+      "title": "Hyderabad patients with a phone",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return the name and phone of patients from 'Hyderabad' who have a phone saved.",
+      "examples": [
+        {
+          "rows": {
+            "patients": [
+              1,
+              4
+            ]
+          },
+          "why": "Both live in Hyderabad. Fatima Begum has no phone, so only Anil Kumar is kept.",
+          "input": "patients\npatient_id | name | city | phone\n1 | Anil Kumar | Hyderabad | 9848022001\n4 | Fatima Begum | Hyderabad | NULL",
+          "output": "name | phone\nAnil Kumar | 9848022001"
+        },
+        {
+          "rows": {
+            "patients": [
+              10,
+              15
+            ]
+          },
+          "why": "Both have a phone.",
+          "input": "patients\npatient_id | name | city | phone\n10 | Kavya Reddy | Hyderabad | 9848022010\n15 | Harish Kumar | Hyderabad | 9848022015",
+          "output": "name | phone\nKavya Reddy | 9848022010\nHarish Kumar | 9848022015"
+        },
+        {
+          "rows": {
+            "patients": [
+              2,
+              11
+            ]
+          },
+          "why": "Sita lives in Vijayawada and Sanjay has no phone: empty.",
+          "input": "patients\npatient_id | name | city | phone\n2 | Sita Devi | Vijayawada | 9848022002\n11 | Sanjay Mishra | Mumbai | NULL",
+          "output": "name | phone\n(no rows)"
+        }
+      ],
+      "hints": [
+        "Two tests with AND.",
+        "phone IS NOT NULL."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE city = 'Hyderabad'.",
+          "AND phone IS NOT NULL."
+        ],
+        "why": "The phone test drops Fatima Begum, whose phone is missing.",
+        "answer": "SELECT name, phone\nFROM patients\nWHERE city = 'Hyderabad' AND phone IS NOT NULL;"
+      },
+      "solution": "SELECT name, phone\nFROM patients\nWHERE city = 'Hyderabad' AND phone IS NOT NULL;",
+      "orderMatters": false,
+      "starter": "SELECT name, phone\nFROM patients\nWHERE city = 'Hyderabad';",
+      "mistake": {
+        "sql": "SELECT name, phone\nFROM patients\nWHERE city = 'Hyderabad' AND phone <> NULL;",
+        "why": "<> NULL is never true, so nobody comes back."
+      }
+    },
+    {
+      "id": "sql-2-6-q10",
+      "display": "2.4.9",
+      "kind": "practice",
+      "title": "Cities with uninsured patients",
+      "level": "Hard",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return each city, once, that has at least one patient with no insurance. Sort the cities from A to Z.",
+      "examples": [
+        {
+          "rows": {
+            "patients": [
+              1,
+              2,
+              5
+            ]
+          },
+          "why": "Sita and Vijay have no insurance: Guntur and Vijayawada, A to Z.",
+          "input": "patients\npatient_id | city | insurance\n1 | Hyderabad | Star Health\n2 | Vijayawada | NULL\n5 | Guntur | NULL",
+          "output": "city\nGuntur\nVijayawada"
+        },
+        {
+          "rows": {
+            "patients": [
+              17,
+              20
+            ]
+          },
+          "why": "Hyderabad and Visakhapatnam.",
+          "input": "patients\npatient_id | city | insurance\n17 | Hyderabad | NULL\n20 | Visakhapatnam | NULL",
+          "output": "city\nHyderabad\nVisakhapatnam"
+        },
+        {
+          "rows": {
+            "patients": [
+              8,
+              9,
+              18
+            ]
+          },
+          "why": "Only Nisha Agarwal has no insurance: Delhi.",
+          "input": "patients\npatient_id | city | insurance\n8 | Delhi | NULL\n9 | Chennai | Ayushman Bharat\n18 | Delhi | Star Health",
+          "output": "city\nDelhi"
+        }
+      ],
+      "hints": [
+        "IS NULL first.",
+        "Then DISTINCT and ORDER BY."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT DISTINCT city FROM patients.",
+          "WHERE insurance IS NULL.",
+          "ORDER BY city."
+        ],
+        "why": "WHERE keeps the uninsured patients. DISTINCT keeps each of their cities once.",
+        "answer": "SELECT DISTINCT city\nFROM patients\nWHERE insurance IS NULL\nORDER BY city;"
+      },
+      "solution": "SELECT DISTINCT city\nFROM patients\nWHERE insurance IS NULL\nORDER BY city;",
+      "orderMatters": true,
+      "starter": "SELECT city\nFROM patients\nORDER BY city;",
+      "mistake": {
+        "sql": "SELECT DISTINCT city\nFROM patients\nWHERE insurance = NULL\nORDER BY city;",
+        "why": "= NULL is never true, so no city comes back."
+      }
+    },
+    {
+      "id": "sql-2-6-q11",
+      "display": "2.4.10",
+      "kind": "practice",
+      "title": "Hyderabad patients not with Star Health",
+      "level": "Hard",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return the name and insurance of patients from 'Hyderabad' who are not with 'Star Health'. Patients with no insurance count too. Sort by name from A to Z.",
+      "examples": [
+        {
+          "rows": {
+            "patients": [
+              1,
+              4
+            ]
+          },
+          "why": "Fatima Begum has Ayushman Bharat and passes. Anil Kumar has Star Health.",
+          "input": "patients\npatient_id | name | city | insurance\n1 | Anil Kumar | Hyderabad | Star Health\n4 | Fatima Begum | Hyderabad | Ayushman Bharat",
+          "output": "name | insurance\nFatima Begum | Ayushman Bharat"
+        },
+        {
+          "rows": {
+            "patients": [
+              15,
+              17
+            ]
+          },
+          "why": "Abdul Rahman has no insurance and is kept. Harish Kumar has Star Health.",
+          "input": "patients\npatient_id | name | city | insurance\n15 | Harish Kumar | Hyderabad | Star Health\n17 | Abdul Rahman | Hyderabad | NULL",
+          "output": "name | insurance\nAbdul Rahman | NULL"
+        },
+        {
+          "rows": {
+            "patients": [
+              2,
+              4,
+              17
+            ]
+          },
+          "why": "Sita lives in Vijayawada. Abdul and Fatima pass, A to Z.",
+          "input": "patients\npatient_id | name | city | insurance\n2 | Sita Devi | Vijayawada | NULL\n4 | Fatima Begum | Hyderabad | Ayushman Bharat\n17 | Abdul Rahman | Hyderabad | NULL",
+          "output": "name | insurance\nAbdul Rahman | NULL\nFatima Begum | Ayushman Bharat"
+        }
+      ],
+      "hints": [
+        "Brackets around the two insurance tests.",
+        "AND joins the city test."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE city = 'Hyderabad'.",
+          "AND (insurance <> 'Star Health' OR insurance IS NULL).",
+          "ORDER BY name."
+        ],
+        "why": "Without brackets, AND is worked out first, and every uninsured patient from any city gets in.",
+        "answer": "SELECT name, insurance\nFROM patients\nWHERE city = 'Hyderabad'\n  AND (insurance <> 'Star Health' OR insurance IS NULL)\nORDER BY name;"
+      },
+      "solution": "SELECT name, insurance\nFROM patients\nWHERE city = 'Hyderabad'\n  AND (insurance <> 'Star Health' OR insurance IS NULL)\nORDER BY name;",
+      "orderMatters": true,
+      "starter": "SELECT name, insurance\nFROM patients\nWHERE city = 'Hyderabad'\nORDER BY name;",
+      "mistake": {
+        "sql": "SELECT name, insurance\nFROM patients\nWHERE city = 'Hyderabad'\n  AND insurance <> 'Star Health' OR insurance IS NULL\nORDER BY name;",
+        "why": "Without brackets, uninsured patients from other cities get in."
       }
     },
     {
       "id": "sql-2-6-q4",
-      "display": "2.4.4",
+      "display": "Assignment 2.4",
       "kind": "assignment",
-      "title": "Completed visits with no reason",
+      "title": "Cancelled visits with no reason",
       "level": "Medium",
       "db": "hospital",
       "tables": [
@@ -159,19 +684,37 @@
       "prompt": "Assignment: return the appointment_id, patient_id and doctor_id of appointments with status 'Cancelled' whose reason was not recorded.",
       "examples": [
         {
-          "input": "The sample rows of appointments (open Show tables to see them).",
-          "output": "5 | 6 | 7",
-          "why": "This is row 1 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "appointments": [
+              4,
+              5
+            ]
+          },
+          "why": "Appointment 5 was cancelled with no reason. Appointment 4 was completed.",
+          "input": "appointments\nappointment_id | patient_id | doctor_id | status | reason\n4 | 5 | 2 | Completed | Cough and cold\n5 | 6 | 7 | Cancelled | NULL",
+          "output": "appointment_id | patient_id | doctor_id\n5 | 6 | 7"
         },
         {
-          "input": "The sample rows of appointments (open Show tables to see them).",
-          "output": "9 | 4 | 4",
-          "why": "This is row 2 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "appointments": [
+              9,
+              16
+            ]
+          },
+          "why": "Both were cancelled with no reason.",
+          "input": "appointments\nappointment_id | patient_id | doctor_id | status | reason\n9 | 4 | 4 | Cancelled | NULL\n16 | 8 | 6 | Cancelled | NULL",
+          "output": "appointment_id | patient_id | doctor_id\n9 | 4 | 4\n16 | 8 | 6"
         },
         {
-          "input": "The sample rows of appointments (open Show tables to see them).",
-          "output": "16 | 8 | 6",
-          "why": "This is row 3 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "appointments": [
+              1,
+              2
+            ]
+          },
+          "why": "Both were completed: empty.",
+          "input": "appointments\nappointment_id | patient_id | doctor_id | status | reason\n1 | 1 | 1 | Completed | Chest pain\n2 | 2 | 4 | Completed | Fever",
+          "output": "appointment_id | patient_id | doctor_id\n(no rows)"
         }
       ],
       "hints": [
@@ -180,18 +723,18 @@
       ],
       "tutorial": {
         "steps": [
-          "status = 'Cancelled'.",
+          "WHERE status = 'Cancelled'.",
           "AND reason IS NULL."
         ],
-        "why": "IS NULL is how you ask for a missing value.",
+        "why": "IS NULL finds the missing reason, and the status test keeps only the cancelled visits.",
         "answer": "SELECT appointment_id, patient_id, doctor_id\nFROM appointments\nWHERE status = 'Cancelled' AND reason IS NULL;"
       },
       "solution": "SELECT appointment_id, patient_id, doctor_id\nFROM appointments\nWHERE status = 'Cancelled' AND reason IS NULL;",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM appointments;",
+      "starter": "SELECT appointment_id, patient_id, doctor_id\nFROM appointments;",
       "mistake": {
-        "sql": "SELECT appointment_id, patient_id, doctor_id\nFROM appointments\nWHERE status = 'Cancelled' AND reason = '';",
-        "why": "An empty text '' is a value; NULL is no value. No reason here is ''."
+        "sql": "SELECT appointment_id, patient_id, doctor_id\nFROM appointments\nWHERE status = 'Cancelled' AND reason = NULL;",
+        "why": "= NULL is never true, so nobody comes back."
       }
     }
   ]

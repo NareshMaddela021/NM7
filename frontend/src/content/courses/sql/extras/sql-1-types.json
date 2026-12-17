@@ -2,76 +2,96 @@
   "lesson": "sql-1-types",
   "cheatSheet": {
     "keyPoints": [
-      "Every column has one data type, and every value in it is that kind.",
-      "INTEGER: whole numbers (qty, age, id). REAL: numbers with a decimal part (price, cgpa).",
-      "TEXT: letters and digits kept exactly as typed (names, codes, PIN codes, phone numbers).",
-      "SQLite keeps dates as TEXT, year first (2026-02-14), and true or false as INTEGER 1 or 0.",
-      "INTEGER divided by INTEGER drops the rest: write 8.0 to keep it."
+      "INTEGER keeps whole numbers: year, credits, score.",
+      "REAL keeps numbers with a decimal part: cgpa.",
+      "TEXT keeps letters and digits exactly as typed. SQLite keeps dates as TEXT, year first: 2024-08-01.",
+      "typeof(x) tells you how a value is stored: integer, real or text.",
+      "INTEGER divided by INTEGER gives a whole number. Write 4.0 to keep the decimal part."
     ],
     "syntax": [
       {
-        "code": "SELECT name, price * qty\nFROM products;",
-        "note": "Arithmetic on number columns, row by row."
+        "code": "SELECT name, typeof(cgpa)\nFROM students;",
+        "note": "real: cgpa has a decimal part."
       },
       {
-        "code": "SELECT name, qty / 8.0\nFROM products;",
-        "note": "One REAL side keeps the decimal part: 12 / 8.0 is 1.5."
+        "code": "SELECT name, year * 2\nFROM students;",
+        "note": "Work out a number on every row."
       },
       {
-        "code": "SELECT name, typeof(price)\nFROM products;",
-        "note": "How SQLite stored the value: integer, real or text."
+        "code": "SELECT name, year / 4.0\nFROM students;",
+        "note": "Divide and keep the decimal part."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Keeping a phone number or PIN code as INTEGER.",
-        "fix": "Use TEXT: the leading zeros stay, and nobody adds them up."
+        "mistake": "Keeping a roll number or a PIN code as INTEGER.",
+        "fix": "Use TEXT. A number has no leading zeros, so 0412 would become 412."
       },
       {
-        "mistake": "Expecting 12 / 8 to give 1.5.",
-        "fix": "Both sides are INTEGER, so the answer is 1. Write 12 / 8.0."
+        "mistake": "Writing year / 4 and expecting 0.5.",
+        "fix": "Both sides are INTEGER, so the answer is 0. Write year / 4.0."
       },
       {
-        "mistake": "Writing dates as 14-02-2026.",
-        "fix": "Write them year first, 2026-02-14, so they sort and compare the right way."
+        "mistake": "Thinking a date is a special kind of number in SQLite.",
+        "fix": "SQLite keeps it as TEXT, year first, like 2024-08-01."
       }
     ]
   },
   "quiz": [
     {
-      "q": "A column holds the number of seats in a bus, like 40 or 52. Which data type fits?",
-      "options": ["TEXT", "INTEGER", "REAL"],
+      "q": "Which type fits the cgpa column (values like 8.7)?",
+      "options": [
+        "INTEGER",
+        "REAL",
+        "TEXT",
+        "Any type, it does not matter"
+      ],
       "answer": 1,
-      "explain": "Seats are whole numbers you can count and add, so INTEGER fits. REAL is for numbers with a decimal part."
+      "explain": "cgpa has a decimal part, so it is REAL. INTEGER would lose the .7."
     },
     {
-      "q": "Why is a PIN code like 040001 kept as TEXT?",
+      "q": "Why are PIN codes and phone numbers kept as TEXT?",
       "options": [
-        "TEXT takes less space",
-        "Numbers cannot have six digits",
-        "As a number it would lose its leading 0, and nobody adds PIN codes",
-        "SQLite has no INTEGER type"
+        "TEXT is faster",
+        "They are never longer than 10 digits",
+        "Every digit matters, even a leading 0, and you never add them up",
+        "Numbers cannot have 6 digits"
       ],
       "answer": 2,
-      "explain": "040001 as a number is 40001: the zero is gone. A PIN code is a label, not an amount, so TEXT keeps it exactly."
+      "explain": "A number drops leading zeros. As TEXT every digit is kept, and nobody adds PIN codes together."
     },
     {
-      "q": "What does SELECT 7 / 2; give in SQLite?",
-      "options": ["3.5", "3", "4", "An error"],
+      "q": "How does SQLite keep the date 2024-08-01?",
+      "options": [
+        "As an INTEGER",
+        "As TEXT, year first",
+        "As a REAL number",
+        "It cannot keep dates"
+      ],
       "answer": 1,
-      "explain": "7 and 2 are both INTEGER, so the answer is a whole number and the rest is dropped: 3. Write 7 / 2.0 to get 3.5."
+      "explain": "SQLite keeps dates as TEXT. Writing the year first means they sort in the right order."
     },
     {
-      "q": "Which data type fits a product's price like 349.50?",
-      "options": ["REAL", "INTEGER", "TEXT"],
-      "answer": 0,
-      "explain": "REAL keeps the decimal part. INTEGER would drop the paise, and TEXT could not be added up."
-    },
-    {
-      "q": "What does typeof(price) give for a price of 60.0 in a REAL column?",
-      "options": ["integer", "text", "number", "real"],
+      "q": "What does SELECT typeof(year) FROM students return for each row?",
+      "options": [
+        "2",
+        "real",
+        "text",
+        "integer"
+      ],
       "answer": 3,
-      "explain": "typeof() names how SQLite stored the value. A REAL column keeps 60.0 as a real number, so the answer is real."
+      "explain": "year holds whole numbers, so SQLite stores each value as an integer."
+    },
+    {
+      "q": "A student is in year 2. What is year / 4 in SQLite?",
+      "options": [
+        "0",
+        "0.5",
+        "1",
+        "An error"
+      ],
+      "answer": 0,
+      "explain": "Both sides are INTEGER, so SQLite keeps only the whole part: 0. year / 4.0 gives 0.5."
     }
   ]
 }

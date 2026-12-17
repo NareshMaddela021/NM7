@@ -6,24 +6,57 @@
   "title": "The order a query runs in",
   "minutes": 5,
   "topic": "select",
-  "goal": "A query is written SELECT first, but runs FROM, WHERE, SELECT, ORDER BY, LIMIT. See each part do its job.",
+  "goal": "Know the order a query runs in: FROM, WHERE, SELECT, DISTINCT, ORDER BY, LIMIT.",
   "scene": "tables",
   "ordered": true,
   "tables": [
     {
-      "name": "books",
+      "name": "doctors",
       "columns": [
-        ["id", "INTEGER"],
-        ["title", "TEXT"],
-        ["genre", "TEXT"],
-        ["pages", "INTEGER"]
+        [
+          "doctor_id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
+        ],
+        [
+          "fee",
+          "INTEGER"
+        ]
       ],
       "rows": [
-        [1, "River Song", "Fiction", 320],
-        [2, "Small Sums", "Maths", 180],
-        [3, "Night Train", "Fiction", 410],
-        [4, "Clay Pots", "Craft", 150],
-        [5, "Far Shore", "Fiction", 260]
+        [
+          1,
+          "Dr. Ramesh Gupta",
+          800
+        ],
+        [
+          2,
+          "Dr. Sunita Rao",
+          500
+        ],
+        [
+          3,
+          "Dr. Imran Khan",
+          600
+        ],
+        [
+          4,
+          "Dr. Kavitha Reddy",
+          400
+        ],
+        [
+          5,
+          "Dr. Anil Mehta",
+          1000
+        ],
+        [
+          6,
+          "Dr. Farah Siddiqui",
+          500
+        ]
       ]
     }
   ],
@@ -31,11 +64,11 @@
     {
       "label": "concept",
       "title": "Written order, run order",
-      "text": "We write SELECT first, but the database starts with FROM: it needs the table before it can do anything else. Here, that is books.",
+      "text": "We write SELECT first, but the database starts with FROM: it needs the table before it can do anything else. Here, that is doctors.",
       "actions": [
         {
           "type": "type",
-          "sql": "SELECT title, pages\nFROM books\nWHERE genre = 'Fiction'\nORDER BY pages DESC\nLIMIT 2"
+          "sql": "SELECT name, ROUND(fee * 1.18) AS total\nFROM doctors\nWHERE fee >= 500\nORDER BY total DESC, name\nLIMIT 2"
         },
         {
           "type": "highlight",
@@ -43,14 +76,14 @@
         },
         {
           "type": "show",
-          "table": "books"
+          "table": "doctors"
         }
       ]
     },
     {
       "label": "concept",
       "title": "Then WHERE",
-      "text": "Next, WHERE tests every row and keeps only the true ones. The Maths and Craft books are out; three Fiction books go on.",
+      "text": "Next, WHERE tests every row and keeps the true ones. Dr. Kavitha Reddy charges 400, so she is out. Five doctors go on.",
       "actions": [
         {
           "type": "highlight",
@@ -58,14 +91,22 @@
         },
         {
           "type": "mark",
-          "table": "books",
-          "rows": [1, 3],
+          "table": "doctors",
+          "rows": [
+            3
+          ],
           "as": "dim"
         },
         {
           "type": "mark",
-          "table": "books",
-          "rows": [0, 2, 4],
+          "table": "doctors",
+          "rows": [
+            0,
+            1,
+            2,
+            4,
+            5
+          ],
           "as": "lit",
           "oneByOne": true
         }
@@ -74,7 +115,7 @@
     {
       "label": "result",
       "title": "Then SELECT",
-      "text": "Only now does SELECT pick the columns, title and pages, from the rows that are left. The rows are not sorted yet.",
+      "text": "Only now does SELECT work out the columns: the name, and the fee with 18 percent tax as total. The rows are not sorted yet.",
       "actions": [
         {
           "type": "highlight",
@@ -82,28 +123,65 @@
         },
         {
           "type": "result",
-          "columns": ["title", "pages"]
+          "columns": [
+            "name",
+            "total"
+          ]
         },
         {
           "type": "emit",
           "rows": [
-            ["River Song", 320],
-            ["Night Train", 410],
-            ["Far Shore", 260]
+            [
+              "Dr. Ramesh Gupta",
+              944.0
+            ],
+            [
+              "Dr. Sunita Rao",
+              590.0
+            ],
+            [
+              "Dr. Imran Khan",
+              708.0
+            ],
+            [
+              "Dr. Anil Mehta",
+              1180.0
+            ],
+            [
+              "Dr. Farah Siddiqui",
+              590.0
+            ]
           ],
           "from": [
-            ["books", 0],
-            ["books", 2],
-            ["books", 4]
+            [
+              "doctors",
+              0
+            ],
+            [
+              "doctors",
+              1
+            ],
+            [
+              "doctors",
+              2
+            ],
+            [
+              "doctors",
+              4
+            ],
+            [
+              "doctors",
+              5
+            ]
           ]
         }
       ],
-      "sql": "SELECT title, pages\nFROM books\nWHERE genre = 'Fiction'",
+      "sql": "SELECT name, ROUND(fee * 1.18) AS total\nFROM doctors\nWHERE fee >= 500",
       "ordered": false
     },
     {
       "label": "guess",
-      "title": "Can ORDER BY use a name made in SELECT?",
+      "title": "Can ORDER BY use a new name?",
       "text": "ORDER BY comes after SELECT in the run order.",
       "actions": [
         {
@@ -112,11 +190,14 @@
         }
       ],
       "guess": {
-        "question": "If SELECT said pages AS len, could ORDER BY len work?",
-        "options": ["Yes", "No"],
+        "question": "SELECT made the name total. Can ORDER BY total work?",
+        "options": [
+          "Yes",
+          "No"
+        ],
         "answer": 0,
-        "right": "Yes. By the time ORDER BY runs, SELECT has made its columns, new names included. WHERE runs before SELECT, so in most databases it cannot use them.",
-        "wrong": "It can. ORDER BY runs after SELECT, so the new names already exist. WHERE runs before SELECT, so in most databases it cannot use them."
+        "right": "Yes. ORDER BY runs after SELECT, so total already exists. WHERE runs before SELECT, so most databases do not let WHERE use it.",
+        "wrong": "It can. ORDER BY runs after SELECT, so the new name exists. WHERE runs before SELECT, so most databases do not let WHERE use it."
       },
       "reveal": [
         {
@@ -124,20 +205,41 @@
         },
         {
           "type": "result",
-          "columns": ["title", "pages"],
+          "columns": [
+            "name",
+            "total"
+          ],
           "rows": [
-            ["Night Train", 410],
-            ["River Song", 320],
-            ["Far Shore", 260]
+            [
+              "Dr. Anil Mehta",
+              1180.0
+            ],
+            [
+              "Dr. Ramesh Gupta",
+              944.0
+            ],
+            [
+              "Dr. Imran Khan",
+              708.0
+            ],
+            [
+              "Dr. Farah Siddiqui",
+              590.0
+            ],
+            [
+              "Dr. Sunita Rao",
+              590.0
+            ]
           ]
         }
       ],
-      "sql": "SELECT title, pages\nFROM books\nWHERE genre = 'Fiction'\nORDER BY pages DESC"
+      "sql": "SELECT name, ROUND(fee * 1.18) AS total\nFROM doctors\nWHERE fee >= 500\nORDER BY total DESC, name",
+      "ordered": true
     },
     {
       "label": "result",
       "title": "LIMIT last",
-      "text": "LIMIT runs last of all and keeps the first two rows of the sorted result: the two longest Fiction books. Run order: FROM, WHERE, SELECT, ORDER BY, LIMIT.",
+      "text": "LIMIT runs last of all and keeps the first two rows of the sorted result. The run order is FROM, WHERE, SELECT, DISTINCT, ORDER BY, LIMIT.",
       "actions": [
         {
           "type": "highlight",
@@ -145,35 +247,58 @@
         },
         {
           "type": "filter",
-          "rows": [2]
+          "rows": [
+            2,
+            3,
+            4
+          ]
         }
       ],
-      "sql": "SELECT title, pages\nFROM books\nWHERE genre = 'Fiction'\nORDER BY pages DESC\nLIMIT 2"
+      "sql": "SELECT name, ROUND(fee * 1.18) AS total\nFROM doctors\nWHERE fee >= 500\nORDER BY total DESC, name\nLIMIT 2",
+      "ordered": true
     }
   ],
-  "recap": ["Written: SELECT, FROM, WHERE, ORDER BY, LIMIT.", "Run: FROM, WHERE, SELECT, ORDER BY, LIMIT.", "So ORDER BY can use names made in SELECT, and LIMIT cuts the sorted rows."],
-  "keyPoints": ["A query is written SELECT, FROM, WHERE, ORDER BY, LIMIT.", "It runs FROM, WHERE, SELECT, ORDER BY, LIMIT.", "So ORDER BY can use names made in SELECT, and LIMIT cuts the rows after sorting."],
+  "recap": [
+    "The database runs FROM first and LIMIT last.",
+    "ORDER BY can use a name made in SELECT.",
+    "WHERE runs before SELECT, so test the column itself."
+  ],
+  "keyPoints": [
+    "A query runs in this order: FROM, WHERE, SELECT, DISTINCT, ORDER BY, LIMIT.",
+    "ORDER BY runs after SELECT, so it can use a name made with AS.",
+    "WHERE runs before SELECT, so test the column or repeat the sum there."
+  ],
   "tryIt": {
-    "task": "Show the titles of the two shortest books, shortest first.",
-    "starter": "SELECT title\nFROM books\nLIMIT 2\nORDER BY pages;",
-    "solution": "SELECT title\nFROM books\nORDER BY pages\nLIMIT 2;",
-    "ordered": true,
+    "task": "Show the names of the two cheapest doctors whose fee is 500 or more, cheapest first. Break ties by name.",
+    "starter": "SELECT name\nFROM doctors\nWHERE fee >= 500\nLIMIT 2\nORDER BY fee, name;",
+    "solution": "SELECT name\nFROM doctors\nWHERE fee >= 500\nORDER BY fee, name\nLIMIT 2;",
     "hints": [
       {
         "when": {
           "result": "error"
         },
-        "text": "The parts must be written in a fixed order: SELECT, FROM, WHERE, ORDER BY, LIMIT. Move LIMIT 2 to the end."
+        "text": "The parts are written in a fixed order: SELECT, FROM, WHERE, ORDER BY, LIMIT. Move LIMIT 2 to the end."
       }
     ],
-    "hint": "Sort by pages from small to big, then keep 2 rows.",
+    "hint": "Sort by fee, then name, and keep 2 rows.",
     "expect": {
-      "columns": ["title"],
+      "columns": [
+        "name"
+      ],
       "rows": [
-        ["Clay Pots"],
-        ["Small Sums"]
+        [
+          "Dr. Farah Siddiqui"
+        ],
+        [
+          "Dr. Sunita Rao"
+        ]
       ]
-    }
+    },
+    "ordered": true
   },
-  "practice": ["sql-select-m1", "sql-select-m2", "sql-select-h1"]
+  "practice": [
+    "sql-select-m1",
+    "sql-select-m2",
+    "sql-select-h1"
+  ]
 }

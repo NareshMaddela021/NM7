@@ -1,6 +1,7 @@
 {
   "lesson": "sql-1-5",
   "db": "college",
+  "finished": true,
   "questions": [
     {
       "id": "sql-1-5-q1",
@@ -15,44 +16,266 @@
       "prompt": "Return the list of cities students come from, each city once.",
       "examples": [
         {
-          "input": "students: student_id 2, name Mounika Joshi, city Guntur; students: student_id 4, name Hemanth Singh, city Guntur; students: student_id 7, name Gopi Kumar, city Guntur",
-          "output": "Guntur",
-          "why": "Many students live in Guntur, but Guntur appears once."
+          "rows": {
+            "students": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "Asha and Priya both live in Hyderabad, so Hyderabad comes back once.",
+          "input": "students\nstudent_id | city\n1 | Hyderabad\n2 | Vijayawada\n3 | Hyderabad",
+          "output": "city\nHyderabad\nVijayawada"
         },
         {
-          "input": "students: student_id 8, name Bhavana Das, city Pune; students: student_id 25, name Kiran Chowdary, city Pune",
-          "output": "Pune",
-          "why": "Pune appears once too."
+          "rows": {
+            "students": [
+              8,
+              9
+            ]
+          },
+          "why": "Rahul and Sneha both live in Pune: one row.",
+          "input": "students\nstudent_id | city\n8 | Pune\n9 | Pune",
+          "output": "city\nPune"
         },
         {
-          "input": "students: student_id 24, name Naveen Pillai, city Chennai; students: student_id 27, name Aarav Das, city Chennai",
-          "output": "Chennai",
-          "why": "Every city that any student lives in is in the list: 8 cities in all."
+          "rows": {
+            "students": [
+              4,
+              5,
+              7
+            ]
+          },
+          "why": "Three different cities give three rows.",
+          "input": "students\nstudent_id | city\n4 | Guntur\n5 | Chennai\n7 | Bengaluru",
+          "output": "city\nGuntur\nChennai\nBengaluru"
         }
       ],
       "hints": [
-        "One word after SELECT removes repeated rows.",
-        "SELECT DISTINCT city."
+        "DISTINCT goes right after SELECT.",
+        "Select only the city."
       ],
       "tutorial": {
         "steps": [
-          "Select the city column.",
-          "Add DISTINCT so each city comes once."
+          "Write SELECT DISTINCT city.",
+          "Add FROM students."
         ],
-        "why": "DISTINCT removes rows that are exactly the same, so each city is listed once.",
+        "why": "DISTINCT keeps one copy of each different row. With one column, that is each city once.",
         "answer": "SELECT DISTINCT city\nFROM students;"
       },
       "solution": "SELECT DISTINCT city\nFROM students;",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM students;",
+      "starter": "SELECT city\nFROM students;",
       "mistake": {
         "sql": "SELECT city\nFROM students;",
-        "why": "Without DISTINCT every student gives a row, so cities repeat."
+        "why": "Without DISTINCT a city comes back once per student."
+      }
+    },
+    {
+      "id": "sql-1-5-q5",
+      "display": "1.6.2",
+      "kind": "practice",
+      "title": "Departments that have students",
+      "level": "Easy",
+      "db": "college",
+      "tables": [
+        "students"
+      ],
+      "prompt": "Return each dept that has at least one student, once each.",
+      "examples": [
+        {
+          "rows": {
+            "students": [
+              1,
+              2
+            ]
+          },
+          "why": "Both are CSE, so CSE comes back once.",
+          "input": "students\nstudent_id | dept\n1 | CSE\n2 | CSE",
+          "output": "dept\nCSE"
+        },
+        {
+          "rows": {
+            "students": [
+              3,
+              4
+            ]
+          },
+          "why": "ECE and MECH: two different values, two rows.",
+          "input": "students\nstudent_id | dept\n3 | ECE\n4 | MECH",
+          "output": "dept\nECE\nMECH"
+        },
+        {
+          "rows": {
+            "students": [
+              5,
+              6,
+              7
+            ]
+          },
+          "why": "CSE twice and CIVIL once give CSE and CIVIL.",
+          "input": "students\nstudent_id | dept\n5 | CSE\n6 | CSE\n7 | CIVIL",
+          "output": "dept\nCSE\nCIVIL"
+        }
+      ],
+      "hints": [
+        "Read dept from students, not from departments.",
+        "Add DISTINCT."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write SELECT DISTINCT dept.",
+          "Add FROM students."
+        ],
+        "why": "Only values that are in some row come back. AIML has no students, so it is never in this list.",
+        "answer": "SELECT DISTINCT dept\nFROM students;"
+      },
+      "solution": "SELECT DISTINCT dept\nFROM students;",
+      "orderMatters": false,
+      "starter": "SELECT dept\nFROM students;",
+      "mistake": {
+        "sql": "SELECT dept\nFROM departments;",
+        "why": "This lists every department, even AIML, which has no students."
+      }
+    },
+    {
+      "id": "sql-1-5-q6",
+      "display": "1.6.3",
+      "kind": "practice",
+      "title": "Different credit values",
+      "level": "Easy",
+      "db": "college",
+      "tables": [
+        "courses"
+      ],
+      "prompt": "How many credits can a course have? Return each different credits value once.",
+      "examples": [
+        {
+          "rows": {
+            "courses": [
+              1,
+              2
+            ]
+          },
+          "why": "Both have 4 credits: one row.",
+          "input": "courses\ncourse_id | credits\n1 | 4\n2 | 4",
+          "output": "credits\n4"
+        },
+        {
+          "rows": {
+            "courses": [
+              3,
+              4
+            ]
+          },
+          "why": "3 and 4 are different: two rows.",
+          "input": "courses\ncourse_id | credits\n3 | 3\n4 | 4",
+          "output": "credits\n3\n4"
+        },
+        {
+          "rows": {
+            "courses": [
+              6,
+              7,
+              8
+            ]
+          },
+          "why": "3, 3 and 2 give 3 and 2.",
+          "input": "courses\ncourse_id | credits\n6 | 3\n7 | 3\n8 | 2",
+          "output": "credits\n3\n2"
+        }
+      ],
+      "hints": [
+        "One column: credits.",
+        "DISTINCT removes the repeats."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write SELECT DISTINCT credits.",
+          "Add FROM courses."
+        ],
+        "why": "DISTINCT works on numbers the same way as on text.",
+        "answer": "SELECT DISTINCT credits\nFROM courses;"
+      },
+      "solution": "SELECT DISTINCT credits\nFROM courses;",
+      "orderMatters": false,
+      "starter": "SELECT credits\nFROM courses;",
+      "mistake": {
+        "sql": "SELECT credits\nFROM courses;",
+        "why": "Each value comes back once per course."
+      }
+    },
+    {
+      "id": "sql-1-5-q7",
+      "display": "1.6.4",
+      "kind": "practice",
+      "title": "Students who wrote an exam",
+      "level": "Easy",
+      "db": "college",
+      "tables": [
+        "marks"
+      ],
+      "prompt": "A student has one row in marks for each exam they wrote. Return the student_id of every student who wrote at least one exam, once each.",
+      "examples": [
+        {
+          "rows": {
+            "marks": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "All three rows are for student 1, so 1 comes back once.",
+          "input": "marks\nmark_id | student_id\n1 | 1\n2 | 1\n3 | 1",
+          "output": "student_id\n1"
+        },
+        {
+          "rows": {
+            "marks": [
+              4,
+              7
+            ]
+          },
+          "why": "Students 2 and 5: two rows.",
+          "input": "marks\nmark_id | student_id\n4 | 2\n7 | 5",
+          "output": "student_id\n2\n5"
+        },
+        {
+          "rows": {
+            "marks": [
+              12,
+              13,
+              15
+            ]
+          },
+          "why": "Student 3 has two rows and student 11 has one: 3 and 11.",
+          "input": "marks\nmark_id | student_id\n12 | 3\n13 | 3\n15 | 11",
+          "output": "student_id\n3\n11"
+        }
+      ],
+      "hints": [
+        "Read student_id from marks.",
+        "One student can have many rows."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write SELECT DISTINCT student_id.",
+          "Add FROM marks."
+        ],
+        "why": "A student with five exam rows still comes back once.",
+        "answer": "SELECT DISTINCT student_id\nFROM marks;"
+      },
+      "solution": "SELECT DISTINCT student_id\nFROM marks;",
+      "orderMatters": false,
+      "starter": "SELECT student_id\nFROM marks;",
+      "mistake": {
+        "sql": "SELECT student_id\nFROM marks;",
+        "why": "A student comes back once per exam row."
       }
     },
     {
       "id": "sql-1-5-q2",
-      "display": "1.6.2",
+      "display": "1.6.5",
       "kind": "practice",
       "title": "Department and year pairs",
       "level": "Medium",
@@ -60,51 +283,136 @@
       "tables": [
         "students"
       ],
-      "prompt": "Which department and year combinations have at least one student? Return dept and year, each pair once.",
+      "prompt": "Which department and year pairs have at least one student? Return dept and year, each pair once.",
       "examples": [
         {
-          "input": "The sample rows of students (open Show tables to see them).",
-          "output": "CSE | 2",
-          "why": "This is row 1 of the 16 rows the query returns on the sample data."
+          "rows": {
+            "students": [
+              1,
+              6
+            ]
+          },
+          "why": "Asha and Naveen are both CSE, year 2: one row.",
+          "input": "students\nstudent_id | dept | year\n1 | CSE | 2\n6 | CSE | 2",
+          "output": "dept | year\nCSE | 2"
         },
         {
-          "input": "The sample rows of students (open Show tables to see them).",
-          "output": "CIVIL | 1",
-          "why": "This is row 9 of the 16 rows the query returns on the sample data."
+          "rows": {
+            "students": [
+              1,
+              2
+            ]
+          },
+          "why": "CSE year 2 and CSE year 3 are different pairs: two rows.",
+          "input": "students\nstudent_id | dept | year\n1 | CSE | 2\n2 | CSE | 3",
+          "output": "dept | year\nCSE | 2\nCSE | 3"
         },
         {
-          "input": "The sample rows of students (open Show tables to see them).",
-          "output": "CIVIL | 4",
-          "why": "This is row 16 of the 16 rows the query returns on the sample data."
+          "rows": {
+            "students": [
+              3,
+              5,
+              20
+            ]
+          },
+          "why": "Priya is ECE year 1. Meena and Karthik are both CSE year 1: one more pair.",
+          "input": "students\nstudent_id | dept | year\n3 | ECE | 1\n5 | CSE | 1\n20 | CSE | 1",
+          "output": "dept | year\nECE | 1\nCSE | 1"
         }
       ],
       "hints": [
-        "DISTINCT works on the whole row, not one column.",
-        "SELECT DISTINCT dept, year."
+        "Two columns after DISTINCT.",
+        "DISTINCT compares the whole row."
       ],
       "tutorial": {
         "steps": [
-          "Select dept and year.",
-          "Put DISTINCT right after SELECT.",
-          "Two rows are repeats only if both dept and year match."
+          "Write SELECT DISTINCT dept, year.",
+          "Add FROM students."
         ],
-        "why": "DISTINCT compares all the selected columns together, so each different pair is kept once.",
+        "why": "A row is a repeat only when both columns are the same.",
         "answer": "SELECT DISTINCT dept, year\nFROM students;"
       },
       "solution": "SELECT DISTINCT dept, year\nFROM students;",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM students;",
+      "starter": "SELECT dept, year\nFROM students;",
       "mistake": {
         "sql": "SELECT DISTINCT dept\nFROM students;",
-        "why": "This lists departments only, not the dept and year pairs."
+        "why": "This drops the year. The task asks for pairs."
+      }
+    },
+    {
+      "id": "sql-1-5-q8",
+      "display": "1.6.6",
+      "kind": "practice",
+      "title": "Which exams each course has",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "marks"
+      ],
+      "prompt": "Return each different pair of course_id and exam (Mid or Final) found in marks.",
+      "examples": [
+        {
+          "rows": {
+            "marks": [
+              1,
+              4
+            ]
+          },
+          "why": "Both rows are course 2, Mid: one pair.",
+          "input": "marks\nmark_id | course_id | exam\n1 | 2 | Mid\n4 | 2 | Mid",
+          "output": "course_id | exam\n2 | Mid"
+        },
+        {
+          "rows": {
+            "marks": [
+              1,
+              2
+            ]
+          },
+          "why": "Course 2 Mid and course 2 Final are different pairs.",
+          "input": "marks\nmark_id | course_id | exam\n1 | 2 | Mid\n2 | 2 | Final",
+          "output": "course_id | exam\n2 | Mid\n2 | Final"
+        },
+        {
+          "rows": {
+            "marks": [
+              18,
+              19,
+              20
+            ]
+          },
+          "why": "Course 6 has a Final, a Mid and another Final: two pairs.",
+          "input": "marks\nmark_id | course_id | exam\n18 | 6 | Final\n19 | 6 | Mid\n20 | 6 | Final",
+          "output": "course_id | exam\n6 | Final\n6 | Mid"
+        }
+      ],
+      "hints": [
+        "Two columns: course_id and exam.",
+        "Many students write the same exam."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write SELECT DISTINCT course_id, exam.",
+          "Add FROM marks."
+        ],
+        "why": "Every student who wrote the same exam makes the same pair. DISTINCT keeps it once.",
+        "answer": "SELECT DISTINCT course_id, exam\nFROM marks;"
+      },
+      "solution": "SELECT DISTINCT course_id, exam\nFROM marks;",
+      "orderMatters": false,
+      "starter": "SELECT course_id, exam\nFROM marks;",
+      "mistake": {
+        "sql": "SELECT DISTINCT course_id\nFROM marks;",
+        "why": "This drops the exam column. The task asks for pairs."
       }
     },
     {
       "id": "sql-1-5-q3",
-      "display": "1.6.3",
+      "display": "1.6.7",
       "kind": "practice",
       "title": "Buildings, A to Z",
-      "level": "Hard",
+      "level": "Medium",
       "db": "college",
       "tables": [
         "departments"
@@ -112,44 +420,270 @@
       "prompt": "Return the buildings that have a department, each once, sorted from A to Z.",
       "examples": [
         {
-          "input": "departments: dept CSE, building Block A; departments: dept IT, building Block A",
-          "output": "Block A",
-          "why": "CSE and IT are both in Block A, so Block A appears once, first."
+          "rows": {
+            "departments": [
+              "CSE",
+              "ECE"
+            ]
+          },
+          "why": "Block A, then Block B.",
+          "input": "departments\ndept | building\nCSE | Block A\nECE | Block B",
+          "output": "building\nBlock A\nBlock B"
         },
         {
-          "input": "departments: dept MECH, building Block C; departments: dept CIVIL, building Block C",
-          "output": "Block C",
-          "why": "MECH and CIVIL share Block C."
+          "rows": {
+            "departments": [
+              "MECH",
+              "CIVIL"
+            ]
+          },
+          "why": "Both are in Block C: one row.",
+          "input": "departments\ndept | building\nMECH | Block C\nCIVIL | Block C",
+          "output": "building\nBlock C"
         },
         {
-          "input": "departments: dept AIML, building Block D",
-          "output": "Block D",
-          "why": "Block D has only AIML; it comes last from A to Z."
+          "rows": {
+            "departments": [
+              "CSE",
+              "AIML"
+            ]
+          },
+          "why": "Block A comes before Block D.",
+          "input": "departments\ndept | building\nCSE | Block A\nAIML | Block D",
+          "output": "building\nBlock A\nBlock D"
         }
       ],
       "hints": [
-        "DISTINCT, then ORDER BY.",
-        "ORDER BY building sorts A to Z."
+        "DISTINCT after SELECT, ORDER BY at the end.",
+        "Text sorts A to Z by default."
       ],
       "tutorial": {
         "steps": [
           "SELECT DISTINCT building FROM departments.",
-          "Add ORDER BY building."
+          "ORDER BY building."
         ],
-        "why": "DISTINCT removes the repeats, ORDER BY puts what is left in order.",
+        "why": "DISTINCT removes repeats; ORDER BY then sorts what is left.",
         "answer": "SELECT DISTINCT building\nFROM departments\nORDER BY building;"
       },
       "solution": "SELECT DISTINCT building\nFROM departments\nORDER BY building;",
       "orderMatters": true,
-      "starter": "SELECT *\nFROM departments;",
+      "starter": "SELECT building\nFROM departments\nORDER BY building;",
       "mistake": {
-        "sql": "SELECT building\nFROM departments\nORDER BY building;",
-        "why": "Without DISTINCT a building with two departments appears twice."
+        "sql": "SELECT DISTINCT building\nFROM departments\nORDER BY building DESC;",
+        "why": "DESC sorts Z to A."
+      }
+    },
+    {
+      "id": "sql-1-5-q9",
+      "display": "1.6.8",
+      "kind": "practice",
+      "title": "City and gender pairs",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "students"
+      ],
+      "prompt": "Return each different pair of city and gender, sorted by city from A to Z and then by gender.",
+      "examples": [
+        {
+          "rows": {
+            "students": [
+              1,
+              3
+            ]
+          },
+          "why": "Asha and Priya are both F in Hyderabad: one row.",
+          "input": "students\nstudent_id | city | gender\n1 | Hyderabad | F\n3 | Hyderabad | F",
+          "output": "city | gender\nHyderabad | F"
+        },
+        {
+          "rows": {
+            "students": [
+              1,
+              6
+            ]
+          },
+          "why": "Hyderabad F and Hyderabad M are different pairs. F sorts before M.",
+          "input": "students\nstudent_id | city | gender\n1 | Hyderabad | F\n6 | Hyderabad | M",
+          "output": "city | gender\nHyderabad | F\nHyderabad | M"
+        },
+        {
+          "rows": {
+            "students": [
+              5,
+              8,
+              9
+            ]
+          },
+          "why": "Chennai F comes first. Then Pune F and Pune M.",
+          "input": "students\nstudent_id | city | gender\n5 | Chennai | F\n8 | Pune | M\n9 | Pune | F",
+          "output": "city | gender\nChennai | F\nPune | F\nPune | M"
+        }
+      ],
+      "hints": [
+        "DISTINCT on two columns.",
+        "Sort by city, then gender."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT DISTINCT city, gender FROM students.",
+          "ORDER BY city, gender."
+        ],
+        "why": "DISTINCT keeps one copy of each pair. ORDER BY with two columns fixes the order.",
+        "answer": "SELECT DISTINCT city, gender\nFROM students\nORDER BY city, gender;"
+      },
+      "solution": "SELECT DISTINCT city, gender\nFROM students\nORDER BY city, gender;",
+      "orderMatters": true,
+      "starter": "SELECT city, gender\nFROM students\nORDER BY city, gender;",
+      "mistake": {
+        "sql": "SELECT DISTINCT city, gender\nFROM students\nORDER BY city;",
+        "why": "Two pairs can share a city, so their order is not fixed. Add gender."
+      }
+    },
+    {
+      "id": "sql-1-5-q10",
+      "display": "1.6.9",
+      "kind": "practice",
+      "title": "The three latest exam days",
+      "level": "Hard",
+      "db": "college",
+      "tables": [
+        "marks"
+      ],
+      "prompt": "Return the 3 most recent dates on which any exam was written, newest first, each date once.",
+      "examples": [
+        {
+          "rows": {
+            "marks": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "Three different dates, newest first.",
+          "input": "marks\nmark_id | exam_on\n1 | 2025-09-22\n2 | 2025-12-08\n3 | 2025-09-23",
+          "output": "exam_on\n2025-12-08\n2025-09-23\n2025-09-22"
+        },
+        {
+          "rows": {
+            "marks": [
+              21,
+              22,
+              23,
+              25
+            ]
+          },
+          "why": "Three rows are on 2025-12-15, so that date comes once. Then 2025-09-29.",
+          "input": "marks\nmark_id | exam_on\n21 | 2025-09-29\n22 | 2025-12-15\n23 | 2025-12-15\n25 | 2025-12-15",
+          "output": "exam_on\n2025-12-15\n2025-09-29"
+        },
+        {
+          "rows": {
+            "marks": [
+              11,
+              12,
+              13,
+              14,
+              16
+            ]
+          },
+          "why": "Five rows have four dates. 2025-12-12, 2025-12-11 and 2025-12-09 stay; 2025-09-25 is fourth.",
+          "input": "marks\nmark_id | exam_on\n11 | 2025-12-09\n12 | 2025-09-25\n13 | 2025-12-11\n14 | 2025-12-11\n16 | 2025-12-12",
+          "output": "exam_on\n2025-12-12\n2025-12-11\n2025-12-09"
+        }
+      ],
+      "hints": [
+        "DISTINCT first removes repeated dates.",
+        "Then sort newest first and keep 3."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT DISTINCT exam_on FROM marks.",
+          "ORDER BY exam_on DESC.",
+          "LIMIT 3."
+        ],
+        "why": "DISTINCT runs before ORDER BY and LIMIT, so LIMIT counts different dates, not rows.",
+        "answer": "SELECT DISTINCT exam_on\nFROM marks\nORDER BY exam_on DESC\nLIMIT 3;"
+      },
+      "solution": "SELECT DISTINCT exam_on\nFROM marks\nORDER BY exam_on DESC\nLIMIT 3;",
+      "orderMatters": true,
+      "starter": "SELECT exam_on\nFROM marks\nORDER BY exam_on DESC\nLIMIT 3;",
+      "mistake": {
+        "sql": "SELECT exam_on\nFROM marks\nORDER BY exam_on DESC\nLIMIT 3;",
+        "why": "Without DISTINCT, 2025-12-15 fills all three rows."
+      }
+    },
+    {
+      "id": "sql-1-5-q11",
+      "display": "1.6.10",
+      "kind": "practice",
+      "title": "Different teaching hours",
+      "level": "Hard",
+      "db": "college",
+      "tables": [
+        "courses"
+      ],
+      "prompt": "Each credit means 15 hours of teaching. Return each different value of credits * 15 once, from the most hours to the fewest.",
+      "examples": [
+        {
+          "rows": {
+            "courses": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "60, 60 and 45 give 60 and 45.",
+          "input": "courses\ncourse_id | credits\n1 | 4\n2 | 4\n3 | 3",
+          "output": "credits * 15\n60\n45"
+        },
+        {
+          "rows": {
+            "courses": [
+              6,
+              7
+            ]
+          },
+          "why": "Both are 45 hours: one row.",
+          "input": "courses\ncourse_id | credits\n6 | 3\n7 | 3",
+          "output": "credits * 15\n45"
+        },
+        {
+          "rows": {
+            "courses": [
+              4,
+              7,
+              8
+            ]
+          },
+          "why": "60, 45 and 30, most first.",
+          "input": "courses\ncourse_id | credits\n4 | 4\n7 | 3\n8 | 2",
+          "output": "credits * 15\n60\n45\n30"
+        }
+      ],
+      "hints": [
+        "DISTINCT works on a calculation too.",
+        "Sort by the same calculation."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT DISTINCT credits * 15 FROM courses.",
+          "ORDER BY credits * 15 DESC."
+        ],
+        "why": "The calculation is worked out on every row first. DISTINCT then removes repeated values.",
+        "answer": "SELECT DISTINCT credits * 15\nFROM courses\nORDER BY credits * 15 DESC;"
+      },
+      "solution": "SELECT DISTINCT credits * 15\nFROM courses\nORDER BY credits * 15 DESC;",
+      "orderMatters": true,
+      "starter": "SELECT credits * 15\nFROM courses\nORDER BY credits * 15 DESC;",
+      "mistake": {
+        "sql": "SELECT DISTINCT credits\nFROM courses\nORDER BY credits DESC;",
+        "why": "These are credits, not hours. Multiply by 15."
       }
     },
     {
       "id": "sql-1-5-q4",
-      "display": "1.6.4",
+      "display": "Assignment 1.6",
       "kind": "assignment",
       "title": "Semesters that have courses",
       "level": "Medium",
@@ -160,39 +694,58 @@
       "prompt": "Assignment: return each semester that has at least one course, once each, from the lowest to the highest.",
       "examples": [
         {
-          "input": "The sample rows of courses (open Show tables to see them).",
-          "output": "1",
-          "why": "This is row 1 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "courses": [
+              1,
+              6
+            ]
+          },
+          "why": "Both are in semester 1: one row.",
+          "input": "courses\ncourse_id | semester\n1 | 1\n6 | 1",
+          "output": "semester\n1"
         },
         {
-          "input": "The sample rows of courses (open Show tables to see them).",
-          "output": "4",
-          "why": "This is row 3 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "courses": [
+              2,
+              3,
+              4
+            ]
+          },
+          "why": "Semesters 3, 5 and 3 give 3 and 5.",
+          "input": "courses\ncourse_id | semester\n2 | 3\n3 | 5\n4 | 3",
+          "output": "semester\n3\n5"
         },
         {
-          "input": "The sample rows of courses (open Show tables to see them).",
-          "output": "5",
-          "why": "This is row 4 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "courses": [
+              5,
+              8
+            ]
+          },
+          "why": "Semester 1 comes before semester 4.",
+          "input": "courses\ncourse_id | semester\n5 | 4\n8 | 1",
+          "output": "semester\n1\n4"
         }
       ],
       "hints": [
-        "One column, no repeats, sorted.",
-        "SELECT DISTINCT semester ... ORDER BY semester."
+        "DISTINCT, then ORDER BY.",
+        "Lowest first is the default."
       ],
       "tutorial": {
         "steps": [
-          "Select semester with DISTINCT.",
-          "Sort with ORDER BY semester."
+          "SELECT DISTINCT semester FROM courses.",
+          "ORDER BY semester."
         ],
-        "why": "DISTINCT gives each semester once; ORDER BY makes the list easy to read.",
+        "why": "DISTINCT removes repeated semesters and ORDER BY sorts the rest.",
         "answer": "SELECT DISTINCT semester\nFROM courses\nORDER BY semester;"
       },
       "solution": "SELECT DISTINCT semester\nFROM courses\nORDER BY semester;",
       "orderMatters": true,
-      "starter": "SELECT *\nFROM courses;",
+      "starter": "SELECT semester\nFROM courses;",
       "mistake": {
         "sql": "SELECT semester\nFROM courses\nORDER BY semester;",
-        "why": "Without DISTINCT the semesters repeat."
+        "why": "Without DISTINCT a semester comes back once per course."
       }
     }
   ]

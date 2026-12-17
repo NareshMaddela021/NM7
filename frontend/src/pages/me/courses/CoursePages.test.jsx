@@ -181,7 +181,7 @@ describe('Lesson page: Watch', () => {
 
     expect(q('cx-nav-next').textContent).toBe('Next: Coding practice'); // no extras yet: no Cheat sheet and Quiz rows
     await click('cx-nav-next');
-    expect(q('tryit-mock').textContent).toContain('have not submitted');
+    expect(q('tryit-mock').textContent).toContain(lesson33.tryIt.task.slice(0, 30));
 
     await click('cx-part-understand');
     await click('cx-restart');
