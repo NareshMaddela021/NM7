@@ -38,7 +38,7 @@ export default function CoursesHome() {
   const { done, loading } = useLessons();
   return (
     <div className="stack g20">
-      <MeHead title={t('cx.title')} sub={t('cx.sub')} />
+      <MeHead title={t('cx.title')} sub={t('cx.sub')} purpose />
       <div className="cx-cards">
         {COURSE_CARDS.map((c) => {
           if (!c.course) {

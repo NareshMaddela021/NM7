@@ -1,0 +1,362 @@
+{
+ "_note": "nm7 Courses (L3): written by backend/scripts/lesson_extras.py from the frontend exam banks and grand assignments (do not edit by hand). The server alone reads it: questions go to the browser without their answers.",
+ "exams": {},
+ "grand": {
+  "sql-ch1": {
+   "course": "sql",
+   "chapter": "sql-ch1",
+   "title": "The library's newest books",
+   "engine": "sql",
+   "prompt": "A small college library keeps its books in one table. The librarian wants the 3 newest books for the front shelf. Return two columns named title and published (the year), newest first. When two books came out in the same year, put them in A to Z order of title.",
+   "tables": [
+    {
+     "name": "books",
+     "columns": [
+      [
+       "id",
+       "INTEGER"
+      ],
+      [
+       "title",
+       "TEXT"
+      ],
+      [
+       "author",
+       "TEXT"
+      ],
+      [
+       "year",
+       "INTEGER"
+      ],
+      [
+       "copies",
+       "INTEGER"
+      ]
+     ],
+     "rows": [
+      [
+       1,
+       "Rivers of the Deccan",
+       "M. Rao",
+       2016,
+       2
+      ],
+      [
+       2,
+       "Small Steps in Python",
+       "A. Iyer",
+       2023,
+       4
+      ],
+      [
+       3,
+       "The Chai Shop Ledger",
+       "K. Menon",
+       2021,
+       1
+      ],
+      [
+       4,
+       "Monsoon Maths",
+       "S. Das",
+       2023,
+       3
+      ],
+      [
+       5,
+       "Data on a Budget",
+       "P. Shah",
+       2019,
+       2
+      ],
+      [
+       6,
+       "Night Trains",
+       "R. Gill",
+       2022,
+       1
+      ]
+     ]
+    }
+   ],
+   "starter": "SELECT title, year\nFROM books\nORDER BY year;",
+   "solution": "SELECT title, year AS published\nFROM books\nORDER BY year DESC, title\nLIMIT 3;",
+   "checks": [
+    {
+     "label": "Returns two columns named title and published",
+     "type": "columns",
+     "columns": [
+      "title",
+      "published"
+     ]
+    },
+    {
+     "label": "Sorts with ORDER BY",
+     "type": "uses",
+     "pattern": "\\border\\s+by\\b"
+    },
+    {
+     "label": "Keeps only 3 rows with LIMIT",
+     "type": "uses",
+     "pattern": "\\blimit\\b"
+    },
+    {
+     "label": "Exactly 3 rows",
+     "type": "rowCount",
+     "n": 3
+    },
+    {
+     "label": "The 3 newest books, newest first, same year in A to Z order",
+     "type": "result",
+     "ordered": true
+    }
+   ]
+  },
+  "sql-ch2": {
+   "course": "sql",
+   "chapter": "sql-ch2",
+   "title": "Orders that need a call",
+   "engine": "sql",
+   "prompt": "A tiffin service keeps its orders in one table. The team calls every order that is still waiting for payment (status 'unpaid') and is worth 200 rupees or more, and every order with no phone number saved yet (phone is NULL), whatever its status. Return the id and customer of those orders, sorted by id.",
+   "tables": [
+    {
+     "name": "orders",
+     "columns": [
+      [
+       "id",
+       "INTEGER"
+      ],
+      [
+       "customer",
+       "TEXT"
+      ],
+      [
+       "amount",
+       "INTEGER"
+      ],
+      [
+       "status",
+       "TEXT"
+      ],
+      [
+       "phone",
+       "TEXT"
+      ]
+     ],
+     "rows": [
+      [
+       1,
+       "Lakshmi",
+       250,
+       "unpaid",
+       "98480 11111"
+      ],
+      [
+       2,
+       "Farhan",
+       120,
+       "unpaid",
+       "98480 22222"
+      ],
+      [
+       3,
+       "Meera",
+       300,
+       "paid",
+       null
+      ],
+      [
+       4,
+       "Tenzin",
+       200,
+       "unpaid",
+       "98480 33333"
+      ],
+      [
+       5,
+       "Joseph",
+       180,
+       "paid",
+       "98480 44444"
+      ],
+      [
+       6,
+       "Anita",
+       90,
+       "unpaid",
+       null
+      ],
+      [
+       7,
+       "Gurpreet",
+       420,
+       "paid",
+       "98480 55555"
+      ]
+     ]
+    }
+   ],
+   "starter": "SELECT id, customer\nFROM orders\nWHERE status = 'unpaid' AND amount >= 200 OR phone = NULL\nORDER BY id;",
+   "solution": "SELECT id, customer\nFROM orders\nWHERE (status = 'unpaid' AND amount >= 200) OR phone IS NULL\nORDER BY id;",
+   "checks": [
+    {
+     "label": "Returns two columns: id and customer",
+     "type": "columns",
+     "columns": [
+      "id",
+      "customer"
+     ]
+    },
+    {
+     "label": "Finds a missing phone with IS NULL (never = NULL)",
+     "type": "uses",
+     "pattern": "\\bis\\s+null\\b"
+    },
+    {
+     "label": "No = NULL anywhere",
+     "type": "avoids",
+     "pattern": "=\\s*null\\b"
+    },
+    {
+     "label": "Exactly 4 orders to call",
+     "type": "rowCount",
+     "n": 4
+    },
+    {
+     "label": "The right orders, sorted by id",
+     "type": "result",
+     "ordered": true
+    }
+   ]
+  },
+  "sql-ch3": {
+   "course": "sql",
+   "chapter": "sql-ch3",
+   "title": "Every student and their club",
+   "engine": "sql",
+   "prompt": "A college keeps its students in one table and club sign-ups in another. Make the list for the notice board: every student's name and the name of the club they joined, with students who joined no club still on the list (their club is empty, NULL). Return two columns named student and club, sorted by student, then by club.",
+   "tables": [
+    {
+     "name": "students",
+     "columns": [
+      [
+       "id",
+       "INTEGER"
+      ],
+      [
+       "name",
+       "TEXT"
+      ]
+     ],
+     "rows": [
+      [
+       1,
+       "Bhavana"
+      ],
+      [
+       2,
+       "Charan"
+      ],
+      [
+       3,
+       "Ishita"
+      ],
+      [
+       4,
+       "Nikhil"
+      ],
+      [
+       5,
+       "Zoya"
+      ]
+     ]
+    },
+    {
+     "name": "clubs",
+     "columns": [
+      [
+       "id",
+       "INTEGER"
+      ],
+      [
+       "name",
+       "TEXT"
+      ]
+     ],
+     "rows": [
+      [
+       10,
+       "Coding"
+      ],
+      [
+       20,
+       "Drama"
+      ],
+      [
+       30,
+       "Robotics"
+      ]
+     ]
+    },
+    {
+     "name": "signups",
+     "columns": [
+      [
+       "student_id",
+       "INTEGER"
+      ],
+      [
+       "club_id",
+       "INTEGER"
+      ]
+     ],
+     "rows": [
+      [
+       1,
+       10
+      ],
+      [
+       1,
+       30
+      ],
+      [
+       3,
+       20
+      ],
+      [
+       5,
+       10
+      ]
+     ]
+    }
+   ],
+   "starter": "SELECT s.name AS student, c.name AS club\nFROM students s\nJOIN signups x ON x.student_id = s.id\nJOIN clubs c ON c.id = x.club_id\nORDER BY student, club;",
+   "solution": "SELECT s.name AS student, c.name AS club\nFROM students s\nLEFT JOIN signups x ON x.student_id = s.id\nLEFT JOIN clubs c ON c.id = x.club_id\nORDER BY student, club;",
+   "checks": [
+    {
+     "label": "Returns two columns named student and club",
+     "type": "columns",
+     "columns": [
+      "student",
+      "club"
+     ]
+    },
+    {
+     "label": "Keeps students with no club: uses LEFT JOIN",
+     "type": "uses",
+     "pattern": "\\bleft\\s+(outer\\s+)?join\\b"
+    },
+    {
+     "label": "One row per sign-up, plus one for each student with none: 6 rows",
+     "type": "rowCount",
+     "n": 6
+    },
+    {
+     "label": "The right pairs, sorted by student then club",
+     "type": "result",
+     "ordered": true
+    }
+   ]
+  }
+ }
+}

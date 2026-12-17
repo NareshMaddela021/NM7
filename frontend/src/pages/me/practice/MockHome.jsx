@@ -3,6 +3,8 @@
 // and a filter by test. Free; signed in only, like all of Practice.
 // Company pattern-style tests carry the not-affiliated note and a "Not included yet" line for the rounds nm7 does not
 // run. Text names only: no company logos or branding.
+// PR D1: Mock company tests moved into Company prep: /me/prep shows these tests and my attempts (MockTests) under the
+// company packs (each pack also shows its own mocks), and /me/practice/mock opens it there.
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
@@ -108,6 +110,17 @@ function Rules({ test, onStart, onCancel, busy }) {
 }
 
 export default function MockHome() {
+  return (
+    <div className="stack g16">
+      <Link className="px-back" to="/me/prep"><IcArrowLeft size={16} />Company prep</Link>
+      <MeHead title="Mock company tests" sub="Full timed tests in the pattern companies use for campus hiring, with a report after. Free." />
+      <MockTests />
+    </div>
+  );
+}
+
+/** The tests, the running one and my attempts (on Company prep). */
+export function MockTests() {
   const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [err, setErr] = useState('');
@@ -127,9 +140,7 @@ export default function MockHome() {
     } catch (e) { setErr(e.message || 'The test did not start. Try again.'); } finally { setBusy(false); }
   };
   return (
-    <div className="stack g16">
-      <Link className="px-back" to="/me/practice"><IcArrowLeft size={16} />Practice</Link>
-      <MeHead title="Mock company tests" sub="Full timed tests in the pattern companies use for campus hiring, with a report after. Free." />
+    <div className="stack g16" data-testid="mk-tests">
       {!mockAvailable() ? <NotAvailable /> : (
         <>
           {err && <p className="px-note bad" role="alert">{err}</p>}

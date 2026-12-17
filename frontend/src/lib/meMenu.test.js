@@ -123,12 +123,12 @@ describe('Templates in the real menu', () => {
     const { meGroups } = await import('../pages/me/MeLayout.jsx');
     for (const student of [false, true]) {
       const def = meGroups(student);
-      expect(keysOf(resolveMenu(def, null), 'Resume tools')).toEqual(['resumes', 'templates', 'profile', 'ats']);
+      expect(keysOf(resolveMenu(def, null), 'Resume tools')).toEqual(['templates', 'resumes', 'ats', 'covers', 'share']);
       const old = { groups: [['Resume tools', ['ats', 'resumes', 'profile']]], hidden: ['covers'] };
       const m = resolveMenu(def, old);
-      expect(keysOf(m, 'Resume tools')).toEqual(['ats', 'resumes', 'templates', 'profile']);
+      expect(keysOf(m, 'Resume tools').slice(0, 4)).toEqual(['templates', 'ats', 'resumes', 'profile']);
       expect(setHidden(m, 'templates', true).hidden).toEqual(['covers', 'templates']); // can be hidden
-      expect(keysOf(moveItem(m, 'templates', -1), 'Resume tools')).toEqual(['ats', 'templates', 'resumes', 'profile']); // and moved
+      expect(keysOf(moveItem(m, 'templates', 1), 'Resume tools').slice(0, 2)).toEqual(['ats', 'templates']); // and moved
     }
   });
 });
@@ -149,83 +149,94 @@ describe('Find jobs in the real menu', () => {
   });
 });
 
-describe('PR J: Manual apply and Jobs automation', () => {
-  const OLD_SEEKER = [['Overview', ['home', 'orders', 'messages']], ['Jobs', ['findjobs', 'jobs', 'auto', 'integrations', 'hire']], ['Resume tools', ['resumes', 'templates', 'profile', 'ats']], ['Learning', ['skills', 'practice', 'playground', 'learn', 'programs']], ['More', ['covers', 'settings', 'help']]];
-  it('the new order: job seekers apply first, students learn first', async () => {
+describe('PR D1: one menu item per page', () => {
+  const OLD_SEEKER = [['Overview', ['home', 'orders', 'messages']], ['Manual apply', ['findjobs', 'matches', 'savedjobs', 'jobs', 'hire']], ['Jobs automation', ['auto', 'autoresults', 'integrations', 'alerts']], ['Resume tools', ['resumes', 'templates', 'profile', 'ats']], ['Learning', ['skills', 'practice', 'contests', 'promptchallenges', 'playground', 'learn', 'programs']], ['More', ['certificates', 'payments', 'upgrade', 'covers', 'settings', 'help']]];
+  const PRE_SPLIT = [['Overview', ['home', 'orders', 'messages']], ['Jobs', ['findjobs', 'jobs', 'auto', 'integrations', 'hire']], ['Resume tools', ['resumes', 'templates', 'profile', 'ats']], ['Learning', ['skills', 'practice', 'playground', 'learn', 'programs']], ['More', ['covers', 'settings', 'help']]];
+  const D1 = [
+    ['Overview', ['home', 'profile', 'messages']],
+    ['Manual apply', ['findjobs', 'jobs', 'hire']],
+    ['Jobs automation', ['auto', 'integrations', 'alerts']],
+    ['Resume tools', ['templates', 'resumes', 'ats', 'covers', 'share']],
+    ['Learning', ['courses', 'learn', 'practice', 'prep', 'playground']],
+    ['More', ['progress', 'orders', 'settings', 'help', 'groups']],
+  ];
+  it('the menu: one item per page, the same for students and job seekers', async () => {
     const { meGroups } = await import('../pages/me/MeLayout.jsx');
-    expect(meGroups(false).map(([g]) => g)).toEqual(['Overview', 'Manual apply', 'Jobs automation', 'Resume tools', 'Learning', 'More']);
-    expect(meGroups(true).map(([g]) => g)).toEqual(['Overview', 'Learning', 'Resume tools', 'Manual apply', 'Jobs automation', 'More']);
     for (const student of [false, true]) {
-      const m = resolveMenu(meGroups(student), null);
-      expect(keysOf(m, 'Manual apply')).toEqual(['findjobs', 'matches', 'savedjobs', 'jobs', 'hire']);
-      expect(keysOf(m, 'Jobs automation')).toEqual(['auto', 'autoresults', 'integrations', 'alerts']);
+      expect(resolveMenu(meGroups(student), null).groups).toEqual(D1);
+      const m = mergeMenu(meGroups(student), null, null);
+      expect(groupLabel(m, 'Manual apply')).toBe('Jobs'); // the id stays, so saved menus and Admin switches keep working
     }
   });
-  it('a menu saved before the split keeps its order and hiding, and nothing hidden comes back', async () => {
+  it('a menu saved before D1 takes the new layout and keeps its hiding and bottom bar; nothing hidden comes back', async () => {
     const { meGroups } = await import('../pages/me/MeLayout.jsx');
     const def = meGroups(false);
-    // their own order inside Jobs, Practice moved into Jobs, Ready to join moved out to More, Integrations hidden,
-    // Learning above Resume tools, Auto Apply in the bottom bar
-    const saved = {
-      groups: [['Overview', ['home', 'messages', 'orders']], ['Learning', ['learn', 'skills', 'playground', 'programs']], ['Jobs', ['jobs', 'integrations', 'practice', 'auto', 'findjobs']], ['Resume tools', ['ats', 'resumes', 'templates', 'profile']], ['More', ['hire', 'covers', 'settings', 'help']]],
-      hidden: ['integrations', 'covers'],
-      tabs: ['home', 'auto', 'jobs'],
-    };
+    const saved = { groups: OLD_SEEKER, hidden: ['integrations', 'covers', 'matches', 'contests'], tabs: ['home', 'certificates', 'jobs'] };
     const m = resolveMenu(def, saved, { defaultTabs: ['home', 'orders', 'resumes', 'jobs'] });
-    expect(names(m)).toEqual(['Overview', 'Learning', 'Manual apply', 'Jobs automation', 'Resume tools', 'More']); // in the old Jobs place
-    expect(keysOf(m, 'Manual apply')).toEqual(['jobs', 'practice', 'findjobs', 'matches', 'savedjobs']); // saved order; new ones after Find jobs
-    expect(keysOf(m, 'Jobs automation')).toEqual(['integrations', 'auto', 'autoresults', 'alerts']);
-    expect(keysOf(m, 'More').slice(0, 2)).toEqual(['hire', 'covers']); // moved out of Jobs: stays out
-    expect(keysOf(m, 'Overview')).toEqual(['home', 'messages', 'orders']);
-    expect(m.hidden).toEqual(['integrations', 'covers']);
-    expect(m.tabs).toEqual(['home', 'auto', 'jobs']);
+    expect(m.groups).toEqual(D1);
+    expect(m.hidden).toEqual(['integrations', 'covers']); // the merged ones are gone from the menu anyway
+    expect(m.tabs).toEqual(['home', 'progress', 'jobs']); // Certificates is a tab of My progress now
     const shown = visibleGroups(m).flatMap(([, keys]) => keys);
     for (const k of saved.hidden) expect(shown).not.toContain(k);
+    // a merged item keeps its main page: Jobs stays hidden when it was hidden
+    expect(resolveMenu(def, { groups: OLD_SEEKER, hidden: ['findjobs', 'savedjobs'] }).hidden).toEqual(['findjobs']);
+    // bar entries that moved twice map once
+    expect(resolveMenu(def, { groups: OLD_SEEKER, tabs: ['home', 'payments', 'upgrade', 'orders'] }).tabs).toEqual(['home', 'orders']);
   });
-  it('items new with the split stay hidden when the item they grew out of was hidden', async () => {
+  it('a menu saved before the PR J split goes through both steps; items new with the split stay hidden', async () => {
     const { meGroups } = await import('../pages/me/MeLayout.jsx');
     for (const student of [false, true]) {
       const def = meGroups(student);
-      const m = resolveMenu(def, { groups: OLD_SEEKER, hidden: ['findjobs', 'auto'] });
-      expect(m.hidden).toEqual(['findjobs', 'auto', 'matches', 'savedjobs', 'alerts', 'autoresults']);
-      const all = resolveMenu(def, { groups: OLD_SEEKER, hidden: ['findjobs', 'jobs', 'auto', 'integrations', 'hire'] });
+      const m = resolveMenu(def, { groups: PRE_SPLIT, hidden: ['findjobs', 'auto'] });
+      expect(m.groups).toEqual(D1);
+      expect(m.hidden).toEqual(['findjobs', 'auto', 'alerts']);
+      const all = resolveMenu(def, { groups: PRE_SPLIT, hidden: ['findjobs', 'jobs', 'auto', 'integrations', 'hire'] });
       expect(visibleGroups(all).map(([g]) => g)).not.toContain('Manual apply'); // a section with nothing shown is left out
       expect(visibleGroups(all).map(([g]) => g)).not.toContain('Jobs automation');
-      // nothing hidden: the new items show
-      expect(resolveMenu(def, { groups: OLD_SEEKER, hidden: [] }).hidden).toEqual([]);
-      // a menu saved after the split is left alone: Saved jobs shown on purpose stays shown
-      const after = toSaved(resolveMenu(def, null));
-      expect(resolveMenu(def, { ...after, hidden: ['findjobs'] }).hidden).toEqual(['findjobs']);
+      expect(resolveMenu(def, { groups: PRE_SPLIT, hidden: [] }).hidden).toEqual([]);
     }
   });
-  it('a menu that already has the new sections ignores a stale Jobs section; an unknown one is ignored as before', async () => {
+  it('a menu saved after D1 keeps its own order; a stale Jobs section is ignored', async () => {
     const { meGroups } = await import('../pages/me/MeLayout.jsx');
     const def = meGroups(false);
     const m = resolveMenu(def, { groups: [['Manual apply', ['hire', 'findjobs']], ['Jobs', ['auto']]] });
-    expect(keysOf(m, 'Manual apply').slice(0, 2)).toEqual(['hire', 'findjobs']);
-    expect(keysOf(m, 'Jobs automation')).toEqual(['auto', 'autoresults', 'integrations', 'alerts']);
+    expect(keysOf(m, 'Manual apply')).toEqual(['hire', 'findjobs', 'jobs']);
+    expect(keysOf(m, 'Jobs automation')).toEqual(['auto', 'integrations', 'alerts']);
     expect(upgradeSaved(def, null)).toBe(null);
     const plain = { groups: [['Resume tools', ['ats']]], hidden: [] };
     expect(upgradeSaved(def, plain)).toBe(plain);
+    const after = toSaved(resolveMenu(def, null));
+    expect(resolveMenu(def, { ...after, hidden: ['share'] }).hidden).toEqual(['share']);
   });
-  it('Admin’s default saved before the split: its Jobs name is dropped and its Jobs shortcut is in Manual apply', async () => {
+  it('Admin’s default saved before D1: its shortcuts and names stay, its Off on a merged page still hides that tab', async () => {
     const { meGroups } = await import('../pages/me/MeLayout.jsx');
     const def = meGroups(false);
     const admin = {
-      groups: [...OLD_SEEKER.slice(0, 1), ['Jobs', ['findjobs', 'x_gov001', 'jobs', 'auto', 'integrations', 'hire']], ...OLD_SEEKER.slice(2)],
-      groupNames: { Jobs: 'Work', Learning: 'Grow' },
-      items: [{ key: 'x_gov001', name: 'Govt jobs', icon: 'globe', to: '/jobs?experience=fresher', section: 'Jobs' }],
+      groups: [OLD_SEEKER[0], ['Manual apply', ['findjobs', 'x_gov001', 'matches', 'savedjobs', 'jobs', 'hire']], ...OLD_SEEKER.slice(2)],
+      hidden: ['certificates', 'contests'],
+      groupNames: { Learning: 'Grow' },
+      items: [{ key: 'x_gov001', name: 'Govt jobs', icon: 'globe', to: '/me/find-jobs?experience=fresher', section: 'Manual apply' }],
     };
     const m = mergeMenu(def, null, admin);
     expect(m.groupNames).toEqual({ Learning: 'Grow' });
-    expect(groupLabel(m, 'Manual apply')).toBe('Manual apply');
     expect(keysOf(m, 'Manual apply')).toContain('x_gov001');
-    expect(toAdminSaved(m).items[0].section).toBe('Manual apply');
+    expect(keysOf(m, 'More')).toContain('progress');
     expect(menuIssues(m)).toEqual([]);
-    // a person's own pre-split menu over it keeps its order
-    const own = mergeMenu(def, { groups: [['Jobs', ['hire', 'auto', 'jobs', 'findjobs']]], hidden: ['x_gov001'] }, admin);
-    expect(keysOf(own, 'Manual apply').slice(0, 3)).toEqual(['hire', 'jobs', 'findjobs']);
+    expect(pageOff(m, 'certificates')).toBe(true); // the Certificates tab and links stay off
+    expect(pageOff(m, 'contests')).toBe(true);
+    expect(pageOff(m, 'progress')).toBe(false);
+    expect(pageOff(m, 'promptchallenges')).toBe(false);
+    expect(toAdminSaved(m).hidden).toEqual(expect.arrayContaining(['certificates', 'contests']));
+    // switching My progress Off switches its Certificates tab off too; On again clears the old Off on Certificates
+    const off = setHidden(m, 'progress', true);
+    expect(pageOff(mergeMenu(def, null, toAdminSaved(off)), 'certificates')).toBe(true);
+    const on = setHidden(off, 'progress', false);
+    expect(pageOff(mergeMenu(def, null, toAdminSaved(on)), 'certificates')).toBe(false);
+    // a person's own pre-D1 menu over it: Admin's Off still wins
+    const own = mergeMenu(def, { groups: OLD_SEEKER, hidden: ['x_gov001'] }, admin);
     expect(own.hidden).toEqual(['x_gov001']);
+    expect(pageOff(own, 'certificates')).toBe(true);
+    expect(pageOff(null, 'certificates')).toBe(false);
   });
   it('Admin’s “Move to section” moves an nm7 item between the two sections, and renames work like the others', async () => {
     const { meGroups } = await import('../pages/me/MeLayout.jsx');
@@ -236,6 +247,7 @@ describe('PR J: Manual apply and Jobs automation', () => {
     m = renameGroup(renameGroup(m, 'Manual apply', 'I apply'), 'Jobs automation', 'nm7 applies');
     expect(toAdminSaved(m).groupNames).toEqual({ 'Manual apply': 'I apply', 'Jobs automation': 'nm7 applies' });
     expect(menuIssues(renameGroup(m, 'Manual apply', 'nm7 applies')).join()).toContain('Two sections');
+    expect(toAdminSaved(renameGroup(m, 'Manual apply', 'Jobs')).groupNames).toEqual({ 'Jobs automation': 'nm7 applies' }); // its own name is no rename
   });
 });
 
@@ -362,7 +374,7 @@ import { fileURLToPath } from 'node:url';
 import {
   ITEM_NAME, MAX_ITEMS, MAX_SECTIONS, SECTION_NAME, TARGETS, addItem, addSection, cleanName, decodeName, extrasOf, groupLabel, isNew, isTarget,
   itemLabel, linkIssue, mergeMenu, menuIssues, nameIssue, newId, pageHeading, removeItem, removeSection, renameGroup, renameItem, sameAdminMenu,
-  setHeading, setNewUntil, targetIssue, toAdminSaved, undoOpen, withCustom,
+  pageOff, setHeading, setNewUntil, targetIssue, toAdminSaved, undoOpen, withCustom,
 } from './meMenu';
 import { fromQuery } from './jobSearch';
 import { ROADMAPS, roleById } from './learnPaths';
@@ -427,7 +439,7 @@ describe('outside links and the allow-list', () => {
     };
     for (const { to } of TARGETS) expect(routeOk(to.split(/[?#]/)[0]), to).toBe(true);
     for (const [, to] of ME_NAV) expect(isTarget(to), to).toBe(true);
-    for (const deep of ['/me/practice/mock', '/me/practice/daily', '/me/practice/aptitude/essay', '/me/practice/aptitude']) expect(isTarget(deep)).toBe(true);
+    for (const deep of ['/me/prep#mock-tests', '/me/practice/prompts?tab=challenges', '/me/interviews', '/me/practice/daily', '/me/practice/aptitude/essay', '/me/practice/aptitude']) expect(isTarget(deep)).toBe(true);
     // learning paths: real, ready roadmaps
     const paths = TARGETS.filter((t) => t.to.startsWith('/me/learn/'));
     expect(paths.length).toBeGreaterThan(0);

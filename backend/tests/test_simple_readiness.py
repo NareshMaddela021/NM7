@@ -99,3 +99,11 @@ async def test_strong_student_is_fully_ready_except_practice(client, outbox, db)
     await db[USERS].update_one({"_id": uid}, {"$set": {"auto_apply.roles": ["Data Analyst"]}})
     r = (await client.get(URL)).json()
     assert r["score"] == 85 and [x["key"] for x in r["left"]] == ["interview"]
+
+
+def test_things_left_open_the_right_pages():
+    """PR D1: "Practise an interview" opens interview practice, and a certificate opens My progress > Certificates."""
+    from app.simple.readiness import PATHS
+
+    assert PATHS["interview"] == "/me/interviews"
+    assert PATHS["certs"] == "/me/progress?tab=certificates"

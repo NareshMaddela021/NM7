@@ -34,7 +34,7 @@ describe('My readiness card', () => {
   it('shows the five scores, Overall, points, streak and where points came from', () => {
     const out = draw(base);
     const t = text(out);
-    expect(t).toContain('My readiness');
+    expect(t).toContain('Placement readiness');
     expect(out).toMatch(/data-testid="rd-overall"[^>]*>.*?>55<.*?Building up/);
     for (const [k, v] of [['aptitude', 82], ['coding', 64], ['resume', 45], ['interview', 30]]) {
       expect(out).toMatch(new RegExp(`data-testid="rd-${k}"[^>]*>.*?>${v}<`));
@@ -76,7 +76,7 @@ describe('My readiness card', () => {
     const t = text(draw({ ...base, streak: { current: 4 }, sources: [] }));
     expect(t).toContain('4 days');
     expect(t).toContain('No points yet.');
-    expect(text(draw(base, 'te'))).toContain('My readiness'); // Telugu and Hindi fall back to English for now
+    expect(text(draw(base, 'te'))).toContain('Placement readiness'); // Telugu and Hindi fall back to English for now
     expect(Object.keys(RD_STRINGS.te)).toEqual([]);
   });
 

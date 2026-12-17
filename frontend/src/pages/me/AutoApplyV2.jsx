@@ -11,7 +11,7 @@
 // The first Auto Apply page was merged in (AutoApplyClassic.jsx): "Resume score" (the ATS gate and what to fix) and
 // "Earlier" (the first Auto Apply's lists, Pause and rules, for people who set it up). People the launch switch doesn't
 // let in see `fallback` (the first Auto Apply as tabs) on this same URL.
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useToast } from '../../components/ui';
 import { useLang } from '../../lib/i18n';
@@ -28,6 +28,10 @@ import { Inbox, Week } from './AutoApplyReplies';
 import Prep, { PrepCard, useT as usePrepT } from './AutoApplyPrep';
 import WhatsAppUpdates from './WhatsAppUpdates';
 import { MeHead } from './MeLayout';
+import { LIVE } from '../../lib/auth';
+
+const FirstPick = lazy(() => import('../../components/FirstPick')); // PR D1: "Your first pick" (was on Home)
+const CollegeAutoApplyCard = lazy(() => import('./CollegeAutoApplyCard')); // PR D1: the college's Auto Apply default (was on Home)
 import { AA_CHANGED } from './AutoSummaryCard';
 import { bonusText } from './AutoBonus';
 import { Chip, Empty, FieldGroup, Skel, StickyBar } from './kit';
@@ -501,6 +505,8 @@ export default function AutoApplyV2({ fallback = null }) {
   return (
     <div className="stack g16 aa2" data-testid="aa2">
       <MeHead title="Auto Apply 2.0" sub="Nm7 finds jobs that fit your rules, tailors your resume for each (reorder and rephrase only) and applies the way you choose." />
+      {LIVE && <Suspense fallback={null}><CollegeAutoApplyCard /></Suspense>}
+      {LIVE && <Suspense fallback={null}><FirstPick /></Suspense>}
       {!d.public && <p className="xs muted" style={{ margin: 0 }} data-testid="aa2-preview">Preview: only testers see this page for now.</p>}
       {!d.siteOn && <p className="mcard mcard-tight mcard-warn" role="status" style={{ margin: 0 }}>Auto Apply is paused for everyone right now. Nothing is being sent.</p>}
       {setUp ? (

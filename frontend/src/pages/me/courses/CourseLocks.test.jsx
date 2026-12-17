@@ -14,7 +14,7 @@ const mine = { locks: {} };
 vi.mock('../../../lib/lessons/store', () => ({ useLessons: () => progress, finishLesson: vi.fn(async () => ({ points: 5 })), loadOverrides: async () => null }));
 vi.mock('../../../lib/lessons/locks', async () => {
   const real = await vi.importActual('../../../lib/lessons/locks');
-  return { ...real, useCourseLocks: () => mine.locks };
+  return { ...real, useCourseLocks: () => mine.locks, loadMyCourses: async () => ({ courses: [], locks: mine.locks }) };
 });
 vi.mock('../../../lib/codingStore', () => ({ useCoding: () => ({ solved: [] }) }));
 vi.mock('./TryIt', () => ({ default: () => <div data-testid="tryit-mock" /> }));

@@ -1,9 +1,10 @@
 // Profile setup P3: the company's checklist (top of the company dashboard's Overview) and the college's (top of the
-// coordinator portal's My groups and Dashboard). The same card as a person's (ChecklistView), its own lazy chunk; the
+// coordinator portal's Dashboard). The same card as a person's (ChecklistView), its own lazy chunk; the
 // server works every step out from what the company / college already has (backend app/setup/teams.py).
 //   company  GET /api/company/{id}/checklist (X-Recruiter-Account): every team role sees it; main / full admins skip.
 //            A step's page is a tab of the dashboard, so onOpen switches the tab instead of loading a page.
 //   college  GET /api/org/{id}/checklist: Owners, coordinators and viewers see it; Owners and coordinators skip.
+//            D2: on the portal's Dashboard only, and gone once every step is done (hideWhenDone).
 import { useEffect, useState } from 'react';
 import { useToast } from '../../components/ui';
 import { rq } from '../../lib/company';
@@ -17,7 +18,10 @@ export const teamBase = (kind, id) => (kind === 'company' ? `/api/company/${enco
 /** The company dashboard's tab for a step link like "/company#jobs" (else null: a normal page). */
 export const companyTab = (link) => ((/^\/company#([a-z]+)$/.exec(link || '') || [])[1] || null);
 
-export default function TeamChecklist({ kind, id, onTab }) {
+/** Whether a finished checklist goes away (the college's "Set up your college", D2): done and nothing to renew. */
+export const doneAndQuiet = (c) => !!c?.complete && !c.renewals?.length;
+
+export default function TeamChecklist({ kind, id, onTab, hideWhenDone = false }) {
   const toast = useToast();
   const [c, setC] = useState(null);
   const [open, setOpen] = useState(false);
@@ -43,5 +47,6 @@ export default function TeamChecklist({ kind, id, onTab }) {
     const el = hash && path === window.location.pathname ? document.getElementById(hash) : null;
     if (el) { e.preventDefault(); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   };
+  if (hideWhenDone && doneAndQuiet(c)) return null;
   return <ChecklistView c={c} open={open} busy={busy} onSkip={skip} onToggle={() => setOpen(!open)} onOpen={openStep} onReminders={reminders} />;
 }

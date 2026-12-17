@@ -40,6 +40,8 @@ from app.core.db import (
     CODING_DAYS,
     CODING_PROGRESS,
     COLLEGE_REQUESTS,
+    COURSE_CERTIFICATES,
+    COURSE_EXAM_ATTEMPTS,
     COURSE_QUIZZES,
     COVER_LETTERS,
     DAILY_PROGRESS,
@@ -50,6 +52,7 @@ from app.core.db import (
     EXCEL_TASKS,
     FEATURE_GRANTS,
     GIT_TASKS,
+    GRAND_ASSIGNMENTS,
     HEALTH,
     HELPER_CODES,
     HELPER_TOKENS,
@@ -183,6 +186,9 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
         LESSON_STEPS, mine
     )  # nm7 Courses: lesson steps done (quiz scores, assignment checks)
     out["course_notes"] = await gone(LESSON_NOTES, mine)  # nm7 Courses: My notes on each lesson
+    out["course_exams"] = await gone(COURSE_EXAM_ATTEMPTS, mine)  # nm7 Courses: course exam tries (paper, answers)
+    out["course_grand"] = await gone(GRAND_ASSIGNMENTS, mine)  # nm7 Courses: grand assignments
+    out["course_certificates"] = await gone(COURSE_CERTIFICATES, mine)  # nm7 Courses: certificates (verify stops)
     out["practice_api_sandbox"] = await gone(PRACTICE_API_SANDBOX, mine)  # nm7 Courses (web): my practice API sandbox
     out["api_practice"] = await gone(API_PRACTICE, mine)  # nm7 Courses (web): API practice tasks solved
     out["excel_tasks"] = await gone(EXCEL_TASKS, mine)  # nm7 Practice, Excel: formulas and solved tasks

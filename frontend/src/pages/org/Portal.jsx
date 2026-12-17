@@ -1,12 +1,14 @@
-// The coordinator portal (Nm7 for Organizations, Phase 2): /org, /org/:orgId (groups), …/resumes, …/groups/:groupId
-// (dashboard), …/activity. Plus the invite link (/org/invite/:token) and the reminder opt-out link (/groups/stop).
+// The coordinator portal (Nm7 for Organizations, Phase 2): /org, /org/:orgId (opens Dashboard), …/students (groups),
+// …/resumes, …/groups/:groupId (a group's dashboard), …/activity and the other menu pages. Plus the invite link
+// (/org/invite/:token) and the reminder opt-out link (/groups/stop).
 // Coordinators sign in with their own Nm7 account; the admin console is never shown here. Everything they can see
 // is scoped by the server to their organization (and groups) — these screens only arrange it.
-import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
-import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router-dom';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, Navigate, Outlet, useLocation, useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router-dom';
 import Header from '../../components/Header';
 import { Spinner, useToast } from '../../components/ui';
 import { LIVE, signOut, useAuth } from '../../lib/auth';
+import { useLang } from '../../lib/i18n';
 import { apiBase } from '../../lib/orgDashboard';
 import { usePageMeta } from '../../lib/meta';
 import { http } from '../../services/http';
@@ -27,13 +29,18 @@ import { planBanners } from '../../lib/orgBilling';
 import RecruiterFeedback from './RecruiterFeedback';
 import CollegeAutoApply from './CollegeAutoApply';
 import StudentPractice, { showsPractice } from './StudentPractice';
-import { PlanSeats, allowedPage } from './CoordinatorAccess';
-// Profile setup P3: the college's setup checklist on My groups and Dashboard (its own small chunk)
+import { PlanSeats } from './CoordinatorAccess';
+import { aboutKey, currentEntry, hasReadiness, indexTarget, orgMenu, playgroundPath } from './orgMenu';
+import { om } from './orgMenuStrings';
+import { PrepPacksPage, ReportsPage } from './CollegePages';
+// Profile setup P3: the college's setup checklist, on Dashboard only until it is done (D2; its own small chunk)
 const TeamChecklist = lazy(() => import('../me/TeamChecklist'));
 // PR T: the college test hall (its own chunk)
 const TestHall = lazy(() => import('./TestHall'));
 // pg-hij: coding practice for colleges without the Drives plan (its own small chunk)
 const PracticeSimple = lazy(() => import('../playground/interview/OrgPracticeSimple'));
+// with the Drives plan the full coding sets screen (also on Org > Drives), so the menu entry stays in the college area
+const CodingSets = lazy(() => import('../playground/interview/OrgCodingSets'));
 
 import { Still } from '../newhome/ParticleStage';
 import { TINTS, SHAPE_COLORS } from '../newhome/shapes';
@@ -41,7 +48,10 @@ import '../../styles/me-kit.css';
 import '../../styles/org.css';
 import '../../styles/org-groups.css';
 import { Empty } from '../me/kit';
-import { IcArrowLeft, IcArrowRight, IcCalendar, IcCap, IcChart, IcCheck, IcClock, IcEdit, IcFile, IcGlobe, IcGrid, IcLink, IcMail, IcPhone, IcPlay, IcSwap, IcTarget, IcUser, IcUsers, IcWallet } from '../../components/icons';
+import { IcArrowLeft, IcArrowRight, IcCalendar, IcCap, IcChart, IcCheck, IcClock, IcDownload, IcEdit, IcFile, IcGlobe, IcGrid, IcLink, IcMail, IcPhone, IcPlay, IcSwap, IcTarget, IcUser, IcUsers, IcWallet } from '../../components/icons';
+
+const ICON = { grid: IcGrid, users: IcUsers, chart: IcChart, target: IcTarget, cap: IcCap, calendar: IcCalendar, mail: IcMail, file: IcFile, link: IcLink, download: IcDownload, clock: IcClock, user: IcUser, globe: IcGlobe, wallet: IcWallet, phone: IcPhone, edit: IcEdit, play: IcPlay };
+const Icon = ({ name }) => { const C = ICON[name] || IcGrid; return <C />; };
 
 TINTS.college = SHAPE_COLORS.college; // colleges: teal (round P, Phase 4)
 
@@ -93,20 +103,24 @@ export function PortalLayout() {
     dashboardUrl: (g) => `/org/${orgId}/groups/${g.id}`,
     groupPatchUrl: (g) => `${apiBase(orgId)}/groups/${g.id}`,
   } : null), [st.data, orgId]);
-  const owner = !!st.data?.isOwner;
-  const f = st.data?.features || {};
-  // round P, Phase 4: the side menu in groups (students, drives, reaching out, running the college); the same links
-  // and conditions as before, each with a symbol; the section title shows a small teal dotted shape on a desktop
-  const groups = [
-    [['', 'My groups', <IcUsers key="i" />], ['/dashboard', 'Dashboard', <IcGrid key="i" />], ['/resumes', 'Shared resumes', <IcFile key="i" />], ...(showsPractice(st.data) ? [['/student-practice', 'Student practice', <IcChart key="i" />]] : []), ...(['college', 'institute'].includes(st.data?.type) ? [['/test-hall', 'Test hall', <IcTarget key="i" />]] : [])],
-    [...(f.drives ? [['/drives', 'Drives', <IcCalendar key="i" />]] : (['college', 'institute'].includes(st.data?.type) ? [['/practice', 'Coding practice', <IcEdit key="i" />]] : [])), ...(f.offers ? [['/offers', 'Offers', <IcMail key="i" />]] : []), ...(f.kiosk ? [['/kiosks', 'Kiosks', <IcPhone key="i" />]] : [])],
-    [...(f.recruiterLinks ? [['/recruiters', 'Recruiter links', <IcLink key="i" />]] : []), ...(f.alumni ? [['/alumni', 'Alumni', <IcCap key="i" />]] : []), ...(f.facultyReview ? [['/reviewers', 'Reviewers', <IcEdit key="i" />]] : []), ...(f.branding ? [['/branding', 'Branding', <IcGlobe key="i" />]] : [])],
-    [...(owner ? [['/team', 'Team', <IcUser key="i" />]] : []), ...(allowedPage(st.data, '/billing') ? [['/billing', owner ? 'Billing' : 'Plan and seats', <IcWallet key="i" />]] : []), ['/activity', 'Activity', <IcClock key="i" />]],
-  ].map((g) => g.filter(([to]) => to === '/billing' || allowedPage(st.data, to))).filter((g) => g.length); // PR D: a department coordinator's pages
-  const all = groups.flat();
+  const [, lang] = useLang();
+  const t = om(lang);
+  // Plan DEMO-READY (D2): the menu in five groups (orgMenu.js), each with its title; the same plan, role and
+  // department rules as before. The code playground's practice sets stay in the college area (/org/<id>/practice).
+  const menu = st.data ? orgMenu(st.data) : [];
   const sub = pathname.replace(`/org/${orgId}`, '').replace(/\/$/, '');
-  const current = all.find(([to]) => to && sub.startsWith(to)) || all[0];
-  const SHAPE = { '': 'college', '/dashboard': 'college', '/resumes': 'resume', '/student-practice': 'college', '/test-hall': 'resume', '/drives': 'handshake', '/practice': 'resume', '/offers': 'badge', '/kiosks': 'magnifier', '/recruiters': 'handshake', '/alumni': 'cap', '/reviewers': 'resume', '/branding': 'badge', '/team': 'handshake', '/billing': 'sphere', '/activity': 'resume' };
+  const current = currentEntry(menu, sub);
+  const playTo = st.data ? playgroundPath(st.data, orgId) : '/playground';
+  const SHAPE = { '/dashboard': 'college', '/students': 'college', '/resumes': 'resume', '/student-practice': 'college', '/test-hall': 'resume', '/prep-packs': 'badge', '/drives': 'handshake', '/practice': 'resume', '/offers': 'badge', '/kiosks': 'magnifier', '/recruiters': 'handshake', '/reports': 'resume', '/alumni': 'cap', '/reviewers': 'resume', '/branding': 'badge', '/team': 'handshake', '/billing': 'sphere', '/activity': 'resume' };
+  const nav = useRef(null);
+  useEffect(() => { // a phone's sideways strip: bring the open page's entry into view, with its group title if it fits
+    const el = nav.current;
+    const on = el?.querySelector('.og-link.on');
+    if (!on || el.scrollWidth <= el.clientWidth) return;
+    const box = el.getBoundingClientRect(); const item = on.getBoundingClientRect();
+    const group = (on.closest('.og-nav-group') || on).getBoundingClientRect();
+    el.scrollLeft += item.right - group.left <= box.width - 8 ? group.left - box.left - 4 : item.left - box.left - 16;
+  }, [sub, !!st.data]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <Frame wide>
       {st.error ? (
@@ -121,25 +135,27 @@ export function PortalLayout() {
                 <h1 className="og-name">{st.data.name}</h1>
               </span>
             </div>
-            <nav aria-label="Organization" className="og-nav">
-              {groups.map((g, gi) => (
-                <div key={gi} className="og-nav-group">
-                  {g.map(([to, l, ic]) => <NavLink key={l} to={`/org/${orgId}${to}`} end={to === ''} className={({ isActive }) => `og-link ${isActive || (to === '' && pathname.includes('/groups/')) ? 'on' : ''}`}><span className="og-link-ic" aria-hidden="true">{ic}</span>{l}</NavLink>)}
+            <nav aria-label={t('om.menu')} className="og-nav" ref={nav} data-testid="og-nav">
+              {menu.map((g) => (
+                <div key={g.key} className="og-nav-group" role="group" aria-labelledby={`og-g-${g.key}`} data-testid={`og-group-${g.key}`}>
+                  <span className="og-nav-title" id={`og-g-${g.key}`}>{t(`om.g.${g.key}`)}</span>
+                  {g.items.map(([to, key, ic]) => <Link key={to} to={`/org/${orgId}${to}`} className={`og-link ${current[0] === to ? 'on' : ''}`} aria-current={current[0] === to ? 'page' : undefined} data-testid={`og-link-${to.slice(1)}`}><span className="og-link-ic" aria-hidden="true"><Icon name={ic} /></span>{t(`om.${key}`)}</Link>)}
                 </div>
               ))}
-              {/* the code playground and its practice sets (a page outside the organization) */}
-              <div className="og-nav-group"><Link to="/playground" className="og-link" data-testid="og-playground"><span className="og-link-ic" aria-hidden="true"><IcPlay /></span>Code playground: practice sets</Link></div>
+              {/* the code playground's practice sets: the college's own page (outside it only for who can't run sets) */}
+              <div className="og-nav-group"><Link to={playTo} className={`og-link ${current[0] === '/practice' ? 'on' : ''}`} aria-current={current[0] === '/practice' ? 'page' : undefined} data-testid="og-playground"><span className="og-link-ic" aria-hidden="true"><IcPlay /></span>{t('om.playground')}</Link></div>
             </nav>
           </aside>
           <div className="og-main stack g16">
             <div className="og-head" aria-hidden="true">
-              <span className="og-head-ic">{current[2]}</span>
-              <span className="og-head-title">{pathname.includes('/groups/') ? 'My groups' : current[1]}</span>
+              <span className="og-head-ic"><Icon name={current[2]} /></span>
+              <span className="og-head-title" data-testid="og-title">{t(`om.${current[1]}`)}</span>
               <span className="og-head-art"><Still shape={SHAPE[current[0]] || 'college'} tint="college" className="og-head-still" /></span>
             </div>
+            <p className="og-about small muted" data-testid="og-about">{t(aboutKey(sub, current))}</p>
             {st.data.demo && <DemoBanner />}
             <PlanBanners home={st.data} orgId={orgId} />
-            {LIVE && st.data.type === 'college' && !st.data.departments && (sub === '' || sub === '/dashboard') && <Suspense fallback={null}><TeamChecklist kind="college" id={orgId} /></Suspense>}
+            {LIVE && st.data.type === 'college' && !st.data.departments && sub === '/dashboard' && <Suspense fallback={null}><TeamChecklist kind="college" id={orgId} hideWhenDone /></Suspense>}
             <Outlet context={{ ctx, home: st.data, reload: st.reload }} />
           </div>
         </div>
@@ -197,11 +213,23 @@ export function PortalTeam() {
 /** /org/:orgId — groups: join link, Copy, QR PNG, open / close joining, dashboard; coordinators add and edit. */
 const portalMeta = (title) => ({ title, description: 'Run your organization’s resume drive on Nm7.', noindex: true });
 
+/** /org/:orgId — opens Dashboard (D2); an old link to a part of My groups (#og-new) opens Students & groups there. */
+export function PortalIndex() {
+  const { orgId } = useParams();
+  const { hash } = useLocation();
+  return <Navigate to={indexTarget(orgId, hash)} replace />;
+}
+
+/** /org/:orgId/students — Students & groups (was My groups at /org/:orgId): bulk invite, groups, new group. */
 export function PortalGroups() {
   const { ctx, home, reload } = useOutletContext();
-  usePageMeta(portalMeta(`My groups · ${home.name}`));
+  usePageMeta(portalMeta(`Students & groups · ${home.name}`));
   const toast = useToast();
   const [busy, run] = useAction(toast);
+  const { hash } = useLocation();
+  useEffect(() => { // a link to a part of the page (#og-new from the setup checklist)
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView?.({ block: 'start' });
+  }, [hash]);
   if (home.departments) return <Navigate to={`/org/${ctx.orgId}/dashboard`} replace />; // PR D: their departments' Dashboard
   return (
     <>
@@ -266,7 +294,7 @@ export function PortalDashboard() {
   const { groupId } = useParams();
   const group = home.groupList.find((g) => g.id === groupId);
   usePageMeta(portalMeta(group ? `${group.name} dashboard` : `Group dashboard · ${home.name}`));
-  return <GroupDashboard ctx={ctx} groupId={groupId} onBack={<Link className="btn btn-outline og-btn-sm" to={`/org/${ctx.orgId}`}><IcArrowLeft size={16} /> All groups</Link>} />;
+  return <GroupDashboard ctx={ctx} groupId={groupId} onBack={<Link className="btn btn-outline og-btn-sm" to={`/org/${ctx.orgId}/students`}><IcArrowLeft size={16} /> All groups</Link>} />;
 }
 
 /** /org/:orgId/kiosks — only when Nm7 switched kiosks on for the organization */
@@ -375,12 +403,36 @@ export function PortalDrives() {
   return <Drives orgId={ctx.orgId} groups={home.groupList} canManage={home.canManage} features={home.features} />;
 }
 
-/** /org/:orgId/practice — Nm7's ready coding practice sets (colleges without Drives; with Drives: Org > Drives) */
+/** /org/:orgId/practice — Code playground: practice sets, inside the college area (D2). With Drives: the full coding
+ * sets screen (as on Org > Drives); colleges without Drives: Nm7's ready practice sets; anyone else: a link to the
+ * code playground. */
 export function PortalPractice() {
   const { ctx, home } = useOutletContext();
-  usePageMeta(portalMeta(`Coding practice · ${home.name}`));
-  if (home.features?.drives) return <Navigate to={`/org/${ctx.orgId}/drives`} replace />;
-  return <Suspense fallback={<div className="row g12 muted" role="status"><Spinner /> Loading…</div>}><PracticeSimple orgId={ctx.orgId} groups={home.groupList} canManage={home.canManage} /></Suspense>;
+  const [, lang] = useLang();
+  const t = om(lang);
+  usePageMeta(portalMeta(`Code playground: practice sets · ${home.name}`));
+  const go = <Link to="/playground" className="btn btn-outline og-btn-sm" data-testid="og-open-playground"><IcPlay size={16} /> {t('om.openPlayground')}</Link>;
+  const wait = <div className="row g12 muted" role="status"><Spinner /> Loading…</div>;
+  if (home.departments) return <Navigate to={`/org/${ctx.orgId}/dashboard`} replace />;
+  if (home.features?.drives) return <div className="stack g16"><Suspense fallback={wait}><CodingSets orgId={ctx.orgId} groups={home.groupList} canManage={home.canManage} /></Suspense><div>{go}</div></div>;
+  if (!['college', 'institute'].includes(home.type)) return <div className="mcard stack g8"><span className="small">{t('om.playgroundElsewhere')}</span><div>{go}</div></div>;
+  return <div className="stack g16"><Suspense fallback={wait}><PracticeSimple orgId={ctx.orgId} groups={home.groupList} canManage={home.canManage} /></Suspense><div>{go}</div></div>;
+}
+
+/** /org/:orgId/reports — the readiness report PDF, student CSV, NAAC / NIRF-friendly numbers, Monday email (D2) */
+export function PortalReports() {
+  const { ctx, home } = useOutletContext();
+  usePageMeta(portalMeta(`Reports · ${home.name}`));
+  if (!hasReadiness(home)) return <Navigate to={`/org/${ctx.orgId}/activity`} replace />;
+  return <ReportsPage base={ctx.base} groups={home.groupList} />;
+}
+
+/** /org/:orgId/prep-packs — company prep packs given as drive prep sprints (D2) */
+export function PortalPrepPacks() {
+  const { ctx, home } = useOutletContext();
+  usePageMeta(portalMeta(`Company prep packs · ${home.name}`));
+  if (!hasReadiness(home)) return <Navigate to={`/org/${ctx.orgId}/dashboard`} replace />;
+  return <PrepPacksPage base={ctx.base} groups={home.groupList} />;
 }
 
 /** /org/:orgId/student-practice — how the students practise (Campus plan; coordinators of a college only) */

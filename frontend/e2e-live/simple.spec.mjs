@@ -61,7 +61,7 @@ for (const [label, opts] of SIZES) {
       await expect(page.getByTestId('sx-next-go')).toHaveText(/Add my skills/);
       // More: everything else, in the full dashboard
       await page.getByTestId('sx-more').click();
-      await expect(page.getByTestId('sx-more-certs')).toHaveAttribute('href', '/me/certificates');
+      await expect(page.getByTestId('sx-more-certs')).toHaveAttribute('href', '/me/progress?tab=certificates'); // PR D1: Certificates is a tab of My progress
       expect(await axe(page)).toEqual([]);
       // no internet: the last data stays, with a note
       await page.route('**/api/me/simple**', (r) => r.abort('internetdisconnected'));

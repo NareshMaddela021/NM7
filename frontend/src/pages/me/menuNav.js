@@ -58,3 +58,29 @@ export function activeKeys(entries, pathname, search = '', hash = '') {
   });
   return out;
 }
+
+/** PR D1: the ME_NAV key whose page a link opens ('' when none): a link with a ?query or #part that matches an
+ * entry's own (Saved jobs: /me/find-jobs?saved=1, Job alerts: /me/settings#job-alerts) is that entry; else the entry
+ * with the longest path that holds it (/me/practice/daily is Practice, /me/find-jobs/<job> is Jobs). Home holds only
+ * /me itself. Outside links are no key. */
+export function keyOfPath(nav, to) {
+  const s = String(to || '');
+  if (!s.startsWith('/me')) return '';
+  const [beforeHash, hash = ''] = s.split('#');
+  const [path, q = ''] = beforeHash.split('?');
+  const params = new URLSearchParams(q);
+  const clean = path.replace(/\/+$/, '') || '/';
+  const onPath = (p) => clean === p || (p !== '/me' && clean.startsWith(`${p}/`));
+  let best = null;
+  let bestScore = -1;
+  nav.forEach(([k, entry]) => {
+    const [eb, eh = ''] = String(entry).split('#');
+    const [ep, eq = ''] = eb.split('?');
+    if (!onPath(ep)) return;
+    const extra = [...new URLSearchParams(eq)];
+    if (extra.some(([a, b]) => params.get(a) !== b) || (eh && eh !== hash)) return;
+    const score = ep.length * 10 + extra.length + (eh ? 1 : 0);
+    if (score > bestScore) { best = k; bestScore = score; }
+  });
+  return best || '';
+}

@@ -66,9 +66,40 @@ function mergeGroup(defaults, saved, claimed) {
 export const LEGACY_SPLIT = { Jobs: ['Manual apply', 'Jobs automation'] };
 export const SPLIT_PARENT = { matches: 'findjobs', savedjobs: 'findjobs', alerts: 'findjobs', autoresults: 'auto' };
 
-/** A saved menu from before the split, read as the new sections (see above); any other saved menu as it is. */
+/* ---------- PR D1: one menu item per page ----------
+ * Items that became a tab or a part of another page (Saved jobs and Jobs for you are tabs of Jobs; Auto Apply results a
+ * filter of My applications; Payments & refunds and Upgrade tabs of Payments & orders; Certificates a tab of My
+ * progress) and pages that left the menu (Contests and Prompt challenges stay Practice cards; Skill checks, Internships
+ * & projects, Career Launch, Guidance, Offer checker and Interview feedback open from My progress) are no longer menu
+ * items. Their pages still open from a direct link. A saved menu (a person's own or Admin's default) from before D1
+ * still lists them; upgradeSaved reads it as the new layout: nm7's items go to their new places in the new order,
+ * the person's hidden items stay hidden (an item keeps its key, so nothing they hid comes back), their bottom bar keeps
+ * its buttons (a button for an item that became a tab is now the page that holds it), and Admin's own sections and
+ * shortcuts keep their place. Nothing is rewritten on the server: the menu is read this way until it is saved again. */
+export const D1_GONE = ['matches', 'savedjobs', 'autoresults', 'payments', 'upgrade', 'certificates', 'contests', 'promptchallenges', 'programs', 'skills', 'launch', 'guidance', 'offercheck', 'feedback'];
+/** The page that now holds a former item (its tab or card): Admin switching that page Off hides the tab too. */
+export const PAGE_OF = { matches: 'findjobs', savedjobs: 'findjobs', autoresults: 'jobs', payments: 'orders', upgrade: 'orders', certificates: 'progress', contests: 'practice', promptchallenges: 'practice', skills: 'progress', programs: 'progress', launch: 'progress', guidance: 'progress', offercheck: 'progress', feedback: 'progress' };
+/** Saved from before D1? Every saved menu lists all its items, so one that names a former item is. */
+export const savedBeforeD1 = (saved) => isObj(saved) && arr(saved.groups).some((g) => Array.isArray(g) && arr(g[1]).some((k) => D1_GONE.includes(k)));
+
+function upgradeD1(defaults, saved) {
+  const all = new Set(defaults.flatMap(([, keys]) => keys));
+  const tabs = arr(saved.tabs).map((k) => (Object.prototype.hasOwnProperty.call(PAGE_OF, k) ? PAGE_OF[k] : k)).filter((k) => typeof k === 'string' && all.has(k));
+  // Admin's sections and shortcuts keep the place they were saved in; nm7's own items take their new places
+  const groups = arr(saved.groups).filter((g) => Array.isArray(g) && typeof g[0] === 'string')
+    .map(([g, keys]) => [g, arr(keys).filter((k) => typeof k === 'string' && ITEM_ID.test(k))])
+    .filter(([g, keys]) => SECTION_ID.test(g) || keys.length);
+  return { ...saved, groups, hidden: arr(saved.hidden).filter((k) => typeof k === 'string' && !D1_GONE.includes(k)), tabs: uniq(tabs) };
+}
+
+/** A saved menu from before the split or before D1, read as the current sections (see above); any other as it is. */
 export function upgradeSaved(defaults, saved) {
   if (!isObj(saved)) return saved;
+  const split = upgradeSplit(defaults, saved);
+  return savedBeforeD1(saved) ? upgradeD1(defaults, split) : split;
+}
+
+function upgradeSplit(defaults, saved) {
   const names = defaults.map(([g]) => g);
   const homeOf = (k) => defaults.find(([, keys]) => keys.includes(k))?.[0];
   let groups = arr(saved.groups);
@@ -198,7 +229,10 @@ export function moveGroup(menu, g, d) {
 export function setHidden(menu, k, hide) {
   if (hide && KEEP.includes(k)) return menu;
   const hidden = hide ? uniq([...menu.hidden, k]) : menu.hidden.filter((x) => x !== k);
-  return { ...menu, hidden, tabs: hide ? menu.tabs.filter((x) => x !== k) : menu.tabs };
+  const next = { ...menu, hidden, tabs: hide ? menu.tabs.filter((x) => x !== k) : menu.tabs };
+  // PR D1 (Admin): switching a page On also brings back the tabs and cards Admin had Off as separate items before
+  if (!hide && Array.isArray(menu.keepOff)) next.keepOff = menu.keepOff.filter((x) => PAGE_OF[x] !== k);
+  return next;
 }
 
 /** Phones: show `k` in the bottom bar or not (Home always; at most 3 more). */
@@ -251,11 +285,11 @@ export const MENU_ICONS = ['link', 'book', 'edit', 'play', 'search', 'briefcase'
  * pages. The server keeps the same list (backend/app/simple/me_menu.py TARGETS; its test compares the two). */
 export const TARGETS = [
   { to: '/me', label: 'Home' },
-  { to: '/me/orders', label: 'My orders' },
+  { to: '/me/orders', label: 'Payments & orders' },
   { to: '/me/messages', label: 'Messages' },
   { to: '/me/resumes', label: 'My resumes' },
   { to: '/me/templates', label: 'Templates' },
-  { to: '/me/profile', label: 'Job Profile' },
+  { to: '/me/profile', label: 'Profile' },
   { to: '/me/roles', label: 'Find my role' },
   { to: '/me/courses', label: 'Courses' },
   { to: '/me/learn', label: 'Learning paths' },
@@ -266,7 +300,7 @@ export const TARGETS = [
   { to: '/me/learn/cloud-engineer', label: 'Learning path: Cloud Engineer' },
   { to: '/me/learn/accountant', label: 'Learning path: Accountant' },
   { to: '/me/practice', label: 'Practice' },
-  { to: '/me/practice/mock', label: 'Practice: Mock company tests' },
+  { to: '/me/prep#mock-tests', label: 'Company prep: Mock company tests' },
   { to: '/me/practice/daily', label: 'Practice: Daily practice' },
   { to: '/me/practice/aptitude/essay', label: 'Practice: Essay writing' },
   { to: '/me/practice/aptitude', label: 'Practice: Placement aptitude' },
@@ -276,7 +310,8 @@ export const TARGETS = [
   { to: '/me/practice/sql', label: 'Practice: SQL & data' },
   { to: '/me/practice/leaderboard', label: 'Practice: Leaderboard' },
   { to: '/me/practice/contests', label: 'Practice: Contests' },
-  { to: '/me/practice/prompt-challenges', label: 'Practice: Prompt challenges' },
+  { to: '/me/practice/prompts', label: 'Practice: Prompts' },
+  { to: '/me/practice/prompts?tab=challenges', label: 'Practice: Prompt challenges' },
   { to: '/me/prep', label: 'Company prep' },
   { to: '/me/playground', label: 'Code playground' },
   { to: '/me/offer-check', label: 'Offer checker' },
@@ -286,16 +321,18 @@ export const TARGETS = [
   { to: '/me/progress', label: 'My progress' },
   { to: '/me/ats', label: 'ATS & job match' },
   { to: '/me/covers', label: 'Cover letters' },
-  { to: '/me/certificates', label: 'Certificates' },
-  { to: '/me/find-jobs', label: 'Find jobs' },
+  { to: '/me/progress?tab=certificates', label: 'My progress: Certificates' },
+  { to: '/me/interviews', label: 'Interview practice' },
+  { to: '/me/find-jobs', label: 'Jobs' },
   { to: '/me/find-jobs?experience=fresher', label: 'Find jobs: Fresher' },
   { to: '/me/find-jobs?jobType=internship', label: 'Find jobs: Internships' },
   { to: '/me/find-jobs?workType=remote', label: 'Find jobs: Remote' },
   { to: '/me/find-jobs?experience=fresher&workType=remote', label: 'Find jobs: Fresher, remote' },
-  { to: '/me/find-jobs?sort=match', label: 'Jobs for you' },
-  { to: '/me/find-jobs?saved=1', label: 'Saved jobs' },
+  { to: '/me/find-jobs?sort=match', label: 'Jobs: For you' },
+  { to: '/me/find-jobs?saved=1', label: 'Jobs: Saved' },
   { to: '/me/jobs', label: 'My applications' },
-  { to: '/me/jobs?by=auto', label: 'Auto Apply results' },
+  { to: '/me/jobs?by=me', label: 'My applications: Applied by me' },
+  { to: '/me/jobs?by=auto', label: 'My applications: Auto Apply' },
   { to: '/me/auto-apply/v2', label: 'Auto Apply' },
   { to: '/me/integrations', label: 'Integrations' },
   { to: '/me/settings#job-alerts', label: 'Job alerts' },
@@ -304,9 +341,9 @@ export const TARGETS = [
   { to: '/me/share', label: 'Share link' },
   { to: '/me/groups', label: 'My groups' },
   { to: '/me/launch', label: 'Career Launch' },
-  { to: '/me/payments', label: 'Payments & refunds' },
-  { to: '/me/upgrade', label: 'Upgrade & add-ons' },
-  { to: '/me/settings', label: 'Profile & settings' },
+  { to: '/me/orders?tab=payments', label: 'Payments & orders: Payments & refunds' },
+  { to: '/me/orders?tab=upgrade', label: 'Payments & orders: Upgrade' },
+  { to: '/me/settings', label: 'Settings' },
   { to: '/me/help', label: 'Help & referral' },
 ];
 const TARGET_SET = new Set(TARGETS.map((t) => t.to));
@@ -321,6 +358,12 @@ export const LEGACY_TARGETS = {
   '/jobs?experience=fresher&workType=remote': '/me/find-jobs?experience=fresher&workType=remote',
   '/jobs?sort=match': '/me/find-jobs?sort=match',
   '/jobs?saved=1': '/me/find-jobs?saved=1',
+  // PR D1: pages that became a tab of another page (lib/movedPages.js)
+  '/me/certificates': '/me/progress?tab=certificates',
+  '/me/payments': '/me/orders?tab=payments',
+  '/me/upgrade': '/me/orders?tab=upgrade',
+  '/me/practice/mock': '/me/prep#mock-tests',
+  '/me/practice/prompt-challenges': '/me/practice/prompts?tab=challenges',
 };
 const newTarget = (to) => (Object.prototype.hasOwnProperty.call(LEGACY_TARGETS, to) ? LEGACY_TARGETS[to] : to);
 
@@ -435,7 +478,10 @@ export function adminMenu(defaults, admin, opts = {}) {
   const names = menu.groups.map(([g]) => g);
   const offGroups = ex.offGroups.filter((g) => names.includes(g) && !groupLocked(menu, g));
   const closed = (ex.closed || DEFAULT_CLOSED).filter((g) => names.includes(g) && g !== FIRST_GROUP);
-  return { ...menu, offGroups, closed };
+  // PR D1: Admin's Off on a former item (Saved jobs, Certificates, ...) is kept: it still hides that tab or card
+  const all = new Set(menu.groups.flatMap(([, keys]) => keys));
+  const keepOff = uniq(arr(a?.hidden).filter((k) => typeof k === 'string' && D1_GONE.includes(k) && !all.has(k)));
+  return { ...menu, offGroups, closed, keepOff };
 }
 
 /**
@@ -449,7 +495,8 @@ export function adminMenu(defaults, admin, opts = {}) {
  */
 export function mergeMenu(defaults, own, admin, opts = {}) {
   const base = adminMenu(defaults, admin, opts);
-  if (!isObj(own)) return applyOff(base);
+  const offPages = uniq([...offKeysOf(base), ...base.keepOff]);
+  if (!isObj(own)) return { ...applyOff(base), offPages };
   const a = isObj(admin) ? admin : null;
   const ex = upgradeExtras(defaults, extrasOf(a));
   const order = arr(a?.groups).map((g) => (Array.isArray(g) ? g[0] : null)).filter((g) => typeof g === 'string');
@@ -460,7 +507,7 @@ export function mergeMenu(defaults, own, admin, opts = {}) {
   const menu = resolveMenu(defs, mine, { ...opts, off: [...arr(opts.off), ...offKeysOf(base)] });
   const groups = menu.groups.filter(([g]) => !offG.has(g));
   const shown = new Set(groups.flatMap(([, keys]) => keys).filter((k) => !menu.hidden.includes(k)));
-  return { ...menu, ...ex, groups, tabs: resolveTabs(menu.tabs, shown), offGroups: base.offGroups, closed: base.closed };
+  return { ...menu, ...ex, groups, tabs: resolveTabs(menu.tabs, shown), offGroups: base.offGroups, closed: base.closed, offPages };
 }
 
 /* ---------- PR MS: Admin's On/Off switches and the drop-down sections ----------
@@ -486,6 +533,14 @@ export const groupOff = (menu, g) => (menu.offGroups || []).includes(g);
 export const offKeysOf = (menu) => uniq([...menu.hidden, ...menu.groups.filter(([g]) => groupOff(menu, g)).flatMap(([, keys]) => keys)]).filter((k) => !KEEP.includes(k));
 /** Is item `k` Off (itself, or its section)? */
 export const itemOff = (menu, k) => offKeysOf(menu).includes(k);
+/** PR D1: is page `k` switched Off by Admin (itself, its section, or, for a former item, the page that holds it now)?
+ * `menu`: mergeMenu's result (offPages); no menu (outside the dashboard): nothing is Off. */
+export function pageOff(menu, k) {
+  const off = menu?.offPages;
+  if (!Array.isArray(off) || !k) return false;
+  for (let x = k, n = 0; x && n < 4; x = PAGE_OF[x], n += 1) if (off.includes(x)) return true;
+  return false;
+}
 
 /** Admin's menu as people see it: Off sections and items left out (no "Hidden" list), and the bottom bar without them
  * (Home stays first and fills the gap). */
@@ -527,7 +582,10 @@ export const toggleOpen = (open, menu, g) => (g === FIRST_GROUP ? open : { ...cl
 export const openHere = (open, menu, g) => (!g || isOpen(open, menu, g) ? open : { ...cleanOpen(open), [g]: true });
 
 /** A section's name: Admin's name, else nm7's. */
-export const groupLabel = (menu, g) => menu.sections?.find((s) => s.id === g)?.name || menu.groupNames?.[g] || g;
+export const groupLabel = (menu, g) => menu.sections?.find((s) => s.id === g)?.name || menu.groupNames?.[g] || GROUP_TITLE[g] || g;
+/** PR D1: nm7's name for a section whose stored id stays as it was (saved menus, Admin's switches and names keep
+ * working): the Manual apply section is called Jobs. */
+export const GROUP_TITLE = { 'Manual apply': 'Jobs' };
 /** A custom shortcut ({ key, name, icon, to, external, section }) or undefined. */
 export const itemOf = (menu, k) => menu.items?.find((i) => i.key === k);
 /** An item's name: Admin's name (or the shortcut's), else nm7's original. */
@@ -558,7 +616,7 @@ export function renameItem(menu, k, name, original) {
 export function renameGroup(menu, g, name) {
   const s = cleanName(name);
   if (menu.sections?.some((x) => x.id === g)) return s ? { ...menu, sections: menu.sections.map((x) => (x.id === g ? { ...x, name: s } : x)) } : menu;
-  return { ...menu, groupNames: !s || s === g ? without(menu.groupNames, g) : { ...(menu.groupNames || {}), [g]: s } };
+  return { ...menu, groupNames: !s || s === g || s === GROUP_TITLE[g] ? without(menu.groupNames, g) : { ...(menu.groupNames || {}), [g]: s } };
 }
 /** Add a section (before More). */
 export function addSection(menu, id, name) {
@@ -645,6 +703,7 @@ export function menuIssues(menu) {
 /** What Admin saves: the layout plus the extras that are in use (an unchanged menu saves the same as before). */
 export function toAdminSaved(menu) {
   const out = toSaved(menu);
+  if ((menu.keepOff || []).length) out.hidden = uniq([...out.hidden, ...menu.keepOff]);
   if (Object.keys(menu.names || {}).length) out.names = { ...menu.names };
   if (Object.keys(menu.groupNames || {}).length) out.groupNames = { ...menu.groupNames };
   if ((menu.sections || []).length) out.sections = menu.sections.map((s) => ({ ...s }));

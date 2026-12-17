@@ -271,6 +271,9 @@ LESSON_OVERRIDES = "lesson_overrides"  # nm7 Courses, _id = lesson id: Admin's h
 COURSE_QUIZZES = "course_quizzes"  # nm7 Courses, _id = user:quiz: a chapter quiz (best score, tries, when passed)
 LESSON_STEPS = "lesson_steps"  # nm7 Courses, _id = user:lesson: the 6 lesson steps done (quiz score, assignment checks)
 LESSON_NOTES = "lesson_notes"  # nm7 Courses, _id = user:lesson: My notes on a lesson (owner only)
+COURSE_EXAM_ATTEMPTS = "course_exam_attempts"  # Courses L3, _id = user:course:try: a course exam try (paper, answers)
+COURSE_CERTIFICATES = "course_certificates"  # Courses L3, _id = verify code: an exam passed (the certificate)
+GRAND_ASSIGNMENTS = "grand_assignments"  # Courses L3, _id = user:chapter: a grand assignment (checks)
 PRACTICE_API_SANDBOX = "practice_api_sandbox"  # nm7 Courses (web), _id = user: my practice API sandbox (fake data only)
 API_PRACTICE = "api_practice"  # nm7 Courses (web), _id = user:task: an API practice task (solved, when, tries)
 EXCEL_TASKS = "excel_tasks"  # nm7 Practice, Excel, _id = user:task: my last formula, tries, when solved
@@ -565,6 +568,9 @@ COLLECTIONS = (
     COURSE_QUIZZES,
     LESSON_STEPS,
     LESSON_NOTES,
+    COURSE_EXAM_ATTEMPTS,
+    COURSE_CERTIFICATES,
+    GRAND_ASSIGNMENTS,
     PRACTICE_API_SANDBOX,
     API_PRACTICE,
     EXCEL_TASKS,
@@ -842,6 +848,12 @@ INDEXES: dict[str, list[IndexModel]] = {
     COURSE_QUIZZES: [IndexModel("user_id"), IndexModel("updated_at")],
     LESSON_STEPS: [IndexModel("user_id"), IndexModel("updated_at")],
     LESSON_NOTES: [IndexModel("user_id"), IndexModel("updated_at")],
+    COURSE_EXAM_ATTEMPTS: [IndexModel([("user_id", ASCENDING), ("course", ASCENDING)]), IndexModel("updated_at")],
+    COURSE_CERTIFICATES: [
+        IndexModel([("user_id", ASCENDING), ("course", ASCENDING)], unique=True),
+        IndexModel("issued_at"),
+    ],
+    GRAND_ASSIGNMENTS: [IndexModel("user_id"), IndexModel("updated_at")],
     PRACTICE_API_SANDBOX: [IndexModel("updated_at", expireAfterSeconds=30 * 86400)],  # practice_api/router.py
     API_PRACTICE: [IndexModel([("user_id", ASCENDING), ("solved", ASCENDING)]), IndexModel("updated_at")],
     EXCEL_TASKS: [IndexModel("user_id"), IndexModel("updated_at")],

@@ -86,7 +86,7 @@ export function BulkInvite({ orgId }) {
   return (
     <div className="ot-team bi-page" data-testid="bulk-invite">
       <MeCard title="Invite students by email" icon={<IcMail />} sub="Upload your student list. Nm7 emails each student a personal join link on your college’s behalf. Joining shares nothing until the student agrees on the join page, the same as a join code."
-        actions={<Link to={`/org/${orgId}`} className="btn btn-outline og-btn-sm">My groups</Link>} />
+        actions={<Link to={`/org/${orgId}/students`} className="btn btn-outline og-btn-sm">Students & groups</Link>} />
       <Loading st={st}>{(o) => (
         <>
           <Seats seats={checked?.seats || o.seats} />
