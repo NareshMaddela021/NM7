@@ -227,11 +227,6 @@ export default function Workspace({ question: q, list, item, listItem, phone, as
           {resizable && <Divider value={split} min={WS_SPLIT.min} max={WS_SPLIT.max} def={WS_SPLIT.def} step={WS_SPLIT.step} set={(n) => set({ split: n })} boxRef={grid} label="Resize the question panel" testid="cm-ws-divider" />}
           <div className="cm-pqr" ref={right}>
             <section className="cm-panel cm-pqed" aria-label="Your answer" ref={answer}>
-              {tables && (
-                <div className="cm-tdr" data-testid="cm-tables-box">
-                  {Tables === undefined ? <div className="cm-wait cm-wait-sm" aria-busy="true" /> : <TablesC dbIds={dbIds} />}
-                </div>
-              )}
               <div className="cm-pqtools" role="toolbar" aria-label="Answer tools">
                 <label><span className="sr-only">Dialect</span>
                   <select className="cm-pqsel" value="sqlite" onChange={() => {}} aria-label="Dialect" data-testid="cm-dialect">
@@ -246,10 +241,18 @@ export default function Workspace({ question: q, list, item, listItem, phone, as
                   {!phone && <button type="button" className="cm-ibtn" aria-pressed={full} onClick={fullscreen} title="Full screen" data-testid="cm-full">{full ? 'Exit full screen' : 'Full screen'}</button>}
                 </span>
               </div>
-              {note && <p className="cm-flash" role="status" data-testid="cm-note">{note}</p>}
-              <div className="cm-ed cm-pqeditor">
-                <PracticeEditor toolsLabel="Answer tools" darkEditor boxRef={editorBox}
-                  editorRef={editor} file="query.sql" text={code} docKey={`${q.id}:${docV}`} onChange={setCode} tabSize={2} label={`SQL for ${q.title}`} plain={{ testid: 'cm-code' }} />
+              {/* under the toolbar (however many lines it takes): the drawer opens over the editor, never over the buttons */}
+              <div className="cm-pqbody">
+                {tables && (
+                  <div className="cm-tdr" data-testid="cm-tables-box">
+                    {Tables === undefined ? <div className="cm-wait cm-wait-sm" aria-busy="true" /> : <TablesC dbIds={dbIds} />}
+                  </div>
+                )}
+                {note && <p className="cm-flash" role="status" data-testid="cm-note">{note}</p>}
+                <div className="cm-ed cm-pqeditor">
+                  <PracticeEditor toolsLabel="Answer tools" darkEditor boxRef={editorBox}
+                    editorRef={editor} file="query.sql" text={code} docKey={`${q.id}:${docV}`} onChange={setCode} tabSize={2} label={`SQL for ${q.title}`} plain={{ testid: 'cm-code' }} />
+                </div>
               </div>
               <div className="cm-pqact">
                 <button type="button" className="cm-btn cm-btn-sm" onClick={resetDb} title="Put the sample tables back to how they started" data-testid="cm-resetdb">Reset DB</button>
