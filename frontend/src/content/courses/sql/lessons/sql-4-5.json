@@ -12,55 +12,13 @@
   "tables": [
     {
       "name": "orders",
-      "columns": [
-        [
-          "id",
-          "INTEGER"
-        ],
-        [
-          "customer",
-          "TEXT"
-        ],
-        [
-          "rider",
-          "TEXT"
-        ],
-        [
-          "tip",
-          "INTEGER"
-        ]
-      ],
+      "columns": [["id", "INTEGER"], ["customer", "TEXT"], ["rider", "TEXT"], ["tip", "INTEGER"]],
       "rows": [
-        [
-          1,
-          "Asha",
-          "Imran",
-          20
-        ],
-        [
-          2,
-          "Ravi",
-          null,
-          null
-        ],
-        [
-          3,
-          "Meena",
-          "Joseph",
-          40
-        ],
-        [
-          4,
-          "Kiran",
-          null,
-          null
-        ],
-        [
-          5,
-          "Divya",
-          "Imran",
-          30
-        ]
+        [1, "Asha", "Imran", 20],
+        [2, "Ravi", null, null],
+        [3, "Meena", "Joseph", 40],
+        [4, "Kiran", null, null],
+        [5, "Divya", "Imran", 30]
       ]
     }
   ],
@@ -88,26 +46,14 @@
         {
           "type": "mark",
           "table": "orders",
-          "rows": [
-            0,
-            1,
-            2,
-            3,
-            4
-          ],
+          "rows": [0, 1, 2, 3, 4],
           "as": "lit",
           "oneByOne": true
         },
         {
           "type": "result",
-          "columns": [
-            "all_rows"
-          ],
-          "rows": [
-            [
-              5
-            ]
-          ]
+          "columns": ["all_rows"],
+          "rows": [[5]]
         }
       ],
       "sql": "SELECT COUNT(*) AS all_rows\nFROM orders"
@@ -132,11 +78,7 @@
       ],
       "guess": {
         "question": "What does COUNT(rider) give?",
-        "options": [
-          "5",
-          "3",
-          "2"
-        ],
+        "options": ["5", "3", "2"],
         "answer": 1,
         "verify": "SELECT COUNT(rider) FROM orders",
         "right": "The two rows where rider is NULL are skipped: 3.",
@@ -146,34 +88,19 @@
         {
           "type": "mark",
           "table": "orders",
-          "rows": [
-            0,
-            2,
-            4
-          ],
+          "rows": [0, 2, 4],
           "as": "match"
         },
         {
           "type": "mark",
           "table": "orders",
-          "rows": [
-            1,
-            3
-          ],
+          "rows": [1, 3],
           "as": "miss"
         },
         {
           "type": "result",
-          "columns": [
-            "all_rows",
-            "with_rider"
-          ],
-          "rows": [
-            [
-              5,
-              3
-            ]
-          ]
+          "columns": ["all_rows", "with_rider"],
+          "rows": [[5, 3]]
         }
       ],
       "sql": "SELECT COUNT(*) AS all_rows,\n  COUNT(rider) AS with_rider\nFROM orders"
@@ -198,29 +125,46 @@
         {
           "type": "mark",
           "table": "orders",
-          "rows": [
-            0,
-            4
-          ],
+          "rows": [0, 4],
           "as": "lit"
         },
         {
           "type": "result",
-          "columns": [
-            "all_rows",
-            "with_rider",
-            "riders"
-          ],
-          "rows": [
-            [
-              5,
-              3,
-              2
-            ]
-          ]
+          "columns": ["all_rows", "with_rider", "riders"],
+          "rows": [[5, 3, 2]]
         }
       ],
       "sql": "SELECT COUNT(*) AS all_rows,\n  COUNT(rider) AS with_rider,\n  COUNT(DISTINCT rider) AS riders\nFROM orders"
+    },
+    {
+      "label": "result",
+      "title": "SUM skips NULL",
+      "text": "SUM(tip) adds the tips that exist: 20 + 40 + 30 = 90. The two NULL tips are not counted as 0, they are skipped. COUNT(tip) shows how many values were added: 3.",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "orders"
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT SUM(tip) AS tips,\n  COUNT(tip) AS tipped\nFROM orders"
+        },
+        {
+          "type": "mark",
+          "table": "orders",
+          "rows": [1, 3],
+          "as": "dim"
+        },
+        {
+          "type": "result",
+          "columns": ["tips", "tipped"],
+          "rows": [[90, 3]]
+        }
+      ],
+      "sql": "SELECT SUM(tip) AS tips,\n  COUNT(tip) AS tipped\nFROM orders"
     },
     {
       "label": "mistake",
@@ -240,19 +184,45 @@
         },
         {
           "type": "result",
-          "columns": [
-            "avg_tip",
-            "per_order"
-          ],
-          "rows": [
-            [
-              30,
-              18
-            ]
-          ]
+          "columns": ["avg_tip", "per_order"],
+          "rows": [[30, 18]]
         }
       ],
       "sql": "SELECT AVG(tip) AS avg_tip,\n  SUM(tip) * 1.0 / COUNT(*) AS per_order\nFROM orders"
+    },
+    {
+      "label": "result",
+      "title": "Group the missing ones",
+      "text": "Group by rider and the two orders with no rider land in one group whose name is NULL, a blank on the page. COALESCE(rider, 'No rider'), from chapter 2, gives that group a name you can read.",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "orders"
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT COALESCE(rider, 'No rider') AS rider,\n  COUNT(*) AS orders\nFROM orders\nGROUP BY COALESCE(rider, 'No rider')"
+        },
+        {
+          "type": "highlight",
+          "line": 3
+        },
+        {
+          "type": "mark",
+          "table": "orders",
+          "rows": [1, 3],
+          "as": "lit"
+        },
+        {
+          "type": "result",
+          "columns": ["rider", "orders"],
+          "rows": [["Imran", 2], ["Joseph", 1], ["No rider", 2]]
+        }
+      ],
+      "sql": "SELECT COALESCE(rider, 'No rider') AS rider,\n  COUNT(*) AS orders\nFROM orders\nGROUP BY COALESCE(rider, 'No rider')"
     }
   ],
   "recap": [
@@ -285,19 +255,9 @@
     ],
     "hint": "Name the column inside COUNT so NULLs are skipped.",
     "expect": {
-      "columns": [
-        "with_rider"
-      ],
-      "rows": [
-        [
-          3
-        ]
-      ]
+      "columns": ["with_rider"],
+      "rows": [[3]]
     }
   },
-  "practice": [
-    "sql-aggregates-e1",
-    "sql-joins-m5",
-    "sql-joins-m6"
-  ]
+  "practice": ["sql-aggregates-e1", "sql-joins-m5", "sql-joins-m6"]
 }

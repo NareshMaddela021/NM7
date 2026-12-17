@@ -1,0 +1,119 @@
+{
+  "lesson": "sql-5-views",
+  "cheatSheet": {
+    "keyPoints": [
+      "A view is a saved query with a name.",
+      "Read it like a table: SELECT, WHERE, ORDER BY and joins all work on it.",
+      "A view stores no rows. Each SELECT runs its query again on today's data.",
+      "Use a view to share one correct query with everyone, and to hide the joins behind it.",
+      "DROP VIEW removes the saved query only; the tables keep their rows."
+    ],
+    "syntax": [
+      {
+        "code": "CREATE VIEW delivered_totals AS\nSELECT c.name, SUM(o.amount) AS total\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nWHERE o.status = 'delivered'\nGROUP BY c.name;",
+        "note": "Save the query under a name."
+      },
+      {
+        "code": "SELECT name, total\nFROM delivered_totals\nWHERE total > 1000;",
+        "note": "Read the view like a table."
+      },
+      {
+        "code": "DROP VIEW delivered_totals;",
+        "note": "Forget the saved query."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Thinking a view is a copy of the rows.",
+        "fix": "It keeps only the query. A change in the tables shows up the next time you read the view."
+      },
+      {
+        "mistake": "Making the same view twice.",
+        "fix": "The second CREATE VIEW fails: the name is taken. DROP VIEW first, or pick a new name."
+      },
+      {
+        "mistake": "Expecting a view to be faster than its query.",
+        "fix": "It runs the same query every time, so it is exactly as fast."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "What does CREATE VIEW top_buyers AS SELECT ... keep in the database?",
+      "options": [
+        "A copy of every row the query gives",
+        "The query, under the name top_buyers",
+        "A new table with the same columns and no rows",
+        "Nothing until the view is first read"
+      ],
+      "answer": 1,
+      "explain": "A view keeps only the query and its name. The rows are worked out each time you read it."
+    },
+    {
+      "q": "A new order is added to orders. When does a view built on orders show it?",
+      "options": [
+        "After you make the view again",
+        "Never: a view is fixed",
+        "At once, the next time you select from the view",
+        "Only after a DROP VIEW"
+      ],
+      "answer": 2,
+      "explain": "Each SELECT runs the view's query on today's tables, so the new order is part of the next answer."
+    },
+    {
+      "q": "Which reads the view delivered_totals?",
+      "options": [
+        "SELECT * FROM delivered_totals;",
+        "SHOW VIEW delivered_totals;",
+        "SELECT * FROM VIEW delivered_totals;",
+        "OPEN delivered_totals;"
+      ],
+      "answer": 0,
+      "explain": "A view is read exactly like a table: SELECT ... FROM its name."
+    },
+    {
+      "q": "You run DROP VIEW delivered_totals. What happens to the orders table?",
+      "options": ["Its delivered rows are removed", "It is removed too", "It is emptied", "Nothing: it keeps every row"],
+      "answer": 3,
+      "explain": "DROP VIEW removes only the saved query. The view never held rows, so the tables are untouched."
+    },
+    {
+      "q": "Why would a team make a view?",
+      "options": [
+        "To make the query run faster",
+        "To share one correct query under a simple name",
+        "To keep a backup of a table",
+        "To stop anyone from reading a table"
+      ],
+      "answer": 1,
+      "explain": "A view lets everyone use the same tested query by its name, without typing the joins and filters again."
+    }
+  ],
+  "assignment": {
+    "engine": "sql",
+    "prompt": "Make a view named order_counts with each customer's name and how many orders they placed (column orders), giving 0 to a customer with no orders. Then use the view to show the customers with 2 or more orders (columns name and orders).",
+    "starter": "SELECT c.name, COUNT(o.id) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.name\nHAVING COUNT(o.id) >= 2;",
+    "solution": "CREATE VIEW order_counts AS\nSELECT c.name, COUNT(o.id) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.name;\nSELECT name, orders\nFROM order_counts\nWHERE orders >= 2;",
+    "checks": [
+      {
+        "label": "Returns two columns: name and orders",
+        "type": "columns",
+        "columns": ["name", "orders"]
+      },
+      {
+        "label": "Makes the view with CREATE VIEW order_counts",
+        "type": "uses",
+        "pattern": "create\\s+view\\s+order_counts"
+      },
+      {
+        "label": "Reads the answer from the view",
+        "type": "uses",
+        "pattern": "from\\s+order_counts"
+      },
+      {
+        "label": "Asha, Ravi and Meena, with 2 orders each",
+        "type": "result"
+      }
+    ]
+  }
+}

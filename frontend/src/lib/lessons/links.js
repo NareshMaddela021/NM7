@@ -23,7 +23,7 @@ export const AI = 'ai';
 export const GIT = 'git';
 /** The courses Home's Start and Continue cards look at (a lesson done in any of them counts). G3 adds Git. */
 const HOME_COURSES = [SQL, DSA, EXCEL, WEB, APTITUDE, AI, GIT];
-/** lesson id -> its SQL practice topic (content/sql/topics.json), for all 60 planned lessons. */
+/** lesson id -> its SQL practice topic (content/sql/topics.json), for all 64 planned lessons. */
 export const LESSON_TOPIC = LINKS.topic;
 /** DSA lesson id -> its Coding practice topic (content/coding/topics.json), for all 83 planned lessons. */
 export const DSA_TOPIC = DSA_LINKS.topic;

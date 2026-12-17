@@ -81,7 +81,7 @@ describe('the course page', () => {
     expect(q('cx-locked-sql-3-2')).toBeTruthy();
     expect(q('cx-lesson-sql-3-2')).toBeNull();
     expect(q('cx-lesson-sql-2-1').tagName).toBe('A');
-    expect(q('cx-ch-3-count').textContent).toBe('1 of 7'); // progress still counted
+    expect(q('cx-ch-3-count').textContent).toBe('1 of 6'); // progress still counted
   });
   it('shows nothing locked to a student outside the assignment', async () => {
     mine.locks = {};

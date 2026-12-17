@@ -24,7 +24,7 @@ const course = () => courseById('sql');
 afterEach(() => setOverrides(null));
 
 describe('the course plan links every lesson to a practice topic', () => {
-  it('links.json gives all 61 planned lessons a real SQL topic, and live lessons agree with it', () => {
+  it('links.json gives all 64 planned lessons a real SQL topic, and live lessons agree with it', () => {
     expect(Object.keys(LINKS.topic).sort()).toEqual([...PLANNED].sort());
     const topics = new Set(TOPICS.topics.map((t) => t.id));
     for (const [id, t] of Object.entries(LESSON_TOPIC)) expect(topics.has(t), id).toBe(true);
@@ -77,14 +77,14 @@ describe('course progress connections', () => {
     const c = continueCourse({ 'sql-1-1': 1 });
     expect(c.lesson.id).not.toBe('sql-1-1');
     expect(c.lesson.live).toBe(true);
-    expect(c).toMatchObject({ done: 1, total: 61, course: { id: 'sql', to: '/me/courses/sql' } });
+    expect(c).toMatchObject({ done: 1, total: 64, course: { id: 'sql', to: '/me/courses/sql' } });
     const live = course().lessons.filter((l) => l.live).map((l) => l.id);
     expect(continueCourse(Object.fromEntries(live.map((id) => [id, 1])))).toBeNull();
   });
   it('Learning paths: an SQL step gets course tasks that link inside nm7 only', () => {
     expect(courseTasks({ id: 's3', title: 'Statistics for analytics' }, {})).toEqual([]);
     const tasks = courseTasks({ id: 's2', title: 'SQL for analytics' }, { 'sql-1-1': 1 });
-    expect(tasks[0]).toMatchObject({ id: 'sql-ch1-3', text: 'Finish SQL course chapters 1 to 3', done: 1, total: 21, finished: false });
+    expect(tasks[0]).toMatchObject({ id: 'sql-ch1-3', text: 'Finish SQL course chapters 1 to 3', done: 1, total: 22, finished: false });
     for (const t of tasks) {
       expect(t.to.startsWith('/me/courses/sql')).toBe(true);
       expect(t.to).not.toMatch(/https?:|www\./);

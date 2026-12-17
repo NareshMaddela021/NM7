@@ -149,10 +149,10 @@ describe('the topic intro', () => {
 });
 
 describe('lessons that moved (PR L6-SQL renumber)', () => {
-  it('the old address of 8.3 Foreign keys opens the new 8.3 with a note and a link to 8.4', async () => {
+  it('the old address of 8.3 Foreign keys opens the new 8.3 with a note and a link to Foreign keys (8.5 since PR CM3)', async () => {
     await show('/me/courses/sql/sql-8-3', '[data-testid="ix-moved"]');
     expect(host.querySelector('h1').textContent).toBe('All types of keys');
-    expect(q('ix-moved').textContent).toContain('Looking for Foreign keys? It is now lesson 8.4.');
+    expect(q('ix-moved').textContent).toContain('Looking for Foreign keys? It is now lesson 8.5.');
     expect(q('ix-moved').querySelector('a').getAttribute('href')).toBe('/me/courses/sql/sql-8-4');
   });
   it('8.6 Transactions has no note', async () => {
