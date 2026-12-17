@@ -36,6 +36,16 @@ export function reviseChapters(course, ids) {
   return (ids || []).map((id) => chapters.find((c) => c.id === id)).filter(Boolean).map((c) => ({ id: c.id, n: c.n, title: c.title }));
 }
 
+/** The exam lock's next unfinished item (the server's next: { kind: lesson | grand | quiz, id, chapter, path, title })
+ *  as { kind, n, title, path }: n is the chapter's number, title the lesson's or chapter's title from course.json when the
+ *  server sends none. null when there is nothing left (or no next). */
+export function lockedNext(course, next) {
+  if (!next?.path) return null;
+  const ch = (course?.chapters || []).find((c) => c.id === next.chapter);
+  const lesson = next.kind === 'lesson' ? ch?.lessons.find((l) => l.id === next.id) : null;
+  return { kind: next.kind, n: ch?.n ?? null, title: next.title || lesson?.title || ch?.title || next.id, path: next.path };
+}
+
 /** How many questions of the paper have an answer saved. */
 export const answeredCount = (questions, answers) => (questions || []).filter((q) => {
   const a = answers?.[q.id];

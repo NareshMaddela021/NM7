@@ -8,11 +8,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
-import { IcAlert, IcArrowLeft, IcCap, IcCheckCircle, IcClock, IcInfo, IcUpload } from '../../../components/icons';
+import { IcAlert, IcArrowLeft, IcCap, IcCheckCircle, IcClock, IcInfo, IcLock, IcUpload } from '../../../components/icons';
 import { courseById } from '../../../lib/lessons';
 import { useExamT } from '../../../lib/lessons/exam/pageStrings';
 import {
-  answeredCount, clockOffset, clockText, loadExam, lowTime, msLeft, reviseChapters, saveAnswer, startExam, submitExam, whenText,
+  answeredCount, clockOffset, clockText, loadExam, lockedNext, lowTime, msLeft, reviseChapters, saveAnswer, startExam, submitExam, whenText,
 } from '../../../lib/lessons/exam';
 import { SqlBox, TaskTables } from './ExamParts';
 import { CertLink } from '../CourseCertCard';
@@ -75,7 +75,8 @@ function Before({ course, d, t, note, onStarted }) {
           <li>{t('ex.ruleSave')}</li>
           <li>{t('ex.ruleCert')}</li>
         </ul>
-        {d.canStart && (
+        {d.locked && <Locked course={course} d={d} t={t} />}
+        {d.canStart && !d.locked && (
           <div className="stack g8">
             <label className="sh-check"><input type="checkbox" checked={ready} onChange={(e) => setReady(e.target.checked)} data-testid="ex-ready" />{t('ex.ready')}</label>
             <button type="button" className="btn btn-signal ex-self" onClick={start} disabled={!ready || busy} data-testid="ex-start">{busy ? t('ex.starting') : t('ex.start', { n: d.used + 1, m: d.tries })}</button>
@@ -93,6 +94,25 @@ function Before({ course, d, t, note, onStarted }) {
         </section>
       )}
     </>
+  );
+}
+
+/** The exam is locked until every chapter is complete (the server refuses Start too): how many are, and the next item. */
+function Locked({ course, d, t }) {
+  const done = d.chapters_done || 0;
+  const total = d.chapters_total || 0;
+  const next = lockedNext(course, d.next);
+  const label = next && (next.kind === 'grand' ? t('ex.nextGrand', { n: next.n, t: next.title })
+    : next.kind === 'quiz' ? t('ex.nextQuiz', { n: next.n, t: next.title }) : t('ex.nextLesson', { t: next.title }));
+  return (
+    <div className="stack g8" data-testid="ex-locked">
+      <strong className="row g8"><IcLock size={18} />{t('ex.locked')}</strong>
+      <span className="small muted">{t('ex.lockedLine')}</span>
+      <span className="small" data-testid="ex-locked-progress">{t('ex.lockedProgress', { d: done, n: total })}</span>
+      <progress className="ex-lock-bar" max={total || 1} value={done} aria-label={t('ex.lockedProgress', { d: done, n: total })} />
+      {next && <span className="small">{t('ex.lockedNext')}: <Link to={next.path} data-testid="ex-locked-next">{label}</Link></span>}
+      <button type="button" className="btn btn-signal ex-self" disabled data-testid="ex-start">{t('ex.start', { n: d.used + 1, m: d.tries })}</button>
+    </div>
   );
 }
 

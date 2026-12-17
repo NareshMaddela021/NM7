@@ -89,6 +89,13 @@ export const EXAM_PAGE_STRINGS = {
     'ex.profileOn': 'Shown on your Job Profile.',
     'ex.profileOff': 'Not shown on your Job Profile. Turn on "Show my course certificates" in Job Profile to show it.',
     'ex.busy': 'The checker is busy. Try again in a moment.',
+    'ex.locked': 'Locked: finish all chapters to open the exam',
+    'ex.lockedLine': 'Every lesson with all its steps, every grand assignment and every chapter quiz opens the exam.',
+    'ex.lockedProgress': '{d} of {n} chapters complete',
+    'ex.lockedNext': 'Next to finish',
+    'ex.nextLesson': 'Lesson: {t}',
+    'ex.nextGrand': 'Grand assignment, chapter {n}: {t}',
+    'ex.nextQuiz': 'Chapter quiz {n}: {t}',
   },
   te: {
     'ex.exam': 'కోర్స్ పరీక్ష',
