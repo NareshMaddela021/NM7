@@ -1,6 +1,7 @@
 {
   "lesson": "sql-1-8",
   "db": "hospital",
+  "finished": true,
   "questions": [
     {
       "id": "sql-1-8-q1",
@@ -12,47 +13,270 @@
       "tables": [
         "doctors"
       ],
-      "prompt": "Return each doctor name and their fee with 18 percent tax added, rounded to whole rupees, as fee_with_tax. Sort by fee_with_tax, highest first, then name from A to Z.",
+      "prompt": "Return each doctor name and their fee with 18 percent tax added, rounded to whole rupees, as total. Sort by total, highest first, then name from A to Z.",
       "examples": [
         {
-          "input": "The sample rows of doctors (open Show tables to see them).",
-          "output": "Dr. Anil Mehta | 1180.0",
-          "why": "This is row 1 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "doctors": [
+              1,
+              2
+            ]
+          },
+          "why": "944 comes before 590.",
+          "input": "doctors\ndoctor_id | name | fee\n1 | Dr. Ramesh Gupta | 800\n2 | Dr. Sunita Rao | 500",
+          "output": "name | total\nDr. Ramesh Gupta | 944\nDr. Sunita Rao | 590"
         },
         {
-          "input": "The sample rows of doctors (open Show tables to see them).",
-          "output": "Dr. Farah Siddiqui | 590.0",
-          "why": "This is row 5 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "doctors": [
+              4,
+              8
+            ]
+          },
+          "why": "Both totals are 472, so the names break the tie: Deepa before Kavitha.",
+          "input": "doctors\ndoctor_id | name | fee\n4 | Dr. Kavitha Reddy | 400\n8 | Dr. Deepa Nair | 400",
+          "output": "name | total\nDr. Deepa Nair | 472\nDr. Kavitha Reddy | 472"
         },
         {
-          "input": "The sample rows of doctors (open Show tables to see them).",
-          "output": "Dr. Kavitha Reddy | 472.0",
-          "why": "This is row 8 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "doctors": [
+              5,
+              7
+            ]
+          },
+          "why": "1180, then 1062.",
+          "input": "doctors\ndoctor_id | name | fee\n5 | Dr. Anil Mehta | 1000\n7 | Dr. Prakash Joshi | 900",
+          "output": "name | total\nDr. Anil Mehta | 1180\nDr. Prakash Joshi | 1062"
         }
       ],
       "hints": [
-        "ORDER BY runs after SELECT, so it can use the alias.",
-        "ORDER BY fee_with_tax DESC, name."
+        "ORDER BY runs after SELECT, so it can use total.",
+        "Add name to break ties."
       ],
       "tutorial": {
         "steps": [
-          "Work out ROUND(fee * 1.18) AS fee_with_tax.",
-          "ORDER BY fee_with_tax DESC, name."
+          "SELECT name, ROUND(fee * 1.18) AS total.",
+          "ORDER BY total DESC, name."
         ],
-        "why": "The database runs FROM, then WHERE, then SELECT, then ORDER BY. By the time ORDER BY runs, the alias exists.",
-        "answer": "SELECT name, ROUND(fee * 1.18) AS fee_with_tax\nFROM doctors\nORDER BY fee_with_tax DESC, name;"
+        "why": "ORDER BY runs after SELECT has made total, so it can sort by the new name.",
+        "answer": "SELECT name, ROUND(fee * 1.18) AS total\nFROM doctors\nORDER BY total DESC, name;"
       },
-      "solution": "SELECT name, ROUND(fee * 1.18) AS fee_with_tax\nFROM doctors\nORDER BY fee_with_tax DESC, name;",
+      "solution": "SELECT name, ROUND(fee * 1.18) AS total\nFROM doctors\nORDER BY total DESC, name;",
       "orderMatters": true,
-      "starter": "SELECT *\nFROM doctors;",
+      "starter": "SELECT name, fee\nFROM doctors;",
       "mistake": {
-        "sql": "SELECT name, ROUND(fee * 1.18) AS fee_with_tax\nFROM doctors\nORDER BY fee_with_tax, name;",
-        "why": "Without DESC the cheapest come first."
+        "sql": "SELECT name, ROUND(fee * 1.18) AS total\nFROM doctors\nORDER BY total, name;",
+        "why": "This sorts from low to high."
+      }
+    },
+    {
+      "id": "sql-1-8-q5",
+      "display": "2.9.2",
+      "kind": "practice",
+      "title": "Three oldest patients",
+      "level": "Easy",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return the name and born_on, as birthday, of the 3 oldest patients. Sort by birthday, oldest first.",
+      "examples": [
+        {
+          "rows": {
+            "patients": [
+              1,
+              2,
+              9,
+              17
+            ]
+          },
+          "why": "1949, 1955 and 1968 are the oldest three. Sita Devi, born in 1975, is cut by LIMIT.",
+          "input": "patients\npatient_id | name | born_on\n1 | Anil Kumar | 1968-04-12\n2 | Sita Devi | 1975-09-03\n9 | Mohan Das | 1949-02-17\n17 | Abdul Rahman | 1955-12-29",
+          "output": "name | birthday\nMohan Das | 1949-02-17\nAbdul Rahman | 1955-12-29\nAnil Kumar | 1968-04-12"
+        },
+        {
+          "rows": {
+            "patients": [
+              3,
+              4
+            ]
+          },
+          "why": "Only two rows, so both stay: 1982, then 1990.",
+          "input": "patients\npatient_id | name | born_on\n3 | Rajesh Patel | 1982-01-25\n4 | Fatima Begum | 1990-07-14",
+          "output": "name | birthday\nRajesh Patel | 1982-01-25\nFatima Begum | 1990-07-14"
+        },
+        {
+          "rows": {
+            "patients": [
+              5,
+              6,
+              10,
+              14
+            ]
+          },
+          "why": "1958, 1965 and 2015. The 2018 birthday is cut.",
+          "input": "patients\npatient_id | name | born_on\n5 | Vijay Kumar | 2015-03-30\n6 | Lakshmi Prasad | 1958-11-08\n10 | Kavya Reddy | 2018-08-09\n14 | Padma Rao | 1965-01-04",
+          "output": "name | birthday\nLakshmi Prasad | 1958-11-08\nPadma Rao | 1965-01-04\nVijay Kumar | 2015-03-30"
+        }
+      ],
+      "hints": [
+        "The oldest has the earliest date.",
+        "Sort, then LIMIT 3."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT name, born_on AS birthday.",
+          "ORDER BY birthday LIMIT 3."
+        ],
+        "why": "ORDER BY sorts by the new name, and LIMIT runs last to keep the top 3.",
+        "answer": "SELECT name, born_on AS birthday\nFROM patients\nORDER BY birthday\nLIMIT 3;"
+      },
+      "solution": "SELECT name, born_on AS birthday\nFROM patients\nORDER BY birthday\nLIMIT 3;",
+      "orderMatters": true,
+      "starter": "SELECT name, born_on AS birthday\nFROM patients\nLIMIT 3;",
+      "mistake": {
+        "sql": "SELECT name, born_on AS birthday\nFROM patients\nORDER BY birthday DESC\nLIMIT 3;",
+        "why": "DESC gives the youngest patients."
+      }
+    },
+    {
+      "id": "sql-1-8-q6",
+      "display": "2.9.3",
+      "kind": "practice",
+      "title": "Two dearest fees under 600",
+      "level": "Easy",
+      "db": "hospital",
+      "tables": [
+        "doctors"
+      ],
+      "prompt": "Return the name and fee of the 2 doctors with the highest fee below 600. Highest first; break ties by name from A to Z.",
+      "examples": [
+        {
+          "rows": {
+            "doctors": [
+              1,
+              2,
+              4
+            ]
+          },
+          "why": "WHERE drops Dr. Ramesh Gupta's 800. Then 500 comes before 400.",
+          "input": "doctors\ndoctor_id | name | fee\n1 | Dr. Ramesh Gupta | 800\n2 | Dr. Sunita Rao | 500\n4 | Dr. Kavitha Reddy | 400",
+          "output": "name | fee\nDr. Sunita Rao | 500\nDr. Kavitha Reddy | 400"
+        },
+        {
+          "rows": {
+            "doctors": [
+              2,
+              6,
+              8
+            ]
+          },
+          "why": "Both 500 fees are the top two: Farah before Sunita.",
+          "input": "doctors\ndoctor_id | name | fee\n2 | Dr. Sunita Rao | 500\n6 | Dr. Farah Siddiqui | 500\n8 | Dr. Deepa Nair | 400",
+          "output": "name | fee\nDr. Farah Siddiqui | 500\nDr. Sunita Rao | 500"
+        },
+        {
+          "rows": {
+            "doctors": [
+              1,
+              5
+            ]
+          },
+          "why": "800 and 1000 are not below 600: empty.",
+          "input": "doctors\ndoctor_id | name | fee\n1 | Dr. Ramesh Gupta | 800\n5 | Dr. Anil Mehta | 1000",
+          "output": "name | fee\n(no rows)"
+        }
+      ],
+      "hints": [
+        "WHERE runs before ORDER BY and LIMIT.",
+        "Highest first is DESC."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE fee < 600.",
+          "ORDER BY fee DESC, name LIMIT 2."
+        ],
+        "why": "WHERE removes rows first, so LIMIT picks the top 2 only from the doctors below 600.",
+        "answer": "SELECT name, fee\nFROM doctors\nWHERE fee < 600\nORDER BY fee DESC, name\nLIMIT 2;"
+      },
+      "solution": "SELECT name, fee\nFROM doctors\nWHERE fee < 600\nORDER BY fee DESC, name\nLIMIT 2;",
+      "orderMatters": true,
+      "starter": "SELECT name, fee\nFROM doctors\nORDER BY fee DESC, name\nLIMIT 2;",
+      "mistake": {
+        "sql": "SELECT name, fee\nFROM doctors\nWHERE fee < 600\nORDER BY fee, name\nLIMIT 2;",
+        "why": "This keeps the two cheapest, not the dearest."
+      }
+    },
+    {
+      "id": "sql-1-8-q7",
+      "display": "2.9.4",
+      "kind": "practice",
+      "title": "Each specialty once",
+      "level": "Easy",
+      "db": "hospital",
+      "tables": [
+        "doctors"
+      ],
+      "prompt": "Return each specialty once, from A to Z.",
+      "examples": [
+        {
+          "rows": {
+            "doctors": [
+              1,
+              7,
+              8
+            ]
+          },
+          "why": "Cardiology appears twice but is shown once.",
+          "input": "doctors\ndoctor_id | specialty\n1 | Cardiology\n7 | Cardiology\n8 | General Medicine",
+          "output": "specialty\nCardiology\nGeneral Medicine"
+        },
+        {
+          "rows": {
+            "doctors": [
+              2,
+              3
+            ]
+          },
+          "why": "Dermatology, then Paediatrics.",
+          "input": "doctors\ndoctor_id | specialty\n2 | Paediatrics\n3 | Dermatology",
+          "output": "specialty\nDermatology\nPaediatrics"
+        },
+        {
+          "rows": {
+            "doctors": [
+              4,
+              8
+            ]
+          },
+          "why": "Both are General Medicine: one row.",
+          "input": "doctors\ndoctor_id | specialty\n4 | General Medicine\n8 | General Medicine",
+          "output": "specialty\nGeneral Medicine"
+        }
+      ],
+      "hints": [
+        "DISTINCT runs before ORDER BY.",
+        "Sort the specialties."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT DISTINCT specialty FROM doctors.",
+          "ORDER BY specialty."
+        ],
+        "why": "DISTINCT removes the repeats, then ORDER BY sorts what is left.",
+        "answer": "SELECT DISTINCT specialty\nFROM doctors\nORDER BY specialty;"
+      },
+      "solution": "SELECT DISTINCT specialty\nFROM doctors\nORDER BY specialty;",
+      "orderMatters": true,
+      "starter": "SELECT specialty\nFROM doctors\nORDER BY specialty;",
+      "mistake": {
+        "sql": "SELECT DISTINCT specialty\nFROM doctors\nORDER BY specialty DESC;",
+        "why": "DESC sorts from Z to A."
       }
     },
     {
       "id": "sql-1-8-q2",
-      "display": "2.9.2",
+      "display": "2.9.5",
       "kind": "practice",
       "title": "Biggest bills in thousands",
       "level": "Medium",
@@ -60,48 +284,272 @@
       "tables": [
         "admissions"
       ],
-      "prompt": "Return the admission_id and the bill in thousands of rupees, rounded to 1 decimal place, as bill_k, for the 3 biggest bills over 50000. Biggest first.",
+      "prompt": "Return the admission_id and the bill in thousands of rupees, rounded to 1 decimal place, as thousands, for the 3 biggest bills over 50000. Biggest first.",
       "examples": [
         {
-          "input": "The sample rows of admissions (open Show tables to see them).",
-          "output": "9 | 310.0",
-          "why": "This is row 1 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "admissions": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "32000 is not over 50000. 240, then 185.",
+          "input": "admissions\nadmission_id | bill\n1 | 185000\n2 | 240000\n3 | 32000",
+          "output": "admission_id | thousands\n2 | 240\n1 | 185"
         },
         {
-          "input": "The sample rows of admissions (open Show tables to see them).",
-          "output": "2 | 240.0",
-          "why": "This is row 2 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "admissions": [
+              5,
+              6,
+              9
+            ]
+          },
+          "why": "45000 is left out. 310, then 210.",
+          "input": "admissions\nadmission_id | bill\n5 | 210000\n6 | 45000\n9 | 310000",
+          "output": "admission_id | thousands\n9 | 310\n5 | 210"
         },
         {
-          "input": "The sample rows of admissions (open Show tables to see them).",
-          "output": "5 | 210.0",
-          "why": "This is row 3 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "admissions": [
+              3,
+              7
+            ]
+          },
+          "why": "Both bills are 50000 or less: empty.",
+          "input": "admissions\nadmission_id | bill\n3 | 32000\n7 | 28000",
+          "output": "admission_id | thousands\n(no rows)"
         }
       ],
       "hints": [
-        "WHERE runs before SELECT, so test bill there, not bill_k.",
-        "LIMIT runs last."
+        "WHERE uses bill; ORDER BY can use thousands.",
+        "LIMIT 3 at the end."
       ],
       "tutorial": {
         "steps": [
-          "WHERE bill > 50000 (the real column).",
-          "SELECT ROUND(bill / 1000, 1) AS bill_k.",
-          "ORDER BY bill_k DESC, then LIMIT 3."
+          "SELECT admission_id, ROUND(bill / 1000, 1) AS thousands.",
+          "WHERE bill > 50000.",
+          "ORDER BY thousands DESC LIMIT 3."
         ],
-        "why": "FROM, WHERE, SELECT, ORDER BY, LIMIT: WHERE runs before the alias is made, ORDER BY and LIMIT after.",
-        "answer": "SELECT admission_id, ROUND(bill / 1000, 1) AS bill_k\nFROM admissions\nWHERE bill > 50000\nORDER BY bill_k DESC\nLIMIT 3;"
+        "why": "WHERE tests the real column, ORDER BY sorts by the new name, and LIMIT keeps 3.",
+        "answer": "SELECT admission_id, ROUND(bill / 1000, 1) AS thousands\nFROM admissions\nWHERE bill > 50000\nORDER BY thousands DESC\nLIMIT 3;"
       },
-      "solution": "SELECT admission_id, ROUND(bill / 1000, 1) AS bill_k\nFROM admissions\nWHERE bill > 50000\nORDER BY bill_k DESC\nLIMIT 3;",
+      "solution": "SELECT admission_id, ROUND(bill / 1000, 1) AS thousands\nFROM admissions\nWHERE bill > 50000\nORDER BY thousands DESC\nLIMIT 3;",
       "orderMatters": true,
-      "starter": "SELECT *\nFROM admissions;",
+      "starter": "SELECT admission_id, bill\nFROM admissions;",
       "mistake": {
-        "sql": "SELECT admission_id, ROUND(bill / 1000, 1) AS bill_k\nFROM admissions\nORDER BY bill_k\nLIMIT 3;",
-        "why": "Sorted the wrong way: these are the smallest bills."
+        "sql": "SELECT admission_id, ROUND(bill / 1000, 1) AS thousands\nFROM admissions\nWHERE bill > 50000\nORDER BY thousands\nLIMIT 3;",
+        "why": "This keeps the 3 smallest bills over 50000."
+      }
+    },
+    {
+      "id": "sql-1-8-q8",
+      "display": "2.9.6",
+      "kind": "practice",
+      "title": "Fee with tax above 700",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "doctors"
+      ],
+      "prompt": "Return the name and the fee with 18 percent tax, rounded, as total, for doctors whose fee with tax is more than 700. Sort by total, lowest first.",
+      "examples": [
+        {
+          "rows": {
+            "doctors": [
+              1,
+              2
+            ]
+          },
+          "why": "800 with tax is 944. 500 with tax is 590, too low.",
+          "input": "doctors\ndoctor_id | name | fee\n1 | Dr. Ramesh Gupta | 800\n2 | Dr. Sunita Rao | 500",
+          "output": "name | total\nDr. Ramesh Gupta | 944"
+        },
+        {
+          "rows": {
+            "doctors": [
+              3,
+              5,
+              7
+            ]
+          },
+          "why": "708, 1062 and 1180, lowest first. Dr. Imran Khan's fee is 600, but 708 with tax.",
+          "input": "doctors\ndoctor_id | name | fee\n3 | Dr. Imran Khan | 600\n5 | Dr. Anil Mehta | 1000\n7 | Dr. Prakash Joshi | 900",
+          "output": "name | total\nDr. Imran Khan | 708\nDr. Prakash Joshi | 1062\nDr. Anil Mehta | 1180"
+        },
+        {
+          "rows": {
+            "doctors": [
+              4,
+              6
+            ]
+          },
+          "why": "472 and 590: empty.",
+          "input": "doctors\ndoctor_id | name | fee\n4 | Dr. Kavitha Reddy | 400\n6 | Dr. Farah Siddiqui | 500",
+          "output": "name | total\n(no rows)"
+        }
+      ],
+      "hints": [
+        "WHERE runs before SELECT, so repeat the sum there.",
+        "ORDER BY can use total."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT name, ROUND(fee * 1.18) AS total.",
+          "WHERE fee * 1.18 > 700.",
+          "ORDER BY total."
+        ],
+        "why": "WHERE cannot rely on total, so it repeats fee * 1.18. ORDER BY runs later and can use the name.",
+        "answer": "SELECT name, ROUND(fee * 1.18) AS total\nFROM doctors\nWHERE fee * 1.18 > 700\nORDER BY total;"
+      },
+      "solution": "SELECT name, ROUND(fee * 1.18) AS total\nFROM doctors\nWHERE fee * 1.18 > 700\nORDER BY total;",
+      "orderMatters": true,
+      "starter": "SELECT name, ROUND(fee * 1.18) AS total\nFROM doctors\nORDER BY total;",
+      "mistake": {
+        "sql": "SELECT name, ROUND(fee * 1.18) AS total\nFROM doctors\nWHERE fee > 700\nORDER BY total;",
+        "why": "This tests the fee without tax, so Dr. Imran Khan is lost."
+      }
+    },
+    {
+      "id": "sql-1-8-q9",
+      "display": "2.9.7",
+      "kind": "practice",
+      "title": "Cities of the oldest patients",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return each city, once, of patients born before 1970-01-01, from A to Z.",
+      "examples": [
+        {
+          "rows": {
+            "patients": [
+              1,
+              17
+            ]
+          },
+          "why": "Both live in Hyderabad, so it is shown once.",
+          "input": "patients\npatient_id | born_on | city\n1 | 1968-04-12 | Hyderabad\n17 | 1955-12-29 | Hyderabad",
+          "output": "city\nHyderabad"
+        },
+        {
+          "rows": {
+            "patients": [
+              6,
+              9,
+              10
+            ]
+          },
+          "why": "Kavya Reddy was born in 2018 and is left out. Chennai, then Visakhapatnam.",
+          "input": "patients\npatient_id | born_on | city\n6 | 1958-11-08 | Visakhapatnam\n9 | 1949-02-17 | Chennai\n10 | 2018-08-09 | Hyderabad",
+          "output": "city\nChennai\nVisakhapatnam"
+        },
+        {
+          "rows": {
+            "patients": [
+              2,
+              3
+            ]
+          },
+          "why": "Born in 1975 and 1982: empty.",
+          "input": "patients\npatient_id | born_on | city\n2 | 1975-09-03 | Vijayawada\n3 | 1982-01-25 | Pune",
+          "output": "city\n(no rows)"
+        }
+      ],
+      "hints": [
+        "WHERE, then DISTINCT, then ORDER BY.",
+        "Dates compare as text."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT DISTINCT city FROM patients.",
+          "WHERE born_on < '1970-01-01'.",
+          "ORDER BY city."
+        ],
+        "why": "WHERE keeps the older patients, DISTINCT removes repeated cities, and ORDER BY sorts them.",
+        "answer": "SELECT DISTINCT city\nFROM patients\nWHERE born_on < '1970-01-01'\nORDER BY city;"
+      },
+      "solution": "SELECT DISTINCT city\nFROM patients\nWHERE born_on < '1970-01-01'\nORDER BY city;",
+      "orderMatters": true,
+      "starter": "SELECT city\nFROM patients\nORDER BY city;",
+      "mistake": {
+        "sql": "SELECT city\nFROM patients\nWHERE born_on < '1970-01-01'\nORDER BY city;",
+        "why": "Without DISTINCT, Hyderabad comes twice."
+      }
+    },
+    {
+      "id": "sql-1-8-q10",
+      "display": "2.9.8",
+      "kind": "practice",
+      "title": "First December visits",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "appointments"
+      ],
+      "prompt": "Return the appointment_id, appointment_on and appointment_time of the 2 earliest appointments on or after 2025-12-01. Sort by date, then time.",
+      "examples": [
+        {
+          "rows": {
+            "appointments": [
+              21,
+              22,
+              23
+            ]
+          },
+          "why": "Appointment 21 is in November. 22, then 23.",
+          "input": "appointments\nappointment_id | appointment_on | appointment_time\n21 | 2025-11-25 | 15:30\n22 | 2025-12-01 | 11:00\n23 | 2025-12-02 | 10:30",
+          "output": "appointment_id | appointment_on | appointment_time\n22 | 2025-12-01 | 11:00\n23 | 2025-12-02 | 10:30"
+        },
+        {
+          "rows": {
+            "appointments": [
+              24,
+              25
+            ]
+          },
+          "why": "Only two December visits, so both stay.",
+          "input": "appointments\nappointment_id | appointment_on | appointment_time\n24 | 2025-12-03 | 12:00\n25 | 2025-12-04 | 09:30",
+          "output": "appointment_id | appointment_on | appointment_time\n24 | 2025-12-03 | 12:00\n25 | 2025-12-04 | 09:30"
+        },
+        {
+          "rows": {
+            "appointments": [
+              1,
+              2
+            ]
+          },
+          "why": "Both are in November: empty.",
+          "input": "appointments\nappointment_id | appointment_on | appointment_time\n1 | 2025-11-03 | 09:30\n2 | 2025-11-03 | 10:00",
+          "output": "appointment_id | appointment_on | appointment_time\n(no rows)"
+        }
+      ],
+      "hints": [
+        "WHERE, then ORDER BY, then LIMIT.",
+        "Sort by date, then time."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE appointment_on >= '2025-12-01'.",
+          "ORDER BY appointment_on, appointment_time.",
+          "LIMIT 2."
+        ],
+        "why": "WHERE keeps December, ORDER BY sorts it, and LIMIT keeps the first 2.",
+        "answer": "SELECT appointment_id, appointment_on, appointment_time\nFROM appointments\nWHERE appointment_on >= '2025-12-01'\nORDER BY appointment_on, appointment_time\nLIMIT 2;"
+      },
+      "solution": "SELECT appointment_id, appointment_on, appointment_time\nFROM appointments\nWHERE appointment_on >= '2025-12-01'\nORDER BY appointment_on, appointment_time\nLIMIT 2;",
+      "orderMatters": true,
+      "starter": "SELECT appointment_id, appointment_on, appointment_time\nFROM appointments\nLIMIT 2;",
+      "mistake": {
+        "sql": "SELECT appointment_id, appointment_on, appointment_time\nFROM appointments\nWHERE appointment_on >= '2025-12-01'\nORDER BY appointment_on DESC, appointment_time\nLIMIT 2;",
+        "why": "DESC gives the latest visits."
       }
     },
     {
       "id": "sql-1-8-q3",
-      "display": "2.9.3",
+      "display": "2.9.9",
       "kind": "practice",
       "title": "The first three cities",
       "level": "Hard",
@@ -112,45 +560,135 @@
       "prompt": "Return the first 3 cities, from A to Z, that have at least one patient with insurance 'Star Health'. Each city once.",
       "examples": [
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Delhi",
-          "why": "This is row 1 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              1,
+              10,
+              15
+            ]
+          },
+          "why": "All three live in Hyderabad, so it is shown once.",
+          "input": "patients\npatient_id | city | insurance\n1 | Hyderabad | Star Health\n10 | Hyderabad | Star Health\n15 | Hyderabad | Star Health",
+          "output": "city\nHyderabad"
         },
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Hyderabad",
-          "why": "This is row 2 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              1,
+              6,
+              18
+            ]
+          },
+          "why": "Delhi, Hyderabad and Visakhapatnam, A to Z.",
+          "input": "patients\npatient_id | city | insurance\n1 | Hyderabad | Star Health\n6 | Visakhapatnam | Star Health\n18 | Delhi | Star Health",
+          "output": "city\nDelhi\nHyderabad\nVisakhapatnam"
         },
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Visakhapatnam",
-          "why": "This is row 3 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              2,
+              3
+            ]
+          },
+          "why": "Neither has Star Health: empty.",
+          "input": "patients\npatient_id | city | insurance\n2 | Vijayawada | NULL\n3 | Pune | HDFC Ergo",
+          "output": "city\n(no rows)"
         }
       ],
       "hints": [
-        "Filter, remove repeats, sort, then cut.",
-        "WHERE, DISTINCT, ORDER BY, LIMIT."
+        "DISTINCT runs before LIMIT.",
+        "So LIMIT counts cities, not patients."
       ],
       "tutorial": {
         "steps": [
-          "WHERE insurance = 'Star Health' keeps those patients.",
-          "SELECT DISTINCT city removes repeats.",
-          "ORDER BY city, then LIMIT 3."
+          "SELECT DISTINCT city FROM patients.",
+          "WHERE insurance = 'Star Health'.",
+          "ORDER BY city LIMIT 3."
         ],
-        "why": "DISTINCT runs before LIMIT, so the 3 rows are 3 different cities, not 3 patients.",
+        "why": "DISTINCT removes repeats before LIMIT, so the 3 rows are 3 different cities.",
         "answer": "SELECT DISTINCT city\nFROM patients\nWHERE insurance = 'Star Health'\nORDER BY city\nLIMIT 3;"
       },
       "solution": "SELECT DISTINCT city\nFROM patients\nWHERE insurance = 'Star Health'\nORDER BY city\nLIMIT 3;",
       "orderMatters": true,
-      "starter": "SELECT *\nFROM patients;",
+      "starter": "SELECT city\nFROM patients;",
       "mistake": {
         "sql": "SELECT city\nFROM patients\nWHERE insurance = 'Star Health'\nORDER BY city\nLIMIT 3;",
-        "why": "Without DISTINCT the same city can fill several of the 3 rows."
+        "why": "Without DISTINCT, Hyderabad fills the rows more than once."
+      }
+    },
+    {
+      "id": "sql-1-8-q11",
+      "display": "2.9.10",
+      "kind": "practice",
+      "title": "Latest heart and ICU stays",
+      "level": "Hard",
+      "db": "hospital",
+      "tables": [
+        "admissions"
+      ],
+      "prompt": "Return the admission_id, ward and discharge (the discharged_on date, or 'Still in') of the 3 latest admissions in the 'Cardiac' or 'ICU' ward. Newest admitted_on first.",
+      "examples": [
+        {
+          "rows": {
+            "admissions": [
+              1,
+              2,
+              5,
+              9
+            ]
+          },
+          "why": "Admission 1 is the oldest of the four, so LIMIT cuts it.",
+          "input": "admissions\nadmission_id | ward | admitted_on | discharged_on\n1 | Cardiac | 2025-10-02 | 2025-10-08\n2 | Cardiac | 2025-10-11 | 2025-10-20\n5 | Cardiac | 2025-10-27 | 2025-11-04\n9 | ICU | 2025-11-20 | 2025-11-27",
+          "output": "admission_id | ward | discharge\n9 | ICU | 2025-11-27\n5 | Cardiac | 2025-11-04\n2 | Cardiac | 2025-10-20"
+        },
+        {
+          "rows": {
+            "admissions": [
+              10,
+              11,
+              12
+            ]
+          },
+          "why": "Admission 11 is in General. 12 is newer than 10; both are still in.",
+          "input": "admissions\nadmission_id | ward | admitted_on | discharged_on\n10 | Cardiac | 2025-11-26 | NULL\n11 | General | 2025-11-28 | NULL\n12 | ICU | 2025-11-29 | NULL",
+          "output": "admission_id | ward | discharge\n12 | ICU | Still in\n10 | Cardiac | Still in"
+        },
+        {
+          "rows": {
+            "admissions": [
+              3,
+              4
+            ]
+          },
+          "why": "Children and General: empty.",
+          "input": "admissions\nadmission_id | ward | admitted_on | discharged_on\n3 | Children | 2025-10-15 | 2025-10-18\n4 | General | 2025-10-21 | 2025-10-29",
+          "output": "admission_id | ward | discharge\n(no rows)"
+        }
+      ],
+      "hints": [
+        "ORDER BY can use a column you do not show.",
+        "LIMIT 3 last."
+      ],
+      "tutorial": {
+        "steps": [
+          "COALESCE(discharged_on, 'Still in') AS discharge.",
+          "WHERE ward IN ('Cardiac', 'ICU').",
+          "ORDER BY admitted_on DESC LIMIT 3."
+        ],
+        "why": "WHERE picks the wards, SELECT fills the date, ORDER BY sorts on admitted_on, and LIMIT keeps 3.",
+        "answer": "SELECT admission_id, ward, COALESCE(discharged_on, 'Still in') AS discharge\nFROM admissions\nWHERE ward IN ('Cardiac', 'ICU')\nORDER BY admitted_on DESC\nLIMIT 3;"
+      },
+      "solution": "SELECT admission_id, ward, COALESCE(discharged_on, 'Still in') AS discharge\nFROM admissions\nWHERE ward IN ('Cardiac', 'ICU')\nORDER BY admitted_on DESC\nLIMIT 3;",
+      "orderMatters": true,
+      "starter": "SELECT admission_id, ward, discharged_on\nFROM admissions\nWHERE ward IN ('Cardiac', 'ICU');",
+      "mistake": {
+        "sql": "SELECT admission_id, ward, COALESCE(discharged_on, 'Still in') AS discharge\nFROM admissions\nWHERE ward IN ('Cardiac', 'ICU')\nORDER BY admitted_on\nLIMIT 3;",
+        "why": "This keeps the 3 oldest stays."
       }
     },
     {
       "id": "sql-1-8-q4",
-      "display": "2.9.4",
+      "display": "Assignment 2.9",
       "kind": "assignment",
       "title": "Latest completed visits",
       "level": "Medium",
@@ -161,23 +699,47 @@
       "prompt": "Assignment: return the appointment_id and appointment_on of the 5 most recent appointments with status 'Completed'. Newest first; on the same date, the bigger appointment_id first.",
       "examples": [
         {
-          "input": "The sample rows of appointments (open Show tables to see them).",
-          "output": "21 | 2025-11-25",
-          "why": "This is row 1 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "appointments": [
+              18,
+              19,
+              20,
+              21,
+              22,
+              23
+            ]
+          },
+          "why": "22 and 23 are Booked. 21, 20, 19, 18 are the newest Completed.",
+          "input": "appointments\nappointment_id | appointment_on | status\n18 | 2025-11-20 | Completed\n19 | 2025-11-21 | Completed\n20 | 2025-11-24 | Completed\n21 | 2025-11-25 | Completed\n22 | 2025-12-01 | Booked\n23 | 2025-12-02 | Booked",
+          "output": "appointment_id | appointment_on\n21 | 2025-11-25\n20 | 2025-11-24\n19 | 2025-11-21\n18 | 2025-11-20"
         },
         {
-          "input": "The sample rows of appointments (open Show tables to see them).",
-          "output": "19 | 2025-11-21",
-          "why": "This is row 3 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "appointments": [
+              7,
+              8,
+              9,
+              10
+            ]
+          },
+          "why": "Appointment 9 was cancelled. 10, then 8 and 7 on the same date, bigger id first.",
+          "input": "appointments\nappointment_id | appointment_on | status\n7 | 2025-11-07 | Completed\n8 | 2025-11-07 | Completed\n9 | 2025-11-10 | Cancelled\n10 | 2025-11-10 | Completed",
+          "output": "appointment_id | appointment_on\n10 | 2025-11-10\n8 | 2025-11-07\n7 | 2025-11-07"
         },
         {
-          "input": "The sample rows of appointments (open Show tables to see them).",
-          "output": "17 | 2025-11-19",
-          "why": "This is row 5 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "appointments": [
+              5,
+              16
+            ]
+          },
+          "why": "Both were cancelled: empty.",
+          "input": "appointments\nappointment_id | appointment_on | status\n5 | 2025-11-05 | Cancelled\n16 | 2025-11-18 | Cancelled",
+          "output": "appointment_id | appointment_on\n(no rows)"
         }
       ],
       "hints": [
-        "WHERE first, then ORDER BY, then LIMIT.",
+        "WHERE first, then sort, then LIMIT.",
         "Two sort columns, both DESC."
       ],
       "tutorial": {
@@ -186,15 +748,15 @@
           "ORDER BY appointment_on DESC, appointment_id DESC.",
           "LIMIT 5."
         ],
-        "why": "LIMIT runs last, so it keeps the top 5 of the filtered, sorted rows.",
+        "why": "WHERE removes the other visits before the sort, so LIMIT keeps 5 completed ones.",
         "answer": "SELECT appointment_id, appointment_on\nFROM appointments\nWHERE status = 'Completed'\nORDER BY appointment_on DESC, appointment_id DESC\nLIMIT 5;"
       },
       "solution": "SELECT appointment_id, appointment_on\nFROM appointments\nWHERE status = 'Completed'\nORDER BY appointment_on DESC, appointment_id DESC\nLIMIT 5;",
       "orderMatters": true,
-      "starter": "SELECT *\nFROM appointments;",
+      "starter": "SELECT appointment_id, appointment_on\nFROM appointments\nORDER BY appointment_on DESC\nLIMIT 5;",
       "mistake": {
-        "sql": "SELECT appointment_id, appointment_on\nFROM appointments\nORDER BY appointment_on DESC, appointment_id DESC\nLIMIT 5;",
-        "why": "Without WHERE, booked and cancelled visits fill the top 5."
+        "sql": "SELECT appointment_id, appointment_on\nFROM appointments\nWHERE status = 'Completed'\nORDER BY appointment_on, appointment_id\nLIMIT 5;",
+        "why": "This keeps the 5 oldest visits."
       }
     }
   ]

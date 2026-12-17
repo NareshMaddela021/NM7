@@ -3,87 +3,95 @@
   "cheatSheet": {
     "keyPoints": [
       "Written order: SELECT, FROM, WHERE, ORDER BY, LIMIT.",
-      "Run order: FROM, WHERE, SELECT, ORDER BY, LIMIT.",
-      "WHERE tests the table's rows before SELECT picks the columns.",
-      "ORDER BY runs after SELECT, so it can use an alias.",
-      "LIMIT runs last, on the sorted rows."
+      "Run order: FROM, WHERE, SELECT, DISTINCT, ORDER BY, LIMIT.",
+      "ORDER BY runs after SELECT, so it can use a name made with AS.",
+      "WHERE runs before SELECT. Most databases do not let it use an AS name, so test the column or repeat the sum.",
+      "LIMIT runs last: it keeps the first rows after the sort."
     ],
     "syntax": [
       {
-        "code": "SELECT title, pages\nFROM books\nWHERE genre = 'Fiction'\nORDER BY pages DESC\nLIMIT 2;",
-        "note": "Every part in its written place."
+        "code": "SELECT name, ROUND(fee * 1.18) AS total\nFROM doctors\nORDER BY total DESC;",
+        "note": "ORDER BY uses the new name."
       },
       {
-        "code": "FROM, WHERE, SELECT, ORDER BY, LIMIT",
-        "note": "The order the database runs them in."
+        "code": "SELECT name, ROUND(fee * 1.18) AS total\nFROM doctors\nWHERE fee * 1.18 > 700;",
+        "note": "WHERE repeats the sum."
+      },
+      {
+        "code": "SELECT name\nFROM doctors\nORDER BY fee\nLIMIT 2;",
+        "note": "Sort first, then keep 2."
       }
     ],
     "mistakes": [
       {
         "mistake": "Writing LIMIT before ORDER BY.",
-        "fix": "The written order is fixed: ORDER BY first, then LIMIT."
+        "fix": "LIMIT is always the last part you write."
+      },
+      {
+        "mistake": "Using an AS name in WHERE.",
+        "fix": "WHERE runs before SELECT. Test the column itself."
       },
       {
         "mistake": "Expecting LIMIT to pick rows before the sort.",
-        "fix": "LIMIT runs last: it keeps the first rows after sorting."
+        "fix": "LIMIT runs after ORDER BY, so it keeps the top of the sorted rows."
       }
     ]
   },
   "quiz": [
     {
-      "q": "Which part of a query does the database run first?",
+      "q": "Which part runs first?",
       "options": [
         "SELECT",
-        "FROM",
         "WHERE",
+        "FROM",
         "ORDER BY"
       ],
-      "answer": 1,
-      "explain": "It needs the table before it can test rows or pick columns, so FROM runs first."
+      "answer": 2,
+      "explain": "The database needs the table before anything else."
     },
     {
-      "q": "In what order are the parts run?",
+      "q": "Which part runs last?",
       "options": [
-        "FROM, WHERE, SELECT, ORDER BY, LIMIT",
-        "SELECT, FROM, WHERE, ORDER BY, LIMIT",
-        "FROM, SELECT, WHERE, LIMIT, ORDER BY",
-        "WHERE, FROM, SELECT, LIMIT, ORDER BY"
+        "LIMIT",
+        "ORDER BY",
+        "SELECT",
+        "WHERE"
       ],
       "answer": 0,
-      "explain": "We write SELECT first, but the database runs FROM, then WHERE, then SELECT, then ORDER BY, then LIMIT."
+      "explain": "LIMIT keeps the first rows of the finished, sorted result."
     },
     {
-      "q": "Why can ORDER BY use an alias made in SELECT?",
+      "q": "Can ORDER BY use a name made with AS in SELECT?",
       "options": [
-        "ORDER BY runs before WHERE",
-        "Aliases are saved in the table",
-        "ORDER BY reads only the table",
-        "ORDER BY runs after SELECT"
+        "No, never",
+        "Only with DISTINCT",
+        "Only with LIMIT",
+        "Yes: ORDER BY runs after SELECT"
       ],
       "answer": 3,
-      "explain": "By the time ORDER BY runs, SELECT has already made the alias."
+      "explain": "By the time ORDER BY runs, the new name exists."
     },
     {
-      "q": "A query has WHERE genre = 'Fiction' ORDER BY pages DESC LIMIT 2. Which rows does LIMIT keep?",
+      "q": "Why should WHERE test fee * 1.18 and not the AS name total?",
       "options": [
-        "The first two rows of the table",
-        "Two books of any genre",
-        "The two longest Fiction books",
-        "The two shortest Fiction books"
+        "WHERE runs before SELECT makes total",
+        "total is a number",
+        "WHERE cannot do sums",
+        "AS names are always text"
       ],
-      "answer": 2,
-      "explain": "WHERE keeps Fiction, ORDER BY puts the longest first, and LIMIT keeps the first two of those."
+      "answer": 0,
+      "explain": "Most databases do not let WHERE use a name SELECT has not made yet."
     },
     {
-      "q": "What happens if you write LIMIT 2 before ORDER BY pages?",
+      "q": "Which query keeps the two cheapest doctors?",
       "options": [
-        "The rows are cut to 2 first, and then those 2 are sorted",
-        "A syntax error: the parts must be written in a fixed order",
-        "The same result as the right order",
-        "LIMIT is ignored"
+        "SELECT name FROM doctors LIMIT 2 ORDER BY fee",
+        "SELECT name FROM doctors ORDER BY fee LIMIT 2",
+        "SELECT name FROM doctors ORDER BY fee DESC LIMIT 2",
+        "SELECT name LIMIT 2 FROM doctors"
       ],
       "answer": 1,
-      "explain": "The written order is fixed. LIMIT must come after ORDER BY."
+      "explain": "Sort from low to high first, then keep 2. LIMIT is written last."
     }
   ]
 }

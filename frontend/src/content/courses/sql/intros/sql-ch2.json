@@ -7,33 +7,89 @@
     "Almost every question is about some rows: one city, one month, prices under a limit.",
     "Real data has missing values, NULL, and they need their own tests."
   ],
-  "example": "A train app shows only tickets for your date and your class, and only senior citizens get a fare discount: both are WHERE tests.",
+  "example": "A hospital app shows only the doctors you can afford, only this week's appointments, and patients with no insurance as Self pay: all of these are tests on rows.",
   "picture": {
     "tables": [
       {
-        "name": "tickets",
-        "columns": [["name", "TEXT"], ["age", "INTEGER"], ["fare", "INTEGER"]],
-        "rows": [["Asha", 34, 450], ["Ravi", 9, 225], ["Lalita", 66, 225]]
+        "name": "doctors",
+        "columns": [
+          [
+            "name",
+            "TEXT"
+          ],
+          [
+            "specialty",
+            "TEXT"
+          ],
+          [
+            "fee",
+            "INTEGER"
+          ]
+        ],
+        "rows": [
+          [
+            "Dr. Ramesh Gupta",
+            "Cardiology",
+            800
+          ],
+          [
+            "Dr. Kavitha Reddy",
+            "General Medicine",
+            400
+          ],
+          [
+            "Dr. Anil Mehta",
+            "Neurology",
+            1000
+          ],
+          [
+            "Dr. Farah Siddiqui",
+            "ENT",
+            500
+          ]
+        ]
       }
     ],
-    "sql": "SELECT name, fare FROM tickets\nWHERE age >= 60 OR age < 12",
+    "sql": "SELECT name, fee FROM doctors\nWHERE fee >= 800 OR specialty = 'ENT'",
     "result": {
-      "columns": ["name", "fare"],
-      "rows": [["Ravi", 225], ["Lalita", 225]]
+      "columns": [
+        "name",
+        "fee"
+      ],
+      "rows": [
+        [
+          "Dr. Ramesh Gupta",
+          800
+        ],
+        [
+          "Dr. Anil Mehta",
+          1000
+        ],
+        [
+          "Dr. Farah Siddiqui",
+          500
+        ]
+      ]
     },
     "marks": [
       {
-        "table": "tickets",
-        "rows": [1, 2],
+        "table": "doctors",
+        "rows": [
+          0,
+          2,
+          3
+        ],
         "as": "match"
       },
       {
-        "table": "tickets",
-        "rows": [0],
+        "table": "doctors",
+        "rows": [
+          1
+        ],
         "as": "miss"
       }
     ],
-    "caption": "Each row is tested on its own; 2 pass."
+    "caption": "Each row is tested on its own; 3 pass."
   },
   "types": [
     {
@@ -58,20 +114,50 @@
       "picture": {
         "tables": [
           {
-            "name": "orders",
-            "columns": [["customer", "TEXT"], ["coupon", "TEXT"]],
-            "rows": [["Asha", "FEST10"], ["Ravi", null], ["Meena", "NEW50"]]
+            "name": "patients",
+            "columns": [
+              [
+                "name",
+                "TEXT"
+              ],
+              [
+                "insurance",
+                "TEXT"
+              ]
+            ],
+            "rows": [
+              [
+                "Anil Kumar",
+                "Star Health"
+              ],
+              [
+                "Sita Devi",
+                null
+              ],
+              [
+                "Rajesh Patel",
+                "HDFC Ergo"
+              ]
+            ]
           }
         ],
-        "sql": "SELECT customer FROM orders\nWHERE coupon IS NULL",
+        "sql": "SELECT name FROM patients\nWHERE insurance IS NULL",
         "result": {
-          "columns": ["customer"],
-          "rows": [["Ravi"]]
+          "columns": [
+            "name"
+          ],
+          "rows": [
+            [
+              "Sita Devi"
+            ]
+          ]
         },
         "marks": [
           {
-            "table": "orders",
-            "rows": [1],
+            "table": "patients",
+            "rows": [
+              1
+            ],
             "as": "match"
           }
         ]
