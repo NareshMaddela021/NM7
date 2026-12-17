@@ -144,6 +144,15 @@ export function MeHead({ title, sub, right, purpose = false }) {
 }
 
 /** PR CM1: the SQL course mode's addresses (/me/courses/sql and everything under it). */
+// PR CM1: in the course mode the side menu shows the page's section (Learning) straight under Overview, as in the
+// course mode design; the person's own order is kept everywhere else and among the other sections
+export const courseOrder = (groups, hereGroup) => {
+  const at = groups.findIndex(([g]) => g === hereGroup);
+  const head = groups[0]?.[0] === FIRST_GROUP ? 1 : 0;
+  if (at <= head) return groups;
+  const rest = groups.filter((_, k) => k !== at);
+  return [...rest.slice(0, head), groups[at], ...rest.slice(head)];
+};
 export const isCourseMode = (pathname) => /^\/me\/courses\/sql(\/|$)/.test(String(pathname || ''));
 /** The course mode's top bar links: Home and Code playground. */
 function CourseTopLinks() {
@@ -269,11 +278,19 @@ export default function MeLayout() {
     q.timer = setTimeout(() => { const b = q.body; q.body = null; savePrefs(b).catch(() => {}); }, 800);
   };
   useEffect(() => () => { const q = openSave.current; clearTimeout(q.timer); if (q.body) savePrefs(q.body).catch(() => {}); }, []);
-  const toggle = (device, g) => setOpen(device, toggleOpen(openOf(device), menu, g));
   const hereGroup = groups.find(([, keys]) => keys.some(here))?.[0];
+  // PR CM1: in the SQL course mode the side menu starts with only the page's section (Learning) open and the others
+  // closed to one row each, as in the course mode design. Clicks there last for this visit only: the person's saved
+  // open sections are never changed and still apply on every other page.
+  const [courseOpen, setCourseOpen] = useState({});
+  const courseOpenOf = (g) => (g in courseOpen ? courseOpen[g] : g === hereGroup);
+  const toggle = (device, g) => {
+    if (courseMode && device === 'desk') { setCourseOpen((o) => ({ ...o, [g]: !courseOpenOf(g) })); return; }
+    setOpen(device, toggleOpen(openOf(device), menu, g));
+  };
   const nowDevice = phoneMenu ? 'phone' : 'desk';
   // the section of the page the person is on opens (and stays open until they close it)
-  useEffect(() => { if (loaded && hereGroup) setOpen(nowDevice, openHere(openOf(nowDevice), menu, hereGroup)); }, [loaded, hereGroup, nowDevice, pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (loaded && hereGroup && !courseMode) setOpen(nowDevice, openHere(openOf(nowDevice), menu, hereGroup)); }, [loaded, hereGroup, nowDevice, pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { syncFromBuilder(); }, []);
   useEffect(() => { setMore(false); }, [pathname]);
   // the Easy dashboard (Phase 4): people whose dashboard is Simple land there; everyone can switch at the top
@@ -342,7 +359,7 @@ export default function MeLayout() {
         </div>
       );
     }
-    const open = isOpen(openOf(device), menu, g);
+    const open = courseMode && device === 'desk' ? courseOpenOf(g) : isOpen(openOf(device), menu, g);
     const id = `me-sec-${device}-${String(g).replace(/[^a-z0-9]+/gi, '-')}`;
     return (
       <div key={g} className="me-group me-sec" data-open={open} data-testid={`me-sec-${device}-${g}`}>
@@ -364,7 +381,7 @@ export default function MeLayout() {
       <AppShell
         label="My dashboard" phone="none" storageKey={SIDE_KEY} folded={folded} onFold={fold} routeKey={pathname} className={courseMode ? 'me-shell me-shell-course' : 'me-shell has-tabs'} sideClassName="me-side" mainClassName="stack g20"
         foot={<span className="xs muted">Signed in as <strong>{me.account.name}</strong></span>}
-        nav={groups.map(([g, keys]) => section(g, keys, 'desk', 'app-side-h')).concat(
+        nav={(courseMode ? courseOrder(groups, hereGroup) : groups).map(([g, keys]) => section(g, keys, 'desk', 'app-side-h')).concat(
           <button key="edit-menu" type="button" className="admin-link me-edit-menu" title="Edit menu" onClick={() => openEdit(false)} data-testid="edit-menu"><IcEdit style={{ flex: 'none' }} /><span className="app-side-text">Edit menu</span></button>,
         )}
       >

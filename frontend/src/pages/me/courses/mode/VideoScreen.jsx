@@ -109,7 +109,7 @@ export default function VideoScreen({ item, lr, phone }) {
   };
   if (!isStart && lr?.data === undefined) return <div className="cm-wait" aria-busy="true" />;
   if (!isStart && !lesson) return <div className="cm-card cm-reading" role="status" data-testid="cm-soon">This lesson is coming soon.</div>;
-  const layout = phone ? 'split' : pref.layout === 'video' ? 'video' : 'split';
+  const layout = pref.layout === 'video' ? 'video' : 'split';
   const split = fitSplit(pref.split);
   const caption = CAPTIONS.some(([k]) => k === pref.cc) ? pref.cc : 'en';
   const cc = pref.captions !== false;
@@ -126,14 +126,21 @@ export default function VideoScreen({ item, lr, phone }) {
   const isFull = full || fallback;
   const nextSpeed = () => set({ speed: SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length] });
   const tables = isStart ? 'students' : (lesson.tables || []).map((x) => x.name || x).filter((x) => typeof x === 'string').join(', ');
+  // on a phone the playground comes straight under the video card and In this video follows it
+  const inThis = (
+    <section className="cm-inthis" aria-labelledby="cm-inthis-h" data-testid="cm-inthis">
+      <h3 id="cm-inthis-h">In this video</h3>
+      <table className="cm-tbl"><tbody>{points.map((p) => <tr key={p}><td>{p}</td></tr>)}</tbody></table>
+    </section>
+  );
   return (
     <div className={`cm-vscreen ${fallback ? 'cm-full' : ''}`} ref={root} data-layout={layout} data-full={isFull || undefined} data-testid="cm-video-screen">
       <div className="cm-vrow" ref={row} style={layout === 'split' && !phone ? { '--cm-vsplit': `${split}%` } : undefined}>
         <div className="cm-panel cm-vleft">
           <div className="cm-layouts" role="group" aria-label="Layout">
             <span className="cm-mut cm-lay-label">Layout</span>
-            {!phone && <button type="button" className="cm-ibtn" aria-pressed={layout === 'split' && !isFull} onClick={() => { if (isFull) fullscreen(); set({ layout: 'split' }); }} data-testid="cm-lay-split">Video + playground</button>}
-            {!phone && <button type="button" className="cm-ibtn" aria-pressed={layout === 'video' && !isFull} onClick={() => { if (isFull) fullscreen(); set({ layout: 'video' }); }} data-testid="cm-lay-video">Video only</button>}
+            <button type="button" className="cm-ibtn" aria-pressed={layout === 'split' && !isFull} onClick={() => { if (isFull) fullscreen(); set({ layout: 'split' }); }} data-testid="cm-lay-split">Video + playground</button>
+            <button type="button" className="cm-ibtn" aria-pressed={layout === 'video' && !isFull} onClick={() => { if (isFull) fullscreen(); set({ layout: 'video' }); }} data-testid="cm-lay-video">Video only</button>
             <button type="button" className="cm-ibtn" aria-pressed={isFull} onClick={fullscreen} data-testid="cm-lay-full">{isFull ? 'Exit full screen' : 'Full screen'}</button>
           </div>
           <div className="cm-vhead"><h2 className="cm-h2">{item.title}</h2><span className="cm-mut">{timeText(item.minutes)}</span></div>
@@ -151,10 +158,7 @@ export default function VideoScreen({ item, lr, phone }) {
               <button type="button" className="cm-textbtn" onClick={notes} disabled={!extras?.cheatSheet} title={extras?.cheatSheet ? 'Download the notes as a PDF' : 'Coming soon'} data-testid="cm-notes-pdf">Download notes</button>
             </span>
           </div>
-          <section className="cm-inthis" aria-labelledby="cm-inthis-h" data-testid="cm-inthis">
-            <h3 id="cm-inthis-h">In this video</h3>
-            <table className="cm-tbl"><tbody>{points.map((p) => <tr key={p}><td>{p}</td></tr>)}</tbody></table>
-          </section>
+          {!phone && inThis}
         </div>
         {layout === 'split' && !phone && (
           <Divider value={split} min={VIDEO_SPLIT.min} max={VIDEO_SPLIT.max} def={VIDEO_SPLIT.def} step={VIDEO_SPLIT.step} set={(n) => set({ split: n })} boxRef={row} label="Resize the video" testid="cm-vdivider" />
@@ -163,6 +167,7 @@ export default function VideoScreen({ item, lr, phone }) {
           <ModePlayground setup={setup} starter={starter} docKey={item.key} lessonId={isStart ? null : lesson.id} note={lr?.state?.note} onNote={(n) => lr?.setNote?.(n)} t={t}
             tables={tables} empty={isStart ? 'Press Run to see your first result.' : 'Try it while you watch.'} />
         )}
+        {phone && <div className="cm-panel cm-vafter">{inThis}</div>}
       </div>
     </div>
   );

@@ -482,14 +482,20 @@ describe('phones and links', () => {
     await click(q('cm-item-start:quick-check'));
     await ready('cm-mcq');
     expect(q('cm-sidebar').getAttribute('data-open')).toBe('false');
-    // the Video stacks: no layout buttons and no drag handle on a phone
+    // the Video stacks: the three layout buttons, no drag handle; the playground under the video, then In this video
     await show('/me/courses/sql/sql-3-2?part=watch', 'cm-video-screen');
-    expect(q('cm-lay-split')).toBe(null);
+    expect(q('cm-lay-split') && q('cm-lay-video') && q('cm-lay-full')).toBeTruthy();
     expect(q('cm-vdivider')).toBe(null);
+    await ready('cm-pg');
+    expect(q('cm-pg').compareDocumentPosition(q('cm-inthis')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await click('cm-lay-video');
+    expect(q('cm-pg')).toBe(null);
+    expect(q('cm-inthis')).toBeTruthy();
   });
   it('the phone CSS: everything stacks, the sidebar is a slide-in no wider than the screen; the dashboard menu is hidden', () => {
     const css = readFileSync(join(import.meta.dirname, 'mode.css'), 'utf8');
     const phone = css.slice(css.indexOf('@media (max-width: 899px)'));
+    expect(phone).toMatch(/\.cm-bottom-right \{ flex-wrap: nowrap;/); // Previous, Mark as complete and Next unit on one row
     expect(phone).toMatch(/\.cm \{ display: block; height: auto;/);
     expect(phone).toMatch(/\.cm-side \{ position: fixed;[^}]*width: min\(300px, 88vw\)/);
     expect(phone).toMatch(/\.cm-vrow, \.cm-vscreen\[data-layout="split"\] \.cm-vrow \{ grid-template-columns: minmax\(0, 1fr\)/);

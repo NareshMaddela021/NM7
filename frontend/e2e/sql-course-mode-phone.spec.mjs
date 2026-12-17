@@ -34,6 +34,9 @@ test('SQL course mode at 390px: no sideways scroll on any screen, left menu hidd
     await noSidewaysScroll(page, path);
     await expect(page.locator('.app-side')).toBeHidden();
     await expect(page.getByTestId('cm-bottom')).toBeVisible();
+    // Previous, Mark as complete and Next unit stay on one row
+    const rows = await page.getByTestId('cm-bottom').evaluate((bar) => new Set([...bar.querySelectorAll('.cm-btn')].map((b) => Math.round(b.getBoundingClientRect().top / 8))).size);
+    expect(rows, path).toBe(1);
   }
 });
 
