@@ -10,6 +10,7 @@ import { setupSql } from '../engine';
 import { QUIZ_SIZE, validateExtras } from './validate';
 import { extrasParts, hasExtrasFile, loadExtras } from './index';
 import { runSqlChecks, sqlCheck } from './sqlChecks';
+import ASSIGNMENT from './fixtures/assignment.json';
 
 const require = createRequire(import.meta.url);
 const EXTRAS = import.meta.glob('../../../content/courses/*/extras/*.json', { eager: true, import: 'default' });
@@ -73,13 +74,29 @@ describe.each(FILES.map((f) => [`${f.course}/${f.file}`, f]))('%s', (_, { file, 
 const COURSES = import.meta.glob('../../../content/courses/*/course.json', { eager: true, import: 'default' });
 const COMPLETE = ['sql']; // courses whose every lesson has its Cheat sheet, Quiz and Assignment
 const quizOf = (course) => FILES.filter((f) => f.course === course).flatMap((f) => f.x.quiz || []);
+// Plan SQLP: a SQL course lesson's one assignment is the last question of content/sqlcourse/questions/<lesson>.json
+const COURSE_QUESTIONS = import.meta.glob('../../../content/sqlcourse/questions/*.json', { eager: true, import: 'default' });
+const courseAssignment = (id) => (COURSE_QUESTIONS[`../../../content/sqlcourse/questions/${id}.json`]?.questions || []).filter((q) => q.kind === 'assignment');
 
 describe.each(COMPLETE)('course %s: every lesson has its extras', (course) => {
   const ids = COURSES[`../../../content/courses/${course}/course.json`].chapters.flatMap((c) => c.lessons.map((l) => l.id));
-  it.each(ids)('%s has a Cheat sheet, a Quiz and an Assignment', (id) => {
+  it.each(ids)('%s has a Cheat sheet, a Quiz and exactly one Assignment', (id) => {
     const f = FILES.find((x) => x.course === course && x.file === id);
     expect(f, `no extras file for ${id}`).toBeTruthy();
-    expect(extrasParts(f.x)).toMatchObject({ cheatsheet: true, quiz: true, assignment: true }); // intros: intros.test.js
+    expect(extrasParts(f.x)).toMatchObject({ cheatsheet: true, quiz: true }); // intros: intros.test.js
+    // the assignment: the course question, never a second one in the extras file
+    expect(courseAssignment(id), `${id}: one course assignment`).toHaveLength(1);
+    expect(f.x.assignment, `${id}: the extras file holds no assignment (Plan SQLP)`).toBeUndefined();
+  });
+});
+
+describe('the browser-checked Assignment format (a test fixture: no course uses it today)', () => {
+  it('every check passes on the solution and the starter fails one', () => {
+    const x = { lesson: 'sql-3-2', assignment: ASSIGNMENT };
+    expect(validateExtras(x, 'sql-3-2')).toEqual([]);
+    expect(extrasParts(x).assignment).toBe(true);
+    expect(judge(null, ASSIGNMENT, ASSIGNMENT.solution).filter((c) => !c.pass).map((c) => c.label)).toEqual([]);
+    expect(judge(null, ASSIGNMENT, ASSIGNMENT.starter).some((c) => !c.pass)).toBe(true);
   });
 });
 
@@ -104,7 +121,7 @@ describe('quiz answers are spread over the options', () => {
 });
 
 describe('the validator', () => {
-  const good = () => JSON.parse(JSON.stringify(EXTRAS['../../../content/courses/sql/extras/sql-3-2.json']));
+  const good = () => JSON.parse(JSON.stringify({ ...EXTRAS['../../../content/courses/sql/extras/sql-3-2.json'], assignment: ASSIGNMENT }));
   it('accepts a good file and only its own lesson id', () => {
     expect(validateExtras(good(), 'sql-3-2')).toEqual([]);
     expect(validateExtras(good(), 'sql-3-3')).toEqual(['lesson must be "sql-3-3"']);

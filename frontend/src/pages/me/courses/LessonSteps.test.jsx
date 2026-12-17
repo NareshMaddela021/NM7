@@ -28,6 +28,13 @@ const coding = { solved: [] };
 vi.mock('../../../lib/codingStore', () => ({ useCoding: () => coding }));
 vi.mock('./TryIt', () => ({ default: ({ onSolved }) => <div data-testid="tryit-mock"><button type="button" data-testid="tryit-right" onClick={() => onSolved(0)}>right</button></div> }));
 vi.mock('./practise/InCoursePractise', () => ({ default: ({ lesson }) => <div data-testid="practise-mock">{lesson.practice.join(',')}</div> }));
+// SQL lessons keep their one assignment in the course questions (Plan SQLP): the browser-checked Assignment step is
+// tested here with a fixture assignment added to sql-3-2's extras
+vi.mock('../../../lib/lessons/extras', async (importOriginal) => {
+  const real = await importOriginal();
+  const { default: ASSIGNMENT } = await import('../../../lib/lessons/extras/fixtures/assignment.json');
+  return { ...real, loadExtras: async (course, id) => { const x = await real.loadExtras(course, id); return x && id === 'sql-3-2' ? { ...x, assignment: ASSIGNMENT } : x; } };
+});
 const reply = { current: null };
 vi.mock('../../../lib/sql/run', () => ({ runSql: () => ({ done: Promise.resolve(reply.current), stop() {} }) }));
 vi.mock('../../playground/CodeEditor', () => ({
@@ -35,7 +42,9 @@ vi.mock('../../playground/CodeEditor', () => ({
 }));
 
 const { default: LessonPage } = await import('./LessonPage');
-const { default: extras } = await import('../../../content/courses/sql/extras/sql-3-2.json');
+const { default: sql32 } = await import('../../../content/courses/sql/extras/sql-3-2.json');
+const { default: ASSIGNMENT } = await import('../../../lib/lessons/extras/fixtures/assignment.json');
+const extras = { ...sql32, assignment: ASSIGNMENT };
 const store = await import('../../../lib/lessons/store');
 const stepStore = await import('../../../lib/lessons/stepStore');
 
@@ -62,7 +71,7 @@ const type = async (el, text) => {
   });
 };
 const done = (k) => q(`cx-part-${k}`).hasAttribute('data-done');
-const OK = { columns: ['student', 'problem'], rows: [['Asha', 'Busy days'], ['Asha', 'Late fees'], ['Divya', 'Repeat buyers']] };
+const OK = { columns: ['student', 'score'], rows: [['Asha Reddy', 78], ['Priya Sharma', 93], ['Ravi Kumar', 64]] };
 
 beforeEach(() => {
   progress.done = {};
@@ -151,8 +160,8 @@ describe('the 6-step lesson with extras', () => {
     await ready('[data-testid="ls-asg"]');
     expect(q('ls-asg-prompt').textContent).toBe(extras.assignment.prompt);
     expect([...q('ls-checks').querySelectorAll('li')].map((li) => li.dataset.state)).toEqual(['none', 'none', 'none', 'none']);
-    // the starter: wrong key, so the rows are mixed up and the columns are not renamed
-    reply.current = { status: 'ok', runs: [{ expected: OK, got: { columns: ['name', 'problem'], rows: [['Asha', 'Busy days'], ['Ravi', 'Repeat buyers'], ['Divya', 'Late fees']] } }] };
+    // the starter: wrong key, so the scores are mixed up and the columns are not renamed
+    reply.current = { status: 'ok', runs: [{ expected: OK, got: { columns: ['name', 'score'], rows: [['Asha Reddy', 78], ['Ravi Kumar', 85], ['Priya Sharma', 93]] } }] };
     await click('ls-asg-check');
     await ready('[data-testid="ls-asg-some"]');
     expect([...q('ls-checks').querySelectorAll('li')].map((li) => li.dataset.state)).toEqual(['fail', 'fail', 'pass', 'fail']);
