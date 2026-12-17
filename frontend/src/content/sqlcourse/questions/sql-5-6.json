@@ -1,0 +1,205 @@
+{
+  "lesson": "sql-5-6",
+  "questions": [
+    {
+      "id": "sql-5-6-q1",
+      "display": "5.7.1",
+      "kind": "practice",
+      "title": "Both an account and a loan",
+      "level": "Easy",
+      "db": "bank",
+      "tables": [
+        "accounts",
+        "loans"
+      ],
+      "prompt": "Return the customer_id of every customer who has an account and also has a loan, smallest first. Use INTERSECT.",
+      "examples": [
+        {
+          "input": "accounts: account_id 7, customer_id 4, type Savings, balance 85815.29; loans: loan_id 17, customer_id 4, type Car, amount 470000",
+          "output": "4",
+          "why": "Customer 4 is in both lists."
+        },
+        {
+          "input": "accounts: account_id 42, customer_id 28, type Savings, balance 63600; accounts: account_id 43, customer_id 28, type Current, balance 40542.97; loans: loan_id 13, customer_id 28, type Car, amount 460000",
+          "output": "28",
+          "why": "Customer 28 too."
+        },
+        {
+          "input": "loans: loan_id 2, customer_id 25, type Home, amount 1090000",
+          "output": "(no row)",
+          "why": "Customer 25 has a loan but no account."
+        }
+      ],
+      "hints": [
+        "INTERSECT keeps rows found in both results.",
+        "Both SELECTs return customer_id."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT customer_id FROM accounts.",
+          "INTERSECT SELECT customer_id FROM loans.",
+          "ORDER BY customer_id."
+        ],
+        "why": "INTERSECT is like AND across two lists, and it removes repeats.",
+        "answer": "SELECT customer_id FROM accounts\nINTERSECT\nSELECT customer_id FROM loans\nORDER BY customer_id;"
+      },
+      "solution": "SELECT customer_id FROM accounts\nINTERSECT\nSELECT customer_id FROM loans\nORDER BY customer_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM accounts;",
+      "mistake": {
+        "sql": "SELECT customer_id FROM accounts\nUNION\nSELECT customer_id FROM loans\nORDER BY customer_id;",
+        "why": "UNION keeps customers in either list."
+      }
+    },
+    {
+      "id": "sql-5-6-q2",
+      "display": "5.7.2",
+      "kind": "practice",
+      "title": "Accounts but no loan",
+      "level": "Medium",
+      "db": "bank",
+      "tables": [
+        "accounts",
+        "loans"
+      ],
+      "prompt": "Return the customer_id of every customer who has an account but no loan, smallest first. Use EXCEPT.",
+      "examples": [
+        {
+          "input": "accounts: account_id 1, customer_id 1, type Savings, balance 11365.86; accounts: account_id 2, customer_id 1, type Savings, balance 34291.52",
+          "output": "1",
+          "why": "Customer 1 has accounts and no loan."
+        },
+        {
+          "input": "accounts: account_id 32, customer_id 20, type Fixed Deposit, balance 202500; accounts: account_id 33, customer_id 20, type Savings, balance 34914.67; accounts: account_id 34, customer_id 20, type Savings, balance 11901",
+          "output": "20",
+          "why": "Customer 20 has three accounts and no loan."
+        },
+        {
+          "input": "accounts: account_id 17, customer_id 11, type Savings, balance 104210.06; accounts: account_id 18, customer_id 11, type Savings, balance 107951.48; accounts: account_id 19, customer_id 11, type Savings, balance 129879.27; loans: loan_id 3, customer_id 11, type Home, amount 1570000; loans: loan_id 4, customer_id 11, type Personal, amount 130000",
+          "output": "(no row)",
+          "why": "Customer 11 has loans, so EXCEPT removes them."
+        }
+      ],
+      "hints": [
+        "EXCEPT keeps rows of the first result that are not in the second.",
+        "The order of the two SELECTs matters."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT customer_id FROM accounts.",
+          "EXCEPT SELECT customer_id FROM loans.",
+          "ORDER BY customer_id."
+        ],
+        "why": "EXCEPT subtracts the second list from the first.",
+        "answer": "SELECT customer_id FROM accounts\nEXCEPT\nSELECT customer_id FROM loans\nORDER BY customer_id;"
+      },
+      "solution": "SELECT customer_id FROM accounts\nEXCEPT\nSELECT customer_id FROM loans\nORDER BY customer_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM accounts;",
+      "mistake": {
+        "sql": "SELECT customer_id FROM loans\nEXCEPT\nSELECT customer_id FROM accounts\nORDER BY customer_id;",
+        "why": "Swapped: this gives loans with no account."
+      }
+    },
+    {
+      "id": "sql-5-6-q3",
+      "display": "5.7.3",
+      "kind": "practice",
+      "title": "UPI in, card out",
+      "level": "Hard",
+      "db": "bank",
+      "tables": [
+        "transactions",
+        "accounts"
+      ],
+      "prompt": "Return the account_id and branch of every account that has a 'Credit' through 'UPI' and also a 'Debit' through 'Card', by account_id.",
+      "examples": [
+        {
+          "input": "accounts: account_id 3, branch Benz Circle",
+          "output": "3 | Benz Circle",
+          "why": "Account 3 has both a UPI credit and a card debit."
+        },
+        {
+          "input": "accounts: account_id 41, branch MG Road",
+          "output": "41 | MG Road",
+          "why": "Account 41 too; it is the last row."
+        },
+        {
+          "input": "accounts: account_id 1, branch Anna Nagar",
+          "output": "(no row)",
+          "why": "Account 1 is missing one of the two kinds."
+        }
+      ],
+      "hints": [
+        "INTERSECT the two lists of account_ids.",
+        "Then join to accounts for the branch."
+      ],
+      "tutorial": {
+        "steps": [
+          "List 1: accounts with a UPI credit.",
+          "List 2: accounts with a card debit.",
+          "INTERSECT in a WITH step, then join to accounts."
+        ],
+        "why": "INTERSECT works on whole rows, so compare just the account_id, then fetch more columns with a join.",
+        "answer": "WITH both_ways AS (\n  SELECT account_id FROM transactions WHERE type = 'Credit' AND channel = 'UPI'\n  INTERSECT\n  SELECT account_id FROM transactions WHERE type = 'Debit' AND channel = 'Card'\n)\nSELECT a.account_id, a.branch\nFROM accounts a\nJOIN both_ways b ON b.account_id = a.account_id\nORDER BY a.account_id;"
+      },
+      "solution": "WITH both_ways AS (\n  SELECT account_id FROM transactions WHERE type = 'Credit' AND channel = 'UPI'\n  INTERSECT\n  SELECT account_id FROM transactions WHERE type = 'Debit' AND channel = 'Card'\n)\nSELECT a.account_id, a.branch\nFROM accounts a\nJOIN both_ways b ON b.account_id = a.account_id\nORDER BY a.account_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM transactions;",
+      "mistake": {
+        "sql": "SELECT a.account_id, a.branch\nFROM accounts a\nJOIN transactions t ON t.account_id = a.account_id\nWHERE (t.type = 'Credit' AND t.channel = 'UPI') OR (t.type = 'Debit' AND t.channel = 'Card')\nORDER BY a.account_id;",
+        "why": "OR keeps accounts with either kind, and repeats them per transaction."
+      }
+    },
+    {
+      "id": "sql-5-6-q4",
+      "display": "5.7.4",
+      "kind": "assignment",
+      "title": "Loans but no savings account",
+      "level": "Medium",
+      "db": "bank",
+      "tables": [
+        "loans",
+        "accounts",
+        "customers"
+      ],
+      "prompt": "Assignment: return the customer_id and name of every customer who has a loan but no 'Savings' account.",
+      "examples": [
+        {
+          "input": "customers: customer_id 25, name Omkar Shetty, city Vijayawada; loans: loan_id 2, customer_id 25, type Home, amount 1090000",
+          "output": "25 | Omkar Shetty",
+          "why": "Omkar Shetty has a loan and no account at all."
+        },
+        {
+          "input": "loans: loan_id 17, customer_id 4, type Car, amount 470000; accounts: account_id 7, customer_id 4, type Savings, balance 85815.29",
+          "output": "(no row)",
+          "why": "Manoj has a loan and a savings account."
+        },
+        {
+          "input": "loans: loan_id 13, customer_id 28, type Car, amount 460000; accounts: account_id 42, customer_id 28, type Savings, balance 63600; accounts: account_id 43, customer_id 28, type Current, balance 40542.97",
+          "output": "(no row)",
+          "why": "Aarav has a loan and a savings account (and a current account)."
+        }
+      ],
+      "hints": [
+        "EXCEPT on customer_id.",
+        "Join to customers for the name."
+      ],
+      "tutorial": {
+        "steps": [
+          "ids: loans EXCEPT savings-account holders.",
+          "Join ids to customers."
+        ],
+        "why": "EXCEPT removes everyone who has a savings account from the list of borrowers.",
+        "answer": "WITH ids AS (\n  SELECT customer_id FROM loans\n  EXCEPT\n  SELECT customer_id FROM accounts WHERE type = 'Savings'\n)\nSELECT c.customer_id, c.name\nFROM customers c\nJOIN ids ON ids.customer_id = c.customer_id;"
+      },
+      "solution": "WITH ids AS (\n  SELECT customer_id FROM loans\n  EXCEPT\n  SELECT customer_id FROM accounts WHERE type = 'Savings'\n)\nSELECT c.customer_id, c.name\nFROM customers c\nJOIN ids ON ids.customer_id = c.customer_id;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM loans;",
+      "mistake": {
+        "sql": "WITH ids AS (\n  SELECT customer_id FROM loans\n  EXCEPT\n  SELECT customer_id FROM accounts\n)\nSELECT c.customer_id, c.name\nFROM customers c\nJOIN ids ON ids.customer_id = c.customer_id\nWHERE c.customer_id < 0;",
+        "why": "The extra WHERE removes every row."
+      }
+    }
+  ]
+}

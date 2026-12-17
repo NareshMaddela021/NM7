@@ -1,0 +1,197 @@
+{
+  "lesson": "sql-2-6",
+  "questions": [
+    {
+      "id": "sql-2-6-q1",
+      "display": "2.4.1",
+      "kind": "practice",
+      "title": "Blood group not recorded",
+      "level": "Easy",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return the name and city of patients whose blood_group is not recorded (NULL).",
+      "examples": [
+        {
+          "input": "patients: patient_id 2, name Teja Varma, city Chennai, blood_group NULL",
+          "output": "Teja Varma | Chennai",
+          "why": "Teja has no blood group, so IS NULL is true."
+        },
+        {
+          "input": "patients: patient_id 5, name Priya Joshi, city Bengaluru, blood_group NULL",
+          "output": "Priya Joshi | Bengaluru",
+          "why": "Priya has no blood group either."
+        },
+        {
+          "input": "patients: patient_id 1, name Arjun Sharma, city Vijayawada, blood_group O+",
+          "output": "(no row)",
+          "why": "Arjun is O+, so IS NULL is false."
+        }
+      ],
+      "hints": [
+        "= NULL never matches anything.",
+        "Use IS NULL."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE blood_group IS NULL.",
+          "Select name and city."
+        ],
+        "why": "NULL is not equal to anything, not even NULL, so = NULL is never true. IS NULL is the test made for it.",
+        "answer": "SELECT name, city\nFROM patients\nWHERE blood_group IS NULL;"
+      },
+      "solution": "SELECT name, city\nFROM patients\nWHERE blood_group IS NULL;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM patients;",
+      "mistake": {
+        "sql": "SELECT name, city\nFROM patients\nWHERE blood_group = NULL;",
+        "why": "= NULL is unknown for every row, so it returns nothing."
+      }
+    },
+    {
+      "id": "sql-2-6-q2",
+      "display": "2.4.2",
+      "kind": "practice",
+      "title": "Still in the ward",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "admissions"
+      ],
+      "prompt": "A patient who has not been discharged has no discharged_on date. Return the admission_id, patient_id and ward of everyone still in the ward.",
+      "examples": [
+        {
+          "input": "admissions: admission_id 5, patient_id 12, doctor_id 9, ward Private, admitted_on 2025-09-15, discharged_on NULL, bill_amount NULL",
+          "output": "5 | 12 | Private",
+          "why": "discharged_on is NULL: the patient is still in the Private ward."
+        },
+        {
+          "input": "admissions: admission_id 23, patient_id 6, doctor_id 8, ward Maternity, admitted_on 2025-05-27, discharged_on NULL, bill_amount NULL",
+          "output": "23 | 6 | Maternity",
+          "why": "Patient 6 is still in Maternity."
+        },
+        {
+          "input": "admissions: admission_id 1, patient_id 26, doctor_id 9, ward Children, admitted_on 2025-09-05, discharged_on 2025-09-07, bill_amount 9604",
+          "output": "(no row)",
+          "why": "This patient left on 2025-09-07, so discharged_on IS NULL is false."
+        }
+      ],
+      "hints": [
+        "No date means NULL.",
+        "WHERE discharged_on IS NULL."
+      ],
+      "tutorial": {
+        "steps": [
+          "Find rows with no discharge date: discharged_on IS NULL.",
+          "Select the three columns."
+        ],
+        "why": "IS NULL finds the empty cells, which here mean the stay has not ended.",
+        "answer": "SELECT admission_id, patient_id, ward\nFROM admissions\nWHERE discharged_on IS NULL;"
+      },
+      "solution": "SELECT admission_id, patient_id, ward\nFROM admissions\nWHERE discharged_on IS NULL;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM admissions;",
+      "mistake": {
+        "sql": "SELECT admission_id, patient_id, ward\nFROM admissions\nWHERE discharged_on IS NOT NULL;",
+        "why": "IS NOT NULL gives the patients who already left."
+      }
+    },
+    {
+      "id": "sql-2-6-q3",
+      "display": "2.4.3",
+      "kind": "practice",
+      "title": "Blood group known, no insurance",
+      "level": "Hard",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return the name, blood_group and city of patients whose blood_group is recorded but who have no insurance (insurance is NULL).",
+      "examples": [
+        {
+          "input": "patients: patient_id 12, name Deepak Patel, blood_group O+, insurance NULL",
+          "output": "Deepak Patel | O+ | Bengaluru",
+          "why": "O+ is recorded and insurance is NULL: both tests are true."
+        },
+        {
+          "input": "patients: patient_id 41, name Sneha Rao, blood_group AB+, insurance NULL",
+          "output": "Sneha Rao | AB+ | Warangal",
+          "why": "AB+ is recorded and there is no insurance."
+        },
+        {
+          "input": "patients: patient_id 2, name Teja Varma, blood_group NULL, insurance NULL",
+          "output": "(no row)",
+          "why": "Teja has no insurance, but the blood group is also missing, so the first test fails."
+        }
+      ],
+      "hints": [
+        "IS NOT NULL for a value that is there.",
+        "Join two NULL tests with AND."
+      ],
+      "tutorial": {
+        "steps": [
+          "blood_group IS NOT NULL.",
+          "AND insurance IS NULL."
+        ],
+        "why": "IS NOT NULL and IS NULL are the only tests that give true or false on NULL; = and <> give unknown.",
+        "answer": "SELECT name, blood_group, city\nFROM patients\nWHERE blood_group IS NOT NULL AND insurance IS NULL;"
+      },
+      "solution": "SELECT name, blood_group, city\nFROM patients\nWHERE blood_group IS NOT NULL AND insurance IS NULL;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM patients;",
+      "mistake": {
+        "sql": "SELECT name, blood_group, city\nFROM patients\nWHERE blood_group <> NULL AND insurance = NULL;",
+        "why": "<> NULL and = NULL are never true, so nothing comes back."
+      }
+    },
+    {
+      "id": "sql-2-6-q4",
+      "display": "2.4.4",
+      "kind": "assignment",
+      "title": "Completed visits with no reason",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "appointments"
+      ],
+      "prompt": "Assignment: return the appointment_id, patient_id and doctor_id of appointments with status 'Completed' whose reason was not recorded.",
+      "examples": [
+        {
+          "input": "appointments: appointment_id 1, patient_id 39, doctor_id 3, appt_date 2025-10-09, appt_time 16:00, status Completed, reason NULL",
+          "output": "1 | 39 | 3",
+          "why": "Completed and the reason is NULL."
+        },
+        {
+          "input": "appointments: appointment_id 45, patient_id 15, doctor_id 5, appt_date 2025-07-07, appt_time 09:30, status Completed, reason NULL",
+          "output": "45 | 15 | 5",
+          "why": "Completed, no reason written down."
+        },
+        {
+          "input": "appointments: appointment_id 12, patient_id 12, doctor_id 11, appt_date 2025-11-22, appt_time 09:30, status Booked, reason NULL",
+          "output": "(no row)",
+          "why": "The reason is NULL but the status is Booked."
+        }
+      ],
+      "hints": [
+        "Two tests with AND.",
+        "reason IS NULL."
+      ],
+      "tutorial": {
+        "steps": [
+          "status = 'Completed'.",
+          "AND reason IS NULL."
+        ],
+        "why": "IS NULL is how you ask for a missing value.",
+        "answer": "SELECT appointment_id, patient_id, doctor_id\nFROM appointments\nWHERE status = 'Completed' AND reason IS NULL;"
+      },
+      "solution": "SELECT appointment_id, patient_id, doctor_id\nFROM appointments\nWHERE status = 'Completed' AND reason IS NULL;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM appointments;",
+      "mistake": {
+        "sql": "SELECT appointment_id, patient_id, doctor_id\nFROM appointments\nWHERE status = 'Completed' AND reason = '';",
+        "why": "An empty text '' is a value; NULL is no value. No reason here is ''."
+      }
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+{
+  "lesson": "sql-4-2",
+  "questions": [
+    {
+      "id": "sql-4-2-q1",
+      "display": "4.2.1",
+      "kind": "practice",
+      "title": "Products per category",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "products"
+      ],
+      "prompt": "Return each category and how many products it has as products.",
+      "examples": [
+        {
+          "input": "products: product_id 16, name Notebook Pack, category Books; products: product_id 17, name SQL for Beginners, category Books; products: product_id 18, name Telugu Novel, category Books",
+          "output": "Books | 3",
+          "why": "Three products are in Books, so its bucket has 3 rows."
+        },
+        {
+          "input": "products: product_id 7, name Cotton Kurta, category Clothing; products: product_id 8, name Denim Jeans, category Clothing",
+          "output": "Clothing | 2",
+          "why": "Clothing has 2."
+        },
+        {
+          "input": "products: product_id 1, name Wireless Earbuds, category Electronics; products: product_id 2, name Smart Watch, category Electronics; products: product_id 3, name Power Bank 10000mAh, category Electronics",
+          "output": "Electronics | 8",
+          "why": "Electronics is the biggest bucket with 8."
+        }
+      ],
+      "hints": [
+        "GROUP BY makes one bucket per category.",
+        "COUNT(*) then counts each bucket."
+      ],
+      "tutorial": {
+        "steps": [
+          "GROUP BY category.",
+          "SELECT category, COUNT(*) AS products."
+        ],
+        "why": "GROUP BY puts rows with the same category in one bucket; COUNT(*) runs once per bucket.",
+        "answer": "SELECT category, COUNT(*) AS products\nFROM products\nGROUP BY category;"
+      },
+      "solution": "SELECT category, COUNT(*) AS products\nFROM products\nGROUP BY category;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM products;",
+      "mistake": {
+        "sql": "SELECT category, COUNT(*) AS products\nFROM products;",
+        "why": "Without GROUP BY you get one row for the whole table."
+      }
+    },
+    {
+      "id": "sql-4-2-q2",
+      "display": "4.2.2",
+      "kind": "practice",
+      "title": "Orders and shipping by status",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "For each order status, return the status, the number of orders as orders and the total shipping_fee as shipping.",
+      "examples": [
+        {
+          "input": "orders: order_id 1, customer_id 6, order_date 2025-08-23, status Delivered, payment_method Net Banking, shipping_fee 60",
+          "output": "Delivered | 63 | 1480",
+          "why": "Order 1 goes into the Delivered bucket with 62 others."
+        },
+        {
+          "input": "orders: order_id 3, customer_id 5, order_date 2025-11-20, status Pending, payment_method Net Banking, shipping_fee 60",
+          "output": "Pending | 6 | 260",
+          "why": "Pending has 6 orders whose fees add up to 260."
+        },
+        {
+          "input": "orders: order_id 4, customer_id 29, order_date 2025-08-21, status Returned, payment_method UPI, shipping_fee 40",
+          "output": "Returned | 8 | 160",
+          "why": "Returned has 8 orders."
+        }
+      ],
+      "hints": [
+        "One bucket per status.",
+        "COUNT(*) and SUM(shipping_fee)."
+      ],
+      "tutorial": {
+        "steps": [
+          "GROUP BY status.",
+          "Two aggregates: COUNT(*) AS orders, SUM(shipping_fee) AS shipping."
+        ],
+        "why": "Every aggregate in SELECT is worked out per bucket.",
+        "answer": "SELECT status, COUNT(*) AS orders, SUM(shipping_fee) AS shipping\nFROM orders\nGROUP BY status;"
+      },
+      "solution": "SELECT status, COUNT(*) AS orders, SUM(shipping_fee) AS shipping\nFROM orders\nGROUP BY status;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT status, COUNT(*) AS orders, SUM(shipping_fee) AS shipping\nFROM orders\nGROUP BY payment_method;",
+        "why": "Grouping by payment method makes the wrong buckets."
+      }
+    },
+    {
+      "id": "sql-4-2-q3",
+      "display": "4.2.3",
+      "kind": "practice",
+      "title": "Revenue per category",
+      "level": "Hard",
+      "db": "shop",
+      "tables": [
+        "order_items",
+        "products"
+      ],
+      "prompt": "Return each product category with its revenue (sum of quantity times unit_price over all order items, rounded to 2 decimal places) as revenue, biggest first.",
+      "examples": [
+        {
+          "input": "products: product_id 1, name Wireless Earbuds, category Electronics, brand Sonix, price 1999",
+          "output": "Electronics | 170736.8",
+          "why": "Electronics sells the most, so it is first."
+        },
+        {
+          "input": "products: product_id 11, name Steel Water Bottle, category Home, brand Kitchenly, price 449",
+          "output": "Home | 82730.3",
+          "why": "Home is second."
+        },
+        {
+          "input": "products: product_id 22, name Face Wash, category Beauty, brand Glow, price 199",
+          "output": "Beauty | 6377.5",
+          "why": "Beauty brings in the least, so it is last."
+        }
+      ],
+      "hints": [
+        "Join items to products to get the category.",
+        "GROUP BY p.category, then ORDER BY revenue DESC."
+      ],
+      "tutorial": {
+        "steps": [
+          "JOIN products p ON p.product_id = oi.product_id.",
+          "GROUP BY p.category.",
+          "ROUND(SUM(oi.quantity * oi.unit_price), 2) AS revenue, ORDER BY revenue DESC."
+        ],
+        "why": "The join brings the category to each item; GROUP BY then adds up each category.",
+        "answer": "SELECT p.category, ROUND(SUM(oi.quantity * oi.unit_price), 2) AS revenue\nFROM order_items oi\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY p.category\nORDER BY revenue DESC;"
+      },
+      "solution": "SELECT p.category, ROUND(SUM(oi.quantity * oi.unit_price), 2) AS revenue\nFROM order_items oi\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY p.category\nORDER BY revenue DESC;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM order_items;",
+      "mistake": {
+        "sql": "SELECT p.category, ROUND(SUM(p.price), 2) AS revenue\nFROM order_items oi\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY p.category\nORDER BY revenue DESC;",
+        "why": "This adds list prices once per line and ignores quantity and the price actually paid."
+      }
+    },
+    {
+      "id": "sql-4-2-q4",
+      "display": "4.2.4",
+      "kind": "assignment",
+      "title": "Customers per state",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "customers"
+      ],
+      "prompt": "Assignment: return each state and its number of customers as customers, most customers first; on a tie, by state from A to Z.",
+      "examples": [
+        {
+          "input": "customers: customer_id 3, name Divya Mehta, city Guntur, state Andhra Pradesh, phone 9618231650",
+          "output": "Andhra Pradesh | 16",
+          "why": "Andhra Pradesh has the most customers, so it is first."
+        },
+        {
+          "input": "customers: customer_id 2, name Aarav Singh, city Hyderabad, state Telangana, phone NULL",
+          "output": "Telangana | 9",
+          "why": "Telangana is second."
+        },
+        {
+          "input": "customers: customer_id 1, name Divya Chowdary, city Chennai, state Tamil Nadu, phone 9311566634",
+          "output": "Tamil Nadu | 5",
+          "why": "Tamil Nadu has 5."
+        }
+      ],
+      "hints": [
+        "GROUP BY state.",
+        "ORDER BY customers DESC, state."
+      ],
+      "tutorial": {
+        "steps": [
+          "GROUP BY state with COUNT(*) AS customers.",
+          "Sort by the count, then the state."
+        ],
+        "why": "ORDER BY can use the alias of an aggregate, because it runs after GROUP BY and SELECT.",
+        "answer": "SELECT state, COUNT(*) AS customers\nFROM customers\nGROUP BY state\nORDER BY customers DESC, state;"
+      },
+      "solution": "SELECT state, COUNT(*) AS customers\nFROM customers\nGROUP BY state\nORDER BY customers DESC, state;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "SELECT state, COUNT(*) AS customers\nFROM customers\nGROUP BY state\nORDER BY state;",
+        "why": "Sorted by name, not by the number of customers."
+      }
+    }
+  ]
+}

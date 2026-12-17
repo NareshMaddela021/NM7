@@ -1,0 +1,200 @@
+{
+  "lesson": "sql-1-7",
+  "questions": [
+    {
+      "id": "sql-1-7-q1",
+      "display": "2.7.1",
+      "kind": "practice",
+      "title": "Fee bands",
+      "level": "Easy",
+      "db": "hospital",
+      "tables": [
+        "doctors"
+      ],
+      "prompt": "Return each doctor's name and a fee_band: 'High' when the fee is 800 or more, otherwise 'Normal'.",
+      "examples": [
+        {
+          "input": "doctors: doctor_id 1, name Dr. Rakesh Chowdary, specialty Cardiology, fee 800, phone 9827234884, joined_on 2016-10-09",
+          "output": "Dr. Rakesh Chowdary | High",
+          "why": "A fee of 800 is 800 or more: High."
+        },
+        {
+          "input": "doctors: doctor_id 6, name Dr. Anjali Das, specialty Neurology, fee 900, phone 9844137573, joined_on 2017-01-04",
+          "output": "Dr. Anjali Das | High",
+          "why": "900 is High."
+        },
+        {
+          "input": "doctors: doctor_id 3, name Dr. Keerthi Kumar, specialty Paediatrics, fee 500, phone 9898174343, joined_on 2012-05-30",
+          "output": "Dr. Keerthi Kumar | Normal",
+          "why": "500 is less than 800, so ELSE gives Normal."
+        }
+      ],
+      "hints": [
+        "CASE WHEN test THEN value ELSE value END.",
+        "Name the column with AS fee_band."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHEN fee >= 800 THEN 'High'.",
+          "ELSE 'Normal'.",
+          "END AS fee_band."
+        ],
+        "why": "CASE gives every row a value from a test: the THEN value when it is true, the ELSE value when it is not.",
+        "answer": "SELECT name,\n  CASE WHEN fee >= 800 THEN 'High' ELSE 'Normal' END AS fee_band\nFROM doctors;"
+      },
+      "solution": "SELECT name,\n  CASE WHEN fee >= 800 THEN 'High' ELSE 'Normal' END AS fee_band\nFROM doctors;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM doctors;",
+      "mistake": {
+        "sql": "SELECT name,\n  CASE WHEN fee > 800 THEN 'High' ELSE 'Normal' END AS fee_band\nFROM doctors;",
+        "why": "> 800 puts a fee of exactly 800 in Normal."
+      }
+    },
+    {
+      "id": "sql-1-7-q2",
+      "display": "2.7.2",
+      "kind": "practice",
+      "title": "Insured or not",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return each patient's name and insured: 'Yes' if they have insurance, 'No' if insurance is NULL.",
+      "examples": [
+        {
+          "input": "patients: patient_id 1, name Arjun Sharma, insurance Arogya Plus",
+          "output": "Arjun Sharma | Yes",
+          "why": "Arjun has Arogya Plus: Yes."
+        },
+        {
+          "input": "patients: patient_id 2, name Teja Varma, insurance NULL",
+          "output": "Teja Varma | No",
+          "why": "Teja has no insurance: No."
+        },
+        {
+          "input": "patients: patient_id 5, name Priya Joshi, insurance Govt Scheme",
+          "output": "Priya Joshi | Yes",
+          "why": "Govt Scheme is insurance too: Yes."
+        }
+      ],
+      "hints": [
+        "Test with IS NULL inside CASE.",
+        "WHEN insurance IS NULL THEN 'No'."
+      ],
+      "tutorial": {
+        "steps": [
+          "CASE WHEN insurance IS NULL THEN 'No'.",
+          "ELSE 'Yes' END AS insured."
+        ],
+        "why": "CASE can use any test from the WHERE lessons, including IS NULL.",
+        "answer": "SELECT name,\n  CASE WHEN insurance IS NULL THEN 'No' ELSE 'Yes' END AS insured\nFROM patients;"
+      },
+      "solution": "SELECT name,\n  CASE WHEN insurance IS NULL THEN 'No' ELSE 'Yes' END AS insured\nFROM patients;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM patients;",
+      "mistake": {
+        "sql": "SELECT name,\n  CASE WHEN insurance = NULL THEN 'No' ELSE 'Yes' END AS insured\nFROM patients;",
+        "why": "= NULL is never true, so everyone gets Yes."
+      }
+    },
+    {
+      "id": "sql-1-7-q3",
+      "display": "2.7.3",
+      "kind": "practice",
+      "title": "Bill status",
+      "level": "Hard",
+      "db": "hospital",
+      "tables": [
+        "admissions"
+      ],
+      "prompt": "Return each admission_id with bill_status: 'Pending' when the bill_amount is NULL, 'Large' when it is 50000 or more, otherwise 'Regular'.",
+      "examples": [
+        {
+          "input": "admissions: admission_id 5, patient_id 12, doctor_id 9, ward Private, admitted_on 2025-09-15, discharged_on NULL, bill_amount NULL",
+          "output": "5 | Pending",
+          "why": "No bill yet: the first test is true, so Pending."
+        },
+        {
+          "input": "admissions: admission_id 2, patient_id 26, doctor_id 9, ward Maternity, admitted_on 2025-06-25, discharged_on 2025-06-30, bill_amount 75097",
+          "output": "2 | Large",
+          "why": "75097 is 50000 or more: Large."
+        },
+        {
+          "input": "admissions: admission_id 1, patient_id 26, doctor_id 9, ward Children, admitted_on 2025-09-05, discharged_on 2025-09-07, bill_amount 9604",
+          "output": "1 | Regular",
+          "why": "9604 fails both tests: Regular."
+        }
+      ],
+      "hints": [
+        "Tests are checked from top to bottom; the first true one wins.",
+        "Put the NULL test first."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHEN bill_amount IS NULL THEN 'Pending'.",
+          "WHEN bill_amount >= 50000 THEN 'Large'.",
+          "ELSE 'Regular'."
+        ],
+        "why": "Without the NULL test, a missing bill fails >= 50000 and falls to ELSE, wrongly showing Regular.",
+        "answer": "SELECT admission_id,\n  CASE\n    WHEN bill_amount IS NULL THEN 'Pending'\n    WHEN bill_amount >= 50000 THEN 'Large'\n    ELSE 'Regular'\n  END AS bill_status\nFROM admissions;"
+      },
+      "solution": "SELECT admission_id,\n  CASE\n    WHEN bill_amount IS NULL THEN 'Pending'\n    WHEN bill_amount >= 50000 THEN 'Large'\n    ELSE 'Regular'\n  END AS bill_status\nFROM admissions;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM admissions;",
+      "mistake": {
+        "sql": "SELECT admission_id,\n  CASE\n    WHEN bill_amount >= 50000 THEN 'Large'\n    ELSE 'Regular'\n  END AS bill_status\nFROM admissions;",
+        "why": "Missing bills show as Regular instead of Pending."
+      }
+    },
+    {
+      "id": "sql-1-7-q4",
+      "display": "2.7.4",
+      "kind": "assignment",
+      "title": "Attended or missed",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "appointments"
+      ],
+      "prompt": "Assignment: return each appointment_id with visit: 'Attended' when the status is 'Completed', 'Missed' when it is 'No-show', otherwise 'Other'.",
+      "examples": [
+        {
+          "input": "appointments: appointment_id 1, patient_id 39, doctor_id 3, appt_date 2025-10-09, appt_time 16:00, status Completed, reason NULL",
+          "output": "1 | Attended",
+          "why": "Completed: Attended."
+        },
+        {
+          "input": "appointments: appointment_id 5, patient_id 26, doctor_id 12, appt_date 2025-06-25, appt_time 09:00, status No-show, reason Chest pain",
+          "output": "5 | Missed",
+          "why": "No-show: Missed."
+        },
+        {
+          "input": "appointments: appointment_id 4, patient_id 33, doctor_id 10, appt_date 2025-11-09, appt_time 14:00, status Booked, reason Check-up",
+          "output": "4 | Other",
+          "why": "Booked matches neither test: Other."
+        }
+      ],
+      "hints": [
+        "Two WHEN lines and an ELSE.",
+        "Name it AS visit."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHEN status = 'Completed' THEN 'Attended'.",
+          "WHEN status = 'No-show' THEN 'Missed'.",
+          "ELSE 'Other' END AS visit."
+        ],
+        "why": "Each row gets exactly one label: the first WHEN that is true, or ELSE.",
+        "answer": "SELECT appointment_id,\n  CASE\n    WHEN status = 'Completed' THEN 'Attended'\n    WHEN status = 'No-show' THEN 'Missed'\n    ELSE 'Other'\n  END AS visit\nFROM appointments;"
+      },
+      "solution": "SELECT appointment_id,\n  CASE\n    WHEN status = 'Completed' THEN 'Attended'\n    WHEN status = 'No-show' THEN 'Missed'\n    ELSE 'Other'\n  END AS visit\nFROM appointments;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM appointments;",
+      "mistake": {
+        "sql": "SELECT appointment_id,\n  CASE\n    WHEN status = 'Completed' THEN 'Attended'\n    WHEN status = 'No-show' THEN 'Missed'\n  END AS visit\nFROM appointments;",
+        "why": "Without ELSE the other rows get NULL instead of Other."
+      }
+    }
+  ]
+}

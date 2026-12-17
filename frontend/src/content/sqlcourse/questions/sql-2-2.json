@@ -1,0 +1,200 @@
+{
+  "lesson": "sql-2-2",
+  "questions": [
+    {
+      "id": "sql-2-2-q1",
+      "display": "2.2.1",
+      "kind": "practice",
+      "title": "Chennai patients with Arogya Plus",
+      "level": "Easy",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return the name of every patient who lives in 'Chennai' and has the insurance 'Arogya Plus'.",
+      "examples": [
+        {
+          "input": "patients: patient_id 6, name Vikram Patel, city Chennai, insurance Arogya Plus",
+          "output": "Vikram Patel",
+          "why": "Both tests are true for Vikram: Chennai and Arogya Plus."
+        },
+        {
+          "input": "patients: patient_id 3, name Aarav Iyer, city Chennai, insurance Star Cover",
+          "output": "(no row)",
+          "why": "Aarav lives in Chennai but has Star Cover, so AND is false."
+        },
+        {
+          "input": "patients: patient_id 1, name Arjun Sharma, city Vijayawada, insurance Arogya Plus",
+          "output": "(no row)",
+          "why": "Arjun has Arogya Plus but lives in Vijayawada, so AND is false."
+        }
+      ],
+      "hints": [
+        "AND needs both tests to be true.",
+        "WHERE city = 'Chennai' AND insurance = 'Arogya Plus'."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write the first test: city.",
+          "Join the second test with AND."
+        ],
+        "why": "AND keeps a row only when every test joined by it is true.",
+        "answer": "SELECT name\nFROM patients\nWHERE city = 'Chennai' AND insurance = 'Arogya Plus';"
+      },
+      "solution": "SELECT name\nFROM patients\nWHERE city = 'Chennai' AND insurance = 'Arogya Plus';",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM patients;",
+      "mistake": {
+        "sql": "SELECT name\nFROM patients\nWHERE city = 'Chennai' OR insurance = 'Arogya Plus';",
+        "why": "OR keeps rows where either test is true, so far too many patients come back."
+      }
+    },
+    {
+      "id": "sql-2-2-q2",
+      "display": "2.2.2",
+      "kind": "practice",
+      "title": "Children or general medicine",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "doctors"
+      ],
+      "prompt": "Return the name and specialty of every doctor in 'Paediatrics' or 'General Medicine'.",
+      "examples": [
+        {
+          "input": "doctors: doctor_id 3, name Dr. Keerthi Kumar, specialty Paediatrics, fee 500, phone 9898174343, joined_on 2012-05-30",
+          "output": "Dr. Keerthi Kumar | Paediatrics",
+          "why": "Paediatrics makes the first test true; one true test is enough for OR."
+        },
+        {
+          "input": "doctors: doctor_id 4, name Dr. Suresh Chowdary, specialty General Medicine, fee 400, phone NULL, joined_on 2017-11-09",
+          "output": "Dr. Suresh Chowdary | General Medicine",
+          "why": "General Medicine makes the second test true."
+        },
+        {
+          "input": "doctors: doctor_id 5, name Dr. Sneha Pillai, specialty Dermatology, fee 600, phone 9843362699, joined_on 2020-06-10",
+          "output": "(no row)",
+          "why": "Dermatology makes both tests false, so the row is dropped."
+        }
+      ],
+      "hints": [
+        "OR keeps a row when at least one test is true.",
+        "Write the column name again in each test."
+      ],
+      "tutorial": {
+        "steps": [
+          "Test one: specialty = 'Paediatrics'.",
+          "Test two: specialty = 'General Medicine'.",
+          "Join them with OR."
+        ],
+        "why": "A doctor has one specialty, so no row can pass both tests; OR is needed to keep either one.",
+        "answer": "SELECT name, specialty\nFROM doctors\nWHERE specialty = 'Paediatrics' OR specialty = 'General Medicine';"
+      },
+      "solution": "SELECT name, specialty\nFROM doctors\nWHERE specialty = 'Paediatrics' OR specialty = 'General Medicine';",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM doctors;",
+      "mistake": {
+        "sql": "SELECT name, specialty\nFROM doctors\nWHERE specialty = 'Paediatrics' AND specialty = 'General Medicine';",
+        "why": "No doctor has two specialties at once, so AND returns nothing."
+      }
+    },
+    {
+      "id": "sql-2-2-q3",
+      "display": "2.2.3",
+      "kind": "practice",
+      "title": "Brackets change the answer",
+      "level": "Hard",
+      "db": "hospital",
+      "tables": [
+        "admissions"
+      ],
+      "prompt": "Return the admission_id, ward and bill_amount of admissions in the 'ICU' or 'Private' ward whose bill_amount is more than 50000.",
+      "examples": [
+        {
+          "input": "admissions: admission_id 9, patient_id 45, doctor_id 11, ward ICU, admitted_on 2025-08-29, discharged_on 2025-09-07, bill_amount 136416",
+          "output": "9 | ICU | 136416",
+          "why": "ICU, and the bill of 136416 is over 50000: both parts are true."
+        },
+        {
+          "input": "admissions: admission_id 7, patient_id 12, doctor_id 12, ward Private, admitted_on 2025-11-09, discharged_on 2025-11-16, bill_amount 108823",
+          "output": "7 | Private | 108823",
+          "why": "Private ward with a bill of 108823."
+        },
+        {
+          "input": "admissions: admission_id 13, patient_id 25, doctor_id 7, ward Private, admitted_on 2025-05-25, discharged_on 2025-05-28, bill_amount 14842",
+          "output": "(no row)",
+          "why": "Private ward, but the bill of 14842 is not over 50000. Without brackets this row would wrongly be kept."
+        }
+      ],
+      "hints": [
+        "AND is worked out before OR.",
+        "Put the two ward tests in brackets."
+      ],
+      "tutorial": {
+        "steps": [
+          "The ward can be ICU or Private: (ward = ... OR ward = ...).",
+          "Then the bill must be over 50000: AND bill_amount > 50000.",
+          "The brackets make the OR happen first."
+        ],
+        "why": "Without brackets the database reads ward = 'ICU' OR (ward = 'Private' AND bill_amount > 50000), so cheap ICU stays would sneak in.",
+        "answer": "SELECT admission_id, ward, bill_amount\nFROM admissions\nWHERE (ward = 'ICU' OR ward = 'Private') AND bill_amount > 50000;"
+      },
+      "solution": "SELECT admission_id, ward, bill_amount\nFROM admissions\nWHERE (ward = 'ICU' OR ward = 'Private') AND bill_amount > 50000;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM admissions;",
+      "mistake": {
+        "sql": "SELECT admission_id, ward, bill_amount\nFROM admissions\nWHERE ward = 'ICU' OR ward = 'Private' AND bill_amount > 50000;",
+        "why": "Without brackets every ICU admission is kept, even with a small bill."
+      }
+    },
+    {
+      "id": "sql-2-2-q4",
+      "display": "2.2.4",
+      "kind": "assignment",
+      "title": "Booked appointments for knee pain",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "appointments"
+      ],
+      "prompt": "Assignment: return the appointment_id, appt_date and status of appointments whose reason is 'Knee pain' and whose status is 'Booked' or 'No-show'.",
+      "examples": [
+        {
+          "input": "appointments: appointment_id 33, patient_id 32, doctor_id 7, appt_date 2025-11-10, appt_time 09:00, status Booked, reason Knee pain",
+          "output": "33 | 2025-11-10 | Booked",
+          "why": "Knee pain and Booked: both parts are true."
+        },
+        {
+          "input": "appointments: appointment_id 8, patient_id 29, doctor_id 12, appt_date 2025-07-19, appt_time 09:30, status Completed, reason Knee pain",
+          "output": "(no row)",
+          "why": "Knee pain, but Completed, so the bracket part is false."
+        },
+        {
+          "input": "appointments: appointment_id 5, patient_id 26, doctor_id 12, appt_date 2025-06-25, appt_time 09:00, status No-show, reason Chest pain",
+          "output": "(no row)",
+          "why": "No-show, but the reason is Chest pain, so the first part is false."
+        }
+      ],
+      "hints": [
+        "Two status values: OR them inside brackets.",
+        "reason = 'Knee pain' AND (... OR ...)."
+      ],
+      "tutorial": {
+        "steps": [
+          "Test the reason.",
+          "Put the two status tests in brackets with OR.",
+          "Join with AND."
+        ],
+        "why": "The brackets keep the OR together, so the reason test applies to both statuses.",
+        "answer": "SELECT appointment_id, appt_date, status\nFROM appointments\nWHERE reason = 'Knee pain' AND (status = 'Booked' OR status = 'No-show');"
+      },
+      "solution": "SELECT appointment_id, appt_date, status\nFROM appointments\nWHERE reason = 'Knee pain' AND (status = 'Booked' OR status = 'No-show');",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM appointments;",
+      "mistake": {
+        "sql": "SELECT appointment_id, appt_date, status\nFROM appointments\nWHERE reason = 'Knee pain' AND status = 'Booked' OR status = 'No-show';",
+        "why": "Without brackets every No-show appointment comes back, whatever its reason."
+      }
+    }
+  ]
+}

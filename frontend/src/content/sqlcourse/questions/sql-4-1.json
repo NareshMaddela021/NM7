@@ -1,0 +1,200 @@
+{
+  "lesson": "sql-4-1",
+  "questions": [
+    {
+      "id": "sql-4-1-q1",
+      "display": "4.1.1",
+      "kind": "practice",
+      "title": "How many orders",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Return the total number of orders in the shop as orders.",
+      "examples": [
+        {
+          "input": "orders: order_id 1, customer_id 6, order_date 2025-08-23, status Delivered, payment_method Net Banking, shipping_fee 60",
+          "output": "95",
+          "why": "Order 1 is one row of orders; COUNT(*) counts every row once."
+        },
+        {
+          "input": "orders: order_id 3, customer_id 5, order_date 2025-11-20, status Pending, payment_method Net Banking, shipping_fee 60",
+          "output": "95",
+          "why": "Pending orders count too: COUNT(*) does not look at the status."
+        },
+        {
+          "input": "orders: order_id 4, customer_id 29, order_date 2025-08-21, status Returned, payment_method UPI, shipping_fee 40",
+          "output": "95",
+          "why": "Returned orders are still rows, so they are counted. The answer is one row with one number."
+        }
+      ],
+      "hints": [
+        "COUNT(*) counts rows.",
+        "Name it AS orders."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT COUNT(*) FROM orders.",
+          "Add AS orders."
+        ],
+        "why": "An aggregate squeezes all the rows into one: COUNT(*) gives how many there are.",
+        "answer": "SELECT COUNT(*) AS orders\nFROM orders;"
+      },
+      "solution": "SELECT COUNT(*) AS orders\nFROM orders;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT COUNT(*) AS orders\nFROM order_items;",
+        "why": "order_items has a row per item, not per order."
+      }
+    },
+    {
+      "id": "sql-4-1-q2",
+      "display": "4.1.2",
+      "kind": "practice",
+      "title": "Electronics price range",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "products"
+      ],
+      "prompt": "For products in the 'Electronics' category, return how many there are as products, the lowest price as cheapest and the highest price as dearest.",
+      "examples": [
+        {
+          "input": "products: product_id 5, name USB-C Cable, category Electronics, brand Voltix, price 299",
+          "output": "8 | 299 | 6999",
+          "why": "The USB-C Cable at 299 is the cheapest electronics product."
+        },
+        {
+          "input": "products: product_id 26, name Instant Camera, category Electronics, brand Snapo, price 6999",
+          "output": "8 | 299 | 6999",
+          "why": "The Instant Camera at 6999 is the dearest."
+        },
+        {
+          "input": "products: product_id 7, name Cotton Kurta, category Clothing, brand Weavers, price 899",
+          "output": "8 | 299 | 6999",
+          "why": "The Cotton Kurta is Clothing, so WHERE removes it before counting: 8 electronics products remain."
+        }
+      ],
+      "hints": [
+        "WHERE runs before the aggregates.",
+        "COUNT(*), MIN(price), MAX(price)."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE category = 'Electronics'.",
+          "Then COUNT(*), MIN(price) and MAX(price), each with its alias."
+        ],
+        "why": "WHERE picks the rows first; the aggregates then work on what is left.",
+        "answer": "SELECT COUNT(*) AS products, MIN(price) AS cheapest, MAX(price) AS dearest\nFROM products\nWHERE category = 'Electronics';"
+      },
+      "solution": "SELECT COUNT(*) AS products, MIN(price) AS cheapest, MAX(price) AS dearest\nFROM products\nWHERE category = 'Electronics';",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM products;",
+      "mistake": {
+        "sql": "SELECT COUNT(*) AS products, MIN(price) AS cheapest, MAX(price) AS dearest\nFROM products;",
+        "why": "Without WHERE this covers every category."
+      }
+    },
+    {
+      "id": "sql-4-1-q3",
+      "display": "4.1.3",
+      "kind": "practice",
+      "title": "Money from delivered orders",
+      "level": "Hard",
+      "db": "shop",
+      "tables": [
+        "order_items",
+        "orders"
+      ],
+      "prompt": "Return the total value of all items in orders with status 'Delivered' as revenue: the sum of quantity times unit_price, rounded to 2 decimal places.",
+      "examples": [
+        {
+          "input": "order_items: order_item_id 1, order_id 1, product_id 5, quantity 1, unit_price 299; order_items: order_item_id 2, order_id 1, product_id 19, quantity 1, unit_price 999",
+          "output": "243962.8",
+          "why": "Order 1 was delivered: its items add 1 x 299 + 1 x 999 to the total."
+        },
+        {
+          "input": "order_items: order_item_id 4, order_id 3, product_id 10, quantity 3, unit_price 629.1; order_items: order_item_id 5, order_id 3, product_id 8, quantity 2, unit_price 1599; order_items: order_item_id 6, order_id 3, product_id 5, quantity 1, unit_price 299",
+          "output": "243962.8",
+          "why": "Order 3 is Pending, so its items are not counted."
+        },
+        {
+          "input": "order_items: order_item_id 7, order_id 4, product_id 7, quantity 2, unit_price 899; order_items: order_item_id 8, order_id 4, product_id 18, quantity 2, unit_price 350; order_items: order_item_id 9, order_id 4, product_id 4, quantity 1, unit_price 2499",
+          "output": "243962.8",
+          "why": "Order 4 was Returned, so it is left out too."
+        }
+      ],
+      "hints": [
+        "The status is in orders; the money is in order_items. Join them.",
+        "SUM(oi.quantity * oi.unit_price)."
+      ],
+      "tutorial": {
+        "steps": [
+          "JOIN orders o ON o.order_id = oi.order_id.",
+          "WHERE o.status = 'Delivered'.",
+          "SUM the line values and ROUND to 2 places."
+        ],
+        "why": "SUM can add up a worked-out value per row; the join brings the status next to each item.",
+        "answer": "SELECT ROUND(SUM(oi.quantity * oi.unit_price), 2) AS revenue\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nWHERE o.status = 'Delivered';"
+      },
+      "solution": "SELECT ROUND(SUM(oi.quantity * oi.unit_price), 2) AS revenue\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nWHERE o.status = 'Delivered';",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM order_items;",
+      "mistake": {
+        "sql": "SELECT ROUND(SUM(oi.unit_price), 2) AS revenue\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nWHERE o.status = 'Delivered';",
+        "why": "This forgets the quantity, so 3 pens count as 1."
+      }
+    },
+    {
+      "id": "sql-4-1-q4",
+      "display": "4.1.4",
+      "kind": "assignment",
+      "title": "UPI orders and their shipping",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Assignment: for orders paid by 'UPI', return how many there are as orders and the average shipping_fee rounded to 2 decimal places as avg_fee.",
+      "examples": [
+        {
+          "input": "orders: order_id 2, customer_id 17, order_date 2025-03-31, status Delivered, payment_method UPI, shipping_fee 0",
+          "output": "34 | 29.41",
+          "why": "Order 2 is UPI with free shipping (0); it counts and pulls the average down."
+        },
+        {
+          "input": "orders: order_id 4, customer_id 29, order_date 2025-08-21, status Returned, payment_method UPI, shipping_fee 40",
+          "output": "34 | 29.41",
+          "why": "Order 4 is UPI with a fee of 40."
+        },
+        {
+          "input": "orders: order_id 1, customer_id 6, order_date 2025-08-23, status Delivered, payment_method Net Banking, shipping_fee 60",
+          "output": "34 | 29.41",
+          "why": "Order 1 is Net Banking, so it is left out."
+        }
+      ],
+      "hints": [
+        "Two aggregates in one SELECT.",
+        "ROUND(AVG(shipping_fee), 2)."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE payment_method = 'UPI'.",
+          "COUNT(*) AS orders.",
+          "ROUND(AVG(shipping_fee), 2) AS avg_fee."
+        ],
+        "why": "AVG adds the fees and divides by how many there are.",
+        "answer": "SELECT COUNT(*) AS orders, ROUND(AVG(shipping_fee), 2) AS avg_fee\nFROM orders\nWHERE payment_method = 'UPI';"
+      },
+      "solution": "SELECT COUNT(*) AS orders, ROUND(AVG(shipping_fee), 2) AS avg_fee\nFROM orders\nWHERE payment_method = 'UPI';",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT COUNT(*) AS orders, ROUND(SUM(shipping_fee), 2) AS avg_fee\nFROM orders\nWHERE payment_method = 'UPI';",
+        "why": "SUM gives the total fee, not the average."
+      }
+    }
+  ]
+}

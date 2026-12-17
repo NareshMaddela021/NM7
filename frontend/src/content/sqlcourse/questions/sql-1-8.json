@@ -1,0 +1,200 @@
+{
+  "lesson": "sql-1-8",
+  "questions": [
+    {
+      "id": "sql-1-8-q1",
+      "display": "2.9.1",
+      "kind": "practice",
+      "title": "Sort by a new name",
+      "level": "Easy",
+      "db": "hospital",
+      "tables": [
+        "doctors"
+      ],
+      "prompt": "Return each doctor name and their fee with 18 percent tax added, rounded to whole rupees, as fee_with_tax. Sort by fee_with_tax, highest first, then name from A to Z.",
+      "examples": [
+        {
+          "input": "doctors: doctor_id 10, name Dr. Charan Mehta, specialty Cardiology, fee 1000, phone 9816158592, joined_on 2022-06-06",
+          "output": "Dr. Charan Mehta | 1180",
+          "why": "1000 times 1.18 is 1180, the biggest, so he is first."
+        },
+        {
+          "input": "doctors: doctor_id 6, name Dr. Anjali Das, specialty Neurology, fee 900, phone 9844137573, joined_on 2017-01-04",
+          "output": "Dr. Anjali Das | 1062",
+          "why": "900 times 1.18 is 1062."
+        },
+        {
+          "input": "doctors: doctor_id 4, name Dr. Suresh Chowdary, specialty General Medicine, fee 400, phone NULL, joined_on 2017-11-09",
+          "output": "Dr. Suresh Chowdary | 472",
+          "why": "400 becomes 472; with Dr. Pooja Nair at the same fee, the name decides."
+        }
+      ],
+      "hints": [
+        "ORDER BY runs after SELECT, so it can use the alias.",
+        "ORDER BY fee_with_tax DESC, name."
+      ],
+      "tutorial": {
+        "steps": [
+          "Work out ROUND(fee * 1.18) AS fee_with_tax.",
+          "ORDER BY fee_with_tax DESC, name."
+        ],
+        "why": "The database runs FROM, then WHERE, then SELECT, then ORDER BY. By the time ORDER BY runs, the alias exists.",
+        "answer": "SELECT name, ROUND(fee * 1.18) AS fee_with_tax\nFROM doctors\nORDER BY fee_with_tax DESC, name;"
+      },
+      "solution": "SELECT name, ROUND(fee * 1.18) AS fee_with_tax\nFROM doctors\nORDER BY fee_with_tax DESC, name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM doctors;",
+      "mistake": {
+        "sql": "SELECT name, ROUND(fee * 1.18) AS fee_with_tax\nFROM doctors\nORDER BY fee_with_tax, name;",
+        "why": "Without DESC the cheapest come first."
+      }
+    },
+    {
+      "id": "sql-1-8-q2",
+      "display": "2.9.2",
+      "kind": "practice",
+      "title": "Biggest bills in thousands",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "admissions"
+      ],
+      "prompt": "Return the admission_id and the bill in thousands of rupees, rounded to 1 decimal place, as bill_k, for the 3 biggest bills over 50000. Biggest first.",
+      "examples": [
+        {
+          "input": "admissions: admission_id 9, patient_id 45, doctor_id 11, ward ICU, admitted_on 2025-08-29, discharged_on 2025-09-07, bill_amount 136416",
+          "output": "9 | 136.4",
+          "why": "136416 is 136.4 thousand, the biggest bill."
+        },
+        {
+          "input": "admissions: admission_id 7, patient_id 12, doctor_id 12, ward Private, admitted_on 2025-11-09, discharged_on 2025-11-16, bill_amount 108823",
+          "output": "7 | 108.8",
+          "why": "108823 is 108.8 thousand."
+        },
+        {
+          "input": "admissions: admission_id 10, patient_id 36, doctor_id 11, ward Private, admitted_on 2025-07-23, discharged_on 2025-07-29, bill_amount 92532",
+          "output": "10 | 92.5",
+          "why": "92532 is 92.5 thousand, the third."
+        }
+      ],
+      "hints": [
+        "WHERE runs before SELECT, so test bill_amount there, not bill_k.",
+        "LIMIT runs last."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE bill_amount > 50000 (the real column).",
+          "SELECT ROUND(bill_amount / 1000, 1) AS bill_k.",
+          "ORDER BY bill_k DESC, then LIMIT 3."
+        ],
+        "why": "FROM, WHERE, SELECT, ORDER BY, LIMIT: WHERE runs before the alias is made, ORDER BY and LIMIT after.",
+        "answer": "SELECT admission_id, ROUND(bill_amount / 1000, 1) AS bill_k\nFROM admissions\nWHERE bill_amount > 50000\nORDER BY bill_k DESC\nLIMIT 3;"
+      },
+      "solution": "SELECT admission_id, ROUND(bill_amount / 1000, 1) AS bill_k\nFROM admissions\nWHERE bill_amount > 50000\nORDER BY bill_k DESC\nLIMIT 3;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM admissions;",
+      "mistake": {
+        "sql": "SELECT admission_id, ROUND(bill_amount / 1000, 1) AS bill_k\nFROM admissions\nORDER BY bill_k\nLIMIT 3;",
+        "why": "Sorted the wrong way: these are the smallest bills."
+      }
+    },
+    {
+      "id": "sql-1-8-q3",
+      "display": "2.9.3",
+      "kind": "practice",
+      "title": "The first three cities",
+      "level": "Hard",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return the first 3 cities, from A to Z, that have at least one patient with insurance 'Arogya Plus'. Each city once.",
+      "examples": [
+        {
+          "input": "patients: patient_id 18, name Keerthi Iyer, city Bengaluru, insurance Arogya Plus; patients: patient_id 40, name Ravi Reddy, city Bengaluru, insurance Arogya Plus",
+          "output": "Bengaluru",
+          "why": "Bengaluru has Arogya Plus patients and comes first from A to Z."
+        },
+        {
+          "input": "patients: patient_id 6, name Vikram Patel, city Chennai, insurance Arogya Plus; patients: patient_id 7, name Lokesh Kumar, city Chennai, insurance Arogya Plus",
+          "output": "Chennai",
+          "why": "Chennai is second; DISTINCT keeps it once."
+        },
+        {
+          "input": "patients: patient_id 11, name Manoj Menon, city Hyderabad, insurance Arogya Plus; patients: patient_id 15, name Teja Chowdary, city Hyderabad, insurance Arogya Plus",
+          "output": "Hyderabad",
+          "why": "Hyderabad is third, and LIMIT 3 stops there."
+        }
+      ],
+      "hints": [
+        "Filter, remove repeats, sort, then cut.",
+        "WHERE, DISTINCT, ORDER BY, LIMIT."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE insurance = 'Arogya Plus' keeps those patients.",
+          "SELECT DISTINCT city removes repeats.",
+          "ORDER BY city, then LIMIT 3."
+        ],
+        "why": "DISTINCT runs before LIMIT, so the 3 rows are 3 different cities, not 3 patients.",
+        "answer": "SELECT DISTINCT city\nFROM patients\nWHERE insurance = 'Arogya Plus'\nORDER BY city\nLIMIT 3;"
+      },
+      "solution": "SELECT DISTINCT city\nFROM patients\nWHERE insurance = 'Arogya Plus'\nORDER BY city\nLIMIT 3;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM patients;",
+      "mistake": {
+        "sql": "SELECT city\nFROM patients\nWHERE insurance = 'Arogya Plus'\nORDER BY city\nLIMIT 3;",
+        "why": "Without DISTINCT the same city can fill several of the 3 rows."
+      }
+    },
+    {
+      "id": "sql-1-8-q4",
+      "display": "2.9.4",
+      "kind": "assignment",
+      "title": "Latest completed visits",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "appointments"
+      ],
+      "prompt": "Assignment: return the appointment_id and appt_date of the 5 most recent appointments with status 'Completed'. Newest first; on the same date, the bigger appointment_id first.",
+      "examples": [
+        {
+          "input": "appointments: appointment_id 55, patient_id 25, doctor_id 7, appt_date 2025-10-27, appt_time 14:00, status Completed, reason Follow-up",
+          "output": "55 | 2025-10-27",
+          "why": "The newest completed visit is first."
+        },
+        {
+          "input": "appointments: appointment_id 48, patient_id 3, doctor_id 6, appt_date 2025-10-21, appt_time 10:00, status Completed, reason Knee pain",
+          "output": "48 | 2025-10-21",
+          "why": "The fifth newest is the last row LIMIT keeps."
+        },
+        {
+          "input": "appointments: appointment_id 4, patient_id 33, doctor_id 10, appt_date 2025-11-09, appt_time 14:00, status Booked, reason Check-up",
+          "output": "(no row)",
+          "why": "Booked, not Completed, so WHERE removes it before the sort."
+        }
+      ],
+      "hints": [
+        "WHERE first, then ORDER BY, then LIMIT.",
+        "Two sort columns, both DESC."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE status = 'Completed'.",
+          "ORDER BY appt_date DESC, appointment_id DESC.",
+          "LIMIT 5."
+        ],
+        "why": "LIMIT runs last, so it keeps the top 5 of the filtered, sorted rows.",
+        "answer": "SELECT appointment_id, appt_date\nFROM appointments\nWHERE status = 'Completed'\nORDER BY appt_date DESC, appointment_id DESC\nLIMIT 5;"
+      },
+      "solution": "SELECT appointment_id, appt_date\nFROM appointments\nWHERE status = 'Completed'\nORDER BY appt_date DESC, appointment_id DESC\nLIMIT 5;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM appointments;",
+      "mistake": {
+        "sql": "SELECT appointment_id, appt_date\nFROM appointments\nORDER BY appt_date DESC, appointment_id DESC\nLIMIT 5;",
+        "why": "Without WHERE, booked and cancelled visits fill the top 5."
+      }
+    }
+  ]
+}

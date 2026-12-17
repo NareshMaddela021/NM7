@@ -1,0 +1,207 @@
+{
+  "lesson": "sql-3-2",
+  "questions": [
+    {
+      "id": "sql-3-2-q1",
+      "display": "3.2.1",
+      "kind": "practice",
+      "title": "Students with their department name",
+      "level": "Easy",
+      "db": "college",
+      "tables": [
+        "students",
+        "departments"
+      ],
+      "prompt": "Return each student name as student and the full name of their department as department.",
+      "examples": [
+        {
+          "input": "students: student_id 1, name Siddharth Kumar, dept CSE; departments: dept CSE, name Computer Science",
+          "output": "Siddharth Kumar | Computer Science",
+          "why": "Siddharth's dept is CSE, and the CSE row of departments is Computer Science."
+        },
+        {
+          "input": "students: student_id 9, name Kiran Varma, dept EEE; departments: dept EEE, name Electrical",
+          "output": "Kiran Varma | Electrical",
+          "why": "EEE matches the Electrical row."
+        },
+        {
+          "input": "students: student_id 6, name Naveen Gupta, dept CIVIL; departments: dept CIVIL, name Civil",
+          "output": "Naveen Gupta | Civil",
+          "why": "Each student row finds the one department row with the same dept code."
+        }
+      ],
+      "hints": [
+        "students.dept points at departments.dept.",
+        "JOIN departments d ON d.dept = s.dept."
+      ],
+      "tutorial": {
+        "steps": [
+          "Start FROM students s.",
+          "JOIN departments d ON d.dept = s.dept.",
+          "Pick s.name AS student and d.name AS department."
+        ],
+        "why": "An inner join pairs each student with the department whose key matches, so the full name can sit next to the student.",
+        "answer": "SELECT s.name AS student, d.name AS department\nFROM students s\nJOIN departments d ON d.dept = s.dept;"
+      },
+      "solution": "SELECT s.name AS student, d.name AS department\nFROM students s\nJOIN departments d ON d.dept = s.dept;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM students;",
+      "mistake": {
+        "sql": "SELECT s.name AS student, d.name AS department\nFROM students s\nJOIN departments d ON d.dept = d.dept;",
+        "why": "d.dept = d.dept is always true, so every student is paired with every department."
+      }
+    },
+    {
+      "id": "sql-3-2-q2",
+      "display": "3.2.2",
+      "kind": "practice",
+      "title": "Who works in Bengaluru offices",
+      "level": "Medium",
+      "db": "company",
+      "tables": [
+        "employees",
+        "departments"
+      ],
+      "prompt": "Return the name of each employee as employee and their department name as department, only for departments located in 'Bengaluru'.",
+      "examples": [
+        {
+          "input": "employees: emp_id 3, name Divya Shetty, dept_id 3, manager_id 1; departments: dept_id 3, name Sales, location Bengaluru",
+          "output": "Divya Shetty | Sales",
+          "why": "Divya is in dept 3, Sales, which is located in Bengaluru."
+        },
+        {
+          "input": "employees: emp_id 16, name Harini Sharma, dept_id 6, manager_id 8; departments: dept_id 6, name Design, location Bengaluru",
+          "output": "Harini Sharma | Design",
+          "why": "Harini is in Design, also in Bengaluru."
+        },
+        {
+          "input": "employees: emp_id 2, name Pavani Kumar, dept_id 2, manager_id 1; departments: dept_id 2, name Engineering, location Hyderabad",
+          "output": "(no row)",
+          "why": "Pavani is in Engineering, located in Hyderabad, so WHERE drops her."
+        }
+      ],
+      "hints": [
+        "Join first, then filter on a column of the joined table.",
+        "WHERE d.location = 'Bengaluru'."
+      ],
+      "tutorial": {
+        "steps": [
+          "JOIN departments d ON d.dept_id = e.dept_id.",
+          "WHERE d.location = 'Bengaluru'.",
+          "Select the two names with aliases."
+        ],
+        "why": "After the join each row has columns from both tables, so WHERE can test the department's location.",
+        "answer": "SELECT e.name AS employee, d.name AS department\nFROM employees e\nJOIN departments d ON d.dept_id = e.dept_id\nWHERE d.location = 'Bengaluru';"
+      },
+      "solution": "SELECT e.name AS employee, d.name AS department\nFROM employees e\nJOIN departments d ON d.dept_id = e.dept_id\nWHERE d.location = 'Bengaluru';",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "SELECT e.name AS employee, d.name AS department\nFROM employees e\nJOIN departments d ON d.dept_id = e.dept_id\nWHERE e.city = 'Bengaluru';",
+        "why": "e.city is where the employee lives, not where the department is."
+      }
+    },
+    {
+      "id": "sql-3-2-q3",
+      "display": "3.2.3",
+      "kind": "practice",
+      "title": "Final marks in Database Systems",
+      "level": "Hard",
+      "db": "college",
+      "tables": [
+        "students",
+        "marks",
+        "courses"
+      ],
+      "prompt": "Return the student name and score of every Final exam in the course titled 'Database Systems', highest score first; on the same score, by name.",
+      "examples": [
+        {
+          "input": "marks: mark_id 70, student_id 13, course_id 3, exam Final, score 84, exam_date 2025-12-11",
+          "output": "Sravani Kumar | 84",
+          "why": "The highest Final score in course 3 (Database Systems) comes first."
+        },
+        {
+          "input": "marks: mark_id 226, student_id 40, course_id 3, exam Final, score 42, exam_date 2025-12-11",
+          "output": "Gopi Singh | 42",
+          "why": "The lowest Final score is the last row."
+        },
+        {
+          "input": "marks: mark_id 69, student_id 13, course_id 3, exam Mid, score 47, exam_date 2025-09-25",
+          "output": "(no row)",
+          "why": "A Mid exam row is dropped by the exam test."
+        }
+      ],
+      "hints": [
+        "marks links to students and to courses: two joins.",
+        "Filter on c.title and m.exam."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM marks m.",
+          "JOIN students s ON s.student_id = m.student_id.",
+          "JOIN courses c ON c.course_id = m.course_id.",
+          "WHERE c.title = 'Database Systems' AND m.exam = 'Final', then ORDER BY."
+        ],
+        "why": "Each JOIN adds one table. marks sits in the middle, holding both keys, so it joins to both.",
+        "answer": "SELECT s.name, m.score\nFROM marks m\nJOIN students s ON s.student_id = m.student_id\nJOIN courses c ON c.course_id = m.course_id\nWHERE c.title = 'Database Systems' AND m.exam = 'Final'\nORDER BY m.score DESC, s.name;"
+      },
+      "solution": "SELECT s.name, m.score\nFROM marks m\nJOIN students s ON s.student_id = m.student_id\nJOIN courses c ON c.course_id = m.course_id\nWHERE c.title = 'Database Systems' AND m.exam = 'Final'\nORDER BY m.score DESC, s.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM students;",
+      "mistake": {
+        "sql": "SELECT s.name, m.score\nFROM marks m\nJOIN students s ON s.student_id = m.student_id\nJOIN courses c ON c.course_id = m.course_id\nWHERE c.title = 'Database Systems'\nORDER BY m.score DESC, s.name;",
+        "why": "Without the exam test the Mid scores come back too."
+      }
+    },
+    {
+      "id": "sql-3-2-q4",
+      "display": "3.2.4",
+      "kind": "assignment",
+      "title": "Who leads each project",
+      "level": "Medium",
+      "db": "company",
+      "tables": [
+        "projects",
+        "employees"
+      ],
+      "prompt": "Assignment: return each project name as project and the name of its lead (projects.lead_id points at employees.emp_id) as project_lead, by project name.",
+      "examples": [
+        {
+          "input": "projects: project_id 1, name Payments Gateway, lead_id 13; employees: emp_id 13, name Vikram Nair",
+          "output": "Payments Gateway | Vikram Nair",
+          "why": "lead_id 13 is Vikram Nair."
+        },
+        {
+          "input": "projects: project_id 8, name AI Pilot, lead_id 6; employees: emp_id 6, name Nikhil Iyer",
+          "output": "AI Pilot | Nikhil Iyer",
+          "why": "lead_id 6 is Nikhil Iyer."
+        },
+        {
+          "input": "projects: project_id 7, name Hiring Portal, lead_id 12; employees: emp_id 12, name Lokesh Chowdary",
+          "output": "Hiring Portal | Lokesh Chowdary",
+          "why": "lead_id 12 is Lokesh Chowdary."
+        }
+      ],
+      "hints": [
+        "Join on lead_id, not dept_id.",
+        "ON e.emp_id = p.lead_id."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM projects p JOIN employees e ON e.emp_id = p.lead_id.",
+          "Select the two names with aliases.",
+          "ORDER BY p.name."
+        ],
+        "why": "The ON condition says which key links the rows; here it is lead_id.",
+        "answer": "SELECT p.name AS project, e.name AS project_lead\nFROM projects p\nJOIN employees e ON e.emp_id = p.lead_id\nORDER BY p.name;"
+      },
+      "solution": "SELECT p.name AS project, e.name AS project_lead\nFROM projects p\nJOIN employees e ON e.emp_id = p.lead_id\nORDER BY p.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM projects;",
+      "mistake": {
+        "sql": "SELECT p.name AS project, e.name AS project_lead\nFROM projects p\nJOIN employees e ON e.dept_id = p.dept_id\nORDER BY p.name;",
+        "why": "Joining on dept_id pairs each project with everyone in its department."
+      }
+    }
+  ]
+}

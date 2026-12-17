@@ -1,0 +1,202 @@
+{
+  "lesson": "sql-4-7",
+  "questions": [
+    {
+      "id": "sql-4-7-q1",
+      "display": "4.6.1",
+      "kind": "practice",
+      "title": "Order statuses in one row",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Return one row with three columns: delivered, cancelled and returned, the number of orders with each of those statuses.",
+      "examples": [
+        {
+          "input": "orders: order_id 1, customer_id 6, order_date 2025-08-23, status Delivered, payment_method Net Banking, shipping_fee 60",
+          "output": "63 | 7 | 8",
+          "why": "Order 1 is Delivered: it adds 1 to delivered and 0 to the others."
+        },
+        {
+          "input": "orders: order_id 4, customer_id 29, order_date 2025-08-21, status Returned, payment_method UPI, shipping_fee 40",
+          "output": "63 | 7 | 8",
+          "why": "Order 4 adds 1 to returned."
+        },
+        {
+          "input": "orders: order_id 3, customer_id 5, order_date 2025-11-20, status Pending, payment_method Net Banking, shipping_fee 60",
+          "output": "63 | 7 | 8",
+          "why": "Order 3 is Pending: it adds 0 to all three columns."
+        }
+      ],
+      "hints": [
+        "CASE turns each row into a 1 or a 0.",
+        "SUM adds up the 1s."
+      ],
+      "tutorial": {
+        "steps": [
+          "For each status, write SUM(CASE WHEN status = '...' THEN 1 ELSE 0 END).",
+          "Give each one its alias."
+        ],
+        "why": "Pivoting turns values of one column into separate columns: one SUM of a CASE per value.",
+        "answer": "SELECT\n  SUM(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) AS delivered,\n  SUM(CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END) AS cancelled,\n  SUM(CASE WHEN status = 'Returned' THEN 1 ELSE 0 END) AS returned\nFROM orders;"
+      },
+      "solution": "SELECT\n  SUM(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) AS delivered,\n  SUM(CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END) AS cancelled,\n  SUM(CASE WHEN status = 'Returned' THEN 1 ELSE 0 END) AS returned\nFROM orders;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT status, COUNT(*) AS n\nFROM orders\nGROUP BY status;",
+        "why": "This gives one row per status, not one row with three columns."
+      }
+    },
+    {
+      "id": "sql-4-7-q2",
+      "display": "4.6.2",
+      "kind": "practice",
+      "title": "Delivered or not, per payment method",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "For each payment_method, return delivered (orders with status 'Delivered') and other (all other orders).",
+      "examples": [
+        {
+          "input": "orders: order_id 2, customer_id 17, order_date 2025-03-31, status Delivered, payment_method UPI, shipping_fee 0",
+          "output": "UPI | 20 | 14",
+          "why": "UPI orders split into delivered and the rest."
+        },
+        {
+          "input": "orders: order_id 5, customer_id 3, order_date 2025-08-01, status Delivered, payment_method Cash on Delivery, shipping_fee 40",
+          "output": "Cash on Delivery | 17 | 5",
+          "why": "Order 5 was delivered, so it adds to delivered here."
+        },
+        {
+          "input": "orders: order_id 1, customer_id 6, order_date 2025-08-23, status Delivered, payment_method Net Banking, shipping_fee 60",
+          "output": "Net Banking | 17 | 8",
+          "why": "The two columns add up to the number of Net Banking orders."
+        }
+      ],
+      "hints": [
+        "GROUP BY payment_method.",
+        "Then two SUM(CASE ...) columns, one per answer."
+      ],
+      "tutorial": {
+        "steps": [
+          "GROUP BY payment_method.",
+          "SUM(CASE WHEN status = 'Delivered' ...) AS delivered.",
+          "SUM(CASE WHEN status <> 'Delivered' ...) AS other."
+        ],
+        "why": "Each bucket (payment method) gets its own sums, so the statuses become columns per method.",
+        "answer": "SELECT payment_method,\n  SUM(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) AS delivered,\n  SUM(CASE WHEN status <> 'Delivered' THEN 1 ELSE 0 END) AS other\nFROM orders\nGROUP BY payment_method;"
+      },
+      "solution": "SELECT payment_method,\n  SUM(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) AS delivered,\n  SUM(CASE WHEN status <> 'Delivered' THEN 1 ELSE 0 END) AS other\nFROM orders\nGROUP BY payment_method;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT payment_method,\n  COUNT(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) AS delivered,\n  COUNT(CASE WHEN status <> 'Delivered' THEN 1 ELSE 0 END) AS other\nFROM orders\nGROUP BY payment_method;",
+        "why": "COUNT counts the 0s too, because 0 is not NULL; both columns become the total."
+      }
+    },
+    {
+      "id": "sql-4-7-q3",
+      "display": "4.6.3",
+      "kind": "practice",
+      "title": "Units sold per year, by category",
+      "level": "Hard",
+      "db": "shop",
+      "tables": [
+        "order_items",
+        "orders",
+        "products"
+      ],
+      "prompt": "For each product category, return units_2024 (units sold in orders dated before 2025-01-01) and units_2025 (units in orders on or after 2025-01-01), by category.",
+      "examples": [
+        {
+          "input": "products: product_id 16, name Notebook Pack, category Books, brand Paperwise, price 249",
+          "output": "Books | 12 | 24",
+          "why": "Books is first from A to Z; each item adds its quantity to the year of its order."
+        },
+        {
+          "input": "products: product_id 1, name Wireless Earbuds, category Electronics, brand Sonix, price 1999",
+          "output": "Electronics | 23 | 72",
+          "why": "An Electronics item in a 2025 order adds its quantity to units_2025 only."
+        },
+        {
+          "input": "products: product_id 19, name Yoga Mat, category Sports, brand Fitzone, price 999",
+          "output": "Sports | 12 | 15",
+          "why": "Sports is last from A to Z."
+        }
+      ],
+      "hints": [
+        "THEN oi.quantity instead of THEN 1.",
+        "Two joins: orders for the date, products for the category."
+      ],
+      "tutorial": {
+        "steps": [
+          "Join order_items to orders and products.",
+          "GROUP BY p.category.",
+          "Two SUM(CASE WHEN date test THEN oi.quantity ELSE 0 END) columns, ORDER BY p.category."
+        ],
+        "why": "The CASE can return any value, not just 1; here it returns the quantity so SUM adds units.",
+        "answer": "SELECT p.category,\n  SUM(CASE WHEN o.order_date < '2025-01-01' THEN oi.quantity ELSE 0 END) AS units_2024,\n  SUM(CASE WHEN o.order_date >= '2025-01-01' THEN oi.quantity ELSE 0 END) AS units_2025\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY p.category\nORDER BY p.category;"
+      },
+      "solution": "SELECT p.category,\n  SUM(CASE WHEN o.order_date < '2025-01-01' THEN oi.quantity ELSE 0 END) AS units_2024,\n  SUM(CASE WHEN o.order_date >= '2025-01-01' THEN oi.quantity ELSE 0 END) AS units_2025\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY p.category\nORDER BY p.category;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM order_items;",
+      "mistake": {
+        "sql": "SELECT p.category,\n  SUM(CASE WHEN o.order_date < '2025-01-01' THEN 1 ELSE 0 END) AS units_2024,\n  SUM(CASE WHEN o.order_date >= '2025-01-01' THEN 1 ELSE 0 END) AS units_2025\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY p.category\nORDER BY p.category;",
+        "why": "THEN 1 counts order lines, not units."
+      }
+    },
+    {
+      "id": "sql-4-7-q4",
+      "display": "4.6.4",
+      "kind": "assignment",
+      "title": "Phone or no phone, per state",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "customers"
+      ],
+      "prompt": "Assignment: for each state, return with_phone and without_phone: how many customers have a phone and how many do not. Sort by state.",
+      "examples": [
+        {
+          "input": "customers: customer_id 3, name Divya Mehta, city Guntur, state Andhra Pradesh, phone 9618231650",
+          "output": "Andhra Pradesh | 13 | 3",
+          "why": "Andhra Pradesh: 13 with a phone, 3 without."
+        },
+        {
+          "input": "customers: customer_id 7, name Gayatri Nair, city Bengaluru, state Karnataka, phone 9863731466",
+          "output": "Karnataka | 3 | 0",
+          "why": "Karnataka: 3 with, 0 without."
+        },
+        {
+          "input": "customers: customer_id 2, name Aarav Singh, city Hyderabad, state Telangana, phone NULL",
+          "output": "Telangana | 7 | 2",
+          "why": "Telangana: 7 with, 2 without."
+        }
+      ],
+      "hints": [
+        "Test phone IS NULL inside CASE.",
+        "GROUP BY state, ORDER BY state."
+      ],
+      "tutorial": {
+        "steps": [
+          "GROUP BY state.",
+          "SUM(CASE WHEN phone IS NULL THEN 0 ELSE 1 END) AS with_phone.",
+          "SUM(CASE WHEN phone IS NULL THEN 1 ELSE 0 END) AS without_phone."
+        ],
+        "why": "Each CASE answers one yes or no question per row; SUM counts the yeses per state.",
+        "answer": "SELECT state,\n  SUM(CASE WHEN phone IS NULL THEN 0 ELSE 1 END) AS with_phone,\n  SUM(CASE WHEN phone IS NULL THEN 1 ELSE 0 END) AS without_phone\nFROM customers\nGROUP BY state\nORDER BY state;"
+      },
+      "solution": "SELECT state,\n  SUM(CASE WHEN phone IS NULL THEN 0 ELSE 1 END) AS with_phone,\n  SUM(CASE WHEN phone IS NULL THEN 1 ELSE 0 END) AS without_phone\nFROM customers\nGROUP BY state\nORDER BY state;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "SELECT state,\n  SUM(CASE WHEN phone = NULL THEN 0 ELSE 1 END) AS with_phone,\n  SUM(CASE WHEN phone = NULL THEN 1 ELSE 0 END) AS without_phone\nFROM customers\nGROUP BY state\nORDER BY state;",
+        "why": "= NULL is never true, so everyone counts as having a phone."
+      }
+    }
+  ]
+}

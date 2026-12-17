@@ -1,0 +1,197 @@
+{
+  "lesson": "sql-2-3",
+  "questions": [
+    {
+      "id": "sql-2-3-q1",
+      "display": "2.5.1",
+      "kind": "practice",
+      "title": "Heart and brain doctors",
+      "level": "Easy",
+      "db": "hospital",
+      "tables": [
+        "doctors"
+      ],
+      "prompt": "Return the name and specialty of doctors in 'Cardiology', 'Neurology' or 'Psychiatry'. Use IN.",
+      "examples": [
+        {
+          "input": "doctors: doctor_id 1, name Dr. Rakesh Chowdary, specialty Cardiology, fee 800, phone 9827234884, joined_on 2016-10-09",
+          "output": "Dr. Rakesh Chowdary | Cardiology",
+          "why": "Cardiology is in the list."
+        },
+        {
+          "input": "doctors: doctor_id 12, name Dr. Rohit Nair, specialty Psychiatry, fee 850, phone 9894120839, joined_on 2020-08-22",
+          "output": "Dr. Rohit Nair | Psychiatry",
+          "why": "Psychiatry is in the list."
+        },
+        {
+          "input": "doctors: doctor_id 7, name Dr. Rahul Singh, specialty ENT, fee 450, phone 9873294353, joined_on 2021-10-19",
+          "output": "(no row)",
+          "why": "ENT is not in the list."
+        }
+      ],
+      "hints": [
+        "IN checks a value against a list.",
+        "specialty IN ('Cardiology', 'Neurology', 'Psychiatry')."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write the list in brackets, separated by commas.",
+          "Put IN between the column and the list."
+        ],
+        "why": "IN is a short way to write several = tests joined with OR.",
+        "answer": "SELECT name, specialty\nFROM doctors\nWHERE specialty IN ('Cardiology', 'Neurology', 'Psychiatry');"
+      },
+      "solution": "SELECT name, specialty\nFROM doctors\nWHERE specialty IN ('Cardiology', 'Neurology', 'Psychiatry');",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM doctors;",
+      "mistake": {
+        "sql": "SELECT name, specialty\nFROM doctors\nWHERE specialty IN ('Cardiology', 'Neurology');",
+        "why": "Psychiatry is missing from the list."
+      }
+    },
+    {
+      "id": "sql-2-3-q2",
+      "display": "2.5.2",
+      "kind": "practice",
+      "title": "Appointments in early July",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "appointments"
+      ],
+      "prompt": "Return the appointment_id, appt_date and status of appointments from 2025-07-04 to 2025-07-15, both days included.",
+      "examples": [
+        {
+          "input": "appointments: appointment_id 38, patient_id 22, doctor_id 2, appt_date 2025-07-04, appt_time 15:00, status No-show, reason Headache",
+          "output": "38 | 2025-07-04 | No-show",
+          "why": "2025-07-04 is the first day of the range, and BETWEEN includes it."
+        },
+        {
+          "input": "appointments: appointment_id 45, patient_id 15, doctor_id 5, appt_date 2025-07-07, appt_time 09:30, status Completed, reason NULL",
+          "output": "45 | 2025-07-07 | Completed",
+          "why": "2025-07-07 is inside the range."
+        },
+        {
+          "input": "appointments: appointment_id 8, patient_id 29, doctor_id 12, appt_date 2025-07-19, appt_time 09:30, status Completed, reason Knee pain",
+          "output": "(no row)",
+          "why": "2025-07-19 is after 2025-07-15."
+        }
+      ],
+      "hints": [
+        "BETWEEN low AND high includes both ends.",
+        "Dates written YYYY-MM-DD compare correctly as text."
+      ],
+      "tutorial": {
+        "steps": [
+          "Select appointment_id, appt_date and status.",
+          "Add WHERE appt_date BETWEEN '2025-07-04' AND '2025-07-15'."
+        ],
+        "why": "BETWEEN includes both the first and the last value, and dates in YYYY-MM-DD form sort in time order.",
+        "answer": "SELECT appointment_id, appt_date, status\nFROM appointments\nWHERE appt_date BETWEEN '2025-07-04' AND '2025-07-15';"
+      },
+      "solution": "SELECT appointment_id, appt_date, status\nFROM appointments\nWHERE appt_date BETWEEN '2025-07-04' AND '2025-07-15';",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM appointments;",
+      "mistake": {
+        "sql": "SELECT appointment_id, appt_date, status\nFROM appointments\nWHERE appt_date > '2025-07-04' AND appt_date < '2025-07-15';",
+        "why": "With > the first day, 2025-07-04, is left out; the range must include both ends."
+      }
+    },
+    {
+      "id": "sql-2-3-q3",
+      "display": "2.5.3",
+      "kind": "practice",
+      "title": "Born in the 1950s, outside the big cities",
+      "level": "Hard",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return the name, birth_date and city of patients born from 1950-01-01 to 1959-12-31 who do not live in 'Chennai' or 'Bengaluru'.",
+      "examples": [
+        {
+          "input": "patients: patient_id 17, name Ajay Joshi, birth_date 1953-10-01, city Warangal",
+          "output": "Ajay Joshi | 1953-10-01 | Warangal",
+          "why": "Born in 1953 and lives in Warangal."
+        },
+        {
+          "input": "patients: patient_id 39, name Suresh Shetty, birth_date 1951-05-12, city Hyderabad",
+          "output": "Suresh Shetty | 1951-05-12 | Hyderabad",
+          "why": "Born in 1951 and lives in Hyderabad."
+        },
+        {
+          "input": "patients: patient_id 7, name Lokesh Kumar, birth_date 1958-10-09, city Chennai",
+          "output": "(no row)",
+          "why": "Born in 1958, but Chennai is in the NOT IN list."
+        }
+      ],
+      "hints": [
+        "BETWEEN for the dates, NOT IN for the cities.",
+        "Join them with AND."
+      ],
+      "tutorial": {
+        "steps": [
+          "birth_date BETWEEN '1950-01-01' AND '1959-12-31'.",
+          "AND city NOT IN ('Chennai', 'Bengaluru')."
+        ],
+        "why": "NOT IN keeps rows whose value is none of the list; BETWEEN keeps a range.",
+        "answer": "SELECT name, birth_date, city\nFROM patients\nWHERE birth_date BETWEEN '1950-01-01' AND '1959-12-31'\n  AND city NOT IN ('Chennai', 'Bengaluru');"
+      },
+      "solution": "SELECT name, birth_date, city\nFROM patients\nWHERE birth_date BETWEEN '1950-01-01' AND '1959-12-31'\n  AND city NOT IN ('Chennai', 'Bengaluru');",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM patients;",
+      "mistake": {
+        "sql": "SELECT name, birth_date, city\nFROM patients\nWHERE birth_date BETWEEN '1950-01-01' AND '1959-12-31'\n  AND city IN ('Chennai', 'Bengaluru');",
+        "why": "IN keeps exactly the cities that should be left out."
+      }
+    },
+    {
+      "id": "sql-2-3-q4",
+      "display": "2.5.4",
+      "kind": "assignment",
+      "title": "Mid-range fees",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "doctors"
+      ],
+      "prompt": "Assignment: return the name and fee of doctors whose fee is from 500 to 800, both included, cheapest first. Break ties by name from A to Z.",
+      "examples": [
+        {
+          "input": "doctors: doctor_id 3, name Dr. Keerthi Kumar, specialty Paediatrics, fee 500, phone 9898174343, joined_on 2012-05-30",
+          "output": "Dr. Keerthi Kumar | 500",
+          "why": "A fee of 500 is the low end, and BETWEEN includes it, so this row is first."
+        },
+        {
+          "input": "doctors: doctor_id 1, name Dr. Rakesh Chowdary, specialty Cardiology, fee 800, phone 9827234884, joined_on 2016-10-09",
+          "output": "Dr. Rakesh Chowdary | 800",
+          "why": "A fee of 800 is the high end and is included too."
+        },
+        {
+          "input": "doctors: doctor_id 7, name Dr. Rahul Singh, specialty ENT, fee 450, phone 9873294353, joined_on 2021-10-19",
+          "output": "(no row)",
+          "why": "A fee of 450 is below 500."
+        }
+      ],
+      "hints": [
+        "BETWEEN 500 AND 800.",
+        "ORDER BY fee, name."
+      ],
+      "tutorial": {
+        "steps": [
+          "Filter with BETWEEN.",
+          "Sort by fee, then name."
+        ],
+        "why": "BETWEEN includes both ends, so 500 and 800 both count.",
+        "answer": "SELECT name, fee\nFROM doctors\nWHERE fee BETWEEN 500 AND 800\nORDER BY fee, name;"
+      },
+      "solution": "SELECT name, fee\nFROM doctors\nWHERE fee BETWEEN 500 AND 800\nORDER BY fee, name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM doctors;",
+      "mistake": {
+        "sql": "SELECT name, fee\nFROM doctors\nWHERE fee > 500 AND fee < 800\nORDER BY fee, name;",
+        "why": "This leaves out the fees of exactly 500 and 800."
+      }
+    }
+  ]
+}
