@@ -3,86 +3,90 @@
   "cheatSheet": {
     "keyPoints": [
       "HAVING runs after GROUP BY and keeps or drops whole groups.",
-      "HAVING can test aggregates: COUNT(*) >= 2, SUM(amount) > 1000.",
-      "WHERE cannot use an aggregate: it runs before the groups exist.",
-      "Written order: SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY."
+      "HAVING tests an aggregate of each group, like COUNT(*) >= 2.",
+      "HAVING can test an aggregate that SELECT does not show.",
+      "WHERE cannot use an aggregate, because it runs before the groups exist."
     ],
     "syntax": [
       {
-        "code": "SELECT customer, COUNT(*) AS orders\nFROM orders\nGROUP BY customer\nHAVING COUNT(*) >= 2;",
-        "note": "Repeat customers."
+        "code": "SELECT customer_id, COUNT(*) AS orders\nFROM orders\nGROUP BY customer_id\nHAVING COUNT(*) >= 2;",
+        "note": "Customers with 2 or more orders."
       },
       {
-        "code": "... GROUP BY customer\nHAVING SUM(amount) > 1000;",
-        "note": "Big spenders."
+        "code": "SELECT brand, SUM(stock) AS units\nFROM products\nGROUP BY brand\nHAVING SUM(stock) > 100;",
+        "note": "Brands with more than 100 units in stock."
+      },
+      {
+        "code": "SELECT category\nFROM products\nGROUP BY category\nHAVING AVG(price) > 1500;",
+        "note": "A test on an aggregate you do not show."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Putting an aggregate in WHERE.",
-        "fix": "The database refuses: misuse of aggregate. Move the test to HAVING."
+        "mistake": "Writing WHERE COUNT(*) >= 2.",
+        "fix": "WHERE cannot see groups. Put the test in HAVING, after GROUP BY."
       },
       {
-        "mistake": "Writing HAVING before GROUP BY.",
-        "fix": "HAVING comes right after GROUP BY."
+        "mistake": "Putting HAVING before GROUP BY.",
+        "fix": "The order is FROM, WHERE, GROUP BY, HAVING, ORDER BY."
       }
     ]
   },
   "quiz": [
     {
-      "q": "HAVING keeps or drops...",
-      "options": [
-        "single rows, before grouping",
-        "whole groups",
-        "columns",
-        "repeated rows"
-      ],
-      "answer": 1,
-      "explain": "HAVING runs after GROUP BY and looks at each group's aggregates."
-    },
-    {
-      "q": "Which HAVING keeps the customers with 2 or more orders?",
-      "options": [
-        "HAVING COUNT(*) >= 2",
-        "HAVING customer >= 2",
-        "HAVING COUNT(*) = 2",
-        "WHERE COUNT(*) >= 2"
-      ],
-      "answer": 0,
-      "explain": "Count the rows of each group and keep 2 or more. = 2 would drop a customer with 3."
-    },
-    {
-      "q": "Why does WHERE SUM(amount) > 1000 fail?",
-      "options": [
-        "SUM cannot be compared with a number",
-        "WHERE must be written after GROUP BY, not before it",
-        "1000 is too big",
-        "WHERE runs on single rows, before any group exists"
-      ],
-      "answer": 3,
-      "explain": "There is no group total yet when WHERE runs, so the database refuses it."
-    },
-    {
-      "q": "Where is HAVING written?",
+      "q": "When does HAVING run?",
       "options": [
         "Before FROM",
         "Before WHERE",
-        "After GROUP BY",
-        "Right after SELECT"
+        "After GROUP BY makes the groups",
+        "After ORDER BY"
       ],
       "answer": 2,
-      "explain": "The written order is SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY."
+      "explain": "HAVING works on groups, so it runs after GROUP BY has made them."
     },
     {
-      "q": "Totals: Asha 900, Ravi 1450, Meena 800. Who is kept by HAVING SUM(amount) > 850?",
+      "q": "Customers 1 and 2 have 3 and 2 orders. Customers 3 and 4 have 1 each. How many rows does HAVING COUNT(*) >= 2 keep?",
       "options": [
-        "Only Ravi",
-        "Asha and Ravi",
-        "Only Meena",
-        "All three"
+        "1",
+        "2",
+        "3",
+        "4"
       ],
       "answer": 1,
-      "explain": "900 and 1450 are above 850; 800 is not."
+      "explain": "Only the groups with a count of 2 or more stay: customers 1 and 2."
+    },
+    {
+      "q": "Which query keeps the brands whose total stock is more than 100?",
+      "options": [
+        "SELECT brand, SUM(stock) FROM products WHERE SUM(stock) > 100 GROUP BY brand;",
+        "SELECT brand, SUM(stock) FROM products GROUP BY brand HAVING SUM(stock) > 100;",
+        "SELECT brand, SUM(stock) FROM products WHERE stock > 100 GROUP BY brand;",
+        "SELECT brand, SUM(stock) FROM products HAVING SUM(stock) > 100;"
+      ],
+      "answer": 1,
+      "explain": "The test is on each brand's SUM, so it goes in HAVING after GROUP BY brand."
+    },
+    {
+      "q": "Can HAVING test an aggregate that is not in SELECT, like HAVING AVG(price) > 1500?",
+      "options": [
+        "No, never",
+        "Only with ORDER BY",
+        "Yes",
+        "Only for COUNT"
+      ],
+      "answer": 2,
+      "explain": "HAVING works out the aggregate for each group, even when SELECT does not show it."
+    },
+    {
+      "q": "Why is WHERE COUNT(*) >= 2 refused?",
+      "options": [
+        "COUNT needs a column name",
+        "WHERE runs on single rows, before any group exists",
+        "WHERE must come after GROUP BY",
+        "2 must be in quotes"
+      ],
+      "answer": 1,
+      "explain": "WHERE looks at one row at a time. There is no group count yet, so the test belongs in HAVING."
     }
   ]
 }

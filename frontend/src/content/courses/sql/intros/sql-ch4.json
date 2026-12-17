@@ -1,30 +1,82 @@
 {
   "chapter": "sql-ch4",
   "name": "Aggregation",
-  "what": "Aggregation squashes many rows into a few answers: counts, totals and averages, for all rows or for each group.",
+  "what": "Aggregation turns many rows into a few answers: counts, totals and averages, for all the rows or for each group.",
   "why": [
-    "Managers ask for numbers, not long lists: how many, how much, which is biggest.",
-    "GROUP BY gives one answer per city, day or student in a single query.",
+    "Managers ask for numbers, not long lists: how many, how much, which is the biggest.",
+    "GROUP BY gives one answer per category, customer or day in a single query.",
     "Most dashboards and reports are aggregation."
   ],
-  "example": "A food delivery app's daily report shows the number of orders and the money made in each city. That is one GROUP BY on the orders table.",
+  "example": "The online shop's daily report shows how many products and how many units it has in each category. That is one GROUP BY on the products table.",
   "picture": {
     "tables": [
       {
-        "name": "orders",
-        "columns": [["customer", "TEXT"], ["city", "TEXT"], ["amount", "INTEGER"]],
-        "rows": [["Asha", "Pune", 450], ["Ravi", "Chennai", 1200], ["Meena", "Pune", 300], ["Kiran", "Chennai", 250]]
+        "name": "products",
+        "columns": [
+          [
+            "product_id",
+            "INTEGER"
+          ],
+          [
+            "category",
+            "TEXT"
+          ],
+          [
+            "stock",
+            "INTEGER"
+          ]
+        ],
+        "rows": [
+          [
+            1,
+            "Electronics",
+            120
+          ],
+          [
+            2,
+            "Electronics",
+            80
+          ],
+          [
+            4,
+            "Clothing",
+            60
+          ],
+          [
+            5,
+            "Clothing",
+            40
+          ]
+        ]
       }
     ],
-    "sql": "SELECT city, COUNT(*) AS orders, SUM(amount) AS total\nFROM orders GROUP BY city",
+    "sql": "SELECT category, COUNT(*) AS products,\n  SUM(stock) AS units\nFROM products\nGROUP BY category",
     "result": {
-      "columns": ["city", "orders", "total"],
-      "rows": [["Chennai", 2, 1450], ["Pune", 2, 750]]
+      "columns": [
+        "category",
+        "products",
+        "units"
+      ],
+      "rows": [
+        [
+          "Clothing",
+          2,
+          100
+        ],
+        [
+          "Electronics",
+          2,
+          200
+        ]
+      ]
     },
     "marks": [
       {
-        "table": "orders",
-        "rows": [0, 2],
+        "table": "products",
+        "rows": [
+          0,
+          1
+        ],
         "as": "lit"
       }
     ],
@@ -42,6 +94,10 @@
     {
       "name": "HAVING",
       "line": "keeps or drops whole groups."
+    },
+    {
+      "name": "COUNT(column)",
+      "line": "counts the values that are not NULL."
     },
     {
       "name": "Pivot",

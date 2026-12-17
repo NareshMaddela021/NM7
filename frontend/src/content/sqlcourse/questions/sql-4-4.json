@@ -1,10 +1,103 @@
 {
   "lesson": "sql-4-4",
   "db": "shop",
+  "finished": true,
   "questions": [
     {
-      "id": "sql-4-4-q1",
+      "id": "sql-4-4-q5",
       "display": "4.4.1",
+      "kind": "practice",
+      "title": "Delivered orders per payment method",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Count only orders with status 'Delivered'. Return each payment_method with its count as orders, only where the count is 3 or more.",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              1,
+              3,
+              7
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "status",
+              "payment_method"
+            ]
+          },
+          "why": "Three delivered UPI orders: the count is 3.",
+          "input": "orders\norder_id | status | payment_method\n1 | Delivered | UPI\n3 | Delivered | UPI\n7 | Delivered | UPI",
+          "output": "payment_method | orders\nUPI | 3"
+        },
+        {
+          "rows": {
+            "orders": [
+              1,
+              3,
+              5
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "status",
+              "payment_method"
+            ]
+          },
+          "why": "Order 5 was cancelled, so WHERE drops it. UPI has only 2 left, so HAVING drops UPI.",
+          "input": "orders\norder_id | status | payment_method\n1 | Delivered | UPI\n3 | Delivered | UPI\n5 | Cancelled | UPI",
+          "output": "payment_method | orders\n(no rows)"
+        },
+        {
+          "rows": {
+            "orders": [
+              2,
+              10,
+              11,
+              15
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "status",
+              "payment_method"
+            ]
+          },
+          "why": "Order 15 is still Shipped and is dropped. Card keeps 3 delivered orders.",
+          "input": "orders\norder_id | status | payment_method\n2 | Delivered | Card\n10 | Delivered | Card\n11 | Delivered | Card\n15 | Shipped | Card",
+          "output": "payment_method | orders\nCard | 3"
+        }
+      ],
+      "hints": [
+        "WHERE status = 'Delivered' drops the other rows first.",
+        "HAVING COUNT(*) >= 3 keeps the big groups."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE status = 'Delivered'.",
+          "GROUP BY payment_method with COUNT(*) AS orders.",
+          "HAVING COUNT(*) >= 3."
+        ],
+        "why": "WHERE decides which rows reach the groups. HAVING then tests each group.",
+        "answer": "SELECT payment_method, COUNT(*) AS orders\nFROM orders\nWHERE status = 'Delivered'\nGROUP BY payment_method\nHAVING COUNT(*) >= 3;"
+      },
+      "solution": "SELECT payment_method, COUNT(*) AS orders\nFROM orders\nWHERE status = 'Delivered'\nGROUP BY payment_method\nHAVING COUNT(*) >= 3;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT payment_method, COUNT(*) AS orders\nFROM orders\nGROUP BY payment_method\nHAVING COUNT(*) >= 3;",
+        "why": "Without WHERE the cancelled and shipped orders are counted too."
+      }
+    },
+    {
+      "id": "sql-4-4-q1",
+      "display": "4.4.2",
       "kind": "practice",
       "title": "Loyal delivered customers",
       "level": "Easy",
@@ -15,32 +108,74 @@
       "prompt": "Count only orders with status 'Delivered'. Return the customer_id and their delivered count as delivered for customers with at least 2 delivered orders.",
       "examples": [
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "1 | 3",
-          "why": "This is row 1 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "orders": [
+              1,
+              3,
+              11
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "customer_id",
+              "status"
+            ]
+          },
+          "why": "Customer 1 has 3 delivered orders.",
+          "input": "orders\norder_id | customer_id | status\n1 | 1 | Delivered\n3 | 1 | Delivered\n11 | 1 | Delivered",
+          "output": "customer_id | delivered\n1 | 3"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "2 | 2",
-          "why": "This is row 2 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "orders": [
+              5,
+              17
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "customer_id",
+              "status"
+            ]
+          },
+          "why": "Customer 4 has 2 orders, but order 5 was cancelled. One delivered order is not enough.",
+          "input": "orders\norder_id | customer_id | status\n5 | 4 | Cancelled\n17 | 4 | Delivered",
+          "output": "customer_id | delivered\n(no rows)"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "3 | 2",
-          "why": "This is row 3 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "orders": [
+              2,
+              4,
+              8,
+              14
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "customer_id",
+              "status"
+            ]
+          },
+          "why": "Customers 2 and 3 each have 2 delivered orders.",
+          "input": "orders\norder_id | customer_id | status\n2 | 2 | Delivered\n4 | 3 | Delivered\n8 | 2 | Delivered\n14 | 3 | Delivered",
+          "output": "customer_id | delivered\n2 | 2\n3 | 2"
         }
       ],
       "hints": [
-        "A test on single rows goes in WHERE; a test on the count goes in HAVING.",
-        "Both in one query."
+        "Drop the orders that are not delivered with WHERE.",
+        "Then HAVING COUNT(*) >= 2."
       ],
       "tutorial": {
         "steps": [
-          "WHERE status = 'Delivered' (row test, before grouping).",
-          "GROUP BY customer_id.",
-          "HAVING COUNT(*) >= 2 (bucket test)."
+          "WHERE status = 'Delivered'.",
+          "GROUP BY customer_id, COUNT(*) AS delivered.",
+          "HAVING COUNT(*) >= 2."
         ],
-        "why": "WHERE removes rows before they reach the buckets; HAVING removes buckets afterwards.",
+        "why": "WHERE keeps the delivered rows. HAVING keeps the customers with 2 or more of them.",
         "answer": "SELECT customer_id, COUNT(*) AS delivered\nFROM orders\nWHERE status = 'Delivered'\nGROUP BY customer_id\nHAVING COUNT(*) >= 2;"
       },
       "solution": "SELECT customer_id, COUNT(*) AS delivered\nFROM orders\nWHERE status = 'Delivered'\nGROUP BY customer_id\nHAVING COUNT(*) >= 2;",
@@ -48,12 +183,194 @@
       "starter": "SELECT *\nFROM orders;",
       "mistake": {
         "sql": "SELECT customer_id, COUNT(*) AS delivered\nFROM orders\nGROUP BY customer_id\nHAVING COUNT(*) >= 2;",
-        "why": "Without WHERE this counts every status."
+        "why": "This counts cancelled and shipped orders too."
+      }
+    },
+    {
+      "id": "sql-4-4-q6",
+      "display": "4.4.3",
+      "kind": "practice",
+      "title": "Categories with dear products",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "products"
+      ],
+      "prompt": "Count only products with a price above 1000. Return each category with 2 or more such products, with the count as products.",
+      "examples": [
+        {
+          "rows": {
+            "products": [
+              2,
+              3
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "category",
+              "price"
+            ]
+          },
+          "why": "Both Electronics products cost more than 1000: 2 products.",
+          "input": "products\nproduct_id | category | price\n2 | Electronics | 1299\n3 | Electronics | 2499",
+          "output": "category | products\nElectronics | 2"
+        },
+        {
+          "rows": {
+            "products": [
+              1,
+              2
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "category",
+              "price"
+            ]
+          },
+          "why": "The Wireless Mouse costs 699, so WHERE drops it. Only 1 is left.",
+          "input": "products\nproduct_id | category | price\n1 | Electronics | 699\n2 | Electronics | 1299",
+          "output": "category | products\n(no rows)"
+        },
+        {
+          "rows": {
+            "products": [
+              2,
+              4,
+              5,
+              12
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "category",
+              "price"
+            ]
+          },
+          "why": "Clothing keeps only the Denim Jeans (1599), so it is dropped. Electronics has 2.",
+          "input": "products\nproduct_id | category | price\n2 | Electronics | 1299\n4 | Clothing | 899\n5 | Clothing | 1599\n12 | Electronics | 4999",
+          "output": "category | products\nElectronics | 2"
+        }
+      ],
+      "hints": [
+        "WHERE price > 1000 tests each product.",
+        "HAVING COUNT(*) >= 2 tests each category."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE price > 1000.",
+          "GROUP BY category, COUNT(*) AS products.",
+          "HAVING COUNT(*) >= 2."
+        ],
+        "why": "The price test is about one row, so it is in WHERE. The count test is about a group, so it is in HAVING.",
+        "answer": "SELECT category, COUNT(*) AS products\nFROM products\nWHERE price > 1000\nGROUP BY category\nHAVING COUNT(*) >= 2;"
+      },
+      "solution": "SELECT category, COUNT(*) AS products\nFROM products\nWHERE price > 1000\nGROUP BY category\nHAVING COUNT(*) >= 2;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM products;",
+      "mistake": {
+        "sql": "SELECT category, COUNT(*) AS products\nFROM products\nGROUP BY category\nHAVING COUNT(*) >= 2;",
+        "why": "This counts the cheap products too."
+      }
+    },
+    {
+      "id": "sql-4-4-q7",
+      "display": "4.4.4",
+      "kind": "practice",
+      "title": "Shipping on orders that were not cancelled",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Leave out orders with status 'Cancelled'. Return each payment_method and the total shipping_fee of the rest as shipping, only where that total is more than 50.",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              4,
+              9
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "status",
+              "payment_method",
+              "shipping_fee"
+            ]
+          },
+          "why": "Cash on Delivery: 60 + 60 = 120, more than 50.",
+          "input": "orders\norder_id | status | payment_method | shipping_fee\n4 | Delivered | Cash on Delivery | 60\n9 | Delivered | Cash on Delivery | 60",
+          "output": "payment_method | shipping\nCash on Delivery | 120"
+        },
+        {
+          "rows": {
+            "orders": [
+              9,
+              12
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "status",
+              "payment_method",
+              "shipping_fee"
+            ]
+          },
+          "why": "Order 12 was cancelled and is dropped. 60 is left, still more than 50.",
+          "input": "orders\norder_id | status | payment_method | shipping_fee\n9 | Delivered | Cash on Delivery | 60\n12 | Cancelled | Cash on Delivery | 60",
+          "output": "payment_method | shipping\nCash on Delivery | 60"
+        },
+        {
+          "rows": {
+            "orders": [
+              2,
+              10,
+              13
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "status",
+              "payment_method",
+              "shipping_fee"
+            ]
+          },
+          "why": "Card has 40 + 0 = 40 and UPI has 40. Neither is more than 50.",
+          "input": "orders\norder_id | status | payment_method | shipping_fee\n2 | Delivered | Card | 40\n10 | Delivered | Card | 0\n13 | Delivered | UPI | 40",
+          "output": "payment_method | shipping\n(no rows)"
+        }
+      ],
+      "hints": [
+        "WHERE status <> 'Cancelled'.",
+        "HAVING SUM(shipping_fee) > 50."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE status <> 'Cancelled'.",
+          "GROUP BY payment_method with SUM(shipping_fee) AS shipping.",
+          "HAVING SUM(shipping_fee) > 50."
+        ],
+        "why": "WHERE drops the cancelled rows before the sums are made. HAVING tests each sum.",
+        "answer": "SELECT payment_method, SUM(shipping_fee) AS shipping\nFROM orders\nWHERE status <> 'Cancelled'\nGROUP BY payment_method\nHAVING SUM(shipping_fee) > 50;"
+      },
+      "solution": "SELECT payment_method, SUM(shipping_fee) AS shipping\nFROM orders\nWHERE status <> 'Cancelled'\nGROUP BY payment_method\nHAVING SUM(shipping_fee) > 50;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT payment_method, SUM(shipping_fee) AS shipping\nFROM orders\nGROUP BY payment_method\nHAVING SUM(shipping_fee) > 50;",
+        "why": "This adds the fees of cancelled orders too."
       }
     },
     {
       "id": "sql-4-4-q2",
-      "display": "4.4.2",
+      "display": "4.4.5",
       "kind": "practice",
       "title": "Average price of real products",
       "level": "Medium",
@@ -61,98 +378,527 @@
       "tables": [
         "products"
       ],
-      "prompt": "Leave out products priced 500 or less. For each category, return the category and the average price of the products left, rounded to 2 decimal places, as avg_price, only where that average is more than 1500.",
+      "prompt": "Leave out products priced 500 or less. For each category, return the category and the average price of the products left, rounded to 2 decimal places, as average, only where that average is more than 1500.",
       "examples": [
         {
-          "input": "The sample rows of products (open Show tables to see them).",
-          "output": "Electronics | 2374.0",
-          "why": "This is row 1 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "products": [
+              6,
+              8
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "category",
+              "price"
+            ]
+          },
+          "why": "Footwear 2999 and Home 2199: both above 1500.",
+          "input": "products\nproduct_id | category | price\n6 | Footwear | 2999\n8 | Home | 2199",
+          "output": "category | average\nFootwear | 2999\nHome | 2199"
         },
         {
-          "input": "The sample rows of products (open Show tables to see them).",
-          "output": "Footwear | 2999.0",
-          "why": "This is row 2 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "products": [
+              7,
+              8
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "category",
+              "price"
+            ]
+          },
+          "why": "The Steel Water Bottle (449) is dropped by WHERE, so Home averages 2199.",
+          "input": "products\nproduct_id | category | price\n7 | Home | 449\n8 | Home | 2199",
+          "output": "category | average\nHome | 2199"
         },
         {
-          "input": "The sample rows of products (open Show tables to see them).",
-          "output": "Home | 2199.0",
-          "why": "This is row 3 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "products": [
+              4,
+              5
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "category",
+              "price"
+            ]
+          },
+          "why": "Clothing averages (899 + 1599) / 2 = 1249, so HAVING drops it.",
+          "input": "products\nproduct_id | category | price\n4 | Clothing | 899\n5 | Clothing | 1599",
+          "output": "category | average\n(no rows)"
         }
       ],
       "hints": [
-        "price > 500 is a row test: WHERE.",
-        "AVG(price) > 1500 is a bucket test: HAVING."
+        "Which test is about one product? Which is about a category?",
+        "WHERE price > 500, HAVING AVG(price) > 1500."
       ],
       "tutorial": {
         "steps": [
           "WHERE price > 500.",
-          "GROUP BY category.",
+          "GROUP BY category, ROUND(AVG(price), 2) AS average.",
           "HAVING AVG(price) > 1500."
         ],
-        "why": "The order matters: rows are removed first, so the average is over the products that are left.",
-        "answer": "SELECT category, ROUND(AVG(price), 2) AS avg_price\nFROM products\nWHERE price > 500\nGROUP BY category\nHAVING AVG(price) > 1500;"
+        "why": "WHERE changes which prices go into each average. HAVING then tests the averages.",
+        "answer": "SELECT category, ROUND(AVG(price), 2) AS average\nFROM products\nWHERE price > 500\nGROUP BY category\nHAVING AVG(price) > 1500;"
       },
-      "solution": "SELECT category, ROUND(AVG(price), 2) AS avg_price\nFROM products\nWHERE price > 500\nGROUP BY category\nHAVING AVG(price) > 1500;",
+      "solution": "SELECT category, ROUND(AVG(price), 2) AS average\nFROM products\nWHERE price > 500\nGROUP BY category\nHAVING AVG(price) > 1500;",
       "orderMatters": false,
       "starter": "SELECT *\nFROM products;",
       "mistake": {
-        "sql": "SELECT category, ROUND(AVG(price), 2) AS avg_price\nFROM products\nGROUP BY category\nHAVING AVG(price) > 1500;",
-        "why": "Without WHERE the cheap products pull the averages down."
+        "sql": "SELECT category, ROUND(AVG(price), 2) AS average\nFROM products\nGROUP BY category\nHAVING AVG(price) > 1500;",
+        "why": "Without WHERE the cheap products pull the Home average down."
+      }
+    },
+    {
+      "id": "sql-4-4-q8",
+      "display": "4.4.6",
+      "kind": "practice",
+      "title": "New customers per state",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "customers"
+      ],
+      "prompt": "Count only customers who joined on or after 2023-06-01. Return each state with 2 or more of them, with the count as customers. Sort by state.",
+      "examples": [
+        {
+          "rows": {
+            "customers": [
+              4,
+              6
+            ]
+          },
+          "columns": {
+            "customers": [
+              "customer_id",
+              "state",
+              "joined_on"
+            ]
+          },
+          "why": "Fatima and Lavanya joined in 2023 after June. Both are in Telangana.",
+          "input": "customers\ncustomer_id | state | joined_on\n4 | Telangana | 2023-06-25\n6 | Telangana | 2023-10-30",
+          "output": "state | customers\nTelangana | 2"
+        },
+        {
+          "rows": {
+            "customers": [
+              1,
+              9
+            ]
+          },
+          "columns": {
+            "customers": [
+              "customer_id",
+              "state",
+              "joined_on"
+            ]
+          },
+          "why": "Rohan joined in January 2023, so WHERE drops him. Maharashtra keeps only 1.",
+          "input": "customers\ncustomer_id | state | joined_on\n1 | Maharashtra | 2023-01-14\n9 | Maharashtra | 2024-05-11",
+          "output": "state | customers\n(no rows)"
+        },
+        {
+          "rows": {
+            "customers": [
+              5,
+              6,
+              12
+            ]
+          },
+          "columns": {
+            "customers": [
+              "customer_id",
+              "state",
+              "joined_on"
+            ]
+          },
+          "why": "Delhi has 2 new customers. Telangana has only 1 here.",
+          "input": "customers\ncustomer_id | state | joined_on\n5 | Delhi | 2023-08-09\n6 | Telangana | 2023-10-30\n12 | Delhi | 2025-01-19",
+          "output": "state | customers\nDelhi | 2"
+        }
+      ],
+      "hints": [
+        "Dates in YYYY-MM-DD form can be compared like text: joined_on >= '2023-06-01'.",
+        "Then group by state and test the count."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE joined_on >= '2023-06-01'.",
+          "GROUP BY state with COUNT(*) AS customers.",
+          "HAVING COUNT(*) >= 2, ORDER BY state."
+        ],
+        "why": "WHERE keeps the newer customers. HAVING keeps the states with 2 or more of them.",
+        "answer": "SELECT state, COUNT(*) AS customers\nFROM customers\nWHERE joined_on >= '2023-06-01'\nGROUP BY state\nHAVING COUNT(*) >= 2\nORDER BY state;"
+      },
+      "solution": "SELECT state, COUNT(*) AS customers\nFROM customers\nWHERE joined_on >= '2023-06-01'\nGROUP BY state\nHAVING COUNT(*) >= 2\nORDER BY state;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "SELECT state, COUNT(*) AS customers\nFROM customers\nGROUP BY state\nHAVING COUNT(*) >= 2\nORDER BY state;",
+        "why": "This counts the older customers too."
+      }
+    },
+    {
+      "id": "sql-4-4-q9",
+      "display": "4.4.7",
+      "kind": "practice",
+      "title": "Units delivered per product",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "order_items",
+        "orders"
+      ],
+      "prompt": "Count only items in orders with status 'Delivered'. Return each product_id with 4 or more units delivered, with the units as units. Most units first; on a tie, by product_id.",
+      "examples": [
+        {
+          "rows": {
+            "order_items": [
+              6,
+              15
+            ],
+            "orders": [
+              4,
+              11
+            ]
+          },
+          "why": "Both orders were delivered: product 7 has 2 + 4 = 6 units.",
+          "input": "order_items\norder_item_id | order_id | product_id | quantity\n6 | 4 | 7 | 2\n15 | 11 | 7 | 4\n\norders\norder_id | status\n4 | Delivered\n11 | Delivered",
+          "output": "product_id | units\n7 | 6"
+        },
+        {
+          "rows": {
+            "order_items": [
+              2,
+              11,
+              21
+            ],
+            "orders": [
+              1,
+              8,
+              16
+            ]
+          },
+          "why": "Order 16 is still Shipped, so its 5 notebooks are dropped. Product 9 keeps 2 + 3 = 5.",
+          "input": "order_items\norder_item_id | order_id | product_id | quantity\n2 | 1 | 9 | 2\n11 | 8 | 9 | 3\n21 | 16 | 9 | 5\n\norders\norder_id | status\n1 | Delivered\n8 | Delivered\n16 | Shipped",
+          "output": "product_id | units\n9 | 5"
+        },
+        {
+          "rows": {
+            "order_items": [
+              3,
+              13
+            ],
+            "orders": [
+              2,
+              9
+            ]
+          },
+          "why": "Product 4 has 1 + 2 = 3 delivered units. That is less than 4.",
+          "input": "order_items\norder_item_id | order_id | product_id | quantity\n3 | 2 | 4 | 1\n13 | 9 | 4 | 2\n\norders\norder_id | status\n2 | Delivered\n9 | Delivered",
+          "output": "product_id | units\n(no rows)"
+        }
+      ],
+      "hints": [
+        "The status is in orders. Join order_items to orders first.",
+        "WHERE on the status, HAVING on the sum."
+      ],
+      "tutorial": {
+        "steps": [
+          "Join order_items oi to orders o on order_id.",
+          "WHERE o.status = 'Delivered'.",
+          "GROUP BY oi.product_id, SUM(oi.quantity) AS units, HAVING SUM(oi.quantity) >= 4."
+        ],
+        "why": "WHERE drops the items of orders that were not delivered. HAVING keeps the products with enough units.",
+        "answer": "SELECT oi.product_id, SUM(oi.quantity) AS units\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nWHERE o.status = 'Delivered'\nGROUP BY oi.product_id\nHAVING SUM(oi.quantity) >= 4\nORDER BY units DESC, oi.product_id;"
+      },
+      "solution": "SELECT oi.product_id, SUM(oi.quantity) AS units\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nWHERE o.status = 'Delivered'\nGROUP BY oi.product_id\nHAVING SUM(oi.quantity) >= 4\nORDER BY units DESC, oi.product_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM order_items;",
+      "mistake": {
+        "sql": "SELECT oi.product_id, SUM(oi.quantity) AS units\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nGROUP BY oi.product_id\nHAVING SUM(oi.quantity) >= 4\nORDER BY units DESC, oi.product_id;",
+        "why": "Without WHERE the shipped and cancelled orders are counted too."
+      }
+    },
+    {
+      "id": "sql-4-4-q10",
+      "display": "4.4.8",
+      "kind": "practice",
+      "title": "Repeat paid shipping",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Count only orders with a shipping_fee above 0. Return each customer_id with 2 or more such orders, with the count as orders and the fees paid as shipping.",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              6,
+              15
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "customer_id",
+              "shipping_fee"
+            ]
+          },
+          "why": "Customer 5 paid a fee on both orders: 2 orders and 80.",
+          "input": "orders\norder_id | customer_id | shipping_fee\n6 | 5 | 40\n15 | 5 | 40",
+          "output": "customer_id | orders | shipping\n5 | 2 | 80"
+        },
+        {
+          "rows": {
+            "orders": [
+              7,
+              16
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "customer_id",
+              "shipping_fee"
+            ]
+          },
+          "why": "Customer 6 paid no fee on either order, so WHERE drops both rows.",
+          "input": "orders\norder_id | customer_id | shipping_fee\n7 | 6 | 0\n16 | 6 | 0",
+          "output": "customer_id | orders | shipping\n(no rows)"
+        },
+        {
+          "rows": {
+            "orders": [
+              5,
+              6,
+              15,
+              17
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "customer_id",
+              "shipping_fee"
+            ]
+          },
+          "why": "Customer 4 has only 1 order with a fee. Customer 5 has 2.",
+          "input": "orders\norder_id | customer_id | shipping_fee\n5 | 4 | 0\n6 | 5 | 40\n15 | 5 | 40\n17 | 4 | 40",
+          "output": "customer_id | orders | shipping\n5 | 2 | 80"
+        }
+      ],
+      "hints": [
+        "WHERE shipping_fee > 0 tests each order.",
+        "HAVING COUNT(*) >= 2 tests each customer."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE shipping_fee > 0.",
+          "GROUP BY customer_id with COUNT(*) AS orders and SUM(shipping_fee) AS shipping.",
+          "HAVING COUNT(*) >= 2."
+        ],
+        "why": "WHERE keeps only the orders with a fee, so the count and the sum see only those.",
+        "answer": "SELECT customer_id, COUNT(*) AS orders, SUM(shipping_fee) AS shipping\nFROM orders\nWHERE shipping_fee > 0\nGROUP BY customer_id\nHAVING COUNT(*) >= 2;"
+      },
+      "solution": "SELECT customer_id, COUNT(*) AS orders, SUM(shipping_fee) AS shipping\nFROM orders\nWHERE shipping_fee > 0\nGROUP BY customer_id\nHAVING COUNT(*) >= 2;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT customer_id, COUNT(*) AS orders, SUM(shipping_fee) AS shipping\nFROM orders\nGROUP BY customer_id\nHAVING COUNT(*) >= 2;",
+        "why": "This counts the free orders too."
       }
     },
     {
       "id": "sql-4-4-q3",
-      "display": "4.4.3",
+      "display": "4.4.9",
       "kind": "practice",
-      "title": "Busy cities in 2025",
+      "title": "Busy cities since March",
       "level": "Hard",
       "db": "shop",
       "tables": [
-        "orders",
-        "customers"
+        "customers",
+        "orders"
       ],
-      "prompt": "Count orders placed on or after 2025-03-01, by the city of the customer. Return the city and the count as orders for cities with at least 3 such orders, most first.",
+      "prompt": "Count only orders placed on or after 2025-03-01, by the city of the customer. Return the city and the count as orders for cities with at least 2 such orders. Most first; on a tie, by city.",
       "examples": [
         {
-          "input": "The sample rows of orders, customers (open Show tables to see them).",
-          "output": "Hyderabad | 3",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "customers": [
+              6
+            ],
+            "orders": [
+              7,
+              16
+            ]
+          },
+          "why": "Lavanya Reddy of Hyderabad ordered in March and July: 2 orders.",
+          "input": "customers\ncustomer_id | city\n6 | Hyderabad\n\norders\norder_id | customer_id | ordered_on\n7 | 6 | 2025-03-08\n16 | 6 | 2025-07-26",
+          "output": "city | orders\nHyderabad | 2"
         },
         {
-          "input": "The sample rows of orders, customers (open Show tables to see them).",
-          "output": "Hyderabad | 3",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "customers": [
+              1
+            ],
+            "orders": [
+              1,
+              3,
+              11
+            ]
+          },
+          "why": "Rohan ordered 3 times, but 2 orders were in January. Only 1 is left.",
+          "input": "customers\ncustomer_id | city\n1 | Mumbai\n\norders\norder_id | customer_id | ordered_on\n1 | 1 | 2025-01-05\n3 | 1 | 2025-01-20\n11 | 1 | 2025-05-01",
+          "output": "city | orders\n(no rows)"
         },
         {
-          "input": "The sample rows of orders, customers (open Show tables to see them).",
-          "output": "Hyderabad | 3",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "customers": [
+              8,
+              9
+            ],
+            "orders": [
+              10,
+              12,
+              18
+            ]
+          },
+          "why": "Kochi has 2 orders. Mumbai has 1.",
+          "input": "customers\ncustomer_id | city\n8 | Kochi\n9 | Mumbai\n\norders\norder_id | customer_id | ordered_on\n10 | 8 | 2025-04-15\n12 | 9 | 2025-05-18\n18 | 8 | 2025-08-17",
+          "output": "city | orders\nKochi | 2"
         }
       ],
       "hints": [
-        "Join to customers for the city.",
-        "Date test in WHERE, count test in HAVING."
+        "Join orders to customers to get the city.",
+        "WHERE o.ordered_on >= '2025-03-01', then HAVING COUNT(*) >= 2."
       ],
       "tutorial": {
         "steps": [
-          "JOIN customers c.",
+          "Join orders o to customers c on customer_id.",
           "WHERE o.ordered_on >= '2025-03-01'.",
-          "GROUP BY c.city HAVING COUNT(*) >= 3, ORDER BY orders DESC."
+          "GROUP BY c.city, COUNT(*) AS orders, HAVING COUNT(*) >= 2, ORDER BY orders DESC, c.city."
         ],
-        "why": "The date belongs to each order row, so it is a WHERE test; the count belongs to the city bucket, so it is a HAVING test.",
-        "answer": "SELECT c.city, COUNT(*) AS orders\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE o.ordered_on >= '2025-03-01'\nGROUP BY c.city\nHAVING COUNT(*) >= 3\nORDER BY orders DESC;"
+        "why": "WHERE drops the early orders before grouping. HAVING keeps the busy cities.",
+        "answer": "SELECT c.city, COUNT(*) AS orders\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE o.ordered_on >= '2025-03-01'\nGROUP BY c.city\nHAVING COUNT(*) >= 2\nORDER BY orders DESC, c.city;"
       },
-      "solution": "SELECT c.city, COUNT(*) AS orders\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE o.ordered_on >= '2025-03-01'\nGROUP BY c.city\nHAVING COUNT(*) >= 3\nORDER BY orders DESC;",
+      "solution": "SELECT c.city, COUNT(*) AS orders\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE o.ordered_on >= '2025-03-01'\nGROUP BY c.city\nHAVING COUNT(*) >= 2\nORDER BY orders DESC, c.city;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM orders;",
       "mistake": {
-        "sql": "SELECT c.city, COUNT(*) AS orders\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nGROUP BY c.city\nHAVING COUNT(*) >= 3\nORDER BY orders DESC;",
-        "why": "Without the date test, orders before 2025-03-01 are counted too."
+        "sql": "SELECT c.city, COUNT(*) AS orders\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nGROUP BY c.city\nHAVING COUNT(*) >= 2\nORDER BY orders DESC, c.city;",
+        "why": "Without WHERE the orders before March count too."
+      }
+    },
+    {
+      "id": "sql-4-4-q11",
+      "display": "4.4.10",
+      "kind": "practice",
+      "title": "Big categories by delivered revenue",
+      "level": "Hard",
+      "db": "shop",
+      "tables": [
+        "order_items",
+        "orders",
+        "products"
+      ],
+      "prompt": "Count only items in orders with status 'Delivered'. Return each product category with a revenue of 5000 or more (the sum of quantity times unit_price), with it as revenue. Biggest first.",
+      "examples": [
+        {
+          "rows": {
+            "order_items": [
+              10,
+              15,
+              22
+            ],
+            "orders": [
+              7,
+              11,
+              17
+            ],
+            "products": [
+              7,
+              8
+            ]
+          },
+          "why": "All three orders were delivered. Home: 2199 + 4 x 449 + 2199 = 6194.",
+          "input": "order_items\norder_item_id | order_id | product_id | quantity | unit_price\n10 | 7 | 8 | 1 | 2199\n15 | 11 | 7 | 4 | 449\n22 | 17 | 8 | 1 | 2199\n\norders\norder_id | status\n7 | Delivered\n11 | Delivered\n17 | Delivered\n\nproducts\nproduct_id | category\n7 | Home\n8 | Home",
+          "output": "category | revenue\nHome | 6194"
+        },
+        {
+          "rows": {
+            "order_items": [
+              4,
+              14,
+              24
+            ],
+            "orders": [
+              3,
+              10,
+              18
+            ],
+            "products": [
+              3
+            ]
+          },
+          "why": "Order 18 is still Shipped. Two delivered speakers give 4998, so Electronics is dropped.",
+          "input": "order_items\norder_item_id | order_id | product_id | quantity | unit_price\n4 | 3 | 3 | 1 | 2499\n14 | 10 | 3 | 1 | 2499\n24 | 18 | 3 | 1 | 2499\n\norders\norder_id | status\n3 | Delivered\n10 | Delivered\n18 | Shipped\n\nproducts\nproduct_id | category\n3 | Electronics",
+          "output": "category | revenue\n(no rows)"
+        },
+        {
+          "rows": {
+            "order_items": [
+              3,
+              13,
+              17,
+              18
+            ],
+            "orders": [
+              2,
+              9,
+              13
+            ],
+            "products": [
+              4,
+              5
+            ]
+          },
+          "why": "Clothing: 899 + 2 x 899 + 1599 + 899 = 5195.",
+          "input": "order_items\norder_item_id | order_id | product_id | quantity | unit_price\n3 | 2 | 4 | 1 | 899\n13 | 9 | 4 | 2 | 899\n17 | 13 | 5 | 1 | 1599\n18 | 13 | 4 | 1 | 899\n\norders\norder_id | status\n2 | Delivered\n9 | Delivered\n13 | Delivered\n\nproducts\nproduct_id | category\n4 | Clothing\n5 | Clothing",
+          "output": "category | revenue\nClothing | 5195"
+        }
+      ],
+      "hints": [
+        "You need three tables: order_items, orders for the status, products for the category.",
+        "WHERE on the status, HAVING on the sum."
+      ],
+      "tutorial": {
+        "steps": [
+          "Join order_items oi to orders o and to products p.",
+          "WHERE o.status = 'Delivered'.",
+          "GROUP BY p.category with SUM(oi.quantity * oi.unit_price) AS revenue, HAVING ... >= 5000, ORDER BY revenue DESC."
+        ],
+        "why": "WHERE keeps the delivered items. GROUP BY adds them per category, and HAVING keeps the big ones.",
+        "answer": "SELECT p.category, SUM(oi.quantity * oi.unit_price) AS revenue\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nWHERE o.status = 'Delivered'\nGROUP BY p.category\nHAVING SUM(oi.quantity * oi.unit_price) >= 5000\nORDER BY revenue DESC;"
+      },
+      "solution": "SELECT p.category, SUM(oi.quantity * oi.unit_price) AS revenue\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nWHERE o.status = 'Delivered'\nGROUP BY p.category\nHAVING SUM(oi.quantity * oi.unit_price) >= 5000\nORDER BY revenue DESC;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM order_items;",
+      "mistake": {
+        "sql": "SELECT p.category, SUM(oi.quantity * oi.unit_price) AS revenue\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY p.category\nHAVING SUM(oi.quantity * oi.unit_price) >= 5000\nORDER BY revenue DESC;",
+        "why": "Without WHERE the cancelled and shipped orders are counted as money in."
       }
     },
     {
       "id": "sql-4-4-q4",
-      "display": "4.4.4",
+      "display": "Assignment 4.4",
       "kind": "assignment",
       "title": "Brands with several electronics",
       "level": "Medium",
@@ -160,34 +906,75 @@
       "tables": [
         "products"
       ],
-      "prompt": "Assignment: among products in the 'Electronics' category, return each brand with 2 or more products, with the count as products.",
+      "prompt": "Among products in the 'Electronics' category, return each brand with 2 or more products, with the count as products.",
       "examples": [
         {
-          "input": "The sample rows of products (open Show tables to see them).",
-          "output": "Orbit | 2",
-          "why": "This is row 1 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "products": [
+              1,
+              2
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "category",
+              "brand"
+            ]
+          },
+          "why": "Two Orbit products, both Electronics.",
+          "input": "products\nproduct_id | category | brand\n1 | Electronics | Orbit\n2 | Electronics | Orbit",
+          "output": "brand | products\nOrbit | 2"
         },
         {
-          "input": "The sample rows of products (open Show tables to see them).",
-          "output": "Zenith | 2",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "products": [
+              3,
+              6
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "category",
+              "brand"
+            ]
+          },
+          "why": "The Running Shoes are Footwear and are dropped. Zenith has only 1.",
+          "input": "products\nproduct_id | category | brand\n3 | Electronics | Zenith\n6 | Footwear | Stride",
+          "output": "brand | products\n(no rows)"
         },
         {
-          "input": "The sample rows of products (open Show tables to see them).",
-          "output": "Zenith | 2",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "products": [
+              1,
+              3,
+              12
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "category",
+              "brand"
+            ]
+          },
+          "why": "Zenith has 2 Electronics products. Orbit has 1.",
+          "input": "products\nproduct_id | category | brand\n1 | Electronics | Orbit\n3 | Electronics | Zenith\n12 | Electronics | Zenith",
+          "output": "brand | products\nZenith | 2"
         }
       ],
       "hints": [
-        "Category test in WHERE.",
-        "Count test in HAVING."
+        "WHERE category = 'Electronics' first.",
+        "Then GROUP BY brand and HAVING COUNT(*) >= 2."
       ],
       "tutorial": {
         "steps": [
           "WHERE category = 'Electronics'.",
-          "GROUP BY brand HAVING COUNT(*) >= 2."
+          "GROUP BY brand, COUNT(*) AS products.",
+          "HAVING COUNT(*) >= 2."
         ],
-        "why": "Deskly also has 2 products, but one is in Home, so after WHERE it has only 1.",
+        "why": "WHERE keeps the Electronics rows. HAVING keeps the brands with 2 or more of them.",
         "answer": "SELECT brand, COUNT(*) AS products\nFROM products\nWHERE category = 'Electronics'\nGROUP BY brand\nHAVING COUNT(*) >= 2;"
       },
       "solution": "SELECT brand, COUNT(*) AS products\nFROM products\nWHERE category = 'Electronics'\nGROUP BY brand\nHAVING COUNT(*) >= 2;",
@@ -195,7 +982,7 @@
       "starter": "SELECT *\nFROM products;",
       "mistake": {
         "sql": "SELECT brand, COUNT(*) AS products\nFROM products\nGROUP BY brand\nHAVING COUNT(*) >= 2;",
-        "why": "Without the category test, brands from every category are counted."
+        "why": "Without WHERE, brands like Kaveri count their clothes too."
       }
     }
   ]

@@ -1,6 +1,7 @@
 {
   "lesson": "sql-4-1",
   "db": "shop",
+  "finished": true,
   "questions": [
     {
       "id": "sql-4-1-q1",
@@ -12,34 +13,71 @@
       "tables": [
         "orders"
       ],
-      "prompt": "Return the total number of orders in the shop as orders.",
+      "prompt": "Return the number of orders in the shop as orders.",
       "examples": [
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "18",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "orders": [
+              1,
+              2,
+              3
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "customer_id",
+              "status"
+            ]
+          },
+          "why": "Three order rows reach COUNT(*), so the answer is 3.",
+          "input": "orders\norder_id | customer_id | status\n1 | 1 | Delivered\n2 | 2 | Delivered\n3 | 1 | Delivered",
+          "output": "orders\n3"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "18",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "orders": [
+              5
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "customer_id",
+              "status"
+            ]
+          },
+          "why": "Order 5 was cancelled, but it is still a row, so it counts.",
+          "input": "orders\norder_id | customer_id | status\n5 | 4 | Cancelled",
+          "output": "orders\n1"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "18",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "orders": []
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "customer_id",
+              "status"
+            ]
+          },
+          "why": "With no rows COUNT(*) gives 0. An aggregate still returns one row.",
+          "input": "orders\norder_id | customer_id | status\n(no rows)",
+          "output": "orders\n0"
         }
       ],
       "hints": [
         "COUNT(*) counts rows.",
-        "Name it AS orders."
+        "Name the column with AS orders."
       ],
       "tutorial": {
         "steps": [
-          "SELECT COUNT(*) FROM orders.",
-          "Add AS orders."
+          "Read from the orders table.",
+          "Write COUNT(*) in SELECT.",
+          "Name it AS orders."
         ],
-        "why": "An aggregate squeezes all the rows into one: COUNT(*) gives how many there are.",
+        "why": "COUNT(*) counts every row that reaches it and gives back one value.",
         "answer": "SELECT COUNT(*) AS orders\nFROM orders;"
       },
       "solution": "SELECT COUNT(*) AS orders\nFROM orders;",
@@ -47,12 +85,275 @@
       "starter": "SELECT *\nFROM orders;",
       "mistake": {
         "sql": "SELECT COUNT(*) AS orders\nFROM order_items;",
-        "why": "order_items has a row per item, not per order."
+        "why": "order_items has one row per product in an order, not one row per order."
+      }
+    },
+    {
+      "id": "sql-4-1-q5",
+      "display": "4.1.2",
+      "kind": "practice",
+      "title": "Units in the store room",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "products"
+      ],
+      "prompt": "Return the total stock of all products as units.",
+      "examples": [
+        {
+          "rows": {
+            "products": [
+              1,
+              2
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "name",
+              "stock"
+            ]
+          },
+          "why": "120 + 80 = 200 units.",
+          "input": "products\nproduct_id | name | stock\n1 | Wireless Mouse | 120\n2 | USB-C Charger | 80",
+          "output": "units\n200"
+        },
+        {
+          "rows": {
+            "products": [
+              9,
+              10
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "name",
+              "stock"
+            ]
+          },
+          "why": "The Ball Pen Box has stock 0, so it adds nothing: 200 + 0 = 200.",
+          "input": "products\nproduct_id | name | stock\n9 | Notebook Pack | 200\n10 | Ball Pen Box | 0",
+          "output": "units\n200"
+        },
+        {
+          "rows": {
+            "products": [
+              6
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "name",
+              "stock"
+            ]
+          },
+          "why": "One product: the total is its own stock, 25.",
+          "input": "products\nproduct_id | name | stock\n6 | Running Shoes | 25",
+          "output": "units\n25"
+        }
+      ],
+      "hints": [
+        "SUM adds up the values of one column.",
+        "SUM(stock) AS units."
+      ],
+      "tutorial": {
+        "steps": [
+          "Read from products.",
+          "Add up the stock column with SUM(stock).",
+          "Name it AS units."
+        ],
+        "why": "SUM reads the stock of every row and adds them into one number.",
+        "answer": "SELECT SUM(stock) AS units\nFROM products;"
+      },
+      "solution": "SELECT SUM(stock) AS units\nFROM products;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM products;",
+      "mistake": {
+        "sql": "SELECT COUNT(stock) AS units\nFROM products;",
+        "why": "COUNT counts the rows. It does not add the stock."
+      }
+    },
+    {
+      "id": "sql-4-1-q6",
+      "display": "4.1.3",
+      "kind": "practice",
+      "title": "Average price",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "products"
+      ],
+      "prompt": "Return the average price of all products, rounded to 2 decimal places, as average.",
+      "examples": [
+        {
+          "rows": {
+            "products": [
+              1,
+              2
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "name",
+              "price"
+            ]
+          },
+          "why": "(699 + 1299) / 2 = 999.",
+          "input": "products\nproduct_id | name | price\n1 | Wireless Mouse | 699\n2 | USB-C Charger | 1299",
+          "output": "average\n999"
+        },
+        {
+          "rows": {
+            "products": [
+              4,
+              5,
+              6
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "name",
+              "price"
+            ]
+          },
+          "why": "(899 + 1599 + 2999) / 3 = 1832.33 after rounding.",
+          "input": "products\nproduct_id | name | price\n4 | Cotton Kurta | 899\n5 | Denim Jeans | 1599\n6 | Running Shoes | 2999",
+          "output": "average\n1832.33"
+        },
+        {
+          "rows": {
+            "products": [
+              12
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "name",
+              "price"
+            ]
+          },
+          "why": "The average of one price is that price.",
+          "input": "products\nproduct_id | name | price\n12 | Smart Watch | 4999",
+          "output": "average\n4999"
+        }
+      ],
+      "hints": [
+        "AVG gives the average of a column.",
+        "Wrap it in ROUND(..., 2)."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write AVG(price).",
+          "Wrap it: ROUND(AVG(price), 2).",
+          "Name it AS average."
+        ],
+        "why": "AVG adds the prices and divides by how many there are. ROUND keeps 2 decimal places.",
+        "answer": "SELECT ROUND(AVG(price), 2) AS average\nFROM products;"
+      },
+      "solution": "SELECT ROUND(AVG(price), 2) AS average\nFROM products;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM products;",
+      "mistake": {
+        "sql": "SELECT ROUND(SUM(price), 2) AS average\nFROM products;",
+        "why": "SUM gives the total of the prices, not the average."
+      }
+    },
+    {
+      "id": "sql-4-1-q7",
+      "display": "4.1.4",
+      "kind": "practice",
+      "title": "Cheapest and dearest",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "products"
+      ],
+      "prompt": "Return the lowest price as cheapest and the highest price as dearest.",
+      "examples": [
+        {
+          "rows": {
+            "products": [
+              1,
+              2,
+              3
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "name",
+              "price"
+            ]
+          },
+          "why": "The smallest price is 699 and the biggest is 2499.",
+          "input": "products\nproduct_id | name | price\n1 | Wireless Mouse | 699\n2 | USB-C Charger | 1299\n3 | Bluetooth Speaker | 2499",
+          "output": "cheapest | dearest\n699 | 2499"
+        },
+        {
+          "rows": {
+            "products": [
+              9,
+              10,
+              12
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "name",
+              "price"
+            ]
+          },
+          "why": "The Ball Pen Box is the cheapest (120). The Smart Watch is the dearest (4999).",
+          "input": "products\nproduct_id | name | price\n9 | Notebook Pack | 250\n10 | Ball Pen Box | 120\n12 | Smart Watch | 4999",
+          "output": "cheapest | dearest\n120 | 4999"
+        },
+        {
+          "rows": {
+            "products": [
+              7
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "name",
+              "price"
+            ]
+          },
+          "why": "With one product, MIN and MAX are the same price.",
+          "input": "products\nproduct_id | name | price\n7 | Steel Water Bottle | 449",
+          "output": "cheapest | dearest\n449 | 449"
+        }
+      ],
+      "hints": [
+        "MIN gives the smallest value and MAX the biggest.",
+        "Two aggregates in one SELECT still give one row."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write MIN(price) AS cheapest.",
+          "Add MAX(price) AS dearest."
+        ],
+        "why": "MIN and MAX each read all the prices and give one value. Together they make one row.",
+        "answer": "SELECT MIN(price) AS cheapest, MAX(price) AS dearest\nFROM products;"
+      },
+      "solution": "SELECT MIN(price) AS cheapest, MAX(price) AS dearest\nFROM products;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM products;",
+      "mistake": {
+        "sql": "SELECT MAX(price) AS cheapest, MIN(price) AS dearest\nFROM products;",
+        "why": "The names are swapped: cheapest must be MIN."
       }
     },
     {
       "id": "sql-4-1-q2",
-      "display": "4.1.2",
+      "display": "4.1.5",
       "kind": "practice",
       "title": "Electronics price range",
       "level": "Medium",
@@ -63,31 +364,52 @@
       "prompt": "For products in the 'Electronics' category, return how many there are as products, the lowest price as cheapest and the highest price as dearest.",
       "examples": [
         {
-          "input": "The sample rows of products (open Show tables to see them).",
-          "output": "4 | 699 | 4999",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "products": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "All three are Electronics: 3 products, from 699 to 2499.",
+          "input": "products\nproduct_id | category | price\n1 | Electronics | 699\n2 | Electronics | 1299\n3 | Electronics | 2499",
+          "output": "products | cheapest | dearest\n3 | 699 | 2499"
         },
         {
-          "input": "The sample rows of products (open Show tables to see them).",
-          "output": "4 | 699 | 4999",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "products": [
+              3,
+              4,
+              5
+            ]
+          },
+          "why": "The two Clothing rows are dropped by WHERE. Only the Bluetooth Speaker is left.",
+          "input": "products\nproduct_id | category | price\n3 | Electronics | 2499\n4 | Clothing | 899\n5 | Clothing | 1599",
+          "output": "products | cheapest | dearest\n1 | 2499 | 2499"
         },
         {
-          "input": "The sample rows of products (open Show tables to see them).",
-          "output": "4 | 699 | 4999",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "products": [
+              2,
+              12
+            ]
+          },
+          "why": "Two Electronics products: the cheapest is 1299 and the dearest 4999.",
+          "input": "products\nproduct_id | category | price\n2 | Electronics | 1299\n12 | Electronics | 4999",
+          "output": "products | cheapest | dearest\n2 | 1299 | 4999"
         }
       ],
       "hints": [
         "WHERE runs before the aggregates.",
-        "COUNT(*), MIN(price), MAX(price)."
+        "COUNT(*), MIN(price) and MAX(price), each with its name."
       ],
       "tutorial": {
         "steps": [
-          "WHERE category = 'Electronics'.",
-          "Then COUNT(*), MIN(price) and MAX(price), each with its alias."
+          "Keep the rows with WHERE category = 'Electronics'.",
+          "Then write COUNT(*), MIN(price) and MAX(price).",
+          "Name them products, cheapest and dearest."
         ],
-        "why": "WHERE picks the rows first; the aggregates then work on what is left.",
+        "why": "WHERE picks the rows first. The aggregates then work on what is left.",
         "answer": "SELECT COUNT(*) AS products, MIN(price) AS cheapest, MAX(price) AS dearest\nFROM products\nWHERE category = 'Electronics';"
       },
       "solution": "SELECT COUNT(*) AS products, MIN(price) AS cheapest, MAX(price) AS dearest\nFROM products\nWHERE category = 'Electronics';",
@@ -95,12 +417,210 @@
       "starter": "SELECT *\nFROM products;",
       "mistake": {
         "sql": "SELECT COUNT(*) AS products, MIN(price) AS cheapest, MAX(price) AS dearest\nFROM products;",
-        "why": "Without WHERE this covers every category."
+        "why": "Without WHERE this covers every category, not only Electronics."
+      }
+    },
+    {
+      "id": "sql-4-1-q8",
+      "display": "4.1.6",
+      "kind": "practice",
+      "title": "Wireless mice sold",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "order_items"
+      ],
+      "prompt": "Product 1 is the Wireless Mouse. Return how many units of product 1 were ordered in all, as units.",
+      "examples": [
+        {
+          "rows": {
+            "order_items": [
+              1,
+              9
+            ]
+          },
+          "why": "Two order items of product 1, with 1 unit each: 2 units.",
+          "input": "order_items\norder_item_id | product_id | quantity\n1 | 1 | 1\n9 | 1 | 1",
+          "output": "units\n2"
+        },
+        {
+          "rows": {
+            "order_items": [
+              1,
+              2,
+              20
+            ]
+          },
+          "why": "Item 2 is product 9, so WHERE drops it. Items 1 and 20 give 1 + 2 = 3.",
+          "input": "order_items\norder_item_id | product_id | quantity\n1 | 1 | 1\n2 | 9 | 2\n20 | 1 | 2",
+          "output": "units\n3"
+        },
+        {
+          "rows": {
+            "order_items": [
+              20
+            ]
+          },
+          "why": "One item with quantity 2 gives 2 units.",
+          "input": "order_items\norder_item_id | product_id | quantity\n20 | 1 | 2",
+          "output": "units\n2"
+        }
+      ],
+      "hints": [
+        "Each order item has a quantity.",
+        "Keep product 1's rows, then add up quantity."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE product_id = 1.",
+          "SUM(quantity) AS units."
+        ],
+        "why": "One product can be in many order items. SUM adds the quantity of each of them.",
+        "answer": "SELECT SUM(quantity) AS units\nFROM order_items\nWHERE product_id = 1;"
+      },
+      "solution": "SELECT SUM(quantity) AS units\nFROM order_items\nWHERE product_id = 1;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM order_items;",
+      "mistake": {
+        "sql": "SELECT COUNT(*) AS units\nFROM order_items\nWHERE product_id = 1;",
+        "why": "COUNT(*) counts the order items. One item can hold 2 units."
+      }
+    },
+    {
+      "id": "sql-4-1-q9",
+      "display": "4.1.7",
+      "kind": "practice",
+      "title": "The value of order 13",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "order_items"
+      ],
+      "prompt": "Return the money in order 13 as total: the sum of quantity times unit_price over its items.",
+      "examples": [
+        {
+          "rows": {
+            "order_items": [
+              17,
+              18
+            ]
+          },
+          "why": "Order 13 has two items: 1 x 1599 + 1 x 899 = 2498.",
+          "input": "order_items\norder_item_id | order_id | quantity | unit_price\n17 | 13 | 1 | 1599\n18 | 13 | 1 | 899",
+          "output": "total\n2498"
+        },
+        {
+          "rows": {
+            "order_items": [
+              16,
+              17
+            ]
+          },
+          "why": "Item 16 is in order 12, so WHERE drops it. Only 1 x 1599 is left.",
+          "input": "order_items\norder_item_id | order_id | quantity | unit_price\n16 | 12 | 1 | 2999\n17 | 13 | 1 | 1599",
+          "output": "total\n1599"
+        },
+        {
+          "rows": {
+            "order_items": [
+              18
+            ]
+          },
+          "why": "One item: 1 x 899 = 899.",
+          "input": "order_items\norder_item_id | order_id | quantity | unit_price\n18 | 13 | 1 | 899",
+          "output": "total\n899"
+        }
+      ],
+      "hints": [
+        "First work out quantity * unit_price for each item.",
+        "SUM can add up a worked-out value."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE order_id = 13.",
+          "SUM(quantity * unit_price) AS total."
+        ],
+        "why": "SUM works out quantity * unit_price on each row, then adds the answers.",
+        "answer": "SELECT SUM(quantity * unit_price) AS total\nFROM order_items\nWHERE order_id = 13;"
+      },
+      "solution": "SELECT SUM(quantity * unit_price) AS total\nFROM order_items\nWHERE order_id = 13;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM order_items;",
+      "mistake": {
+        "sql": "SELECT SUM(quantity * unit_price) AS total\nFROM order_items;",
+        "why": "Without WHERE this adds up the items of every order, not only order 13."
+      }
+    },
+    {
+      "id": "sql-4-1-q10",
+      "display": "4.1.8",
+      "kind": "practice",
+      "title": "Card and net banking orders",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "For orders paid by 'Card' or 'Net Banking', return how many there are as orders and their total shipping_fee as shipping.",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              2,
+              6
+            ]
+          },
+          "why": "Order 2 (Card) and order 6 (Net Banking) both count: 2 orders and 40 + 40 = 80.",
+          "input": "orders\norder_id | payment_method | shipping_fee\n2 | Card | 40\n6 | Net Banking | 40",
+          "output": "orders | shipping\n2 | 80"
+        },
+        {
+          "rows": {
+            "orders": [
+              1,
+              10
+            ]
+          },
+          "why": "Order 1 was paid by UPI, so WHERE drops it. Order 10 is a Card order with no fee.",
+          "input": "orders\norder_id | payment_method | shipping_fee\n1 | UPI | 0\n10 | Card | 0",
+          "output": "orders | shipping\n1 | 0"
+        },
+        {
+          "rows": {
+            "orders": [
+              11,
+              15,
+              17
+            ]
+          },
+          "why": "3 orders: 0 + 40 + 40 = 80.",
+          "input": "orders\norder_id | payment_method | shipping_fee\n11 | Card | 0\n15 | Card | 40\n17 | Net Banking | 40",
+          "output": "orders | shipping\n3 | 80"
+        }
+      ],
+      "hints": [
+        "IN keeps the rows whose value is in a list.",
+        "COUNT(*) and SUM(shipping_fee) both run on the kept rows."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE payment_method IN ('Card', 'Net Banking').",
+          "COUNT(*) AS orders and SUM(shipping_fee) AS shipping."
+        ],
+        "why": "WHERE keeps the two kinds of payment first. Then both aggregates read the same kept rows.",
+        "answer": "SELECT COUNT(*) AS orders, SUM(shipping_fee) AS shipping\nFROM orders\nWHERE payment_method IN ('Card', 'Net Banking');"
+      },
+      "solution": "SELECT COUNT(*) AS orders, SUM(shipping_fee) AS shipping\nFROM orders\nWHERE payment_method IN ('Card', 'Net Banking');",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT COUNT(*) AS orders, SUM(shipping_fee) AS shipping\nFROM orders\nWHERE payment_method = 'Card';",
+        "why": "This leaves out the Net Banking orders."
       }
     },
     {
       "id": "sql-4-1-q3",
-      "display": "4.1.3",
+      "display": "4.1.9",
       "kind": "practice",
       "title": "Money from delivered orders",
       "level": "Hard",
@@ -109,48 +629,167 @@
         "order_items",
         "orders"
       ],
-      "prompt": "Return the total value of all items in orders with status 'Delivered' as revenue: the sum of quantity times unit_price, rounded to 2 decimal places.",
+      "prompt": "Return the total value of the items in orders with status 'Delivered' as revenue: the sum of quantity times unit_price.",
       "examples": [
         {
-          "input": "The sample rows of order_items, orders (open Show tables to see them).",
-          "output": "26219.0",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "order_items": [
+              1,
+              2
+            ],
+            "orders": [
+              1
+            ]
+          },
+          "why": "Order 1 was delivered: 1 x 699 + 2 x 250 = 1199.",
+          "input": "order_items\norder_item_id | order_id | quantity | unit_price\n1 | 1 | 1 | 699\n2 | 1 | 2 | 250\n\norders\norder_id | status\n1 | Delivered",
+          "output": "revenue\n1199"
         },
         {
-          "input": "The sample rows of order_items, orders (open Show tables to see them).",
-          "output": "26219.0",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "order_items": [
+              7,
+              8
+            ],
+            "orders": [
+              5,
+              6
+            ]
+          },
+          "why": "Order 5 was cancelled, so its item is dropped. Only the 1299 of order 6 is left.",
+          "input": "order_items\norder_item_id | order_id | quantity | unit_price\n7 | 5 | 1 | 1599\n8 | 6 | 1 | 1299\n\norders\norder_id | status\n5 | Cancelled\n6 | Delivered",
+          "output": "revenue\n1299"
         },
         {
-          "input": "The sample rows of order_items, orders (open Show tables to see them).",
-          "output": "26219.0",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "order_items": [
+              3,
+              4
+            ],
+            "orders": [
+              2,
+              3
+            ]
+          },
+          "why": "Both orders were delivered: 899 + 2499 = 3398.",
+          "input": "order_items\norder_item_id | order_id | quantity | unit_price\n3 | 2 | 1 | 899\n4 | 3 | 1 | 2499\n\norders\norder_id | status\n2 | Delivered\n3 | Delivered",
+          "output": "revenue\n3398"
         }
       ],
       "hints": [
-        "The status is in orders; the money is in order_items. Join them.",
-        "SUM(oi.quantity * oi.unit_price)."
+        "The status is in orders; the money is in order_items. Join them on order_id.",
+        "Then SUM(oi.quantity * oi.unit_price)."
       ],
       "tutorial": {
         "steps": [
-          "JOIN orders o ON o.order_id = oi.order_id.",
-          "WHERE o.status = 'Delivered'.",
-          "SUM the line values and ROUND to 2 places."
+          "Join order_items oi to orders o on order_id.",
+          "Keep o.status = 'Delivered'.",
+          "SUM the value of each item as revenue."
         ],
-        "why": "SUM can add up a worked-out value per row; the join brings the status next to each item.",
-        "answer": "SELECT ROUND(SUM(oi.quantity * oi.unit_price), 2) AS revenue\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nWHERE o.status = 'Delivered';"
+        "why": "The join puts the order status next to each item. WHERE keeps the delivered ones, and SUM adds their value.",
+        "answer": "SELECT SUM(oi.quantity * oi.unit_price) AS revenue\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nWHERE o.status = 'Delivered';"
       },
-      "solution": "SELECT ROUND(SUM(oi.quantity * oi.unit_price), 2) AS revenue\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nWHERE o.status = 'Delivered';",
+      "solution": "SELECT SUM(oi.quantity * oi.unit_price) AS revenue\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nWHERE o.status = 'Delivered';",
       "orderMatters": false,
       "starter": "SELECT *\nFROM order_items;",
       "mistake": {
-        "sql": "SELECT ROUND(SUM(oi.unit_price), 2) AS revenue\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nWHERE o.status = 'Delivered';",
-        "why": "This forgets the quantity, so 3 pens count as 1."
+        "sql": "SELECT SUM(oi.unit_price) AS revenue\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nWHERE o.status = 'Delivered';",
+        "why": "This forgets the quantity, so 3 notebooks count as 1."
+      }
+    },
+    {
+      "id": "sql-4-1-q11",
+      "display": "4.1.10",
+      "kind": "practice",
+      "title": "What Mumbai customers spent",
+      "level": "Hard",
+      "db": "shop",
+      "tables": [
+        "customers",
+        "orders",
+        "order_items"
+      ],
+      "prompt": "Return how much money customers from 'Mumbai' spent as spent: the sum of quantity times unit_price over the items of their orders. Leave out orders with status 'Cancelled'.",
+      "examples": [
+        {
+          "rows": {
+            "customers": [
+              1
+            ],
+            "orders": [
+              1,
+              3
+            ],
+            "order_items": [
+              1,
+              2,
+              4
+            ]
+          },
+          "why": "Rohan Mehta lives in Mumbai: 699 + 500 + 2499 = 3698.",
+          "input": "customers\ncustomer_id | city\n1 | Mumbai\n\norders\norder_id | customer_id | status\n1 | 1 | Delivered\n3 | 1 | Delivered\n\norder_items\norder_item_id | order_id | quantity | unit_price\n1 | 1 | 1 | 699\n2 | 1 | 2 | 250\n4 | 3 | 1 | 2499",
+          "output": "spent\n3698"
+        },
+        {
+          "rows": {
+            "customers": [
+              9
+            ],
+            "orders": [
+              12
+            ],
+            "order_items": [
+              16
+            ]
+          },
+          "why": "Imran Sheikh's only order was cancelled, so nothing is added. SUM of no rows is NULL.",
+          "input": "customers\ncustomer_id | city\n9 | Mumbai\n\norders\norder_id | customer_id | status\n12 | 9 | Cancelled\n\norder_items\norder_item_id | order_id | quantity | unit_price\n16 | 12 | 1 | 2999",
+          "output": "spent\nNULL"
+        },
+        {
+          "rows": {
+            "customers": [
+              1,
+              2
+            ],
+            "orders": [
+              2,
+              11
+            ],
+            "order_items": [
+              3,
+              15
+            ]
+          },
+          "why": "Sneha Kulkarni lives in Pune, so her order is dropped. Rohan spent 4 x 449 = 1796.",
+          "input": "customers\ncustomer_id | city\n1 | Mumbai\n2 | Pune\n\norders\norder_id | customer_id | status\n2 | 2 | Delivered\n11 | 1 | Delivered\n\norder_items\norder_item_id | order_id | quantity | unit_price\n3 | 2 | 1 | 899\n15 | 11 | 4 | 449",
+          "output": "spent\n1796"
+        }
+      ],
+      "hints": [
+        "You need three tables: customers for the city, orders for the status, order_items for the money.",
+        "Join customers to orders on customer_id, then orders to order_items on order_id."
+      ],
+      "tutorial": {
+        "steps": [
+          "Join customers c, orders o and order_items oi.",
+          "WHERE c.city = 'Mumbai' AND o.status <> 'Cancelled'.",
+          "SUM(oi.quantity * oi.unit_price) AS spent."
+        ],
+        "why": "The joins put the city and the status next to each item. WHERE keeps the right items, and SUM adds their value.",
+        "answer": "SELECT SUM(oi.quantity * oi.unit_price) AS spent\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE c.city = 'Mumbai' AND o.status <> 'Cancelled';"
+      },
+      "solution": "SELECT SUM(oi.quantity * oi.unit_price) AS spent\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE c.city = 'Mumbai' AND o.status <> 'Cancelled';",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "SELECT SUM(oi.quantity * oi.unit_price) AS spent\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE c.city = 'Mumbai';",
+        "why": "This also counts the cancelled order, which was never paid for."
       }
     },
     {
       "id": "sql-4-1-q4",
-      "display": "4.1.4",
+      "display": "Assignment 4.1",
       "kind": "assignment",
       "title": "UPI orders and their shipping",
       "level": "Medium",
@@ -158,43 +797,61 @@
       "tables": [
         "orders"
       ],
-      "prompt": "Assignment: for orders paid by 'UPI', return how many there are as orders and the average shipping_fee rounded to 2 decimal places as avg_fee.",
+      "prompt": "For orders paid by 'UPI', return how many there are as orders and the average shipping_fee, rounded to 2 decimal places, as average.",
       "examples": [
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "8 | 5.0",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "orders": [
+              1,
+              3
+            ]
+          },
+          "why": "Two UPI orders with no fee: the average is 0.",
+          "input": "orders\norder_id | payment_method | shipping_fee\n1 | UPI | 0\n3 | UPI | 0",
+          "output": "orders | average\n2 | 0"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "8 | 5.0",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "orders": [
+              2,
+              13
+            ]
+          },
+          "why": "Order 2 was paid by Card, so WHERE drops it. Order 13 has a fee of 40.",
+          "input": "orders\norder_id | payment_method | shipping_fee\n2 | Card | 40\n13 | UPI | 40",
+          "output": "orders | average\n1 | 40"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "8 | 5.0",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "orders": [
+              1,
+              13
+            ]
+          },
+          "why": "Two UPI orders: (0 + 40) / 2 = 20.",
+          "input": "orders\norder_id | payment_method | shipping_fee\n1 | UPI | 0\n13 | UPI | 40",
+          "output": "orders | average\n2 | 20"
         }
       ],
       "hints": [
-        "Two aggregates in one SELECT.",
-        "ROUND(AVG(shipping_fee), 2)."
+        "Keep the UPI rows first.",
+        "COUNT(*) and ROUND(AVG(shipping_fee), 2)."
       ],
       "tutorial": {
         "steps": [
           "WHERE payment_method = 'UPI'.",
           "COUNT(*) AS orders.",
-          "ROUND(AVG(shipping_fee), 2) AS avg_fee."
+          "ROUND(AVG(shipping_fee), 2) AS average."
         ],
-        "why": "AVG adds the fees and divides by how many there are.",
-        "answer": "SELECT COUNT(*) AS orders, ROUND(AVG(shipping_fee), 2) AS avg_fee\nFROM orders\nWHERE payment_method = 'UPI';"
+        "why": "WHERE keeps only UPI orders. Then COUNT and AVG both read those rows.",
+        "answer": "SELECT COUNT(*) AS orders, ROUND(AVG(shipping_fee), 2) AS average\nFROM orders\nWHERE payment_method = 'UPI';"
       },
-      "solution": "SELECT COUNT(*) AS orders, ROUND(AVG(shipping_fee), 2) AS avg_fee\nFROM orders\nWHERE payment_method = 'UPI';",
+      "solution": "SELECT COUNT(*) AS orders, ROUND(AVG(shipping_fee), 2) AS average\nFROM orders\nWHERE payment_method = 'UPI';",
       "orderMatters": false,
       "starter": "SELECT *\nFROM orders;",
       "mistake": {
-        "sql": "SELECT COUNT(*) AS orders, ROUND(SUM(shipping_fee), 2) AS avg_fee\nFROM orders\nWHERE payment_method = 'UPI';",
-        "why": "SUM gives the total fee, not the average."
+        "sql": "SELECT COUNT(*) AS orders, ROUND(AVG(shipping_fee), 2) AS average\nFROM orders;",
+        "why": "Without WHERE this covers every payment method."
       }
     }
   ]

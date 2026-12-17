@@ -3,71 +3,95 @@
   "cheatSheet": {
     "keyPoints": [
       "An aggregate reads many rows and gives back one value.",
-      "COUNT(*) counts rows; SUM adds up; AVG is the average; MIN and MAX give the smallest and biggest.",
-      "WHERE runs first, so the aggregates see only the rows it keeps.",
-      "Several aggregates in one SELECT still give a single row."
+      "COUNT(*) counts rows.",
+      "SUM adds up a column; AVG gives its average.",
+      "MIN and MAX give the smallest and the biggest value.",
+      "WHERE runs first, so the aggregates see only the rows it keeps."
     ],
     "syntax": [
       {
-        "code": "SELECT COUNT(*) AS orders,\n  SUM(amount) AS total,\n  AVG(amount) AS average\nFROM orders;",
-        "note": "Three answers in one row."
+        "code": "SELECT COUNT(*) AS products\nFROM products;",
+        "note": "How many products: one row, one number."
       },
       {
-        "code": "SELECT MAX(amount)\nFROM orders\nWHERE city = 'Pune';",
-        "note": "The biggest Pune order."
+        "code": "SELECT SUM(stock) AS units,\n  AVG(price) AS average\nFROM products;",
+        "note": "Total stock and average price, in one row."
+      },
+      {
+        "code": "SELECT MIN(price) AS cheapest,\n  MAX(price) AS dearest\nFROM products;",
+        "note": "The lowest and the highest price."
+      },
+      {
+        "code": "SELECT COUNT(*) AS products\nFROM products\nWHERE category = 'Electronics';",
+        "note": "Count only the Electronics rows."
       }
     ],
     "mistakes": [
       {
         "mistake": "Using COUNT when you want a total.",
-        "fix": "COUNT counts rows. SUM(amount) adds the amounts."
+        "fix": "COUNT counts rows. SUM(stock) adds up the stock."
       },
       {
-        "mistake": "Putting a plain column next to an aggregate: SELECT customer, SUM(amount).",
-        "fix": "An aggregate over the whole table gives one row, so customer is just one row's value. One total per customer comes in the next lesson, with GROUP BY."
+        "mistake": "Putting a plain column next to an aggregate: SELECT name, SUM(stock).",
+        "fix": "An aggregate over the whole table gives one row, so name is just one row's value. One answer per group comes in the next lesson, with GROUP BY."
       }
     ]
   },
   "quiz": [
     {
-      "q": "The orders table has 5 rows. What does SELECT COUNT(*) FROM orders give?",
-      "options": ["1", "5", "The sum of the amounts"],
+      "q": "The products table has 12 rows. What does SELECT COUNT(*) FROM products give?",
+      "options": [
+        "1",
+        "12",
+        "The sum of the prices",
+        "One row per product"
+      ],
       "answer": 1,
-      "explain": "COUNT(*) counts the rows that reach it: 5. The answer comes back as one row."
+      "explain": "COUNT(*) counts the rows that reach it: 12. The answer comes back as one row."
     },
     {
-      "q": "What does SUM(amount) do?",
+      "q": "What does SUM(stock) do?",
       "options": [
         "Counts the rows",
-        "Gives the biggest amount",
-        "Adds up the amount of every row that reaches it",
-        "Adds a new column called sum to the table"
+        "Gives the biggest stock",
+        "Adds a new column to the table",
+        "Adds up the stock of every row that reaches it"
       ],
-      "answer": 2,
+      "answer": 3,
       "explain": "SUM adds the values of one column. COUNT counts and MAX gives the biggest."
     },
     {
-      "q": "How many rows does SELECT COUNT(*), SUM(amount), AVG(amount) FROM orders return?",
-      "options": ["One per order", "One", "Three: one per aggregate", "None"],
-      "answer": 1,
-      "explain": "All the aggregates read the same rows, and together they give a single result row."
-    },
-    {
-      "q": "The amounts are 100, 200 and 600. What is AVG(amount)?",
-      "options": ["200", "300", "600", "900"],
-      "answer": 1,
-      "explain": "AVG is the sum divided by the number of values: 900 / 3 = 300."
-    },
-    {
-      "q": "Which query gives the total money from the Pune orders?",
+      "q": "Three prices are 200, 300 and 700. What is AVG(price)?",
       "options": [
-        "SELECT COUNT(amount) FROM orders WHERE city = 'Pune';",
-        "SELECT MAX(amount) FROM orders WHERE city = 'Pune';",
-        "SELECT amount FROM orders WHERE city = 'Pune';",
-        "SELECT SUM(amount) FROM orders WHERE city = 'Pune';"
+        "300",
+        "400",
+        "700",
+        "1200"
       ],
-      "answer": 3,
-      "explain": "WHERE keeps the Pune rows, then SUM adds their amounts. COUNT counts, MAX gives one amount, and the last one lists rows."
+      "answer": 1,
+      "explain": "AVG is the sum divided by the number of values: 1200 / 3 = 400."
+    },
+    {
+      "q": "How many rows does SELECT MIN(price), MAX(price) FROM products return?",
+      "options": [
+        "One",
+        "Two: one per aggregate",
+        "One per product",
+        "None"
+      ],
+      "answer": 0,
+      "explain": "All the aggregates read the same rows. Together they give one result row."
+    },
+    {
+      "q": "Which query gives the total stock of the Clothing products?",
+      "options": [
+        "SELECT COUNT(stock) FROM products WHERE category = 'Clothing';",
+        "SELECT SUM(stock) FROM products WHERE category = 'Clothing';",
+        "SELECT MAX(stock) FROM products WHERE category = 'Clothing';",
+        "SELECT stock FROM products WHERE category = 'Clothing';"
+      ],
+      "answer": 1,
+      "explain": "WHERE keeps the Clothing rows, then SUM adds their stock. COUNT counts, MAX gives one value, and the last query lists rows."
     }
   ]
 }

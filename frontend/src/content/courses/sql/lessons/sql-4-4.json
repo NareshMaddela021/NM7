@@ -6,7 +6,7 @@
   "title": "WHERE vs HAVING",
   "minutes": 5,
   "topic": "aggregates",
-  "goal": "WHERE drops rows before grouping, HAVING drops groups after. Same table, different answers.",
+  "goal": "WHERE drops rows before the groups are made. HAVING drops whole groups after. Moving a test between them changes the answer.",
   "scene": "tables",
   "ordered": false,
   "tables": [
@@ -14,58 +14,58 @@
       "name": "orders",
       "columns": [
         [
-          "id",
+          "order_id",
           "INTEGER"
         ],
         [
-          "customer",
-          "TEXT"
+          "customer_id",
+          "INTEGER"
         ],
         [
           "status",
           "TEXT"
         ],
         [
-          "amount",
-          "INTEGER"
+          "payment_method",
+          "TEXT"
         ]
       ],
       "rows": [
         [
           1,
-          "Asha",
-          "delivered",
-          450
+          1,
+          "Delivered",
+          "UPI"
         ],
         [
           2,
-          "Ravi",
-          "cancelled",
-          1200
+          2,
+          "Delivered",
+          "Card"
         ],
         [
           3,
-          "Asha",
-          "delivered",
-          300
+          1,
+          "Delivered",
+          "UPI"
         ],
         [
           4,
-          "Ravi",
-          "delivered",
-          250
+          3,
+          "Delivered",
+          "Cash on Delivery"
         ],
         [
           5,
-          "Meena",
-          "delivered",
-          800
+          4,
+          "Cancelled",
+          "UPI"
         ],
         [
           6,
-          "Asha",
-          "cancelled",
-          900
+          5,
+          "Delivered",
+          "Net Banking"
         ]
       ]
     }
@@ -73,8 +73,8 @@
   "steps": [
     {
       "label": "concept",
-      "title": "Delivered money only",
-      "text": "The shop wants each customer's delivered total. Two orders were cancelled: Ravi's 1200 and Asha's 900. Money from cancelled orders must not count.",
+      "title": "Delivered orders only",
+      "text": "The shop wants to count delivered orders for each payment method. Order 5 was Cancelled. A cancelled order must not count.",
       "actions": [
         {
           "type": "show",
@@ -85,11 +85,12 @@
     {
       "label": "result",
       "title": "WHERE works first, on rows",
-      "text": "WHERE status = 'delivered' runs on each row before any group is made. The two cancelled rows are crossed out, and only delivered rows go into the buckets: Asha 750, Meena 800, Ravi 250.",
+      "text": "WHERE status = 'Delivered' looks at each row before any group is made. Order 5 is crossed out. Only delivered rows go into the buckets: UPI gets 2, the others 1 each.",
+      "sql": "SELECT payment_method, COUNT(*) AS orders\nFROM orders\nWHERE status = 'Delivered'\nGROUP BY payment_method",
       "actions": [
         {
           "type": "type",
-          "sql": "SELECT customer, SUM(amount) AS total\nFROM orders\nWHERE status = 'delivered'\nGROUP BY customer"
+          "sql": "SELECT payment_method, COUNT(*) AS orders\nFROM orders\nWHERE status = 'Delivered'\nGROUP BY payment_method"
         },
         {
           "type": "highlight",
@@ -99,8 +100,7 @@
           "type": "mark",
           "table": "orders",
           "rows": [
-            1,
-            5
+            4
           ],
           "as": "out"
         },
@@ -111,35 +111,39 @@
         {
           "type": "result",
           "columns": [
-            "customer",
-            "total"
+            "payment_method",
+            "orders"
           ],
           "rows": [
             [
-              "Asha",
-              750
+              "Card",
+              1
             ],
             [
-              "Meena",
-              800
+              "Cash on Delivery",
+              1
             ],
             [
-              "Ravi",
-              250
+              "Net Banking",
+              1
+            ],
+            [
+              "UPI",
+              2
             ]
           ]
         }
-      ],
-      "sql": "SELECT customer, SUM(amount) AS total\nFROM orders\nWHERE status = 'delivered'\nGROUP BY customer"
+      ]
     },
     {
       "label": "guess",
       "title": "Then HAVING, on groups",
-      "text": "Now keep only the customers whose delivered total is 700 or more. That is a test on each group's SUM, so it goes in HAVING, after GROUP BY.",
+      "text": "Now keep only the payment methods with 2 or more delivered orders. That is a test on the count of each group, so it goes in HAVING, after GROUP BY.",
+      "sql": "SELECT payment_method, COUNT(*) AS orders\nFROM orders\nWHERE status = 'Delivered'\nGROUP BY payment_method\nHAVING COUNT(*) >= 2",
       "actions": [
         {
           "type": "type",
-          "sql": "SELECT customer, SUM(amount) AS total\nFROM orders\nWHERE status = 'delivered'\nGROUP BY customer\nHAVING SUM(amount) >= 700"
+          "sql": "SELECT payment_method, COUNT(*) AS orders\nFROM orders\nWHERE status = 'Delivered'\nGROUP BY payment_method\nHAVING COUNT(*) >= 2"
         },
         {
           "type": "highlight",
@@ -147,41 +151,42 @@
         }
       ],
       "guess": {
-        "question": "Which customers are left?",
+        "question": "How many payment methods are left?",
         "options": [
-          "Asha and Meena",
-          "Meena only",
-          "Asha, Meena and Ravi"
+          "1",
+          "2",
+          "3",
+          "4"
         ],
         "answer": 0,
-        "right": "Asha has 750 and Meena 800. Ravi's delivered total is only 250, so his group is dropped.",
-        "wrong": "Asha (750) and Meena (800) stay. Ravi's delivered total is 250, so his group is dropped."
+        "verify": "SELECT COUNT(*) FROM (SELECT payment_method FROM orders WHERE status = 'Delivered' GROUP BY payment_method HAVING COUNT(*) >= 2)",
+        "right": "Only UPI has 2 delivered orders. Card, Cash on Delivery and Net Banking have 1 each.",
+        "wrong": "It is 1: only UPI has 2 delivered orders."
       },
       "reveal": [
         {
           "type": "filter",
           "rows": [
+            0,
+            1,
             2
           ]
         }
-      ],
-      "sql": "SELECT customer, SUM(amount) AS total\nFROM orders\nWHERE status = 'delivered'\nGROUP BY customer\nHAVING SUM(amount) >= 700"
+      ]
     },
     {
-      "label": "mistake",
-      "title": "Forget the WHERE",
-      "text": "Drop the WHERE and keep only HAVING. Now the cancelled orders are added in: Ravi's cancelled 1200 lifts him to 1450 and he passes, and Asha shows 1650. HAVING cannot fix that, because by then the rows are already summed. WHERE decides which rows count; HAVING decides which groups stay.",
+      "label": "result",
+      "title": "Drop the WHERE and the answer changes",
+      "text": "Without WHERE, the cancelled order 5 goes into the UPI bucket too. UPI now shows 3 orders, which is wrong for \"delivered orders\". The same HAVING gives a different answer, because different rows reached the groups.",
+      "sql": "SELECT payment_method, COUNT(*) AS orders\nFROM orders\nGROUP BY payment_method\nHAVING COUNT(*) >= 2",
       "actions": [
         {
           "type": "unmark",
           "table": "orders"
         },
         {
-          "type": "clearResult"
-        },
-        {
           "type": "type",
-          "sql": "SELECT customer, SUM(amount) AS total\nFROM orders\nGROUP BY customer\nHAVING SUM(amount) >= 700"
+          "sql": "SELECT payment_method, COUNT(*) AS orders\nFROM orders\nGROUP BY payment_method\nHAVING COUNT(*) >= 2"
         },
         {
           "type": "highlight",
@@ -190,129 +195,74 @@
         {
           "type": "result",
           "columns": [
-            "customer",
-            "total"
+            "payment_method",
+            "orders"
           ],
           "rows": [
             [
-              "Asha",
-              1650
-            ],
-            [
-              "Meena",
-              800
-            ],
-            [
-              "Ravi",
-              1450
+              "UPI",
+              3
             ]
           ]
         }
-      ],
-      "sql": "SELECT customer, SUM(amount) AS total\nFROM orders\nGROUP BY customer\nHAVING SUM(amount) >= 700"
+      ]
     },
     {
-      "label": "concept",
-      "title": "The order they run in",
-      "text": "Put both back and sort. The database runs the clauses in this order: FROM, WHERE, GROUP BY, HAVING, then SELECT and ORDER BY. That is why WHERE never sees a sum and ORDER BY can use the name total.",
+      "label": "mistake",
+      "title": "Which test goes where?",
+      "text": "A test on one row, like status = 'Delivered', goes in WHERE. A test on an aggregate, like COUNT(*) >= 2, goes in HAVING. WHERE cannot use COUNT(*), and a row test in HAVING is hard to read.",
       "actions": [
         {
-          "type": "clearResult"
-        },
-        {
-          "type": "type",
-          "sql": "SELECT customer, SUM(amount) AS total\nFROM orders\nWHERE status = 'delivered'\nGROUP BY customer\nHAVING SUM(amount) >= 700\nORDER BY total DESC"
-        },
-        {
-          "type": "mark",
-          "table": "orders",
-          "rows": [
-            1,
-            5
-          ],
-          "as": "out"
-        },
-        {
           "type": "highlight",
-          "lines": [
-            1,
-            2,
-            3,
-            4,
-            0,
-            5
-          ]
-        },
-        {
-          "type": "result",
-          "columns": [
-            "customer",
-            "total"
-          ],
-          "rows": [
-            [
-              "Meena",
-              800
-            ],
-            [
-              "Asha",
-              750
-            ]
-          ]
+          "line": 3
         }
-      ],
-      "sql": "SELECT customer, SUM(amount) AS total\nFROM orders\nWHERE status = 'delivered'\nGROUP BY customer\nHAVING SUM(amount) >= 700\nORDER BY total DESC",
-      "ordered": true
+      ]
     }
   ],
   "recap": [
-    "WHERE filters rows before they are grouped.",
-    "HAVING filters groups after the aggregates are worked out.",
-    "Order of work: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY."
+    "WHERE drops rows before the groups are made.",
+    "HAVING drops whole groups after GROUP BY.",
+    "A row test goes in WHERE; an aggregate test goes in HAVING."
   ],
   "keyPoints": [
-    "WHERE filters single rows before they are grouped.",
-    "HAVING filters groups after the aggregates are worked out.",
-    "The work runs FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, so the two can give different answers."
+    "WHERE drops single rows before GROUP BY makes the groups.",
+    "HAVING drops whole groups after GROUP BY, using aggregates.",
+    "Moving a test between WHERE and HAVING changes which rows reach the groups."
   ],
   "tryIt": {
-    "task": "Show each customer whose delivered orders add up to 700 or more, with that total (columns customer and total). The query below counts cancelled orders too: run it, then fix it.",
-    "starter": "SELECT customer, SUM(amount) AS total\nFROM orders\nGROUP BY customer\nHAVING SUM(amount) >= 700;",
-    "solution": "SELECT customer, SUM(amount) AS total\nFROM orders\nWHERE status = 'delivered'\nGROUP BY customer\nHAVING SUM(amount) >= 700;",
+    "task": "Count delivered orders per payment method, and keep the methods with 2 or more (columns payment_method and orders). The query below forgot to drop the cancelled order: run it, then fix it.",
+    "starter": "SELECT payment_method, COUNT(*) AS orders\nFROM orders\nGROUP BY payment_method\nHAVING COUNT(*) >= 2;",
+    "solution": "SELECT payment_method, COUNT(*) AS orders\nFROM orders\nWHERE status = 'Delivered'\nGROUP BY payment_method\nHAVING COUNT(*) >= 2;",
     "hints": [
       {
         "when": {
-          "sql": "^(?![\\s\\S]*\\bwhere\\b)"
+          "sql": "^(?![\\s\\S]*where)"
         },
-        "text": "Cancelled orders are added in. Drop them first with WHERE status = 'delivered', before GROUP BY."
+        "text": "The cancelled order is still counted. Drop it first with WHERE status = 'Delivered', before GROUP BY."
       },
       {
         "when": {
-          "sql": "having[\\s\\S]*status"
+          "sql": "^(?![\\s\\S]*having)"
         },
-        "text": "status is a row value: test it in WHERE, before grouping. HAVING is for the group's SUM."
+        "text": "Keep only the groups with 2 or more rows: HAVING COUNT(*) >= 2."
       },
       {
         "when": {
           "result": "columns"
         },
-        "text": "Return customer and total."
+        "text": "Return two columns: payment_method and orders."
       }
     ],
-    "hint": "WHERE for the rows that count, HAVING for the groups that stay.",
+    "hint": "WHERE drops the cancelled row first; HAVING then keeps the groups with 2 or more.",
     "expect": {
       "columns": [
-        "customer",
-        "total"
+        "payment_method",
+        "orders"
       ],
       "rows": [
         [
-          "Asha",
-          750
-        ],
-        [
-          "Meena",
-          800
+          "UPI",
+          2
         ]
       ]
     }

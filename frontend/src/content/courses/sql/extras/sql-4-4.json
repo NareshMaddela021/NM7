@@ -2,83 +2,93 @@
   "lesson": "sql-4-4",
   "cheatSheet": {
     "keyPoints": [
-      "WHERE drops single rows before they are grouped.",
-      "HAVING drops whole groups after the aggregates are worked out.",
-      "Run order: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY.",
-      "A test on a row value goes in WHERE; a test on an aggregate goes in HAVING."
+      "WHERE runs first and drops single rows.",
+      "GROUP BY then makes groups from the rows that are left.",
+      "HAVING runs after GROUP BY and drops whole groups.",
+      "Moving a test from WHERE to HAVING can change the answer.",
+      "A row test goes in WHERE; an aggregate test goes in HAVING."
     ],
     "syntax": [
       {
-        "code": "SELECT customer, SUM(amount) AS total\nFROM orders\nWHERE status = 'delivered'\nGROUP BY customer\nHAVING SUM(amount) >= 700;",
-        "note": "Both filters, each in its place."
+        "code": "SELECT payment_method, COUNT(*) AS orders\nFROM orders\nWHERE status = 'Delivered'\nGROUP BY payment_method\nHAVING COUNT(*) >= 2;",
+        "note": "Delivered orders only, then methods with 2 or more."
+      },
+      {
+        "code": "SELECT category, COUNT(*) AS products\nFROM products\nWHERE price > 1000\nGROUP BY category\nHAVING COUNT(*) >= 2;",
+        "note": "Dear products only, then categories with 2 or more."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Using only HAVING when some rows should not count at all.",
-        "fix": "Drop those rows first with WHERE, or they are added into the groups."
+        "mistake": "Forgetting WHERE, so unwanted rows still count in the groups.",
+        "fix": "Drop the rows you do not want with WHERE, before GROUP BY."
       },
       {
-        "mistake": "Testing a row value in HAVING.",
-        "fix": "status is a row value: test it in WHERE."
+        "mistake": "Writing WHERE COUNT(*) >= 2.",
+        "fix": "An aggregate test goes in HAVING."
+      },
+      {
+        "mistake": "Putting a row test like status = 'Delivered' in HAVING.",
+        "fix": "Row tests belong in WHERE, where they run first."
       }
     ]
   },
   "quiz": [
     {
-      "q": "When does WHERE run?",
+      "q": "Which runs first?",
       "options": [
-        "Before grouping, on single rows",
-        "After grouping, on groups",
-        "After ORDER BY",
-        "Only when there is no HAVING"
-      ],
-      "answer": 0,
-      "explain": "WHERE tests each row first. Only the rows it keeps go into the buckets."
-    },
-    {
-      "q": "When does HAVING run?",
-      "options": [
-        "Before grouping, on single rows",
-        "Before FROM",
-        "After LIMIT",
-        "After grouping, on groups"
-      ],
-      "answer": 3,
-      "explain": "HAVING tests each group once its aggregates are known."
-    },
-    {
-      "q": "status = 'delivered' is a test on...",
-      "options": [
-        "groups, so it goes in HAVING",
-        "columns, so it goes in SELECT",
-        "single rows, so it goes in WHERE",
-        "the table, so it goes in FROM"
-      ],
-      "answer": 2,
-      "explain": "Each order has its own status. Test it on the rows, before grouping."
-    },
-    {
-      "q": "What is the run order?",
-      "options": [
-        "FROM, GROUP BY, WHERE, HAVING, SELECT, ORDER BY",
-        "FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY",
-        "SELECT, FROM, WHERE, HAVING, GROUP BY, ORDER BY",
-        "FROM, HAVING, GROUP BY, WHERE, SELECT, ORDER BY"
+        "HAVING",
+        "WHERE",
+        "ORDER BY",
+        "They run together"
       ],
       "answer": 1,
-      "explain": "Rows are filtered, then grouped, then the groups are filtered, then the columns are picked and sorted."
+      "explain": "WHERE runs on the rows first. GROUP BY, then HAVING, come after it."
     },
     {
-      "q": "You leave out WHERE status = 'delivered' and keep only HAVING SUM(amount) >= 700. What goes wrong?",
+      "q": "In the query below, what does WHERE status = 'Delivered' drop?",
       "options": [
-        "Cancelled orders are added into the totals",
-        "The query fails",
-        "Nothing: HAVING drops cancelled orders",
-        "Every customer is dropped"
+        "Whole payment methods",
+        "Single orders that are not delivered",
+        "Nothing",
+        "The groups with 1 order"
       ],
-      "answer": 0,
-      "explain": "Without WHERE every row goes into the buckets, cancelled ones too."
+      "answer": 1,
+      "code": "SELECT payment_method, COUNT(*)\nFROM orders\nWHERE status = 'Delivered'\nGROUP BY payment_method;",
+      "explain": "WHERE looks at one row at a time, before the groups are made."
+    },
+    {
+      "q": "What does HAVING COUNT(*) >= 2 drop?",
+      "options": [
+        "Single rows",
+        "Columns",
+        "Whole groups with fewer than 2 rows",
+        "Nothing"
+      ],
+      "answer": 2,
+      "explain": "HAVING tests each group after GROUP BY and drops the groups that fail."
+    },
+    {
+      "q": "UPI has 2 delivered orders and 1 cancelled order. You remove WHERE status = 'Delivered'. What is UPI's count now?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "0"
+      ],
+      "answer": 2,
+      "explain": "Without WHERE the cancelled row also reaches the UPI group: 3 rows."
+    },
+    {
+      "q": "Where does the test price > 1000 belong when you count dear products per category?",
+      "options": [
+        "In HAVING",
+        "In ORDER BY",
+        "In GROUP BY",
+        "In WHERE"
+      ],
+      "answer": 3,
+      "explain": "price > 1000 tests one row at a time, so it goes in WHERE."
     }
   ]
 }
