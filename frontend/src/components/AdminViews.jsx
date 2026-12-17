@@ -16,10 +16,21 @@ export default function ViewBanner({ view }) {
     try { await backToAdmin(view); } catch (e) { setErr(e?.message || 'Couldn’t go back. Try again.'); setBusy(false); }
   };
   return (
-    <div className={`av-banner${view.readOnly ? ' is-ro' : ''}`} role="region" aria-label="Admin view" data-testid="view-banner" data-role={view.role}>
-      <span className="av-text"><strong>{bannerText(view)}</strong>{view.readOnly && <span className="av-sub"> Nothing can be changed or sent; private details are hidden.</span>}</span>
+    <div className={`av-banner${view.readOnly ? ' is-ro' : ''}${view.demo ? ' is-demo' : ''}`} role="region" aria-label="Admin view" data-testid="view-banner" data-role={view.role}>
+      {view.demo && <span className="av-demo" data-testid="demo-data-banner">Demo data</span>}
+      <span className="av-text"><strong>{bannerText(view)}</strong>{view.readOnly && <span className="av-sub">{view.demo ? ' Made-up people and numbers, left out of every real report; nothing can be changed or sent.' : ' Nothing can be changed or sent; private details are hidden.'}</span>}</span>
       <button type="button" className="av-back" onClick={back} disabled={busy} data-testid="back-to-admin">Back to Admin</button>
       {err && <span className="av-err" role="alert">{err}</span>}
+    </div>
+  );
+}
+
+/** D3: the demo college's pages opened without a view (an admin on /org/demo-engineering-college): "Demo data". */
+export function DemoStrip() {
+  return (
+    <div className="av-banner is-demo" role="region" aria-label="Demo data" data-testid="demo-data-banner">
+      <span className="av-demo">Demo data</span>
+      <span className="av-text">Demo College: made-up students and numbers, left out of every real report and never emailed.</span>
     </div>
   );
 }

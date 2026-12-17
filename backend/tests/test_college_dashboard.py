@@ -138,10 +138,10 @@ async def test_demo_college_numbers(owner, db):
 
     await demo.create_demo(db)
     d = (await owner.get(url(demo.ORG_ID))).json()
-    assert d["numbers"]["joined"] == 48
+    assert d["numbers"]["joined"] == 30
     assert d["options"]["batches"] == list(demo.DEMO_BATCHES) and d["options"]["departments"] == ["CSE", "ECE"]
     assert [r["dept"] for r in d["grid"]["rows"]] == ["CSE", "ECE"]
     assert len(d["trend"]) == 8 and all(p["n"] > 0 for p in d["trend"])
     assert d["trend"][-1]["avg"] > d["trend"][0]["avg"]  # the seeded scores grow week by week
-    assert sum(b["n"] for b in d["bar"]) == 48 and d["numbers"]["active"] > 0
-    assert (await owner.get(url(demo.ORG_ID, batch=2027))).json()["numbers"]["joined"] == 16
+    assert sum(b["n"] for b in d["bar"]) == 30 and d["numbers"]["active"] > 0
+    assert (await owner.get(url(demo.ORG_ID, batch=2027))).json()["numbers"]["joined"] == 30

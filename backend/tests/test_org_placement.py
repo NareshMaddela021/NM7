@@ -223,11 +223,11 @@ async def test_demo_org(owner, db, outbox):
     made = (await owner.post("/api/admin/demo-org")).json()
     path = made.pop("recruiterPath")  # the demo recruiter invite, signed in (tests/test_org_recruiter_portal.py)
     assert path.startswith("/recruiter/") and "#s=" in path
-    assert made == {"orgId": demo.ORG_ID, "name": "Demo Engineering College", "students": 48, "groups": 2}
+    assert made == {"orgId": demo.ORG_ID, "name": "Demo College", "students": 30, "groups": 2}
     j = (await owner.get(f"/api/org/{demo.ORG_ID}/placement")).json()
     t = j["tiles"]
-    assert j["insights"] is True and t["invited"] == 60 and t["joined"] == 48 and t["joinedFromRoll"] == 48
-    assert len(j["lists"]["notJoined"]) == 12 and t["shared"] < 48 and t["atsAvg"] is not None
+    assert j["insights"] is True and t["invited"] == 36 and t["joined"] == 30 and t["joinedFromRoll"] == 30
+    assert len(j["lists"]["notJoined"]) == 6 and t["shared"] < 30 and t["atsAvg"] is not None
     assert {b["key"] for b in j["atsByBranch"]} == {"CSE", "ECE"}
     # left out of real numbers
     assert (await owner.get("/api/admin/stats")).json()["customers"] == 0
@@ -240,12 +240,12 @@ async def test_demo_org(owner, db, outbox):
     r = await owner.post(f"/api/org/{demo.ORG_ID}/placement/remind", json={"ids": ids[:20]})
     assert r.json()["sent"] == 0 and r.json()["reasons"]["demo"] == 20
     # nobody real can join its groups
-    r = await owner.get("/api/public/join/DEMOCSE26")
+    r = await owner.get("/api/public/join/DEMOCSE27")
     assert r.status_code == 410 and r.json()["error"]["code"] == "group_inactive"
     # reset gives the same data; remove deletes it all
-    assert (await owner.post("/api/admin/demo-org")).json()["students"] == 48
-    # demo users: 48 students, the demo alumni, the demo reviewer and the demo coordinator
-    assert await db[USERS].count_documents({"demo": True}) == 48 + len(demo.ALUMNI_PEOPLE) + 2
+    assert (await owner.post("/api/admin/demo-org")).json()["students"] == 30
+    # demo users: 30 students, the demo alumni, the demo reviewer and the demo coordinator
+    assert await db[USERS].count_documents({"demo": True}) == 30 + len(demo.ALUMNI_PEOPLE) + 2
     assert (await owner.delete("/api/admin/demo-org")).status_code == 204
     assert await db[USERS].count_documents({"demo": True}) == 0
     assert await db[ORGANIZATIONS].count_documents({"_id": demo.ORG_ID}) == 0

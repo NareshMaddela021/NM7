@@ -29,7 +29,7 @@ export const saveFocus = (uid, v) => {
 export const TYPING = [
   'input', 'textarea', 'select', '[contenteditable]:not([contenteditable="false"])',
   '[role="textbox"]', '[role="combobox"]', '[role="listbox"]', '[role="slider"]', '[role="separator"]', '[role="tab"]', '[role="menu"]',
-  '.monaco-editor', '.cm-editor', '.cx-try-editor', '.pp-pane', '.xterm', '.gx-term', '.xl-live',
+  '.monaco-editor', '.cm-editor', '.cx-try-editor', '.pp-pane', '.xterm', '.gx-term', '.xl-live', '.cx-pg-side',
 ].join(', ');
 export const typingIn = (el) => !!(el && typeof el.closest === 'function' && el.closest(TYPING));
 
