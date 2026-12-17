@@ -3,71 +3,95 @@
   "cheatSheet": {
     "keyPoints": [
       "NULL means no value. It is not 0 and not empty text.",
-      "Arithmetic with NULL gives NULL: NULL + 100 is NULL.",
-      "A test on NULL is unknown, so WHERE leaves the row out.",
-      "Empty text '' is a real value, so = '' never finds NULL."
+      "Arithmetic with NULL gives NULL: bill + 500 is NULL when bill is NULL.",
+      "A test on NULL is unknown, not true. WHERE leaves the row out.",
+      "So bill > 40000 and bill < 40000 both skip a NULL bill, and so does <>.",
+      "ORDER BY puts NULL first in SQLite (it counts as smaller than any value)."
     ],
     "syntax": [
       {
-        "code": "SELECT name, balance + 100 AS new_balance\nFROM accounts;",
-        "note": "A NULL balance stays NULL after + 100."
+        "code": "SELECT admission_id, bill + 500 AS total\nFROM admissions;",
+        "note": "NULL bills stay NULL."
       },
       {
-        "code": "SELECT name\nFROM accounts\nWHERE balance > 500;",
-        "note": "A NULL balance is not kept: the test is unknown."
+        "code": "SELECT admission_id\nFROM admissions\nWHERE bill > 40000;",
+        "note": "Rows with a NULL bill are left out."
+      },
+      {
+        "code": "SELECT admission_id, bill\nFROM admissions\nORDER BY bill;",
+        "note": "NULL bills come first."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Treating NULL as 0 in a sum.",
-        "fix": "balance + 100 is NULL when balance is NULL. A fallback value for NULL comes later in this chapter."
+        "mistake": "Thinking NULL is 0.",
+        "fix": "NULL is no value. bill + 500 stays NULL; it does not become 500."
       },
       {
         "mistake": "Looking for missing values with = ''.",
-        "fix": "'' is empty text, not NULL. The next lesson shows the test that finds NULL."
+        "fix": "Empty text is a value. A missing value is NULL, and the next lesson shows how to test for it."
+      },
+      {
+        "mistake": "Expecting <> to keep NULL rows.",
+        "fix": "A test on NULL is never true, so blood_group <> 'O+' skips the NULL row too."
       }
     ]
   },
   "quiz": [
     {
-      "q": "What does NULL mean?",
-      "options": ["Zero", "No value: it is not known", "Empty text, like a blank box on a form", "A space"],
-      "answer": 1,
-      "explain": "NULL is no value at all. It is not 0 and not ''."
+      "q": "What does NULL mean in the bill column?",
+      "options": [
+        "The bill is 0",
+        "The bill is empty text",
+        "The bill is not known yet",
+        "The row is deleted"
+      ],
+      "answer": 2,
+      "explain": "NULL is no value: the database does not know the bill."
     },
     {
-      "q": "Divya's balance is NULL. What is balance + 100 for her?",
-      "options": ["NULL", "100", "0", "An error"],
+      "q": "bill is NULL. What is bill + 500?",
+      "options": [
+        "500",
+        "NULL",
+        "0",
+        "An error"
+      ],
+      "answer": 1,
+      "explain": "An unknown number plus 500 is still unknown."
+    },
+    {
+      "q": "A row has bill NULL. Does it pass WHERE bill > 40000?",
+      "options": [
+        "No: the test is unknown, not true",
+        "Yes",
+        "Only if 40000 is NULL too",
+        "It gives an error"
+      ],
       "answer": 0,
-      "explain": "Any arithmetic with NULL gives NULL: the database cannot add to a value it does not have."
+      "explain": "WHERE keeps only rows where the test is true. A test on NULL is unknown."
     },
     {
-      "q": "Divya's balance is NULL. Is her row kept by WHERE balance > 500?",
+      "q": "Ravi Teja's blood_group is NULL. Does he come back from WHERE blood_group <> 'O+'?",
       "options": [
-        "Yes: NULL counts as 0",
-        "No: the test is unknown, so the row is left out",
-        "Yes: NULL passes every test",
-        "The query stops with an error"
+        "Yes, NULL is not O+",
+        "Yes, but only once",
+        "It gives an error",
+        "No: the test on NULL is unknown"
+      ],
+      "answer": 3,
+      "explain": "<> is a test like any other. On NULL it is unknown, so the row is left out."
+    },
+    {
+      "q": "Where does SQLite put NULL values with ORDER BY bill?",
+      "options": [
+        "Last",
+        "First",
+        "In the middle",
+        "It drops them"
       ],
       "answer": 1,
-      "explain": "Nobody knows if a missing balance is above 500, so the test is unknown, not true. WHERE keeps only rows where it is true."
-    },
-    {
-      "q": "Why does WHERE city = '' not find Ravi, whose city is NULL?",
-      "options": [
-        "'' needs double quotes",
-        "Ravi's city is stored as a single space, not as empty text",
-        "Empty text is a value; NULL is no value",
-        "= cannot compare text"
-      ],
-      "answer": 2,
-      "explain": "'' and NULL are different things. A missing city is NULL, not empty text."
-    },
-    {
-      "q": "Kiran's city is NULL. What does that tell you?",
-      "options": ["His city is empty text ''", "His city is the word NULL", "His city is not known", "His city is 0"],
-      "answer": 2,
-      "explain": "NULL means no value is stored: the city is not known. It is not text, not 0 and not the word NULL."
+      "explain": "SQLite counts NULL as smaller than any value, so NULL comes first in an ascending sort."
     }
   ]
 }

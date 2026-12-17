@@ -5,88 +5,92 @@
       "AND keeps a row only when both tests are true.",
       "OR keeps a row when at least one test is true.",
       "AND is worked out before OR.",
-      "When you mix AND and OR, add brackets so the query means what you mean."
+      "Brackets are worked out first. When you mix AND and OR, add brackets."
     ],
     "syntax": [
       {
-        "code": "WHERE category = 'Dairy' AND price < 100",
-        "note": "Both must be true."
+        "code": "SELECT name\nFROM doctors\nWHERE specialty = 'Cardiology' AND fee < 900;",
+        "note": "Both tests must be true."
       },
       {
-        "code": "WHERE category = 'Dairy' OR category = 'Oil'",
-        "note": "Either one is enough."
+        "code": "SELECT name\nFROM doctors\nWHERE specialty = 'Neurology' OR fee < 500;",
+        "note": "At least one test must be true."
       },
       {
-        "code": "WHERE (category = 'Dairy' OR category = 'Oil')\n  AND price < 200",
-        "note": "The price test applies to both categories."
+        "code": "SELECT name\nFROM doctors\nWHERE (specialty = 'Cardiology' OR specialty = 'Neurology')\n  AND fee < 900;",
+        "note": "Brackets: the fee test is for both specialties."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Mixing AND and OR with no brackets.",
-        "fix": "AND is worked out first, so a test can end up on one side only. Put brackets around the OR part."
+        "mistake": "Mixing AND and OR without brackets.",
+        "fix": "AND is worked out first. Add brackets around the OR part."
       },
       {
-        "mistake": "Writing WHERE category = 'Dairy' OR 'Oil'.",
-        "fix": "Each side needs its full test: category = 'Dairy' OR category = 'Oil'."
+        "mistake": "Writing WHERE specialty = 'Cardiology' OR 'Neurology'.",
+        "fix": "Repeat the column in each test: specialty = 'Cardiology' OR specialty = 'Neurology'."
+      },
+      {
+        "mistake": "Using AND for two values of one column: city = 'Pune' AND city = 'Delhi'.",
+        "fix": "One row has one city, so this is never true. Use OR."
       }
     ]
   },
   "quiz": [
     {
-      "q": "AND keeps a row when...",
+      "q": "When does a row pass WHERE a AND b?",
       "options": [
-        "both tests are true",
-        "at least one test is true",
-        "neither test is true",
-        "the first test is true"
-      ],
-      "answer": 0,
-      "explain": "AND needs both. One false test is enough to drop the row."
-    },
-    {
-      "q": "OR keeps a row when...",
-      "options": [
-        "both tests are true, and only then",
-        "only the first test is true",
-        "no test is true",
-        "at least one test is true"
-      ],
-      "answer": 3,
-      "explain": "OR passes a row if either test is true, or both."
-    },
-    {
-      "q": "A WHERE mixes AND and OR with no brackets. Which is worked out first?",
-      "options": [
-        "OR",
-        "Whichever is written first",
-        "AND",
-        "Whichever is written last"
+        "When a is true",
+        "When at least one of a and b is true",
+        "When both a and b are true",
+        "When neither is true"
       ],
       "answer": 2,
-      "explain": "AND is worked out before OR, like multiplication before addition."
+      "explain": "AND needs both tests to be true."
     },
     {
-      "q": "WHERE category = 'Dairy' OR category = 'Oil' AND price < 200. Why is Ghee (Dairy, 520) kept?",
+      "q": "When does a row pass WHERE a OR b?",
       "options": [
-        "Ghee costs less than 200",
-        "AND runs first, so the price test applies only to Oil",
-        "OR runs first",
-        "SQL adds brackets around the OR part on its own"
-      ],
-      "answer": 1,
-      "explain": "The database reads it as Dairy OR (Oil AND under 200). Ghee is Dairy, so it passes. Brackets fix it."
-    },
-    {
-      "q": "Rice is Grain and costs 60. Is it kept by WHERE category = 'Dairy' AND price < 100?",
-      "options": [
-        "No: it is not Dairy",
-        "Yes: it costs under 100",
-        "Yes: AND needs only one true test",
-        "The query fails"
+        "When at least one of a and b is true",
+        "Only when both are true",
+        "Only when a is true",
+        "Never"
       ],
       "answer": 0,
-      "explain": "With AND both tests must be true. Rice fails the category test."
+      "explain": "OR needs at least one true test."
+    },
+    {
+      "q": "WHERE city = 'Pune' AND city = 'Delhi'. How many rows can pass?",
+      "options": [
+        "All the Pune and Delhi rows",
+        "None: one row cannot have two cities",
+        "Only the Pune rows",
+        "Only the first row"
+      ],
+      "answer": 1,
+      "explain": "A row has one city, so both tests can never be true together. Use OR for either city."
+    },
+    {
+      "q": "Which part is worked out first in a OR b AND c?",
+      "options": [
+        "a OR b",
+        "They are worked out left to right",
+        "b AND c",
+        "None, it is an error"
+      ],
+      "answer": 2,
+      "explain": "AND is worked out before OR, so it reads a OR (b AND c)."
+    },
+    {
+      "q": "You want Cardiology or Neurology doctors under Rs 900. Which WHERE is right?",
+      "options": [
+        "specialty = 'Cardiology' OR specialty = 'Neurology' AND fee < 900",
+        "specialty = 'Cardiology' AND specialty = 'Neurology' AND fee < 900",
+        "(specialty = 'Cardiology' AND specialty = 'Neurology') OR fee < 900",
+        "(specialty = 'Cardiology' OR specialty = 'Neurology') AND fee < 900"
+      ],
+      "answer": 3,
+      "explain": "The brackets make the fee test apply to both specialties."
     }
   ]
 }
