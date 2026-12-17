@@ -11,19 +11,62 @@
   "ordered": false,
   "tables": [
     {
-      "name": "orders",
+      "name": "students",
       "columns": [
-        ["id", "INTEGER"],
-        ["city", "TEXT"],
-        ["mode", "TEXT"]
+        [
+          "student_id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
+        ],
+        [
+          "dept",
+          "TEXT"
+        ],
+        [
+          "city",
+          "TEXT"
+        ]
       ],
       "rows": [
-        [1, "Pune", "UPI"],
-        [2, "Nagpur", "Card"],
-        [3, "Pune", "UPI"],
-        [4, "Kochi", "Cash"],
-        [5, "Pune", "Card"],
-        [6, "Nagpur", "UPI"]
+        [
+          1,
+          "Asha Reddy",
+          "CSE",
+          "Hyderabad"
+        ],
+        [
+          2,
+          "Ravi Kumar",
+          "CSE",
+          "Vijayawada"
+        ],
+        [
+          3,
+          "Priya Sharma",
+          "ECE",
+          "Hyderabad"
+        ],
+        [
+          5,
+          "Meena Iyer",
+          "CSE",
+          "Chennai"
+        ],
+        [
+          6,
+          "Naveen Gupta",
+          "CSE",
+          "Hyderabad"
+        ],
+        [
+          9,
+          "Sneha Patil",
+          "MECH",
+          "Pune"
+        ]
       ]
     }
   ],
@@ -31,50 +74,96 @@
     {
       "label": "concept",
       "title": "Repeats",
-      "text": "Six orders from three cities. SELECT city gives one row per order, so Pune shows up three times and Nagpur twice.",
+      "text": "Six students from four cities. SELECT city gives one row per student, so Hyderabad shows up three times.",
       "actions": [
         {
           "type": "show",
-          "table": "orders"
+          "table": "students"
         },
         {
           "type": "type",
-          "sql": "SELECT city\nFROM orders"
+          "sql": "SELECT city\nFROM students"
         },
         {
           "type": "result",
-          "columns": ["city"]
+          "columns": [
+            "city"
+          ]
         },
         {
           "type": "emit",
           "rows": [
-            ["Pune"],
-            ["Nagpur"],
-            ["Pune"],
-            ["Kochi"],
-            ["Pune"],
-            ["Nagpur"]
+            [
+              "Hyderabad"
+            ],
+            [
+              "Vijayawada"
+            ],
+            [
+              "Hyderabad"
+            ],
+            [
+              "Chennai"
+            ],
+            [
+              "Hyderabad"
+            ],
+            [
+              "Pune"
+            ]
           ],
           "from": [
-            ["orders", 0],
-            ["orders", 1],
-            ["orders", 2],
-            ["orders", 3],
-            ["orders", 4],
-            ["orders", 5]
+            [
+              "students",
+              0
+            ],
+            [
+              "students",
+              1
+            ],
+            [
+              "students",
+              0
+            ],
+            [
+              "students",
+              3
+            ],
+            [
+              "students",
+              0
+            ],
+            [
+              "students",
+              5
+            ]
           ]
+        },
+        {
+          "type": "mark",
+          "table": "students",
+          "rows": [
+            0,
+            2,
+            4
+          ],
+          "as": "lit"
         }
       ],
-      "sql": "SELECT city\nFROM orders"
+      "sql": "SELECT city\nFROM students"
     },
     {
       "label": "result",
       "title": "DISTINCT drops repeats",
-      "text": "SELECT DISTINCT keeps one copy of each different row. The second and third Pune and the second Nagpur go. Three cities are left.",
+      "text": "SELECT DISTINCT keeps one copy of each different row. The second and third Hyderabad go. Four cities are left.",
       "actions": [
         {
+          "type": "unmark",
+          "table": "students"
+        },
+        {
           "type": "type",
-          "sql": "SELECT DISTINCT city\nFROM orders"
+          "sql": "SELECT DISTINCT city\nFROM students"
         },
         {
           "type": "highlight",
@@ -82,19 +171,22 @@
         },
         {
           "type": "filter",
-          "rows": [2, 4, 5]
+          "rows": [
+            2,
+            4
+          ]
         }
       ],
-      "sql": "SELECT DISTINCT city\nFROM orders"
+      "sql": "SELECT DISTINCT city\nFROM students"
     },
     {
       "label": "guess",
       "title": "Two columns",
-      "text": "Now ask for city and mode together.",
+      "text": "Now ask for dept and city together.",
       "actions": [
         {
           "type": "type",
-          "sql": "SELECT DISTINCT city, mode\nFROM orders"
+          "sql": "SELECT DISTINCT dept, city\nFROM students"
         },
         {
           "type": "highlight",
@@ -102,12 +194,16 @@
         }
       ],
       "guess": {
-        "question": "How many rows does SELECT DISTINCT city, mode give?",
-        "options": ["3", "5", "6"],
+        "question": "How many rows does SELECT DISTINCT dept, city give?",
+        "options": [
+          "4",
+          "5",
+          "6"
+        ],
         "answer": 1,
-        "verify": "SELECT COUNT(*) FROM (SELECT DISTINCT city, mode FROM orders)",
-        "right": "5. Only Pune with UPI appears twice, so one copy goes. Pune with Card is a different row and stays.",
-        "wrong": "It is 5. DISTINCT compares whole rows. Only Pune with UPI is repeated; Pune with Card is a different row."
+        "right": "5. Only CSE with Hyderabad appears twice, so one copy goes. ECE with Hyderabad is a different row and stays.",
+        "wrong": "It is 5. DISTINCT compares whole rows. Only CSE with Hyderabad is repeated; ECE with Hyderabad is a different row.",
+        "verify": "SELECT COUNT(*) FROM (SELECT DISTINCT dept, city FROM students)"
       },
       "reveal": [
         {
@@ -115,71 +211,97 @@
         },
         {
           "type": "result",
-          "columns": ["city", "mode"]
-        },
-        {
-          "type": "emit",
-          "rows": [
-            ["Pune", "UPI"],
-            ["Nagpur", "Card"],
-            ["Pune", "UPI"],
-            ["Kochi", "Cash"],
-            ["Pune", "Card"],
-            ["Nagpur", "UPI"]
+          "columns": [
+            "dept",
+            "city"
           ],
-          "from": [
-            ["orders", 0],
-            ["orders", 1],
-            ["orders", 2],
-            ["orders", 3],
-            ["orders", 4],
-            ["orders", 5]
+          "rows": [
+            [
+              "CSE",
+              "Hyderabad"
+            ],
+            [
+              "CSE",
+              "Vijayawada"
+            ],
+            [
+              "ECE",
+              "Hyderabad"
+            ],
+            [
+              "CSE",
+              "Chennai"
+            ],
+            [
+              "MECH",
+              "Pune"
+            ]
           ]
-        },
-        {
-          "type": "filter",
-          "rows": [2]
         }
       ],
-      "sql": "SELECT DISTINCT city, mode\nFROM orders"
+      "sql": "SELECT DISTINCT dept, city\nFROM students"
     },
     {
       "label": "mistake",
       "title": "DISTINCT is for the whole row",
-      "text": "DISTINCT is not about the first column only. Pune is still in the result twice, because Pune with UPI and Pune with Card are different rows. To get each city once, select only the city.",
+      "text": "DISTINCT is not about the first column only. Hyderabad is still in the result twice, because CSE with Hyderabad and ECE with Hyderabad are different rows. To get each city once, select only the city.",
       "actions": [
         {
           "type": "mark",
           "table": "result",
-          "rows": [0, 4],
+          "rows": [
+            0,
+            2
+          ],
           "as": "lit"
         }
-      ]
+      ],
+      "sql": "SELECT DISTINCT dept, city\nFROM students"
     }
   ],
-  "recap": ["SELECT gives one row per row of the table, repeats included.", "SELECT DISTINCT keeps one copy of each different row.", "DISTINCT compares the whole row, every column you select."],
-  "keyPoints": ["SELECT keeps repeats: one result row per table row.", "SELECT DISTINCT keeps one copy of each different row.", "DISTINCT looks at the whole row: every column you select."],
+  "recap": [
+    "SELECT gives one row per row of the table, repeats included.",
+    "SELECT DISTINCT keeps one copy of each different row.",
+    "DISTINCT compares the whole row, every column you select."
+  ],
+  "keyPoints": [
+    "SELECT keeps repeats: one result row per table row.",
+    "SELECT DISTINCT keeps one copy of each different row.",
+    "DISTINCT looks at the whole row: every column you select."
+  ],
   "tryIt": {
-    "task": "List each payment mode once.",
-    "starter": "SELECT mode\nFROM orders;",
-    "solution": "SELECT DISTINCT mode\nFROM orders;",
+    "task": "List each department of these students once.",
+    "starter": "SELECT dept\nFROM students;",
+    "solution": "SELECT DISTINCT dept\nFROM students;",
     "hints": [
       {
         "when": {
           "result": "rows"
         },
-        "text": "Each mode comes back once per order. Put DISTINCT right after SELECT to keep one of each."
+        "text": "Each dept comes back once per student. Put DISTINCT right after SELECT to keep one of each."
       }
     ],
-    "hint": "SELECT DISTINCT mode keeps one row per payment mode.",
+    "hint": "SELECT DISTINCT dept keeps one row per department.",
     "expect": {
-      "columns": ["mode"],
+      "columns": [
+        "dept"
+      ],
       "rows": [
-        ["UPI"],
-        ["Card"],
-        ["Cash"]
+        [
+          "CSE"
+        ],
+        [
+          "ECE"
+        ],
+        [
+          "MECH"
+        ]
       ]
     }
   },
-  "practice": ["sql-select-e5", "sql-select-e6", "sql-select-m4"]
+  "practice": [
+    "sql-select-e5",
+    "sql-select-e6",
+    "sql-select-m4"
+  ]
 }

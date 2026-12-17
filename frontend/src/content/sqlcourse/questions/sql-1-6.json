@@ -1,6 +1,7 @@
 {
   "lesson": "sql-1-6",
   "db": "college",
+  "finished": true,
   "questions": [
     {
       "id": "sql-1-6-q1",
@@ -12,51 +13,134 @@
       "tables": [
         "students"
       ],
-      "prompt": "Return each student name and cgpa, but name the columns student and grade_points.",
+      "prompt": "Return each student's name and cgpa, but call the columns student and grade.",
       "examples": [
         {
-          "input": "The sample rows of students (open Show tables to see them).",
-          "output": "Asha Reddy | 8.7",
-          "why": "This is row 1 of the 20 rows the query returns on the sample data."
+          "rows": {
+            "students": [
+              1,
+              2
+            ]
+          },
+          "why": "The values are the same; only the headings are student and grade.",
+          "input": "students\nstudent_id | name | cgpa\n1 | Asha Reddy | 8.7\n2 | Ravi Kumar | 7.9",
+          "output": "student | grade\nAsha Reddy | 8.7\nRavi Kumar | 7.9"
         },
         {
-          "input": "The sample rows of students (open Show tables to see them).",
-          "output": "Lakshmi Devi | 9.4",
-          "why": "This is row 11 of the 20 rows the query returns on the sample data."
+          "rows": {
+            "students": [
+              11
+            ]
+          },
+          "why": "Lakshmi's 9.4 is shown under the heading grade.",
+          "input": "students\nstudent_id | name | cgpa\n11 | Lakshmi Devi | 9.4",
+          "output": "student | grade\nLakshmi Devi | 9.4"
         },
         {
-          "input": "The sample rows of students (open Show tables to see them).",
-          "output": "Karthik Iyer | 7.3",
-          "why": "This is row 20 of the 20 rows the query returns on the sample data."
+          "rows": {
+            "students": [
+              18,
+              19,
+              20
+            ]
+          },
+          "why": "Three students give three rows with the new headings.",
+          "input": "students\nstudent_id | name | cgpa\n18 | Manoj Kumar | 6.9\n19 | Swathi Reddy | 8.6\n20 | Karthik Iyer | 7.3",
+          "output": "student | grade\nManoj Kumar | 6.9\nSwathi Reddy | 8.6\nKarthik Iyer | 7.3"
         }
       ],
       "hints": [
-        "AS gives a column a new name in the result.",
-        "name AS student, cgpa AS grade_points."
+        "AS goes after the column.",
+        "Give each column its own AS."
       ],
       "tutorial": {
         "steps": [
-          "Select name and cgpa.",
-          "Write AS student after name.",
-          "Write AS grade_points after cgpa."
+          "Write name AS student.",
+          "Write cgpa AS grade.",
+          "Add FROM students."
         ],
-        "why": "An alias changes the heading of a result column. The table keeps its own column names.",
-        "answer": "SELECT name AS student, cgpa AS grade_points\nFROM students;"
+        "why": "AS names a result column. The table and the values do not change.",
+        "answer": "SELECT name AS student, cgpa AS grade\nFROM students;"
       },
-      "solution": "SELECT name AS student, cgpa AS grade_points\nFROM students;",
+      "solution": "SELECT name AS student, cgpa AS grade\nFROM students;",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM students;",
+      "starter": "SELECT name, cgpa\nFROM students;",
       "mistake": {
-        "sql": "SELECT name, cgpa\nFROM students;",
-        "why": "The headings stay name and cgpa, so the columns check fails."
+        "sql": "SELECT name, cgpa AS grade\nFROM students;",
+        "why": "The first column is still called name. Name it student."
+      }
+    },
+    {
+      "id": "sql-1-6-q5",
+      "display": "1.7.2",
+      "kind": "practice",
+      "title": "Code and department",
+      "level": "Easy",
+      "db": "college",
+      "tables": [
+        "departments"
+      ],
+      "prompt": "Return each department's dept as code and its name as department.",
+      "examples": [
+        {
+          "rows": {
+            "departments": [
+              "CSE",
+              "ECE"
+            ]
+          },
+          "why": "CSE is shown under code and Computer Science under department.",
+          "input": "departments\ndept | name\nCSE | Computer Science\nECE | Electronics and Communication",
+          "output": "code | department\nCSE | Computer Science\nECE | Electronics and Communication"
+        },
+        {
+          "rows": {
+            "departments": [
+              "MECH"
+            ]
+          },
+          "why": "One department, two renamed columns.",
+          "input": "departments\ndept | name\nMECH | Mechanical",
+          "output": "code | department\nMECH | Mechanical"
+        },
+        {
+          "rows": {
+            "departments": [
+              "CIVIL",
+              "AIML"
+            ]
+          },
+          "why": "Every department is one row with the new headings.",
+          "input": "departments\ndept | name\nCIVIL | Civil\nAIML | AI and Machine Learning",
+          "output": "code | department\nCIVIL | Civil\nAIML | AI and Machine Learning"
+        }
+      ],
+      "hints": [
+        "Two columns, each with AS.",
+        "dept AS code, name AS department."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write SELECT dept AS code, name AS department.",
+          "Add FROM departments."
+        ],
+        "why": "Each alias renames one result column. The order of the columns stays as you list them.",
+        "answer": "SELECT dept AS code, name AS department\nFROM departments;"
+      },
+      "solution": "SELECT dept AS code, name AS department\nFROM departments;",
+      "orderMatters": false,
+      "starter": "SELECT dept, name\nFROM departments;",
+      "mistake": {
+        "sql": "SELECT dept AS department, name AS code\nFROM departments;",
+        "why": "The aliases are swapped: dept should be code."
       }
     },
     {
       "id": "sql-1-6-q2",
-      "display": "1.7.2",
+      "display": "1.7.3",
       "kind": "practice",
       "title": "Teaching hours per course",
-      "level": "Medium",
+      "level": "Easy",
       "db": "college",
       "tables": [
         "courses"
@@ -64,94 +148,543 @@
       "prompt": "Each credit means 15 teaching hours. Return each course name as course and its total hours (credits times 15) as hours.",
       "examples": [
         {
-          "input": "The sample rows of courses (open Show tables to see them).",
-          "output": "Programming in C | 60",
-          "why": "This is row 1 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "courses": [
+              1,
+              2
+            ]
+          },
+          "why": "4 credits give 60 hours.",
+          "input": "courses\ncourse_id | name | credits\n1 | Programming in C | 4\n2 | Data Structures | 4",
+          "output": "course | hours\nProgramming in C | 60\nData Structures | 60"
         },
         {
-          "input": "The sample rows of courses (open Show tables to see them).",
-          "output": "Signals and Systems | 45",
-          "why": "This is row 5 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "courses": [
+              6
+            ]
+          },
+          "why": "3 credits give 45 hours.",
+          "input": "courses\ncourse_id | name | credits\n6 | Engineering Drawing | 3",
+          "output": "course | hours\nEngineering Drawing | 45"
         },
         {
-          "input": "The sample rows of courses (open Show tables to see them).",
-          "output": "Communication Skills | 30",
-          "why": "This is row 8 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "courses": [
+              3,
+              8
+            ]
+          },
+          "why": "45 hours and 30 hours.",
+          "input": "courses\ncourse_id | name | credits\n3 | Database Systems | 3\n8 | Communication Skills | 2",
+          "output": "course | hours\nDatabase Systems | 45\nCommunication Skills | 30"
         }
       ],
       "hints": [
-        "You can do arithmetic in SELECT.",
-        "credits * 15 AS hours."
+        "Multiply credits by 15.",
+        "Name both columns with AS."
       ],
       "tutorial": {
         "steps": [
-          "Select name AS course.",
-          "Work out credits * 15.",
-          "Name it with AS hours."
+          "Write name AS course.",
+          "Write credits * 15 AS hours.",
+          "Add FROM courses."
         ],
-        "why": "A worked-out column has no name of its own, so an alias gives it a clear one.",
+        "why": "A calculated column has no name until you give it one with AS.",
         "answer": "SELECT name AS course, credits * 15 AS hours\nFROM courses;"
       },
       "solution": "SELECT name AS course, credits * 15 AS hours\nFROM courses;",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM courses;",
+      "starter": "SELECT name, credits\nFROM courses;",
       "mistake": {
         "sql": "SELECT name AS course, credits AS hours\nFROM courses;",
-        "why": "This shows credits, not credits times 15."
+        "why": "This shows credits, not hours. Multiply by 15."
+      }
+    },
+    {
+      "id": "sql-1-6-q6",
+      "display": "1.7.4",
+      "kind": "practice",
+      "title": "Course and term",
+      "level": "Easy",
+      "db": "college",
+      "tables": [
+        "courses"
+      ],
+      "prompt": "Return each course's name as course and its semester as term.",
+      "examples": [
+        {
+          "rows": {
+            "courses": [
+              1,
+              2
+            ]
+          },
+          "why": "Programming in C is in term 1 and Data Structures in term 3.",
+          "input": "courses\ncourse_id | name | semester\n1 | Programming in C | 1\n2 | Data Structures | 3",
+          "output": "course | term\nProgramming in C | 1\nData Structures | 3"
+        },
+        {
+          "rows": {
+            "courses": [
+              5
+            ]
+          },
+          "why": "Signals and Systems is in term 4.",
+          "input": "courses\ncourse_id | name | semester\n5 | Signals and Systems | 4",
+          "output": "course | term\nSignals and Systems | 4"
+        },
+        {
+          "rows": {
+            "courses": [
+              6,
+              7
+            ]
+          },
+          "why": "Two courses give two rows.",
+          "input": "courses\ncourse_id | name | semester\n6 | Engineering Drawing | 1\n7 | Surveying | 3",
+          "output": "course | term\nEngineering Drawing | 1\nSurveying | 3"
+        }
+      ],
+      "hints": [
+        "Two aliases.",
+        "semester AS term."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write SELECT name AS course, semester AS term.",
+          "Add FROM courses."
+        ],
+        "why": "The values come from the table; only the headings are new.",
+        "answer": "SELECT name AS course, semester AS term\nFROM courses;"
+      },
+      "solution": "SELECT name AS course, semester AS term\nFROM courses;",
+      "orderMatters": false,
+      "starter": "SELECT name, semester\nFROM courses;",
+      "mistake": {
+        "sql": "SELECT name AS course, semester\nFROM courses;",
+        "why": "The second column is still called semester."
+      }
+    },
+    {
+      "id": "sql-1-6-q7",
+      "display": "1.7.5",
+      "kind": "practice",
+      "title": "Sort by the new name",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "students"
+      ],
+      "prompt": "Return each student's name as student and cgpa * 10 as percent. Sort by percent from the highest to the lowest, and break ties by student from A to Z.",
+      "examples": [
+        {
+          "rows": {
+            "students": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "91, then 87, then 79.",
+          "input": "students\nstudent_id | name | cgpa\n1 | Asha Reddy | 8.7\n2 | Ravi Kumar | 7.9\n3 | Priya Sharma | 9.1",
+          "output": "student | percent\nPriya Sharma | 91\nAsha Reddy | 87\nRavi Kumar | 79"
+        },
+        {
+          "rows": {
+            "students": [
+              13,
+              16
+            ]
+          },
+          "why": "Both have 76, so the names decide: Pooja before Teja.",
+          "input": "students\nstudent_id | name | cgpa\n13 | Pooja Desai | 7.6\n16 | Teja Varma | 7.6",
+          "output": "student | percent\nPooja Desai | 76\nTeja Varma | 76"
+        },
+        {
+          "rows": {
+            "students": [
+              14,
+              15
+            ]
+          },
+          "why": "90 comes before 62.",
+          "input": "students\nstudent_id | name | cgpa\n14 | Suresh Babu | 6.2\n15 | Anjali Nair | 9",
+          "output": "student | percent\nAnjali Nair | 90\nSuresh Babu | 62"
+        }
+      ],
+      "hints": [
+        "ORDER BY can use the alias.",
+        "Two sort columns: percent DESC, then student."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write name AS student, cgpa * 10 AS percent.",
+          "ORDER BY percent DESC, student."
+        ],
+        "why": "ORDER BY runs after SELECT, so it can use the new names percent and student.",
+        "answer": "SELECT name AS student, cgpa * 10 AS percent\nFROM students\nORDER BY percent DESC, student;"
+      },
+      "solution": "SELECT name AS student, cgpa * 10 AS percent\nFROM students\nORDER BY percent DESC, student;",
+      "orderMatters": true,
+      "starter": "SELECT name, cgpa * 10\nFROM students;",
+      "mistake": {
+        "sql": "SELECT name AS student, cgpa * 10 AS percent\nFROM students\nORDER BY percent, student;",
+        "why": "Without DESC the lowest percent comes first."
+      }
+    },
+    {
+      "id": "sql-1-6-q8",
+      "display": "1.7.6",
+      "kind": "practice",
+      "title": "A short name for students",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "students"
+      ],
+      "prompt": "Give the students table the short name s. Return s.name and s.city for every student.",
+      "examples": [
+        {
+          "rows": {
+            "students": [
+              1,
+              2
+            ]
+          },
+          "why": "The headings are name and city: the s. is not part of them.",
+          "input": "students\nstudent_id | name | city\n1 | Asha Reddy | Hyderabad\n2 | Ravi Kumar | Vijayawada",
+          "output": "name | city\nAsha Reddy | Hyderabad\nRavi Kumar | Vijayawada"
+        },
+        {
+          "rows": {
+            "students": [
+              4
+            ]
+          },
+          "why": "Arjun lives in Guntur.",
+          "input": "students\nstudent_id | name | city\n4 | Arjun Naidu | Guntur",
+          "output": "name | city\nArjun Naidu | Guntur"
+        },
+        {
+          "rows": {
+            "students": [
+              7,
+              8,
+              9
+            ]
+          },
+          "why": "Three students give three rows.",
+          "input": "students\nstudent_id | name | city\n7 | Divya Menon | Bengaluru\n8 | Rahul Verma | Pune\n9 | Sneha Patil | Pune",
+          "output": "name | city\nDivya Menon | Bengaluru\nRahul Verma | Pune\nSneha Patil | Pune"
+        }
+      ],
+      "hints": [
+        "Write the short name right after the table: FROM students s.",
+        "Then use s.name and s.city."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write FROM students s.",
+          "Write SELECT s.name, s.city."
+        ],
+        "why": "A table alias says which table a column comes from. The result headings are the columns' own names.",
+        "answer": "SELECT s.name, s.city\nFROM students s;"
+      },
+      "solution": "SELECT s.name, s.city\nFROM students s;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM students;",
+      "mistake": {
+        "sql": "SELECT s.name\nFROM students s;",
+        "why": "The city column is missing."
+      }
+    },
+    {
+      "id": "sql-1-6-q9",
+      "display": "1.7.7",
+      "kind": "practice",
+      "title": "The five best scores",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "marks"
+      ],
+      "prompt": "Give marks the short name m. Return m.mark_id and m.score as marks for the 5 highest scores, highest first.",
+      "examples": [
+        {
+          "rows": {
+            "marks": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "Only three rows, highest first: 85, 78, 72.",
+          "input": "marks\nmark_id | score\n1 | 78\n2 | 85\n3 | 72",
+          "output": "mark_id | marks\n2 | 85\n1 | 78\n3 | 72"
+        },
+        {
+          "rows": {
+            "marks": [
+              8,
+              11,
+              12,
+              13,
+              21,
+              22
+            ]
+          },
+          "why": "Six rows sorted high to low. LIMIT 5 drops 86.",
+          "input": "marks\nmark_id | score\n8 | 88\n11 | 91\n12 | 93\n13 | 95\n21 | 90\n22 | 86",
+          "output": "mark_id | marks\n13 | 95\n12 | 93\n11 | 91\n21 | 90\n8 | 88"
+        },
+        {
+          "rows": {
+            "marks": [
+              15,
+              16
+            ]
+          },
+          "why": "87 comes before 61.",
+          "input": "marks\nmark_id | score\n15 | 87\n16 | 61",
+          "output": "mark_id | marks\n15 | 87\n16 | 61"
+        }
+      ],
+      "hints": [
+        "A table alias and a column alias in one query.",
+        "Sort high to low and keep 5."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write FROM marks m.",
+          "Write SELECT m.mark_id, m.score AS marks.",
+          "ORDER BY m.score DESC LIMIT 5."
+        ],
+        "why": "m is a short name for marks. marks is also the heading of the score column. They do not clash: one names a table, the other a column.",
+        "answer": "SELECT m.mark_id, m.score AS marks\nFROM marks m\nORDER BY m.score DESC\nLIMIT 5;"
+      },
+      "solution": "SELECT m.mark_id, m.score AS marks\nFROM marks m\nORDER BY m.score DESC\nLIMIT 5;",
+      "orderMatters": true,
+      "starter": "SELECT m.mark_id, m.score\nFROM marks m;",
+      "mistake": {
+        "sql": "SELECT m.mark_id, m.score AS marks\nFROM marks m\nORDER BY m.score\nLIMIT 5;",
+        "why": "Without DESC you get the 5 lowest scores."
+      }
+    },
+    {
+      "id": "sql-1-6-q10",
+      "display": "1.7.8",
+      "kind": "practice",
+      "title": "Home towns, A to Z",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "students"
+      ],
+      "prompt": "Return each city students come from, once, under the heading hometown, sorted from A to Z.",
+      "examples": [
+        {
+          "rows": {
+            "students": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "Hyderabad twice and Vijayawada once give two rows.",
+          "input": "students\nstudent_id | city\n1 | Hyderabad\n2 | Vijayawada\n3 | Hyderabad",
+          "output": "hometown\nHyderabad\nVijayawada"
+        },
+        {
+          "rows": {
+            "students": [
+              4,
+              5
+            ]
+          },
+          "why": "Chennai comes before Guntur.",
+          "input": "students\nstudent_id | city\n4 | Guntur\n5 | Chennai",
+          "output": "hometown\nChennai\nGuntur"
+        },
+        {
+          "rows": {
+            "students": [
+              8,
+              9,
+              10
+            ]
+          },
+          "why": "Pune twice and Visakhapatnam once.",
+          "input": "students\nstudent_id | city\n8 | Pune\n9 | Pune\n10 | Visakhapatnam",
+          "output": "hometown\nPune\nVisakhapatnam"
+        }
+      ],
+      "hints": [
+        "DISTINCT and AS can be used together.",
+        "ORDER BY can use the alias."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write SELECT DISTINCT city AS hometown.",
+          "Add FROM students and ORDER BY hometown."
+        ],
+        "why": "DISTINCT removes repeats, AS names the column, and ORDER BY sorts by the new name.",
+        "answer": "SELECT DISTINCT city AS hometown\nFROM students\nORDER BY hometown;"
+      },
+      "solution": "SELECT DISTINCT city AS hometown\nFROM students\nORDER BY hometown;",
+      "orderMatters": false,
+      "starter": "SELECT city\nFROM students;",
+      "mistake": {
+        "sql": "SELECT DISTINCT city\nFROM students\nORDER BY city;",
+        "why": "The heading must be hometown."
       }
     },
     {
       "id": "sql-1-6-q3",
-      "display": "1.7.3",
+      "display": "1.7.9",
       "kind": "practice",
-      "title": "CGPA as a percentage",
+      "title": "Top five percentages",
       "level": "Hard",
       "db": "college",
       "tables": [
         "students"
       ],
-      "prompt": "A common rule turns cgpa into a percentage by multiplying by 9.5. Return the 5 students with the highest cgpa: their name as student and their percentage rounded to 1 decimal place as percentage, highest first.",
+      "prompt": "A common rule turns cgpa into a percentage by multiplying by 9.5. Return the 5 students with the highest cgpa: their name as student and their percentage rounded to a whole number as percentage, highest first.",
       "examples": [
         {
-          "input": "The sample rows of students (open Show tables to see them).",
-          "output": "Lakshmi Devi | 89.3",
-          "why": "This is row 1 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "students": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "Priya 86, Asha 83, Ravi 75: all three fit.",
+          "input": "students\nstudent_id | name | cgpa\n1 | Asha Reddy | 8.7\n2 | Ravi Kumar | 7.9\n3 | Priya Sharma | 9.1",
+          "output": "student | percentage\nPriya Sharma | 86\nAsha Reddy | 83\nRavi Kumar | 75"
         },
         {
-          "input": "The sample rows of students (open Show tables to see them).",
-          "output": "Anjali Nair | 85.5",
-          "why": "This is row 3 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "students": [
+              3,
+              7,
+              11,
+              15,
+              17,
+              19
+            ]
+          },
+          "why": "Six students sorted by cgpa. LIMIT 5 drops Harini, the sixth.",
+          "input": "students\nstudent_id | name | cgpa\n3 | Priya Sharma | 9.1\n7 | Divya Menon | 8.9\n11 | Lakshmi Devi | 9.4\n15 | Anjali Nair | 9\n17 | Harini Krishnan | 8.4\n19 | Swathi Reddy | 8.6",
+          "output": "student | percentage\nLakshmi Devi | 89\nPriya Sharma | 86\nAnjali Nair | 86\nDivya Menon | 85\nSwathi Reddy | 82"
         },
         {
-          "input": "The sample rows of students (open Show tables to see them).",
-          "output": "Asha Reddy | 82.6",
-          "why": "This is row 5 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "students": [
+              4,
+              8
+            ]
+          },
+          "why": "6.8 gives 65 and 6.5 gives 62.",
+          "input": "students\nstudent_id | name | cgpa\n4 | Arjun Naidu | 6.8\n8 | Rahul Verma | 6.5",
+          "output": "student | percentage\nArjun Naidu | 65\nRahul Verma | 62"
         }
       ],
       "hints": [
-        "ROUND(value, 1) keeps one decimal place.",
-        "Sort by cgpa, highest first, and keep 5 rows."
+        "Sort by cgpa, not by the rounded value.",
+        "ROUND(cgpa * 9.5) AS percentage."
       ],
       "tutorial": {
         "steps": [
-          "Work out cgpa * 9.5 and round it: ROUND(cgpa * 9.5, 1).",
-          "Name it AS percentage, and name AS student.",
-          "ORDER BY cgpa DESC, LIMIT 5."
+          "Write name AS student, ROUND(cgpa * 9.5) AS percentage.",
+          "ORDER BY cgpa DESC.",
+          "LIMIT 5."
         ],
-        "why": "The alias names the worked-out column; sorting by cgpa gives the same order as sorting by the percentage.",
-        "answer": "SELECT name AS student, ROUND(cgpa * 9.5, 1) AS percentage\nFROM students\nORDER BY cgpa DESC\nLIMIT 5;"
+        "why": "ORDER BY can use a column you do not show. Sorting by cgpa keeps the order exact.",
+        "answer": "SELECT name AS student, ROUND(cgpa * 9.5) AS percentage\nFROM students\nORDER BY cgpa DESC\nLIMIT 5;"
       },
-      "solution": "SELECT name AS student, ROUND(cgpa * 9.5, 1) AS percentage\nFROM students\nORDER BY cgpa DESC\nLIMIT 5;",
+      "solution": "SELECT name AS student, ROUND(cgpa * 9.5) AS percentage\nFROM students\nORDER BY cgpa DESC\nLIMIT 5;",
       "orderMatters": true,
-      "starter": "SELECT *\nFROM students;",
+      "starter": "SELECT name, cgpa\nFROM students;",
       "mistake": {
-        "sql": "SELECT name AS student, cgpa * 9.5 AS percentage\nFROM students\nORDER BY cgpa DESC\nLIMIT 5;",
-        "why": "Without ROUND the values have extra decimals, like 92.625."
+        "sql": "SELECT name AS student, ROUND(cgpa * 9.5) AS percentage\nFROM students\nORDER BY cgpa\nLIMIT 5;",
+        "why": "Without DESC you get the 5 lowest."
+      }
+    },
+    {
+      "id": "sql-1-6-q11",
+      "display": "1.7.10",
+      "kind": "practice",
+      "title": "The top three scholarships",
+      "level": "Hard",
+      "db": "college",
+      "tables": [
+        "students"
+      ],
+      "prompt": "A scholarship gives Rs 5000 for every cgpa point above 6. Return name as student and ROUND((cgpa - 6) * 5000) as scholarship for the 3 biggest scholarships, biggest first. Break ties by student from A to Z.",
+      "examples": [
+        {
+          "rows": {
+            "students": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "Priya 15500, Asha 13500, Ravi 9500.",
+          "input": "students\nstudent_id | name | cgpa\n1 | Asha Reddy | 8.7\n2 | Ravi Kumar | 7.9\n3 | Priya Sharma | 9.1",
+          "output": "student | scholarship\nPriya Sharma | 15500\nAsha Reddy | 13500\nRavi Kumar | 9500"
+        },
+        {
+          "rows": {
+            "students": [
+              11,
+              13,
+              15,
+              16
+            ]
+          },
+          "why": "Lakshmi 17000 and Anjali 15000 come first. Pooja and Teja tie on 8000: Pooja wins on the name. Teja is dropped.",
+          "input": "students\nstudent_id | name | cgpa\n11 | Lakshmi Devi | 9.4\n13 | Pooja Desai | 7.6\n15 | Anjali Nair | 9\n16 | Teja Varma | 7.6",
+          "output": "student | scholarship\nLakshmi Devi | 17000\nAnjali Nair | 15000\nPooja Desai | 8000"
+        },
+        {
+          "rows": {
+            "students": [
+              8,
+              14
+            ]
+          },
+          "why": "2500, then 1000.",
+          "input": "students\nstudent_id | name | cgpa\n8 | Rahul Verma | 6.5\n14 | Suresh Babu | 6.2",
+          "output": "student | scholarship\nRahul Verma | 2500\nSuresh Babu | 1000"
+        }
+      ],
+      "hints": [
+        "Work out the amount with brackets, then name it.",
+        "Sort by the alias, then break ties with student.",
+        "LIMIT 3 at the end."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write ROUND((cgpa - 6) * 5000) AS scholarship.",
+          "ORDER BY scholarship DESC, student.",
+          "LIMIT 3."
+        ],
+        "why": "The alias scholarship can be used in ORDER BY. The tie-break makes the three rows fixed.",
+        "answer": "SELECT name AS student, ROUND((cgpa - 6) * 5000) AS scholarship\nFROM students\nORDER BY scholarship DESC, student\nLIMIT 3;"
+      },
+      "solution": "SELECT name AS student, ROUND((cgpa - 6) * 5000) AS scholarship\nFROM students\nORDER BY scholarship DESC, student\nLIMIT 3;",
+      "orderMatters": true,
+      "starter": "SELECT name, cgpa\nFROM students;",
+      "mistake": {
+        "sql": "SELECT name AS student, ROUND((cgpa - 6) * 5000) AS scholarship\nFROM students\nORDER BY scholarship\nLIMIT 3;",
+        "why": "Without DESC you get the smallest amounts."
       }
     },
     {
       "id": "sql-1-6-q4",
-      "display": "1.7.4",
+      "display": "Assignment 1.7",
       "kind": "assignment",
       "title": "A department directory",
       "level": "Medium",
@@ -162,19 +695,36 @@
       "prompt": "Assignment: return every department with these column names: department (its full name), block (its building) and hod (its head).",
       "examples": [
         {
-          "input": "The sample rows of departments (open Show tables to see them).",
-          "output": "Computer Science | Block A | Dr. Padma Rao",
-          "why": "This is row 1 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "departments": [
+              "CSE",
+              "ECE"
+            ]
+          },
+          "why": "Two departments with the three new headings.",
+          "input": "departments\ndept | name | building | head\nCSE | Computer Science | Block A | Dr. Padma Rao\nECE | Electronics and Communication | Block B | Dr. Venkat Iyer",
+          "output": "department | block | hod\nComputer Science | Block A | Dr. Padma Rao\nElectronics and Communication | Block B | Dr. Venkat Iyer"
         },
         {
-          "input": "The sample rows of departments (open Show tables to see them).",
-          "output": "Mechanical | Block C | Dr. Sunil Naidu",
-          "why": "This is row 3 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "departments": [
+              "MECH"
+            ]
+          },
+          "why": "Mechanical, Block C, Dr. Sunil Naidu.",
+          "input": "departments\ndept | name | building | head\nMECH | Mechanical | Block C | Dr. Sunil Naidu",
+          "output": "department | block | hod\nMechanical | Block C | Dr. Sunil Naidu"
         },
         {
-          "input": "The sample rows of departments (open Show tables to see them).",
-          "output": "AI and Machine Learning | Block D | Dr. Farhan Ali",
-          "why": "This is row 5 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "departments": [
+              "CIVIL",
+              "AIML"
+            ]
+          },
+          "why": "Every department is one row.",
+          "input": "departments\ndept | name | building | head\nCIVIL | Civil | Block C | Dr. Ramesh Varma\nAIML | AI and Machine Learning | Block D | Dr. Farhan Ali",
+          "output": "department | block | hod\nCivil | Block C | Dr. Ramesh Varma\nAI and Machine Learning | Block D | Dr. Farhan Ali"
         }
       ],
       "hints": [
@@ -183,18 +733,18 @@
       ],
       "tutorial": {
         "steps": [
-          "Pick name, building and head.",
-          "Give each one its new name with AS."
+          "Write the three columns with their aliases.",
+          "Add FROM departments."
         ],
-        "why": "Aliases let the result use the words the reader expects, without changing the table.",
+        "why": "Each alias gives one result column the heading the report wants.",
         "answer": "SELECT name AS department, building AS block, head AS hod\nFROM departments;"
       },
       "solution": "SELECT name AS department, building AS block, head AS hod\nFROM departments;",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM departments;",
+      "starter": "SELECT name, building, head\nFROM departments;",
       "mistake": {
-        "sql": "SELECT name AS department, building, head\nFROM departments;",
-        "why": "building and head keep their old headings."
+        "sql": "SELECT name AS department, head AS hod, building AS block\nFROM departments;",
+        "why": "The columns are in the wrong order: block comes before hod."
       }
     }
   ]

@@ -11,64 +11,103 @@
   "ordered": false,
   "tables": [
     {
-      "name": "staff",
+      "name": "courses",
       "columns": [
-        ["id", "INTEGER"],
-        ["name", "TEXT"],
-        ["monthly", "INTEGER"]
+        [
+          "course_id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
+        ],
+        [
+          "credits",
+          "INTEGER"
+        ]
       ],
       "rows": [
-        [1, "Asha", 42000],
-        [2, "Ravi", 35500],
-        [3, "Divya", 58000],
-        [4, "Kiran", 39000]
+        [
+          3,
+          "Database Systems",
+          3
+        ],
+        [
+          4,
+          "Digital Electronics",
+          4
+        ],
+        [
+          8,
+          "Communication Skills",
+          2
+        ]
       ]
     }
   ],
   "steps": [
     {
       "label": "concept",
-      "title": "A column called monthly * 12",
-      "text": "A calculated column has no name of its own, so the result uses the formula as its heading: monthly * 12. Correct, but hard to read and awkward to use later.",
+      "title": "A column called credits * 15",
+      "text": "Each credit means 15 hours of teaching. A worked-out column has no name of its own, so the result uses the calculation as its heading: credits * 15. It is correct, but hard to read and awkward to use later.",
       "actions": [
         {
           "type": "show",
-          "table": "staff"
+          "table": "courses"
         },
         {
           "type": "type",
-          "sql": "SELECT name, monthly * 12\nFROM staff"
+          "sql": "SELECT name, credits * 15\nFROM courses"
         },
         {
           "type": "result",
-          "columns": ["name", "monthly * 12"]
+          "columns": [
+            "name",
+            "credits * 15"
+          ]
         },
         {
           "type": "emit",
           "rows": [
-            ["Asha", 504000],
-            ["Ravi", 426000],
-            ["Divya", 696000],
-            ["Kiran", 468000]
+            [
+              "Database Systems",
+              45
+            ],
+            [
+              "Digital Electronics",
+              60
+            ],
+            [
+              "Communication Skills",
+              30
+            ]
           ],
           "from": [
-            ["staff", 0],
-            ["staff", 1],
-            ["staff", 2],
-            ["staff", 3]
+            [
+              "courses",
+              0
+            ],
+            [
+              "courses",
+              1
+            ],
+            [
+              "courses",
+              2
+            ]
           ]
         }
       ],
-      "sql": "SELECT name, monthly * 12\nFROM staff"
+      "sql": "SELECT name, credits * 15\nFROM courses"
     },
     {
       "label": "result",
       "title": "AS gives it a name",
-      "text": "AS yearly names the column in the result. The numbers stay the same; only the heading changes. The table is not touched.",
+      "text": "AS hours names the column in the result. The numbers stay the same; only the heading changes. The table is not touched.",
       "actions": [
         {
           "type": "type",
-          "sql": "SELECT name, monthly * 12 AS yearly\nFROM staff"
+          "sql": "SELECT name, credits * 15 AS hours\nFROM courses"
         },
         {
           "type": "highlight",
@@ -79,57 +118,92 @@
         },
         {
           "type": "result",
-          "columns": ["name", "yearly"],
+          "columns": [
+            "name",
+            "hours"
+          ],
           "rows": [
-            ["Asha", 504000],
-            ["Ravi", 426000],
-            ["Divya", 696000],
-            ["Kiran", 468000]
+            [
+              "Database Systems",
+              45
+            ],
+            [
+              "Digital Electronics",
+              60
+            ],
+            [
+              "Communication Skills",
+              30
+            ]
           ]
         }
       ],
-      "sql": "SELECT name, monthly * 12 AS yearly\nFROM staff"
+      "sql": "SELECT name, credits * 15 AS hours\nFROM courses"
     },
     {
       "label": "guess",
       "title": "A short name for the table",
-      "text": "FROM staff s gives the table a short name, s, and s.name means the name column of s. This matters once a query uses two tables.",
+      "text": "FROM courses c gives the table a short name, c. Then c.name means the name column of c. This matters once a query uses two tables.",
       "actions": [
         {
           "type": "type",
-          "sql": "SELECT s.name, s.monthly * 12 AS yearly\nFROM staff s"
+          "sql": "SELECT c.name, c.credits * 15 AS hours\nFROM courses c"
         },
         {
           "type": "highlight",
-          "line": 1
+          "lines": [
+            0,
+            1
+          ]
         }
       ],
       "guess": {
         "question": "What is the first column called in the result?",
-        "options": ["name", "s.name", "s"],
+        "options": [
+          "name",
+          "c.name",
+          "c"
+        ],
         "answer": 0,
-        "right": "name. The s. only says which table the column comes from. The result heading is the column's own name.",
-        "wrong": "It is name. The s. only says which table the column comes from; the heading is the column's own name."
+        "right": "name. The c. only says which table the column comes from. The result heading is the column's own name.",
+        "wrong": "It is name. The c. only says which table the column comes from; the heading is the column's own name."
       },
       "reveal": [
         {
-          "type": "highlight",
-          "line": 0
+          "type": "clearResult"
         },
         {
-          "type": "check",
-          "sql": "SELECT s.name, s.monthly * 12 AS yearly\nFROM staff s"
+          "type": "result",
+          "columns": [
+            "name",
+            "hours"
+          ],
+          "rows": [
+            [
+              "Database Systems",
+              45
+            ],
+            [
+              "Digital Electronics",
+              60
+            ],
+            [
+              "Communication Skills",
+              30
+            ]
+          ]
         }
-      ]
+      ],
+      "sql": "SELECT c.name, c.credits * 15 AS hours\nFROM courses c"
     },
     {
       "label": "result",
       "title": "Use the new name",
-      "text": "ORDER BY runs after SELECT, so it can use the alias: ORDER BY yearly DESC puts the biggest yearly pay first.",
+      "text": "ORDER BY runs after SELECT, so it can use the alias: ORDER BY hours DESC puts the course with the most hours first.",
       "actions": [
         {
           "type": "type",
-          "sql": "SELECT s.name, s.monthly * 12 AS yearly\nFROM staff s\nORDER BY yearly DESC"
+          "sql": "SELECT c.name, c.credits * 15 AS hours\nFROM courses c\nORDER BY hours DESC"
         },
         {
           "type": "highlight",
@@ -140,44 +214,78 @@
         },
         {
           "type": "result",
-          "columns": ["name", "yearly"],
+          "columns": [
+            "name",
+            "hours"
+          ],
           "rows": [
-            ["Divya", 696000],
-            ["Asha", 504000],
-            ["Kiran", 468000],
-            ["Ravi", 426000]
+            [
+              "Digital Electronics",
+              60
+            ],
+            [
+              "Database Systems",
+              45
+            ],
+            [
+              "Communication Skills",
+              30
+            ]
           ]
         }
       ],
-      "sql": "SELECT s.name, s.monthly * 12 AS yearly\nFROM staff s\nORDER BY yearly DESC",
+      "sql": "SELECT c.name, c.credits * 15 AS hours\nFROM courses c\nORDER BY hours DESC",
       "ordered": true
     }
   ],
-  "recap": ["AS names a result column; the values do not change.", "FROM staff s gives the table a short name; s.name is its name column.", "ORDER BY can use an alias, because it runs after SELECT."],
-  "keyPoints": ["AS gives a result column a clear name; the values stay the same.", "FROM staff s gives the table a short name, so s.name means its name column.", "ORDER BY can use a column alias, because it runs after SELECT."],
+  "recap": [
+    "AS names a result column; the values do not change.",
+    "FROM courses c gives the table a short name; c.name is its name column.",
+    "ORDER BY can use an alias, because it runs after SELECT."
+  ],
+  "keyPoints": [
+    "AS gives a result column a clear name; the values stay the same.",
+    "FROM courses c gives the table a short name, so c.name means its name column.",
+    "ORDER BY can use a column alias, because it runs after SELECT."
+  ],
   "tryIt": {
-    "task": "Show each person's name and yearly pay (monthly times 12). Call the pay column yearly.",
-    "starter": "SELECT name, monthly * 12\nFROM staff;",
-    "solution": "SELECT name, monthly * 12 AS yearly\nFROM staff;",
+    "task": "Show each course's name and its teaching hours (credits times 15). Call the hours column hours.",
+    "starter": "SELECT name, credits * 15\nFROM courses;",
+    "solution": "SELECT name, credits * 15 AS hours\nFROM courses;",
     "names": true,
     "hints": [
       {
         "when": {
           "result": "names"
         },
-        "text": "The numbers are right, but the column is called \"monthly * 12\". Name it with AS yearly."
+        "text": "The numbers are right, but the column is called \"credits * 15\". Name it with AS hours."
       }
     ],
-    "hint": "Add AS yearly after the calculation.",
+    "hint": "Add AS hours after the calculation.",
     "expect": {
-      "columns": ["name", "yearly"],
+      "columns": [
+        "name",
+        "hours"
+      ],
       "rows": [
-        ["Asha", 504000],
-        ["Ravi", 426000],
-        ["Divya", 696000],
-        ["Kiran", 468000]
+        [
+          "Database Systems",
+          45
+        ],
+        [
+          "Digital Electronics",
+          60
+        ],
+        [
+          "Communication Skills",
+          30
+        ]
       ]
     }
   },
-  "practice": ["sql-select-e10", "sql-select-e13", "sql-select-e18"]
+  "practice": [
+    "sql-select-e10",
+    "sql-select-e13",
+    "sql-select-e18"
+  ]
 }
