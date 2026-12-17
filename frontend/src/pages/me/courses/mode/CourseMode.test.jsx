@@ -168,7 +168,9 @@ describe('the course sidebar', () => {
     await show('/me/courses/sql/start/syllabus', 'cm-sidebar');
     const rows = all('.cm-topic').map((b) => b.getAttribute('data-testid'));
     expect(rows).toEqual(['cm-row-start', ...Array.from({ length: 10 }, (_, k) => `cm-row-ch:${k + 1}`), 'cm-row-exam']);
-    expect(q('cm-row-status-ch:1').textContent).toMatch(/^11\/43 done$/); // Introduction + 8 lessons x 5 + Grand + Chapter quiz; 2 lessons complete (and so the Introduction)
+    // Introduction + the chapter's lessons x 5 + Grand + Chapter quiz; 2 lessons complete (and so the Introduction)
+    const ch1 = 3 + courseById('sql').chapters[0].lessons.length * 5;
+    expect(q('cm-row-status-ch:1').textContent).toBe(`11/${ch1} done`);
     expect(q('cm-row-ch:1').textContent).toMatch(/\d+ hrs?|\d+ mins?/);
     expect(q('cm-row-start').textContent).toContain('Start here · What is SQL?');
     expect(q('cm-row-status-start').textContent).toBe('Begin with this');
@@ -189,7 +191,7 @@ describe('the course sidebar', () => {
     expect(q('cm-item-sql-1-3:watch').getAttribute('data-done')).toBe(null);
     expect(q('cm-badge-sql-1-3:watch').textContent).toBe('New');
     expect(q('cm-badge-sql-2-1:watch').textContent).toBe('Moved');
-    expect(q('cm-items-ch:1').querySelectorAll('.cm-type').length).toBe(43);
+    expect(q('cm-items-ch:1').querySelectorAll('.cm-type').length).toBe(ch1);
     // the exam row says Locked and opens to the locked Course exam item
     expect(q('cm-exam-locked').textContent).toBe('Locked');
     await click('cm-row-exam');
