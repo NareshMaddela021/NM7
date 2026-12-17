@@ -21,13 +21,7 @@
   "tables": [
     {
       "name": "jobs",
-      "columns": [
-        ["id", "INTEGER"],
-        ["title", "TEXT"],
-        ["city", "TEXT"],
-        ["lpa", "INTEGER"],
-        ["role_match", "INTEGER"]
-      ],
+      "columns": [["id", "INTEGER"], ["title", "TEXT"], ["city", "TEXT"], ["lpa", "INTEGER"], ["role_match", "INTEGER"]],
       "rows": [
         [1, "Data Analyst", "Pune", 6, 1],
         [2, "Java Developer", "Chennai", 8, 0],
@@ -71,7 +65,7 @@
     {
       "label": "concept",
       "title": "The server writes SQL",
-      "text": "The server turns the request into a question the database understands: an SQL query. Pick four columns from jobs, keep the rows that match your role, sort them by id and take the first 4. Then it sends the query to the database.",
+      "text": "The server turns the request into a question the database understands: an SQL query. Pick four columns from jobs, keep the rows that match your role, sort them by id and take the first 4. Then it sends the query to the database. You will learn each part of this later.",
       "actions": [
         {
           "type": "type",
@@ -142,13 +136,8 @@
     {
       "label": "guess",
       "title": "The data changes",
-      "text": "While your page is open, the company raises the pay for SQL Developer from 7 to 9 LPA. The database runs an UPDATE and the table now says 9.",
+      "text": "While your page is open, the company raises the pay for SQL Developer from 7 to 9 LPA. The jobs table now says 9.",
       "actions": [
-        {
-          "type": "type",
-          "target": "server",
-          "sql": "UPDATE jobs SET lpa = 9\nWHERE title = 'SQL Developer'"
-        },
         {
           "type": "set",
           "table": "jobs",
@@ -188,11 +177,6 @@
           "text": "GET /jobs?for=me",
           "from": "app",
           "to": "server"
-        },
-        {
-          "type": "type",
-          "target": "server",
-          "sql": "SELECT id, title, city, lpa\nFROM jobs\nWHERE role_match = TRUE\nORDER BY id\nLIMIT 4"
         },
         {
           "type": "pill",
@@ -247,41 +231,46 @@
       "sql": "SELECT id, title, city, lpa\nFROM jobs\nWHERE role_match = TRUE\nORDER BY id\nLIMIT 4"
     }
   ],
-  "recap": ["An app never reads the database itself. It asks a server, and the server asks the database with SQL.", "A SELECT reads rows. It does not change the table.", "What you see on a page is a copy from the moment it asked. Changes show only when it asks again."],
-  "keyPoints": ["The app asks a server; only the server talks to the database, using SQL.", "A SELECT only reads rows: the table stays the same.", "The rows come back to the app as JSON and are shown as cards.", "A page shows a copy from when it asked; it sees new data only after it asks again."],
+  "recap": [
+    "An app never reads the database itself. It asks a server, and the server asks the database with SQL.",
+    "A SELECT reads rows. It does not change the table.",
+    "What you see on a page is a copy from the moment it asked. Changes show only when it asks again."
+  ],
+  "keyPoints": [
+    "The app asks a server; only the server talks to the database, using SQL.",
+    "A SELECT only reads rows: the table stays the same.",
+    "The rows come back to the app as JSON and are shown as cards.",
+    "A page shows a copy from when it asked; it sees new data only after it asks again."
+  ],
   "tryIt": {
-    "task": "Write the server's query yourself: the id, title, city and lpa of the jobs that match your role (role_match = TRUE), sorted by id. Keep only the first 4.",
-    "starter": "SELECT id, title, city, lpa\nFROM jobs\nORDER BY id\nLIMIT 4;",
-    "solution": "SELECT id, title, city, lpa\nFROM jobs\nWHERE role_match = TRUE\nORDER BY id\nLIMIT 4;",
-    "ordered": true,
+    "task": "Write the first part of a query yourself: show the id, title, city and lpa of every job in the jobs table.",
+    "starter": "SELECT id, title\nFROM jobs;",
+    "solution": "SELECT id, title, city, lpa\nFROM jobs;",
     "hints": [
-      {
-        "when": {
-          "sql": "^(?![\\s\\S]*\\bwhere\\b)"
-        },
-        "text": "Your query returns every job, also the ones that do not match your role. Add WHERE role_match = TRUE before ORDER BY."
-      },
-      {
-        "when": {
-          "sql": "\\blimit\\b[\\s\\S]*\\bwhere\\b"
-        },
-        "text": "WHERE comes before ORDER BY and LIMIT. The order is SELECT, FROM, WHERE, ORDER BY, LIMIT."
-      },
       {
         "when": {
           "result": "columns"
         },
-        "text": "Return exactly four columns: id, title, city and lpa."
+        "text": "Return exactly four columns, with commas between them: id, title, city, lpa."
+      },
+      {
+        "when": {
+          "result": "error"
+        },
+        "text": "The query reads SELECT, the columns with commas between them, then FROM jobs."
       }
     ],
-    "hint": "Check each part: four columns, from jobs, only role_match = TRUE, sorted by id, first 4.",
+    "hint": "SELECT id, title, city, lpa FROM jobs;",
     "expect": {
       "columns": ["id", "title", "city", "lpa"],
       "rows": [
         [1, "Data Analyst", "Pune", 6],
+        [2, "Java Developer", "Chennai", 8],
         [3, "SQL Developer", "Hyderabad", 7],
         [4, "BI Analyst", "Bengaluru", 9],
-        [6, "Python Developer", "Noida", 8]
+        [5, "Support Engineer", "Kochi", 4],
+        [6, "Python Developer", "Noida", 8],
+        [7, "Data Engineer", "Pune", 10]
       ]
     }
   },

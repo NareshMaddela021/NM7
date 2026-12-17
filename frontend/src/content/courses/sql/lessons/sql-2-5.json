@@ -2,28 +2,18 @@
   "id": "sql-2-5",
   "course": "sql",
   "chapter": 2,
-  "n": 5,
+  "n": 3,
   "title": "What NULL means",
   "minutes": 5,
   "topic": "filtering",
-  "goal": "NULL means no value: not zero, not empty text. See how it behaves in sums and tests, and fill it in with COALESCE.",
+  "goal": "NULL means no value: not zero, not empty text. See how it behaves in arithmetic and in a WHERE test.",
   "scene": "tables",
   "ordered": false,
   "tables": [
     {
       "name": "accounts",
-      "columns": [
-        ["id", "INTEGER"],
-        ["name", "TEXT"],
-        ["city", "TEXT"],
-        ["balance", "INTEGER"]
-      ],
-      "rows": [
-        [1, "Asha", "Pune", 1200],
-        [2, "Ravi", null, 800],
-        [3, "Divya", "Kochi", null],
-        [4, "Kiran", null, 300]
-      ]
+      "columns": [["id", "INTEGER"], ["name", "TEXT"], ["city", "TEXT"], ["balance", "INTEGER"]],
+      "rows": [[1, "Asha", "Pune", 1200], [2, "Ravi", null, 800], [3, "Divya", "Kochi", null], [4, "Kiran", null, 300]]
     }
   ],
   "steps": [
@@ -86,80 +76,78 @@
         },
         {
           "type": "emit",
-          "rows": [
-            ["Asha", 1300],
-            ["Ravi", 900]
-          ],
-          "from": [
-            ["accounts", 0],
-            ["accounts", 1]
-          ]
+          "rows": [["Asha", 1300], ["Ravi", 900]],
+          "from": [["accounts", 0], ["accounts", 1]]
         },
         {
           "type": "emit",
-          "rows": [
-            ["Divya", null]
-          ],
-          "from": [
-            ["accounts", 2]
-          ],
+          "rows": [["Divya", null]],
+          "from": [["accounts", 2]],
           "miss": true
         },
         {
           "type": "emit",
-          "rows": [
-            ["Kiran", 400]
-          ],
-          "from": [
-            ["accounts", 3]
-          ]
+          "rows": [["Kiran", 400]],
+          "from": [["accounts", 3]]
         }
       ],
       "sql": "SELECT name, balance + 100\nFROM accounts"
     },
     {
       "label": "result",
-      "title": "COALESCE fills a gap",
-      "text": "COALESCE(city, 'Unknown') gives the city when there is one, and 'Unknown' when it is NULL. It takes the first value in its list that is not NULL.",
+      "title": "A test on NULL is unknown",
+      "text": "Keep the balances above 500. Asha and Ravi pass, and Kiran's 300 fails. Divya's balance is NULL: is an unknown number above 500? The answer is unknown, not true, so WHERE leaves her out.",
       "actions": [
         {
           "type": "type",
-          "sql": "SELECT name, COALESCE(city, 'Unknown') AS city\nFROM accounts"
+          "sql": "SELECT name\nFROM accounts\nWHERE balance > 500"
         },
         {
           "type": "highlight",
-          "line": 0
+          "line": 2
         },
         {
           "type": "clearResult"
         },
         {
           "type": "result",
-          "columns": ["name", "city"]
+          "columns": ["name"]
+        },
+        {
+          "type": "mark",
+          "table": "accounts",
+          "rows": [0, 1],
+          "as": "match"
         },
         {
           "type": "emit",
-          "rows": [
-            ["Asha", "Pune"],
-            ["Ravi", "Unknown"],
-            ["Divya", "Kochi"],
-            ["Kiran", "Unknown"]
-          ],
-          "from": [
-            ["accounts", 0],
-            ["accounts", 1],
-            ["accounts", 2],
-            ["accounts", 3]
-          ]
+          "rows": [["Asha"], ["Ravi"]],
+          "from": [["accounts", 0], ["accounts", 1]]
+        },
+        {
+          "type": "mark",
+          "table": "accounts",
+          "rows": [3],
+          "as": "dim"
+        },
+        {
+          "type": "mark",
+          "table": "accounts",
+          "rows": [2],
+          "as": "dim"
         }
       ],
-      "sql": "SELECT name, COALESCE(city, 'Unknown') AS city\nFROM accounts"
+      "sql": "SELECT name\nFROM accounts\nWHERE balance > 500"
     },
     {
       "label": "mistake",
       "title": "NULL is not empty text",
       "text": "Looking for the accounts with no city, WHERE city = '' finds nothing. Empty text is a value, and Ravi's and Kiran's cities are not empty: they are missing. The next lesson shows the test that works.",
       "actions": [
+        {
+          "type": "unmark",
+          "table": "accounts"
+        },
         {
           "type": "type",
           "sql": "SELECT name\nFROM accounts\nWHERE city = ''"
@@ -179,29 +167,33 @@
       "sql": "SELECT name\nFROM accounts\nWHERE city = ''"
     }
   ],
-  "recap": ["NULL means no value: not 0 and not ''.", "Arithmetic with NULL gives NULL.", "COALESCE(x, fallback) gives the first value that is not NULL."],
-  "keyPoints": ["NULL means no value: it is not 0 and not empty text.", "Arithmetic with NULL gives NULL.", "COALESCE(x, fallback) gives the first value that is not NULL."],
+  "recap": [
+    "NULL means no value: not 0 and not ''.",
+    "Arithmetic with NULL gives NULL.",
+    "A test on NULL is unknown, so WHERE leaves the row out."
+  ],
+  "keyPoints": [
+    "NULL means no value: it is not 0 and not empty text.",
+    "Arithmetic with NULL gives NULL.",
+    "A test on NULL is unknown, not true, so WHERE leaves that row out."
+  ],
   "tryIt": {
-    "task": "Show each account's name and balance, with 0 where the balance is missing. Call the column balance.",
-    "starter": "SELECT name, balance\nFROM accounts;",
-    "solution": "SELECT name, COALESCE(balance, 0) AS balance\nFROM accounts;",
+    "task": "Show each account's name and its balance after a 100 bonus, in a column called new_balance. Divya's stays NULL: there is nothing to add 100 to.",
+    "starter": "SELECT name, balance + 100\nFROM accounts;",
+    "solution": "SELECT name, balance + 100 AS new_balance\nFROM accounts;",
+    "names": true,
     "hints": [
       {
         "when": {
-          "sql": "^(?![\\s\\S]*coalesce)"
+          "result": "names"
         },
-        "text": "Divya's balance is NULL. COALESCE(balance, 0) gives 0 when the value is missing."
+        "text": "Name the second column: balance + 100 AS new_balance."
       }
     ],
-    "hint": "Use COALESCE(balance, 0) AS balance.",
+    "hint": "Add 100 to balance and call the column new_balance.",
     "expect": {
-      "columns": ["name", "balance"],
-      "rows": [
-        ["Asha", 1200],
-        ["Ravi", 800],
-        ["Divya", 0],
-        ["Kiran", 300]
-      ]
+      "columns": ["name", "new_balance"],
+      "rows": [["Asha", 1300], ["Ravi", 900], ["Divya", null], ["Kiran", 400]]
     }
   },
   "practice": ["sql-filtering-e5", "sql-filtering-e6", "sql-filtering-e20"]

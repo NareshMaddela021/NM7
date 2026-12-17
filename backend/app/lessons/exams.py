@@ -200,8 +200,9 @@ def _bank_or_404(course: str) -> dict[str, Any]:
 
 
 def _chapter_of(course: str, lesson: str) -> str:
-    """sql-3-2 -> sql-ch3 (the chapter ids of course.json and catalog.QUIZZES)."""
-    return f"{course}-ch{lesson.rsplit('-', 2)[-2]}"
+    """sql-3-2 -> sql-ch3 (the chapter ids of course.json and catalog.QUIZZES). PR CM3: the chapter a lesson sits in
+    comes from the catalog (sql-1-7, CASE basics, is in sql-ch2), never from the digits of its id."""
+    return C.chapter_id(lesson)
 
 
 def chapter_items(

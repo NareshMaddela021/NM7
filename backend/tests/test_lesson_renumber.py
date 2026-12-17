@@ -47,8 +47,10 @@ def solve(db, pid: str) -> None:
 
 
 def test_the_id_map():
-    assert C.LESSONS["sql"][C.LESSONS["sql"].index("sql-8-1") :][:6] == tuple(f"sql-8-{n}" for n in range(1, 7))
-    assert C.PLANNED["sql"] == 61 == len(C.LESSONS["sql"])
+    # PR CM3: chapter 8 in course mode's order (8.1 is the new CREATE, ALTER and DROP TABLE; 8.3 keeps its place)
+    ch8 = ("sql-8-ddl", "sql-8-1", "sql-8-3", "sql-8-2", "sql-8-4", "sql-8-5", "sql-8-6")
+    assert C.LESSONS["sql"][C.LESSONS["sql"].index("sql-8-ddl") :][:7] == ch8
+    assert C.PLANNED["sql"] == 64 == len(C.LESSONS["sql"])
     for old, new in MOVED.items():
         assert C.stored_id(new) == old and C.public_id(old) == new
     assert C.stored_id("sql-8-3") == "sql-8-keys" and C.public_id("sql-8-keys") == "sql-8-3"
@@ -69,7 +71,7 @@ async def test_progress_moves_with_the_lesson_and_points_are_never_given_twice()
     old_done(db, "sql-8-3")  # Foreign keys, finished before: now lesson 8.4
     mine = await L.mine(AUTH, db)
     assert "sql-8-4" in mine["done"] and "sql-8-3" not in mine["done"]  # the new 8.3 starts empty
-    assert mine["courses"]["sql"]["done"] == 1 and mine["courses"]["sql"]["total"] == 61
+    assert mine["courses"]["sql"]["done"] == 1 and mine["courses"]["sql"]["total"] == 64
     solve(db, C.PRACTICE["sql-8-4"][0])
     r = await L.finish("sql-8-4", L.DoneIn(), AUTH, db)
     assert r["first"] is False and r["points"] == 0  # grandfathered: no new steps asked, no points again
@@ -147,9 +149,9 @@ def test_a_new_lesson_never_takes_a_certificate_away():
     ids = C.LESSONS["sql"]
     added = {"sql-8-3": LIVE}
     passed = dict.fromkeys(C.QUIZZES["sql"].values(), OLD)
-    before = {x: OLD for x in ids if x != "sql-8-3"}  # all 60 old lessons, finished before 8.3 went live
+    before = {x: OLD for x in ids if x != "sql-8-3"}  # every other lesson, finished before 8.3 went live
     assert C.certificate("sql", before, passed, added)["earned"] is True
-    assert C.certificate("sql", before, passed, added)["lessons"] == 61
+    assert C.certificate("sql", before, passed, added)["lessons"] == 64
     just = {**before, "sql-9-1": LIVE - timedelta(seconds=1)}  # the last one a second before go-live: still kept
     assert C.certificate("sql", just, passed, added)["earned"] is True
     late = {**before, "sql-9-1": LIVE + timedelta(seconds=1)}  # finished after: 8.3 is needed
@@ -175,12 +177,12 @@ async def test_the_certificate_checks_both_the_exam_and_the_lesson_8_3_go_live(m
         db[COURSE_QUIZZES].docs[f"{UID}:{q}"] = {"_id": f"{UID}:{q}", "user_id": UID, "quiz": q, "passed": True,
                                                  "passed_at": OLD}  # fmt: skip
     for x in C.LESSONS["sql"]:
-        if x != "sql-8-3":  # the 60 old lessons, saved under their old ids, finished before both go-lives
+        if x != "sql-8-3":  # every other lesson, saved under its stored id, finished before both go-lives
             old_done(db, C.stored_id(x))
 
     cert = (await L.certificates_of(db, UID))["sql"]
     assert cert["earned"] is True and cert["rule"] == "exam" and "code" not in cert  # old-style, kept
-    assert cert["lessons"] == 61
+    assert cert["lessons"] == 64
 
     last = db[LESSON_PROGRESS].docs[f"{UID}:sql-9-1"]
     last["done_at"] = exam_live + timedelta(hours=1)  # done after the exam went live, before 8.3 did

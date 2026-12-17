@@ -1,0 +1,216 @@
+{
+  "id": "sql-1-types",
+  "course": "sql",
+  "chapter": 1,
+  "n": 3,
+  "title": "Data types",
+  "minutes": 5,
+  "topic": "select",
+  "goal": "Every column keeps one kind of value: whole numbers, numbers with a decimal part, or text. The type decides what you can do with it.",
+  "scene": "tables",
+  "ordered": false,
+  "tables": [
+    {
+      "name": "products",
+      "columns": [["id", "INTEGER"], ["code", "TEXT"], ["name", "TEXT"], ["price", "REAL"], ["qty", "INTEGER"]],
+      "rows": [
+        [1, "007", "Steel bottle", 349.5, 12],
+        [2, "014", "Notebook", 60.0, 40],
+        [3, "120", "Pen", 20.0, 100],
+        [4, "052", "Backpack", 899.0, 5]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "concept",
+      "title": "Every column has a type",
+      "text": "Every column keeps one kind of value, its data type. id and qty are INTEGER: whole numbers. price is REAL: numbers with a decimal part, like 349.5. code and name are TEXT: letters, digits and spaces, kept exactly as typed.",
+      "actions": [
+        {
+          "type": "show",
+          "table": "products"
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Whole numbers and decimals",
+      "text": "Read name, price and qty. The Steel bottle costs 349.5: price is REAL, so the paise stay. qty counts whole things you can hold, so it is INTEGER: 12 bottles, never 12.5.",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT name, price, qty\nFROM products"
+        },
+        {
+          "type": "highlight",
+          "line": 0
+        },
+        {
+          "type": "result",
+          "columns": ["name", "price", "qty"]
+        },
+        {
+          "type": "emit",
+          "rows": [["Steel bottle", 349.5, 12], ["Notebook", 60.0, 40], ["Pen", 20.0, 100], ["Backpack", 899.0, 5]],
+          "from": [["products", 0], ["products", 1], ["products", 2], ["products", 3]]
+        }
+      ],
+      "sql": "SELECT name, price, qty\nFROM products"
+    },
+    {
+      "label": "guess",
+      "title": "A code that starts with 0",
+      "text": "The Steel bottle's code is 007. code is TEXT, so every character is kept.",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "products"
+        },
+        {
+          "type": "mark",
+          "table": "products",
+          "rows": [0],
+          "as": "lit"
+        }
+      ],
+      "guess": {
+        "question": "If code were an INTEGER column, what would 007 become?",
+        "options": ["007", "7", "An error"],
+        "answer": 1,
+        "right": "A number has no leading zeros, so 007 would turn into 7 and the code would change. Codes, PIN codes and phone numbers are TEXT: you never add them up, and every digit matters.",
+        "wrong": "It would become 7: a number has no leading zeros. That is why codes, PIN codes and phone numbers are kept as TEXT."
+      },
+      "reveal": [
+        {
+          "type": "type",
+          "sql": "SELECT code, name\nFROM products"
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": ["code", "name"]
+        },
+        {
+          "type": "emit",
+          "rows": [["007", "Steel bottle"], ["014", "Notebook"], ["120", "Pen"], ["052", "Backpack"]],
+          "from": [["products", 0], ["products", 1], ["products", 2], ["products", 3]]
+        }
+      ],
+      "sql": "SELECT code, name\nFROM products"
+    },
+    {
+      "label": "result",
+      "title": "Ask SQLite for the type",
+      "text": "typeof() tells you how SQLite stored a value: integer, real or text. Each row shows the same three answers, because a column keeps one kind of value.",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "products"
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name, typeof(qty), typeof(price), typeof(code)\nFROM products"
+        },
+        {
+          "type": "result",
+          "columns": ["name", "typeof(qty)", "typeof(price)", "typeof(code)"],
+          "rows": [
+            ["Steel bottle", "integer", "real", "text"],
+            ["Notebook", "integer", "real", "text"],
+            ["Pen", "integer", "real", "text"],
+            ["Backpack", "integer", "real", "text"]
+          ]
+        }
+      ],
+      "sql": "SELECT name, typeof(qty), typeof(price), typeof(code)\nFROM products"
+    },
+    {
+      "label": "result",
+      "title": "Numbers can be worked out",
+      "text": "price * qty multiplies two number columns on every row: the value of the stock on the shelf. You can add, take away, multiply and divide numbers. Text like code is never added up.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name, price * qty\nFROM products"
+        },
+        {
+          "type": "result",
+          "columns": ["name", "price * qty"],
+          "rows": [["Steel bottle", 4194.0], ["Notebook", 2400.0], ["Pen", 2000.0], ["Backpack", 4495.0]]
+        }
+      ],
+      "sql": "SELECT name, price * qty\nFROM products"
+    },
+    {
+      "label": "mistake",
+      "title": "Whole numbers divide to whole numbers",
+      "text": "Pack the qty in boxes of 8. qty / 8 gives 1 for the Steel bottle, not 1.5: when both sides are INTEGER, SQLite keeps a whole number and drops the rest. Make one side REAL, qty / 8.0, and the part box is kept.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name, qty / 8, qty / 8.0\nFROM products"
+        },
+        {
+          "type": "highlight",
+          "line": 0
+        },
+        {
+          "type": "result",
+          "columns": ["name", "qty / 8", "qty / 8.0"],
+          "rows": [["Steel bottle", 1, 1.5], ["Notebook", 5, 5.0], ["Pen", 12, 12.5], ["Backpack", 0, 0.625]]
+        }
+      ],
+      "sql": "SELECT name, qty / 8, qty / 8.0\nFROM products"
+    }
+  ],
+  "recap": [
+    "INTEGER keeps whole numbers, REAL keeps numbers with a decimal part, TEXT keeps letters and digits as typed.",
+    "Codes, PIN codes and phone numbers are TEXT: their zeros matter and you never add them up.",
+    "INTEGER divided by INTEGER drops the rest: qty / 8.0 keeps it."
+  ],
+  "keyPoints": [
+    "INTEGER holds whole numbers, REAL numbers with a decimal part, TEXT letters and digits exactly as typed.",
+    "Codes, PIN codes and phone numbers are TEXT: their zeros matter and you never add them up.",
+    "INTEGER divided by INTEGER gives a whole number: 12 / 8 is 1, 12 / 8.0 is 1.5.",
+    "SQLite keeps dates as TEXT, written year first like 2026-02-14."
+  ],
+  "level": "beginner",
+  "video": null,
+  "tryIt": {
+    "task": "Each product is packed in boxes of 4. Show each product's name and how many boxes its qty fills, keeping the part box (12 bottles fill 3 boxes, 5 backpacks fill 1.25).",
+    "starter": "SELECT name, qty / 4\nFROM products;",
+    "solution": "SELECT name, qty / 4.0\nFROM products;",
+    "hints": [
+      {
+        "when": {
+          "sql": "/\\s*4\\s*(?![.\\d])"
+        },
+        "text": "qty and 4 are both INTEGER, so 5 / 4 gives 1 and the part box is lost. Write 4.0 to keep it."
+      },
+      {
+        "when": {
+          "result": "columns"
+        },
+        "text": "Return two columns: name, then qty divided by 4.0."
+      }
+    ],
+    "hint": "Divide qty by 4.0, not 4, so the decimal part stays.",
+    "expect": {
+      "columns": ["name", "qty / 4.0"],
+      "rows": [["Steel bottle", 3.0], ["Notebook", 10.0], ["Pen", 25.0], ["Backpack", 1.25]]
+    }
+  },
+  "practice": ["sql-select-e3", "sql-select-e4", "sql-select-e13"]
+}

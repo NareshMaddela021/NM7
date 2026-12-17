@@ -1,0 +1,205 @@
+{
+  "lesson": "sql-5-views",
+  "questions": [
+    {
+      "id": "sql-5-views-q1",
+      "display": "5.9.1",
+      "kind": "practice",
+      "title": "A view of open accounts",
+      "level": "Easy",
+      "db": "bank",
+      "tables": [
+        "accounts"
+      ],
+      "prompt": "Create a view named active_accounts with account_id, customer_id, type and balance of every account whose status is 'Active'. Then return every row of the view.",
+      "examples": [
+        {
+          "input": "accounts: account_id 1, customer_id 1, type Savings, branch Anna Nagar, balance 11365.86, status Active",
+          "output": "1 | 1 | Savings | 11365.86",
+          "why": "Account 1 is Active, so the view has it."
+        },
+        {
+          "input": "accounts: account_id 12, customer_id 7, type Fixed Deposit, balance 500000.0, status Active",
+          "output": "12 | 7 | Fixed Deposit | 500000.0",
+          "why": "Every Active account is in the view, whatever its type."
+        },
+        {
+          "input": "accounts: account_id 30, customer_id 19, type Savings, balance 0.0, status Closed",
+          "output": "(no rows)",
+          "why": "Account 30 is Closed, so the view leaves it out."
+        }
+      ],
+      "hints": [
+        "CREATE VIEW active_accounts AS, then the SELECT it should remember.",
+        "A second statement reads the view like a table."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write the SELECT with the four columns and WHERE status = 'Active'.",
+          "Put CREATE VIEW active_accounts AS in front of it.",
+          "Then SELECT * FROM active_accounts."
+        ],
+        "why": "A view stores the query, not the rows. Reading it runs that query, so the view always shows the accounts that are Active right now.",
+        "answer": "CREATE VIEW active_accounts AS\nSELECT account_id, customer_id, type, balance\nFROM accounts\nWHERE status = 'Active';\n\nSELECT *\nFROM active_accounts;"
+      },
+      "solution": "CREATE VIEW active_accounts AS\nSELECT account_id, customer_id, type, balance\nFROM accounts\nWHERE status = 'Active';\n\nSELECT *\nFROM active_accounts;",
+      "orderMatters": false,
+      "starter": "CREATE VIEW active_accounts AS\nSELECT *\nFROM accounts;\n\nSELECT *\nFROM active_accounts;",
+      "mistake": {
+        "sql": "CREATE VIEW active_accounts AS\nSELECT account_id, customer_id, type, balance\nFROM accounts;\n\nSELECT *\nFROM active_accounts;",
+        "why": "Without WHERE the view also keeps the 2 Closed accounts."
+      }
+    },
+    {
+      "id": "sql-5-views-q2",
+      "display": "5.9.2",
+      "kind": "practice",
+      "title": "Customers with more than one account",
+      "level": "Medium",
+      "db": "bank",
+      "tables": [
+        "customers",
+        "accounts"
+      ],
+      "prompt": "Create a view named customer_totals with each customer's customer_id, name, the number of accounts (accounts) and the total balance (total). Then return name, accounts and total from the view for customers with 2 or more accounts.",
+      "examples": [
+        {
+          "input": "customers: customer_id 1, name Lakshmi Varma\naccounts: account 1 balance 11365.86, account 2 balance 34291.52 (both customer 1)",
+          "output": "Lakshmi Varma | 2 | 45657.38",
+          "why": "Lakshmi has 2 accounts: 11365.86 + 34291.52 = 45657.38."
+        },
+        {
+          "input": "customers: name Pranav Das, 3 accounts",
+          "output": "Pranav Das | 3 | 342040.81",
+          "why": "Pranav has 3 accounts, so he passes the filter with his total."
+        },
+        {
+          "input": "customers: customer_id 4, name Manoj Kulkarni, 1 account",
+          "output": "(no rows)",
+          "why": "Manoj has only 1 account, so the filter on the view leaves him out."
+        }
+      ],
+      "hints": [
+        "The view joins customers to accounts and groups by customer.",
+        "Filter the view with WHERE accounts >= 2 when you read it."
+      ],
+      "tutorial": {
+        "steps": [
+          "Join customers and accounts on customer_id.",
+          "GROUP BY the customer, with COUNT(*) AS accounts and SUM(a.balance) AS total.",
+          "Save that as the view, then read it with WHERE accounts >= 2."
+        ],
+        "why": "The view holds the grouping, so the question you ask of it is a plain WHERE on its columns. Anyone can reuse customer_totals without writing the join again.",
+        "answer": "CREATE VIEW customer_totals AS\nSELECT c.customer_id, c.name, COUNT(*) AS accounts, SUM(a.balance) AS total\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name;\n\nSELECT name, accounts, total\nFROM customer_totals\nWHERE accounts >= 2;"
+      },
+      "solution": "CREATE VIEW customer_totals AS\nSELECT c.customer_id, c.name, COUNT(*) AS accounts, SUM(a.balance) AS total\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name;\n\nSELECT name, accounts, total\nFROM customer_totals\nWHERE accounts >= 2;",
+      "orderMatters": false,
+      "starter": "CREATE VIEW customer_totals AS\nSELECT c.customer_id, c.name\nFROM customers c;\n\nSELECT *\nFROM customer_totals;",
+      "mistake": {
+        "sql": "CREATE VIEW customer_totals AS\nSELECT c.customer_id, c.name, COUNT(*) AS accounts, SUM(a.balance) AS total\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name;\n\nSELECT name, accounts, total\nFROM customer_totals\nWHERE accounts > 2;",
+        "why": "accounts > 2 keeps only customers with 3 or more. The question says 2 or more."
+      }
+    },
+    {
+      "id": "sql-5-views-q3",
+      "display": "5.9.3",
+      "kind": "practice",
+      "title": "Big spenders by account",
+      "level": "Hard",
+      "db": "bank",
+      "tables": [
+        "transactions",
+        "accounts",
+        "customers"
+      ],
+      "prompt": "Create a view named account_debits with each account_id and the sum of its Debit transaction amounts (debits). Then return the customer name, the account's branch and debits for every account whose debits are above the average debits of the view.",
+      "examples": [
+        {
+          "input": "account_debits: account 3 (Swathi Varma, Benz Circle) debits 13449.0; average of the view 10891.47",
+          "output": "Swathi Varma | Benz Circle | 13449.0",
+          "why": "13449 is above the average, so this account is in the result."
+        },
+        {
+          "input": "account_debits: account of Yash Chowdary at MG Road, debits 31699.0",
+          "output": "Yash Chowdary | MG Road | 31699.0",
+          "why": "The view is read twice: once for the rows, once inside the subquery for the average."
+        },
+        {
+          "input": "account_debits: account of Harini Verma at Ameerpet, debits 450.0",
+          "output": "(no rows)",
+          "why": "450 is far below the average, so it is left out."
+        }
+      ],
+      "hints": [
+        "The view sums Debit amounts grouped by account_id.",
+        "Compare with (SELECT AVG(debits) FROM account_debits)."
+      ],
+      "tutorial": {
+        "steps": [
+          "Create the view: SUM(amount) AS debits from transactions WHERE type = 'Debit', grouped by account_id.",
+          "Join the view to accounts, then accounts to customers.",
+          "Keep rows where debits is above the subquery's average."
+        ],
+        "why": "A view can be used like a table anywhere, even twice in one query. The average comes from the same view, so both parts agree on what debits means.",
+        "answer": "CREATE VIEW account_debits AS\nSELECT account_id, SUM(amount) AS debits\nFROM transactions\nWHERE type = 'Debit'\nGROUP BY account_id;\n\nSELECT c.name, a.branch, d.debits\nFROM account_debits d\nJOIN accounts a ON a.account_id = d.account_id\nJOIN customers c ON c.customer_id = a.customer_id\nWHERE d.debits > (SELECT AVG(debits) FROM account_debits);"
+      },
+      "solution": "CREATE VIEW account_debits AS\nSELECT account_id, SUM(amount) AS debits\nFROM transactions\nWHERE type = 'Debit'\nGROUP BY account_id;\n\nSELECT c.name, a.branch, d.debits\nFROM account_debits d\nJOIN accounts a ON a.account_id = d.account_id\nJOIN customers c ON c.customer_id = a.customer_id\nWHERE d.debits > (SELECT AVG(debits) FROM account_debits);",
+      "orderMatters": false,
+      "starter": "CREATE VIEW account_debits AS\nSELECT account_id, SUM(amount) AS debits\nFROM transactions\nGROUP BY account_id;\n\nSELECT *\nFROM account_debits;",
+      "mistake": {
+        "sql": "CREATE VIEW account_debits AS\nSELECT account_id, SUM(amount) AS debits\nFROM transactions\nGROUP BY account_id;\n\nSELECT c.name, a.branch, d.debits\nFROM account_debits d\nJOIN accounts a ON a.account_id = d.account_id\nJOIN customers c ON c.customer_id = a.customer_id\nWHERE d.debits > (SELECT AVG(debits) FROM account_debits);",
+        "why": "Without WHERE type = 'Debit' the view adds Credit transactions too, so the sums and the average are wrong."
+      }
+    },
+    {
+      "id": "sql-5-views-q4",
+      "display": "5.9.4",
+      "kind": "assignment",
+      "title": "Loans still running",
+      "level": "Medium",
+      "db": "bank",
+      "tables": [
+        "loans",
+        "customers"
+      ],
+      "prompt": "Create a view named active_loans with loan_id, customer_id, type and amount of every loan whose status is 'Active'. Then return the customer name, the loan type and amount from the view, biggest amount first, then by name.",
+      "examples": [
+        {
+          "input": "loans: loan_id 6, customer_id 19 (Omkar Sharma), type Home, amount 1840000.0, status Active",
+          "output": "Omkar Sharma | Home | 1840000.0",
+          "why": "The biggest Active loan comes first."
+        },
+        {
+          "input": "loans: loan_id 3, customer_id 11 (Pranav Das), type Home, amount 1570000.0, status Active",
+          "output": "Pranav Das | Home | 1570000.0",
+          "why": "The next biggest comes second."
+        },
+        {
+          "input": "loans: loan_id 5, customer_id 19, type Education, amount 520000.0, status Closed",
+          "output": "(no rows)",
+          "why": "This loan is Closed, so the view leaves it out."
+        }
+      ],
+      "hints": [
+        "The view keeps only Active loans.",
+        "Join the view to customers, then ORDER BY amount DESC, name."
+      ],
+      "tutorial": {
+        "steps": [
+          "Create active_loans with WHERE status = 'Active'.",
+          "Join it to customers on customer_id.",
+          "Sort by l.amount DESC, then c.name."
+        ],
+        "why": "The view hides the status filter, so the report only has to join and sort. If a loan closes, the view drops it the next time it is read.",
+        "answer": "CREATE VIEW active_loans AS\nSELECT loan_id, customer_id, type, amount\nFROM loans\nWHERE status = 'Active';\n\nSELECT c.name, l.type, l.amount\nFROM active_loans l\nJOIN customers c ON c.customer_id = l.customer_id\nORDER BY l.amount DESC, c.name;"
+      },
+      "solution": "CREATE VIEW active_loans AS\nSELECT loan_id, customer_id, type, amount\nFROM loans\nWHERE status = 'Active';\n\nSELECT c.name, l.type, l.amount\nFROM active_loans l\nJOIN customers c ON c.customer_id = l.customer_id\nORDER BY l.amount DESC, c.name;",
+      "orderMatters": true,
+      "starter": "CREATE VIEW active_loans AS\nSELECT *\nFROM loans;\n\nSELECT *\nFROM active_loans;",
+      "mistake": {
+        "sql": "CREATE VIEW active_loans AS\nSELECT loan_id, customer_id, type, amount\nFROM loans\nWHERE status = 'Active';\n\nSELECT c.name, l.type, l.amount\nFROM active_loans l\nJOIN customers c ON c.customer_id = l.customer_id\nORDER BY l.amount, c.name;",
+        "why": "ORDER BY l.amount sorts smallest first. The question asks for the biggest first, so add DESC."
+      }
+    }
+  ]
+}

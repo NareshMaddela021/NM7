@@ -122,9 +122,9 @@ async def test_the_certificate_needs_every_lesson_and_every_quiz(monkeypatch):
     assert await L.finished(db, UID, "sql") is False
     r = await L.take_quiz(quizzes[-1], L.QuizIn(answers=right_answers(quizzes[-1])), AUTH, db)
     cert = r["certificates"]["sql"]
-    assert cert["earned"] is (len(ids) == 61) and cert["lessons"] == 61 and cert["quizzes"] == 10
+    assert cert["earned"] is (len(ids) == 64) and cert["lessons"] == 64 and cert["quizzes"] == 10
     assert isinstance(cert["at"], int)
-    assert await L.finished(db, UID, "sql") is (len(ids) == 61)
+    assert await L.finished(db, UID, "sql") is (len(ids) == 64)
 
 
 def test_certificate_rule_without_a_database():
@@ -133,7 +133,7 @@ def test_certificate_rule_without_a_database():
     assert C.certificate("sql", done, passed) == {
         "earned": True,
         "at": AT + timedelta(days=1),
-        "lessons": 61,
+        "lessons": 64,
         "quizzes": 10,
     }
     assert C.certificate("sql", done, {})["earned"] is False

@@ -1,0 +1,201 @@
+{
+  "id": "food",
+  "title": "Food delivery",
+  "description": "A food delivery app: restaurants, their menu items, delivery riders and every delivery with the time it was placed and delivered.",
+  "rules": [
+    "A restaurant has many menu items.",
+    "A delivery is one order of one menu item from one restaurant.",
+    "A rider makes many deliveries; a cancelled delivery has no rider and no delivered_at (NULL).",
+    "Times are text like 2025-03-14 19:42:10, so date functions can read them."
+  ],
+  "tables": [
+    {
+      "name": "restaurants",
+      "columns": [
+        {
+          "name": "restaurant_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT"
+        },
+        {
+          "name": "cuisine",
+          "type": "TEXT"
+        },
+        {
+          "name": "city",
+          "type": "TEXT"
+        },
+        {
+          "name": "area",
+          "type": "TEXT"
+        },
+        {
+          "name": "rating",
+          "type": "REAL"
+        },
+        {
+          "name": "opened_on",
+          "type": "TEXT"
+        }
+      ]
+    },
+    {
+      "name": "menu_items",
+      "columns": [
+        {
+          "name": "item_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "restaurant_id",
+          "type": "INTEGER",
+          "fk": "restaurants.restaurant_id"
+        },
+        {
+          "name": "name",
+          "type": "TEXT"
+        },
+        {
+          "name": "category",
+          "type": "TEXT"
+        },
+        {
+          "name": "price",
+          "type": "REAL"
+        },
+        {
+          "name": "is_veg",
+          "type": "INTEGER"
+        }
+      ]
+    },
+    {
+      "name": "riders",
+      "columns": [
+        {
+          "name": "rider_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT"
+        },
+        {
+          "name": "phone",
+          "type": "TEXT"
+        },
+        {
+          "name": "city",
+          "type": "TEXT"
+        },
+        {
+          "name": "vehicle",
+          "type": "TEXT"
+        },
+        {
+          "name": "joined_on",
+          "type": "TEXT"
+        }
+      ]
+    },
+    {
+      "name": "deliveries",
+      "columns": [
+        {
+          "name": "delivery_id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "restaurant_id",
+          "type": "INTEGER",
+          "fk": "restaurants.restaurant_id"
+        },
+        {
+          "name": "item_id",
+          "type": "INTEGER",
+          "fk": "menu_items.item_id"
+        },
+        {
+          "name": "rider_id",
+          "type": "INTEGER",
+          "fk": "riders.rider_id"
+        },
+        {
+          "name": "customer_name",
+          "type": "TEXT"
+        },
+        {
+          "name": "customer_area",
+          "type": "TEXT"
+        },
+        {
+          "name": "quantity",
+          "type": "INTEGER"
+        },
+        {
+          "name": "amount",
+          "type": "REAL"
+        },
+        {
+          "name": "status",
+          "type": "TEXT"
+        },
+        {
+          "name": "placed_at",
+          "type": "TEXT"
+        },
+        {
+          "name": "delivered_at",
+          "type": "TEXT"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "menu_items.restaurant_id",
+      "to": "restaurants.restaurant_id",
+      "verb": "sells"
+    },
+    {
+      "from": "deliveries.restaurant_id",
+      "to": "restaurants.restaurant_id",
+      "verb": "gets"
+    },
+    {
+      "from": "deliveries.item_id",
+      "to": "menu_items.item_id",
+      "verb": "in"
+    },
+    {
+      "from": "deliveries.rider_id",
+      "to": "riders.rider_id",
+      "verb": "rides"
+    }
+  ],
+  "layout": {
+    "restaurants": [
+      0,
+      0
+    ],
+    "menu_items": [
+      1,
+      0
+    ],
+    "deliveries": [
+      0,
+      1
+    ],
+    "riders": [
+      1,
+      1
+    ]
+  }
+}

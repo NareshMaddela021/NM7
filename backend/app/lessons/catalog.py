@@ -15,31 +15,47 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-# course -> its planned lessons in order (all 61 for SQL: frontend content/courses/sql/course.json), and the live ones
-PLANNED: dict[str, int] = {"sql": 61}
-LESSONS: dict[str, tuple[str, ...]] = {
-    "sql": (
-        "sql-1-1", "sql-1-2", "sql-1-3", "sql-1-4", "sql-1-5", "sql-1-6", "sql-1-7", "sql-1-8",
-        "sql-2-1", "sql-2-2", "sql-2-3", "sql-2-4", "sql-2-5", "sql-2-6",
-        "sql-3-1", "sql-3-2", "sql-3-3", "sql-3-4", "sql-3-5", "sql-3-6", "sql-3-7",
-    ),
+# course -> its planned lessons in order (all 64 for SQL: frontend content/courses/sql/course.json), and the live ones
+PLANNED: dict[str, int] = {"sql": 64}
+# ---- PR CM3: SQL course mode's order (64 lessons; frontend content/sqlcourse/order.json and course.json, which
+# tests/test_lessons.py compares). Lesson ids are internal and never change, so progress, points and old links stay
+# with their lesson; only the order and the chapter a lesson sits in moved (CASE basics, COALESCE and The order a query
+# runs in to chapter 2, EXISTS and Row explosion to chapter 5, Grouping by date to chapter 7), and 3 lessons are new:
+# sql-1-types (1.3 Data types), sql-5-views (5.9 Views) and sql-8-ddl (8.1 CREATE, ALTER and DROP TABLE). A lesson's
+# chapter comes from SQL_CHAPTERS (chapter_id), never from the digits in its id.
+SQL_CHAPTERS: dict[str, tuple[str, ...]] = {
+    "sql-ch1": ("sql-1-1", "sql-1-2", "sql-1-types", "sql-1-3", "sql-1-4", "sql-1-5", "sql-1-6"),
+    "sql-ch2": ("sql-2-1", "sql-2-2", "sql-2-5", "sql-2-6", "sql-2-3", "sql-2-4", "sql-1-7", "sql-7-5", "sql-1-8"),
+    "sql-ch3": ("sql-3-1", "sql-3-2", "sql-3-3", "sql-3-4", "sql-3-5", "sql-3-6"),
+    "sql-ch4": ("sql-4-1", "sql-4-2", "sql-4-3", "sql-4-4", "sql-4-5", "sql-4-7"),
+    "sql-ch5": ("sql-5-1", "sql-5-2", "sql-3-7", "sql-5-3", "sql-4-6", "sql-5-5", "sql-5-6", "sql-5-4", "sql-5-views"),
+    "sql-ch6": ("sql-6-1", "sql-6-2", "sql-6-3", "sql-6-4", "sql-6-5", "sql-6-6"),
+    "sql-ch7": ("sql-7-1", "sql-4-8", "sql-7-2", "sql-7-3", "sql-7-4"),
+    "sql-ch8": ("sql-8-ddl", "sql-8-1", "sql-8-3", "sql-8-2", "sql-8-4", "sql-8-5", "sql-8-6"),
+    "sql-ch9": ("sql-9-1", "sql-9-2", "sql-9-3", "sql-9-4"),
+    "sql-ch10": ("sql-10-1", "sql-10-2", "sql-10-3", "sql-10-4", "sql-10-5"),
 }  # fmt: skip
+LESSONS: dict[str, tuple[str, ...]] = {"sql": tuple(x for ids in SQL_CHAPTERS.values() for x in ids)}
+# course -> {lesson: chapter id}, for the courses whose chapters are not the digits of the lesson id
+CHAPTER_OF: dict[str, dict[str, str]] = {"sql": {x: ch for ch, ids in SQL_CHAPTERS.items() for x in ids}}
 
-# ---- K2: SQL chapters 4 to 10 (39 lessons), added after K1's chapters 1 to 3 ----
-K2_LESSONS: dict[str, tuple[str, ...]] = {
-    "sql": (
-        "sql-4-1", "sql-4-2", "sql-4-3", "sql-4-4", "sql-4-5", "sql-4-6", "sql-4-7", "sql-4-8",
-        "sql-5-1", "sql-5-2", "sql-5-3", "sql-5-4", "sql-5-5", "sql-5-6",
-        "sql-6-1", "sql-6-2", "sql-6-3", "sql-6-4", "sql-6-5", "sql-6-6",
-        "sql-7-1", "sql-7-2", "sql-7-3", "sql-7-4", "sql-7-5",
-        "sql-8-1", "sql-8-2", "sql-8-3", "sql-8-4", "sql-8-5", "sql-8-6",
-        "sql-9-1", "sql-9-2", "sql-9-3", "sql-9-4",
-        "sql-10-1", "sql-10-2", "sql-10-3", "sql-10-4", "sql-10-5",
-    ),
-}  # fmt: skip
-for _course, _ids in K2_LESSONS.items():
-    LESSONS[_course] = LESSONS.get(_course, ()) + _ids
-# ---- end K2 ----
+
+def chapter_id(lesson: str) -> str:
+    """The chapter a lesson sits in: sql-1-7 -> sql-ch2 (SQL course mode order); any other course's lesson from its id,
+    dsa-3-2 -> dsa-ch3."""
+    course = lesson.split("-", 1)[0]
+    return CHAPTER_OF.get(course, {}).get(lesson) or f"{course}-ch{lesson.rsplit('-', 2)[-2]}"
+
+
+def chapter_number(lesson: str) -> int:
+    """The chapter number a lesson sits in (sql-1-7 -> 2, aptitude-0-1 -> 0; 0 for an unknown id)."""
+    try:
+        return int(chapter_id(lesson).rsplit("ch", 1)[-1])
+    except (IndexError, ValueError):
+        return 0
+
+
+# ---- end CM3 ----
 # K2: the chapter quizzes, course -> {chapter id: quiz id} (frontend course.json chapter.quiz). The questions are
 # frontend data (content/courses/<course>/quizzes/<id>.json, no answers); the answer key and explanations are here only
 # (quiz_keys.json), so the browser never has them before the answers are sent. 4 of 5 right passes.
@@ -119,6 +135,10 @@ PRACTICE: dict[str, tuple[str, str, str]] = {
     "sql-3-5": ("sql-joins-e11", "sql-joins-e13", "sql-joins-e16"),
     "sql-3-6": ("sql-joins-e19", "sql-joins-m1", "sql-joins-m18"),
     "sql-3-7": ("sql-subqueries-e5", "sql-subqueries-e6", "sql-subqueries-m5"),
+    # PR CM3: the 3 new lessons
+    "sql-1-types": ("sql-select-e3", "sql-select-e4", "sql-select-e13"),
+    "sql-5-views": ("sql-ctes-e3", "sql-ctes-e10", "sql-ctes-e16"),
+    "sql-8-ddl": ("sql-interview-m2", "sql-interview-m3", "sql-interview-m15"),
 }  # fmt: skip
 # K2: chapters 4 to 10, the practice problems of each lesson
 PRACTICE.update(

@@ -12,12 +12,7 @@
   "tables": [
     {
       "name": "tickets",
-      "columns": [
-        ["id", "INTEGER"],
-        ["name", "TEXT"],
-        ["age", "INTEGER"],
-        ["fare", "INTEGER"]
-      ],
+      "columns": [["id", "INTEGER"], ["name", "TEXT"], ["age", "INTEGER"], ["fare", "INTEGER"]],
       "rows": [
         [1, "Asha", 34, 450],
         [2, "Ravi", 9, 225],
@@ -70,12 +65,8 @@
         },
         {
           "type": "emit",
-          "rows": [
-            ["Ravi", 9]
-          ],
-          "from": [
-            ["tickets", 1]
-          ]
+          "rows": [["Ravi", 9]],
+          "from": [["tickets", 1]]
         },
         {
           "type": "mark",
@@ -84,48 +75,42 @@
           "as": "dim"
         }
       ],
-      "sql": "SELECT name, age\nFROM tickets\nWHERE age < 12 AND id <= 3"
+      "sql": "SELECT name, age\nFROM tickets\nWHERE age < 12"
     },
     {
       "label": "guess",
-      "title": "A missing age",
-      "text": "Kiran's age was never filled in. It is NULL: no value at all.",
+      "title": "Exactly 12",
+      "text": "Meena is exactly 12. The test is still age < 12.",
       "actions": [
         {
           "type": "mark",
           "table": "tickets",
-          "rows": [3],
+          "rows": [4],
           "as": "lit"
         }
       ],
       "guess": {
-        "question": "Does Kiran's row pass WHERE age < 12?",
+        "question": "Does Meena's row pass WHERE age < 12?",
         "options": ["Yes", "No"],
         "answer": 1,
-        "verify": "SELECT CASE WHEN EXISTS (SELECT 1 FROM tickets WHERE id = 4 AND age < 12) THEN 'Yes' ELSE 'No' END",
-        "right": "No. NULL < 12 is not true or false but unknown, and WHERE keeps only rows where the test is true.",
-        "wrong": "It does not. NULL < 12 is unknown, not true, and WHERE keeps only rows where the test is true."
+        "verify": "SELECT CASE WHEN EXISTS (SELECT 1 FROM tickets WHERE id = 5 AND age < 12) THEN 'Yes' ELSE 'No' END",
+        "right": "12 < 12 is false: 12 is not less than itself, so her row stays out.",
+        "wrong": "12 < 12 is false. Less than means strictly smaller, so her row stays out."
       },
       "reveal": [
         {
           "type": "mark",
           "table": "tickets",
-          "rows": [3],
+          "rows": [4],
           "as": "dim"
         }
       ]
     },
     {
       "label": "mistake",
-      "title": "12 is not less than 12",
-      "text": "Meena is exactly 12, and 12 < 12 is false, so she is out. If 12-year-olds should count, the test must say so: age <= 12. One character decides who is in.",
+      "title": "Say it when the edge counts",
+      "text": "If 12-year-olds should count, the test must say so: age <= 12. One character decides who is in.",
       "actions": [
-        {
-          "type": "mark",
-          "table": "tickets",
-          "rows": [4],
-          "as": "dim"
-        },
         {
           "type": "wait",
           "ms": 700
@@ -146,19 +131,23 @@
         },
         {
           "type": "emit",
-          "rows": [
-            ["Meena", 12]
-          ],
-          "from": [
-            ["tickets", 4]
-          ]
+          "rows": [["Meena", 12]],
+          "from": [["tickets", 4]]
         }
       ],
       "sql": "SELECT name, age\nFROM tickets\nWHERE age <= 12"
     }
   ],
-  "recap": ["WHERE tests each row on its own; only rows where the test is true are kept.", "A test on NULL is unknown, so the row is left out.", "Check the edges: < and <= differ exactly at the boundary."],
-  "keyPoints": ["WHERE tests each row on its own and keeps only the rows where the test is true.", "A test on a NULL value is unknown, so that row is left out.", "Check the boundary: < and <= give different rows exactly at the edge value."],
+  "recap": [
+    "WHERE tests each row on its own; only rows where the test is true are kept.",
+    "Compare with =, <>, <, <=, > and >=.",
+    "Check the edges: < and <= differ exactly at the boundary."
+  ],
+  "keyPoints": [
+    "WHERE tests each row on its own and keeps only the rows where the test is true.",
+    "Compare with =, <>, <, <=, > and >=; text values go in single quotes.",
+    "Check the boundary: < and <= give different rows exactly at the edge value."
+  ],
   "tryIt": {
     "task": "Show the names of the passengers aged 60 or more.",
     "starter": "SELECT name\nFROM tickets\nWHERE age > 60;",
@@ -180,9 +169,7 @@
     "hint": "Keep the rows where age is 60 or more: WHERE age >= 60.",
     "expect": {
       "columns": ["name"],
-      "rows": [
-        ["Divya"]
-      ]
+      "rows": [["Divya"]]
     }
   },
   "practice": ["sql-filtering-e1", "sql-filtering-e2", "sql-filtering-e13"]

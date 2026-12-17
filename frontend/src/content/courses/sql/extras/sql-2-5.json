@@ -4,63 +4,53 @@
     "keyPoints": [
       "NULL means no value. It is not 0 and not empty text.",
       "Arithmetic with NULL gives NULL: NULL + 100 is NULL.",
-      "COALESCE(x, fallback) gives the first value that is not NULL.",
+      "A test on NULL is unknown, so WHERE leaves the row out.",
       "Empty text '' is a real value, so = '' never finds NULL."
     ],
     "syntax": [
       {
-        "code": "SELECT COALESCE(city, 'Unknown') AS city\nFROM accounts;",
-        "note": "A fallback for a missing city."
+        "code": "SELECT name, balance + 100 AS new_balance\nFROM accounts;",
+        "note": "A NULL balance stays NULL after + 100."
       },
       {
-        "code": "SELECT COALESCE(balance, 0) + 100\nFROM accounts;",
-        "note": "Count a missing balance as 0 first."
+        "code": "SELECT name\nFROM accounts\nWHERE balance > 500;",
+        "note": "A NULL balance is not kept: the test is unknown."
       }
     ],
     "mistakes": [
       {
         "mistake": "Treating NULL as 0 in a sum.",
-        "fix": "balance + 100 is NULL when balance is NULL. Use COALESCE(balance, 0) + 100."
+        "fix": "balance + 100 is NULL when balance is NULL. A fallback value for NULL comes later in this chapter."
       },
       {
         "mistake": "Looking for missing values with = ''.",
-        "fix": "'' is empty text, not NULL. Use IS NULL (next lesson) or COALESCE."
+        "fix": "'' is empty text, not NULL. The next lesson shows the test that finds NULL."
       }
     ]
   },
   "quiz": [
     {
       "q": "What does NULL mean?",
-      "options": [
-        "Zero",
-        "No value: it is not known",
-        "Empty text, like a blank form field",
-        "A space"
-      ],
+      "options": ["Zero", "No value: it is not known", "Empty text, like a blank form field", "A space"],
       "answer": 1,
       "explain": "NULL is no value at all. It is not 0 and not ''."
     },
     {
       "q": "Divya's balance is NULL. What is balance + 100 for her?",
-      "options": [
-        "NULL",
-        "100",
-        "0",
-        "An error"
-      ],
+      "options": ["NULL", "100", "0", "An error"],
       "answer": 0,
       "explain": "Any arithmetic with NULL gives NULL: the database cannot add to a value it does not have."
     },
     {
-      "q": "What does COALESCE(city, 'Unknown') give when city is NULL?",
+      "q": "Divya's balance is NULL. Is her row kept by WHERE balance > 500?",
       "options": [
-        "NULL",
-        "Empty text, like a blank form field",
-        "The first city in the table",
-        "'Unknown'"
+        "Yes: NULL counts as 0",
+        "No: the test is unknown, so the row is left out",
+        "Yes: NULL passes every test",
+        "The query stops with an error"
       ],
-      "answer": 3,
-      "explain": "COALESCE gives the first value in its list that is not NULL. city is NULL, so 'Unknown'."
+      "answer": 1,
+      "explain": "Nobody knows if a missing balance is above 500, so the test is unknown, not true. WHERE keeps only rows where it is true."
     },
     {
       "q": "Why does WHERE city = '' not find Ravi, whose city is NULL?",
@@ -74,44 +64,35 @@
       "explain": "'' and NULL are different things. A missing city is NULL, not empty text."
     },
     {
-      "q": "COALESCE(a, b, c) returns...",
-      "options": [
-        "the biggest of the three",
-        "the first of a, b and c that is not NULL",
-        "the last value",
-        "NULL as soon as any one of them is NULL"
-      ],
-      "answer": 1,
-      "explain": "It reads the list from the left and stops at the first real value."
+      "q": "Kiran's city is NULL. What does that tell you?",
+      "options": ["His city is empty text ''", "His city is the word NULL", "His city is not known", "His city is 0"],
+      "answer": 2,
+      "explain": "NULL means no value is stored: the city is not known. It is not text, not 0 and not the word NULL."
     }
   ],
   "assignment": {
     "engine": "sql",
-    "prompt": "Show each account's name, the city with 'Unknown' where it is missing (column city), and the balance after a 100 bonus, counting a missing balance as 0 (column new_balance).",
-    "starter": "SELECT name, city, balance + 100 AS new_balance\nFROM accounts;",
-    "solution": "SELECT name,\n  COALESCE(city, 'Unknown') AS city,\n  COALESCE(balance, 0) + 100 AS new_balance\nFROM accounts;",
+    "prompt": "Show the name and the balance after a 100 bonus (column new_balance) of every account whose balance is above 500.",
+    "starter": "SELECT name, balance + 100 AS new_balance\nFROM accounts;",
+    "solution": "SELECT name, balance + 100 AS new_balance\nFROM accounts\nWHERE balance > 500;",
     "checks": [
       {
-        "label": "Returns three columns: name, city, new_balance",
+        "label": "Returns two columns: name and new_balance",
         "type": "columns",
-        "columns": [
-          "name",
-          "city",
-          "new_balance"
-        ]
+        "columns": ["name", "new_balance"]
       },
       {
-        "label": "Uses COALESCE",
-        "type": "uses",
-        "pattern": "coalesce"
-      },
-      {
-        "label": "One row per account: 4 rows",
+        "label": "Keeps the 2 accounts above 500 (a NULL balance is left out)",
         "type": "rowCount",
-        "n": 4
+        "n": 2
       },
       {
-        "label": "No NULL left: Unknown cities and a bonus for everyone",
+        "label": "Filters the rows with WHERE",
+        "type": "uses",
+        "pattern": "\\bwhere\\b"
+      },
+      {
+        "label": "The right accounts and new balances",
         "type": "result"
       }
     ]

@@ -9,7 +9,7 @@ against the lesson's own tables, so everything a step shows is checked.
 | What | Where |
 |---|---|
 | Course cards (Courses page) | `content/courses/courses.json`: `{courses: [{id, status: live \| next \| later, title, line}]}` |
-| A course's chapters and every planned lesson | `content/courses/<course>/course.json` (SQL: 10 chapters, 61 lessons) |
+| A course's chapters and every planned lesson | `content/courses/<course>/course.json` (SQL: 10 chapters, 64 lessons; their order and display numbers also in `content/sqlcourse/order.json`, PR CM3) |
 | Lessons | `content/courses/<course>/lessons/<id>.json` (a lesson is live when its file exists) |
 | Engine (pure: states, frames, checks) | `src/lib/lessons/engine.js` (+ `engine.test.js`) |
 | Watch player rules (Next, chips, Guess, Play all) | `src/lib/lessons/player.js` (+ `player.test.js`) |
@@ -26,8 +26,13 @@ against the lesson's own tables, so everything a step shows is checked.
 Every lesson has 6 steps (Watch, Understand, Cheat sheet, Quiz, Practise, Assignment). The Cheat sheet, Quiz and
 Assignment of a lesson live in its extras file: see [EXTRAS.md](EXTRAS.md).
 
-To add a lesson: write its JSON file, add its id to `catalog.py` `LESSONS` (chapters 4 to 10 are the `K2_LESSONS`
-block) and its 3 practice ids to `PRACTICE`, run the tests.
+To add a lesson: write its JSON file, add its id to `catalog.py` `SQL_CHAPTERS` (in course order, with `order.json`)
+and its 3 practice ids to `PRACTICE`, run the tests.
+
+SQL rule 2 (PR CM3): no SQL course content may use a keyword before the lesson that teaches it, in course order.
+`src/lib/sqlcourse/rule2.js` `TEACHES` maps each keyword to its lesson; `rule2.test.js` scans every SQL course file
+(lessons, intros, extras, quizzes, grand assignments, the exam, `content/sqlcourse/`). Rewrite the content when it
+fails; a plain-English forward mention ("you will learn GROUP BY later") is allowed.
 
 ## course.json
 
@@ -185,7 +190,7 @@ course page.
 
 | Where | What | Code |
 |---|---|---|
-| A lesson's practice topic | `content/courses/sql/links.json` `topic` (all 61 lessons; a live lesson's own `topic` must match) | `src/lib/lessons/links.js` |
+| A lesson's practice topic | `content/courses/sql/links.json` `topic` (all 64 lessons; a live lesson's own `topic` must match) | `src/lib/lessons/links.js` |
 | SQL topic page | See how it works: the topic's live lessons | `TopicLessons` in `pages/me/courses/LessonLinks.jsx`, `SqlHome.jsx` |
 | Practice | SQL card: New to SQL? Take the course | `PracticeHome.jsx` (`course` on the track) |
 | SQL problem page | Review: lesson (the answer's idea on the problem's topic, `reviewLesson`); after 2 wrong Submits (lib/basics `wrongTries`) a suggestion under the editor | `SqlProblem.jsx` |

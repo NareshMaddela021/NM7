@@ -265,7 +265,7 @@ async def test_department_coordinator_viewer_and_switch(owner, make_client, outb
 
 async def test_student_home_locks_and_no_progress_loss(owner, make_client, outbox, db, daytime):
     oid, g, g2, uids, u5, boss, mids = await seeded_college(owner, make_client, outbox, db)
-    ch3 = [x for x in SQL if x.startswith("sql-3-")]
+    ch3 = list(C.SQL_CHAPTERS["sql-ch3"])  # PR CM3: a chapter's lessons come from the catalog, not the id digits
     await finished(db, uids[0], ch3[:2])  # done before the college chose weekly unlock
     a = (await assign(boss, oid, weekly={"opens": day(0), "perWeek": 1})).json()
     s0 = await login(make_client, "s0@example.com")
