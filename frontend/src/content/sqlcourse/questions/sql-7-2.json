@@ -496,13 +496,13 @@
           "Sort by longest_gap DESC, then name."
         ],
         "why": "MAX skips the NULL of each first delivery, so it gives the biggest real gap.",
-        "answer": "WITH g AS (\n  SELECT rider_id,\n    julianday(date(placed_at))\n      - julianday(LAG(date(placed_at)) OVER (PARTITION BY rider_id ORDER BY placed_at)) AS gap\n  FROM deliveries\n  WHERE rider_id IS NOT NULL\n)\nSELECT r.name, MAX(g.gap) AS longest_gap\nFROM g\nJOIN riders r ON r.rider_id = g.rider_id\nGROUP BY r.rider_id, r.name\nORDER BY longest_gap DESC, r.name;"
+        "answer": "WITH g AS (\n  SELECT rider_id,\n    julianday(date(placed_at))\n      - julianday(LAG(date(placed_at)) OVER (PARTITION BY rider_id ORDER BY placed_at)) AS gap\n  FROM deliveries\n  WHERE rider_id IS NOT NULL\n)\nSELECT ri.name, MAX(g.gap) AS longest_gap\nFROM g\nJOIN riders ri ON ri.rider_id = g.rider_id\nGROUP BY ri.rider_id, ri.name\nORDER BY longest_gap DESC, ri.name;"
       },
-      "solution": "WITH g AS (\n  SELECT rider_id,\n    julianday(date(placed_at))\n      - julianday(LAG(date(placed_at)) OVER (PARTITION BY rider_id ORDER BY placed_at)) AS gap\n  FROM deliveries\n  WHERE rider_id IS NOT NULL\n)\nSELECT r.name, MAX(g.gap) AS longest_gap\nFROM g\nJOIN riders r ON r.rider_id = g.rider_id\nGROUP BY r.rider_id, r.name\nORDER BY longest_gap DESC, r.name;",
+      "solution": "WITH g AS (\n  SELECT rider_id,\n    julianday(date(placed_at))\n      - julianday(LAG(date(placed_at)) OVER (PARTITION BY rider_id ORDER BY placed_at)) AS gap\n  FROM deliveries\n  WHERE rider_id IS NOT NULL\n)\nSELECT ri.name, MAX(g.gap) AS longest_gap\nFROM g\nJOIN riders ri ON ri.rider_id = g.rider_id\nGROUP BY ri.rider_id, ri.name\nORDER BY longest_gap DESC, ri.name;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM deliveries;",
       "mistake": {
-        "sql": "WITH g AS (\n  SELECT rider_id,\n    julianday(date(placed_at))\n      - julianday(LAG(date(placed_at)) OVER (PARTITION BY rider_id ORDER BY placed_at)) AS gap\n  FROM deliveries\n  WHERE rider_id IS NOT NULL\n)\nSELECT r.name, MIN(g.gap) AS longest_gap\nFROM g\nJOIN riders r ON r.rider_id = g.rider_id\nGROUP BY r.rider_id, r.name\nORDER BY longest_gap DESC, r.name",
+        "sql": "WITH g AS (\n  SELECT rider_id,\n    julianday(date(placed_at))\n      - julianday(LAG(date(placed_at)) OVER (PARTITION BY rider_id ORDER BY placed_at)) AS gap\n  FROM deliveries\n  WHERE rider_id IS NOT NULL\n)\nSELECT ri.name, MIN(g.gap) AS longest_gap\nFROM g\nJOIN riders ri ON ri.rider_id = g.rider_id\nGROUP BY ri.rider_id, ri.name\nORDER BY longest_gap DESC, ri.name",
         "why": "MIN finds the shortest break, not the longest."
       }
     },
