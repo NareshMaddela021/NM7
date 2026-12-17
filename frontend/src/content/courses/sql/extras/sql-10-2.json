@@ -2,87 +2,96 @@
   "lesson": "sql-10-2",
   "cheatSheet": {
     "keyPoints": [
-      "N+1 is one query for a list, then one more query for each of its rows.",
-      "Every trip to the database adds waiting, so N+1 gets slower as the page grows.",
-      "Fix it with one JOIN, or with one IN (...) query for all the related rows.",
-      "Look for queries inside loops in your code."
+      "N+1: one query for a list, then one more query per row of it.",
+      "Each trip to the database adds waiting, so N+1 gets slower as the list grows.",
+      "One JOIN brings each row with its related data in a single query.",
+      "Or two queries: the list, then all related rows at once with IN (...).",
+      "GROUP BY in the same query gives counts and totals per row without a query per row."
     ],
     "syntax": [
       {
-        "code": "SELECT o.id, c.name, o.amount\nFROM orders o\nJOIN customers c ON c.id = o.customer_id;",
-        "note": "One trip for the whole page."
+        "code": "SELECT o.order_id, c.name\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE o.status = 'Shipped';",
+        "note": "Orders with names in one query."
       },
       {
-        "code": "SELECT id, name FROM customers\nWHERE id IN (1, 2, 3);",
-        "note": "Or: all the names in one second query."
+        "code": "SELECT customer_id, name FROM customers\nWHERE customer_id IN (1, 2, 3);",
+        "note": "The second of two queries: every customer of the page at once."
+      },
+      {
+        "code": "SELECT c.customer_id, c.name, COUNT(o.order_id) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name;",
+        "note": "A count per customer, in one query."
       }
     ],
     "mistakes": [
       {
         "mistake": "A query inside a loop over rows.",
-        "fix": "Fetch what the loop needs in one query before the loop."
+        "fix": "Fetch the related rows for the whole list at once: JOIN or IN (...)."
       },
       {
-        "mistake": "Testing with 3 rows and calling it fast.",
-        "fix": "Try 50 or 500 rows; N+1 shows up only as the list grows."
+        "mistake": "Testing with 4 rows only.",
+        "fix": "N+1 looks fine with little data; count the queries a full page sends."
+      },
+      {
+        "mistake": "COUNT(*) after a LEFT JOIN.",
+        "fix": "It counts 1 for a row with no match. COUNT a column of the joined table."
       }
     ]
   },
   "quiz": [
     {
-      "q": "What is an N+1 problem?",
+      "q": "A page lists 20 orders, then looks up each customer separately. How many queries?",
       "options": [
-        "One query for a list, then one more query for each of its rows",
-        "A query that returns one row more than the page asked for",
-        "A table with N+1 columns",
-        "Adding 1 to every row"
-      ],
-      "answer": 0,
-      "explain": "1 query for the list plus N queries, one per row."
-    },
-    {
-      "q": "A page lists 50 orders, then asks for each customer's name one by one. How many trips to the database is that?",
-      "options": [
-        "1",
+        "20",
+        "21",
         "2",
-        "50",
-        "51"
-      ],
-      "answer": 3,
-      "explain": "1 for the list and 50 for the names: 51 trips."
-    },
-    {
-      "q": "Why does N+1 get slow even when each query is instant?",
-      "options": [
-        "The database gets tired",
-        "Each query locks the whole table until the page has loaded",
-        "Every trip to the database adds waiting time",
-        "SQL is slow with numbers"
-      ],
-      "answer": 2,
-      "explain": "Most of the time is spent travelling, not in the query itself."
-    },
-    {
-      "q": "What is one fix?",
-      "options": [
-        "A loop in the code with one small query for each row",
-        "One JOIN that brings the names with the orders",
-        "Adding LIMIT 1 to every query",
-        "Using DISTINCT"
+        "1"
       ],
       "answer": 1,
-      "explain": "One query, one trip, every row already carries its name."
+      "explain": "One for the list and one per order."
     },
     {
-      "q": "When a join is awkward, what else works?",
+      "q": "What fixes N+1 in one query?",
       "options": [
-        "Two queries: the list, then all the related rows with WHERE id IN (...)",
-        "One query per row, but all sent at the same moment",
-        "Copying each customer name into every order row by hand",
-        "Using UNION ALL"
+        "A JOIN",
+        "LIMIT",
+        "An index",
+        "DISTINCT"
       ],
       "answer": 0,
-      "explain": "Two trips, whatever the size of the list."
+      "explain": "The join brings the related rows with the list."
+    },
+    {
+      "q": "What is the two-query fix?",
+      "options": [
+        "Two queries per row",
+        "Two joins",
+        "The list, then all related rows with IN (...)",
+        "Run the page twice"
+      ],
+      "answer": 2,
+      "explain": "Two trips, whatever the page size."
+    },
+    {
+      "q": "Why is N+1 slow even when each query is fast?",
+      "options": [
+        "Queries lock the table",
+        "Indexes stop working",
+        "The rows get bigger",
+        "Every trip to the database adds waiting"
+      ],
+      "answer": 3,
+      "explain": "Fifty quick trips still add up."
+    },
+    {
+      "q": "Why is COUNT(o.order_id) better than COUNT(*) after customers LEFT JOIN orders?",
+      "options": [
+        "It is faster",
+        "A customer with no orders gets 0, not 1",
+        "It sorts the rows",
+        "It removes repeats"
+      ],
+      "answer": 1,
+      "explain": "COUNT of a column skips the NULL a LEFT JOIN makes."
     }
   ]
 }

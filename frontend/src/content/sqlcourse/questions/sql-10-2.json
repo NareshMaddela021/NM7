@@ -1,6 +1,7 @@
 {
   "lesson": "sql-10-2",
   "db": "shop",
+  "finished": true,
   "questions": [
     {
       "id": "sql-10-2-q1",
@@ -16,19 +17,49 @@
       "prompt": "A page lists every Shipped order with its customer's name. Instead of one query for the orders and one more per order for the name, write one query: order_id and name, by order_id.",
       "examples": [
         {
-          "input": "The sample rows of orders, customers (open Show tables to see them).",
-          "output": "15 | Gaurav Singh",
-          "why": "This is row 1 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "orders": [
+              15,
+              16
+            ],
+            "customers": [
+              5,
+              6
+            ]
+          },
+          "why": "Both orders are shipped: Gaurav Singh and Lavanya Reddy.",
+          "input": "orders\norder_id | customer_id | status\n15 | 5 | Shipped\n16 | 6 | Shipped\n\ncustomers\ncustomer_id | name\n5 | Gaurav Singh\n6 | Lavanya Reddy",
+          "output": "order_id | name\n15 | Gaurav Singh\n16 | Lavanya Reddy"
         },
         {
-          "input": "The sample rows of orders, customers (open Show tables to see them).",
-          "output": "16 | Lavanya Reddy",
-          "why": "This is row 2 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "orders": [
+              14,
+              15
+            ],
+            "customers": [
+              3,
+              5
+            ]
+          },
+          "why": "Order 14 was delivered, so only order 15 of Gaurav Singh.",
+          "input": "orders\norder_id | customer_id | status\n14 | 3 | Delivered\n15 | 5 | Shipped\n\ncustomers\ncustomer_id | name\n3 | Aditya Rao\n5 | Gaurav Singh",
+          "output": "order_id | name\n15 | Gaurav Singh"
         },
         {
-          "input": "The sample rows of orders, customers (open Show tables to see them).",
-          "output": "18 | Deepika Menon",
-          "why": "This is row 3 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "orders": [
+              16,
+              18
+            ],
+            "customers": [
+              6,
+              8
+            ]
+          },
+          "why": "Two shipped orders, each with its name.",
+          "input": "orders\norder_id | customer_id | status\n16 | 6 | Shipped\n18 | 8 | Shipped\n\ncustomers\ncustomer_id | name\n6 | Lavanya Reddy\n8 | Deepika Menon",
+          "output": "order_id | name\n16 | Lavanya Reddy\n18 | Deepika Menon"
         }
       ],
       "hints": [
@@ -48,13 +79,253 @@
       "orderMatters": true,
       "starter": "SELECT *\nFROM orders;",
       "mistake": {
-        "sql": "SELECT o.order_id, c.name\nFROM orders o\nJOIN customers c ON c.customer_id = o.order_id\nWHERE o.status = 'Shipped'\nORDER BY o.order_id;",
+        "sql": "SELECT o.order_id, c.name\nFROM orders o\nJOIN customers c ON c.customer_id = o.order_id\nWHERE o.status = 'Shipped'\nORDER BY o.order_id",
         "why": "Joining on order_id pairs orders with the wrong customers."
       }
     },
     {
-      "id": "sql-10-2-q2",
+      "id": "sql-10-2-q5",
       "display": "10.2.2",
+      "kind": "practice",
+      "title": "Every customer of the page at once",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "orders",
+        "customers"
+      ],
+      "prompt": "The two-query fix: the page shows orders 1 to 4. Fetch all their customers in one query: customer_id and name of the customers whose customer_id is IN the customer_id values of those orders, by customer_id.",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "customers": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          "why": "The orders belong to customers 1, 2, 1 and 3. Each customer comes once, and Fatima Shaikh, with no order on the page, is left out.",
+          "input": "orders\norder_id | customer_id\n1 | 1\n2 | 2\n3 | 1\n4 | 3\n\ncustomers\ncustomer_id | name\n1 | Rohan Mehta\n2 | Sneha Kulkarni\n3 | Aditya Rao\n4 | Fatima Shaikh",
+          "output": "customer_id | name\n1 | Rohan Mehta\n2 | Sneha Kulkarni\n3 | Aditya Rao"
+        },
+        {
+          "rows": {
+            "orders": [
+              1,
+              3
+            ],
+            "customers": [
+              1,
+              2
+            ]
+          },
+          "why": "Both orders are Rohan Mehta's: one row for him.",
+          "input": "orders\norder_id | customer_id\n1 | 1\n3 | 1\n\ncustomers\ncustomer_id | name\n1 | Rohan Mehta\n2 | Sneha Kulkarni",
+          "output": "customer_id | name\n1 | Rohan Mehta"
+        },
+        {
+          "rows": {
+            "orders": [
+              2,
+              9
+            ],
+            "customers": [
+              2,
+              7
+            ]
+          },
+          "why": "Order 9 is not on the page, so only Sneha Kulkarni.",
+          "input": "orders\norder_id | customer_id\n2 | 2\n9 | 7\n\ncustomers\ncustomer_id | name\n2 | Sneha Kulkarni\n7 | Prakash Yadav",
+          "output": "customer_id | name\n2 | Sneha Kulkarni"
+        }
+      ],
+      "hints": [
+        "IN (subquery) takes all the ids at once.",
+        "A customer with two orders on the page still comes once."
+      ],
+      "tutorial": {
+        "steps": [
+          "The subquery: SELECT customer_id FROM orders WHERE order_id BETWEEN 1 AND 4.",
+          "WHERE customer_id IN (that).",
+          "ORDER BY customer_id."
+        ],
+        "why": "Two queries for any page size: the list, then every related row at once. No query per order.",
+        "answer": "SELECT customer_id, name FROM customers\nWHERE customer_id IN (SELECT customer_id FROM orders\n                      WHERE order_id BETWEEN 1 AND 4)\nORDER BY customer_id;"
+      },
+      "solution": "SELECT customer_id, name FROM customers\nWHERE customer_id IN (SELECT customer_id FROM orders\n                      WHERE order_id BETWEEN 1 AND 4)\nORDER BY customer_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT customer_id, name FROM customers\nWHERE customer_id BETWEEN 1 AND 4\nORDER BY customer_id",
+        "why": "That uses order ids as customer ids; the page needs the customers of those orders."
+      }
+    },
+    {
+      "id": "sql-10-2-q6",
+      "display": "10.2.3",
+      "kind": "practice",
+      "title": "Count the trips",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "An N+1 page lists the Shipped orders, then sends one more query per order for the name. Return queries: how many queries it sends in total (1 for the list, plus 1 per shipped order).",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              15,
+              16,
+              18
+            ]
+          },
+          "why": "Three shipped orders: 1 + 3 = 4 queries.",
+          "input": "orders\norder_id | status\n15 | Shipped\n16 | Shipped\n18 | Shipped",
+          "output": "queries\n4"
+        },
+        {
+          "rows": {
+            "orders": [
+              1,
+              15
+            ]
+          },
+          "why": "One shipped order: 1 + 1 = 2.",
+          "input": "orders\norder_id | status\n1 | Delivered\n15 | Shipped",
+          "output": "queries\n2"
+        },
+        {
+          "rows": {
+            "orders": [
+              1,
+              2
+            ]
+          },
+          "why": "No shipped order: only the list query, 1.",
+          "input": "orders\norder_id | status\n1 | Delivered\n2 | Delivered",
+          "output": "queries\n1"
+        }
+      ],
+      "hints": [
+        "COUNT(*) the shipped orders.",
+        "Add 1 for the list query."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE status = 'Shipped'.",
+          "SELECT 1 + COUNT(*) AS queries."
+        ],
+        "why": "The number of trips grows with the rows. A join would always be 1.",
+        "answer": "SELECT 1 + COUNT(*) AS queries\nFROM orders\nWHERE status = 'Shipped';"
+      },
+      "solution": "SELECT 1 + COUNT(*) AS queries\nFROM orders\nWHERE status = 'Shipped';",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT COUNT(*) AS queries\nFROM orders\nWHERE status = 'Shipped'",
+        "why": "That forgets the first query, the one for the list."
+      }
+    },
+    {
+      "id": "sql-10-2-q7",
+      "display": "10.2.4",
+      "kind": "practice",
+      "title": "The latest orders, with names",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "orders",
+        "customers"
+      ],
+      "prompt": "The home page shows the 5 latest orders with the customer name. In one query, return order_id, ordered_on and name, newest first, 5 rows.",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              13,
+              14,
+              15,
+              16,
+              17,
+              18
+            ],
+            "customers": [
+              3,
+              4,
+              5,
+              6,
+              8,
+              10
+            ]
+          },
+          "why": "Six orders; the oldest, 13 of Bhavna Patel, falls off the five.",
+          "input": "orders\norder_id | customer_id | ordered_on\n13 | 10 | 2025-06-07\n14 | 3 | 2025-06-21\n15 | 5 | 2025-07-09\n16 | 6 | 2025-07-26\n17 | 4 | 2025-08-04\n18 | 8 | 2025-08-17\n\ncustomers\ncustomer_id | name\n3 | Aditya Rao\n4 | Fatima Shaikh\n5 | Gaurav Singh\n6 | Lavanya Reddy\n8 | Deepika Menon\n10 | Bhavna Patel",
+          "output": "order_id | ordered_on | name\n18 | 2025-08-17 | Deepika Menon\n17 | 2025-08-04 | Fatima Shaikh\n16 | 2025-07-26 | Lavanya Reddy\n15 | 2025-07-09 | Gaurav Singh\n14 | 2025-06-21 | Aditya Rao"
+        },
+        {
+          "rows": {
+            "orders": [
+              1,
+              2
+            ],
+            "customers": [
+              1,
+              2
+            ]
+          },
+          "why": "Only two orders, so two rows, newest first.",
+          "input": "orders\norder_id | customer_id | ordered_on\n1 | 1 | 2025-01-05\n2 | 2 | 2025-01-12\n\ncustomers\ncustomer_id | name\n1 | Rohan Mehta\n2 | Sneha Kulkarni",
+          "output": "order_id | ordered_on | name\n2 | 2025-01-12 | Sneha Kulkarni\n1 | 2025-01-05 | Rohan Mehta"
+        },
+        {
+          "rows": {
+            "orders": [
+              3,
+              11,
+              14
+            ],
+            "customers": [
+              1,
+              3
+            ]
+          },
+          "why": "Order 14 of 21 June comes first, then Rohan Mehta's two orders.",
+          "input": "orders\norder_id | customer_id | ordered_on\n3 | 1 | 2025-01-20\n11 | 1 | 2025-05-01\n14 | 3 | 2025-06-21\n\ncustomers\ncustomer_id | name\n1 | Rohan Mehta\n3 | Aditya Rao",
+          "output": "order_id | ordered_on | name\n14 | 2025-06-21 | Aditya Rao\n11 | 2025-05-01 | Rohan Mehta\n3 | 2025-01-20 | Rohan Mehta"
+        }
+      ],
+      "hints": [
+        "ORDER BY ordered_on DESC, then LIMIT 5.",
+        "The join brings the name."
+      ],
+      "tutorial": {
+        "steps": [
+          "Join orders to customers.",
+          "ORDER BY o.ordered_on DESC.",
+          "LIMIT 5."
+        ],
+        "why": "One query gives the page its rows and names together; the LIMIT keeps it to what the page shows.",
+        "answer": "SELECT o.order_id, o.ordered_on, c.name\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nORDER BY o.ordered_on DESC\nLIMIT 5;"
+      },
+      "solution": "SELECT o.order_id, o.ordered_on, c.name\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nORDER BY o.ordered_on DESC\nLIMIT 5;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT o.order_id, o.ordered_on, c.name\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nORDER BY o.ordered_on\nLIMIT 5",
+        "why": "Without DESC these are the five oldest orders."
+      }
+    },
+    {
+      "id": "sql-10-2-q2",
+      "display": "10.2.5",
       "kind": "practice",
       "title": "Items with product names",
       "level": "Medium",
@@ -66,19 +337,49 @@
       "prompt": "For orders 1 to 3, return order_id, product name (as product) and quantity in one query, by order_id then product.",
       "examples": [
         {
-          "input": "The sample rows of order_items, products (open Show tables to see them).",
-          "output": "1 | Notebook Pack | 2",
-          "why": "This is row 1 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "order_items": [
+              1,
+              2
+            ],
+            "products": [
+              1,
+              9
+            ]
+          },
+          "why": "Order 1 has a Wireless Mouse and two Notebook Packs; Notebook Pack comes first by name.",
+          "input": "order_items\norder_item_id | order_id | product_id | quantity\n1 | 1 | 1 | 1\n2 | 1 | 9 | 2\n\nproducts\nproduct_id | name\n1 | Wireless Mouse\n9 | Notebook Pack",
+          "output": "order_id | product | quantity\n1 | Notebook Pack | 2\n1 | Wireless Mouse | 1"
         },
         {
-          "input": "The sample rows of order_items, products (open Show tables to see them).",
-          "output": "2 | Cotton Kurta | 1",
-          "why": "This is row 3 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "order_items": [
+              3,
+              4
+            ],
+            "products": [
+              3,
+              4
+            ]
+          },
+          "why": "Order 2 has a Cotton Kurta, order 3 a Bluetooth Speaker.",
+          "input": "order_items\norder_item_id | order_id | product_id | quantity\n3 | 2 | 4 | 1\n4 | 3 | 3 | 1\n\nproducts\nproduct_id | name\n3 | Bluetooth Speaker\n4 | Cotton Kurta",
+          "output": "order_id | product | quantity\n2 | Cotton Kurta | 1\n3 | Bluetooth Speaker | 1"
         },
         {
-          "input": "The sample rows of order_items, products (open Show tables to see them).",
-          "output": "3 | Bluetooth Speaker | 1",
-          "why": "This is row 4 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "order_items": [
+              4,
+              5
+            ],
+            "products": [
+              3,
+              6
+            ]
+          },
+          "why": "Item 5 belongs to order 4, so only order 3 is shown.",
+          "input": "order_items\norder_item_id | order_id | product_id | quantity\n4 | 3 | 3 | 1\n5 | 4 | 6 | 1\n\nproducts\nproduct_id | name\n3 | Bluetooth Speaker\n6 | Running Shoes",
+          "output": "order_id | product | quantity\n3 | Bluetooth Speaker | 1"
         }
       ],
       "hints": [
@@ -98,64 +399,14 @@
       "orderMatters": true,
       "starter": "SELECT *\nFROM order_items;",
       "mistake": {
-        "sql": "SELECT oi.order_id, p.name AS product, oi.quantity\nFROM order_items oi\nJOIN products p ON p.product_id = oi.order_item_id\nWHERE oi.order_id BETWEEN 1 AND 3\nORDER BY oi.order_id, product;",
+        "sql": "SELECT oi.order_id, p.name AS product, oi.quantity\nFROM order_items oi\nJOIN products p ON p.product_id = oi.order_item_id\nWHERE oi.order_id BETWEEN 1 AND 3\nORDER BY oi.order_id, product",
         "why": "order_item_id is not a product id, so the names are wrong."
       }
     },
     {
-      "id": "sql-10-2-q3",
-      "display": "10.2.3",
-      "kind": "practice",
-      "title": "Order counts for every customer",
-      "level": "Hard",
-      "db": "shop",
-      "tables": [
-        "customers",
-        "orders"
-      ],
-      "prompt": "Return every customer with how many orders they placed, in one query: customer_id, name and orders (0 when none), by customer_id.",
-      "examples": [
-        {
-          "input": "The sample rows of customers, orders (open Show tables to see them).",
-          "output": "1 | Rohan Mehta | 3",
-          "why": "This is row 1 of the 12 rows the query returns on the sample data."
-        },
-        {
-          "input": "The sample rows of customers, orders (open Show tables to see them).",
-          "output": "7 | Prakash Yadav | 1",
-          "why": "This is row 7 of the 12 rows the query returns on the sample data."
-        },
-        {
-          "input": "The sample rows of customers, orders (open Show tables to see them).",
-          "output": "12 | Ritu Chawla | 0",
-          "why": "This is row 12 of the 12 rows the query returns on the sample data."
-        }
-      ],
-      "hints": [
-        "LEFT JOIN so customers with no orders stay.",
-        "COUNT a column from orders, not *."
-      ],
-      "tutorial": {
-        "steps": [
-          "FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id.",
-          "GROUP BY c.customer_id, c.name.",
-          "COUNT(o.order_id) AS orders, ORDER BY c.customer_id."
-        ],
-        "why": "COUNT(*) counts the NULL row a LEFT JOIN makes, so it would say 1 for a customer with no orders.",
-        "answer": "SELECT c.customer_id, c.name, COUNT(o.order_id) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nORDER BY c.customer_id;"
-      },
-      "solution": "SELECT c.customer_id, c.name, COUNT(o.order_id) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nORDER BY c.customer_id;",
-      "orderMatters": true,
-      "starter": "SELECT *\nFROM customers;",
-      "mistake": {
-        "sql": "SELECT c.customer_id, c.name, COUNT(*) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nORDER BY c.customer_id;",
-        "why": "COUNT(*) gives 1 to customers with no orders."
-      }
-    },
-    {
       "id": "sql-10-2-q4",
-      "display": "10.2.4",
-      "kind": "assignment",
+      "display": "10.2.6",
+      "kind": "practice",
       "title": "Order totals for one customer",
       "level": "Medium",
       "db": "shop",
@@ -163,22 +414,51 @@
         "orders",
         "order_items"
       ],
-      "prompt": "Assignment: a customer's order history shows each of their orders with its items total. For customer 5, return order_id, ordered_on and items_total (SUM of quantity * unit_price) in one query, by order_id.",
+      "prompt": "A customer's order history shows each of their orders with its items total. For customer 5, return order_id, ordered_on and items_total (SUM of quantity * unit_price) in one query, by order_id.",
       "examples": [
         {
-          "input": "The sample rows of orders, order_items (open Show tables to see them).",
-          "output": "6 | 2025-02-25 | 1998",
-          "why": "This is row 1 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "orders": [
+              6,
+              15
+            ],
+            "order_items": [
+              8,
+              9,
+              20
+            ]
+          },
+          "why": "Order 6: 1299 + 699 = 1998. Order 15: 2 x 699 = 1398.",
+          "input": "orders\norder_id | customer_id | ordered_on\n6 | 5 | 2025-02-25\n15 | 5 | 2025-07-09\n\norder_items\norder_item_id | order_id | quantity | unit_price\n8 | 6 | 1 | 1299\n9 | 6 | 1 | 699\n20 | 15 | 2 | 699",
+          "output": "order_id | ordered_on | items_total\n6 | 2025-02-25 | 1998\n15 | 2025-07-09 | 1398"
         },
         {
-          "input": "The sample rows of orders, order_items (open Show tables to see them).",
-          "output": "15 | 2025-07-09 | 1398",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "orders": [
+              6,
+              7
+            ],
+            "order_items": [
+              8,
+              10
+            ]
+          },
+          "why": "Order 7 belongs to customer 6. Order 6 has only item 8 here: 1299.",
+          "input": "orders\norder_id | customer_id | ordered_on\n6 | 5 | 2025-02-25\n7 | 6 | 2025-03-08\n\norder_items\norder_item_id | order_id | quantity | unit_price\n8 | 6 | 1 | 1299\n10 | 7 | 1 | 2199",
+          "output": "order_id | ordered_on | items_total\n6 | 2025-02-25 | 1299"
         },
         {
-          "input": "The sample rows of orders, order_items (open Show tables to see them).",
-          "output": "15 | 2025-07-09 | 1398",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "orders": [
+              15
+            ],
+            "order_items": [
+              20
+            ]
+          },
+          "why": "One order, 1398.",
+          "input": "orders\norder_id | customer_id | ordered_on\n15 | 5 | 2025-07-09\n\norder_items\norder_item_id | order_id | quantity | unit_price\n20 | 15 | 2 | 699",
+          "output": "order_id | ordered_on | items_total\n15 | 2025-07-09 | 1398"
         }
       ],
       "hints": [
@@ -198,8 +478,461 @@
       "orderMatters": true,
       "starter": "SELECT *\nFROM orders;",
       "mistake": {
-        "sql": "SELECT o.order_id, o.ordered_on, SUM(oi.quantity) AS items_total\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.customer_id = 5\nGROUP BY o.order_id, o.ordered_on\nORDER BY o.order_id;",
+        "sql": "SELECT o.order_id, o.ordered_on, SUM(oi.quantity) AS items_total\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.customer_id = 5\nGROUP BY o.order_id, o.ordered_on\nORDER BY o.order_id",
         "why": "That adds up quantities, not money."
+      }
+    },
+    {
+      "id": "sql-10-2-q8",
+      "display": "10.2.7",
+      "kind": "practice",
+      "title": "Shipped items with every name",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "orders",
+        "customers",
+        "order_items",
+        "products"
+      ],
+      "prompt": "A packing page lists each item of the Shipped orders with the customer and product names. In one query, return order_id, customer (the name), product (the name) and quantity, by order_id, then product.",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              15,
+              16
+            ],
+            "customers": [
+              5,
+              6
+            ],
+            "order_items": [
+              20,
+              21
+            ],
+            "products": [
+              1,
+              9
+            ]
+          },
+          "why": "Gaurav Singh gets 2 Wireless Mice; Lavanya Reddy gets 5 Notebook Packs.",
+          "input": "orders\norder_id | customer_id | status\n15 | 5 | Shipped\n16 | 6 | Shipped\n\ncustomers\ncustomer_id | name\n5 | Gaurav Singh\n6 | Lavanya Reddy\n\norder_items\norder_item_id | order_id | product_id | quantity\n20 | 15 | 1 | 2\n21 | 16 | 9 | 5\n\nproducts\nproduct_id | name\n1 | Wireless Mouse\n9 | Notebook Pack",
+          "output": "order_id | customer | product | quantity\n15 | Gaurav Singh | Wireless Mouse | 2\n16 | Lavanya Reddy | Notebook Pack | 5"
+        },
+        {
+          "rows": {
+            "orders": [
+              17,
+              18
+            ],
+            "customers": [
+              4,
+              8
+            ],
+            "order_items": [
+              22,
+              24,
+              25
+            ],
+            "products": [
+              3,
+              8,
+              10
+            ]
+          },
+          "why": "Order 17 was delivered. Order 18 of Deepika Menon has a Ball Pen Box and a Bluetooth Speaker.",
+          "input": "orders\norder_id | customer_id | status\n17 | 4 | Delivered\n18 | 8 | Shipped\n\ncustomers\ncustomer_id | name\n4 | Fatima Shaikh\n8 | Deepika Menon\n\norder_items\norder_item_id | order_id | product_id | quantity\n22 | 17 | 8 | 1\n24 | 18 | 3 | 1\n25 | 18 | 10 | 3\n\nproducts\nproduct_id | name\n3 | Bluetooth Speaker\n8 | Pressure Cooker\n10 | Ball Pen Box",
+          "output": "order_id | customer | product | quantity\n18 | Deepika Menon | Ball Pen Box | 3\n18 | Deepika Menon | Bluetooth Speaker | 1"
+        },
+        {
+          "rows": {
+            "orders": [
+              14,
+              16
+            ],
+            "customers": [
+              3,
+              6
+            ],
+            "order_items": [
+              19,
+              21
+            ],
+            "products": [
+              2,
+              9
+            ]
+          },
+          "why": "Order 14 was delivered, so only Lavanya Reddy's Notebook Packs.",
+          "input": "orders\norder_id | customer_id | status\n14 | 3 | Delivered\n16 | 6 | Shipped\n\ncustomers\ncustomer_id | name\n3 | Aditya Rao\n6 | Lavanya Reddy\n\norder_items\norder_item_id | order_id | product_id | quantity\n19 | 14 | 2 | 1\n21 | 16 | 9 | 5\n\nproducts\nproduct_id | name\n2 | USB-C Charger\n9 | Notebook Pack",
+          "output": "order_id | customer | product | quantity\n16 | Lavanya Reddy | Notebook Pack | 5"
+        }
+      ],
+      "hints": [
+        "Four tables: orders, customers, order_items, products.",
+        "Two names, so name each one with AS."
+      ],
+      "tutorial": {
+        "steps": [
+          "Join orders to customers and to order_items.",
+          "Join order_items to products.",
+          "WHERE o.status = 'Shipped'.",
+          "ORDER BY o.order_id, product."
+        ],
+        "why": "A loop would send a query per order for the customer and per item for the product. Three joins send one.",
+        "answer": "SELECT o.order_id, c.name AS customer, p.name AS product, oi.quantity\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\nJOIN products p ON p.product_id = oi.product_id\nWHERE o.status = 'Shipped'\nORDER BY o.order_id, product;"
+      },
+      "solution": "SELECT o.order_id, c.name AS customer, p.name AS product, oi.quantity\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\nJOIN products p ON p.product_id = oi.product_id\nWHERE o.status = 'Shipped'\nORDER BY o.order_id, product;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT o.order_id, c.name AS customer, p.name AS product, oi.quantity\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\nJOIN products p ON p.product_id = oi.product_id\nORDER BY o.order_id, product",
+        "why": "Without the status test, every order is packed."
+      }
+    },
+    {
+      "id": "sql-10-2-q9",
+      "display": "10.2.8",
+      "kind": "practice",
+      "title": "Items and units per order",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "orders",
+        "order_items"
+      ],
+      "prompt": "A list of the January 2025 orders shows how many item rows and units each one has. In one query, return order_id, items (number of item rows) and units (total quantity), by order_id.",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              1,
+              2,
+              3
+            ],
+            "order_items": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          "why": "Order 1 has 2 item rows and 1 + 2 = 3 units; orders 2 and 3 have 1 each.",
+          "input": "orders\norder_id | ordered_on\n1 | 2025-01-05\n2 | 2025-01-12\n3 | 2025-01-20\n\norder_items\norder_item_id | order_id | quantity\n1 | 1 | 1\n2 | 1 | 2\n3 | 2 | 1\n4 | 3 | 1",
+          "output": "order_id | items | units\n1 | 2 | 3\n2 | 1 | 1\n3 | 1 | 1"
+        },
+        {
+          "rows": {
+            "orders": [
+              1,
+              4
+            ],
+            "order_items": [
+              1,
+              2,
+              5,
+              6
+            ]
+          },
+          "why": "Order 4 is from February. Order 1: 2 items, 3 units.",
+          "input": "orders\norder_id | ordered_on\n1 | 2025-01-05\n4 | 2025-02-03\n\norder_items\norder_item_id | order_id | quantity\n1 | 1 | 1\n2 | 1 | 2\n5 | 4 | 1\n6 | 4 | 2",
+          "output": "order_id | items | units\n1 | 2 | 3"
+        },
+        {
+          "rows": {
+            "orders": [
+              8
+            ],
+            "order_items": [
+              11,
+              12
+            ]
+          },
+          "why": "Order 8 is from March: no rows.",
+          "input": "orders\norder_id | ordered_on\n8 | 2025-03-19\n\norder_items\norder_item_id | order_id | quantity\n11 | 8 | 3\n12 | 8 | 2",
+          "output": "order_id | items | units\n(no rows)"
+        }
+      ],
+      "hints": [
+        "GROUP BY the order.",
+        "COUNT(*) counts item rows; SUM(quantity) counts units."
+      ],
+      "tutorial": {
+        "steps": [
+          "Join orders to order_items.",
+          "Keep January 2025 with a date range.",
+          "GROUP BY o.order_id with COUNT(*) and SUM(oi.quantity)."
+        ],
+        "why": "Counting items with a query per order is N+1; one GROUP BY gives every count at once.",
+        "answer": "SELECT o.order_id, COUNT(*) AS items, SUM(oi.quantity) AS units\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.ordered_on >= '2025-01-01' AND o.ordered_on < '2025-02-01'\nGROUP BY o.order_id\nORDER BY o.order_id;"
+      },
+      "solution": "SELECT o.order_id, COUNT(*) AS items, SUM(oi.quantity) AS units\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.ordered_on >= '2025-01-01' AND o.ordered_on < '2025-02-01'\nGROUP BY o.order_id\nORDER BY o.order_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT o.order_id, COUNT(*) AS items, COUNT(*) AS units\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.ordered_on >= '2025-01-01' AND o.ordered_on < '2025-02-01'\nGROUP BY o.order_id\nORDER BY o.order_id",
+        "why": "COUNT(*) counts rows; two Notebook Packs in one row are 2 units."
+      }
+    },
+    {
+      "id": "sql-10-2-q3",
+      "display": "10.2.9",
+      "kind": "practice",
+      "title": "Order counts for every customer",
+      "level": "Hard",
+      "db": "shop",
+      "tables": [
+        "customers",
+        "orders"
+      ],
+      "prompt": "Return every customer with how many orders they placed, in one query: customer_id, name and orders (0 when none), by customer_id.",
+      "examples": [
+        {
+          "rows": {
+            "customers": [
+              1,
+              11
+            ],
+            "orders": [
+              1,
+              3,
+              11
+            ]
+          },
+          "why": "Rohan Mehta has 3 orders; Kiran Shetty has none and still shows, with 0.",
+          "input": "customers\ncustomer_id | name\n1 | Rohan Mehta\n11 | Kiran Shetty\n\norders\norder_id | customer_id\n1 | 1\n3 | 1\n11 | 1",
+          "output": "customer_id | name | orders\n1 | Rohan Mehta | 3\n11 | Kiran Shetty | 0"
+        },
+        {
+          "rows": {
+            "customers": [
+              2,
+              12
+            ],
+            "orders": [
+              2,
+              8
+            ]
+          },
+          "why": "Sneha Kulkarni 2, Ritu Chawla 0.",
+          "input": "customers\ncustomer_id | name\n2 | Sneha Kulkarni\n12 | Ritu Chawla\n\norders\norder_id | customer_id\n2 | 2\n8 | 2",
+          "output": "customer_id | name | orders\n2 | Sneha Kulkarni | 2\n12 | Ritu Chawla | 0"
+        },
+        {
+          "rows": {
+            "customers": [
+              4
+            ],
+            "orders": [
+              5,
+              17
+            ]
+          },
+          "why": "Fatima Shaikh has 2 orders, one of them cancelled; both count.",
+          "input": "customers\ncustomer_id | name\n4 | Fatima Shaikh\n\norders\norder_id | customer_id\n5 | 4\n17 | 4",
+          "output": "customer_id | name | orders\n4 | Fatima Shaikh | 2"
+        }
+      ],
+      "hints": [
+        "LEFT JOIN so customers with no orders stay.",
+        "COUNT a column from orders, not *."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id.",
+          "GROUP BY c.customer_id, c.name.",
+          "COUNT(o.order_id) AS orders, ORDER BY c.customer_id."
+        ],
+        "why": "COUNT(*) counts the NULL row a LEFT JOIN makes, so it would say 1 for a customer with no orders.",
+        "answer": "SELECT c.customer_id, c.name, COUNT(o.order_id) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nORDER BY c.customer_id;"
+      },
+      "solution": "SELECT c.customer_id, c.name, COUNT(o.order_id) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nORDER BY c.customer_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "SELECT c.customer_id, c.name, COUNT(*) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nORDER BY c.customer_id",
+        "why": "COUNT(*) gives 1 to customers with no orders."
+      }
+    },
+    {
+      "id": "sql-10-2-q10",
+      "display": "10.2.10",
+      "kind": "practice",
+      "title": "Two latest orders per customer",
+      "level": "Hard",
+      "db": "shop",
+      "tables": [
+        "customers",
+        "orders"
+      ],
+      "prompt": "A customer list shows each customer's two latest orders. Instead of one query per customer, use ROW_NUMBER in one query: return name, order_id and ordered_on of each customer's two latest orders, by name, then newest first.",
+      "examples": [
+        {
+          "rows": {
+            "customers": [
+              1
+            ],
+            "orders": [
+              1,
+              3,
+              11
+            ]
+          },
+          "why": "Rohan Mehta has three orders; the oldest, order 1, is dropped.",
+          "input": "customers\ncustomer_id | name\n1 | Rohan Mehta\n\norders\norder_id | customer_id | ordered_on\n1 | 1 | 2025-01-05\n3 | 1 | 2025-01-20\n11 | 1 | 2025-05-01",
+          "output": "name | order_id | ordered_on\nRohan Mehta | 11 | 2025-05-01\nRohan Mehta | 3 | 2025-01-20"
+        },
+        {
+          "rows": {
+            "customers": [
+              2,
+              9
+            ],
+            "orders": [
+              2,
+              8,
+              12
+            ]
+          },
+          "why": "Sneha Kulkarni keeps both her orders; Imran Sheikh has one.",
+          "input": "customers\ncustomer_id | name\n2 | Sneha Kulkarni\n9 | Imran Sheikh\n\norders\norder_id | customer_id | ordered_on\n2 | 2 | 2025-01-12\n8 | 2 | 2025-03-19\n12 | 9 | 2025-05-18",
+          "output": "name | order_id | ordered_on\nImran Sheikh | 12 | 2025-05-18\nSneha Kulkarni | 8 | 2025-03-19\nSneha Kulkarni | 2 | 2025-01-12"
+        },
+        {
+          "rows": {
+            "customers": [
+              3,
+              5
+            ],
+            "orders": [
+              4,
+              6,
+              14,
+              15
+            ]
+          },
+          "why": "Two each: Aditya Rao 14 and 4, Gaurav Singh 15 and 6.",
+          "input": "customers\ncustomer_id | name\n3 | Aditya Rao\n5 | Gaurav Singh\n\norders\norder_id | customer_id | ordered_on\n4 | 3 | 2025-02-03\n6 | 5 | 2025-02-25\n14 | 3 | 2025-06-21\n15 | 5 | 2025-07-09",
+          "output": "name | order_id | ordered_on\nAditya Rao | 14 | 2025-06-21\nAditya Rao | 4 | 2025-02-03\nGaurav Singh | 15 | 2025-07-09\nGaurav Singh | 6 | 2025-02-25"
+        }
+      ],
+      "hints": [
+        "PARTITION BY the customer, ORDER BY ordered_on DESC.",
+        "Keep row numbers 1 and 2 in the outer query."
+      ],
+      "tutorial": {
+        "steps": [
+          "Join customers to orders.",
+          "ROW_NUMBER() OVER (PARTITION BY c.customer_id ORDER BY o.ordered_on DESC) AS rn.",
+          "Wrap it and keep rn <= 2.",
+          "ORDER BY name, ordered_on DESC."
+        ],
+        "why": "A LIMIT 2 inside a loop is N+1. The window numbers the orders of every customer in one pass.",
+        "answer": "SELECT name, order_id, ordered_on\nFROM (\n  SELECT c.name, o.order_id, o.ordered_on,\n    ROW_NUMBER() OVER (PARTITION BY c.customer_id ORDER BY o.ordered_on DESC) AS rn\n  FROM customers c\n  JOIN orders o ON o.customer_id = c.customer_id\n)\nWHERE rn <= 2\nORDER BY name, ordered_on DESC;"
+      },
+      "solution": "SELECT name, order_id, ordered_on\nFROM (\n  SELECT c.name, o.order_id, o.ordered_on,\n    ROW_NUMBER() OVER (PARTITION BY c.customer_id ORDER BY o.ordered_on DESC) AS rn\n  FROM customers c\n  JOIN orders o ON o.customer_id = c.customer_id\n)\nWHERE rn <= 2\nORDER BY name, ordered_on DESC;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "SELECT c.name, o.order_id, o.ordered_on\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nORDER BY c.name, o.ordered_on DESC\nLIMIT 2",
+        "why": "LIMIT 2 keeps two rows of the whole result, not two per customer."
+      }
+    },
+    {
+      "id": "sql-10-2-q11",
+      "display": "Assignment 10.2",
+      "kind": "assignment",
+      "title": "The order summary page",
+      "level": "Hard",
+      "db": "shop",
+      "tables": [
+        "orders",
+        "customers",
+        "order_items"
+      ],
+      "prompt": "The summary page shows each order from July 2025 on, with the customer name, the number of item rows (items) and the total to pay (the items plus shipping_fee). In one query, return order_id, name, items and total, by order_id.",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              15,
+              16
+            ],
+            "customers": [
+              5,
+              6
+            ],
+            "order_items": [
+              20,
+              21
+            ]
+          },
+          "why": "Order 15: 2 x 699 + 40 = 1438. Order 16: 5 x 250 + 0 = 1250.",
+          "input": "orders\norder_id | customer_id | ordered_on | shipping_fee\n15 | 5 | 2025-07-09 | 40\n16 | 6 | 2025-07-26 | 0\n\ncustomers\ncustomer_id | name\n5 | Gaurav Singh\n6 | Lavanya Reddy\n\norder_items\norder_item_id | order_id | quantity | unit_price\n20 | 15 | 2 | 699\n21 | 16 | 5 | 250",
+          "output": "order_id | name | items | total\n15 | Gaurav Singh | 1 | 1438\n16 | Lavanya Reddy | 1 | 1250"
+        },
+        {
+          "rows": {
+            "orders": [
+              17,
+              18
+            ],
+            "customers": [
+              4,
+              8
+            ],
+            "order_items": [
+              22,
+              23,
+              24,
+              25
+            ]
+          },
+          "why": "Order 17: 2199 + 449 + 40 = 2688. Order 18: 2499 + 360 + 60 = 2919.",
+          "input": "orders\norder_id | customer_id | ordered_on | shipping_fee\n17 | 4 | 2025-08-04 | 40\n18 | 8 | 2025-08-17 | 60\n\ncustomers\ncustomer_id | name\n4 | Fatima Shaikh\n8 | Deepika Menon\n\norder_items\norder_item_id | order_id | quantity | unit_price\n22 | 17 | 1 | 2199\n23 | 17 | 1 | 449\n24 | 18 | 1 | 2499\n25 | 18 | 3 | 120",
+          "output": "order_id | name | items | total\n17 | Fatima Shaikh | 2 | 2688\n18 | Deepika Menon | 2 | 2919"
+        },
+        {
+          "rows": {
+            "orders": [
+              14,
+              15
+            ],
+            "customers": [
+              3,
+              5
+            ],
+            "order_items": [
+              19,
+              20
+            ]
+          },
+          "why": "Order 14 is from June. Only order 15: 1438.",
+          "input": "orders\norder_id | customer_id | ordered_on | shipping_fee\n14 | 3 | 2025-06-21 | 0\n15 | 5 | 2025-07-09 | 40\n\ncustomers\ncustomer_id | name\n3 | Aditya Rao\n5 | Gaurav Singh\n\norder_items\norder_item_id | order_id | quantity | unit_price\n19 | 14 | 1 | 1299\n20 | 15 | 2 | 699",
+          "output": "order_id | name | items | total\n15 | Gaurav Singh | 1 | 1438"
+        }
+      ],
+      "hints": [
+        "The fee is per order, so add it once, after the SUM.",
+        "Put shipping_fee in the GROUP BY, or it cannot be used next to SUM."
+      ],
+      "tutorial": {
+        "steps": [
+          "Join orders, customers and order_items.",
+          "WHERE o.ordered_on >= '2025-07-01'.",
+          "GROUP BY o.order_id, c.name, o.shipping_fee.",
+          "COUNT(*) AS items and SUM(...) + o.shipping_fee AS total."
+        ],
+        "why": "One grouped query replaces a query per order for the name and another for the items.",
+        "answer": "SELECT o.order_id, c.name, COUNT(*) AS items,\n  SUM(oi.quantity * oi.unit_price) + o.shipping_fee AS total\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.ordered_on >= '2025-07-01'\nGROUP BY o.order_id, c.name, o.shipping_fee\nORDER BY o.order_id;"
+      },
+      "solution": "SELECT o.order_id, c.name, COUNT(*) AS items,\n  SUM(oi.quantity * oi.unit_price) + o.shipping_fee AS total\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.ordered_on >= '2025-07-01'\nGROUP BY o.order_id, c.name, o.shipping_fee\nORDER BY o.order_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT o.order_id, c.name, COUNT(*) AS items,\n  SUM(oi.quantity * oi.unit_price + o.shipping_fee) AS total\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.ordered_on >= '2025-07-01'\nGROUP BY o.order_id, c.name, o.shipping_fee\nORDER BY o.order_id",
+        "why": "Inside the SUM the fee is added once per item row, so an order with two items pays it twice."
       }
     }
   ]
