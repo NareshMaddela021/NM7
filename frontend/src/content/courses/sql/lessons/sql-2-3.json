@@ -11,20 +11,101 @@
   "ordered": false,
   "tables": [
     {
-      "name": "patients",
+      "name": "doctors",
       "columns": [
-        ["id", "INTEGER"],
-        ["name", "TEXT"],
-        ["age", "INTEGER"],
-        ["city", "TEXT"]
+        [
+          "doctor_id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
+        ],
+        [
+          "specialty",
+          "TEXT"
+        ],
+        [
+          "fee",
+          "INTEGER"
+        ]
       ],
       "rows": [
-        [1, "Asha", 29, "Pune"],
-        [2, "Ravi", 45, "Nagpur"],
-        [3, "Divya", 50, "Kochi"],
-        [4, "Kiran", 38, null],
-        [5, "Meena", 62, "Pune"],
-        [6, "Arjun", 40, "Surat"]
+        [
+          1,
+          "Dr. Ramesh Gupta",
+          "Cardiology",
+          800
+        ],
+        [
+          2,
+          "Dr. Sunita Rao",
+          "Paediatrics",
+          500
+        ],
+        [
+          3,
+          "Dr. Imran Khan",
+          "Dermatology",
+          600
+        ],
+        [
+          4,
+          "Dr. Kavitha Reddy",
+          "General Medicine",
+          400
+        ],
+        [
+          5,
+          "Dr. Anil Mehta",
+          "Neurology",
+          1000
+        ],
+        [
+          6,
+          "Dr. Farah Siddiqui",
+          "ENT",
+          500
+        ]
+      ]
+    },
+    {
+      "name": "patients",
+      "columns": [
+        [
+          "patient_id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
+        ],
+        [
+          "insurance",
+          "TEXT"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "Anil Kumar",
+          "Star Health"
+        ],
+        [
+          2,
+          "Sita Devi",
+          null
+        ],
+        [
+          3,
+          "Rajesh Patel",
+          "HDFC Ergo"
+        ],
+        [
+          4,
+          "Fatima Begum",
+          "Ayushman Bharat"
+        ]
       ]
     }
   ],
@@ -32,205 +113,282 @@
     {
       "label": "concept",
       "title": "IN is a list",
-      "text": "city IN ('Pune', 'Kochi') is true when the city is any value in the list. It is a short way of writing city = 'Pune' OR city = 'Kochi'.",
+      "text": "specialty IN ('Cardiology', 'ENT') is true when the specialty is any value in the list. It is a short way of writing specialty = 'Cardiology' OR specialty = 'ENT'.",
       "actions": [
+        {
+          "type": "show",
+          "table": "doctors"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name, specialty\nFROM doctors\nWHERE specialty IN ('Cardiology', 'ENT')"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "specialty"
+          ]
+        },
+        {
+          "type": "mark",
+          "table": "doctors",
+          "rows": [
+            0,
+            5
+          ],
+          "as": "lit"
+        },
+        {
+          "type": "emit",
+          "rows": [
+            [
+              "Dr. Ramesh Gupta",
+              "Cardiology"
+            ],
+            [
+              "Dr. Farah Siddiqui",
+              "ENT"
+            ]
+          ],
+          "from": [
+            [
+              "doctors",
+              0
+            ],
+            [
+              "doctors",
+              5
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT name, specialty\nFROM doctors\nWHERE specialty IN ('Cardiology', 'ENT')"
+    },
+    {
+      "label": "result",
+      "title": "BETWEEN keeps both ends",
+      "text": "fee BETWEEN 500 AND 800 means fee >= 500 AND fee <= 800. Both ends are included: Dr. Ramesh Gupta at 800 and Dr. Sunita Rao at 500 are in.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name, fee\nFROM doctors\nWHERE fee BETWEEN 500 AND 800"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "fee"
+          ]
+        },
+        {
+          "type": "mark",
+          "table": "doctors",
+          "rows": [
+            0,
+            1,
+            2,
+            5
+          ],
+          "as": "lit"
+        },
+        {
+          "type": "emit",
+          "rows": [
+            [
+              "Dr. Ramesh Gupta",
+              800
+            ],
+            [
+              "Dr. Sunita Rao",
+              500
+            ],
+            [
+              "Dr. Imran Khan",
+              600
+            ],
+            [
+              "Dr. Farah Siddiqui",
+              500
+            ]
+          ],
+          "from": [
+            [
+              "doctors",
+              0
+            ],
+            [
+              "doctors",
+              1
+            ],
+            [
+              "doctors",
+              2
+            ],
+            [
+              "doctors",
+              5
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT name, fee\nFROM doctors\nWHERE fee BETWEEN 500 AND 800"
+    },
+    {
+      "label": "guess",
+      "title": "NOT IN and a missing value",
+      "text": "Now the patients whose insurance is not Star Health. NOT IN keeps the rows whose value is not in the list. Sita Devi's insurance is NULL.",
+      "actions": [
+        {
+          "type": "unmark"
+        },
         {
           "type": "show",
           "table": "patients"
         },
         {
           "type": "type",
-          "sql": "SELECT name, city\nFROM patients\nWHERE city IN ('Pune', 'Kochi')"
+          "sql": "SELECT name, insurance\nFROM patients\nWHERE insurance NOT IN ('Star Health')"
         },
         {
           "type": "highlight",
           "line": 2
         },
         {
-          "type": "result",
-          "columns": ["name", "city"]
-        },
-        {
           "type": "mark",
           "table": "patients",
-          "rows": [0, 2, 4],
-          "as": "match"
-        },
-        {
-          "type": "emit",
           "rows": [
-            ["Asha", "Pune"],
-            ["Divya", "Kochi"],
-            ["Meena", "Pune"]
+            1
           ],
-          "from": [
-            ["patients", 0],
-            ["patients", 2],
-            ["patients", 4]
-          ]
-        }
-      ],
-      "sql": "SELECT name, city\nFROM patients\nWHERE city IN ('Pune', 'Kochi')"
-    },
-    {
-      "label": "result",
-      "title": "BETWEEN keeps both ends",
-      "text": "age BETWEEN 40 AND 50 means age >= 40 AND age <= 50. Both ends are included: Arjun at 40 and Divya at 50 are in.",
-      "actions": [
-        {
-          "type": "unmark"
-        },
-        {
-          "type": "type",
-          "sql": "SELECT name, age\nFROM patients\nWHERE age BETWEEN 40 AND 50"
-        },
-        {
-          "type": "highlight",
-          "line": 2
-        },
-        {
-          "type": "clearResult"
-        },
-        {
-          "type": "result",
-          "columns": ["name", "age"]
-        },
-        {
-          "type": "mark",
-          "table": "patients",
-          "rows": [1, 2, 5],
-          "as": "match"
-        },
-        {
-          "type": "emit",
-          "rows": [
-            ["Ravi", 45],
-            ["Divya", 50],
-            ["Arjun", 40]
-          ],
-          "from": [
-            ["patients", 1],
-            ["patients", 2],
-            ["patients", 5]
-          ]
-        }
-      ],
-      "sql": "SELECT name, age\nFROM patients\nWHERE age BETWEEN 40 AND 50"
-    },
-    {
-      "label": "guess",
-      "title": "NOT IN and a missing city",
-      "text": "Now the patients outside Pune and Kochi. Kiran's city is NULL.",
-      "actions": [
-        {
-          "type": "unmark"
-        },
-        {
-          "type": "type",
-          "sql": "SELECT name, city\nFROM patients\nWHERE city NOT IN ('Pune', 'Kochi')"
-        },
-        {
-          "type": "highlight",
-          "line": 2
-        },
-        {
-          "type": "mark",
-          "table": "patients",
-          "rows": [3],
-          "as": "lit"
+          "as": "scan"
         }
       ],
       "guess": {
-        "question": "Does Kiran come back from WHERE city NOT IN ('Pune', 'Kochi')?",
-        "options": ["Yes", "No"],
+        "question": "Does Sita Devi come back from WHERE insurance NOT IN ('Star Health')?",
+        "options": [
+          "Yes",
+          "No"
+        ],
         "answer": 1,
-        "verify": "SELECT CASE WHEN EXISTS (SELECT 1 FROM patients WHERE id = 4 AND city NOT IN ('Pune', 'Kochi')) THEN 'Yes' ELSE 'No' END",
-        "right": "No. Nobody knows whether a missing city is Pune, so the test is unknown, and WHERE drops the row.",
-        "wrong": "Kiran does not come back. A missing city might be Pune for all the database knows, so the test is unknown and WHERE drops the row."
+        "right": "No. Nobody knows whether a missing insurance is Star Health, so the test is unknown, and WHERE drops the row.",
+        "wrong": "She does not. The test on NULL is unknown, not true, so WHERE leaves her out."
       },
       "reveal": [
-        {
-          "type": "mark",
-          "table": "patients",
-          "rows": [3],
-          "as": "dim"
-        },
         {
           "type": "clearResult"
         },
         {
           "type": "result",
-          "columns": ["name", "city"]
-        },
-        {
-          "type": "emit",
-          "rows": [
-            ["Ravi", "Nagpur"],
-            ["Arjun", "Surat"]
+          "columns": [
+            "name",
+            "insurance"
           ],
-          "from": [
-            ["patients", 1],
-            ["patients", 5]
+          "rows": [
+            [
+              "Rajesh Patel",
+              "HDFC Ergo"
+            ],
+            [
+              "Fatima Begum",
+              "Ayushman Bharat"
+            ]
           ]
         }
       ],
-      "sql": "SELECT name, city\nFROM patients\nWHERE city NOT IN ('Pune', 'Kochi')"
+      "sql": "SELECT name, insurance\nFROM patients\nWHERE insurance NOT IN ('Star Health')"
     },
     {
       "label": "result",
       "title": "Ask for NULL by name",
-      "text": "If a missing city should count as not Pune or Kochi, say so: OR city IS NULL. Kiran's row comes back, with NULL in the city column.",
+      "text": "If no insurance should count as not Star Health, say so: OR insurance IS NULL. Sita Devi's row comes back, with NULL in the insurance column.",
       "actions": [
         {
           "type": "type",
-          "sql": "SELECT name, city\nFROM patients\nWHERE city NOT IN ('Pune', 'Kochi')\n   OR city IS NULL"
+          "sql": "SELECT name, insurance\nFROM patients\nWHERE insurance NOT IN ('Star Health')\n   OR insurance IS NULL"
         },
         {
           "type": "highlight",
-          "line": 3
-        },
-        {
-          "type": "mark",
-          "table": "patients",
-          "rows": [3],
-          "as": "match"
+          "lines": [
+            2,
+            3
+          ]
         },
         {
           "type": "emit",
           "rows": [
-            ["Kiran", null]
+            [
+              "Sita Devi",
+              null
+            ]
           ],
           "from": [
-            ["patients", 3]
+            [
+              "patients",
+              1
+            ]
           ]
         }
       ],
-      "sql": "SELECT name, city\nFROM patients\nWHERE city NOT IN ('Pune', 'Kochi')\n   OR city IS NULL"
+      "sql": "SELECT name, insurance\nFROM patients\nWHERE insurance NOT IN ('Star Health')\n   OR insurance IS NULL"
     }
   ],
-  "recap": ["IN ('a', 'b') is a list of ORs.", "BETWEEN low AND high includes both ends.", "NOT IN never keeps a NULL; add OR ... IS NULL if you want it."],
-  "keyPoints": ["IN ('a', 'b') is a short way to write a list of ORs.", "BETWEEN low AND high includes both ends.", "NOT IN never keeps a NULL row; add OR column IS NULL when you want it."],
+  "recap": [
+    "IN ('a', 'b') is a list of ORs.",
+    "BETWEEN low AND high includes both ends.",
+    "NOT IN never keeps a NULL; add OR ... IS NULL if you want it."
+  ],
+  "keyPoints": [
+    "IN ('a', 'b') is a short way to write a list of ORs.",
+    "BETWEEN low AND high includes both ends.",
+    "NOT IN never keeps a NULL row; add OR column IS NULL when you want it."
+  ],
   "tryIt": {
-    "task": "Show the names of the patients aged 30 to 45, both ends included.",
-    "starter": "SELECT name\nFROM patients\nWHERE age > 30 AND age < 45;",
-    "solution": "SELECT name\nFROM patients\nWHERE age BETWEEN 30 AND 45;",
+    "task": "Show the names of the doctors whose fee is from Rs 600 to Rs 1000, both ends included.",
+    "starter": "SELECT name\nFROM doctors\nWHERE fee > 600 AND fee < 1000;",
+    "solution": "SELECT name\nFROM doctors\nWHERE fee BETWEEN 600 AND 1000;",
     "hints": [
       {
         "when": {
-          "sql": "<\\s*45"
+          "sql": "<\\s*1000"
         },
-        "text": "< 45 leaves out a patient who is exactly 45. BETWEEN 30 AND 45 keeps both ends."
+        "text": "< 1000 leaves out a doctor who charges exactly 1000. BETWEEN 600 AND 1000 keeps both ends."
       }
     ],
-    "hint": "Use BETWEEN 30 AND 45: both ends are included.",
+    "hint": "BETWEEN 600 AND 1000 keeps both ends.",
     "expect": {
-      "columns": ["name"],
+      "columns": [
+        "name"
+      ],
       "rows": [
-        ["Ravi"],
-        ["Kiran"],
-        ["Arjun"]
+        [
+          "Dr. Ramesh Gupta"
+        ],
+        [
+          "Dr. Imran Khan"
+        ],
+        [
+          "Dr. Anil Mehta"
+        ]
       ]
     }
   },
-  "practice": ["sql-filtering-e8", "sql-filtering-e12", "sql-filtering-m3"]
+  "practice": [
+    "sql-filtering-e8",
+    "sql-filtering-e12",
+    "sql-filtering-m3"
+  ]
 }

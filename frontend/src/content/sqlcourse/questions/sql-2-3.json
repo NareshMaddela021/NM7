@@ -1,12 +1,13 @@
 {
   "lesson": "sql-2-3",
   "db": "hospital",
+  "finished": true,
   "questions": [
     {
       "id": "sql-2-3-q1",
       "display": "2.5.1",
       "kind": "practice",
-      "title": "Heart and brain doctors",
+      "title": "Heart, brain and ENT doctors",
       "level": "Easy",
       "db": "hospital",
       "tables": [
@@ -15,47 +16,131 @@
       "prompt": "Return the name and specialty of doctors in 'Cardiology', 'Neurology' or 'ENT'. Use IN.",
       "examples": [
         {
-          "input": "The sample rows of doctors (open Show tables to see them).",
-          "output": "Dr. Ramesh Gupta | Cardiology",
-          "why": "This is row 1 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "doctors": [
+              1,
+              2
+            ]
+          },
+          "why": "Cardiology is in the list. Paediatrics is not.",
+          "input": "doctors\ndoctor_id | name | specialty\n1 | Dr. Ramesh Gupta | Cardiology\n2 | Dr. Sunita Rao | Paediatrics",
+          "output": "name | specialty\nDr. Ramesh Gupta | Cardiology"
         },
         {
-          "input": "The sample rows of doctors (open Show tables to see them).",
-          "output": "Dr. Farah Siddiqui | ENT",
-          "why": "This is row 3 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "doctors": [
+              5,
+              6
+            ]
+          },
+          "why": "Neurology and ENT are both in the list.",
+          "input": "doctors\ndoctor_id | name | specialty\n5 | Dr. Anil Mehta | Neurology\n6 | Dr. Farah Siddiqui | ENT",
+          "output": "name | specialty\nDr. Anil Mehta | Neurology\nDr. Farah Siddiqui | ENT"
         },
         {
-          "input": "The sample rows of doctors (open Show tables to see them).",
-          "output": "Dr. Prakash Joshi | Cardiology",
-          "why": "This is row 4 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "doctors": [
+              3,
+              4
+            ]
+          },
+          "why": "Dermatology and General Medicine are not in the list: empty.",
+          "input": "doctors\ndoctor_id | name | specialty\n3 | Dr. Imran Khan | Dermatology\n4 | Dr. Kavitha Reddy | General Medicine",
+          "output": "name | specialty\n(no rows)"
         }
       ],
       "hints": [
-        "IN checks a value against a list.",
-        "specialty IN ('Cardiology', 'Neurology', 'ENT')."
+        "IN takes a list in brackets.",
+        "Each text value in single quotes."
       ],
       "tutorial": {
         "steps": [
-          "Write the list in brackets, separated by commas.",
-          "Put IN between the column and the list."
+          "SELECT name, specialty FROM doctors.",
+          "WHERE specialty IN ('Cardiology', 'Neurology', 'ENT')."
         ],
-        "why": "IN is a short way to write several = tests joined with OR.",
+        "why": "IN is true when the value is any one in the list.",
         "answer": "SELECT name, specialty\nFROM doctors\nWHERE specialty IN ('Cardiology', 'Neurology', 'ENT');"
       },
       "solution": "SELECT name, specialty\nFROM doctors\nWHERE specialty IN ('Cardiology', 'Neurology', 'ENT');",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM doctors;",
+      "starter": "SELECT name, specialty\nFROM doctors;",
       "mistake": {
         "sql": "SELECT name, specialty\nFROM doctors\nWHERE specialty IN ('Cardiology', 'Neurology');",
         "why": "ENT is missing from the list."
       }
     },
     {
-      "id": "sql-2-3-q2",
+      "id": "sql-2-3-q5",
       "display": "2.5.2",
       "kind": "practice",
-      "title": "Appointments in early July",
-      "level": "Medium",
+      "title": "Patients from three cities",
+      "level": "Easy",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return the name and city of the patients who live in 'Pune', 'Mumbai' or 'Delhi'.",
+      "examples": [
+        {
+          "rows": {
+            "patients": [
+              2,
+              3
+            ]
+          },
+          "why": "Rajesh Patel lives in Pune. Sita Devi lives in Vijayawada.",
+          "input": "patients\npatient_id | name | city\n2 | Sita Devi | Vijayawada\n3 | Rajesh Patel | Pune",
+          "output": "name | city\nRajesh Patel | Pune"
+        },
+        {
+          "rows": {
+            "patients": [
+              8,
+              11
+            ]
+          },
+          "why": "Delhi and Mumbai are both in the list.",
+          "input": "patients\npatient_id | name | city\n8 | Nisha Agarwal | Delhi\n11 | Sanjay Mishra | Mumbai",
+          "output": "name | city\nNisha Agarwal | Delhi\nSanjay Mishra | Mumbai"
+        },
+        {
+          "rows": {
+            "patients": [
+              1,
+              4
+            ]
+          },
+          "why": "Both live in Hyderabad: empty.",
+          "input": "patients\npatient_id | name | city\n1 | Anil Kumar | Hyderabad\n4 | Fatima Begum | Hyderabad",
+          "output": "name | city\n(no rows)"
+        }
+      ],
+      "hints": [
+        "A list of three cities.",
+        "IN ('Pune', 'Mumbai', 'Delhi')."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT name, city FROM patients.",
+          "WHERE city IN ('Pune', 'Mumbai', 'Delhi')."
+        ],
+        "why": "IN saves writing three tests joined by OR.",
+        "answer": "SELECT name, city\nFROM patients\nWHERE city IN ('Pune', 'Mumbai', 'Delhi');"
+      },
+      "solution": "SELECT name, city\nFROM patients\nWHERE city IN ('Pune', 'Mumbai', 'Delhi');",
+      "orderMatters": false,
+      "starter": "SELECT name, city\nFROM patients;",
+      "mistake": {
+        "sql": "SELECT name, city\nFROM patients\nWHERE city = 'Pune';",
+        "why": "Only Pune. Mumbai and Delhi are missing."
+      }
+    },
+    {
+      "id": "sql-2-3-q2",
+      "display": "2.5.3",
+      "kind": "practice",
+      "title": "Appointments from 4 to 14 November",
+      "level": "Easy",
       "db": "hospital",
       "tables": [
         "appointments"
@@ -63,92 +148,532 @@
       "prompt": "Return the appointment_id, appointment_on and status of appointments from 2025-11-04 to 2025-11-14, both days included.",
       "examples": [
         {
-          "input": "The sample rows of appointments (open Show tables to see them).",
-          "output": "3 | 2025-11-04 | Completed",
-          "why": "This is row 1 of the 12 rows the query returns on the sample data."
+          "rows": {
+            "appointments": [
+              2,
+              3
+            ]
+          },
+          "why": "Appointment 3 is on 2025-11-04, the first day, so it is in. Appointment 2 is on 2025-11-03.",
+          "input": "appointments\nappointment_id | appointment_on | status\n2 | 2025-11-03 | Completed\n3 | 2025-11-04 | Completed",
+          "output": "appointment_id | appointment_on | status\n3 | 2025-11-04 | Completed"
         },
         {
-          "input": "The sample rows of appointments (open Show tables to see them).",
-          "output": "9 | 2025-11-10 | Cancelled",
-          "why": "This is row 7 of the 12 rows the query returns on the sample data."
+          "rows": {
+            "appointments": [
+              13,
+              14,
+              15
+            ]
+          },
+          "why": "2025-11-13 and 2025-11-14 are in. 2025-11-17 is after the range.",
+          "input": "appointments\nappointment_id | appointment_on | status\n13 | 2025-11-13 | Completed\n14 | 2025-11-14 | Completed\n15 | 2025-11-17 | Completed",
+          "output": "appointment_id | appointment_on | status\n13 | 2025-11-13 | Completed\n14 | 2025-11-14 | Completed"
         },
         {
-          "input": "The sample rows of appointments (open Show tables to see them).",
-          "output": "14 | 2025-11-14 | Completed",
-          "why": "This is row 12 of the 12 rows the query returns on the sample data."
+          "rows": {
+            "appointments": [
+              21,
+              22
+            ]
+          },
+          "why": "Both are later than 2025-11-14: empty.",
+          "input": "appointments\nappointment_id | appointment_on | status\n21 | 2025-11-25 | Completed\n22 | 2025-12-01 | Booked",
+          "output": "appointment_id | appointment_on | status\n(no rows)"
         }
       ],
       "hints": [
-        "BETWEEN low AND high includes both ends.",
-        "Dates written YYYY-MM-DD compare correctly as text."
+        "BETWEEN works on dates.",
+        "Both ends are included."
       ],
       "tutorial": {
         "steps": [
-          "Select appointment_id, appointment_on and status.",
-          "Add WHERE appointment_on BETWEEN '2025-11-04' AND '2025-11-14'."
+          "SELECT appointment_id, appointment_on, status FROM appointments.",
+          "WHERE appointment_on BETWEEN '2025-11-04' AND '2025-11-14'."
         ],
-        "why": "BETWEEN includes both the first and the last value, and dates in YYYY-MM-DD form sort in time order.",
+        "why": "Dates written year first compare correctly as text, so BETWEEN gives the right days.",
         "answer": "SELECT appointment_id, appointment_on, status\nFROM appointments\nWHERE appointment_on BETWEEN '2025-11-04' AND '2025-11-14';"
       },
       "solution": "SELECT appointment_id, appointment_on, status\nFROM appointments\nWHERE appointment_on BETWEEN '2025-11-04' AND '2025-11-14';",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM appointments;",
+      "starter": "SELECT appointment_id, appointment_on, status\nFROM appointments;",
       "mistake": {
         "sql": "SELECT appointment_id, appointment_on, status\nFROM appointments\nWHERE appointment_on > '2025-11-04' AND appointment_on < '2025-11-14';",
-        "why": "With > the first day, 2025-11-04, is left out; the range must include both ends."
+        "why": "> and < leave out the two end days."
       }
     },
     {
-      "id": "sql-2-3-q3",
-      "display": "2.5.3",
+      "id": "sql-2-3-q6",
+      "display": "2.5.4",
       "kind": "practice",
-      "title": "Born in the 1950s, outside the big cities",
+      "title": "Bills from 30000 to 100000",
+      "level": "Easy",
+      "db": "hospital",
+      "tables": [
+        "admissions"
+      ],
+      "prompt": "Return the admission_id and bill of admissions whose bill is from 30000 to 100000, both ends included.",
+      "examples": [
+        {
+          "rows": {
+            "admissions": [
+              3,
+              4
+            ]
+          },
+          "why": "32000 and 96000 are both inside the range.",
+          "input": "admissions\nadmission_id | bill\n3 | 32000\n4 | 96000",
+          "output": "admission_id | bill\n3 | 32000\n4 | 96000"
+        },
+        {
+          "rows": {
+            "admissions": [
+              1,
+              7
+            ]
+          },
+          "why": "185000 is too high and 28000 is too low: empty.",
+          "input": "admissions\nadmission_id | bill\n1 | 185000\n7 | 28000",
+          "output": "admission_id | bill\n(no rows)"
+        },
+        {
+          "rows": {
+            "admissions": [
+              6,
+              10
+            ]
+          },
+          "why": "45000 is inside. Admission 10 has no bill, so it is left out.",
+          "input": "admissions\nadmission_id | bill\n6 | 45000\n10 | NULL",
+          "output": "admission_id | bill\n6 | 45000"
+        }
+      ],
+      "hints": [
+        "BETWEEN low AND high.",
+        "A NULL bill does not pass."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT admission_id, bill FROM admissions.",
+          "WHERE bill BETWEEN 30000 AND 100000."
+        ],
+        "why": "BETWEEN is a test like any other: a NULL bill does not pass it.",
+        "answer": "SELECT admission_id, bill\nFROM admissions\nWHERE bill BETWEEN 30000 AND 100000;"
+      },
+      "solution": "SELECT admission_id, bill\nFROM admissions\nWHERE bill BETWEEN 30000 AND 100000;",
+      "orderMatters": false,
+      "starter": "SELECT admission_id, bill\nFROM admissions;",
+      "mistake": {
+        "sql": "SELECT admission_id, bill\nFROM admissions\nWHERE bill BETWEEN 100000 AND 30000;",
+        "why": "The bigger value is first, so nothing can be in the range."
+      }
+    },
+    {
+      "id": "sql-2-3-q7",
+      "display": "2.5.5",
+      "kind": "practice",
+      "title": "Not heart or general doctors",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "doctors"
+      ],
+      "prompt": "Return the name and specialty of doctors whose specialty is not 'Cardiology' and not 'General Medicine'. Use NOT IN.",
+      "examples": [
+        {
+          "rows": {
+            "doctors": [
+              1,
+              2
+            ]
+          },
+          "why": "Paediatrics is not in the list, so Dr. Sunita Rao passes.",
+          "input": "doctors\ndoctor_id | name | specialty\n1 | Dr. Ramesh Gupta | Cardiology\n2 | Dr. Sunita Rao | Paediatrics",
+          "output": "name | specialty\nDr. Sunita Rao | Paediatrics"
+        },
+        {
+          "rows": {
+            "doctors": [
+              4,
+              7,
+              8
+            ]
+          },
+          "why": "All three are in the list: empty.",
+          "input": "doctors\ndoctor_id | name | specialty\n4 | Dr. Kavitha Reddy | General Medicine\n7 | Dr. Prakash Joshi | Cardiology\n8 | Dr. Deepa Nair | General Medicine",
+          "output": "name | specialty\n(no rows)"
+        },
+        {
+          "rows": {
+            "doctors": [
+              3,
+              5,
+              6
+            ]
+          },
+          "why": "Dermatology, Neurology and ENT all pass.",
+          "input": "doctors\ndoctor_id | name | specialty\n3 | Dr. Imran Khan | Dermatology\n5 | Dr. Anil Mehta | Neurology\n6 | Dr. Farah Siddiqui | ENT",
+          "output": "name | specialty\nDr. Imran Khan | Dermatology\nDr. Anil Mehta | Neurology\nDr. Farah Siddiqui | ENT"
+        }
+      ],
+      "hints": [
+        "NOT IN keeps what is not in the list.",
+        "NOT goes before IN."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT name, specialty FROM doctors.",
+          "WHERE specialty NOT IN ('Cardiology', 'General Medicine')."
+        ],
+        "why": "NOT IN is true when the value is none of the list.",
+        "answer": "SELECT name, specialty\nFROM doctors\nWHERE specialty NOT IN ('Cardiology', 'General Medicine');"
+      },
+      "solution": "SELECT name, specialty\nFROM doctors\nWHERE specialty NOT IN ('Cardiology', 'General Medicine');",
+      "orderMatters": false,
+      "starter": "SELECT name, specialty\nFROM doctors;",
+      "mistake": {
+        "sql": "SELECT name, specialty\nFROM doctors\nWHERE specialty IN ('Cardiology', 'General Medicine');",
+        "why": "Without NOT you get the doctors in the list."
+      }
+    },
+    {
+      "id": "sql-2-3-q8",
+      "display": "2.5.6",
+      "kind": "practice",
+      "title": "Fees outside 500 to 800",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "doctors"
+      ],
+      "prompt": "Return the name and fee of doctors whose fee is not between 500 and 800.",
+      "examples": [
+        {
+          "rows": {
+            "doctors": [
+              1,
+              4
+            ]
+          },
+          "why": "800 is inside the range, so it is left out. 400 is outside.",
+          "input": "doctors\ndoctor_id | name | fee\n1 | Dr. Ramesh Gupta | 800\n4 | Dr. Kavitha Reddy | 400",
+          "output": "name | fee\nDr. Kavitha Reddy | 400"
+        },
+        {
+          "rows": {
+            "doctors": [
+              5,
+              7
+            ]
+          },
+          "why": "1000 and 900 are above the range.",
+          "input": "doctors\ndoctor_id | name | fee\n5 | Dr. Anil Mehta | 1000\n7 | Dr. Prakash Joshi | 900",
+          "output": "name | fee\nDr. Anil Mehta | 1000\nDr. Prakash Joshi | 900"
+        },
+        {
+          "rows": {
+            "doctors": [
+              2,
+              3,
+              6
+            ]
+          },
+          "why": "500, 600 and 500 are all inside: empty.",
+          "input": "doctors\ndoctor_id | name | fee\n2 | Dr. Sunita Rao | 500\n3 | Dr. Imran Khan | 600\n6 | Dr. Farah Siddiqui | 500",
+          "output": "name | fee\n(no rows)"
+        }
+      ],
+      "hints": [
+        "NOT BETWEEN keeps the rows outside the range.",
+        "The ends count as inside."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT name, fee FROM doctors.",
+          "WHERE fee NOT BETWEEN 500 AND 800."
+        ],
+        "why": "BETWEEN includes both ends, so NOT BETWEEN leaves them out.",
+        "answer": "SELECT name, fee\nFROM doctors\nWHERE fee NOT BETWEEN 500 AND 800;"
+      },
+      "solution": "SELECT name, fee\nFROM doctors\nWHERE fee NOT BETWEEN 500 AND 800;",
+      "orderMatters": false,
+      "starter": "SELECT name, fee\nFROM doctors;",
+      "mistake": {
+        "sql": "SELECT name, fee\nFROM doctors\nWHERE fee BETWEEN 500 AND 800;",
+        "why": "Without NOT you get the doctors inside the range."
+      }
+    },
+    {
+      "id": "sql-2-3-q9",
+      "display": "2.5.7",
+      "kind": "practice",
+      "title": "Not insured with the big two",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return the name and insurance of patients whose insurance is not 'Star Health' or 'HDFC Ergo'. Patients with no insurance count too.",
+      "examples": [
+        {
+          "rows": {
+            "patients": [
+              1,
+              4
+            ]
+          },
+          "why": "Fatima Begum has Ayushman Bharat and passes. Anil Kumar has Star Health.",
+          "input": "patients\npatient_id | name | insurance\n1 | Anil Kumar | Star Health\n4 | Fatima Begum | Ayushman Bharat",
+          "output": "name | insurance\nFatima Begum | Ayushman Bharat"
+        },
+        {
+          "rows": {
+            "patients": [
+              2,
+              3
+            ]
+          },
+          "why": "Sita Devi has no insurance and is kept by IS NULL. Rajesh Patel has HDFC Ergo.",
+          "input": "patients\npatient_id | name | insurance\n2 | Sita Devi | NULL\n3 | Rajesh Patel | HDFC Ergo",
+          "output": "name | insurance\nSita Devi | NULL"
+        },
+        {
+          "rows": {
+            "patients": [
+              9,
+              13,
+              14
+            ]
+          },
+          "why": "Mohan and Padma have Ayushman Bharat; Ravi Teja has none.",
+          "input": "patients\npatient_id | name | insurance\n9 | Mohan Das | Ayushman Bharat\n13 | Ravi Teja | NULL\n14 | Padma Rao | Ayushman Bharat",
+          "output": "name | insurance\nMohan Das | Ayushman Bharat\nRavi Teja | NULL\nPadma Rao | Ayushman Bharat"
+        }
+      ],
+      "hints": [
+        "NOT IN skips NULL rows.",
+        "Add OR insurance IS NULL."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE insurance NOT IN ('Star Health', 'HDFC Ergo').",
+          "OR insurance IS NULL."
+        ],
+        "why": "NOT IN never keeps a NULL row, so the IS NULL test brings those patients back.",
+        "answer": "SELECT name, insurance\nFROM patients\nWHERE insurance NOT IN ('Star Health', 'HDFC Ergo') OR insurance IS NULL;"
+      },
+      "solution": "SELECT name, insurance\nFROM patients\nWHERE insurance NOT IN ('Star Health', 'HDFC Ergo') OR insurance IS NULL;",
+      "orderMatters": false,
+      "starter": "SELECT name, insurance\nFROM patients;",
+      "mistake": {
+        "sql": "SELECT name, insurance\nFROM patients\nWHERE insurance NOT IN ('Star Health', 'HDFC Ergo');",
+        "why": "This drops the patients with no insurance."
+      }
+    },
+    {
+      "id": "sql-2-3-q10",
+      "display": "2.5.8",
+      "kind": "practice",
+      "title": "Upcoming visits to two doctors",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "appointments"
+      ],
+      "prompt": "Return the appointment_id, doctor_id and appointment_on of the 'Booked' appointments with doctor_id 1 or 7.",
+      "examples": [
+        {
+          "rows": {
+            "appointments": [
+              24,
+              25
+            ]
+          },
+          "why": "Both are Booked, with doctors 7 and 1.",
+          "input": "appointments\nappointment_id | doctor_id | appointment_on | status\n24 | 7 | 2025-12-03 | Booked\n25 | 1 | 2025-12-04 | Booked",
+          "output": "appointment_id | doctor_id | appointment_on\n24 | 7 | 2025-12-03\n25 | 1 | 2025-12-04"
+        },
+        {
+          "rows": {
+            "appointments": [
+              1,
+              14
+            ]
+          },
+          "why": "Doctors 1 and 7, but both visits are Completed: empty.",
+          "input": "appointments\nappointment_id | doctor_id | appointment_on | status\n1 | 1 | 2025-11-03 | Completed\n14 | 7 | 2025-11-14 | Completed",
+          "output": "appointment_id | doctor_id | appointment_on\n(no rows)"
+        },
+        {
+          "rows": {
+            "appointments": [
+              22,
+              23,
+              24
+            ]
+          },
+          "why": "Only appointment 24 is with doctor 1 or 7.",
+          "input": "appointments\nappointment_id | doctor_id | appointment_on | status\n22 | 4 | 2025-12-01 | Booked\n23 | 5 | 2025-12-02 | Booked\n24 | 7 | 2025-12-03 | Booked",
+          "output": "appointment_id | doctor_id | appointment_on\n24 | 7 | 2025-12-03"
+        }
+      ],
+      "hints": [
+        "IN works with numbers too.",
+        "Join it to the status test with AND."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE doctor_id IN (1, 7).",
+          "AND status = 'Booked'."
+        ],
+        "why": "IN (1, 7) checks the doctor and AND adds the status test.",
+        "answer": "SELECT appointment_id, doctor_id, appointment_on\nFROM appointments\nWHERE doctor_id IN (1, 7) AND status = 'Booked';"
+      },
+      "solution": "SELECT appointment_id, doctor_id, appointment_on\nFROM appointments\nWHERE doctor_id IN (1, 7) AND status = 'Booked';",
+      "orderMatters": false,
+      "starter": "SELECT appointment_id, doctor_id, appointment_on\nFROM appointments;",
+      "mistake": {
+        "sql": "SELECT appointment_id, doctor_id, appointment_on\nFROM appointments\nWHERE doctor_id IN (1, 7);",
+        "why": "This keeps the completed visits too."
+      }
+    },
+    {
+      "id": "sql-2-3-q11",
+      "display": "2.5.9",
+      "kind": "practice",
+      "title": "Born in the 1970s, outside two cities",
       "level": "Hard",
       "db": "hospital",
       "tables": [
         "patients"
       ],
-      "prompt": "Return the name, born_on and city of patients born from 1950-01-01 to 1959-12-31 who do not live in 'Chennai' or 'Bengaluru'.",
+      "prompt": "Return the name, born_on and city of patients born from 1970-01-01 to 1979-12-31 who do not live in 'Hyderabad' or 'Vijayawada'.",
       "examples": [
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Lakshmi Prasad | 1958-11-08 | Visakhapatnam",
-          "why": "This is row 1 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              2,
+              12
+            ]
+          },
+          "why": "Both were born in the 1970s. Sita Devi lives in Vijayawada; Geeta Sharma lives in Pune and passes.",
+          "input": "patients\npatient_id | name | born_on | city\n2 | Sita Devi | 1975-09-03 | Vijayawada\n12 | Geeta Sharma | 1972-06-19 | Pune",
+          "output": "name | born_on | city\nGeeta Sharma | 1972-06-19 | Pune"
         },
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Abdul Rahman | 1955-12-29 | Hyderabad",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              15,
+              19
+            ]
+          },
+          "why": "Harish Kumar lives in Hyderabad. Suresh Naidu, born in 1970 in Guntur, passes.",
+          "input": "patients\npatient_id | name | born_on | city\n15 | Harish Kumar | 1979-09-23 | Hyderabad\n19 | Suresh Naidu | 1970-08-16 | Guntur",
+          "output": "name | born_on | city\nSuresh Naidu | 1970-08-16 | Guntur"
         },
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Abdul Rahman | 1955-12-29 | Hyderabad",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              1,
+              3
+            ]
+          },
+          "why": "Anil Kumar was born in 1968 and Rajesh Patel in 1982: empty.",
+          "input": "patients\npatient_id | name | born_on | city\n1 | Anil Kumar | 1968-04-12 | Hyderabad\n3 | Rajesh Patel | 1982-01-25 | Pune",
+          "output": "name | born_on | city\n(no rows)"
         }
       ],
       "hints": [
-        "BETWEEN for the dates, NOT IN for the cities.",
-        "Join them with AND."
+        "BETWEEN for the dates.",
+        "AND city NOT IN (...)."
       ],
       "tutorial": {
         "steps": [
-          "born_on BETWEEN '1950-01-01' AND '1959-12-31'.",
-          "AND city NOT IN ('Chennai', 'Bengaluru')."
+          "WHERE born_on BETWEEN '1970-01-01' AND '1979-12-31'.",
+          "AND city NOT IN ('Hyderabad', 'Vijayawada')."
         ],
-        "why": "NOT IN keeps rows whose value is none of the list; BETWEEN keeps a range.",
-        "answer": "SELECT name, born_on, city\nFROM patients\nWHERE born_on BETWEEN '1950-01-01' AND '1959-12-31'\n  AND city NOT IN ('Chennai', 'Bengaluru');"
+        "why": "BETWEEN picks the decade and NOT IN removes two cities. AND needs both.",
+        "answer": "SELECT name, born_on, city\nFROM patients\nWHERE born_on BETWEEN '1970-01-01' AND '1979-12-31'\n  AND city NOT IN ('Hyderabad', 'Vijayawada');"
       },
-      "solution": "SELECT name, born_on, city\nFROM patients\nWHERE born_on BETWEEN '1950-01-01' AND '1959-12-31'\n  AND city NOT IN ('Chennai', 'Bengaluru');",
+      "solution": "SELECT name, born_on, city\nFROM patients\nWHERE born_on BETWEEN '1970-01-01' AND '1979-12-31'\n  AND city NOT IN ('Hyderabad', 'Vijayawada');",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM patients;",
+      "starter": "SELECT name, born_on, city\nFROM patients;",
       "mistake": {
-        "sql": "SELECT name, born_on, city\nFROM patients\nWHERE born_on BETWEEN '1950-01-01' AND '1959-12-31'\n  AND city IN ('Chennai', 'Bengaluru');",
-        "why": "IN keeps exactly the cities that should be left out."
+        "sql": "SELECT name, born_on, city\nFROM patients\nWHERE born_on BETWEEN '1970-01-01' AND '1979-12-31';",
+        "why": "This forgets the city test."
+      }
+    },
+    {
+      "id": "sql-2-3-q12",
+      "display": "2.5.10",
+      "kind": "practice",
+      "title": "Mid-November visits to three doctors",
+      "level": "Hard",
+      "db": "hospital",
+      "tables": [
+        "appointments"
+      ],
+      "prompt": "Return the appointment_id, appointment_on and reason of appointments from 2025-11-10 to 2025-11-20 with doctor_id 3, 4 or 6. Sort by date, then by appointment_id.",
+      "examples": [
+        {
+          "rows": {
+            "appointments": [
+              9,
+              10
+            ]
+          },
+          "why": "Both are on 2025-11-10 with doctors 4 and 6. Appointment 9 was cancelled, so its reason is NULL.",
+          "input": "appointments\nappointment_id | doctor_id | appointment_on | reason\n9 | 4 | 2025-11-10 | NULL\n10 | 6 | 2025-11-10 | Ear pain",
+          "output": "appointment_id | appointment_on | reason\n9 | 2025-11-10 | NULL\n10 | 2025-11-10 | Ear pain"
+        },
+        {
+          "rows": {
+            "appointments": [
+              11,
+              12,
+              13
+            ]
+          },
+          "why": "Appointment 12 is with doctor 1 and is left out.",
+          "input": "appointments\nappointment_id | doctor_id | appointment_on | reason\n11 | 3 | 2025-11-11 | Hair fall\n12 | 1 | 2025-11-12 | Follow-up\n13 | 4 | 2025-11-13 | Diabetes check",
+          "output": "appointment_id | appointment_on | reason\n11 | 2025-11-11 | Hair fall\n13 | 2025-11-13 | Diabetes check"
+        },
+        {
+          "rows": {
+            "appointments": [
+              18,
+              20
+            ]
+          },
+          "why": "2025-11-20 is the last day and is in. 2025-11-24 is too late.",
+          "input": "appointments\nappointment_id | doctor_id | appointment_on | reason\n18 | 3 | 2025-11-20 | Acne\n20 | 4 | 2025-11-24 | Follow-up",
+          "output": "appointment_id | appointment_on | reason\n18 | 2025-11-20 | Acne"
+        }
+      ],
+      "hints": [
+        "BETWEEN for the dates, IN for the doctors.",
+        "Sort by date, then id."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE appointment_on BETWEEN '2025-11-10' AND '2025-11-20'.",
+          "AND doctor_id IN (3, 4, 6).",
+          "ORDER BY appointment_on, appointment_id."
+        ],
+        "why": "BETWEEN keeps both end days. IN checks the doctor. ORDER BY with two columns fixes the order.",
+        "answer": "SELECT appointment_id, appointment_on, reason\nFROM appointments\nWHERE appointment_on BETWEEN '2025-11-10' AND '2025-11-20'\n  AND doctor_id IN (3, 4, 6)\nORDER BY appointment_on, appointment_id;"
+      },
+      "solution": "SELECT appointment_id, appointment_on, reason\nFROM appointments\nWHERE appointment_on BETWEEN '2025-11-10' AND '2025-11-20'\n  AND doctor_id IN (3, 4, 6)\nORDER BY appointment_on, appointment_id;",
+      "orderMatters": true,
+      "starter": "SELECT appointment_id, appointment_on, reason\nFROM appointments;",
+      "mistake": {
+        "sql": "SELECT appointment_id, appointment_on, reason\nFROM appointments\nWHERE appointment_on > '2025-11-10' AND appointment_on < '2025-11-20'\n  AND doctor_id IN (3, 4, 6)\nORDER BY appointment_on, appointment_id;",
+        "why": "> and < leave out the visits on the two end days."
       }
     },
     {
       "id": "sql-2-3-q4",
-      "display": "2.5.4",
+      "display": "Assignment 2.5",
       "kind": "assignment",
       "title": "Mid-range fees",
       "level": "Medium",
@@ -159,39 +684,57 @@
       "prompt": "Assignment: return the name and fee of doctors whose fee is from 500 to 800, both included, cheapest first. Break ties by name from A to Z.",
       "examples": [
         {
-          "input": "The sample rows of doctors (open Show tables to see them).",
-          "output": "Dr. Farah Siddiqui | 500",
-          "why": "This is row 1 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "doctors": [
+              1,
+              2
+            ]
+          },
+          "why": "500 comes before 800. Both ends are inside.",
+          "input": "doctors\ndoctor_id | name | fee\n1 | Dr. Ramesh Gupta | 800\n2 | Dr. Sunita Rao | 500",
+          "output": "name | fee\nDr. Sunita Rao | 500\nDr. Ramesh Gupta | 800"
         },
         {
-          "input": "The sample rows of doctors (open Show tables to see them).",
-          "output": "Dr. Imran Khan | 600",
-          "why": "This is row 3 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "doctors": [
+              2,
+              6
+            ]
+          },
+          "why": "Both charge 500: Farah before Sunita.",
+          "input": "doctors\ndoctor_id | name | fee\n2 | Dr. Sunita Rao | 500\n6 | Dr. Farah Siddiqui | 500",
+          "output": "name | fee\nDr. Farah Siddiqui | 500\nDr. Sunita Rao | 500"
         },
         {
-          "input": "The sample rows of doctors (open Show tables to see them).",
-          "output": "Dr. Ramesh Gupta | 800",
-          "why": "This is row 4 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "doctors": [
+              4,
+              5
+            ]
+          },
+          "why": "400 and 1000 are outside: empty.",
+          "input": "doctors\ndoctor_id | name | fee\n4 | Dr. Kavitha Reddy | 400\n5 | Dr. Anil Mehta | 1000",
+          "output": "name | fee\n(no rows)"
         }
       ],
       "hints": [
-        "BETWEEN 500 AND 800.",
-        "ORDER BY fee, name."
+        "Both ends of BETWEEN are included.",
+        "Sort by fee, then by name."
       ],
       "tutorial": {
         "steps": [
-          "Filter with BETWEEN.",
-          "Sort by fee, then name."
+          "WHERE fee BETWEEN 500 AND 800.",
+          "ORDER BY fee, name."
         ],
-        "why": "BETWEEN includes both ends, so 500 and 800 both count.",
+        "why": "BETWEEN keeps both ends, and the name breaks the tie at 500.",
         "answer": "SELECT name, fee\nFROM doctors\nWHERE fee BETWEEN 500 AND 800\nORDER BY fee, name;"
       },
       "solution": "SELECT name, fee\nFROM doctors\nWHERE fee BETWEEN 500 AND 800\nORDER BY fee, name;",
       "orderMatters": true,
-      "starter": "SELECT *\nFROM doctors;",
+      "starter": "SELECT name, fee\nFROM doctors\nORDER BY fee, name;",
       "mistake": {
         "sql": "SELECT name, fee\nFROM doctors\nWHERE fee > 500 AND fee < 800\nORDER BY fee, name;",
-        "why": "This leaves out the fees of exactly 500 and 800."
+        "why": "This leaves out the doctors who charge exactly 500 or 800."
       }
     }
   ]
