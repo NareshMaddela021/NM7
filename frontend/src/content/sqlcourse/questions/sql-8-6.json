@@ -1,6 +1,7 @@
 {
   "lesson": "sql-8-6",
   "db": "company",
+  "finished": true,
   "questions": [
     {
       "id": "sql-8-6-q1",
@@ -15,48 +16,66 @@
       "prompt": "In one transaction, move 1000000 of budget from Engineering (dept 2) to Legal (dept 6): take it from one and add it to the other, then commit. Return dept_id and budget of departments 2 and 6, by dept_id.",
       "examples": [
         {
-          "input": "The sample rows of departments (open Show tables to see them).",
-          "output": "2 | 11000000",
-          "why": "This is row 1 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "departments": [
+              2,
+              6
+            ]
+          },
+          "why": "Engineering goes from 12000000 to 11000000 and Legal from 1500000 to 2500000.",
+          "input": "departments\ndept_id | budget\n2 | 12000000\n6 | 1500000",
+          "output": "dept_id | budget\n2 | 11000000\n6 | 2500000"
         },
         {
-          "input": "The sample rows of departments (open Show tables to see them).",
-          "output": "6 | 2500000",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "departments": [
+              6
+            ]
+          },
+          "why": "Engineering is not in these rows, so only Legal changes.",
+          "input": "departments\ndept_id | budget\n6 | 1500000",
+          "output": "dept_id | budget\n6 | 2500000"
         },
         {
-          "input": "The sample rows of departments (open Show tables to see them).",
-          "output": "6 | 2500000",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "departments": [
+              1,
+              2
+            ]
+          },
+          "why": "Engineering loses 1000000; Leadership is not shown.",
+          "input": "departments\ndept_id | budget\n1 | 20000000\n2 | 12000000",
+          "output": "dept_id | budget\n2 | 11000000"
         }
       ],
       "hints": [
-        "BEGIN; then the two UPDATEs; then COMMIT;",
-        "Then SELECT."
+        "BEGIN, two UPDATEs, COMMIT.",
+        "One subtracts, the other adds."
       ],
       "tutorial": {
         "steps": [
-          "BEGIN;",
-          "Take 1000000 from dept 2, add it to dept 6.",
-          "COMMIT; then SELECT."
+          "BEGIN.",
+          "UPDATE dept 2: budget - 1000000.",
+          "UPDATE dept 6: budget + 1000000.",
+          "COMMIT, then select departments 2 and 6."
         ],
-        "why": "A transaction makes the two updates count as one: if one failed, neither would stay.",
-        "answer": "BEGIN;\nUPDATE departments SET budget = budget - 1000000 WHERE dept_id = 2;\nUPDATE departments SET budget = budget + 1000000 WHERE dept_id = 6;\nCOMMIT;\nSELECT dept_id, budget FROM departments WHERE dept_id IN (2, 6) ORDER BY dept_id;"
+        "why": "In a transaction both UPDATEs become final together, so the money is never only half moved.",
+        "answer": "BEGIN;\nUPDATE departments SET budget = budget - 1000000 WHERE dept_id = 2;\nUPDATE departments SET budget = budget + 1000000 WHERE dept_id = 6;\nCOMMIT;\nSELECT dept_id, budget FROM departments\nWHERE dept_id IN (2, 6)\nORDER BY dept_id;"
       },
-      "solution": "BEGIN;\nUPDATE departments SET budget = budget - 1000000 WHERE dept_id = 2;\nUPDATE departments SET budget = budget + 1000000 WHERE dept_id = 6;\nCOMMIT;\nSELECT dept_id, budget FROM departments WHERE dept_id IN (2, 6) ORDER BY dept_id;",
+      "solution": "BEGIN;\nUPDATE departments SET budget = budget - 1000000 WHERE dept_id = 2;\nUPDATE departments SET budget = budget + 1000000 WHERE dept_id = 6;\nCOMMIT;\nSELECT dept_id, budget FROM departments\nWHERE dept_id IN (2, 6)\nORDER BY dept_id;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM departments;",
       "mistake": {
-        "sql": "BEGIN;\nUPDATE departments SET budget = budget - 1000000 WHERE dept_id = 2;\nCOMMIT;\nSELECT dept_id, budget FROM departments WHERE dept_id IN (2, 6) ORDER BY dept_id;",
-        "why": "The money left Engineering but never reached Legal."
+        "sql": "BEGIN;\nUPDATE departments SET budget = budget - 1000000 WHERE dept_id = 2;\nUPDATE departments SET budget = budget + 1000000 WHERE dept_id = 2;\nCOMMIT;\nSELECT dept_id, budget FROM departments\nWHERE dept_id IN (2, 6)\nORDER BY dept_id",
+        "why": "The money is added back to Engineering, not to Legal."
       }
     },
     {
-      "id": "sql-8-6-q2",
+      "id": "sql-8-6-q5",
       "display": "8.7.2",
       "kind": "practice",
       "title": "Undo a mistake",
-      "level": "Medium",
+      "level": "Easy",
       "db": "company",
       "tables": [
         "project_members"
@@ -64,138 +83,711 @@
       "prompt": "Start a transaction, delete every row of project_members by mistake, then roll back. Return the number of assignments afterwards as assignments.",
       "examples": [
         {
-          "input": "The sample rows of project_members (open Show tables to see them).",
-          "output": "13",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "project_members": [
+              1,
+              2
+            ]
+          },
+          "why": "Both rows are deleted, then ROLLBACK brings them back: 2.",
+          "input": "project_members\nmember_id\n1\n2",
+          "output": "assignments\n2"
         },
         {
-          "input": "The sample rows of project_members (open Show tables to see them).",
-          "output": "13",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "project_members": [
+              5,
+              6,
+              7
+            ]
+          },
+          "why": "Three rows come back.",
+          "input": "project_members\nmember_id\n5\n6\n7",
+          "output": "assignments\n3"
         },
         {
-          "input": "The sample rows of project_members (open Show tables to see them).",
-          "output": "13",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "project_members": [
+              13
+            ]
+          },
+          "why": "One row, deleted and restored.",
+          "input": "project_members\nmember_id\n13",
+          "output": "assignments\n1"
         }
       ],
       "hints": [
-        "BEGIN; ... ROLLBACK;",
-        "Count afterwards."
+        "ROLLBACK undoes everything since BEGIN.",
+        "Count after the ROLLBACK."
       ],
       "tutorial": {
         "steps": [
-          "BEGIN;",
-          "DELETE FROM project_members;",
-          "ROLLBACK; then SELECT COUNT(*)."
+          "BEGIN.",
+          "DELETE FROM project_members.",
+          "ROLLBACK.",
+          "SELECT COUNT(*) AS assignments."
         ],
-        "why": "Until COMMIT, changes are only a draft that ROLLBACK can throw away.",
+        "why": "The DELETE never became final, so ROLLBACK puts every row back.",
         "answer": "BEGIN;\nDELETE FROM project_members;\nROLLBACK;\nSELECT COUNT(*) AS assignments FROM project_members;"
       },
       "solution": "BEGIN;\nDELETE FROM project_members;\nROLLBACK;\nSELECT COUNT(*) AS assignments FROM project_members;",
       "orderMatters": false,
       "starter": "SELECT *\nFROM project_members;",
       "mistake": {
-        "sql": "BEGIN;\nDELETE FROM project_members;\nCOMMIT;\nSELECT COUNT(*) AS assignments FROM project_members;",
-        "why": "COMMIT keeps the delete: 0 rows."
-      }
-    },
-    {
-      "id": "sql-8-6-q3",
-      "display": "8.7.3",
-      "kind": "practice",
-      "title": "A pay change as one unit",
-      "level": "Hard",
-      "db": "company",
-      "tables": [
-        "salaries"
-      ],
-      "prompt": "Employee 16 gets a new salary of 115000 from 2026-01-01. In one transaction: close the current salary row (set ends_on to '2025-12-31' where ends_on is NULL), then insert salary row (21, 16, 115000, '2026-01-01', NULL), then commit. Return salary_id, amount, starts_on and ends_on of employee 16, by starts_on.",
-      "examples": [
-        {
-          "input": "The sample rows of salaries (open Show tables to see them).",
-          "output": "20 | 40000 | 2025-01-06 | 2025-12-31",
-          "why": "This is row 1 of the 2 rows the query returns on the sample data."
-        },
-        {
-          "input": "The sample rows of salaries (open Show tables to see them).",
-          "output": "20 | 40000 | 2025-01-06 | 2025-12-31",
-          "why": "This is row 1 of the 2 rows the query returns on the sample data."
-        },
-        {
-          "input": "The sample rows of salaries (open Show tables to see them).",
-          "output": "20 | 40000 | 2025-01-06 | 2025-12-31",
-          "why": "This is row 1 of the 2 rows the query returns on the sample data."
-        }
-      ],
-      "hints": [
-        "Close the old row before adding the new one.",
-        "Both inside BEGIN ... COMMIT."
-      ],
-      "tutorial": {
-        "steps": [
-          "BEGIN;",
-          "UPDATE the current row's ends_on.",
-          "INSERT the new row; COMMIT; SELECT."
-        ],
-        "why": "Changes that only make sense together belong in one transaction.",
-        "answer": "BEGIN;\nUPDATE salaries SET ends_on = '2025-12-31' WHERE employee_id = 16 AND ends_on IS NULL;\nINSERT INTO salaries VALUES (21, 16, 115000, '2026-01-01', NULL);\nCOMMIT;\nSELECT salary_id, amount, starts_on, ends_on FROM salaries WHERE employee_id = 16 ORDER BY starts_on;"
-      },
-      "solution": "BEGIN;\nUPDATE salaries SET ends_on = '2025-12-31' WHERE employee_id = 16 AND ends_on IS NULL;\nINSERT INTO salaries VALUES (21, 16, 115000, '2026-01-01', NULL);\nCOMMIT;\nSELECT salary_id, amount, starts_on, ends_on FROM salaries WHERE employee_id = 16 ORDER BY starts_on;",
-      "orderMatters": true,
-      "starter": "SELECT *\nFROM salaries;",
-      "mistake": {
-        "sql": "BEGIN;\nINSERT INTO salaries VALUES (21, 16, 115000, '2026-01-01', NULL);\nCOMMIT;\nSELECT salary_id, amount, starts_on, ends_on FROM salaries WHERE employee_id = 16 ORDER BY starts_on;",
-        "why": "The old row is never closed, so employee 16 has two current salaries."
+        "sql": "BEGIN;\nDELETE FROM project_members;\nCOMMIT;\nSELECT COUNT(*) AS assignments FROM project_members",
+        "why": "COMMIT keeps the mistake: 0 rows are left."
       }
     },
     {
       "id": "sql-8-6-q4",
-      "display": "8.7.4",
-      "kind": "assignment",
+      "display": "8.7.3",
+      "kind": "practice",
       "title": "Keep one change, drop another",
+      "level": "Easy",
+      "db": "company",
+      "tables": [
+        "departments"
+      ],
+      "prompt": "In a first transaction insert (8, 'Support', 'Vijayawada', 2000000) and roll it back. In a second transaction insert (9, 'Training', 'Pune', 1500000) and commit. Return dept_id and name of departments with dept_id 6 or more, by dept_id.",
+      "examples": [
+        {
+          "rows": {
+            "departments": [
+              1
+            ]
+          },
+          "why": "Support is rolled back; only Training is kept.",
+          "input": "departments\ndept_id | name\n1 | Leadership",
+          "output": "dept_id | name\n9 | Training"
+        },
+        {
+          "rows": {
+            "departments": [
+              5,
+              6
+            ]
+          },
+          "why": "Legal (6) is shown with Training. Support was rolled back.",
+          "input": "departments\ndept_id | name\n5 | Human Resources\n6 | Legal",
+          "output": "dept_id | name\n6 | Legal\n9 | Training"
+        },
+        {
+          "rows": {
+            "departments": []
+          },
+          "why": "An empty table ends with just Training.",
+          "input": "departments\ndept_id | name\n(no rows)",
+          "output": "dept_id | name\n9 | Training"
+        }
+      ],
+      "hints": [
+        "Each BEGIN starts a new transaction.",
+        "ROLLBACK ends the first one with no change."
+      ],
+      "tutorial": {
+        "steps": [
+          "BEGIN, INSERT Support, ROLLBACK.",
+          "BEGIN, INSERT Training, COMMIT.",
+          "Select dept_id >= 6."
+        ],
+        "why": "The two transactions are separate: rolling back the first does not touch the second.",
+        "answer": "BEGIN;\nINSERT INTO departments VALUES (8, 'Support', 'Vijayawada', 2000000);\nROLLBACK;\nBEGIN;\nINSERT INTO departments VALUES (9, 'Training', 'Pune', 1500000);\nCOMMIT;\nSELECT dept_id, name FROM departments\nWHERE dept_id >= 6\nORDER BY dept_id;"
+      },
+      "solution": "BEGIN;\nINSERT INTO departments VALUES (8, 'Support', 'Vijayawada', 2000000);\nROLLBACK;\nBEGIN;\nINSERT INTO departments VALUES (9, 'Training', 'Pune', 1500000);\nCOMMIT;\nSELECT dept_id, name FROM departments\nWHERE dept_id >= 6\nORDER BY dept_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM departments;",
+      "mistake": {
+        "sql": "BEGIN;\nINSERT INTO departments VALUES (8, 'Support', 'Vijayawada', 2000000);\nCOMMIT;\nBEGIN;\nINSERT INTO departments VALUES (9, 'Training', 'Pune', 1500000);\nCOMMIT;\nSELECT dept_id, name FROM departments\nWHERE dept_id >= 6\nORDER BY dept_id",
+        "why": "Committing the first transaction keeps Support too."
+      }
+    },
+    {
+      "id": "sql-8-6-q6",
+      "display": "8.7.4",
+      "kind": "practice",
+      "title": "Undo part with a savepoint",
+      "level": "Easy",
+      "db": "company",
+      "tables": [
+        "departments"
+      ],
+      "prompt": "In one transaction: insert (7, 'Support', 'Vijayawada', 3000000), set a SAVEPOINT named before_delete, delete department 6, then ROLLBACK TO before_delete and COMMIT. Return every department by dept_id.",
+      "examples": [
+        {
+          "rows": {
+            "departments": [
+              6
+            ]
+          },
+          "why": "Legal is deleted after the savepoint, so it comes back. Support stays.",
+          "input": "departments\ndept_id | name | city | budget\n6 | Legal | Delhi | 1500000",
+          "output": "dept_id | name | city | budget\n6 | Legal | Delhi | 1500000\n7 | Support | Vijayawada | 3000000"
+        },
+        {
+          "rows": {
+            "departments": [
+              4,
+              5
+            ]
+          },
+          "why": "No Legal here; Support is added.",
+          "input": "departments\ndept_id | name | city | budget\n4 | Finance | Mumbai | 4000000\n5 | Human Resources | Hyderabad | 2500000",
+          "output": "dept_id | name | city | budget\n4 | Finance | Mumbai | 4000000\n5 | Human Resources | Hyderabad | 2500000\n7 | Support | Vijayawada | 3000000"
+        },
+        {
+          "rows": {
+            "departments": [
+              1,
+              6
+            ]
+          },
+          "why": "Leadership and Legal stay, and Support is added.",
+          "input": "departments\ndept_id | name | city | budget\n1 | Leadership | Hyderabad | 20000000\n6 | Legal | Delhi | 1500000",
+          "output": "dept_id | name | city | budget\n1 | Leadership | Hyderabad | 20000000\n6 | Legal | Delhi | 1500000\n7 | Support | Vijayawada | 3000000"
+        }
+      ],
+      "hints": [
+        "ROLLBACK TO undoes only what came after the savepoint.",
+        "COMMIT then keeps what is left."
+      ],
+      "tutorial": {
+        "steps": [
+          "BEGIN and INSERT Support.",
+          "SAVEPOINT before_delete.",
+          "DELETE department 6, then ROLLBACK TO before_delete.",
+          "COMMIT and select every department."
+        ],
+        "why": "The INSERT came before the savepoint, so ROLLBACK TO keeps it and only the DELETE is undone.",
+        "answer": "BEGIN;\nINSERT INTO departments VALUES (7, 'Support', 'Vijayawada', 3000000);\nSAVEPOINT before_delete;\nDELETE FROM departments WHERE dept_id = 6;\nROLLBACK TO before_delete;\nCOMMIT;\nSELECT * FROM departments\nORDER BY dept_id;"
+      },
+      "solution": "BEGIN;\nINSERT INTO departments VALUES (7, 'Support', 'Vijayawada', 3000000);\nSAVEPOINT before_delete;\nDELETE FROM departments WHERE dept_id = 6;\nROLLBACK TO before_delete;\nCOMMIT;\nSELECT * FROM departments\nORDER BY dept_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM departments;",
+      "mistake": {
+        "sql": "BEGIN;\nINSERT INTO departments VALUES (7, 'Support', 'Vijayawada', 3000000);\nSAVEPOINT before_delete;\nDELETE FROM departments WHERE dept_id = 6;\nROLLBACK;\nSELECT * FROM departments\nORDER BY dept_id",
+        "why": "ROLLBACK goes back to BEGIN, so Support is lost too."
+      }
+    },
+    {
+      "id": "sql-8-6-q3",
+      "display": "8.7.5",
+      "kind": "practice",
+      "title": "A pay change as one unit",
+      "level": "Medium",
+      "db": "company",
+      "tables": [
+        "salaries"
+      ],
+      "prompt": "Employee 16 gets a new salary of 45000 from 2026-01-01. In one transaction: close the current salary row (set ends_on to '2025-12-31' where ends_on is NULL), then insert salary row (21, 16, 45000, '2026-01-01', NULL), then commit. Return salary_id, amount, starts_on and ends_on of employee 16, by starts_on.",
+      "examples": [
+        {
+          "rows": {
+            "salaries": [
+              20
+            ]
+          },
+          "why": "Salary 20 is closed on 2025-12-31 and salary 21 starts the next day.",
+          "input": "salaries\nsalary_id | employee_id | amount | starts_on | ends_on\n20 | 16 | 40000 | 2025-01-06 | NULL",
+          "output": "salary_id | amount | starts_on | ends_on\n20 | 40000 | 2025-01-06 | 2025-12-31\n21 | 45000 | 2026-01-01 | NULL"
+        },
+        {
+          "rows": {
+            "salaries": [
+              19
+            ]
+          },
+          "why": "Salary 19 is for employee 15, so only the new row is shown.",
+          "input": "salaries\nsalary_id | employee_id | amount | starts_on | ends_on\n19 | 15 | 40000 | 2024-07-15 | NULL",
+          "output": "salary_id | amount | starts_on | ends_on\n21 | 45000 | 2026-01-01 | NULL"
+        },
+        {
+          "rows": {
+            "salaries": [
+              19,
+              20
+            ]
+          },
+          "why": "Tarun Bose's row stays as it is; employee 16 has the old and the new row.",
+          "input": "salaries\nsalary_id | employee_id | amount | starts_on | ends_on\n19 | 15 | 40000 | 2024-07-15 | NULL\n20 | 16 | 40000 | 2025-01-06 | NULL",
+          "output": "salary_id | amount | starts_on | ends_on\n20 | 40000 | 2025-01-06 | 2025-12-31\n21 | 45000 | 2026-01-01 | NULL"
+        }
+      ],
+      "hints": [
+        "Two changes that belong together.",
+        "The UPDATE closes the old row; the INSERT adds the new one."
+      ],
+      "tutorial": {
+        "steps": [
+          "BEGIN.",
+          "UPDATE the current row of employee 16: ends_on = '2025-12-31'.",
+          "INSERT the new row.",
+          "COMMIT and select the rows of employee 16."
+        ],
+        "why": "If the INSERT failed after the UPDATE, employee 16 would have no current salary. One transaction makes them happen together.",
+        "answer": "BEGIN;\nUPDATE salaries SET ends_on = '2025-12-31'\nWHERE employee_id = 16 AND ends_on IS NULL;\nINSERT INTO salaries VALUES (21, 16, 45000, '2026-01-01', NULL);\nCOMMIT;\nSELECT salary_id, amount, starts_on, ends_on FROM salaries\nWHERE employee_id = 16\nORDER BY starts_on;"
+      },
+      "solution": "BEGIN;\nUPDATE salaries SET ends_on = '2025-12-31'\nWHERE employee_id = 16 AND ends_on IS NULL;\nINSERT INTO salaries VALUES (21, 16, 45000, '2026-01-01', NULL);\nCOMMIT;\nSELECT salary_id, amount, starts_on, ends_on FROM salaries\nWHERE employee_id = 16\nORDER BY starts_on;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM salaries;",
+      "mistake": {
+        "sql": "BEGIN;\nINSERT INTO salaries VALUES (21, 16, 45000, '2026-01-01', NULL);\nCOMMIT;\nSELECT salary_id, amount, starts_on, ends_on FROM salaries\nWHERE employee_id = 16\nORDER BY starts_on",
+        "why": "The old row is never closed, so employee 16 has two current salaries."
+      }
+    },
+    {
+      "id": "sql-8-6-q7",
+      "display": "8.7.6",
+      "kind": "practice",
+      "title": "Swap two teams",
+      "level": "Medium",
+      "db": "company",
+      "tables": [
+        "employees"
+      ],
+      "prompt": "In one transaction, swap the teams of Arjun Menon (7) and Kavya Nair (8): everyone who reports to 7 should report to 8, and the other way round. Use -1 as a marker for the first group. Return name and manager_id of everyone who reports to 7 or 8, by name.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              11,
+              16
+            ]
+          },
+          "why": "Farhan Qureshi moves from 7 to 8 and Ishita Malhotra from 8 to 7.",
+          "input": "employees\nemployee_id | name | manager_id\n11 | Farhan Qureshi | 7\n16 | Ishita Malhotra | 8",
+          "output": "name | manager_id\nFarhan Qureshi | 8\nIshita Malhotra | 7"
+        },
+        {
+          "rows": {
+            "employees": [
+              11,
+              12
+            ]
+          },
+          "why": "Both reported to 7, so both now report to 8.",
+          "input": "employees\nemployee_id | name | manager_id\n11 | Farhan Qureshi | 7\n12 | Divya Krishnan | 7",
+          "output": "name | manager_id\nDivya Krishnan | 8\nFarhan Qureshi | 8"
+        },
+        {
+          "rows": {
+            "employees": [
+              15,
+              16
+            ]
+          },
+          "why": "Tarun Bose reports to 11 and does not move. Ishita Malhotra moves to 7.",
+          "input": "employees\nemployee_id | name | manager_id\n15 | Tarun Bose | 11\n16 | Ishita Malhotra | 8",
+          "output": "name | manager_id\nIshita Malhotra | 7"
+        }
+      ],
+      "hints": [
+        "Two direct UPDATEs would mix the groups up.",
+        "Park the first group on -1, move the second, then move the first."
+      ],
+      "tutorial": {
+        "steps": [
+          "BEGIN.",
+          "Set manager_id 7 to -1.",
+          "Set manager_id 8 to 7.",
+          "Set -1 to 8, COMMIT, and select."
+        ],
+        "why": "The marker keeps the first group apart while the second moves. Inside one transaction, nobody ever sees the -1.",
+        "answer": "BEGIN;\nUPDATE employees SET manager_id = -1 WHERE manager_id = 7;\nUPDATE employees SET manager_id = 7 WHERE manager_id = 8;\nUPDATE employees SET manager_id = 8 WHERE manager_id = -1;\nCOMMIT;\nSELECT name, manager_id FROM employees\nWHERE manager_id IN (7, 8)\nORDER BY name;"
+      },
+      "solution": "BEGIN;\nUPDATE employees SET manager_id = -1 WHERE manager_id = 7;\nUPDATE employees SET manager_id = 7 WHERE manager_id = 8;\nUPDATE employees SET manager_id = 8 WHERE manager_id = -1;\nCOMMIT;\nSELECT name, manager_id FROM employees\nWHERE manager_id IN (7, 8)\nORDER BY name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "BEGIN;\nUPDATE employees SET manager_id = 8 WHERE manager_id = 7;\nUPDATE employees SET manager_id = 7 WHERE manager_id = 8;\nCOMMIT;\nSELECT name, manager_id FROM employees\nWHERE manager_id IN (7, 8)\nORDER BY name",
+        "why": "The second UPDATE also moves the people just moved to 8, so everyone ends up with 7."
+      }
+    },
+    {
+      "id": "sql-8-6-q8",
+      "display": "8.7.7",
+      "kind": "practice",
+      "title": "Back to a named point",
       "level": "Medium",
       "db": "company",
       "tables": [
         "departments"
       ],
-      "prompt": "Assignment: in a first transaction insert (8, 'Support', 'Vijayawada', 2000000) and roll it back. In a second transaction insert (9, 'Legal', 'Hyderabad', 1500000) and commit. Return dept_id and name of departments with dept_id 7 or more, by dept_id.",
+      "prompt": "In one transaction: SAVEPOINT a; add 500000 to the budget of Sales (3); SAVEPOINT b; add 500000 to Finance (4); ROLLBACK TO a; then add 200000 to Legal (6) and COMMIT. Return dept_id and budget of departments 3, 4 and 6, by dept_id.",
       "examples": [
         {
-          "input": "The sample rows of departments (open Show tables to see them).",
-          "output": "9 | Legal",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "departments": [
+              3,
+              4,
+              6
+            ]
+          },
+          "why": "Both raises come after savepoint a, so both are undone. Only Legal gets 200000.",
+          "input": "departments\ndept_id | budget\n3 | 6000000\n4 | 4000000\n6 | 1500000",
+          "output": "dept_id | budget\n3 | 6000000\n4 | 4000000\n6 | 1700000"
         },
         {
-          "input": "The sample rows of departments (open Show tables to see them).",
-          "output": "9 | Legal",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "departments": [
+              3
+            ]
+          },
+          "why": "Sales goes back to 6000000.",
+          "input": "departments\ndept_id | budget\n3 | 6000000",
+          "output": "dept_id | budget\n3 | 6000000"
         },
         {
-          "input": "The sample rows of departments (open Show tables to see them).",
-          "output": "9 | Legal",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "departments": [
+              4,
+              6
+            ]
+          },
+          "why": "Finance stays at 4000000 and Legal goes to 1700000.",
+          "input": "departments\ndept_id | budget\n4 | 4000000\n6 | 1500000",
+          "output": "dept_id | budget\n4 | 4000000\n6 | 1700000"
         }
       ],
       "hints": [
-        "Two separate BEGIN blocks.",
-        "ROLLBACK the first, COMMIT the second."
+        "ROLLBACK TO a goes back to a, past b.",
+        "The work after it still counts."
       ],
       "tutorial": {
         "steps": [
-          "BEGIN; INSERT 8; ROLLBACK;",
-          "BEGIN; INSERT 9; COMMIT;",
-          "SELECT dept_id >= 7."
+          "BEGIN, SAVEPOINT a, raise Sales.",
+          "SAVEPOINT b, raise Finance.",
+          "ROLLBACK TO a.",
+          "Raise Legal, COMMIT, select."
         ],
-        "why": "Each transaction stands alone: rolling back one does not touch the other.",
-        "answer": "BEGIN;\nINSERT INTO departments VALUES (8, 'Support', 'Vijayawada', 2000000);\nROLLBACK;\nBEGIN;\nINSERT INTO departments VALUES (9, 'Legal', 'Hyderabad', 1500000);\nCOMMIT;\nSELECT dept_id, name FROM departments WHERE dept_id >= 7 ORDER BY dept_id;"
+        "why": "Savepoints are like marks in a list of changes: going back to an older mark undoes everything after it, also the newer marks.",
+        "answer": "BEGIN;\nSAVEPOINT a;\nUPDATE departments SET budget = budget + 500000 WHERE dept_id = 3;\nSAVEPOINT b;\nUPDATE departments SET budget = budget + 500000 WHERE dept_id = 4;\nROLLBACK TO a;\nUPDATE departments SET budget = budget + 200000 WHERE dept_id = 6;\nCOMMIT;\nSELECT dept_id, budget FROM departments\nWHERE dept_id IN (3, 4, 6)\nORDER BY dept_id;"
       },
-      "solution": "BEGIN;\nINSERT INTO departments VALUES (8, 'Support', 'Vijayawada', 2000000);\nROLLBACK;\nBEGIN;\nINSERT INTO departments VALUES (9, 'Legal', 'Hyderabad', 1500000);\nCOMMIT;\nSELECT dept_id, name FROM departments WHERE dept_id >= 7 ORDER BY dept_id;",
+      "solution": "BEGIN;\nSAVEPOINT a;\nUPDATE departments SET budget = budget + 500000 WHERE dept_id = 3;\nSAVEPOINT b;\nUPDATE departments SET budget = budget + 500000 WHERE dept_id = 4;\nROLLBACK TO a;\nUPDATE departments SET budget = budget + 200000 WHERE dept_id = 6;\nCOMMIT;\nSELECT dept_id, budget FROM departments\nWHERE dept_id IN (3, 4, 6)\nORDER BY dept_id;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM departments;",
       "mistake": {
-        "sql": "BEGIN;\nINSERT INTO departments VALUES (8, 'Support', 'Vijayawada', 2000000);\nCOMMIT;\nBEGIN;\nINSERT INTO departments VALUES (9, 'Legal', 'Hyderabad', 1500000);\nCOMMIT;\nSELECT dept_id, name FROM departments WHERE dept_id >= 7 ORDER BY dept_id;",
-        "why": "Committing the first keeps Support."
+        "sql": "BEGIN;\nSAVEPOINT a;\nUPDATE departments SET budget = budget + 500000 WHERE dept_id = 3;\nSAVEPOINT b;\nUPDATE departments SET budget = budget + 500000 WHERE dept_id = 4;\nROLLBACK TO b;\nUPDATE departments SET budget = budget + 200000 WHERE dept_id = 6;\nCOMMIT;\nSELECT dept_id, budget FROM departments\nWHERE dept_id IN (3, 4, 6)\nORDER BY dept_id",
+        "why": "ROLLBACK TO b keeps the Sales raise, which came before b."
+      }
+    },
+    {
+      "id": "sql-8-6-q9",
+      "display": "8.7.8",
+      "kind": "practice",
+      "title": "Preview a delete",
+      "level": "Medium",
+      "db": "company",
+      "tables": [
+        "project_members",
+        "projects"
+      ],
+      "prompt": "Preview what deleting the members of ended projects would leave, without changing anything: BEGIN, delete the project_members rows of projects with an ends_on, return each role and its number of rows as members (by role), then ROLLBACK.",
+      "examples": [
+        {
+          "rows": {
+            "project_members": [
+              1,
+              4
+            ],
+            "projects": [
+              1,
+              2
+            ]
+          },
+          "why": "Payroll App has ended, so the preview shows only the Customer Portal Lead.",
+          "input": "project_members\nmember_id | project_id | role\n1 | 1 | Lead\n4 | 2 | Lead\n\nprojects\nproject_id | ends_on\n1 | 2024-09-30\n2 | NULL",
+          "output": "role | members\nLead | 1"
+        },
+        {
+          "rows": {
+            "project_members": [
+              12,
+              13
+            ],
+            "projects": [
+              4
+            ]
+          },
+          "why": "Both are on Tax Filing Tool, which ended: the preview is empty.",
+          "input": "project_members\nmember_id | project_id | role\n12 | 4 | Lead\n13 | 4 | Analyst\n\nprojects\nproject_id | ends_on\n4 | 2025-08-31",
+          "output": "role | members\n(no rows)"
+        },
+        {
+          "rows": {
+            "project_members": [
+              5,
+              9
+            ],
+            "projects": [
+              2,
+              3
+            ]
+          },
+          "why": "Neither project has ended: one Analyst and one Developer.",
+          "input": "project_members\nmember_id | project_id | role\n5 | 2 | Developer\n9 | 3 | Analyst\n\nprojects\nproject_id | ends_on\n2 | NULL\n3 | NULL",
+          "output": "role | members\nAnalyst | 1\nDeveloper | 1"
+        }
+      ],
+      "hints": [
+        "A SELECT inside the transaction sees the DELETE.",
+        "ROLLBACK after it puts every row back."
+      ],
+      "tutorial": {
+        "steps": [
+          "BEGIN and DELETE the members of ended projects.",
+          "SELECT role, COUNT(*) per role.",
+          "ROLLBACK."
+        ],
+        "why": "The result comes from the SELECT inside the transaction, and the ROLLBACK leaves the table as it was.",
+        "answer": "BEGIN;\nDELETE FROM project_members\nWHERE project_id IN (SELECT project_id FROM projects WHERE ends_on IS NOT NULL);\nSELECT role, COUNT(*) AS members\nFROM project_members\nGROUP BY role\nORDER BY role;\nROLLBACK;"
+      },
+      "solution": "BEGIN;\nDELETE FROM project_members\nWHERE project_id IN (SELECT project_id FROM projects WHERE ends_on IS NOT NULL);\nSELECT role, COUNT(*) AS members\nFROM project_members\nGROUP BY role\nORDER BY role;\nROLLBACK;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM project_members;",
+      "mistake": {
+        "sql": "BEGIN;\nDELETE FROM project_members\nWHERE project_id IN (SELECT project_id FROM projects WHERE ends_on IS NOT NULL);\nROLLBACK;\nSELECT role, COUNT(*) AS members\nFROM project_members\nGROUP BY role\nORDER BY role",
+        "why": "This counts after the ROLLBACK, so it shows the table as it was, not the preview."
+      }
+    },
+    {
+      "id": "sql-8-6-q10",
+      "display": "8.7.9",
+      "kind": "practice",
+      "title": "A raise for the Sales Executives",
+      "level": "Hard",
+      "db": "company",
+      "tables": [
+        "salaries",
+        "employees"
+      ],
+      "prompt": "In one transaction, give every Sales Executive a new salary from '2026-01-01' that is 10 percent more (rounded): close each current row with ends_on '2025-12-31', then insert the new row (salary_id is filled in for you), then commit. Return name and the amount of each person's salary with ends_on NULL, by name.",
+      "examples": [
+        {
+          "rows": {
+            "salaries": [
+              12
+            ],
+            "employees": [
+              9
+            ]
+          },
+          "why": "Rohit Bansal: 60000 becomes 66000.",
+          "input": "salaries\nsalary_id | employee_id | amount | starts_on | ends_on\n12 | 9 | 60000 | 2021-05-10 | NULL\n\nemployees\nemployee_id | name | job_title\n9 | Rohit Bansal | Sales Executive",
+          "output": "name | amount\nRohit Bansal | 66000"
+        },
+        {
+          "rows": {
+            "salaries": [
+              12,
+              17
+            ],
+            "employees": [
+              9,
+              13
+            ]
+          },
+          "why": "Both Sales Executives get 10 percent: 66000 and 60500.",
+          "input": "salaries\nsalary_id | employee_id | amount | starts_on | ends_on\n12 | 9 | 60000 | 2021-05-10 | NULL\n17 | 13 | 55000 | 2023-02-13 | NULL\n\nemployees\nemployee_id | name | job_title\n9 | Rohit Bansal | Sales Executive\n13 | Manish Agarwal | Sales Executive",
+          "output": "name | amount\nManish Agarwal | 60500\nRohit Bansal | 66000"
+        },
+        {
+          "rows": {
+            "salaries": [
+              4,
+              17
+            ],
+            "employees": [
+              3,
+              13
+            ]
+          },
+          "why": "Vikram Rao is Head of Sales, not a Sales Executive, so he keeps 250000.",
+          "input": "salaries\nsalary_id | employee_id | amount | starts_on | ends_on\n4 | 3 | 250000 | 2017-01-09 | NULL\n17 | 13 | 55000 | 2023-02-13 | NULL\n\nemployees\nemployee_id | name | job_title\n3 | Vikram Rao | Head of Sales\n13 | Manish Agarwal | Sales Executive",
+          "output": "name | amount\nManish Agarwal | 60500\nVikram Rao | 250000"
+        }
+      ],
+      "hints": [
+        "First close the old rows, then copy them with the raise.",
+        "The rows you just closed have ends_on = '2025-12-31'."
+      ],
+      "tutorial": {
+        "steps": [
+          "BEGIN and UPDATE the current Sales Executive rows: ends_on = '2025-12-31'.",
+          "INSERT INTO salaries (employee_id, amount, starts_on) SELECT employee_id, ROUND(amount * 1.1), '2026-01-01' from those rows.",
+          "COMMIT.",
+          "Join employees and show the current salaries."
+        ],
+        "why": "The two steps only make sense together: closed rows with no new row would leave people unpaid, so they share one transaction.",
+        "answer": "BEGIN;\nUPDATE salaries SET ends_on = '2025-12-31'\nWHERE ends_on IS NULL\n  AND employee_id IN (SELECT employee_id FROM employees WHERE job_title = 'Sales Executive');\nINSERT INTO salaries (employee_id, amount, starts_on)\nSELECT employee_id, ROUND(amount * 1.1), '2026-01-01'\nFROM salaries\nWHERE ends_on = '2025-12-31'\n  AND employee_id IN (SELECT employee_id FROM employees WHERE job_title = 'Sales Executive');\nCOMMIT;\nSELECT e.name, s.amount\nFROM salaries s\nJOIN employees e ON e.employee_id = s.employee_id\nWHERE s.ends_on IS NULL\nORDER BY e.name;"
+      },
+      "solution": "BEGIN;\nUPDATE salaries SET ends_on = '2025-12-31'\nWHERE ends_on IS NULL\n  AND employee_id IN (SELECT employee_id FROM employees WHERE job_title = 'Sales Executive');\nINSERT INTO salaries (employee_id, amount, starts_on)\nSELECT employee_id, ROUND(amount * 1.1), '2026-01-01'\nFROM salaries\nWHERE ends_on = '2025-12-31'\n  AND employee_id IN (SELECT employee_id FROM employees WHERE job_title = 'Sales Executive');\nCOMMIT;\nSELECT e.name, s.amount\nFROM salaries s\nJOIN employees e ON e.employee_id = s.employee_id\nWHERE s.ends_on IS NULL\nORDER BY e.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM salaries;",
+      "mistake": {
+        "sql": "BEGIN;\nUPDATE salaries SET ends_on = '2025-12-31'\nWHERE ends_on IS NULL\n  AND employee_id IN (SELECT employee_id FROM employees WHERE job_title = 'Sales Executive');\nINSERT INTO salaries (employee_id, amount, starts_on)\nSELECT employee_id, ROUND(amount * 1.1), '2026-01-01'\nFROM salaries\nWHERE ends_on IS NULL\n  AND employee_id IN (SELECT employee_id FROM employees WHERE job_title = 'Sales Executive');\nCOMMIT;\nSELECT e.name, s.amount\nFROM salaries s\nJOIN employees e ON e.employee_id = s.employee_id\nWHERE s.ends_on IS NULL\nORDER BY e.name",
+        "why": "After the UPDATE no Sales Executive row has ends_on NULL, so the INSERT copies nothing and they are left with no current salary."
+      }
+    },
+    {
+      "id": "sql-8-6-q11",
+      "display": "8.7.10",
+      "kind": "practice",
+      "title": "Keep the raise, drop the bonus",
+      "level": "Hard",
+      "db": "company",
+      "tables": [
+        "salaries",
+        "employees"
+      ],
+      "prompt": "In one transaction: raise every current Engineering salary (dept_id 2) by 10 percent (rounded). Then SAVEPOINT extra and add another 5000 to the Junior Developers' current salaries. That second change is not allowed: ROLLBACK TO extra, then COMMIT. Return name and amount of the current salaries in Engineering, highest first; on a tie, by name.",
+      "examples": [
+        {
+          "rows": {
+            "salaries": [
+              19,
+              20
+            ],
+            "employees": [
+              15,
+              16
+            ]
+          },
+          "why": "Both juniors get 44000. The extra 5000 is undone.",
+          "input": "salaries\nsalary_id | employee_id | amount | ends_on\n19 | 15 | 40000 | NULL\n20 | 16 | 40000 | NULL\n\nemployees\nemployee_id | name | job_title | dept_id\n15 | Tarun Bose | Junior Developer | 2\n16 | Ishita Malhotra | Junior Developer | 2",
+          "output": "name | amount\nIshita Malhotra | 44000\nTarun Bose | 44000"
+        },
+        {
+          "rows": {
+            "salaries": [
+              6,
+              7
+            ],
+            "employees": [
+              5
+            ]
+          },
+          "why": "Only the current salary gets the raise: 190000 becomes 209000.",
+          "input": "salaries\nsalary_id | employee_id | amount | ends_on\n6 | 5 | 150000 | 2023-03-31\n7 | 5 | 190000 | NULL\n\nemployees\nemployee_id | name | job_title | dept_id\n5 | Sanjay Kulkarni | Engineering Manager | 2",
+          "output": "name | amount\nSanjay Kulkarni | 209000"
+        },
+        {
+          "rows": {
+            "salaries": [
+              3,
+              12
+            ],
+            "employees": [
+              2,
+              9
+            ]
+          },
+          "why": "Anita Desai gets 330000. Rohit Bansal is in Sales and is not shown.",
+          "input": "salaries\nsalary_id | employee_id | amount | ends_on\n3 | 2 | 300000 | NULL\n12 | 9 | 60000 | NULL\n\nemployees\nemployee_id | name | job_title | dept_id\n2 | Anita Desai | Head of Engineering | 2\n9 | Rohit Bansal | Sales Executive | 3",
+          "output": "name | amount\nAnita Desai | 330000"
+        }
+      ],
+      "hints": [
+        "The raise comes before the savepoint, the extra after it.",
+        "ROLLBACK TO extra undoes only the extra."
+      ],
+      "tutorial": {
+        "steps": [
+          "BEGIN and raise the current Engineering salaries.",
+          "SAVEPOINT extra, then add 5000 for the juniors.",
+          "ROLLBACK TO extra, COMMIT.",
+          "Show the current Engineering salaries, highest first."
+        ],
+        "why": "The savepoint splits the transaction in two: the part after it can be thrown away while the part before it is kept.",
+        "answer": "BEGIN;\nUPDATE salaries SET amount = ROUND(amount * 1.1)\nWHERE ends_on IS NULL\n  AND employee_id IN (SELECT employee_id FROM employees WHERE dept_id = 2);\nSAVEPOINT extra;\nUPDATE salaries SET amount = amount + 5000\nWHERE ends_on IS NULL\n  AND employee_id IN (SELECT employee_id FROM employees WHERE job_title = 'Junior Developer');\nROLLBACK TO extra;\nCOMMIT;\nSELECT e.name, s.amount\nFROM salaries s\nJOIN employees e ON e.employee_id = s.employee_id\nWHERE s.ends_on IS NULL AND e.dept_id = 2\nORDER BY s.amount DESC, e.name;"
+      },
+      "solution": "BEGIN;\nUPDATE salaries SET amount = ROUND(amount * 1.1)\nWHERE ends_on IS NULL\n  AND employee_id IN (SELECT employee_id FROM employees WHERE dept_id = 2);\nSAVEPOINT extra;\nUPDATE salaries SET amount = amount + 5000\nWHERE ends_on IS NULL\n  AND employee_id IN (SELECT employee_id FROM employees WHERE job_title = 'Junior Developer');\nROLLBACK TO extra;\nCOMMIT;\nSELECT e.name, s.amount\nFROM salaries s\nJOIN employees e ON e.employee_id = s.employee_id\nWHERE s.ends_on IS NULL AND e.dept_id = 2\nORDER BY s.amount DESC, e.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM salaries;",
+      "mistake": {
+        "sql": "BEGIN;\nUPDATE salaries SET amount = ROUND(amount * 1.1)\nWHERE ends_on IS NULL\n  AND employee_id IN (SELECT employee_id FROM employees WHERE dept_id = 2);\nSAVEPOINT extra;\nUPDATE salaries SET amount = amount + 5000\nWHERE ends_on IS NULL\n  AND employee_id IN (SELECT employee_id FROM employees WHERE job_title = 'Junior Developer');\nCOMMIT;\nSELECT e.name, s.amount\nFROM salaries s\nJOIN employees e ON e.employee_id = s.employee_id\nWHERE s.ends_on IS NULL AND e.dept_id = 2\nORDER BY s.amount DESC, e.name",
+        "why": "Without ROLLBACK TO the juniors keep the extra 5000."
+      }
+    },
+    {
+      "id": "sql-8-6-q12",
+      "display": "Assignment 8.7",
+      "kind": "assignment",
+      "title": "Close a project as one unit",
+      "level": "Hard",
+      "db": "company",
+      "tables": [
+        "projects",
+        "project_members"
+      ],
+      "prompt": "Close Customer Portal (project 2) in one transaction: set its ends_on to '2025-12-31', delete its member rows except the Lead, and move the people you removed to Sales Dashboard (project 3) as 'Developer' with their old hours (insert them before you delete them). Commit, then return each project name with its number of member rows as members (0 when none), by project_id.",
+      "examples": [
+        {
+          "rows": {
+            "projects": [
+              2,
+              3
+            ],
+            "project_members": [
+              4,
+              5,
+              8
+            ]
+          },
+          "why": "Kavya Nair moves to Sales Dashboard; Arjun Menon stays as Lead. Each project ends with 1 and 2 rows.",
+          "input": "projects\nproject_id | name | ends_on\n2 | Customer Portal | NULL\n3 | Sales Dashboard | NULL\n\nproject_members\nmember_id | project_id | employee_id | role | hours_per_week\n4 | 2 | 7 | Lead | 20\n5 | 2 | 8 | Developer | 40\n8 | 3 | 3 | Lead | 10",
+          "output": "name | members\nCustomer Portal | 1\nSales Dashboard | 2"
+        },
+        {
+          "rows": {
+            "projects": [
+              2,
+              3
+            ],
+            "project_members": [
+              6,
+              7
+            ]
+          },
+          "why": "Both move: Customer Portal has 0 rows, Sales Dashboard 2.",
+          "input": "projects\nproject_id | name | ends_on\n2 | Customer Portal | NULL\n3 | Sales Dashboard | NULL\n\nproject_members\nmember_id | project_id | employee_id | role | hours_per_week\n6 | 2 | 12 | Developer | 40\n7 | 2 | 15 | Tester | 20",
+          "output": "name | members\nCustomer Portal | 0\nSales Dashboard | 2"
+        },
+        {
+          "rows": {
+            "projects": [
+              1,
+              3
+            ],
+            "project_members": [
+              2,
+              9
+            ]
+          },
+          "why": "No Customer Portal here: nothing moves.",
+          "input": "projects\nproject_id | name | ends_on\n1 | Payroll App | 2024-09-30\n3 | Sales Dashboard | NULL\n\nproject_members\nmember_id | project_id | employee_id | role | hours_per_week\n2 | 1 | 7 | Developer | 30\n9 | 3 | 9 | Analyst | 20",
+          "output": "name | members\nPayroll App | 1\nSales Dashboard | 1"
+        }
+      ],
+      "hints": [
+        "Copy the people with INSERT ... SELECT before you delete them.",
+        "All three changes go between BEGIN and COMMIT."
+      ],
+      "tutorial": {
+        "steps": [
+          "BEGIN and UPDATE project 2's ends_on.",
+          "INSERT the non-Lead members of project 2 into project 3.",
+          "DELETE them from project 2.",
+          "COMMIT, then count members per project."
+        ],
+        "why": "If any step failed halfway, people could be removed without being moved. The transaction makes the close all or nothing.",
+        "answer": "BEGIN;\nUPDATE projects SET ends_on = '2025-12-31' WHERE project_id = 2;\nINSERT INTO project_members (project_id, employee_id, role, hours_per_week)\nSELECT 3, employee_id, 'Developer', hours_per_week\nFROM project_members\nWHERE project_id = 2 AND role <> 'Lead';\nDELETE FROM project_members\nWHERE project_id = 2 AND role <> 'Lead';\nCOMMIT;\nSELECT p.name, COUNT(m.member_id) AS members\nFROM projects p\nLEFT JOIN project_members m ON m.project_id = p.project_id\nGROUP BY p.project_id, p.name\nORDER BY p.project_id;"
+      },
+      "solution": "BEGIN;\nUPDATE projects SET ends_on = '2025-12-31' WHERE project_id = 2;\nINSERT INTO project_members (project_id, employee_id, role, hours_per_week)\nSELECT 3, employee_id, 'Developer', hours_per_week\nFROM project_members\nWHERE project_id = 2 AND role <> 'Lead';\nDELETE FROM project_members\nWHERE project_id = 2 AND role <> 'Lead';\nCOMMIT;\nSELECT p.name, COUNT(m.member_id) AS members\nFROM projects p\nLEFT JOIN project_members m ON m.project_id = p.project_id\nGROUP BY p.project_id, p.name\nORDER BY p.project_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM projects;",
+      "mistake": {
+        "sql": "BEGIN;\nUPDATE projects SET ends_on = '2025-12-31' WHERE project_id = 2;\nDELETE FROM project_members\nWHERE project_id = 2 AND role <> 'Lead';\nINSERT INTO project_members (project_id, employee_id, role, hours_per_week)\nSELECT 3, employee_id, 'Developer', hours_per_week\nFROM project_members\nWHERE project_id = 2 AND role <> 'Lead';\nCOMMIT;\nSELECT p.name, COUNT(m.member_id) AS members\nFROM projects p\nLEFT JOIN project_members m ON m.project_id = p.project_id\nGROUP BY p.project_id, p.name\nORDER BY p.project_id",
+        "why": "Deleting first leaves nothing to copy, so nobody is moved to Sales Dashboard."
       }
     }
   ]

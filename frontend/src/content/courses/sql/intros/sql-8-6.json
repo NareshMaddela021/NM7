@@ -1,15 +1,15 @@
 {
   "lesson": "sql-8-6",
-  "name": "a transaction",
-  "definition": "A transaction makes several changes count as one: all of them happen, or none do.",
-  "when": "When changes belong together, like taking money from one account and adding it to another.",
+  "name": "Transactions",
+  "definition": "A transaction groups changes so they happen together or not at all: BEGIN starts it, COMMIT keeps it, ROLLBACK undoes it.",
+  "when": "Whenever one task needs several changes that must not be left half done: moving money, closing a salary and adding the next one.",
   "picture": {
     "tables": [
       {
-        "name": "accounts",
+        "name": "departments",
         "columns": [
           [
-            "id",
+            "dept_id",
             "INTEGER"
           ],
           [
@@ -17,49 +17,49 @@
             "TEXT"
           ],
           [
-            "balance",
+            "budget",
             "INTEGER"
           ]
         ],
         "rows": [
           [
-            1,
-            "Asha",
-            2000
+            2,
+            "Engineering",
+            12000000
           ],
           [
-            2,
-            "Ravi",
-            500
+            6,
+            "Legal",
+            1500000
           ]
         ]
       }
     ],
-    "sql": "BEGIN;\nUPDATE accounts SET balance = balance - 300 WHERE id = 2;\nUPDATE accounts SET balance = balance + 300 WHERE id = 1;\nCOMMIT;\nSELECT * FROM accounts",
+    "sql": "BEGIN;\nUPDATE departments SET budget = budget - 1000000 WHERE dept_id = 2;\nUPDATE departments SET budget = budget + 1000000 WHERE dept_id = 6;\nCOMMIT;\nSELECT * FROM departments",
     "result": {
       "columns": [
-        "id",
+        "dept_id",
         "name",
-        "balance"
+        "budget"
       ],
       "rows": [
         [
-          1,
-          "Asha",
-          2300
+          2,
+          "Engineering",
+          11000000
         ],
         [
-          2,
-          "Ravi",
-          200
+          6,
+          "Legal",
+          2500000
         ]
       ]
     },
-    "caption": "Both updates happen together; the total stays 2500."
+    "caption": "Both budgets change together; the total stays the same."
   },
-  "example": "A UPI transfer must not take money from Ravi without giving it to Asha.",
+  "example": "Finance moves money between departments in one transaction, so a crash halfway never loses it.",
   "needs": [
     "sql-8-1"
   ],
-  "usedIn": "Payments, bookings, placing an order and reducing stock together."
+  "usedIn": "Money transfers, pay changes, imports that must load fully or not at all, trying a change and undoing it."
 }
