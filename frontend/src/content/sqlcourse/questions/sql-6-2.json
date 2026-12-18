@@ -1,6 +1,7 @@
 {
   "lesson": "sql-6-2",
   "db": "cricket",
+  "finished": true,
   "questions": [
     {
       "id": "sql-6-2-q1",
@@ -16,32 +17,65 @@
       "prompt": "For match 6, return each player name, their team_id, their runs and their team's total runs in that match as team_runs. Sort by team_id, then runs from high to low, then name.",
       "examples": [
         {
-          "input": "The sample rows of scores, players (open Show tables to see them).",
-          "output": "Karthik Raja | 2 | 52 | 100",
-          "why": "This is row 1 of the 6 rows the query returns on the sample data."
+          "rows": {
+            "scores": [
+              25,
+              26,
+              27
+            ],
+            "players": [
+              4,
+              5,
+              6
+            ]
+          },
+          "why": "All Chargers: 52 + 33 + 15 = 100.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n25 | 6 | 4 | 52\n26 | 6 | 5 | 33\n27 | 6 | 6 | 15\n\nplayers\nplayer_id | name | team_id\n4 | Karthik Raja | 2\n5 | Dinesh Kumar | 2\n6 | Vignesh Babu | 2",
+          "output": "name | team_id | runs | team_runs\nKarthik Raja | 2 | 52 | 100\nDinesh Kumar | 2 | 33 | 100\nVignesh Babu | 2 | 15 | 100"
         },
         {
-          "input": "The sample rows of scores, players (open Show tables to see them).",
-          "output": "Siddharth Patil | 4 | 40 | 79",
-          "why": "This is row 4 of the 6 rows the query returns on the sample data."
+          "rows": {
+            "scores": [
+              25,
+              28,
+              29
+            ],
+            "players": [
+              4,
+              10,
+              11
+            ]
+          },
+          "why": "Chargers 52; Mariners 40 + 35 = 75.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n25 | 6 | 4 | 52\n28 | 6 | 10 | 40\n29 | 6 | 11 | 35\n\nplayers\nplayer_id | name | team_id\n4 | Karthik Raja | 2\n10 | Siddharth Patil | 4\n11 | Omkar Jadhav | 4",
+          "output": "name | team_id | runs | team_runs\nKarthik Raja | 2 | 52 | 52\nSiddharth Patil | 4 | 40 | 75\nOmkar Jadhav | 4 | 35 | 75"
         },
         {
-          "input": "The sample rows of scores, players (open Show tables to see them).",
-          "output": "Yash Pawar | 4 | 4 | 79",
-          "why": "This is row 6 of the 6 rows the query returns on the sample data."
+          "rows": {
+            "scores": [
+              4,
+              25
+            ],
+            "players": [
+              4
+            ]
+          },
+          "why": "Score 4 is from match 1. Karthik alone in the final: 52.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n4 | 1 | 4 | 48\n25 | 6 | 4 | 52\n\nplayers\nplayer_id | name | team_id\n4 | Karthik Raja | 2",
+          "output": "name | team_id | runs | team_runs\nKarthik Raja | 2 | 52 | 52"
         }
       ],
       "hints": [
-        "PARTITION BY splits the window into groups.",
-        "SUM(s.runs) OVER (PARTITION BY p.team_id)."
+        "The team is in players: join it.",
+        "PARTITION BY p.team_id."
       ],
       "tutorial": {
         "steps": [
-          "Join scores to players for team_id.",
-          "WHERE s.match_id = 6.",
-          "SUM(s.runs) OVER (PARTITION BY p.team_id) AS team_runs, then ORDER BY."
+          "JOIN players p ON p.player_id = s.player_id WHERE s.match_id = 6.",
+          "SUM(s.runs) OVER (PARTITION BY p.team_id) AS team_runs.",
+          "ORDER BY p.team_id, s.runs DESC, p.name."
         ],
-        "why": "PARTITION BY works like GROUP BY for the window only: each team gets its own total, but every row stays.",
+        "why": "Each team gets its own window inside the match.",
         "answer": "SELECT p.name, p.team_id, s.runs, SUM(s.runs) OVER (PARTITION BY p.team_id) AS team_runs\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nWHERE s.match_id = 6\nORDER BY p.team_id, s.runs DESC, p.name;"
       },
       "solution": "SELECT p.name, p.team_id, s.runs, SUM(s.runs) OVER (PARTITION BY p.team_id) AS team_runs\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nWHERE s.match_id = 6\nORDER BY p.team_id, s.runs DESC, p.name;",
@@ -49,15 +83,188 @@
       "starter": "SELECT *\nFROM scores;",
       "mistake": {
         "sql": "SELECT p.name, p.team_id, s.runs, SUM(s.runs) OVER () AS team_runs\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nWHERE s.match_id = 6\nORDER BY p.team_id, s.runs DESC, p.name;",
-        "why": "Without PARTITION BY both teams show the match total."
+        "why": "OVER () adds up both teams together."
+      }
+    },
+    {
+      "id": "sql-6-2-q5",
+      "display": "6.2.2",
+      "kind": "practice",
+      "title": "Each player's best innings",
+      "level": "Easy",
+      "db": "cricket",
+      "tables": [
+        "scores"
+      ],
+      "prompt": "For players 4 and 10, return player_id, match_id, runs and the player's highest score of the season as best on every row. Sort by player_id, then match_id.",
+      "examples": [
+        {
+          "rows": {
+            "scores": [
+              4,
+              13,
+              25
+            ]
+          },
+          "columns": {
+            "scores": [
+              "score_id",
+              "match_id",
+              "player_id",
+              "runs"
+            ]
+          },
+          "why": "Player 4: 48, 62, 52. The best is 62.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n4 | 1 | 4 | 48\n13 | 3 | 4 | 62\n25 | 6 | 4 | 52",
+          "output": "player_id | match_id | runs | best\n4 | 1 | 48 | 62\n4 | 3 | 62 | 62\n4 | 6 | 52 | 62"
+        },
+        {
+          "rows": {
+            "scores": [
+              10,
+              19,
+              28
+            ]
+          },
+          "columns": {
+            "scores": [
+              "score_id",
+              "match_id",
+              "player_id",
+              "runs"
+            ]
+          },
+          "why": "Player 10: 72 is the best.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n10 | 2 | 10 | 72\n19 | 4 | 10 | 45\n28 | 6 | 10 | 40",
+          "output": "player_id | match_id | runs | best\n10 | 2 | 72 | 72\n10 | 4 | 45 | 72\n10 | 6 | 40 | 72"
+        },
+        {
+          "rows": {
+            "scores": [
+              4,
+              10
+            ]
+          },
+          "columns": {
+            "scores": [
+              "score_id",
+              "match_id",
+              "player_id",
+              "runs"
+            ]
+          },
+          "why": "One innings each, so each is its own best.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n4 | 1 | 4 | 48\n10 | 2 | 10 | 72",
+          "output": "player_id | match_id | runs | best\n4 | 1 | 48 | 48\n10 | 2 | 72 | 72"
+        }
+      ],
+      "hints": [
+        "One window per player.",
+        "MAX(runs) gives the best."
+      ],
+      "tutorial": {
+        "steps": [
+          "MAX(runs) OVER (PARTITION BY player_id) AS best.",
+          "WHERE player_id IN (4, 10) ORDER BY player_id, match_id."
+        ],
+        "why": "The window for each player holds only their own innings.",
+        "answer": "SELECT player_id, match_id, runs, MAX(runs) OVER (PARTITION BY player_id) AS best\nFROM scores\nWHERE player_id IN (4, 10)\nORDER BY player_id, match_id;"
+      },
+      "solution": "SELECT player_id, match_id, runs, MAX(runs) OVER (PARTITION BY player_id) AS best\nFROM scores\nWHERE player_id IN (4, 10)\nORDER BY player_id, match_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM scores;",
+      "mistake": {
+        "sql": "SELECT player_id, match_id, runs, MAX(runs) OVER (PARTITION BY match_id) AS best\nFROM scores\nWHERE player_id IN (4, 10)\nORDER BY player_id, match_id;",
+        "why": "This gives the best of each match, not of each player."
+      }
+    },
+    {
+      "id": "sql-6-2-q6",
+      "display": "6.2.3",
+      "kind": "practice",
+      "title": "Season runs beside each innings",
+      "level": "Easy",
+      "db": "cricket",
+      "tables": [
+        "scores",
+        "players"
+      ],
+      "prompt": "For team 1, return each player name, match_id, runs and the player's season total as season. Sort by name, then match_id.",
+      "examples": [
+        {
+          "rows": {
+            "scores": [
+              1,
+              22
+            ],
+            "players": [
+              1
+            ]
+          },
+          "why": "Aakash: 64 + 48 = 112 on both rows.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n1 | 1 | 1 | 64\n22 | 4 | 1 | 48\n\nplayers\nplayer_id | name | team_id\n1 | Aakash Reddy | 1",
+          "output": "name | match_id | runs | season\nAakash Reddy | 1 | 64 | 112\nAakash Reddy | 4 | 48 | 112"
+        },
+        {
+          "rows": {
+            "scores": [
+              2,
+              3,
+              23,
+              24
+            ],
+            "players": [
+              2,
+              3
+            ]
+          },
+          "why": "Sai 35 + 30 = 65; Faiz 4 + 11 = 15.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n2 | 1 | 2 | 35\n3 | 1 | 3 | 4\n23 | 4 | 2 | 30\n24 | 4 | 3 | 11\n\nplayers\nplayer_id | name | team_id\n2 | Sai Kiran | 1\n3 | Mohammed Faiz | 1",
+          "output": "name | match_id | runs | season\nMohammed Faiz | 1 | 4 | 15\nMohammed Faiz | 4 | 11 | 15\nSai Kiran | 1 | 35 | 65\nSai Kiran | 4 | 30 | 65"
+        },
+        {
+          "rows": {
+            "scores": [
+              1,
+              4
+            ],
+            "players": [
+              1,
+              4
+            ]
+          },
+          "why": "Karthik plays for team 2, so only Aakash is left: 64.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n1 | 1 | 1 | 64\n4 | 1 | 4 | 48\n\nplayers\nplayer_id | name | team_id\n1 | Aakash Reddy | 1\n4 | Karthik Raja | 2",
+          "output": "name | match_id | runs | season\nAakash Reddy | 1 | 64 | 64"
+        }
+      ],
+      "hints": [
+        "Join players for the name and team.",
+        "PARTITION BY s.player_id."
+      ],
+      "tutorial": {
+        "steps": [
+          "JOIN players p ... WHERE p.team_id = 1.",
+          "SUM(s.runs) OVER (PARTITION BY s.player_id) AS season.",
+          "ORDER BY p.name, s.match_id."
+        ],
+        "why": "Each player's window holds all their innings, so the season total shows on each one.",
+        "answer": "SELECT p.name, s.match_id, s.runs, SUM(s.runs) OVER (PARTITION BY s.player_id) AS season\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nWHERE p.team_id = 1\nORDER BY p.name, s.match_id;"
+      },
+      "solution": "SELECT p.name, s.match_id, s.runs, SUM(s.runs) OVER (PARTITION BY s.player_id) AS season\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nWHERE p.team_id = 1\nORDER BY p.name, s.match_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM scores;",
+      "mistake": {
+        "sql": "SELECT p.name, s.match_id, s.runs, SUM(s.runs) OVER (PARTITION BY p.team_id) AS season\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nWHERE p.team_id = 1\nORDER BY p.name, s.match_id;",
+        "why": "This adds up the whole team, not each player."
       }
     },
     {
       "id": "sql-6-2-q2",
-      "display": "6.2.2",
+      "display": "6.2.4",
       "kind": "practice",
       "title": "Squad sizes on every player",
-      "level": "Medium",
+      "level": "Easy",
       "db": "cricket",
       "tables": [
         "players"
@@ -65,32 +272,50 @@
       "prompt": "Return each player's name, role and the number of players in the league with the same role as role_count. Sort by role, then name.",
       "examples": [
         {
-          "input": "The sample rows of players (open Show tables to see them).",
-          "output": "Dinesh Kumar | All-rounder | 4",
-          "why": "This is row 1 of the 12 rows the query returns on the sample data."
+          "rows": {
+            "players": [
+              1,
+              4,
+              7
+            ]
+          },
+          "why": "Three Batters: 3 each.",
+          "input": "players\nplayer_id | name | role\n1 | Aakash Reddy | Batter\n4 | Karthik Raja | Batter\n7 | Rahul Hegde | Batter",
+          "output": "name | role | role_count\nAakash Reddy | Batter | 3\nKarthik Raja | Batter | 3\nRahul Hegde | Batter | 3"
         },
         {
-          "input": "The sample rows of players (open Show tables to see them).",
-          "output": "Rahul Hegde | Batter | 4",
-          "why": "This is row 7 of the 12 rows the query returns on the sample data."
+          "rows": {
+            "players": [
+              2,
+              3,
+              6
+            ]
+          },
+          "why": "One All-rounder (1) and two Bowlers (2).",
+          "input": "players\nplayer_id | name | role\n2 | Sai Kiran | All-rounder\n3 | Mohammed Faiz | Bowler\n6 | Vignesh Babu | Bowler",
+          "output": "name | role | role_count\nSai Kiran | All-rounder | 1\nMohammed Faiz | Bowler | 2\nVignesh Babu | Bowler | 2"
         },
         {
-          "input": "The sample rows of players (open Show tables to see them).",
-          "output": "Yash Pawar | Bowler | 4",
-          "why": "This is row 12 of the 12 rows the query returns on the sample data."
+          "rows": {
+            "players": [
+              11
+            ]
+          },
+          "why": "One All-rounder: 1.",
+          "input": "players\nplayer_id | name | role\n11 | Omkar Jadhav | All-rounder",
+          "output": "name | role | role_count\nOmkar Jadhav | All-rounder | 1"
         }
       ],
       "hints": [
-        "COUNT(*) OVER (PARTITION BY role).",
-        "ORDER BY role, name."
+        "COUNT(*) works with PARTITION BY.",
+        "Partition by role."
       ],
       "tutorial": {
         "steps": [
-          "SELECT name, role.",
           "COUNT(*) OVER (PARTITION BY role) AS role_count.",
-          "ORDER BY role, name."
+          "FROM players ORDER BY role, name."
         ],
-        "why": "Each partition is counted on its own, and the count is written beside each of its rows.",
+        "why": "Each role gets its own window, and COUNT(*) counts the rows in it.",
         "answer": "SELECT name, role, COUNT(*) OVER (PARTITION BY role) AS role_count\nFROM players\nORDER BY role, name;"
       },
       "solution": "SELECT name, role, COUNT(*) OVER (PARTITION BY role) AS role_count\nFROM players\nORDER BY role, name;",
@@ -98,12 +323,337 @@
       "starter": "SELECT *\nFROM players;",
       "mistake": {
         "sql": "SELECT role, COUNT(*) AS role_count\nFROM players\nGROUP BY role\nORDER BY role;",
-        "why": "GROUP BY loses the player rows."
+        "why": "GROUP BY loses the names: one row per role."
+      }
+    },
+    {
+      "id": "sql-6-2-q7",
+      "display": "6.2.5",
+      "kind": "practice",
+      "title": "Share of the team's runs",
+      "level": "Medium",
+      "db": "cricket",
+      "tables": [
+        "scores",
+        "players"
+      ],
+      "prompt": "For match 1, return each player name, team_id, runs and their share of their team's runs in that match as a percentage rounded to 1 decimal place, as share. Sort by team_id, then share from high to low.",
+      "examples": [
+        {
+          "rows": {
+            "scores": [
+              1,
+              2,
+              3
+            ],
+            "players": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "Hawks made 103: Aakash 62.1%, Sai 34.0%, Faiz 3.9%.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n1 | 1 | 1 | 64\n2 | 1 | 2 | 35\n3 | 1 | 3 | 4\n\nplayers\nplayer_id | name | team_id\n1 | Aakash Reddy | 1\n2 | Sai Kiran | 1\n3 | Mohammed Faiz | 1",
+          "output": "name | team_id | runs | share\nAakash Reddy | 1 | 64 | 62.1\nSai Kiran | 1 | 35 | 34\nMohammed Faiz | 1 | 4 | 3.9"
+        },
+        {
+          "rows": {
+            "scores": [
+              4,
+              5,
+              6
+            ],
+            "players": [
+              4,
+              5,
+              6
+            ]
+          },
+          "why": "Chargers made 79: Karthik 60.8%.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n4 | 1 | 4 | 48\n5 | 1 | 5 | 22\n6 | 1 | 6 | 9\n\nplayers\nplayer_id | name | team_id\n4 | Karthik Raja | 2\n5 | Dinesh Kumar | 2\n6 | Vignesh Babu | 2",
+          "output": "name | team_id | runs | share\nKarthik Raja | 2 | 48 | 60.8\nDinesh Kumar | 2 | 22 | 27.8\nVignesh Babu | 2 | 9 | 11.4"
+        },
+        {
+          "rows": {
+            "scores": [
+              1,
+              4
+            ],
+            "players": [
+              1,
+              4
+            ]
+          },
+          "why": "One player per team: 100.0% each.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n1 | 1 | 1 | 64\n4 | 1 | 4 | 48\n\nplayers\nplayer_id | name | team_id\n1 | Aakash Reddy | 1\n4 | Karthik Raja | 2",
+          "output": "name | team_id | runs | share\nAakash Reddy | 1 | 64 | 100\nKarthik Raja | 2 | 48 | 100"
+        }
+      ],
+      "hints": [
+        "Partition by team.",
+        "Divide each score by its team's total."
+      ],
+      "tutorial": {
+        "steps": [
+          "ROUND(100.0 * s.runs / SUM(s.runs) OVER (PARTITION BY p.team_id), 1) AS share.",
+          "JOIN players, WHERE s.match_id = 1.",
+          "ORDER BY p.team_id, share DESC."
+        ],
+        "why": "Each row is divided by the total of its own team, so each team's shares add up to 100.",
+        "answer": "SELECT p.name, p.team_id, s.runs,\n  ROUND(100.0 * s.runs / SUM(s.runs) OVER (PARTITION BY p.team_id), 1) AS share\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nWHERE s.match_id = 1\nORDER BY p.team_id, share DESC;"
+      },
+      "solution": "SELECT p.name, p.team_id, s.runs,\n  ROUND(100.0 * s.runs / SUM(s.runs) OVER (PARTITION BY p.team_id), 1) AS share\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nWHERE s.match_id = 1\nORDER BY p.team_id, share DESC;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM scores;",
+      "mistake": {
+        "sql": "SELECT p.name, p.team_id, s.runs,\n  ROUND(100.0 * s.runs / SUM(s.runs) OVER (), 1) AS share\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nWHERE s.match_id = 1\nORDER BY p.team_id, share DESC;",
+        "why": "This divides by the whole match, not the team."
+      }
+    },
+    {
+      "id": "sql-6-2-q8",
+      "display": "6.2.6",
+      "kind": "practice",
+      "title": "Above their match average",
+      "level": "Medium",
+      "db": "cricket",
+      "tables": [
+        "scores"
+      ],
+      "prompt": "Return match_id, player_id and runs of every innings that scored more than the average of its own match. Sort by match_id, then runs from high to low.",
+      "examples": [
+        {
+          "rows": {
+            "scores": [
+              1,
+              2,
+              3
+            ]
+          },
+          "columns": {
+            "scores": [
+              "score_id",
+              "match_id",
+              "player_id",
+              "runs"
+            ]
+          },
+          "why": "Match 1 here averages 34.33: 64 and 35.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n1 | 1 | 1 | 64\n2 | 1 | 2 | 35\n3 | 1 | 3 | 4",
+          "output": "match_id | player_id | runs\n1 | 1 | 64\n1 | 2 | 35"
+        },
+        {
+          "rows": {
+            "scores": [
+              7,
+              8,
+              13,
+              14
+            ]
+          },
+          "columns": {
+            "scores": [
+              "score_id",
+              "match_id",
+              "player_id",
+              "runs"
+            ]
+          },
+          "why": "Match 2 averages 35.5: 41. Match 3 averages 51: 62.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n7 | 2 | 7 | 30\n8 | 2 | 8 | 41\n13 | 3 | 4 | 62\n14 | 3 | 5 | 40",
+          "output": "match_id | player_id | runs\n2 | 8 | 41\n3 | 4 | 62"
+        },
+        {
+          "rows": {
+            "scores": [
+              12
+            ]
+          },
+          "columns": {
+            "scores": [
+              "score_id",
+              "match_id",
+              "player_id",
+              "runs"
+            ]
+          },
+          "why": "One innings equals its own average: no rows.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n12 | 2 | 12 | 0",
+          "output": "match_id | player_id | runs\n(no rows)"
+        }
+      ],
+      "hints": [
+        "Write AVG(runs) OVER (PARTITION BY match_id) in a WITH step.",
+        "Then keep runs > average."
+      ],
+      "tutorial": {
+        "steps": [
+          "WITH s AS (SELECT match_id, player_id, runs, AVG(runs) OVER (PARTITION BY match_id) AS average FROM scores).",
+          "SELECT match_id, player_id, runs FROM s WHERE runs > average ORDER BY match_id, runs DESC."
+        ],
+        "why": "Each innings is compared with the average of its own match.",
+        "answer": "WITH s AS (\n  SELECT match_id, player_id, runs, AVG(runs) OVER (PARTITION BY match_id) AS average\n  FROM scores\n)\nSELECT match_id, player_id, runs\nFROM s\nWHERE runs > average\nORDER BY match_id, runs DESC;"
+      },
+      "solution": "WITH s AS (\n  SELECT match_id, player_id, runs, AVG(runs) OVER (PARTITION BY match_id) AS average\n  FROM scores\n)\nSELECT match_id, player_id, runs\nFROM s\nWHERE runs > average\nORDER BY match_id, runs DESC;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM scores;",
+      "mistake": {
+        "sql": "WITH s AS (\n  SELECT match_id, player_id, runs, AVG(runs) OVER () AS average\n  FROM scores\n)\nSELECT match_id, player_id, runs\nFROM s\nWHERE runs > average\nORDER BY match_id, runs DESC;",
+        "why": "OVER () compares with the season average."
+      }
+    },
+    {
+      "id": "sql-6-2-q9",
+      "display": "6.2.7",
+      "kind": "practice",
+      "title": "The best bowler of each team",
+      "level": "Medium",
+      "db": "cricket",
+      "tables": [
+        "scores",
+        "players"
+      ],
+      "prompt": "Return each player name, team_id, their season wickets as wickets and the most wickets taken by anyone in their team as team_best. Sort by team_id, then wickets from high to low, then name.",
+      "examples": [
+        {
+          "rows": {
+            "scores": [
+              2,
+              3
+            ],
+            "players": [
+              2,
+              3
+            ]
+          },
+          "why": "Sai 2, Faiz 3: the Hawks' best is 3.",
+          "input": "scores\nscore_id | player_id | wickets\n2 | 2 | 2\n3 | 3 | 3\n\nplayers\nplayer_id | name | team_id\n2 | Sai Kiran | 1\n3 | Mohammed Faiz | 1",
+          "output": "name | team_id | wickets | team_best\nMohammed Faiz | 1 | 3 | 3\nSai Kiran | 1 | 2 | 3"
+        },
+        {
+          "rows": {
+            "scores": [
+              11,
+              12,
+              20,
+              21
+            ],
+            "players": [
+              11,
+              12
+            ]
+          },
+          "why": "Omkar 2 + 1 = 3, Yash 3 + 2 = 5: best 5.",
+          "input": "scores\nscore_id | player_id | wickets\n11 | 11 | 2\n12 | 12 | 3\n20 | 11 | 1\n21 | 12 | 2\n\nplayers\nplayer_id | name | team_id\n11 | Omkar Jadhav | 4\n12 | Yash Pawar | 4",
+          "output": "name | team_id | wickets | team_best\nYash Pawar | 4 | 5 | 5\nOmkar Jadhav | 4 | 3 | 5"
+        },
+        {
+          "rows": {
+            "scores": [
+              5,
+              9
+            ],
+            "players": [
+              5,
+              9
+            ]
+          },
+          "why": "One player per team: each is their team's best.",
+          "input": "scores\nscore_id | player_id | wickets\n5 | 5 | 1\n9 | 9 | 2\n\nplayers\nplayer_id | name | team_id\n5 | Dinesh Kumar | 2\n9 | Chetan Gowda | 3",
+          "output": "name | team_id | wickets | team_best\nDinesh Kumar | 2 | 1 | 1\nChetan Gowda | 3 | 2 | 2"
+        }
+      ],
+      "hints": [
+        "GROUP BY the player for season wickets.",
+        "Then MAX(SUM(s.wickets)) OVER (PARTITION BY p.team_id)."
+      ],
+      "tutorial": {
+        "steps": [
+          "GROUP BY p.player_id, p.name, p.team_id, SUM(s.wickets) AS wickets.",
+          "MAX(SUM(s.wickets)) OVER (PARTITION BY p.team_id) AS team_best.",
+          "ORDER BY p.team_id, wickets DESC, p.name."
+        ],
+        "why": "GROUP BY makes one row per player. The window then looks across the players of each team.",
+        "answer": "SELECT p.name, p.team_id, SUM(s.wickets) AS wickets,\n  MAX(SUM(s.wickets)) OVER (PARTITION BY p.team_id) AS team_best\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nGROUP BY p.player_id, p.name, p.team_id\nORDER BY p.team_id, wickets DESC, p.name;"
+      },
+      "solution": "SELECT p.name, p.team_id, SUM(s.wickets) AS wickets,\n  MAX(SUM(s.wickets)) OVER (PARTITION BY p.team_id) AS team_best\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nGROUP BY p.player_id, p.name, p.team_id\nORDER BY p.team_id, wickets DESC, p.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM scores;",
+      "mistake": {
+        "sql": "SELECT p.name, p.team_id, SUM(s.wickets) AS wickets,\n  MAX(SUM(s.wickets)) OVER () AS team_best\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nGROUP BY p.player_id, p.name, p.team_id\nORDER BY p.team_id, wickets DESC, p.name;",
+        "why": "OVER () gives the best of the league, not the team."
+      }
+    },
+    {
+      "id": "sql-6-2-q10",
+      "display": "6.2.8",
+      "kind": "practice",
+      "title": "Wins of each winner",
+      "level": "Medium",
+      "db": "cricket",
+      "tables": [
+        "matches"
+      ],
+      "prompt": "For every match with a winner, return match_id, winner_id and how many matches that winner won in the season as wins. Sort by match_id.",
+      "examples": [
+        {
+          "rows": {
+            "matches": [
+              1,
+              4
+            ]
+          },
+          "why": "Team 1 won both: 2 on each row.",
+          "input": "matches\nmatch_id | winner_id\n1 | 1\n4 | 1",
+          "output": "match_id | winner_id | wins\n1 | 1 | 2\n4 | 1 | 2"
+        },
+        {
+          "rows": {
+            "matches": [
+              2,
+              3,
+              6
+            ]
+          },
+          "why": "Team 4 won once; team 2 won twice.",
+          "input": "matches\nmatch_id | winner_id\n2 | 4\n3 | 2\n6 | 2",
+          "output": "match_id | winner_id | wins\n2 | 4 | 1\n3 | 2 | 2\n6 | 2 | 2"
+        },
+        {
+          "rows": {
+            "matches": [
+              5
+            ]
+          },
+          "why": "Match 5 had no winner: no rows.",
+          "input": "matches\nmatch_id | winner_id\n5 | NULL",
+          "output": "match_id | winner_id | wins\n(no rows)"
+        }
+      ],
+      "hints": [
+        "Leave out matches whose winner_id is NULL.",
+        "Partition by winner_id."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE winner_id IS NOT NULL.",
+          "COUNT(*) OVER (PARTITION BY winner_id) AS wins.",
+          "ORDER BY match_id."
+        ],
+        "why": "Each winner gets its own window, so the count shows that team's wins.",
+        "answer": "SELECT match_id, winner_id, COUNT(*) OVER (PARTITION BY winner_id) AS wins\nFROM matches\nWHERE winner_id IS NOT NULL\nORDER BY match_id;"
+      },
+      "solution": "SELECT match_id, winner_id, COUNT(*) OVER (PARTITION BY winner_id) AS wins\nFROM matches\nWHERE winner_id IS NOT NULL\nORDER BY match_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM matches;",
+      "mistake": {
+        "sql": "SELECT match_id, winner_id, COUNT(*) OVER (PARTITION BY winner_id) AS wins\nFROM matches\nORDER BY match_id;",
+        "why": "The match with no winner gets a count too."
       }
     },
     {
       "id": "sql-6-2-q3",
-      "display": "6.2.3",
+      "display": "6.2.9",
       "kind": "practice",
       "title": "Top score of each league match",
       "level": "Hard",
@@ -116,32 +666,75 @@
       "prompt": "For matches whose stage is 'League', return the match_id, the player name and runs of the player(s) whose runs equal the highest score of that match. Sort by match_id, then name.",
       "examples": [
         {
-          "input": "The sample rows of scores, matches, players (open Show tables to see them).",
-          "output": "1 | Aakash Reddy | 64",
-          "why": "This is row 1 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "scores": [
+              1,
+              4
+            ],
+            "matches": [
+              1
+            ],
+            "players": [
+              1,
+              4
+            ]
+          },
+          "why": "Aakash's 64 beats Karthik's 48.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n1 | 1 | 1 | 64\n4 | 1 | 4 | 48\n\nmatches\nmatch_id | stage\n1 | League\n\nplayers\nplayer_id | name\n1 | Aakash Reddy\n4 | Karthik Raja",
+          "output": "match_id | name | runs\n1 | Aakash Reddy | 64"
         },
         {
-          "input": "The sample rows of scores, matches, players (open Show tables to see them).",
-          "output": "3 | Karthik Raja | 62",
-          "why": "This is row 3 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "scores": [
+              25,
+              28
+            ],
+            "matches": [
+              6
+            ],
+            "players": [
+              4,
+              10
+            ]
+          },
+          "why": "Match 6 is the Final: no rows.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n25 | 6 | 4 | 52\n28 | 6 | 10 | 40\n\nmatches\nmatch_id | stage\n6 | Final\n\nplayers\nplayer_id | name\n4 | Karthik Raja\n10 | Siddharth Patil",
+          "output": "match_id | name | runs\n(no rows)"
         },
         {
-          "input": "The sample rows of scores, matches, players (open Show tables to see them).",
-          "output": "4 | Aakash Reddy | 48",
-          "why": "This is row 4 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "scores": [
+              7,
+              8,
+              13,
+              16
+            ],
+            "matches": [
+              2,
+              3
+            ],
+            "players": [
+              4,
+              7,
+              8
+            ]
+          },
+          "why": "Match 2: Naveen 41. Match 3: Karthik 62.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n7 | 2 | 7 | 30\n8 | 2 | 8 | 41\n13 | 3 | 4 | 62\n16 | 3 | 7 | 58\n\nmatches\nmatch_id | stage\n2 | League\n3 | League\n\nplayers\nplayer_id | name\n4 | Karthik Raja\n7 | Rahul Hegde\n8 | Naveen Shetty",
+          "output": "match_id | name | runs\n2 | Naveen Shetty | 41\n3 | Karthik Raja | 62"
         }
       ],
       "hints": [
-        "MAX(runs) OVER (PARTITION BY match_id) puts the match top score on each row.",
-        "You cannot filter a window in the same WHERE: use a WITH step."
+        "Join scores, matches and players.",
+        "MAX(runs) OVER (PARTITION BY match_id) in a WITH step."
       ],
       "tutorial": {
         "steps": [
-          "In a WITH step: scores joined to matches and players, WHERE m.stage = 'League', with MAX(sc.runs) OVER (PARTITION BY sc.match_id) AS top.",
-          "Outside: WHERE runs = top.",
+          "WITH s AS (SELECT sc.match_id, p.name, sc.runs, MAX(sc.runs) OVER (PARTITION BY sc.match_id) AS top ... WHERE m.stage = 'League').",
+          "SELECT match_id, name, runs FROM s WHERE runs = top.",
           "ORDER BY match_id, name."
         ],
-        "why": "Windows are worked out after WHERE, so a test on a window value needs a second step.",
+        "why": "The step writes each match's top score beside its rows. The main query keeps the rows that equal it, so a tie keeps both.",
         "answer": "WITH s AS (\n  SELECT sc.match_id, p.name, sc.runs,\n    MAX(sc.runs) OVER (PARTITION BY sc.match_id) AS top\n  FROM scores sc\n  JOIN matches m ON m.match_id = sc.match_id\n  JOIN players p ON p.player_id = sc.player_id\n  WHERE m.stage = 'League'\n)\nSELECT match_id, name, runs\nFROM s\nWHERE runs = top\nORDER BY match_id, name;"
       },
       "solution": "WITH s AS (\n  SELECT sc.match_id, p.name, sc.runs,\n    MAX(sc.runs) OVER (PARTITION BY sc.match_id) AS top\n  FROM scores sc\n  JOIN matches m ON m.match_id = sc.match_id\n  JOIN players p ON p.player_id = sc.player_id\n  WHERE m.stage = 'League'\n)\nSELECT match_id, name, runs\nFROM s\nWHERE runs = top\nORDER BY match_id, name;",
@@ -149,12 +742,102 @@
       "starter": "SELECT *\nFROM scores;",
       "mistake": {
         "sql": "WITH s AS (\n  SELECT sc.match_id, p.name, sc.runs,\n    MAX(sc.runs) OVER () AS top\n  FROM scores sc\n  JOIN matches m ON m.match_id = sc.match_id\n  JOIN players p ON p.player_id = sc.player_id\n  WHERE m.stage = 'League'\n)\nSELECT match_id, name, runs\nFROM s\nWHERE runs = top\nORDER BY match_id, name;",
-        "why": "Without PARTITION BY only the single highest league score survives."
+        "why": "OVER () finds one top score for all matches."
+      }
+    },
+    {
+      "id": "sql-6-2-q11",
+      "display": "6.2.10",
+      "kind": "practice",
+      "title": "Who carries the team",
+      "level": "Hard",
+      "db": "cricket",
+      "tables": [
+        "scores",
+        "players"
+      ],
+      "prompt": "Return each player name, team_id, season runs as runs and their share of their team's season runs (percentage, 1 decimal place) as share, only for players with a share of 40 or more. Biggest share first.",
+      "examples": [
+        {
+          "rows": {
+            "scores": [
+              1,
+              2,
+              3,
+              22,
+              23,
+              24
+            ],
+            "players": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "Hawks made 192: Aakash 112 is 58.3%. Sai has 33.9%.",
+          "input": "scores\nscore_id | player_id | runs\n1 | 1 | 64\n2 | 2 | 35\n3 | 3 | 4\n22 | 1 | 48\n23 | 2 | 30\n24 | 3 | 11\n\nplayers\nplayer_id | name | team_id\n1 | Aakash Reddy | 1\n2 | Sai Kiran | 1\n3 | Mohammed Faiz | 1",
+          "output": "name | team_id | runs | share\nAakash Reddy | 1 | 112 | 58.3"
+        },
+        {
+          "rows": {
+            "scores": [
+              7,
+              8,
+              9,
+              16,
+              17,
+              18
+            ],
+            "players": [
+              7,
+              8,
+              9
+            ]
+          },
+          "why": "Blasters 178: Rahul 49.4%, Naveen 42.7%.",
+          "input": "scores\nscore_id | player_id | runs\n7 | 7 | 30\n8 | 8 | 41\n9 | 9 | 2\n16 | 7 | 58\n17 | 8 | 35\n18 | 9 | 12\n\nplayers\nplayer_id | name | team_id\n7 | Rahul Hegde | 3\n8 | Naveen Shetty | 3\n9 | Chetan Gowda | 3",
+          "output": "name | team_id | runs | share\nRahul Hegde | 3 | 88 | 49.4\nNaveen Shetty | 3 | 76 | 42.7"
+        },
+        {
+          "rows": {
+            "scores": [
+              5,
+              6
+            ],
+            "players": [
+              5,
+              6
+            ]
+          },
+          "why": "Dinesh 22 of 31 is 71.0%. Vignesh has 29.0%.",
+          "input": "scores\nscore_id | player_id | runs\n5 | 5 | 22\n6 | 6 | 9\n\nplayers\nplayer_id | name | team_id\n5 | Dinesh Kumar | 2\n6 | Vignesh Babu | 2",
+          "output": "name | team_id | runs | share\nDinesh Kumar | 2 | 22 | 71"
+        }
+      ],
+      "hints": [
+        "First add up each player's season in a step.",
+        "Then a second step works out the share with PARTITION BY team_id."
+      ],
+      "tutorial": {
+        "steps": [
+          "WITH totals AS (SELECT p.name, p.team_id, SUM(s.runs) AS runs FROM scores s JOIN players p ... GROUP BY p.player_id, p.name, p.team_id),",
+          "shares AS (SELECT name, team_id, runs, ROUND(100.0 * runs / SUM(runs) OVER (PARTITION BY team_id), 1) AS share FROM totals)",
+          "SELECT * FROM shares WHERE share >= 40 ORDER BY share DESC."
+        ],
+        "why": "The share is a window value, so it needs its own step before WHERE can test it.",
+        "answer": "WITH totals AS (\n  SELECT p.name, p.team_id, SUM(s.runs) AS runs\n  FROM scores s\n  JOIN players p ON p.player_id = s.player_id\n  GROUP BY p.player_id, p.name, p.team_id\n),\nshares AS (\n  SELECT name, team_id, runs,\n    ROUND(100.0 * runs / SUM(runs) OVER (PARTITION BY team_id), 1) AS share\n  FROM totals\n)\nSELECT name, team_id, runs, share\nFROM shares\nWHERE share >= 40\nORDER BY share DESC;"
+      },
+      "solution": "WITH totals AS (\n  SELECT p.name, p.team_id, SUM(s.runs) AS runs\n  FROM scores s\n  JOIN players p ON p.player_id = s.player_id\n  GROUP BY p.player_id, p.name, p.team_id\n),\nshares AS (\n  SELECT name, team_id, runs,\n    ROUND(100.0 * runs / SUM(runs) OVER (PARTITION BY team_id), 1) AS share\n  FROM totals\n)\nSELECT name, team_id, runs, share\nFROM shares\nWHERE share >= 40\nORDER BY share DESC;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM scores;",
+      "mistake": {
+        "sql": "WITH totals AS (\n  SELECT p.name, p.team_id, SUM(s.runs) AS runs\n  FROM scores s\n  JOIN players p ON p.player_id = s.player_id\n  GROUP BY p.player_id, p.name, p.team_id\n),\nshares AS (\n  SELECT name, team_id, runs,\n    ROUND(100.0 * runs / SUM(runs) OVER (), 1) AS share\n  FROM totals\n)\nSELECT name, team_id, runs, share\nFROM shares\nWHERE share >= 40\nORDER BY share DESC;",
+        "why": "This divides by the whole league, so nobody reaches 40."
       }
     },
     {
       "id": "sql-6-2-q4",
-      "display": "6.2.4",
+      "display": "Assignment 6.2",
       "kind": "assignment",
       "title": "Matches at the same ground",
       "level": "Medium",
@@ -162,43 +845,60 @@
       "tables": [
         "matches"
       ],
-      "prompt": "Assignment: return each match_id, its venue and how many matches of the season were played at that venue as venue_matches, by match_id.",
+      "prompt": "Return each match_id, its venue and how many matches of the season were played at that venue as games, by match_id.",
       "examples": [
         {
-          "input": "The sample rows of matches (open Show tables to see them).",
-          "output": "1 | Hyderabad City Ground | 2",
-          "why": "This is row 1 of the 6 rows the query returns on the sample data."
+          "rows": {
+            "matches": [
+              1,
+              5
+            ]
+          },
+          "why": "Both at Hyderabad City Ground: 2 each.",
+          "input": "matches\nmatch_id | venue\n1 | Hyderabad City Ground\n5 | Hyderabad City Ground",
+          "output": "match_id | venue | games\n1 | Hyderabad City Ground | 2\n5 | Hyderabad City Ground | 2"
         },
         {
-          "input": "The sample rows of matches (open Show tables to see them).",
-          "output": "4 | Mumbai City Ground | 1",
-          "why": "This is row 4 of the 6 rows the query returns on the sample data."
+          "rows": {
+            "matches": [
+              2,
+              3,
+              6
+            ]
+          },
+          "why": "Bengaluru 1; Chennai 2.",
+          "input": "matches\nmatch_id | venue\n2 | Bengaluru City Ground\n3 | Chennai City Ground\n6 | Chennai City Ground",
+          "output": "match_id | venue | games\n2 | Bengaluru City Ground | 1\n3 | Chennai City Ground | 2\n6 | Chennai City Ground | 2"
         },
         {
-          "input": "The sample rows of matches (open Show tables to see them).",
-          "output": "6 | Chennai City Ground | 2",
-          "why": "This is row 6 of the 6 rows the query returns on the sample data."
+          "rows": {
+            "matches": [
+              4
+            ]
+          },
+          "why": "Mumbai City Ground: 1.",
+          "input": "matches\nmatch_id | venue\n4 | Mumbai City Ground",
+          "output": "match_id | venue | games\n4 | Mumbai City Ground | 1"
         }
       ],
       "hints": [
-        "COUNT(*) OVER (PARTITION BY venue).",
-        "ORDER BY match_id."
+        "Partition by venue.",
+        "COUNT(*) counts the matches in each window."
       ],
       "tutorial": {
         "steps": [
-          "SELECT match_id, venue.",
-          "COUNT(*) OVER (PARTITION BY venue) AS venue_matches.",
-          "ORDER BY match_id."
+          "COUNT(*) OVER (PARTITION BY venue) AS games.",
+          "FROM matches ORDER BY match_id."
         ],
-        "why": "Every match keeps its row and learns how busy its ground was.",
-        "answer": "SELECT match_id, venue, COUNT(*) OVER (PARTITION BY venue) AS venue_matches\nFROM matches\nORDER BY match_id;"
+        "why": "Each venue gets its own window. Every match stays.",
+        "answer": "SELECT match_id, venue, COUNT(*) OVER (PARTITION BY venue) AS games\nFROM matches\nORDER BY match_id;"
       },
-      "solution": "SELECT match_id, venue, COUNT(*) OVER (PARTITION BY venue) AS venue_matches\nFROM matches\nORDER BY match_id;",
+      "solution": "SELECT match_id, venue, COUNT(*) OVER (PARTITION BY venue) AS games\nFROM matches\nORDER BY match_id;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM matches;",
       "mistake": {
-        "sql": "SELECT match_id, venue, COUNT(*) OVER () AS venue_matches\nFROM matches\nORDER BY match_id;",
-        "why": "Without PARTITION BY every row shows 18."
+        "sql": "SELECT match_id, venue, COUNT(*) OVER () AS games\nFROM matches\nORDER BY match_id;",
+        "why": "OVER () counts every match of the season."
       }
     }
   ]

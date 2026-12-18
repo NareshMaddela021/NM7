@@ -34,7 +34,7 @@ describe('Try it', () => {
     const onSolved = vi.fn();
     await act(async () => { root.render(<TryIt lesson={lesson} t={t} onSolved={onSolved} solved={false} Editor={Editor} />); });
     expect(q('editor-stub').textContent).toBe('Your SQL');
-    expect(q('cx-table-products').querySelectorAll('[role="row"]')).toHaveLength(lesson.tables[0].rows.length + 1);
+    expect(q(`cx-table-${lesson.tables[0].name}`).querySelectorAll('[role="row"]')).toHaveLength(lesson.tables[0].rows.length + 1);
     expect(q('cx-got-empty').textContent).toContain('Your result');
     expect(q('cx-run').textContent).toBe('Run');
     expect(q('cx-submit').textContent).toBe('Submit');

@@ -2,87 +2,96 @@
   "lesson": "sql-3-3",
   "cheatSheet": {
     "keyPoints": [
-      "LEFT JOIN keeps every row of the left table, the one written first.",
-      "A left row with no match gives one row with NULL in the right table's columns.",
-      "A left row with 2 matches gives 2 rows.",
-      "Find the rows with no match with WHERE right_column IS NULL."
+      "LEFT JOIN keeps every row of the left table, the one after FROM.",
+      "Where ON finds no partner, every column of the right table is NULL.",
+      "A row with several partners appears once for each partner.",
+      "To find rows with no partner: LEFT JOIN, then test the other table's key with IS NULL.",
+      "COALESCE turns the NULLs into a label, like 'No marks'."
     ],
     "syntax": [
       {
-        "code": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id;",
-        "note": "Every student, with their submissions."
+        "code": "SELECT d.dept, s.name\nFROM departments d\nLEFT JOIN students s ON s.dept = d.dept;",
+        "note": "Every department."
       },
       {
-        "code": "... WHERE x.id IS NULL;",
-        "note": "Only the students with no submission."
+        "code": "SELECT s.name\nFROM students s\nLEFT JOIN marks m ON m.student_id = s.student_id\nWHERE m.mark_id IS NULL;",
+        "note": "Students with no marks."
+      },
+      {
+        "code": "SELECT s.name, COALESCE(m.exam, 'No marks')\nFROM students s\nLEFT JOIN marks m ON m.student_id = s.student_id;",
+        "note": "A label for no partner."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Using JOIN when rows with no match must stay.",
-        "fix": "An inner JOIN drops them. Use LEFT JOIN."
+        "mistake": "Using JOIN when every row must appear.",
+        "fix": "JOIN drops rows with no partner. Use LEFT JOIN."
       },
       {
-        "mistake": "Writing WHERE x.problem = NULL.",
-        "fix": "= NULL is never true. Write IS NULL."
+        "mistake": "Putting the table you want to keep on the right.",
+        "fix": "LEFT JOIN keeps the table after FROM."
+      },
+      {
+        "mistake": "Testing a column that can be NULL anyway, like score, to find no partner.",
+        "fix": "Test the right table's key: m.mark_id IS NULL."
       }
     ]
   },
   "quiz": [
     {
-      "q": "students s LEFT JOIN submissions x. Which students are kept?",
+      "q": "What does LEFT JOIN keep?",
       "options": [
-        "Every student, matched or not",
-        "Only students with a submission",
-        "Only students with no submission",
-        "Only the first student"
-      ],
-      "answer": 0,
-      "explain": "LEFT JOIN keeps every row of the left table, students."
-    },
-    {
-      "q": "Ravi has no submission. What does his row show for x.problem?",
-      "options": [
-        "Empty text",
-        "0",
-        "His row is not there",
-        "NULL"
-      ],
-      "answer": 3,
-      "explain": "With no match, the right table's columns are filled with NULL."
-    },
-    {
-      "q": "Asha has 2 submissions and Ravi has none. How many rows do the two of them get?",
-      "options": [
-        "1",
-        "2",
-        "3",
-        "4"
+        "Only matched rows",
+        "Every row of the right table",
+        "Every row of the left table",
+        "Nothing without WHERE"
       ],
       "answer": 2,
-      "explain": "Asha gets one row per match (2) and Ravi gets one row with NULL (1): 3 rows."
+      "explain": "The left table is the one after FROM."
     },
     {
-      "q": "How do you keep only the students with no submission?",
+      "q": "Suresh Babu has no marks. In students LEFT JOIN marks, what is his score?",
       "options": [
-        "WHERE x.problem = NULL",
-        "WHERE x.problem IS NULL",
-        "WHERE s.name IS NULL",
-        "Use JOIN instead of LEFT JOIN"
-      ],
-      "answer": 1,
-      "explain": "Unmatched students have NULL on the submissions side. Test it with IS NULL."
-    },
-    {
-      "q": "In students s LEFT JOIN submissions x, which table is the left one?",
-      "options": [
-        "students: it is written first",
-        "submissions: it is written second",
-        "The bigger table",
-        "The one whose column comes first in ON"
+        "NULL",
+        "0",
+        "He is left out",
+        "An error"
       ],
       "answer": 0,
-      "explain": "The left table is the one before LEFT JOIN. Its rows are all kept."
+      "explain": "No partner means NULL in the marks columns."
+    },
+    {
+      "q": "Which query finds the students with no marks?",
+      "options": [
+        "JOIN marks, then WHERE m.mark_id IS NULL",
+        "LEFT JOIN marks, then WHERE m.mark_id IS NULL",
+        "LEFT JOIN marks, then WHERE m.score = 0",
+        "JOIN marks, then WHERE m.score IS NULL"
+      ],
+      "answer": 1,
+      "explain": "Keep everyone with LEFT JOIN, then keep the rows with no mark."
+    },
+    {
+      "q": "Asha Reddy has 3 marks. How many rows does she get in students LEFT JOIN marks?",
+      "options": [
+        "1",
+        "0",
+        "2",
+        "3"
+      ],
+      "answer": 3,
+      "explain": "One row for each partner."
+    },
+    {
+      "q": "departments LEFT JOIN students: which department shows a NULL student?",
+      "options": [
+        "AIML, which has no students",
+        "CSE",
+        "Every department",
+        "None"
+      ],
+      "answer": 0,
+      "explain": "AIML has no students, so its row stays with NULL."
     }
   ]
 }

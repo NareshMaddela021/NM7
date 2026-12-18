@@ -1,34 +1,66 @@
 {
   "chapter": "sql-ch5",
   "name": "Subqueries and CTEs",
-  "what": "A subquery is a query inside another query; a CTE is a named step of a query, written with WITH.",
+  "what": "A subquery is a query inside another query. A CTE is a named step of a query, written with WITH. Set operations stack or compare the rows of two queries.",
   "why": [
-    "Many questions need an answer first, then a second query that uses it.",
+    "Many questions need one answer first, then a second query that uses it.",
     "Breaking a long query into named steps makes it easy to read and to check.",
     "Some data is a tree, like an org chart, and only a recursive CTE can walk it."
   ],
-  "example": "To list everyone paid above the average, the database first works out the average, then compares each salary with it.",
+  "example": "To list the accounts that hold more than the average balance, the database first works out the average, then compares each balance with it.",
   "picture": {
     "tables": [
       {
-        "name": "staff",
-        "columns": [["name", "TEXT"], ["salary", "INTEGER"]],
-        "rows": [["Asha", 42000], ["Ravi", 65000], ["Meena", 52000]]
+        "name": "accounts",
+        "columns": [
+          [
+            "account_id",
+            "INTEGER"
+          ],
+          [
+            "balance",
+            "INTEGER"
+          ]
+        ],
+        "rows": [
+          [
+            1,
+            245000
+          ],
+          [
+            3,
+            82000
+          ],
+          [
+            5,
+            56000
+          ]
+        ]
       }
     ],
-    "sql": "SELECT name FROM staff\nWHERE salary > (SELECT AVG(salary) FROM staff)",
+    "sql": "SELECT account_id, balance FROM accounts\nWHERE balance > (SELECT AVG(balance) FROM accounts)",
     "result": {
-      "columns": ["name"],
-      "rows": [["Ravi"]]
+      "columns": [
+        "account_id",
+        "balance"
+      ],
+      "rows": [
+        [
+          1,
+          245000
+        ]
+      ]
     },
     "marks": [
       {
-        "table": "staff",
-        "rows": [1, 2],
+        "table": "accounts",
+        "rows": [
+          0
+        ],
         "as": "match"
       }
     ],
-    "caption": "The inner query gives 53000; the outer query uses it."
+    "caption": "The inner query gives 127666.67; the outer query uses it."
   },
   "types": [
     {
@@ -52,12 +84,12 @@
       "line": "a join copies rows, so add up each table on its own first."
     },
     {
-      "name": "Recursive CTE",
-      "line": "keeps adding rows level by level, for trees."
-    },
-    {
       "name": "UNION, INTERSECT, EXCEPT",
       "line": "stack or compare the rows of two queries."
+    },
+    {
+      "name": "Recursive CTE",
+      "line": "keeps adding rows level by level, for trees."
     },
     {
       "name": "Views",
@@ -74,12 +106,12 @@
       "meaning": "a named step made with WITH"
     },
     {
-      "word": "recursive",
-      "meaning": "a step that reads its own rows to add more"
-    },
-    {
       "word": "set operation",
       "meaning": "UNION, INTERSECT or EXCEPT"
+    },
+    {
+      "word": "recursive",
+      "meaning": "a step that reads its own rows to add more"
     },
     {
       "word": "view",

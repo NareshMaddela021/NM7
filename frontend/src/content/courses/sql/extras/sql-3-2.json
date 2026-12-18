@@ -2,53 +2,96 @@
   "lesson": "sql-3-2",
   "cheatSheet": {
     "keyPoints": [
-      "JOIN ... ON puts two tables side by side: each row is paired with every row where ON is true.",
-      "You get one row per matching pair. A row with no match is dropped.",
-      "JOIN and INNER JOIN are the same thing.",
-      "Join the foreign key to the key it points at: submissions.student_id to students.id.",
-      "Short table names (aliases) like s and x keep the query easy to read."
+      "JOIN puts the rows of two tables side by side. JOIN and INNER JOIN are the same.",
+      "ON says which rows go together: ON d.dept = s.dept.",
+      "Short names for tables (s, d) keep the query short; write s.name to say which table's name.",
+      "A row with no partner is left out of the result.",
+      "Add more JOINs for more tables, then WHERE and ORDER BY as before."
     ],
     "syntax": [
-      { "code": "SELECT s.name, x.problem\nFROM students s\nJOIN submissions x ON x.student_id = s.id;", "note": "Pair each submission with the student who sent it." },
-      { "code": "... JOIN submissions x ON x.student_id = s.id\nWHERE s.name = 'Asha';", "note": "WHERE runs on the joined rows." },
-      { "code": "SELECT s.name AS student, x.problem ...", "note": "AS gives a result column a new name." }
+      {
+        "code": "SELECT s.name, d.name\nFROM students s\nJOIN departments d ON d.dept = s.dept;",
+        "note": "Two tables."
+      },
+      {
+        "code": "SELECT s.name, m.score\nFROM marks m\nJOIN students s ON s.student_id = m.student_id\nWHERE m.score >= 85;",
+        "note": "Join, then filter."
+      },
+      {
+        "code": "FROM marks m\nJOIN students s ON s.student_id = m.student_id\nJOIN courses c ON c.course_id = m.course_id",
+        "note": "Three tables."
+      }
     ],
     "mistakes": [
-      { "mistake": "Joining on the wrong key: ON x.id = s.id.", "fix": "x.id is the submission's own number. Use the column that points at the student: ON x.student_id = s.id." },
-      { "mistake": "Expecting students with no submissions in the result.", "fix": "INNER JOIN drops rows with no match. Use LEFT JOIN (next lesson) to keep them." },
-      { "mistake": "Writing name when both tables could have it.", "fix": "Put the table name or alias in front: s.name, x.problem." }
+      {
+        "mistake": "Matching the wrong columns: ON d.name = s.dept.",
+        "fix": "Match key with key: ON d.dept = s.dept."
+      },
+      {
+        "mistake": "Writing name when both tables have a name column.",
+        "fix": "Say which one: s.name or d.name."
+      },
+      {
+        "mistake": "Expecting rows with no partner to appear.",
+        "fix": "JOIN keeps only matched pairs."
+      }
     ]
   },
   "quiz": [
     {
-      "q": "Ravi has no submissions. What happens to him in students JOIN submissions?",
-      "options": ["He shows once with NULL for problem", "He is dropped from the result", "He shows once for every submission", "The query stops with an error"],
+      "q": "What does ON do in a JOIN?",
+      "options": [
+        "Sorts the rows",
+        "Says which rows of the two tables go together",
+        "Picks the columns",
+        "Removes repeats"
+      ],
       "answer": 1,
-      "explain": "An inner join keeps only pairs where ON is true. Ravi has no matching submission, so no pair, so no row."
+      "explain": "ON is the test that pairs rows."
     },
     {
-      "q": "Asha sent 2 submissions. How many rows does she get in the join?",
-      "options": ["0", "1", "2", "4"],
-      "answer": 2,
-      "explain": "One row per matching pair: Asha pairs with each of her 2 submissions, so she appears twice."
-    },
-    {
-      "q": "Which ON pairs each submission with the student who sent it?",
-      "options": ["ON x.id = s.id", "ON s.name = x.problem", "ON x.student_id = x.id", "ON x.student_id = s.id"],
-      "answer": 3,
-      "explain": "student_id in submissions points at id in students, so those two columns must be equal."
-    },
-    {
-      "q": "What is the difference between JOIN and INNER JOIN?",
-      "options": ["None: they are the same", "JOIN keeps rows with no match", "INNER JOIN works only with WHERE", "JOIN needs no ON"],
+      "q": "Which ON pairs students with their department?",
+      "options": [
+        "ON d.dept = s.dept",
+        "ON d.name = s.name",
+        "ON d.dept = s.name",
+        "ON s.student_id = d.dept"
+      ],
       "answer": 0,
-      "explain": "JOIN is short for INNER JOIN. Both keep only the matching pairs."
+      "explain": "The dept key appears in both tables."
     },
     {
-      "q": "Why is ON x.id = s.id a common mistake here?",
-      "options": ["It is slower than the right ON", "It never returns any rows", "It pairs rows whose numbers happen to match, not the student who sent the submission", "ON cannot compare two id columns"],
+      "q": "Arjun Naidu's dept has no row in departments. In a JOIN, what happens to him?",
+      "options": [
+        "He appears with NULL",
+        "The query fails",
+        "He appears twice",
+        "He is left out"
+      ],
+      "answer": 3,
+      "explain": "JOIN keeps only rows that found a partner."
+    },
+    {
+      "q": "Both tables have a name column. How do you pick the student's name?",
+      "options": [
+        "name",
+        "s.name",
+        "students",
+        "name.s"
+      ],
+      "answer": 1,
+      "explain": "Put the table's short name and a dot before the column."
+    },
+    {
+      "q": "JOIN and INNER JOIN: what is the difference?",
+      "options": [
+        "INNER JOIN keeps more rows",
+        "JOIN needs no ON",
+        "None: they are the same",
+        "INNER JOIN sorts the rows"
+      ],
       "answer": 2,
-      "explain": "x.id is the submission's own number. Comparing it with s.id pairs rows by chance, so names and problems get mixed up."
+      "explain": "JOIN on its own means INNER JOIN."
     }
   ]
 }

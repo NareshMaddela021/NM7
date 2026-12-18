@@ -1,6 +1,7 @@
 {
   "lesson": "sql-3-2",
   "db": "college",
+  "finished": true,
   "questions": [
     {
       "id": "sql-3-2-q1",
@@ -16,192 +17,873 @@
       "prompt": "Return each student name as student and the full name of their department as department.",
       "examples": [
         {
-          "input": "The sample rows of students, departments (open Show tables to see them).",
-          "output": "Asha Reddy | Computer Science",
-          "why": "This is row 1 of the 20 rows the query returns on the sample data."
+          "rows": {
+            "students": [
+              1,
+              3
+            ],
+            "departments": [
+              "CSE",
+              "ECE"
+            ]
+          },
+          "why": "Asha Reddy is CSE, Computer Science. Priya Sharma is ECE.",
+          "input": "students\nstudent_id | name | dept\n1 | Asha Reddy | CSE\n3 | Priya Sharma | ECE\n\ndepartments\ndept | name\nCSE | Computer Science\nECE | Electronics and Communication",
+          "output": "student | department\nAsha Reddy | Computer Science\nPriya Sharma | Electronics and Communication"
         },
         {
-          "input": "The sample rows of students, departments (open Show tables to see them).",
-          "output": "Lakshmi Devi | Electronics and Communication",
-          "why": "This is row 11 of the 20 rows the query returns on the sample data."
+          "rows": {
+            "students": [
+              4,
+              9
+            ],
+            "departments": [
+              "MECH"
+            ]
+          },
+          "why": "Both are in MECH: Mechanical.",
+          "input": "students\nstudent_id | name | dept\n4 | Arjun Naidu | MECH\n9 | Sneha Patil | MECH\n\ndepartments\ndept | name\nMECH | Mechanical",
+          "output": "student | department\nArjun Naidu | Mechanical\nSneha Patil | Mechanical"
         },
         {
-          "input": "The sample rows of students, departments (open Show tables to see them).",
-          "output": "Karthik Iyer | Computer Science",
-          "why": "This is row 20 of the 20 rows the query returns on the sample data."
+          "rows": {
+            "students": [
+              7
+            ],
+            "departments": [
+              "CSE",
+              "CIVIL"
+            ]
+          },
+          "why": "Divya Menon is in CIVIL. No student here is in CSE.",
+          "input": "students\nstudent_id | name | dept\n7 | Divya Menon | CIVIL\n\ndepartments\ndept | name\nCSE | Computer Science\nCIVIL | Civil",
+          "output": "student | department\nDivya Menon | Civil"
         }
       ],
       "hints": [
-        "students.dept points at departments.dept.",
-        "JOIN departments d ON d.dept = s.dept."
+        "JOIN departments on the dept key.",
+        "Both tables have name: use s.name and d.name."
       ],
       "tutorial": {
         "steps": [
-          "Start FROM students s.",
-          "JOIN departments d ON d.dept = s.dept.",
-          "Pick s.name AS student and d.name AS department."
+          "FROM students s JOIN departments d ON d.dept = s.dept.",
+          "SELECT s.name AS student, d.name AS department."
         ],
-        "why": "An inner join pairs each student with the department whose key matches, so the full name can sit next to the student.",
+        "why": "ON pairs each student with the department row whose key matches.",
         "answer": "SELECT s.name AS student, d.name AS department\nFROM students s\nJOIN departments d ON d.dept = s.dept;"
       },
       "solution": "SELECT s.name AS student, d.name AS department\nFROM students s\nJOIN departments d ON d.dept = s.dept;",
       "orderMatters": false,
       "starter": "SELECT *\nFROM students;",
       "mistake": {
-        "sql": "SELECT s.name AS student, d.name AS department\nFROM students s\nJOIN departments d ON d.dept = d.dept;",
-        "why": "d.dept = d.dept is always true, so every student is paired with every department."
+        "sql": "SELECT s.name AS student, d.name AS department\nFROM students s\nJOIN departments d ON d.name = s.dept;",
+        "why": "d.name is the full name, not the key, so nothing matches."
       }
     },
     {
-      "id": "sql-3-2-q2",
+      "id": "sql-3-2-q5",
       "display": "3.2.2",
       "kind": "practice",
-      "title": "Who works in Bengaluru offices",
-      "level": "Medium",
-      "db": "company",
+      "title": "Courses and their building",
+      "level": "Easy",
+      "db": "college",
       "tables": [
-        "employees",
+        "courses",
         "departments"
       ],
-      "prompt": "Return the name of each employee as employee and their department name as department, only for departments located in 'Bengaluru'.",
+      "prompt": "Return each course name as course and the building of its department.",
       "examples": [
         {
-          "input": "The sample rows of employees, departments (open Show tables to see them).",
-          "output": "Vikram Rao | Sales",
-          "why": "This is row 1 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "courses": [
+              1,
+              4
+            ],
+            "departments": [
+              "CSE",
+              "ECE"
+            ]
+          },
+          "why": "Programming in C is in Block A. Digital Electronics is in Block B.",
+          "input": "courses\ncourse_id | name | dept\n1 | Programming in C | CSE\n4 | Digital Electronics | ECE\n\ndepartments\ndept | name | building\nCSE | Computer Science | Block A\nECE | Electronics and Communication | Block B",
+          "output": "course | building\nProgramming in C | Block A\nDigital Electronics | Block B"
         },
         {
-          "input": "The sample rows of employees, departments (open Show tables to see them).",
-          "output": "Rohit Bansal | Sales",
-          "why": "This is row 2 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "courses": [
+              6,
+              7
+            ],
+            "departments": [
+              "MECH",
+              "CIVIL"
+            ]
+          },
+          "why": "MECH and CIVIL are both in Block C.",
+          "input": "courses\ncourse_id | name | dept\n6 | Engineering Drawing | MECH\n7 | Surveying | CIVIL\n\ndepartments\ndept | name | building\nMECH | Mechanical | Block C\nCIVIL | Civil | Block C",
+          "output": "course | building\nEngineering Drawing | Block C\nSurveying | Block C"
         },
         {
-          "input": "The sample rows of employees, departments (open Show tables to see them).",
-          "output": "Manish Agarwal | Sales",
-          "why": "This is row 3 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "courses": [
+              8
+            ],
+            "departments": [
+              "CSE"
+            ]
+          },
+          "why": "Communication Skills has no department, so it finds no partner: empty.",
+          "input": "courses\ncourse_id | name | dept\n8 | Communication Skills | NULL\n\ndepartments\ndept | name | building\nCSE | Computer Science | Block A",
+          "output": "course | building\n(no rows)"
         }
       ],
       "hints": [
-        "Join first, then filter on a column of the joined table.",
-        "WHERE d.city = 'Bengaluru'."
+        "courses.dept points at departments.dept.",
+        "Pick c.name and d.building."
       ],
       "tutorial": {
         "steps": [
-          "JOIN departments d ON d.dept_id = e.dept_id.",
-          "WHERE d.city = 'Bengaluru'.",
-          "Select the two names with aliases."
+          "FROM courses c JOIN departments d ON d.dept = c.dept.",
+          "SELECT c.name AS course, d.building."
         ],
-        "why": "After the join each row has columns from both tables, so WHERE can test the department's city.",
-        "answer": "SELECT e.name AS employee, d.name AS department\nFROM employees e\nJOIN departments d ON d.dept_id = e.dept_id\nWHERE d.city = 'Bengaluru';"
+        "why": "Each course finds its department row, and the building comes from there.",
+        "answer": "SELECT c.name AS course, d.building\nFROM courses c\nJOIN departments d ON d.dept = c.dept;"
       },
-      "solution": "SELECT e.name AS employee, d.name AS department\nFROM employees e\nJOIN departments d ON d.dept_id = e.dept_id\nWHERE d.city = 'Bengaluru';",
+      "solution": "SELECT c.name AS course, d.building\nFROM courses c\nJOIN departments d ON d.dept = c.dept;",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM employees;",
+      "starter": "SELECT *\nFROM courses;",
       "mistake": {
-        "sql": "SELECT e.name AS employee, d.name AS department\nFROM employees e\nJOIN departments d ON d.dept_id = e.dept_id\nWHERE e.city = 'Bengaluru';",
-        "why": "e.city is where the employee lives, not where the department is."
+        "sql": "SELECT c.name AS course, d.building\nFROM courses c\nJOIN departments d ON d.dept = c.name;",
+        "why": "c.name is the course name, not the key."
+      }
+    },
+    {
+      "id": "sql-3-2-q6",
+      "display": "3.2.3",
+      "kind": "practice",
+      "title": "Marks with student names",
+      "level": "Easy",
+      "db": "college",
+      "tables": [
+        "marks",
+        "students"
+      ],
+      "prompt": "Return the student name, exam and score of every mark.",
+      "examples": [
+        {
+          "rows": {
+            "marks": [
+              1,
+              2
+            ],
+            "students": [
+              1
+            ]
+          },
+          "why": "Both marks belong to Asha Reddy.",
+          "input": "marks\nmark_id | student_id | exam | score\n1 | 1 | Mid | 78\n2 | 1 | Final | 85\n\nstudents\nstudent_id | name\n1 | Asha Reddy",
+          "output": "name | exam | score\nAsha Reddy | Mid | 78\nAsha Reddy | Final | 85"
+        },
+        {
+          "rows": {
+            "marks": [
+              7,
+              9
+            ],
+            "students": [
+              5,
+              8
+            ]
+          },
+          "why": "Mark 7 is Meena Iyer's; mark 9 is Rahul Verma's.",
+          "input": "marks\nmark_id | student_id | exam | score\n7 | 5 | Mid | 81\n9 | 8 | Final | 49\n\nstudents\nstudent_id | name\n5 | Meena Iyer\n8 | Rahul Verma",
+          "output": "name | exam | score\nMeena Iyer | Mid | 81\nRahul Verma | Final | 49"
+        },
+        {
+          "rows": {
+            "marks": [
+              12
+            ],
+            "students": [
+              2,
+              3
+            ]
+          },
+          "why": "Mark 12 is Priya Sharma's. Ravi Kumar has no mark here.",
+          "input": "marks\nmark_id | student_id | exam | score\n12 | 3 | Mid | 93\n\nstudents\nstudent_id | name\n2 | Ravi Kumar\n3 | Priya Sharma",
+          "output": "name | exam | score\nPriya Sharma | Mid | 93"
+        }
+      ],
+      "hints": [
+        "marks.student_id points at students.",
+        "ON s.student_id = m.student_id."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM marks m JOIN students s ON s.student_id = m.student_id.",
+          "SELECT s.name, m.exam, m.score."
+        ],
+        "why": "Each mark finds the student whose id it holds.",
+        "answer": "SELECT s.name, m.exam, m.score\nFROM marks m\nJOIN students s ON s.student_id = m.student_id;"
+      },
+      "solution": "SELECT s.name, m.exam, m.score\nFROM marks m\nJOIN students s ON s.student_id = m.student_id;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM marks;",
+      "mistake": {
+        "sql": "SELECT s.name, m.exam, m.score\nFROM marks m\nJOIN students s ON s.student_id = m.mark_id;",
+        "why": "mark_id is the mark's own id, not the student's."
+      }
+    },
+    {
+      "id": "sql-3-2-q7",
+      "display": "3.2.4",
+      "kind": "practice",
+      "title": "Marks with course names",
+      "level": "Easy",
+      "db": "college",
+      "tables": [
+        "marks",
+        "courses"
+      ],
+      "prompt": "Return the course name as course, the exam and the score of every mark.",
+      "examples": [
+        {
+          "rows": {
+            "marks": [
+              1,
+              3
+            ],
+            "courses": [
+              2,
+              3
+            ]
+          },
+          "why": "Mark 1 is in Data Structures, mark 3 in Database Systems.",
+          "input": "marks\nmark_id | course_id | exam | score\n1 | 2 | Mid | 78\n3 | 3 | Mid | 72\n\ncourses\ncourse_id | name\n2 | Data Structures\n3 | Database Systems",
+          "output": "course | exam | score\nData Structures | Mid | 78\nDatabase Systems | Mid | 72"
+        },
+        {
+          "rows": {
+            "marks": [
+              18,
+              19
+            ],
+            "courses": [
+              6
+            ]
+          },
+          "why": "Both are in Engineering Drawing.",
+          "input": "marks\nmark_id | course_id | exam | score\n18 | 6 | Final | 55\n19 | 6 | Mid | 74\n\ncourses\ncourse_id | name\n6 | Engineering Drawing",
+          "output": "course | exam | score\nEngineering Drawing | Final | 55\nEngineering Drawing | Mid | 74"
+        },
+        {
+          "rows": {
+            "marks": [
+              21
+            ],
+            "courses": [
+              1,
+              7
+            ]
+          },
+          "why": "Mark 21 is in Surveying.",
+          "input": "marks\nmark_id | course_id | exam | score\n21 | 7 | Mid | 90\n\ncourses\ncourse_id | name\n1 | Programming in C\n7 | Surveying",
+          "output": "course | exam | score\nSurveying | Mid | 90"
+        }
+      ],
+      "hints": [
+        "marks.course_id points at courses.",
+        "c.name AS course."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM marks m JOIN courses c ON c.course_id = m.course_id.",
+          "SELECT c.name AS course, m.exam, m.score."
+        ],
+        "why": "The second foreign key in marks leads to the course.",
+        "answer": "SELECT c.name AS course, m.exam, m.score\nFROM marks m\nJOIN courses c ON c.course_id = m.course_id;"
+      },
+      "solution": "SELECT c.name AS course, m.exam, m.score\nFROM marks m\nJOIN courses c ON c.course_id = m.course_id;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM marks;",
+      "mistake": {
+        "sql": "SELECT c.name AS course, m.exam, m.score\nFROM marks m\nJOIN courses c ON c.course_id = m.student_id;",
+        "why": "student_id points at students, not courses."
+      }
+    },
+    {
+      "id": "sql-3-2-q8",
+      "display": "3.2.5",
+      "kind": "practice",
+      "title": "First-years and their head",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "students",
+        "departments"
+      ],
+      "prompt": "Return the name of each year 1 student as student and the head of their department.",
+      "examples": [
+        {
+          "rows": {
+            "students": [
+              1,
+              3
+            ],
+            "departments": [
+              "CSE",
+              "ECE"
+            ]
+          },
+          "why": "Asha Reddy is in year 2. Priya Sharma is in year 1: Dr. Venkat Iyer.",
+          "input": "students\nstudent_id | name | dept | year\n1 | Asha Reddy | CSE | 2\n3 | Priya Sharma | ECE | 1\n\ndepartments\ndept | name | head\nCSE | Computer Science | Dr. Padma Rao\nECE | Electronics and Communication | Dr. Venkat Iyer",
+          "output": "student | head\nPriya Sharma | Dr. Venkat Iyer"
+        },
+        {
+          "rows": {
+            "students": [
+              5,
+              10
+            ],
+            "departments": [
+              "CSE",
+              "CIVIL"
+            ]
+          },
+          "why": "Meena Iyer and Vikram Singh are both in year 1.",
+          "input": "students\nstudent_id | name | dept | year\n5 | Meena Iyer | CSE | 1\n10 | Vikram Singh | CIVIL | 1\n\ndepartments\ndept | name | head\nCSE | Computer Science | Dr. Padma Rao\nCIVIL | Civil | Dr. Ramesh Varma",
+          "output": "student | head\nMeena Iyer | Dr. Padma Rao\nVikram Singh | Dr. Ramesh Varma"
+        },
+        {
+          "rows": {
+            "students": [
+              2,
+              4
+            ],
+            "departments": [
+              "CSE",
+              "MECH"
+            ]
+          },
+          "why": "Years 3 and 4: empty.",
+          "input": "students\nstudent_id | name | dept | year\n2 | Ravi Kumar | CSE | 3\n4 | Arjun Naidu | MECH | 4\n\ndepartments\ndept | name | head\nCSE | Computer Science | Dr. Padma Rao\nMECH | Mechanical | Dr. Sunil Naidu",
+          "output": "student | head\n(no rows)"
+        }
+      ],
+      "hints": [
+        "JOIN first, then WHERE.",
+        "s.year = 1."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM students s JOIN departments d ON d.dept = s.dept.",
+          "WHERE s.year = 1.",
+          "SELECT s.name AS student, d.head."
+        ],
+        "why": "WHERE works on the joined rows, so it can test a column from either table.",
+        "answer": "SELECT s.name AS student, d.head\nFROM students s\nJOIN departments d ON d.dept = s.dept\nWHERE s.year = 1;"
+      },
+      "solution": "SELECT s.name AS student, d.head\nFROM students s\nJOIN departments d ON d.dept = s.dept\nWHERE s.year = 1;",
+      "orderMatters": false,
+      "starter": "SELECT s.name AS student, d.head\nFROM students s\nJOIN departments d ON d.dept = s.dept;",
+      "mistake": {
+        "sql": "SELECT s.name AS student, d.head\nFROM students s\nJOIN departments d ON d.dept = s.dept\nWHERE s.year = 2;",
+        "why": "This picks year 2."
+      }
+    },
+    {
+      "id": "sql-3-2-q9",
+      "display": "3.2.6",
+      "kind": "practice",
+      "title": "Courses taught in Block C",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "courses",
+        "departments"
+      ],
+      "prompt": "Return the course name as course and the department name as department for courses whose department is in 'Block C'. Sort by course.",
+      "examples": [
+        {
+          "rows": {
+            "courses": [
+              5,
+              6
+            ],
+            "departments": [
+              "ECE",
+              "MECH"
+            ]
+          },
+          "why": "ECE is in Block B. Engineering Drawing is Mechanical, in Block C.",
+          "input": "courses\ncourse_id | name | dept\n5 | Signals and Systems | ECE\n6 | Engineering Drawing | MECH\n\ndepartments\ndept | name | building\nECE | Electronics and Communication | Block B\nMECH | Mechanical | Block C",
+          "output": "course | department\nEngineering Drawing | Mechanical"
+        },
+        {
+          "rows": {
+            "courses": [
+              6,
+              7
+            ],
+            "departments": [
+              "MECH",
+              "CIVIL"
+            ]
+          },
+          "why": "Both are in Block C: Engineering Drawing, then Surveying.",
+          "input": "courses\ncourse_id | name | dept\n6 | Engineering Drawing | MECH\n7 | Surveying | CIVIL\n\ndepartments\ndept | name | building\nMECH | Mechanical | Block C\nCIVIL | Civil | Block C",
+          "output": "course | department\nEngineering Drawing | Mechanical\nSurveying | Civil"
+        },
+        {
+          "rows": {
+            "courses": [
+              1,
+              2
+            ],
+            "departments": [
+              "CSE"
+            ]
+          },
+          "why": "CSE is in Block A: empty.",
+          "input": "courses\ncourse_id | name | dept\n1 | Programming in C | CSE\n2 | Data Structures | CSE\n\ndepartments\ndept | name | building\nCSE | Computer Science | Block A",
+          "output": "course | department\n(no rows)"
+        }
+      ],
+      "hints": [
+        "The building is in departments.",
+        "Sort by the course name."
+      ],
+      "tutorial": {
+        "steps": [
+          "JOIN departments d ON d.dept = c.dept.",
+          "WHERE d.building = 'Block C'.",
+          "ORDER BY course."
+        ],
+        "why": "The test is on a column of the joined table.",
+        "answer": "SELECT c.name AS course, d.name AS department\nFROM courses c\nJOIN departments d ON d.dept = c.dept\nWHERE d.building = 'Block C'\nORDER BY course;"
+      },
+      "solution": "SELECT c.name AS course, d.name AS department\nFROM courses c\nJOIN departments d ON d.dept = c.dept\nWHERE d.building = 'Block C'\nORDER BY course;",
+      "orderMatters": true,
+      "starter": "SELECT c.name AS course, d.name AS department\nFROM courses c\nJOIN departments d ON d.dept = c.dept\nORDER BY course;",
+      "mistake": {
+        "sql": "SELECT c.name AS course, d.name AS department\nFROM courses c\nJOIN departments d ON d.dept = c.dept\nWHERE d.building = 'Block A'\nORDER BY course;",
+        "why": "This picks Block A."
+      }
+    },
+    {
+      "id": "sql-3-2-q10",
+      "display": "3.2.7",
+      "kind": "practice",
+      "title": "Top scores with names",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "marks",
+        "students"
+      ],
+      "prompt": "Return the student name and score of every mark of 85 or more. Highest score first; on the same score, by name.",
+      "examples": [
+        {
+          "rows": {
+            "marks": [
+              1,
+              2
+            ],
+            "students": [
+              1
+            ]
+          },
+          "why": "78 is too low. Asha Reddy's 85 is in.",
+          "input": "marks\nmark_id | student_id | score\n1 | 1 | 78\n2 | 1 | 85\n\nstudents\nstudent_id | name\n1 | Asha Reddy",
+          "output": "name | score\nAsha Reddy | 85"
+        },
+        {
+          "rows": {
+            "marks": [
+              11,
+              12,
+              13
+            ],
+            "students": [
+              3,
+              15
+            ]
+          },
+          "why": "95, 93, then 91.",
+          "input": "marks\nmark_id | student_id | score\n11 | 15 | 91\n12 | 3 | 93\n13 | 3 | 95\n\nstudents\nstudent_id | name\n3 | Priya Sharma\n15 | Anjali Nair",
+          "output": "name | score\nPriya Sharma | 95\nPriya Sharma | 93\nAnjali Nair | 91"
+        },
+        {
+          "rows": {
+            "marks": [
+              4,
+              5
+            ],
+            "students": [
+              2
+            ]
+          },
+          "why": "64 and 70: empty.",
+          "input": "marks\nmark_id | student_id | score\n4 | 2 | 64\n5 | 2 | 70\n\nstudents\nstudent_id | name\n2 | Ravi Kumar",
+          "output": "name | score\n(no rows)"
+        }
+      ],
+      "hints": [
+        "WHERE m.score >= 85.",
+        "Sort by score DESC, then name."
+      ],
+      "tutorial": {
+        "steps": [
+          "JOIN students s ON s.student_id = m.student_id.",
+          "WHERE m.score >= 85.",
+          "ORDER BY m.score DESC, s.name."
+        ],
+        "why": "JOIN adds the name, WHERE keeps the high marks, ORDER BY sorts them.",
+        "answer": "SELECT s.name, m.score\nFROM marks m\nJOIN students s ON s.student_id = m.student_id\nWHERE m.score >= 85\nORDER BY m.score DESC, s.name;"
+      },
+      "solution": "SELECT s.name, m.score\nFROM marks m\nJOIN students s ON s.student_id = m.student_id\nWHERE m.score >= 85\nORDER BY m.score DESC, s.name;",
+      "orderMatters": true,
+      "starter": "SELECT s.name, m.score\nFROM marks m\nJOIN students s ON s.student_id = m.student_id;",
+      "mistake": {
+        "sql": "SELECT s.name, m.score\nFROM marks m\nJOIN students s ON s.student_id = m.student_id\nWHERE m.score > 85\nORDER BY m.score DESC, s.name;",
+        "why": "> 85 leaves out a score of exactly 85."
+      }
+    },
+    {
+      "id": "sql-3-2-q11",
+      "display": "3.2.8",
+      "kind": "practice",
+      "title": "Mid exams in course 2",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "marks",
+        "students"
+      ],
+      "prompt": "Return the student name and score of every 'Mid' mark in course 2, by name.",
+      "examples": [
+        {
+          "rows": {
+            "marks": [
+              1,
+              2
+            ],
+            "students": [
+              1
+            ]
+          },
+          "why": "Mark 2 is a Final. Asha Reddy's Mid is 78.",
+          "input": "marks\nmark_id | student_id | course_id | exam | score\n1 | 1 | 2 | Mid | 78\n2 | 1 | 2 | Final | 85\n\nstudents\nstudent_id | name\n1 | Asha Reddy",
+          "output": "name | score\nAsha Reddy | 78"
+        },
+        {
+          "rows": {
+            "marks": [
+              4,
+              10
+            ],
+            "students": [
+              2,
+              6
+            ]
+          },
+          "why": "Naveen Gupta's 66, then Ravi Kumar's 64, by name.",
+          "input": "marks\nmark_id | student_id | course_id | exam | score\n4 | 2 | 2 | Mid | 64\n10 | 6 | 2 | Mid | 66\n\nstudents\nstudent_id | name\n2 | Ravi Kumar\n6 | Naveen Gupta",
+          "output": "name | score\nNaveen Gupta | 66\nRavi Kumar | 64"
+        },
+        {
+          "rows": {
+            "marks": [
+              3,
+              7
+            ],
+            "students": [
+              1,
+              5
+            ]
+          },
+          "why": "Courses 3 and 1: empty.",
+          "input": "marks\nmark_id | student_id | course_id | exam | score\n3 | 1 | 3 | Mid | 72\n7 | 5 | 1 | Mid | 81\n\nstudents\nstudent_id | name\n1 | Asha Reddy\n5 | Meena Iyer",
+          "output": "name | score\n(no rows)"
+        }
+      ],
+      "hints": [
+        "Two tests joined by AND.",
+        "Sort by s.name."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE m.course_id = 2 AND m.exam = 'Mid'.",
+          "ORDER BY s.name."
+        ],
+        "why": "The tests pick the marks, and JOIN gives each one a name.",
+        "answer": "SELECT s.name, m.score\nFROM marks m\nJOIN students s ON s.student_id = m.student_id\nWHERE m.course_id = 2 AND m.exam = 'Mid'\nORDER BY s.name;"
+      },
+      "solution": "SELECT s.name, m.score\nFROM marks m\nJOIN students s ON s.student_id = m.student_id\nWHERE m.course_id = 2 AND m.exam = 'Mid'\nORDER BY s.name;",
+      "orderMatters": true,
+      "starter": "SELECT s.name, m.score\nFROM marks m\nJOIN students s ON s.student_id = m.student_id;",
+      "mistake": {
+        "sql": "SELECT s.name, m.score\nFROM marks m\nJOIN students s ON s.student_id = m.student_id\nWHERE m.course_id = 2 OR m.exam = 'Mid'\nORDER BY s.name;",
+        "why": "OR keeps every Mid and every course 2 mark."
       }
     },
     {
       "id": "sql-3-2-q3",
-      "display": "3.2.3",
+      "display": "3.2.9",
       "kind": "practice",
       "title": "Final marks in Database Systems",
       "level": "Hard",
       "db": "college",
       "tables": [
-        "students",
         "marks",
+        "students",
         "courses"
       ],
       "prompt": "Return the student name and score of every Final exam in the course titled 'Database Systems', highest score first; on the same score, by name.",
       "examples": [
         {
-          "input": "The sample rows of students, marks, courses (open Show tables to see them).",
-          "output": "Anjali Nair | 91",
-          "why": "This is row 1 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "marks": [
+              3,
+              6
+            ],
+            "students": [
+              1,
+              2
+            ],
+            "courses": [
+              3
+            ]
+          },
+          "why": "Mark 3 is a Mid. Ravi Kumar's Final is 58.",
+          "input": "marks\nmark_id | student_id | course_id | exam | score\n3 | 1 | 3 | Mid | 72\n6 | 2 | 3 | Final | 58\n\nstudents\nstudent_id | name\n1 | Asha Reddy\n2 | Ravi Kumar\n\ncourses\ncourse_id | name\n3 | Database Systems",
+          "output": "name | score\nRavi Kumar | 58"
         },
         {
-          "input": "The sample rows of students, marks, courses (open Show tables to see them).",
-          "output": "Ravi Kumar | 58",
-          "why": "This is row 2 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "marks": [
+              9,
+              11
+            ],
+            "students": [
+              8,
+              15
+            ],
+            "courses": [
+              3
+            ]
+          },
+          "why": "91, then 49.",
+          "input": "marks\nmark_id | student_id | course_id | exam | score\n9 | 8 | 3 | Final | 49\n11 | 15 | 3 | Final | 91\n\nstudents\nstudent_id | name\n8 | Rahul Verma\n15 | Anjali Nair\n\ncourses\ncourse_id | name\n3 | Database Systems",
+          "output": "name | score\nAnjali Nair | 91\nRahul Verma | 49"
         },
         {
-          "input": "The sample rows of students, marks, courses (open Show tables to see them).",
-          "output": "Rahul Verma | 49",
-          "why": "This is row 3 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "marks": [
+              1,
+              2
+            ],
+            "students": [
+              1
+            ],
+            "courses": [
+              2
+            ]
+          },
+          "why": "Data Structures: empty.",
+          "input": "marks\nmark_id | student_id | course_id | exam | score\n1 | 1 | 2 | Mid | 78\n2 | 1 | 2 | Final | 85\n\nstudents\nstudent_id | name\n1 | Asha Reddy\n\ncourses\ncourse_id | name\n2 | Data Structures",
+          "output": "name | score\n(no rows)"
         }
       ],
       "hints": [
-        "marks links to students and to courses: two joins.",
-        "Filter on c.name and m.exam."
+        "Two JOINs: students and courses.",
+        "Test the course name, not the id."
       ],
       "tutorial": {
         "steps": [
-          "FROM marks m.",
           "JOIN students s ON s.student_id = m.student_id.",
           "JOIN courses c ON c.course_id = m.course_id.",
-          "WHERE c.name = 'Database Systems' AND m.exam = 'Final', then ORDER BY."
+          "WHERE c.name = 'Database Systems' AND m.exam = 'Final'.",
+          "ORDER BY m.score DESC, s.name."
         ],
-        "why": "Each JOIN adds one table. marks sits in the middle, holding both keys, so it joins to both.",
+        "why": "marks has two foreign keys, so it joins to two tables. WHERE then tests the course name.",
         "answer": "SELECT s.name, m.score\nFROM marks m\nJOIN students s ON s.student_id = m.student_id\nJOIN courses c ON c.course_id = m.course_id\nWHERE c.name = 'Database Systems' AND m.exam = 'Final'\nORDER BY m.score DESC, s.name;"
       },
       "solution": "SELECT s.name, m.score\nFROM marks m\nJOIN students s ON s.student_id = m.student_id\nJOIN courses c ON c.course_id = m.course_id\nWHERE c.name = 'Database Systems' AND m.exam = 'Final'\nORDER BY m.score DESC, s.name;",
       "orderMatters": true,
-      "starter": "SELECT *\nFROM students;",
+      "starter": "SELECT *\nFROM marks;",
       "mistake": {
         "sql": "SELECT s.name, m.score\nFROM marks m\nJOIN students s ON s.student_id = m.student_id\nJOIN courses c ON c.course_id = m.course_id\nWHERE c.name = 'Database Systems'\nORDER BY m.score DESC, s.name;",
-        "why": "Without the exam test the Mid scores come back too."
+        "why": "This keeps the Mid exams too."
       }
     },
     {
-      "id": "sql-3-2-q4",
-      "display": "3.2.4",
-      "kind": "assignment",
-      "title": "Who leads each project",
-      "level": "Medium",
-      "db": "company",
+      "id": "sql-3-2-q12",
+      "display": "3.2.10",
+      "kind": "practice",
+      "title": "ECE Final results",
+      "level": "Hard",
+      "db": "college",
       "tables": [
-        "projects",
-        "employees"
+        "marks",
+        "students",
+        "courses"
       ],
-      "prompt": "Assignment: return each project name as project and the name of its lead (projects.lead_id points at employees.employee_id) as project_lead, by project name.",
+      "prompt": "For every Final mark of an ECE student, return the student name, the course name as course, and result: 'Absent' when the score is NULL, 'Distinction' when it is 75 or more, otherwise 'Pass'. Sort by name.",
       "examples": [
         {
-          "input": "The sample rows of projects, employees (open Show tables to see them).",
-          "output": "Customer Portal | Arjun Menon",
-          "why": "This is row 1 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "marks": [
+              12,
+              13
+            ],
+            "students": [
+              3
+            ],
+            "courses": [
+              4
+            ]
+          },
+          "why": "Mark 12 is a Mid. Priya Sharma's Final is 95: Distinction.",
+          "input": "marks\nmark_id | student_id | course_id | exam | score\n12 | 3 | 4 | Mid | 93\n13 | 3 | 4 | Final | 95\n\nstudents\nstudent_id | name | dept\n3 | Priya Sharma | ECE\n\ncourses\ncourse_id | name | dept\n4 | Digital Electronics | ECE",
+          "output": "name | course | result\nPriya Sharma | Digital Electronics | Distinction"
         },
         {
-          "input": "The sample rows of projects, employees (open Show tables to see them).",
-          "output": "Payroll App | Sanjay Kulkarni",
-          "why": "This is row 3 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "marks": [
+              14,
+              16
+            ],
+            "students": [
+              12,
+              16
+            ],
+            "courses": [
+              4,
+              5
+            ]
+          },
+          "why": "Kiran Rao was absent. Teja Varma scored 61: Pass.",
+          "input": "marks\nmark_id | student_id | course_id | exam | score\n14 | 12 | 4 | Final | NULL\n16 | 16 | 5 | Final | 61\n\nstudents\nstudent_id | name | dept\n12 | Kiran Rao | ECE\n16 | Teja Varma | ECE\n\ncourses\ncourse_id | name | dept\n4 | Digital Electronics | ECE\n5 | Signals and Systems | ECE",
+          "output": "name | course | result\nKiran Rao | Digital Electronics | Absent\nTeja Varma | Signals and Systems | Pass"
         },
         {
-          "input": "The sample rows of projects, employees (open Show tables to see them).",
-          "output": "Tax Filing Tool | Meera Pillai",
-          "why": "This is row 5 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "marks": [
+              1,
+              2
+            ],
+            "students": [
+              1
+            ],
+            "courses": [
+              2
+            ]
+          },
+          "why": "Asha Reddy is in CSE: empty.",
+          "input": "marks\nmark_id | student_id | course_id | exam | score\n1 | 1 | 2 | Mid | 78\n2 | 1 | 2 | Final | 85\n\nstudents\nstudent_id | name | dept\n1 | Asha Reddy | CSE\n\ncourses\ncourse_id | name | dept\n2 | Data Structures | CSE",
+          "output": "name | course | result\n(no rows)"
         }
       ],
       "hints": [
-        "Join on lead_id, not dept_id.",
-        "ON e.employee_id = p.lead_id."
+        "Three tables, then WHERE on two of them.",
+        "IS NULL must be the first WHEN."
       ],
       "tutorial": {
         "steps": [
-          "FROM projects p JOIN employees e ON e.employee_id = p.lead_id.",
-          "Select the two names with aliases.",
-          "ORDER BY p.name."
+          "JOIN students and courses to marks.",
+          "WHERE s.dept = 'ECE' AND m.exam = 'Final'.",
+          "CASE: IS NULL first, then >= 75.",
+          "ORDER BY s.name."
         ],
-        "why": "The ON condition says which key links the rows; here it is lead_id.",
-        "answer": "SELECT p.name AS project, e.name AS project_lead\nFROM projects p\nJOIN employees e ON e.employee_id = p.lead_id\nORDER BY p.name;"
+        "why": "JOINs bring the name and the course, WHERE picks the rows, and CASE labels each score, NULL first.",
+        "answer": "SELECT s.name, c.name AS course,\n  CASE\n    WHEN m.score IS NULL THEN 'Absent'\n    WHEN m.score >= 75 THEN 'Distinction'\n    ELSE 'Pass'\n  END AS result\nFROM marks m\nJOIN students s ON s.student_id = m.student_id\nJOIN courses c ON c.course_id = m.course_id\nWHERE s.dept = 'ECE' AND m.exam = 'Final'\nORDER BY s.name;"
       },
-      "solution": "SELECT p.name AS project, e.name AS project_lead\nFROM projects p\nJOIN employees e ON e.employee_id = p.lead_id\nORDER BY p.name;",
+      "solution": "SELECT s.name, c.name AS course,\n  CASE\n    WHEN m.score IS NULL THEN 'Absent'\n    WHEN m.score >= 75 THEN 'Distinction'\n    ELSE 'Pass'\n  END AS result\nFROM marks m\nJOIN students s ON s.student_id = m.student_id\nJOIN courses c ON c.course_id = m.course_id\nWHERE s.dept = 'ECE' AND m.exam = 'Final'\nORDER BY s.name;",
       "orderMatters": true,
-      "starter": "SELECT *\nFROM projects;",
+      "starter": "SELECT *\nFROM marks;",
       "mistake": {
-        "sql": "SELECT p.name AS project, e.name AS project_lead\nFROM projects p\nJOIN employees e ON e.dept_id = p.dept_id\nORDER BY p.name;",
-        "why": "Joining on dept_id pairs each project with everyone in its department."
+        "sql": "SELECT s.name, c.name AS course,\n  CASE\n    WHEN m.score >= 75 THEN 'Distinction'\n    ELSE 'Pass'\n  END AS result\nFROM marks m\nJOIN students s ON s.student_id = m.student_id\nJOIN courses c ON c.course_id = m.course_id\nWHERE s.dept = 'ECE' AND m.exam = 'Final'\nORDER BY s.name;",
+        "why": "Kiran Rao's NULL score falls to ELSE and becomes Pass."
+      }
+    },
+    {
+      "id": "sql-3-2-q13",
+      "display": "Assignment 3.2",
+      "kind": "assignment",
+      "title": "Four-credit courses by department",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "courses",
+        "departments"
+      ],
+      "prompt": "Assignment: return the department name as department, the course name as course and the credits of every course with 4 credits. Sort by department, then course.",
+      "examples": [
+        {
+          "rows": {
+            "courses": [
+              1,
+              3
+            ],
+            "departments": [
+              "CSE"
+            ]
+          },
+          "why": "Database Systems has 3 credits. Programming in C has 4.",
+          "input": "courses\ncourse_id | name | dept | credits\n1 | Programming in C | CSE | 4\n3 | Database Systems | CSE | 3\n\ndepartments\ndept | name\nCSE | Computer Science",
+          "output": "department | course | credits\nComputer Science | Programming in C | 4"
+        },
+        {
+          "rows": {
+            "courses": [
+              2,
+              4
+            ],
+            "departments": [
+              "CSE",
+              "ECE"
+            ]
+          },
+          "why": "Computer Science comes before Electronics and Communication.",
+          "input": "courses\ncourse_id | name | dept | credits\n2 | Data Structures | CSE | 4\n4 | Digital Electronics | ECE | 4\n\ndepartments\ndept | name\nCSE | Computer Science\nECE | Electronics and Communication",
+          "output": "department | course | credits\nComputer Science | Data Structures | 4\nElectronics and Communication | Digital Electronics | 4"
+        },
+        {
+          "rows": {
+            "courses": [
+              6,
+              7
+            ],
+            "departments": [
+              "MECH",
+              "CIVIL"
+            ]
+          },
+          "why": "Both have 3 credits: empty.",
+          "input": "courses\ncourse_id | name | dept | credits\n6 | Engineering Drawing | MECH | 3\n7 | Surveying | CIVIL | 3\n\ndepartments\ndept | name\nMECH | Mechanical\nCIVIL | Civil",
+          "output": "department | course | credits\n(no rows)"
+        }
+      ],
+      "hints": [
+        "JOIN, then WHERE c.credits = 4.",
+        "Two sort columns."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM courses c JOIN departments d ON d.dept = c.dept.",
+          "WHERE c.credits = 4.",
+          "ORDER BY department, course."
+        ],
+        "why": "JOIN brings the department name, WHERE keeps the 4-credit courses, ORDER BY sorts them.",
+        "answer": "SELECT d.name AS department, c.name AS course, c.credits\nFROM courses c\nJOIN departments d ON d.dept = c.dept\nWHERE c.credits = 4\nORDER BY department, course;"
+      },
+      "solution": "SELECT d.name AS department, c.name AS course, c.credits\nFROM courses c\nJOIN departments d ON d.dept = c.dept\nWHERE c.credits = 4\nORDER BY department, course;",
+      "orderMatters": true,
+      "starter": "SELECT d.name AS department, c.name AS course, c.credits\nFROM courses c\nJOIN departments d ON d.dept = c.dept;",
+      "mistake": {
+        "sql": "SELECT d.name AS department, c.name AS course, c.credits\nFROM courses c\nJOIN departments d ON d.dept = c.dept\nWHERE c.credits = 4\nORDER BY course;",
+        "why": "This sorts by course only, not by department first."
       }
     }
   ]

@@ -6,42 +6,94 @@
   "title": "COUNT, SUM, AVG",
   "minutes": 5,
   "topic": "aggregates",
-  "goal": "Squash many rows into one answer: how many, how much in all, and how much on average.",
+  "goal": "Turn many rows into one answer: how many rows, how much in all, the average, the smallest and the biggest.",
   "scene": "tables",
   "ordered": false,
   "tables": [
     {
-      "name": "orders",
-      "columns": [["id", "INTEGER"], ["customer", "TEXT"], ["city", "TEXT"], ["amount", "INTEGER"]],
+      "name": "products",
+      "columns": [
+        [
+          "product_id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
+        ],
+        [
+          "category",
+          "TEXT"
+        ],
+        [
+          "price",
+          "INTEGER"
+        ],
+        [
+          "stock",
+          "INTEGER"
+        ]
+      ],
       "rows": [
-        [1, "Asha", "Pune", 450],
-        [2, "Ravi", "Chennai", 1200],
-        [3, "Asha", "Pune", 300],
-        [4, "Meena", "Pune", 800],
-        [5, "Kiran", "Chennai", 250]
+        [
+          1,
+          "Wireless Mouse",
+          "Electronics",
+          699,
+          120
+        ],
+        [
+          2,
+          "USB-C Charger",
+          "Electronics",
+          1299,
+          80
+        ],
+        [
+          3,
+          "Bluetooth Speaker",
+          "Electronics",
+          2499,
+          45
+        ],
+        [
+          4,
+          "Cotton Kurta",
+          "Clothing",
+          899,
+          60
+        ],
+        [
+          5,
+          "Denim Jeans",
+          "Clothing",
+          1599,
+          40
+        ]
       ]
     }
   ],
   "steps": [
     {
       "label": "concept",
-      "title": "Five orders",
-      "text": "A small shop has five orders. So far every query you wrote gave back rows of the table. An aggregate function does something new: it reads many rows and gives back one value.",
+      "title": "Five products",
+      "text": "Here are five products of the online shop. Every query so far gave back rows of a table. An aggregate function is new: it reads many rows and gives back one value.",
       "actions": [
         {
           "type": "show",
-          "table": "orders"
+          "table": "products"
         }
       ]
     },
     {
       "label": "result",
       "title": "COUNT(*) counts rows",
-      "text": "COUNT(*) counts the rows that reach it. Each order lights up as it is counted. Five rows go in, and one row comes out with the number 5.",
+      "text": "COUNT(*) counts the rows that reach it. Each product lights up as it is counted. Five rows go in. One row comes out, with the number 5.",
+      "sql": "SELECT COUNT(*) AS products\nFROM products",
       "actions": [
         {
           "type": "type",
-          "sql": "SELECT COUNT(*) AS orders\nFROM orders"
+          "sql": "SELECT COUNT(*) AS products\nFROM products"
         },
         {
           "type": "highlight",
@@ -49,31 +101,43 @@
         },
         {
           "type": "mark",
-          "table": "orders",
-          "rows": [0, 1, 2, 3, 4],
+          "table": "products",
+          "rows": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
           "as": "lit",
           "oneByOne": true
         },
         {
           "type": "result",
-          "columns": ["orders"],
-          "rows": [[5]]
+          "columns": [
+            "products"
+          ],
+          "rows": [
+            [
+              5
+            ]
+          ]
         }
-      ],
-      "sql": "SELECT COUNT(*) AS orders\nFROM orders"
+      ]
     },
     {
       "label": "result",
       "title": "SUM adds up a column",
-      "text": "SUM(amount) adds the amount of every row: 450 + 1200 + 300 + 800 + 250 = 3000. You can put several aggregates in one SELECT; they all read the same rows, and the answer is still one row.",
+      "text": "SUM(stock) adds the stock of every row: 120 + 80 + 45 + 60 + 40 = 345. You can put two aggregates in one SELECT. They read the same rows, and the answer is still one row.",
+      "sql": "SELECT COUNT(*) AS products,\n  SUM(stock) AS units\nFROM products",
       "actions": [
         {
           "type": "unmark",
-          "table": "orders"
+          "table": "products"
         },
         {
           "type": "type",
-          "sql": "SELECT COUNT(*) AS orders,\n  SUM(amount) AS total\nFROM orders"
+          "sql": "SELECT COUNT(*) AS products,\n  SUM(stock) AS units\nFROM products"
         },
         {
           "type": "highlight",
@@ -81,20 +145,28 @@
         },
         {
           "type": "result",
-          "columns": ["orders", "total"],
-          "rows": [[5, 3000]]
+          "columns": [
+            "products",
+            "units"
+          ],
+          "rows": [
+            [
+              5,
+              345
+            ]
+          ]
         }
-      ],
-      "sql": "SELECT COUNT(*) AS orders,\n  SUM(amount) AS total\nFROM orders"
+      ]
     },
     {
       "label": "guess",
-      "title": "And the average?",
-      "text": "AVG(amount) is the sum divided by the number of values.",
+      "title": "And the average price?",
+      "text": "AVG(price) adds the prices and divides by the number of values.",
+      "sql": "SELECT COUNT(*) AS products,\n  SUM(stock) AS units,\n  AVG(price) AS average\nFROM products",
       "actions": [
         {
           "type": "type",
-          "sql": "SELECT COUNT(*) AS orders,\n  SUM(amount) AS total,\n  AVG(amount) AS average\nFROM orders"
+          "sql": "SELECT COUNT(*) AS products,\n  SUM(stock) AS units,\n  AVG(price) AS average\nFROM products"
         },
         {
           "type": "highlight",
@@ -102,95 +174,176 @@
         }
       ],
       "guess": {
-        "question": "What does AVG(amount) give for these five orders?",
-        "options": ["500", "600", "3000"],
+        "question": "What does AVG(price) give for these five products?",
+        "options": [
+          "1299",
+          "1399",
+          "6995",
+          "5"
+        ],
         "answer": 1,
-        "verify": "SELECT AVG(amount) FROM orders",
-        "right": "3000 divided by 5 orders is 600.",
-        "wrong": "It is 600: the total 3000 divided by the 5 values."
+        "verify": "SELECT AVG(price) FROM products",
+        "right": "The prices add up to 6995. 6995 divided by 5 is 1399.",
+        "wrong": "It is 1399: the total 6995 divided by the 5 prices."
       },
       "reveal": [
         {
           "type": "result",
-          "columns": ["orders", "total", "average"],
-          "rows": [[5, 3000, 600]]
+          "columns": [
+            "products",
+            "units",
+            "average"
+          ],
+          "rows": [
+            [
+              5,
+              345,
+              1399.0
+            ]
+          ]
         }
-      ],
-      "sql": "SELECT COUNT(*) AS orders,\n  SUM(amount) AS total,\n  AVG(amount) AS average\nFROM orders"
+      ]
     },
     {
       "label": "result",
       "title": "MIN and MAX",
-      "text": "MIN and MAX give the smallest and the biggest value. Like every aggregate they read all the rows and return one row. Next lesson: one answer per customer, with GROUP BY.",
+      "text": "MIN(price) gives the smallest price and MAX(price) the biggest. The Wireless Mouse is the cheapest at 699. The Bluetooth Speaker is the dearest at 2499.",
+      "sql": "SELECT MIN(price) AS cheapest,\n  MAX(price) AS dearest\nFROM products",
       "actions": [
         {
           "type": "type",
-          "sql": "SELECT MIN(amount) AS smallest,\n  MAX(amount) AS biggest\nFROM orders"
+          "sql": "SELECT MIN(price) AS cheapest,\n  MAX(price) AS dearest\nFROM products"
         },
         {
           "type": "highlight",
-          "lines": [0, 1]
+          "lines": [
+            0,
+            1
+          ]
         },
         {
           "type": "mark",
-          "table": "orders",
-          "rows": [4],
+          "table": "products",
+          "rows": [
+            0
+          ],
           "as": "lit"
         },
         {
           "type": "mark",
-          "table": "orders",
-          "rows": [1],
+          "table": "products",
+          "rows": [
+            2
+          ],
           "as": "match"
         },
         {
           "type": "result",
-          "columns": ["smallest", "biggest"],
-          "rows": [[250, 1200]]
+          "columns": [
+            "cheapest",
+            "dearest"
+          ],
+          "rows": [
+            [
+              699,
+              2499
+            ]
+          ]
         }
-      ],
-      "sql": "SELECT MIN(amount) AS smallest,\n  MAX(amount) AS biggest\nFROM orders"
+      ]
+    },
+    {
+      "label": "result",
+      "title": "WHERE runs first",
+      "text": "Add WHERE and the aggregates see only the rows it keeps. The two Clothing rows are crossed out. COUNT and SUM then work on the three Electronics rows. Next lesson gives one answer per category, with GROUP BY.",
+      "sql": "SELECT COUNT(*) AS products,\n  SUM(stock) AS units\nFROM products\nWHERE category = 'Electronics'",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "products"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT COUNT(*) AS products,\n  SUM(stock) AS units\nFROM products\nWHERE category = 'Electronics'"
+        },
+        {
+          "type": "highlight",
+          "line": 3
+        },
+        {
+          "type": "mark",
+          "table": "products",
+          "rows": [
+            3,
+            4
+          ],
+          "as": "out"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "products",
+            "units"
+          ],
+          "rows": [
+            [
+              3,
+              245
+            ]
+          ]
+        }
+      ]
     }
   ],
   "recap": [
     "COUNT(*), SUM, AVG, MIN and MAX read many rows and give back one value each.",
-    "COUNT counts rows; SUM adds the values up.",
-    "Several aggregates in one SELECT still give one row."
+    "COUNT(*) counts rows; SUM adds the values of a column.",
+    "WHERE runs first, so the aggregates see only the rows it keeps."
   ],
   "keyPoints": [
     "COUNT(*), SUM, AVG, MIN and MAX read many rows and return one value each.",
-    "COUNT(*) counts rows; SUM adds up a column's values; AVG is their average.",
-    "Several aggregates in one SELECT still give a single result row."
+    "COUNT(*) counts rows, SUM adds up a column and AVG gives the average.",
+    "WHERE runs first, so the aggregates only see the rows it keeps."
   ],
   "tryIt": {
-    "task": "How much money did the Pune orders bring in? Return one number named total. The query below counts instead of adding: run it, then fix it.",
-    "starter": "SELECT COUNT(amount) AS total\nFROM orders\nWHERE city = 'Pune';",
-    "solution": "SELECT SUM(amount) AS total\nFROM orders\nWHERE city = 'Pune';",
+    "task": "How many units of Electronics does the shop have in stock? Return one number named units. The query below counts the rows instead of adding: run it, then fix it.",
+    "starter": "SELECT COUNT(stock) AS units\nFROM products\nWHERE category = 'Electronics';",
+    "solution": "SELECT SUM(stock) AS units\nFROM products\nWHERE category = 'Electronics';",
     "hints": [
       {
         "when": {
           "sql": "count\\s*\\("
         },
-        "text": "COUNT counts the rows (3 Pune orders). To add up the amounts use SUM(amount)."
+        "text": "COUNT counts the rows (3 Electronics products). To add up the stock use SUM(stock)."
       },
       {
         "when": {
           "sql": "avg\\s*\\("
         },
-        "text": "AVG gives the average. The question asks for the total: SUM(amount)."
+        "text": "AVG gives the average. The task asks for the total: SUM(stock)."
       },
       {
         "when": {
           "result": "rows"
         },
-        "text": "An aggregate over the whole table gives exactly one row."
+        "text": "An aggregate over all the kept rows gives exactly one row."
       }
     ],
-    "hint": "Keep the Pune rows with WHERE, then add their amounts with SUM.",
+    "hint": "Keep the Electronics rows with WHERE, then add their stock with SUM.",
     "expect": {
-      "columns": ["total"],
-      "rows": [[1550]]
+      "columns": [
+        "units"
+      ],
+      "rows": [
+        [
+          245
+        ]
+      ]
     }
   },
-  "practice": ["sql-aggregates-e2", "sql-aggregates-e3", "sql-aggregates-e5"]
+  "practice": [
+    "sql-aggregates-e2",
+    "sql-aggregates-e3",
+    "sql-aggregates-e5"
+  ]
 }

@@ -1,83 +1,78 @@
 {
   "lesson": "sql-5-5",
-  "name": "UNION",
-  "definition": "UNION ALL stacks the rows of two queries; UNION also removes the repeats.",
-  "when": "When the same kind of rows come from two tables, like online and shop customers.",
+  "name": "UNION and UNION ALL",
+  "definition": "UNION stacks the rows of two queries into one list. It drops repeated rows; UNION ALL keeps them.",
+  "when": "When the rows you want come from two different questions or two tables.",
   "picture": {
     "tables": [
       {
-        "name": "online",
+        "name": "transactions",
         "columns": [
           [
-            "customer",
+            "transaction_id",
+            "INTEGER"
+          ],
+          [
+            "account_id",
+            "INTEGER"
+          ],
+          [
+            "type",
             "TEXT"
+          ],
+          [
+            "amount",
+            "INTEGER"
           ]
         ],
         "rows": [
           [
-            "Asha"
+            1,
+            1,
+            "Credit",
+            85000
           ],
           [
-            "Ravi"
-          ]
-        ]
-      },
-      {
-        "name": "store",
-        "columns": [
-          [
-            "customer",
-            "TEXT"
-          ]
-        ],
-        "rows": [
-          [
-            "Ravi"
+            2,
+            1,
+            "Debit",
+            2500
           ],
           [
-            "Kiran"
+            3,
+            3,
+            "Debit",
+            4000
           ]
         ]
       }
     ],
-    "sql": "SELECT customer FROM online\nUNION\nSELECT customer FROM store",
+    "sql": "SELECT account_id FROM transactions WHERE type = 'Credit'\nUNION\nSELECT account_id FROM transactions WHERE amount < 3000",
     "result": {
       "columns": [
-        "customer"
+        "account_id"
       ],
       "rows": [
         [
-          "Asha"
-        ],
-        [
-          "Kiran"
-        ],
-        [
-          "Ravi"
+          1
         ]
       ]
     },
     "marks": [
       {
-        "table": "online",
+        "table": "transactions",
         "rows": [
+          0,
           1
-        ],
-        "as": "lit"
-      },
-      {
-        "table": "store",
-        "rows": [
-          0
         ],
         "as": "lit"
       }
     ],
-    "caption": "Ravi is in both but shows once with UNION."
+    "caption": "Account 1 is in both lists, so UNION keeps it once."
   },
-  "example": "A shop makes one mailing list from online buyers and in-store buyers.",
+  "example": "The bank wants one list of accounts that got a credit or made a small payment.",
   "needs": [
-    "sql-1-5"
+    "sql-2-1"
   ],
-  "usedIn": "Combining lists from two systems, merging old and new tables."
+  "usedIn": "Lists from two sources, labelled reports, stacking totals."
 }

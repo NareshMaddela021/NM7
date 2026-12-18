@@ -2,91 +2,92 @@
   "lesson": "sql-6-3",
   "cheatSheet": {
     "keyPoints": [
-      "ROW_NUMBER gives every row its own number: 1, 2, 3.",
-      "RANK lets ties share a number and leaves a gap after them: 1, 1, 3.",
-      "DENSE_RANK lets ties share a number with no gap: 1, 1, 2.",
-      "For the Nth highest value, use DENSE_RANK."
+      "ROW_NUMBER() numbers rows 1, 2, 3 with no repeats.",
+      "RANK() shares a place on a tie, then skips: 1, 1, 3.",
+      "DENSE_RANK() shares a place and never skips: 1, 1, 2.",
+      "ORDER BY inside OVER sets the order; add a tie-breaker for ROW_NUMBER.",
+      "To keep a place, rank in a WITH step, then filter."
     ],
     "syntax": [
       {
-        "code": "ROW_NUMBER() OVER (ORDER BY marks DESC, name)",
-        "note": "A different number for every row, ties broken by name."
+        "code": "SELECT player_id, runs,\n  ROW_NUMBER() OVER (ORDER BY runs DESC, player_id) AS pos\nFROM scores;",
+        "note": "A fixed number for every row."
       },
       {
-        "code": "RANK() OVER (ORDER BY marks DESC)",
-        "note": "Places like a race: 1, 1, 3."
-      },
-      {
-        "code": "DENSE_RANK() OVER (ORDER BY marks DESC)",
-        "note": "Places with no gaps: 1, 1, 2."
+        "code": "SELECT player_id, runs,\n  RANK() OVER (ORDER BY runs DESC) AS place,\n  DENSE_RANK() OVER (ORDER BY runs DESC) AS dense\nFROM scores;",
+        "note": "Two tie rules side by side."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Using RANK to find the second highest marks.",
-        "fix": "After a tie for first there is no 2. Use DENSE_RANK."
+        "mistake": "ROW_NUMBER with ties and no tie-breaker.",
+        "fix": "Add a second column, like player_id, to ORDER BY inside OVER."
       },
       {
-        "mistake": "Leaving ROW_NUMBER ties to chance.",
-        "fix": "Add a tie-breaker column inside OVER."
+        "mistake": "Using RANK to find the second highest value.",
+        "fix": "After a tie at the top RANK skips 2. Use DENSE_RANK."
+      },
+      {
+        "mistake": "Filtering a rank in WHERE.",
+        "fix": "Rank in a WITH step, then filter the step."
       }
     ]
   },
   "quiz": [
     {
-      "q": "Marks are 92, 92, 85. What does ROW_NUMBER() OVER (ORDER BY marks DESC) give?",
+      "q": "Runs are 50, 40, 40, 30. What does RANK() OVER (ORDER BY runs DESC) give?",
       "options": [
-        "1, 1, 3",
-        "1, 1, 2",
-        "1, 1, 1",
-        "1, 2, 3"
-      ],
-      "answer": 3,
-      "explain": "ROW_NUMBER never repeats a number, even on a tie."
-    },
-    {
-      "q": "Marks are 92, 92, 85. What does RANK() OVER (ORDER BY marks DESC) give?",
-      "options": [
-        "1, 2, 3",
-        "1, 1, 2",
-        "1, 1, 3",
-        "1, 2, 2"
-      ],
-      "answer": 2,
-      "explain": "Ties share 1, and the next row is 3 because two rows came before it."
-    },
-    {
-      "q": "Marks are 92, 92, 85. What does DENSE_RANK() OVER (ORDER BY marks DESC) give?",
-      "options": [
-        "1, 2, 3",
-        "1, 1, 2",
-        "1, 1, 3",
-        "2, 2, 1"
+        "1, 2, 3, 4",
+        "1, 2, 2, 4",
+        "1, 2, 2, 3",
+        "1, 1, 2, 3"
       ],
       "answer": 1,
-      "explain": "Ties share 1, and the next different mark is simply 2."
+      "explain": "The tie shares place 2, and RANK skips 3."
     },
     {
-      "q": "Why does WHERE rnk = 2 with RANK find nobody after a tie for first?",
+      "q": "Same runs. What does DENSE_RANK give?",
       "options": [
-        "RANK skips 2: the numbers go 1, 1, 3",
-        "RANK starts from 0",
-        "rnk is stored as text",
-        "WHERE cannot read a column made in a WITH step"
+        "1, 2, 2, 3",
+        "1, 2, 2, 4",
+        "1, 2, 3, 4",
+        "1, 1, 1, 2"
       ],
       "answer": 0,
-      "explain": "With a gap after the tie, no row gets 2. DENSE_RANK has no gaps."
+      "explain": "DENSE_RANK shares place 2 and does not skip."
     },
     {
-      "q": "ROW_NUMBER picks one of two tied rows first. How do you make that choice fixed?",
+      "q": "Same runs. What does ROW_NUMBER give?",
       "options": [
-        "Use DISTINCT",
-        "Use RANK instead, which never gives two rows one number",
-        "Add LIMIT 1",
-        "Add a second column to the ORDER BY inside OVER, such as name"
+        "1, 2, 2, 3",
+        "1, 1, 2, 3",
+        "1, 2, 3, 4",
+        "1, 2, 2, 4"
+      ],
+      "answer": 2,
+      "explain": "ROW_NUMBER never repeats a number."
+    },
+    {
+      "q": "Which function finds the second highest value when the top is tied?",
+      "options": [
+        "ROW_NUMBER",
+        "RANK",
+        "COUNT",
+        "DENSE_RANK"
       ],
       "answer": 3,
-      "explain": "A tie-breaker makes the order the same every time."
+      "explain": "DENSE_RANK gives the next value place 2 even after a tie."
+    },
+    {
+      "q": "What sets the order of the numbering?",
+      "options": [
+        "ORDER BY inside OVER",
+        "The ORDER BY at the end",
+        "GROUP BY",
+        "The table order"
+      ],
+      "answer": 0,
+      "explain": "The ORDER BY inside OVER decides the numbers. The one at the end only sorts the result."
     }
   ]
 }

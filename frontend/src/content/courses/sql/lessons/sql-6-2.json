@@ -11,55 +11,61 @@
   "ordered": false,
   "tables": [
     {
-      "name": "staff",
+      "name": "scores",
       "columns": [
         [
-          "id",
+          "score_id",
           "INTEGER"
         ],
         [
-          "name",
-          "TEXT"
+          "match_id",
+          "INTEGER"
         ],
         [
-          "dept",
-          "TEXT"
+          "player_id",
+          "INTEGER"
         ],
         [
-          "salary",
+          "runs",
           "INTEGER"
         ]
       ],
       "rows": [
         [
           1,
-          "Asha",
-          "Sales",
-          40000
+          1,
+          1,
+          64
         ],
         [
           2,
-          "Ravi",
-          "Tech",
-          70000
-        ],
-        [
-          3,
-          "Meena",
-          "Tech",
-          60000
+          1,
+          2,
+          35
         ],
         [
           4,
-          "Kiran",
-          "Support",
-          30000
+          1,
+          4,
+          48
         ],
         [
+          13,
+          3,
+          4,
+          62
+        ],
+        [
+          14,
+          3,
           5,
-          "Divya",
-          "Sales",
-          50000
+          40
+        ],
+        [
+          16,
+          3,
+          7,
+          58
         ]
       ]
     }
@@ -67,289 +73,371 @@
   "steps": [
     {
       "label": "concept",
-      "title": "Averages per department",
-      "text": "GROUP BY dept gives the average of each department, one row per department. The names are gone again. We want every person with their own department's average next to them.",
+      "title": "Totals per match",
+      "text": "These are scores from two matches, 1 and 3. OVER () adds up all six rows: 307. But a score from match 1 should sit next to the total of match 1, not of both matches.",
+      "sql": "SELECT match_id, player_id, runs,\n  SUM(runs) OVER () AS total\nFROM scores",
       "actions": [
         {
           "type": "show",
-          "table": "staff"
+          "table": "scores"
         },
         {
           "type": "type",
-          "sql": "SELECT dept, AVG(salary) AS dept_avg\nFROM staff\nGROUP BY dept"
+          "sql": "SELECT match_id, player_id, runs,\n  SUM(runs) OVER () AS total\nFROM scores"
         },
         {
           "type": "result",
           "columns": [
-            "dept",
-            "dept_avg"
+            "match_id",
+            "player_id",
+            "runs",
+            "total"
           ],
           "rows": [
             [
-              "Sales",
-              45000
+              1,
+              1,
+              64,
+              307
             ],
             [
-              "Support",
-              30000
+              1,
+              2,
+              35,
+              307
             ],
             [
-              "Tech",
-              65000
+              1,
+              4,
+              48,
+              307
+            ],
+            [
+              3,
+              4,
+              62,
+              307
+            ],
+            [
+              3,
+              5,
+              40,
+              307
+            ],
+            [
+              3,
+              7,
+              58,
+              307
             ]
           ]
         }
-      ],
-      "sql": "SELECT dept, AVG(salary) AS dept_avg\nFROM staff\nGROUP BY dept"
+      ]
     },
     {
-      "label": "result",
-      "title": "One window per department",
-      "text": "PARTITION BY dept inside OVER splits the rows into one window per department, like GROUP BY's buckets, but nothing is squashed. Each row gets the average of its own window: Asha and Divya get the Sales average, 45000.",
+      "label": "guess",
+      "title": "One window per match",
+      "text": "PARTITION BY match_id inside OVER splits the rows into one window per match. Each row is added up with the rows of its own match only.",
+      "sql": "SELECT match_id, player_id, runs,\n  SUM(runs) OVER (PARTITION BY match_id) AS match_runs\nFROM scores",
       "actions": [
         {
-          "type": "clearResult"
-        },
-        {
           "type": "type",
-          "sql": "SELECT name, dept, salary,\n  AVG(salary) OVER (PARTITION BY dept)\n    AS dept_avg\nFROM staff"
+          "sql": "SELECT match_id, player_id, runs,\n  SUM(runs) OVER (PARTITION BY match_id) AS match_runs\nFROM scores"
         },
         {
           "type": "highlight",
           "line": 1
         },
         {
-          "type": "group",
-          "table": "staff",
-          "by": "dept"
+          "type": "mark",
+          "table": "scores",
+          "rows": [
+            0,
+            1,
+            2
+          ],
+          "as": "lit"
+        },
+        {
+          "type": "mark",
+          "table": "scores",
+          "rows": [
+            3,
+            4,
+            5
+          ],
+          "as": "scan"
+        }
+      ],
+      "guess": {
+        "question": "What does match_runs show on the rows of match 3?",
+        "options": [
+          "147",
+          "160",
+          "307",
+          "62"
+        ],
+        "answer": 1,
+        "verify": "SELECT DISTINCT SUM(runs) OVER (PARTITION BY match_id) FROM scores WHERE match_id = 3",
+        "right": "62 + 40 + 58 = 160. Match 1's rows show 147.",
+        "wrong": "It is 160: 62 + 40 + 58, the runs of match 3 only."
+      },
+      "reveal": [
+        {
+          "type": "result",
+          "columns": [
+            "match_id",
+            "player_id",
+            "runs",
+            "match_runs"
+          ],
+          "rows": [
+            [
+              1,
+              1,
+              64,
+              147
+            ],
+            [
+              1,
+              2,
+              35,
+              147
+            ],
+            [
+              1,
+              4,
+              48,
+              147
+            ],
+            [
+              3,
+              4,
+              62,
+              160
+            ],
+            [
+              3,
+              5,
+              40,
+              160
+            ],
+            [
+              3,
+              7,
+              58,
+              160
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "The best of each match",
+      "text": "Any aggregate can be partitioned. MAX(runs) OVER (PARTITION BY match_id) writes the top score of each match beside its rows: 64 for match 1, 62 for match 3.",
+      "sql": "SELECT match_id, player_id, runs,\n  MAX(runs) OVER (PARTITION BY match_id) AS best\nFROM scores",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "scores"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT match_id, player_id, runs,\n  MAX(runs) OVER (PARTITION BY match_id) AS best\nFROM scores"
+        },
+        {
+          "type": "highlight",
+          "line": 1
         },
         {
           "type": "result",
           "columns": [
-            "name",
-            "dept",
-            "salary"
+            "match_id",
+            "player_id",
+            "runs",
+            "best"
           ],
           "rows": [
             [
-              "Asha",
-              "Sales",
-              40000
+              1,
+              1,
+              64,
+              64
             ],
             [
-              "Ravi",
-              "Tech",
-              70000
+              1,
+              2,
+              35,
+              64
             ],
             [
-              "Meena",
-              "Tech",
-              60000
+              1,
+              4,
+              48,
+              64
             ],
             [
-              "Kiran",
-              "Support",
-              30000
+              3,
+              4,
+              62,
+              62
             ],
             [
-              "Divya",
-              "Sales",
-              50000
+              3,
+              5,
+              40,
+              62
+            ],
+            [
+              3,
+              7,
+              58,
+              62
             ]
           ]
-        },
-        {
-          "type": "check",
-          "sql": "SELECT name, dept, salary\nFROM staff"
-        },
-        {
-          "type": "rank",
-          "column": "dept_avg",
-          "values": [
-            45000,
-            65000,
-            65000,
-            30000,
-            45000
-          ]
         }
-      ],
-      "sql": "SELECT name, dept, salary,\n  AVG(salary) OVER (PARTITION BY dept)\n    AS dept_avg\nFROM staff"
+      ]
     },
     {
-      "label": "guess",
-      "title": "The department total",
-      "text": "SUM(salary) OVER (PARTITION BY dept) adds the salaries of each row's department.",
+      "label": "result",
+      "title": "Keep the top scorer",
+      "text": "Put that in a WITH step and keep the rows whose runs equal best: the top scorer of each match. Player 1 for match 1, player 4 for match 3.",
+      "sql": "WITH s AS (\n  SELECT match_id, player_id, runs,\n    MAX(runs) OVER (PARTITION BY match_id) AS best\n  FROM scores\n)\nSELECT match_id, player_id, runs\nFROM s\nWHERE runs = best",
       "actions": [
         {
           "type": "type",
-          "sql": "SELECT name, dept, salary,\n  AVG(salary) OVER (PARTITION BY dept)\n    AS dept_avg,\n  SUM(salary) OVER (PARTITION BY dept)\n    AS dept_total\nFROM staff"
+          "sql": "WITH s AS (\n  SELECT match_id, player_id, runs,\n    MAX(runs) OVER (PARTITION BY match_id) AS best\n  FROM scores\n)\nSELECT match_id, player_id, runs\nFROM s\nWHERE runs = best"
         },
         {
           "type": "highlight",
-          "line": 3
-        }
-      ],
-      "guess": {
-        "question": "What dept_total does Ravi get?",
-        "options": [
-          "70000",
-          "130000",
-          "250000"
-        ],
-        "answer": 1,
-        "verify": "SELECT SUM(salary) FROM staff WHERE dept = 'Tech'",
-        "right": "Ravi and Meena are Tech: 70000 + 60000 = 130000.",
-        "wrong": "It is 130000: the Tech window holds Ravi (70000) and Meena (60000). 250000 is the whole table."
-      },
-      "reveal": [
+          "line": 7
+        },
         {
-          "type": "rank",
-          "column": "dept_total",
-          "values": [
-            90000,
-            130000,
-            130000,
-            30000,
-            90000
+          "type": "mark",
+          "table": "scores",
+          "rows": [
+            0,
+            3
+          ],
+          "as": "match"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "match_id",
+            "player_id",
+            "runs"
+          ],
+          "rows": [
+            [
+              1,
+              1,
+              64
+            ],
+            [
+              3,
+              4,
+              62
+            ]
           ]
         }
-      ],
-      "sql": "SELECT name, dept, salary,\n  AVG(salary) OVER (PARTITION BY dept)\n    AS dept_avg,\n  SUM(salary) OVER (PARTITION BY dept)\n    AS dept_total\nFROM staff"
+      ]
     },
     {
       "label": "mistake",
       "title": "WHERE runs first",
-      "text": "The window only sees the rows that WHERE kept. Drop Support with WHERE and the \"overall\" average is over four people: 55000, not 50000. When numbers look off, check which rows reached the window.",
+      "text": "WHERE removes rows before the window is worked out. Add WHERE player_id <> 1 and match 1's best becomes 48: the window only sees the rows that are left.",
       "actions": [
         {
           "type": "unmark",
-          "table": "staff"
-        },
-        {
-          "type": "clearResult"
-        },
-        {
-          "type": "type",
-          "sql": "SELECT name, dept, salary,\n  AVG(salary) OVER () AS avg_all\nFROM staff\nWHERE dept <> 'Support'"
+          "table": "scores"
         },
         {
           "type": "highlight",
           "line": 3
-        },
-        {
-          "type": "mark",
-          "table": "staff",
-          "rows": [
-            3
-          ],
-          "as": "out"
-        },
-        {
-          "type": "result",
-          "columns": [
-            "name",
-            "dept",
-            "salary",
-            "avg_all"
-          ],
-          "rows": [
-            [
-              "Asha",
-              "Sales",
-              40000,
-              55000
-            ],
-            [
-              "Ravi",
-              "Tech",
-              70000,
-              55000
-            ],
-            [
-              "Meena",
-              "Tech",
-              60000,
-              55000
-            ],
-            [
-              "Divya",
-              "Sales",
-              50000,
-              55000
-            ]
-          ]
         }
-      ],
-      "sql": "SELECT name, dept, salary,\n  AVG(salary) OVER () AS avg_all\nFROM staff\nWHERE dept <> 'Support'"
+      ]
     }
   ],
   "recap": [
-    "PARTITION BY col splits the window into one part per value.",
-    "Each row gets the value of its own part, and keeps its place.",
-    "The window sees only the rows that passed WHERE."
+    "PARTITION BY splits the window into one part per group.",
+    "Each row gets the value of its own group, and every row stays.",
+    "WHERE runs before the window, so it changes what the window sees."
   ],
   "keyPoints": [
-    "PARTITION BY splits the window into one part for each value.",
-    "Each row gets the value worked out over its own part and keeps its place.",
-    "The window sees only the rows that passed WHERE."
+    "OVER (PARTITION BY col) makes one window per value of col.",
+    "Each row is added up, averaged or compared with its own group only.",
+    "Unlike GROUP BY, every row stays."
   ],
   "tryIt": {
-    "task": "Show name, dept and dept_total: the total salary of that person's department. The query below adds up everyone: run it, then split the window by department.",
-    "starter": "SELECT name, dept,\n  SUM(salary) OVER () AS dept_total\nFROM staff;",
-    "solution": "SELECT name, dept,\n  SUM(salary) OVER (PARTITION BY dept) AS dept_total\nFROM staff;",
+    "task": "Show each match_id, player_id, runs and the total runs of that match as match_runs. The query below adds up both matches together: run it, then fix it.",
+    "starter": "SELECT match_id, player_id, runs,\n  SUM(runs) OVER () AS match_runs\nFROM scores;",
+    "solution": "SELECT match_id, player_id, runs,\n  SUM(runs) OVER (PARTITION BY match_id) AS match_runs\nFROM scores;",
     "hints": [
       {
         "when": {
-          "sql": "over\\s*\\(\\s*\\)"
+          "sql": "^(?![\\s\\S]*partition\\s+by)"
         },
-        "text": "OVER () is one window over the whole table. Write OVER (PARTITION BY dept) to add up each department on its own."
+        "text": "OVER () is one window for all rows. Add PARTITION BY match_id inside the brackets."
       },
       {
         "when": {
-          "sql": "group\\s+by"
+          "result": "rows"
         },
-        "text": "GROUP BY squashes the people into one row per department. Use a window with PARTITION BY instead."
+        "text": "Match 1 rows should show 147 and match 3 rows 160."
       },
       {
         "when": {
           "result": "columns"
         },
-        "text": "Return name, dept and dept_total."
+        "text": "Return four columns: match_id, player_id, runs and match_runs."
       }
     ],
-    "hint": "SUM(salary) OVER (PARTITION BY dept).",
+    "hint": "SUM(runs) OVER (PARTITION BY match_id) AS match_runs.",
     "expect": {
       "columns": [
-        "name",
-        "dept",
-        "dept_total"
+        "match_id",
+        "player_id",
+        "runs",
+        "match_runs"
       ],
       "rows": [
         [
-          "Asha",
-          "Sales",
-          90000
+          1,
+          1,
+          64,
+          147
         ],
         [
-          "Divya",
-          "Sales",
-          90000
+          1,
+          2,
+          35,
+          147
         ],
         [
-          "Kiran",
-          "Support",
-          30000
+          1,
+          4,
+          48,
+          147
         ],
         [
-          "Ravi",
-          "Tech",
-          130000
+          3,
+          4,
+          62,
+          160
         ],
         [
-          "Meena",
-          "Tech",
-          130000
+          3,
+          5,
+          40,
+          160
+        ],
+        [
+          3,
+          7,
+          58,
+          160
         ]
       ]
     }

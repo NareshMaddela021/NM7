@@ -1,6 +1,7 @@
 {
   "lesson": "sql-4-2",
   "db": "shop",
+  "finished": true,
   "questions": [
     {
       "id": "sql-4-2-q1",
@@ -15,31 +16,73 @@
       "prompt": "Return each category and how many products it has as products.",
       "examples": [
         {
-          "input": "The sample rows of products (open Show tables to see them).",
-          "output": "Clothing | 2",
-          "why": "This is row 1 of the 6 rows the query returns on the sample data."
+          "rows": {
+            "products": [
+              1,
+              2,
+              3
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "name",
+              "category"
+            ]
+          },
+          "why": "All three rows fall into the Electronics bucket: one row with 3.",
+          "input": "products\nproduct_id | name | category\n1 | Wireless Mouse | Electronics\n2 | USB-C Charger | Electronics\n3 | Bluetooth Speaker | Electronics",
+          "output": "category | products\nElectronics | 3"
         },
         {
-          "input": "The sample rows of products (open Show tables to see them).",
-          "output": "Home | 2",
-          "why": "This is row 4 of the 6 rows the query returns on the sample data."
+          "rows": {
+            "products": [
+              4,
+              5,
+              6
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "name",
+              "category"
+            ]
+          },
+          "why": "Two buckets: Clothing with 2 rows and Footwear with 1.",
+          "input": "products\nproduct_id | name | category\n4 | Cotton Kurta | Clothing\n5 | Denim Jeans | Clothing\n6 | Running Shoes | Footwear",
+          "output": "category | products\nClothing | 2\nFootwear | 1"
         },
         {
-          "input": "The sample rows of products (open Show tables to see them).",
-          "output": "Stationery | 2",
-          "why": "This is row 6 of the 6 rows the query returns on the sample data."
+          "rows": {
+            "products": [
+              7,
+              9,
+              10
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "name",
+              "category"
+            ]
+          },
+          "why": "Home has 1 product and Stationery has 2.",
+          "input": "products\nproduct_id | name | category\n7 | Steel Water Bottle | Home\n9 | Notebook Pack | Stationery\n10 | Ball Pen Box | Stationery",
+          "output": "category | products\nHome | 1\nStationery | 2"
         }
       ],
       "hints": [
-        "GROUP BY makes one bucket per category.",
-        "COUNT(*) then counts each bucket."
+        "GROUP BY category makes one bucket per category.",
+        "COUNT(*) counts the rows in each bucket."
       ],
       "tutorial": {
         "steps": [
-          "GROUP BY category.",
-          "SELECT category, COUNT(*) AS products."
+          "SELECT category, COUNT(*) AS products.",
+          "FROM products GROUP BY category."
         ],
-        "why": "GROUP BY puts rows with the same category in one bucket; COUNT(*) runs once per bucket.",
+        "why": "Each bucket holds the products of one category. COUNT(*) runs once per bucket.",
         "answer": "SELECT category, COUNT(*) AS products\nFROM products\nGROUP BY category;"
       },
       "solution": "SELECT category, COUNT(*) AS products\nFROM products\nGROUP BY category;",
@@ -47,15 +90,189 @@
       "starter": "SELECT *\nFROM products;",
       "mistake": {
         "sql": "SELECT category, COUNT(*) AS products\nFROM products;",
-        "why": "Without GROUP BY you get one row for the whole table."
+        "why": "Without GROUP BY all the rows are one bucket, so you get one row."
+      }
+    },
+    {
+      "id": "sql-4-2-q5",
+      "display": "4.2.2",
+      "kind": "practice",
+      "title": "Orders per payment method",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Return each payment_method and how many orders used it as orders.",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              1,
+              2,
+              3
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "payment_method"
+            ]
+          },
+          "why": "Orders 1 and 3 were paid by UPI and order 2 by Card.",
+          "input": "orders\norder_id | payment_method\n1 | UPI\n2 | Card\n3 | UPI",
+          "output": "payment_method | orders\nCard | 1\nUPI | 2"
+        },
+        {
+          "rows": {
+            "orders": [
+              4,
+              9,
+              12
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "payment_method"
+            ]
+          },
+          "why": "All three were Cash on Delivery: one row with 3.",
+          "input": "orders\norder_id | payment_method\n4 | Cash on Delivery\n9 | Cash on Delivery\n12 | Cash on Delivery",
+          "output": "payment_method | orders\nCash on Delivery | 3"
+        },
+        {
+          "rows": {
+            "orders": [
+              6,
+              7
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "payment_method"
+            ]
+          },
+          "why": "Two methods with one order each.",
+          "input": "orders\norder_id | payment_method\n6 | Net Banking\n7 | UPI",
+          "output": "payment_method | orders\nNet Banking | 1\nUPI | 1"
+        }
+      ],
+      "hints": [
+        "One row per payment method: group by it.",
+        "COUNT(*) AS orders."
+      ],
+      "tutorial": {
+        "steps": [
+          "GROUP BY payment_method.",
+          "SELECT payment_method, COUNT(*) AS orders."
+        ],
+        "why": "GROUP BY payment_method puts the orders of each method in one bucket.",
+        "answer": "SELECT payment_method, COUNT(*) AS orders\nFROM orders\nGROUP BY payment_method;"
+      },
+      "solution": "SELECT payment_method, COUNT(*) AS orders\nFROM orders\nGROUP BY payment_method;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT payment_method, COUNT(*) AS orders\nFROM orders\nGROUP BY status;",
+        "why": "This makes one bucket per status, not per payment method."
+      }
+    },
+    {
+      "id": "sql-4-2-q6",
+      "display": "4.2.3",
+      "kind": "practice",
+      "title": "Stock per category",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "products"
+      ],
+      "prompt": "Return each category and the total stock of its products as units.",
+      "examples": [
+        {
+          "rows": {
+            "products": [
+              1,
+              2
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "category",
+              "stock"
+            ]
+          },
+          "why": "Both are Electronics: 120 + 80 = 200.",
+          "input": "products\nproduct_id | category | stock\n1 | Electronics | 120\n2 | Electronics | 80",
+          "output": "category | units\nElectronics | 200"
+        },
+        {
+          "rows": {
+            "products": [
+              7,
+              8,
+              11
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "category",
+              "stock"
+            ]
+          },
+          "why": "Home has 150 + 30 = 180. Sports has 35.",
+          "input": "products\nproduct_id | category | stock\n7 | Home | 150\n8 | Home | 30\n11 | Sports | 35",
+          "output": "category | units\nHome | 180\nSports | 35"
+        },
+        {
+          "rows": {
+            "products": [
+              9,
+              10
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "category",
+              "stock"
+            ]
+          },
+          "why": "The Ball Pen Box has stock 0, so Stationery has 200.",
+          "input": "products\nproduct_id | category | stock\n9 | Stationery | 200\n10 | Stationery | 0",
+          "output": "category | units\nStationery | 200"
+        }
+      ],
+      "hints": [
+        "Group by category.",
+        "Add up stock inside each bucket."
+      ],
+      "tutorial": {
+        "steps": [
+          "GROUP BY category.",
+          "SUM(stock) AS units."
+        ],
+        "why": "SUM runs once per bucket and adds the stock of that category only.",
+        "answer": "SELECT category, SUM(stock) AS units\nFROM products\nGROUP BY category;"
+      },
+      "solution": "SELECT category, SUM(stock) AS units\nFROM products\nGROUP BY category;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM products;",
+      "mistake": {
+        "sql": "SELECT category, COUNT(stock) AS units\nFROM products\nGROUP BY category;",
+        "why": "COUNT counts the products. It does not add their stock."
       }
     },
     {
       "id": "sql-4-2-q2",
-      "display": "4.2.2",
+      "display": "4.2.4",
       "kind": "practice",
       "title": "Orders and shipping by status",
-      "level": "Medium",
+      "level": "Easy",
       "db": "shop",
       "tables": [
         "orders"
@@ -63,44 +280,421 @@
       "prompt": "For each order status, return the status, the number of orders as orders and the total shipping_fee as shipping.",
       "examples": [
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "Cancelled | 2 | 60",
-          "why": "This is row 1 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "orders": [
+              1,
+              2
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "status",
+              "shipping_fee"
+            ]
+          },
+          "why": "Both are Delivered: 2 orders and 0 + 40 = 40.",
+          "input": "orders\norder_id | status | shipping_fee\n1 | Delivered | 0\n2 | Delivered | 40",
+          "output": "status | orders | shipping\nDelivered | 2 | 40"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "Delivered | 13 | 280",
-          "why": "This is row 2 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "orders": [
+              5,
+              12
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "status",
+              "shipping_fee"
+            ]
+          },
+          "why": "Both were Cancelled: 0 + 60 = 60.",
+          "input": "orders\norder_id | status | shipping_fee\n5 | Cancelled | 0\n12 | Cancelled | 60",
+          "output": "status | orders | shipping\nCancelled | 2 | 60"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "Shipped | 3 | 100",
-          "why": "This is row 3 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "orders": [
+              14,
+              15,
+              16
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "status",
+              "shipping_fee"
+            ]
+          },
+          "why": "One Delivered order and two Shipped orders, so two rows.",
+          "input": "orders\norder_id | status | shipping_fee\n14 | Delivered | 0\n15 | Shipped | 40\n16 | Shipped | 0",
+          "output": "status | orders | shipping\nDelivered | 1 | 0\nShipped | 2 | 40"
         }
       ],
       "hints": [
         "One bucket per status.",
-        "COUNT(*) and SUM(shipping_fee)."
+        "Two aggregates: COUNT(*) and SUM(shipping_fee)."
       ],
       "tutorial": {
         "steps": [
           "GROUP BY status.",
-          "Two aggregates: COUNT(*) AS orders, SUM(shipping_fee) AS shipping."
+          "COUNT(*) AS orders, SUM(shipping_fee) AS shipping."
         ],
-        "why": "Every aggregate in SELECT is worked out per bucket.",
+        "why": "Both aggregates run inside each status bucket.",
         "answer": "SELECT status, COUNT(*) AS orders, SUM(shipping_fee) AS shipping\nFROM orders\nGROUP BY status;"
       },
       "solution": "SELECT status, COUNT(*) AS orders, SUM(shipping_fee) AS shipping\nFROM orders\nGROUP BY status;",
       "orderMatters": false,
       "starter": "SELECT *\nFROM orders;",
       "mistake": {
-        "sql": "SELECT status, COUNT(*) AS orders, SUM(shipping_fee) AS shipping\nFROM orders\nGROUP BY payment_method;",
-        "why": "Grouping by payment method makes the wrong buckets."
+        "sql": "SELECT status, COUNT(*) AS orders, SUM(shipping_fee) AS shipping\nFROM orders;",
+        "why": "Without GROUP BY you get one row for all the orders."
+      }
+    },
+    {
+      "id": "sql-4-2-q7",
+      "display": "4.2.5",
+      "kind": "practice",
+      "title": "Busiest customers first",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Return each customer_id and their number of orders as orders. Most orders first; on a tie, by customer_id.",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              1,
+              2,
+              3
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "customer_id"
+            ]
+          },
+          "why": "Customer 1 has 2 orders and comes first. Customer 2 has 1.",
+          "input": "orders\norder_id | customer_id\n1 | 1\n2 | 2\n3 | 1",
+          "output": "customer_id | orders\n1 | 2\n2 | 1"
+        },
+        {
+          "rows": {
+            "orders": [
+              2,
+              4,
+              8
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "customer_id"
+            ]
+          },
+          "why": "Customer 2 has 2 orders. Customer 3 has 1.",
+          "input": "orders\norder_id | customer_id\n2 | 2\n4 | 3\n8 | 2",
+          "output": "customer_id | orders\n2 | 2\n3 | 1"
+        },
+        {
+          "rows": {
+            "orders": [
+              6,
+              7
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "customer_id"
+            ]
+          },
+          "why": "Customers 5 and 6 tie with 1 order each, so the smaller id comes first.",
+          "input": "orders\norder_id | customer_id\n6 | 5\n7 | 6",
+          "output": "customer_id | orders\n5 | 1\n6 | 1"
+        }
+      ],
+      "hints": [
+        "GROUP BY customer_id, then COUNT(*).",
+        "ORDER BY can use the name of an aggregate: ORDER BY orders DESC."
+      ],
+      "tutorial": {
+        "steps": [
+          "GROUP BY customer_id.",
+          "COUNT(*) AS orders.",
+          "ORDER BY orders DESC, customer_id."
+        ],
+        "why": "ORDER BY runs after the groups are made, so it can sort by the count.",
+        "answer": "SELECT customer_id, COUNT(*) AS orders\nFROM orders\nGROUP BY customer_id\nORDER BY orders DESC, customer_id;"
+      },
+      "solution": "SELECT customer_id, COUNT(*) AS orders\nFROM orders\nGROUP BY customer_id\nORDER BY orders DESC, customer_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT customer_id, COUNT(*) AS orders\nFROM orders\nGROUP BY customer_id\nORDER BY customer_id;",
+        "why": "This sorts by customer_id only, not by the number of orders."
+      }
+    },
+    {
+      "id": "sql-4-2-q8",
+      "display": "4.2.6",
+      "kind": "practice",
+      "title": "Average price per brand",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "products"
+      ],
+      "prompt": "Return each brand and the average price of its products, rounded to 2 decimal places, as average. Highest average first; on a tie, by brand.",
+      "examples": [
+        {
+          "rows": {
+            "products": [
+              1,
+              2
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "brand",
+              "price"
+            ]
+          },
+          "why": "Both are Orbit: (699 + 1299) / 2 = 999.",
+          "input": "products\nproduct_id | brand | price\n1 | Orbit | 699\n2 | Orbit | 1299",
+          "output": "brand | average\nOrbit | 999"
+        },
+        {
+          "rows": {
+            "products": [
+              3,
+              6,
+              12
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "brand",
+              "price"
+            ]
+          },
+          "why": "Zenith: (2499 + 4999) / 2 = 3749. Stride has one product at 2999.",
+          "input": "products\nproduct_id | brand | price\n3 | Zenith | 2499\n6 | Stride | 2999\n12 | Zenith | 4999",
+          "output": "brand | average\nZenith | 3749\nStride | 2999"
+        },
+        {
+          "rows": {
+            "products": [
+              4,
+              7
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "brand",
+              "price"
+            ]
+          },
+          "why": "Kaveri 899 and Nilgiri 449: one product each.",
+          "input": "products\nproduct_id | brand | price\n4 | Kaveri | 899\n7 | Nilgiri | 449",
+          "output": "brand | average\nKaveri | 899\nNilgiri | 449"
+        }
+      ],
+      "hints": [
+        "Group by brand, then AVG(price).",
+        "Round, then sort by the rounded average."
+      ],
+      "tutorial": {
+        "steps": [
+          "GROUP BY brand.",
+          "ROUND(AVG(price), 2) AS average.",
+          "ORDER BY average DESC, brand."
+        ],
+        "why": "AVG runs once per brand. ORDER BY then sorts the brand rows.",
+        "answer": "SELECT brand, ROUND(AVG(price), 2) AS average\nFROM products\nGROUP BY brand\nORDER BY average DESC, brand;"
+      },
+      "solution": "SELECT brand, ROUND(AVG(price), 2) AS average\nFROM products\nGROUP BY brand\nORDER BY average DESC, brand;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM products;",
+      "mistake": {
+        "sql": "SELECT brand, ROUND(AVG(price), 2) AS average\nFROM products\nGROUP BY brand\nORDER BY average, brand;",
+        "why": "This puts the lowest average first."
+      }
+    },
+    {
+      "id": "sql-4-2-q9",
+      "display": "4.2.7",
+      "kind": "practice",
+      "title": "Top 3 products by units sold",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "order_items"
+      ],
+      "prompt": "Return the 3 product_id values with the most units ordered, with the units as units. Most units first.",
+      "examples": [
+        {
+          "rows": {
+            "order_items": [
+              2,
+              11,
+              21
+            ]
+          },
+          "columns": {
+            "order_items": [
+              "order_item_id",
+              "product_id",
+              "quantity"
+            ]
+          },
+          "why": "All three items are product 9: 2 + 3 + 5 = 10 units.",
+          "input": "order_items\norder_item_id | product_id | quantity\n2 | 9 | 2\n11 | 9 | 3\n21 | 9 | 5",
+          "output": "product_id | units\n9 | 10"
+        },
+        {
+          "rows": {
+            "order_items": [
+              1,
+              6,
+              15,
+              20
+            ]
+          },
+          "columns": {
+            "order_items": [
+              "order_item_id",
+              "product_id",
+              "quantity"
+            ]
+          },
+          "why": "Product 7 has 2 + 4 = 6 units and product 1 has 1 + 2 = 3.",
+          "input": "order_items\norder_item_id | product_id | quantity\n1 | 1 | 1\n6 | 7 | 2\n15 | 7 | 4\n20 | 1 | 2",
+          "output": "product_id | units\n7 | 6\n1 | 3"
+        },
+        {
+          "rows": {
+            "order_items": [
+              3,
+              4,
+              5,
+              13
+            ]
+          },
+          "columns": {
+            "order_items": [
+              "order_item_id",
+              "product_id",
+              "quantity"
+            ]
+          },
+          "why": "Product 4 has 1 + 2 = 3 units. Products 3 and 6 tie with 1 each, so the smaller product_id comes first.",
+          "input": "order_items\norder_item_id | product_id | quantity\n3 | 4 | 1\n4 | 3 | 1\n5 | 6 | 1\n13 | 4 | 2",
+          "output": "product_id | units\n4 | 3\n3 | 1\n6 | 1"
+        }
+      ],
+      "hints": [
+        "Group by product_id and add up quantity.",
+        "Sort by units, biggest first, then LIMIT 3."
+      ],
+      "tutorial": {
+        "steps": [
+          "GROUP BY product_id.",
+          "SUM(quantity) AS units.",
+          "ORDER BY units DESC, product_id LIMIT 3."
+        ],
+        "why": "GROUP BY makes one row per product. ORDER BY and LIMIT then keep the 3 biggest.",
+        "answer": "SELECT product_id, SUM(quantity) AS units\nFROM order_items\nGROUP BY product_id\nORDER BY units DESC, product_id\nLIMIT 3;"
+      },
+      "solution": "SELECT product_id, SUM(quantity) AS units\nFROM order_items\nGROUP BY product_id\nORDER BY units DESC, product_id\nLIMIT 3;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM order_items;",
+      "mistake": {
+        "sql": "SELECT product_id, COUNT(*) AS units\nFROM order_items\nGROUP BY product_id\nORDER BY units DESC, product_id\nLIMIT 3;",
+        "why": "COUNT(*) counts order items, not units. One item can hold 5 units."
+      }
+    },
+    {
+      "id": "sql-4-2-q10",
+      "display": "4.2.8",
+      "kind": "practice",
+      "title": "The value of each order",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "order_items"
+      ],
+      "prompt": "Return each order_id and the money in that order as total: the sum of quantity times unit_price over its items. Sort by order_id.",
+      "examples": [
+        {
+          "rows": {
+            "order_items": [
+              1,
+              2
+            ]
+          },
+          "why": "Order 1: 1 x 699 + 2 x 250 = 1199.",
+          "input": "order_items\norder_item_id | order_id | quantity | unit_price\n1 | 1 | 1 | 699\n2 | 1 | 2 | 250",
+          "output": "order_id | total\n1 | 1199"
+        },
+        {
+          "rows": {
+            "order_items": [
+              5,
+              6,
+              7
+            ]
+          },
+          "why": "Order 4: 2999 + 2 x 449 = 3897. Order 5: 1599.",
+          "input": "order_items\norder_item_id | order_id | quantity | unit_price\n5 | 4 | 1 | 2999\n6 | 4 | 2 | 449\n7 | 5 | 1 | 1599",
+          "output": "order_id | total\n4 | 3897\n5 | 1599"
+        },
+        {
+          "rows": {
+            "order_items": [
+              11,
+              12
+            ]
+          },
+          "why": "Order 8: 3 x 250 + 2 x 120 = 990.",
+          "input": "order_items\norder_item_id | order_id | quantity | unit_price\n11 | 8 | 3 | 250\n12 | 8 | 2 | 120",
+          "output": "order_id | total\n8 | 990"
+        }
+      ],
+      "hints": [
+        "Group the items by order_id.",
+        "SUM can add up quantity * unit_price."
+      ],
+      "tutorial": {
+        "steps": [
+          "GROUP BY order_id.",
+          "SUM(quantity * unit_price) AS total.",
+          "ORDER BY order_id."
+        ],
+        "why": "Each bucket holds the items of one order. SUM works out each item's value and adds them.",
+        "answer": "SELECT order_id, SUM(quantity * unit_price) AS total\nFROM order_items\nGROUP BY order_id\nORDER BY order_id;"
+      },
+      "solution": "SELECT order_id, SUM(quantity * unit_price) AS total\nFROM order_items\nGROUP BY order_id\nORDER BY order_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM order_items;",
+      "mistake": {
+        "sql": "SELECT order_id, SUM(unit_price) AS total\nFROM order_items\nGROUP BY order_id\nORDER BY order_id;",
+        "why": "This forgets the quantity, so 2 notebooks count as 1."
       }
     },
     {
       "id": "sql-4-2-q3",
-      "display": "4.2.3",
+      "display": "4.2.9",
       "kind": "practice",
       "title": "Revenue per category",
       "level": "Hard",
@@ -109,48 +703,161 @@
         "order_items",
         "products"
       ],
-      "prompt": "Return each product category with its revenue (sum of quantity times unit_price over all order items, rounded to 2 decimal places) as revenue, biggest first.",
+      "prompt": "Return each product category with its revenue as revenue: the sum of quantity times unit_price over all order items. Biggest revenue first.",
       "examples": [
         {
-          "input": "The sample rows of order_items, products (open Show tables to see them).",
-          "output": "Electronics | 12891.0",
-          "why": "This is row 1 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "order_items": [
+              1,
+              8
+            ],
+            "products": [
+              1,
+              2
+            ]
+          },
+          "why": "Both items are Electronics: 699 + 1299 = 1998.",
+          "input": "order_items\norder_item_id | product_id | quantity | unit_price\n1 | 1 | 1 | 699\n8 | 2 | 1 | 1299\n\nproducts\nproduct_id | category\n1 | Electronics\n2 | Electronics",
+          "output": "category | revenue\nElectronics | 1998"
         },
         {
-          "input": "The sample rows of order_items, products (open Show tables to see them).",
-          "output": "Clothing | 6794.0",
-          "why": "This is row 3 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "order_items": [
+              3,
+              7,
+              10
+            ],
+            "products": [
+              4,
+              5,
+              8
+            ]
+          },
+          "why": "Clothing has 899 + 1599 = 2498. Home has 2199.",
+          "input": "order_items\norder_item_id | product_id | quantity | unit_price\n3 | 4 | 1 | 899\n7 | 5 | 1 | 1599\n10 | 8 | 1 | 2199\n\nproducts\nproduct_id | category\n4 | Clothing\n5 | Clothing\n8 | Home",
+          "output": "category | revenue\nClothing | 2498\nHome | 2199"
         },
         {
-          "input": "The sample rows of order_items, products (open Show tables to see them).",
-          "output": "Stationery | 3100.0",
-          "why": "This is row 5 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "order_items": [
+              5,
+              6
+            ],
+            "products": [
+              6,
+              7
+            ]
+          },
+          "why": "Footwear 2999 is bigger than Home 2 x 449 = 898.",
+          "input": "order_items\norder_item_id | product_id | quantity | unit_price\n5 | 6 | 1 | 2999\n6 | 7 | 2 | 449\n\nproducts\nproduct_id | category\n6 | Footwear\n7 | Home",
+          "output": "category | revenue\nFootwear | 2999\nHome | 898"
         }
       ],
       "hints": [
-        "Join items to products to get the category.",
-        "GROUP BY p.category, then ORDER BY revenue DESC."
+        "The category is in products. Join it to order_items on product_id.",
+        "Then group by the category."
       ],
       "tutorial": {
         "steps": [
-          "JOIN products p ON p.product_id = oi.product_id.",
+          "Join order_items oi to products p on product_id.",
           "GROUP BY p.category.",
-          "ROUND(SUM(oi.quantity * oi.unit_price), 2) AS revenue, ORDER BY revenue DESC."
+          "SUM(oi.quantity * oi.unit_price) AS revenue, ORDER BY revenue DESC."
         ],
-        "why": "The join brings the category to each item; GROUP BY then adds up each category.",
-        "answer": "SELECT p.category, ROUND(SUM(oi.quantity * oi.unit_price), 2) AS revenue\nFROM order_items oi\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY p.category\nORDER BY revenue DESC;"
+        "why": "The join puts the category next to each item. GROUP BY then adds the value per category.",
+        "answer": "SELECT p.category, SUM(oi.quantity * oi.unit_price) AS revenue\nFROM order_items oi\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY p.category\nORDER BY revenue DESC;"
       },
-      "solution": "SELECT p.category, ROUND(SUM(oi.quantity * oi.unit_price), 2) AS revenue\nFROM order_items oi\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY p.category\nORDER BY revenue DESC;",
+      "solution": "SELECT p.category, SUM(oi.quantity * oi.unit_price) AS revenue\nFROM order_items oi\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY p.category\nORDER BY revenue DESC;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM order_items;",
       "mistake": {
-        "sql": "SELECT p.category, ROUND(SUM(p.price), 2) AS revenue\nFROM order_items oi\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY p.category\nORDER BY revenue DESC;",
-        "why": "This adds list prices once per line and ignores quantity and the price actually paid."
+        "sql": "SELECT p.category, SUM(oi.unit_price) AS revenue\nFROM order_items oi\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY p.category\nORDER BY revenue DESC;",
+        "why": "This forgets the quantity."
+      }
+    },
+    {
+      "id": "sql-4-2-q11",
+      "display": "4.2.10",
+      "kind": "practice",
+      "title": "Orders per city",
+      "level": "Hard",
+      "db": "shop",
+      "tables": [
+        "customers",
+        "orders"
+      ],
+      "prompt": "Return each customer city and the number of orders placed from it as orders. Most orders first; on a tie, by city.",
+      "examples": [
+        {
+          "rows": {
+            "customers": [
+              1,
+              2
+            ],
+            "orders": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "Mumbai has Rohan's 2 orders. Pune has Sneha's 1.",
+          "input": "customers\ncustomer_id | city\n1 | Mumbai\n2 | Pune\n\norders\norder_id | customer_id\n1 | 1\n2 | 2\n3 | 1",
+          "output": "city | orders\nMumbai | 2\nPune | 1"
+        },
+        {
+          "rows": {
+            "customers": [
+              4,
+              6
+            ],
+            "orders": [
+              5,
+              7,
+              16
+            ]
+          },
+          "why": "Fatima and Lavanya both live in Hyderabad: 3 orders in one row.",
+          "input": "customers\ncustomer_id | city\n4 | Hyderabad\n6 | Hyderabad\n\norders\norder_id | customer_id\n5 | 4\n7 | 6\n16 | 6",
+          "output": "city | orders\nHyderabad | 3"
+        },
+        {
+          "rows": {
+            "customers": [
+              3,
+              11
+            ],
+            "orders": [
+              4
+            ]
+          },
+          "why": "Kiran Shetty has no orders, so the join drops him. Bengaluru has 1.",
+          "input": "customers\ncustomer_id | city\n3 | Bengaluru\n11 | Bengaluru\n\norders\norder_id | customer_id\n4 | 3",
+          "output": "city | orders\nBengaluru | 1"
+        }
+      ],
+      "hints": [
+        "The city is in customers; the orders are in orders.",
+        "Join them, then group by the city."
+      ],
+      "tutorial": {
+        "steps": [
+          "Join orders o to customers c on customer_id.",
+          "GROUP BY c.city.",
+          "COUNT(*) AS orders, ORDER BY orders DESC, c.city."
+        ],
+        "why": "The join puts the city next to each order. GROUP BY c.city then counts the orders of each city.",
+        "answer": "SELECT c.city, COUNT(*) AS orders\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nGROUP BY c.city\nORDER BY orders DESC, c.city;"
+      },
+      "solution": "SELECT c.city, COUNT(*) AS orders\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nGROUP BY c.city\nORDER BY orders DESC, c.city;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT c.city, COUNT(*) AS orders\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nGROUP BY c.customer_id\nORDER BY orders DESC, c.city;",
+        "why": "This makes one row per customer. Two customers from the same city stay apart."
       }
     },
     {
       "id": "sql-4-2-q4",
-      "display": "4.2.4",
+      "display": "Assignment 4.2",
       "kind": "assignment",
       "title": "Customers per state",
       "level": "Medium",
@@ -158,34 +865,76 @@
       "tables": [
         "customers"
       ],
-      "prompt": "Assignment: return each state and its number of customers as customers, most customers first; on a tie, by state from A to Z.",
+      "prompt": "Return each state and its number of customers as customers. Most customers first; on a tie, by state from A to Z.",
       "examples": [
         {
-          "input": "The sample rows of customers (open Show tables to see them).",
-          "output": "Maharashtra | 3",
-          "why": "This is row 1 of the 7 rows the query returns on the sample data."
+          "rows": {
+            "customers": [
+              1,
+              2,
+              3
+            ]
+          },
+          "columns": {
+            "customers": [
+              "customer_id",
+              "name",
+              "state"
+            ]
+          },
+          "why": "Maharashtra has 2 customers and Karnataka 1.",
+          "input": "customers\ncustomer_id | name | state\n1 | Rohan Mehta | Maharashtra\n2 | Sneha Kulkarni | Maharashtra\n3 | Aditya Rao | Karnataka",
+          "output": "state | customers\nMaharashtra | 2\nKarnataka | 1"
         },
         {
-          "input": "The sample rows of customers (open Show tables to see them).",
-          "output": "Telangana | 2",
-          "why": "This is row 4 of the 7 rows the query returns on the sample data."
+          "rows": {
+            "customers": [
+              5,
+              12
+            ]
+          },
+          "columns": {
+            "customers": [
+              "customer_id",
+              "name",
+              "state"
+            ]
+          },
+          "why": "Both live in Delhi.",
+          "input": "customers\ncustomer_id | name | state\n5 | Gaurav Singh | Delhi\n12 | Ritu Chawla | Delhi",
+          "output": "state | customers\nDelhi | 2"
         },
         {
-          "input": "The sample rows of customers (open Show tables to see them).",
-          "output": "Uttar Pradesh | 1",
-          "why": "This is row 7 of the 7 rows the query returns on the sample data."
+          "rows": {
+            "customers": [
+              4,
+              7,
+              8
+            ]
+          },
+          "columns": {
+            "customers": [
+              "customer_id",
+              "name",
+              "state"
+            ]
+          },
+          "why": "Three states with 1 customer each, sorted from A to Z.",
+          "input": "customers\ncustomer_id | name | state\n4 | Fatima Shaikh | Telangana\n7 | Prakash Yadav | Uttar Pradesh\n8 | Deepika Menon | Kerala",
+          "output": "state | customers\nKerala | 1\nTelangana | 1\nUttar Pradesh | 1"
         }
       ],
       "hints": [
         "GROUP BY state.",
-        "ORDER BY customers DESC, state."
+        "Sort by the count, then by state."
       ],
       "tutorial": {
         "steps": [
-          "GROUP BY state with COUNT(*) AS customers.",
-          "Sort by the count, then the state."
+          "SELECT state, COUNT(*) AS customers.",
+          "GROUP BY state.",
+          "ORDER BY customers DESC, state."
         ],
-        "why": "ORDER BY can use the alias of an aggregate, because it runs after GROUP BY and SELECT.",
+        "why": "One bucket per state, then the buckets are sorted by their count.",
         "answer": "SELECT state, COUNT(*) AS customers\nFROM customers\nGROUP BY state\nORDER BY customers DESC, state;"
       },
       "solution": "SELECT state, COUNT(*) AS customers\nFROM customers\nGROUP BY state\nORDER BY customers DESC, state;",
@@ -193,7 +942,7 @@
       "starter": "SELECT *\nFROM customers;",
       "mistake": {
         "sql": "SELECT state, COUNT(*) AS customers\nFROM customers\nGROUP BY state\nORDER BY state;",
-        "why": "Sorted by name, not by the number of customers."
+        "why": "This sorts by state only, not by the number of customers."
       }
     }
   ]

@@ -1,16 +1,16 @@
 {
   "lesson": "sql-3-3",
   "name": "LEFT JOIN",
-  "definition": "LEFT JOIN keeps every row of the left table; where nothing matches, the right side is NULL.",
-  "when": "When you must not lose anyone, like students with no submission yet.",
+  "definition": "LEFT JOIN keeps every row of the left table. Where ON finds no partner, the right side is NULL.",
+  "when": "When every row must appear, even one with no match: a department with no students, a student with no marks.",
   "picture": {
     "tables": [
       {
-        "name": "students",
+        "name": "departments",
         "columns": [
           [
-            "id",
-            "INTEGER"
+            "dept",
+            "TEXT"
           ],
           [
             "name",
@@ -19,75 +19,63 @@
         ],
         "rows": [
           [
-            1,
-            "Asha"
+            "CSE",
+            "Computer Science"
           ],
           [
-            2,
-            "Ravi"
-          ],
-          [
-            3,
-            "Meena"
+            "AIML",
+            "AI and Machine Learning"
           ]
         ]
       },
       {
-        "name": "submissions",
+        "name": "students",
         "columns": [
           [
-            "student_id",
-            "INTEGER"
+            "name",
+            "TEXT"
           ],
           [
-            "problem",
+            "dept",
             "TEXT"
           ]
         ],
         "rows": [
           [
-            1,
-            "Busy days"
+            "Asha Reddy",
+            "CSE"
           ],
           [
-            3,
-            "Repeat buyers"
-          ],
-          [
-            1,
-            "Late fees"
+            "Ravi Kumar",
+            "CSE"
           ]
         ]
       }
     ],
-    "sql": "SELECT s.name, x.problem\nFROM students s\nLEFT JOIN submissions x ON x.student_id = s.id",
+    "sql": "SELECT d.dept, s.name AS student\nFROM departments d\nLEFT JOIN students s ON s.dept = d.dept",
     "result": {
       "columns": [
-        "name",
-        "problem"
+        "dept",
+        "student"
       ],
       "rows": [
         [
-          "Asha",
-          "Busy days"
+          "CSE",
+          "Asha Reddy"
         ],
         [
-          "Asha",
-          "Late fees"
+          "CSE",
+          "Ravi Kumar"
         ],
         [
-          "Ravi",
+          "AIML",
           null
-        ],
-        [
-          "Meena",
-          "Repeat buyers"
         ]
       ]
     },
     "marks": [
       {
-        "table": "students",
+        "table": "departments",
         "rows": [
           1
         ],
@@ -97,40 +85,30 @@
     "links": [
       [
         [
-          "students",
+          "departments",
           0
         ],
         [
-          "submissions",
+          "students",
           0
         ]
       ],
       [
         [
-          "students",
+          "departments",
           0
         ],
         [
-          "submissions",
-          2
-        ]
-      ],
-      [
-        [
           "students",
-          2
-        ],
-        [
-          "submissions",
           1
         ]
       ]
     ],
-    "caption": "Ravi stays, with NULL for problem."
+    "caption": "AIML has no students, so it appears once with NULL."
   },
-  "example": "A teacher lists every student with their submissions, including those who submitted nothing.",
+  "example": "The principal wants every department on the list, even the new AIML department, which has no students yet.",
   "needs": [
     "sql-3-2"
   ],
-  "usedIn": "Finding customers with no orders, students with no attendance."
+  "usedIn": "Reports that must list everything, and finding things with nothing linked to them."
 }

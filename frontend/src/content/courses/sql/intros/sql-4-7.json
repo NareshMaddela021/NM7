@@ -1,68 +1,66 @@
 {
   "lesson": "sql-4-7",
-  "name": "pivoting",
-  "definition": "Pivoting turns values into columns: one row per thing, with a count for each value side by side.",
-  "when": "When a report wants statuses or months across the top instead of down the side.",
+  "name": "Pivoting",
+  "definition": "A pivot turns the values of a column into columns, with one SUM(CASE ...) for each value.",
+  "when": "When a report should show one row per thing and one column per kind, like delivered and cancelled.",
   "picture": {
     "tables": [
       {
-        "name": "appointments",
+        "name": "orders",
         "columns": [
           [
-            "doctor",
-            "TEXT"
+            "order_id",
+            "INTEGER"
           ],
           [
             "status",
+            "TEXT"
+          ],
+          [
+            "payment_method",
             "TEXT"
           ]
         ],
         "rows": [
           [
-            "Dr Rao",
-            "done"
+            1,
+            "Delivered",
+            "UPI"
           ],
           [
-            "Dr Rao",
-            "missed"
+            3,
+            "Delivered",
+            "UPI"
           ],
           [
-            "Dr Iyer",
-            "done"
-          ],
-          [
-            "Dr Rao",
-            "done"
+            5,
+            "Cancelled",
+            "UPI"
           ]
         ]
       }
     ],
-    "sql": "SELECT doctor,\n  SUM(CASE WHEN status = 'done' THEN 1 ELSE 0 END) AS done,\n  SUM(CASE WHEN status = 'missed' THEN 1 ELSE 0 END) AS missed\nFROM appointments GROUP BY doctor",
+    "sql": "SELECT payment_method,\n  SUM(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) AS delivered,\n  SUM(CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END) AS cancelled\nFROM orders\nGROUP BY payment_method",
     "result": {
       "columns": [
-        "doctor",
-        "done",
-        "missed"
+        "payment_method",
+        "delivered",
+        "cancelled"
       ],
       "rows": [
         [
-          "Dr Iyer",
-          1,
-          0
-        ],
-        [
-          "Dr Rao",
+          "UPI",
           2,
           1
         ]
       ]
     },
-    "caption": "One row per doctor, one column per status."
+    "caption": "3 UPI rows become 1 row with 2 columns."
   },
-  "example": "A clinic shows each doctor's done and missed appointments in one row.",
+  "example": "The finance team wants one line per payment method, with delivered and cancelled orders side by side.",
   "needs": [
     "sql-4-2",
     "sql-1-7"
   ],
-  "usedIn": "Monthly reports, attendance sheets, status summaries."
+  "usedIn": "Monthly reports, attendance sheets, sales by region and month."
 }

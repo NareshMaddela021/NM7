@@ -1,6 +1,7 @@
 {
   "lesson": "sql-1-7",
   "db": "hospital",
+  "finished": true,
   "questions": [
     {
       "id": "sql-1-7-q1",
@@ -12,48 +13,263 @@
       "tables": [
         "doctors"
       ],
-      "prompt": "Return each doctor's name and a fee_band: 'High' when the fee is 800 or more, otherwise 'Normal'.",
+      "prompt": "Return each doctor's name and band: 'High' when the fee is 800 or more, otherwise 'Normal'.",
       "examples": [
         {
-          "input": "The sample rows of doctors (open Show tables to see them).",
-          "output": "Dr. Ramesh Gupta | High",
-          "why": "This is row 1 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "doctors": [
+              1,
+              2
+            ]
+          },
+          "why": "Dr. Ramesh Gupta charges 800, so High. Dr. Sunita Rao charges 500, so Normal.",
+          "input": "doctors\ndoctor_id | name | fee\n1 | Dr. Ramesh Gupta | 800\n2 | Dr. Sunita Rao | 500",
+          "output": "name | band\nDr. Ramesh Gupta | High\nDr. Sunita Rao | Normal"
         },
         {
-          "input": "The sample rows of doctors (open Show tables to see them).",
-          "output": "Dr. Anil Mehta | High",
-          "why": "This is row 5 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "doctors": [
+              5,
+              7
+            ]
+          },
+          "why": "1000 and 900 are both 800 or more.",
+          "input": "doctors\ndoctor_id | name | fee\n5 | Dr. Anil Mehta | 1000\n7 | Dr. Prakash Joshi | 900",
+          "output": "name | band\nDr. Anil Mehta | High\nDr. Prakash Joshi | High"
         },
         {
-          "input": "The sample rows of doctors (open Show tables to see them).",
-          "output": "Dr. Deepa Nair | Normal",
-          "why": "This is row 8 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "doctors": [
+              4,
+              6
+            ]
+          },
+          "why": "400 and 500 are both below 800.",
+          "input": "doctors\ndoctor_id | name | fee\n4 | Dr. Kavitha Reddy | 400\n6 | Dr. Farah Siddiqui | 500",
+          "output": "name | band\nDr. Kavitha Reddy | Normal\nDr. Farah Siddiqui | Normal"
         }
       ],
       "hints": [
-        "CASE WHEN test THEN value ELSE value END.",
-        "Name the column with AS fee_band."
+        "One WHEN and an ELSE.",
+        "800 itself counts as High, so use >=."
       ],
       "tutorial": {
         "steps": [
-          "WHEN fee >= 800 THEN 'High'.",
-          "ELSE 'Normal'.",
-          "END AS fee_band."
+          "SELECT name, then CASE.",
+          "WHEN fee >= 800 THEN 'High' ELSE 'Normal' END AS band."
         ],
-        "why": "CASE gives every row a value from a test: the THEN value when it is true, the ELSE value when it is not.",
-        "answer": "SELECT name,\n  CASE WHEN fee >= 800 THEN 'High' ELSE 'Normal' END AS fee_band\nFROM doctors;"
+        "why": "CASE gives each row one of two labels: High when the test is true, else Normal.",
+        "answer": "SELECT name,\n  CASE WHEN fee >= 800 THEN 'High' ELSE 'Normal' END AS band\nFROM doctors;"
       },
-      "solution": "SELECT name,\n  CASE WHEN fee >= 800 THEN 'High' ELSE 'Normal' END AS fee_band\nFROM doctors;",
+      "solution": "SELECT name,\n  CASE WHEN fee >= 800 THEN 'High' ELSE 'Normal' END AS band\nFROM doctors;",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM doctors;",
+      "starter": "SELECT name, fee\nFROM doctors;",
       "mistake": {
-        "sql": "SELECT name,\n  CASE WHEN fee > 800 THEN 'High' ELSE 'Normal' END AS fee_band\nFROM doctors;",
-        "why": "> 800 puts a fee of exactly 800 in Normal."
+        "sql": "SELECT name,\n  CASE WHEN fee > 800 THEN 'High' ELSE 'Normal' END AS band\nFROM doctors;",
+        "why": "> 800 makes a fee of exactly 800 Normal."
+      }
+    },
+    {
+      "id": "sql-1-7-q5",
+      "display": "2.7.2",
+      "kind": "practice",
+      "title": "Gender in words",
+      "level": "Easy",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return each patient's name and gender in words: 'Male' when gender is 'M', otherwise 'Female'. Name the column gender.",
+      "examples": [
+        {
+          "rows": {
+            "patients": [
+              1,
+              2
+            ]
+          },
+          "why": "Anil Kumar is M, so Male. Sita Devi is F, so Female.",
+          "input": "patients\npatient_id | name | gender\n1 | Anil Kumar | M\n2 | Sita Devi | F",
+          "output": "name | gender\nAnil Kumar | Male\nSita Devi | Female"
+        },
+        {
+          "rows": {
+            "patients": [
+              3,
+              5
+            ]
+          },
+          "why": "Both are M.",
+          "input": "patients\npatient_id | name | gender\n3 | Rajesh Patel | M\n5 | Vijay Kumar | M",
+          "output": "name | gender\nRajesh Patel | Male\nVijay Kumar | Male"
+        },
+        {
+          "rows": {
+            "patients": [
+              4,
+              6
+            ]
+          },
+          "why": "Both are F.",
+          "input": "patients\npatient_id | name | gender\n4 | Fatima Begum | F\n6 | Lakshmi Prasad | F",
+          "output": "name | gender\nFatima Begum | Female\nLakshmi Prasad | Female"
+        }
+      ],
+      "hints": [
+        "Test gender = 'M'.",
+        "AS gender names the new column."
+      ],
+      "tutorial": {
+        "steps": [
+          "CASE WHEN gender = 'M' THEN 'Male'.",
+          "ELSE 'Female' END AS gender."
+        ],
+        "why": "CASE turns a one-letter code into a word for each row.",
+        "answer": "SELECT name,\n  CASE WHEN gender = 'M' THEN 'Male' ELSE 'Female' END AS gender\nFROM patients;"
+      },
+      "solution": "SELECT name,\n  CASE WHEN gender = 'M' THEN 'Male' ELSE 'Female' END AS gender\nFROM patients;",
+      "orderMatters": false,
+      "starter": "SELECT name, gender\nFROM patients;",
+      "mistake": {
+        "sql": "SELECT name,\n  CASE WHEN gender = 'M' THEN 'Female' ELSE 'Male' END AS gender\nFROM patients;",
+        "why": "The two labels are swapped."
+      }
+    },
+    {
+      "id": "sql-1-7-q6",
+      "display": "2.7.3",
+      "kind": "practice",
+      "title": "Upcoming or past",
+      "level": "Easy",
+      "db": "hospital",
+      "tables": [
+        "appointments"
+      ],
+      "prompt": "Return each appointment_id with timing: 'Upcoming' when the status is 'Booked', otherwise 'Past'.",
+      "examples": [
+        {
+          "rows": {
+            "appointments": [
+              21,
+              22
+            ]
+          },
+          "why": "Appointment 21 is Completed, so Past. Appointment 22 is Booked, so Upcoming.",
+          "input": "appointments\nappointment_id | status\n21 | Completed\n22 | Booked",
+          "output": "appointment_id | timing\n21 | Past\n22 | Upcoming"
+        },
+        {
+          "rows": {
+            "appointments": [
+              1,
+              5
+            ]
+          },
+          "why": "Completed and Cancelled are both Past.",
+          "input": "appointments\nappointment_id | status\n1 | Completed\n5 | Cancelled",
+          "output": "appointment_id | timing\n1 | Past\n5 | Past"
+        },
+        {
+          "rows": {
+            "appointments": [
+              24,
+              25
+            ]
+          },
+          "why": "Both are Booked.",
+          "input": "appointments\nappointment_id | status\n24 | Booked\n25 | Booked",
+          "output": "appointment_id | timing\n24 | Upcoming\n25 | Upcoming"
+        }
+      ],
+      "hints": [
+        "Test status = 'Booked'.",
+        "Everything else is Past."
+      ],
+      "tutorial": {
+        "steps": [
+          "CASE WHEN status = 'Booked' THEN 'Upcoming'.",
+          "ELSE 'Past' END AS timing."
+        ],
+        "why": "One test splits the rows into two groups of labels.",
+        "answer": "SELECT appointment_id,\n  CASE WHEN status = 'Booked' THEN 'Upcoming' ELSE 'Past' END AS timing\nFROM appointments;"
+      },
+      "solution": "SELECT appointment_id,\n  CASE WHEN status = 'Booked' THEN 'Upcoming' ELSE 'Past' END AS timing\nFROM appointments;",
+      "orderMatters": false,
+      "starter": "SELECT appointment_id, status\nFROM appointments;",
+      "mistake": {
+        "sql": "SELECT appointment_id,\n  CASE WHEN status = 'Completed' THEN 'Past' ELSE 'Upcoming' END AS timing\nFROM appointments;",
+        "why": "Cancelled visits become Upcoming. Test for Booked instead."
+      }
+    },
+    {
+      "id": "sql-1-7-q7",
+      "display": "2.7.4",
+      "kind": "practice",
+      "title": "Child or adult",
+      "level": "Easy",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return each patient's name, born_on and stage: 'Child' when they were born on or after 2008-01-01, otherwise 'Adult'.",
+      "examples": [
+        {
+          "rows": {
+            "patients": [
+              4,
+              5
+            ]
+          },
+          "why": "Fatima Begum was born in 1990, so Adult. Vijay Kumar was born in 2015, so Child.",
+          "input": "patients\npatient_id | name | born_on\n4 | Fatima Begum | 1990-07-14\n5 | Vijay Kumar | 2015-03-30",
+          "output": "name | born_on | stage\nFatima Begum | 1990-07-14 | Adult\nVijay Kumar | 2015-03-30 | Child"
+        },
+        {
+          "rows": {
+            "patients": [
+              10,
+              16
+            ]
+          },
+          "why": "Born in 2018 and 2010: both Child.",
+          "input": "patients\npatient_id | name | born_on\n10 | Kavya Reddy | 2018-08-09\n16 | Shreya Iyer | 2010-04-15",
+          "output": "name | born_on | stage\nKavya Reddy | 2018-08-09 | Child\nShreya Iyer | 2010-04-15 | Child"
+        },
+        {
+          "rows": {
+            "patients": [
+              1,
+              2
+            ]
+          },
+          "why": "Born in 1968 and 1975: both Adult.",
+          "input": "patients\npatient_id | name | born_on\n1 | Anil Kumar | 1968-04-12\n2 | Sita Devi | 1975-09-03",
+          "output": "name | born_on | stage\nAnil Kumar | 1968-04-12 | Adult\nSita Devi | 1975-09-03 | Adult"
+        }
+      ],
+      "hints": [
+        "Dates written year first compare as text.",
+        "'2008-01-01' in quotes."
+      ],
+      "tutorial": {
+        "steps": [
+          "CASE WHEN born_on >= '2008-01-01' THEN 'Child'.",
+          "ELSE 'Adult' END AS stage."
+        ],
+        "why": "A later date is bigger, so >= '2008-01-01' finds the younger patients.",
+        "answer": "SELECT name, born_on,\n  CASE WHEN born_on >= '2008-01-01' THEN 'Child' ELSE 'Adult' END AS stage\nFROM patients;"
+      },
+      "solution": "SELECT name, born_on,\n  CASE WHEN born_on >= '2008-01-01' THEN 'Child' ELSE 'Adult' END AS stage\nFROM patients;",
+      "orderMatters": false,
+      "starter": "SELECT name, born_on\nFROM patients;",
+      "mistake": {
+        "sql": "SELECT name, born_on,\n  CASE WHEN born_on <= '2008-01-01' THEN 'Child' ELSE 'Adult' END AS stage\nFROM patients;",
+        "why": "<= picks the older patients."
       }
     },
     {
       "id": "sql-1-7-q2",
-      "display": "2.7.2",
+      "display": "2.7.5",
       "kind": "practice",
       "title": "Insured or not",
       "level": "Medium",
@@ -64,44 +280,261 @@
       "prompt": "Return each patient's name and insured: 'Yes' if they have insurance, 'No' if insurance is NULL.",
       "examples": [
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Anil Kumar | Yes",
-          "why": "This is row 1 of the 20 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              1,
+              2
+            ]
+          },
+          "why": "Anil Kumar has Star Health. Sita Devi's insurance is NULL.",
+          "input": "patients\npatient_id | name | insurance\n1 | Anil Kumar | Star Health\n2 | Sita Devi | NULL",
+          "output": "name | insured\nAnil Kumar | Yes\nSita Devi | No"
         },
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Sanjay Mishra | No",
-          "why": "This is row 11 of the 20 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              5,
+              8
+            ]
+          },
+          "why": "Both have NULL insurance.",
+          "input": "patients\npatient_id | name | insurance\n5 | Vijay Kumar | NULL\n8 | Nisha Agarwal | NULL",
+          "output": "name | insured\nVijay Kumar | No\nNisha Agarwal | No"
         },
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Anitha Kumari | No",
-          "why": "This is row 20 of the 20 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              3,
+              4
+            ]
+          },
+          "why": "Both have insurance.",
+          "input": "patients\npatient_id | name | insurance\n3 | Rajesh Patel | HDFC Ergo\n4 | Fatima Begum | Ayushman Bharat",
+          "output": "name | insured\nRajesh Patel | Yes\nFatima Begum | Yes"
         }
       ],
       "hints": [
-        "Test with IS NULL inside CASE.",
-        "WHEN insurance IS NULL THEN 'No'."
+        "Test for NULL with IS NULL.",
+        "= NULL is never true."
       ],
       "tutorial": {
         "steps": [
           "CASE WHEN insurance IS NULL THEN 'No'.",
           "ELSE 'Yes' END AS insured."
         ],
-        "why": "CASE can use any test from the WHERE lessons, including IS NULL.",
+        "why": "IS NULL is the only test that is true for a missing value.",
         "answer": "SELECT name,\n  CASE WHEN insurance IS NULL THEN 'No' ELSE 'Yes' END AS insured\nFROM patients;"
       },
       "solution": "SELECT name,\n  CASE WHEN insurance IS NULL THEN 'No' ELSE 'Yes' END AS insured\nFROM patients;",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM patients;",
+      "starter": "SELECT name, insurance\nFROM patients;",
       "mistake": {
         "sql": "SELECT name,\n  CASE WHEN insurance = NULL THEN 'No' ELSE 'Yes' END AS insured\nFROM patients;",
-        "why": "= NULL is never true, so everyone gets Yes."
+        "why": "= NULL is never true, so every patient gets Yes."
+      }
+    },
+    {
+      "id": "sql-1-7-q8",
+      "display": "2.7.6",
+      "kind": "practice",
+      "title": "Three fee bands",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "doctors"
+      ],
+      "prompt": "Return each doctor's name, fee and band: 'High' when the fee is 900 or more, 'Mid' when it is 500 or more, otherwise 'Low'.",
+      "examples": [
+        {
+          "rows": {
+            "doctors": [
+              1,
+              2
+            ]
+          },
+          "why": "800 and 500 are both Mid.",
+          "input": "doctors\ndoctor_id | name | fee\n1 | Dr. Ramesh Gupta | 800\n2 | Dr. Sunita Rao | 500",
+          "output": "name | fee | band\nDr. Ramesh Gupta | 800 | Mid\nDr. Sunita Rao | 500 | Mid"
+        },
+        {
+          "rows": {
+            "doctors": [
+              4,
+              5
+            ]
+          },
+          "why": "400 is Low. 1000 is High.",
+          "input": "doctors\ndoctor_id | name | fee\n4 | Dr. Kavitha Reddy | 400\n5 | Dr. Anil Mehta | 1000",
+          "output": "name | fee | band\nDr. Kavitha Reddy | 400 | Low\nDr. Anil Mehta | 1000 | High"
+        },
+        {
+          "rows": {
+            "doctors": [
+              7,
+              8
+            ]
+          },
+          "why": "900 is High. 400 is Low.",
+          "input": "doctors\ndoctor_id | name | fee\n7 | Dr. Prakash Joshi | 900\n8 | Dr. Deepa Nair | 400",
+          "output": "name | fee | band\nDr. Prakash Joshi | 900 | High\nDr. Deepa Nair | 400 | Low"
+        }
+      ],
+      "hints": [
+        "The first true test wins.",
+        "Put fee >= 900 first."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHEN fee >= 900 THEN 'High'.",
+          "WHEN fee >= 500 THEN 'Mid'.",
+          "ELSE 'Low' END AS band."
+        ],
+        "why": "The strictest test goes first, so a fee of 1000 stops at High.",
+        "answer": "SELECT name, fee,\n  CASE\n    WHEN fee >= 900 THEN 'High'\n    WHEN fee >= 500 THEN 'Mid'\n    ELSE 'Low'\n  END AS band\nFROM doctors;"
+      },
+      "solution": "SELECT name, fee,\n  CASE\n    WHEN fee >= 900 THEN 'High'\n    WHEN fee >= 500 THEN 'Mid'\n    ELSE 'Low'\n  END AS band\nFROM doctors;",
+      "orderMatters": false,
+      "starter": "SELECT name, fee\nFROM doctors;",
+      "mistake": {
+        "sql": "SELECT name, fee,\n  CASE\n    WHEN fee >= 500 THEN 'Mid'\n    WHEN fee >= 900 THEN 'High'\n    ELSE 'Low'\n  END AS band\nFROM doctors;",
+        "why": "fee >= 500 is first, so no doctor ever reaches High."
+      }
+    },
+    {
+      "id": "sql-1-7-q9",
+      "display": "2.7.7",
+      "kind": "practice",
+      "title": "General or specialist",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "doctors"
+      ],
+      "prompt": "Return each doctor's name, specialty and kind: 'General' for 'General Medicine' and 'Paediatrics', otherwise 'Specialist'.",
+      "examples": [
+        {
+          "rows": {
+            "doctors": [
+              1,
+              2
+            ]
+          },
+          "why": "Cardiology is Specialist. Paediatrics is General.",
+          "input": "doctors\ndoctor_id | name | specialty\n1 | Dr. Ramesh Gupta | Cardiology\n2 | Dr. Sunita Rao | Paediatrics",
+          "output": "name | specialty | kind\nDr. Ramesh Gupta | Cardiology | Specialist\nDr. Sunita Rao | Paediatrics | General"
+        },
+        {
+          "rows": {
+            "doctors": [
+              4,
+              8
+            ]
+          },
+          "why": "Both are General Medicine.",
+          "input": "doctors\ndoctor_id | name | specialty\n4 | Dr. Kavitha Reddy | General Medicine\n8 | Dr. Deepa Nair | General Medicine",
+          "output": "name | specialty | kind\nDr. Kavitha Reddy | General Medicine | General\nDr. Deepa Nair | General Medicine | General"
+        },
+        {
+          "rows": {
+            "doctors": [
+              5,
+              6
+            ]
+          },
+          "why": "Neurology and ENT are both Specialist.",
+          "input": "doctors\ndoctor_id | name | specialty\n5 | Dr. Anil Mehta | Neurology\n6 | Dr. Farah Siddiqui | ENT",
+          "output": "name | specialty | kind\nDr. Anil Mehta | Neurology | Specialist\nDr. Farah Siddiqui | ENT | Specialist"
+        }
+      ],
+      "hints": [
+        "IN works inside a WHEN too.",
+        "Two specialties are General."
+      ],
+      "tutorial": {
+        "steps": [
+          "CASE WHEN specialty IN ('General Medicine', 'Paediatrics') THEN 'General'.",
+          "ELSE 'Specialist' END AS kind."
+        ],
+        "why": "Any test that works in WHERE works in a WHEN, IN included.",
+        "answer": "SELECT name, specialty,\n  CASE WHEN specialty IN ('General Medicine', 'Paediatrics') THEN 'General'\n       ELSE 'Specialist' END AS kind\nFROM doctors;"
+      },
+      "solution": "SELECT name, specialty,\n  CASE WHEN specialty IN ('General Medicine', 'Paediatrics') THEN 'General'\n       ELSE 'Specialist' END AS kind\nFROM doctors;",
+      "orderMatters": false,
+      "starter": "SELECT name, specialty\nFROM doctors;",
+      "mistake": {
+        "sql": "SELECT name, specialty,\n  CASE WHEN specialty = 'General Medicine' THEN 'General'\n       ELSE 'Specialist' END AS kind\nFROM doctors;",
+        "why": "Paediatrics is missing, so Dr. Sunita Rao becomes a Specialist."
+      }
+    },
+    {
+      "id": "sql-1-7-q10",
+      "display": "2.7.8",
+      "kind": "practice",
+      "title": "Morning or afternoon",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "appointments"
+      ],
+      "prompt": "Return each appointment_id, appointment_time and session: 'Morning' when the time is before '12:00', otherwise 'Afternoon'.",
+      "examples": [
+        {
+          "rows": {
+            "appointments": [
+              1,
+              5
+            ]
+          },
+          "why": "09:30 is Morning. 12:00 is not before 12:00, so Afternoon.",
+          "input": "appointments\nappointment_id | appointment_time\n1 | 09:30\n5 | 12:00",
+          "output": "appointment_id | appointment_time | session\n1 | 09:30 | Morning\n5 | 12:00 | Afternoon"
+        },
+        {
+          "rows": {
+            "appointments": [
+              10,
+              16
+            ]
+          },
+          "why": "15:00 and 17:00 are both Afternoon.",
+          "input": "appointments\nappointment_id | appointment_time\n10 | 15:00\n16 | 17:00",
+          "output": "appointment_id | appointment_time | session\n10 | 15:00 | Afternoon\n16 | 17:00 | Afternoon"
+        },
+        {
+          "rows": {
+            "appointments": [
+              3,
+              4
+            ]
+          },
+          "why": "11:00 and 09:00 are both Morning.",
+          "input": "appointments\nappointment_id | appointment_time\n3 | 11:00\n4 | 09:00",
+          "output": "appointment_id | appointment_time | session\n3 | 11:00 | Morning\n4 | 09:00 | Morning"
+        }
+      ],
+      "hints": [
+        "Times written as HH:MM compare as text.",
+        "12:00 itself is Afternoon."
+      ],
+      "tutorial": {
+        "steps": [
+          "CASE WHEN appointment_time < '12:00' THEN 'Morning'.",
+          "ELSE 'Afternoon' END AS session."
+        ],
+        "why": "Times written with two-digit hours sort as text, so < '12:00' means before noon.",
+        "answer": "SELECT appointment_id, appointment_time,\n  CASE WHEN appointment_time < '12:00' THEN 'Morning' ELSE 'Afternoon' END AS session\nFROM appointments;"
+      },
+      "solution": "SELECT appointment_id, appointment_time,\n  CASE WHEN appointment_time < '12:00' THEN 'Morning' ELSE 'Afternoon' END AS session\nFROM appointments;",
+      "orderMatters": false,
+      "starter": "SELECT appointment_id, appointment_time\nFROM appointments;",
+      "mistake": {
+        "sql": "SELECT appointment_id, appointment_time,\n  CASE WHEN appointment_time <= '12:00' THEN 'Morning' ELSE 'Afternoon' END AS session\nFROM appointments;",
+        "why": "<= makes a visit at exactly 12:00 Morning."
       }
     },
     {
       "id": "sql-1-7-q3",
-      "display": "2.7.3",
+      "display": "2.7.9",
       "kind": "practice",
       "title": "Bill status",
       "level": "Hard",
@@ -109,92 +542,197 @@
       "tables": [
         "admissions"
       ],
-      "prompt": "Return each admission_id with bill_status: 'Pending' when the bill is NULL, 'Large' when it is 50000 or more, otherwise 'Regular'.",
+      "prompt": "Return each admission_id and billing: 'Pending' when the bill is NULL, 'Large' when it is 50000 or more, otherwise 'Regular'.",
       "examples": [
         {
-          "input": "The sample rows of admissions (open Show tables to see them).",
-          "output": "1 | Large",
-          "why": "This is row 1 of the 12 rows the query returns on the sample data."
+          "rows": {
+            "admissions": [
+              1,
+              3
+            ]
+          },
+          "why": "185000 is Large. 32000 is Regular.",
+          "input": "admissions\nadmission_id | bill\n1 | 185000\n3 | 32000",
+          "output": "admission_id | billing\n1 | Large\n3 | Regular"
         },
         {
-          "input": "The sample rows of admissions (open Show tables to see them).",
-          "output": "7 | Regular",
-          "why": "This is row 7 of the 12 rows the query returns on the sample data."
+          "rows": {
+            "admissions": [
+              10,
+              11
+            ]
+          },
+          "why": "Both bills are NULL: Pending.",
+          "input": "admissions\nadmission_id | bill\n10 | NULL\n11 | NULL",
+          "output": "admission_id | billing\n10 | Pending\n11 | Pending"
         },
         {
-          "input": "The sample rows of admissions (open Show tables to see them).",
-          "output": "12 | Pending",
-          "why": "This is row 12 of the 12 rows the query returns on the sample data."
+          "rows": {
+            "admissions": [
+              6,
+              8
+            ]
+          },
+          "why": "45000 is Regular. 52000 is Large.",
+          "input": "admissions\nadmission_id | bill\n6 | 45000\n8 | 52000",
+          "output": "admission_id | billing\n6 | Regular\n8 | Large"
         }
       ],
       "hints": [
-        "Tests are checked from top to bottom; the first true one wins.",
-        "Put the NULL test first."
+        "Test for NULL first.",
+        "A NULL bill makes bill >= 50000 unknown, not true."
       ],
       "tutorial": {
         "steps": [
           "WHEN bill IS NULL THEN 'Pending'.",
           "WHEN bill >= 50000 THEN 'Large'.",
-          "ELSE 'Regular'."
+          "ELSE 'Regular' END AS billing."
         ],
-        "why": "Without the NULL test, a missing bill fails >= 50000 and falls to ELSE, wrongly showing Regular.",
-        "answer": "SELECT admission_id,\n  CASE\n    WHEN bill IS NULL THEN 'Pending'\n    WHEN bill >= 50000 THEN 'Large'\n    ELSE 'Regular'\n  END AS bill_status\nFROM admissions;"
+        "why": "A NULL bill fails every number test and would fall to ELSE, so IS NULL must come first.",
+        "answer": "SELECT admission_id,\n  CASE\n    WHEN bill IS NULL THEN 'Pending'\n    WHEN bill >= 50000 THEN 'Large'\n    ELSE 'Regular'\n  END AS billing\nFROM admissions;"
       },
-      "solution": "SELECT admission_id,\n  CASE\n    WHEN bill IS NULL THEN 'Pending'\n    WHEN bill >= 50000 THEN 'Large'\n    ELSE 'Regular'\n  END AS bill_status\nFROM admissions;",
+      "solution": "SELECT admission_id,\n  CASE\n    WHEN bill IS NULL THEN 'Pending'\n    WHEN bill >= 50000 THEN 'Large'\n    ELSE 'Regular'\n  END AS billing\nFROM admissions;",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM admissions;",
+      "starter": "SELECT admission_id, bill\nFROM admissions;",
       "mistake": {
-        "sql": "SELECT admission_id,\n  CASE\n    WHEN bill >= 50000 THEN 'Large'\n    ELSE 'Regular'\n  END AS bill_status\nFROM admissions;",
-        "why": "Missing bills show as Regular instead of Pending."
+        "sql": "SELECT admission_id,\n  CASE\n    WHEN bill >= 50000 THEN 'Large'\n    ELSE 'Regular'\n  END AS billing\nFROM admissions;",
+        "why": "The NULL bills fall to ELSE and become Regular."
       }
     },
     {
-      "id": "sql-1-7-q4",
-      "display": "2.7.4",
+      "id": "sql-1-7-q11",
+      "display": "2.7.10",
+      "kind": "practice",
+      "title": "How long they have served",
+      "level": "Hard",
+      "db": "hospital",
+      "tables": [
+        "doctors"
+      ],
+      "prompt": "For doctors whose fee is 500 or more, return the name, joined_on and tenure: 'Senior' when they joined before 2015-01-01, 'Experienced' when they joined before 2020-01-01, otherwise 'New'. Sort by joined_on, earliest first.",
+      "examples": [
+        {
+          "rows": {
+            "doctors": [
+              1,
+              4
+            ]
+          },
+          "why": "Dr. Kavitha Reddy charges 400 and is left out. Dr. Ramesh Gupta joined in 2012: Senior.",
+          "input": "doctors\ndoctor_id | name | fee | joined_on\n1 | Dr. Ramesh Gupta | 800 | 2012-06-01\n4 | Dr. Kavitha Reddy | 400 | 2010-03-22",
+          "output": "name | joined_on | tenure\nDr. Ramesh Gupta | 2012-06-01 | Senior"
+        },
+        {
+          "rows": {
+            "doctors": [
+              3,
+              6,
+              7
+            ]
+          },
+          "why": "2016 and 2019 are Experienced, 2021 is New, earliest first.",
+          "input": "doctors\ndoctor_id | name | fee | joined_on\n3 | Dr. Imran Khan | 600 | 2016-08-10\n6 | Dr. Farah Siddiqui | 500 | 2019-07-01\n7 | Dr. Prakash Joshi | 900 | 2021-02-12",
+          "output": "name | joined_on | tenure\nDr. Imran Khan | 2016-08-10 | Experienced\nDr. Farah Siddiqui | 2019-07-01 | Experienced\nDr. Prakash Joshi | 2021-02-12 | New"
+        },
+        {
+          "rows": {
+            "doctors": [
+              2,
+              8
+            ]
+          },
+          "why": "Dr. Sunita Rao joined in 2014: Senior. Dr. Deepa Nair charges 400 and is left out.",
+          "input": "doctors\ndoctor_id | name | fee | joined_on\n2 | Dr. Sunita Rao | 500 | 2014-01-15\n8 | Dr. Deepa Nair | 400 | 2025-10-01",
+          "output": "name | joined_on | tenure\nDr. Sunita Rao | 2014-01-15 | Senior"
+        }
+      ],
+      "hints": [
+        "WHERE picks the doctors; CASE labels them.",
+        "Earliest cut-off first."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHEN joined_on < '2015-01-01' THEN 'Senior'.",
+          "WHEN joined_on < '2020-01-01' THEN 'Experienced'.",
+          "ELSE 'New' END AS tenure.",
+          "WHERE fee >= 500 ORDER BY joined_on."
+        ],
+        "why": "WHERE keeps the rows, CASE adds a label to each one, and ORDER BY sorts them.",
+        "answer": "SELECT name, joined_on,\n  CASE\n    WHEN joined_on < '2015-01-01' THEN 'Senior'\n    WHEN joined_on < '2020-01-01' THEN 'Experienced'\n    ELSE 'New'\n  END AS tenure\nFROM doctors\nWHERE fee >= 500\nORDER BY joined_on;"
+      },
+      "solution": "SELECT name, joined_on,\n  CASE\n    WHEN joined_on < '2015-01-01' THEN 'Senior'\n    WHEN joined_on < '2020-01-01' THEN 'Experienced'\n    ELSE 'New'\n  END AS tenure\nFROM doctors\nWHERE fee >= 500\nORDER BY joined_on;",
+      "orderMatters": true,
+      "starter": "SELECT name, joined_on\nFROM doctors\nWHERE fee >= 500\nORDER BY joined_on;",
+      "mistake": {
+        "sql": "SELECT name, joined_on,\n  CASE\n    WHEN joined_on < '2020-01-01' THEN 'Experienced'\n    WHEN joined_on < '2015-01-01' THEN 'Senior'\n    ELSE 'New'\n  END AS tenure\nFROM doctors\nWHERE fee >= 500\nORDER BY joined_on;",
+        "why": "The 2020 test is first, so no doctor is ever Senior."
+      }
+    },
+    {
+      "id": "sql-1-7-q12",
+      "display": "Assignment 2.7",
       "kind": "assignment",
-      "title": "Attended or missed",
+      "title": "Attended, missed or upcoming",
       "level": "Medium",
       "db": "hospital",
       "tables": [
         "appointments"
       ],
-      "prompt": "Assignment: return each appointment_id with visit: 'Attended' when the status is 'Completed', 'Missed' when it is 'No-show', otherwise 'Other'.",
+      "prompt": "Assignment: return each appointment_id with visit: 'Attended' when the status is 'Completed', 'Missed' when it is 'Cancelled', otherwise 'Upcoming'.",
       "examples": [
         {
-          "input": "The sample rows of appointments (open Show tables to see them).",
-          "output": "1 | Attended",
-          "why": "This is row 1 of the 25 rows the query returns on the sample data."
+          "rows": {
+            "appointments": [
+              1,
+              5
+            ]
+          },
+          "why": "Appointment 1 is Completed: Attended. Appointment 5 is Cancelled: Missed.",
+          "input": "appointments\nappointment_id | status\n1 | Completed\n5 | Cancelled",
+          "output": "appointment_id | visit\n1 | Attended\n5 | Missed"
         },
         {
-          "input": "The sample rows of appointments (open Show tables to see them).",
-          "output": "13 | Attended",
-          "why": "This is row 13 of the 25 rows the query returns on the sample data."
+          "rows": {
+            "appointments": [
+              22,
+              23
+            ]
+          },
+          "why": "Both are Booked: Upcoming.",
+          "input": "appointments\nappointment_id | status\n22 | Booked\n23 | Booked",
+          "output": "appointment_id | visit\n22 | Upcoming\n23 | Upcoming"
         },
         {
-          "input": "The sample rows of appointments (open Show tables to see them).",
-          "output": "25 | Other",
-          "why": "This is row 25 of the 25 rows the query returns on the sample data."
+          "rows": {
+            "appointments": [
+              9,
+              10
+            ]
+          },
+          "why": "Cancelled, then Completed.",
+          "input": "appointments\nappointment_id | status\n9 | Cancelled\n10 | Completed",
+          "output": "appointment_id | visit\n9 | Missed\n10 | Attended"
         }
       ],
       "hints": [
-        "Two WHEN lines and an ELSE.",
-        "Name it AS visit."
+        "Two WHEN tests and an ELSE.",
+        "Booked falls to ELSE."
       ],
       "tutorial": {
         "steps": [
           "WHEN status = 'Completed' THEN 'Attended'.",
-          "WHEN status = 'No-show' THEN 'Missed'.",
-          "ELSE 'Other' END AS visit."
+          "WHEN status = 'Cancelled' THEN 'Missed'.",
+          "ELSE 'Upcoming' END AS visit."
         ],
-        "why": "Each row gets exactly one label: the first WHEN that is true, or ELSE.",
-        "answer": "SELECT appointment_id,\n  CASE\n    WHEN status = 'Completed' THEN 'Attended'\n    WHEN status = 'No-show' THEN 'Missed'\n    ELSE 'Other'\n  END AS visit\nFROM appointments;"
+        "why": "Each status gets its own label, and ELSE covers the rest.",
+        "answer": "SELECT appointment_id,\n  CASE\n    WHEN status = 'Completed' THEN 'Attended'\n    WHEN status = 'Cancelled' THEN 'Missed'\n    ELSE 'Upcoming'\n  END AS visit\nFROM appointments;"
       },
-      "solution": "SELECT appointment_id,\n  CASE\n    WHEN status = 'Completed' THEN 'Attended'\n    WHEN status = 'No-show' THEN 'Missed'\n    ELSE 'Other'\n  END AS visit\nFROM appointments;",
+      "solution": "SELECT appointment_id,\n  CASE\n    WHEN status = 'Completed' THEN 'Attended'\n    WHEN status = 'Cancelled' THEN 'Missed'\n    ELSE 'Upcoming'\n  END AS visit\nFROM appointments;",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM appointments;",
+      "starter": "SELECT appointment_id, status\nFROM appointments;",
       "mistake": {
-        "sql": "SELECT appointment_id,\n  CASE\n    WHEN status = 'Completed' THEN 'Attended'\n    WHEN status = 'No-show' THEN 'Missed'\n  END AS visit\nFROM appointments;",
-        "why": "Without ELSE the other rows get NULL instead of Other."
+        "sql": "SELECT appointment_id,\n  CASE\n    WHEN status = 'Completed' THEN 'Attended'\n    ELSE 'Missed'\n  END AS visit\nFROM appointments;",
+        "why": "Booked visits become Missed."
       }
     }
   ]

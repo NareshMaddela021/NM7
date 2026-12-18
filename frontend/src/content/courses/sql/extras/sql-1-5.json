@@ -2,91 +2,92 @@
   "lesson": "sql-1-5",
   "cheatSheet": {
     "keyPoints": [
-      "SELECT keeps repeats: one result row per table row.",
+      "SELECT keeps repeats: one result row for each row of the table.",
       "SELECT DISTINCT keeps one copy of each different row.",
-      "DISTINCT looks at the whole row: every column you select.",
-      "Add ORDER BY when the list should be in a set order."
+      "DISTINCT goes right after SELECT.",
+      "With two or more columns, DISTINCT compares the whole row.",
+      "DISTINCT works with ORDER BY and LIMIT, which run after it."
     ],
     "syntax": [
       {
-        "code": "SELECT DISTINCT city\nFROM orders;",
+        "code": "SELECT DISTINCT city\nFROM students;",
         "note": "Each city once."
       },
       {
-        "code": "SELECT DISTINCT city, mode\nFROM orders;",
-        "note": "Each different city and mode pair once."
+        "code": "SELECT DISTINCT dept, year\nFROM students;",
+        "note": "Each different pair once."
       },
       {
-        "code": "SELECT DISTINCT city\nFROM orders\nORDER BY city;",
+        "code": "SELECT DISTINCT city\nFROM students\nORDER BY city;",
         "note": "Each city once, A to Z."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Expecting SELECT DISTINCT city, mode to show each city once.",
-        "fix": "DISTINCT works on the whole row. Select only city to get each city once."
+        "mistake": "Expecting DISTINCT dept, city to give each dept once.",
+        "fix": "DISTINCT looks at the whole row. Select only dept to get each dept once."
       },
       {
         "mistake": "Writing SELECT city DISTINCT.",
-        "fix": "DISTINCT comes right after SELECT."
+        "fix": "DISTINCT comes right after SELECT: SELECT DISTINCT city."
       }
     ]
   },
   "quiz": [
     {
-      "q": "SELECT city FROM orders shows Pune three times. Why?",
+      "q": "Three of six students live in Hyderabad. How many rows does SELECT city FROM students give?",
       "options": [
-        "SELECT keeps one result row per table row",
-        "Pune is spelt three ways",
-        "The table has an error",
-        "SELECT always repeats the first value"
-      ],
-      "answer": 0,
-      "explain": "Three orders came from Pune, so three rows say Pune. Use DISTINCT to keep one."
-    },
-    {
-      "q": "Where does DISTINCT go?",
-      "options": [
-        "After FROM: FROM DISTINCT orders",
-        "At the end: ORDER BY DISTINCT",
-        "After the column: SELECT city DISTINCT",
-        "Right after SELECT: SELECT DISTINCT city"
-      ],
-      "answer": 3,
-      "explain": "DISTINCT is written straight after SELECT and works on the whole result row."
-    },
-    {
-      "q": "SELECT DISTINCT city, mode. One order is Pune with UPI and another is Pune with Card. What happens?",
-      "options": [
-        "Only the first Pune row stays, the other is removed",
-        "Both rows are removed",
-        "Both rows stay: they are different rows",
-        "The query fails"
-      ],
-      "answer": 2,
-      "explain": "DISTINCT compares whole rows. Pune-UPI and Pune-Card differ in mode, so both stay."
-    },
-    {
-      "q": "The modes are UPI, Card, UPI, Cash, Card, UPI. How many rows does SELECT DISTINCT mode FROM orders return?",
-      "options": [
-        "2",
+        "1",
         "3",
         "4",
         "6"
       ],
-      "answer": 1,
-      "explain": "Three different values: UPI, Card and Cash. DISTINCT keeps one of each."
+      "answer": 3,
+      "explain": "SELECT keeps repeats: one result row for each of the 6 students."
     },
     {
-      "q": "DISTINCT looks at...",
+      "q": "What does SELECT DISTINCT city FROM students give?",
       "options": [
-        "every column in the SELECT list together",
-        "only the first column you list after SELECT",
-        "only the id column",
-        "only text columns"
+        "Each city once",
+        "Only the cities that appear once",
+        "The number of cities",
+        "The first city only"
       ],
       "answer": 0,
-      "explain": "Two rows are repeats only when every selected column is the same."
+      "explain": "DISTINCT keeps one copy of each different value."
+    },
+    {
+      "q": "Where does DISTINCT go in a query?",
+      "options": [
+        "At the end",
+        "Right after SELECT",
+        "After FROM",
+        "Before SELECT"
+      ],
+      "answer": 1,
+      "explain": "DISTINCT is written right after SELECT: SELECT DISTINCT city."
+    },
+    {
+      "q": "Two rows are (CSE, Hyderabad) and (ECE, Hyderabad). With SELECT DISTINCT dept, city, how many rows do they give?",
+      "options": [
+        "1",
+        "0",
+        "2",
+        "3"
+      ],
+      "answer": 2,
+      "explain": "DISTINCT compares whole rows. The two rows differ in dept, so both stay."
+    },
+    {
+      "q": "Which query lists each exam date once, from the oldest to the newest?",
+      "options": [
+        "SELECT exam_on FROM marks ORDER BY exam_on;",
+        "SELECT DISTINCT exam_on FROM marks ORDER BY exam_on DESC;",
+        "SELECT DISTINCT exam_on FROM marks ORDER BY exam_on;",
+        "SELECT exam_on DISTINCT FROM marks;"
+      ],
+      "answer": 2,
+      "explain": "DISTINCT removes the repeats, and ORDER BY without DESC sorts from the oldest date."
     }
   ]
 }

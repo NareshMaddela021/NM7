@@ -1,88 +1,85 @@
 {
   "lesson": "sql-6-3",
-  "name": "ROW_NUMBER, RANK and DENSE_RANK",
-  "definition": "Three ways to number rows in order; they differ only in what they do with a tie.",
-  "when": "When you need positions: first, second, third, with ties handled on purpose.",
+  "name": "ROW_NUMBER, RANK, DENSE_RANK",
+  "definition": "Three window functions that number rows in order. They differ only in what they do with a tie.",
+  "when": "For leaderboards, merit lists and the Nth highest value.",
   "picture": {
     "tables": [
       {
         "name": "scores",
         "columns": [
           [
-            "name",
-            "TEXT"
+            "score_id",
+            "INTEGER"
           ],
           [
-            "marks",
+            "player_id",
+            "INTEGER"
+          ],
+          [
+            "sixes",
             "INTEGER"
           ]
         ],
         "rows": [
           [
-            "Asha",
-            92
+            13,
+            4,
+            2
           ],
           [
-            "Ravi",
-            85
+            14,
+            5,
+            2
           ],
           [
-            "Meena",
-            85
-          ],
-          [
-            "Kiran",
-            70
+            15,
+            6,
+            0
           ]
         ]
       }
     ],
-    "sql": "SELECT name, marks,\n  ROW_NUMBER() OVER (ORDER BY marks DESC) AS rn,\n  RANK() OVER (ORDER BY marks DESC) AS rnk,\n  DENSE_RANK() OVER (ORDER BY marks DESC) AS dense\nFROM scores",
+    "sql": "SELECT player_id, sixes,\n  RANK() OVER (ORDER BY sixes DESC) AS place\nFROM scores",
     "result": {
       "columns": [
-        "name",
-        "marks",
-        "rn",
-        "rnk",
-        "dense"
+        "player_id",
+        "sixes",
+        "place"
       ],
       "rows": [
         [
-          "Asha",
-          92,
-          1,
-          1,
+          4,
+          2,
           1
         ],
         [
-          "Ravi",
-          85,
+          5,
           2,
-          2,
-          2
+          1
         ],
         [
-          "Meena",
-          85,
-          3,
-          2,
-          2
-        ],
-        [
-          "Kiran",
-          70,
-          4,
-          4,
+          6,
+          0,
           3
         ]
       ]
     },
-    "caption": "Ravi and Meena tie: RANK skips 3, DENSE_RANK does not."
+    "marks": [
+      {
+        "table": "scores",
+        "rows": [
+          0,
+          1
+        ],
+        "as": "lit"
+      }
+    ],
+    "caption": "Two players tie on 2 sixes and share place 1; the next is place 3."
   },
-  "example": "A contest page gives two students with the same score the same rank.",
+  "example": "The league shows a leaderboard of sixes, and tied players share a place.",
   "needs": [
-    "sql-6-1",
-    "sql-1-4"
+    "sql-6-1"
   ],
-  "usedIn": "Leaderboards, merit lists, second highest salary questions."
+  "usedIn": "Leaderboards, top N per group, the second highest value."
 }

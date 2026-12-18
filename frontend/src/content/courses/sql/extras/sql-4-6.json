@@ -2,86 +2,92 @@
   "lesson": "sql-4-6",
   "cheatSheet": {
     "keyPoints": [
-      "Joining two lists to the same parent pairs every row of one with every row of the other.",
-      "2 orders and 2 tickets become 4 rows, so sums and counts come out too big.",
-      "One join to one list is safe.",
-      "Fix: aggregate each list on its own first, then join one row per key."
+      "Two one-to-many joins on the same row make every pair.",
+      "After such a join, SUM and COUNT(*) come out too big.",
+      "COUNT(DISTINCT id) counts each row once.",
+      "For sums, add up each list in its own step, then join the totals.",
+      "A subquery in SELECT also adds up one list at a time."
     ],
     "syntax": [
       {
-        "code": "WITH o AS (\n  SELECT customer_id, COUNT(*) AS orders\n  FROM orders GROUP BY customer_id\n)\nSELECT c.name, o.orders\nFROM customers c\nJOIN o ON o.customer_id = c.id;",
-        "note": "Aggregate first, then join."
+        "code": "SELECT c.name, COUNT(DISTINCT a.account_id) AS accounts\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nJOIN loans l ON l.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name;",
+        "note": "Count each account once."
       },
       {
-        "code": "COUNT(DISTINCT t.id)",
-        "note": "Counts each ticket once, even when rows are copied."
+        "code": "WITH bal AS (SELECT customer_id, SUM(balance) AS balance FROM accounts GROUP BY customer_id),\nowed AS (SELECT customer_id, SUM(amount) AS borrowed FROM loans GROUP BY customer_id)\nSELECT c.name, b.balance, o.borrowed\nFROM customers c\nJOIN bal b ON b.customer_id = c.customer_id\nJOIN owed o ON o.customer_id = c.customer_id;",
+        "note": "Add up each list first."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Joining two child tables, then SUM or COUNT.",
-        "fix": "Look at the rows before GROUP BY. Aggregate each list first."
+        "mistake": "Adding up after joining two lists.",
+        "fix": "Add up each list in its own step first."
       },
       {
-        "mistake": "Trusting a total because the query ran.",
-        "fix": "Compare it with a simple query on one table, such as SELECT SUM(amount) FROM orders."
+        "mistake": "SUM(DISTINCT balance) as a fix.",
+        "fix": "It merges equal values from different rows. Add up each list first."
+      },
+      {
+        "mistake": "COUNT(*) after a double join.",
+        "fix": "Use COUNT(DISTINCT id)."
       }
     ]
   },
   "quiz": [
     {
-      "q": "Asha has 2 orders and 2 tickets. Joining customers to both lists gives her how many rows?",
+      "q": "A customer has 3 accounts and 2 loans. How many rows does joining both to the customer give?",
       "options": [
-        "2",
-        "4",
-        "6"
-      ],
-      "answer": 1,
-      "explain": "Each of her 2 orders pairs with each of her 2 tickets: 2 x 2 = 4 rows."
-    },
-    {
-      "q": "Why does SUM(o.amount) grow after you also join tickets?",
-      "options": [
-        "SUM adds the ticket numbers too",
-        "Each order is copied once per ticket, so it is added more than once",
-        "The tickets table has an amount column that is added in",
-        "The join drops some orders"
-      ],
-      "answer": 1,
-      "explain": "The copies are real rows to SUM, so each amount is counted twice here."
-    },
-    {
-      "q": "What is the safe fix?",
-      "options": [
-        "Add up each list on its own first, then join one row per customer",
-        "Use AVG instead of SUM",
-        "Add ORDER BY",
-        "Use LEFT JOIN for the tickets so the orders are not copied"
-      ],
-      "answer": 0,
-      "explain": "Small results with one row per customer cannot multiply each other."
-    },
-    {
-      "q": "Is joining customers to orders alone safe for SUM(o.amount)?",
-      "options": [
-        "No: every join doubles the rows",
-        "Only with DISTINCT",
-        "Only with HAVING",
-        "Yes: each order appears once"
-      ],
-      "answer": 3,
-      "explain": "One list is fine. The trouble starts with a second list on the same parent."
-    },
-    {
-      "q": "Asha has 2 orders and 3 tickets. After joining both, what does COUNT(t.id) give for her?",
-      "options": [
-        "2",
-        "3",
         "5",
-        "6"
+        "3",
+        "6",
+        "2"
       ],
-      "answer": 3,
-      "explain": "2 x 3 = 6 rows, and every row has a ticket id, so the count is 6, not 3."
+      "answer": 2,
+      "explain": "Every account meets every loan: 3 x 2 = 6."
+    },
+    {
+      "q": "After that join, SUM(a.balance) is how big?",
+      "options": [
+        "The true total",
+        "Twice the true total",
+        "Three times the true total",
+        "Half the true total"
+      ],
+      "answer": 1,
+      "explain": "Each account appears once per loan, so twice."
+    },
+    {
+      "q": "Which count gives the true number of accounts after the join?",
+      "options": [
+        "COUNT(*)",
+        "COUNT(DISTINCT a.account_id)",
+        "COUNT(a.balance)",
+        "SUM(1)"
+      ],
+      "answer": 1,
+      "explain": "DISTINCT counts each account id once."
+    },
+    {
+      "q": "What is the safe way to show total balance and total borrowed per customer?",
+      "options": [
+        "SUM(DISTINCT ...)",
+        "Divide by the number of loans",
+        "Add up each list in its own step, then join",
+        "Use LEFT JOIN"
+      ],
+      "answer": 2,
+      "explain": "Each step has one row per customer, so the join cannot multiply anything."
+    },
+    {
+      "q": "Why is SUM(DISTINCT a.balance) wrong?",
+      "options": [
+        "It is not allowed",
+        "Two accounts with the same balance count once",
+        "It sorts the rows",
+        "It counts rows, not values"
+      ],
+      "answer": 1,
+      "explain": "DISTINCT works on values, not on rows, so equal balances merge."
     }
   ]
 }

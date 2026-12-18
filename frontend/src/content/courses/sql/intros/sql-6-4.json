@@ -1,83 +1,83 @@
 {
   "lesson": "sql-6-4",
-  "name": "top N per group",
-  "definition": "Number the rows inside each group, then keep numbers 1 to N: the top N of every group.",
-  "when": "When the question says the best one or two in each category, city or class.",
+  "name": "Top N per group",
+  "definition": "Number the rows inside each group with ROW_NUMBER and PARTITION BY, then keep the first N numbers of every group.",
+  "when": "For the best of each group: the top scorer of each match, the two best players of each team.",
   "picture": {
     "tables": [
       {
-        "name": "products",
+        "name": "scores",
         "columns": [
           [
-            "name",
-            "TEXT"
+            "score_id",
+            "INTEGER"
           ],
           [
-            "category",
-            "TEXT"
+            "match_id",
+            "INTEGER"
           ],
           [
-            "price",
+            "runs",
             "INTEGER"
           ]
         ],
         "rows": [
           [
-            "Orbit 5",
-            "Phone",
-            30000
+            1,
+            1,
+            64
           ],
           [
-            "Zest 2",
-            "Phone",
-            18000
+            4,
+            1,
+            48
           ],
           [
-            "Air 14",
-            "Laptop",
-            62000
+            7,
+            2,
+            30
           ],
           [
-            "Lite 13",
-            "Laptop",
-            45000
+            10,
+            2,
+            72
           ]
         ]
       }
     ],
-    "sql": "WITH r AS (SELECT name, category,\n  ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC) AS rn\n  FROM products)\nSELECT name, category FROM r WHERE rn = 1",
+    "sql": "WITH ranked AS (\n  SELECT match_id, runs,\n    ROW_NUMBER() OVER (PARTITION BY match_id ORDER BY runs DESC) AS rn\n  FROM scores\n)\nSELECT match_id, runs FROM ranked WHERE rn = 1",
     "result": {
       "columns": [
-        "name",
-        "category"
+        "match_id",
+        "runs"
       ],
       "rows": [
         [
-          "Air 14",
-          "Laptop"
+          1,
+          64
         ],
         [
-          "Orbit 5",
-          "Phone"
+          2,
+          72
         ]
       ]
     },
     "marks": [
       {
-        "table": "products",
+        "table": "scores",
         "rows": [
           0,
-          2
+          3
         ],
         "as": "match"
       }
     ],
-    "caption": "The costliest item in each category."
+    "caption": "The best of match 1 is 64 and the best of match 2 is 72."
   },
-  "example": "A shop shows the costliest phone and the costliest laptop on its home page.",
+  "example": "The league page shows the top scorer of every match.",
   "needs": [
-    "sql-6-3",
-    "sql-6-2"
+    "sql-6-2",
+    "sql-6-3"
   ],
-  "usedIn": "Top seller per city, latest order per customer."
+  "usedIn": "The best of each group, top N lists, splitting rows into bands."
 }

@@ -1,6 +1,7 @@
 {
   "lesson": "sql-3-1",
   "db": "college",
+  "finished": true,
   "questions": [
     {
       "id": "sql-3-1-q1",
@@ -12,98 +13,268 @@
       "tables": [
         "marks"
       ],
-      "prompt": "marks.student_id points at students.student_id. Gopi Kumar's student_id is 7. Return the course_id, exam and score of every marks row for student 7.",
+      "prompt": "marks.student_id points at students.student_id. Divya Menon's student_id is 7. Return the course_id, exam and score of every marks row for student 7.",
       "examples": [
         {
-          "input": "The sample rows of marks (open Show tables to see them).",
-          "output": "7 | Mid | 90",
-          "why": "This is row 1 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "marks": [
+              20,
+              21,
+              22
+            ]
+          },
+          "why": "Marks 21 and 22 hold student_id 7. Mark 20 belongs to student 17.",
+          "input": "marks\nmark_id | student_id | course_id | exam | score\n20 | 17 | 6 | Final | 82\n21 | 7 | 7 | Mid | 90\n22 | 7 | 7 | Final | 86",
+          "output": "course_id | exam | score\n7 | Mid | 90\n7 | Final | 86"
         },
         {
-          "input": "The sample rows of marks (open Show tables to see them).",
-          "output": "7 | Final | 86",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "marks": [
+              1,
+              2
+            ]
+          },
+          "why": "Both belong to student 1: empty.",
+          "input": "marks\nmark_id | student_id | course_id | exam | score\n1 | 1 | 2 | Mid | 78\n2 | 1 | 2 | Final | 85",
+          "output": "course_id | exam | score\n(no rows)"
         },
         {
-          "input": "The sample rows of marks (open Show tables to see them).",
-          "output": "7 | Final | 86",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "marks": [
+              21,
+              23,
+              24
+            ]
+          },
+          "why": "Only mark 21 is Divya's.",
+          "input": "marks\nmark_id | student_id | course_id | exam | score\n21 | 7 | 7 | Mid | 90\n23 | 10 | 7 | Final | 68\n24 | 13 | 7 | Mid | 77",
+          "output": "course_id | exam | score\n7 | Mid | 90"
         }
       ],
       "hints": [
-        "The key value is 7.",
+        "Test the foreign key column.",
         "WHERE student_id = 7."
       ],
       "tutorial": {
         "steps": [
-          "The link from marks to students is the student_id column.",
-          "Gopi's id is 7, so keep the marks rows with student_id = 7."
+          "SELECT course_id, exam, score FROM marks.",
+          "WHERE student_id = 7."
         ],
-        "why": "A foreign key stores the other row's primary key. Matching the number finds that student's rows.",
+        "why": "The student_id in marks points at a student, so testing it finds that student's marks.",
         "answer": "SELECT course_id, exam, score\nFROM marks\nWHERE student_id = 7;"
       },
       "solution": "SELECT course_id, exam, score\nFROM marks\nWHERE student_id = 7;",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM marks;",
+      "starter": "SELECT course_id, exam, score\nFROM marks;",
       "mistake": {
         "sql": "SELECT course_id, exam, score\nFROM marks\nWHERE mark_id = 7;",
-        "why": "mark_id is the marks row's own key, not the student."
+        "why": "mark_id is the mark's own id, not the student's."
       }
     },
     {
-      "id": "sql-3-1-q2",
+      "id": "sql-3-1-q5",
       "display": "3.1.2",
       "kind": "practice",
-      "title": "Who reports to employee 7",
-      "level": "Medium",
-      "db": "company",
+      "title": "Students of one department",
+      "level": "Easy",
+      "db": "college",
       "tables": [
-        "employees"
+        "students"
       ],
-      "prompt": "In employees, manager_id points at the employee_id of the person's manager. Return the employee_id and name of everyone whose manager is employee 7.",
+      "prompt": "students.dept points at departments.dept. Return the student_id and name of every student whose dept is 'ECE'.",
       "examples": [
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "11 | Farhan Qureshi",
-          "why": "This is row 1 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "students": [
+              2,
+              3
+            ]
+          },
+          "why": "Priya Sharma is in ECE. Ravi Kumar is in CSE.",
+          "input": "students\nstudent_id | name | dept\n2 | Ravi Kumar | CSE\n3 | Priya Sharma | ECE",
+          "output": "student_id | name\n3 | Priya Sharma"
         },
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "12 | Divya Krishnan",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "students": [
+              11,
+              12
+            ]
+          },
+          "why": "Both are in ECE.",
+          "input": "students\nstudent_id | name | dept\n11 | Lakshmi Devi | ECE\n12 | Kiran Rao | ECE",
+          "output": "student_id | name\n11 | Lakshmi Devi\n12 | Kiran Rao"
         },
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "12 | Divya Krishnan",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "students": [
+              1,
+              4
+            ]
+          },
+          "why": "CSE and MECH: empty.",
+          "input": "students\nstudent_id | name | dept\n1 | Asha Reddy | CSE\n4 | Arjun Naidu | MECH",
+          "output": "student_id | name\n(no rows)"
         }
       ],
       "hints": [
-        "manager_id holds an employee_id.",
-        "WHERE manager_id = 7."
+        "dept holds the department's key.",
+        "The key is text, so use quotes."
       ],
       "tutorial": {
         "steps": [
-          "The link is manager_id -> employee_id in the same table.",
-          "Keep rows with manager_id = 7."
+          "SELECT student_id, name FROM students.",
+          "WHERE dept = 'ECE'."
         ],
-        "why": "A key can point to another row of the same table: manager_id is an employee_id.",
-        "answer": "SELECT employee_id, name\nFROM employees\nWHERE manager_id = 7;"
+        "why": "dept is a foreign key: it holds the key of a row in departments.",
+        "answer": "SELECT student_id, name\nFROM students\nWHERE dept = 'ECE';"
       },
-      "solution": "SELECT employee_id, name\nFROM employees\nWHERE manager_id = 7;",
+      "solution": "SELECT student_id, name\nFROM students\nWHERE dept = 'ECE';",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM employees;",
+      "starter": "SELECT student_id, name\nFROM students;",
       "mistake": {
-        "sql": "SELECT employee_id, name\nFROM employees\nWHERE employee_id = 13;",
-        "why": "This finds the manager, not the people who report to them."
+        "sql": "SELECT student_id, name\nFROM students\nWHERE dept = 'Electronics and Communication';",
+        "why": "dept holds the key ECE, not the full name."
+      }
+    },
+    {
+      "id": "sql-3-1-q6",
+      "display": "3.1.3",
+      "kind": "practice",
+      "title": "Courses of one department",
+      "level": "Easy",
+      "db": "college",
+      "tables": [
+        "courses"
+      ],
+      "prompt": "courses.dept points at departments.dept. Return the course_id and name of every course whose dept is 'CSE'.",
+      "examples": [
+        {
+          "rows": {
+            "courses": [
+              1,
+              4
+            ]
+          },
+          "why": "Programming in C is a CSE course. Digital Electronics is ECE.",
+          "input": "courses\ncourse_id | name | dept\n1 | Programming in C | CSE\n4 | Digital Electronics | ECE",
+          "output": "course_id | name\n1 | Programming in C"
+        },
+        {
+          "rows": {
+            "courses": [
+              2,
+              3
+            ]
+          },
+          "why": "Both are CSE courses.",
+          "input": "courses\ncourse_id | name | dept\n2 | Data Structures | CSE\n3 | Database Systems | CSE",
+          "output": "course_id | name\n2 | Data Structures\n3 | Database Systems"
+        },
+        {
+          "rows": {
+            "courses": [
+              6,
+              7
+            ]
+          },
+          "why": "MECH and CIVIL: empty.",
+          "input": "courses\ncourse_id | name | dept\n6 | Engineering Drawing | MECH\n7 | Surveying | CIVIL",
+          "output": "course_id | name\n(no rows)"
+        }
+      ],
+      "hints": [
+        "Test the dept column of courses.",
+        "'CSE' in quotes."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT course_id, name FROM courses.",
+          "WHERE dept = 'CSE'."
+        ],
+        "why": "Each course points at its department through dept.",
+        "answer": "SELECT course_id, name\nFROM courses\nWHERE dept = 'CSE';"
+      },
+      "solution": "SELECT course_id, name\nFROM courses\nWHERE dept = 'CSE';",
+      "orderMatters": false,
+      "starter": "SELECT course_id, name\nFROM courses;",
+      "mistake": {
+        "sql": "SELECT course_id, name\nFROM courses\nWHERE course_id = 1;",
+        "why": "This finds one course by its own key."
+      }
+    },
+    {
+      "id": "sql-3-1-q7",
+      "display": "3.1.4",
+      "kind": "practice",
+      "title": "Marks in one course",
+      "level": "Easy",
+      "db": "college",
+      "tables": [
+        "marks"
+      ],
+      "prompt": "marks.course_id points at courses.course_id. Return the student_id, exam and score of every mark in course 4.",
+      "examples": [
+        {
+          "rows": {
+            "marks": [
+              11,
+              12
+            ]
+          },
+          "why": "Mark 12 is in course 4. Mark 11 is in course 3.",
+          "input": "marks\nmark_id | student_id | course_id | exam | score\n11 | 15 | 3 | Final | 91\n12 | 3 | 4 | Mid | 93",
+          "output": "student_id | exam | score\n3 | Mid | 93"
+        },
+        {
+          "rows": {
+            "marks": [
+              13,
+              17
+            ]
+          },
+          "why": "Both are in course 4.",
+          "input": "marks\nmark_id | student_id | course_id | exam | score\n13 | 3 | 4 | Final | 95\n17 | 19 | 4 | Mid | 79",
+          "output": "student_id | exam | score\n3 | Final | 95\n19 | Mid | 79"
+        },
+        {
+          "rows": {
+            "marks": [
+              1,
+              2
+            ]
+          },
+          "why": "Both are in course 2: empty.",
+          "input": "marks\nmark_id | student_id | course_id | exam | score\n1 | 1 | 2 | Mid | 78\n2 | 1 | 2 | Final | 85",
+          "output": "student_id | exam | score\n(no rows)"
+        }
+      ],
+      "hints": [
+        "A second foreign key in marks.",
+        "WHERE course_id = 4."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT student_id, exam, score FROM marks.",
+          "WHERE course_id = 4."
+        ],
+        "why": "marks has two foreign keys. course_id points at the course.",
+        "answer": "SELECT student_id, exam, score\nFROM marks\nWHERE course_id = 4;"
+      },
+      "solution": "SELECT student_id, exam, score\nFROM marks\nWHERE course_id = 4;",
+      "orderMatters": false,
+      "starter": "SELECT student_id, exam, score\nFROM marks;",
+      "mistake": {
+        "sql": "SELECT student_id, exam, score\nFROM marks\nWHERE student_id = 4;",
+        "why": "This finds the marks of student 4, not course 4."
       }
     },
     {
       "id": "sql-3-1-q3",
-      "display": "3.1.3",
+      "display": "3.1.5",
       "kind": "practice",
       "title": "Students with a mark in course 2",
-      "level": "Hard",
+      "level": "Medium",
       "db": "college",
       "tables": [
         "marks"
@@ -111,89 +282,460 @@
       "prompt": "Return the student_id of every student who has a marks row for course 2, each once, smallest first.",
       "examples": [
         {
-          "input": "The sample rows of marks (open Show tables to see them).",
-          "output": "1",
-          "why": "This is row 1 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "marks": [
+              1,
+              2,
+              4
+            ]
+          },
+          "why": "Student 1 has two marks in course 2 but is shown once. Then student 2.",
+          "input": "marks\nmark_id | student_id | course_id\n1 | 1 | 2\n2 | 1 | 2\n4 | 2 | 2",
+          "output": "student_id\n1\n2"
         },
         {
-          "input": "The sample rows of marks (open Show tables to see them).",
-          "output": "2",
-          "why": "This is row 2 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "marks": [
+              10,
+              11
+            ]
+          },
+          "why": "Mark 10 is student 6 in course 2. Mark 11 is course 3.",
+          "input": "marks\nmark_id | student_id | course_id\n10 | 6 | 2\n11 | 15 | 3",
+          "output": "student_id\n6"
         },
         {
-          "input": "The sample rows of marks (open Show tables to see them).",
-          "output": "6",
-          "why": "This is row 3 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "marks": [
+              3,
+              6
+            ]
+          },
+          "why": "Both are in course 3: empty.",
+          "input": "marks\nmark_id | student_id | course_id\n3 | 1 | 3\n6 | 2 | 3",
+          "output": "student_id\n(no rows)"
         }
       ],
       "hints": [
-        "Keep course 2 rows.",
-        "DISTINCT removes the second exam row."
+        "A student can have more than one mark in a course.",
+        "DISTINCT, then sort."
       ],
       "tutorial": {
         "steps": [
+          "SELECT DISTINCT student_id FROM marks.",
           "WHERE course_id = 2.",
-          "SELECT DISTINCT student_id.",
           "ORDER BY student_id."
         ],
-        "why": "Two keys sit in each marks row: student_id and course_id. Filtering one and listing the other follows the link by hand.",
+        "why": "A foreign key repeats, so DISTINCT shows each student once.",
         "answer": "SELECT DISTINCT student_id\nFROM marks\nWHERE course_id = 2\nORDER BY student_id;"
       },
       "solution": "SELECT DISTINCT student_id\nFROM marks\nWHERE course_id = 2\nORDER BY student_id;",
       "orderMatters": true,
-      "starter": "SELECT *\nFROM marks;",
+      "starter": "SELECT student_id\nFROM marks\nWHERE course_id = 2;",
       "mistake": {
         "sql": "SELECT student_id\nFROM marks\nWHERE course_id = 2\nORDER BY student_id;",
-        "why": "Without DISTINCT each student appears twice."
+        "why": "Without DISTINCT, students 1 and 2 appear twice."
       }
     },
     {
-      "id": "sql-3-1-q4",
-      "display": "3.1.4",
-      "kind": "assignment",
-      "title": "Projects of department 2",
+      "id": "sql-3-1-q8",
+      "display": "3.1.6",
+      "kind": "practice",
+      "title": "The department of a course",
       "level": "Medium",
-      "db": "company",
+      "db": "college",
       "tables": [
-        "projects"
+        "departments"
       ],
-      "prompt": "Assignment: projects.dept_id points at departments and projects.lead_id points at employees. Return the name, dept_id and lead_id of the projects of department 2, by project_id.",
+      "prompt": "The course Surveying has dept 'CIVIL'. Follow that key: return the name, building and head of department 'CIVIL'.",
       "examples": [
         {
-          "input": "The sample rows of projects (open Show tables to see them).",
-          "output": "Payroll App | 2 | 5",
-          "why": "This is row 1 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "departments": [
+              "MECH",
+              "CIVIL"
+            ]
+          },
+          "why": "CIVIL is Civil, in Block C. MECH is a different row.",
+          "input": "departments\ndept | name | building | head\nMECH | Mechanical | Block C | Dr. Sunil Naidu\nCIVIL | Civil | Block C | Dr. Ramesh Varma",
+          "output": "name | building | head\nCivil | Block C | Dr. Ramesh Varma"
         },
         {
-          "input": "The sample rows of projects (open Show tables to see them).",
-          "output": "Customer Portal | 2 | 7",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "departments": [
+              "CSE",
+              "ECE"
+            ]
+          },
+          "why": "Neither row is CIVIL: empty.",
+          "input": "departments\ndept | name | building | head\nCSE | Computer Science | Block A | Dr. Padma Rao\nECE | Electronics and Communication | Block B | Dr. Venkat Iyer",
+          "output": "name | building | head\n(no rows)"
         },
         {
-          "input": "The sample rows of projects (open Show tables to see them).",
-          "output": "Customer Portal | 2 | 7",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "departments": [
+              "CIVIL",
+              "AIML"
+            ]
+          },
+          "why": "Only the CIVIL row matches.",
+          "input": "departments\ndept | name | building | head\nCIVIL | Civil | Block C | Dr. Ramesh Varma\nAIML | AI and Machine Learning | Block D | Dr. Farhan Ali",
+          "output": "name | building | head\nCivil | Block C | Dr. Ramesh Varma"
         }
       ],
       "hints": [
-        "WHERE dept_id = 2.",
-        "ORDER BY project_id."
+        "dept is the primary key of departments.",
+        "WHERE dept = 'CIVIL'."
       ],
       "tutorial": {
         "steps": [
-          "Pick name, dept_id, lead_id.",
-          "Keep dept_id = 2.",
-          "Sort by project_id."
+          "SELECT name, building, head FROM departments.",
+          "WHERE dept = 'CIVIL'."
         ],
-        "why": "One row can hold two foreign keys pointing at two different tables.",
-        "answer": "SELECT name, dept_id, lead_id\nFROM projects\nWHERE dept_id = 2\nORDER BY project_id;"
+        "why": "The key a course holds names exactly one department row.",
+        "answer": "SELECT name, building, head\nFROM departments\nWHERE dept = 'CIVIL';"
       },
-      "solution": "SELECT name, dept_id, lead_id\nFROM projects\nWHERE dept_id = 2\nORDER BY project_id;",
-      "orderMatters": true,
-      "starter": "SELECT *\nFROM projects;",
+      "solution": "SELECT name, building, head\nFROM departments\nWHERE dept = 'CIVIL';",
+      "orderMatters": false,
+      "starter": "SELECT name, building, head\nFROM departments;",
       "mistake": {
-        "sql": "SELECT name, dept_id, lead_id\nFROM projects\nWHERE lead_id = 2\nORDER BY project_id;",
-        "why": "lead_id points at employees, not departments."
+        "sql": "SELECT name, building, head\nFROM departments\nWHERE name = 'CIVIL';",
+        "why": "The name is Civil. The key CIVIL is in the dept column."
+      }
+    },
+    {
+      "id": "sql-3-1-q9",
+      "display": "3.1.7",
+      "kind": "practice",
+      "title": "Finals in Surveying, best first",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "marks"
+      ],
+      "prompt": "Surveying has course_id 7. Return the student_id and score of every 'Final' mark in course 7, highest score first.",
+      "examples": [
+        {
+          "rows": {
+            "marks": [
+              21,
+              22,
+              23
+            ]
+          },
+          "why": "Mark 21 is a Mid. 86 comes before 68.",
+          "input": "marks\nmark_id | student_id | course_id | exam | score\n21 | 7 | 7 | Mid | 90\n22 | 7 | 7 | Final | 86\n23 | 10 | 7 | Final | 68",
+          "output": "student_id | score\n7 | 86\n10 | 68"
+        },
+        {
+          "rows": {
+            "marks": [
+              24,
+              25
+            ]
+          },
+          "why": "Mark 24 is a Mid. Only mark 25 is a Final.",
+          "input": "marks\nmark_id | student_id | course_id | exam | score\n24 | 13 | 7 | Mid | 77\n25 | 18 | 7 | Final | 63",
+          "output": "student_id | score\n18 | 63"
+        },
+        {
+          "rows": {
+            "marks": [
+              18,
+              19
+            ]
+          },
+          "why": "Both are in course 6: empty.",
+          "input": "marks\nmark_id | student_id | course_id | exam | score\n18 | 4 | 6 | Final | 55\n19 | 9 | 6 | Mid | 74",
+          "output": "student_id | score\n(no rows)"
+        }
+      ],
+      "hints": [
+        "Two tests joined by AND.",
+        "Highest first is DESC."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE course_id = 7 AND exam = 'Final'.",
+          "ORDER BY score DESC."
+        ],
+        "why": "The foreign key picks the course, the exam test picks the Finals, and ORDER BY sorts them.",
+        "answer": "SELECT student_id, score\nFROM marks\nWHERE course_id = 7 AND exam = 'Final'\nORDER BY score DESC;"
+      },
+      "solution": "SELECT student_id, score\nFROM marks\nWHERE course_id = 7 AND exam = 'Final'\nORDER BY score DESC;",
+      "orderMatters": true,
+      "starter": "SELECT student_id, score\nFROM marks\nWHERE course_id = 7;",
+      "mistake": {
+        "sql": "SELECT student_id, score\nFROM marks\nWHERE course_id = 7 AND exam = 'Final'\nORDER BY score;",
+        "why": "This puts the lowest score first."
+      }
+    },
+    {
+      "id": "sql-3-1-q10",
+      "display": "3.1.8",
+      "kind": "practice",
+      "title": "Marks in the CSE courses",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "marks"
+      ],
+      "prompt": "The CSE courses have course_id 1, 2 and 3. Return the mark_id, student_id and course_id of every mark in those courses, by mark_id.",
+      "examples": [
+        {
+          "rows": {
+            "marks": [
+              6,
+              7
+            ]
+          },
+          "why": "Courses 3 and 1 are both CSE.",
+          "input": "marks\nmark_id | student_id | course_id\n6 | 2 | 3\n7 | 5 | 1",
+          "output": "mark_id | student_id | course_id\n6 | 2 | 3\n7 | 5 | 1"
+        },
+        {
+          "rows": {
+            "marks": [
+              11,
+              12
+            ]
+          },
+          "why": "Mark 11 is course 3. Mark 12 is course 4, an ECE course.",
+          "input": "marks\nmark_id | student_id | course_id\n11 | 15 | 3\n12 | 3 | 4",
+          "output": "mark_id | student_id | course_id\n11 | 15 | 3"
+        },
+        {
+          "rows": {
+            "marks": [
+              15,
+              16
+            ]
+          },
+          "why": "Both are in course 5: empty.",
+          "input": "marks\nmark_id | student_id | course_id\n15 | 11 | 5\n16 | 16 | 5",
+          "output": "mark_id | student_id | course_id\n(no rows)"
+        }
+      ],
+      "hints": [
+        "IN takes the three keys.",
+        "Sort by mark_id."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE course_id IN (1, 2, 3).",
+          "ORDER BY mark_id."
+        ],
+        "why": "A list of keys picks the marks of a few courses at once.",
+        "answer": "SELECT mark_id, student_id, course_id\nFROM marks\nWHERE course_id IN (1, 2, 3)\nORDER BY mark_id;"
+      },
+      "solution": "SELECT mark_id, student_id, course_id\nFROM marks\nWHERE course_id IN (1, 2, 3)\nORDER BY mark_id;",
+      "orderMatters": true,
+      "starter": "SELECT mark_id, student_id, course_id\nFROM marks\nORDER BY mark_id;",
+      "mistake": {
+        "sql": "SELECT mark_id, student_id, course_id\nFROM marks\nWHERE mark_id IN (1, 2, 3)\nORDER BY mark_id;",
+        "why": "This tests the mark's own id, not the course."
+      }
+    },
+    {
+      "id": "sql-3-1-q11",
+      "display": "3.1.9",
+      "kind": "practice",
+      "title": "A course with no department",
+      "level": "Hard",
+      "db": "college",
+      "tables": [
+        "courses"
+      ],
+      "prompt": "A foreign key can point at nothing. Return the name, credits and semester of every course whose dept is NULL.",
+      "examples": [
+        {
+          "rows": {
+            "courses": [
+              7,
+              8
+            ]
+          },
+          "why": "Communication Skills has no department. Surveying points at CIVIL.",
+          "input": "courses\ncourse_id | name | dept | credits | semester\n7 | Surveying | CIVIL | 3 | 3\n8 | Communication Skills | NULL | 2 | 1",
+          "output": "name | credits | semester\nCommunication Skills | 2 | 1"
+        },
+        {
+          "rows": {
+            "courses": [
+              1,
+              2
+            ]
+          },
+          "why": "Both point at CSE: empty.",
+          "input": "courses\ncourse_id | name | dept | credits | semester\n1 | Programming in C | CSE | 4 | 1\n2 | Data Structures | CSE | 4 | 3",
+          "output": "name | credits | semester\n(no rows)"
+        },
+        {
+          "rows": {
+            "courses": [
+              6,
+              8
+            ]
+          },
+          "why": "Only course 8 has a NULL dept.",
+          "input": "courses\ncourse_id | name | dept | credits | semester\n6 | Engineering Drawing | MECH | 3 | 1\n8 | Communication Skills | NULL | 2 | 1",
+          "output": "name | credits | semester\nCommunication Skills | 2 | 1"
+        }
+      ],
+      "hints": [
+        "A missing key is NULL.",
+        "Use IS NULL, not = NULL."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT name, credits, semester FROM courses.",
+          "WHERE dept IS NULL."
+        ],
+        "why": "A NULL foreign key means the row points at no department, and IS NULL finds it.",
+        "answer": "SELECT name, credits, semester\nFROM courses\nWHERE dept IS NULL;"
+      },
+      "solution": "SELECT name, credits, semester\nFROM courses\nWHERE dept IS NULL;",
+      "orderMatters": false,
+      "starter": "SELECT name, credits, semester\nFROM courses;",
+      "mistake": {
+        "sql": "SELECT name, credits, semester\nFROM courses\nWHERE dept = NULL;",
+        "why": "= NULL is never true, so nothing comes back."
+      }
+    },
+    {
+      "id": "sql-3-1-q12",
+      "display": "3.1.10",
+      "kind": "practice",
+      "title": "Two students in one course",
+      "level": "Hard",
+      "db": "college",
+      "tables": [
+        "marks"
+      ],
+      "prompt": "Return the student_id, exam and score of every mark of students 1 and 2 in course 2, with grade: 'Good' when the score is 70 or more, otherwise 'Fair'. Sort by student_id, then exam_on.",
+      "examples": [
+        {
+          "rows": {
+            "marks": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "Mark 3 is course 3. Student 1 scored 78 in the Mid and 85 in the Final.",
+          "input": "marks\nmark_id | student_id | course_id | exam | score | exam_on\n1 | 1 | 2 | Mid | 78 | 2025-09-22\n2 | 1 | 2 | Final | 85 | 2025-12-08\n3 | 1 | 3 | Mid | 72 | 2025-09-23",
+          "output": "student_id | exam | score | grade\n1 | Mid | 78 | Good\n1 | Final | 85 | Good"
+        },
+        {
+          "rows": {
+            "marks": [
+              4,
+              5,
+              6
+            ]
+          },
+          "why": "Mark 6 is course 3. 64 is Fair; 70 is Good.",
+          "input": "marks\nmark_id | student_id | course_id | exam | score | exam_on\n4 | 2 | 2 | Mid | 64 | 2025-09-22\n5 | 2 | 2 | Final | 70 | 2025-12-08\n6 | 2 | 3 | Final | 58 | 2025-12-09",
+          "output": "student_id | exam | score | grade\n2 | Mid | 64 | Fair\n2 | Final | 70 | Good"
+        },
+        {
+          "rows": {
+            "marks": [
+              7,
+              10
+            ]
+          },
+          "why": "Students 5 and 6: empty.",
+          "input": "marks\nmark_id | student_id | course_id | exam | score | exam_on\n7 | 5 | 1 | Mid | 81 | 2025-09-24\n10 | 6 | 2 | Mid | 66 | 2025-09-22",
+          "output": "student_id | exam | score | grade\n(no rows)"
+        }
+      ],
+      "hints": [
+        "IN for the students, = for the course.",
+        "CASE for the grade."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE student_id IN (1, 2) AND course_id = 2.",
+          "CASE WHEN score >= 70 THEN 'Good' ELSE 'Fair' END AS grade.",
+          "ORDER BY student_id, exam_on."
+        ],
+        "why": "Two foreign keys pick the rows, CASE labels each score, and ORDER BY puts each student's exams in date order.",
+        "answer": "SELECT student_id, exam, score,\n  CASE WHEN score >= 70 THEN 'Good' ELSE 'Fair' END AS grade\nFROM marks\nWHERE student_id IN (1, 2) AND course_id = 2\nORDER BY student_id, exam_on;"
+      },
+      "solution": "SELECT student_id, exam, score,\n  CASE WHEN score >= 70 THEN 'Good' ELSE 'Fair' END AS grade\nFROM marks\nWHERE student_id IN (1, 2) AND course_id = 2\nORDER BY student_id, exam_on;",
+      "orderMatters": true,
+      "starter": "SELECT student_id, exam, score\nFROM marks\nWHERE course_id = 2;",
+      "mistake": {
+        "sql": "SELECT student_id, exam, score,\n  CASE WHEN score >= 70 THEN 'Good' ELSE 'Fair' END AS grade\nFROM marks\nWHERE student_id IN (1, 2) OR course_id = 2\nORDER BY student_id, exam_on;",
+        "why": "OR also keeps student 1's mark in course 3 and student 6's mark."
+      }
+    },
+    {
+      "id": "sql-3-1-q13",
+      "display": "Assignment 3.1",
+      "kind": "assignment",
+      "title": "Courses of ECE and MECH",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "courses"
+      ],
+      "prompt": "Assignment: return the course_id, name and credits of the courses whose dept is 'ECE' or 'MECH', by course_id.",
+      "examples": [
+        {
+          "rows": {
+            "courses": [
+              3,
+              4
+            ]
+          },
+          "why": "Digital Electronics is ECE. Database Systems is CSE.",
+          "input": "courses\ncourse_id | name | dept | credits\n3 | Database Systems | CSE | 3\n4 | Digital Electronics | ECE | 4",
+          "output": "course_id | name | credits\n4 | Digital Electronics | 4"
+        },
+        {
+          "rows": {
+            "courses": [
+              5,
+              6,
+              7
+            ]
+          },
+          "why": "Signals and Systems is ECE, Engineering Drawing is MECH. Surveying is CIVIL.",
+          "input": "courses\ncourse_id | name | dept | credits\n5 | Signals and Systems | ECE | 3\n6 | Engineering Drawing | MECH | 3\n7 | Surveying | CIVIL | 3",
+          "output": "course_id | name | credits\n5 | Signals and Systems | 3\n6 | Engineering Drawing | 3"
+        },
+        {
+          "rows": {
+            "courses": [
+              1,
+              8
+            ]
+          },
+          "why": "CSE and no department: empty.",
+          "input": "courses\ncourse_id | name | dept | credits\n1 | Programming in C | CSE | 4\n8 | Communication Skills | NULL | 2",
+          "output": "course_id | name | credits\n(no rows)"
+        }
+      ],
+      "hints": [
+        "IN with two keys.",
+        "Sort by course_id."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE dept IN ('ECE', 'MECH').",
+          "ORDER BY course_id."
+        ],
+        "why": "The dept key in courses picks the courses of two departments.",
+        "answer": "SELECT course_id, name, credits\nFROM courses\nWHERE dept IN ('ECE', 'MECH')\nORDER BY course_id;"
+      },
+      "solution": "SELECT course_id, name, credits\nFROM courses\nWHERE dept IN ('ECE', 'MECH')\nORDER BY course_id;",
+      "orderMatters": true,
+      "starter": "SELECT course_id, name, credits\nFROM courses\nORDER BY course_id;",
+      "mistake": {
+        "sql": "SELECT course_id, name, credits\nFROM courses\nWHERE dept = 'ECE'\nORDER BY course_id;",
+        "why": "This leaves out the MECH course."
       }
     }
   ]

@@ -2,91 +2,96 @@
   "lesson": "sql-3-5",
   "cheatSheet": {
     "keyPoints": [
-      "LEFT JOIN keeps every row of the left table.",
-      "RIGHT JOIN keeps every row of the right table.",
-      "FULL JOIN keeps unmatched rows from both sides, with NULL on the other side.",
-      "A RIGHT JOIN is a LEFT JOIN with the tables swapped; many people only write LEFT JOIN."
+      "RIGHT JOIN keeps every row of the table after JOIN.",
+      "Where a kept row has no partner, the other table's columns are NULL.",
+      "A RIGHT JOIN is a LEFT JOIN with the tables swapped.",
+      "FULL JOIN keeps every row of both tables: the pairs and the rows with no partner on either side.",
+      "After FULL JOIN, test each side's key with IS NULL to find what is missing."
     ],
     "syntax": [
       {
-        "code": "FROM teams t\nRIGHT JOIN players p ON p.team_id = t.id",
-        "note": "Every player."
+        "code": "SELECT d.name, c.name\nFROM courses c\nRIGHT JOIN departments d ON d.dept = c.dept;",
+        "note": "Every department."
       },
       {
-        "code": "FROM players p\nLEFT JOIN teams t ON p.team_id = t.id",
-        "note": "The same rows, written as LEFT."
+        "code": "SELECT d.name, c.name\nFROM departments d\nLEFT JOIN courses c ON c.dept = d.dept;",
+        "note": "The same, as a LEFT JOIN."
       },
       {
-        "code": "FROM teams t\nFULL JOIN players p ON p.team_id = t.id",
-        "note": "Every team and every player."
+        "code": "SELECT c.name, d.name\nFROM courses c\nFULL JOIN departments d ON d.dept = c.dept;",
+        "note": "Every row of both."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Using LEFT JOIN when both sides must be complete.",
-        "fix": "LEFT keeps only the left side's unmatched rows. Use FULL JOIN."
+        "mistake": "Expecting RIGHT JOIN to keep the first table.",
+        "fix": "It keeps the table after JOIN."
       },
       {
-        "mistake": "Forgetting which table is the left one.",
-        "fix": "The table written first, after FROM, is the left one."
+        "mistake": "Expecting FULL JOIN to give every pair of rows.",
+        "fix": "It gives the matched pairs plus the rows with no partner."
+      },
+      {
+        "mistake": "Putting a test on the left table in WHERE after a RIGHT JOIN.",
+        "fix": "That drops the NULL rows. Put it in ON."
       }
     ]
   },
   "quiz": [
     {
-      "q": "teams t RIGHT JOIN players p keeps...",
+      "q": "Which rows does courses RIGHT JOIN departments always keep?",
       "options": [
-        "every team",
-        "only matched pairs",
-        "every player",
-        "every team and every player"
-      ],
-      "answer": 2,
-      "explain": "RIGHT JOIN keeps every row of the right table, players."
-    },
-    {
-      "q": "Which join keeps the unmatched rows of both tables?",
-      "options": [
-        "LEFT JOIN",
-        "FULL JOIN",
-        "RIGHT JOIN",
-        "INNER JOIN"
+        "Every course",
+        "Every department",
+        "Only matched pairs",
+        "Every pair of rows"
       ],
       "answer": 1,
-      "explain": "FULL keeps both sides, with NULL wherever there is no match."
+      "explain": "RIGHT keeps the table after JOIN."
     },
     {
-      "q": "teams t LEFT JOIN players p. The Owls have no players. What happens?",
+      "q": "Which query gives the same rows as courses c RIGHT JOIN departments d?",
       "options": [
-        "The Owls appear once, with NULL for the player",
-        "The Owls are dropped",
-        "The Owls appear once for every player",
-        "An error"
+        "departments d LEFT JOIN courses c",
+        "courses c LEFT JOIN departments d",
+        "courses c JOIN departments d",
+        "courses c FULL JOIN departments d"
       ],
       "answer": 0,
-      "explain": "LEFT JOIN keeps every team. With no match, the player columns are NULL."
+      "explain": "Swap the tables and use LEFT."
     },
     {
-      "q": "teams RIGHT JOIN players gives the same rows as...",
+      "q": "What does FULL JOIN keep?",
       "options": [
-        "teams LEFT JOIN players",
-        "teams JOIN players",
-        "teams FULL JOIN players",
-        "players LEFT JOIN teams"
-      ],
-      "answer": 3,
-      "explain": "Swap the tables and RIGHT becomes LEFT: both keep every player."
-    },
-    {
-      "q": "Kiran has no team. With teams written first, in which joins does he appear?",
-      "options": [
-        "LEFT JOIN and INNER JOIN",
-        "Only INNER JOIN",
-        "RIGHT JOIN and FULL JOIN",
-        "None of them"
+        "Only the left table",
+        "Only the pairs",
+        "Every row of both tables",
+        "Only the rows with no partner"
       ],
       "answer": 2,
-      "explain": "Kiran is an unmatched row of players, the right table. RIGHT and FULL keep him."
+      "explain": "The pairs, plus every row that found no partner, from either side."
+    },
+    {
+      "q": "In courses FULL JOIN departments, what does AIML's row show as the course?",
+      "options": [
+        "Every course",
+        "0",
+        "It is left out",
+        "NULL"
+      ],
+      "answer": 3,
+      "explain": "AIML runs no course, so the courses columns are NULL."
+    },
+    {
+      "q": "After a FULL JOIN, which WHERE finds the departments with no course?",
+      "options": [
+        "WHERE c.course_id IS NULL",
+        "WHERE d.dept IS NULL",
+        "WHERE c.name = d.name",
+        "WHERE d.dept = 'AIML'"
+      ],
+      "answer": 0,
+      "explain": "A department with no course has NULL in the courses columns."
     }
   ]
 }

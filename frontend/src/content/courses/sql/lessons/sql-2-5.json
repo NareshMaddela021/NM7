@@ -11,41 +11,91 @@
   "ordered": false,
   "tables": [
     {
-      "name": "accounts",
-      "columns": [["id", "INTEGER"], ["name", "TEXT"], ["city", "TEXT"], ["balance", "INTEGER"]],
-      "rows": [[1, "Asha", "Pune", 1200], [2, "Ravi", null, 800], [3, "Divya", "Kochi", null], [4, "Kiran", null, 300]]
+      "name": "admissions",
+      "columns": [
+        [
+          "admission_id",
+          "INTEGER"
+        ],
+        [
+          "ward",
+          "TEXT"
+        ],
+        [
+          "discharged_on",
+          "TEXT"
+        ],
+        [
+          "bill",
+          "INTEGER"
+        ]
+      ],
+      "rows": [
+        [
+          7,
+          "Children",
+          "2025-11-11",
+          28000
+        ],
+        [
+          8,
+          "General",
+          "2025-11-19",
+          52000
+        ],
+        [
+          9,
+          "ICU",
+          "2025-11-27",
+          310000
+        ],
+        [
+          10,
+          "Cardiac",
+          null,
+          null
+        ],
+        [
+          11,
+          "General",
+          null,
+          null
+        ]
+      ]
     }
   ],
   "steps": [
     {
       "label": "concept",
       "title": "NULL is no value",
-      "text": "Ravi and Kiran have no city saved, and Divya has no balance. Those cells hold NULL: not 0, not empty text, just no value. The database does not know what belongs there.",
+      "text": "Admissions 10 and 11 are still in the ward. They have no discharged_on date and no bill yet. Those cells hold NULL: not 0, not empty text, just no value. The database does not know what belongs there.",
       "actions": [
         {
           "type": "show",
-          "table": "accounts"
+          "table": "admissions"
         },
         {
           "type": "mark",
-          "table": "accounts",
-          "rows": [1, 2, 3],
-          "as": "lit",
-          "oneByOne": true
+          "table": "admissions",
+          "rows": [
+            3,
+            4
+          ],
+          "as": "lit"
         }
       ]
     },
     {
       "label": "guess",
       "title": "NULL in a sum",
-      "text": "Add 100 to every balance.",
+      "text": "Add a service charge of Rs 500 to every bill.",
       "actions": [
         {
           "type": "unmark"
         },
         {
           "type": "type",
-          "sql": "SELECT name, balance + 100\nFROM accounts"
+          "sql": "SELECT admission_id, bill + 500\nFROM admissions"
         },
         {
           "type": "highlight",
@@ -53,54 +103,68 @@
         },
         {
           "type": "mark",
-          "table": "accounts",
-          "rows": [2],
-          "as": "lit"
+          "table": "admissions",
+          "rows": [
+            3
+          ],
+          "as": "scan"
         }
       ],
       "guess": {
-        "question": "What is balance + 100 for Divya?",
-        "options": ["100", "0", "NULL"],
+        "question": "What is bill + 500 for admission 10?",
+        "options": [
+          "500",
+          "0",
+          "NULL"
+        ],
         "answer": 2,
-        "verify": "SELECT COALESCE(CAST(balance + 100 AS TEXT), 'NULL') FROM accounts WHERE id = 3",
-        "right": "NULL. An unknown number plus 100 is still unknown. Almost anything done with NULL gives NULL.",
-        "wrong": "It is NULL. An unknown number plus 100 is still unknown, so the answer is NULL too."
+        "right": "NULL. An unknown number plus 500 is still unknown. Almost anything done with NULL gives NULL.",
+        "wrong": "It is NULL. The bill is unknown, so the bill plus 500 is unknown too."
       },
       "reveal": [
         {
-          "type": "unmark"
-        },
-        {
           "type": "result",
-          "columns": ["name", "balance + 100"]
-        },
-        {
-          "type": "emit",
-          "rows": [["Asha", 1300], ["Ravi", 900]],
-          "from": [["accounts", 0], ["accounts", 1]]
-        },
-        {
-          "type": "emit",
-          "rows": [["Divya", null]],
-          "from": [["accounts", 2]],
-          "miss": true
-        },
-        {
-          "type": "emit",
-          "rows": [["Kiran", 400]],
-          "from": [["accounts", 3]]
+          "columns": [
+            "admission_id",
+            "bill + 500"
+          ],
+          "rows": [
+            [
+              7,
+              28500
+            ],
+            [
+              8,
+              52500
+            ],
+            [
+              9,
+              310500
+            ],
+            [
+              10,
+              null
+            ],
+            [
+              11,
+              null
+            ]
+          ]
         }
       ],
-      "sql": "SELECT name, balance + 100\nFROM accounts"
+      "sql": "SELECT admission_id, bill + 500\nFROM admissions"
     },
     {
       "label": "result",
       "title": "A test on NULL is unknown",
-      "text": "Keep the balances above 500. Asha and Ravi pass, and Kiran's 300 fails. Divya's balance is NULL: is an unknown number above 500? The answer is unknown, not true, so WHERE leaves her out.",
+      "text": "Keep the bills above Rs 40000. Admissions 8 and 9 pass, and admission 7, with 28000, fails. Admission 10 has no bill: is an unknown number above 40000? The answer is unknown, not true, so WHERE leaves it out.",
       "actions": [
         {
+          "type": "unmark"
+        },
+        {
           "type": "type",
-          "sql": "SELECT name\nFROM accounts\nWHERE balance > 500"
+          "sql": "SELECT admission_id\nFROM admissions\nWHERE bill > 40000"
         },
         {
           "type": "highlight",
@@ -111,46 +175,71 @@
         },
         {
           "type": "result",
-          "columns": ["name"]
+          "columns": [
+            "admission_id"
+          ]
         },
         {
           "type": "mark",
-          "table": "accounts",
-          "rows": [0, 1],
+          "table": "admissions",
+          "rows": [
+            1,
+            2
+          ],
           "as": "match"
         },
         {
           "type": "emit",
-          "rows": [["Asha"], ["Ravi"]],
-          "from": [["accounts", 0], ["accounts", 1]]
+          "rows": [
+            [
+              8
+            ],
+            [
+              9
+            ]
+          ],
+          "from": [
+            [
+              "admissions",
+              1
+            ],
+            [
+              "admissions",
+              2
+            ]
+          ]
         },
         {
           "type": "mark",
-          "table": "accounts",
-          "rows": [3],
-          "as": "dim"
+          "table": "admissions",
+          "rows": [
+            0
+          ],
+          "as": "out"
         },
         {
           "type": "mark",
-          "table": "accounts",
-          "rows": [2],
-          "as": "dim"
+          "table": "admissions",
+          "rows": [
+            3,
+            4
+          ],
+          "as": "miss"
         }
       ],
-      "sql": "SELECT name\nFROM accounts\nWHERE balance > 500"
+      "sql": "SELECT admission_id\nFROM admissions\nWHERE bill > 40000"
     },
     {
       "label": "mistake",
       "title": "NULL is not empty text",
-      "text": "Looking for the accounts with no city, WHERE city = '' finds nothing. Empty text is a value, and Ravi's and Kiran's cities are not empty: they are missing. The next lesson shows the test that works.",
+      "text": "Looking for the patients still in the ward, WHERE discharged_on = '' finds nothing. Empty text is a value, and these dates are not empty: they are missing. The next lesson shows the test that works.",
       "actions": [
         {
-          "type": "unmark",
-          "table": "accounts"
+          "type": "unmark"
         },
         {
           "type": "type",
-          "sql": "SELECT name\nFROM accounts\nWHERE city = ''"
+          "sql": "SELECT admission_id\nFROM admissions\nWHERE discharged_on = ''"
         },
         {
           "type": "highlight",
@@ -161,10 +250,13 @@
         },
         {
           "type": "result",
-          "columns": ["name"]
+          "columns": [
+            "admission_id"
+          ],
+          "rows": []
         }
       ],
-      "sql": "SELECT name\nFROM accounts\nWHERE city = ''"
+      "sql": "SELECT admission_id\nFROM admissions\nWHERE discharged_on = ''"
     }
   ],
   "recap": [
@@ -178,23 +270,51 @@
     "A test on NULL is unknown, not true, so WHERE leaves that row out."
   ],
   "tryIt": {
-    "task": "Show each account's name and its balance after a 100 bonus, in a column called new_balance. Divya's stays NULL: there is nothing to add 100 to.",
-    "starter": "SELECT name, balance + 100\nFROM accounts;",
-    "solution": "SELECT name, balance + 100 AS new_balance\nFROM accounts;",
+    "task": "Show each admission_id and its bill after a Rs 500 service charge, in a column called total. The rows with no bill stay NULL: there is nothing to add 500 to.",
+    "starter": "SELECT admission_id, bill + 500\nFROM admissions;",
+    "solution": "SELECT admission_id, bill + 500 AS total\nFROM admissions;",
     "names": true,
     "hints": [
       {
         "when": {
           "result": "names"
         },
-        "text": "Name the second column: balance + 100 AS new_balance."
+        "text": "Name the second column: bill + 500 AS total."
       }
     ],
-    "hint": "Add 100 to balance and call the column new_balance.",
+    "hint": "Add AS total after the calculation.",
     "expect": {
-      "columns": ["name", "new_balance"],
-      "rows": [["Asha", 1300], ["Ravi", 900], ["Divya", null], ["Kiran", 400]]
+      "columns": [
+        "admission_id",
+        "total"
+      ],
+      "rows": [
+        [
+          7,
+          28500
+        ],
+        [
+          8,
+          52500
+        ],
+        [
+          9,
+          310500
+        ],
+        [
+          10,
+          null
+        ],
+        [
+          11,
+          null
+        ]
+      ]
     }
   },
-  "practice": ["sql-filtering-e5", "sql-filtering-e6", "sql-filtering-e20"]
+  "practice": [
+    "sql-filtering-e5",
+    "sql-filtering-e6",
+    "sql-filtering-e20"
+  ]
 }

@@ -2,86 +2,95 @@
   "lesson": "sql-4-5",
   "cheatSheet": {
     "keyPoints": [
-      "COUNT(*) counts rows, NULLs included.",
+      "COUNT(*) counts rows, NULLs and all.",
       "COUNT(column) counts only the values that are not NULL.",
-      "COUNT(DISTINCT column) counts different values, also skipping NULL.",
-      "SUM, AVG, MIN and MAX skip NULL too: AVG divides only by the rows that have a value."
+      "After a LEFT JOIN, count a column of the right table, like COUNT(o.order_id), to get 0.",
+      "COUNT(DISTINCT column) counts the different values."
     ],
     "syntax": [
       {
-        "code": "SELECT COUNT(*), COUNT(rider), COUNT(DISTINCT rider)\nFROM orders;",
-        "note": "Rows, orders with a rider, different riders."
+        "code": "SELECT COUNT(*) AS customers,\n  COUNT(phone) AS phones\nFROM customers;",
+        "note": "All customers, and those with a phone."
       },
       {
-        "code": "SELECT AVG(COALESCE(tip, 0))\nFROM orders;",
-        "note": "Average over every order, a missing tip as 0."
+        "code": "SELECT c.name, COUNT(o.order_id) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name;",
+        "note": "Orders per customer, 0 for none."
+      },
+      {
+        "code": "SELECT COUNT(DISTINCT city) AS cities\nFROM customers;",
+        "note": "How many different cities."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Using COUNT(*) to count filled-in values.",
-        "fix": "Name the column: COUNT(rider)."
+        "mistake": "Using COUNT(*) after a LEFT JOIN.",
+        "fix": "The NULL row still counts as 1. Count a column of the right table."
       },
       {
-        "mistake": "Thinking AVG counts a NULL as 0.",
-        "fix": "AVG skips NULL. Use AVG(COALESCE(tip, 0)) when a missing tip means 0."
+        "mistake": "Thinking COUNT(column) counts every row.",
+        "fix": "It skips NULLs. Use COUNT(*) for all rows."
+      },
+      {
+        "mistake": "Using COUNT(column) to count different values.",
+        "fix": "Use COUNT(DISTINCT column)."
       }
     ]
   },
   "quiz": [
     {
-      "q": "COUNT(*) counts...",
+      "q": "A table has 12 rows. phone is NULL in 1 of them. What is COUNT(phone)?",
       "options": [
-        "values that are not NULL",
-        "different values",
-        "only numbers",
-        "rows, NULLs included"
+        "12",
+        "11",
+        "1",
+        "0"
       ],
-      "answer": 3,
-      "explain": "COUNT(*) does not look inside the rows; every row counts."
+      "answer": 1,
+      "explain": "COUNT(phone) skips the NULL: 12 - 1 = 11."
     },
     {
-      "q": "COUNT(rider) skips...",
+      "q": "What is COUNT(*) for the same table?",
       "options": [
-        "nothing",
-        "repeated riders",
-        "rows where rider is NULL",
-        "the first row"
+        "11",
+        "1",
+        "12",
+        "13"
       ],
       "answer": 2,
-      "explain": "Naming a column counts only the rows where it has a value."
+      "explain": "COUNT(*) counts rows, whatever the values are: 12."
     },
     {
-      "q": "The riders are Imran, NULL, Joseph, NULL, Imran. What is COUNT(DISTINCT rider)?",
+      "q": "After customers LEFT JOIN orders, a customer with no orders has one row. What does COUNT(o.order_id) give for them?",
+      "options": [
+        "1",
+        "NULL",
+        "An error",
+        "0"
+      ],
+      "answer": 3,
+      "explain": "Their order_id is NULL, and COUNT(column) skips NULL, so it gives 0."
+    },
+    {
+      "q": "Which counts the different payment methods used?",
+      "options": [
+        "COUNT(payment_method)",
+        "COUNT(*)",
+        "COUNT(DISTINCT payment_method)",
+        "SUM(payment_method)"
+      ],
+      "answer": 2,
+      "explain": "DISTINCT inside COUNT counts each different value once."
+    },
+    {
+      "q": "Orders used UPI, UPI, Card and UPI. What is COUNT(DISTINCT payment_method)?",
       "options": [
         "2",
         "3",
         "4",
-        "5"
+        "1"
       ],
       "answer": 0,
-      "explain": "Different values, NULL skipped: Imran and Joseph, so 2."
-    },
-    {
-      "q": "The tips are 20, NULL, 40, NULL, 30. What is AVG(tip)?",
-      "options": [
-        "18",
-        "30",
-        "90"
-      ],
-      "answer": 1,
-      "explain": "AVG skips NULL: (20 + 40 + 30) / 3 = 30, not divided by 5."
-    },
-    {
-      "q": "How do you average the tip over all 5 orders, with a missing tip as 0?",
-      "options": [
-        "AVG(tip)",
-        "SUM(tip) / COUNT(tip)",
-        "COUNT(tip) / 5",
-        "AVG(COALESCE(tip, 0))"
-      ],
-      "answer": 3,
-      "explain": "COALESCE turns each missing tip into 0 first, so AVG divides by all 5 rows."
+      "explain": "There are only two different values: UPI and Card."
     }
   ]
 }

@@ -11,14 +11,56 @@
   "ordered": false,
   "tables": [
     {
-      "name": "tickets",
-      "columns": [["id", "INTEGER"], ["name", "TEXT"], ["age", "INTEGER"], ["fare", "INTEGER"]],
+      "name": "doctors",
+      "columns": [
+        [
+          "doctor_id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
+        ],
+        [
+          "specialty",
+          "TEXT"
+        ],
+        [
+          "fee",
+          "INTEGER"
+        ]
+      ],
       "rows": [
-        [1, "Asha", 34, 450],
-        [2, "Ravi", 9, 225],
-        [3, "Divya", 60, 450],
-        [4, "Kiran", null, 450],
-        [5, "Meena", 12, 225]
+        [
+          1,
+          "Dr. Ramesh Gupta",
+          "Cardiology",
+          800
+        ],
+        [
+          2,
+          "Dr. Sunita Rao",
+          "Paediatrics",
+          500
+        ],
+        [
+          3,
+          "Dr. Imran Khan",
+          "Dermatology",
+          600
+        ],
+        [
+          4,
+          "Dr. Kavitha Reddy",
+          "General Medicine",
+          400
+        ],
+        [
+          5,
+          "Dr. Anil Mehta",
+          "Neurology",
+          1000
+        ]
       ]
     }
   ],
@@ -26,15 +68,15 @@
     {
       "label": "concept",
       "title": "One test per row",
-      "text": "We want the child tickets: passengers under 12. WHERE age < 12 is a test. The database puts each row through it, one at a time, and keeps the row only if the answer is true.",
+      "text": "A patient wants a doctor whose fee is under Rs 600. WHERE fee < 600 is a test. The database puts each row through it, one at a time, and keeps the row only if the answer is true.",
       "actions": [
         {
           "type": "show",
-          "table": "tickets"
+          "table": "doctors"
         },
         {
           "type": "type",
-          "sql": "SELECT name, age\nFROM tickets\nWHERE age < 12"
+          "sql": "SELECT name, fee\nFROM doctors\nWHERE fee < 600"
         },
         {
           "type": "highlight",
@@ -45,79 +87,128 @@
     {
       "label": "result",
       "title": "True rows go through",
-      "text": "Asha is 34: 34 < 12 is false, so her row stays out. Ravi is 9: true, he is in. Divya is 60: false.",
+      "text": "Dr. Ramesh Gupta charges 800: 800 < 600 is false, so his row stays out. Dr. Sunita Rao charges 500: true, she is in. Dr. Kavitha Reddy charges 400: in. Dr. Anil Mehta charges 1000: out.",
       "actions": [
         {
           "type": "result",
-          "columns": ["name", "age"]
+          "columns": [
+            "name",
+            "fee"
+          ]
         },
         {
           "type": "mark",
-          "table": "tickets",
-          "rows": [0],
-          "as": "dim"
+          "table": "doctors",
+          "rows": [
+            0
+          ],
+          "as": "out"
         },
         {
           "type": "mark",
-          "table": "tickets",
-          "rows": [1],
+          "table": "doctors",
+          "rows": [
+            1
+          ],
           "as": "match"
         },
         {
           "type": "emit",
-          "rows": [["Ravi", 9]],
-          "from": [["tickets", 1]]
+          "rows": [
+            [
+              "Dr. Sunita Rao",
+              500
+            ]
+          ],
+          "from": [
+            [
+              "doctors",
+              1
+            ]
+          ]
         },
         {
           "type": "mark",
-          "table": "tickets",
-          "rows": [2],
-          "as": "dim"
+          "table": "doctors",
+          "rows": [
+            3
+          ],
+          "as": "match"
+        },
+        {
+          "type": "emit",
+          "rows": [
+            [
+              "Dr. Kavitha Reddy",
+              400
+            ]
+          ],
+          "from": [
+            [
+              "doctors",
+              3
+            ]
+          ]
+        },
+        {
+          "type": "mark",
+          "table": "doctors",
+          "rows": [
+            4
+          ],
+          "as": "out"
         }
       ],
-      "sql": "SELECT name, age\nFROM tickets\nWHERE age < 12"
+      "sql": "SELECT name, fee\nFROM doctors\nWHERE fee < 600"
     },
     {
       "label": "guess",
-      "title": "Exactly 12",
-      "text": "Meena is exactly 12. The test is still age < 12.",
+      "title": "Exactly 600",
+      "text": "Dr. Imran Khan charges exactly 600. The test is still fee < 600.",
       "actions": [
         {
           "type": "mark",
-          "table": "tickets",
-          "rows": [4],
-          "as": "lit"
+          "table": "doctors",
+          "rows": [
+            2
+          ],
+          "as": "scan"
         }
       ],
       "guess": {
-        "question": "Does Meena's row pass WHERE age < 12?",
-        "options": ["Yes", "No"],
+        "question": "Does Dr. Imran Khan's row pass WHERE fee < 600?",
+        "options": [
+          "Yes",
+          "No"
+        ],
         "answer": 1,
-        "verify": "SELECT CASE WHEN EXISTS (SELECT 1 FROM tickets WHERE id = 5 AND age < 12) THEN 'Yes' ELSE 'No' END",
-        "right": "12 < 12 is false: 12 is not less than itself, so her row stays out.",
-        "wrong": "12 < 12 is false. Less than means strictly smaller, so her row stays out."
+        "right": "No. 600 < 600 is false: 600 is not less than itself, so his row stays out.",
+        "wrong": "It does not. 600 < 600 is false, because a number is not less than itself."
       },
       "reveal": [
         {
           "type": "mark",
-          "table": "tickets",
-          "rows": [4],
-          "as": "dim"
+          "table": "doctors",
+          "rows": [
+            2
+          ],
+          "as": "out"
         }
-      ]
+      ],
+      "sql": "SELECT name, fee\nFROM doctors\nWHERE fee < 600"
     },
     {
       "label": "mistake",
       "title": "Say it when the edge counts",
-      "text": "If 12-year-olds should count, the test must say so: age <= 12. One character decides who is in.",
+      "text": "If a fee of exactly 600 is fine too, the test must say so: fee <= 600. One character decides who is in.",
       "actions": [
         {
           "type": "wait",
-          "ms": 700
+          "ms": 400
         },
         {
           "type": "type",
-          "sql": "SELECT name, age\nFROM tickets\nWHERE age <= 12"
+          "sql": "SELECT name, fee\nFROM doctors\nWHERE fee <= 600"
         },
         {
           "type": "highlight",
@@ -125,22 +216,34 @@
         },
         {
           "type": "mark",
-          "table": "tickets",
-          "rows": [4],
+          "table": "doctors",
+          "rows": [
+            2
+          ],
           "as": "match"
         },
         {
           "type": "emit",
-          "rows": [["Meena", 12]],
-          "from": [["tickets", 4]]
+          "rows": [
+            [
+              "Dr. Imran Khan",
+              600
+            ]
+          ],
+          "from": [
+            [
+              "doctors",
+              2
+            ]
+          ]
         }
       ],
-      "sql": "SELECT name, age\nFROM tickets\nWHERE age <= 12"
+      "sql": "SELECT name, fee\nFROM doctors\nWHERE fee <= 600"
     }
   ],
   "recap": [
     "WHERE tests each row on its own; only rows where the test is true are kept.",
-    "Compare with =, <>, <, <=, > and >=.",
+    "Compare with =, <>, <, <=, > and >=. Text values go in single quotes.",
     "Check the edges: < and <= differ exactly at the boundary."
   ],
   "keyPoints": [
@@ -149,28 +252,41 @@
     "Check the boundary: < and <= give different rows exactly at the edge value."
   ],
   "tryIt": {
-    "task": "Show the names of the passengers aged 60 or more.",
-    "starter": "SELECT name\nFROM tickets\nWHERE age > 60;",
-    "solution": "SELECT name\nFROM tickets\nWHERE age >= 60;",
+    "task": "Show the names of the doctors whose fee is Rs 800 or more.",
+    "starter": "SELECT name\nFROM doctors\nWHERE fee > 800;",
+    "solution": "SELECT name\nFROM doctors\nWHERE fee >= 800;",
     "hints": [
       {
         "when": {
-          "sql": ">\\s*60"
+          "sql": ">\\s*800"
         },
-        "text": "> 60 leaves out someone who is exactly 60. Use >= 60."
+        "text": "> 800 leaves out a doctor who charges exactly 800. Use >= 800."
       },
       {
         "when": {
           "result": "empty"
         },
-        "text": "No row passed the test. Check the boundary: is 60 included?"
+        "text": "No row passed the test. Check the edge: is 800 included?"
       }
     ],
-    "hint": "Keep the rows where age is 60 or more: WHERE age >= 60.",
+    "hint": "Use >= so that a fee of exactly 800 is kept.",
     "expect": {
-      "columns": ["name"],
-      "rows": [["Divya"]]
+      "columns": [
+        "name"
+      ],
+      "rows": [
+        [
+          "Dr. Ramesh Gupta"
+        ],
+        [
+          "Dr. Anil Mehta"
+        ]
+      ]
     }
   },
-  "practice": ["sql-filtering-e1", "sql-filtering-e2", "sql-filtering-e13"]
+  "practice": [
+    "sql-filtering-e1",
+    "sql-filtering-e2",
+    "sql-filtering-e13"
+  ]
 }

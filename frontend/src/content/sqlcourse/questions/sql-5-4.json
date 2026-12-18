@@ -1,6 +1,7 @@
 {
   "lesson": "sql-5-4",
   "db": "company",
+  "finished": true,
   "questions": [
     {
       "id": "sql-5-4-q1",
@@ -15,45 +16,359 @@
       "prompt": "Return the employee_id and name of everyone who reports to employee 5, directly or through someone else, by employee_id.",
       "examples": [
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "7 | Arjun Menon",
-          "why": "This is row 1 of the 6 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              5,
+              7,
+              11
+            ]
+          },
+          "columns": {
+            "employees": [
+              "employee_id",
+              "name",
+              "manager_id"
+            ]
+          },
+          "why": "Arjun reports to Sanjay; Farhan reports to Arjun.",
+          "input": "employees\nemployee_id | name | manager_id\n5 | Sanjay Kulkarni | 2\n7 | Arjun Menon | 5\n11 | Farhan Qureshi | 7",
+          "output": "employee_id | name\n7 | Arjun Menon\n11 | Farhan Qureshi"
         },
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "12 | Divya Krishnan",
-          "why": "This is row 4 of the 6 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              5,
+              8,
+              16
+            ]
+          },
+          "columns": {
+            "employees": [
+              "employee_id",
+              "name",
+              "manager_id"
+            ]
+          },
+          "why": "Kavya reports to Sanjay; Ishita reports to Kavya.",
+          "input": "employees\nemployee_id | name | manager_id\n5 | Sanjay Kulkarni | 2\n8 | Kavya Nair | 5\n16 | Ishita Malhotra | 8",
+          "output": "employee_id | name\n8 | Kavya Nair\n16 | Ishita Malhotra"
         },
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "16 | Ishita Malhotra",
-          "why": "This is row 6 of the 6 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              2,
+              5
+            ]
+          },
+          "columns": {
+            "employees": [
+              "employee_id",
+              "name",
+              "manager_id"
+            ]
+          },
+          "why": "Nobody here reports to Sanjay: no rows.",
+          "input": "employees\nemployee_id | name | manager_id\n2 | Anita Desai | 1\n5 | Sanjay Kulkarni | 2",
+          "output": "employee_id | name\n(no rows)"
         }
       ],
       "hints": [
-        "Start with the direct reports; then repeatedly add people whose manager is already in the list.",
-        "WITH RECURSIVE team AS (start UNION ALL step)."
+        "Start with manager_id = 5.",
+        "Join employees to the team on e.manager_id = t.employee_id."
       ],
       "tutorial": {
         "steps": [
-          "Start: employees WHERE manager_id = 5.",
-          "Step: employees e JOIN team t ON e.manager_id = t.employee_id.",
-          "It stops when a step adds no rows; ORDER BY employee_id."
+          "WITH RECURSIVE team AS (SELECT employee_id, name FROM employees WHERE manager_id = 5",
+          "UNION ALL SELECT e.employee_id, e.name FROM employees e JOIN team t ON e.manager_id = t.employee_id)",
+          "SELECT employee_id, name FROM team ORDER BY employee_id."
         ],
-        "why": "A recursive CTE runs its second part again and again on the rows it just found, walking down the org chart.",
-        "answer": "WITH RECURSIVE team AS (\n  SELECT employee_id, name FROM employees WHERE manager_id = 5\n  UNION ALL\n  SELECT e.employee_id, e.name\n  FROM employees e\n  JOIN team t ON e.manager_id = t.employee_id\n)\nSELECT employee_id, name FROM team\nORDER BY employee_id;"
+        "why": "Each round finds the reports of the people found in the last round.",
+        "answer": "WITH RECURSIVE team AS (\n  SELECT employee_id, name FROM employees WHERE manager_id = 5\n  UNION ALL\n  SELECT e.employee_id, e.name\n  FROM employees e\n  JOIN team t ON e.manager_id = t.employee_id\n)\nSELECT employee_id, name FROM team ORDER BY employee_id;"
       },
-      "solution": "WITH RECURSIVE team AS (\n  SELECT employee_id, name FROM employees WHERE manager_id = 5\n  UNION ALL\n  SELECT e.employee_id, e.name\n  FROM employees e\n  JOIN team t ON e.manager_id = t.employee_id\n)\nSELECT employee_id, name FROM team\nORDER BY employee_id;",
+      "solution": "WITH RECURSIVE team AS (\n  SELECT employee_id, name FROM employees WHERE manager_id = 5\n  UNION ALL\n  SELECT e.employee_id, e.name\n  FROM employees e\n  JOIN team t ON e.manager_id = t.employee_id\n)\nSELECT employee_id, name FROM team ORDER BY employee_id;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM employees;",
       "mistake": {
         "sql": "SELECT employee_id, name\nFROM employees\nWHERE manager_id = 5\nORDER BY employee_id;",
-        "why": "This finds only the direct reports, not Pranav one level down."
+        "why": "This finds only the direct reports."
+      }
+    },
+    {
+      "id": "sql-5-4-q5",
+      "display": "5.8.2",
+      "kind": "practice",
+      "title": "How many under the CEO",
+      "level": "Easy",
+      "db": "company",
+      "tables": [
+        "employees"
+      ],
+      "prompt": "Return how many people report to employee 1, directly or indirectly, as people.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              1,
+              2,
+              3,
+              5
+            ]
+          },
+          "columns": {
+            "employees": [
+              "employee_id",
+              "name",
+              "manager_id"
+            ]
+          },
+          "why": "Anita and Vikram report to Rajesh; Sanjay reports to Anita: 3.",
+          "input": "employees\nemployee_id | name | manager_id\n1 | Rajesh Iyer | NULL\n2 | Anita Desai | 1\n3 | Vikram Rao | 1\n5 | Sanjay Kulkarni | 2",
+          "output": "people\n3"
+        },
+        {
+          "rows": {
+            "employees": [
+              1,
+              4,
+              10
+            ]
+          },
+          "columns": {
+            "employees": [
+              "employee_id",
+              "name",
+              "manager_id"
+            ]
+          },
+          "why": "Meera and her accountant Neha: 2.",
+          "input": "employees\nemployee_id | name | manager_id\n1 | Rajesh Iyer | NULL\n4 | Meera Pillai | 1\n10 | Neha Joshi | 4",
+          "output": "people\n2"
+        },
+        {
+          "rows": {
+            "employees": [
+              5,
+              7
+            ]
+          },
+          "columns": {
+            "employees": [
+              "employee_id",
+              "name",
+              "manager_id"
+            ]
+          },
+          "why": "Nobody here reports to Rajesh: 0.",
+          "input": "employees\nemployee_id | name | manager_id\n5 | Sanjay Kulkarni | 2\n7 | Arjun Menon | 5",
+          "output": "people\n0"
+        }
+      ],
+      "hints": [
+        "Build the team under employee 1.",
+        "Then COUNT(*) its rows."
+      ],
+      "tutorial": {
+        "steps": [
+          "WITH RECURSIVE team AS (SELECT employee_id FROM employees WHERE manager_id = 1 UNION ALL ...).",
+          "SELECT COUNT(*) AS people FROM team."
+        ],
+        "why": "The recursive step finds everyone below the CEO; COUNT adds them up.",
+        "answer": "WITH RECURSIVE team AS (\n  SELECT employee_id FROM employees WHERE manager_id = 1\n  UNION ALL\n  SELECT e.employee_id\n  FROM employees e\n  JOIN team t ON e.manager_id = t.employee_id\n)\nSELECT COUNT(*) AS people FROM team;"
+      },
+      "solution": "WITH RECURSIVE team AS (\n  SELECT employee_id FROM employees WHERE manager_id = 1\n  UNION ALL\n  SELECT e.employee_id\n  FROM employees e\n  JOIN team t ON e.manager_id = t.employee_id\n)\nSELECT COUNT(*) AS people FROM team;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "SELECT COUNT(*) AS people\nFROM employees\nWHERE manager_id = 1;",
+        "why": "This counts only the direct reports."
+      }
+    },
+    {
+      "id": "sql-5-4-q6",
+      "display": "5.8.3",
+      "kind": "practice",
+      "title": "Arjun's team and their jobs",
+      "level": "Easy",
+      "db": "company",
+      "tables": [
+        "employees"
+      ],
+      "prompt": "Return the name and job_title of everyone under employee 7, at any depth, by name.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              7,
+              11,
+              15
+            ]
+          },
+          "columns": {
+            "employees": [
+              "employee_id",
+              "name",
+              "job_title",
+              "manager_id"
+            ]
+          },
+          "why": "Farhan reports to Arjun and Tarun to Farhan.",
+          "input": "employees\nemployee_id | name | job_title | manager_id\n7 | Arjun Menon | Senior Developer | 5\n11 | Farhan Qureshi | Developer | 7\n15 | Tarun Bose | Junior Developer | 11",
+          "output": "name | job_title\nFarhan Qureshi | Developer\nTarun Bose | Junior Developer"
+        },
+        {
+          "rows": {
+            "employees": [
+              7,
+              12
+            ]
+          },
+          "columns": {
+            "employees": [
+              "employee_id",
+              "name",
+              "job_title",
+              "manager_id"
+            ]
+          },
+          "why": "Divya reports to Arjun.",
+          "input": "employees\nemployee_id | name | job_title | manager_id\n7 | Arjun Menon | Senior Developer | 5\n12 | Divya Krishnan | Developer | 7",
+          "output": "name | job_title\nDivya Krishnan | Developer"
+        },
+        {
+          "rows": {
+            "employees": [
+              7,
+              8,
+              16
+            ]
+          },
+          "columns": {
+            "employees": [
+              "employee_id",
+              "name",
+              "job_title",
+              "manager_id"
+            ]
+          },
+          "why": "Kavya and Ishita are in another team: no rows.",
+          "input": "employees\nemployee_id | name | job_title | manager_id\n7 | Arjun Menon | Senior Developer | 5\n8 | Kavya Nair | Senior Developer | 5\n16 | Ishita Malhotra | Junior Developer | 8",
+          "output": "name | job_title\n(no rows)"
+        }
+      ],
+      "hints": [
+        "Start with manager_id = 7.",
+        "Carry job_title through both parts."
+      ],
+      "tutorial": {
+        "steps": [
+          "WITH RECURSIVE team AS (SELECT employee_id, name, job_title FROM employees WHERE manager_id = 7",
+          "UNION ALL SELECT e.employee_id, e.name, e.job_title FROM employees e JOIN team t ON e.manager_id = t.employee_id)",
+          "SELECT name, job_title FROM team ORDER BY name."
+        ],
+        "why": "Both parts of the step must give the same columns.",
+        "answer": "WITH RECURSIVE team AS (\n  SELECT employee_id, name, job_title FROM employees WHERE manager_id = 7\n  UNION ALL\n  SELECT e.employee_id, e.name, e.job_title\n  FROM employees e\n  JOIN team t ON e.manager_id = t.employee_id\n)\nSELECT name, job_title FROM team ORDER BY name;"
+      },
+      "solution": "WITH RECURSIVE team AS (\n  SELECT employee_id, name, job_title FROM employees WHERE manager_id = 7\n  UNION ALL\n  SELECT e.employee_id, e.name, e.job_title\n  FROM employees e\n  JOIN team t ON e.manager_id = t.employee_id\n)\nSELECT name, job_title FROM team ORDER BY name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "WITH RECURSIVE team AS (\n  SELECT employee_id, name, job_title FROM employees WHERE employee_id = 7\n  UNION ALL\n  SELECT e.employee_id, e.name, e.job_title\n  FROM employees e\n  JOIN team t ON e.manager_id = t.employee_id\n)\nSELECT name, job_title FROM team ORDER BY name;",
+        "why": "Starting at employee_id = 7 puts Arjun himself in his team."
+      }
+    },
+    {
+      "id": "sql-5-4-q7",
+      "display": "5.8.4",
+      "kind": "practice",
+      "title": "The sales team",
+      "level": "Easy",
+      "db": "company",
+      "tables": [
+        "employees"
+      ],
+      "prompt": "Return the name of everyone under employee 3, at any depth, by name.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              3,
+              9,
+              13
+            ]
+          },
+          "columns": {
+            "employees": [
+              "employee_id",
+              "name",
+              "manager_id"
+            ]
+          },
+          "why": "Rohit and Manish both report to Vikram.",
+          "input": "employees\nemployee_id | name | manager_id\n3 | Vikram Rao | 1\n9 | Rohit Bansal | 3\n13 | Manish Agarwal | 3",
+          "output": "name\nManish Agarwal\nRohit Bansal"
+        },
+        {
+          "rows": {
+            "employees": [
+              1,
+              3,
+              9
+            ]
+          },
+          "columns": {
+            "employees": [
+              "employee_id",
+              "name",
+              "manager_id"
+            ]
+          },
+          "why": "Rajesh is Vikram's boss, not in his team. Rohit is.",
+          "input": "employees\nemployee_id | name | manager_id\n1 | Rajesh Iyer | NULL\n3 | Vikram Rao | 1\n9 | Rohit Bansal | 3",
+          "output": "name\nRohit Bansal"
+        },
+        {
+          "rows": {
+            "employees": [
+              3,
+              10
+            ]
+          },
+          "columns": {
+            "employees": [
+              "employee_id",
+              "name",
+              "manager_id"
+            ]
+          },
+          "why": "Neha reports to Meera: no rows.",
+          "input": "employees\nemployee_id | name | manager_id\n3 | Vikram Rao | 1\n10 | Neha Joshi | 4",
+          "output": "name\n(no rows)"
+        }
+      ],
+      "hints": [
+        "Start with manager_id = 3.",
+        "The recursive part goes down from there."
+      ],
+      "tutorial": {
+        "steps": [
+          "WITH RECURSIVE team AS (SELECT employee_id, name FROM employees WHERE manager_id = 3",
+          "UNION ALL SELECT e.employee_id, e.name FROM employees e JOIN team t ON e.manager_id = t.employee_id)",
+          "SELECT name FROM team ORDER BY name."
+        ],
+        "why": "The step stops as soon as a round finds nobody new.",
+        "answer": "WITH RECURSIVE team AS (\n  SELECT employee_id, name FROM employees WHERE manager_id = 3\n  UNION ALL\n  SELECT e.employee_id, e.name\n  FROM employees e\n  JOIN team t ON e.manager_id = t.employee_id\n)\nSELECT name FROM team ORDER BY name;"
+      },
+      "solution": "WITH RECURSIVE team AS (\n  SELECT employee_id, name FROM employees WHERE manager_id = 3\n  UNION ALL\n  SELECT e.employee_id, e.name\n  FROM employees e\n  JOIN team t ON e.manager_id = t.employee_id\n)\nSELECT name FROM team ORDER BY name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "WITH RECURSIVE team AS (\n  SELECT employee_id, name, manager_id FROM employees WHERE employee_id = 3\n  UNION ALL\n  SELECT e.employee_id, e.name, e.manager_id\n  FROM employees e\n  JOIN team t ON e.employee_id = t.manager_id\n)\nSELECT name FROM team ORDER BY name;",
+        "why": "This walks up to the CEO instead of down."
       }
     },
     {
       "id": "sql-5-4-q2",
-      "display": "5.8.2",
+      "display": "5.8.5",
       "kind": "practice",
       "title": "Level in the company",
       "level": "Medium",
@@ -64,45 +379,355 @@
       "prompt": "Return every employee_id, name and level, where the CEO (no manager) is level 1, their reports level 2, and so on. Sort by level, then employee_id.",
       "examples": [
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "1 | Rajesh Iyer | 1",
-          "why": "This is row 1 of the 16 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              1,
+              2,
+              5
+            ]
+          },
+          "columns": {
+            "employees": [
+              "employee_id",
+              "name",
+              "manager_id"
+            ]
+          },
+          "why": "Rajesh 1, Anita 2, Sanjay 3.",
+          "input": "employees\nemployee_id | name | manager_id\n1 | Rajesh Iyer | NULL\n2 | Anita Desai | 1\n5 | Sanjay Kulkarni | 2",
+          "output": "employee_id | name | level\n1 | Rajesh Iyer | 1\n2 | Anita Desai | 2\n5 | Sanjay Kulkarni | 3"
         },
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "13 | Manish Agarwal | 3",
-          "why": "This is row 9 of the 16 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              1,
+              3,
+              4,
+              9
+            ]
+          },
+          "columns": {
+            "employees": [
+              "employee_id",
+              "name",
+              "manager_id"
+            ]
+          },
+          "why": "Vikram and Meera are level 2; Rohit is level 3.",
+          "input": "employees\nemployee_id | name | manager_id\n1 | Rajesh Iyer | NULL\n3 | Vikram Rao | 1\n4 | Meera Pillai | 1\n9 | Rohit Bansal | 3",
+          "output": "employee_id | name | level\n1 | Rajesh Iyer | 1\n3 | Vikram Rao | 2\n4 | Meera Pillai | 2\n9 | Rohit Bansal | 3"
         },
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "15 | Tarun Bose | 6",
-          "why": "This is row 16 of the 16 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              5,
+              7
+            ]
+          },
+          "columns": {
+            "employees": [
+              "employee_id",
+              "name",
+              "manager_id"
+            ]
+          },
+          "why": "Nobody here has no manager, so the step never starts: no rows.",
+          "input": "employees\nemployee_id | name | manager_id\n5 | Sanjay Kulkarni | 2\n7 | Arjun Menon | 5",
+          "output": "employee_id | name | level\n(no rows)"
         }
       ],
       "hints": [
-        "Start with manager_id IS NULL at level 1.",
-        "Each step adds 1 to the level."
+        "Start from manager_id IS NULL with 1 AS level.",
+        "Each round adds 1."
       ],
       "tutorial": {
         "steps": [
-          "Start: the CEO with 1 AS level.",
-          "Step: c.level + 1 for each report.",
+          "WITH RECURSIVE chart AS (SELECT employee_id, name, 1 AS level FROM employees WHERE manager_id IS NULL",
+          "UNION ALL SELECT e.employee_id, e.name, c.level + 1 FROM employees e JOIN chart c ON e.manager_id = c.employee_id)",
           "ORDER BY level, employee_id."
         ],
-        "why": "The level is carried along: each new row takes its manager's level plus one.",
-        "answer": "WITH RECURSIVE chart AS (\n  SELECT employee_id, name, 1 AS level FROM employees WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.employee_id, e.name, c.level + 1\n  FROM employees e\n  JOIN chart c ON e.manager_id = c.employee_id\n)\nSELECT employee_id, name, level FROM chart\nORDER BY level, employee_id;"
+        "why": "The level grows by 1 each round, so it shows how far below the CEO each person sits.",
+        "answer": "WITH RECURSIVE chart AS (\n  SELECT employee_id, name, 1 AS level FROM employees WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.employee_id, e.name, c.level + 1\n  FROM employees e\n  JOIN chart c ON e.manager_id = c.employee_id\n)\nSELECT employee_id, name, level FROM chart ORDER BY level, employee_id;"
       },
-      "solution": "WITH RECURSIVE chart AS (\n  SELECT employee_id, name, 1 AS level FROM employees WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.employee_id, e.name, c.level + 1\n  FROM employees e\n  JOIN chart c ON e.manager_id = c.employee_id\n)\nSELECT employee_id, name, level FROM chart\nORDER BY level, employee_id;",
+      "solution": "WITH RECURSIVE chart AS (\n  SELECT employee_id, name, 1 AS level FROM employees WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.employee_id, e.name, c.level + 1\n  FROM employees e\n  JOIN chart c ON e.manager_id = c.employee_id\n)\nSELECT employee_id, name, level FROM chart ORDER BY level, employee_id;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM employees;",
       "mistake": {
-        "sql": "WITH RECURSIVE chart AS (\n  SELECT employee_id, name, 1 AS level FROM employees WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.employee_id, e.name, c.level\n  FROM employees e\n  JOIN chart c ON e.manager_id = c.employee_id\n)\nSELECT employee_id, name, level FROM chart\nORDER BY level, employee_id;",
-        "why": "Without + 1 everyone ends up at level 1."
+        "sql": "WITH RECURSIVE chart AS (\n  SELECT employee_id, name, 1 AS level FROM employees WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.employee_id, e.name, c.level\n  FROM employees e\n  JOIN chart c ON e.manager_id = c.employee_id\n)\nSELECT employee_id, name, level FROM chart ORDER BY level, employee_id;",
+        "why": "Without + 1 everyone gets level 1."
+      }
+    },
+    {
+      "id": "sql-5-4-q8",
+      "display": "5.8.6",
+      "kind": "practice",
+      "title": "Depth under Anita",
+      "level": "Medium",
+      "db": "company",
+      "tables": [
+        "employees"
+      ],
+      "prompt": "Return the name and depth of everyone under employee 2, where her direct reports have depth 1. Sort by depth, then name.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              2,
+              5,
+              7
+            ]
+          },
+          "columns": {
+            "employees": [
+              "employee_id",
+              "name",
+              "manager_id"
+            ]
+          },
+          "why": "Sanjay depth 1, Arjun depth 2.",
+          "input": "employees\nemployee_id | name | manager_id\n2 | Anita Desai | 1\n5 | Sanjay Kulkarni | 2\n7 | Arjun Menon | 5",
+          "output": "name | depth\nSanjay Kulkarni | 1\nArjun Menon | 2"
+        },
+        {
+          "rows": {
+            "employees": [
+              2,
+              5,
+              8,
+              16
+            ]
+          },
+          "columns": {
+            "employees": [
+              "employee_id",
+              "name",
+              "manager_id"
+            ]
+          },
+          "why": "Sanjay 1, Kavya 2, Ishita 3.",
+          "input": "employees\nemployee_id | name | manager_id\n2 | Anita Desai | 1\n5 | Sanjay Kulkarni | 2\n8 | Kavya Nair | 5\n16 | Ishita Malhotra | 8",
+          "output": "name | depth\nSanjay Kulkarni | 1\nKavya Nair | 2\nIshita Malhotra | 3"
+        },
+        {
+          "rows": {
+            "employees": [
+              2,
+              3
+            ]
+          },
+          "columns": {
+            "employees": [
+              "employee_id",
+              "name",
+              "manager_id"
+            ]
+          },
+          "why": "Vikram reports to Rajesh, not Anita: no rows.",
+          "input": "employees\nemployee_id | name | manager_id\n2 | Anita Desai | 1\n3 | Vikram Rao | 1",
+          "output": "name | depth\n(no rows)"
+        }
+      ],
+      "hints": [
+        "Start with manager_id = 2 and 1 AS depth.",
+        "Add 1 in the recursive part."
+      ],
+      "tutorial": {
+        "steps": [
+          "WITH RECURSIVE team AS (SELECT employee_id, name, 1 AS depth FROM employees WHERE manager_id = 2",
+          "UNION ALL SELECT e.employee_id, e.name, t.depth + 1 FROM employees e JOIN team t ON e.manager_id = t.employee_id)",
+          "SELECT name, depth FROM team ORDER BY depth, name."
+        ],
+        "why": "Depth starts at 1 for her direct reports and grows by 1 per round.",
+        "answer": "WITH RECURSIVE team AS (\n  SELECT employee_id, name, 1 AS depth FROM employees WHERE manager_id = 2\n  UNION ALL\n  SELECT e.employee_id, e.name, t.depth + 1\n  FROM employees e\n  JOIN team t ON e.manager_id = t.employee_id\n)\nSELECT name, depth FROM team ORDER BY depth, name;"
+      },
+      "solution": "WITH RECURSIVE team AS (\n  SELECT employee_id, name, 1 AS depth FROM employees WHERE manager_id = 2\n  UNION ALL\n  SELECT e.employee_id, e.name, t.depth + 1\n  FROM employees e\n  JOIN team t ON e.manager_id = t.employee_id\n)\nSELECT name, depth FROM team ORDER BY depth, name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "WITH RECURSIVE team AS (\n  SELECT employee_id, name, 0 AS depth FROM employees WHERE manager_id = 2\n  UNION ALL\n  SELECT e.employee_id, e.name, t.depth + 1\n  FROM employees e\n  JOIN team t ON e.manager_id = t.employee_id\n)\nSELECT name, depth FROM team ORDER BY depth, name;",
+        "why": "Starting at 0 makes every depth one too small."
+      }
+    },
+    {
+      "id": "sql-5-4-q9",
+      "display": "5.8.7",
+      "kind": "practice",
+      "title": "People per level",
+      "level": "Medium",
+      "db": "company",
+      "tables": [
+        "employees"
+      ],
+      "prompt": "With the CEO at level 1, return each level and how many people are on it as people, by level.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              1,
+              2,
+              3,
+              5
+            ]
+          },
+          "columns": {
+            "employees": [
+              "employee_id",
+              "name",
+              "manager_id"
+            ]
+          },
+          "why": "Level 1: Rajesh. Level 2: Anita and Vikram. Level 3: Sanjay.",
+          "input": "employees\nemployee_id | name | manager_id\n1 | Rajesh Iyer | NULL\n2 | Anita Desai | 1\n3 | Vikram Rao | 1\n5 | Sanjay Kulkarni | 2",
+          "output": "level | people\n1 | 1\n2 | 2\n3 | 1"
+        },
+        {
+          "rows": {
+            "employees": [
+              1,
+              6,
+              14
+            ]
+          },
+          "columns": {
+            "employees": [
+              "employee_id",
+              "name",
+              "manager_id"
+            ]
+          },
+          "why": "One person on each of three levels.",
+          "input": "employees\nemployee_id | name | manager_id\n1 | Rajesh Iyer | NULL\n6 | Pooja Shetty | 1\n14 | Shalini Das | 6",
+          "output": "level | people\n1 | 1\n2 | 1\n3 | 1"
+        },
+        {
+          "rows": {
+            "employees": [
+              1,
+              2,
+              3,
+              4,
+              6
+            ]
+          },
+          "columns": {
+            "employees": [
+              "employee_id",
+              "name",
+              "manager_id"
+            ]
+          },
+          "why": "Four people report straight to Rajesh.",
+          "input": "employees\nemployee_id | name | manager_id\n1 | Rajesh Iyer | NULL\n2 | Anita Desai | 1\n3 | Vikram Rao | 1\n4 | Meera Pillai | 1\n6 | Pooja Shetty | 1",
+          "output": "level | people\n1 | 1\n2 | 4"
+        }
+      ],
+      "hints": [
+        "First build the chart with levels.",
+        "Then GROUP BY level."
+      ],
+      "tutorial": {
+        "steps": [
+          "WITH RECURSIVE chart AS (... 1 AS level ... c.level + 1 ...).",
+          "SELECT level, COUNT(*) AS people FROM chart GROUP BY level ORDER BY level."
+        ],
+        "why": "The recursive step gives each person a level; GROUP BY counts each level.",
+        "answer": "WITH RECURSIVE chart AS (\n  SELECT employee_id, 1 AS level FROM employees WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.employee_id, c.level + 1\n  FROM employees e\n  JOIN chart c ON e.manager_id = c.employee_id\n)\nSELECT level, COUNT(*) AS people\nFROM chart\nGROUP BY level\nORDER BY level;"
+      },
+      "solution": "WITH RECURSIVE chart AS (\n  SELECT employee_id, 1 AS level FROM employees WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.employee_id, c.level + 1\n  FROM employees e\n  JOIN chart c ON e.manager_id = c.employee_id\n)\nSELECT level, COUNT(*) AS people\nFROM chart\nGROUP BY level\nORDER BY level;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "SELECT manager_id, COUNT(*) AS people\nFROM employees\nGROUP BY manager_id\nORDER BY manager_id;",
+        "why": "This counts the reports of each manager, not the people on each level."
+      }
+    },
+    {
+      "id": "sql-5-4-q10",
+      "display": "5.8.8",
+      "kind": "practice",
+      "title": "The payroll under Sanjay",
+      "level": "Medium",
+      "db": "company",
+      "tables": [
+        "employees",
+        "salaries"
+      ],
+      "prompt": "Return the total current salary (ends_on is NULL) of everyone under employee 5, at any depth, as payroll.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              5,
+              7,
+              11
+            ],
+            "salaries": [
+              9,
+              10,
+              14,
+              15
+            ]
+          },
+          "why": "Arjun and Farhan each have an old and a current salary. Only the current ones count: 130000 + 85000 = 215000.",
+          "input": "employees\nemployee_id | manager_id\n5 | 2\n7 | 5\n11 | 7\n\nsalaries\nsalary_id | employee_id | amount | ends_on\n9 | 7 | 95000 | 2024-03-31\n10 | 7 | 130000 | NULL\n14 | 11 | 65000 | 2024-03-31\n15 | 11 | 85000 | NULL",
+          "output": "payroll\n215000"
+        },
+        {
+          "rows": {
+            "employees": [
+              5,
+              8,
+              16
+            ],
+            "salaries": [
+              11,
+              20
+            ]
+          },
+          "why": "Kavya 125000 + Ishita 40000 = 165000.",
+          "input": "employees\nemployee_id | manager_id\n5 | 2\n8 | 5\n16 | 8\n\nsalaries\nsalary_id | employee_id | amount | ends_on\n11 | 8 | 125000 | NULL\n20 | 16 | 40000 | NULL",
+          "output": "payroll\n165000"
+        },
+        {
+          "rows": {
+            "employees": [
+              5,
+              7
+            ],
+            "salaries": [
+              7,
+              10
+            ]
+          },
+          "why": "Sanjay's own salary does not count. Arjun: 130000.",
+          "input": "employees\nemployee_id | manager_id\n5 | 2\n7 | 5\n\nsalaries\nsalary_id | employee_id | amount | ends_on\n7 | 5 | 190000 | NULL\n10 | 7 | 130000 | NULL",
+          "output": "payroll\n130000"
+        }
+      ],
+      "hints": [
+        "Build the team under employee 5.",
+        "Join the team to salaries and keep the current rows."
+      ],
+      "tutorial": {
+        "steps": [
+          "WITH RECURSIVE team AS (SELECT employee_id FROM employees WHERE manager_id = 5 UNION ALL ...).",
+          "FROM team t JOIN salaries s ON s.employee_id = t.employee_id WHERE s.ends_on IS NULL.",
+          "SELECT SUM(s.amount) AS payroll."
+        ],
+        "why": "The step finds the people; the join adds their pay. ends_on IS NULL keeps only today's salary.",
+        "answer": "WITH RECURSIVE team AS (\n  SELECT employee_id FROM employees WHERE manager_id = 5\n  UNION ALL\n  SELECT e.employee_id\n  FROM employees e\n  JOIN team t ON e.manager_id = t.employee_id\n)\nSELECT SUM(s.amount) AS payroll\nFROM team t\nJOIN salaries s ON s.employee_id = t.employee_id\nWHERE s.ends_on IS NULL;"
+      },
+      "solution": "WITH RECURSIVE team AS (\n  SELECT employee_id FROM employees WHERE manager_id = 5\n  UNION ALL\n  SELECT e.employee_id\n  FROM employees e\n  JOIN team t ON e.manager_id = t.employee_id\n)\nSELECT SUM(s.amount) AS payroll\nFROM team t\nJOIN salaries s ON s.employee_id = t.employee_id\nWHERE s.ends_on IS NULL;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "WITH RECURSIVE team AS (\n  SELECT employee_id FROM employees WHERE manager_id = 5\n  UNION ALL\n  SELECT e.employee_id\n  FROM employees e\n  JOIN team t ON e.manager_id = t.employee_id\n)\nSELECT SUM(s.amount) AS payroll\nFROM team t\nJOIN salaries s ON s.employee_id = t.employee_id;",
+        "why": "Old salaries are added in too."
       }
     },
     {
       "id": "sql-5-4-q3",
-      "display": "5.8.3",
+      "display": "5.8.9",
       "kind": "practice",
       "title": "The chain up to the CEO",
       "level": "Hard",
@@ -113,45 +738,184 @@
       "prompt": "Starting from employee 15, walk up through each manager to the CEO. Return step (0 for employee 15, 1 for their manager, and so on), employee_id and name, by step.",
       "examples": [
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "0 | 15 | Tarun Bose",
-          "why": "This is row 1 of the 6 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              7,
+              11,
+              15
+            ]
+          },
+          "columns": {
+            "employees": [
+              "employee_id",
+              "name",
+              "manager_id"
+            ]
+          },
+          "why": "Tarun, then Farhan, then Arjun. Arjun's manager is not shown, so it stops.",
+          "input": "employees\nemployee_id | name | manager_id\n7 | Arjun Menon | 5\n11 | Farhan Qureshi | 7\n15 | Tarun Bose | 11",
+          "output": "step | employee_id | name\n0 | 15 | Tarun Bose\n1 | 11 | Farhan Qureshi\n2 | 7 | Arjun Menon"
         },
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "3 | 5 | Sanjay Kulkarni",
-          "why": "This is row 4 of the 6 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              1,
+              2,
+              5,
+              7,
+              11,
+              15
+            ]
+          },
+          "columns": {
+            "employees": [
+              "employee_id",
+              "name",
+              "manager_id"
+            ]
+          },
+          "why": "The whole chain: six people, steps 0 to 5.",
+          "input": "employees\nemployee_id | name | manager_id\n1 | Rajesh Iyer | NULL\n2 | Anita Desai | 1\n5 | Sanjay Kulkarni | 2\n7 | Arjun Menon | 5\n11 | Farhan Qureshi | 7\n15 | Tarun Bose | 11",
+          "output": "step | employee_id | name\n0 | 15 | Tarun Bose\n1 | 11 | Farhan Qureshi\n2 | 7 | Arjun Menon\n3 | 5 | Sanjay Kulkarni\n4 | 2 | Anita Desai\n5 | 1 | Rajesh Iyer"
         },
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "5 | 1 | Rajesh Iyer",
-          "why": "This is row 6 of the 6 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              11,
+              12
+            ]
+          },
+          "columns": {
+            "employees": [
+              "employee_id",
+              "name",
+              "manager_id"
+            ]
+          },
+          "why": "Employee 15 is not shown, so there is no start: no rows.",
+          "input": "employees\nemployee_id | name | manager_id\n11 | Farhan Qureshi | 7\n12 | Divya Krishnan | 7",
+          "output": "step | employee_id | name\n(no rows)"
         }
       ],
       "hints": [
-        "This time join the other way: e.employee_id = u.manager_id.",
-        "Carry manager_id in the CTE so the next step can follow it."
+        "Start at employee_id = 15 with 0 AS step.",
+        "Walk up: join on e.employee_id = u.manager_id."
       ],
       "tutorial": {
         "steps": [
-          "Start: employee 15 with step 0 and their manager_id.",
-          "Step: the employee whose employee_id is the last manager_id, step + 1.",
-          "Stop at the CEO; ORDER BY step."
+          "WITH RECURSIVE up AS (SELECT 0 AS step, employee_id, name, manager_id FROM employees WHERE employee_id = 15",
+          "UNION ALL SELECT u.step + 1, e.employee_id, e.name, e.manager_id FROM employees e JOIN up u ON e.employee_id = u.manager_id)",
+          "SELECT step, employee_id, name FROM up ORDER BY step."
         ],
-        "why": "Walking up follows manager_id to employee_id; walking down follows employee_id to manager_id.",
-        "answer": "WITH RECURSIVE up AS (\n  SELECT 0 AS step, employee_id, name, manager_id FROM employees WHERE employee_id = 15\n  UNION ALL\n  SELECT u.step + 1, e.employee_id, e.name, e.manager_id\n  FROM employees e\n  JOIN up u ON e.employee_id = u.manager_id\n)\nSELECT step, employee_id, name FROM up\nORDER BY step;"
+        "why": "Each round finds the manager of the row found last. The step must carry manager_id so the next round can follow it.",
+        "answer": "WITH RECURSIVE up AS (\n  SELECT 0 AS step, employee_id, name, manager_id FROM employees WHERE employee_id = 15\n  UNION ALL\n  SELECT u.step + 1, e.employee_id, e.name, e.manager_id\n  FROM employees e\n  JOIN up u ON e.employee_id = u.manager_id\n)\nSELECT step, employee_id, name FROM up ORDER BY step;"
       },
-      "solution": "WITH RECURSIVE up AS (\n  SELECT 0 AS step, employee_id, name, manager_id FROM employees WHERE employee_id = 15\n  UNION ALL\n  SELECT u.step + 1, e.employee_id, e.name, e.manager_id\n  FROM employees e\n  JOIN up u ON e.employee_id = u.manager_id\n)\nSELECT step, employee_id, name FROM up\nORDER BY step;",
+      "solution": "WITH RECURSIVE up AS (\n  SELECT 0 AS step, employee_id, name, manager_id FROM employees WHERE employee_id = 15\n  UNION ALL\n  SELECT u.step + 1, e.employee_id, e.name, e.manager_id\n  FROM employees e\n  JOIN up u ON e.employee_id = u.manager_id\n)\nSELECT step, employee_id, name FROM up ORDER BY step;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM employees;",
       "mistake": {
-        "sql": "WITH RECURSIVE up AS (\n  SELECT 0 AS step, employee_id, name, manager_id FROM employees WHERE employee_id = 15\n  UNION ALL\n  SELECT u.step + 1, e.employee_id, e.name, e.manager_id\n  FROM employees e\n  JOIN up u ON e.manager_id = u.employee_id\n)\nSELECT step, employee_id, name FROM up\nORDER BY step;",
-        "why": "This walks down from 15 instead of up; 15 has no reports, so only step 0 comes back."
+        "sql": "WITH RECURSIVE up AS (\n  SELECT 0 AS step, employee_id, name, manager_id FROM employees WHERE employee_id = 15\n  UNION ALL\n  SELECT u.step + 1, e.employee_id, e.name, e.manager_id\n  FROM employees e\n  JOIN up u ON e.manager_id = u.employee_id\n)\nSELECT step, employee_id, name FROM up ORDER BY step;",
+        "why": "This join walks down, and Tarun has no reports."
+      }
+    },
+    {
+      "id": "sql-5-4-q11",
+      "display": "5.8.10",
+      "kind": "practice",
+      "title": "Team size of each head",
+      "level": "Hard",
+      "db": "company",
+      "tables": [
+        "employees"
+      ],
+      "prompt": "For each person who reports straight to employee 1, return their name and how many people are below them at any depth, as team. Biggest team first, then by name.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              1,
+              2,
+              5,
+              7
+            ]
+          },
+          "columns": {
+            "employees": [
+              "employee_id",
+              "name",
+              "manager_id"
+            ]
+          },
+          "why": "Anita has Sanjay and, under him, Arjun: 2.",
+          "input": "employees\nemployee_id | name | manager_id\n1 | Rajesh Iyer | NULL\n2 | Anita Desai | 1\n5 | Sanjay Kulkarni | 2\n7 | Arjun Menon | 5",
+          "output": "name | team\nAnita Desai | 2"
+        },
+        {
+          "rows": {
+            "employees": [
+              1,
+              3,
+              4,
+              9,
+              10,
+              13
+            ]
+          },
+          "columns": {
+            "employees": [
+              "employee_id",
+              "name",
+              "manager_id"
+            ]
+          },
+          "why": "Vikram has Rohit and Manish (2); Meera has Neha (1).",
+          "input": "employees\nemployee_id | name | manager_id\n1 | Rajesh Iyer | NULL\n3 | Vikram Rao | 1\n4 | Meera Pillai | 1\n9 | Rohit Bansal | 3\n10 | Neha Joshi | 4\n13 | Manish Agarwal | 3",
+          "output": "name | team\nVikram Rao | 2\nMeera Pillai | 1"
+        },
+        {
+          "rows": {
+            "employees": [
+              1,
+              6,
+              14
+            ]
+          },
+          "columns": {
+            "employees": [
+              "employee_id",
+              "name",
+              "manager_id"
+            ]
+          },
+          "why": "Pooja has Shalini: 1.",
+          "input": "employees\nemployee_id | name | manager_id\n1 | Rajesh Iyer | NULL\n6 | Pooja Shetty | 1\n14 | Shalini Das | 6",
+          "output": "name | team\nPooja Shetty | 1"
+        }
+      ],
+      "hints": [
+        "Carry a root column: the head each row belongs to.",
+        "Start from the heads, with employee_id AS root."
+      ],
+      "tutorial": {
+        "steps": [
+          "WITH RECURSIVE tree AS (SELECT employee_id, employee_id AS root FROM employees WHERE manager_id = 1",
+          "UNION ALL SELECT e.employee_id, t.root FROM employees e JOIN tree t ON e.manager_id = t.employee_id)",
+          "JOIN employees h ON h.employee_id = t.root WHERE t.employee_id <> t.root GROUP BY t.root, h.name ORDER BY team DESC, h.name."
+        ],
+        "why": "The root column is copied down every round, so each person remembers which head they sit under. The heads themselves are left out of the count.",
+        "answer": "WITH RECURSIVE tree AS (\n  SELECT employee_id, employee_id AS root FROM employees WHERE manager_id = 1\n  UNION ALL\n  SELECT e.employee_id, t.root\n  FROM employees e\n  JOIN tree t ON e.manager_id = t.employee_id\n)\nSELECT h.name, COUNT(*) AS team\nFROM tree t\nJOIN employees h ON h.employee_id = t.root\nWHERE t.employee_id <> t.root\nGROUP BY t.root, h.name\nORDER BY team DESC, h.name;"
+      },
+      "solution": "WITH RECURSIVE tree AS (\n  SELECT employee_id, employee_id AS root FROM employees WHERE manager_id = 1\n  UNION ALL\n  SELECT e.employee_id, t.root\n  FROM employees e\n  JOIN tree t ON e.manager_id = t.employee_id\n)\nSELECT h.name, COUNT(*) AS team\nFROM tree t\nJOIN employees h ON h.employee_id = t.root\nWHERE t.employee_id <> t.root\nGROUP BY t.root, h.name\nORDER BY team DESC, h.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "WITH RECURSIVE tree AS (\n  SELECT employee_id, employee_id AS root FROM employees WHERE manager_id = 1\n  UNION ALL\n  SELECT e.employee_id, t.root\n  FROM employees e\n  JOIN tree t ON e.manager_id = t.employee_id\n)\nSELECT h.name, COUNT(*) AS team\nFROM tree t\nJOIN employees h ON h.employee_id = t.root\nGROUP BY t.root, h.name\nORDER BY team DESC, h.name;",
+        "why": "This counts each head as part of their own team."
       }
     },
     {
       "id": "sql-5-4-q4",
-      "display": "5.8.4",
+      "display": "Assignment 5.8",
       "kind": "assignment",
       "title": "The size of the engineering tree",
       "level": "Medium",
@@ -159,42 +923,83 @@
       "tables": [
         "employees"
       ],
-      "prompt": "Assignment: return the number of people who report to employee 2, directly or indirectly, as team_size.",
+      "prompt": "Return the number of people who report to employee 2, directly or indirectly, as team.",
       "examples": [
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "7",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "employees": [
+              2,
+              5,
+              7,
+              8
+            ]
+          },
+          "columns": {
+            "employees": [
+              "employee_id",
+              "name",
+              "manager_id"
+            ]
+          },
+          "why": "Sanjay reports to Anita; Arjun and Kavya to Sanjay: 3.",
+          "input": "employees\nemployee_id | name | manager_id\n2 | Anita Desai | 1\n5 | Sanjay Kulkarni | 2\n7 | Arjun Menon | 5\n8 | Kavya Nair | 5",
+          "output": "team\n3"
         },
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "7",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "employees": [
+              2,
+              5
+            ]
+          },
+          "columns": {
+            "employees": [
+              "employee_id",
+              "name",
+              "manager_id"
+            ]
+          },
+          "why": "Only Sanjay: 1.",
+          "input": "employees\nemployee_id | name | manager_id\n2 | Anita Desai | 1\n5 | Sanjay Kulkarni | 2",
+          "output": "team\n1"
         },
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "7",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "employees": [
+              2,
+              3,
+              9
+            ]
+          },
+          "columns": {
+            "employees": [
+              "employee_id",
+              "name",
+              "manager_id"
+            ]
+          },
+          "why": "Vikram's team is not under Anita: 0.",
+          "input": "employees\nemployee_id | name | manager_id\n2 | Anita Desai | 1\n3 | Vikram Rao | 1\n9 | Rohit Bansal | 3",
+          "output": "team\n0"
         }
       ],
       "hints": [
-        "Build the team with WITH RECURSIVE, as in the first question.",
-        "Then COUNT(*) the rows of the CTE."
+        "Build the team under employee 2.",
+        "Count its rows."
       ],
       "tutorial": {
         "steps": [
-          "Start with manager_id = 2.",
-          "Add reports of anyone already in team.",
-          "COUNT(*) AS team_size."
+          "WITH RECURSIVE team AS (SELECT employee_id FROM employees WHERE manager_id = 2 UNION ALL ...).",
+          "SELECT COUNT(*) AS team FROM team."
         ],
-        "why": "Once the recursive step has collected the whole tree, it is just a table you can count.",
-        "answer": "WITH RECURSIVE team AS (\n  SELECT employee_id FROM employees WHERE manager_id = 2\n  UNION ALL\n  SELECT e.employee_id FROM employees e JOIN team t ON e.manager_id = t.employee_id\n)\nSELECT COUNT(*) AS team_size FROM team;"
+        "why": "The step walks down the tree; COUNT gives its size.",
+        "answer": "WITH RECURSIVE team AS (\n  SELECT employee_id FROM employees WHERE manager_id = 2\n  UNION ALL\n  SELECT e.employee_id FROM employees e JOIN team t ON e.manager_id = t.employee_id\n)\nSELECT COUNT(*) AS team FROM team;"
       },
-      "solution": "WITH RECURSIVE team AS (\n  SELECT employee_id FROM employees WHERE manager_id = 2\n  UNION ALL\n  SELECT e.employee_id FROM employees e JOIN team t ON e.manager_id = t.employee_id\n)\nSELECT COUNT(*) AS team_size FROM team;",
+      "solution": "WITH RECURSIVE team AS (\n  SELECT employee_id FROM employees WHERE manager_id = 2\n  UNION ALL\n  SELECT e.employee_id FROM employees e JOIN team t ON e.manager_id = t.employee_id\n)\nSELECT COUNT(*) AS team FROM team;",
       "orderMatters": false,
       "starter": "SELECT *\nFROM employees;",
       "mistake": {
-        "sql": "SELECT COUNT(*) AS team_size\nFROM employees\nWHERE manager_id = 2;",
+        "sql": "SELECT COUNT(*) AS team\nFROM employees\nWHERE manager_id = 2;",
         "why": "This counts only the direct reports."
       }
     }

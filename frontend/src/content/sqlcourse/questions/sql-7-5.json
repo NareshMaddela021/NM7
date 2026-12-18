@@ -1,6 +1,7 @@
 {
   "lesson": "sql-7-5",
   "db": "hospital",
+  "finished": true,
   "questions": [
     {
       "id": "sql-7-5-q1",
@@ -15,141 +16,662 @@
       "prompt": "Return each patient's name and blood_group, showing 'Unknown' when the blood group is NULL.",
       "examples": [
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Anil Kumar | B+",
-          "why": "This is row 1 of the 20 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              1,
+              13
+            ]
+          },
+          "why": "Anil Kumar is B+. Ravi Teja's blood group is NULL, so Unknown.",
+          "input": "patients\npatient_id | name | blood_group\n1 | Anil Kumar | B+\n13 | Ravi Teja | NULL",
+          "output": "name | blood_group\nAnil Kumar | B+\nRavi Teja | Unknown"
         },
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Sanjay Mishra | A+",
-          "why": "This is row 11 of the 20 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              2,
+              3
+            ]
+          },
+          "why": "Both have a blood group, so nothing changes.",
+          "input": "patients\npatient_id | name | blood_group\n2 | Sita Devi | O+\n3 | Rajesh Patel | A+",
+          "output": "name | blood_group\nSita Devi | O+\nRajesh Patel | A+"
         },
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Anitha Kumari | O-",
-          "why": "This is row 20 of the 20 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              13,
+              14
+            ]
+          },
+          "why": "Unknown for Ravi Teja; O+ for Padma Rao.",
+          "input": "patients\npatient_id | name | blood_group\n13 | Ravi Teja | NULL\n14 | Padma Rao | O+",
+          "output": "name | blood_group\nRavi Teja | Unknown\nPadma Rao | O+"
         }
       ],
       "hints": [
-        "COALESCE(a, b) gives a, or b when a is NULL.",
-        "Keep the column name with AS blood_group."
+        "COALESCE(column, fallback).",
+        "AS blood_group keeps the column name."
       ],
       "tutorial": {
         "steps": [
-          "COALESCE(blood_group, 'Unknown').",
-          "AS blood_group."
+          "SELECT name, COALESCE(blood_group, 'Unknown').",
+          "AS blood_group, FROM patients."
         ],
-        "why": "COALESCE returns the first value that is not NULL, so it fills the gaps and leaves real values alone.",
+        "why": "COALESCE gives the blood group, or Unknown when it is NULL.",
         "answer": "SELECT name, COALESCE(blood_group, 'Unknown') AS blood_group\nFROM patients;"
       },
       "solution": "SELECT name, COALESCE(blood_group, 'Unknown') AS blood_group\nFROM patients;",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM patients;",
+      "starter": "SELECT name, blood_group\nFROM patients;",
       "mistake": {
-        "sql": "SELECT name, blood_group\nFROM patients;",
-        "why": "The NULL cells stay empty instead of Unknown."
+        "sql": "SELECT name, COALESCE('Unknown', blood_group) AS blood_group\nFROM patients;",
+        "why": "The fallback is first, so every row shows Unknown."
       }
     },
     {
-      "id": "sql-7-5-q2",
+      "id": "sql-7-5-q5",
       "display": "2.8.2",
       "kind": "practice",
-      "title": "A phone for every doctor",
-      "level": "Medium",
+      "title": "Phone or not given",
+      "level": "Easy",
       "db": "hospital",
       "tables": [
-        "doctors"
+        "patients"
       ],
-      "prompt": "Return each doctor's name and contact: their phone, or 'Front desk' when they have no phone.",
+      "prompt": "Return each patient's name and phone, showing 'Not given' when the phone is NULL.",
       "examples": [
         {
-          "input": "The sample rows of doctors (open Show tables to see them).",
-          "output": "Dr. Ramesh Gupta | 9848030001",
-          "why": "This is row 1 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              3,
+              4
+            ]
+          },
+          "why": "Rajesh Patel has a phone. Fatima Begum's is NULL, so Not given.",
+          "input": "patients\npatient_id | name | phone\n3 | Rajesh Patel | 9822033003\n4 | Fatima Begum | NULL",
+          "output": "name | phone\nRajesh Patel | 9822033003\nFatima Begum | Not given"
         },
         {
-          "input": "The sample rows of doctors (open Show tables to see them).",
-          "output": "Dr. Anil Mehta | 9848030005",
-          "why": "This is row 5 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              11,
+              12
+            ]
+          },
+          "why": "Sanjay Mishra has no phone. Geeta Sharma has one.",
+          "input": "patients\npatient_id | name | phone\n11 | Sanjay Mishra | NULL\n12 | Geeta Sharma | 9822033012",
+          "output": "name | phone\nSanjay Mishra | Not given\nGeeta Sharma | 9822033012"
         },
         {
-          "input": "The sample rows of doctors (open Show tables to see them).",
-          "output": "Dr. Deepa Nair | 9848030008",
-          "why": "This is row 8 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              1,
+              2
+            ]
+          },
+          "why": "Both have phones, so nothing changes.",
+          "input": "patients\npatient_id | name | phone\n1 | Anil Kumar | 9848022001\n2 | Sita Devi | 9848022002",
+          "output": "name | phone\nAnil Kumar | 9848022001\nSita Devi | 9848022002"
         }
       ],
       "hints": [
-        "COALESCE(phone, ...).",
-        "Name the column contact."
+        "COALESCE(phone, 'Not given').",
+        "Name the column phone."
       ],
       "tutorial": {
         "steps": [
-          "Select the name.",
-          "Add COALESCE(phone, 'Front desk') AS contact."
+          "SELECT name, COALESCE(phone, 'Not given') AS phone.",
+          "FROM patients."
         ],
-        "why": "COALESCE picks the phone when there is one and the fallback text when there is not.",
-        "answer": "SELECT name, COALESCE(phone, 'Front desk') AS contact\nFROM doctors;"
+        "why": "The phone passes through, and a NULL phone becomes Not given.",
+        "answer": "SELECT name, COALESCE(phone, 'Not given') AS phone\nFROM patients;"
       },
-      "solution": "SELECT name, COALESCE(phone, 'Front desk') AS contact\nFROM doctors;",
+      "solution": "SELECT name, COALESCE(phone, 'Not given') AS phone\nFROM patients;",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM doctors;",
+      "starter": "SELECT name, phone\nFROM patients;",
       "mistake": {
-        "sql": "SELECT name, COALESCE(phone, 'Front desk') AS phone\nFROM doctors;",
-        "why": "The column must be called contact."
+        "sql": "SELECT name, COALESCE(phone, 'Not given') AS contact\nFROM patients;",
+        "why": "The column must be called phone."
+      }
+    },
+    {
+      "id": "sql-7-5-q6",
+      "display": "2.8.3",
+      "kind": "practice",
+      "title": "Discharged or still in",
+      "level": "Easy",
+      "db": "hospital",
+      "tables": [
+        "admissions"
+      ],
+      "prompt": "Return each admission_id and discharge: the discharged_on date, or 'Still in' when it is NULL.",
+      "examples": [
+        {
+          "rows": {
+            "admissions": [
+              1,
+              10
+            ]
+          },
+          "why": "Admission 1 left on 2025-10-08. Admission 10 has no discharge date: Still in.",
+          "input": "admissions\nadmission_id | discharged_on\n1 | 2025-10-08\n10 | NULL",
+          "output": "admission_id | discharge\n1 | 2025-10-08\n10 | Still in"
+        },
+        {
+          "rows": {
+            "admissions": [
+              11,
+              12
+            ]
+          },
+          "why": "Both are still in.",
+          "input": "admissions\nadmission_id | discharged_on\n11 | NULL\n12 | NULL",
+          "output": "admission_id | discharge\n11 | Still in\n12 | Still in"
+        },
+        {
+          "rows": {
+            "admissions": [
+              2,
+              3
+            ]
+          },
+          "why": "Both have a discharge date.",
+          "input": "admissions\nadmission_id | discharged_on\n2 | 2025-10-20\n3 | 2025-10-18",
+          "output": "admission_id | discharge\n2 | 2025-10-20\n3 | 2025-10-18"
+        }
+      ],
+      "hints": [
+        "COALESCE on discharged_on.",
+        "AS discharge."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT admission_id, COALESCE(discharged_on, 'Still in') AS discharge.",
+          "FROM admissions."
+        ],
+        "why": "A NULL discharge date means the patient has not left, so Still in says that in words.",
+        "answer": "SELECT admission_id, COALESCE(discharged_on, 'Still in') AS discharge\nFROM admissions;"
+      },
+      "solution": "SELECT admission_id, COALESCE(discharged_on, 'Still in') AS discharge\nFROM admissions;",
+      "orderMatters": false,
+      "starter": "SELECT admission_id, discharged_on\nFROM admissions;",
+      "mistake": {
+        "sql": "SELECT admission_id, COALESCE(admitted_on, 'Still in') AS discharge\nFROM admissions;",
+        "why": "This shows the admission date, not the discharge date."
+      }
+    },
+    {
+      "id": "sql-7-5-q7",
+      "display": "2.8.4",
+      "kind": "practice",
+      "title": "Pending bills with IFNULL",
+      "level": "Easy",
+      "db": "hospital",
+      "tables": [
+        "admissions"
+      ],
+      "prompt": "Return each admission_id, ward and bill, showing 'Pending' when the bill is NULL. Use IFNULL.",
+      "examples": [
+        {
+          "rows": {
+            "admissions": [
+              1,
+              10
+            ]
+          },
+          "why": "185000 stays. Admission 10 has no bill: Pending.",
+          "input": "admissions\nadmission_id | ward | bill\n1 | Cardiac | 185000\n10 | Cardiac | NULL",
+          "output": "admission_id | ward | bill\n1 | Cardiac | 185000\n10 | Cardiac | Pending"
+        },
+        {
+          "rows": {
+            "admissions": [
+              3,
+              4
+            ]
+          },
+          "why": "Both have bills, so nothing changes.",
+          "input": "admissions\nadmission_id | ward | bill\n3 | Children | 32000\n4 | General | 96000",
+          "output": "admission_id | ward | bill\n3 | Children | 32000\n4 | General | 96000"
+        },
+        {
+          "rows": {
+            "admissions": [
+              11,
+              12
+            ]
+          },
+          "why": "Both bills are NULL.",
+          "input": "admissions\nadmission_id | ward | bill\n11 | General | NULL\n12 | ICU | NULL",
+          "output": "admission_id | ward | bill\n11 | General | Pending\n12 | ICU | Pending"
+        }
+      ],
+      "hints": [
+        "IFNULL takes exactly two values.",
+        "It works like COALESCE."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT admission_id, ward, IFNULL(bill, 'Pending') AS bill.",
+          "FROM admissions."
+        ],
+        "why": "IFNULL(a, b) is COALESCE with exactly two values.",
+        "answer": "SELECT admission_id, ward, IFNULL(bill, 'Pending') AS bill\nFROM admissions;"
+      },
+      "solution": "SELECT admission_id, ward, IFNULL(bill, 'Pending') AS bill\nFROM admissions;",
+      "orderMatters": false,
+      "starter": "SELECT admission_id, ward, bill\nFROM admissions;",
+      "mistake": {
+        "sql": "SELECT admission_id, ward, IFNULL(bill, 0) AS bill\nFROM admissions;",
+        "why": "0 makes a pending bill look like a free stay. Show 'Pending'."
       }
     },
     {
       "id": "sql-7-5-q3",
-      "display": "2.8.3",
+      "display": "2.8.5",
       "kind": "practice",
       "title": "Discharge date or still in",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "admissions"
+      ],
+      "prompt": "Return the admission_id, ward and discharge for admissions in the 'ICU' ward: discharge is the discharged_on date, or 'Still in ward' when it is NULL. Sort by admission_id.",
+      "examples": [
+        {
+          "rows": {
+            "admissions": [
+              8,
+              9
+            ]
+          },
+          "why": "Admission 8 is in General and is left out. Admission 9 left the ICU on 2025-11-27.",
+          "input": "admissions\nadmission_id | ward | discharged_on\n8 | General | 2025-11-19\n9 | ICU | 2025-11-27",
+          "output": "admission_id | ward | discharge\n9 | ICU | 2025-11-27"
+        },
+        {
+          "rows": {
+            "admissions": [
+              9,
+              12
+            ]
+          },
+          "why": "Admission 12 is still in the ICU.",
+          "input": "admissions\nadmission_id | ward | discharged_on\n9 | ICU | 2025-11-27\n12 | ICU | NULL",
+          "output": "admission_id | ward | discharge\n9 | ICU | 2025-11-27\n12 | ICU | Still in ward"
+        },
+        {
+          "rows": {
+            "admissions": [
+              1,
+              2
+            ]
+          },
+          "why": "Both are Cardiac: empty.",
+          "input": "admissions\nadmission_id | ward | discharged_on\n1 | Cardiac | 2025-10-08\n2 | Cardiac | 2025-10-20",
+          "output": "admission_id | ward | discharge\n(no rows)"
+        }
+      ],
+      "hints": [
+        "WHERE picks the ward.",
+        "COALESCE fills the missing date."
+      ],
+      "tutorial": {
+        "steps": [
+          "COALESCE(discharged_on, 'Still in ward') AS discharge.",
+          "WHERE ward = 'ICU'.",
+          "ORDER BY admission_id."
+        ],
+        "why": "WHERE keeps the ICU rows, and COALESCE turns a NULL date into words.",
+        "answer": "SELECT admission_id, ward, COALESCE(discharged_on, 'Still in ward') AS discharge\nFROM admissions\nWHERE ward = 'ICU'\nORDER BY admission_id;"
+      },
+      "solution": "SELECT admission_id, ward, COALESCE(discharged_on, 'Still in ward') AS discharge\nFROM admissions\nWHERE ward = 'ICU'\nORDER BY admission_id;",
+      "orderMatters": true,
+      "starter": "SELECT admission_id, ward, discharged_on\nFROM admissions\nWHERE ward = 'ICU'\nORDER BY admission_id;",
+      "mistake": {
+        "sql": "SELECT admission_id, ward, COALESCE(discharged_on, 'Still in ward') AS discharge\nFROM admissions\nORDER BY admission_id;",
+        "why": "This forgets WHERE ward = 'ICU'."
+      }
+    },
+    {
+      "id": "sql-7-5-q8",
+      "display": "2.8.6",
+      "kind": "practice",
+      "title": "Reaching uninsured patients",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "For patients with no insurance, return the name, city and contact: their phone, or 'No phone' when it is NULL. Sort by name.",
+      "examples": [
+        {
+          "rows": {
+            "patients": [
+              1,
+              2
+            ]
+          },
+          "why": "Anil Kumar has insurance. Sita Devi has none, and her phone shows.",
+          "input": "patients\npatient_id | name | city | phone | insurance\n1 | Anil Kumar | Hyderabad | 9848022001 | Star Health\n2 | Sita Devi | Vijayawada | 9848022002 | NULL",
+          "output": "name | city | contact\nSita Devi | Vijayawada | 9848022002"
+        },
+        {
+          "rows": {
+            "patients": [
+              10,
+              11
+            ]
+          },
+          "why": "Sanjay Mishra has no insurance and no phone: No phone.",
+          "input": "patients\npatient_id | name | city | phone | insurance\n10 | Kavya Reddy | Hyderabad | 9848022010 | Star Health\n11 | Sanjay Mishra | Mumbai | NULL | NULL",
+          "output": "name | city | contact\nSanjay Mishra | Mumbai | No phone"
+        },
+        {
+          "rows": {
+            "patients": [
+              3,
+              4
+            ]
+          },
+          "why": "Both have insurance: empty.",
+          "input": "patients\npatient_id | name | city | phone | insurance\n3 | Rajesh Patel | Pune | 9822033003 | HDFC Ergo\n4 | Fatima Begum | Hyderabad | NULL | Ayushman Bharat",
+          "output": "name | city | contact\n(no rows)"
+        }
+      ],
+      "hints": [
+        "WHERE insurance IS NULL.",
+        "COALESCE on the phone."
+      ],
+      "tutorial": {
+        "steps": [
+          "COALESCE(phone, 'No phone') AS contact.",
+          "WHERE insurance IS NULL.",
+          "ORDER BY name."
+        ],
+        "why": "IS NULL picks the rows, and COALESCE fills a different missing column.",
+        "answer": "SELECT name, city, COALESCE(phone, 'No phone') AS contact\nFROM patients\nWHERE insurance IS NULL\nORDER BY name;"
+      },
+      "solution": "SELECT name, city, COALESCE(phone, 'No phone') AS contact\nFROM patients\nWHERE insurance IS NULL\nORDER BY name;",
+      "orderMatters": true,
+      "starter": "SELECT name, city, phone\nFROM patients\nWHERE insurance IS NULL\nORDER BY name;",
+      "mistake": {
+        "sql": "SELECT name, city, COALESCE(phone, 'No phone') AS contact\nFROM patients\nWHERE insurance = NULL\nORDER BY name;",
+        "why": "= NULL is never true, so no row comes back."
+      }
+    },
+    {
+      "id": "sql-7-5-q9",
+      "display": "2.8.7",
+      "kind": "practice",
+      "title": "Latest known date",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "admissions"
+      ],
+      "prompt": "Return each admission_id and latest: the discharged_on date, or the admitted_on date when the patient has not left yet.",
+      "examples": [
+        {
+          "rows": {
+            "admissions": [
+              1,
+              10
+            ]
+          },
+          "why": "Admission 1 left on 2025-10-08. Admission 10 has no discharge, so its admitted_on, 2025-11-26.",
+          "input": "admissions\nadmission_id | admitted_on | discharged_on\n1 | 2025-10-02 | 2025-10-08\n10 | 2025-11-26 | NULL",
+          "output": "admission_id | latest\n1 | 2025-10-08\n10 | 2025-11-26"
+        },
+        {
+          "rows": {
+            "admissions": [
+              11,
+              12
+            ]
+          },
+          "why": "Both are still in, so their admitted_on dates.",
+          "input": "admissions\nadmission_id | admitted_on | discharged_on\n11 | 2025-11-28 | NULL\n12 | 2025-11-29 | NULL",
+          "output": "admission_id | latest\n11 | 2025-11-28\n12 | 2025-11-29"
+        },
+        {
+          "rows": {
+            "admissions": [
+              2,
+              3
+            ]
+          },
+          "why": "Both have a discharge date.",
+          "input": "admissions\nadmission_id | admitted_on | discharged_on\n2 | 2025-10-11 | 2025-10-20\n3 | 2025-10-15 | 2025-10-18",
+          "output": "admission_id | latest\n2 | 2025-10-20\n3 | 2025-10-18"
+        }
+      ],
+      "hints": [
+        "The fallback can be another column.",
+        "discharged_on goes first."
+      ],
+      "tutorial": {
+        "steps": [
+          "COALESCE(discharged_on, admitted_on) AS latest.",
+          "FROM admissions."
+        ],
+        "why": "COALESCE takes the first value that is not NULL, and that value can come from another column.",
+        "answer": "SELECT admission_id, COALESCE(discharged_on, admitted_on) AS latest\nFROM admissions;"
+      },
+      "solution": "SELECT admission_id, COALESCE(discharged_on, admitted_on) AS latest\nFROM admissions;",
+      "orderMatters": false,
+      "starter": "SELECT admission_id, discharged_on\nFROM admissions;",
+      "mistake": {
+        "sql": "SELECT admission_id, COALESCE(admitted_on, discharged_on) AS latest\nFROM admissions;",
+        "why": "admitted_on is never NULL, so this always gives the admission date."
+      }
+    },
+    {
+      "id": "sql-7-5-q10",
+      "display": "2.8.8",
+      "kind": "practice",
+      "title": "Reasons for visits not completed",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "appointments"
+      ],
+      "prompt": "For appointments whose status is not 'Completed', return the appointment_id, status and reason, showing 'Not recorded' when the reason is NULL.",
+      "examples": [
+        {
+          "rows": {
+            "appointments": [
+              4,
+              5
+            ]
+          },
+          "why": "Appointment 4 is Completed. Appointment 5 was cancelled with no reason.",
+          "input": "appointments\nappointment_id | status | reason\n4 | Completed | Cough and cold\n5 | Cancelled | NULL",
+          "output": "appointment_id | status | reason\n5 | Cancelled | Not recorded"
+        },
+        {
+          "rows": {
+            "appointments": [
+              16,
+              22
+            ]
+          },
+          "why": "Appointment 16 has no reason. Appointment 22 is Booked for back pain.",
+          "input": "appointments\nappointment_id | status | reason\n16 | Cancelled | NULL\n22 | Booked | Back pain",
+          "output": "appointment_id | status | reason\n16 | Cancelled | Not recorded\n22 | Booked | Back pain"
+        },
+        {
+          "rows": {
+            "appointments": [
+              1,
+              2
+            ]
+          },
+          "why": "Both are Completed: empty.",
+          "input": "appointments\nappointment_id | status | reason\n1 | Completed | Chest pain\n2 | Completed | Fever",
+          "output": "appointment_id | status | reason\n(no rows)"
+        }
+      ],
+      "hints": [
+        "<> 'Completed' keeps Cancelled and Booked.",
+        "COALESCE on reason."
+      ],
+      "tutorial": {
+        "steps": [
+          "COALESCE(reason, 'Not recorded') AS reason.",
+          "WHERE status <> 'Completed'."
+        ],
+        "why": "WHERE picks the visits, and COALESCE fills the reasons that were never written.",
+        "answer": "SELECT appointment_id, status, COALESCE(reason, 'Not recorded') AS reason\nFROM appointments\nWHERE status <> 'Completed';"
+      },
+      "solution": "SELECT appointment_id, status, COALESCE(reason, 'Not recorded') AS reason\nFROM appointments\nWHERE status <> 'Completed';",
+      "orderMatters": false,
+      "starter": "SELECT appointment_id, status, reason\nFROM appointments\nWHERE status <> 'Completed';",
+      "mistake": {
+        "sql": "SELECT appointment_id, status, COALESCE(reason, 'Not recorded') AS reason\nFROM appointments\nWHERE status = 'Cancelled';",
+        "why": "This leaves out the Booked visits."
+      }
+    },
+    {
+      "id": "sql-7-5-q11",
+      "display": "2.8.9",
+      "kind": "practice",
+      "title": "Patients with missing details",
+      "level": "Hard",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return the name, phone and blood_group of patients whose phone or blood group is NULL. Show 'No phone' and 'Unknown' for the missing values. Sort by name.",
+      "examples": [
+        {
+          "rows": {
+            "patients": [
+              3,
+              4
+            ]
+          },
+          "why": "Fatima Begum has no phone. Rajesh Patel has both and is left out.",
+          "input": "patients\npatient_id | name | phone | blood_group\n3 | Rajesh Patel | 9822033003 | A+\n4 | Fatima Begum | NULL | O-",
+          "output": "name | phone | blood_group\nFatima Begum | No phone | O-"
+        },
+        {
+          "rows": {
+            "patients": [
+              11,
+              12,
+              13
+            ]
+          },
+          "why": "Ravi Teja has no blood group; Sanjay Mishra has no phone. Sorted by name.",
+          "input": "patients\npatient_id | name | phone | blood_group\n11 | Sanjay Mishra | NULL | A+\n12 | Geeta Sharma | 9822033012 | B+\n13 | Ravi Teja | 9848022013 | NULL",
+          "output": "name | phone | blood_group\nRavi Teja | 9848022013 | Unknown\nSanjay Mishra | No phone | A+"
+        },
+        {
+          "rows": {
+            "patients": [
+              1,
+              2
+            ]
+          },
+          "why": "Both have a phone and a blood group: empty.",
+          "input": "patients\npatient_id | name | phone | blood_group\n1 | Anil Kumar | 9848022001 | B+\n2 | Sita Devi | 9848022002 | O+",
+          "output": "name | phone | blood_group\n(no rows)"
+        }
+      ],
+      "hints": [
+        "Two IS NULL tests joined by OR.",
+        "One COALESCE for each column."
+      ],
+      "tutorial": {
+        "steps": [
+          "COALESCE(phone, 'No phone') AS phone.",
+          "COALESCE(blood_group, 'Unknown') AS blood_group.",
+          "WHERE phone IS NULL OR blood_group IS NULL ORDER BY name."
+        ],
+        "why": "WHERE finds the rows with a gap, and each COALESCE fills its own column.",
+        "answer": "SELECT name,\n  COALESCE(phone, 'No phone') AS phone,\n  COALESCE(blood_group, 'Unknown') AS blood_group\nFROM patients\nWHERE phone IS NULL OR blood_group IS NULL\nORDER BY name;"
+      },
+      "solution": "SELECT name,\n  COALESCE(phone, 'No phone') AS phone,\n  COALESCE(blood_group, 'Unknown') AS blood_group\nFROM patients\nWHERE phone IS NULL OR blood_group IS NULL\nORDER BY name;",
+      "orderMatters": true,
+      "starter": "SELECT name, phone, blood_group\nFROM patients\nORDER BY name;",
+      "mistake": {
+        "sql": "SELECT name,\n  COALESCE(phone, 'No phone') AS phone,\n  COALESCE(blood_group, 'Unknown') AS blood_group\nFROM patients\nWHERE phone IS NULL AND blood_group IS NULL\nORDER BY name;",
+        "why": "AND needs both missing in one row, which never happens."
+      }
+    },
+    {
+      "id": "sql-7-5-q12",
+      "display": "2.8.10",
+      "kind": "practice",
+      "title": "November stays, newest first",
       "level": "Hard",
       "db": "hospital",
       "tables": [
         "admissions"
       ],
-      "prompt": "Return the admission_id, ward and left_on for admissions in the 'ICU' ward: left_on is the discharged_on date, or 'Still in ward' when it is NULL. Sort by admission_id.",
+      "prompt": "For admissions from 2025-11-01 on, return the admission_id, discharge (the discharged_on date, or 'Still in') and size: 'Pending' when the bill is NULL, 'Big' when it is 100000 or more, otherwise 'Small'. Newest admitted_on first.",
       "examples": [
         {
-          "input": "The sample rows of admissions (open Show tables to see them).",
-          "output": "9 | ICU | 2025-11-27",
-          "why": "This is row 1 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "admissions": [
+              5,
+              6,
+              7
+            ]
+          },
+          "why": "Admission 5 came in October. Admission 7 is newer than 6; both bills are small.",
+          "input": "admissions\nadmission_id | admitted_on | discharged_on | bill\n5 | 2025-10-27 | 2025-11-04 | 210000\n6 | 2025-11-02 | 2025-11-06 | 45000\n7 | 2025-11-08 | 2025-11-11 | 28000",
+          "output": "admission_id | discharge | size\n7 | 2025-11-11 | Small\n6 | 2025-11-06 | Small"
         },
         {
-          "input": "The sample rows of admissions (open Show tables to see them).",
-          "output": "12 | ICU | Still in ward",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "admissions": [
+              9,
+              10
+            ]
+          },
+          "why": "Admission 10 is still in with no bill. Admission 9 has a big bill.",
+          "input": "admissions\nadmission_id | admitted_on | discharged_on | bill\n9 | 2025-11-20 | 2025-11-27 | 310000\n10 | 2025-11-26 | NULL | NULL",
+          "output": "admission_id | discharge | size\n10 | Still in | Pending\n9 | 2025-11-27 | Big"
         },
         {
-          "input": "The sample rows of admissions (open Show tables to see them).",
-          "output": "12 | ICU | Still in ward",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "admissions": [
+              1,
+              2
+            ]
+          },
+          "why": "Both came in October: empty.",
+          "input": "admissions\nadmission_id | admitted_on | discharged_on | bill\n1 | 2025-10-02 | 2025-10-08 | 185000\n2 | 2025-10-11 | 2025-10-20 | 240000",
+          "output": "admission_id | discharge | size\n(no rows)"
         }
       ],
       "hints": [
-        "COALESCE in SELECT, a test on ward in WHERE.",
-        "ORDER BY admission_id."
+        "COALESCE for the date, CASE for the bill.",
+        "IS NULL must be the first WHEN."
       ],
       "tutorial": {
         "steps": [
-          "WHERE ward = 'ICU'.",
-          "COALESCE(discharged_on, 'Still in ward') AS left_on.",
-          "ORDER BY admission_id."
+          "COALESCE(discharged_on, 'Still in') AS discharge.",
+          "CASE WHEN bill IS NULL THEN 'Pending' WHEN bill >= 100000 THEN 'Big' ELSE 'Small' END AS size.",
+          "WHERE admitted_on >= '2025-11-01' ORDER BY admitted_on DESC."
         ],
-        "why": "COALESCE turns the missing date into words people can read; WHERE and ORDER BY work as usual.",
-        "answer": "SELECT admission_id, ward, COALESCE(discharged_on, 'Still in ward') AS left_on\nFROM admissions\nWHERE ward = 'ICU'\nORDER BY admission_id;"
+        "why": "COALESCE fills a missing date. CASE needs IS NULL first, or a NULL bill falls to ELSE.",
+        "answer": "SELECT admission_id,\n  COALESCE(discharged_on, 'Still in') AS discharge,\n  CASE\n    WHEN bill IS NULL THEN 'Pending'\n    WHEN bill >= 100000 THEN 'Big'\n    ELSE 'Small'\n  END AS size\nFROM admissions\nWHERE admitted_on >= '2025-11-01'\nORDER BY admitted_on DESC;"
       },
-      "solution": "SELECT admission_id, ward, COALESCE(discharged_on, 'Still in ward') AS left_on\nFROM admissions\nWHERE ward = 'ICU'\nORDER BY admission_id;",
+      "solution": "SELECT admission_id,\n  COALESCE(discharged_on, 'Still in') AS discharge,\n  CASE\n    WHEN bill IS NULL THEN 'Pending'\n    WHEN bill >= 100000 THEN 'Big'\n    ELSE 'Small'\n  END AS size\nFROM admissions\nWHERE admitted_on >= '2025-11-01'\nORDER BY admitted_on DESC;",
       "orderMatters": true,
-      "starter": "SELECT *\nFROM admissions;",
+      "starter": "SELECT admission_id, discharged_on, bill\nFROM admissions\nWHERE admitted_on >= '2025-11-01'\nORDER BY admitted_on DESC;",
       "mistake": {
-        "sql": "SELECT admission_id, ward, COALESCE(discharged_on, 'Still in ward') AS left_on\nFROM admissions\nORDER BY admission_id;",
-        "why": "Without the ward test every admission comes back."
+        "sql": "SELECT admission_id,\n  COALESCE(discharged_on, 'Still in') AS discharge,\n  CASE\n    WHEN bill >= 100000 THEN 'Big'\n    ELSE 'Small'\n  END AS size\nFROM admissions\nWHERE admitted_on >= '2025-11-01'\nORDER BY admitted_on DESC;",
+        "why": "The NULL bills fall to ELSE and look Small."
       }
     },
     {
       "id": "sql-7-5-q4",
-      "display": "2.8.4",
+      "display": "Assignment 2.8",
       "kind": "assignment",
       "title": "Self pay",
       "level": "Medium",
@@ -160,40 +682,57 @@
       "prompt": "Assignment: for patients in 'Warangal', return the name and cover: their insurance, or 'Self pay' when they have none. Sort by name.",
       "examples": [
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Ravi Teja | Self pay",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "patients": [
+              12,
+              13
+            ]
+          },
+          "why": "Geeta Sharma lives in Pune. Ravi Teja lives in Warangal with no insurance: Self pay.",
+          "input": "patients\npatient_id | name | city | insurance\n12 | Geeta Sharma | Pune | HDFC Ergo\n13 | Ravi Teja | Warangal | NULL",
+          "output": "name | cover\nRavi Teja | Self pay"
         },
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Ravi Teja | Self pay",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "patients": [
+              13,
+              14
+            ]
+          },
+          "why": "Padma Rao lives in Vijayawada and is left out.",
+          "input": "patients\npatient_id | name | city | insurance\n13 | Ravi Teja | Warangal | NULL\n14 | Padma Rao | Vijayawada | Ayushman Bharat",
+          "output": "name | cover\nRavi Teja | Self pay"
         },
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Ravi Teja | Self pay",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "patients": [
+              1,
+              2
+            ]
+          },
+          "why": "Neither lives in Warangal: empty.",
+          "input": "patients\npatient_id | name | city | insurance\n1 | Anil Kumar | Hyderabad | Star Health\n2 | Sita Devi | Vijayawada | NULL",
+          "output": "name | cover\n(no rows)"
         }
       ],
       "hints": [
-        "COALESCE(insurance, 'Self pay') AS cover.",
-        "WHERE city = 'Warangal'."
+        "WHERE city = 'Warangal'.",
+        "COALESCE(insurance, 'Self pay')."
       ],
       "tutorial": {
         "steps": [
-          "Filter Warangal.",
-          "Fill the missing insurance with COALESCE.",
-          "Sort by name."
+          "COALESCE(insurance, 'Self pay') AS cover.",
+          "WHERE city = 'Warangal' ORDER BY name."
         ],
-        "why": "COALESCE replaces only the NULLs; patients with insurance keep theirs.",
+        "why": "WHERE picks the city, and COALESCE fills the missing insurance.",
         "answer": "SELECT name, COALESCE(insurance, 'Self pay') AS cover\nFROM patients\nWHERE city = 'Warangal'\nORDER BY name;"
       },
       "solution": "SELECT name, COALESCE(insurance, 'Self pay') AS cover\nFROM patients\nWHERE city = 'Warangal'\nORDER BY name;",
       "orderMatters": true,
-      "starter": "SELECT *\nFROM patients;",
+      "starter": "SELECT name, insurance\nFROM patients\nWHERE city = 'Warangal'\nORDER BY name;",
       "mistake": {
-        "sql": "SELECT name, insurance AS cover\nFROM patients\nWHERE city = 'Warangal'\nORDER BY name;",
-        "why": "Patients with no insurance show NULL instead of Self pay."
+        "sql": "SELECT name, COALESCE(insurance, 'Self pay') AS cover\nFROM patients\nORDER BY name;",
+        "why": "This forgets the city test."
       }
     }
   ]

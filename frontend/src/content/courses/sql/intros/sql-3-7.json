@@ -1,15 +1,15 @@
 {
   "lesson": "sql-3-7",
   "name": "EXISTS",
-  "definition": "EXISTS is true when the inner query finds at least one row; NOT EXISTS when it finds none.",
-  "when": "When you only need to know if a match is there, without repeating rows.",
+  "definition": "EXISTS asks whether at least one matching row exists. NOT EXISTS asks whether there is none.",
+  "when": "When you only need yes or no: customers who have a loan, accounts with no transactions.",
   "picture": {
     "tables": [
       {
         "name": "customers",
         "columns": [
           [
-            "id",
+            "customer_id",
             "INTEGER"
           ],
           [
@@ -19,55 +19,43 @@
         ],
         "rows": [
           [
-            1,
-            "Asha"
+            8,
+            "Nitin Saxena"
           ],
           [
-            2,
-            "Ravi"
-          ],
-          [
-            3,
-            "Meena"
+            9,
+            "Shruti Bhatt"
           ]
         ]
       },
       {
-        "name": "orders",
+        "name": "accounts",
         "columns": [
           [
-            "customer_id",
+            "account_id",
             "INTEGER"
           ],
           [
-            "amount",
+            "customer_id",
             "INTEGER"
           ]
         ],
         "rows": [
           [
-            1,
-            500
-          ],
-          [
-            1,
-            250
-          ],
-          [
-            3,
-            900
+            12,
+            8
           ]
         ]
       }
     ],
-    "sql": "SELECT c.name FROM customers c\nWHERE NOT EXISTS (\n  SELECT 1 FROM orders o\n  WHERE o.customer_id = c.id)",
+    "sql": "SELECT c.name\nFROM customers c\nWHERE NOT EXISTS (\n  SELECT 1 FROM accounts a\n  WHERE a.customer_id = c.customer_id\n)",
     "result": {
       "columns": [
         "name"
       ],
       "rows": [
         [
-          "Ravi"
+          "Shruti Bhatt"
         ]
       ]
     },
@@ -77,14 +65,14 @@
         "rows": [
           1
         ],
-        "as": "match"
+        "as": "miss"
       }
     ],
-    "caption": "Ravi has no order: NOT EXISTS keeps him."
+    "caption": "Shruti Bhatt has no account."
   },
-  "example": "A shop finds customers who never ordered, to send them a welcome coupon.",
+  "example": "The bank wants to call the customers who took a loan but never opened an account.",
   "needs": [
-    "sql-3-3"
+    "sql-5-2"
   ],
-  "usedIn": "Inactive users, products never sold, students who never logged in."
+  "usedIn": "Who did something, who never did, rows with no match."
 }

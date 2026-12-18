@@ -6,50 +6,80 @@
   "title": "INTERSECT and EXCEPT",
   "minutes": 5,
   "topic": "subqueries",
-  "goal": "INTERSECT keeps rows found in both results; EXCEPT keeps rows of the first that are not in the second.",
+  "goal": "INTERSECT keeps the rows found in both queries. EXCEPT keeps the rows of the first query that the second does not have.",
   "scene": "tables",
   "ordered": false,
   "tables": [
     {
-      "name": "sql_class",
+      "name": "accounts",
       "columns": [
         [
-          "name",
+          "account_id",
+          "INTEGER"
+        ],
+        [
+          "customer_id",
+          "INTEGER"
+        ],
+        [
+          "type",
           "TEXT"
         ]
       ],
       "rows": [
         [
-          "Asha"
+          9,
+          6,
+          "Savings"
         ],
         [
-          "Ravi"
+          10,
+          7,
+          "Savings"
         ],
         [
-          "Meena"
+          11,
+          7,
+          "Fixed Deposit"
         ],
         [
-          "Kiran"
+          12,
+          8,
+          "Savings"
         ]
       ]
     },
     {
-      "name": "python_class",
+      "name": "loans",
       "columns": [
         [
-          "name",
+          "loan_id",
+          "INTEGER"
+        ],
+        [
+          "customer_id",
+          "INTEGER"
+        ],
+        [
+          "type",
           "TEXT"
         ]
       ],
       "rows": [
         [
-          "Ravi"
+          6,
+          8,
+          "Education"
         ],
         [
-          "Kiran"
+          7,
+          9,
+          "Personal"
         ],
         [
-          "Divya"
+          8,
+          7,
+          "Car"
         ]
       ]
     }
@@ -57,27 +87,28 @@
   "steps": [
     {
       "label": "concept",
-      "title": "Two classes",
-      "text": "Four students take the SQL class and three take Python. Some take both. UNION joined two lists; INTERSECT and EXCEPT compare them.",
+      "title": "Two lists of customers",
+      "text": "Account holders here are customers 6, 7 and 8. Borrowers are customers 7, 8 and 9. Which customers are in both lists? Which are only in one?",
       "actions": [
         {
           "type": "show",
-          "table": "sql_class"
+          "table": "accounts"
         },
         {
           "type": "show",
-          "table": "python_class"
+          "table": "loans"
         }
       ]
     },
     {
       "label": "result",
       "title": "INTERSECT: in both",
-      "text": "INTERSECT keeps the rows that are in the first result and also in the second. Ravi and Kiran are in both classes.",
+      "text": "INTERSECT keeps the rows that both queries give: customers 7 and 8. Customer 7 has two accounts, but each row comes back once.",
+      "sql": "SELECT customer_id FROM accounts\nINTERSECT\nSELECT customer_id FROM loans",
       "actions": [
         {
           "type": "type",
-          "sql": "SELECT name FROM sql_class\nINTERSECT\nSELECT name FROM python_class"
+          "sql": "SELECT customer_id FROM accounts\nINTERSECT\nSELECT customer_id FROM loans"
         },
         {
           "type": "highlight",
@@ -85,53 +116,51 @@
         },
         {
           "type": "mark",
-          "table": "sql_class",
+          "table": "accounts",
           "rows": [
             1,
+            2,
             3
           ],
           "as": "match"
         },
         {
           "type": "mark",
-          "table": "python_class",
+          "table": "loans",
           "rows": [
             0,
-            1
+            2
           ],
           "as": "match"
         },
         {
           "type": "result",
           "columns": [
-            "name"
+            "customer_id"
           ],
           "rows": [
             [
-              "Kiran"
+              7
             ],
             [
-              "Ravi"
+              8
             ]
           ]
         }
-      ],
-      "sql": "SELECT name FROM sql_class\nINTERSECT\nSELECT name FROM python_class"
+      ]
     },
     {
       "label": "guess",
       "title": "EXCEPT: in the first, not the second",
-      "text": "EXCEPT keeps the rows of the first result that are not in the second: SQL students who do not take Python.",
+      "text": "EXCEPT keeps the rows of the first query that the second query does not give. Who has an account but no loan?",
+      "sql": "SELECT customer_id FROM accounts\nEXCEPT\nSELECT customer_id FROM loans",
       "actions": [
         {
           "type": "unmark"
         },
         {
-          "type": "clearResult"
-        },
-        {
           "type": "type",
-          "sql": "SELECT name FROM sql_class\nEXCEPT\nSELECT name FROM python_class"
+          "sql": "SELECT customer_id FROM accounts\nEXCEPT\nSELECT customer_id FROM loans"
         },
         {
           "type": "highlight",
@@ -139,162 +168,158 @@
         }
       ],
       "guess": {
-        "question": "How many names does sql_class EXCEPT python_class give?",
+        "question": "How many rows does this EXCEPT give?",
         "options": [
+          "0",
           "1",
           "2",
           "3"
         ],
         "answer": 1,
-        "verify": "SELECT COUNT(*) FROM (SELECT name FROM sql_class\nEXCEPT\nSELECT name FROM python_class)",
-        "right": "Asha and Meena. Ravi and Kiran are removed because they are in Python too.",
-        "wrong": "It is 2: Asha and Meena. Ravi and Kiran are in the Python list, so they are removed."
+        "verify": "SELECT COUNT(*) FROM (SELECT customer_id FROM accounts EXCEPT SELECT customer_id FROM loans)",
+        "right": "Only customer 6, Asif Khan, has an account and no loan.",
+        "wrong": "It is 1: customer 6. Customers 7 and 8 also have loans, so EXCEPT takes them away."
       },
       "reveal": [
         {
           "type": "mark",
-          "table": "sql_class",
+          "table": "accounts",
           "rows": [
-            0,
-            2
+            0
           ],
-          "as": "lit"
-        },
-        {
-          "type": "mark",
-          "table": "sql_class",
-          "rows": [
-            1,
-            3
-          ],
-          "as": "out"
+          "as": "match"
         },
         {
           "type": "result",
           "columns": [
-            "name"
+            "customer_id"
           ],
           "rows": [
             [
-              "Asha"
-            ],
-            [
-              "Meena"
+              6
             ]
           ]
         }
-      ],
-      "sql": "SELECT name FROM sql_class\nEXCEPT\nSELECT name FROM python_class"
+      ]
+    },
+    {
+      "label": "result",
+      "title": "The order matters",
+      "text": "Swap the two queries and the question changes: who has a loan but no account? Now the answer is customer 9.",
+      "sql": "SELECT customer_id FROM loans\nEXCEPT\nSELECT customer_id FROM accounts",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT customer_id FROM loans\nEXCEPT\nSELECT customer_id FROM accounts"
+        },
+        {
+          "type": "mark",
+          "table": "loans",
+          "rows": [
+            1
+          ],
+          "as": "match"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "customer_id"
+          ],
+          "rows": [
+            [
+              9
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Whole rows are compared",
+      "text": "With two columns, both must match. Customer 7 has a Savings account and a Car loan, so the rows differ. No row is in both lists.",
+      "sql": "SELECT customer_id, type FROM accounts\nINTERSECT\nSELECT customer_id, type FROM loans",
+      "actions": [
+        {
+          "type": "unmark"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT customer_id, type FROM accounts\nINTERSECT\nSELECT customer_id, type FROM loans"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            0,
+            2
+          ]
+        },
+        {
+          "type": "result",
+          "columns": [
+            "customer_id",
+            "type"
+          ],
+          "rows": []
+        }
+      ]
     },
     {
       "label": "mistake",
-      "title": "The order matters",
-      "text": "Swap the two sides and the question changes: Python students who do not take SQL. Only Divya. INTERSECT gives the same either way; EXCEPT does not.",
+      "title": "A EXCEPT B is not B EXCEPT A",
+      "text": "UNION and INTERSECT give the same rows either way round. EXCEPT does not: the first query is the list you keep from. Read it as \"these, but not those\".",
       "actions": [
         {
-          "type": "unmark"
-        },
-        {
-          "type": "clearResult"
-        },
-        {
-          "type": "type",
-          "sql": "SELECT name FROM python_class\nEXCEPT\nSELECT name FROM sql_class"
-        },
-        {
-          "type": "mark",
-          "table": "python_class",
-          "rows": [
-            2
-          ],
-          "as": "lit"
-        },
-        {
-          "type": "result",
-          "columns": [
-            "name"
-          ],
-          "rows": [
-            [
-              "Divya"
-            ]
-          ]
+          "type": "highlight",
+          "line": 1
         }
-      ],
-      "sql": "SELECT name FROM python_class\nEXCEPT\nSELECT name FROM sql_class"
-    },
-    {
-      "label": "concept",
-      "title": "The same with NOT IN",
-      "text": "EXCEPT can also be written with NOT IN and a subquery, and older databases without EXCEPT need it that way. Two differences: EXCEPT and INTERSECT remove repeated rows, and they treat two NULLs as the same, while NOT IN returns nothing at all if the inner list holds a NULL.",
-      "actions": [
-        {
-          "type": "unmark"
-        },
-        {
-          "type": "clearResult"
-        },
-        {
-          "type": "type",
-          "sql": "SELECT name FROM sql_class\nWHERE name NOT IN (SELECT name\n                   FROM python_class)"
-        },
-        {
-          "type": "result",
-          "columns": [
-            "name"
-          ],
-          "rows": [
-            [
-              "Asha"
-            ],
-            [
-              "Meena"
-            ]
-          ]
-        }
-      ],
-      "sql": "SELECT name FROM sql_class\nWHERE name NOT IN (SELECT name\n                   FROM python_class)"
+      ]
     }
   ],
   "recap": [
-    "INTERSECT: rows in both results.",
-    "EXCEPT: rows in the first result and not in the second; the order matters.",
-    "Both remove repeated rows, like UNION."
+    "INTERSECT keeps the rows found in both queries.",
+    "EXCEPT keeps the rows of the first query that are not in the second.",
+    "Whole rows are compared, and each row comes back once."
   ],
   "keyPoints": [
-    "INTERSECT keeps the rows found in both results.",
-    "EXCEPT keeps rows of the first result that are not in the second, so the order matters.",
-    "Like UNION, both remove repeated rows."
+    "INTERSECT keeps the rows both queries give.",
+    "EXCEPT keeps the rows of the first query that the second does not give; the order matters.",
+    "Whole rows are compared, and repeats are dropped."
   ],
   "tryIt": {
-    "task": "List the students who take both SQL and Python (one column name). The query below joins the lists instead of comparing them: run it, then fix it.",
-    "starter": "SELECT name FROM sql_class\nUNION\nSELECT name FROM python_class;",
-    "solution": "SELECT name FROM sql_class\nINTERSECT\nSELECT name FROM python_class;",
+    "task": "List the customers who have a loan but no account (one column, customer_id). The query below has the two parts the wrong way round: run it, then fix it.",
+    "starter": "SELECT customer_id FROM accounts\nEXCEPT\nSELECT customer_id FROM loans;",
+    "solution": "SELECT customer_id FROM loans\nEXCEPT\nSELECT customer_id FROM accounts;",
     "hints": [
       {
         "when": {
-          "sql": "\\bunion\\b"
+          "sql": "^\\s*select\\s+customer_id\\s+from\\s+accounts"
         },
-        "text": "UNION gives everyone in either class. To keep only the names in both, use INTERSECT."
+        "text": "The first query is the list you keep from. Start with the loans."
       },
       {
         "when": {
-          "sql": "\\bexcept\\b"
+          "result": "rows"
         },
-        "text": "EXCEPT removes the names that are in both. You want the ones in both: INTERSECT."
+        "text": "Only one customer here has a loan and no account."
+      },
+      {
+        "when": {
+          "result": "columns"
+        },
+        "text": "Return one column: customer_id."
       }
     ],
-    "hint": "INTERSECT keeps the names found in both lists.",
+    "hint": "SELECT customer_id FROM loans EXCEPT SELECT customer_id FROM accounts.",
     "expect": {
       "columns": [
-        "name"
+        "customer_id"
       ],
       "rows": [
         [
-          "Kiran"
-        ],
-        [
-          "Ravi"
+          9
         ]
       ]
     }

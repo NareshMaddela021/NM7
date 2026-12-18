@@ -1,32 +1,46 @@
 {
   "lesson": "sql-4-6",
-  "name": "row explosion",
-  "definition": "Joining two lists to the same parent copies rows, so sums after that come out too big.",
-  "when": "Whenever one query joins a parent to two child tables and then adds up.",
+  "name": "Row explosion",
+  "definition": "When one row joins to two lists, every item of one list meets every item of the other, and sums come out too big.",
+  "when": "Whenever you join a row to two other tables and then count or add up.",
   "picture": {
     "tables": [
       {
-        "name": "customers",
+        "name": "accounts",
         "columns": [
           [
-            "id",
+            "account_id",
             "INTEGER"
           ],
           [
-            "name",
-            "TEXT"
+            "customer_id",
+            "INTEGER"
+          ],
+          [
+            "balance",
+            "INTEGER"
           ]
         ],
         "rows": [
           [
             1,
-            "Asha"
+            1,
+            245000
+          ],
+          [
+            2,
+            1,
+            500000
           ]
         ]
       },
       {
-        "name": "orders",
+        "name": "loans",
         "columns": [
+          [
+            "loan_id",
+            "INTEGER"
+          ],
           [
             "customer_id",
             "INTEGER"
@@ -39,57 +53,63 @@
         "rows": [
           [
             1,
-            500
+            1,
+            3500000
           ],
           [
+            9,
             1,
-            300
-          ]
-        ]
-      },
-      {
-        "name": "tickets",
-        "columns": [
-          [
-            "customer_id",
-            "INTEGER"
-          ],
-          [
-            "issue",
-            "TEXT"
-          ]
-        ],
-        "rows": [
-          [
-            1,
-            "Late"
-          ],
-          [
-            1,
-            "Refund"
+            700000
           ]
         ]
       }
     ],
-    "sql": "SELECT c.name, SUM(o.amount) AS total\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nJOIN tickets t ON t.customer_id = c.id\nGROUP BY c.name",
+    "sql": "SELECT a.account_id, a.balance, l.loan_id\nFROM accounts a\nJOIN loans l ON l.customer_id = a.customer_id",
     "result": {
       "columns": [
-        "name",
-        "total"
+        "account_id",
+        "balance",
+        "loan_id"
       ],
       "rows": [
         [
-          "Asha",
-          1600
+          1,
+          245000,
+          1
+        ],
+        [
+          1,
+          245000,
+          9
+        ],
+        [
+          2,
+          500000,
+          1
+        ],
+        [
+          2,
+          500000,
+          9
         ]
       ]
     },
-    "caption": "800 really, but each order is counted once per ticket: 1600."
+    "marks": [
+      {
+        "table": "accounts",
+        "rows": [
+          0,
+          1
+        ],
+        "as": "lit"
+      }
+    ],
+    "caption": "2 accounts x 2 loans = 4 rows: each balance shows twice."
   },
-  "example": "A report shows Asha spent 1600 when she spent 800, because she also has 2 support tickets.",
+  "example": "The bank adds up Ramesh's balance next to his loans and gets double the money.",
   "needs": [
     "sql-4-2",
-    "sql-3-2"
+    "sql-5-3"
   ],
-  "usedIn": "Dashboards that join orders and tickets or likes and comments."
+  "usedIn": "Reports that put two kinds of totals side by side."
 }

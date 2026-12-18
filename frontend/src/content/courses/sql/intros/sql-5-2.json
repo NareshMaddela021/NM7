@@ -1,79 +1,73 @@
 {
   "lesson": "sql-5-2",
-  "name": "a correlated subquery",
-  "definition": "A correlated subquery uses the outer row, so it runs again for every row.",
-  "when": "When each row must be compared with its own group, like its own department.",
+  "name": "Correlated subqueries",
+  "definition": "A correlated subquery uses a value from the outer row, so it runs again for every row.",
+  "when": "When each row is compared with its own group: above the average of its type, the latest of its account.",
   "picture": {
     "tables": [
       {
-        "name": "staff",
+        "name": "accounts",
         "columns": [
           [
-            "name",
+            "account_id",
+            "INTEGER"
+          ],
+          [
+            "type",
             "TEXT"
           ],
           [
-            "dept",
-            "TEXT"
-          ],
-          [
-            "salary",
+            "balance",
             "INTEGER"
           ]
         ],
         "rows": [
           [
-            "Asha",
-            "Sales",
-            42000
+            1,
+            "Savings",
+            245000
           ],
           [
-            "Ravi",
-            "Tech",
-            65000
+            2,
+            "Fixed Deposit",
+            500000
           ],
           [
-            "Meena",
-            "Tech",
-            52000
-          ],
-          [
-            "Kiran",
-            "Sales",
-            38000
+            3,
+            "Savings",
+            82000
           ]
         ]
       }
     ],
-    "sql": "SELECT s.name FROM staff s\nWHERE s.salary > (SELECT AVG(salary)\n  FROM staff WHERE dept = s.dept)",
+    "sql": "SELECT a.account_id, a.balance\nFROM accounts a\nWHERE a.balance > (\n  SELECT AVG(b.balance) FROM accounts b\n  WHERE b.type = a.type\n)",
     "result": {
       "columns": [
-        "name"
+        "account_id",
+        "balance"
       ],
       "rows": [
         [
-          "Asha"
-        ],
-        [
-          "Ravi"
+          1,
+          245000
         ]
       ]
     },
     "marks": [
       {
-        "table": "staff",
+        "table": "accounts",
         "rows": [
           0,
-          1
+          2
         ],
-        "as": "match"
+        "as": "lit"
       }
     ],
-    "caption": "Asha is above the Sales average, Ravi above the Tech average."
+    "caption": "Account 1 beats the Savings average of 163500."
   },
-  "example": "A manager finds people paid above the average of their own team.",
+  "example": "The bank wants the accounts that hold more than the average of their own type.",
   "needs": [
     "sql-5-1"
   ],
-  "usedIn": "Best in each class, latest order per customer."
+  "usedIn": "Above the group average, the latest row per group, counts per row."
 }

@@ -1,58 +1,275 @@
 {
   "lesson": "sql-2-5",
   "db": "hospital",
+  "finished": true,
   "questions": [
     {
       "id": "sql-2-5-q1",
       "display": "2.3.1",
       "kind": "practice",
-      "title": "A bill with tax added",
+      "title": "A bill with a service charge",
       "level": "Easy",
       "db": "hospital",
       "tables": [
         "admissions"
       ],
-      "prompt": "Return each admission_id with its bill, and the bill with 500 rupees of service charge added as with_charge.",
+      "prompt": "Return each admission_id with its bill, and the bill with Rs 500 of service charge added as total.",
       "examples": [
         {
-          "input": "The sample rows of admissions (open Show tables to see them).",
-          "output": "1 | 185000 | 185500",
-          "why": "This is row 1 of the 12 rows the query returns on the sample data."
+          "rows": {
+            "admissions": [
+              1,
+              2
+            ]
+          },
+          "why": "185000 + 500 is 185500, and 240000 + 500 is 240500.",
+          "input": "admissions\nadmission_id | bill\n1 | 185000\n2 | 240000",
+          "output": "admission_id | bill | total\n1 | 185000 | 185500\n2 | 240000 | 240500"
         },
         {
-          "input": "The sample rows of admissions (open Show tables to see them).",
-          "output": "5 | 210000 | 210500",
-          "why": "This is row 5 of the 12 rows the query returns on the sample data."
+          "rows": {
+            "admissions": [
+              10
+            ]
+          },
+          "why": "Admission 10 has no bill yet. NULL + 500 is NULL.",
+          "input": "admissions\nadmission_id | bill\n10 | NULL",
+          "output": "admission_id | bill | total\n10 | NULL | NULL"
         },
         {
-          "input": "The sample rows of admissions (open Show tables to see them).",
-          "output": "9 | 310000 | 310500",
-          "why": "This is row 9 of the 12 rows the query returns on the sample data."
+          "rows": {
+            "admissions": [
+              3,
+              11
+            ]
+          },
+          "why": "32000 becomes 32500. Admission 11 has no bill, so its total is NULL.",
+          "input": "admissions\nadmission_id | bill\n3 | 32000\n11 | NULL",
+          "output": "admission_id | bill | total\n3 | 32000 | 32500\n11 | NULL | NULL"
         }
       ],
       "hints": [
-        "Add 500 in SELECT and give it a name with AS.",
-        "Do not try to fix the empty bills; just see what happens."
+        "Add 500 to bill and name it total.",
+        "A NULL bill stays NULL."
       ],
       "tutorial": {
         "steps": [
-          "SELECT admission_id, bill.",
-          "Add bill + 500 AS with_charge."
+          "Write bill + 500 AS total.",
+          "Put admission_id and bill before it.",
+          "Add FROM admissions."
         ],
-        "why": "NULL means no value. Any sum with NULL is NULL too, because the database cannot add 500 to a value it does not know.",
-        "answer": "SELECT admission_id, bill, bill + 500 AS with_charge\nFROM admissions;"
+        "why": "Arithmetic with NULL gives NULL. An unknown bill plus 500 is still unknown.",
+        "answer": "SELECT admission_id, bill, bill + 500 AS total\nFROM admissions;"
       },
-      "solution": "SELECT admission_id, bill, bill + 500 AS with_charge\nFROM admissions;",
+      "solution": "SELECT admission_id, bill, bill + 500 AS total\nFROM admissions;",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM admissions;",
+      "starter": "SELECT admission_id, bill\nFROM admissions;",
       "mistake": {
-        "sql": "SELECT admission_id, bill, bill AS with_charge\nFROM admissions;",
-        "why": "This forgets to add the 500."
+        "sql": "SELECT admission_id, bill, bill + 500\nFROM admissions;",
+        "why": "The third column must be called total."
+      }
+    },
+    {
+      "id": "sql-2-5-q5",
+      "display": "2.3.2",
+      "kind": "practice",
+      "title": "Insurance of Hyderabad patients",
+      "level": "Easy",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return the name and insurance of every patient whose city is 'Hyderabad'. Some will show NULL.",
+      "examples": [
+        {
+          "rows": {
+            "patients": [
+              1,
+              2
+            ]
+          },
+          "why": "Anil Kumar has Star Health. Sita Devi lives in Vijayawada and is left out.",
+          "input": "patients\npatient_id | name | city | insurance\n1 | Anil Kumar | Hyderabad | Star Health\n2 | Sita Devi | Vijayawada | NULL",
+          "output": "name | insurance\nAnil Kumar | Star Health"
+        },
+        {
+          "rows": {
+            "patients": [
+              17
+            ]
+          },
+          "why": "Abdul Rahman lives in Hyderabad but has no insurance: NULL.",
+          "input": "patients\npatient_id | name | city | insurance\n17 | Abdul Rahman | Hyderabad | NULL",
+          "output": "name | insurance\nAbdul Rahman | NULL"
+        },
+        {
+          "rows": {
+            "patients": [
+              4,
+              10,
+              15
+            ]
+          },
+          "why": "Three Hyderabad patients, each with an insurance.",
+          "input": "patients\npatient_id | name | city | insurance\n4 | Fatima Begum | Hyderabad | Ayushman Bharat\n10 | Kavya Reddy | Hyderabad | Star Health\n15 | Harish Kumar | Hyderabad | Star Health",
+          "output": "name | insurance\nFatima Begum | Ayushman Bharat\nKavya Reddy | Star Health\nHarish Kumar | Star Health"
+        }
+      ],
+      "hints": [
+        "Filter on city.",
+        "NULL comes back as NULL: it is still a row."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT name, insurance FROM patients.",
+          "WHERE city = 'Hyderabad'."
+        ],
+        "why": "The WHERE test is on city, which has a value. The insurance column can still be NULL in the result.",
+        "answer": "SELECT name, insurance\nFROM patients\nWHERE city = 'Hyderabad';"
+      },
+      "solution": "SELECT name, insurance\nFROM patients\nWHERE city = 'Hyderabad';",
+      "orderMatters": false,
+      "starter": "SELECT name, insurance\nFROM patients;",
+      "mistake": {
+        "sql": "SELECT name, insurance\nFROM patients\nWHERE city = 'Hyderabad' AND insurance = 'Star Health';",
+        "why": "This drops the patients with other insurance and the one with none."
+      }
+    },
+    {
+      "id": "sql-2-5-q6",
+      "display": "2.3.3",
+      "kind": "practice",
+      "title": "Bills in thousands",
+      "level": "Easy",
+      "db": "hospital",
+      "tables": [
+        "admissions"
+      ],
+      "prompt": "Return each admission_id, ward and bill / 1000 as thousands.",
+      "examples": [
+        {
+          "rows": {
+            "admissions": [
+              1,
+              2
+            ]
+          },
+          "why": "185000 / 1000 is 185, and 240000 / 1000 is 240.",
+          "input": "admissions\nadmission_id | ward | bill\n1 | Cardiac | 185000\n2 | Cardiac | 240000",
+          "output": "admission_id | ward | thousands\n1 | Cardiac | 185\n2 | Cardiac | 240"
+        },
+        {
+          "rows": {
+            "admissions": [
+              12
+            ]
+          },
+          "why": "Admission 12 has no bill: NULL / 1000 is NULL.",
+          "input": "admissions\nadmission_id | ward | bill\n12 | ICU | NULL",
+          "output": "admission_id | ward | thousands\n12 | ICU | NULL"
+        },
+        {
+          "rows": {
+            "admissions": [
+              6,
+              7,
+              10
+            ]
+          },
+          "why": "45 and 28. Admission 10 has no bill, so thousands is NULL.",
+          "input": "admissions\nadmission_id | ward | bill\n6 | General | 45000\n7 | Children | 28000\n10 | Cardiac | NULL",
+          "output": "admission_id | ward | thousands\n6 | General | 45\n7 | Children | 28\n10 | Cardiac | NULL"
+        }
+      ],
+      "hints": [
+        "Divide bill by 1000.",
+        "Name it with AS thousands."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write bill / 1000 AS thousands.",
+          "Put admission_id and ward first.",
+          "Add FROM admissions."
+        ],
+        "why": "Dividing works on every row. Where the bill is NULL, the answer is NULL too.",
+        "answer": "SELECT admission_id, ward, bill / 1000 AS thousands\nFROM admissions;"
+      },
+      "solution": "SELECT admission_id, ward, bill / 1000 AS thousands\nFROM admissions;",
+      "orderMatters": false,
+      "starter": "SELECT admission_id, ward, bill\nFROM admissions;",
+      "mistake": {
+        "sql": "SELECT admission_id, ward, bill * 1000 AS thousands\nFROM admissions;",
+        "why": "Multiply makes the number bigger. Divide by 1000."
+      }
+    },
+    {
+      "id": "sql-2-5-q7",
+      "display": "2.3.4",
+      "kind": "practice",
+      "title": "Visits to the ENT doctor",
+      "level": "Easy",
+      "db": "hospital",
+      "tables": [
+        "appointments"
+      ],
+      "prompt": "Return the appointment_id, status and reason of every appointment with doctor_id 6.",
+      "examples": [
+        {
+          "rows": {
+            "appointments": [
+              9,
+              10
+            ]
+          },
+          "why": "Appointment 10 is with doctor 6, for ear pain. Appointment 9 is with doctor 4.",
+          "input": "appointments\nappointment_id | doctor_id | status | reason\n9 | 4 | Cancelled | NULL\n10 | 6 | Completed | Ear pain",
+          "output": "appointment_id | status | reason\n10 | Completed | Ear pain"
+        },
+        {
+          "rows": {
+            "appointments": [
+              16
+            ]
+          },
+          "why": "Appointment 16 was cancelled and has no reason: NULL.",
+          "input": "appointments\nappointment_id | doctor_id | status | reason\n16 | 6 | Cancelled | NULL",
+          "output": "appointment_id | status | reason\n16 | Cancelled | NULL"
+        },
+        {
+          "rows": {
+            "appointments": [
+              16,
+              21
+            ]
+          },
+          "why": "A cancelled visit with NULL and a completed one for a sore throat.",
+          "input": "appointments\nappointment_id | doctor_id | status | reason\n16 | 6 | Cancelled | NULL\n21 | 6 | Completed | Sore throat",
+          "output": "appointment_id | status | reason\n16 | Cancelled | NULL\n21 | Completed | Sore throat"
+        }
+      ],
+      "hints": [
+        "Filter on doctor_id.",
+        "A missing reason comes back as NULL."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT appointment_id, status, reason FROM appointments.",
+          "WHERE doctor_id = 6."
+        ],
+        "why": "A NULL in a column you show does not drop the row. Only a WHERE test can drop it.",
+        "answer": "SELECT appointment_id, status, reason\nFROM appointments\nWHERE doctor_id = 6;"
+      },
+      "solution": "SELECT appointment_id, status, reason\nFROM appointments\nWHERE doctor_id = 6;",
+      "orderMatters": false,
+      "starter": "SELECT appointment_id, status, reason\nFROM appointments;",
+      "mistake": {
+        "sql": "SELECT appointment_id, status, reason\nFROM appointments\nWHERE doctor_id = 6 AND status = 'Completed';",
+        "why": "This drops the cancelled visit. The task wants every visit to doctor 6."
       }
     },
     {
       "id": "sql-2-5-q2",
-      "display": "2.3.2",
+      "display": "2.3.5",
       "kind": "practice",
       "title": "Not O positive",
       "level": "Medium",
@@ -63,19 +280,37 @@
       "prompt": "Return the name and blood_group of patients whose blood_group is not 'O+'. Use the not-equal test <>. Look closely at which patients are missing.",
       "examples": [
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Anil Kumar | B+",
-          "why": "This is row 1 of the 14 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              1,
+              2
+            ]
+          },
+          "why": "Anil Kumar is B+ and passes. Sita Devi is O+ and is left out.",
+          "input": "patients\npatient_id | name | blood_group\n1 | Anil Kumar | B+\n2 | Sita Devi | O+",
+          "output": "name | blood_group\nAnil Kumar | B+"
         },
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Sanjay Mishra | A+",
-          "why": "This is row 8 of the 14 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              12,
+              13
+            ]
+          },
+          "why": "Geeta Sharma is B+. Ravi Teja's blood group is NULL: NULL <> 'O+' is unknown, so he is left out.",
+          "input": "patients\npatient_id | name | blood_group\n12 | Geeta Sharma | B+\n13 | Ravi Teja | NULL",
+          "output": "name | blood_group\nGeeta Sharma | B+"
         },
         {
-          "input": "The sample rows of patients (open Show tables to see them).",
-          "output": "Anitha Kumari | O-",
-          "why": "This is row 14 of the 14 rows the query returns on the sample data."
+          "rows": {
+            "patients": [
+              3,
+              4
+            ]
+          },
+          "why": "A+ and O- are both not O+.",
+          "input": "patients\npatient_id | name | blood_group\n3 | Rajesh Patel | A+\n4 | Fatima Begum | O-",
+          "output": "name | blood_group\nRajesh Patel | A+\nFatima Begum | O-"
         }
       ],
       "hints": [
@@ -84,26 +319,26 @@
       ],
       "tutorial": {
         "steps": [
-          "WHERE blood_group <> 'O+'.",
-          "Run it and count the rows: patients with no blood group are not there."
+          "SELECT name, blood_group FROM patients.",
+          "WHERE blood_group <> 'O+'."
         ],
-        "why": "NULL is not a value, so NULL <> O+ is unknown. WHERE keeps only rows where the test is true, so unknown rows are dropped.",
+        "why": "<> skips NULL rows, because a test on NULL is unknown. Ravi Teja is not in the result.",
         "answer": "SELECT name, blood_group\nFROM patients\nWHERE blood_group <> 'O+';"
       },
       "solution": "SELECT name, blood_group\nFROM patients\nWHERE blood_group <> 'O+';",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM patients;",
+      "starter": "SELECT name, blood_group\nFROM patients;",
       "mistake": {
         "sql": "SELECT name, blood_group\nFROM patients\nWHERE blood_group = 'O+';",
-        "why": "This keeps the O+ patients, the opposite of what was asked."
+        "why": "= keeps the O+ patients. The task asks for the others."
       }
     },
     {
       "id": "sql-2-5-q3",
-      "display": "2.3.3",
+      "display": "2.3.6",
       "kind": "practice",
       "title": "Small bills only",
-      "level": "Hard",
+      "level": "Medium",
       "db": "hospital",
       "tables": [
         "admissions"
@@ -111,45 +346,333 @@
       "prompt": "Return the admission_id, ward and bill of admissions whose bill is less than 50000, smallest bill first. Patients still in the ward have no bill yet: think about whether they appear.",
       "examples": [
         {
-          "input": "The sample rows of admissions (open Show tables to see them).",
-          "output": "7 | Children | 28000",
-          "why": "This is row 1 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "admissions": [
+              3,
+              6
+            ]
+          },
+          "why": "32000 comes before 45000.",
+          "input": "admissions\nadmission_id | ward | bill\n3 | Children | 32000\n6 | General | 45000",
+          "output": "admission_id | ward | bill\n3 | Children | 32000\n6 | General | 45000"
         },
         {
-          "input": "The sample rows of admissions (open Show tables to see them).",
-          "output": "3 | Children | 32000",
-          "why": "This is row 2 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "admissions": [
+              10,
+              11
+            ]
+          },
+          "why": "Both bills are NULL. A test on NULL is not true, so the result is empty.",
+          "input": "admissions\nadmission_id | ward | bill\n10 | Cardiac | NULL\n11 | General | NULL",
+          "output": "admission_id | ward | bill\n(no rows)"
         },
         {
-          "input": "The sample rows of admissions (open Show tables to see them).",
-          "output": "6 | General | 45000",
-          "why": "This is row 3 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "admissions": [
+              6,
+              7,
+              8
+            ]
+          },
+          "why": "28000, then 45000. 52000 is not less than 50000.",
+          "input": "admissions\nadmission_id | ward | bill\n6 | General | 45000\n7 | Children | 28000\n8 | General | 52000",
+          "output": "admission_id | ward | bill\n7 | Children | 28000\n6 | General | 45000"
         }
       ],
       "hints": [
-        "bill < 50000.",
-        "NULL is not zero."
+        "WHERE bill < 50000, then ORDER BY bill.",
+        "NULL bills do not pass the test."
       ],
       "tutorial": {
         "steps": [
-          "Filter with WHERE bill < 50000.",
-          "Sort with ORDER BY bill.",
-          "Rows with a NULL bill fail the test and drop out."
+          "SELECT admission_id, ward, bill FROM admissions.",
+          "WHERE bill < 50000.",
+          "ORDER BY bill."
         ],
-        "why": "NULL is not zero; it is no value. A comparison with no value is unknown, and WHERE drops unknown rows.",
+        "why": "A missing bill is not small: the test is unknown, so WHERE leaves the row out.",
         "answer": "SELECT admission_id, ward, bill\nFROM admissions\nWHERE bill < 50000\nORDER BY bill;"
       },
       "solution": "SELECT admission_id, ward, bill\nFROM admissions\nWHERE bill < 50000\nORDER BY bill;",
       "orderMatters": true,
-      "starter": "SELECT *\nFROM admissions;",
+      "starter": "SELECT admission_id, ward, bill\nFROM admissions\nORDER BY bill;",
       "mistake": {
         "sql": "SELECT admission_id, ward, bill\nFROM admissions\nWHERE bill <= 50000\nORDER BY bill DESC;",
-        "why": "DESC puts the biggest bill first; the order is wrong."
+        "why": "DESC puts the biggest bill first."
+      }
+    },
+    {
+      "id": "sql-2-5-q8",
+      "display": "2.3.7",
+      "kind": "practice",
+      "title": "Discharged after 10 November",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "admissions"
+      ],
+      "prompt": "Return the admission_id and discharged_on of admissions discharged after 2025-11-10. Patients still in the ward have no date.",
+      "examples": [
+        {
+          "rows": {
+            "admissions": [
+              6,
+              7
+            ]
+          },
+          "why": "Admission 7 left on 2025-11-11 and passes. Admission 6 left on 2025-11-06.",
+          "input": "admissions\nadmission_id | discharged_on\n6 | 2025-11-06\n7 | 2025-11-11",
+          "output": "admission_id | discharged_on\n7 | 2025-11-11"
+        },
+        {
+          "rows": {
+            "admissions": [
+              8,
+              9
+            ]
+          },
+          "why": "Both left after 10 November.",
+          "input": "admissions\nadmission_id | discharged_on\n8 | 2025-11-19\n9 | 2025-11-27",
+          "output": "admission_id | discharged_on\n8 | 2025-11-19\n9 | 2025-11-27"
+        },
+        {
+          "rows": {
+            "admissions": [
+              10,
+              11,
+              12
+            ]
+          },
+          "why": "All three are still in the ward: NULL dates, so the result is empty.",
+          "input": "admissions\nadmission_id | discharged_on\n10 | NULL\n11 | NULL\n12 | NULL",
+          "output": "admission_id | discharged_on\n(no rows)"
+        }
+      ],
+      "hints": [
+        "Dates in quotes.",
+        "A NULL date does not pass any test."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT admission_id, discharged_on FROM admissions.",
+          "WHERE discharged_on > '2025-11-10'."
+        ],
+        "why": "A patient still in the ward has no discharge date. Is NULL after 10 November? Unknown, so the row is left out.",
+        "answer": "SELECT admission_id, discharged_on\nFROM admissions\nWHERE discharged_on > '2025-11-10';"
+      },
+      "solution": "SELECT admission_id, discharged_on\nFROM admissions\nWHERE discharged_on > '2025-11-10';",
+      "orderMatters": false,
+      "starter": "SELECT admission_id, discharged_on\nFROM admissions;",
+      "mistake": {
+        "sql": "SELECT admission_id, discharged_on\nFROM admissions\nWHERE admitted_on > '2025-11-10';",
+        "why": "This tests the day they came in, not the day they left."
+      }
+    },
+    {
+      "id": "sql-2-5-q9",
+      "display": "2.3.8",
+      "kind": "practice",
+      "title": "Where NULL bills sort",
+      "level": "Medium",
+      "db": "hospital",
+      "tables": [
+        "admissions"
+      ],
+      "prompt": "Return the admission_id and bill of every admission, sorted by bill from small to big. For equal bills, put the smaller admission_id first. See where the NULL bills go.",
+      "examples": [
+        {
+          "rows": {
+            "admissions": [
+              1,
+              3
+            ]
+          },
+          "why": "32000 comes before 185000.",
+          "input": "admissions\nadmission_id | bill\n1 | 185000\n3 | 32000",
+          "output": "admission_id | bill\n3 | 32000\n1 | 185000"
+        },
+        {
+          "rows": {
+            "admissions": [
+              9,
+              10
+            ]
+          },
+          "why": "Admission 10 has a NULL bill. SQLite puts NULL first.",
+          "input": "admissions\nadmission_id | bill\n9 | 310000\n10 | NULL",
+          "output": "admission_id | bill\n10 | NULL\n9 | 310000"
+        },
+        {
+          "rows": {
+            "admissions": [
+              7,
+              11,
+              12
+            ]
+          },
+          "why": "The two NULL bills come first, by admission_id. Then 28000.",
+          "input": "admissions\nadmission_id | bill\n7 | 28000\n11 | NULL\n12 | NULL",
+          "output": "admission_id | bill\n11 | NULL\n12 | NULL\n7 | 28000"
+        }
+      ],
+      "hints": [
+        "ORDER BY bill, then admission_id for ties.",
+        "NULLs are equal to each other for sorting."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT admission_id, bill FROM admissions.",
+          "ORDER BY bill, admission_id."
+        ],
+        "why": "In SQLite, NULL sorts before every value. The three NULL bills tie, so admission_id decides.",
+        "answer": "SELECT admission_id, bill\nFROM admissions\nORDER BY bill, admission_id;"
+      },
+      "solution": "SELECT admission_id, bill\nFROM admissions\nORDER BY bill, admission_id;",
+      "orderMatters": true,
+      "starter": "SELECT admission_id, bill\nFROM admissions;",
+      "mistake": {
+        "sql": "SELECT admission_id, bill\nFROM admissions\nORDER BY bill DESC, admission_id;",
+        "why": "DESC puts the biggest bill first and the NULL bills last."
+      }
+    },
+    {
+      "id": "sql-2-5-q10",
+      "display": "2.3.9",
+      "kind": "practice",
+      "title": "Not insured with Star Health",
+      "level": "Hard",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return the name and insurance of patients whose insurance is not 'Star Health', sorted by name from A to Z. Patients with no insurance will not appear: that is what this query does.",
+      "examples": [
+        {
+          "rows": {
+            "patients": [
+              1,
+              3
+            ]
+          },
+          "why": "Rajesh Patel has HDFC Ergo and passes. Anil Kumar has Star Health.",
+          "input": "patients\npatient_id | name | insurance\n1 | Anil Kumar | Star Health\n3 | Rajesh Patel | HDFC Ergo",
+          "output": "name | insurance\nRajesh Patel | HDFC Ergo"
+        },
+        {
+          "rows": {
+            "patients": [
+              2,
+              4
+            ]
+          },
+          "why": "Sita Devi has no insurance: NULL <> 'Star Health' is unknown, so she is left out.",
+          "input": "patients\npatient_id | name | insurance\n2 | Sita Devi | NULL\n4 | Fatima Begum | Ayushman Bharat",
+          "output": "name | insurance\nFatima Begum | Ayushman Bharat"
+        },
+        {
+          "rows": {
+            "patients": [
+              9,
+              12,
+              14
+            ]
+          },
+          "why": "Geeta, Mohan, Padma: sorted A to Z.",
+          "input": "patients\npatient_id | name | insurance\n9 | Mohan Das | Ayushman Bharat\n12 | Geeta Sharma | HDFC Ergo\n14 | Padma Rao | Ayushman Bharat",
+          "output": "name | insurance\nGeeta Sharma | HDFC Ergo\nMohan Das | Ayushman Bharat\nPadma Rao | Ayushman Bharat"
+        }
+      ],
+      "hints": [
+        "<> skips NULL rows.",
+        "Sort by name at the end."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE insurance <> 'Star Health'.",
+          "ORDER BY name."
+        ],
+        "why": "A test on NULL is unknown, so patients with no insurance are not kept. The next lesson shows how to keep them.",
+        "answer": "SELECT name, insurance\nFROM patients\nWHERE insurance <> 'Star Health'\nORDER BY name;"
+      },
+      "solution": "SELECT name, insurance\nFROM patients\nWHERE insurance <> 'Star Health'\nORDER BY name;",
+      "orderMatters": true,
+      "starter": "SELECT name, insurance\nFROM patients\nORDER BY name;",
+      "mistake": {
+        "sql": "SELECT name, insurance\nFROM patients\nWHERE insurance = 'Star Health'\nORDER BY name;",
+        "why": "= keeps the Star Health patients, the opposite of the task."
+      }
+    },
+    {
+      "id": "sql-2-5-q11",
+      "display": "2.3.10",
+      "kind": "practice",
+      "title": "Every kind of insurance",
+      "level": "Hard",
+      "db": "hospital",
+      "tables": [
+        "patients"
+      ],
+      "prompt": "Return each different insurance value once, sorted from A to Z. See how NULL is shown and where it goes.",
+      "examples": [
+        {
+          "rows": {
+            "patients": [
+              1,
+              2
+            ]
+          },
+          "why": "Sita Devi has no insurance. NULL sorts first, then Star Health.",
+          "input": "patients\npatient_id | insurance\n1 | Star Health\n2 | NULL",
+          "output": "insurance\nNULL\nStar Health"
+        },
+        {
+          "rows": {
+            "patients": [
+              5,
+              8,
+              9
+            ]
+          },
+          "why": "Two patients have NULL, and DISTINCT keeps one NULL.",
+          "input": "patients\npatient_id | insurance\n5 | NULL\n8 | NULL\n9 | Ayushman Bharat",
+          "output": "insurance\nNULL\nAyushman Bharat"
+        },
+        {
+          "rows": {
+            "patients": [
+              3,
+              6,
+              7
+            ]
+          },
+          "why": "HDFC Ergo twice and Star Health once give two rows.",
+          "input": "patients\npatient_id | insurance\n3 | HDFC Ergo\n6 | Star Health\n7 | HDFC Ergo",
+          "output": "insurance\nHDFC Ergo\nStar Health"
+        }
+      ],
+      "hints": [
+        "DISTINCT keeps one copy of each value, NULL too.",
+        "ORDER BY puts NULL first."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT DISTINCT insurance FROM patients.",
+          "ORDER BY insurance."
+        ],
+        "why": "For DISTINCT, all the NULLs count as the same, so NULL comes back once.",
+        "answer": "SELECT DISTINCT insurance\nFROM patients\nORDER BY insurance;"
+      },
+      "solution": "SELECT DISTINCT insurance\nFROM patients\nORDER BY insurance;",
+      "orderMatters": true,
+      "starter": "SELECT insurance\nFROM patients\nORDER BY insurance;",
+      "mistake": {
+        "sql": "SELECT DISTINCT insurance\nFROM patients\nWHERE insurance <> ''\nORDER BY insurance;",
+        "why": "<> '' is a test, and a test on NULL is unknown, so the NULL row is dropped."
       }
     },
     {
       "id": "sql-2-5-q4",
-      "display": "2.3.4",
+      "display": "Assignment 2.3",
       "kind": "assignment",
       "title": "Not a fever",
       "level": "Medium",
@@ -157,42 +680,60 @@
       "tables": [
         "appointments"
       ],
-      "prompt": "Assignment: return the appointment_id and reason of appointments for doctor 4 whose reason is not 'Fever'. Use <>.",
+      "prompt": "Assignment: return the appointment_id and reason of appointments for doctor_id 4 whose reason is not 'Fever'. Use <>.",
       "examples": [
         {
-          "input": "The sample rows of appointments (open Show tables to see them).",
-          "output": "13 | Diabetes check",
-          "why": "This is row 1 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "appointments": [
+              2,
+              13
+            ]
+          },
+          "why": "Appointment 2 was for fever and is left out. Appointment 13 was a diabetes check.",
+          "input": "appointments\nappointment_id | doctor_id | reason\n2 | 4 | Fever\n13 | 4 | Diabetes check",
+          "output": "appointment_id | reason\n13 | Diabetes check"
         },
         {
-          "input": "The sample rows of appointments (open Show tables to see them).",
-          "output": "20 | Follow-up",
-          "why": "This is row 2 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "appointments": [
+              9,
+              20
+            ]
+          },
+          "why": "Appointment 9 was cancelled and has no reason. NULL <> 'Fever' is unknown, so it is left out.",
+          "input": "appointments\nappointment_id | doctor_id | reason\n9 | 4 | NULL\n20 | 4 | Follow-up",
+          "output": "appointment_id | reason\n20 | Follow-up"
         },
         {
-          "input": "The sample rows of appointments (open Show tables to see them).",
-          "output": "22 | Back pain",
-          "why": "This is row 3 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "appointments": [
+              20,
+              22
+            ]
+          },
+          "why": "A follow-up and back pain: both are not fever.",
+          "input": "appointments\nappointment_id | doctor_id | reason\n20 | 4 | Follow-up\n22 | 4 | Back pain",
+          "output": "appointment_id | reason\n20 | Follow-up\n22 | Back pain"
         }
       ],
       "hints": [
-        "Two tests joined with AND.",
-        "Rows with no reason will not come back."
+        "Two tests with AND.",
+        "A NULL reason fails the <> test."
       ],
       "tutorial": {
         "steps": [
           "WHERE doctor_id = 4.",
           "AND reason <> 'Fever'."
         ],
-        "why": "A test on NULL is unknown, never true, so appointments without a reason are left out.",
+        "why": "<> skips the NULL reason of the cancelled visit, so only visits with a real reason come back.",
         "answer": "SELECT appointment_id, reason\nFROM appointments\nWHERE doctor_id = 4 AND reason <> 'Fever';"
       },
       "solution": "SELECT appointment_id, reason\nFROM appointments\nWHERE doctor_id = 4 AND reason <> 'Fever';",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM appointments;",
+      "starter": "SELECT appointment_id, reason\nFROM appointments\nWHERE doctor_id = 4;",
       "mistake": {
         "sql": "SELECT appointment_id, reason\nFROM appointments\nWHERE reason <> 'Fever';",
-        "why": "This forgets the doctor 4 test."
+        "why": "This keeps every doctor's visits. Add doctor_id = 4."
       }
     }
   ]

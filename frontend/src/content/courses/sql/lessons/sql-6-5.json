@@ -11,51 +11,61 @@
   "ordered": false,
   "tables": [
     {
-      "name": "sales",
+      "name": "scores",
       "columns": [
         [
-          "day",
-          "TEXT"
+          "score_id",
+          "INTEGER"
         ],
         [
-          "store",
-          "TEXT"
+          "match_id",
+          "INTEGER"
         ],
         [
-          "amount",
+          "player_id",
+          "INTEGER"
+        ],
+        [
+          "runs",
           "INTEGER"
         ]
       ],
       "rows": [
         [
-          "2026-03-01",
-          "Pune",
-          500
+          4,
+          1,
+          4,
+          48
         ],
         [
-          "2026-03-01",
-          "Goa",
-          200
+          10,
+          2,
+          10,
+          72
         ],
         [
-          "2026-03-02",
-          "Pune",
-          300
+          13,
+          3,
+          4,
+          62
         ],
         [
-          "2026-03-02",
-          "Goa",
-          400
+          19,
+          4,
+          10,
+          45
         ],
         [
-          "2026-03-03",
-          "Pune",
-          700
+          25,
+          6,
+          4,
+          52
         ],
         [
-          "2026-03-03",
-          "Goa",
-          100
+          28,
+          6,
+          10,
+          40
         ]
       ]
     }
@@ -63,20 +73,32 @@
   "steps": [
     {
       "label": "concept",
-      "title": "Daily sales, two stores",
-      "text": "Three days of sales for two stores, Pune and Goa. The owner wants the money so far after each day: a running total.",
+      "title": "Runs so far",
+      "text": "Karthik Raja (player 4) and Siddharth Patil (player 10) each played three matches. How many runs had each of them made so far, after every match?",
       "actions": [
         {
           "type": "show",
-          "table": "sales"
-        },
+          "table": "scores"
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "ORDER BY inside OVER",
+      "text": "Put ORDER BY match_id inside OVER. Now SUM adds up the rows from the first one up to this one: 48, then 48 + 62 = 110, then 162.",
+      "sql": "SELECT match_id, runs,\n  SUM(runs) OVER (ORDER BY match_id) AS total\nFROM scores\nWHERE player_id = 4",
+      "actions": [
         {
           "type": "type",
-          "sql": "SELECT day, amount\nFROM sales\nWHERE store = 'Pune'\nORDER BY day"
+          "sql": "SELECT match_id, runs,\n  SUM(runs) OVER (ORDER BY match_id) AS total\nFROM scores\nWHERE player_id = 4"
+        },
+        {
+          "type": "highlight",
+          "line": 1
         },
         {
           "type": "mark",
-          "table": "sales",
+          "table": "scores",
           "rows": [
             0,
             2,
@@ -87,350 +109,341 @@
         {
           "type": "result",
           "columns": [
-            "day",
-            "amount"
+            "match_id",
+            "runs",
+            "total"
           ],
           "rows": [
             [
-              "2026-03-01",
-              500
+              1,
+              48,
+              48
             ],
             [
-              "2026-03-02",
-              300
+              3,
+              62,
+              110
             ],
             [
-              "2026-03-03",
-              700
+              6,
+              52,
+              162
             ]
           ]
         }
-      ],
-      "sql": "SELECT day, amount\nFROM sales\nWHERE store = 'Pune'\nORDER BY day",
-      "ordered": true
+      ]
     },
     {
       "label": "guess",
-      "title": "ORDER BY inside OVER",
-      "text": "SUM(amount) OVER (ORDER BY day) adds up every row from the first day up to the current one. The window grows by one row as it goes down.",
-      "actions": [
-        {
-          "type": "type",
-          "sql": "SELECT day, amount,\n  SUM(amount) OVER (ORDER BY day) AS running\nFROM sales\nWHERE store = 'Pune'\nORDER BY day"
-        },
-        {
-          "type": "highlight",
-          "line": 1
-        }
-      ],
-      "guess": {
-        "question": "What is Pune's running total on 2026-03-03?",
-        "options": [
-          "700",
-          "1000",
-          "1500"
-        ],
-        "answer": 2,
-        "verify": "SELECT SUM(amount) FROM sales WHERE store = 'Pune'",
-        "right": "500 + 300 + 700 = 1500: the day's 700 plus everything before it.",
-        "wrong": "It is 1500: 500 + 300 + 700. The running total adds the day's amount to everything before it."
-      },
-      "reveal": [
-        {
-          "type": "rank",
-          "column": "running",
-          "values": [
-            500,
-            800,
-            1500
-          ]
-        }
-      ],
-      "sql": "SELECT day, amount,\n  SUM(amount) OVER (ORDER BY day) AS running\nFROM sales\nWHERE store = 'Pune'\nORDER BY day",
-      "ordered": true
-    },
-    {
-      "label": "result",
-      "title": "One running total per store",
-      "text": "For both stores, add PARTITION BY store. The total starts again from 0 for each store: Goa runs 200, 600, 700 while Pune runs 500, 800, 1500.",
+      "title": "One running total per player",
+      "text": "Take away the WHERE and add PARTITION BY player_id. Each player gets their own running total, starting again from 0.",
+      "sql": "SELECT player_id, match_id, runs,\n  SUM(runs) OVER (\n    PARTITION BY player_id ORDER BY match_id\n  ) AS total\nFROM scores\nORDER BY player_id, match_id",
       "actions": [
         {
           "type": "unmark",
-          "table": "sales"
-        },
-        {
-          "type": "clearResult"
+          "table": "scores"
         },
         {
           "type": "type",
-          "sql": "SELECT day, store, amount,\n  SUM(amount) OVER (\n    PARTITION BY store ORDER BY day) AS running\nFROM sales\nORDER BY store, day"
+          "sql": "SELECT player_id, match_id, runs,\n  SUM(runs) OVER (\n    PARTITION BY player_id ORDER BY match_id\n  ) AS total\nFROM scores\nORDER BY player_id, match_id"
         },
         {
           "type": "highlight",
           "line": 2
-        },
+        }
+      ],
+      "guess": {
+        "question": "What is Siddharth's total after match 4?",
+        "options": [
+          "117",
+          "45",
+          "165",
+          "227"
+        ],
+        "answer": 0,
+        "verify": "SELECT total FROM (SELECT player_id, match_id, SUM(runs) OVER (PARTITION BY player_id ORDER BY match_id) AS total FROM scores) WHERE player_id = 10 AND match_id = 4",
+        "right": "72 in match 2, plus 45 in match 4: 117. Karthik's runs do not count.",
+        "wrong": "It is 117: 72 + 45. The partition keeps Karthik's runs out."
+      },
+      "reveal": [
         {
           "type": "result",
           "columns": [
-            "day",
-            "store",
-            "amount",
-            "running"
+            "player_id",
+            "match_id",
+            "runs",
+            "total"
           ],
           "rows": [
             [
-              "2026-03-01",
-              "Goa",
-              200,
-              200
+              4,
+              1,
+              48,
+              48
             ],
             [
-              "2026-03-02",
-              "Goa",
-              400,
-              600
+              4,
+              3,
+              62,
+              110
             ],
             [
-              "2026-03-03",
-              "Goa",
-              100,
-              700
+              4,
+              6,
+              52,
+              162
             ],
             [
-              "2026-03-01",
-              "Pune",
-              500,
-              500
+              10,
+              2,
+              72,
+              72
             ],
             [
-              "2026-03-02",
-              "Pune",
-              300,
-              800
+              10,
+              4,
+              45,
+              117
             ],
             [
-              "2026-03-03",
-              "Pune",
-              700,
-              1500
+              10,
+              6,
+              40,
+              157
             ]
           ]
         }
-      ],
-      "sql": "SELECT day, store, amount,\n  SUM(amount) OVER (\n    PARTITION BY store ORDER BY day) AS running\nFROM sales\nORDER BY store, day",
-      "ordered": true
+      ]
     },
     {
-      "label": "mistake",
+      "label": "result",
       "title": "Ties share a total",
-      "text": "Leave out the partition and order only by day. Two rows share each day, and by default the window takes in every row with the same day at once, so both rows of a day show the same total: 700, 700, 1400, 1400. That is the default frame, RANGE: rows that tie are added together.",
+      "text": "Without a partition, both players are in one window. Both rows of match 6 have the same match_id, so they are added in together: both show 319.",
+      "sql": "SELECT match_id, player_id, runs,\n  SUM(runs) OVER (ORDER BY match_id) AS total\nFROM scores\nORDER BY match_id, player_id",
       "actions": [
         {
-          "type": "clearResult"
-        },
-        {
           "type": "type",
-          "sql": "SELECT day, store, amount,\n  SUM(amount) OVER (ORDER BY day) AS running\nFROM sales\nORDER BY day, store"
+          "sql": "SELECT match_id, player_id, runs,\n  SUM(runs) OVER (ORDER BY match_id) AS total\nFROM scores\nORDER BY match_id, player_id"
         },
         {
           "type": "highlight",
           "line": 1
         },
         {
+          "type": "mark",
+          "table": "scores",
+          "rows": [
+            4,
+            5
+          ],
+          "as": "lit"
+        },
+        {
           "type": "result",
           "columns": [
-            "day",
-            "store",
-            "amount",
-            "running"
+            "match_id",
+            "player_id",
+            "runs",
+            "total"
           ],
           "rows": [
             [
-              "2026-03-01",
-              "Goa",
-              200,
-              700
+              1,
+              4,
+              48,
+              48
             ],
             [
-              "2026-03-01",
-              "Pune",
-              500,
-              700
+              2,
+              10,
+              72,
+              120
             ],
             [
-              "2026-03-02",
-              "Goa",
-              400,
-              1400
+              3,
+              4,
+              62,
+              182
             ],
             [
-              "2026-03-02",
-              "Pune",
-              300,
-              1400
+              4,
+              10,
+              45,
+              227
             ],
             [
-              "2026-03-03",
-              "Goa",
-              100,
-              2200
+              6,
+              4,
+              52,
+              319
             ],
             [
-              "2026-03-03",
-              "Pune",
-              700,
-              2200
+              6,
+              10,
+              40,
+              319
             ]
           ]
         }
-      ],
-      "sql": "SELECT day, store, amount,\n  SUM(amount) OVER (ORDER BY day) AS running\nFROM sales\nORDER BY day, store",
-      "ordered": true
+      ]
     },
     {
       "label": "result",
-      "title": "ROWS: one row at a time",
-      "text": "To add one row at a time, give a full order with no ties (day, then store) and say ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW: from the first row up to this row. Now every row has its own total and the last one is the grand total, 2200.",
+      "title": "ROWS: a moving window",
+      "text": "ROWS BETWEEN 1 PRECEDING AND CURRENT ROW makes the window this row and the one before. AVG then gives a two-match average: Karthik 48.0, 55.0, 57.0.",
+      "sql": "SELECT player_id, match_id, runs,\n  ROUND(AVG(runs) OVER (\n    PARTITION BY player_id ORDER BY match_id\n    ROWS BETWEEN 1 PRECEDING AND CURRENT ROW\n  ), 1) AS average\nFROM scores\nORDER BY player_id, match_id",
       "actions": [
         {
-          "type": "clearResult"
+          "type": "unmark",
+          "table": "scores"
         },
         {
           "type": "type",
-          "sql": "SELECT day, store, amount,\n  SUM(amount) OVER (\n    ORDER BY day, store\n    ROWS BETWEEN UNBOUNDED PRECEDING\n      AND CURRENT ROW) AS running\nFROM sales\nORDER BY day, store"
+          "sql": "SELECT player_id, match_id, runs,\n  ROUND(AVG(runs) OVER (\n    PARTITION BY player_id ORDER BY match_id\n    ROWS BETWEEN 1 PRECEDING AND CURRENT ROW\n  ), 1) AS average\nFROM scores\nORDER BY player_id, match_id"
         },
         {
           "type": "highlight",
-          "lines": [
-            2,
-            3,
-            4
-          ]
+          "line": 3
         },
         {
           "type": "result",
           "columns": [
-            "day",
-            "store",
-            "amount",
-            "running"
+            "player_id",
+            "match_id",
+            "runs",
+            "average"
           ],
           "rows": [
             [
-              "2026-03-01",
-              "Goa",
-              200,
-              200
+              4,
+              1,
+              48,
+              48.0
             ],
             [
-              "2026-03-01",
-              "Pune",
-              500,
-              700
+              4,
+              3,
+              62,
+              55.0
             ],
             [
-              "2026-03-02",
-              "Goa",
-              400,
-              1100
+              4,
+              6,
+              52,
+              57.0
             ],
             [
-              "2026-03-02",
-              "Pune",
-              300,
-              1400
+              10,
+              2,
+              72,
+              72.0
             ],
             [
-              "2026-03-03",
-              "Goa",
-              100,
-              1500
+              10,
+              4,
+              45,
+              58.5
             ],
             [
-              "2026-03-03",
-              "Pune",
-              700,
-              2200
+              10,
+              6,
+              40,
+              42.5
             ]
           ]
         }
-      ],
-      "sql": "SELECT day, store, amount,\n  SUM(amount) OVER (\n    ORDER BY day, store\n    ROWS BETWEEN UNBOUNDED PRECEDING\n      AND CURRENT ROW) AS running\nFROM sales\nORDER BY day, store",
-      "ordered": true
+      ]
+    },
+    {
+      "label": "mistake",
+      "title": "Forgetting the partition",
+      "text": "Without PARTITION BY player_id, one running total runs through both players, and Siddharth's total starts with Karthik's runs. Partition by whatever should start again from 0.",
+      "actions": [
+        {
+          "type": "highlight",
+          "line": 2
+        }
+      ]
     }
   ],
   "recap": [
-    "SUM(x) OVER (ORDER BY ...) is a running total.",
-    "PARTITION BY restarts it for each group.",
-    "Rows that tie on the ORDER BY share a total; add a tie-breaker and ROWS to go row by row."
+    "ORDER BY inside OVER makes SUM add up as it goes.",
+    "PARTITION BY starts a new running total for each group.",
+    "ROWS BETWEEN n PRECEDING AND CURRENT ROW makes a moving window."
   ],
   "keyPoints": [
-    "SUM(x) OVER (ORDER BY ...) gives a running total.",
-    "PARTITION BY starts the running total again for each group.",
-    "Rows that tie on the ORDER BY share a total; add a tie-breaker and ROWS to add row by row."
+    "SUM(x) OVER (ORDER BY ...) is a running total.",
+    "Add PARTITION BY to start again for each group; rows that tie in the order share a total.",
+    "ROWS BETWEEN 1 PRECEDING AND CURRENT ROW looks at this row and the one before."
   ],
   "tryIt": {
-    "task": "Show day, store, amount and running: each store's running total by day. The query below runs one total across both stores: run it, then fix it.",
-    "starter": "SELECT day, store, amount,\n  SUM(amount) OVER (ORDER BY day) AS running\nFROM sales;",
-    "solution": "SELECT day, store, amount,\n  SUM(amount) OVER (PARTITION BY store ORDER BY day) AS running\nFROM sales;",
+    "task": "Show each player's running total of runs (columns player_id, match_id, runs, total), in match order. The query below runs one total through both players: run it, then fix it.",
+    "starter": "SELECT player_id, match_id, runs,\n  SUM(runs) OVER (ORDER BY match_id) AS total\nFROM scores\nORDER BY player_id, match_id;",
+    "solution": "SELECT player_id, match_id, runs,\n  SUM(runs) OVER (PARTITION BY player_id ORDER BY match_id) AS total\nFROM scores\nORDER BY player_id, match_id;",
     "hints": [
       {
         "when": {
-          "sql": "^(?![\\s\\S]*partition)"
+          "sql": "^(?![\\s\\S]*partition\\s+by)"
         },
-        "text": "Without PARTITION BY one total runs across both stores, and rows on the same day share it. Add PARTITION BY store before ORDER BY day."
+        "text": "Each player needs their own total: add PARTITION BY player_id inside OVER."
+      },
+      {
+        "when": {
+          "result": "rows"
+        },
+        "text": "Karthik ends on 162 and Siddharth on 157."
       },
       {
         "when": {
           "result": "columns"
         },
-        "text": "Return day, store, amount and running."
+        "text": "Return four columns: player_id, match_id, runs and total."
       }
     ],
-    "hint": "SUM(amount) OVER (PARTITION BY store ORDER BY day).",
+    "hint": "SUM(runs) OVER (PARTITION BY player_id ORDER BY match_id) AS total.",
     "expect": {
       "columns": [
-        "day",
-        "store",
-        "amount",
-        "running"
+        "player_id",
+        "match_id",
+        "runs",
+        "total"
       ],
       "rows": [
         [
-          "2026-03-01",
-          "Goa",
-          200,
-          200
+          4,
+          1,
+          48,
+          48
         ],
         [
-          "2026-03-02",
-          "Goa",
-          400,
-          600
+          4,
+          3,
+          62,
+          110
         ],
         [
-          "2026-03-03",
-          "Goa",
-          100,
-          700
+          4,
+          6,
+          52,
+          162
         ],
         [
-          "2026-03-01",
-          "Pune",
-          500,
-          500
+          10,
+          2,
+          72,
+          72
         ],
         [
-          "2026-03-02",
-          "Pune",
-          300,
-          800
+          10,
+          4,
+          45,
+          117
         ],
         [
-          "2026-03-03",
-          "Pune",
-          700,
-          1500
+          10,
+          6,
+          40,
+          157
         ]
       ]
     }

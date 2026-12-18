@@ -1,72 +1,74 @@
 {
   "lesson": "sql-1-8",
-  "name": "the order a query runs in",
-  "definition": "A query is written SELECT first but runs FROM, WHERE, SELECT, ORDER BY, then LIMIT.",
-  "when": "When a query gives a surprise, or an alias does not work in WHERE.",
+  "name": "The order a query runs in",
+  "definition": "A query runs FROM, WHERE, SELECT, DISTINCT, ORDER BY, LIMIT, not in the order it is written.",
+  "when": "When a query uses a new name, sorts, or keeps only a few rows, and you need to know which part sees what.",
   "picture": {
     "tables": [
       {
-        "name": "books",
+        "name": "doctors",
         "columns": [
           [
-            "title",
+            "name",
             "TEXT"
           ],
           [
-            "genre",
-            "TEXT"
-          ],
-          [
-            "pages",
+            "fee",
             "INTEGER"
           ]
         ],
         "rows": [
           [
-            "River Song",
-            "Fiction",
-            320
+            "Dr. Ramesh Gupta",
+            800
           ],
           [
-            "Small Sums",
-            "Maths",
-            180
+            "Dr. Imran Khan",
+            600
           ],
           [
-            "Night Bus",
-            "Fiction",
-            210
+            "Dr. Kavitha Reddy",
+            400
+          ],
+          [
+            "Dr. Anil Mehta",
+            1000
           ]
         ]
       }
     ],
-    "sql": "SELECT title FROM books\nWHERE genre = 'Fiction'\nORDER BY pages LIMIT 1",
+    "sql": "SELECT name, ROUND(fee * 1.18) AS total\nFROM doctors\nWHERE fee >= 500\nORDER BY total DESC\nLIMIT 2",
     "result": {
       "columns": [
-        "title"
+        "name",
+        "total"
       ],
       "rows": [
         [
-          "Night Bus"
+          "Dr. Anil Mehta",
+          1180.0
+        ],
+        [
+          "Dr. Ramesh Gupta",
+          944.0
         ]
       ]
     },
     "ordered": true,
     "marks": [
       {
-        "table": "books",
+        "table": "doctors",
         "rows": [
-          0,
           2
         ],
-        "as": "match"
+        "as": "dim"
       }
     ],
-    "caption": "FROM, then WHERE keeps 2 rows, then sort and keep 1."
+    "caption": "WHERE drops the 400 fee, SELECT adds tax, ORDER BY sorts, LIMIT keeps 2."
   },
-  "example": "You sort by pages and keep the shortest fiction book: WHERE must run before LIMIT, or you lose it.",
+  "example": "The front desk wants the two most costly doctors with tax added, leaving out the cheapest ones.",
   "needs": [
-    "sql-1-4"
+    "sql-7-5"
   ],
-  "usedIn": "Reading and fixing any query, and a common interview question."
+  "usedIn": "Every query you write: it explains why some names work in ORDER BY but not in WHERE."
 }

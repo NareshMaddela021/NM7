@@ -2,87 +2,92 @@
   "lesson": "sql-5-6",
   "cheatSheet": {
     "keyPoints": [
-      "INTERSECT keeps the rows found in both results.",
-      "EXCEPT keeps the rows of the first result that are not in the second, so the order matters.",
-      "Like UNION, both remove repeated rows.",
-      "Several set operators run from left to right; WITH can name a step."
+      "INTERSECT keeps the rows found in both queries.",
+      "EXCEPT keeps the rows of the first query that are not in the second.",
+      "With EXCEPT the order matters.",
+      "Whole rows are compared, every column.",
+      "Each row comes back once, like UNION."
     ],
     "syntax": [
       {
-        "code": "SELECT name FROM sql_class\nINTERSECT\nSELECT name FROM python_class;",
-        "note": "In both classes."
+        "code": "SELECT customer_id FROM accounts\nINTERSECT\nSELECT customer_id FROM loans;",
+        "note": "Customers with an account and a loan."
       },
       {
-        "code": "SELECT name FROM sql_class\nEXCEPT\nSELECT name FROM python_class;",
-        "note": "SQL only, not Python."
+        "code": "SELECT customer_id FROM accounts\nEXCEPT\nSELECT customer_id FROM loans;",
+        "note": "Customers with an account but no loan."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Using UNION when you mean in both.",
-        "fix": "UNION gives everyone in either list. Use INTERSECT."
+        "mistake": "Writing the two parts of EXCEPT the wrong way round.",
+        "fix": "The first query is the list you keep from."
       },
       {
-        "mistake": "Writing EXCEPT the wrong way round.",
-        "fix": "A EXCEPT B keeps A's rows. Put the list you want to keep first."
+        "mistake": "Adding extra columns that differ between the parts.",
+        "fix": "Whole rows are compared, so select only the columns that should match."
+      },
+      {
+        "mistake": "Different numbers of columns in the two parts.",
+        "fix": "Both parts must return the same number of columns."
       }
     ]
   },
   "quiz": [
     {
-      "q": "INTERSECT keeps...",
+      "q": "Accounts are held by customers 1, 2, 3. Loans by 2, 3, 4. What does INTERSECT give?",
       "options": [
-        "rows found in either result",
-        "rows of the first result that are not in the second",
-        "every row twice",
-        "rows found in both results"
-      ],
-      "answer": 3,
-      "explain": "Only rows that are in the first result and also in the second."
-    },
-    {
-      "q": "SQL class: Asha, Ravi, Meena, Kiran. Python class: Ravi, Kiran, Divya. What does sql_class EXCEPT python_class give?",
-      "options": [
-        "Divya",
-        "Ravi and Kiran",
-        "Asha and Meena",
-        "Asha, Meena and Divya"
-      ],
-      "answer": 2,
-      "explain": "The SQL students who are not in Python."
-    },
-    {
-      "q": "Swap the sides: python_class EXCEPT sql_class gives...",
-      "options": [
-        "Asha and Meena",
-        "Divya",
-        "Ravi and Kiran",
-        "The same as before"
+        "1, 2, 3, 4",
+        "2, 3",
+        "1",
+        "4"
       ],
       "answer": 1,
-      "explain": "Now it is the Python students who are not in SQL."
+      "explain": "2 and 3 are in both lists."
     },
     {
-      "q": "Does the order of the two queries matter?",
+      "q": "Same lists. What does accounts EXCEPT loans give?",
       "options": [
-        "For EXCEPT yes, for INTERSECT no",
-        "For both",
-        "For neither",
-        "For INTERSECT yes, for EXCEPT no"
+        "1",
+        "4",
+        "2, 3",
+        "1, 4"
       ],
       "answer": 0,
-      "explain": "In both is the same either way. In A but not in B changes when you swap A and B."
+      "explain": "Customer 1 has an account and is not in the loans list."
     },
     {
-      "q": "Do INTERSECT and EXCEPT keep repeated rows?",
+      "q": "Same lists. What does loans EXCEPT accounts give?",
       "options": [
-        "Yes: they keep every row, like UNION ALL",
-        "Only INTERSECT does",
-        "Only EXCEPT does",
-        "No: like UNION, they remove repeats"
+        "1",
+        "2, 3",
+        "1, 4",
+        "4"
       ],
       "answer": 3,
-      "explain": "Both give each different row once."
+      "explain": "The order matters: now the loans list is kept from, and only 4 is missing from accounts."
+    },
+    {
+      "q": "One part gives (7, 'Savings'), the other (7, 'Car'). Does INTERSECT keep a row for 7?",
+      "options": [
+        "Yes",
+        "Only if 7 is the first column",
+        "No, whole rows must match",
+        "It gives an error"
+      ],
+      "answer": 2,
+      "explain": "INTERSECT compares every column of the row."
+    },
+    {
+      "q": "Which keyword gives the same rows when you swap the two queries?",
+      "options": [
+        "EXCEPT",
+        "INTERSECT",
+        "Neither",
+        "Both"
+      ],
+      "answer": 1,
+      "explain": "INTERSECT is the same either way round. EXCEPT is not."
     }
   ]
 }

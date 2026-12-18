@@ -1,6 +1,7 @@
 {
   "lesson": "sql-3-6",
   "db": "company",
+  "finished": true,
   "questions": [
     {
       "id": "sql-3-6-q1",
@@ -15,32 +16,52 @@
       "prompt": "Return each employee name as employee and their manager's name as manager. People with no manager are left out.",
       "examples": [
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "Anita Desai | Rajesh Iyer",
-          "why": "This is row 1 of the 15 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              1,
+              2,
+              5
+            ]
+          },
+          "why": "Anita Desai reports to Rajesh Iyer, and Sanjay Kulkarni to Anita Desai.",
+          "input": "employees\nemployee_id | name | manager_id\n1 | Rajesh Iyer | NULL\n2 | Anita Desai | 1\n5 | Sanjay Kulkarni | 2",
+          "output": "employee | manager\nAnita Desai | Rajesh Iyer\nSanjay Kulkarni | Anita Desai"
         },
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "Rohit Bansal | Vikram Rao",
-          "why": "This is row 8 of the 15 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              3,
+              9,
+              13
+            ]
+          },
+          "why": "Rohit Bansal and Manish Agarwal both report to Vikram Rao. Vikram's manager is not here.",
+          "input": "employees\nemployee_id | name | manager_id\n3 | Vikram Rao | 1\n9 | Rohit Bansal | 3\n13 | Manish Agarwal | 3",
+          "output": "employee | manager\nRohit Bansal | Vikram Rao\nManish Agarwal | Vikram Rao"
         },
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "Ishita Malhotra | Kavya Nair",
-          "why": "This is row 15 of the 15 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              4,
+              10
+            ]
+          },
+          "why": "Neha Joshi reports to Meera Pillai.",
+          "input": "employees\nemployee_id | name | manager_id\n4 | Meera Pillai | 1\n10 | Neha Joshi | 4",
+          "output": "employee | manager\nNeha Joshi | Meera Pillai"
         }
       ],
       "hints": [
-        "Use the same table twice with two aliases.",
-        "JOIN employees m ON m.employee_id = e.manager_id."
+        "Read employees twice: e and m.",
+        "ON m.employee_id = e.manager_id."
       ],
       "tutorial": {
         "steps": [
-          "FROM employees e (the employee).",
-          "JOIN employees m (the manager) ON m.employee_id = e.manager_id.",
-          "Select e.name and m.name."
+          "FROM employees e JOIN employees m.",
+          "ON m.employee_id = e.manager_id.",
+          "SELECT e.name AS employee, m.name AS manager."
         ],
-        "why": "A self join treats one table as two: one copy for the employee, one for the manager.",
+        "why": "Each employee row finds the row whose employee_id equals its manager_id.",
         "answer": "SELECT e.name AS employee, m.name AS manager\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id;"
       },
       "solution": "SELECT e.name AS employee, m.name AS manager\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id;",
@@ -48,12 +69,215 @@
       "starter": "SELECT *\nFROM employees;",
       "mistake": {
         "sql": "SELECT e.name AS employee, m.name AS manager\nFROM employees e\nJOIN employees m ON m.manager_id = e.employee_id;",
-        "why": "This is the wrong way round: it pairs each manager with their reports."
+        "why": "This pairs each person with their reports, not their manager."
+      }
+    },
+    {
+      "id": "sql-3-6-q5",
+      "display": "3.6.2",
+      "kind": "practice",
+      "title": "Who reports to Arjun Menon",
+      "level": "Easy",
+      "db": "company",
+      "tables": [
+        "employees"
+      ],
+      "prompt": "Return the name of every employee whose manager is 'Arjun Menon'.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              7,
+              11
+            ]
+          },
+          "why": "Farhan Qureshi's manager is Arjun Menon.",
+          "input": "employees\nemployee_id | name | manager_id\n7 | Arjun Menon | 5\n11 | Farhan Qureshi | 7",
+          "output": "name\nFarhan Qureshi"
+        },
+        {
+          "rows": {
+            "employees": [
+              7,
+              11,
+              12
+            ]
+          },
+          "why": "Farhan Qureshi and Divya Krishnan both report to Arjun.",
+          "input": "employees\nemployee_id | name | manager_id\n7 | Arjun Menon | 5\n11 | Farhan Qureshi | 7\n12 | Divya Krishnan | 7",
+          "output": "name\nFarhan Qureshi\nDivya Krishnan"
+        },
+        {
+          "rows": {
+            "employees": [
+              5,
+              7,
+              8
+            ]
+          },
+          "why": "Arjun and Kavya report to Sanjay Kulkarni: empty.",
+          "input": "employees\nemployee_id | name | manager_id\n5 | Sanjay Kulkarni | 2\n7 | Arjun Menon | 5\n8 | Kavya Nair | 5",
+          "output": "name\n(no rows)"
+        }
+      ],
+      "hints": [
+        "Join, then test the manager copy.",
+        "WHERE m.name = 'Arjun Menon'."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM employees e JOIN employees m ON m.employee_id = e.manager_id.",
+          "WHERE m.name = 'Arjun Menon'."
+        ],
+        "why": "The test is on m, the manager copy, so it finds Arjun's reports.",
+        "answer": "SELECT e.name\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id\nWHERE m.name = 'Arjun Menon';"
+      },
+      "solution": "SELECT e.name\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id\nWHERE m.name = 'Arjun Menon';",
+      "orderMatters": false,
+      "starter": "SELECT name\nFROM employees;",
+      "mistake": {
+        "sql": "SELECT e.name\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id\nWHERE e.name = 'Arjun Menon';",
+        "why": "This tests the employee copy and finds Arjun himself."
+      }
+    },
+    {
+      "id": "sql-3-6-q6",
+      "display": "3.6.3",
+      "kind": "practice",
+      "title": "The manager's job title",
+      "level": "Easy",
+      "db": "company",
+      "tables": [
+        "employees"
+      ],
+      "prompt": "Return each employee name as employee and their manager's job title as title.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              1,
+              2
+            ]
+          },
+          "why": "Anita Desai's manager is the Chief Executive Officer.",
+          "input": "employees\nemployee_id | name | job_title | manager_id\n1 | Rajesh Iyer | Chief Executive Officer | NULL\n2 | Anita Desai | Head of Engineering | 1",
+          "output": "employee | title\nAnita Desai | Chief Executive Officer"
+        },
+        {
+          "rows": {
+            "employees": [
+              5,
+              7,
+              8
+            ]
+          },
+          "why": "Arjun and Kavya report to the Engineering Manager.",
+          "input": "employees\nemployee_id | name | job_title | manager_id\n5 | Sanjay Kulkarni | Engineering Manager | 2\n7 | Arjun Menon | Senior Developer | 5\n8 | Kavya Nair | Senior Developer | 5",
+          "output": "employee | title\nArjun Menon | Engineering Manager\nKavya Nair | Engineering Manager"
+        },
+        {
+          "rows": {
+            "employees": [
+              6,
+              14
+            ]
+          },
+          "why": "Shalini Das reports to the HR Manager.",
+          "input": "employees\nemployee_id | name | job_title | manager_id\n6 | Pooja Shetty | HR Manager | 1\n14 | Shalini Das | HR Executive | 6",
+          "output": "employee | title\nShalini Das | HR Manager"
+        }
+      ],
+      "hints": [
+        "The title comes from the manager copy.",
+        "m.job_title AS title."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM employees e JOIN employees m ON m.employee_id = e.manager_id.",
+          "SELECT e.name AS employee, m.job_title AS title."
+        ],
+        "why": "Any column of the manager row can be shown through m.",
+        "answer": "SELECT e.name AS employee, m.job_title AS title\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id;"
+      },
+      "solution": "SELECT e.name AS employee, m.job_title AS title\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id;",
+      "orderMatters": false,
+      "starter": "SELECT name, job_title\nFROM employees;",
+      "mistake": {
+        "sql": "SELECT e.name AS employee, e.job_title AS title\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id;",
+        "why": "e.job_title is the employee's own title."
+      }
+    },
+    {
+      "id": "sql-3-6-q7",
+      "display": "3.6.4",
+      "kind": "practice",
+      "title": "Reports of the CEO",
+      "level": "Easy",
+      "db": "company",
+      "tables": [
+        "employees"
+      ],
+      "prompt": "Return the name and job_title of every employee whose manager's job title is 'Chief Executive Officer'.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "Anita Desai and Vikram Rao report to Rajesh Iyer, the CEO.",
+          "input": "employees\nemployee_id | name | job_title | manager_id\n1 | Rajesh Iyer | Chief Executive Officer | NULL\n2 | Anita Desai | Head of Engineering | 1\n3 | Vikram Rao | Head of Sales | 1",
+          "output": "name | job_title\nAnita Desai | Head of Engineering\nVikram Rao | Head of Sales"
+        },
+        {
+          "rows": {
+            "employees": [
+              1,
+              4,
+              6
+            ]
+          },
+          "why": "Meera Pillai and Pooja Shetty report to the CEO.",
+          "input": "employees\nemployee_id | name | job_title | manager_id\n1 | Rajesh Iyer | Chief Executive Officer | NULL\n4 | Meera Pillai | Finance Manager | 1\n6 | Pooja Shetty | HR Manager | 1",
+          "output": "name | job_title\nMeera Pillai | Finance Manager\nPooja Shetty | HR Manager"
+        },
+        {
+          "rows": {
+            "employees": [
+              2,
+              5
+            ]
+          },
+          "why": "Sanjay Kulkarni reports to the Head of Engineering: empty.",
+          "input": "employees\nemployee_id | name | job_title | manager_id\n2 | Anita Desai | Head of Engineering | 1\n5 | Sanjay Kulkarni | Engineering Manager | 2",
+          "output": "name | job_title\n(no rows)"
+        }
+      ],
+      "hints": [
+        "Test the manager copy's title.",
+        "Show the employee copy's columns."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM employees e JOIN employees m ON m.employee_id = e.manager_id.",
+          "WHERE m.job_title = 'Chief Executive Officer'."
+        ],
+        "why": "WHERE tests m, and SELECT shows e.",
+        "answer": "SELECT e.name, e.job_title\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id\nWHERE m.job_title = 'Chief Executive Officer';"
+      },
+      "solution": "SELECT e.name, e.job_title\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id\nWHERE m.job_title = 'Chief Executive Officer';",
+      "orderMatters": false,
+      "starter": "SELECT name, job_title\nFROM employees;",
+      "mistake": {
+        "sql": "SELECT e.name, e.job_title\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id\nWHERE e.job_title = 'Chief Executive Officer';",
+        "why": "This tests the employee's own title."
       }
     },
     {
       "id": "sql-3-6-q2",
-      "display": "3.6.2",
+      "display": "3.6.5",
       "kind": "practice",
       "title": "Everyone, with a manager if any",
       "level": "Medium",
@@ -64,44 +288,269 @@
       "prompt": "Return every employee name as employee and their manager name as manager, by employee_id. The CEO, who has no manager, appears with an empty manager.",
       "examples": [
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "Anita Desai | Rajesh Iyer",
-          "why": "This is row 2 of the 16 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              1,
+              2
+            ]
+          },
+          "why": "Rajesh Iyer has no manager: NULL. Anita Desai reports to him.",
+          "input": "employees\nemployee_id | name | manager_id\n1 | Rajesh Iyer | NULL\n2 | Anita Desai | 1",
+          "output": "employee | manager\nRajesh Iyer | NULL\nAnita Desai | Rajesh Iyer"
         },
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "Rohit Bansal | Vikram Rao",
-          "why": "This is row 9 of the 16 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              3,
+              9
+            ]
+          },
+          "why": "Vikram Rao's manager is not here, so NULL. Rohit Bansal reports to Vikram.",
+          "input": "employees\nemployee_id | name | manager_id\n3 | Vikram Rao | 1\n9 | Rohit Bansal | 3",
+          "output": "employee | manager\nVikram Rao | NULL\nRohit Bansal | Vikram Rao"
         },
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "Ishita Malhotra | Kavya Nair",
-          "why": "This is row 16 of the 16 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              5,
+              7,
+              11
+            ]
+          },
+          "why": "Sanjay's manager is not here. Arjun reports to Sanjay, Farhan to Arjun.",
+          "input": "employees\nemployee_id | name | manager_id\n5 | Sanjay Kulkarni | 2\n7 | Arjun Menon | 5\n11 | Farhan Qureshi | 7",
+          "output": "employee | manager\nSanjay Kulkarni | NULL\nArjun Menon | Sanjay Kulkarni\nFarhan Qureshi | Arjun Menon"
         }
       ],
       "hints": [
-        "LEFT JOIN keeps the CEO.",
-        "ORDER BY e.employee_id."
+        "LEFT JOIN keeps everyone.",
+        "Sort by e.employee_id."
       ],
       "tutorial": {
         "steps": [
           "FROM employees e LEFT JOIN employees m ON m.employee_id = e.manager_id.",
           "ORDER BY e.employee_id."
         ],
-        "why": "LEFT JOIN works for self joins too: an employee with no manager keeps their row.",
+        "why": "LEFT JOIN keeps an employee with no partner, with NULL as the manager.",
         "answer": "SELECT e.name AS employee, m.name AS manager\nFROM employees e\nLEFT JOIN employees m ON m.employee_id = e.manager_id\nORDER BY e.employee_id;"
       },
       "solution": "SELECT e.name AS employee, m.name AS manager\nFROM employees e\nLEFT JOIN employees m ON m.employee_id = e.manager_id\nORDER BY e.employee_id;",
       "orderMatters": true,
-      "starter": "SELECT *\nFROM employees;",
+      "starter": "SELECT name AS employee\nFROM employees\nORDER BY employee_id;",
       "mistake": {
         "sql": "SELECT e.name AS employee, m.name AS manager\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id\nORDER BY e.employee_id;",
-        "why": "The inner join loses the CEO."
+        "why": "A plain JOIN drops the CEO."
+      }
+    },
+    {
+      "id": "sql-3-6-q8",
+      "display": "3.6.6",
+      "kind": "practice",
+      "title": "Developers and their managers",
+      "level": "Medium",
+      "db": "company",
+      "tables": [
+        "employees"
+      ],
+      "prompt": "Return the name of every employee whose job title ends with 'Developer' as employee, and their manager's name as manager. Sort by employee.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              5,
+              7,
+              8
+            ]
+          },
+          "why": "Arjun Menon and Kavya Nair are Senior Developers under Sanjay Kulkarni.",
+          "input": "employees\nemployee_id | name | job_title | manager_id\n5 | Sanjay Kulkarni | Engineering Manager | 2\n7 | Arjun Menon | Senior Developer | 5\n8 | Kavya Nair | Senior Developer | 5",
+          "output": "employee | manager\nArjun Menon | Sanjay Kulkarni\nKavya Nair | Sanjay Kulkarni"
+        },
+        {
+          "rows": {
+            "employees": [
+              7,
+              11,
+              15
+            ]
+          },
+          "why": "Arjun's manager is not here. Farhan reports to Arjun, Tarun to Farhan.",
+          "input": "employees\nemployee_id | name | job_title | manager_id\n7 | Arjun Menon | Senior Developer | 5\n11 | Farhan Qureshi | Developer | 7\n15 | Tarun Bose | Junior Developer | 11",
+          "output": "employee | manager\nFarhan Qureshi | Arjun Menon\nTarun Bose | Farhan Qureshi"
+        },
+        {
+          "rows": {
+            "employees": [
+              3,
+              9
+            ]
+          },
+          "why": "Rohit Bansal is a Sales Executive: empty.",
+          "input": "employees\nemployee_id | name | job_title | manager_id\n3 | Vikram Rao | Head of Sales | 1\n9 | Rohit Bansal | Sales Executive | 3",
+          "output": "employee | manager\n(no rows)"
+        }
+      ],
+      "hints": [
+        "LIKE '%Developer' on the employee copy.",
+        "Sort by employee."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE e.job_title LIKE '%Developer'.",
+          "ORDER BY employee."
+        ],
+        "why": "The pattern test is on e, so it picks the developers, whatever their manager does.",
+        "answer": "SELECT e.name AS employee, m.name AS manager\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id\nWHERE e.job_title LIKE '%Developer'\nORDER BY employee;"
+      },
+      "solution": "SELECT e.name AS employee, m.name AS manager\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id\nWHERE e.job_title LIKE '%Developer'\nORDER BY employee;",
+      "orderMatters": true,
+      "starter": "SELECT e.name AS employee, m.name AS manager\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id;",
+      "mistake": {
+        "sql": "SELECT e.name AS employee, m.name AS manager\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id\nWHERE m.job_title LIKE '%Developer'\nORDER BY employee;",
+        "why": "This picks people whose manager is a developer."
+      }
+    },
+    {
+      "id": "sql-3-6-q9",
+      "display": "3.6.7",
+      "kind": "practice",
+      "title": "Managers based in Hyderabad",
+      "level": "Medium",
+      "db": "company",
+      "tables": [
+        "employees"
+      ],
+      "prompt": "Return the manager's name as manager and the employee's name as employee, only for managers whose city is 'Hyderabad'. Sort by manager, then employee.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "Rajesh Iyer is in Hyderabad and manages Anita and Vikram.",
+          "input": "employees\nemployee_id | name | manager_id | city\n1 | Rajesh Iyer | NULL | Hyderabad\n2 | Anita Desai | 1 | Hyderabad\n3 | Vikram Rao | 1 | Bengaluru",
+          "output": "manager | employee\nRajesh Iyer | Anita Desai\nRajesh Iyer | Vikram Rao"
+        },
+        {
+          "rows": {
+            "employees": [
+              3,
+              9,
+              13
+            ]
+          },
+          "why": "Vikram Rao works in Bengaluru: empty.",
+          "input": "employees\nemployee_id | name | manager_id | city\n3 | Vikram Rao | 1 | Bengaluru\n9 | Rohit Bansal | 3 | Bengaluru\n13 | Manish Agarwal | 3 | Pune",
+          "output": "manager | employee\n(no rows)"
+        },
+        {
+          "rows": {
+            "employees": [
+              7,
+              11,
+              12
+            ]
+          },
+          "why": "Arjun Menon is in Hyderabad: Divya, then Farhan.",
+          "input": "employees\nemployee_id | name | manager_id | city\n7 | Arjun Menon | 5 | Hyderabad\n11 | Farhan Qureshi | 7 | Hyderabad\n12 | Divya Krishnan | 7 | Chennai",
+          "output": "manager | employee\nArjun Menon | Divya Krishnan\nArjun Menon | Farhan Qureshi"
+        }
+      ],
+      "hints": [
+        "The city test is on m.",
+        "Sort by manager, then employee."
+      ],
+      "tutorial": {
+        "steps": [
+          "WHERE m.city = 'Hyderabad'.",
+          "ORDER BY manager, employee."
+        ],
+        "why": "The manager copy's city decides the row.",
+        "answer": "SELECT m.name AS manager, e.name AS employee\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id\nWHERE m.city = 'Hyderabad'\nORDER BY manager, employee;"
+      },
+      "solution": "SELECT m.name AS manager, e.name AS employee\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id\nWHERE m.city = 'Hyderabad'\nORDER BY manager, employee;",
+      "orderMatters": true,
+      "starter": "SELECT m.name AS manager, e.name AS employee\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id;",
+      "mistake": {
+        "sql": "SELECT m.name AS manager, e.name AS employee\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id\nWHERE e.city = 'Hyderabad'\nORDER BY manager, employee;",
+        "why": "This tests the employee's city."
+      }
+    },
+    {
+      "id": "sql-3-6-q10",
+      "display": "3.6.8",
+      "kind": "practice",
+      "title": "People with no reports",
+      "level": "Medium",
+      "db": "company",
+      "tables": [
+        "employees"
+      ],
+      "prompt": "Return the employee_id and name of every employee whom nobody reports to, by employee_id.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              1,
+              2
+            ]
+          },
+          "why": "Anita reports to Rajesh. Nobody here reports to Anita.",
+          "input": "employees\nemployee_id | name | manager_id\n1 | Rajesh Iyer | NULL\n2 | Anita Desai | 1",
+          "output": "employee_id | name\n2 | Anita Desai"
+        },
+        {
+          "rows": {
+            "employees": [
+              7,
+              11,
+              15
+            ]
+          },
+          "why": "Farhan reports to Arjun and Tarun to Farhan. Nobody reports to Tarun.",
+          "input": "employees\nemployee_id | name | manager_id\n7 | Arjun Menon | 5\n11 | Farhan Qureshi | 7\n15 | Tarun Bose | 11",
+          "output": "employee_id | name\n15 | Tarun Bose"
+        },
+        {
+          "rows": {
+            "employees": [
+              3,
+              9,
+              13
+            ]
+          },
+          "why": "Rohit and Manish report to Vikram, and nobody reports to them.",
+          "input": "employees\nemployee_id | name | manager_id\n3 | Vikram Rao | 1\n9 | Rohit Bansal | 3\n13 | Manish Agarwal | 3",
+          "output": "employee_id | name\n9 | Rohit Bansal\n13 | Manish Agarwal"
+        }
+      ],
+      "hints": [
+        "Each person on the left, their reports on the right.",
+        "No report means NULL."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM employees m LEFT JOIN employees e ON e.manager_id = m.employee_id.",
+          "WHERE e.employee_id IS NULL.",
+          "ORDER BY m.employee_id."
+        ],
+        "why": "LEFT JOIN keeps everyone; the ones whose report side is NULL manage nobody.",
+        "answer": "SELECT m.employee_id, m.name\nFROM employees m\nLEFT JOIN employees e ON e.manager_id = m.employee_id\nWHERE e.employee_id IS NULL\nORDER BY m.employee_id;"
+      },
+      "solution": "SELECT m.employee_id, m.name\nFROM employees m\nLEFT JOIN employees e ON e.manager_id = m.employee_id\nWHERE e.employee_id IS NULL\nORDER BY m.employee_id;",
+      "orderMatters": true,
+      "starter": "SELECT employee_id, name\nFROM employees\nORDER BY employee_id;",
+      "mistake": {
+        "sql": "SELECT m.employee_id, m.name\nFROM employees m\nLEFT JOIN employees e ON e.manager_id = m.employee_id\nWHERE m.manager_id IS NULL\nORDER BY m.employee_id;",
+        "why": "This finds people with no manager, not people with no reports."
       }
     },
     {
       "id": "sql-3-6-q3",
-      "display": "3.6.3",
+      "display": "3.6.9",
       "kind": "practice",
       "title": "Same city as the manager",
       "level": "Hard",
@@ -112,45 +561,136 @@
       "prompt": "Return the employee name as employee, the manager name as manager and the city for every employee who lives in the same city as their manager, by employee name.",
       "examples": [
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "Anita Desai | Rajesh Iyer | Hyderabad",
-          "why": "This is row 1 of the 10 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "Anita and Rajesh are both in Hyderabad. Vikram is in Bengaluru.",
+          "input": "employees\nemployee_id | name | manager_id | city\n1 | Rajesh Iyer | NULL | Hyderabad\n2 | Anita Desai | 1 | Hyderabad\n3 | Vikram Rao | 1 | Bengaluru",
+          "output": "employee | manager | city\nAnita Desai | Rajesh Iyer | Hyderabad"
         },
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "Pooja Shetty | Rajesh Iyer | Hyderabad",
-          "why": "This is row 6 of the 10 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              5,
+              7,
+              8
+            ]
+          },
+          "why": "Arjun and Sanjay share Hyderabad. Kavya is in Bengaluru.",
+          "input": "employees\nemployee_id | name | manager_id | city\n5 | Sanjay Kulkarni | 2 | Hyderabad\n7 | Arjun Menon | 5 | Hyderabad\n8 | Kavya Nair | 5 | Bengaluru",
+          "output": "employee | manager | city\nArjun Menon | Sanjay Kulkarni | Hyderabad"
         },
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "Tarun Bose | Farhan Qureshi | Hyderabad",
-          "why": "This is row 10 of the 10 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              8,
+              16
+            ]
+          },
+          "why": "Ishita and Kavya are both in Bengaluru.",
+          "input": "employees\nemployee_id | name | manager_id | city\n8 | Kavya Nair | 5 | Bengaluru\n16 | Ishita Malhotra | 8 | Bengaluru",
+          "output": "employee | manager | city\nIshita Malhotra | Kavya Nair | Bengaluru"
         }
       ],
       "hints": [
-        "Self join, then compare a column from each copy.",
-        "WHERE e.city = m.city."
+        "Compare the two copies in WHERE.",
+        "Sort by e.name."
       ],
       "tutorial": {
         "steps": [
-          "JOIN employees m ON m.employee_id = e.manager_id.",
+          "FROM employees e JOIN employees m ON m.employee_id = e.manager_id.",
           "WHERE e.city = m.city.",
           "ORDER BY e.name."
         ],
-        "why": "After a self join, each row holds both people, so you can compare their columns.",
+        "why": "WHERE compares a column of one copy with the same column of the other.",
         "answer": "SELECT e.name AS employee, m.name AS manager, e.city\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id\nWHERE e.city = m.city\nORDER BY e.name;"
       },
       "solution": "SELECT e.name AS employee, m.name AS manager, e.city\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id\nWHERE e.city = m.city\nORDER BY e.name;",
       "orderMatters": true,
-      "starter": "SELECT *\nFROM employees;",
+      "starter": "SELECT e.name AS employee, m.name AS manager, e.city\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id\nORDER BY e.name;",
       "mistake": {
-        "sql": "SELECT e.name AS employee, m.name AS manager, e.city\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id\nORDER BY e.name;",
-        "why": "Without the city test every employee with a manager comes back."
+        "sql": "SELECT e.name AS employee, m.name AS manager, e.city\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id\nWHERE e.city <> m.city\nORDER BY e.name;",
+        "why": "<> finds the ones in a different city."
+      }
+    },
+    {
+      "id": "sql-3-6-q11",
+      "display": "3.6.10",
+      "kind": "practice",
+      "title": "Two levels up",
+      "level": "Hard",
+      "db": "company",
+      "tables": [
+        "employees"
+      ],
+      "prompt": "For employees in dept_id 2, return the employee name as employee, their manager's name as manager, and the manager's manager's name as senior. Sort by employee_id.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              1,
+              2,
+              5
+            ]
+          },
+          "why": "Sanjay reports to Anita, who reports to Rajesh. Rajesh has no manager, so Anita has no second level and is left out.",
+          "input": "employees\nemployee_id | name | dept_id | manager_id\n1 | Rajesh Iyer | 1 | NULL\n2 | Anita Desai | 2 | 1\n5 | Sanjay Kulkarni | 2 | 2",
+          "output": "employee | manager | senior\nSanjay Kulkarni | Anita Desai | Rajesh Iyer"
+        },
+        {
+          "rows": {
+            "employees": [
+              5,
+              7,
+              8,
+              11
+            ]
+          },
+          "why": "Only Farhan has both levels here: Arjun, then Sanjay.",
+          "input": "employees\nemployee_id | name | dept_id | manager_id\n5 | Sanjay Kulkarni | 2 | 2\n7 | Arjun Menon | 2 | 5\n8 | Kavya Nair | 2 | 5\n11 | Farhan Qureshi | 2 | 7",
+          "output": "employee | manager | senior\nFarhan Qureshi | Arjun Menon | Sanjay Kulkarni"
+        },
+        {
+          "rows": {
+            "employees": [
+              1,
+              3,
+              9
+            ]
+          },
+          "why": "Rohit is in Sales, dept_id 3: empty.",
+          "input": "employees\nemployee_id | name | dept_id | manager_id\n1 | Rajesh Iyer | 1 | NULL\n3 | Vikram Rao | 3 | 1\n9 | Rohit Bansal | 3 | 3",
+          "output": "employee | manager | senior\n(no rows)"
+        }
+      ],
+      "hints": [
+        "Three copies: e, m and g.",
+        "The second ON uses m.manager_id."
+      ],
+      "tutorial": {
+        "steps": [
+          "JOIN employees m ON m.employee_id = e.manager_id.",
+          "JOIN employees g ON g.employee_id = m.manager_id.",
+          "WHERE e.dept_id = 2 ORDER BY e.employee_id."
+        ],
+        "why": "Each JOIN climbs one level: from the employee to the manager, then to the manager's manager.",
+        "answer": "SELECT e.name AS employee, m.name AS manager, g.name AS senior\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id\nJOIN employees g ON g.employee_id = m.manager_id\nWHERE e.dept_id = 2\nORDER BY e.employee_id;"
+      },
+      "solution": "SELECT e.name AS employee, m.name AS manager, g.name AS senior\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id\nJOIN employees g ON g.employee_id = m.manager_id\nWHERE e.dept_id = 2\nORDER BY e.employee_id;",
+      "orderMatters": true,
+      "starter": "SELECT e.name AS employee, m.name AS manager\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id\nORDER BY e.employee_id;",
+      "mistake": {
+        "sql": "SELECT e.name AS employee, m.name AS manager, g.name AS senior\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id\nJOIN employees g ON g.employee_id = e.manager_id\nWHERE e.dept_id = 2\nORDER BY e.employee_id;",
+        "why": "g is joined to e's manager again, so senior is the same as manager."
       }
     },
     {
       "id": "sql-3-6-q4",
-      "display": "3.6.4",
+      "display": "Assignment 3.6",
       "kind": "assignment",
       "title": "Managers in another department",
       "level": "Medium",
@@ -161,40 +701,60 @@
       "prompt": "Assignment: return the employee name as employee and the manager name as manager for every employee whose manager is in a different department (dept_id), by employee name.",
       "examples": [
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "Anita Desai | Rajesh Iyer",
-          "why": "This is row 1 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "Anita and Vikram are not in Leadership, Rajesh's department.",
+          "input": "employees\nemployee_id | name | dept_id | manager_id\n1 | Rajesh Iyer | 1 | NULL\n2 | Anita Desai | 2 | 1\n3 | Vikram Rao | 3 | 1",
+          "output": "employee | manager\nAnita Desai | Rajesh Iyer\nVikram Rao | Rajesh Iyer"
         },
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "Pooja Shetty | Rajesh Iyer",
-          "why": "This is row 3 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              2,
+              5,
+              7
+            ]
+          },
+          "why": "All three are in Engineering: empty.",
+          "input": "employees\nemployee_id | name | dept_id | manager_id\n2 | Anita Desai | 2 | 1\n5 | Sanjay Kulkarni | 2 | 2\n7 | Arjun Menon | 2 | 5",
+          "output": "employee | manager\n(no rows)"
         },
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "Vikram Rao | Rajesh Iyer",
-          "why": "This is row 4 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              1,
+              6
+            ]
+          },
+          "why": "Pooja Shetty is in Human Resources; Rajesh is in Leadership.",
+          "input": "employees\nemployee_id | name | dept_id | manager_id\n1 | Rajesh Iyer | 1 | NULL\n6 | Pooja Shetty | 5 | 1",
+          "output": "employee | manager\nPooja Shetty | Rajesh Iyer"
         }
       ],
       "hints": [
-        "Self join.",
-        "WHERE e.dept_id <> m.dept_id."
+        "Compare dept_id across the copies.",
+        "<> means different."
       ],
       "tutorial": {
         "steps": [
-          "Join employees to itself on manager_id.",
-          "Keep rows where the dept_ids differ.",
-          "Sort by employee name."
+          "FROM employees e JOIN employees m ON m.employee_id = e.manager_id.",
+          "WHERE e.dept_id <> m.dept_id.",
+          "ORDER BY e.name."
         ],
-        "why": "Comparing the two copies finds reporting lines that cross departments.",
+        "why": "The two copies can be compared on any column, here the department.",
         "answer": "SELECT e.name AS employee, m.name AS manager\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id\nWHERE e.dept_id <> m.dept_id\nORDER BY e.name;"
       },
       "solution": "SELECT e.name AS employee, m.name AS manager\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id\nWHERE e.dept_id <> m.dept_id\nORDER BY e.name;",
       "orderMatters": true,
-      "starter": "SELECT *\nFROM employees;",
+      "starter": "SELECT e.name AS employee, m.name AS manager\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id\nORDER BY e.name;",
       "mistake": {
         "sql": "SELECT e.name AS employee, m.name AS manager\nFROM employees e\nJOIN employees m ON m.employee_id = e.manager_id\nWHERE e.dept_id = m.dept_id\nORDER BY e.name;",
-        "why": "= keeps the same-department pairs, the opposite."
+        "why": "= finds the ones in the same department."
       }
     }
   ]

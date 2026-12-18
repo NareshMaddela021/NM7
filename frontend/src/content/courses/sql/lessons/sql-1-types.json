@@ -11,13 +11,58 @@
   "ordered": false,
   "tables": [
     {
-      "name": "products",
-      "columns": [["id", "INTEGER"], ["code", "TEXT"], ["name", "TEXT"], ["price", "REAL"], ["qty", "INTEGER"]],
+      "name": "students",
+      "columns": [
+        [
+          "student_id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
+        ],
+        [
+          "year",
+          "INTEGER"
+        ],
+        [
+          "cgpa",
+          "REAL"
+        ],
+        [
+          "joined_on",
+          "TEXT"
+        ]
+      ],
       "rows": [
-        [1, "007", "Steel bottle", 349.5, 12],
-        [2, "014", "Notebook", 60.0, 40],
-        [3, "120", "Pen", 20.0, 100],
-        [4, "052", "Backpack", 899.0, 5]
+        [
+          1,
+          "Asha Reddy",
+          2,
+          8.7,
+          "2024-08-01"
+        ],
+        [
+          2,
+          "Ravi Kumar",
+          3,
+          7.9,
+          "2023-08-01"
+        ],
+        [
+          3,
+          "Priya Sharma",
+          1,
+          9.1,
+          "2025-08-04"
+        ],
+        [
+          4,
+          "Arjun Naidu",
+          4,
+          6.8,
+          "2022-08-01"
+        ]
       ]
     }
   ],
@@ -25,22 +70,22 @@
     {
       "label": "concept",
       "title": "Every column has a type",
-      "text": "Every column keeps one kind of value, its data type. id and qty are INTEGER: whole numbers. price is REAL: numbers with a decimal part, like 349.5. code and name are TEXT: letters, digits and spaces, kept exactly as typed.",
+      "text": "Every column keeps one kind of value: its data type. student_id and year are INTEGER: whole numbers. cgpa is REAL: numbers with a decimal part, like 8.7. name is TEXT: letters, digits and spaces, kept exactly as typed. joined_on is a date, and SQLite keeps dates as TEXT, year first: 2024-08-01.",
       "actions": [
         {
           "type": "show",
-          "table": "products"
+          "table": "students"
         }
       ]
     },
     {
       "label": "result",
       "title": "Whole numbers and decimals",
-      "text": "Read name, price and qty. The Steel bottle costs 349.5: price is REAL, so the paise stay. qty counts whole things you can hold, so it is INTEGER: 12 bottles, never 12.5.",
+      "text": "Read name, year and cgpa. Asha's cgpa is 8.7: cgpa is REAL, so the decimal part stays. year counts whole years of study, so it is INTEGER: year 2, never year 2.5.",
       "actions": [
         {
           "type": "type",
-          "sql": "SELECT name, price, qty\nFROM products"
+          "sql": "SELECT name, year, cgpa\nFROM students"
         },
         {
           "type": "highlight",
@@ -48,119 +93,102 @@
         },
         {
           "type": "result",
-          "columns": ["name", "price", "qty"]
+          "columns": [
+            "name",
+            "year",
+            "cgpa"
+          ]
         },
         {
           "type": "emit",
-          "rows": [["Steel bottle", 349.5, 12], ["Notebook", 60.0, 40], ["Pen", 20.0, 100], ["Backpack", 899.0, 5]],
-          "from": [["products", 0], ["products", 1], ["products", 2], ["products", 3]]
+          "rows": [
+            [
+              "Asha Reddy",
+              2,
+              8.7
+            ],
+            [
+              "Ravi Kumar",
+              3,
+              7.9
+            ],
+            [
+              "Priya Sharma",
+              1,
+              9.1
+            ],
+            [
+              "Arjun Naidu",
+              4,
+              6.8
+            ]
+          ],
+          "from": [
+            [
+              "students",
+              0
+            ],
+            [
+              "students",
+              1
+            ],
+            [
+              "students",
+              2
+            ],
+            [
+              "students",
+              3
+            ]
+          ]
         }
       ],
-      "sql": "SELECT name, price, qty\nFROM products"
+      "sql": "SELECT name, year, cgpa\nFROM students"
     },
     {
       "label": "guess",
       "title": "A code that starts with 0",
-      "text": "The Steel bottle's code is 007. code is TEXT, so every character is kept.",
+      "text": "Some colleges give roll numbers like 0412. Every digit of a roll number matters, even the first 0.",
       "actions": [
         {
-          "type": "unmark",
-          "table": "products"
-        },
-        {
           "type": "mark",
-          "table": "products",
-          "rows": [0],
-          "as": "lit"
+          "table": "students",
+          "rows": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "as": "dim"
         }
       ],
       "guess": {
-        "question": "If code were an INTEGER column, what would 007 become?",
-        "options": ["007", "7", "An error"],
+        "question": "If roll numbers were kept in an INTEGER column, what would 0412 become?",
+        "options": [
+          "0412",
+          "412",
+          "An error"
+        ],
         "answer": 1,
-        "right": "A number has no leading zeros, so 007 would turn into 7 and the code would change. Codes, PIN codes and phone numbers are TEXT: you never add them up, and every digit matters.",
-        "wrong": "It would become 7: a number has no leading zeros. That is why codes, PIN codes and phone numbers are kept as TEXT."
-      },
-      "reveal": [
-        {
-          "type": "type",
-          "sql": "SELECT code, name\nFROM products"
-        },
-        {
-          "type": "clearResult"
-        },
-        {
-          "type": "result",
-          "columns": ["code", "name"]
-        },
-        {
-          "type": "emit",
-          "rows": [["007", "Steel bottle"], ["014", "Notebook"], ["120", "Pen"], ["052", "Backpack"]],
-          "from": [["products", 0], ["products", 1], ["products", 2], ["products", 3]]
-        }
-      ],
-      "sql": "SELECT code, name\nFROM products"
+        "right": "A number has no leading zeros, so 0412 would turn into 412 and the roll number would change. Roll numbers, PIN codes and phone numbers are TEXT: you never add them up, and every digit matters.",
+        "wrong": "It would become 412: a number has no leading zeros. That is why roll numbers, PIN codes and phone numbers are kept as TEXT."
+      }
     },
     {
       "label": "result",
       "title": "Ask SQLite for the type",
-      "text": "typeof() tells you how SQLite stored a value: integer, real or text. Each row shows the same three answers, because a column keeps one kind of value.",
+      "text": "typeof() tells you how SQLite stored a value: integer, real or text. Each row shows the same three answers, because a column keeps one kind of value. The date comes back as text.",
       "actions": [
         {
           "type": "unmark",
-          "table": "products"
+          "table": "students"
         },
         {
           "type": "clearResult"
         },
         {
           "type": "type",
-          "sql": "SELECT name, typeof(qty), typeof(price), typeof(code)\nFROM products"
-        },
-        {
-          "type": "result",
-          "columns": ["name", "typeof(qty)", "typeof(price)", "typeof(code)"],
-          "rows": [
-            ["Steel bottle", "integer", "real", "text"],
-            ["Notebook", "integer", "real", "text"],
-            ["Pen", "integer", "real", "text"],
-            ["Backpack", "integer", "real", "text"]
-          ]
-        }
-      ],
-      "sql": "SELECT name, typeof(qty), typeof(price), typeof(code)\nFROM products"
-    },
-    {
-      "label": "result",
-      "title": "Numbers can be worked out",
-      "text": "price * qty multiplies two number columns on every row: the value of the stock on the shelf. You can add, take away, multiply and divide numbers. Text like code is never added up.",
-      "actions": [
-        {
-          "type": "clearResult"
-        },
-        {
-          "type": "type",
-          "sql": "SELECT name, price * qty\nFROM products"
-        },
-        {
-          "type": "result",
-          "columns": ["name", "price * qty"],
-          "rows": [["Steel bottle", 4194.0], ["Notebook", 2400.0], ["Pen", 2000.0], ["Backpack", 4495.0]]
-        }
-      ],
-      "sql": "SELECT name, price * qty\nFROM products"
-    },
-    {
-      "label": "mistake",
-      "title": "Whole numbers divide to whole numbers",
-      "text": "Pack the qty in boxes of 8. qty / 8 gives 1 for the Steel bottle, not 1.5: when both sides are INTEGER, SQLite keeps a whole number and drops the rest. Make one side REAL, qty / 8.0, and the part box is kept.",
-      "actions": [
-        {
-          "type": "clearResult"
-        },
-        {
-          "type": "type",
-          "sql": "SELECT name, qty / 8, qty / 8.0\nFROM products"
+          "sql": "SELECT name, typeof(year), typeof(cgpa), typeof(joined_on)\nFROM students"
         },
         {
           "type": "highlight",
@@ -168,49 +196,196 @@
         },
         {
           "type": "result",
-          "columns": ["name", "qty / 8", "qty / 8.0"],
-          "rows": [["Steel bottle", 1, 1.5], ["Notebook", 5, 5.0], ["Pen", 12, 12.5], ["Backpack", 0, 0.625]]
+          "columns": [
+            "name",
+            "typeof(year)",
+            "typeof(cgpa)",
+            "typeof(joined_on)"
+          ],
+          "rows": [
+            [
+              "Asha Reddy",
+              "integer",
+              "real",
+              "text"
+            ],
+            [
+              "Ravi Kumar",
+              "integer",
+              "real",
+              "text"
+            ],
+            [
+              "Priya Sharma",
+              "integer",
+              "real",
+              "text"
+            ],
+            [
+              "Arjun Naidu",
+              "integer",
+              "real",
+              "text"
+            ]
+          ]
         }
       ],
-      "sql": "SELECT name, qty / 8, qty / 8.0\nFROM products"
+      "sql": "SELECT name, typeof(year), typeof(cgpa), typeof(joined_on)\nFROM students"
+    },
+    {
+      "label": "result",
+      "title": "Numbers can be worked out",
+      "text": "year * 2 multiplies a number column on every row. Each year has 2 semesters, so it gives the semesters a student has by the end of this year. You can add, take away, multiply and divide numbers. A name or a date is never added up.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name, year * 2\nFROM students"
+        },
+        {
+          "type": "highlight",
+          "line": 0
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "year * 2"
+          ],
+          "rows": [
+            [
+              "Asha Reddy",
+              4
+            ],
+            [
+              "Ravi Kumar",
+              6
+            ],
+            [
+              "Priya Sharma",
+              2
+            ],
+            [
+              "Arjun Naidu",
+              8
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT name, year * 2\nFROM students"
+    },
+    {
+      "label": "mistake",
+      "title": "Whole numbers divide to whole numbers",
+      "text": "The course takes 4 years. year / 4 should give the share of the course a student has reached. For Asha, in year 2, it gives 0, not 0.5: when both sides are INTEGER, SQLite keeps a whole number and drops the rest. Make one side REAL, year / 4.0, and the decimal part is kept.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT name, year / 4, year / 4.0\nFROM students"
+        },
+        {
+          "type": "highlight",
+          "line": 0
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "year / 4",
+            "year / 4.0"
+          ],
+          "rows": [
+            [
+              "Asha Reddy",
+              0,
+              0.5
+            ],
+            [
+              "Ravi Kumar",
+              0,
+              0.75
+            ],
+            [
+              "Priya Sharma",
+              0,
+              0.25
+            ],
+            [
+              "Arjun Naidu",
+              1,
+              1.0
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT name, year / 4, year / 4.0\nFROM students"
     }
   ],
   "recap": [
     "INTEGER keeps whole numbers, REAL keeps numbers with a decimal part, TEXT keeps letters and digits as typed.",
-    "Codes, PIN codes and phone numbers are TEXT: their zeros matter and you never add them up.",
-    "INTEGER divided by INTEGER drops the rest: qty / 8.0 keeps it."
+    "Roll numbers, PIN codes and phone numbers are TEXT: their zeros matter and you never add them up.",
+    "INTEGER divided by INTEGER drops the rest: year / 4.0 keeps it."
   ],
   "keyPoints": [
     "INTEGER holds whole numbers, REAL numbers with a decimal part, TEXT letters and digits exactly as typed.",
-    "Codes, PIN codes and phone numbers are TEXT: their zeros matter and you never add them up.",
-    "INTEGER divided by INTEGER gives a whole number: 12 / 8 is 1, 12 / 8.0 is 1.5.",
-    "SQLite keeps dates as TEXT, written year first like 2026-02-14."
+    "SQLite keeps dates as TEXT, written year first like 2024-08-01.",
+    "typeof(x) tells you how a value is stored: integer, real or text.",
+    "INTEGER divided by INTEGER gives a whole number: 2 / 4 is 0, 2 / 4.0 is 0.5."
   ],
-  "level": "beginner",
-  "video": null,
   "tryIt": {
-    "task": "Each product is packed in boxes of 4. Show each product's name and how many boxes its qty fills, keeping the part box (12 bottles fill 3 boxes, 5 backpacks fill 1.25).",
-    "starter": "SELECT name, qty / 4\nFROM products;",
-    "solution": "SELECT name, qty / 4.0\nFROM products;",
+    "task": "Show each student's name and the share of the 4-year course they have reached: year divided by 4, keeping the decimal part (year 2 gives 0.5).",
+    "starter": "SELECT name, year / 4\nFROM students;",
+    "solution": "SELECT name, year / 4.0\nFROM students;",
     "hints": [
       {
         "when": {
           "sql": "/\\s*4\\s*(?![.\\d])"
         },
-        "text": "qty and 4 are both INTEGER, so 5 / 4 gives 1 and the part box is lost. Write 4.0 to keep it."
+        "text": "year and 4 are both INTEGER, so 2 / 4 gives 0 and the decimal part is lost. Write 4.0 to keep it."
       },
       {
         "when": {
           "result": "columns"
         },
-        "text": "Return two columns: name, then qty divided by 4.0."
+        "text": "Return two columns: name, then year divided by 4.0."
       }
     ],
-    "hint": "Divide qty by 4.0, not 4, so the decimal part stays.",
+    "hint": "Divide year by 4.0, not 4, so the decimal part stays.",
     "expect": {
-      "columns": ["name", "qty / 4.0"],
-      "rows": [["Steel bottle", 3.0], ["Notebook", 10.0], ["Pen", 25.0], ["Backpack", 1.25]]
+      "columns": [
+        "name",
+        "year / 4.0"
+      ],
+      "rows": [
+        [
+          "Asha Reddy",
+          0.5
+        ],
+        [
+          "Ravi Kumar",
+          0.75
+        ],
+        [
+          "Priya Sharma",
+          0.25
+        ],
+        [
+          "Arjun Naidu",
+          1.0
+        ]
+      ]
     }
   },
-  "practice": ["sql-select-e3", "sql-select-e4", "sql-select-e13"]
+  "video": null,
+  "level": "beginner",
+  "practice": [
+    "sql-select-e3",
+    "sql-select-e4",
+    "sql-select-e13"
+  ]
 }

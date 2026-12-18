@@ -1,47 +1,80 @@
 {
   "lesson": "sql-6-5",
   "db": "cricket",
+  "finished": true,
   "questions": [
     {
       "id": "sql-6-5-q1",
       "display": "6.5.1",
       "kind": "practice",
-      "title": "Sravani's running total",
+      "title": "Omkar's running total",
       "level": "Easy",
       "db": "cricket",
       "tables": [
         "scores",
         "matches"
       ],
-      "prompt": "For player 11, return each played_on, runs and the running total of her runs so far as total_runs, in date order.",
+      "prompt": "For player 11, return each played_on, runs and the running total of his runs so far as total_runs, in date order.",
       "examples": [
         {
-          "input": "The sample rows of scores, matches (open Show tables to see them).",
-          "output": "2025-04-06 | 18 | 18",
-          "why": "This is row 1 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "scores": [
+              11,
+              20,
+              29
+            ],
+            "matches": [
+              2,
+              4,
+              6
+            ]
+          },
+          "why": "18, then 18 + 27 = 45, then 80.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n11 | 2 | 11 | 18\n20 | 4 | 11 | 27\n29 | 6 | 11 | 35\n\nmatches\nmatch_id | played_on\n2 | 2025-04-06\n4 | 2025-04-13\n6 | 2025-04-20",
+          "output": "played_on | runs | total_runs\n2025-04-06 | 18 | 18\n2025-04-13 | 27 | 45\n2025-04-20 | 35 | 80"
         },
         {
-          "input": "The sample rows of scores, matches (open Show tables to see them).",
-          "output": "2025-04-13 | 27 | 45",
-          "why": "This is row 2 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "scores": [
+              11,
+              29
+            ],
+            "matches": [
+              2,
+              6
+            ]
+          },
+          "why": "18, then 53.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n11 | 2 | 11 | 18\n29 | 6 | 11 | 35\n\nmatches\nmatch_id | played_on\n2 | 2025-04-06\n6 | 2025-04-20",
+          "output": "played_on | runs | total_runs\n2025-04-06 | 18 | 18\n2025-04-20 | 35 | 53"
         },
         {
-          "input": "The sample rows of scores, matches (open Show tables to see them).",
-          "output": "2025-04-20 | 35 | 80",
-          "why": "This is row 3 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "scores": [
+              10,
+              20
+            ],
+            "matches": [
+              2,
+              4
+            ]
+          },
+          "why": "Score 10 is player 10's. Omkar: 27.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n10 | 2 | 10 | 72\n20 | 4 | 11 | 27\n\nmatches\nmatch_id | played_on\n2 | 2025-04-06\n4 | 2025-04-13",
+          "output": "played_on | runs | total_runs\n2025-04-13 | 27 | 27"
         }
       ],
       "hints": [
-        "SUM(...) OVER (ORDER BY ...) adds up row by row.",
-        "Order by the match date."
+        "Join matches for the date.",
+        "SUM(s.runs) OVER (ORDER BY m.played_on)."
       ],
       "tutorial": {
         "steps": [
-          "Join scores to matches for the date; keep player 11.",
+          "FROM scores s JOIN matches m ON m.match_id = s.match_id WHERE s.player_id = 11.",
           "SUM(s.runs) OVER (ORDER BY m.played_on) AS total_runs.",
           "ORDER BY m.played_on."
         ],
-        "why": "With ORDER BY inside OVER, the window covers the rows from the start up to the current one.",
+        "why": "ORDER BY inside OVER makes the sum run from the first match to this one.",
         "answer": "SELECT m.played_on, s.runs, SUM(s.runs) OVER (ORDER BY m.played_on) AS total_runs\nFROM scores s\nJOIN matches m ON m.match_id = s.match_id\nWHERE s.player_id = 11\nORDER BY m.played_on;"
       },
       "solution": "SELECT m.played_on, s.runs, SUM(s.runs) OVER (ORDER BY m.played_on) AS total_runs\nFROM scores s\nJOIN matches m ON m.match_id = s.match_id\nWHERE s.player_id = 11\nORDER BY m.played_on;",
@@ -49,14 +82,260 @@
       "starter": "SELECT *\nFROM scores;",
       "mistake": {
         "sql": "SELECT m.played_on, s.runs, SUM(s.runs) OVER () AS total_runs\nFROM scores s\nJOIN matches m ON m.match_id = s.match_id\nWHERE s.player_id = 11\nORDER BY m.played_on;",
-        "why": "Without ORDER BY in OVER every row shows the season total."
+        "why": "Without ORDER BY in OVER every row shows the full total."
+      }
+    },
+    {
+      "id": "sql-6-5-q5",
+      "display": "6.5.2",
+      "kind": "practice",
+      "title": "Wickets so far",
+      "level": "Easy",
+      "db": "cricket",
+      "tables": [
+        "scores"
+      ],
+      "prompt": "For player 5, return match_id, wickets and his running total of wickets as taken, in match order.",
+      "examples": [
+        {
+          "rows": {
+            "scores": [
+              5,
+              14,
+              26
+            ]
+          },
+          "columns": {
+            "scores": [
+              "score_id",
+              "match_id",
+              "player_id",
+              "wickets"
+            ]
+          },
+          "why": "1, then 1 + 2 = 3, then 4.",
+          "input": "scores\nscore_id | match_id | player_id | wickets\n5 | 1 | 5 | 1\n14 | 3 | 5 | 2\n26 | 6 | 5 | 1",
+          "output": "match_id | wickets | taken\n1 | 1 | 1\n3 | 2 | 3\n6 | 1 | 4"
+        },
+        {
+          "rows": {
+            "scores": [
+              14,
+              26
+            ]
+          },
+          "columns": {
+            "scores": [
+              "score_id",
+              "match_id",
+              "player_id",
+              "wickets"
+            ]
+          },
+          "why": "2, then 3.",
+          "input": "scores\nscore_id | match_id | player_id | wickets\n14 | 3 | 5 | 2\n26 | 6 | 5 | 1",
+          "output": "match_id | wickets | taken\n3 | 2 | 2\n6 | 1 | 3"
+        },
+        {
+          "rows": {
+            "scores": [
+              5,
+              6
+            ]
+          },
+          "columns": {
+            "scores": [
+              "score_id",
+              "match_id",
+              "player_id",
+              "wickets"
+            ]
+          },
+          "why": "Score 6 is player 6's: 1.",
+          "input": "scores\nscore_id | match_id | player_id | wickets\n5 | 1 | 5 | 1\n6 | 1 | 6 | 2",
+          "output": "match_id | wickets | taken\n1 | 1 | 1"
+        }
+      ],
+      "hints": [
+        "ORDER BY match_id inside OVER.",
+        "Keep player 5."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT match_id, wickets, SUM(wickets) OVER (ORDER BY match_id) AS taken.",
+          "FROM scores WHERE player_id = 5 ORDER BY match_id."
+        ],
+        "why": "Each row adds its wickets to the total so far.",
+        "answer": "SELECT match_id, wickets, SUM(wickets) OVER (ORDER BY match_id) AS taken\nFROM scores\nWHERE player_id = 5\nORDER BY match_id;"
+      },
+      "solution": "SELECT match_id, wickets, SUM(wickets) OVER (ORDER BY match_id) AS taken\nFROM scores\nWHERE player_id = 5\nORDER BY match_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM scores;",
+      "mistake": {
+        "sql": "SELECT match_id, wickets, SUM(wickets) OVER (ORDER BY match_id DESC) AS taken\nFROM scores\nWHERE player_id = 5\nORDER BY match_id;",
+        "why": "DESC adds up from the last match backwards."
+      }
+    },
+    {
+      "id": "sql-6-5-q6",
+      "display": "6.5.3",
+      "kind": "practice",
+      "title": "Matches played so far",
+      "level": "Easy",
+      "db": "cricket",
+      "tables": [
+        "matches"
+      ],
+      "prompt": "Return each match_id, played_on and how many matches had been played up to and including it as played, in date order.",
+      "examples": [
+        {
+          "rows": {
+            "matches": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "1, 2, 3.",
+          "input": "matches\nmatch_id | played_on\n1 | 2025-04-05\n2 | 2025-04-06\n3 | 2025-04-12",
+          "output": "match_id | played_on | played\n1 | 2025-04-05 | 1\n2 | 2025-04-06 | 2\n3 | 2025-04-12 | 3"
+        },
+        {
+          "rows": {
+            "matches": [
+              4,
+              6
+            ]
+          },
+          "why": "1, 2.",
+          "input": "matches\nmatch_id | played_on\n4 | 2025-04-13\n6 | 2025-04-20",
+          "output": "match_id | played_on | played\n4 | 2025-04-13 | 1\n6 | 2025-04-20 | 2"
+        },
+        {
+          "rows": {
+            "matches": [
+              5
+            ]
+          },
+          "why": "One match: 1.",
+          "input": "matches\nmatch_id | played_on\n5 | 2025-04-19",
+          "output": "match_id | played_on | played\n5 | 2025-04-19 | 1"
+        }
+      ],
+      "hints": [
+        "COUNT(*) works as a running count.",
+        "ORDER BY played_on inside OVER."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT match_id, played_on, COUNT(*) OVER (ORDER BY played_on) AS played.",
+          "FROM matches ORDER BY played_on."
+        ],
+        "why": "A running COUNT adds 1 for each row so far.",
+        "answer": "SELECT match_id, played_on, COUNT(*) OVER (ORDER BY played_on) AS played\nFROM matches\nORDER BY played_on;"
+      },
+      "solution": "SELECT match_id, played_on, COUNT(*) OVER (ORDER BY played_on) AS played\nFROM matches\nORDER BY played_on;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM matches;",
+      "mistake": {
+        "sql": "SELECT match_id, played_on, COUNT(*) OVER () AS played\nFROM matches\nORDER BY played_on;",
+        "why": "OVER () counts every match on every row."
+      }
+    },
+    {
+      "id": "sql-6-5-q7",
+      "display": "6.5.4",
+      "kind": "practice",
+      "title": "Balls faced so far",
+      "level": "Easy",
+      "db": "cricket",
+      "tables": [
+        "scores"
+      ],
+      "prompt": "For player 1, return match_id, balls and his running total of balls faced as faced, in match order.",
+      "examples": [
+        {
+          "rows": {
+            "scores": [
+              1,
+              22
+            ]
+          },
+          "columns": {
+            "scores": [
+              "score_id",
+              "match_id",
+              "player_id",
+              "balls"
+            ]
+          },
+          "why": "42, then 42 + 36 = 78.",
+          "input": "scores\nscore_id | match_id | player_id | balls\n1 | 1 | 1 | 42\n22 | 4 | 1 | 36",
+          "output": "match_id | balls | faced\n1 | 42 | 42\n4 | 36 | 78"
+        },
+        {
+          "rows": {
+            "scores": [
+              22
+            ]
+          },
+          "columns": {
+            "scores": [
+              "score_id",
+              "match_id",
+              "player_id",
+              "balls"
+            ]
+          },
+          "why": "One match: 36.",
+          "input": "scores\nscore_id | match_id | player_id | balls\n22 | 4 | 1 | 36",
+          "output": "match_id | balls | faced\n4 | 36 | 36"
+        },
+        {
+          "rows": {
+            "scores": [
+              2,
+              23
+            ]
+          },
+          "columns": {
+            "scores": [
+              "score_id",
+              "match_id",
+              "player_id",
+              "balls"
+            ]
+          },
+          "why": "Both are player 2's: no rows.",
+          "input": "scores\nscore_id | match_id | player_id | balls\n2 | 1 | 2 | 24\n23 | 4 | 2 | 21",
+          "output": "match_id | balls | faced\n(no rows)"
+        }
+      ],
+      "hints": [
+        "SUM(balls) with ORDER BY match_id inside OVER.",
+        "Keep player 1."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT match_id, balls, SUM(balls) OVER (ORDER BY match_id) AS faced.",
+          "FROM scores WHERE player_id = 1 ORDER BY match_id."
+        ],
+        "why": "The sum grows with each match.",
+        "answer": "SELECT match_id, balls, SUM(balls) OVER (ORDER BY match_id) AS faced\nFROM scores\nWHERE player_id = 1\nORDER BY match_id;"
+      },
+      "solution": "SELECT match_id, balls, SUM(balls) OVER (ORDER BY match_id) AS faced\nFROM scores\nWHERE player_id = 1\nORDER BY match_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM scores;",
+      "mistake": {
+        "sql": "SELECT match_id, balls, SUM(runs) OVER (ORDER BY match_id) AS faced\nFROM scores\nWHERE player_id = 1\nORDER BY match_id;",
+        "why": "This adds up runs, not balls."
       }
     },
     {
       "id": "sql-6-5-q2",
-      "display": "6.5.2",
+      "display": "6.5.5",
       "kind": "practice",
-      "title": "Warriors wins so far",
+      "title": "Mariners wins so far",
       "level": "Medium",
       "db": "cricket",
       "tables": [
@@ -65,45 +344,329 @@
       "prompt": "For every match team 4 played (as team1 or team2), return the played_on, won (1 if team 4 won, else 0) and wins_so_far, the running count of their wins, in date order.",
       "examples": [
         {
-          "input": "The sample rows of matches (open Show tables to see them).",
-          "output": "2025-04-06 | 1 | 1",
-          "why": "This is row 1 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "matches": [
+              2,
+              4,
+              6
+            ]
+          },
+          "why": "Won match 2, lost 4 and 6: 1, 1, 1.",
+          "input": "matches\nmatch_id | played_on | team1_id | team2_id | winner_id\n2 | 2025-04-06 | 3 | 4 | 4\n4 | 2025-04-13 | 4 | 1 | 1\n6 | 2025-04-20 | 2 | 4 | 2",
+          "output": "played_on | won | wins_so_far\n2025-04-06 | 1 | 1\n2025-04-13 | 0 | 1\n2025-04-20 | 0 | 1"
         },
         {
-          "input": "The sample rows of matches (open Show tables to see them).",
-          "output": "2025-04-13 | 0 | 1",
-          "why": "This is row 2 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "matches": [
+              1,
+              2
+            ]
+          },
+          "why": "Match 1 was not theirs. Match 2: a win.",
+          "input": "matches\nmatch_id | played_on | team1_id | team2_id | winner_id\n1 | 2025-04-05 | 1 | 2 | 1\n2 | 2025-04-06 | 3 | 4 | 4",
+          "output": "played_on | won | wins_so_far\n2025-04-06 | 1 | 1"
         },
         {
-          "input": "The sample rows of matches (open Show tables to see them).",
-          "output": "2025-04-20 | 0 | 1",
-          "why": "This is row 3 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "matches": [
+              4,
+              6
+            ]
+          },
+          "why": "Two losses: 0 and 0.",
+          "input": "matches\nmatch_id | played_on | team1_id | team2_id | winner_id\n4 | 2025-04-13 | 4 | 1 | 1\n6 | 2025-04-20 | 2 | 4 | 2",
+          "output": "played_on | won | wins_so_far\n2025-04-13 | 0 | 0\n2025-04-20 | 0 | 0"
         }
       ],
       "hints": [
-        "Turn each match into 1 or 0 with CASE.",
-        "Run a SUM over that, ordered by date."
+        "CASE gives 1 for a win, 0 otherwise.",
+        "SUM that CASE with ORDER BY played_on."
       ],
       "tutorial": {
         "steps": [
           "WHERE team1_id = 4 OR team2_id = 4.",
           "CASE WHEN winner_id = 4 THEN 1 ELSE 0 END AS won.",
-          "SUM(the same CASE) OVER (ORDER BY played_on) AS wins_so_far."
+          "SUM(CASE ...) OVER (ORDER BY played_on) AS wins_so_far."
         ],
-        "why": "A running SUM of 1s and 0s is a running count.",
+        "why": "Adding up 1s and 0s as you go gives a running count of wins.",
         "answer": "SELECT played_on,\n  CASE WHEN winner_id = 4 THEN 1 ELSE 0 END AS won,\n  SUM(CASE WHEN winner_id = 4 THEN 1 ELSE 0 END) OVER (ORDER BY played_on) AS wins_so_far\nFROM matches\nWHERE team1_id = 4 OR team2_id = 4\nORDER BY played_on;"
       },
       "solution": "SELECT played_on,\n  CASE WHEN winner_id = 4 THEN 1 ELSE 0 END AS won,\n  SUM(CASE WHEN winner_id = 4 THEN 1 ELSE 0 END) OVER (ORDER BY played_on) AS wins_so_far\nFROM matches\nWHERE team1_id = 4 OR team2_id = 4\nORDER BY played_on;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM matches;",
       "mistake": {
-        "sql": "SELECT played_on,\n  CASE WHEN winner_id = 4 THEN 1 ELSE 0 END AS won,\n  SUM(CASE WHEN winner_id = 4 THEN 1 ELSE 0 END) OVER (ORDER BY played_on) AS wins_so_far\nFROM matches\nWHERE team1_id = 4\nORDER BY played_on;",
-        "why": "This misses the matches where team 4 was team2."
+        "sql": "SELECT played_on,\n  CASE WHEN winner_id = 4 THEN 1 ELSE 0 END AS won,\n  COUNT(*) OVER (ORDER BY played_on) AS wins_so_far\nFROM matches\nWHERE team1_id = 4 OR team2_id = 4\nORDER BY played_on;",
+        "why": "COUNT(*) counts matches played, not wins."
+      }
+    },
+    {
+      "id": "sql-6-5-q8",
+      "display": "6.5.6",
+      "kind": "practice",
+      "title": "Season runs, match by match",
+      "level": "Medium",
+      "db": "cricket",
+      "tables": [
+        "scores"
+      ],
+      "prompt": "Return each match_id, its total runs as runs and the running total of runs in the season as season, in match order.",
+      "examples": [
+        {
+          "rows": {
+            "scores": [
+              1,
+              2,
+              7
+            ]
+          },
+          "columns": {
+            "scores": [
+              "score_id",
+              "match_id",
+              "player_id",
+              "runs"
+            ]
+          },
+          "why": "Match 1: 99; match 2: 30, so 129 so far.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n1 | 1 | 1 | 64\n2 | 1 | 2 | 35\n7 | 2 | 7 | 30",
+          "output": "match_id | runs | season\n1 | 99 | 99\n2 | 30 | 129"
+        },
+        {
+          "rows": {
+            "scores": [
+              13,
+              16,
+              25
+            ]
+          },
+          "columns": {
+            "scores": [
+              "score_id",
+              "match_id",
+              "player_id",
+              "runs"
+            ]
+          },
+          "why": "Match 3: 120; match 6: 52, so 172.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n13 | 3 | 4 | 62\n16 | 3 | 7 | 58\n25 | 6 | 4 | 52",
+          "output": "match_id | runs | season\n3 | 120 | 120\n6 | 52 | 172"
+        },
+        {
+          "rows": {
+            "scores": [
+              19
+            ]
+          },
+          "columns": {
+            "scores": [
+              "score_id",
+              "match_id",
+              "player_id",
+              "runs"
+            ]
+          },
+          "why": "One match: 45.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n19 | 4 | 10 | 45",
+          "output": "match_id | runs | season\n4 | 45 | 45"
+        }
+      ],
+      "hints": [
+        "GROUP BY match_id gives SUM(runs).",
+        "SUM(SUM(runs)) OVER (ORDER BY match_id) runs it on."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT match_id, SUM(runs) AS runs.",
+          "SUM(SUM(runs)) OVER (ORDER BY match_id) AS season.",
+          "FROM scores GROUP BY match_id ORDER BY match_id."
+        ],
+        "why": "GROUP BY makes one row per match; the window then adds up those rows in order.",
+        "answer": "SELECT match_id, SUM(runs) AS runs, SUM(SUM(runs)) OVER (ORDER BY match_id) AS season\nFROM scores\nGROUP BY match_id\nORDER BY match_id;"
+      },
+      "solution": "SELECT match_id, SUM(runs) AS runs, SUM(SUM(runs)) OVER (ORDER BY match_id) AS season\nFROM scores\nGROUP BY match_id\nORDER BY match_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM scores;",
+      "mistake": {
+        "sql": "SELECT match_id, SUM(runs) AS runs, SUM(runs) OVER (ORDER BY match_id) AS season\nFROM scores\nGROUP BY match_id\nORDER BY match_id;",
+        "why": "The window sums one leftover row per match, not the match totals."
+      }
+    },
+    {
+      "id": "sql-6-5-q9",
+      "display": "6.5.7",
+      "kind": "practice",
+      "title": "Each Charger's season so far",
+      "level": "Medium",
+      "db": "cricket",
+      "tables": [
+        "scores",
+        "players"
+      ],
+      "prompt": "For team 2, return each player name, match_id, runs and that player's running total as total. Sort by name, then match_id.",
+      "examples": [
+        {
+          "rows": {
+            "scores": [
+              4,
+              13,
+              25
+            ],
+            "players": [
+              4
+            ]
+          },
+          "why": "Karthik: 48, 110, 162.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n4 | 1 | 4 | 48\n13 | 3 | 4 | 62\n25 | 6 | 4 | 52\n\nplayers\nplayer_id | name | team_id\n4 | Karthik Raja | 2",
+          "output": "name | match_id | runs | total\nKarthik Raja | 1 | 48 | 48\nKarthik Raja | 3 | 62 | 110\nKarthik Raja | 6 | 52 | 162"
+        },
+        {
+          "rows": {
+            "scores": [
+              5,
+              6,
+              14,
+              15
+            ],
+            "players": [
+              5,
+              6
+            ]
+          },
+          "why": "Dinesh 22, 62. Vignesh 9, 15.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n5 | 1 | 5 | 22\n6 | 1 | 6 | 9\n14 | 3 | 5 | 40\n15 | 3 | 6 | 6\n\nplayers\nplayer_id | name | team_id\n5 | Dinesh Kumar | 2\n6 | Vignesh Babu | 2",
+          "output": "name | match_id | runs | total\nDinesh Kumar | 1 | 22 | 22\nDinesh Kumar | 3 | 40 | 62\nVignesh Babu | 1 | 9 | 9\nVignesh Babu | 3 | 6 | 15"
+        },
+        {
+          "rows": {
+            "scores": [
+              1,
+              4
+            ],
+            "players": [
+              1,
+              4
+            ]
+          },
+          "why": "Aakash is a Hawk. Karthik: 48.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n1 | 1 | 1 | 64\n4 | 1 | 4 | 48\n\nplayers\nplayer_id | name | team_id\n1 | Aakash Reddy | 1\n4 | Karthik Raja | 2",
+          "output": "name | match_id | runs | total\nKarthik Raja | 1 | 48 | 48"
+        }
+      ],
+      "hints": [
+        "Partition by player.",
+        "Order by match_id inside OVER."
+      ],
+      "tutorial": {
+        "steps": [
+          "SUM(s.runs) OVER (PARTITION BY s.player_id ORDER BY s.match_id) AS total.",
+          "JOIN players, WHERE p.team_id = 2.",
+          "ORDER BY p.name, s.match_id."
+        ],
+        "why": "Each player has their own running total, starting again from 0.",
+        "answer": "SELECT p.name, s.match_id, s.runs,\n  SUM(s.runs) OVER (PARTITION BY s.player_id ORDER BY s.match_id) AS total\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nWHERE p.team_id = 2\nORDER BY p.name, s.match_id;"
+      },
+      "solution": "SELECT p.name, s.match_id, s.runs,\n  SUM(s.runs) OVER (PARTITION BY s.player_id ORDER BY s.match_id) AS total\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nWHERE p.team_id = 2\nORDER BY p.name, s.match_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM scores;",
+      "mistake": {
+        "sql": "SELECT p.name, s.match_id, s.runs,\n  SUM(s.runs) OVER (ORDER BY s.match_id) AS total\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nWHERE p.team_id = 2\nORDER BY p.name, s.match_id;",
+        "why": "Without PARTITION BY one total runs through all three players."
+      }
+    },
+    {
+      "id": "sql-6-5-q10",
+      "display": "6.5.8",
+      "kind": "practice",
+      "title": "Best score so far",
+      "level": "Medium",
+      "db": "cricket",
+      "tables": [
+        "scores"
+      ],
+      "prompt": "For player 4, return match_id, runs and his best score so far as best, using ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW. In match order.",
+      "examples": [
+        {
+          "rows": {
+            "scores": [
+              4,
+              13,
+              25
+            ]
+          },
+          "columns": {
+            "scores": [
+              "score_id",
+              "match_id",
+              "player_id",
+              "runs"
+            ]
+          },
+          "why": "48, then 62, and 62 stays the best after a 52.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n4 | 1 | 4 | 48\n13 | 3 | 4 | 62\n25 | 6 | 4 | 52",
+          "output": "match_id | runs | best\n1 | 48 | 48\n3 | 62 | 62\n6 | 52 | 62"
+        },
+        {
+          "rows": {
+            "scores": [
+              13,
+              25
+            ]
+          },
+          "columns": {
+            "scores": [
+              "score_id",
+              "match_id",
+              "player_id",
+              "runs"
+            ]
+          },
+          "why": "62, then still 62.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n13 | 3 | 4 | 62\n25 | 6 | 4 | 52",
+          "output": "match_id | runs | best\n3 | 62 | 62\n6 | 52 | 62"
+        },
+        {
+          "rows": {
+            "scores": [
+              4,
+              25
+            ]
+          },
+          "columns": {
+            "scores": [
+              "score_id",
+              "match_id",
+              "player_id",
+              "runs"
+            ]
+          },
+          "why": "48, then 52.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n4 | 1 | 4 | 48\n25 | 6 | 4 | 52",
+          "output": "match_id | runs | best\n1 | 48 | 48\n6 | 52 | 52"
+        }
+      ],
+      "hints": [
+        "MAX works as a running value too.",
+        "UNBOUNDED PRECEDING means from the first row."
+      ],
+      "tutorial": {
+        "steps": [
+          "MAX(runs) OVER (ORDER BY match_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS best.",
+          "WHERE player_id = 4 ORDER BY match_id."
+        ],
+        "why": "The window grows from the first match to this one, and MAX picks the best in it.",
+        "answer": "SELECT match_id, runs,\n  MAX(runs) OVER (ORDER BY match_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS best\nFROM scores\nWHERE player_id = 4\nORDER BY match_id;"
+      },
+      "solution": "SELECT match_id, runs,\n  MAX(runs) OVER (ORDER BY match_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS best\nFROM scores\nWHERE player_id = 4\nORDER BY match_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM scores;",
+      "mistake": {
+        "sql": "SELECT match_id, runs,\n  MAX(runs) OVER () AS best\nFROM scores\nWHERE player_id = 4\nORDER BY match_id;",
+        "why": "OVER () shows the season best on every row, even before he made it."
       }
     },
     {
       "id": "sql-6-5-q3",
-      "display": "6.5.3",
+      "display": "6.5.9",
       "kind": "practice",
       "title": "Team runs through the season",
       "level": "Hard",
@@ -116,90 +679,242 @@
       "prompt": "For teams 1 and 2, return team_id, played_on, the team's runs in that match as runs, and the team's running total of runs as season_runs. Sort by team_id, then played_on.",
       "examples": [
         {
-          "input": "The sample rows of scores, players, matches (open Show tables to see them).",
-          "output": "1 | 2025-04-05 | 103 | 103",
-          "why": "This is row 1 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "scores": [
+              1,
+              2,
+              22,
+              23
+            ],
+            "players": [
+              1,
+              2
+            ],
+            "matches": [
+              1,
+              4
+            ]
+          },
+          "why": "Hawks: 99 in match 1, 78 in match 4: 99, 177.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n1 | 1 | 1 | 64\n2 | 1 | 2 | 35\n22 | 4 | 1 | 48\n23 | 4 | 2 | 30\n\nplayers\nplayer_id | team_id\n1 | 1\n2 | 1\n\nmatches\nmatch_id | played_on\n1 | 2025-04-05\n4 | 2025-04-13",
+          "output": "team_id | played_on | runs | season_runs\n1 | 2025-04-05 | 99 | 99\n1 | 2025-04-13 | 78 | 177"
         },
         {
-          "input": "The sample rows of scores, players, matches (open Show tables to see them).",
-          "output": "2 | 2025-04-05 | 79 | 79",
-          "why": "This is row 3 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "scores": [
+              4,
+              13,
+              25
+            ],
+            "players": [
+              4
+            ],
+            "matches": [
+              1,
+              3,
+              6
+            ]
+          },
+          "why": "Chargers: 48, 110, 162.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n4 | 1 | 4 | 48\n13 | 3 | 4 | 62\n25 | 6 | 4 | 52\n\nplayers\nplayer_id | team_id\n4 | 2\n\nmatches\nmatch_id | played_on\n1 | 2025-04-05\n3 | 2025-04-12\n6 | 2025-04-20",
+          "output": "team_id | played_on | runs | season_runs\n2 | 2025-04-05 | 48 | 48\n2 | 2025-04-12 | 62 | 110\n2 | 2025-04-20 | 52 | 162"
         },
         {
-          "input": "The sample rows of scores, players, matches (open Show tables to see them).",
-          "output": "2 | 2025-04-20 | 100 | 287",
-          "why": "This is row 5 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "scores": [
+              10,
+              19
+            ],
+            "players": [
+              10
+            ],
+            "matches": [
+              2,
+              4
+            ]
+          },
+          "why": "Team 4 is not asked for: no rows.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n10 | 2 | 10 | 72\n19 | 4 | 10 | 45\n\nplayers\nplayer_id | team_id\n10 | 4\n\nmatches\nmatch_id | played_on\n2 | 2025-04-06\n4 | 2025-04-13",
+          "output": "team_id | played_on | runs | season_runs\n(no rows)"
         }
       ],
       "hints": [
-        "First total runs per team per match.",
-        "Then SUM OVER (PARTITION BY team_id ORDER BY played_on)."
+        "First add up each team's runs per match in a step.",
+        "Then a running SUM partitioned by team."
       ],
       "tutorial": {
         "steps": [
-          "per_match: team runs per match date.",
+          "WITH per AS (SELECT p.team_id, m.played_on, SUM(s.runs) AS runs ... WHERE p.team_id IN (1, 2) GROUP BY p.team_id, m.played_on).",
           "SUM(runs) OVER (PARTITION BY team_id ORDER BY played_on) AS season_runs.",
           "ORDER BY team_id, played_on."
         ],
-        "why": "PARTITION BY gives each team its own running total.",
-        "answer": "WITH per_match AS (\n  SELECT p.team_id, m.played_on, SUM(s.runs) AS runs\n  FROM scores s\n  JOIN players p ON p.player_id = s.player_id\n  JOIN matches m ON m.match_id = s.match_id\n  WHERE p.team_id IN (1, 2)\n  GROUP BY p.team_id, m.played_on\n)\nSELECT team_id, played_on, runs,\n  SUM(runs) OVER (PARTITION BY team_id ORDER BY played_on) AS season_runs\nFROM per_match\nORDER BY team_id, played_on;"
+        "why": "The step makes one row per team per match. The window runs a total through each team's rows.",
+        "answer": "WITH per AS (\n  SELECT p.team_id, m.played_on, SUM(s.runs) AS runs\n  FROM scores s\n  JOIN players p ON p.player_id = s.player_id\n  JOIN matches m ON m.match_id = s.match_id\n  WHERE p.team_id IN (1, 2)\n  GROUP BY p.team_id, m.played_on\n)\nSELECT team_id, played_on, runs,\n  SUM(runs) OVER (PARTITION BY team_id ORDER BY played_on) AS season_runs\nFROM per\nORDER BY team_id, played_on;"
       },
-      "solution": "WITH per_match AS (\n  SELECT p.team_id, m.played_on, SUM(s.runs) AS runs\n  FROM scores s\n  JOIN players p ON p.player_id = s.player_id\n  JOIN matches m ON m.match_id = s.match_id\n  WHERE p.team_id IN (1, 2)\n  GROUP BY p.team_id, m.played_on\n)\nSELECT team_id, played_on, runs,\n  SUM(runs) OVER (PARTITION BY team_id ORDER BY played_on) AS season_runs\nFROM per_match\nORDER BY team_id, played_on;",
+      "solution": "WITH per AS (\n  SELECT p.team_id, m.played_on, SUM(s.runs) AS runs\n  FROM scores s\n  JOIN players p ON p.player_id = s.player_id\n  JOIN matches m ON m.match_id = s.match_id\n  WHERE p.team_id IN (1, 2)\n  GROUP BY p.team_id, m.played_on\n)\nSELECT team_id, played_on, runs,\n  SUM(runs) OVER (PARTITION BY team_id ORDER BY played_on) AS season_runs\nFROM per\nORDER BY team_id, played_on;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM scores;",
       "mistake": {
-        "sql": "WITH per_match AS (\n  SELECT p.team_id, m.played_on, SUM(s.runs) AS runs\n  FROM scores s\n  JOIN players p ON p.player_id = s.player_id\n  JOIN matches m ON m.match_id = s.match_id\n  WHERE p.team_id IN (1, 2)\n  GROUP BY p.team_id, m.played_on\n)\nSELECT team_id, played_on, runs,\n  SUM(runs) OVER (ORDER BY played_on) AS season_runs\nFROM per_match\nORDER BY team_id, played_on;",
+        "sql": "WITH per AS (\n  SELECT p.team_id, m.played_on, SUM(s.runs) AS runs\n  FROM scores s\n  JOIN players p ON p.player_id = s.player_id\n  JOIN matches m ON m.match_id = s.match_id\n  WHERE p.team_id IN (1, 2)\n  GROUP BY p.team_id, m.played_on\n)\nSELECT team_id, played_on, runs,\n  SUM(runs) OVER (ORDER BY played_on) AS season_runs\nFROM per\nORDER BY team_id, played_on;",
         "why": "Without PARTITION BY the two teams share one running total."
       }
     },
     {
+      "id": "sql-6-5-q11",
+      "display": "6.5.10",
+      "kind": "practice",
+      "title": "First to a hundred",
+      "level": "Hard",
+      "db": "cricket",
+      "tables": [
+        "scores",
+        "players"
+      ],
+      "prompt": "For each player whose season runs reached 100, return the name and the match_id in which their running total first reached 100 or more. Sort by match_id, then name.",
+      "examples": [
+        {
+          "rows": {
+            "scores": [
+              1,
+              22
+            ],
+            "players": [
+              1
+            ]
+          },
+          "why": "Aakash: 64, then 112 in match 4.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n1 | 1 | 1 | 64\n22 | 4 | 1 | 48\n\nplayers\nplayer_id | name\n1 | Aakash Reddy",
+          "output": "name | match_id\nAakash Reddy | 4"
+        },
+        {
+          "rows": {
+            "scores": [
+              4,
+              13,
+              25
+            ],
+            "players": [
+              4
+            ]
+          },
+          "why": "Karthik: 48, then 110 in match 3.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n4 | 1 | 4 | 48\n13 | 3 | 4 | 62\n25 | 6 | 4 | 52\n\nplayers\nplayer_id | name\n4 | Karthik Raja",
+          "output": "name | match_id\nKarthik Raja | 3"
+        },
+        {
+          "rows": {
+            "scores": [
+              5,
+              14,
+              26
+            ],
+            "players": [
+              5
+            ]
+          },
+          "why": "Dinesh ends on 95: no rows.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n5 | 1 | 5 | 22\n14 | 3 | 5 | 40\n26 | 6 | 5 | 33\n\nplayers\nplayer_id | name\n5 | Dinesh Kumar",
+          "output": "name | match_id\n(no rows)"
+        }
+      ],
+      "hints": [
+        "A step with each player's running total.",
+        "Then the smallest match_id where it is 100 or more."
+      ],
+      "tutorial": {
+        "steps": [
+          "WITH r AS (SELECT player_id, match_id, SUM(runs) OVER (PARTITION BY player_id ORDER BY match_id) AS total FROM scores),",
+          "f AS (SELECT player_id, MIN(match_id) AS match_id FROM r WHERE total >= 100 GROUP BY player_id)",
+          "JOIN players for the name, ORDER BY f.match_id, p.name."
+        ],
+        "why": "The running total is a window value, so it is tested in a later step. MIN finds the first match past 100.",
+        "answer": "WITH r AS (\n  SELECT player_id, match_id,\n    SUM(runs) OVER (PARTITION BY player_id ORDER BY match_id) AS total\n  FROM scores\n),\nf AS (\n  SELECT player_id, MIN(match_id) AS match_id\n  FROM r\n  WHERE total >= 100\n  GROUP BY player_id\n)\nSELECT p.name, f.match_id\nFROM f\nJOIN players p ON p.player_id = f.player_id\nORDER BY f.match_id, p.name;"
+      },
+      "solution": "WITH r AS (\n  SELECT player_id, match_id,\n    SUM(runs) OVER (PARTITION BY player_id ORDER BY match_id) AS total\n  FROM scores\n),\nf AS (\n  SELECT player_id, MIN(match_id) AS match_id\n  FROM r\n  WHERE total >= 100\n  GROUP BY player_id\n)\nSELECT p.name, f.match_id\nFROM f\nJOIN players p ON p.player_id = f.player_id\nORDER BY f.match_id, p.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM scores;",
+      "mistake": {
+        "sql": "WITH r AS (\n  SELECT player_id, match_id,\n    SUM(runs) OVER (PARTITION BY player_id ORDER BY match_id) AS total\n  FROM scores\n),\nf AS (\n  SELECT player_id, MAX(match_id) AS match_id\n  FROM r\n  WHERE total >= 100\n  GROUP BY player_id\n)\nSELECT p.name, f.match_id\nFROM f\nJOIN players p ON p.player_id = f.player_id\nORDER BY f.match_id, p.name;",
+        "why": "MAX finds the last match over 100, not the first."
+      }
+    },
+    {
       "id": "sql-6-5-q4",
-      "display": "6.5.4",
+      "display": "Assignment 6.5",
       "kind": "assignment",
-      "title": "Three-match average",
+      "title": "Two-match average",
       "level": "Medium",
       "db": "cricket",
       "tables": [
         "scores",
         "matches"
       ],
-      "prompt": "Assignment: for player 11, return each played_on, runs and the average of this match and the one before it, rounded to 1 decimal place, as avg_2, in date order.",
+      "prompt": "For player 11, return each played_on, runs and the average of this match and the one before it, rounded to 1 decimal place, as average, in date order.",
       "examples": [
         {
-          "input": "The sample rows of scores, matches (open Show tables to see them).",
-          "output": "2025-04-06 | 18 | 18.0",
-          "why": "This is row 1 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "scores": [
+              11,
+              20,
+              29
+            ],
+            "matches": [
+              2,
+              4,
+              6
+            ]
+          },
+          "why": "18.0, then (18 + 27) / 2 = 22.5, then 31.0.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n11 | 2 | 11 | 18\n20 | 4 | 11 | 27\n29 | 6 | 11 | 35\n\nmatches\nmatch_id | played_on\n2 | 2025-04-06\n4 | 2025-04-13\n6 | 2025-04-20",
+          "output": "played_on | runs | average\n2025-04-06 | 18 | 18\n2025-04-13 | 27 | 22.5\n2025-04-20 | 35 | 31"
         },
         {
-          "input": "The sample rows of scores, matches (open Show tables to see them).",
-          "output": "2025-04-13 | 27 | 22.5",
-          "why": "This is row 2 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "scores": [
+              11,
+              29
+            ],
+            "matches": [
+              2,
+              6
+            ]
+          },
+          "why": "18.0, then (18 + 35) / 2 = 26.5.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n11 | 2 | 11 | 18\n29 | 6 | 11 | 35\n\nmatches\nmatch_id | played_on\n2 | 2025-04-06\n6 | 2025-04-20",
+          "output": "played_on | runs | average\n2025-04-06 | 18 | 18\n2025-04-20 | 35 | 26.5"
         },
         {
-          "input": "The sample rows of scores, matches (open Show tables to see them).",
-          "output": "2025-04-20 | 35 | 31.0",
-          "why": "This is row 3 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "scores": [
+              20
+            ],
+            "matches": [
+              4
+            ]
+          },
+          "why": "One match: 27.0.",
+          "input": "scores\nscore_id | match_id | player_id | runs\n20 | 4 | 11 | 27\n\nmatches\nmatch_id | played_on\n4 | 2025-04-13",
+          "output": "played_on | runs | average\n2025-04-13 | 27 | 27"
         }
       ],
       "hints": [
         "ROWS BETWEEN 1 PRECEDING AND CURRENT ROW.",
-        "AVG over that frame."
+        "Join matches for the date."
       ],
       "tutorial": {
         "steps": [
-          "Keep player 11 and join for the date.",
-          "AVG(s.runs) OVER (ORDER BY m.played_on ROWS BETWEEN 1 PRECEDING AND CURRENT ROW).",
-          "Round to 1 place."
+          "ROUND(AVG(s.runs) OVER (ORDER BY m.played_on ROWS BETWEEN 1 PRECEDING AND CURRENT ROW), 1) AS average.",
+          "WHERE s.player_id = 11 ORDER BY m.played_on."
         ],
-        "why": "A frame limits the window to a few rows around the current one: a moving average.",
-        "answer": "SELECT m.played_on, s.runs,\n  ROUND(AVG(s.runs) OVER (ORDER BY m.played_on ROWS BETWEEN 1 PRECEDING AND CURRENT ROW), 1) AS avg_2\nFROM scores s\nJOIN matches m ON m.match_id = s.match_id\nWHERE s.player_id = 11\nORDER BY m.played_on;"
+        "why": "The window is this match and the one before it, so the first match averages itself.",
+        "answer": "SELECT m.played_on, s.runs,\n  ROUND(AVG(s.runs) OVER (ORDER BY m.played_on ROWS BETWEEN 1 PRECEDING AND CURRENT ROW), 1) AS average\nFROM scores s\nJOIN matches m ON m.match_id = s.match_id\nWHERE s.player_id = 11\nORDER BY m.played_on;"
       },
-      "solution": "SELECT m.played_on, s.runs,\n  ROUND(AVG(s.runs) OVER (ORDER BY m.played_on ROWS BETWEEN 1 PRECEDING AND CURRENT ROW), 1) AS avg_2\nFROM scores s\nJOIN matches m ON m.match_id = s.match_id\nWHERE s.player_id = 11\nORDER BY m.played_on;",
+      "solution": "SELECT m.played_on, s.runs,\n  ROUND(AVG(s.runs) OVER (ORDER BY m.played_on ROWS BETWEEN 1 PRECEDING AND CURRENT ROW), 1) AS average\nFROM scores s\nJOIN matches m ON m.match_id = s.match_id\nWHERE s.player_id = 11\nORDER BY m.played_on;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM scores;",
       "mistake": {
-        "sql": "SELECT m.played_on, s.runs,\n  ROUND(AVG(s.runs) OVER (ORDER BY m.played_on), 1) AS avg_2\nFROM scores s\nJOIN matches m ON m.match_id = s.match_id\nWHERE s.player_id = 11\nORDER BY m.played_on;",
-        "why": "Without the frame this is the average of all matches so far."
+        "sql": "SELECT m.played_on, s.runs,\n  ROUND(AVG(s.runs) OVER (ORDER BY m.played_on), 1) AS average\nFROM scores s\nJOIN matches m ON m.match_id = s.match_id\nWHERE s.player_id = 11\nORDER BY m.played_on;",
+        "why": "Without ROWS this is the average of all matches so far."
       }
     }
   ]

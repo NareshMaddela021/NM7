@@ -2,25 +2,30 @@
   "lesson": "sql-5-2",
   "cheatSheet": {
     "keyPoints": [
-      "A correlated subquery uses a column of the outer row, such as s.dept.",
-      "It runs again for every outer row, with that row's values.",
-      "Give the table two names (s outside, s2 inside) so they do not mix.",
-      "Without the link it is a plain subquery that ignores the row."
+      "A correlated subquery uses a column of the outer row, like b.type = a.type.",
+      "It runs again for every row of the outer query.",
+      "Give the two copies of a table different names, like a and b.",
+      "It can sit in SELECT to make a column for each row.",
+      "Without the link it is a plain subquery that gives the same answer for every row."
     ],
     "syntax": [
       {
-        "code": "SELECT s.name\nFROM staff s\nWHERE s.salary > (\n  SELECT AVG(s2.salary)\n  FROM staff s2\n  WHERE s2.dept = s.dept\n);",
-        "note": "Above the average of their own department."
+        "code": "SELECT a.account_id, a.balance\nFROM accounts a\nWHERE a.balance > (\n  SELECT AVG(b.balance) FROM accounts b\n  WHERE b.type = a.type\n);",
+        "note": "Above the average of its own type."
+      },
+      {
+        "code": "SELECT c.name,\n  (SELECT COUNT(*) FROM accounts a\n   WHERE a.customer_id = c.customer_id) AS accounts\nFROM customers c;",
+        "note": "A count for every customer, 0 for none."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Forgetting the link to the outer row.",
-        "fix": "Add WHERE s2.dept = s.dept inside the brackets."
+        "mistake": "Forgetting the link inside the subquery.",
+        "fix": "Without b.type = a.type every row is compared with the same overall value."
       },
       {
-        "mistake": "Using the same name inside and outside.",
-        "fix": "Then dept = dept compares a row with itself. Use s and s2."
+        "mistake": "Using the same name for both copies of a table.",
+        "fix": "Name them a and b, so the database knows which row you mean."
       }
     ]
   },
@@ -28,57 +33,57 @@
     {
       "q": "What makes a subquery correlated?",
       "options": [
-        "It reads a different table from the outer query",
-        "It has GROUP BY",
-        "It is written after FROM",
-        "It uses a column of the outer row, such as s.dept"
+        "It uses GROUP BY",
+        "It uses a column of the outer row",
+        "It returns a list",
+        "It is in SELECT"
       ],
-      "answer": 3,
-      "explain": "The link to the outer row is what makes it correlated."
+      "answer": 1,
+      "explain": "A correlated subquery refers to the outer row, like WHERE b.type = a.type."
     },
     {
       "q": "How often does a correlated subquery run?",
       "options": [
-        "Once for the whole query",
-        "Once per table",
+        "Once",
+        "Twice",
         "Once for every outer row",
-        "Only for the first row"
+        "Once per table"
       ],
       "answer": 2,
-      "explain": "Each outer row has its own values, so the inner query runs again with them."
+      "explain": "It depends on the outer row, so it is worked out again for each one."
     },
     {
-      "q": "For Asha, who is in Sales, what does SELECT AVG(s2.salary) FROM staff s2 WHERE s2.dept = s.dept average?",
+      "q": "Savings balances are 100, 200 and 600; there is one Current account with 500. Which accounts are above the average of their own type?",
       "options": [
-        "Every salary",
-        "Only the Sales salaries",
-        "Only Asha's salary",
-        "The Tech salaries"
-      ],
-      "answer": 1,
-      "explain": "s.dept is Sales for Asha's row, so the inner query keeps only Sales rows."
-    },
-    {
-      "q": "You remove WHERE s2.dept = s.dept. What does the inner query become?",
-      "options": [
-        "A plain subquery: the overall average, the same for every row",
-        "An error",
-        "A join between the two copies of staff",
-        "The same as before"
+        "Only 600",
+        "600 and 500",
+        "Only 500",
+        "None"
       ],
       "answer": 0,
-      "explain": "Without the link it ignores the outer row and averages the whole table."
+      "explain": "The Savings average is 300, so 600 is above it. The Current account equals its own average of 500."
     },
     {
-      "q": "Why use two names for staff, s and s2?",
+      "q": "In SELECT, (SELECT COUNT(*) FROM accounts a WHERE a.customer_id = c.customer_id) gives what for a customer with no account?",
       "options": [
-        "It makes the query run faster",
-        "staff has two columns named dept",
-        "s2 is a second copy of the table saved in the database",
-        "So the inner query can tell its rows apart from the outer row"
+        "NULL",
+        "1",
+        "An error",
+        "0"
       ],
       "answer": 3,
-      "explain": "s.dept is the outer row's department; s2.dept is the inner rows'. One name would mix them up."
+      "explain": "COUNT(*) of no rows is 0."
+    },
+    {
+      "q": "You forget WHERE b.type = a.type. What happens?",
+      "options": [
+        "An error",
+        "Every row is compared with the average of all accounts",
+        "No rows come back",
+        "It works the same"
+      ],
+      "answer": 1,
+      "explain": "Without the link the subquery is plain: one average of all accounts, for every row."
     }
   ]
 }

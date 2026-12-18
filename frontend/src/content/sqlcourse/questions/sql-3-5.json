@@ -1,60 +1,317 @@
 {
   "lesson": "sql-3-5",
   "db": "college",
+  "finished": true,
   "questions": [
     {
-      "id": "sql-3-5-q1",
+      "id": "sql-3-5-q5",
       "display": "3.5.1",
       "kind": "practice",
       "title": "Every department from the right",
       "level": "Easy",
-      "db": "company",
+      "db": "college",
       "tables": [
-        "employees",
+        "courses",
         "departments"
       ],
-      "prompt": "Write it with RIGHT JOIN: FROM employees e RIGHT JOIN departments d. Return every department name as department and each employee name in it as employee; departments with nobody appear with an empty employee.",
+      "prompt": "Use RIGHT JOIN with departments on the right: FROM courses c RIGHT JOIN departments d. Return every department name as department and each of its course names as course.",
       "examples": [
         {
-          "input": "The sample rows of employees, departments (open Show tables to see them).",
-          "output": "Leadership | Rajesh Iyer",
-          "why": "This is row 1 of the 17 rows the query returns on the sample data."
+          "rows": {
+            "courses": [
+              1,
+              4
+            ],
+            "departments": [
+              "CSE",
+              "AIML"
+            ]
+          },
+          "why": "Computer Science runs Programming in C. AIML has no course: NULL.",
+          "input": "courses\ncourse_id | name | dept\n1 | Programming in C | CSE\n4 | Digital Electronics | ECE\n\ndepartments\ndept | name\nCSE | Computer Science\nAIML | AI and Machine Learning",
+          "output": "department | course\nComputer Science | Programming in C\nAI and Machine Learning | NULL"
         },
         {
-          "input": "The sample rows of employees, departments (open Show tables to see them).",
-          "output": "Sales | Rohit Bansal",
-          "why": "This is row 9 of the 17 rows the query returns on the sample data."
+          "rows": {
+            "courses": [
+              6,
+              7
+            ],
+            "departments": [
+              "MECH",
+              "CIVIL"
+            ]
+          },
+          "why": "Each department runs one course.",
+          "input": "courses\ncourse_id | name | dept\n6 | Engineering Drawing | MECH\n7 | Surveying | CIVIL\n\ndepartments\ndept | name\nMECH | Mechanical\nCIVIL | Civil",
+          "output": "department | course\nMechanical | Engineering Drawing\nCivil | Surveying"
         },
         {
-          "input": "The sample rows of employees, departments (open Show tables to see them).",
-          "output": "Engineering | Ishita Malhotra",
-          "why": "This is row 16 of the 17 rows the query returns on the sample data."
+          "rows": {
+            "courses": [
+              8
+            ],
+            "departments": [
+              "ECE"
+            ]
+          },
+          "why": "Communication Skills has no department, so ECE gets NULL.",
+          "input": "courses\ncourse_id | name | dept\n8 | Communication Skills | NULL\n\ndepartments\ndept | name\nECE | Electronics and Communication",
+          "output": "department | course\nElectronics and Communication | NULL"
         }
       ],
       "hints": [
-        "RIGHT JOIN keeps every row of the table after it.",
-        "departments is on the right."
+        "RIGHT keeps the table after JOIN.",
+        "departments goes after JOIN."
       ],
       "tutorial": {
         "steps": [
-          "FROM employees e RIGHT JOIN departments d.",
-          "ON d.dept_id = e.dept_id.",
-          "Select both names."
+          "FROM courses c RIGHT JOIN departments d.",
+          "ON d.dept = c.dept."
         ],
-        "why": "A RIGHT JOIN is a LEFT JOIN with the tables swapped: the right table keeps all its rows.",
-        "answer": "SELECT d.name AS department, e.name AS employee\nFROM employees e\nRIGHT JOIN departments d ON d.dept_id = e.dept_id;"
+        "why": "RIGHT JOIN keeps every department, with NULL where no course points at it.",
+        "answer": "SELECT d.name AS department, c.name AS course\nFROM courses c\nRIGHT JOIN departments d ON d.dept = c.dept;"
       },
-      "solution": "SELECT d.name AS department, e.name AS employee\nFROM employees e\nRIGHT JOIN departments d ON d.dept_id = e.dept_id;",
+      "solution": "SELECT d.name AS department, c.name AS course\nFROM courses c\nRIGHT JOIN departments d ON d.dept = c.dept;",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM employees;",
+      "starter": "SELECT d.name AS department, c.name AS course\nFROM courses c\nJOIN departments d ON d.dept = c.dept;",
       "mistake": {
-        "sql": "SELECT d.name AS department, e.name AS employee\nFROM employees e\nJOIN departments d ON d.dept_id = e.dept_id;",
-        "why": "An inner join loses Research."
+        "sql": "SELECT d.name AS department, c.name AS course\nFROM departments d\nRIGHT JOIN courses c ON c.dept = d.dept;",
+        "why": "Now courses is on the right, so AIML is lost."
+      }
+    },
+    {
+      "id": "sql-3-5-q6",
+      "display": "3.5.2",
+      "kind": "practice",
+      "title": "Every student, from the right",
+      "level": "Easy",
+      "db": "college",
+      "tables": [
+        "marks",
+        "students"
+      ],
+      "prompt": "Use RIGHT JOIN with students on the right. Return every student's name and the score of each of their marks; students with no marks appear with an empty score.",
+      "examples": [
+        {
+          "rows": {
+            "marks": [
+              1,
+              2
+            ],
+            "students": [
+              1,
+              14
+            ]
+          },
+          "why": "Asha Reddy has two marks. Suresh Babu has none.",
+          "input": "marks\nmark_id | student_id | score\n1 | 1 | 78\n2 | 1 | 85\n\nstudents\nstudent_id | name\n1 | Asha Reddy\n14 | Suresh Babu",
+          "output": "name | score\nAsha Reddy | 78\nAsha Reddy | 85\nSuresh Babu | NULL"
+        },
+        {
+          "rows": {
+            "marks": [
+              7
+            ],
+            "students": [
+              5,
+              20
+            ]
+          },
+          "why": "Meena Iyer scored 81. Karthik Iyer has no mark.",
+          "input": "marks\nmark_id | student_id | score\n7 | 5 | 81\n\nstudents\nstudent_id | name\n5 | Meena Iyer\n20 | Karthik Iyer",
+          "output": "name | score\nMeena Iyer | 81\nKarthik Iyer | NULL"
+        },
+        {
+          "rows": {
+            "marks": [
+              12,
+              13
+            ],
+            "students": [
+              3
+            ]
+          },
+          "why": "Priya Sharma has two marks.",
+          "input": "marks\nmark_id | student_id | score\n12 | 3 | 93\n13 | 3 | 95\n\nstudents\nstudent_id | name\n3 | Priya Sharma",
+          "output": "name | score\nPriya Sharma | 93\nPriya Sharma | 95"
+        }
+      ],
+      "hints": [
+        "students goes after RIGHT JOIN.",
+        "ON s.student_id = m.student_id."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM marks m RIGHT JOIN students s.",
+          "ON s.student_id = m.student_id."
+        ],
+        "why": "RIGHT JOIN keeps every student, the table after JOIN.",
+        "answer": "SELECT s.name, m.score\nFROM marks m\nRIGHT JOIN students s ON s.student_id = m.student_id;"
+      },
+      "solution": "SELECT s.name, m.score\nFROM marks m\nRIGHT JOIN students s ON s.student_id = m.student_id;",
+      "orderMatters": false,
+      "starter": "SELECT s.name, m.score\nFROM marks m\nJOIN students s ON s.student_id = m.student_id;",
+      "mistake": {
+        "sql": "SELECT s.name, m.score\nFROM students s\nRIGHT JOIN marks m ON m.student_id = s.student_id;",
+        "why": "Now marks is on the right, so students with no marks are lost."
+      }
+    },
+    {
+      "id": "sql-3-5-q7",
+      "display": "3.5.3",
+      "kind": "practice",
+      "title": "Courses and departments, both sides",
+      "level": "Easy",
+      "db": "college",
+      "tables": [
+        "courses",
+        "departments"
+      ],
+      "prompt": "Use FULL JOIN to return every course name as course and every department name as department, paired where the course's dept matches.",
+      "examples": [
+        {
+          "rows": {
+            "courses": [
+              1,
+              8
+            ],
+            "departments": [
+              "CSE",
+              "AIML"
+            ]
+          },
+          "why": "Programming in C pairs with CS. Communication Skills and AIML have no partner.",
+          "input": "courses\ncourse_id | name | dept\n1 | Programming in C | CSE\n8 | Communication Skills | NULL\n\ndepartments\ndept | name\nCSE | Computer Science\nAIML | AI and Machine Learning",
+          "output": "course | department\nProgramming in C | Computer Science\nCommunication Skills | NULL\nNULL | AI and Machine Learning"
+        },
+        {
+          "rows": {
+            "courses": [
+              4,
+              5
+            ],
+            "departments": [
+              "ECE"
+            ]
+          },
+          "why": "Both courses pair with ECE.",
+          "input": "courses\ncourse_id | name | dept\n4 | Digital Electronics | ECE\n5 | Signals and Systems | ECE\n\ndepartments\ndept | name\nECE | Electronics and Communication",
+          "output": "course | department\nDigital Electronics | Electronics and Communication\nSignals and Systems | Electronics and Communication"
+        },
+        {
+          "rows": {
+            "courses": [
+              7
+            ],
+            "departments": [
+              "MECH"
+            ]
+          },
+          "why": "Surveying is CIVIL, so it and Mechanical both stand alone.",
+          "input": "courses\ncourse_id | name | dept\n7 | Surveying | CIVIL\n\ndepartments\ndept | name\nMECH | Mechanical",
+          "output": "course | department\nSurveying | NULL\nNULL | Mechanical"
+        }
+      ],
+      "hints": [
+        "FULL keeps both tables.",
+        "ON d.dept = c.dept."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM courses c FULL JOIN departments d.",
+          "ON d.dept = c.dept."
+        ],
+        "why": "FULL JOIN keeps the pairs and every row with no partner, from either side.",
+        "answer": "SELECT c.name AS course, d.name AS department\nFROM courses c\nFULL JOIN departments d ON d.dept = c.dept;"
+      },
+      "solution": "SELECT c.name AS course, d.name AS department\nFROM courses c\nFULL JOIN departments d ON d.dept = c.dept;",
+      "orderMatters": false,
+      "starter": "SELECT c.name AS course, d.name AS department\nFROM courses c\nJOIN departments d ON d.dept = c.dept;",
+      "mistake": {
+        "sql": "SELECT c.name AS course, d.name AS department\nFROM courses c\nLEFT JOIN departments d ON d.dept = c.dept;",
+        "why": "LEFT JOIN loses the departments with no course."
+      }
+    },
+    {
+      "id": "sql-3-5-q8",
+      "display": "3.5.4",
+      "kind": "practice",
+      "title": "Every course and its marks, from the right",
+      "level": "Easy",
+      "db": "college",
+      "tables": [
+        "marks",
+        "courses"
+      ],
+      "prompt": "Use RIGHT JOIN with courses on the right. Return the mark_id and course name of every mark; courses with no marks appear with an empty mark_id.",
+      "examples": [
+        {
+          "rows": {
+            "marks": [
+              21
+            ],
+            "courses": [
+              7,
+              8
+            ]
+          },
+          "why": "Mark 21 is in Surveying. Communication Skills has none.",
+          "input": "marks\nmark_id | course_id\n21 | 7\n\ncourses\ncourse_id | name\n7 | Surveying\n8 | Communication Skills",
+          "output": "mark_id | name\n21 | Surveying\nNULL | Communication Skills"
+        },
+        {
+          "rows": {
+            "marks": [
+              7,
+              8
+            ],
+            "courses": [
+              1
+            ]
+          },
+          "why": "Two marks in Programming in C.",
+          "input": "marks\nmark_id | course_id\n7 | 1\n8 | 1\n\ncourses\ncourse_id | name\n1 | Programming in C",
+          "output": "mark_id | name\n7 | Programming in C\n8 | Programming in C"
+        },
+        {
+          "rows": {
+            "marks": [
+              18
+            ],
+            "courses": [
+              5,
+              6
+            ]
+          },
+          "why": "Mark 18 is in Engineering Drawing. Signals and Systems has none here.",
+          "input": "marks\nmark_id | course_id\n18 | 6\n\ncourses\ncourse_id | name\n5 | Signals and Systems\n6 | Engineering Drawing",
+          "output": "mark_id | name\n18 | Engineering Drawing\nNULL | Signals and Systems"
+        }
+      ],
+      "hints": [
+        "courses after RIGHT JOIN.",
+        "ON c.course_id = m.course_id."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM marks m RIGHT JOIN courses c.",
+          "ON c.course_id = m.course_id."
+        ],
+        "why": "Every course stays, with NULL where it has no mark.",
+        "answer": "SELECT m.mark_id, c.name\nFROM marks m\nRIGHT JOIN courses c ON c.course_id = m.course_id;"
+      },
+      "solution": "SELECT m.mark_id, c.name\nFROM marks m\nRIGHT JOIN courses c ON c.course_id = m.course_id;",
+      "orderMatters": false,
+      "starter": "SELECT m.mark_id, c.name\nFROM marks m\nJOIN courses c ON c.course_id = m.course_id;",
+      "mistake": {
+        "sql": "SELECT m.mark_id, c.name\nFROM marks m\nRIGHT JOIN courses c ON c.course_id = m.mark_id;",
+        "why": "mark_id is the mark's own id. Match course_id."
       }
     },
     {
       "id": "sql-3-5-q2",
-      "display": "3.5.2",
+      "display": "3.5.5",
       "kind": "practice",
       "title": "Departments and their students, right side",
       "level": "Medium",
@@ -66,140 +323,538 @@
       "prompt": "Using RIGHT JOIN with departments on the right, return every department code as dept and its students' names as student, sorted by dept, then student.",
       "examples": [
         {
-          "input": "The sample rows of students, departments (open Show tables to see them).",
-          "output": "CIVIL | Divya Menon",
-          "why": "This is row 2 of the 21 rows the query returns on the sample data."
+          "rows": {
+            "students": [
+              1,
+              2
+            ],
+            "departments": [
+              "CSE",
+              "AIML"
+            ]
+          },
+          "why": "AIML has nobody and sorts first. Then CSE's two students.",
+          "input": "students\nstudent_id | name | dept\n1 | Asha Reddy | CSE\n2 | Ravi Kumar | CSE\n\ndepartments\ndept | name\nCSE | Computer Science\nAIML | AI and Machine Learning",
+          "output": "dept | student\nAIML | NULL\nCSE | Asha Reddy\nCSE | Ravi Kumar"
         },
         {
-          "input": "The sample rows of students, departments (open Show tables to see them).",
-          "output": "CSE | Ravi Kumar",
-          "why": "This is row 12 of the 21 rows the query returns on the sample data."
+          "rows": {
+            "students": [
+              3,
+              4
+            ],
+            "departments": [
+              "ECE",
+              "MECH"
+            ]
+          },
+          "why": "One student each.",
+          "input": "students\nstudent_id | name | dept\n3 | Priya Sharma | ECE\n4 | Arjun Naidu | MECH\n\ndepartments\ndept | name\nECE | Electronics and Communication\nMECH | Mechanical",
+          "output": "dept | student\nECE | Priya Sharma\nMECH | Arjun Naidu"
         },
         {
-          "input": "The sample rows of students, departments (open Show tables to see them).",
-          "output": "MECH | Suresh Babu",
-          "why": "This is row 21 of the 21 rows the query returns on the sample data."
+          "rows": {
+            "students": [
+              7,
+              10
+            ],
+            "departments": [
+              "CIVIL"
+            ]
+          },
+          "why": "Divya Menon, then Vikram Singh.",
+          "input": "students\nstudent_id | name | dept\n7 | Divya Menon | CIVIL\n10 | Vikram Singh | CIVIL\n\ndepartments\ndept | name\nCIVIL | Civil",
+          "output": "dept | student\nCIVIL | Divya Menon\nCIVIL | Vikram Singh"
         }
       ],
       "hints": [
-        "students s RIGHT JOIN departments d.",
-        "Sort by d.dept, not s.dept: s.dept is empty for AIML."
+        "departments after RIGHT JOIN.",
+        "Sort by dept, then student."
       ],
       "tutorial": {
         "steps": [
           "FROM students s RIGHT JOIN departments d ON d.dept = s.dept.",
-          "Select d.dept and s.name AS student.",
           "ORDER BY d.dept, s.name."
         ],
-        "why": "Take the department code from the side that is always there (d), or AIML shows an empty code.",
+        "why": "RIGHT JOIN keeps every department; ORDER BY puts them in order.",
         "answer": "SELECT d.dept, s.name AS student\nFROM students s\nRIGHT JOIN departments d ON d.dept = s.dept\nORDER BY d.dept, s.name;"
       },
       "solution": "SELECT d.dept, s.name AS student\nFROM students s\nRIGHT JOIN departments d ON d.dept = s.dept\nORDER BY d.dept, s.name;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM students;",
       "mistake": {
-        "sql": "SELECT s.dept, s.name AS student\nFROM students s\nRIGHT JOIN departments d ON d.dept = s.dept\nORDER BY d.dept, s.name;",
-        "why": "s.dept is NULL for AIML, so its code is missing."
+        "sql": "SELECT d.dept, s.name AS student\nFROM students s\nJOIN departments d ON d.dept = s.dept\nORDER BY d.dept, s.name;",
+        "why": "A plain JOIN drops AIML."
       }
     },
     {
-      "id": "sql-3-5-q3",
-      "display": "3.5.3",
+      "id": "sql-3-5-q9",
+      "display": "3.5.6",
       "kind": "practice",
-      "title": "Living in the office city",
-      "level": "Hard",
-      "db": "company",
+      "title": "Departments that run no course",
+      "level": "Medium",
+      "db": "college",
       "tables": [
-        "employees",
+        "courses",
         "departments"
       ],
-      "prompt": "Match each employee with their department only when the employee's city is the department's city. Use FULL JOIN so that employees with no such match and departments with no such employee both appear. Return e.name as employee and d.name as department.",
+      "prompt": "Using RIGHT JOIN with departments on the right, return the name of every department that runs no course.",
       "examples": [
         {
-          "input": "The sample rows of employees, departments (open Show tables to see them).",
-          "output": "Rajesh Iyer | Leadership",
-          "why": "This is row 1 of the 17 rows the query returns on the sample data."
+          "rows": {
+            "courses": [
+              1
+            ],
+            "departments": [
+              "CSE",
+              "AIML"
+            ]
+          },
+          "why": "CSE runs Programming in C. AIML runs nothing.",
+          "input": "courses\ncourse_id | name | dept\n1 | Programming in C | CSE\n\ndepartments\ndept | name\nCSE | Computer Science\nAIML | AI and Machine Learning",
+          "output": "name\nAI and Machine Learning"
         },
         {
-          "input": "The sample rows of employees, departments (open Show tables to see them).",
-          "output": "Arjun Menon | Engineering",
-          "why": "This is row 7 of the 17 rows the query returns on the sample data."
+          "rows": {
+            "courses": [
+              4
+            ],
+            "departments": [
+              "ECE",
+              "MECH"
+            ]
+          },
+          "why": "Mechanical runs no course here.",
+          "input": "courses\ncourse_id | name | dept\n4 | Digital Electronics | ECE\n\ndepartments\ndept | name\nECE | Electronics and Communication\nMECH | Mechanical",
+          "output": "name\nMechanical"
         },
         {
-          "input": "The sample rows of employees, departments (open Show tables to see them).",
-          "output": "Tarun Bose | Engineering",
-          "why": "This is row 15 of the 17 rows the query returns on the sample data."
+          "rows": {
+            "courses": [
+              7
+            ],
+            "departments": [
+              "CIVIL"
+            ]
+          },
+          "why": "CIVIL runs Surveying: empty.",
+          "input": "courses\ncourse_id | name | dept\n7 | Surveying | CIVIL\n\ndepartments\ndept | name\nCIVIL | Civil",
+          "output": "name\n(no rows)"
         }
       ],
       "hints": [
-        "FULL JOIN keeps unmatched rows from both sides.",
-        "Both tests go in ON."
+        "RIGHT JOIN keeps every department.",
+        "WHERE c.course_id IS NULL."
       ],
       "tutorial": {
         "steps": [
-          "FROM employees e FULL JOIN departments d.",
-          "ON d.dept_id = e.dept_id AND d.city = e.city.",
-          "Select the two names."
+          "FROM courses c RIGHT JOIN departments d ON d.dept = c.dept.",
+          "WHERE c.course_id IS NULL."
         ],
-        "why": "FULL JOIN = the matches, plus left rows with no match, plus right rows with no match.",
-        "answer": "SELECT e.name AS employee, d.name AS department\nFROM employees e\nFULL JOIN departments d\n  ON d.dept_id = e.dept_id AND d.city = e.city;"
+        "why": "A department with no course has NULL in every courses column.",
+        "answer": "SELECT d.name\nFROM courses c\nRIGHT JOIN departments d ON d.dept = c.dept\nWHERE c.course_id IS NULL;"
       },
-      "solution": "SELECT e.name AS employee, d.name AS department\nFROM employees e\nFULL JOIN departments d\n  ON d.dept_id = e.dept_id AND d.city = e.city;",
+      "solution": "SELECT d.name\nFROM courses c\nRIGHT JOIN departments d ON d.dept = c.dept\nWHERE c.course_id IS NULL;",
       "orderMatters": false,
-      "starter": "SELECT *\nFROM employees;",
+      "starter": "SELECT d.name\nFROM departments d;",
       "mistake": {
-        "sql": "SELECT e.name AS employee, d.name AS department\nFROM employees e\nLEFT JOIN departments d\n  ON d.dept_id = e.dept_id AND d.city = e.city;",
-        "why": "LEFT JOIN loses the departments with no matching employee."
+        "sql": "SELECT d.name\nFROM courses c\nRIGHT JOIN departments d ON d.dept = c.dept\nWHERE d.dept IS NULL;",
+        "why": "d.dept is never NULL here. Test the course side."
       }
     },
     {
-      "id": "sql-3-5-q4",
-      "display": "3.5.4",
-      "kind": "assignment",
-      "title": "Projects of every department",
+      "id": "sql-3-5-q10",
+      "display": "3.5.7",
+      "kind": "practice",
+      "title": "Only the rows with no partner",
       "level": "Medium",
-      "db": "company",
+      "db": "college",
       "tables": [
-        "projects",
+        "courses",
         "departments"
       ],
-      "prompt": "Assignment: with RIGHT JOIN and departments on the right, return every department name as department and its project names as project, sorted by department, then project.",
+      "prompt": "Use FULL JOIN and return only the rows with no partner: the courses with no department and the departments with no course. Return course and department names.",
       "examples": [
         {
-          "input": "The sample rows of projects, departments (open Show tables to see them).",
-          "output": "Engineering | Customer Portal",
-          "why": "This is row 1 of the 7 rows the query returns on the sample data."
+          "rows": {
+            "courses": [
+              1,
+              8
+            ],
+            "departments": [
+              "CSE",
+              "AIML"
+            ]
+          },
+          "why": "Communication Skills has no department. AIML has no course.",
+          "input": "courses\ncourse_id | name | dept\n1 | Programming in C | CSE\n8 | Communication Skills | NULL\n\ndepartments\ndept | name\nCSE | Computer Science\nAIML | AI and Machine Learning",
+          "output": "course | department\nCommunication Skills | NULL\nNULL | AI and Machine Learning"
         },
         {
-          "input": "The sample rows of projects, departments (open Show tables to see them).",
-          "output": "Finance | Tax Filing Tool",
-          "why": "This is row 3 of the 7 rows the query returns on the sample data."
+          "rows": {
+            "courses": [
+              4,
+              7
+            ],
+            "departments": [
+              "ECE",
+              "CIVIL"
+            ]
+          },
+          "why": "Both courses find their department: empty.",
+          "input": "courses\ncourse_id | name | dept\n4 | Digital Electronics | ECE\n7 | Surveying | CIVIL\n\ndepartments\ndept | name\nECE | Electronics and Communication\nCIVIL | Civil",
+          "output": "course | department\n(no rows)"
         },
         {
-          "input": "The sample rows of projects, departments (open Show tables to see them).",
-          "output": "Sales | Sales Dashboard",
-          "why": "This is row 7 of the 7 rows the query returns on the sample data."
+          "rows": {
+            "courses": [
+              6
+            ],
+            "departments": [
+              "CSE"
+            ]
+          },
+          "why": "Engineering Drawing is MECH and CSE runs nothing here, so both stand alone.",
+          "input": "courses\ncourse_id | name | dept\n6 | Engineering Drawing | MECH\n\ndepartments\ndept | name\nCSE | Computer Science",
+          "output": "course | department\nEngineering Drawing | NULL\nNULL | Computer Science"
         }
       ],
       "hints": [
-        "projects p RIGHT JOIN departments d.",
-        "ORDER BY d.name, p.name."
+        "FULL JOIN, then test both keys.",
+        "OR, because either side can be missing."
       ],
       "tutorial": {
         "steps": [
-          "RIGHT JOIN departments d ON d.dept_id = p.dept_id.",
-          "Select d.name and p.name with aliases.",
-          "Sort."
+          "FROM courses c FULL JOIN departments d ON d.dept = c.dept.",
+          "WHERE c.course_id IS NULL OR d.dept IS NULL."
         ],
-        "why": "Every department stays because it is the right table.",
-        "answer": "SELECT d.name AS department, p.name AS project\nFROM projects p\nRIGHT JOIN departments d ON d.dept_id = p.dept_id\nORDER BY d.name, p.name;"
+        "why": "In a FULL JOIN a row with no partner has NULL on one side, so OR finds both kinds.",
+        "answer": "SELECT c.name AS course, d.name AS department\nFROM courses c\nFULL JOIN departments d ON d.dept = c.dept\nWHERE c.course_id IS NULL OR d.dept IS NULL;"
       },
-      "solution": "SELECT d.name AS department, p.name AS project\nFROM projects p\nRIGHT JOIN departments d ON d.dept_id = p.dept_id\nORDER BY d.name, p.name;",
-      "orderMatters": true,
-      "starter": "SELECT *\nFROM projects;",
+      "solution": "SELECT c.name AS course, d.name AS department\nFROM courses c\nFULL JOIN departments d ON d.dept = c.dept\nWHERE c.course_id IS NULL OR d.dept IS NULL;",
+      "orderMatters": false,
+      "starter": "SELECT c.name AS course, d.name AS department\nFROM courses c\nFULL JOIN departments d ON d.dept = c.dept;",
       "mistake": {
-        "sql": "SELECT d.name AS department, p.name AS project\nFROM projects p\nLEFT JOIN departments d ON d.dept_id = p.dept_id\nORDER BY d.name, p.name;",
-        "why": "LEFT JOIN keeps every project instead, and loses Leadership and Research."
+        "sql": "SELECT c.name AS course, d.name AS department\nFROM courses c\nFULL JOIN departments d ON d.dept = c.dept\nWHERE c.course_id IS NULL AND d.dept IS NULL;",
+        "why": "No row is missing both sides, so AND gives nothing."
+      }
+    },
+    {
+      "id": "sql-3-5-q11",
+      "display": "3.5.8",
+      "kind": "practice",
+      "title": "Semester 3 courses for every department",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "courses",
+        "departments"
+      ],
+      "prompt": "Using RIGHT JOIN with departments on the right, return every department code as dept and the name of each of its semester 3 courses as course. Keep every department. Sort by dept.",
+      "examples": [
+        {
+          "rows": {
+            "courses": [
+              1,
+              2
+            ],
+            "departments": [
+              "CSE",
+              "AIML"
+            ]
+          },
+          "why": "Data Structures is in semester 3; Programming in C is not. AIML has none.",
+          "input": "courses\ncourse_id | name | dept | semester\n1 | Programming in C | CSE | 1\n2 | Data Structures | CSE | 3\n\ndepartments\ndept | name\nCSE | Computer Science\nAIML | AI and Machine Learning",
+          "output": "dept | course\nAIML | NULL\nCSE | Data Structures"
+        },
+        {
+          "rows": {
+            "courses": [
+              4,
+              5
+            ],
+            "departments": [
+              "ECE"
+            ]
+          },
+          "why": "Only Digital Electronics is in semester 3.",
+          "input": "courses\ncourse_id | name | dept | semester\n4 | Digital Electronics | ECE | 3\n5 | Signals and Systems | ECE | 4\n\ndepartments\ndept | name\nECE | Electronics and Communication",
+          "output": "dept | course\nECE | Digital Electronics"
+        },
+        {
+          "rows": {
+            "courses": [
+              6,
+              7
+            ],
+            "departments": [
+              "MECH",
+              "CIVIL"
+            ]
+          },
+          "why": "Surveying is in semester 3. Engineering Drawing is in semester 1.",
+          "input": "courses\ncourse_id | name | dept | semester\n6 | Engineering Drawing | MECH | 1\n7 | Surveying | CIVIL | 3\n\ndepartments\ndept | name\nMECH | Mechanical\nCIVIL | Civil",
+          "output": "dept | course\nCIVIL | Surveying\nMECH | NULL"
+        }
+      ],
+      "hints": [
+        "The semester test is on courses: put it in ON.",
+        "Sort by dept."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM courses c RIGHT JOIN departments d.",
+          "ON d.dept = c.dept AND c.semester = 3.",
+          "ORDER BY d.dept."
+        ],
+        "why": "As with LEFT JOIN, a test on the other table belongs in ON, or WHERE drops the NULL rows.",
+        "answer": "SELECT d.dept, c.name AS course\nFROM courses c\nRIGHT JOIN departments d ON d.dept = c.dept AND c.semester = 3\nORDER BY d.dept;"
+      },
+      "solution": "SELECT d.dept, c.name AS course\nFROM courses c\nRIGHT JOIN departments d ON d.dept = c.dept AND c.semester = 3\nORDER BY d.dept;",
+      "orderMatters": true,
+      "starter": "SELECT d.dept, c.name AS course\nFROM courses c\nRIGHT JOIN departments d ON d.dept = c.dept\nORDER BY d.dept;",
+      "mistake": {
+        "sql": "SELECT d.dept, c.name AS course\nFROM courses c\nRIGHT JOIN departments d ON d.dept = c.dept\nWHERE c.semester = 3\nORDER BY d.dept;",
+        "why": "WHERE drops AIML and MECH."
+      }
+    },
+    {
+      "id": "sql-3-5-q12",
+      "display": "3.5.9",
+      "kind": "practice",
+      "title": "Both sides, with labels",
+      "level": "Hard",
+      "db": "college",
+      "tables": [
+        "courses",
+        "departments"
+      ],
+      "prompt": "Use FULL JOIN to return course: the course name, or 'No course', and department: the department name, or 'No department'. Sort by department, then course.",
+      "examples": [
+        {
+          "rows": {
+            "courses": [
+              1,
+              8
+            ],
+            "departments": [
+              "CSE",
+              "AIML"
+            ]
+          },
+          "why": "AI and Machine Learning has no course. Communication Skills has no department.",
+          "input": "courses\ncourse_id | name | dept\n1 | Programming in C | CSE\n8 | Communication Skills | NULL\n\ndepartments\ndept | name\nCSE | Computer Science\nAIML | AI and Machine Learning",
+          "output": "course | department\nNo course | AI and Machine Learning\nProgramming in C | Computer Science\nCommunication Skills | No department"
+        },
+        {
+          "rows": {
+            "courses": [
+              4,
+              5
+            ],
+            "departments": [
+              "ECE",
+              "MECH"
+            ]
+          },
+          "why": "Two ECE courses, then Mechanical with no course.",
+          "input": "courses\ncourse_id | name | dept\n4 | Digital Electronics | ECE\n5 | Signals and Systems | ECE\n\ndepartments\ndept | name\nECE | Electronics and Communication\nMECH | Mechanical",
+          "output": "course | department\nDigital Electronics | Electronics and Communication\nSignals and Systems | Electronics and Communication\nNo course | Mechanical"
+        },
+        {
+          "rows": {
+            "courses": [
+              7
+            ],
+            "departments": [
+              "CIVIL"
+            ]
+          },
+          "why": "Surveying pairs with Civil.",
+          "input": "courses\ncourse_id | name | dept\n7 | Surveying | CIVIL\n\ndepartments\ndept | name\nCIVIL | Civil",
+          "output": "course | department\nSurveying | Civil"
+        }
+      ],
+      "hints": [
+        "FULL JOIN, then one COALESCE per side.",
+        "ORDER BY can use the new names."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM courses c FULL JOIN departments d ON d.dept = c.dept.",
+          "COALESCE on c.name and on d.name.",
+          "ORDER BY department, course."
+        ],
+        "why": "FULL JOIN makes NULLs on both sides, COALESCE labels them, and ORDER BY sorts by the labels.",
+        "answer": "SELECT COALESCE(c.name, 'No course') AS course,\n  COALESCE(d.name, 'No department') AS department\nFROM courses c\nFULL JOIN departments d ON d.dept = c.dept\nORDER BY department, course;"
+      },
+      "solution": "SELECT COALESCE(c.name, 'No course') AS course,\n  COALESCE(d.name, 'No department') AS department\nFROM courses c\nFULL JOIN departments d ON d.dept = c.dept\nORDER BY department, course;",
+      "orderMatters": true,
+      "starter": "SELECT c.name, d.name\nFROM courses c\nFULL JOIN departments d ON d.dept = c.dept;",
+      "mistake": {
+        "sql": "SELECT COALESCE(c.name, 'No course') AS course,\n  COALESCE(d.name, 'No department') AS department\nFROM courses c\nLEFT JOIN departments d ON d.dept = c.dept\nORDER BY department, course;",
+        "why": "LEFT JOIN loses the departments with no course."
+      }
+    },
+    {
+      "id": "sql-3-5-q13",
+      "display": "3.5.10",
+      "kind": "practice",
+      "title": "Students below 7 in every department",
+      "level": "Hard",
+      "db": "college",
+      "tables": [
+        "students",
+        "departments"
+      ],
+      "prompt": "Using RIGHT JOIN with departments on the right, return every department code as dept and student: the name of each of its students with a cgpa below 7, or 'None'. Sort by dept, then student.",
+      "examples": [
+        {
+          "rows": {
+            "students": [
+              1,
+              8
+            ],
+            "departments": [
+              "CSE",
+              "AIML"
+            ]
+          },
+          "why": "AIML has nobody. Rahul Verma has 6.5; Asha Reddy has 8.7.",
+          "input": "students\nstudent_id | name | dept | cgpa\n1 | Asha Reddy | CSE | 8.7\n8 | Rahul Verma | CSE | 6.5\n\ndepartments\ndept | name\nCSE | Computer Science\nAIML | AI and Machine Learning",
+          "output": "dept | student\nAIML | None\nCSE | Rahul Verma"
+        },
+        {
+          "rows": {
+            "students": [
+              3,
+              4,
+              14
+            ],
+            "departments": [
+              "ECE",
+              "MECH"
+            ]
+          },
+          "why": "Priya Sharma has 9.1, so ECE gets None. Arjun Naidu and Suresh Babu are both below 7.",
+          "input": "students\nstudent_id | name | dept | cgpa\n3 | Priya Sharma | ECE | 9.1\n4 | Arjun Naidu | MECH | 6.8\n14 | Suresh Babu | MECH | 6.2\n\ndepartments\ndept | name\nECE | Electronics and Communication\nMECH | Mechanical",
+          "output": "dept | student\nECE | None\nMECH | Arjun Naidu\nMECH | Suresh Babu"
+        },
+        {
+          "rows": {
+            "students": [
+              7,
+              18
+            ],
+            "departments": [
+              "CIVIL"
+            ]
+          },
+          "why": "Manoj Kumar has 6.9. Divya Menon has 8.9.",
+          "input": "students\nstudent_id | name | dept | cgpa\n7 | Divya Menon | CIVIL | 8.9\n18 | Manoj Kumar | CIVIL | 6.9\n\ndepartments\ndept | name\nCIVIL | Civil",
+          "output": "dept | student\nCIVIL | Manoj Kumar"
+        }
+      ],
+      "hints": [
+        "The cgpa test goes in ON.",
+        "COALESCE gives None."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM students s RIGHT JOIN departments d.",
+          "ON d.dept = s.dept AND s.cgpa < 7.",
+          "COALESCE(s.name, 'None') AS student.",
+          "ORDER BY d.dept, student."
+        ],
+        "why": "RIGHT JOIN keeps every department, the ON test picks the students, and COALESCE labels the empty ones.",
+        "answer": "SELECT d.dept, COALESCE(s.name, 'None') AS student\nFROM students s\nRIGHT JOIN departments d ON d.dept = s.dept AND s.cgpa < 7\nORDER BY d.dept, student;"
+      },
+      "solution": "SELECT d.dept, COALESCE(s.name, 'None') AS student\nFROM students s\nRIGHT JOIN departments d ON d.dept = s.dept AND s.cgpa < 7\nORDER BY d.dept, student;",
+      "orderMatters": true,
+      "starter": "SELECT d.dept, s.name\nFROM students s\nRIGHT JOIN departments d ON d.dept = s.dept;",
+      "mistake": {
+        "sql": "SELECT d.dept, COALESCE(s.name, 'None') AS student\nFROM students s\nRIGHT JOIN departments d ON d.dept = s.dept\nWHERE s.cgpa < 7\nORDER BY d.dept, student;",
+        "why": "WHERE drops the departments with no such student, so None never shows."
+      }
+    },
+    {
+      "id": "sql-3-5-q14",
+      "display": "Assignment 3.5",
+      "kind": "assignment",
+      "title": "ECE students and their Finals",
+      "level": "Medium",
+      "db": "college",
+      "tables": [
+        "marks",
+        "students"
+      ],
+      "prompt": "Assignment: using RIGHT JOIN with students on the right, return the name of every ECE student and the score of each of their Final marks. Students with no Final appear with an empty score. Sort by name.",
+      "examples": [
+        {
+          "rows": {
+            "marks": [
+              12,
+              13,
+              15
+            ],
+            "students": [
+              3,
+              11
+            ]
+          },
+          "why": "Lakshmi Devi has only a Mid, so NULL. Priya Sharma's Final is 95.",
+          "input": "marks\nmark_id | student_id | exam | score\n12 | 3 | Mid | 93\n13 | 3 | Final | 95\n15 | 11 | Mid | 87\n\nstudents\nstudent_id | name | dept\n3 | Priya Sharma | ECE\n11 | Lakshmi Devi | ECE",
+          "output": "name | score\nLakshmi Devi | NULL\nPriya Sharma | 95"
+        },
+        {
+          "rows": {
+            "marks": [
+              14,
+              16
+            ],
+            "students": [
+              12,
+              16
+            ]
+          },
+          "why": "Kiran Rao's Final score is NULL: he was absent. Teja Varma scored 61.",
+          "input": "marks\nmark_id | student_id | exam | score\n14 | 12 | Final | NULL\n16 | 16 | Final | 61\n\nstudents\nstudent_id | name | dept\n12 | Kiran Rao | ECE\n16 | Teja Varma | ECE",
+          "output": "name | score\nKiran Rao | NULL\nTeja Varma | 61"
+        },
+        {
+          "rows": {
+            "marks": [
+              1,
+              2
+            ],
+            "students": [
+              1
+            ]
+          },
+          "why": "Asha Reddy is in CSE: empty.",
+          "input": "marks\nmark_id | student_id | exam | score\n1 | 1 | Mid | 78\n2 | 1 | Final | 85\n\nstudents\nstudent_id | name | dept\n1 | Asha Reddy | CSE",
+          "output": "name | score\n(no rows)"
+        }
+      ],
+      "hints": [
+        "The exam test is on marks: ON.",
+        "The dept test is on students: WHERE."
+      ],
+      "tutorial": {
+        "steps": [
+          "FROM marks m RIGHT JOIN students s.",
+          "ON s.student_id = m.student_id AND m.exam = 'Final'.",
+          "WHERE s.dept = 'ECE' ORDER BY s.name."
+        ],
+        "why": "students is the kept table, so its test is safe in WHERE; the marks test goes in ON.",
+        "answer": "SELECT s.name, m.score\nFROM marks m\nRIGHT JOIN students s ON s.student_id = m.student_id AND m.exam = 'Final'\nWHERE s.dept = 'ECE'\nORDER BY s.name;"
+      },
+      "solution": "SELECT s.name, m.score\nFROM marks m\nRIGHT JOIN students s ON s.student_id = m.student_id AND m.exam = 'Final'\nWHERE s.dept = 'ECE'\nORDER BY s.name;",
+      "orderMatters": true,
+      "starter": "SELECT s.name, m.score\nFROM marks m\nRIGHT JOIN students s ON s.student_id = m.student_id\nORDER BY s.name;",
+      "mistake": {
+        "sql": "SELECT s.name, m.score\nFROM marks m\nRIGHT JOIN students s ON s.student_id = m.student_id\nWHERE s.dept = 'ECE' AND m.exam = 'Final'\nORDER BY s.name;",
+        "why": "The exam test in WHERE drops the ECE students with no Final."
       }
     }
   ]
