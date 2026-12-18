@@ -2,90 +2,100 @@
   "lesson": "sql-7-3",
   "cheatSheet": {
     "keyPoints": [
-      "TRIM removes spaces at both ends; UPPER and LOWER change the case.",
-      "Clean text before you group or compare: GROUP BY UPPER(TRIM(city)).",
-      "REPLACE(text, find, with) swaps every copy of a piece.",
-      "LENGTH measures text, INSTR finds where a piece starts, SUBSTR cuts a piece out."
+      "TRIM(t) removes the spaces at both ends of a text.",
+      "UPPER(t) and LOWER(t) change every letter to capitals or small letters.",
+      "Clean before you group: GROUP BY UPPER(TRIM(customer_name)).",
+      "REPLACE(t, '-', '') swaps every copy of a piece; LENGTH(t) counts characters.",
+      "substr(t, start, n) cuts a piece; INSTR(t, ' ') finds a piece; || joins texts."
     ],
     "syntax": [
       {
-        "code": "UPPER(TRIM(city))",
-        "note": "' Pune', 'pune' and 'PUNE ' all become 'PUNE'."
+        "code": "SELECT UPPER(TRIM(customer_name)) AS customer, COUNT(*) AS orders\nFROM deliveries\nGROUP BY UPPER(TRIM(customer_name));",
+        "note": "Orders per customer, cleaned."
       },
       {
         "code": "REPLACE(phone, '-', '')",
-        "note": "Remove the dash."
+        "note": "Remove every dash."
       },
       {
-        "code": "SUBSTR(name, 1, INSTR(name, ' ') - 1)",
-        "note": "The first name: everything before the first space."
+        "code": "substr(name, 1, INSTR(name, ' ') - 1)",
+        "note": "The text before the first space."
+      },
+      {
+        "code": "'Order ' || delivery_id",
+        "note": "Join texts and numbers into one text."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Grouping raw typed text.",
-        "fix": "Clean it first, or one city splits into many groups."
+        "mistake": "Grouping or comparing the raw typed text.",
+        "fix": "Clean it with TRIM and UPPER (or LOWER) first."
       },
       {
-        "mistake": "Fixing the case but not the spaces.",
-        "fix": "UPPER alone leaves the spaces. Use UPPER(TRIM(city))."
+        "mistake": "Expecting TRIM to fix spaces in the middle.",
+        "fix": "TRIM cleans only the ends. Use REPLACE(t, '  ', ' ')."
+      },
+      {
+        "mistake": "Cleaning in SELECT but grouping by the raw column.",
+        "fix": "Group by the same cleaned value you select."
       }
     ]
   },
   "quiz": [
     {
-      "q": "City is stored as ' Pune', 'pune' and 'PUNE '. How many groups does GROUP BY city make for them?",
+      "q": "What does LENGTH(TRIM('  Ameerpet ')) give?",
       "options": [
-        "Three: they are different texts",
-        "One",
-        "Two",
-        "None: it is an error"
+        "11",
+        "8",
+        "9",
+        "10"
       ],
-      "answer": 0,
-      "explain": "To a database these are three different values until you clean them."
+      "answer": 1,
+      "explain": "TRIM removes the two spaces in front and the one at the end, so 8 letters are left."
     },
     {
-      "q": "What does TRIM(' PUNE ') give?",
+      "q": "Which value makes ' ravi kumar' and 'RAVI KUMAR ' equal?",
       "options": [
-        "' PUNE', with the front space kept",
-        "'PUNE ', with the end space kept",
-        "'pune', in small letters",
-        "'PUNE', with no spaces"
-      ],
-      "answer": 3,
-      "explain": "TRIM removes the spaces at both ends and does not touch the letters."
-    },
-    {
-      "q": "Which expression turns all three spellings into the same text?",
-      "options": [
-        "UPPER(city)",
-        "TRIM(city)",
-        "UPPER(TRIM(city))",
-        "LENGTH(city)"
+        "TRIM(customer_name)",
+        "UPPER(customer_name)",
+        "UPPER(TRIM(customer_name))",
+        "LENGTH(customer_name)"
       ],
       "answer": 2,
-      "explain": "TRIM fixes the spaces and UPPER fixes the case; you need both."
+      "explain": "TRIM removes the spaces and UPPER makes the case the same: both become RAVI KUMAR."
     },
     {
-      "q": "What does REPLACE('98480-12345', '-', '') give?",
+      "q": "What does LENGTH('Mohit  Jain') give, with two spaces in the middle?",
       "options": [
-        "'98480 12345'",
-        "'9848012345'",
-        "'98480-12345'",
+        "10",
+        "11",
+        "9",
+        "2"
+      ],
+      "answer": 1,
+      "explain": "LENGTH counts every character, and both spaces count."
+    },
+    {
+      "q": "What does REPLACE('98480-11225', '-', '') give?",
+      "options": [
+        "'98480 11225'",
+        "'98480'",
+        "'9848011225'",
         "'-'"
       ],
-      "answer": 1,
-      "explain": "Every dash is swapped for nothing, so it is removed."
+      "answer": 2,
+      "explain": "REPLACE swaps every dash for nothing, so the dash goes away."
     },
     {
-      "q": "What does INSTR('Asha Rao', ' ') give?",
+      "q": "What does substr('Ravi Kumar', 1, INSTR('Ravi Kumar', ' ') - 1) give?",
       "options": [
-        "4",
-        "5",
-        "8"
+        "'Ravi '",
+        "'Kumar'",
+        "'R'",
+        "'Ravi'"
       ],
-      "answer": 1,
-      "explain": "The space is the 5th character: A, s, h, a, then the space."
+      "answer": 3,
+      "explain": "INSTR finds the space at place 5, so substr cuts the first 4 characters."
     }
   ]
 }

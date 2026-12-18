@@ -1,202 +1,793 @@
 {
   "lesson": "sql-7-1",
   "db": "food",
+  "finished": true,
   "questions": [
     {
-      "id": "sql-7-1-q1",
+      "id": "sql-7-1-q5",
       "display": "7.1.1",
       "kind": "practice",
-      "title": "Just the day",
+      "title": "The day of the month",
       "level": "Easy",
       "db": "food",
       "tables": [
         "deliveries"
       ],
-      "prompt": "For restaurant 7, return each delivery_id and the calendar day it was placed (without the time) as placed_day, by delivery_id.",
+      "prompt": "For the deliveries of restaurant 7 (Green Bowl), return delivery_id and the day of the month it was placed as day. Sort by delivery_id.",
       "examples": [
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "7 | 2025-11-06",
-          "why": "This is row 1 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              7
+            ]
+          },
+          "why": "Delivery 7 was placed on 2025-11-06, so its day is '06'.",
+          "input": "deliveries\ndelivery_id | restaurant_id | placed_at\n7 | 7 | 2025-11-06 13:30:00",
+          "output": "delivery_id | day\n7 | 06"
         },
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "16 | 2025-11-13",
-          "why": "This is row 2 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              7,
+              8
+            ]
+          },
+          "why": "Delivery 8 is from restaurant 6, so the WHERE drops it.",
+          "input": "deliveries\ndelivery_id | restaurant_id | placed_at\n7 | 7 | 2025-11-06 13:30:00\n8 | 6 | 2025-11-06 21:00:00",
+          "output": "delivery_id | day\n7 | 06"
         },
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "24 | 2025-11-20",
-          "why": "This is row 3 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              16,
+              24
+            ]
+          },
+          "why": "Two deliveries of restaurant 7: '13' and '20', in delivery_id order.",
+          "input": "deliveries\ndelivery_id | restaurant_id | placed_at\n16 | 7 | 2025-11-13 16:20:00\n24 | 7 | 2025-11-20 13:00:00",
+          "output": "delivery_id | day\n16 | 13\n24 | 20"
         }
       ],
       "hints": [
-        "date(x) keeps the YYYY-MM-DD part.",
-        "WHERE restaurant_id = 7."
+        "strftime('%d', placed_at) cuts out the day.",
+        "Keep restaurant 7 with WHERE, then sort by delivery_id."
       ],
       "tutorial": {
         "steps": [
-          "WHERE restaurant_id = 7.",
-          "date(placed_at) AS placed_day.",
-          "ORDER BY delivery_id."
+          "Filter the rows of restaurant 7.",
+          "Select delivery_id and strftime('%d', placed_at) AS day.",
+          "Sort by delivery_id."
         ],
-        "why": "date() cuts a date-time down to the day, which is what you compare or group on most often.",
-        "answer": "SELECT delivery_id, date(placed_at) AS placed_day\nFROM deliveries\nWHERE restaurant_id = 7\nORDER BY delivery_id;"
+        "why": "'%d' picks the day out of the date text. The answer is text with two digits, like '06'.",
+        "answer": "SELECT delivery_id, strftime('%d', placed_at) AS day\nFROM deliveries\nWHERE restaurant_id = 7\nORDER BY delivery_id;"
       },
-      "solution": "SELECT delivery_id, date(placed_at) AS placed_day\nFROM deliveries\nWHERE restaurant_id = 7\nORDER BY delivery_id;",
+      "solution": "SELECT delivery_id, strftime('%d', placed_at) AS day\nFROM deliveries\nWHERE restaurant_id = 7\nORDER BY delivery_id;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM deliveries;",
       "mistake": {
-        "sql": "SELECT delivery_id, placed_at AS placed_day\nFROM deliveries\nWHERE restaurant_id = 7\nORDER BY delivery_id;",
-        "why": "This keeps the time too."
+        "sql": "SELECT delivery_id, strftime('%m', placed_at) AS day\nFROM deliveries\nWHERE restaurant_id = 7\nORDER BY delivery_id",
+        "why": "'%m' is the month, not the day."
       }
     },
     {
-      "id": "sql-7-1-q2",
+      "id": "sql-7-1-q6",
       "display": "7.1.2",
       "kind": "practice",
-      "title": "Weekend orders at Andhra Meals",
-      "level": "Medium",
+      "title": "Orders after 8 in the evening",
+      "level": "Easy",
       "db": "food",
       "tables": [
         "deliveries"
       ],
-      "prompt": "For restaurant 1, return the delivery_id and placed_at of orders placed on a Saturday or Sunday, by placed_at. (strftime('%w', ...) gives '0' for Sunday up to '6' for Saturday.)",
+      "prompt": "Return delivery_id and placed_at of every delivery placed at 20:00 or later (the hour is '20' or more). Sort by delivery_id.",
       "examples": [
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "2 | 2025-11-01 12:10:00",
-          "why": "This is row 1 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              4
+            ]
+          },
+          "why": "Delivery 4 was placed at 20:15, so its hour is '20'.",
+          "input": "deliveries\ndelivery_id | placed_at\n4 | 2025-11-02 20:15:00",
+          "output": "delivery_id | placed_at\n4 | 2025-11-02 20:15:00"
         },
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "12 | 2025-11-09 12:50:00",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              3,
+              8
+            ]
+          },
+          "why": "Delivery 3 was placed at 13:05 and is left out. Delivery 8, at 21:00, stays.",
+          "input": "deliveries\ndelivery_id | placed_at\n3 | 2025-11-02 13:05:00\n8 | 2025-11-06 21:00:00",
+          "output": "delivery_id | placed_at\n8 | 2025-11-06 21:00:00"
         },
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "12 | 2025-11-09 12:50:00",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              13,
+              15
+            ]
+          },
+          "why": "Delivery 15 was placed at 19:15, just too early. Delivery 13, at 22:10, stays.",
+          "input": "deliveries\ndelivery_id | placed_at\n13 | 2025-11-10 22:10:00\n15 | 2025-11-12 19:15:00",
+          "output": "delivery_id | placed_at\n13 | 2025-11-10 22:10:00"
         }
       ],
       "hints": [
-        "strftime('%w', placed_at) is the weekday as text.",
-        "IN ('0', '6')."
+        "strftime('%H', placed_at) gives the hour as text, like '20'.",
+        "Compare it with the text '20', in quotes."
       ],
       "tutorial": {
         "steps": [
-          "WHERE restaurant_id = 1.",
-          "AND strftime('%w', placed_at) IN ('0', '6').",
-          "ORDER BY placed_at."
+          "Cut the hour out with strftime('%H', placed_at).",
+          "Keep the rows where it is >= '20'.",
+          "Sort by delivery_id."
         ],
-        "why": "strftime returns text, so compare it with '0' and '6' in quotes.",
-        "answer": "SELECT delivery_id, placed_at\nFROM deliveries\nWHERE restaurant_id = 1 AND strftime('%w', placed_at) IN ('0', '6')\nORDER BY placed_at;"
+        "why": "Two-digit hours sort as text in the same order as numbers, so >= '20' keeps 20, 21, 22 and 23.",
+        "answer": "SELECT delivery_id, placed_at\nFROM deliveries\nWHERE strftime('%H', placed_at) >= '20'\nORDER BY delivery_id;"
       },
-      "solution": "SELECT delivery_id, placed_at\nFROM deliveries\nWHERE restaurant_id = 1 AND strftime('%w', placed_at) IN ('0', '6')\nORDER BY placed_at;",
+      "solution": "SELECT delivery_id, placed_at\nFROM deliveries\nWHERE strftime('%H', placed_at) >= '20'\nORDER BY delivery_id;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM deliveries;",
       "mistake": {
-        "sql": "SELECT delivery_id, placed_at\nFROM deliveries\nWHERE restaurant_id = 1 AND strftime('%w', placed_at) IN ('5', '6')\nORDER BY placed_at;",
-        "why": "'5' is Friday, not Sunday."
+        "sql": "SELECT delivery_id, placed_at\nFROM deliveries\nWHERE strftime('%M', placed_at) >= '20'\nORDER BY delivery_id",
+        "why": "'%M' is the minutes. The hour is '%H'."
       }
     },
     {
-      "id": "sql-7-1-q3",
+      "id": "sql-7-1-q7",
       "display": "7.1.3",
       "kind": "practice",
-      "title": "Late-night orders per restaurant",
-      "level": "Hard",
+      "title": "Sunday orders",
+      "level": "Easy",
+      "db": "food",
+      "tables": [
+        "deliveries"
+      ],
+      "prompt": "Return delivery_id, customer_name and placed_at of every delivery placed on a Sunday. Sort by delivery_id.",
+      "examples": [
+        {
+          "rows": {
+            "deliveries": [
+              3
+            ]
+          },
+          "why": "2025-11-02 was a Sunday, so delivery 3 is in.",
+          "input": "deliveries\ndelivery_id | customer_name | placed_at\n3 | Harsha Vardhan | 2025-11-02 13:05:00",
+          "output": "delivery_id | customer_name | placed_at\n3 | Harsha Vardhan | 2025-11-02 13:05:00"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              1,
+              4
+            ]
+          },
+          "why": "2025-11-01 was a Saturday ('6'), so delivery 1 drops out. Delivery 4 was on Sunday.",
+          "input": "deliveries\ndelivery_id | customer_name | placed_at\n1 | Sowmya Iyer | 2025-11-01 08:30:00\n4 |  ravi kumar | 2025-11-02 20:15:00",
+          "output": "delivery_id | customer_name | placed_at\n4 |  ravi kumar | 2025-11-02 20:15:00"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              11,
+              12
+            ]
+          },
+          "why": "Delivery 11 was on Saturday 8 November and delivery 12 on Sunday 9 November.",
+          "input": "deliveries\ndelivery_id | customer_name | placed_at\n11 | Neelima Reddy | 2025-11-08 20:40:00\n12 | Mohit  Jain | 2025-11-09 12:50:00",
+          "output": "delivery_id | customer_name | placed_at\n12 | Mohit  Jain | 2025-11-09 12:50:00"
+        }
+      ],
+      "hints": [
+        "strftime('%w', placed_at) gives the weekday.",
+        "Sunday is '0'."
+      ],
+      "tutorial": {
+        "steps": [
+          "Cut out the weekday with strftime('%w', placed_at).",
+          "Keep the rows where it is '0'.",
+          "Sort by delivery_id."
+        ],
+        "why": "The week starts at '0' for Sunday, so Sunday is the text '0'.",
+        "answer": "SELECT delivery_id, customer_name, placed_at\nFROM deliveries\nWHERE strftime('%w', placed_at) = '0'\nORDER BY delivery_id;"
+      },
+      "solution": "SELECT delivery_id, customer_name, placed_at\nFROM deliveries\nWHERE strftime('%w', placed_at) = '0'\nORDER BY delivery_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "SELECT delivery_id, customer_name, placed_at\nFROM deliveries\nWHERE strftime('%w', placed_at) = '7'\nORDER BY delivery_id",
+        "why": "There is no '7': Sunday is '0'."
+      }
+    },
+    {
+      "id": "sql-7-1-q8",
+      "display": "7.1.4",
+      "kind": "practice",
+      "title": "Two whole days",
+      "level": "Easy",
+      "db": "food",
+      "tables": [
+        "deliveries"
+      ],
+      "prompt": "Return delivery_id and placed_at of the deliveries placed on 18 or 19 November 2025, at any time of day. Sort by delivery_id.",
+      "examples": [
+        {
+          "rows": {
+            "deliveries": [
+              20
+            ]
+          },
+          "why": "Delivery 20 was placed on 18 November, so it is in.",
+          "input": "deliveries\ndelivery_id | placed_at\n20 | 2025-11-18 14:15:00",
+          "output": "delivery_id | placed_at\n20 | 2025-11-18 14:15:00"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              19,
+              23
+            ]
+          },
+          "why": "Delivery 19 is from 17 November and drops out. Delivery 23 was placed on 19 November at 19:50: date() keeps it.",
+          "input": "deliveries\ndelivery_id | placed_at\n19 | 2025-11-17 13:40:00\n23 | 2025-11-19 19:50:00",
+          "output": "delivery_id | placed_at\n23 | 2025-11-19 19:50:00"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              21,
+              22,
+              24
+            ]
+          },
+          "why": "Deliveries 21 and 22 are in. Delivery 24 is from 20 November.",
+          "input": "deliveries\ndelivery_id | placed_at\n21 | 2025-11-18 20:05:00\n22 | 2025-11-19 12:25:00\n24 | 2025-11-20 13:00:00",
+          "output": "delivery_id | placed_at\n21 | 2025-11-18 20:05:00\n22 | 2025-11-19 12:25:00"
+        }
+      ],
+      "hints": [
+        "A time on 19 November is after the text '2025-11-19'.",
+        "date(placed_at) keeps only the date part."
+      ],
+      "tutorial": {
+        "steps": [
+          "Turn placed_at into a date with date(placed_at).",
+          "Keep the dates BETWEEN '2025-11-18' AND '2025-11-19'.",
+          "Sort by delivery_id."
+        ],
+        "why": "Without date(), every order on 19 November is later than the text '2025-11-19' and drops out.",
+        "answer": "SELECT delivery_id, placed_at\nFROM deliveries\nWHERE date(placed_at) BETWEEN '2025-11-18' AND '2025-11-19'\nORDER BY delivery_id;"
+      },
+      "solution": "SELECT delivery_id, placed_at\nFROM deliveries\nWHERE date(placed_at) BETWEEN '2025-11-18' AND '2025-11-19'\nORDER BY delivery_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "SELECT delivery_id, placed_at\nFROM deliveries\nWHERE placed_at BETWEEN '2025-11-18' AND '2025-11-19'\nORDER BY delivery_id",
+        "why": "This misses every order placed during 19 November, because each has a time after midnight."
+      }
+    },
+    {
+      "id": "sql-7-1-q9",
+      "display": "7.1.5",
+      "kind": "practice",
+      "title": "Weekend orders with the restaurant",
+      "level": "Medium",
       "db": "food",
       "tables": [
         "deliveries",
         "restaurants"
       ],
-      "prompt": "Count the orders placed at 21:00 or later, per restaurant. Return the restaurant name and the count as late_orders, most first; on a tie, by name. (strftime('%H', ...) gives the hour as two digits.)",
+      "prompt": "Return delivery_id, the restaurant name as restaurant and placed_at for every delivery placed on a Saturday or a Sunday. Sort by delivery_id.",
       "examples": [
         {
-          "input": "The sample rows of deliveries, restaurants (open Show tables to see them).",
-          "output": "Pizza Corner | 2",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              2
+            ],
+            "restaurants": [
+              1
+            ]
+          },
+          "why": "Delivery 2 was on Saturday 1 November, from Nawab Biryani House.",
+          "input": "deliveries\ndelivery_id | restaurant_id | placed_at\n2 | 1 | 2025-11-01 12:10:00\n\nrestaurants\nrestaurant_id | name\n1 | Nawab Biryani House",
+          "output": "delivery_id | restaurant | placed_at\n2 | Nawab Biryani House | 2025-11-01 12:10:00"
         },
         {
-          "input": "The sample rows of deliveries, restaurants (open Show tables to see them).",
-          "output": "Pizza Corner | 2",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              5,
+              10
+            ],
+            "restaurants": [
+              2,
+              4
+            ]
+          },
+          "why": "Delivery 5 was on a Monday and drops out. Delivery 10 was on Saturday 8 November.",
+          "input": "deliveries\ndelivery_id | restaurant_id | placed_at\n5 | 4 | 2025-11-03 12:40:00\n10 | 2 | 2025-11-08 08:05:00\n\nrestaurants\nrestaurant_id | name\n2 | Udupi Tiffins\n4 | Dragon Wok",
+          "output": "delivery_id | restaurant | placed_at\n10 | Udupi Tiffins | 2025-11-08 08:05:00"
         },
         {
-          "input": "The sample rows of deliveries, restaurants (open Show tables to see them).",
-          "output": "Pizza Corner | 2",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              11,
+              12,
+              14
+            ],
+            "restaurants": [
+              1,
+              3,
+              5
+            ]
+          },
+          "why": "Saturday and Sunday deliveries stay. Delivery 14 was on a Wednesday.",
+          "input": "deliveries\ndelivery_id | restaurant_id | placed_at\n11 | 3 | 2025-11-08 20:40:00\n12 | 1 | 2025-11-09 12:50:00\n14 | 5 | 2025-11-12 13:10:00\n\nrestaurants\nrestaurant_id | name\n1 | Nawab Biryani House\n3 | Punjab Dhaba\n5 | Andhra Ruchulu",
+          "output": "delivery_id | restaurant | placed_at\n11 | Punjab Dhaba | 2025-11-08 20:40:00\n12 | Nawab Biryani House | 2025-11-09 12:50:00"
         }
       ],
       "hints": [
-        "strftime('%H', placed_at) >= '21'.",
-        "Two-digit text hours compare correctly."
+        "A weekend is '0' (Sunday) or '6' (Saturday).",
+        "Join restaurants to get the name."
       ],
       "tutorial": {
         "steps": [
-          "Join to restaurants.",
-          "WHERE strftime('%H', d.placed_at) >= '21'.",
-          "GROUP BY restaurant, COUNT(*), then sort."
+          "Join deliveries to restaurants on restaurant_id.",
+          "Keep strftime('%w', d.placed_at) IN ('0', '6').",
+          "Select the three columns and sort by delivery_id."
         ],
-        "why": "Hours like '09' and '21' have two digits, so text comparison gives the right order.",
-        "answer": "SELECT r.name, COUNT(*) AS late_orders\nFROM deliveries d\nJOIN restaurants r ON r.restaurant_id = d.restaurant_id\nWHERE strftime('%H', d.placed_at) >= '21'\nGROUP BY r.restaurant_id, r.name\nORDER BY late_orders DESC, r.name;"
+        "why": "The join adds the name; the weekday test keeps only the weekend rows.",
+        "answer": "SELECT d.delivery_id, r.name AS restaurant, d.placed_at\nFROM deliveries d\nJOIN restaurants r ON r.restaurant_id = d.restaurant_id\nWHERE strftime('%w', d.placed_at) IN ('0', '6')\nORDER BY d.delivery_id;"
       },
-      "solution": "SELECT r.name, COUNT(*) AS late_orders\nFROM deliveries d\nJOIN restaurants r ON r.restaurant_id = d.restaurant_id\nWHERE strftime('%H', d.placed_at) >= '21'\nGROUP BY r.restaurant_id, r.name\nORDER BY late_orders DESC, r.name;",
+      "solution": "SELECT d.delivery_id, r.name AS restaurant, d.placed_at\nFROM deliveries d\nJOIN restaurants r ON r.restaurant_id = d.restaurant_id\nWHERE strftime('%w', d.placed_at) IN ('0', '6')\nORDER BY d.delivery_id;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM deliveries;",
       "mistake": {
-        "sql": "SELECT r.name, COUNT(*) AS late_orders\nFROM deliveries d\nJOIN restaurants r ON r.restaurant_id = d.restaurant_id\nWHERE strftime('%H', d.placed_at) > '21'\nGROUP BY r.restaurant_id, r.name\nORDER BY late_orders DESC, r.name;",
-        "why": "> '21' starts at 22:00 and misses the 21:00 hour."
+        "sql": "SELECT d.delivery_id, r.name AS restaurant, d.placed_at\nFROM deliveries d\nJOIN restaurants r ON r.restaurant_id = d.restaurant_id\nWHERE strftime('%w', d.placed_at) IN ('6', '7')\nORDER BY d.delivery_id",
+        "why": "There is no '7'. Sunday is '0', so the Sunday orders are lost."
+      }
+    },
+    {
+      "id": "sql-7-1-q10",
+      "display": "7.1.6",
+      "kind": "practice",
+      "title": "The promised time",
+      "level": "Medium",
+      "db": "food",
+      "tables": [
+        "deliveries"
+      ],
+      "prompt": "The app promises each order within 40 minutes. For the deliveries of restaurant 3 (Punjab Dhaba), return delivery_id, placed_at and the promised time as promised_by. Sort by delivery_id.",
+      "examples": [
+        {
+          "rows": {
+            "deliveries": [
+              4
+            ]
+          },
+          "why": "20:15 plus 40 minutes is 20:55.",
+          "input": "deliveries\ndelivery_id | restaurant_id | placed_at\n4 | 3 | 2025-11-02 20:15:00",
+          "output": "delivery_id | placed_at | promised_by\n4 | 2025-11-02 20:15:00 | 2025-11-02 20:55:00"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              2,
+              11
+            ]
+          },
+          "why": "Delivery 2 is from restaurant 1 and drops out. Delivery 11 at 20:40 is promised by 21:20.",
+          "input": "deliveries\ndelivery_id | restaurant_id | placed_at\n2 | 1 | 2025-11-01 12:10:00\n11 | 3 | 2025-11-08 20:40:00",
+          "output": "delivery_id | placed_at | promised_by\n11 | 2025-11-08 20:40:00 | 2025-11-08 21:20:00"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              19
+            ]
+          },
+          "why": "13:40 plus 40 minutes is 14:20, on the same day.",
+          "input": "deliveries\ndelivery_id | restaurant_id | placed_at\n19 | 3 | 2025-11-17 13:40:00",
+          "output": "delivery_id | placed_at | promised_by\n19 | 2025-11-17 13:40:00 | 2025-11-17 14:20:00"
+        }
+      ],
+      "hints": [
+        "datetime(placed_at, '+40 minutes') moves the time.",
+        "date() would drop the time, so use datetime()."
+      ],
+      "tutorial": {
+        "steps": [
+          "Keep restaurant 3.",
+          "Add datetime(placed_at, '+40 minutes') AS promised_by.",
+          "Sort by delivery_id."
+        ],
+        "why": "datetime() keeps the date and the time, and moves it on by the amount you give.",
+        "answer": "SELECT delivery_id, placed_at,\n  datetime(placed_at, '+40 minutes') AS promised_by\nFROM deliveries\nWHERE restaurant_id = 3\nORDER BY delivery_id;"
+      },
+      "solution": "SELECT delivery_id, placed_at,\n  datetime(placed_at, '+40 minutes') AS promised_by\nFROM deliveries\nWHERE restaurant_id = 3\nORDER BY delivery_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "SELECT delivery_id, placed_at,\n  date(placed_at, '+40 minutes') AS promised_by\nFROM deliveries\nWHERE restaurant_id = 3\nORDER BY delivery_id",
+        "why": "date() drops the time, so the promised time is lost."
       }
     },
     {
       "id": "sql-7-1-q4",
-      "display": "7.1.4",
-      "kind": "assignment",
+      "display": "7.1.7",
+      "kind": "practice",
       "title": "Minutes to deliver",
       "level": "Medium",
       "db": "food",
       "tables": [
         "deliveries"
       ],
-      "prompt": "Assignment: for delivered orders of restaurant 5, return the delivery_id and the whole minutes from placed_at to delivered_at as minutes, by delivery_id. (strftime('%s', x) gives the time in seconds.)",
+      "prompt": "For the delivered orders of restaurant 5 (Andhra Ruchulu), return delivery_id and the whole minutes from placed_at to delivered_at as minutes. Sort by delivery_id.",
       "examples": [
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "3 | 35",
-          "why": "This is row 1 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              3
+            ]
+          },
+          "why": "13:05 to 13:40 is 35 minutes.",
+          "input": "deliveries\ndelivery_id | restaurant_id | status | placed_at | delivered_at\n3 | 5 | Delivered | 2025-11-02 13:05:00 | 2025-11-02 13:40:00",
+          "output": "delivery_id | minutes\n3 | 35"
         },
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "14 | 32",
-          "why": "This is row 3 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              9,
+              13
+            ]
+          },
+          "why": "Delivery 13 is from restaurant 6, so it drops out. Delivery 9 took 38 minutes.",
+          "input": "deliveries\ndelivery_id | restaurant_id | status | placed_at | delivered_at\n9 | 5 | Delivered | 2025-11-07 14:00:00 | 2025-11-07 14:38:00\n13 | 6 | Cancelled | 2025-11-10 22:10:00 | NULL",
+          "output": "delivery_id | minutes\n9 | 38"
         },
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "25 | 31",
-          "why": "This is row 5 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              20,
+              25
+            ]
+          },
+          "why": "Delivery 20 took 42 minutes and delivery 25 took 31.",
+          "input": "deliveries\ndelivery_id | restaurant_id | status | placed_at | delivered_at\n20 | 5 | Delivered | 2025-11-18 14:15:00 | 2025-11-18 14:57:00\n25 | 5 | Delivered | 2025-11-20 13:35:00 | 2025-11-20 14:06:00",
+          "output": "delivery_id | minutes\n20 | 42\n25 | 31"
         }
       ],
       "hints": [
-        "strftime('%s', ...) turns a time into seconds.",
-        "Subtract, then divide by 60."
+        "strftime('%s', t) gives a time in seconds.",
+        "Take one from the other and divide by 60."
       ],
       "tutorial": {
         "steps": [
-          "WHERE restaurant_id = 5 AND status = 'Delivered'.",
-          "(strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 AS minutes.",
-          "ORDER BY delivery_id."
+          "Keep restaurant 5 and status 'Delivered'.",
+          "Subtract strftime('%s', placed_at) from strftime('%s', delivered_at).",
+          "Divide by 60 and name it minutes."
         ],
-        "why": "Turning both times into seconds makes the gap a simple subtraction, even across midnight.",
+        "why": "Both times become seconds, so their difference is seconds; dividing whole numbers by 60 gives whole minutes.",
         "answer": "SELECT delivery_id,\n  (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 AS minutes\nFROM deliveries\nWHERE restaurant_id = 5 AND status = 'Delivered'\nORDER BY delivery_id;"
       },
       "solution": "SELECT delivery_id,\n  (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 AS minutes\nFROM deliveries\nWHERE restaurant_id = 5 AND status = 'Delivered'\nORDER BY delivery_id;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM deliveries;",
       "mistake": {
-        "sql": "SELECT delivery_id,\n  strftime('%M', delivered_at) - strftime('%M', placed_at) AS minutes\nFROM deliveries\nWHERE restaurant_id = 5 AND status = 'Delivered'\nORDER BY delivery_id;",
-        "why": "Subtracting the minute parts ignores the hours."
+        "sql": "SELECT delivery_id,\n  strftime('%s', delivered_at) - strftime('%s', placed_at) AS minutes\nFROM deliveries\nWHERE restaurant_id = 5 AND status = 'Delivered'\nORDER BY delivery_id",
+        "why": "This is seconds, not minutes: it needs / 60."
+      }
+    },
+    {
+      "id": "sql-7-1-q11",
+      "display": "7.1.8",
+      "kind": "practice",
+      "title": "Later than promised",
+      "level": "Medium",
+      "db": "food",
+      "tables": [
+        "deliveries"
+      ],
+      "prompt": "A delivery is late when delivered_at is after placed_at plus 40 minutes. Return delivery_id, placed_at and delivered_at of every late delivery. Sort by delivery_id.",
+      "examples": [
+        {
+          "rows": {
+            "deliveries": [
+              18
+            ]
+          },
+          "why": "Placed at 20:30 and delivered at 21:15: 45 minutes, so it is late.",
+          "input": "deliveries\ndelivery_id | placed_at | delivered_at\n18 | 2025-11-14 20:30:00 | 2025-11-14 21:15:00",
+          "output": "delivery_id | placed_at | delivered_at\n18 | 2025-11-14 20:30:00 | 2025-11-14 21:15:00"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              4,
+              20
+            ]
+          },
+          "why": "Delivery 4 took exactly 40 minutes, which is not late. Delivery 20 took 42.",
+          "input": "deliveries\ndelivery_id | placed_at | delivered_at\n4 | 2025-11-02 20:15:00 | 2025-11-02 20:55:00\n20 | 2025-11-18 14:15:00 | 2025-11-18 14:57:00",
+          "output": "delivery_id | placed_at | delivered_at\n20 | 2025-11-18 14:15:00 | 2025-11-18 14:57:00"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              5,
+              12
+            ]
+          },
+          "why": "Delivery 5 was cancelled and has no delivered_at, so the test is not true. Delivery 12 took 40 minutes.",
+          "input": "deliveries\ndelivery_id | placed_at | delivered_at\n5 | 2025-11-03 12:40:00 | NULL\n12 | 2025-11-09 12:50:00 | 2025-11-09 13:30:00",
+          "output": "delivery_id | placed_at | delivered_at\n(no rows)"
+        }
+      ],
+      "hints": [
+        "Build the promised time with datetime(placed_at, '+40 minutes').",
+        "Both are text in the same format, so > compares them in time order."
+      ],
+      "tutorial": {
+        "steps": [
+          "Make the promised time with datetime().",
+          "Keep the rows where delivered_at is later than it.",
+          "Sort by delivery_id."
+        ],
+        "why": "Times written the same way, biggest part first, compare correctly as text. A cancelled order has no delivered_at, so it never counts as late.",
+        "answer": "SELECT delivery_id, placed_at, delivered_at\nFROM deliveries\nWHERE delivered_at > datetime(placed_at, '+40 minutes')\nORDER BY delivery_id;"
+      },
+      "solution": "SELECT delivery_id, placed_at, delivered_at\nFROM deliveries\nWHERE delivered_at > datetime(placed_at, '+40 minutes')\nORDER BY delivery_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "SELECT delivery_id, placed_at, delivered_at\nFROM deliveries\nWHERE delivered_at >= datetime(placed_at, '+40 minutes')\nORDER BY delivery_id",
+        "why": ">= also keeps the orders that arrived exactly on time."
+      }
+    },
+    {
+      "id": "sql-7-1-q12",
+      "display": "7.1.9",
+      "kind": "practice",
+      "title": "Average minutes per restaurant",
+      "level": "Hard",
+      "db": "food",
+      "tables": [
+        "deliveries",
+        "restaurants"
+      ],
+      "prompt": "For delivered orders, return each restaurant name and the average minutes from placed_at to delivered_at, rounded to 1 decimal place, as avg_minutes. Slowest first; on a tie, by name.",
+      "examples": [
+        {
+          "rows": {
+            "deliveries": [
+              2,
+              6
+            ],
+            "restaurants": [
+              1
+            ]
+          },
+          "why": "Nawab Biryani House took 35 and 32 minutes: the average is 33.5.",
+          "input": "deliveries\ndelivery_id | restaurant_id | status | placed_at | delivered_at\n2 | 1 | Delivered | 2025-11-01 12:10:00 | 2025-11-01 12:45:00\n6 | 1 | Delivered | 2025-11-03 13:20:00 | 2025-11-03 13:52:00\n\nrestaurants\nrestaurant_id | name\n1 | Nawab Biryani House",
+          "output": "name | avg_minutes\nNawab Biryani House | 33.5"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              7,
+              13
+            ],
+            "restaurants": [
+              6,
+              7
+            ]
+          },
+          "why": "Delivery 13 was cancelled, so Pizza Corner has no rows left. Green Bowl took 28 minutes.",
+          "input": "deliveries\ndelivery_id | restaurant_id | status | placed_at | delivered_at\n7 | 7 | Delivered | 2025-11-06 13:30:00 | 2025-11-06 13:58:00\n13 | 6 | Cancelled | 2025-11-10 22:10:00 | NULL\n\nrestaurants\nrestaurant_id | name\n6 | Pizza Corner\n7 | Green Bowl",
+          "output": "name | avg_minutes\nGreen Bowl | 28"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              1,
+              3,
+              9
+            ],
+            "restaurants": [
+              2,
+              5
+            ]
+          },
+          "why": "Andhra Ruchulu averages 36.5 and comes first. Udupi Tiffins took 28.",
+          "input": "deliveries\ndelivery_id | restaurant_id | status | placed_at | delivered_at\n1 | 2 | Delivered | 2025-11-01 08:30:00 | 2025-11-01 08:58:00\n3 | 5 | Delivered | 2025-11-02 13:05:00 | 2025-11-02 13:40:00\n9 | 5 | Delivered | 2025-11-07 14:00:00 | 2025-11-07 14:38:00\n\nrestaurants\nrestaurant_id | name\n2 | Udupi Tiffins\n5 | Andhra Ruchulu",
+          "output": "name | avg_minutes\nAndhra Ruchulu | 36.5\nUdupi Tiffins | 28"
+        }
+      ],
+      "hints": [
+        "Minutes are (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60.0.",
+        "Join restaurants, keep 'Delivered', then GROUP BY the restaurant.",
+        "ROUND(AVG(...), 1)."
+      ],
+      "tutorial": {
+        "steps": [
+          "Join deliveries to restaurants and keep the delivered rows.",
+          "Work out the minutes of each row; divide by 60.0 so the parts of a minute stay.",
+          "GROUP BY the restaurant and take ROUND(AVG(...), 1).",
+          "Sort by avg_minutes DESC, then name."
+        ],
+        "why": "AVG works per group after the WHERE has removed the cancelled orders, which have no delivered_at.",
+        "answer": "SELECT r.name,\n  ROUND(AVG((strftime('%s', d.delivered_at) - strftime('%s', d.placed_at)) / 60.0), 1) AS avg_minutes\nFROM deliveries d\nJOIN restaurants r ON r.restaurant_id = d.restaurant_id\nWHERE d.status = 'Delivered'\nGROUP BY r.restaurant_id, r.name\nORDER BY avg_minutes DESC, r.name;"
+      },
+      "solution": "SELECT r.name,\n  ROUND(AVG((strftime('%s', d.delivered_at) - strftime('%s', d.placed_at)) / 60.0), 1) AS avg_minutes\nFROM deliveries d\nJOIN restaurants r ON r.restaurant_id = d.restaurant_id\nWHERE d.status = 'Delivered'\nGROUP BY r.restaurant_id, r.name\nORDER BY avg_minutes DESC, r.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "SELECT r.name,\n  ROUND(AVG((strftime('%s', d.delivered_at) - strftime('%s', d.placed_at)) / 60.0), 1) AS avg_minutes\nFROM deliveries d\nJOIN restaurants r ON r.restaurant_id = d.restaurant_id\nWHERE d.status = 'Delivered'\nGROUP BY r.restaurant_id, r.name\nORDER BY avg_minutes, r.name",
+        "why": "This puts the fastest first. The question asks for the slowest first."
+      }
+    },
+    {
+      "id": "sql-7-1-q13",
+      "display": "7.1.10",
+      "kind": "practice",
+      "title": "Each restaurant's fastest delivery",
+      "level": "Hard",
+      "db": "food",
+      "tables": [
+        "deliveries",
+        "restaurants"
+      ],
+      "prompt": "For each restaurant, find its fastest delivered order: the fewest minutes from placed_at to delivered_at. Return the restaurant name, delivery_id and minutes (whole minutes). On a tie inside a restaurant, take the lower delivery_id. Sort by name.",
+      "examples": [
+        {
+          "rows": {
+            "deliveries": [
+              2,
+              6
+            ],
+            "restaurants": [
+              1
+            ]
+          },
+          "why": "Nawab Biryani House: 35 and 32 minutes. Delivery 6 is the faster one.",
+          "input": "deliveries\ndelivery_id | restaurant_id | status | placed_at | delivered_at\n2 | 1 | Delivered | 2025-11-01 12:10:00 | 2025-11-01 12:45:00\n6 | 1 | Delivered | 2025-11-03 13:20:00 | 2025-11-03 13:52:00\n\nrestaurants\nrestaurant_id | name\n1 | Nawab Biryani House",
+          "output": "name | delivery_id | minutes\nNawab Biryani House | 6 | 32"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              1,
+              10,
+              17
+            ],
+            "restaurants": [
+              2
+            ]
+          },
+          "why": "Udupi Tiffins: 28, 25 and 30 minutes. Delivery 10 wins.",
+          "input": "deliveries\ndelivery_id | restaurant_id | status | placed_at | delivered_at\n1 | 2 | Delivered | 2025-11-01 08:30:00 | 2025-11-01 08:58:00\n10 | 2 | Delivered | 2025-11-08 08:05:00 | 2025-11-08 08:30:00\n17 | 2 | Delivered | 2025-11-14 08:45:00 | 2025-11-14 09:15:00\n\nrestaurants\nrestaurant_id | name\n2 | Udupi Tiffins",
+          "output": "name | delivery_id | minutes\nUdupi Tiffins | 10 | 25"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              8,
+              13,
+              21
+            ],
+            "restaurants": [
+              6
+            ]
+          },
+          "why": "Delivery 13 was cancelled and is left out. Pizza Corner's fastest is delivery 21, 30 minutes.",
+          "input": "deliveries\ndelivery_id | restaurant_id | status | placed_at | delivered_at\n8 | 6 | Delivered | 2025-11-06 21:00:00 | 2025-11-06 21:35:00\n13 | 6 | Cancelled | 2025-11-10 22:10:00 | NULL\n21 | 6 | Delivered | 2025-11-18 20:05:00 | 2025-11-18 20:35:00\n\nrestaurants\nrestaurant_id | name\n6 | Pizza Corner",
+          "output": "name | delivery_id | minutes\nPizza Corner | 21 | 30"
+        }
+      ],
+      "hints": [
+        "Work out the minutes in a WITH step.",
+        "ROW_NUMBER() OVER (PARTITION BY restaurant ORDER BY minutes, delivery_id) numbers each restaurant's rows.",
+        "Keep rn = 1."
+      ],
+      "tutorial": {
+        "steps": [
+          "In a CTE, join deliveries to restaurants and keep the delivered rows.",
+          "Work out minutes and number the rows of each restaurant, fastest first, ties by delivery_id.",
+          "Keep the rows where the number is 1.",
+          "Sort by name."
+        ],
+        "why": "ROW_NUMBER starts again at 1 for each restaurant, so rn = 1 is the fastest row of each one. The delivery_id in ORDER BY breaks ties.",
+        "answer": "WITH timed AS (\n  SELECT d.delivery_id, r.name,\n    (strftime('%s', d.delivered_at) - strftime('%s', d.placed_at)) / 60 AS minutes,\n    ROW_NUMBER() OVER (\n      PARTITION BY d.restaurant_id\n      ORDER BY (strftime('%s', d.delivered_at) - strftime('%s', d.placed_at)) / 60, d.delivery_id\n    ) AS rn\n  FROM deliveries d\n  JOIN restaurants r ON r.restaurant_id = d.restaurant_id\n  WHERE d.status = 'Delivered'\n)\nSELECT name, delivery_id, minutes\nFROM timed\nWHERE rn = 1\nORDER BY name;"
+      },
+      "solution": "WITH timed AS (\n  SELECT d.delivery_id, r.name,\n    (strftime('%s', d.delivered_at) - strftime('%s', d.placed_at)) / 60 AS minutes,\n    ROW_NUMBER() OVER (\n      PARTITION BY d.restaurant_id\n      ORDER BY (strftime('%s', d.delivered_at) - strftime('%s', d.placed_at)) / 60, d.delivery_id\n    ) AS rn\n  FROM deliveries d\n  JOIN restaurants r ON r.restaurant_id = d.restaurant_id\n  WHERE d.status = 'Delivered'\n)\nSELECT name, delivery_id, minutes\nFROM timed\nWHERE rn = 1\nORDER BY name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "SELECT r.name, MIN(d.delivery_id) AS delivery_id,\n  MIN((strftime('%s', d.delivered_at) - strftime('%s', d.placed_at)) / 60) AS minutes\nFROM deliveries d\nJOIN restaurants r ON r.restaurant_id = d.restaurant_id\nWHERE d.status = 'Delivered'\nGROUP BY r.restaurant_id, r.name\nORDER BY r.name",
+        "why": "The two MIN values come from different rows: the lowest delivery_id is not the fastest delivery."
+      }
+    },
+    {
+      "id": "sql-7-1-q14",
+      "display": "Assignment 7.1",
+      "kind": "assignment",
+      "title": "Lunch-time sales",
+      "level": "Medium",
+      "db": "food",
+      "tables": [
+        "deliveries",
+        "restaurants"
+      ],
+      "prompt": "Lunch time is from 12:00 to 14:59 (the hour is '12', '13' or '14'). For delivered orders placed at lunch time, return each restaurant name, the number of orders as lunch_orders and the total amount as lunch_sales. Most sales first; on a tie, by name.",
+      "examples": [
+        {
+          "rows": {
+            "deliveries": [
+              2,
+              6
+            ],
+            "restaurants": [
+              1
+            ]
+          },
+          "why": "Both are lunch orders of Nawab Biryani House: 2 orders, Rs 780.",
+          "input": "deliveries\ndelivery_id | restaurant_id | amount | status | placed_at\n2 | 1 | 560 | Delivered | 2025-11-01 12:10:00\n6 | 1 | 220 | Delivered | 2025-11-03 13:20:00\n\nrestaurants\nrestaurant_id | name\n1 | Nawab Biryani House",
+          "output": "name | lunch_orders | lunch_sales\nNawab Biryani House | 2 | 780"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              5,
+              18
+            ],
+            "restaurants": [
+              1,
+              4
+            ]
+          },
+          "why": "Delivery 5 was cancelled and delivery 18 was at 20:30. No lunch rows are left.",
+          "input": "deliveries\ndelivery_id | restaurant_id | amount | status | placed_at\n5 | 4 | 240 | Cancelled | 2025-11-03 12:40:00\n18 | 1 | 280 | Delivered | 2025-11-14 20:30:00\n\nrestaurants\nrestaurant_id | name\n1 | Nawab Biryani House\n4 | Dragon Wok",
+          "output": "name | lunch_orders | lunch_sales\n(no rows)"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              3,
+              9,
+              7
+            ],
+            "restaurants": [
+              5,
+              7
+            ]
+          },
+          "why": "Andhra Ruchulu has 2 lunch orders (Rs 580). Green Bowl has 1 (Rs 249).",
+          "input": "deliveries\ndelivery_id | restaurant_id | amount | status | placed_at\n3 | 5 | 200 | Delivered | 2025-11-02 13:05:00\n7 | 7 | 249 | Delivered | 2025-11-06 13:30:00\n9 | 5 | 380 | Delivered | 2025-11-07 14:00:00\n\nrestaurants\nrestaurant_id | name\n5 | Andhra Ruchulu\n7 | Green Bowl",
+          "output": "name | lunch_orders | lunch_sales\nAndhra Ruchulu | 2 | 580\nGreen Bowl | 1 | 249"
+        }
+      ],
+      "hints": [
+        "The hour is strftime('%H', placed_at).",
+        "BETWEEN '12' AND '14' keeps three hours.",
+        "GROUP BY the restaurant, then COUNT and SUM."
+      ],
+      "tutorial": {
+        "steps": [
+          "Join deliveries to restaurants.",
+          "Keep delivered rows with the hour BETWEEN '12' AND '14'.",
+          "Group by restaurant: COUNT(*) and SUM(amount).",
+          "Sort by lunch_sales DESC, then name."
+        ],
+        "why": "The hour test runs before grouping, so only lunch orders reach COUNT and SUM.",
+        "answer": "SELECT r.name, COUNT(*) AS lunch_orders, SUM(d.amount) AS lunch_sales\nFROM deliveries d\nJOIN restaurants r ON r.restaurant_id = d.restaurant_id\nWHERE d.status = 'Delivered'\n  AND strftime('%H', d.placed_at) BETWEEN '12' AND '14'\nGROUP BY r.restaurant_id, r.name\nORDER BY lunch_sales DESC, r.name;"
+      },
+      "solution": "SELECT r.name, COUNT(*) AS lunch_orders, SUM(d.amount) AS lunch_sales\nFROM deliveries d\nJOIN restaurants r ON r.restaurant_id = d.restaurant_id\nWHERE d.status = 'Delivered'\n  AND strftime('%H', d.placed_at) BETWEEN '12' AND '14'\nGROUP BY r.restaurant_id, r.name\nORDER BY lunch_sales DESC, r.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "SELECT r.name, COUNT(*) AS lunch_orders, SUM(d.amount) AS lunch_sales\nFROM deliveries d\nJOIN restaurants r ON r.restaurant_id = d.restaurant_id\nWHERE strftime('%H', d.placed_at) BETWEEN '12' AND '14'\nGROUP BY r.restaurant_id, r.name\nORDER BY lunch_sales DESC, r.name",
+        "why": "This forgets the status test, so the cancelled lunch order of Dragon Wok is counted as a sale."
       }
     }
   ]

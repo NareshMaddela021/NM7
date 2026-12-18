@@ -1,6 +1,7 @@
 {
   "lesson": "sql-8-ddl",
   "db": "company",
+  "finished": true,
   "questions": [
     {
       "id": "sql-8-ddl-q1",
@@ -15,48 +16,133 @@
       "prompt": "Create a new table hyderabad_staff from a query: the employee_id, name and job_title of every employee whose city is 'Hyderabad'. Then return every row of the new table.",
       "examples": [
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "1 | Rajesh Iyer | Chief Executive Officer",
-          "why": "This is row 1 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              1,
+              2
+            ]
+          },
+          "why": "Both live in Hyderabad, so both are copied into the new table.",
+          "input": "employees\nemployee_id | name | job_title | city\n1 | Rajesh Iyer | Chief Executive Officer | Hyderabad\n2 | Anita Desai | Head of Engineering | Hyderabad",
+          "output": "employee_id | name | job_title\n1 | Rajesh Iyer | Chief Executive Officer\n2 | Anita Desai | Head of Engineering"
         },
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "7 | Arjun Menon | Senior Developer",
-          "why": "This is row 5 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              3,
+              5
+            ]
+          },
+          "why": "Vikram Rao is in Bengaluru and is left out. Sanjay Kulkarni is copied.",
+          "input": "employees\nemployee_id | name | job_title | city\n3 | Vikram Rao | Head of Sales | Bengaluru\n5 | Sanjay Kulkarni | Engineering Manager | Hyderabad",
+          "output": "employee_id | name | job_title\n5 | Sanjay Kulkarni | Engineering Manager"
         },
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "15 | Tarun Bose | Junior Developer",
-          "why": "This is row 8 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              8,
+              12
+            ]
+          },
+          "why": "Neither works in Hyderabad, so the new table has no rows.",
+          "input": "employees\nemployee_id | name | job_title | city\n8 | Kavya Nair | Senior Developer | Bengaluru\n12 | Divya Krishnan | Developer | Chennai",
+          "output": "employee_id | name | job_title\n(no rows)"
         }
       ],
       "hints": [
-        "CREATE TABLE hyderabad_staff AS, then a SELECT.",
-        "A second statement reads the new table."
+        "CREATE TABLE name AS, then a SELECT.",
+        "The WHERE decides which rows go in."
       ],
       "tutorial": {
         "steps": [
-          "Write the SELECT with employee_id, name, job_title and WHERE city = 'Hyderabad'.",
+          "Write the SELECT of employee_id, name and job_title with WHERE city = 'Hyderabad'.",
           "Put CREATE TABLE hyderabad_staff AS in front of it.",
           "Then SELECT * FROM hyderabad_staff."
         ],
-        "why": "CREATE TABLE ... AS SELECT makes a real table and copies the rows into it once. Unlike a view, it does not change when employees changes.",
-        "answer": "CREATE TABLE hyderabad_staff AS\nSELECT employee_id, name, job_title\nFROM employees\nWHERE city = 'Hyderabad';\n\nSELECT *\nFROM hyderabad_staff;"
+        "why": "CREATE TABLE ... AS SELECT makes the table with the columns of the query and fills it with its rows.",
+        "answer": "CREATE TABLE hyderabad_staff AS\nSELECT employee_id, name, job_title\nFROM employees\nWHERE city = 'Hyderabad';\nSELECT * FROM hyderabad_staff;"
       },
-      "solution": "CREATE TABLE hyderabad_staff AS\nSELECT employee_id, name, job_title\nFROM employees\nWHERE city = 'Hyderabad';\n\nSELECT *\nFROM hyderabad_staff;",
+      "solution": "CREATE TABLE hyderabad_staff AS\nSELECT employee_id, name, job_title\nFROM employees\nWHERE city = 'Hyderabad';\nSELECT * FROM hyderabad_staff;",
       "orderMatters": false,
-      "starter": "CREATE TABLE hyderabad_staff AS\nSELECT *\nFROM employees;\n\nSELECT *\nFROM hyderabad_staff;",
+      "starter": "SELECT *\nFROM employees;",
       "mistake": {
-        "sql": "CREATE TABLE hyderabad_staff AS\nSELECT employee_id, name, job_title\nFROM employees;\n\nSELECT *\nFROM hyderabad_staff;",
-        "why": "Without WHERE city = 'Hyderabad' every employee is copied."
+        "sql": "CREATE TABLE hyderabad_staff AS\nSELECT employee_id, name, job_title\nFROM employees;\nSELECT * FROM hyderabad_staff",
+        "why": "With no WHERE every employee is copied, not only the Hyderabad team."
+      }
+    },
+    {
+      "id": "sql-8-ddl-q5",
+      "display": "8.1.2",
+      "kind": "practice",
+      "title": "A table of yearly pay",
+      "level": "Easy",
+      "db": "company",
+      "tables": [
+        "salaries"
+      ],
+      "prompt": "Create a table yearly_pay with employee_id and the current monthly amount times 12 as yearly, for every current salary (ends_on is NULL). Then return its rows, highest yearly first; on a tie, by employee_id.",
+      "examples": [
+        {
+          "rows": {
+            "salaries": [
+              3,
+              4
+            ]
+          },
+          "why": "Rs 300000 and Rs 250000 a month become 3600000 and 3000000 a year.",
+          "input": "salaries\nsalary_id | employee_id | amount | ends_on\n3 | 2 | 300000 | NULL\n4 | 3 | 250000 | NULL",
+          "output": "employee_id | yearly\n2 | 3600000\n3 | 3000000"
+        },
+        {
+          "rows": {
+            "salaries": [
+              1,
+              2
+            ]
+          },
+          "why": "Salary 1 has ended, so only the current Rs 550000 is copied: 6600000.",
+          "input": "salaries\nsalary_id | employee_id | amount | ends_on\n1 | 1 | 400000 | 2022-03-31\n2 | 1 | 550000 | NULL",
+          "output": "employee_id | yearly\n1 | 6600000"
+        },
+        {
+          "rows": {
+            "salaries": [
+              19,
+              20
+            ]
+          },
+          "why": "Both earn Rs 40000: a tie of 480000, so employee 15 comes first.",
+          "input": "salaries\nsalary_id | employee_id | amount | ends_on\n19 | 15 | 40000 | NULL\n20 | 16 | 40000 | NULL",
+          "output": "employee_id | yearly\n15 | 480000\n16 | 480000"
+        }
+      ],
+      "hints": [
+        "Give the computed column a name with AS inside the query.",
+        "Only rows with ends_on IS NULL are current."
+      ],
+      "tutorial": {
+        "steps": [
+          "SELECT employee_id, amount * 12 AS yearly from the current salaries.",
+          "Put CREATE TABLE yearly_pay AS in front.",
+          "Select from yearly_pay, sorted by yearly DESC, then employee_id."
+        ],
+        "why": "The new column takes the name the query gives it, so AS yearly makes a column you can sort and read by name.",
+        "answer": "CREATE TABLE yearly_pay AS\nSELECT employee_id, amount * 12 AS yearly\nFROM salaries\nWHERE ends_on IS NULL;\nSELECT * FROM yearly_pay\nORDER BY yearly DESC, employee_id;"
+      },
+      "solution": "CREATE TABLE yearly_pay AS\nSELECT employee_id, amount * 12 AS yearly\nFROM salaries\nWHERE ends_on IS NULL;\nSELECT * FROM yearly_pay\nORDER BY yearly DESC, employee_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM salaries;",
+      "mistake": {
+        "sql": "CREATE TABLE yearly_pay AS\nSELECT employee_id, amount * 12 AS yearly\nFROM salaries;\nSELECT * FROM yearly_pay\nORDER BY yearly DESC, employee_id",
+        "why": "Without ends_on IS NULL the old salaries are copied too, so some people appear twice."
       }
     },
     {
       "id": "sql-8-ddl-q2",
-      "display": "8.1.2",
+      "display": "8.1.3",
       "kind": "practice",
       "title": "Room for a status",
-      "level": "Medium",
+      "level": "Easy",
       "db": "company",
       "tables": [
         "projects"
@@ -64,48 +150,200 @@
       "prompt": "Create a table project_list with project_id, name and budget from projects. Add a new column status of type TEXT with ALTER TABLE. Then return project_id, name and status from project_list.",
       "examples": [
         {
-          "input": "The sample rows of projects (open Show tables to see them).",
-          "output": "1 | Payroll App | NULL",
-          "why": "This is row 1 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "projects": [
+              1
+            ]
+          },
+          "why": "Payroll App is copied, and its new status column is NULL.",
+          "input": "projects\nproject_id | name | budget\n1 | Payroll App | 2500000",
+          "output": "project_id | name | status\n1 | Payroll App | NULL"
         },
         {
-          "input": "The sample rows of projects (open Show tables to see them).",
-          "output": "3 | Sales Dashboard | NULL",
-          "why": "This is row 3 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "projects": [
+              2,
+              3
+            ]
+          },
+          "why": "Two projects, both with status NULL: nobody has filled it in yet.",
+          "input": "projects\nproject_id | name | budget\n2 | Customer Portal | 4000000\n3 | Sales Dashboard | 1500000",
+          "output": "project_id | name | status\n2 | Customer Portal | NULL\n3 | Sales Dashboard | NULL"
         },
         {
-          "input": "The sample rows of projects (open Show tables to see them).",
-          "output": "5 | Hiring Tracker | NULL",
-          "why": "This is row 5 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "projects": [
+              4,
+              5
+            ]
+          },
+          "why": "ADD COLUMN works the same for every row: NULL in each.",
+          "input": "projects\nproject_id | name | budget\n4 | Tax Filing Tool | 800000\n5 | Hiring Tracker | 600000",
+          "output": "project_id | name | status\n4 | Tax Filing Tool | NULL\n5 | Hiring Tracker | NULL"
         }
       ],
       "hints": [
-        "ALTER TABLE project_list ADD COLUMN status TEXT;",
-        "Three statements: create, alter, then read."
+        "First make the table, then change it.",
+        "ALTER TABLE ... ADD COLUMN name TYPE."
       ],
       "tutorial": {
         "steps": [
           "CREATE TABLE project_list AS SELECT project_id, name, budget FROM projects.",
           "ALTER TABLE project_list ADD COLUMN status TEXT.",
-          "SELECT project_id, name, status FROM project_list."
+          "Select project_id, name and status."
         ],
-        "why": "ADD COLUMN puts a new empty column at the end of every row. Until a value is written, each row holds NULL there.",
-        "answer": "CREATE TABLE project_list AS\nSELECT project_id, name, budget\nFROM projects;\n\nALTER TABLE project_list ADD COLUMN status TEXT;\n\nSELECT project_id, name, status\nFROM project_list;"
+        "why": "ADD COLUMN adds the column to every row the table has, with NULL until a value is put in.",
+        "answer": "CREATE TABLE project_list AS\nSELECT project_id, name, budget\nFROM projects;\nALTER TABLE project_list ADD COLUMN status TEXT;\nSELECT project_id, name, status FROM project_list;"
       },
-      "solution": "CREATE TABLE project_list AS\nSELECT project_id, name, budget\nFROM projects;\n\nALTER TABLE project_list ADD COLUMN status TEXT;\n\nSELECT project_id, name, status\nFROM project_list;",
+      "solution": "CREATE TABLE project_list AS\nSELECT project_id, name, budget\nFROM projects;\nALTER TABLE project_list ADD COLUMN status TEXT;\nSELECT project_id, name, status FROM project_list;",
       "orderMatters": false,
-      "starter": "CREATE TABLE project_list AS\nSELECT project_id, name, budget\nFROM projects;\n\nSELECT *\nFROM project_list;",
+      "starter": "SELECT *\nFROM projects;",
       "mistake": {
-        "sql": "CREATE TABLE project_list AS\nSELECT project_id, name, budget\nFROM projects;\n\nALTER TABLE project_list ADD COLUMN state TEXT;\n\nSELECT project_id, name, state\nFROM project_list;",
-        "why": "The column is named state, not status, so the columns do not match."
+        "sql": "CREATE TABLE project_list AS\nSELECT project_id, name, budget\nFROM projects;\nALTER TABLE project_list ADD COLUMN state TEXT;\nSELECT project_id, name, state FROM project_list",
+        "why": "The column must be named status, as the question asks."
+      }
+    },
+    {
+      "id": "sql-8-ddl-q6",
+      "display": "8.1.4",
+      "kind": "practice",
+      "title": "Rename the sales table",
+      "level": "Easy",
+      "db": "company",
+      "tables": [
+        "employees"
+      ],
+      "prompt": "Create a table sales_team with employee_id, name and city of the employees in department 3. Rename the table to sales_people with ALTER TABLE. Then return every row of sales_people by employee_id.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              3,
+              9
+            ]
+          },
+          "why": "Vikram Rao and Rohit Bansal are both in department 3.",
+          "input": "employees\nemployee_id | name | dept_id | city\n3 | Vikram Rao | 3 | Bengaluru\n9 | Rohit Bansal | 3 | Bengaluru",
+          "output": "employee_id | name | city\n3 | Vikram Rao | Bengaluru\n9 | Rohit Bansal | Bengaluru"
+        },
+        {
+          "rows": {
+            "employees": [
+              4,
+              13
+            ]
+          },
+          "why": "Meera Pillai is in Finance and is left out. Manish Agarwal is in Sales.",
+          "input": "employees\nemployee_id | name | dept_id | city\n4 | Meera Pillai | 4 | Mumbai\n13 | Manish Agarwal | 3 | Pune",
+          "output": "employee_id | name | city\n13 | Manish Agarwal | Pune"
+        },
+        {
+          "rows": {
+            "employees": [
+              9,
+              10,
+              13
+            ]
+          },
+          "why": "Two of the three are in department 3.",
+          "input": "employees\nemployee_id | name | dept_id | city\n9 | Rohit Bansal | 3 | Bengaluru\n10 | Neha Joshi | 4 | Mumbai\n13 | Manish Agarwal | 3 | Pune",
+          "output": "employee_id | name | city\n9 | Rohit Bansal | Bengaluru\n13 | Manish Agarwal | Pune"
+        }
+      ],
+      "hints": [
+        "ALTER TABLE ... RENAME TO gives the table a new name.",
+        "After the rename, only the new name works."
+      ],
+      "tutorial": {
+        "steps": [
+          "Make sales_team from the department 3 employees.",
+          "ALTER TABLE sales_team RENAME TO sales_people.",
+          "SELECT * FROM sales_people, by employee_id."
+        ],
+        "why": "RENAME TO keeps the rows and columns and only changes the table name.",
+        "answer": "CREATE TABLE sales_team AS\nSELECT employee_id, name, city\nFROM employees\nWHERE dept_id = 3;\nALTER TABLE sales_team RENAME TO sales_people;\nSELECT * FROM sales_people\nORDER BY employee_id;"
+      },
+      "solution": "CREATE TABLE sales_team AS\nSELECT employee_id, name, city\nFROM employees\nWHERE dept_id = 3;\nALTER TABLE sales_team RENAME TO sales_people;\nSELECT * FROM sales_people\nORDER BY employee_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "CREATE TABLE sales_team AS\nSELECT employee_id, name, city\nFROM employees\nWHERE dept_id = 2;\nALTER TABLE sales_team RENAME TO sales_people;\nSELECT * FROM sales_people\nORDER BY employee_id",
+        "why": "Department 2 is Engineering. Sales is department 3."
+      }
+    },
+    {
+      "id": "sql-8-ddl-q7",
+      "display": "8.1.5",
+      "kind": "practice",
+      "title": "A staff list without private columns",
+      "level": "Medium",
+      "db": "company",
+      "tables": [
+        "employees"
+      ],
+      "prompt": "Copy every column of employees into a table staff_list. Then drop the columns email and manager_id from staff_list with ALTER TABLE. Return every row of staff_list for department 4, by employee_id.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              4,
+              10
+            ]
+          },
+          "why": "Both are in department 4. Their rows keep every column but email and manager_id.",
+          "input": "employees\nemployee_id | name | email | job_title | dept_id | manager_id | joined_on | city\n4 | Meera Pillai | meera.pillai@company.example | Finance Manager | 4 | 1 | 2016-11-21 | Mumbai\n10 | Neha Joshi | neha.joshi@company.example | Accountant | 4 | 4 | 2021-09-27 | Mumbai",
+          "output": "employee_id | name | job_title | dept_id | joined_on | city\n4 | Meera Pillai | Finance Manager | 4 | 2016-11-21 | Mumbai\n10 | Neha Joshi | Accountant | 4 | 2021-09-27 | Mumbai"
+        },
+        {
+          "rows": {
+            "employees": [
+              6,
+              10
+            ]
+          },
+          "why": "Pooja Shetty is in department 5 and is filtered out.",
+          "input": "employees\nemployee_id | name | email | job_title | dept_id | manager_id | joined_on | city\n6 | Pooja Shetty | pooja.shetty@company.example | HR Manager | 5 | 1 | 2019-07-01 | Hyderabad\n10 | Neha Joshi | neha.joshi@company.example | Accountant | 4 | 4 | 2021-09-27 | Mumbai",
+          "output": "employee_id | name | job_title | dept_id | joined_on | city\n10 | Neha Joshi | Accountant | 4 | 2021-09-27 | Mumbai"
+        },
+        {
+          "rows": {
+            "employees": [
+              1,
+              4
+            ]
+          },
+          "why": "Only Meera Pillai is in Finance.",
+          "input": "employees\nemployee_id | name | email | job_title | dept_id | manager_id | joined_on | city\n1 | Rajesh Iyer | rajesh.iyer@company.example | Chief Executive Officer | 1 | NULL | 2015-04-01 | Hyderabad\n4 | Meera Pillai | meera.pillai@company.example | Finance Manager | 4 | 1 | 2016-11-21 | Mumbai",
+          "output": "employee_id | name | job_title | dept_id | joined_on | city\n4 | Meera Pillai | Finance Manager | 4 | 2016-11-21 | Mumbai"
+        }
+      ],
+      "hints": [
+        "SELECT * copies every column.",
+        "One ALTER TABLE ... DROP COLUMN per column."
+      ],
+      "tutorial": {
+        "steps": [
+          "CREATE TABLE staff_list AS SELECT * FROM employees.",
+          "Drop email, then drop manager_id, each with its own ALTER TABLE.",
+          "Select * for dept_id 4, by employee_id."
+        ],
+        "why": "DROP COLUMN removes one column from every row; the other columns and the rows stay.",
+        "answer": "CREATE TABLE staff_list AS\nSELECT * FROM employees;\nALTER TABLE staff_list DROP COLUMN email;\nALTER TABLE staff_list DROP COLUMN manager_id;\nSELECT * FROM staff_list\nWHERE dept_id = 4\nORDER BY employee_id;"
+      },
+      "solution": "CREATE TABLE staff_list AS\nSELECT * FROM employees;\nALTER TABLE staff_list DROP COLUMN email;\nALTER TABLE staff_list DROP COLUMN manager_id;\nSELECT * FROM staff_list\nWHERE dept_id = 4\nORDER BY employee_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "CREATE TABLE staff_list AS\nSELECT * FROM employees;\nALTER TABLE staff_list DROP COLUMN email;\nSELECT * FROM staff_list\nWHERE dept_id = 4\nORDER BY employee_id",
+        "why": "manager_id is still in the table: each column needs its own DROP COLUMN."
       }
     },
     {
       "id": "sql-8-ddl-q3",
-      "display": "8.1.3",
+      "display": "8.1.6",
       "kind": "practice",
       "title": "Headcount, renamed",
-      "level": "Hard",
+      "level": "Medium",
       "db": "company",
       "tables": [
         "departments",
@@ -114,46 +352,156 @@
       "prompt": "Create a table dept_summary with each department's name and its number of employees as headcount. Rename the column headcount to staff with ALTER TABLE. Then return name and staff from dept_summary, most staff first, then by name.",
       "examples": [
         {
-          "input": "The sample rows of departments, employees (open Show tables to see them).",
-          "output": "Engineering | 8",
-          "why": "This is row 1 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "departments": [
+              2
+            ],
+            "employees": [
+              2,
+              5,
+              7
+            ]
+          },
+          "why": "Engineering has three of these employees.",
+          "input": "departments\ndept_id | name\n2 | Engineering\n\nemployees\nemployee_id | name | dept_id\n2 | Anita Desai | 2\n5 | Sanjay Kulkarni | 2\n7 | Arjun Menon | 2",
+          "output": "name | staff\nEngineering | 3"
         },
         {
-          "input": "The sample rows of departments, employees (open Show tables to see them).",
-          "output": "Finance | 2",
-          "why": "This is row 3 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "departments": [
+              3,
+              4
+            ],
+            "employees": [
+              3,
+              4,
+              10
+            ]
+          },
+          "why": "Finance has 2 and Sales has 1.",
+          "input": "departments\ndept_id | name\n3 | Sales\n4 | Finance\n\nemployees\nemployee_id | name | dept_id\n3 | Vikram Rao | 3\n4 | Meera Pillai | 4\n10 | Neha Joshi | 4",
+          "output": "name | staff\nFinance | 2\nSales | 1"
         },
         {
-          "input": "The sample rows of departments, employees (open Show tables to see them).",
-          "output": "Leadership | 1",
-          "why": "This is row 5 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "departments": [
+              5,
+              6
+            ],
+            "employees": [
+              6
+            ]
+          },
+          "why": "Human Resources has 1 (Pooja Shetty). Legal has no employees, so the JOIN leaves it out.",
+          "input": "departments\ndept_id | name\n5 | Human Resources\n6 | Legal\n\nemployees\nemployee_id | name | dept_id\n6 | Pooja Shetty | 5",
+          "output": "name | staff\nHuman Resources | 1"
         }
       ],
       "hints": [
-        "Build the table with a JOIN and GROUP BY, naming the count headcount.",
-        "ALTER TABLE dept_summary RENAME COLUMN headcount TO staff;"
+        "Count in the query, then rename in the table.",
+        "ALTER TABLE t RENAME COLUMN old TO new."
       ],
       "tutorial": {
         "steps": [
-          "CREATE TABLE dept_summary AS: join departments to employees, GROUP BY department, COUNT(*) AS headcount.",
-          "Rename the column with ALTER TABLE ... RENAME COLUMN.",
-          "Read name and staff, ORDER BY staff DESC, name."
+          "Make dept_summary from the join, grouped by department, with COUNT(*) AS headcount.",
+          "Rename headcount to staff.",
+          "Select name and staff, by staff DESC, then name."
         ],
-        "why": "RENAME COLUMN changes only the column's name; the rows keep their values. After the rename, the old name headcount no longer exists.",
-        "answer": "CREATE TABLE dept_summary AS\nSELECT d.name, COUNT(*) AS headcount\nFROM departments d\nJOIN employees e ON e.dept_id = d.dept_id\nGROUP BY d.dept_id, d.name;\n\nALTER TABLE dept_summary RENAME COLUMN headcount TO staff;\n\nSELECT name, staff\nFROM dept_summary\nORDER BY staff DESC, name;"
+        "why": "The table keeps its rows when a column is renamed; only the name you use changes.",
+        "answer": "CREATE TABLE dept_summary AS\nSELECT d.name, COUNT(*) AS headcount\nFROM departments d\nJOIN employees e ON e.dept_id = d.dept_id\nGROUP BY d.dept_id, d.name;\nALTER TABLE dept_summary RENAME COLUMN headcount TO staff;\nSELECT name, staff FROM dept_summary\nORDER BY staff DESC, name;"
       },
-      "solution": "CREATE TABLE dept_summary AS\nSELECT d.name, COUNT(*) AS headcount\nFROM departments d\nJOIN employees e ON e.dept_id = d.dept_id\nGROUP BY d.dept_id, d.name;\n\nALTER TABLE dept_summary RENAME COLUMN headcount TO staff;\n\nSELECT name, staff\nFROM dept_summary\nORDER BY staff DESC, name;",
+      "solution": "CREATE TABLE dept_summary AS\nSELECT d.name, COUNT(*) AS headcount\nFROM departments d\nJOIN employees e ON e.dept_id = d.dept_id\nGROUP BY d.dept_id, d.name;\nALTER TABLE dept_summary RENAME COLUMN headcount TO staff;\nSELECT name, staff FROM dept_summary\nORDER BY staff DESC, name;",
       "orderMatters": true,
-      "starter": "CREATE TABLE dept_summary AS\nSELECT d.name, COUNT(*) AS headcount\nFROM departments d\nJOIN employees e ON e.dept_id = d.dept_id\nGROUP BY d.dept_id, d.name;\n\nSELECT *\nFROM dept_summary;",
+      "starter": "SELECT *\nFROM departments;",
       "mistake": {
-        "sql": "CREATE TABLE dept_summary AS\nSELECT d.name, COUNT(*) AS headcount\nFROM departments d\nJOIN employees e ON e.dept_id = d.dept_id\nGROUP BY d.dept_id, d.name;\n\nSELECT name, headcount\nFROM dept_summary\nORDER BY headcount DESC, name;",
-        "why": "The column was never renamed, so the result's second column is headcount, not staff."
+        "sql": "CREATE TABLE dept_summary AS\nSELECT d.name, COUNT(*) AS headcount\nFROM departments d\nJOIN employees e ON e.dept_id = d.dept_id\nGROUP BY d.dept_id, d.name;\nSELECT name, headcount FROM dept_summary\nORDER BY headcount DESC, name",
+        "why": "The column was never renamed, so the result has headcount, not staff."
+      }
+    },
+    {
+      "id": "sql-8-ddl-q8",
+      "display": "8.1.7",
+      "kind": "practice",
+      "title": "Rebuild the project hours table",
+      "level": "Medium",
+      "db": "company",
+      "tables": [
+        "projects",
+        "project_members"
+      ],
+      "prompt": "Write a script that can run again and again: drop the table project_hours if it exists, then create it with each project name and the total hours_per_week of its members as total_hours (NULL for a project with no members). Return its rows, most hours first; on a tie, by name.",
+      "examples": [
+        {
+          "rows": {
+            "projects": [
+              1
+            ],
+            "project_members": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "Payroll App: 10 + 30 + 40 = 80 hours.",
+          "input": "projects\nproject_id | name\n1 | Payroll App\n\nproject_members\nmember_id | project_id | hours_per_week\n1 | 1 | 10\n2 | 1 | 30\n3 | 1 | 40",
+          "output": "name | total_hours\nPayroll App | 80"
+        },
+        {
+          "rows": {
+            "projects": [
+              4,
+              5
+            ],
+            "project_members": [
+              12,
+              13
+            ]
+          },
+          "why": "Tax Filing Tool has 45 hours. Hiring Tracker has no members, so NULL, last.",
+          "input": "projects\nproject_id | name\n4 | Tax Filing Tool\n5 | Hiring Tracker\n\nproject_members\nmember_id | project_id | hours_per_week\n12 | 4 | 15\n13 | 4 | 30",
+          "output": "name | total_hours\nTax Filing Tool | 45\nHiring Tracker | NULL"
+        },
+        {
+          "rows": {
+            "projects": [
+              2,
+              3
+            ],
+            "project_members": [
+              7,
+              8
+            ]
+          },
+          "why": "One member each: Customer Portal 20 and Sales Dashboard 10.",
+          "input": "projects\nproject_id | name\n2 | Customer Portal\n3 | Sales Dashboard\n\nproject_members\nmember_id | project_id | hours_per_week\n7 | 2 | 20\n8 | 3 | 10",
+          "output": "name | total_hours\nCustomer Portal | 20\nSales Dashboard | 10"
+        }
+      ],
+      "hints": [
+        "DROP TABLE IF EXISTS never fails, so the script can run twice.",
+        "LEFT JOIN keeps the project with no members."
+      ],
+      "tutorial": {
+        "steps": [
+          "DROP TABLE IF EXISTS project_hours.",
+          "Create it from projects LEFT JOIN project_members, grouped by project, with SUM(m.hours_per_week) AS total_hours.",
+          "Select its rows by total_hours DESC, then name."
+        ],
+        "why": "Dropping first makes the script safe to run again: without it the second CREATE TABLE fails because the table is already there.",
+        "answer": "DROP TABLE IF EXISTS project_hours;\nCREATE TABLE project_hours AS\nSELECT p.name, SUM(m.hours_per_week) AS total_hours\nFROM projects p\nLEFT JOIN project_members m ON m.project_id = p.project_id\nGROUP BY p.project_id, p.name;\nSELECT * FROM project_hours\nORDER BY total_hours DESC, name;"
+      },
+      "solution": "DROP TABLE IF EXISTS project_hours;\nCREATE TABLE project_hours AS\nSELECT p.name, SUM(m.hours_per_week) AS total_hours\nFROM projects p\nLEFT JOIN project_members m ON m.project_id = p.project_id\nGROUP BY p.project_id, p.name;\nSELECT * FROM project_hours\nORDER BY total_hours DESC, name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM projects;",
+      "mistake": {
+        "sql": "DROP TABLE IF EXISTS project_hours;\nCREATE TABLE project_hours AS\nSELECT p.name, SUM(m.hours_per_week) AS total_hours\nFROM projects p\nJOIN project_members m ON m.project_id = p.project_id\nGROUP BY p.project_id, p.name;\nSELECT * FROM project_hours\nORDER BY total_hours DESC, name",
+        "why": "An inner JOIN drops Hiring Tracker, which has no members."
       }
     },
     {
       "id": "sql-8-ddl-q4",
-      "display": "8.1.4",
-      "kind": "assignment",
+      "display": "8.1.8",
+      "kind": "practice",
       "title": "Long hours, then tidy up",
       "level": "Medium",
       "db": "company",
@@ -164,40 +512,311 @@
       "prompt": "Create a scratch table long_hours with employee_id and hours_per_week of every project assignment with 30 or more hours a week. Create a second table long_hours_named with the employee's name and hours_per_week, by joining long_hours to employees. Drop the scratch table long_hours. Then return name and hours_per_week from long_hours_named, most hours first, then by name.",
       "examples": [
         {
-          "input": "The sample rows of project_members, employees (open Show tables to see them).",
-          "output": "Divya Krishnan | 40",
-          "why": "This is row 1 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "project_members": [
+              2,
+              3
+            ],
+            "employees": [
+              7,
+              11
+            ]
+          },
+          "why": "Arjun Menon works 30 hours and Farhan Qureshi 40: both are kept.",
+          "input": "project_members\nmember_id | employee_id | hours_per_week\n2 | 7 | 30\n3 | 11 | 40\n\nemployees\nemployee_id | name\n7 | Arjun Menon\n11 | Farhan Qureshi",
+          "output": "name | hours_per_week\nFarhan Qureshi | 40\nArjun Menon | 30"
         },
         {
-          "input": "The sample rows of project_members, employees (open Show tables to see them).",
-          "output": "Kavya Nair | 40",
-          "why": "This is row 3 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "project_members": [
+              1,
+              13
+            ],
+            "employees": [
+              5,
+              10
+            ]
+          },
+          "why": "Sanjay Kulkarni works 10 hours and drops out. Neha Joshi works 30.",
+          "input": "project_members\nmember_id | employee_id | hours_per_week\n1 | 5 | 10\n13 | 10 | 30\n\nemployees\nemployee_id | name\n5 | Sanjay Kulkarni\n10 | Neha Joshi",
+          "output": "name | hours_per_week\nNeha Joshi | 30"
         },
         {
-          "input": "The sample rows of project_members, employees (open Show tables to see them).",
-          "output": "Neha Joshi | 30",
-          "why": "This is row 5 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "project_members": [
+              5,
+              6
+            ],
+            "employees": [
+              8,
+              12
+            ]
+          },
+          "why": "Both work 40 hours: a tie, so by name.",
+          "input": "project_members\nmember_id | employee_id | hours_per_week\n5 | 8 | 40\n6 | 12 | 40\n\nemployees\nemployee_id | name\n8 | Kavya Nair\n12 | Divya Krishnan",
+          "output": "name | hours_per_week\nDivya Krishnan | 40\nKavya Nair | 40"
         }
       ],
       "hints": [
-        "Two CREATE TABLE ... AS SELECT statements, then DROP TABLE long_hours;",
-        "The final SELECT reads long_hours_named, which is still there."
+        "Two CREATE TABLE ... AS steps, then a DROP TABLE.",
+        "The second table reads from the first."
       ],
       "tutorial": {
         "steps": [
-          "Create long_hours with WHERE hours_per_week >= 30.",
-          "Create long_hours_named by joining long_hours to employees on employee_id.",
-          "DROP TABLE long_hours, then read long_hours_named sorted by hours_per_week DESC, name."
+          "Make long_hours with hours_per_week >= 30.",
+          "Make long_hours_named by joining long_hours to employees.",
+          "DROP TABLE long_hours.",
+          "Select from long_hours_named, by hours DESC, then name."
         ],
-        "why": "DROP TABLE removes a table and all its rows. long_hours_named already has its own copy of the rows, so dropping the scratch table does not touch it.",
-        "answer": "CREATE TABLE long_hours AS\nSELECT employee_id, hours_per_week\nFROM project_members\nWHERE hours_per_week >= 30;\n\nCREATE TABLE long_hours_named AS\nSELECT e.name, l.hours_per_week\nFROM long_hours l\nJOIN employees e ON e.employee_id = l.employee_id;\n\nDROP TABLE long_hours;\n\nSELECT name, hours_per_week\nFROM long_hours_named\nORDER BY hours_per_week DESC, name;"
+        "why": "A scratch table holds a middle step. Once the final table is made from it, it can be dropped.",
+        "answer": "CREATE TABLE long_hours AS\nSELECT employee_id, hours_per_week\nFROM project_members\nWHERE hours_per_week >= 30;\nCREATE TABLE long_hours_named AS\nSELECT e.name, l.hours_per_week\nFROM long_hours l\nJOIN employees e ON e.employee_id = l.employee_id;\nDROP TABLE long_hours;\nSELECT name, hours_per_week FROM long_hours_named\nORDER BY hours_per_week DESC, name;"
       },
-      "solution": "CREATE TABLE long_hours AS\nSELECT employee_id, hours_per_week\nFROM project_members\nWHERE hours_per_week >= 30;\n\nCREATE TABLE long_hours_named AS\nSELECT e.name, l.hours_per_week\nFROM long_hours l\nJOIN employees e ON e.employee_id = l.employee_id;\n\nDROP TABLE long_hours;\n\nSELECT name, hours_per_week\nFROM long_hours_named\nORDER BY hours_per_week DESC, name;",
+      "solution": "CREATE TABLE long_hours AS\nSELECT employee_id, hours_per_week\nFROM project_members\nWHERE hours_per_week >= 30;\nCREATE TABLE long_hours_named AS\nSELECT e.name, l.hours_per_week\nFROM long_hours l\nJOIN employees e ON e.employee_id = l.employee_id;\nDROP TABLE long_hours;\nSELECT name, hours_per_week FROM long_hours_named\nORDER BY hours_per_week DESC, name;",
       "orderMatters": true,
-      "starter": "CREATE TABLE long_hours AS\nSELECT employee_id, hours_per_week\nFROM project_members;\n\nSELECT *\nFROM long_hours;",
+      "starter": "SELECT *\nFROM project_members;",
       "mistake": {
-        "sql": "CREATE TABLE long_hours AS\nSELECT employee_id, hours_per_week\nFROM project_members\nWHERE hours_per_week > 30;\n\nCREATE TABLE long_hours_named AS\nSELECT e.name, l.hours_per_week\nFROM long_hours l\nJOIN employees e ON e.employee_id = l.employee_id;\n\nDROP TABLE long_hours;\n\nSELECT name, hours_per_week\nFROM long_hours_named\nORDER BY hours_per_week DESC, name;",
-        "why": "hours_per_week > 30 leaves out the assignments of exactly 30 hours."
+        "sql": "CREATE TABLE long_hours AS\nSELECT employee_id, hours_per_week\nFROM project_members\nWHERE hours_per_week > 30;\nCREATE TABLE long_hours_named AS\nSELECT e.name, l.hours_per_week\nFROM long_hours l\nJOIN employees e ON e.employee_id = l.employee_id;\nDROP TABLE long_hours;\nSELECT name, hours_per_week FROM long_hours_named\nORDER BY hours_per_week DESC, name",
+        "why": "> 30 leaves out the people who work exactly 30 hours."
+      }
+    },
+    {
+      "id": "sql-8-ddl-q9",
+      "display": "8.1.9",
+      "kind": "practice",
+      "title": "Top earner of each department",
+      "level": "Hard",
+      "db": "company",
+      "tables": [
+        "employees",
+        "salaries"
+      ],
+      "prompt": "Create a table dept_pay_rank with each employee's name, dept_id, current amount (ends_on is NULL) and their rank by amount inside their department, highest first, as rank_in_dept (use RANK). Then return name, dept_id and amount of the rows with rank_in_dept 1, by dept_id, then name.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              2,
+              5
+            ],
+            "salaries": [
+              3,
+              7
+            ]
+          },
+          "why": "Anita Desai earns Rs 300000, more than Sanjay Kulkarni in Engineering.",
+          "input": "employees\nemployee_id | name | dept_id\n2 | Anita Desai | 2\n5 | Sanjay Kulkarni | 2\n\nsalaries\nsalary_id | employee_id | amount | ends_on\n3 | 2 | 300000 | NULL\n7 | 5 | 190000 | NULL",
+          "output": "name | dept_id | amount\nAnita Desai | 2 | 300000"
+        },
+        {
+          "rows": {
+            "employees": [
+              5,
+              7
+            ],
+            "salaries": [
+              6,
+              7,
+              9,
+              10
+            ]
+          },
+          "why": "Only the current salaries count: Sanjay Kulkarni (190000) beats Arjun Menon (130000).",
+          "input": "employees\nemployee_id | name | dept_id\n5 | Sanjay Kulkarni | 2\n7 | Arjun Menon | 2\n\nsalaries\nsalary_id | employee_id | amount | ends_on\n6 | 5 | 150000 | 2023-03-31\n7 | 5 | 190000 | NULL\n9 | 7 | 95000 | 2024-03-31\n10 | 7 | 130000 | NULL",
+          "output": "name | dept_id | amount\nSanjay Kulkarni | 2 | 190000"
+        },
+        {
+          "rows": {
+            "employees": [
+              15,
+              16
+            ],
+            "salaries": [
+              19,
+              20
+            ]
+          },
+          "why": "Both earn Rs 40000: RANK gives both rank 1, so both are shown.",
+          "input": "employees\nemployee_id | name | dept_id\n15 | Tarun Bose | 2\n16 | Ishita Malhotra | 2\n\nsalaries\nsalary_id | employee_id | amount | ends_on\n19 | 15 | 40000 | NULL\n20 | 16 | 40000 | NULL",
+          "output": "name | dept_id | amount\nIshita Malhotra | 2 | 40000\nTarun Bose | 2 | 40000"
+        }
+      ],
+      "hints": [
+        "A window function can go into the new table like any other column.",
+        "Keep only current salaries before ranking."
+      ],
+      "tutorial": {
+        "steps": [
+          "Join employees to their current salaries.",
+          "RANK() OVER (PARTITION BY dept_id ORDER BY amount DESC) AS rank_in_dept.",
+          "Make dept_pay_rank from that query.",
+          "Select the rows with rank_in_dept = 1, by dept_id, then name."
+        ],
+        "why": "The rank is worked out once when the table is made. A later query can filter on it like a normal column.",
+        "answer": "CREATE TABLE dept_pay_rank AS\nSELECT e.name, e.dept_id, s.amount,\n  RANK() OVER (PARTITION BY e.dept_id ORDER BY s.amount DESC) AS rank_in_dept\nFROM employees e\nJOIN salaries s ON s.employee_id = e.employee_id\nWHERE s.ends_on IS NULL;\nSELECT name, dept_id, amount FROM dept_pay_rank\nWHERE rank_in_dept = 1\nORDER BY dept_id, name;"
+      },
+      "solution": "CREATE TABLE dept_pay_rank AS\nSELECT e.name, e.dept_id, s.amount,\n  RANK() OVER (PARTITION BY e.dept_id ORDER BY s.amount DESC) AS rank_in_dept\nFROM employees e\nJOIN salaries s ON s.employee_id = e.employee_id\nWHERE s.ends_on IS NULL;\nSELECT name, dept_id, amount FROM dept_pay_rank\nWHERE rank_in_dept = 1\nORDER BY dept_id, name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "CREATE TABLE dept_pay_rank AS\nSELECT e.name, e.dept_id, s.amount,\n  RANK() OVER (PARTITION BY e.dept_id ORDER BY s.amount) AS rank_in_dept\nFROM employees e\nJOIN salaries s ON s.employee_id = e.employee_id\nWHERE s.ends_on IS NULL;\nSELECT name, dept_id, amount FROM dept_pay_rank\nWHERE rank_in_dept = 1\nORDER BY dept_id, name",
+        "why": "Without DESC the lowest pay gets rank 1, so this finds the lowest earner of each department."
+      }
+    },
+    {
+      "id": "sql-8-ddl-q10",
+      "display": "8.1.10",
+      "kind": "practice",
+      "title": "Levels of the company",
+      "level": "Hard",
+      "db": "company",
+      "tables": [
+        "employees"
+      ],
+      "prompt": "Create a table org_levels with each employee_id, name and level, where the CEO (no manager) is level 1 and each report is one level below their manager (use WITH RECURSIVE). Then return each level and the number of people on it as people, by level.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "Rajesh Iyer is level 1. Anita Desai and Vikram Rao report to him: level 2.",
+          "input": "employees\nemployee_id | name | manager_id\n1 | Rajesh Iyer | NULL\n2 | Anita Desai | 1\n3 | Vikram Rao | 1",
+          "output": "level | people\n1 | 1\n2 | 2"
+        },
+        {
+          "rows": {
+            "employees": [
+              1,
+              2,
+              5,
+              7
+            ]
+          },
+          "why": "A chain of four: one person on each level from 1 to 4.",
+          "input": "employees\nemployee_id | name | manager_id\n1 | Rajesh Iyer | NULL\n2 | Anita Desai | 1\n5 | Sanjay Kulkarni | 2\n7 | Arjun Menon | 5",
+          "output": "level | people\n1 | 1\n2 | 1\n3 | 1\n4 | 1"
+        },
+        {
+          "rows": {
+            "employees": [
+              1,
+              4,
+              10,
+              15
+            ]
+          },
+          "why": "Rajesh Iyer, Meera Pillai and Neha Joshi make levels 1 to 3. Tarun Bose's manager is not in these rows, so the chain never reaches him.",
+          "input": "employees\nemployee_id | name | manager_id\n1 | Rajesh Iyer | NULL\n4 | Meera Pillai | 1\n10 | Neha Joshi | 4\n15 | Tarun Bose | 11",
+          "output": "level | people\n1 | 1\n2 | 1\n3 | 1"
+        }
+      ],
+      "hints": [
+        "The CEO has manager_id NULL: that is the start.",
+        "Each round joins employees whose manager is already in the chain.",
+        "Put CREATE TABLE org_levels AS in front of the WITH."
+      ],
+      "tutorial": {
+        "steps": [
+          "Start the chain with the CEO at level 1.",
+          "UNION ALL the employees whose manager_id is in the chain, at level + 1.",
+          "Make org_levels from SELECT * FROM chain.",
+          "Group org_levels by level and count."
+        ],
+        "why": "The recursive query walks down the manager chain one level per round. Saving it as a table means later reports do not repeat that work.",
+        "answer": "CREATE TABLE org_levels AS\nWITH RECURSIVE chain(employee_id, name, level) AS (\n  SELECT employee_id, name, 1\n  FROM employees\n  WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.employee_id, e.name, c.level + 1\n  FROM employees e\n  JOIN chain c ON e.manager_id = c.employee_id\n)\nSELECT * FROM chain;\nSELECT level, COUNT(*) AS people FROM org_levels\nGROUP BY level\nORDER BY level;"
+      },
+      "solution": "CREATE TABLE org_levels AS\nWITH RECURSIVE chain(employee_id, name, level) AS (\n  SELECT employee_id, name, 1\n  FROM employees\n  WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.employee_id, e.name, c.level + 1\n  FROM employees e\n  JOIN chain c ON e.manager_id = c.employee_id\n)\nSELECT * FROM chain;\nSELECT level, COUNT(*) AS people FROM org_levels\nGROUP BY level\nORDER BY level;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "CREATE TABLE org_levels AS\nWITH RECURSIVE chain(employee_id, name, level) AS (\n  SELECT employee_id, name, 1\n  FROM employees\n  WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.employee_id, e.name, c.level\n  FROM employees e\n  JOIN chain c ON e.manager_id = c.employee_id\n)\nSELECT * FROM chain;\nSELECT level, COUNT(*) AS people FROM org_levels\nGROUP BY level\nORDER BY level",
+        "why": "Without + 1 every person stays on level 1."
+      }
+    },
+    {
+      "id": "sql-8-ddl-q11",
+      "display": "Assignment 8.1",
+      "kind": "assignment",
+      "title": "A table of pay rises",
+      "level": "Hard",
+      "db": "company",
+      "tables": [
+        "salaries",
+        "employees"
+      ],
+      "prompt": "Create a table pay_changes with employee_id, amount and the employee's previous amount as old_amount (LAG over their salaries by starts_on). Rename the column amount to new_amount. Then return name, old_amount and new_amount for the rows that have an old_amount, by name.",
+      "examples": [
+        {
+          "rows": {
+            "salaries": [
+              1,
+              2
+            ],
+            "employees": [
+              1
+            ]
+          },
+          "why": "Rajesh Iyer went from Rs 400000 to Rs 550000.",
+          "input": "salaries\nsalary_id | employee_id | amount | starts_on\n1 | 1 | 400000 | 2015-04-01\n2 | 1 | 550000 | 2022-04-01\n\nemployees\nemployee_id | name\n1 | Rajesh Iyer",
+          "output": "name | old_amount | new_amount\nRajesh Iyer | 400000 | 550000"
+        },
+        {
+          "rows": {
+            "salaries": [
+              3,
+              6,
+              7
+            ],
+            "employees": [
+              2,
+              5
+            ]
+          },
+          "why": "Anita Desai has one salary, so no old_amount. Sanjay Kulkarni went from 150000 to 190000.",
+          "input": "salaries\nsalary_id | employee_id | amount | starts_on\n3 | 2 | 300000 | 2016-06-15\n6 | 5 | 150000 | 2018-03-12\n7 | 5 | 190000 | 2023-04-01\n\nemployees\nemployee_id | name\n2 | Anita Desai\n5 | Sanjay Kulkarni",
+          "output": "name | old_amount | new_amount\nSanjay Kulkarni | 150000 | 190000"
+        },
+        {
+          "rows": {
+            "salaries": [
+              9,
+              10,
+              14,
+              15
+            ],
+            "employees": [
+              7,
+              11
+            ]
+          },
+          "why": "Two pay rises: Arjun Menon and Farhan Qureshi.",
+          "input": "salaries\nsalary_id | employee_id | amount | starts_on\n9 | 7 | 95000 | 2019-02-18\n10 | 7 | 130000 | 2024-04-01\n14 | 11 | 65000 | 2022-01-17\n15 | 11 | 85000 | 2024-04-01\n\nemployees\nemployee_id | name\n7 | Arjun Menon\n11 | Farhan Qureshi",
+          "output": "name | old_amount | new_amount\nArjun Menon | 95000 | 130000\nFarhan Qureshi | 65000 | 85000"
+        }
+      ],
+      "hints": [
+        "LAG(amount) OVER (PARTITION BY employee_id ORDER BY starts_on) is the salary before.",
+        "Rename after the table is made."
+      ],
+      "tutorial": {
+        "steps": [
+          "Make pay_changes with LAG as old_amount.",
+          "Rename amount to new_amount.",
+          "Join employees for the name and keep old_amount IS NOT NULL.",
+          "Sort by name."
+        ],
+        "why": "The first salary of each person has no row before it, so LAG gives NULL; the rows left are the real changes.",
+        "answer": "CREATE TABLE pay_changes AS\nSELECT employee_id, amount,\n  LAG(amount) OVER (PARTITION BY employee_id ORDER BY starts_on) AS old_amount\nFROM salaries;\nALTER TABLE pay_changes RENAME COLUMN amount TO new_amount;\nSELECT e.name, p.old_amount, p.new_amount\nFROM pay_changes p\nJOIN employees e ON e.employee_id = p.employee_id\nWHERE p.old_amount IS NOT NULL\nORDER BY e.name;"
+      },
+      "solution": "CREATE TABLE pay_changes AS\nSELECT employee_id, amount,\n  LAG(amount) OVER (PARTITION BY employee_id ORDER BY starts_on) AS old_amount\nFROM salaries;\nALTER TABLE pay_changes RENAME COLUMN amount TO new_amount;\nSELECT e.name, p.old_amount, p.new_amount\nFROM pay_changes p\nJOIN employees e ON e.employee_id = p.employee_id\nWHERE p.old_amount IS NOT NULL\nORDER BY e.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM salaries;",
+      "mistake": {
+        "sql": "CREATE TABLE pay_changes AS\nSELECT employee_id, amount,\n  LAG(amount) OVER (ORDER BY starts_on) AS old_amount\nFROM salaries;\nALTER TABLE pay_changes RENAME COLUMN amount TO new_amount;\nSELECT e.name, p.old_amount, p.new_amount\nFROM pay_changes p\nJOIN employees e ON e.employee_id = p.employee_id\nWHERE p.old_amount IS NOT NULL\nORDER BY e.name",
+        "why": "Without PARTITION BY, LAG reads the salary of another person."
       }
     }
   ]

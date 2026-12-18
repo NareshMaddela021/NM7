@@ -1,19 +1,19 @@
 {
   "lesson": "sql-9-3",
-  "name": "the cost of an index",
-  "definition": "Every index makes reads faster but every insert, update and delete slower, and it takes space.",
-  "when": "When you decide which indexes to keep and which to drop.",
+  "name": "The cost of indexes",
+  "definition": "Every index is a sorted copy that each INSERT, UPDATE and DELETE must keep up to date, and it takes space. Indexes speed up reads and slow down writes.",
+  "when": "When you add an index, and when you tidy up: drop an index that no query uses or that another index already covers.",
   "picture": {
     "tables": [
       {
-        "name": "users",
+        "name": "customers",
         "columns": [
           [
-            "id",
+            "customer_id",
             "INTEGER"
           ],
           [
-            "email",
+            "name",
             "TEXT"
           ],
           [
@@ -24,33 +24,41 @@
         "rows": [
           [
             1,
-            "asha@mail.test",
-            "Pune"
+            "Rohan Mehta",
+            "Mumbai"
           ],
           [
-            2,
-            "ravi@mail.test",
-            "Goa"
+            4,
+            "Fatima Shaikh",
+            "Hyderabad"
+          ],
+          [
+            6,
+            "Lavanya Reddy",
+            "Hyderabad"
           ]
         ]
       }
     ],
-    "sql": "SELECT name FROM sqlite_master\nWHERE type = 'table'",
+    "sql": "CREATE INDEX idx_customers_city ON customers (city);\nCREATE INDEX idx_customers_city_name ON customers (city, name);\nSELECT name FROM sqlite_master\nWHERE type = 'index' AND tbl_name = 'customers'",
     "result": {
       "columns": [
         "name"
       ],
       "rows": [
         [
-          "users"
+          "idx_customers_city"
+        ],
+        [
+          "idx_customers_city_name"
         ]
       ]
     },
-    "caption": "Each index would be one more sorted copy to keep up to date."
+    "caption": "Two indexes, both starting with city: the first one is not needed."
   },
-  "example": "A busy payments table keeps only the indexes its queries really use, so saving a payment stays fast.",
+  "example": "Before a sale, the shop drops an old index on orders (customer_id), because the newer one on (customer_id, ordered_on) serves the same searches.",
   "needs": [
     "sql-9-2"
   ],
-  "usedIn": "Tuning busy tables, choosing indexes in a design interview."
+  "usedIn": "Tidying a slow-to-write table, reviewing a schema, interview questions on index trade-offs."
 }

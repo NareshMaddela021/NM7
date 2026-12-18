@@ -1,15 +1,15 @@
 {
   "lesson": "sql-10-2",
   "name": "N+1 queries",
-  "definition": "N+1 is one query for a list and then one more query per row; a join gets it all in one trip.",
-  "when": "When a page loads a list and then each item's details, and feels slow.",
+  "definition": "N+1 is a pattern where code runs one query for a list, then one more query for each row of it. A join, or one IN (...) query, gets the same data in one or two trips.",
+  "when": "Whenever a page shows a list with something from another table: orders with customer names, items with product names.",
   "picture": {
     "tables": [
       {
         "name": "orders",
         "columns": [
           [
-            "id",
+            "order_id",
             "INTEGER"
           ],
           [
@@ -19,16 +19,16 @@
         ],
         "rows": [
           [
-            101,
-            2
-          ],
-          [
-            102,
+            1,
             1
           ],
           [
-            103,
+            2,
             2
+          ],
+          [
+            3,
+            1
           ]
         ]
       },
@@ -36,7 +36,7 @@
         "name": "customers",
         "columns": [
           [
-            "id",
+            "customer_id",
             "INTEGER"
           ],
           [
@@ -47,73 +47,41 @@
         "rows": [
           [
             1,
-            "Asha"
+            "Rohan Mehta"
           ],
           [
             2,
-            "Ravi"
+            "Sneha Kulkarni"
           ]
         ]
       }
     ],
-    "sql": "SELECT o.id, c.name FROM orders o\nJOIN customers c ON c.id = o.customer_id",
+    "sql": "SELECT o.order_id, c.name\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id",
     "result": {
       "columns": [
-        "id",
+        "order_id",
         "name"
       ],
       "rows": [
         [
-          101,
-          "Ravi"
+          1,
+          "Rohan Mehta"
         ],
         [
-          102,
-          "Asha"
+          2,
+          "Sneha Kulkarni"
         ],
         [
-          103,
-          "Ravi"
+          3,
+          "Rohan Mehta"
         ]
       ]
     },
-    "links": [
-      [
-        [
-          "orders",
-          0
-        ],
-        [
-          "customers",
-          1
-        ]
-      ],
-      [
-        [
-          "orders",
-          1
-        ],
-        [
-          "customers",
-          0
-        ]
-      ],
-      [
-        [
-          "orders",
-          2
-        ],
-        [
-          "customers",
-          1
-        ]
-      ]
-    ],
-    "caption": "One join instead of 1 query for orders plus 3 for names."
+    "caption": "One query brings each order with its name: no query per row."
   },
-  "example": "An orders page that asks for each customer's name separately makes 101 trips for 100 orders.",
+  "example": "The shop's My orders page sent one query for the orders and one per order for the customer: 51 queries for 50 orders. One join made it one.",
   "needs": [
     "sql-3-2"
   ],
-  "usedIn": "Any list page in a web app, and backend interviews."
+  "usedIn": "List pages, reports, APIs that return objects with their related rows, ORM code reviews."
 }

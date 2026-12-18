@@ -1,13 +1,17 @@
 {
   "lesson": "sql-10-1",
   "name": "SQL injection",
-  "definition": "SQL injection is when text a user typed is glued into SQL and changes what the query does.",
-  "when": "Whenever a query uses anything a user typed: search boxes, login forms, filters.",
+  "definition": "SQL injection is when typed text glued into a query becomes part of the SQL. A quote in the text ends your string, and the rest runs as SQL.",
+  "when": "Whenever a query uses something a user typed: a search box, a login form, a filter in the address bar. Always pass it as a parameter.",
   "picture": {
     "tables": [
       {
         "name": "students",
         "columns": [
+          [
+            "student_id",
+            "INTEGER"
+          ],
           [
             "name",
             "TEXT"
@@ -19,45 +23,49 @@
         ],
         "rows": [
           [
-            "Asha",
-            "Pune"
+            1,
+            "Asha Reddy",
+            "Hyderabad"
           ],
           [
-            "Ravi",
+            3,
+            "Priya Sharma",
+            "Hyderabad"
+          ],
+          [
+            5,
+            "Meena Iyer",
             "Chennai"
           ]
         ]
       }
     ],
-    "sql": "SELECT name FROM students\nWHERE name = 'x' OR '1'='1'",
+    "sql": "SELECT name, city FROM students\nWHERE name = 'x' OR '1'='1'",
     "result": {
       "columns": [
-        "name"
+        "name",
+        "city"
       ],
       "rows": [
         [
-          "Asha"
+          "Asha Reddy",
+          "Hyderabad"
         ],
         [
-          "Ravi"
+          "Priya Sharma",
+          "Hyderabad"
+        ],
+        [
+          "Meena Iyer",
+          "Chennai"
         ]
       ]
     },
-    "marks": [
-      {
-        "table": "students",
-        "rows": [
-          0,
-          1
-        ],
-        "as": "miss"
-      }
-    ],
-    "caption": "The typed text added OR '1'='1', so every row comes back."
+    "caption": "The typed text x' OR '1'='1 turned the filter off: every student comes back."
   },
-  "example": "A login form that glues in the typed password can be opened without the password.",
+  "example": "A student search page glues the typed name into its SQL. One visitor types a quote and some SQL, and the page lists every student's details.",
   "needs": [
     "sql-2-2"
   ],
-  "usedIn": "Every login and search form; a top security interview question."
+  "usedIn": "Login forms, search pages, admin tools, interview questions on security."
 }

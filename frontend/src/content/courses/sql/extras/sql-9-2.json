@@ -2,87 +2,100 @@
   "lesson": "sql-9-2",
   "cheatSheet": {
     "keyPoints": [
-      "A composite index is sorted by its first column, then by the next.",
-      "It helps queries that use its columns from the left: (a) or (a, b), not (b) alone.",
+      "A composite index is sorted by the first column, then by the next, like a phone book.",
+      "It helps when the query uses its columns from the left: (a) or (a, b), but not (b) alone.",
       "Put the columns tested with = first, then the range or ORDER BY column.",
-      "Then WHERE a = ? ORDER BY b needs no sort step."
+      "A range on the first column stops the second one being used for the search.",
+      "When all the columns a query needs are in the index, the plan says COVERING INDEX and the table is not read."
     ],
     "syntax": [
       {
-        "code": "CREATE INDEX idx_orders_cust_date\n  ON orders (customer_id, placed);",
-        "note": "Customer first, then date."
+        "code": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);",
+        "note": "Sorted by customer, then date."
       },
       {
-        "code": "SELECT * FROM orders\nWHERE customer_id = 2 AND placed >= '2026-03-01';",
-        "note": "Uses both columns."
+        "code": "EXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 9 AND ordered_on >= '2025-01-01';",
+        "note": "SEARCH ... (customer_id=? AND ordered_on>?)."
+      },
+      {
+        "code": "EXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE ordered_on >= '2025-01-01';",
+        "note": "Skips the first column: SCAN orders."
+      },
+      {
+        "code": "EXPLAIN QUERY PLAN\nSELECT ordered_on FROM orders\nWHERE customer_id = 9\nORDER BY ordered_on;",
+        "note": "COVERING INDEX, and no extra sort."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Putting the range or sort column first.",
-        "fix": "(placed, customer_id) cannot jump to one customer. Put the = column first."
+        "mistake": "An index on (ordered_on, customer_id) for WHERE customer_id = ? AND ordered_on >= ?.",
+        "fix": "Put the = column first: (customer_id, ordered_on)."
       },
       {
-        "mistake": "Expecting (a, b) to help a query on b alone.",
-        "fix": "It cannot jump on b. Add an index that starts with b if that query matters."
+        "mistake": "Expecting an index on (a, b) to help WHERE b = ?.",
+        "fix": "The index is sorted by a first; b alone has no place to jump to."
+      },
+      {
+        "mistake": "ORDER BY a column that is not next in the index.",
+        "fix": "SQLite adds USE TEMP B-TREE FOR ORDER BY: an extra sort."
       }
     ]
   },
   "quiz": [
     {
-      "q": "How is an index on (customer_id, placed) sorted?",
+      "q": "An index is on orders (customer_id, ordered_on). Which WHERE can it not search on?",
       "options": [
-        "By placed, then by customer_id inside each date",
-        "By each column on its own",
-        "In the order the rows were added",
-        "By customer_id, then by placed inside each customer"
-      ],
-      "answer": 3,
-      "explain": "Like a phone book: surname first, then first name inside each surname."
-    },
-    {
-      "q": "Which WHERE can use the index on (customer_id, placed) fully?",
-      "options": [
-        "WHERE placed >= '2026-03-01'",
-        "WHERE amount > 500",
-        "WHERE customer_id = 2 AND placed >= '2026-03-01'",
-        "WHERE placed = '2026-03-04' OR amount > 0"
+        "customer_id = 9",
+        "customer_id = 9 AND ordered_on >= '2025-01-01'",
+        "ordered_on >= '2025-01-01'",
+        "customer_id = 9 AND ordered_on = '2025-05-18'"
       ],
       "answer": 2,
-      "explain": "It jumps to customer 2, then to the first date from 1 March, and reads on."
+      "explain": "Without the first column, the index has no place to start."
     },
     {
-      "q": "Can WHERE placed >= '2026-03-01' alone jump into the index on (customer_id, placed)?",
+      "q": "Which column should come first for WHERE status = ? AND ordered_on >= ?",
       "options": [
-        "Yes: placed is in the index",
-        "No: the index starts with customer_id",
-        "Yes, but only for customer 1",
-        "Only after DROP INDEX"
-      ],
-      "answer": 1,
-      "explain": "The dates are sorted only inside each customer, so there is no single place to jump to."
-    },
-    {
-      "q": "Why does WHERE customer_id = 2 ORDER BY placed need no sort step with this index?",
-      "options": [
-        "Inside one customer, the index is already in date order",
-        "SQLite never sorts",
-        "ORDER BY is ignored",
-        "placed is the primary key, so rows are stored in date order"
+        "status",
+        "ordered_on",
+        "Either: it makes no difference",
+        "Neither: use two indexes"
       ],
       "answer": 0,
-      "explain": "Reading customer 2's entries in index order gives the dates in order."
+      "explain": "The = column first, then the range."
     },
     {
-      "q": "Which column should go first in a composite index?",
+      "q": "What does COVERING INDEX in a plan mean?",
       "options": [
-        "The one used in a range like >=",
-        "The one with the longest name",
-        "Always the id",
-        "The one tested with ="
+        "The index covers every table",
+        "The query is answered from the index alone",
+        "The index is unique",
+        "The table is scanned twice"
+      ],
+      "answer": 1,
+      "explain": "Every column the query needs is in the index, so the table is not read."
+    },
+    {
+      "q": "What does USE TEMP B-TREE FOR ORDER BY mean?",
+      "options": [
+        "The rows come sorted from the index",
+        "The query fails",
+        "An index is made for good",
+        "SQLite sorts the rows in an extra step"
       ],
       "answer": 3,
-      "explain": "Equality first narrows to one block; the range or sort column then reads in order inside it."
+      "explain": "It is an extra sort, needed when the index does not give the order."
+    },
+    {
+      "q": "An index on (customer_id, ordered_on) and WHERE customer_id > 5 AND ordered_on >= ?. What does the SEARCH use?",
+      "options": [
+        "Both columns",
+        "customer_id only",
+        "ordered_on only",
+        "Nothing: SCAN"
+      ],
+      "answer": 1,
+      "explain": "After a range on the first column, the dates are not in one sorted run any more."
     }
   ]
 }

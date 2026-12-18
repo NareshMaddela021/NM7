@@ -1,201 +1,836 @@
 {
   "lesson": "sql-8-2",
   "db": "company",
+  "finished": true,
   "questions": [
     {
-      "id": "sql-8-2-q1",
+      "id": "sql-8-2-q5",
       "display": "8.4.1",
       "kind": "practice",
-      "title": "A unique email rule",
+      "title": "Reviews start as Pending",
       "level": "Easy",
       "db": "company",
       "tables": [
-        "logins"
+        "employees"
       ],
-      "prompt": "Create a table logins (id INTEGER PRIMARY KEY, email TEXT UNIQUE). Insert with OR IGNORE: (1, 'asha@company.example'), (2, 'ravi@company.example'), (3, 'asha@company.example'). Then return all rows by id.",
+      "prompt": "Create a table reviews (employee_id INTEGER PRIMARY KEY, status TEXT DEFAULT 'Pending'). Add the employee_id of every employee in department 4, leaving status out. Return the rows of reviews by employee_id.",
       "examples": [
         {
-          "input": "The sample rows of logins (open Show tables to see them).",
-          "output": "1 | asha@company.example",
-          "why": "This is row 1 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              4,
+              10
+            ]
+          },
+          "why": "Both are in Finance, and both get the DEFAULT status 'Pending'.",
+          "input": "employees\nemployee_id | name | dept_id\n4 | Meera Pillai | 4\n10 | Neha Joshi | 4",
+          "output": "employee_id | status\n4 | Pending\n10 | Pending",
+          "columns": {
+            "employees": [
+              "employee_id",
+              "dept_id",
+              "name"
+            ]
+          }
         },
         {
-          "input": "The sample rows of logins (open Show tables to see them).",
-          "output": "2 | ravi@company.example",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              3,
+              4
+            ]
+          },
+          "why": "Vikram Rao is in Sales and is not added.",
+          "input": "employees\nemployee_id | name | dept_id\n3 | Vikram Rao | 3\n4 | Meera Pillai | 4",
+          "output": "employee_id | status\n4 | Pending",
+          "columns": {
+            "employees": [
+              "employee_id",
+              "dept_id",
+              "name"
+            ]
+          }
         },
         {
-          "input": "The sample rows of logins (open Show tables to see them).",
-          "output": "2 | ravi@company.example",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              1,
+              10
+            ]
+          },
+          "why": "Only Neha Joshi is in department 4.",
+          "input": "employees\nemployee_id | name | dept_id\n1 | Rajesh Iyer | 1\n10 | Neha Joshi | 4",
+          "output": "employee_id | status\n10 | Pending",
+          "columns": {
+            "employees": [
+              "employee_id",
+              "dept_id",
+              "name"
+            ]
+          }
         }
       ],
       "hints": [
-        "Write UNIQUE after the column type.",
-        "OR IGNORE skips the row that breaks the rule."
+        "DEFAULT 'Pending' goes after the type.",
+        "List only employee_id in the INSERT."
       ],
       "tutorial": {
         "steps": [
-          "CREATE TABLE logins (id INTEGER PRIMARY KEY, email TEXT UNIQUE);",
-          "INSERT OR IGNORE the three rows.",
-          "SELECT * ORDER BY id."
+          "CREATE TABLE reviews with status TEXT DEFAULT 'Pending'.",
+          "INSERT INTO reviews (employee_id) SELECT ... WHERE dept_id = 4.",
+          "Select the rows by employee_id."
         ],
-        "why": "UNIQUE is a rule the table checks on every write, not just the primary key.",
-        "answer": "CREATE TABLE logins (id INTEGER PRIMARY KEY, email TEXT UNIQUE);\nINSERT OR IGNORE INTO logins VALUES (1, 'asha@company.example'), (2, 'ravi@company.example'), (3, 'asha@company.example');\nSELECT * FROM logins ORDER BY id;"
+        "why": "The INSERT leaves status out, so every new row gets the DEFAULT.",
+        "answer": "CREATE TABLE reviews (\n  employee_id INTEGER PRIMARY KEY,\n  status TEXT DEFAULT 'Pending'\n);\nINSERT INTO reviews (employee_id)\nSELECT employee_id FROM employees\nWHERE dept_id = 4;\nSELECT * FROM reviews\nORDER BY employee_id;"
       },
-      "solution": "CREATE TABLE logins (id INTEGER PRIMARY KEY, email TEXT UNIQUE);\nINSERT OR IGNORE INTO logins VALUES (1, 'asha@company.example'), (2, 'ravi@company.example'), (3, 'asha@company.example');\nSELECT * FROM logins ORDER BY id;",
+      "solution": "CREATE TABLE reviews (\n  employee_id INTEGER PRIMARY KEY,\n  status TEXT DEFAULT 'Pending'\n);\nINSERT INTO reviews (employee_id)\nSELECT employee_id FROM employees\nWHERE dept_id = 4;\nSELECT * FROM reviews\nORDER BY employee_id;",
       "orderMatters": true,
-      "starter": "CREATE TABLE logins (id INTEGER PRIMARY KEY, email TEXT);\nSELECT * FROM logins;",
+      "starter": "SELECT *\nFROM employees;",
       "mistake": {
-        "sql": "CREATE TABLE logins (id INTEGER PRIMARY KEY, email TEXT);\nINSERT OR IGNORE INTO logins VALUES (1, 'asha@company.example'), (2, 'ravi@company.example'), (3, 'asha@company.example');\nSELECT * FROM logins ORDER BY id;",
-        "why": "Without UNIQUE the repeated email goes in."
+        "sql": "CREATE TABLE reviews (\n  employee_id INTEGER PRIMARY KEY,\n  status TEXT\n);\nINSERT INTO reviews (employee_id)\nSELECT employee_id FROM employees\nWHERE dept_id = 4;\nSELECT * FROM reviews\nORDER BY employee_id",
+        "why": "Without the DEFAULT the status is NULL."
       }
     },
     {
-      "id": "sql-8-2-q2",
+      "id": "sql-8-2-q6",
       "display": "8.4.2",
       "kind": "practice",
       "title": "Only positive bonuses",
-      "level": "Medium",
+      "level": "Easy",
       "db": "company",
       "tables": [
-        "bonuses"
+        "salaries"
       ],
-      "prompt": "Create a table bonuses (employee_id INTEGER PRIMARY KEY, amount INTEGER) where amount must be more than 0 (a CHECK rule). Insert with OR IGNORE: (13, 15000), (14, -2000), (21, 5000). Then return all rows by employee_id.",
+      "prompt": "Create a table bonuses (employee_id INTEGER PRIMARY KEY, amount INTEGER CHECK (amount > 0)). For every current salary (ends_on is NULL), INSERT OR IGNORE the employee_id and amount / 10 - 6000 as the bonus. Return the rows of bonuses by employee_id.",
       "examples": [
         {
-          "input": "The sample rows of bonuses (open Show tables to see them).",
-          "output": "13 | 15000",
-          "why": "This is row 1 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "salaries": [
+              3,
+              4
+            ]
+          },
+          "why": "Rs 300000 gives 24000 and Rs 250000 gives 19000: both pass.",
+          "input": "salaries\nsalary_id | employee_id | amount | ends_on\n3 | 2 | 300000 | NULL\n4 | 3 | 250000 | NULL",
+          "output": "employee_id | amount\n2 | 24000\n3 | 19000"
         },
         {
-          "input": "The sample rows of bonuses (open Show tables to see them).",
-          "output": "21 | 5000",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "salaries": [
+              12,
+              13
+            ]
+          },
+          "why": "Rs 60000 gives 0, which is not more than 0: skipped. Rs 70000 gives 1000.",
+          "input": "salaries\nsalary_id | employee_id | amount | ends_on\n12 | 9 | 60000 | NULL\n13 | 10 | 70000 | NULL",
+          "output": "employee_id | amount\n10 | 1000"
         },
         {
-          "input": "The sample rows of bonuses (open Show tables to see them).",
-          "output": "21 | 5000",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "salaries": [
+              17,
+              18,
+              19
+            ]
+          },
+          "why": "All three earn less than Rs 60000, so every bonus is below 0 and skipped.",
+          "input": "salaries\nsalary_id | employee_id | amount | ends_on\n17 | 13 | 55000 | NULL\n18 | 14 | 45000 | NULL\n19 | 15 | 40000 | NULL",
+          "output": "employee_id | amount\n(no rows)"
         }
       ],
       "hints": [
-        "CHECK (test) after the column.",
-        "CHECK (amount > 0)."
+        "CHECK (amount > 0) goes after the type.",
+        "INSERT OR IGNORE skips the rows that fail the CHECK."
       ],
       "tutorial": {
         "steps": [
-          "CREATE TABLE bonuses with amount INTEGER CHECK (amount > 0).",
-          "INSERT OR IGNORE the three rows.",
-          "SELECT * ORDER BY employee_id."
+          "Create bonuses with the CHECK.",
+          "INSERT OR IGNORE ... SELECT employee_id, amount / 10 - 6000 from the current salaries.",
+          "Select the rows by employee_id."
         ],
-        "why": "A CHECK rule stops bad values at the door, so no query later has to clean them.",
-        "answer": "CREATE TABLE bonuses (\n  employee_id INTEGER PRIMARY KEY,\n  amount INTEGER CHECK (amount > 0)\n);\nINSERT OR IGNORE INTO bonuses VALUES (13, 15000), (14, -2000), (21, 5000);\nSELECT * FROM bonuses ORDER BY employee_id;"
+        "why": "Each bonus is tested as it goes in; the ones that are 0 or less fail the CHECK and are skipped.",
+        "answer": "CREATE TABLE bonuses (\n  employee_id INTEGER PRIMARY KEY,\n  amount INTEGER CHECK (amount > 0)\n);\nINSERT OR IGNORE INTO bonuses\nSELECT employee_id, amount / 10 - 6000\nFROM salaries\nWHERE ends_on IS NULL;\nSELECT * FROM bonuses\nORDER BY employee_id;"
       },
-      "solution": "CREATE TABLE bonuses (\n  employee_id INTEGER PRIMARY KEY,\n  amount INTEGER CHECK (amount > 0)\n);\nINSERT OR IGNORE INTO bonuses VALUES (13, 15000), (14, -2000), (21, 5000);\nSELECT * FROM bonuses ORDER BY employee_id;",
+      "solution": "CREATE TABLE bonuses (\n  employee_id INTEGER PRIMARY KEY,\n  amount INTEGER CHECK (amount > 0)\n);\nINSERT OR IGNORE INTO bonuses\nSELECT employee_id, amount / 10 - 6000\nFROM salaries\nWHERE ends_on IS NULL;\nSELECT * FROM bonuses\nORDER BY employee_id;",
       "orderMatters": true,
-      "starter": "CREATE TABLE bonuses (employee_id INTEGER PRIMARY KEY, amount INTEGER);\nSELECT * FROM bonuses;",
+      "starter": "SELECT *\nFROM salaries;",
       "mistake": {
-        "sql": "CREATE TABLE bonuses (\n  employee_id INTEGER PRIMARY KEY,\n  amount INTEGER CHECK (amount >= -5000)\n);\nINSERT OR IGNORE INTO bonuses VALUES (13, 15000), (14, -2000), (21, 5000);\nSELECT * FROM bonuses ORDER BY employee_id;",
-        "why": "This rule lets the negative bonus in."
+        "sql": "CREATE TABLE bonuses (\n  employee_id INTEGER PRIMARY KEY,\n  amount INTEGER CHECK (amount >= 0)\n);\nINSERT OR IGNORE INTO bonuses\nSELECT employee_id, amount / 10 - 6000\nFROM salaries\nWHERE ends_on IS NULL;\nSELECT * FROM bonuses\nORDER BY employee_id",
+        "why": ">= 0 lets in a bonus of 0, but the rule is more than 0."
       }
     },
     {
-      "id": "sql-8-2-q3",
+      "id": "sql-8-2-q7",
       "display": "8.4.3",
       "kind": "practice",
-      "title": "A required name",
-      "level": "Hard",
+      "title": "Only projects with an end date",
+      "level": "Easy",
       "db": "company",
       "tables": [
-        "visitors"
+        "projects"
       ],
-      "prompt": "Create a table visitors (id INTEGER PRIMARY KEY, name TEXT NOT NULL, host_id INTEGER). Insert with OR IGNORE: (1, 'Kiran', 13), (2, NULL, 14), (3, 'Meena', NULL). Then return all rows by id.",
+      "prompt": "Create a table project_ends (project_id INTEGER PRIMARY KEY, ends_on TEXT NOT NULL). INSERT OR IGNORE the project_id and ends_on of every project. Return the rows of project_ends by project_id.",
       "examples": [
         {
-          "input": "The sample rows of visitors (open Show tables to see them).",
-          "output": "1 | Kiran | 13",
-          "why": "This is row 1 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "projects": [
+              1,
+              2
+            ]
+          },
+          "why": "Payroll App ended on 2024-09-30. Customer Portal has no end date and is skipped.",
+          "input": "projects\nproject_id | name | ends_on\n1 | Payroll App | 2024-09-30\n2 | Customer Portal | NULL",
+          "output": "project_id | ends_on\n1 | 2024-09-30",
+          "columns": {
+            "projects": [
+              "project_id",
+              "ends_on",
+              "name"
+            ]
+          }
         },
         {
-          "input": "The sample rows of visitors (open Show tables to see them).",
-          "output": "1 | Kiran | 13",
-          "why": "This is row 1 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "projects": [
+              3,
+              5
+            ]
+          },
+          "why": "Both are still running: no rows.",
+          "input": "projects\nproject_id | name | ends_on\n3 | Sales Dashboard | NULL\n5 | Hiring Tracker | NULL",
+          "output": "project_id | ends_on\n(no rows)",
+          "columns": {
+            "projects": [
+              "project_id",
+              "ends_on",
+              "name"
+            ]
+          }
         },
         {
-          "input": "The sample rows of visitors (open Show tables to see them).",
-          "output": "1 | Kiran | 13",
-          "why": "This is row 1 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "projects": [
+              1,
+              4
+            ]
+          },
+          "why": "Both have ended, so both go in.",
+          "input": "projects\nproject_id | name | ends_on\n1 | Payroll App | 2024-09-30\n4 | Tax Filing Tool | 2025-08-31",
+          "output": "project_id | ends_on\n1 | 2024-09-30\n4 | 2025-08-31",
+          "columns": {
+            "projects": [
+              "project_id",
+              "ends_on",
+              "name"
+            ]
+          }
         }
       ],
       "hints": [
-        "NOT NULL goes after the type of name only.",
-        "host_id may stay empty."
+        "NOT NULL refuses a row with no value in that column.",
+        "OR IGNORE skips those rows instead of stopping."
       ],
       "tutorial": {
         "steps": [
-          "CREATE TABLE visitors with name TEXT NOT NULL.",
-          "INSERT OR IGNORE the three rows.",
-          "SELECT * ORDER BY id."
+          "Create project_ends with ends_on TEXT NOT NULL.",
+          "INSERT OR IGNORE ... SELECT project_id, ends_on FROM projects.",
+          "Select by project_id."
         ],
-        "why": "NOT NULL applies to one column; the others can still be empty.",
-        "answer": "CREATE TABLE visitors (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  host_id INTEGER\n);\nINSERT OR IGNORE INTO visitors VALUES (1, 'Kiran', 13), (2, NULL, 14), (3, 'Meena', NULL);\nSELECT * FROM visitors ORDER BY id;"
+        "why": "Running projects have ends_on NULL, so NOT NULL keeps them out.",
+        "answer": "CREATE TABLE project_ends (\n  project_id INTEGER PRIMARY KEY,\n  ends_on TEXT NOT NULL\n);\nINSERT OR IGNORE INTO project_ends\nSELECT project_id, ends_on FROM projects;\nSELECT * FROM project_ends\nORDER BY project_id;"
       },
-      "solution": "CREATE TABLE visitors (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  host_id INTEGER\n);\nINSERT OR IGNORE INTO visitors VALUES (1, 'Kiran', 13), (2, NULL, 14), (3, 'Meena', NULL);\nSELECT * FROM visitors ORDER BY id;",
+      "solution": "CREATE TABLE project_ends (\n  project_id INTEGER PRIMARY KEY,\n  ends_on TEXT NOT NULL\n);\nINSERT OR IGNORE INTO project_ends\nSELECT project_id, ends_on FROM projects;\nSELECT * FROM project_ends\nORDER BY project_id;",
       "orderMatters": true,
-      "starter": "CREATE TABLE visitors (id INTEGER PRIMARY KEY, name TEXT, host_id INTEGER);\nSELECT * FROM visitors;",
+      "starter": "SELECT *\nFROM projects;",
       "mistake": {
-        "sql": "CREATE TABLE visitors (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  host_id INTEGER NOT NULL\n);\nINSERT OR IGNORE INTO visitors VALUES (1, 'Kiran', 13), (2, NULL, 14), (3, 'Meena', NULL);\nSELECT * FROM visitors ORDER BY id;",
-        "why": "NOT NULL on host_id wrongly refuses Meena."
+        "sql": "CREATE TABLE project_ends (\n  project_id INTEGER PRIMARY KEY,\n  ends_on TEXT\n);\nINSERT OR IGNORE INTO project_ends\nSELECT project_id, ends_on FROM projects;\nSELECT * FROM project_ends\nORDER BY project_id",
+        "why": "Without NOT NULL the running projects go in with a NULL end date."
       }
     },
     {
       "id": "sql-8-2-q4",
       "display": "8.4.4",
-      "kind": "assignment",
+      "kind": "practice",
       "title": "Which job titles repeat",
-      "level": "Medium",
+      "level": "Easy",
       "db": "company",
       "tables": [
         "employees"
       ],
-      "prompt": "Assignment: before adding a UNIQUE rule to job_title, find the titles that would break it. Return job_title and how many employees have it as holders, for titles held by more than one person, most first; on a tie, by title.",
+      "prompt": "Before adding a UNIQUE rule to job_title, find the titles that would break it. Return job_title and how many employees have it as holders, for titles held by more than one person, most first; on a tie, by title.",
       "examples": [
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "Developer | 2",
-          "why": "This is row 1 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              7,
+              8
+            ]
+          },
+          "why": "Arjun Menon and Kavya Nair are both Senior Developers.",
+          "input": "employees\nemployee_id | job_title\n7 | Senior Developer\n8 | Senior Developer",
+          "output": "job_title | holders\nSenior Developer | 2"
         },
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "Sales Executive | 2",
-          "why": "This is row 3 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              9,
+              11,
+              13
+            ]
+          },
+          "why": "Two Sales Executives. Farhan Qureshi is the only Developer here.",
+          "input": "employees\nemployee_id | job_title\n9 | Sales Executive\n11 | Developer\n13 | Sales Executive",
+          "output": "job_title | holders\nSales Executive | 2"
         },
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "Senior Developer | 2",
-          "why": "This is row 4 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              1,
+              2,
+              3
+            ]
+          },
+          "why": "Every title is different, so UNIQUE would be safe here: no rows.",
+          "input": "employees\nemployee_id | job_title\n1 | Chief Executive Officer\n2 | Head of Engineering\n3 | Head of Sales",
+          "output": "job_title | holders\n(no rows)"
         }
       ],
       "hints": [
-        "Group by job_title.",
-        "HAVING COUNT(*) > 1 keeps the repeats."
+        "Group by job_title and count.",
+        "HAVING keeps the titles with more than one holder."
       ],
       "tutorial": {
         "steps": [
           "GROUP BY job_title.",
           "HAVING COUNT(*) > 1.",
-          "ORDER BY holders DESC, job_title."
+          "Sort by holders DESC, then job_title."
         ],
-        "why": "A UNIQUE rule cannot be added while repeats exist; this query finds them first.",
+        "why": "A title held twice would break UNIQUE, so these are the rows to fix first.",
         "answer": "SELECT job_title, COUNT(*) AS holders\nFROM employees\nGROUP BY job_title\nHAVING COUNT(*) > 1\nORDER BY holders DESC, job_title;"
       },
       "solution": "SELECT job_title, COUNT(*) AS holders\nFROM employees\nGROUP BY job_title\nHAVING COUNT(*) > 1\nORDER BY holders DESC, job_title;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM employees;",
       "mistake": {
-        "sql": "SELECT job_title, COUNT(*) AS holders\nFROM employees\nGROUP BY job_title\nORDER BY holders DESC, job_title;",
-        "why": "Without HAVING the titles held by one person are listed too."
+        "sql": "SELECT job_title, COUNT(*) AS holders\nFROM employees\nGROUP BY job_title\nORDER BY holders DESC, job_title",
+        "why": "Without HAVING the titles held once are listed too."
+      }
+    },
+    {
+      "id": "sql-8-2-q8",
+      "display": "8.4.5",
+      "kind": "practice",
+      "title": "An end date after the start",
+      "level": "Medium",
+      "db": "company",
+      "tables": [
+        "projects"
+      ],
+      "prompt": "Create project_dates (project_id INTEGER PRIMARY KEY, starts_on TEXT, ends_on TEXT, CHECK (ends_on IS NULL OR ends_on > starts_on)). INSERT OR IGNORE every project's id and dates, then INSERT OR IGNORE (6, '2025-12-01', '2025-11-01') and (7, '2025-12-01', NULL). Return the rows by project_id.",
+      "examples": [
+        {
+          "rows": {
+            "projects": [
+              1
+            ]
+          },
+          "why": "Payroll App ends after it starts. Project 6 ends before it starts and is skipped; project 7 has no end yet.",
+          "input": "projects\nproject_id | name | starts_on | ends_on\n1 | Payroll App | 2024-01-15 | 2024-09-30",
+          "output": "project_id | starts_on | ends_on\n1 | 2024-01-15 | 2024-09-30\n7 | 2025-12-01 | NULL",
+          "columns": {
+            "projects": [
+              "project_id",
+              "starts_on",
+              "ends_on",
+              "name"
+            ]
+          }
+        },
+        {
+          "rows": {
+            "projects": [
+              2,
+              3
+            ]
+          },
+          "why": "Both have no end date, which the CHECK allows. Project 6 is skipped and 7 goes in.",
+          "input": "projects\nproject_id | name | starts_on | ends_on\n2 | Customer Portal | 2024-06-01 | NULL\n3 | Sales Dashboard | 2025-02-01 | NULL",
+          "output": "project_id | starts_on | ends_on\n2 | 2024-06-01 | NULL\n3 | 2025-02-01 | NULL\n7 | 2025-12-01 | NULL",
+          "columns": {
+            "projects": [
+              "project_id",
+              "starts_on",
+              "ends_on",
+              "name"
+            ]
+          }
+        },
+        {
+          "rows": {
+            "projects": [
+              4
+            ]
+          },
+          "why": "Tax Filing Tool passes; 6 is skipped and 7 goes in.",
+          "input": "projects\nproject_id | name | starts_on | ends_on\n4 | Tax Filing Tool | 2025-04-01 | 2025-08-31",
+          "output": "project_id | starts_on | ends_on\n4 | 2025-04-01 | 2025-08-31\n7 | 2025-12-01 | NULL",
+          "columns": {
+            "projects": [
+              "project_id",
+              "starts_on",
+              "ends_on",
+              "name"
+            ]
+          }
+        }
+      ],
+      "hints": [
+        "A CHECK written after the columns can read two of them.",
+        "Dates as YYYY-MM-DD compare in time order."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write the CHECK as its own line after the columns.",
+          "Copy the projects with INSERT OR IGNORE.",
+          "Add the two new rows with INSERT OR IGNORE.",
+          "Select by project_id."
+        ],
+        "why": "The test is true for a running project (no end) and for a real end date; only an end before the start makes it false.",
+        "answer": "CREATE TABLE project_dates (\n  project_id INTEGER PRIMARY KEY,\n  starts_on TEXT,\n  ends_on TEXT,\n  CHECK (ends_on IS NULL OR ends_on > starts_on)\n);\nINSERT OR IGNORE INTO project_dates\nSELECT project_id, starts_on, ends_on FROM projects;\nINSERT OR IGNORE INTO project_dates\nVALUES (6, '2025-12-01', '2025-11-01'), (7, '2025-12-01', NULL);\nSELECT * FROM project_dates\nORDER BY project_id;"
+      },
+      "solution": "CREATE TABLE project_dates (\n  project_id INTEGER PRIMARY KEY,\n  starts_on TEXT,\n  ends_on TEXT,\n  CHECK (ends_on IS NULL OR ends_on > starts_on)\n);\nINSERT OR IGNORE INTO project_dates\nSELECT project_id, starts_on, ends_on FROM projects;\nINSERT OR IGNORE INTO project_dates\nVALUES (6, '2025-12-01', '2025-11-01'), (7, '2025-12-01', NULL);\nSELECT * FROM project_dates\nORDER BY project_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM projects;",
+      "mistake": {
+        "sql": "CREATE TABLE project_dates (\n  project_id INTEGER PRIMARY KEY,\n  starts_on TEXT,\n  ends_on TEXT,\n  CHECK (ends_on IS NOT NULL AND ends_on > starts_on)\n);\nINSERT OR IGNORE INTO project_dates\nSELECT project_id, starts_on, ends_on FROM projects;\nINSERT OR IGNORE INTO project_dates\nVALUES (6, '2025-12-01', '2025-11-01'), (7, '2025-12-01', NULL);\nSELECT * FROM project_dates\nORDER BY project_id",
+        "why": "Asking for an end date refuses every running project, and project 7 too."
+      }
+    },
+    {
+      "id": "sql-8-2-q9",
+      "display": "8.4.6",
+      "kind": "practice",
+      "title": "Only known roles",
+      "level": "Medium",
+      "db": "company",
+      "tables": [
+        "project_members"
+      ],
+      "prompt": "Create team_roles (member_id INTEGER PRIMARY KEY, employee_id INTEGER, role TEXT CHECK (role IN ('Lead', 'Developer', 'Tester', 'Analyst'))). Copy member_id, employee_id and role from project_members, then INSERT OR IGNORE (14, 6, 'Manager') and (15, 14, 'Analyst'). Return each role and its number of rows as members, by role.",
+      "examples": [
+        {
+          "rows": {
+            "project_members": [
+              1,
+              2
+            ]
+          },
+          "why": "'Manager' is not in the list, so that row is skipped. The new Analyst goes in.",
+          "input": "project_members\nmember_id | employee_id | role\n1 | 5 | Lead\n2 | 7 | Developer",
+          "output": "role | members\nAnalyst | 1\nDeveloper | 1\nLead | 1"
+        },
+        {
+          "rows": {
+            "project_members": [
+              9,
+              10
+            ]
+          },
+          "why": "Two Analysts, plus the new one: 3.",
+          "input": "project_members\nmember_id | employee_id | role\n9 | 9 | Analyst\n10 | 13 | Analyst",
+          "output": "role | members\nAnalyst | 3"
+        },
+        {
+          "rows": {
+            "project_members": [
+              7
+            ]
+          },
+          "why": "One Tester, and the new Analyst.",
+          "input": "project_members\nmember_id | employee_id | role\n7 | 15 | Tester",
+          "output": "role | members\nAnalyst | 1\nTester | 1"
+        }
+      ],
+      "hints": [
+        "CHECK (role IN (...)) allows only those values.",
+        "OR IGNORE skips the row with an unknown role."
+      ],
+      "tutorial": {
+        "steps": [
+          "Create team_roles with the CHECK on role.",
+          "Copy project_members into it.",
+          "INSERT OR IGNORE the two new rows.",
+          "Count rows per role."
+        ],
+        "why": "'Manager' makes the IN test false, so the CHECK refuses it.",
+        "answer": "CREATE TABLE team_roles (\n  member_id INTEGER PRIMARY KEY,\n  employee_id INTEGER,\n  role TEXT CHECK (role IN ('Lead', 'Developer', 'Tester', 'Analyst'))\n);\nINSERT INTO team_roles\nSELECT member_id, employee_id, role FROM project_members;\nINSERT OR IGNORE INTO team_roles\nVALUES (14, 6, 'Manager'), (15, 14, 'Analyst');\nSELECT role, COUNT(*) AS members\nFROM team_roles\nGROUP BY role\nORDER BY role;"
+      },
+      "solution": "CREATE TABLE team_roles (\n  member_id INTEGER PRIMARY KEY,\n  employee_id INTEGER,\n  role TEXT CHECK (role IN ('Lead', 'Developer', 'Tester', 'Analyst'))\n);\nINSERT INTO team_roles\nSELECT member_id, employee_id, role FROM project_members;\nINSERT OR IGNORE INTO team_roles\nVALUES (14, 6, 'Manager'), (15, 14, 'Analyst');\nSELECT role, COUNT(*) AS members\nFROM team_roles\nGROUP BY role\nORDER BY role;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM project_members;",
+      "mistake": {
+        "sql": "CREATE TABLE team_roles (\n  member_id INTEGER PRIMARY KEY,\n  employee_id INTEGER,\n  role TEXT\n);\nINSERT INTO team_roles\nSELECT member_id, employee_id, role FROM project_members;\nINSERT OR IGNORE INTO team_roles\nVALUES (14, 6, 'Manager'), (15, 14, 'Analyst');\nSELECT role, COUNT(*) AS members\nFROM team_roles\nGROUP BY role\nORDER BY role",
+        "why": "Without the CHECK, 'Manager' gets in as a new role."
+      }
+    },
+    {
+      "id": "sql-8-2-q10",
+      "display": "8.4.7",
+      "kind": "practice",
+      "title": "Defaults for new joiners",
+      "level": "Medium",
+      "db": "company",
+      "tables": [
+        "employees"
+      ],
+      "prompt": "Create new_joiners (name TEXT NOT NULL, city TEXT NOT NULL DEFAULT 'Hyderabad', dept_id INTEGER DEFAULT 2). Add the name and city of everyone who joined on or after '2024-01-01'. Then add a row with only the name 'Asha Rao'. Return every row by name.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              15,
+              16
+            ]
+          },
+          "why": "Both joined in 2024 or later and keep their own city; dept_id takes the DEFAULT 2. Asha Rao gets Hyderabad and 2.",
+          "input": "employees\nemployee_id | name | dept_id | joined_on | city\n15 | Tarun Bose | 2 | 2024-07-15 | Hyderabad\n16 | Ishita Malhotra | 2 | 2025-01-06 | Bengaluru",
+          "output": "name | city | dept_id\nAsha Rao | Hyderabad | 2\nIshita Malhotra | Bengaluru | 2\nTarun Bose | Hyderabad | 2"
+        },
+        {
+          "rows": {
+            "employees": [
+              13,
+              15
+            ]
+          },
+          "why": "Manish Agarwal joined in 2023 and is not added.",
+          "input": "employees\nemployee_id | name | dept_id | joined_on | city\n13 | Manish Agarwal | 3 | 2023-02-13 | Pune\n15 | Tarun Bose | 2 | 2024-07-15 | Hyderabad",
+          "output": "name | city | dept_id\nAsha Rao | Hyderabad | 2\nTarun Bose | Hyderabad | 2"
+        },
+        {
+          "rows": {
+            "employees": [
+              1
+            ]
+          },
+          "why": "Rajesh Iyer joined long ago, so only Asha Rao is in the table.",
+          "input": "employees\nemployee_id | name | dept_id | joined_on | city\n1 | Rajesh Iyer | 1 | 2015-04-01 | Hyderabad",
+          "output": "name | city | dept_id\nAsha Rao | Hyderabad | 2"
+        }
+      ],
+      "hints": [
+        "Each column can have its own DEFAULT.",
+        "A column you list gets your value; a column you leave out gets its DEFAULT."
+      ],
+      "tutorial": {
+        "steps": [
+          "Create the table with the two DEFAULTs.",
+          "INSERT INTO new_joiners (name, city) SELECT ... WHERE joined_on >= '2024-01-01'.",
+          "INSERT INTO new_joiners (name) VALUES ('Asha Rao').",
+          "Select every row by name."
+        ],
+        "why": "The first INSERT gives the city, so only dept_id uses its DEFAULT. The second gives only the name, so both DEFAULTs are used.",
+        "answer": "CREATE TABLE new_joiners (\n  name TEXT NOT NULL,\n  city TEXT NOT NULL DEFAULT 'Hyderabad',\n  dept_id INTEGER DEFAULT 2\n);\nINSERT INTO new_joiners (name, city)\nSELECT name, city FROM employees\nWHERE joined_on >= '2024-01-01';\nINSERT INTO new_joiners (name)\nVALUES ('Asha Rao');\nSELECT * FROM new_joiners\nORDER BY name;"
+      },
+      "solution": "CREATE TABLE new_joiners (\n  name TEXT NOT NULL,\n  city TEXT NOT NULL DEFAULT 'Hyderabad',\n  dept_id INTEGER DEFAULT 2\n);\nINSERT INTO new_joiners (name, city)\nSELECT name, city FROM employees\nWHERE joined_on >= '2024-01-01';\nINSERT INTO new_joiners (name)\nVALUES ('Asha Rao');\nSELECT * FROM new_joiners\nORDER BY name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "CREATE TABLE new_joiners (\n  name TEXT NOT NULL,\n  city TEXT NOT NULL DEFAULT 'Hyderabad',\n  dept_id INTEGER DEFAULT 2\n);\nINSERT INTO new_joiners (name)\nSELECT name FROM employees\nWHERE joined_on >= '2024-01-01';\nINSERT INTO new_joiners (name)\nVALUES ('Asha Rao');\nSELECT * FROM new_joiners\nORDER BY name",
+        "why": "Leaving city out of the first INSERT puts everyone in Hyderabad, also Ishita Malhotra from Bengaluru."
+      }
+    },
+    {
+      "id": "sql-8-2-q11",
+      "display": "8.4.8",
+      "kind": "practice",
+      "title": "Who would break a pay rule",
+      "level": "Medium",
+      "db": "company",
+      "tables": [
+        "salaries",
+        "employees"
+      ],
+      "prompt": "HR wants CHECK (amount >= 50000) on salaries. Find the current salaries (ends_on is NULL) that would break it: return name and amount, lowest amount first; on a tie, by name.",
+      "examples": [
+        {
+          "rows": {
+            "salaries": [
+              17,
+              18
+            ],
+            "employees": [
+              13,
+              14
+            ]
+          },
+          "why": "Shalini Das earns 45000 and breaks the rule. Manish Agarwal earns 55000.",
+          "input": "salaries\nsalary_id | employee_id | amount | ends_on\n17 | 13 | 55000 | NULL\n18 | 14 | 45000 | NULL\n\nemployees\nemployee_id | name\n13 | Manish Agarwal\n14 | Shalini Das",
+          "output": "name | amount\nShalini Das | 45000"
+        },
+        {
+          "rows": {
+            "salaries": [
+              19,
+              20
+            ],
+            "employees": [
+              15,
+              16
+            ]
+          },
+          "why": "Both earn 40000: a tie, so by name.",
+          "input": "salaries\nsalary_id | employee_id | amount | ends_on\n19 | 15 | 40000 | NULL\n20 | 16 | 40000 | NULL\n\nemployees\nemployee_id | name\n15 | Tarun Bose\n16 | Ishita Malhotra",
+          "output": "name | amount\nIshita Malhotra | 40000\nTarun Bose | 40000"
+        },
+        {
+          "rows": {
+            "salaries": [
+              14,
+              15
+            ],
+            "employees": [
+              11
+            ]
+          },
+          "why": "Farhan Qureshi used to earn 65000 and now earns 85000: nothing breaks the rule.",
+          "input": "salaries\nsalary_id | employee_id | amount | ends_on\n14 | 11 | 65000 | 2024-03-31\n15 | 11 | 85000 | NULL\n\nemployees\nemployee_id | name\n11 | Farhan Qureshi",
+          "output": "name | amount\n(no rows)"
+        }
+      ],
+      "hints": [
+        "A row breaks a CHECK when its test is false.",
+        "NOT (test) finds those rows."
+      ],
+      "tutorial": {
+        "steps": [
+          "Join salaries to employees.",
+          "Keep the current rows with NOT (s.amount >= 50000).",
+          "Sort by amount, then name."
+        ],
+        "why": "Writing the rule as NOT (rule) finds exactly the rows the CHECK would refuse, so they can be fixed first.",
+        "answer": "SELECT e.name, s.amount\nFROM salaries s\nJOIN employees e ON e.employee_id = s.employee_id\nWHERE s.ends_on IS NULL\n  AND NOT (s.amount >= 50000)\nORDER BY s.amount, e.name;"
+      },
+      "solution": "SELECT e.name, s.amount\nFROM salaries s\nJOIN employees e ON e.employee_id = s.employee_id\nWHERE s.ends_on IS NULL\n  AND NOT (s.amount >= 50000)\nORDER BY s.amount, e.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM salaries;",
+      "mistake": {
+        "sql": "SELECT e.name, s.amount\nFROM salaries s\nJOIN employees e ON e.employee_id = s.employee_id\nWHERE s.ends_on IS NULL\n  AND s.amount >= 50000\nORDER BY s.amount, e.name",
+        "why": "This is the rule itself, so it lists the people who keep it, not the ones who break it."
+      }
+    },
+    {
+      "id": "sql-8-2-q12",
+      "display": "8.4.9",
+      "kind": "practice",
+      "title": "Three rules on one import",
+      "level": "Hard",
+      "db": "company",
+      "tables": [
+        "employees"
+      ],
+      "prompt": "Create staff_import (email TEXT NOT NULL UNIQUE, name TEXT NOT NULL, city TEXT CHECK (city IN ('Hyderabad', 'Bengaluru'))). INSERT OR IGNORE the email, name and city of every employee, and run the same INSERT OR IGNORE a second time. Return each city and its number of rows as people, by city.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              1,
+              3
+            ]
+          },
+          "why": "One person in each of the two cities. The second INSERT adds nothing: the emails are there already.",
+          "input": "employees\nemployee_id | name | email | city\n1 | Rajesh Iyer | rajesh.iyer@company.example | Hyderabad\n3 | Vikram Rao | vikram.rao@company.example | Bengaluru",
+          "output": "city | people\nBengaluru | 1\nHyderabad | 1"
+        },
+        {
+          "rows": {
+            "employees": [
+              4,
+              12,
+              13
+            ]
+          },
+          "why": "Mumbai, Chennai and Pune fail the CHECK, so the table stays empty.",
+          "input": "employees\nemployee_id | name | email | city\n4 | Meera Pillai | meera.pillai@company.example | Mumbai\n12 | Divya Krishnan | divya.krishnan@company.example | Chennai\n13 | Manish Agarwal | manish.agarwal@company.example | Pune",
+          "output": "city | people\n(no rows)"
+        },
+        {
+          "rows": {
+            "employees": [
+              8,
+              9,
+              10
+            ]
+          },
+          "why": "Two in Bengaluru. Neha Joshi is in Mumbai and is skipped.",
+          "input": "employees\nemployee_id | name | email | city\n8 | Kavya Nair | kavya.nair@company.example | Bengaluru\n9 | Rohit Bansal | rohit.bansal@company.example | Bengaluru\n10 | Neha Joshi | neha.joshi@company.example | Mumbai",
+          "output": "city | people\nBengaluru | 2"
+        }
+      ],
+      "hints": [
+        "The CHECK skips the other cities.",
+        "UNIQUE on email skips everyone the second time."
+      ],
+      "tutorial": {
+        "steps": [
+          "Create the table with the three rules.",
+          "Run the same INSERT OR IGNORE twice.",
+          "Count rows per city."
+        ],
+        "why": "Each row is tested against every rule. The CHECK keeps two cities, and UNIQUE makes running the import again change nothing.",
+        "answer": "CREATE TABLE staff_import (\n  email TEXT NOT NULL UNIQUE,\n  name TEXT NOT NULL,\n  city TEXT CHECK (city IN ('Hyderabad', 'Bengaluru'))\n);\nINSERT OR IGNORE INTO staff_import\nSELECT email, name, city FROM employees;\nINSERT OR IGNORE INTO staff_import\nSELECT email, name, city FROM employees;\nSELECT city, COUNT(*) AS people\nFROM staff_import\nGROUP BY city\nORDER BY city;"
+      },
+      "solution": "CREATE TABLE staff_import (\n  email TEXT NOT NULL UNIQUE,\n  name TEXT NOT NULL,\n  city TEXT CHECK (city IN ('Hyderabad', 'Bengaluru'))\n);\nINSERT OR IGNORE INTO staff_import\nSELECT email, name, city FROM employees;\nINSERT OR IGNORE INTO staff_import\nSELECT email, name, city FROM employees;\nSELECT city, COUNT(*) AS people\nFROM staff_import\nGROUP BY city\nORDER BY city;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "CREATE TABLE staff_import (\n  email TEXT NOT NULL,\n  name TEXT NOT NULL,\n  city TEXT CHECK (city IN ('Hyderabad', 'Bengaluru'))\n);\nINSERT OR IGNORE INTO staff_import\nSELECT email, name, city FROM employees;\nINSERT OR IGNORE INTO staff_import\nSELECT email, name, city FROM employees;\nSELECT city, COUNT(*) AS people\nFROM staff_import\nGROUP BY city\nORDER BY city",
+        "why": "Without UNIQUE the second import adds everyone again, so every count is doubled."
+      }
+    },
+    {
+      "id": "sql-8-2-q13",
+      "display": "8.4.10",
+      "kind": "practice",
+      "title": "Too many hours in total",
+      "level": "Hard",
+      "db": "company",
+      "tables": [
+        "project_members",
+        "employees"
+      ],
+      "prompt": "The rule is at most 40 project hours a week per person in total. A CHECK cannot see other rows, so find who breaks it: return name and total_hours (the sum of their hours_per_week) for people over 40, most first; on a tie, by name.",
+      "examples": [
+        {
+          "rows": {
+            "project_members": [
+              2,
+              4
+            ],
+            "employees": [
+              7
+            ]
+          },
+          "why": "Arjun Menon works 30 + 20 = 50 hours.",
+          "input": "project_members\nmember_id | employee_id | hours_per_week\n2 | 7 | 30\n4 | 7 | 20\n\nemployees\nemployee_id | name\n7 | Arjun Menon",
+          "output": "name | total_hours\nArjun Menon | 50"
+        },
+        {
+          "rows": {
+            "project_members": [
+              6,
+              11
+            ],
+            "employees": [
+              12
+            ]
+          },
+          "why": "Divya Krishnan works 40 + 15 = 55 hours.",
+          "input": "project_members\nmember_id | employee_id | hours_per_week\n6 | 12 | 40\n11 | 12 | 15\n\nemployees\nemployee_id | name\n12 | Divya Krishnan",
+          "output": "name | total_hours\nDivya Krishnan | 55"
+        },
+        {
+          "rows": {
+            "project_members": [
+              3,
+              5
+            ],
+            "employees": [
+              8,
+              11
+            ]
+          },
+          "why": "Each works exactly 40 hours: not over the limit.",
+          "input": "project_members\nmember_id | employee_id | hours_per_week\n3 | 11 | 40\n5 | 8 | 40\n\nemployees\nemployee_id | name\n8 | Kavya Nair\n11 | Farhan Qureshi",
+          "output": "name | total_hours\n(no rows)"
+        }
+      ],
+      "hints": [
+        "A CHECK tests one row; a total needs GROUP BY.",
+        "HAVING tests the total of each group."
+      ],
+      "tutorial": {
+        "steps": [
+          "Join project_members to employees.",
+          "Group by the employee and SUM the hours.",
+          "HAVING SUM(...) > 40.",
+          "Sort by total_hours DESC, then name."
+        ],
+        "why": "Each row on its own is fine (40 or less), so no CHECK could catch this. Only the sum over a person's rows breaks the rule.",
+        "answer": "SELECT e.name, SUM(m.hours_per_week) AS total_hours\nFROM project_members m\nJOIN employees e ON e.employee_id = m.employee_id\nGROUP BY e.employee_id, e.name\nHAVING SUM(m.hours_per_week) > 40\nORDER BY total_hours DESC, e.name;"
+      },
+      "solution": "SELECT e.name, SUM(m.hours_per_week) AS total_hours\nFROM project_members m\nJOIN employees e ON e.employee_id = m.employee_id\nGROUP BY e.employee_id, e.name\nHAVING SUM(m.hours_per_week) > 40\nORDER BY total_hours DESC, e.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM project_members;",
+      "mistake": {
+        "sql": "SELECT e.name, SUM(m.hours_per_week) AS total_hours\nFROM project_members m\nJOIN employees e ON e.employee_id = m.employee_id\nGROUP BY e.employee_id, e.name\nHAVING SUM(m.hours_per_week) >= 40\nORDER BY total_hours DESC, e.name",
+        "why": ">= 40 also lists the people at exactly 40, who keep the rule."
+      }
+    },
+    {
+      "id": "sql-8-2-q14",
+      "display": "Assignment 8.4",
+      "kind": "assignment",
+      "title": "A salary table with rules",
+      "level": "Hard",
+      "db": "company",
+      "tables": [
+        "salaries"
+      ],
+      "prompt": "Create pay (salary_id INTEGER PRIMARY KEY, employee_id INTEGER NOT NULL, amount INTEGER NOT NULL CHECK (amount BETWEEN 30000 AND 600000), starts_on TEXT NOT NULL, ends_on TEXT, CHECK (ends_on IS NULL OR ends_on > starts_on)). INSERT OR IGNORE every row of salaries, then (21, 16, 700000, '2026-01-01', NULL), (22, 16, 45000, '2026-01-01', '2025-06-30') and (23, 16, 45000, '2026-01-01', NULL). Return salary_id, employee_id and amount of the rows of employee 16, by salary_id.",
+      "examples": [
+        {
+          "rows": {
+            "salaries": [
+              20
+            ]
+          },
+          "why": "Salary 20 passes. 21 is too high, 22 ends before it starts, and 23 goes in.",
+          "input": "salaries\nsalary_id | employee_id | amount | starts_on | ends_on\n20 | 16 | 40000 | 2025-01-06 | NULL",
+          "output": "salary_id | employee_id | amount\n20 | 16 | 40000\n23 | 16 | 45000"
+        },
+        {
+          "rows": {
+            "salaries": [
+              19
+            ]
+          },
+          "why": "Salary 19 is for employee 15. Of the new rows only 23 goes in.",
+          "input": "salaries\nsalary_id | employee_id | amount | starts_on | ends_on\n19 | 15 | 40000 | 2024-07-15 | NULL",
+          "output": "salary_id | employee_id | amount\n23 | 16 | 45000"
+        },
+        {
+          "rows": {
+            "salaries": [
+              2,
+              20
+            ]
+          },
+          "why": "Salary 2 is for employee 1 and is not shown. Employee 16 has salaries 20 and 23.",
+          "input": "salaries\nsalary_id | employee_id | amount | starts_on | ends_on\n2 | 1 | 550000 | 2022-04-01 | NULL\n20 | 16 | 40000 | 2025-01-06 | NULL",
+          "output": "salary_id | employee_id | amount\n20 | 16 | 40000\n23 | 16 | 45000"
+        }
+      ],
+      "hints": [
+        "One CHECK on the amount column, one on the table for the dates.",
+        "Each new row must pass every rule."
+      ],
+      "tutorial": {
+        "steps": [
+          "Create pay with NOT NULL, the BETWEEN CHECK and the date CHECK.",
+          "INSERT OR IGNORE ... SELECT * FROM salaries.",
+          "INSERT OR IGNORE the three new rows.",
+          "Select the rows of employee 16."
+        ],
+        "why": "Row 21 breaks the amount rule and row 22 breaks the date rule, so only row 23 joins the old salary of employee 16.",
+        "answer": "CREATE TABLE pay (\n  salary_id INTEGER PRIMARY KEY,\n  employee_id INTEGER NOT NULL,\n  amount INTEGER NOT NULL CHECK (amount BETWEEN 30000 AND 600000),\n  starts_on TEXT NOT NULL,\n  ends_on TEXT,\n  CHECK (ends_on IS NULL OR ends_on > starts_on)\n);\nINSERT OR IGNORE INTO pay\nSELECT * FROM salaries;\nINSERT OR IGNORE INTO pay\nVALUES (21, 16, 700000, '2026-01-01', NULL),\n  (22, 16, 45000, '2026-01-01', '2025-06-30'),\n  (23, 16, 45000, '2026-01-01', NULL);\nSELECT salary_id, employee_id, amount FROM pay\nWHERE employee_id = 16\nORDER BY salary_id;"
+      },
+      "solution": "CREATE TABLE pay (\n  salary_id INTEGER PRIMARY KEY,\n  employee_id INTEGER NOT NULL,\n  amount INTEGER NOT NULL CHECK (amount BETWEEN 30000 AND 600000),\n  starts_on TEXT NOT NULL,\n  ends_on TEXT,\n  CHECK (ends_on IS NULL OR ends_on > starts_on)\n);\nINSERT OR IGNORE INTO pay\nSELECT * FROM salaries;\nINSERT OR IGNORE INTO pay\nVALUES (21, 16, 700000, '2026-01-01', NULL),\n  (22, 16, 45000, '2026-01-01', '2025-06-30'),\n  (23, 16, 45000, '2026-01-01', NULL);\nSELECT salary_id, employee_id, amount FROM pay\nWHERE employee_id = 16\nORDER BY salary_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM salaries;",
+      "mistake": {
+        "sql": "CREATE TABLE pay (\n  salary_id INTEGER PRIMARY KEY,\n  employee_id INTEGER NOT NULL,\n  amount INTEGER NOT NULL CHECK (amount BETWEEN 30000 AND 600000),\n  starts_on TEXT NOT NULL,\n  ends_on TEXT\n);\nINSERT OR IGNORE INTO pay\nSELECT * FROM salaries;\nINSERT OR IGNORE INTO pay\nVALUES (21, 16, 700000, '2026-01-01', NULL),\n  (22, 16, 45000, '2026-01-01', '2025-06-30'),\n  (23, 16, 45000, '2026-01-01', NULL);\nSELECT salary_id, employee_id, amount FROM pay\nWHERE employee_id = 16\nORDER BY salary_id",
+        "why": "Without the date CHECK, row 22 gets in though it ends before it starts."
       }
     }
   ]

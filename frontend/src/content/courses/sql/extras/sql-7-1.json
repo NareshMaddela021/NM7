@@ -2,28 +2,28 @@
   "lesson": "sql-7-1",
   "cheatSheet": {
     "keyPoints": [
-      "SQLite keeps dates as text like 2026-03-06 09:15, biggest part first.",
-      "strftime('%Y', d), '%m', '%d' and '%w' cut out a part of a date, as text.",
-      "%w counts from '0' (Sunday) to '6' (Saturday).",
-      "date(d, '+7 days') moves a date; date(d) drops the time.",
-      "Compare dates that carry a time through date(d), or the last day goes missing."
+      "SQLite keeps dates as text, like 2025-11-01 08:30:00: biggest part first.",
+      "strftime('%Y', d), '%m', '%d' and '%H' cut out the year, month, day and hour, as text.",
+      "strftime('%w', d) is the weekday: '0' is Sunday, '6' is Saturday.",
+      "Compare a date that has a time through date(d), or the last day goes missing.",
+      "date(d, '+1 day') and datetime(d, '+40 minutes') move a date; strftime('%s', d) gives seconds."
     ],
     "syntax": [
       {
-        "code": "strftime('%Y-%m', placed)",
-        "note": "The month, like 2026-03."
+        "code": "SELECT delivery_id, strftime('%d', placed_at) AS day\nFROM deliveries;",
+        "note": "The day of the month, like 06."
       },
       {
-        "code": "strftime('%w', placed) IN ('0', '6')",
-        "note": "A weekend: Sunday or Saturday."
+        "code": "WHERE strftime('%w', placed_at) IN ('0', '6')",
+        "note": "Weekend orders: Sunday or Saturday."
       },
       {
-        "code": "date(placed, '+7 days')",
-        "note": "A week later."
-      },
-      {
-        "code": "WHERE date(placed) BETWEEN '2026-03-06' AND '2026-03-08'",
+        "code": "WHERE date(placed_at) <= '2025-11-02'",
         "note": "Whole days, times included."
+      },
+      {
+        "code": "(strftime('%s', delivered_at)\n - strftime('%s', placed_at)) / 60",
+        "note": "Minutes from placed to delivered."
       }
     ],
     "mistakes": [
@@ -32,70 +32,70 @@
         "fix": "Put the value in quotes: '6', not 6."
       },
       {
-        "mistake": "Adding a number to a date: placed + 7.",
-        "fix": "Text plus a number is not a date. Use date(placed, '+7 days')."
+        "mistake": "Adding a number to a date: placed_at + 1.",
+        "fix": "Text plus a number is not a date. Use date(placed_at, '+1 day')."
       },
       {
         "mistake": "An end date that forgets the time.",
-        "fix": "Compare date(placed), or use < the next day."
+        "fix": "Compare date(placed_at), or use < the next day."
       }
     ]
   },
   "quiz": [
     {
-      "q": "What does strftime('%m', '2026-03-06 09:15') give?",
+      "q": "What does strftime('%m', '2025-11-06 13:30:00') give?",
       "options": [
-        "3, as a number",
-        "'March'",
-        "'03', as text",
+        "11, as a number",
+        "'November'",
+        "'11', as text",
         "'06'"
       ],
       "answer": 2,
-      "explain": "%m is the month, and strftime always gives text."
+      "explain": "'%m' is the month, and strftime always gives text."
+    },
+    {
+      "q": "What does strftime('%H', '2025-11-06 21:00:00') give?",
+      "options": [
+        "'21'",
+        "'09'",
+        "'06'",
+        "'00'"
+      ],
+      "answer": 0,
+      "explain": "'%H' is the hour on a 24-hour clock, as two digits."
     },
     {
       "q": "strftime('%w', d) numbers the days of the week...",
       "options": [
         "from 1 for Monday to 7 for Sunday",
-        "from 0 for Sunday to 6 for Saturday",
         "from 0 for Monday to 6 for Sunday",
-        "from 1 for Sunday to 7 for Saturday"
+        "from 1 for Sunday to 7 for Saturday",
+        "from 0 for Sunday to 6 for Saturday"
       ],
-      "answer": 1,
-      "explain": "The week starts on Sunday at 0, so a weekend is '0' or '6'."
+      "answer": 3,
+      "explain": "The week starts on Sunday at '0', so a weekend is '0' or '6'."
     },
     {
-      "q": "What does date('2026-03-30', '+7 days') give?",
+      "q": "Why does placed_at <= '2025-11-02' miss an order placed at '2025-11-02 20:15:00'?",
       "options": [
-        "'2026-04-06'",
-        "'2026-03-37'",
-        "'2026-04-07'",
+        "SQLite ignores the time when it compares",
+        "As text, '2025-11-02 20:15:00' comes after '2025-11-02'",
+        "<= does not work on text",
+        "20:15 is in the evening"
+      ],
+      "answer": 1,
+      "explain": "The longer text sorts after the shorter one. Compare date(placed_at) instead."
+    },
+    {
+      "q": "What does datetime('2025-11-06 21:00:00', '+40 minutes') give?",
+      "options": [
+        "'2025-11-06 21:40:00'",
+        "'2025-11-06 21:00:40'",
+        "'2025-11-46 21:00:00'",
         "An error"
       ],
       "answer": 0,
-      "explain": "date() knows how long each month is and moves into April."
-    },
-    {
-      "q": "Why does placed <= '2026-03-08' miss an order placed at '2026-03-08 13:05'?",
-      "options": [
-        "SQLite ignores the time part when it compares dates",
-        "13:05 is in the afternoon",
-        "<= does not work on text",
-        "As text, '2026-03-08 13:05' comes after '2026-03-08'"
-      ],
-      "answer": 3,
-      "explain": "The longer text sorts after the shorter one. Compare date(placed) instead."
-    },
-    {
-      "q": "Why does WHERE strftime('%w', placed) IN (0, 6) find nothing?",
-      "options": [
-        "Sunday is 7, not 0",
-        "IN cannot hold numbers, only text values",
-        "strftime gives text, and text is never equal to a number",
-        "%w gives the month"
-      ],
-      "answer": 2,
-      "explain": "Compare text with text: IN ('0', '6')."
+      "explain": "'+40 minutes' moves the time on by 40 minutes and keeps the date."
     }
   ]
 }

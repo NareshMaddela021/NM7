@@ -1,6 +1,10 @@
 {
   "lesson": "sql-8-5",
   "db": "company",
+  "names": [
+    "excluded"
+  ],
+  "finished": true,
   "questions": [
     {
       "id": "sql-8-5-q1",
@@ -12,48 +16,260 @@
       "tables": [
         "departments"
       ],
-      "prompt": "Upsert department 6 as ('Legal', 'Hyderabad', 8000000): if dept_id 6 exists, update its city and budget. Then show all columns of department 6.",
+      "prompt": "Upsert department 6 as ('Legal', 'Hyderabad', 8000000): if dept_id 6 exists, update its city and budget. Then show all columns of every department, by dept_id.",
       "examples": [
         {
-          "input": "The sample rows of departments (open Show tables to see them).",
-          "output": "6 | Legal | Hyderabad | 8000000",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "departments": [
+              6
+            ]
+          },
+          "why": "Legal is there, so its city and budget are updated.",
+          "input": "departments\ndept_id | name | city | budget\n6 | Legal | Delhi | 1500000",
+          "output": "dept_id | name | city | budget\n6 | Legal | Hyderabad | 8000000"
         },
         {
-          "input": "The sample rows of departments (open Show tables to see them).",
-          "output": "6 | Legal | Hyderabad | 8000000",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "departments": [
+              5
+            ]
+          },
+          "why": "Legal is not in these rows, so it is inserted as a new row.",
+          "input": "departments\ndept_id | name | city | budget\n5 | Human Resources | Hyderabad | 2500000",
+          "output": "dept_id | name | city | budget\n5 | Human Resources | Hyderabad | 2500000\n6 | Legal | Hyderabad | 8000000"
         },
         {
-          "input": "The sample rows of departments (open Show tables to see them).",
-          "output": "6 | Legal | Hyderabad | 8000000",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "departments": [
+              3,
+              6
+            ]
+          },
+          "why": "Sales stays as it was; Legal is updated.",
+          "input": "departments\ndept_id | name | city | budget\n3 | Sales | Bengaluru | 6000000\n6 | Legal | Delhi | 1500000",
+          "output": "dept_id | name | city | budget\n3 | Sales | Bengaluru | 6000000\n6 | Legal | Hyderabad | 8000000"
         }
       ],
       "hints": [
-        "INSERT ... ON CONFLICT (dept_id) DO UPDATE SET ...",
-        "excluded.col is the value you tried to insert."
+        "ON CONFLICT (dept_id) catches the clash.",
+        "excluded.city is the city you tried to insert."
       ],
       "tutorial": {
         "steps": [
           "INSERT the row.",
-          "ON CONFLICT (dept_id) DO UPDATE SET city = excluded.city, budget = excluded.budget.",
-          "SELECT department 6."
+          "Add ON CONFLICT (dept_id) DO UPDATE SET city = excluded.city, budget = excluded.budget.",
+          "Select every department by dept_id."
         ],
-        "why": "An upsert inserts when the key is new and updates when it is already there, in one statement.",
-        "answer": "INSERT INTO departments (dept_id, name, city, budget)\nVALUES (6, 'Legal', 'Hyderabad', 8000000)\nON CONFLICT (dept_id) DO UPDATE SET city = excluded.city, budget = excluded.budget;\nSELECT * FROM departments WHERE dept_id = 6;"
+        "why": "The same statement inserts when the key is new and updates when it is there, so it works either way.",
+        "answer": "INSERT INTO departments (dept_id, name, city, budget)\nVALUES (6, 'Legal', 'Hyderabad', 8000000)\nON CONFLICT (dept_id) DO UPDATE SET city = excluded.city, budget = excluded.budget;\nSELECT * FROM departments\nORDER BY dept_id;"
       },
-      "solution": "INSERT INTO departments (dept_id, name, city, budget)\nVALUES (6, 'Legal', 'Hyderabad', 8000000)\nON CONFLICT (dept_id) DO UPDATE SET city = excluded.city, budget = excluded.budget;\nSELECT * FROM departments WHERE dept_id = 6;",
-      "orderMatters": false,
+      "solution": "INSERT INTO departments (dept_id, name, city, budget)\nVALUES (6, 'Legal', 'Hyderabad', 8000000)\nON CONFLICT (dept_id) DO UPDATE SET city = excluded.city, budget = excluded.budget;\nSELECT * FROM departments\nORDER BY dept_id;",
+      "orderMatters": true,
       "starter": "SELECT *\nFROM departments;",
       "mistake": {
-        "sql": "INSERT OR IGNORE INTO departments (dept_id, name, city, budget)\nVALUES (6, 'Legal', 'Hyderabad', 8000000);\nSELECT * FROM departments WHERE dept_id = 6;",
-        "why": "OR IGNORE skips the row, so nothing changes."
+        "sql": "INSERT INTO departments (dept_id, name, city, budget)\nVALUES (6, 'Legal', 'Hyderabad', 8000000)\nON CONFLICT (dept_id) DO UPDATE SET city = excluded.city;\nSELECT * FROM departments\nORDER BY dept_id",
+        "why": "Only the city is updated; Legal keeps its old budget."
+      }
+    },
+    {
+      "id": "sql-8-5-q4",
+      "display": "8.6.2",
+      "kind": "practice",
+      "title": "Skip an existing assignment",
+      "level": "Easy",
+      "db": "company",
+      "tables": [
+        "project_members"
+      ],
+      "prompt": "Insert (1, 3, 13, 'Lead', 10) and (14, 3, 16, 'Analyst', 12) into project_members, doing nothing when the member_id already exists. Then return all columns of member rows 1 and 14, by member_id.",
+      "examples": [
+        {
+          "rows": {
+            "project_members": [
+              1
+            ]
+          },
+          "why": "Member 1 is there, so it keeps its old values. Member 14 is new.",
+          "input": "project_members\nmember_id | project_id | employee_id | role | hours_per_week\n1 | 1 | 5 | Lead | 10",
+          "output": "member_id | project_id | employee_id | role | hours_per_week\n1 | 1 | 5 | Lead | 10\n14 | 3 | 16 | Analyst | 12"
+        },
+        {
+          "rows": {
+            "project_members": [
+              2
+            ]
+          },
+          "why": "Member 1 is not here, so both rows are inserted.",
+          "input": "project_members\nmember_id | project_id | employee_id | role | hours_per_week\n2 | 1 | 7 | Developer | 30",
+          "output": "member_id | project_id | employee_id | role | hours_per_week\n1 | 3 | 13 | Lead | 10\n14 | 3 | 16 | Analyst | 12"
+        },
+        {
+          "rows": {
+            "project_members": [
+              1,
+              13
+            ]
+          },
+          "why": "Member 1 stays as it was; 14 is added after 13.",
+          "input": "project_members\nmember_id | project_id | employee_id | role | hours_per_week\n1 | 1 | 5 | Lead | 10\n13 | 4 | 10 | Analyst | 30",
+          "output": "member_id | project_id | employee_id | role | hours_per_week\n1 | 1 | 5 | Lead | 10\n14 | 3 | 16 | Analyst | 12"
+        }
+      ],
+      "hints": [
+        "DO NOTHING skips the row whose key is taken.",
+        "The other row still goes in."
+      ],
+      "tutorial": {
+        "steps": [
+          "INSERT the two rows.",
+          "Add ON CONFLICT (member_id) DO NOTHING.",
+          "Select rows 1 and 14."
+        ],
+        "why": "A clash on one row does not stop the others: each row is inserted or skipped on its own.",
+        "answer": "INSERT INTO project_members VALUES (1, 3, 13, 'Lead', 10), (14, 3, 16, 'Analyst', 12)\nON CONFLICT (member_id) DO NOTHING;\nSELECT * FROM project_members\nWHERE member_id IN (1, 14)\nORDER BY member_id;"
+      },
+      "solution": "INSERT INTO project_members VALUES (1, 3, 13, 'Lead', 10), (14, 3, 16, 'Analyst', 12)\nON CONFLICT (member_id) DO NOTHING;\nSELECT * FROM project_members\nWHERE member_id IN (1, 14)\nORDER BY member_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM project_members;",
+      "mistake": {
+        "sql": "INSERT INTO project_members VALUES (1, 3, 13, 'Lead', 10), (14, 3, 16, 'Analyst', 12)\nON CONFLICT (member_id) DO UPDATE SET project_id = excluded.project_id, employee_id = excluded.employee_id;\nSELECT * FROM project_members\nWHERE member_id IN (1, 14)\nORDER BY member_id",
+        "why": "DO UPDATE overwrites member 1, which the question says to leave alone."
+      }
+    },
+    {
+      "id": "sql-8-5-q5",
+      "display": "8.6.3",
+      "kind": "practice",
+      "title": "A promotion by upsert",
+      "level": "Easy",
+      "db": "company",
+      "tables": [
+        "employees"
+      ],
+      "prompt": "Tarun Bose (employee 15) is now a 'Developer'. Upsert (15, 'Tarun Bose', 'Developer') into employees (employee_id, name, job_title), updating only job_title on a clash. Return employee_id, name, job_title and city of employees 14 to 16, by employee_id.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              15
+            ]
+          },
+          "why": "Tarun Bose is there: his job_title changes and his city stays Hyderabad.",
+          "input": "employees\nemployee_id | name | job_title | city\n15 | Tarun Bose | Junior Developer | Hyderabad",
+          "output": "employee_id | name | job_title | city\n15 | Tarun Bose | Developer | Hyderabad"
+        },
+        {
+          "rows": {
+            "employees": [
+              14,
+              16
+            ]
+          },
+          "why": "He is not in these rows, so he is inserted with no city.",
+          "input": "employees\nemployee_id | name | job_title | city\n14 | Shalini Das | HR Executive | Hyderabad\n16 | Ishita Malhotra | Junior Developer | Bengaluru",
+          "output": "employee_id | name | job_title | city\n14 | Shalini Das | HR Executive | Hyderabad\n15 | Tarun Bose | Developer | NULL\n16 | Ishita Malhotra | Junior Developer | Bengaluru"
+        },
+        {
+          "rows": {
+            "employees": [
+              15,
+              16
+            ]
+          },
+          "why": "Only Tarun Bose changes; Ishita Malhotra stays a Junior Developer.",
+          "input": "employees\nemployee_id | name | job_title | city\n15 | Tarun Bose | Junior Developer | Hyderabad\n16 | Ishita Malhotra | Junior Developer | Bengaluru",
+          "output": "employee_id | name | job_title | city\n15 | Tarun Bose | Developer | Hyderabad\n16 | Ishita Malhotra | Junior Developer | Bengaluru"
+        }
+      ],
+      "hints": [
+        "DO UPDATE changes only the columns you name in SET.",
+        "The rest of the old row stays."
+      ],
+      "tutorial": {
+        "steps": [
+          "INSERT INTO employees (employee_id, name, job_title) VALUES (...).",
+          "ON CONFLICT (employee_id) DO UPDATE SET job_title = excluded.job_title.",
+          "Select employees 14 to 16."
+        ],
+        "why": "An upsert updates the old row in place, so the columns you do not name, like city, keep their values.",
+        "answer": "INSERT INTO employees (employee_id, name, job_title)\nVALUES (15, 'Tarun Bose', 'Developer')\nON CONFLICT (employee_id) DO UPDATE SET job_title = excluded.job_title;\nSELECT employee_id, name, job_title, city FROM employees\nWHERE employee_id BETWEEN 14 AND 16\nORDER BY employee_id;"
+      },
+      "solution": "INSERT INTO employees (employee_id, name, job_title)\nVALUES (15, 'Tarun Bose', 'Developer')\nON CONFLICT (employee_id) DO UPDATE SET job_title = excluded.job_title;\nSELECT employee_id, name, job_title, city FROM employees\nWHERE employee_id BETWEEN 14 AND 16\nORDER BY employee_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "INSERT OR REPLACE INTO employees (employee_id, name, job_title)\nVALUES (15, 'Tarun Bose', 'Developer');\nSELECT employee_id, name, job_title, city FROM employees\nWHERE employee_id BETWEEN 14 AND 16\nORDER BY employee_id",
+        "why": "OR REPLACE swaps in a new row, so his city becomes NULL."
+      }
+    },
+    {
+      "id": "sql-8-5-q6",
+      "display": "8.6.4",
+      "kind": "practice",
+      "title": "Replace a whole row",
+      "level": "Easy",
+      "db": "company",
+      "tables": [
+        "departments"
+      ],
+      "prompt": "Use INSERT OR REPLACE to write the full row (6, 'Legal', 'Hyderabad', 2000000) into departments. Then return every department by dept_id.",
+      "examples": [
+        {
+          "rows": {
+            "departments": [
+              6
+            ]
+          },
+          "why": "The old Legal row (Delhi, 1500000) is replaced by the new one.",
+          "input": "departments\ndept_id | name | city | budget\n6 | Legal | Delhi | 1500000",
+          "output": "dept_id | name | city | budget\n6 | Legal | Hyderabad | 2000000"
+        },
+        {
+          "rows": {
+            "departments": [
+              1,
+              2
+            ]
+          },
+          "why": "No Legal row here, so it is simply added.",
+          "input": "departments\ndept_id | name | city | budget\n1 | Leadership | Hyderabad | 20000000\n2 | Engineering | Hyderabad | 12000000",
+          "output": "dept_id | name | city | budget\n1 | Leadership | Hyderabad | 20000000\n2 | Engineering | Hyderabad | 12000000\n6 | Legal | Hyderabad | 2000000"
+        },
+        {
+          "rows": {
+            "departments": [
+              5,
+              6
+            ]
+          },
+          "why": "Human Resources stays; Legal is replaced.",
+          "input": "departments\ndept_id | name | city | budget\n5 | Human Resources | Hyderabad | 2500000\n6 | Legal | Delhi | 1500000",
+          "output": "dept_id | name | city | budget\n5 | Human Resources | Hyderabad | 2500000\n6 | Legal | Hyderabad | 2000000"
+        }
+      ],
+      "hints": [
+        "OR REPLACE deletes the clashing row, then inserts.",
+        "Give every column, so nothing is lost."
+      ],
+      "tutorial": {
+        "steps": [
+          "INSERT OR REPLACE INTO departments VALUES (all four values).",
+          "Select every department by dept_id."
+        ],
+        "why": "When you give every column, replacing the row is the same as updating it.",
+        "answer": "INSERT OR REPLACE INTO departments\nVALUES (6, 'Legal', 'Hyderabad', 2000000);\nSELECT * FROM departments\nORDER BY dept_id;"
+      },
+      "solution": "INSERT OR REPLACE INTO departments\nVALUES (6, 'Legal', 'Hyderabad', 2000000);\nSELECT * FROM departments\nORDER BY dept_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM departments;",
+      "mistake": {
+        "sql": "INSERT OR IGNORE INTO departments\nVALUES (6, 'Legal', 'Hyderabad', 2000000);\nSELECT * FROM departments\nORDER BY dept_id",
+        "why": "OR IGNORE keeps the old Legal row."
       }
     },
     {
       "id": "sql-8-5-q2",
-      "display": "8.6.2",
+      "display": "8.6.5",
       "kind": "practice",
       "title": "Add to a budget, or create it",
       "level": "Medium",
@@ -64,137 +280,501 @@
       "prompt": "In one statement, upsert two rows: (5, 'Human Resources', 'Pune', 500000) and (7, 'Support', 'Vijayawada', 2000000). On a conflict, add the new budget to the old one. Then show dept_id, name and budget of departments 5 and 7, by dept_id.",
       "examples": [
         {
-          "input": "The sample rows of departments (open Show tables to see them).",
-          "output": "5 | Human Resources | 3000000",
-          "why": "This is row 1 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "departments": [
+              5
+            ]
+          },
+          "why": "Human Resources had 2500000; 500000 is added. Support is new.",
+          "input": "departments\ndept_id | name | city | budget\n5 | Human Resources | Hyderabad | 2500000",
+          "output": "dept_id | name | budget\n5 | Human Resources | 3000000\n7 | Support | 2000000"
         },
         {
-          "input": "The sample rows of departments (open Show tables to see them).",
-          "output": "7 | Support | 2000000",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "departments": [
+              4
+            ]
+          },
+          "why": "Department 5 is not here, so both rows are inserted.",
+          "input": "departments\ndept_id | name | city | budget\n4 | Finance | Mumbai | 4000000",
+          "output": "dept_id | name | budget\n5 | Human Resources | 500000\n7 | Support | 2000000"
         },
         {
-          "input": "The sample rows of departments (open Show tables to see them).",
-          "output": "7 | Support | 2000000",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "departments": [
+              5,
+              6
+            ]
+          },
+          "why": "Human Resources gets 3000000 and Support 2000000.",
+          "input": "departments\ndept_id | name | city | budget\n5 | Human Resources | Hyderabad | 2500000\n6 | Legal | Delhi | 1500000",
+          "output": "dept_id | name | budget\n5 | Human Resources | 3000000\n7 | Support | 2000000"
         }
       ],
       "hints": [
-        "DO UPDATE SET budget = budget + excluded.budget.",
-        "One INSERT with two rows."
+        "budget alone is the old value; excluded.budget the new one.",
+        "Only the clashing row is updated."
       ],
       "tutorial": {
         "steps": [
-          "INSERT the two rows.",
+          "VALUES with both rows.",
           "ON CONFLICT (dept_id) DO UPDATE SET budget = budget + excluded.budget.",
-          "SELECT departments 5 and 7."
+          "Select departments 5 and 7."
         ],
-        "why": "Each row is handled on its own: the existing one is updated, the new one inserted.",
-        "answer": "INSERT INTO departments (dept_id, name, city, budget)\nVALUES (5, 'Human Resources', 'Pune', 500000), (7, 'Support', 'Vijayawada', 2000000)\nON CONFLICT (dept_id) DO UPDATE SET budget = budget + excluded.budget;\nSELECT dept_id, name, budget FROM departments WHERE dept_id IN (5, 7) ORDER BY dept_id;"
+        "why": "The city of the clashing row is not in SET, so Human Resources stays in Hyderabad; only its budget grows.",
+        "answer": "INSERT INTO departments (dept_id, name, city, budget)\nVALUES (5, 'Human Resources', 'Pune', 500000), (7, 'Support', 'Vijayawada', 2000000)\nON CONFLICT (dept_id) DO UPDATE SET budget = budget + excluded.budget;\nSELECT dept_id, name, budget FROM departments\nWHERE dept_id IN (5, 7)\nORDER BY dept_id;"
       },
-      "solution": "INSERT INTO departments (dept_id, name, city, budget)\nVALUES (5, 'Human Resources', 'Pune', 500000), (7, 'Support', 'Vijayawada', 2000000)\nON CONFLICT (dept_id) DO UPDATE SET budget = budget + excluded.budget;\nSELECT dept_id, name, budget FROM departments WHERE dept_id IN (5, 7) ORDER BY dept_id;",
+      "solution": "INSERT INTO departments (dept_id, name, city, budget)\nVALUES (5, 'Human Resources', 'Pune', 500000), (7, 'Support', 'Vijayawada', 2000000)\nON CONFLICT (dept_id) DO UPDATE SET budget = budget + excluded.budget;\nSELECT dept_id, name, budget FROM departments\nWHERE dept_id IN (5, 7)\nORDER BY dept_id;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM departments;",
       "mistake": {
-        "sql": "INSERT INTO departments (dept_id, name, city, budget)\nVALUES (5, 'Human Resources', 'Pune', 500000), (7, 'Support', 'Vijayawada', 2000000)\nON CONFLICT (dept_id) DO UPDATE SET budget = excluded.budget;\nSELECT dept_id, name, budget FROM departments WHERE dept_id IN (5, 7) ORDER BY dept_id;",
-        "why": "This replaces HR's budget with 500000 instead of adding."
+        "sql": "INSERT INTO departments (dept_id, name, city, budget)\nVALUES (5, 'Human Resources', 'Pune', 500000), (7, 'Support', 'Vijayawada', 2000000)\nON CONFLICT (dept_id) DO UPDATE SET budget = excluded.budget;\nSELECT dept_id, name, budget FROM departments\nWHERE dept_id IN (5, 7)\nORDER BY dept_id",
+        "why": "This overwrites the budget with 500000 instead of adding it."
       }
     },
     {
-      "id": "sql-8-5-q3",
-      "display": "8.6.3",
+      "id": "sql-8-5-q7",
+      "display": "8.6.6",
       "kind": "practice",
-      "title": "Weekly hours that add up",
-      "level": "Hard",
+      "title": "Raise budgets from a query",
+      "level": "Medium",
       "db": "company",
       "tables": [
-        "weekly_hours"
+        "departments"
       ],
-      "prompt": "Create weekly_hours (employee_id INTEGER PRIMARY KEY, hours INTEGER). Insert (21, 60). Then upsert (21, 5) and (1, 8) in one statement so that an existing employee_id gets the hours added. Return all rows by employee_id.",
+      "prompt": "Upsert every Hyderabad department again with its budget + 500000, using INSERT ... SELECT from departments (a SELECT needs a WHERE before ON CONFLICT), updating the budget on a clash. Return dept_id, city and budget of every department, by dept_id.",
       "examples": [
         {
-          "input": "(1, 8)",
-          "output": "1 | 8",
-          "why": "Employee 1 was not in the table: inserted with 8."
+          "rows": {
+            "departments": [
+              1,
+              3
+            ]
+          },
+          "why": "Leadership is in Hyderabad: 20500000. Sales is in Bengaluru and stays.",
+          "input": "departments\ndept_id | name | city | budget\n1 | Leadership | Hyderabad | 20000000\n3 | Sales | Bengaluru | 6000000",
+          "output": "dept_id | city | budget\n1 | Hyderabad | 20500000\n3 | Bengaluru | 6000000"
         },
         {
-          "input": "(21, 60), then (21, 5)",
-          "output": "21 | 65",
-          "why": "60 + 5 = 65."
+          "rows": {
+            "departments": [
+              2,
+              5
+            ]
+          },
+          "why": "Both are in Hyderabad, so both go up by 500000.",
+          "input": "departments\ndept_id | name | city | budget\n2 | Engineering | Hyderabad | 12000000\n5 | Human Resources | Hyderabad | 2500000",
+          "output": "dept_id | city | budget\n2 | Hyderabad | 12500000\n5 | Hyderabad | 3000000"
         },
         {
-          "input": "two rows in the end",
-          "output": "21 | 65",
-          "why": "Still one row for employee 21, thanks to the primary key."
+          "rows": {
+            "departments": [
+              4,
+              6
+            ]
+          },
+          "why": "Neither is in Hyderabad: nothing changes.",
+          "input": "departments\ndept_id | name | city | budget\n4 | Finance | Mumbai | 4000000\n6 | Legal | Delhi | 1500000",
+          "output": "dept_id | city | budget\n4 | Mumbai | 4000000\n6 | Delhi | 1500000"
         }
       ],
       "hints": [
-        "The upsert needs a key to conflict on: employee_id is the primary key.",
-        "hours = hours + excluded.hours."
+        "Every row the SELECT returns clashes with itself, so each one is an update.",
+        "The WHERE of the SELECT keeps SQLite from reading ON as part of a join."
       ],
       "tutorial": {
         "steps": [
-          "CREATE TABLE and INSERT (21, 60).",
-          "INSERT (21, 5), (1, 8) ON CONFLICT (employee_id) DO UPDATE SET hours = hours + excluded.hours.",
-          "SELECT * ORDER BY employee_id."
+          "SELECT dept_id, name, city, budget + 500000 FROM departments WHERE city = 'Hyderabad'.",
+          "Put INSERT INTO departments (...) in front.",
+          "Add ON CONFLICT (dept_id) DO UPDATE SET budget = excluded.budget.",
+          "Select every department."
         ],
-        "why": "ON CONFLICT only works on a column with a PRIMARY KEY or UNIQUE rule.",
-        "answer": "CREATE TABLE weekly_hours (employee_id INTEGER PRIMARY KEY, hours INTEGER);\nINSERT INTO weekly_hours VALUES (21, 60);\nINSERT INTO weekly_hours VALUES (21, 5), (1, 8)\nON CONFLICT (employee_id) DO UPDATE SET hours = hours + excluded.hours;\nSELECT * FROM weekly_hours ORDER BY employee_id;"
+        "why": "An upsert can take its rows from a query, and each one is inserted or updated by its key.",
+        "answer": "INSERT INTO departments (dept_id, name, city, budget)\nSELECT dept_id, name, city, budget + 500000\nFROM departments\nWHERE city = 'Hyderabad'\nON CONFLICT (dept_id) DO UPDATE SET budget = excluded.budget;\nSELECT dept_id, city, budget FROM departments\nORDER BY dept_id;"
       },
-      "solution": "CREATE TABLE weekly_hours (employee_id INTEGER PRIMARY KEY, hours INTEGER);\nINSERT INTO weekly_hours VALUES (21, 60);\nINSERT INTO weekly_hours VALUES (21, 5), (1, 8)\nON CONFLICT (employee_id) DO UPDATE SET hours = hours + excluded.hours;\nSELECT * FROM weekly_hours ORDER BY employee_id;",
+      "solution": "INSERT INTO departments (dept_id, name, city, budget)\nSELECT dept_id, name, city, budget + 500000\nFROM departments\nWHERE city = 'Hyderabad'\nON CONFLICT (dept_id) DO UPDATE SET budget = excluded.budget;\nSELECT dept_id, city, budget FROM departments\nORDER BY dept_id;",
       "orderMatters": true,
-      "starter": "CREATE TABLE weekly_hours (employee_id INTEGER PRIMARY KEY, hours INTEGER);\nSELECT * FROM weekly_hours;",
+      "starter": "SELECT *\nFROM departments;",
       "mistake": {
-        "sql": "CREATE TABLE weekly_hours (employee_id INTEGER PRIMARY KEY, hours INTEGER);\nINSERT INTO weekly_hours VALUES (21, 60);\nINSERT INTO weekly_hours VALUES (21, 5), (1, 8)\nON CONFLICT (employee_id) DO NOTHING;\nSELECT * FROM weekly_hours ORDER BY employee_id;",
-        "why": "DO NOTHING keeps 60 instead of adding 5."
+        "sql": "INSERT INTO departments (dept_id, name, city, budget)\nSELECT dept_id, name, city, budget + 500000\nFROM departments\nWHERE city = 'Hyderabad'\nON CONFLICT (dept_id) DO NOTHING;\nSELECT dept_id, city, budget FROM departments\nORDER BY dept_id",
+        "why": "DO NOTHING skips every row, because each one clashes: no budget changes."
       }
     },
     {
-      "id": "sql-8-5-q4",
-      "display": "8.6.4",
-      "kind": "assignment",
-      "title": "Skip an existing assignment",
+      "id": "sql-8-5-q8",
+      "display": "8.6.7",
+      "kind": "practice",
+      "title": "Only raise, never cut",
       "level": "Medium",
+      "db": "company",
+      "tables": [
+        "departments"
+      ],
+      "prompt": "Upsert (3, 'Sales', 'Bengaluru', 5000000) and (4, 'Finance', 'Mumbai', 4500000), but on a clash change the budget only when the new one is bigger (DO UPDATE ... WHERE excluded.budget > departments.budget). Return dept_id, name and budget of departments 3 and 4, by dept_id.",
+      "examples": [
+        {
+          "rows": {
+            "departments": [
+              3,
+              4
+            ]
+          },
+          "why": "Sales keeps 6000000, because 5000000 is smaller. Finance goes up from 4000000 to 4500000.",
+          "input": "departments\ndept_id | name | city | budget\n3 | Sales | Bengaluru | 6000000\n4 | Finance | Mumbai | 4000000",
+          "output": "dept_id | name | budget\n3 | Sales | 6000000\n4 | Finance | 4500000"
+        },
+        {
+          "rows": {
+            "departments": [
+              3
+            ]
+          },
+          "why": "Sales keeps its budget. Finance is not here, so it is inserted.",
+          "input": "departments\ndept_id | name | city | budget\n3 | Sales | Bengaluru | 6000000",
+          "output": "dept_id | name | budget\n3 | Sales | 6000000\n4 | Finance | 4500000"
+        },
+        {
+          "rows": {
+            "departments": [
+              1
+            ]
+          },
+          "why": "Neither is here: both rows are inserted as they are.",
+          "input": "departments\ndept_id | name | city | budget\n1 | Leadership | Hyderabad | 20000000",
+          "output": "dept_id | name | budget\n3 | Sales | 5000000\n4 | Finance | 4500000"
+        }
+      ],
+      "hints": [
+        "DO UPDATE can have its own WHERE.",
+        "departments.budget is the old value, excluded.budget the new one."
+      ],
+      "tutorial": {
+        "steps": [
+          "Upsert the two rows with ON CONFLICT (dept_id) DO UPDATE SET budget = excluded.budget.",
+          "Add WHERE excluded.budget > departments.budget.",
+          "Select departments 3 and 4."
+        ],
+        "why": "The WHERE after DO UPDATE is tested for each clash; when it is false the old row stays as it is.",
+        "answer": "INSERT INTO departments (dept_id, name, city, budget)\nVALUES (3, 'Sales', 'Bengaluru', 5000000), (4, 'Finance', 'Mumbai', 4500000)\nON CONFLICT (dept_id) DO UPDATE SET budget = excluded.budget\nWHERE excluded.budget > departments.budget;\nSELECT dept_id, name, budget FROM departments\nWHERE dept_id IN (3, 4)\nORDER BY dept_id;"
+      },
+      "solution": "INSERT INTO departments (dept_id, name, city, budget)\nVALUES (3, 'Sales', 'Bengaluru', 5000000), (4, 'Finance', 'Mumbai', 4500000)\nON CONFLICT (dept_id) DO UPDATE SET budget = excluded.budget\nWHERE excluded.budget > departments.budget;\nSELECT dept_id, name, budget FROM departments\nWHERE dept_id IN (3, 4)\nORDER BY dept_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM departments;",
+      "mistake": {
+        "sql": "INSERT INTO departments (dept_id, name, city, budget)\nVALUES (3, 'Sales', 'Bengaluru', 5000000), (4, 'Finance', 'Mumbai', 4500000)\nON CONFLICT (dept_id) DO UPDATE SET budget = excluded.budget;\nSELECT dept_id, name, budget FROM departments\nWHERE dept_id IN (3, 4)\nORDER BY dept_id",
+        "why": "Without the WHERE, Sales is cut to 5000000."
+      }
+    },
+    {
+      "id": "sql-8-5-q9",
+      "display": "8.6.8",
+      "kind": "practice",
+      "title": "Upsert on a UNIQUE email",
+      "level": "Medium",
+      "db": "company",
+      "tables": [
+        "employees"
+      ],
+      "prompt": "Create contacts (email TEXT UNIQUE, name TEXT, city TEXT) and fill it with the Sales people (dept_id 3). Then upsert everyone in Bengaluru with city 'Bengaluru office', using ON CONFLICT (email) to update the city. Return name and city from contacts, by name.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              3,
+              13
+            ]
+          },
+          "why": "Vikram Rao is in Sales and in Bengaluru: his city is updated. Manish Agarwal stays in Pune.",
+          "input": "employees\nemployee_id | name | email | dept_id | city\n3 | Vikram Rao | vikram.rao@company.example | 3 | Bengaluru\n13 | Manish Agarwal | manish.agarwal@company.example | 3 | Pune",
+          "output": "name | city\nManish Agarwal | Pune\nVikram Rao | Bengaluru office"
+        },
+        {
+          "rows": {
+            "employees": [
+              8,
+              13
+            ]
+          },
+          "why": "Kavya Nair is not in Sales, so she is inserted by the upsert.",
+          "input": "employees\nemployee_id | name | email | dept_id | city\n8 | Kavya Nair | kavya.nair@company.example | 2 | Bengaluru\n13 | Manish Agarwal | manish.agarwal@company.example | 3 | Pune",
+          "output": "name | city\nKavya Nair | Bengaluru office\nManish Agarwal | Pune"
+        },
+        {
+          "rows": {
+            "employees": [
+              9,
+              16
+            ]
+          },
+          "why": "Rohit Bansal is updated; Ishita Malhotra is new.",
+          "input": "employees\nemployee_id | name | email | dept_id | city\n9 | Rohit Bansal | rohit.bansal@company.example | 3 | Bengaluru\n16 | Ishita Malhotra | ishita.malhotra@company.example | 2 | Bengaluru",
+          "output": "name | city\nIshita Malhotra | Bengaluru office\nRohit Bansal | Bengaluru office"
+        }
+      ],
+      "hints": [
+        "The clash can be on any UNIQUE column, not only the primary key.",
+        "The SELECT already has a WHERE, so ON CONFLICT can follow it."
+      ],
+      "tutorial": {
+        "steps": [
+          "Create contacts with UNIQUE email.",
+          "Insert the Sales people.",
+          "Upsert the Bengaluru people with ON CONFLICT (email) DO UPDATE SET city = excluded.city.",
+          "Select name and city by name."
+        ],
+        "why": "A person in both groups clashes on email and gets the new city; a person only in Bengaluru is a new row.",
+        "answer": "CREATE TABLE contacts (\n  email TEXT UNIQUE,\n  name TEXT,\n  city TEXT\n);\nINSERT INTO contacts\nSELECT email, name, city FROM employees WHERE dept_id = 3;\nINSERT INTO contacts\nSELECT email, name, 'Bengaluru office' FROM employees\nWHERE city = 'Bengaluru'\nON CONFLICT (email) DO UPDATE SET city = excluded.city;\nSELECT name, city FROM contacts\nORDER BY name;"
+      },
+      "solution": "CREATE TABLE contacts (\n  email TEXT UNIQUE,\n  name TEXT,\n  city TEXT\n);\nINSERT INTO contacts\nSELECT email, name, city FROM employees WHERE dept_id = 3;\nINSERT INTO contacts\nSELECT email, name, 'Bengaluru office' FROM employees\nWHERE city = 'Bengaluru'\nON CONFLICT (email) DO UPDATE SET city = excluded.city;\nSELECT name, city FROM contacts\nORDER BY name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "CREATE TABLE contacts (\n  email TEXT UNIQUE,\n  name TEXT,\n  city TEXT\n);\nINSERT INTO contacts\nSELECT email, name, city FROM employees WHERE dept_id = 3;\nINSERT OR IGNORE INTO contacts\nSELECT email, name, 'Bengaluru office' FROM employees\nWHERE city = 'Bengaluru';\nSELECT name, city FROM contacts\nORDER BY name",
+        "why": "OR IGNORE skips the Sales people in Bengaluru, so their city is never updated."
+      }
+    },
+    {
+      "id": "sql-8-5-q10",
+      "display": "8.6.9",
+      "kind": "practice",
+      "title": "The latest salary wins",
+      "level": "Hard",
+      "db": "company",
+      "tables": [
+        "salaries",
+        "employees"
+      ],
+      "prompt": "Create latest_pay (employee_id INTEGER PRIMARY KEY, amount INTEGER, starts_on TEXT). Upsert every salary into it, newest starts_on first (ORDER BY starts_on DESC, then WHERE true), and on a clash update only when excluded.starts_on > latest_pay.starts_on. Return name, amount and starts_on of employees 1, 5, 7 and 11, by name.",
+      "examples": [
+        {
+          "rows": {
+            "salaries": [
+              1,
+              2
+            ],
+            "employees": [
+              1
+            ]
+          },
+          "why": "The 2022 salary comes first. The 2015 one clashes but is older, so Rajesh Iyer keeps 550000.",
+          "input": "salaries\nsalary_id | employee_id | amount | starts_on\n1 | 1 | 400000 | 2015-04-01\n2 | 1 | 550000 | 2022-04-01\n\nemployees\nemployee_id | name\n1 | Rajesh Iyer",
+          "output": "name | amount | starts_on\nRajesh Iyer | 550000 | 2022-04-01"
+        },
+        {
+          "rows": {
+            "salaries": [
+              6,
+              7,
+              9,
+              10
+            ],
+            "employees": [
+              5,
+              7
+            ]
+          },
+          "why": "Each keeps the salary that started last: Arjun Menon 130000, Sanjay Kulkarni 190000.",
+          "input": "salaries\nsalary_id | employee_id | amount | starts_on\n6 | 5 | 150000 | 2018-03-12\n7 | 5 | 190000 | 2023-04-01\n9 | 7 | 95000 | 2019-02-18\n10 | 7 | 130000 | 2024-04-01\n\nemployees\nemployee_id | name\n5 | Sanjay Kulkarni\n7 | Arjun Menon",
+          "output": "name | amount | starts_on\nArjun Menon | 130000 | 2024-04-01\nSanjay Kulkarni | 190000 | 2023-04-01"
+        },
+        {
+          "rows": {
+            "salaries": [
+              14
+            ],
+            "employees": [
+              11
+            ]
+          },
+          "why": "Only the old row of Farhan Qureshi is here, so it is his latest.",
+          "input": "salaries\nsalary_id | employee_id | amount | starts_on\n14 | 11 | 65000 | 2022-01-17\n\nemployees\nemployee_id | name\n11 | Farhan Qureshi",
+          "output": "name | amount | starts_on\nFarhan Qureshi | 65000 | 2022-01-17"
+        }
+      ],
+      "hints": [
+        "Newest first means the older rows are the ones that clash.",
+        "The WHERE of DO UPDATE refuses an older date."
+      ],
+      "tutorial": {
+        "steps": [
+          "Create latest_pay.",
+          "INSERT ... SELECT ... WHERE true ORDER BY starts_on DESC.",
+          "ON CONFLICT ... DO UPDATE ... WHERE excluded.starts_on > latest_pay.starts_on.",
+          "Join employees and keep the four ids."
+        ],
+        "why": "Whatever order the rows come in, the WHERE keeps the newest date in each key, so the result is the current salary.",
+        "answer": "CREATE TABLE latest_pay (\n  employee_id INTEGER PRIMARY KEY,\n  amount INTEGER,\n  starts_on TEXT\n);\nINSERT INTO latest_pay\nSELECT employee_id, amount, starts_on FROM salaries\nWHERE true\nORDER BY starts_on DESC\nON CONFLICT (employee_id) DO UPDATE\nSET amount = excluded.amount, starts_on = excluded.starts_on\nWHERE excluded.starts_on > latest_pay.starts_on;\nSELECT e.name, l.amount, l.starts_on\nFROM latest_pay l\nJOIN employees e ON e.employee_id = l.employee_id\nWHERE e.employee_id IN (1, 5, 7, 11)\nORDER BY e.name;"
+      },
+      "solution": "CREATE TABLE latest_pay (\n  employee_id INTEGER PRIMARY KEY,\n  amount INTEGER,\n  starts_on TEXT\n);\nINSERT INTO latest_pay\nSELECT employee_id, amount, starts_on FROM salaries\nWHERE true\nORDER BY starts_on DESC\nON CONFLICT (employee_id) DO UPDATE\nSET amount = excluded.amount, starts_on = excluded.starts_on\nWHERE excluded.starts_on > latest_pay.starts_on;\nSELECT e.name, l.amount, l.starts_on\nFROM latest_pay l\nJOIN employees e ON e.employee_id = l.employee_id\nWHERE e.employee_id IN (1, 5, 7, 11)\nORDER BY e.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM salaries;",
+      "mistake": {
+        "sql": "CREATE TABLE latest_pay (\n  employee_id INTEGER PRIMARY KEY,\n  amount INTEGER,\n  starts_on TEXT\n);\nINSERT INTO latest_pay\nSELECT employee_id, amount, starts_on FROM salaries\nWHERE true\nORDER BY starts_on DESC\nON CONFLICT (employee_id) DO UPDATE\nSET amount = excluded.amount, starts_on = excluded.starts_on;\nSELECT e.name, l.amount, l.starts_on\nFROM latest_pay l\nJOIN employees e ON e.employee_id = l.employee_id\nWHERE e.employee_id IN (1, 5, 7, 11)\nORDER BY e.name",
+        "why": "With no WHERE the last row in wins, and newest-first makes that the oldest salary."
+      }
+    },
+    {
+      "id": "sql-8-5-q11",
+      "display": "8.6.10",
+      "kind": "practice",
+      "title": "Counting roles with an upsert",
+      "level": "Hard",
       "db": "company",
       "tables": [
         "project_members"
       ],
-      "prompt": "Assignment: insert (1, 3, 13, 'Lead', 10) and (14, 3, 16, 'Analyst', 12) into project_members, doing nothing when the member_id already exists. Then return all columns of member rows 1 and 14, by member_id.",
+      "prompt": "Create role_counts (role TEXT PRIMARY KEY, members INTEGER, max_hours INTEGER). Upsert one row (role, 1, hours_per_week) per project_members row; on a clash add 1 to members and keep the bigger of max_hours and excluded.max_hours. Return its rows by role.",
       "examples": [
         {
-          "input": "The sample rows of project_members (open Show tables to see them).",
-          "output": "1 | 1 | 5 | Lead | 10",
-          "why": "This is row 1 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "project_members": [
+              1,
+              4,
+              8
+            ]
+          },
+          "why": "Three Leads with 10, 20 and 10 hours: members 3, max_hours 20.",
+          "input": "project_members\nmember_id | role | hours_per_week\n1 | Lead | 10\n4 | Lead | 20\n8 | Lead | 10",
+          "output": "role | members | max_hours\nLead | 3 | 20"
         },
         {
-          "input": "The sample rows of project_members (open Show tables to see them).",
-          "output": "14 | 3 | 16 | Analyst | 12",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "project_members": [
+              2,
+              3,
+              7
+            ]
+          },
+          "why": "Two Developers (30 and 40 hours) and one Tester.",
+          "input": "project_members\nmember_id | role | hours_per_week\n2 | Developer | 30\n3 | Developer | 40\n7 | Tester | 20",
+          "output": "role | members | max_hours\nDeveloper | 2 | 40\nTester | 1 | 20"
         },
         {
-          "input": "The sample rows of project_members (open Show tables to see them).",
-          "output": "14 | 3 | 16 | Analyst | 12",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "project_members": [
+              9,
+              10,
+              13
+            ]
+          },
+          "why": "Three Analysts, at most 30 hours.",
+          "input": "project_members\nmember_id | role | hours_per_week\n9 | Analyst | 20\n10 | Analyst | 20\n13 | Analyst | 30",
+          "output": "role | members | max_hours\nAnalyst | 3 | 30"
         }
       ],
       "hints": [
-        "ON CONFLICT (member_id) DO NOTHING.",
-        "One INSERT with both rows."
+        "Each clash is one more member of that role.",
+        "MAX(a, b) with two values gives the bigger one."
       ],
       "tutorial": {
         "steps": [
-          "INSERT both rows with ON CONFLICT (member_id) DO NOTHING.",
-          "SELECT member rows 1 and 14."
+          "Create role_counts with role as the key.",
+          "INSERT ... SELECT role, 1, hours_per_week ... WHERE true.",
+          "ON CONFLICT (role) DO UPDATE SET members = members + 1, max_hours = MAX(max_hours, excluded.max_hours).",
+          "Select by role."
         ],
-        "why": "DO NOTHING is the upsert form of OR IGNORE, but it names the key it is about.",
-        "answer": "INSERT INTO project_members VALUES (1, 3, 13, 'Lead', 10), (14, 3, 16, 'Analyst', 12)\nON CONFLICT (member_id) DO NOTHING;\nSELECT * FROM project_members WHERE member_id IN (1, 14) ORDER BY member_id;"
+        "why": "The first row of a role is inserted; every later row clashes and updates the count and the maximum, like a GROUP BY built by hand.",
+        "answer": "CREATE TABLE role_counts (\n  role TEXT PRIMARY KEY,\n  members INTEGER,\n  max_hours INTEGER\n);\nINSERT INTO role_counts\nSELECT role, 1, hours_per_week FROM project_members\nWHERE true\nON CONFLICT (role) DO UPDATE\nSET members = members + 1,\n  max_hours = MAX(max_hours, excluded.max_hours);\nSELECT * FROM role_counts\nORDER BY role;"
       },
-      "solution": "INSERT INTO project_members VALUES (1, 3, 13, 'Lead', 10), (14, 3, 16, 'Analyst', 12)\nON CONFLICT (member_id) DO NOTHING;\nSELECT * FROM project_members WHERE member_id IN (1, 14) ORDER BY member_id;",
+      "solution": "CREATE TABLE role_counts (\n  role TEXT PRIMARY KEY,\n  members INTEGER,\n  max_hours INTEGER\n);\nINSERT INTO role_counts\nSELECT role, 1, hours_per_week FROM project_members\nWHERE true\nON CONFLICT (role) DO UPDATE\nSET members = members + 1,\n  max_hours = MAX(max_hours, excluded.max_hours);\nSELECT * FROM role_counts\nORDER BY role;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM project_members;",
       "mistake": {
-        "sql": "INSERT INTO project_members VALUES (1, 3, 13, 'Lead', 10), (14, 3, 16, 'Analyst', 12)\nON CONFLICT (member_id) DO UPDATE SET project_id = excluded.project_id, hours_per_week = excluded.hours_per_week;\nSELECT * FROM project_members WHERE member_id IN (1, 14) ORDER BY member_id;",
-        "why": "DO UPDATE overwrites member row 1."
+        "sql": "CREATE TABLE role_counts (\n  role TEXT PRIMARY KEY,\n  members INTEGER,\n  max_hours INTEGER\n);\nINSERT INTO role_counts\nSELECT role, 1, hours_per_week FROM project_members\nWHERE true\nON CONFLICT (role) DO UPDATE\nSET members = members + 1,\n  max_hours = excluded.max_hours;\nSELECT * FROM role_counts\nORDER BY role",
+        "why": "This keeps the hours of the last row of each role, not the biggest."
+      }
+    },
+    {
+      "id": "sql-8-5-q12",
+      "display": "Assignment 8.6",
+      "kind": "assignment",
+      "title": "A pay bill per department",
+      "level": "Hard",
+      "db": "company",
+      "tables": [
+        "salaries",
+        "employees",
+        "departments"
+      ],
+      "prompt": "Create dept_pay (dept_id INTEGER PRIMARY KEY, total INTEGER, people INTEGER). Upsert one row (dept_id, amount, 1) for each current salary (ends_on is NULL) of each employee; on a clash add the amount to total and 1 to people. Return department name, total and people, biggest total first; on a tie, by name.",
+      "examples": [
+        {
+          "rows": {
+            "salaries": [
+              5,
+              13
+            ],
+            "employees": [
+              4,
+              10
+            ],
+            "departments": [
+              4
+            ]
+          },
+          "why": "Finance: 180000 + 70000 = 250000 for 2 people.",
+          "input": "salaries\nsalary_id | employee_id | amount | ends_on\n5 | 4 | 180000 | NULL\n13 | 10 | 70000 | NULL\n\nemployees\nemployee_id | name | dept_id\n4 | Meera Pillai | 4\n10 | Neha Joshi | 4\n\ndepartments\ndept_id | name\n4 | Finance",
+          "output": "name | total | people\nFinance | 250000 | 2"
+        },
+        {
+          "rows": {
+            "salaries": [
+              1,
+              2
+            ],
+            "employees": [
+              1
+            ],
+            "departments": [
+              1
+            ]
+          },
+          "why": "Only the current salary counts: Leadership 550000 for 1 person.",
+          "input": "salaries\nsalary_id | employee_id | amount | ends_on\n1 | 1 | 400000 | 2022-03-31\n2 | 1 | 550000 | NULL\n\nemployees\nemployee_id | name | dept_id\n1 | Rajesh Iyer | 1\n\ndepartments\ndept_id | name\n1 | Leadership",
+          "output": "name | total | people\nLeadership | 550000 | 1"
+        },
+        {
+          "rows": {
+            "salaries": [
+              8,
+              12,
+              18
+            ],
+            "employees": [
+              6,
+              9,
+              14
+            ],
+            "departments": [
+              3,
+              5
+            ]
+          },
+          "why": "Human Resources: 165000 for 2. Sales: 60000 for 1.",
+          "input": "salaries\nsalary_id | employee_id | amount | ends_on\n8 | 6 | 120000 | NULL\n12 | 9 | 60000 | NULL\n18 | 14 | 45000 | NULL\n\nemployees\nemployee_id | name | dept_id\n6 | Pooja Shetty | 5\n9 | Rohit Bansal | 3\n14 | Shalini Das | 5\n\ndepartments\ndept_id | name\n3 | Sales\n5 | Human Resources",
+          "output": "name | total | people\nHuman Resources | 165000 | 2\nSales | 60000 | 1"
+        }
+      ],
+      "hints": [
+        "The first salary of a department is inserted; the rest clash.",
+        "The JOIN has a WHERE, so ON CONFLICT can follow it."
+      ],
+      "tutorial": {
+        "steps": [
+          "Create dept_pay.",
+          "INSERT ... SELECT e.dept_id, s.amount, 1 from current salaries joined to employees.",
+          "ON CONFLICT (dept_id) DO UPDATE SET total = total + excluded.total, people = people + 1.",
+          "Join departments for the name and sort."
+        ],
+        "why": "Each clash adds one salary to its department, so the table ends with the sum and the count per department.",
+        "answer": "CREATE TABLE dept_pay (\n  dept_id INTEGER PRIMARY KEY,\n  total INTEGER,\n  people INTEGER\n);\nINSERT INTO dept_pay\nSELECT e.dept_id, s.amount, 1\nFROM salaries s\nJOIN employees e ON e.employee_id = s.employee_id\nWHERE s.ends_on IS NULL\nON CONFLICT (dept_id) DO UPDATE\nSET total = total + excluded.total, people = people + 1;\nSELECT d.name, p.total, p.people\nFROM dept_pay p\nJOIN departments d ON d.dept_id = p.dept_id\nORDER BY p.total DESC, d.name;"
+      },
+      "solution": "CREATE TABLE dept_pay (\n  dept_id INTEGER PRIMARY KEY,\n  total INTEGER,\n  people INTEGER\n);\nINSERT INTO dept_pay\nSELECT e.dept_id, s.amount, 1\nFROM salaries s\nJOIN employees e ON e.employee_id = s.employee_id\nWHERE s.ends_on IS NULL\nON CONFLICT (dept_id) DO UPDATE\nSET total = total + excluded.total, people = people + 1;\nSELECT d.name, p.total, p.people\nFROM dept_pay p\nJOIN departments d ON d.dept_id = p.dept_id\nORDER BY p.total DESC, d.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM salaries;",
+      "mistake": {
+        "sql": "CREATE TABLE dept_pay (\n  dept_id INTEGER PRIMARY KEY,\n  total INTEGER,\n  people INTEGER\n);\nINSERT INTO dept_pay\nSELECT e.dept_id, s.amount, 1\nFROM salaries s\nJOIN employees e ON e.employee_id = s.employee_id\nWHERE true\nON CONFLICT (dept_id) DO UPDATE\nSET total = total + excluded.total, people = people + 1;\nSELECT d.name, p.total, p.people\nFROM dept_pay p\nJOIN departments d ON d.dept_id = p.dept_id\nORDER BY p.total DESC, d.name",
+        "why": "Old salaries are added too, so some departments pay too much and count people twice."
       }
     }
   ]

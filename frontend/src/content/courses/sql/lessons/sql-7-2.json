@@ -6,36 +6,42 @@
   "title": "Finding gaps",
   "minutes": 5,
   "topic": "dates",
-  "goal": "Put each date next to the one before it, measure the days between, and find the breaks.",
+  "goal": "Put each day next to the day before it, count the days between them, and find the days that are missing.",
   "scene": "tables",
-  "ordered": true,
+  "ordered": false,
   "tables": [
     {
-      "name": "study",
+      "name": "deliveries",
       "columns": [
         [
-          "day",
+          "delivery_id",
+          "INTEGER"
+        ],
+        [
+          "placed_at",
           "TEXT"
         ]
       ],
       "rows": [
         [
-          "2026-03-01"
+          5,
+          "2025-11-03 12:40:00"
         ],
         [
-          "2026-03-02"
+          6,
+          "2025-11-03 13:20:00"
         ],
         [
-          "2026-03-03"
+          7,
+          "2025-11-06 13:30:00"
         ],
         [
-          "2026-03-06"
+          8,
+          "2025-11-06 21:00:00"
         ],
         [
-          "2026-03-07"
-        ],
-        [
-          "2026-03-10"
+          9,
+          "2025-11-07 14:00:00"
         ]
       ]
     }
@@ -43,16 +49,21 @@
   "steps": [
     {
       "label": "concept",
-      "title": "Study days",
-      "text": "The days a learner studied in March. Where did the streak break, and for how long? Each day needs the study day before it.",
+      "title": "Days with orders",
+      "text": "Five deliveries from early November. Was there a day with no orders at all? First list each day once: DISTINCT date(placed_at). Three days are left: 3, 6 and 7 November.",
+      "sql": "SELECT DISTINCT date(placed_at) AS day\nFROM deliveries\nORDER BY day",
       "actions": [
         {
           "type": "show",
-          "table": "study"
+          "table": "deliveries"
         },
         {
           "type": "type",
-          "sql": "SELECT day\nFROM study\nORDER BY day"
+          "sql": "SELECT DISTINCT date(placed_at) AS day\nFROM deliveries\nORDER BY day"
+        },
+        {
+          "type": "highlight",
+          "line": 0
         },
         {
           "type": "result",
@@ -61,247 +72,282 @@
           ],
           "rows": [
             [
-              "2026-03-01"
+              "2025-11-03"
             ],
             [
-              "2026-03-02"
+              "2025-11-06"
             ],
             [
-              "2026-03-03"
-            ],
-            [
-              "2026-03-06"
-            ],
-            [
-              "2026-03-07"
-            ],
-            [
-              "2026-03-10"
+              "2025-11-07"
             ]
           ]
         }
-      ],
-      "sql": "SELECT day\nFROM study\nORDER BY day"
+      ]
     },
     {
       "label": "result",
       "title": "The day before",
-      "text": "LAG(day) OVER (ORDER BY day) puts the previous study day next to each one. The first day has none: NULL.",
+      "text": "Put the days in a WITH step. LAG(day) OVER (ORDER BY day) brings the day before onto each row. The first day has no day before it, so it gets NULL.",
+      "sql": "WITH days AS (\n  SELECT DISTINCT date(placed_at) AS day\n  FROM deliveries\n)\nSELECT day,\n  LAG(day) OVER (ORDER BY day) AS prev_day\nFROM days\nORDER BY day",
       "actions": [
         {
+          "type": "clearResult"
+        },
+        {
           "type": "type",
-          "sql": "SELECT day,\n  LAG(day) OVER (ORDER BY day) AS prev\nFROM study\nORDER BY day"
+          "sql": "WITH days AS (\n  SELECT DISTINCT date(placed_at) AS day\n  FROM deliveries\n)\nSELECT day,\n  LAG(day) OVER (ORDER BY day) AS prev_day\nFROM days\nORDER BY day"
         },
         {
           "type": "highlight",
-          "line": 1
+          "line": 5
         },
         {
-          "type": "rank",
-          "column": "prev",
-          "values": [
-            null,
-            "2026-03-01",
-            "2026-03-02",
-            "2026-03-03",
-            "2026-03-06",
-            "2026-03-07"
+          "type": "result",
+          "columns": [
+            "day",
+            "prev_day"
+          ],
+          "rows": [
+            [
+              "2025-11-03",
+              null
+            ],
+            [
+              "2025-11-06",
+              "2025-11-03"
+            ],
+            [
+              "2025-11-07",
+              "2025-11-06"
+            ]
           ]
         }
-      ],
-      "sql": "SELECT day,\n  LAG(day) OVER (ORDER BY day) AS prev\nFROM study\nORDER BY day"
+      ]
     },
     {
       "label": "guess",
       "title": "Days between",
-      "text": "julianday turns a date into a day number, so subtracting two of them gives the days between. A gap of 1 means the next day: no break.",
+      "text": "julianday(d) turns a date into a day number. Take one day number from the other and you get the days between them. A gap of 1 means the very next day: no break.",
+      "sql": "WITH days AS (\n  SELECT DISTINCT date(placed_at) AS day\n  FROM deliveries\n)\nSELECT day,\n  LAG(day) OVER (ORDER BY day) AS prev_day,\n  julianday(day)\n    - julianday(LAG(day) OVER (ORDER BY day)) AS gap\nFROM days\nORDER BY day",
       "actions": [
         {
           "type": "type",
-          "sql": "SELECT day,\n  LAG(day) OVER (ORDER BY day) AS prev,\n  julianday(day)\n    - julianday(LAG(day) OVER (ORDER BY day)) AS gap\nFROM study\nORDER BY day"
+          "sql": "WITH days AS (\n  SELECT DISTINCT date(placed_at) AS day\n  FROM deliveries\n)\nSELECT day,\n  LAG(day) OVER (ORDER BY day) AS prev_day,\n  julianday(day)\n    - julianday(LAG(day) OVER (ORDER BY day)) AS gap\nFROM days\nORDER BY day"
         },
         {
           "type": "highlight",
           "lines": [
-            2,
-            3
+            6,
+            7
           ]
         }
       ],
       "guess": {
-        "question": "What gap does 2026-03-06 get?",
+        "question": "What gap does 2025-11-06 get?",
         "options": [
           "1",
           "2",
           "3"
         ],
         "answer": 2,
-        "verify": "SELECT julianday('2026-03-06') - julianday('2026-03-03')",
-        "right": "From the 3rd to the 6th is 3 days: the 4th and 5th were missed.",
-        "wrong": "It is 3: from 3 March to 6 March. The 4th and 5th were missed."
+        "verify": "SELECT julianday('2025-11-06') - julianday('2025-11-03')",
+        "right": "From 3 November to 6 November is 3 days, so 4 and 5 November had no orders.",
+        "wrong": "julianday counts whole days: from 3 November to 6 November is 3 days."
       },
       "reveal": [
         {
-          "type": "rank",
-          "column": "gap",
-          "values": [
-            null,
-            1,
-            1,
-            3,
-            1,
-            3
+          "type": "result",
+          "columns": [
+            "day",
+            "prev_day",
+            "gap"
+          ],
+          "rows": [
+            [
+              "2025-11-03",
+              null,
+              null
+            ],
+            [
+              "2025-11-06",
+              "2025-11-03",
+              3.0
+            ],
+            [
+              "2025-11-07",
+              "2025-11-06",
+              1.0
+            ]
           ]
         }
-      ],
-      "sql": "SELECT day,\n  LAG(day) OVER (ORDER BY day) AS prev,\n  julianday(day)\n    - julianday(LAG(day) OVER (ORDER BY day)) AS gap\nFROM study\nORDER BY day"
+      ]
     },
     {
-      "label": "result",
-      "title": "Keep the breaks",
-      "text": "Put that in a WITH step and keep the rows with a gap above 1. Two breaks: after 3 March and after 7 March, each 3 days long.",
+      "label": "mistake",
+      "title": "Subtracting dates as text",
+      "text": "Why not just take one date from the other? '2025-11-06' - '2025-11-03' is text minus text. SQLite reads only the number at the start of each text, 2025, so every gap comes out as 0. Use julianday.",
       "actions": [
         {
           "type": "clearResult"
         },
         {
           "type": "type",
-          "sql": "WITH g AS (\n  SELECT day,\n    LAG(day) OVER (ORDER BY day) AS prev,\n    julianday(day)\n      - julianday(LAG(day) OVER (ORDER BY day)) AS gap\n  FROM study\n)\nSELECT day, prev, gap\nFROM g\nWHERE gap > 1"
-        },
-        {
-          "type": "highlight",
-          "line": 9
+          "sql": "WITH days AS (\n  SELECT DISTINCT date(placed_at) AS day\n  FROM deliveries\n)\nSELECT day,\n  day - LAG(day) OVER (ORDER BY day) AS gap\nFROM days\nORDER BY day"
         },
         {
           "type": "result",
           "columns": [
             "day",
-            "prev",
             "gap"
           ],
           "rows": [
             [
-              "2026-03-01",
-              null,
+              "2025-11-03",
               null
             ],
             [
-              "2026-03-02",
-              "2026-03-01",
-              1
+              "2025-11-06",
+              0
             ],
             [
-              "2026-03-03",
-              "2026-03-02",
-              1
-            ],
-            [
-              "2026-03-06",
-              "2026-03-03",
-              3
-            ],
-            [
-              "2026-03-07",
-              "2026-03-06",
-              1
-            ],
-            [
-              "2026-03-10",
-              "2026-03-07",
-              3
+              "2025-11-07",
+              0
             ]
           ]
         },
         {
           "type": "check",
-          "sql": "SELECT day,\n  LAG(day) OVER (ORDER BY day) AS prev,\n  julianday(day)\n    - julianday(LAG(day) OVER (ORDER BY day)) AS gap\nFROM study\nORDER BY day"
+          "sql": "WITH days AS (\n  SELECT DISTINCT date(placed_at) AS day\n  FROM deliveries\n)\nSELECT day,\n  day - LAG(day) OVER (ORDER BY day) AS gap\nFROM days\nORDER BY day"
         },
         {
-          "type": "filter",
+          "type": "type",
+          "sql": "WITH days AS (\n  SELECT DISTINCT date(placed_at) AS day\n  FROM deliveries\n)\nSELECT day,\n  julianday(day)\n    - julianday(LAG(day) OVER (ORDER BY day)) AS gap\nFROM days\nORDER BY day"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "day",
+            "gap"
+          ],
           "rows": [
-            0,
-            1,
-            2,
-            4
+            [
+              "2025-11-03",
+              null
+            ],
+            [
+              "2025-11-06",
+              3.0
+            ],
+            [
+              "2025-11-07",
+              1.0
+            ]
           ]
         }
       ],
-      "sql": "WITH g AS (\n  SELECT day,\n    LAG(day) OVER (ORDER BY day) AS prev,\n    julianday(day)\n      - julianday(LAG(day) OVER (ORDER BY day)) AS gap\n  FROM study\n)\nSELECT day, prev, gap\nFROM g\nWHERE gap > 1",
-      "ordered": false
+      "sql": "WITH days AS (\n  SELECT DISTINCT date(placed_at) AS day\n  FROM deliveries\n)\nSELECT day,\n  julianday(day)\n    - julianday(LAG(day) OVER (ORDER BY day)) AS gap\nFROM days\nORDER BY day"
     },
     {
       "label": "result",
-      "title": "The missing days themselves",
-      "text": "To list the days that are missing, build a calendar with a recursive CTE (one row per day, 1 to 10 March) and keep the days not in study. A table only holds the days that happened; a missing day has to be made.",
+      "title": "Keep the breaks",
+      "text": "Put the gaps in a second WITH step and keep the rows where the gap is more than 1. One break is left: the orders stopped after 3 November and started again on 6 November.",
+      "sql": "WITH days AS (\n  SELECT DISTINCT date(placed_at) AS day\n  FROM deliveries\n)\n,\ngaps AS (\n  SELECT day,\n    LAG(day) OVER (ORDER BY day) AS prev_day,\n    julianday(day)\n      - julianday(LAG(day) OVER (ORDER BY day)) AS gap\n  FROM days\n)\nSELECT day, prev_day, gap\nFROM gaps\nWHERE gap > 1",
       "actions": [
         {
           "type": "clearResult"
         },
         {
           "type": "type",
-          "sql": "WITH RECURSIVE cal(d) AS (\n  SELECT '2026-03-01'\n  UNION ALL\n  SELECT date(d, '+1 day') FROM cal\n  WHERE d < '2026-03-10'\n)\nSELECT d AS missed\nFROM cal\nWHERE d NOT IN (SELECT day FROM study)"
+          "sql": "WITH days AS (\n  SELECT DISTINCT date(placed_at) AS day\n  FROM deliveries\n)\n,\ngaps AS (\n  SELECT day,\n    LAG(day) OVER (ORDER BY day) AS prev_day,\n    julianday(day)\n      - julianday(LAG(day) OVER (ORDER BY day)) AS gap\n  FROM days\n)\nSELECT day, prev_day, gap\nFROM gaps\nWHERE gap > 1"
+        },
+        {
+          "type": "highlight",
+          "line": 11
+        },
+        {
+          "type": "result",
+          "columns": [
+            "day",
+            "prev_day",
+            "gap"
+          ],
+          "rows": [
+            [
+              "2025-11-06",
+              "2025-11-03",
+              3.0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "The missing days themselves",
+      "text": "A table holds only the days that happened. To list the missing days, make a calendar with a recursive CTE, one row per day from 3 to 7 November, and keep the days that are not in deliveries.",
+      "sql": "WITH RECURSIVE cal(day) AS (\n  SELECT '2025-11-03'\n  UNION ALL\n  SELECT date(day, '+1 day') FROM cal\n  WHERE day < '2025-11-07'\n)\nSELECT day AS missing_day\nFROM cal\nWHERE day NOT IN (SELECT date(placed_at) FROM deliveries)",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "WITH RECURSIVE cal(day) AS (\n  SELECT '2025-11-03'\n  UNION ALL\n  SELECT date(day, '+1 day') FROM cal\n  WHERE day < '2025-11-07'\n)\nSELECT day AS missing_day\nFROM cal\nWHERE day NOT IN (SELECT date(placed_at) FROM deliveries)"
         },
         {
           "type": "highlight",
           "lines": [
-            7,
-            8
+            3,
+            7
           ]
         },
         {
           "type": "result",
           "columns": [
-            "missed"
+            "missing_day"
           ],
           "rows": [
             [
-              "2026-03-04"
+              "2025-11-04"
             ],
             [
-              "2026-03-05"
-            ],
-            [
-              "2026-03-08"
-            ],
-            [
-              "2026-03-09"
+              "2025-11-05"
             ]
           ]
         }
-      ],
-      "sql": "WITH RECURSIVE cal(d) AS (\n  SELECT '2026-03-01'\n  UNION ALL\n  SELECT date(d, '+1 day') FROM cal\n  WHERE d < '2026-03-10'\n)\nSELECT d AS missed\nFROM cal\nWHERE d NOT IN (SELECT day FROM study)",
-      "ordered": false
+      ]
     }
   ],
   "recap": [
-    "LAG(day) OVER (ORDER BY day) puts the previous date on each row.",
-    "julianday(a) - julianday(b) is the number of days between two dates in SQLite.",
+    "LAG(day) OVER (ORDER BY day) puts the day before on each row.",
+    "julianday(a) - julianday(b) is the number of days from b to a.",
     "A gap above 1 is a break; a calendar CTE lists the missing days."
   ],
   "keyPoints": [
-    "LAG(day) OVER (ORDER BY day) puts the previous date on each row.",
-    "julianday(a) - julianday(b) gives the number of days between two dates in SQLite.",
-    "A difference above 1 is a break; a calendar CTE can list the missing days."
+    "LAG(day) OVER (ORDER BY day) puts the day before on each row.",
+    "julianday(a) - julianday(b) gives the number of days from b to a.",
+    "Dates are text: subtracting them directly gives 0, so use julianday.",
+    "A gap above 1 is a break; a calendar CTE can list the missing days."
   ],
   "tryIt": {
-    "task": "Show each study day that comes after a break, with the gap in days (columns day and gap, only where the gap is more than 1). The query below subtracts the dates as text: run it, then fix it.",
-    "starter": "WITH g AS (\n  SELECT day,\n    day - LAG(day) OVER (ORDER BY day) AS gap\n  FROM study\n)\nSELECT day, gap FROM g WHERE gap > 1;",
-    "solution": "WITH g AS (\n  SELECT day,\n    julianday(day) - julianday(LAG(day) OVER (ORDER BY day)) AS gap\n  FROM study\n)\nSELECT day, gap FROM g WHERE gap > 1;",
+    "task": "Show each order day that comes after a break, with the gap in days (columns day and gap, only where the gap is more than 1). The query below subtracts the dates as text: run it, then fix it.",
+    "starter": "WITH days AS (\n  SELECT DISTINCT date(placed_at) AS day\n  FROM deliveries\n)\n,\ngaps AS (\n  SELECT day,\n    day - LAG(day) OVER (ORDER BY day) AS gap\n  FROM days\n)\nSELECT day, gap\nFROM gaps\nWHERE gap > 1;",
+    "solution": "WITH days AS (\n  SELECT DISTINCT date(placed_at) AS day\n  FROM deliveries\n)\n,\ngaps AS (\n  SELECT day,\n    julianday(day) - julianday(LAG(day) OVER (ORDER BY day)) AS gap\n  FROM days\n)\nSELECT day, gap\nFROM gaps\nWHERE gap > 1;",
     "hints": [
       {
         "when": {
           "sql": "day\\s*-\\s*lag"
         },
-        "text": "A date is text in SQLite, and text minus text uses only the leading number, the year: 2026 - 2026 = 0. Subtract day numbers instead: julianday(day) - julianday(LAG(day) OVER (ORDER BY day))."
+        "text": "Text minus text uses only the year at the start, so every gap is 0. Wrap both dates in julianday()."
       },
       {
         "when": {
           "result": "empty"
         },
-        "text": "Every gap came out as 0. Turn the dates into day numbers with julianday before subtracting."
+        "text": "No rows means every gap came out as 0 or 1. Count days with julianday()."
       }
     ],
-    "hint": "julianday(day) - julianday(previous day) gives the days between.",
+    "hint": "julianday(day) - julianday(LAG(day) OVER (ORDER BY day)).",
     "expect": {
       "columns": [
         "day",
@@ -309,12 +355,8 @@
       ],
       "rows": [
         [
-          "2026-03-06",
-          3
-        ],
-        [
-          "2026-03-10",
-          3
+          "2025-11-06",
+          3.0
         ]
       ]
     }

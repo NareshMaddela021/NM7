@@ -6,16 +6,16 @@
   "title": "How an index works",
   "minutes": 5,
   "topic": "interview",
-  "goal": "Without an index the database reads every row. An index is a sorted copy of a column that jumps straight to the matches.",
+  "goal": "See how SQLite finds rows with and without an index, make an index with CREATE INDEX, and read SCAN and SEARCH in EXPLAIN QUERY PLAN.",
   "scene": "tables",
   "ordered": false,
   "tables": [
     {
-      "name": "users",
+      "name": "customers",
       "columns": [
         [
-          "id",
-          "INTEGER PRIMARY KEY"
+          "customer_id",
+          "INTEGER"
         ],
         [
           "name",
@@ -29,90 +29,28 @@
       "rows": [
         [
           1,
-          "Asha",
-          "Pune"
-        ],
-        [
-          2,
-          "Ravi",
-          "Goa"
+          "Rohan Mehta",
+          "Mumbai"
         ],
         [
           3,
-          "Meena",
-          "Delhi"
+          "Aditya Rao",
+          "Bengaluru"
         ],
         [
           4,
-          "Kiran",
-          "Pune"
-        ],
-        [
-          5,
-          "Divya",
-          "Goa"
+          "Fatima Shaikh",
+          "Hyderabad"
         ],
         [
           6,
-          "Imran",
-          "Kochi"
+          "Lavanya Reddy",
+          "Hyderabad"
         ],
         [
-          7,
-          "Neha",
-          "Delhi"
-        ],
-        [
-          8,
-          "Arjun",
-          "Pune"
-        ]
-      ]
-    },
-    {
-      "name": "city_index",
-      "columns": [
-        [
-          "city",
-          "TEXT"
-        ],
-        [
-          "user_id",
-          "INTEGER"
-        ]
-      ],
-      "rows": [
-        [
-          "Delhi",
-          3
-        ],
-        [
-          "Delhi",
-          7
-        ],
-        [
-          "Goa",
-          2
-        ],
-        [
-          "Goa",
-          5
-        ],
-        [
-          "Kochi",
-          6
-        ],
-        [
-          "Pune",
-          1
-        ],
-        [
-          "Pune",
-          4
-        ],
-        [
-          "Pune",
-          8
+          9,
+          "Imran Sheikh",
+          "Mumbai"
         ]
       ]
     }
@@ -120,97 +58,24 @@
   "steps": [
     {
       "label": "concept",
-      "title": "Reading every row",
-      "text": "Find the users in Goa. With no index the database has no idea where the Goa rows are, so it reads the table from the first row to the last and tests each one. Eight rows here; on a real table, millions.",
+      "title": "Find the Hyderabad customers",
+      "text": "Five customers of the online shop. To find the ones in Hyderabad, SQLite has nothing to go on: it must read every row and test its city. With five rows that is quick; with fifty lakh rows it is slow.",
       "actions": [
         {
           "type": "show",
-          "table": "users"
-        },
-        {
-          "type": "type",
-          "sql": "SELECT *\nFROM users\nWHERE city = 'Goa'"
-        },
-        {
-          "type": "highlight",
-          "line": 2
-        },
-        {
-          "type": "mark",
-          "table": "users",
-          "rows": [
-            0,
-            1,
-            2,
-            3,
-            4,
-            5,
-            6,
-            7
-          ],
-          "as": "scan",
-          "oneByOne": true
-        },
-        {
-          "type": "mark",
-          "table": "users",
-          "rows": [
-            0,
-            2,
-            3,
-            5,
-            6,
-            7
-          ],
-          "as": "dim"
-        },
-        {
-          "type": "mark",
-          "table": "users",
-          "rows": [
-            1,
-            4
-          ],
-          "as": "match"
-        },
-        {
-          "type": "result",
-          "columns": [
-            "id",
-            "name",
-            "city"
-          ],
-          "rows": [
-            [
-              2,
-              "Ravi",
-              "Goa"
-            ],
-            [
-              5,
-              "Divya",
-              "Goa"
-            ]
-          ]
+          "table": "customers"
         }
-      ],
-      "sql": "SELECT *\nFROM users\nWHERE city = 'Goa'"
+      ]
     },
     {
       "label": "result",
-      "title": "The plan says SCAN",
-      "text": "EXPLAIN QUERY PLAN in front of a query shows how SQLite will run it, without running it. Read the detail column: SCAN users means every row is read. (The number columns are SQLite's own bookkeeping.)",
+      "title": "EXPLAIN QUERY PLAN",
+      "text": "EXPLAIN QUERY PLAN in front of a query shows how SQLite would run it, without running it. The detail column says SCAN customers: read the whole table, row by row.",
+      "sql": "EXPLAIN QUERY PLAN\nSELECT name FROM customers\nWHERE city = 'Hyderabad'",
       "actions": [
         {
-          "type": "unmark",
-          "table": "users"
-        },
-        {
-          "type": "clearResult"
-        },
-        {
           "type": "type",
-          "sql": "EXPLAIN QUERY PLAN\nSELECT *\nFROM users\nWHERE city = 'Goa'"
+          "sql": "EXPLAIN QUERY PLAN\nSELECT name FROM customers\nWHERE city = 'Hyderabad'"
         },
         {
           "type": "highlight",
@@ -229,87 +94,90 @@
               2,
               0,
               216,
-              "SCAN users"
+              "SCAN customers"
             ]
           ]
         }
-      ],
-      "sql": "EXPLAIN QUERY PLAN\nSELECT *\nFROM users\nWHERE city = 'Goa'"
+      ]
     },
     {
-      "label": "concept",
-      "title": "A sorted copy with pointers",
-      "text": "An index on city is like the index at the back of a book: every city in sorted order, each with a pointer to its row. Here it is drawn as a table, city_index. A real index is a tree the database keeps for itself, and you never query it by name. Because it is sorted, the Goa entries sit together and are found in a few jumps.",
+      "label": "result",
+      "title": "What an index holds",
+      "text": "An index is a sorted copy of one column, with a pointer back to each row, like the index at the back of a book. This query shows what an index on city would hold: the cities in order, each with its customer_id.",
+      "sql": "SELECT city, customer_id\nFROM customers\nORDER BY city",
       "actions": [
         {
           "type": "clearResult"
         },
         {
-          "type": "show",
-          "table": "city_index"
+          "type": "type",
+          "sql": "SELECT city, customer_id\nFROM customers\nORDER BY city"
         },
         {
-          "type": "mark",
-          "table": "city_index",
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "result",
+          "columns": [
+            "city",
+            "customer_id"
+          ],
           "rows": [
-            2,
-            3
-          ],
-          "as": "lit"
-        },
-        {
-          "type": "link",
-          "from": [
-            "city_index",
-            2
-          ],
-          "to": [
-            "users",
-            1
-          ]
-        },
-        {
-          "type": "link",
-          "from": [
-            "city_index",
-            3
-          ],
-          "to": [
-            "users",
-            4
+            [
+              "Bengaluru",
+              3
+            ],
+            [
+              "Hyderabad",
+              4
+            ],
+            [
+              "Hyderabad",
+              6
+            ],
+            [
+              "Mumbai",
+              1
+            ],
+            [
+              "Mumbai",
+              9
+            ]
           ]
         }
       ]
     },
     {
       "label": "guess",
-      "title": "Create the index",
-      "text": "CREATE INDEX idx_users_city ON users (city) builds that sorted copy. It changes no rows: the same query gives the same users, only faster.",
-      "exec": "CREATE INDEX idx_users_city\nON users (city)",
+      "title": "CREATE INDEX",
+      "text": "CREATE INDEX gives the index a name and says which table and column it sorts. Now look at the plan again.",
+      "exec": "CREATE INDEX idx_customers_city ON customers (city)",
+      "sql": "EXPLAIN QUERY PLAN\nSELECT name FROM customers\nWHERE city = 'Hyderabad'",
       "actions": [
         {
-          "type": "unmark"
+          "type": "clearResult"
         },
         {
           "type": "type",
-          "sql": "CREATE INDEX idx_users_city\nON users (city)"
+          "sql": "CREATE INDEX idx_customers_city ON customers (city);\nEXPLAIN QUERY PLAN\nSELECT name FROM customers\nWHERE city = 'Hyderabad'"
+        },
+        {
+          "type": "highlight",
+          "line": 0
         }
       ],
       "guess": {
-        "question": "What will the plan for the Goa query say now?",
+        "question": "Which word starts the plan now?",
         "options": [
-          "SCAN users",
-          "SEARCH users USING INDEX idx_users_city (city=?)"
+          "SCAN",
+          "SEARCH"
         ],
         "answer": 1,
-        "right": "SEARCH means it jumps into the index for city = ? and follows the pointers, instead of reading every row.",
-        "wrong": "It now says SEARCH ... USING INDEX: the database jumps into the index for city = ? and follows the pointers, instead of reading every row."
+        "right": "SEARCH means SQLite jumps straight to Hyderabad in the sorted index, like finding a word in a dictionary.",
+        "wrong": "With the index, SQLite does not read every row any more: the plan says SEARCH ... USING INDEX idx_customers_city (city=?)."
       },
       "reveal": [
-        {
-          "type": "type",
-          "sql": "EXPLAIN QUERY PLAN\nSELECT *\nFROM users\nWHERE city = 'Goa'"
-        },
         {
           "type": "result",
           "columns": [
@@ -323,28 +191,23 @@
               3,
               0,
               62,
-              "SEARCH users USING INDEX idx_users_city (city=?)"
+              "SEARCH customers USING INDEX idx_customers_city (city=?)"
             ]
           ]
         }
-      ],
-      "sql": "EXPLAIN QUERY PLAN\nSELECT *\nFROM users\nWHERE city = 'Goa'"
+      ]
     },
     {
       "label": "mistake",
-      "title": "A function hides the column",
-      "text": "Wrap the column in a function, UPPER(city) = 'GOA', and the plan is back to SCAN. The index is sorted by city, not by UPPER(city), so it cannot help. The same happens with LIKE '%oa'. Compare the column itself.",
+      "title": "A function hides the index",
+      "text": "The index holds city as it is. UPPER(city) is a new value the index does not have, so SQLite is back to SCAN. Compare the column itself with the value: city = 'Hyderabad'.",
       "actions": [
         {
           "type": "clearResult"
         },
         {
           "type": "type",
-          "sql": "EXPLAIN QUERY PLAN\nSELECT *\nFROM users\nWHERE UPPER(city) = 'GOA'"
-        },
-        {
-          "type": "highlight",
-          "line": 3
+          "sql": "EXPLAIN QUERY PLAN\nSELECT name FROM customers\nWHERE UPPER(city) = 'HYDERABAD'"
         },
         {
           "type": "result",
@@ -359,43 +222,74 @@
               2,
               0,
               216,
-              "SCAN users"
+              "SCAN customers"
+            ]
+          ]
+        },
+        {
+          "type": "check",
+          "sql": "EXPLAIN QUERY PLAN\nSELECT name FROM customers\nWHERE UPPER(city) = 'HYDERABAD'"
+        },
+        {
+          "type": "type",
+          "sql": "EXPLAIN QUERY PLAN\nSELECT name FROM customers\nWHERE city = 'Hyderabad'"
+        },
+        {
+          "type": "highlight",
+          "line": 2
+        },
+        {
+          "type": "result",
+          "columns": [
+            "id",
+            "parent",
+            "notused",
+            "detail"
+          ],
+          "rows": [
+            [
+              3,
+              0,
+              62,
+              "SEARCH customers USING INDEX idx_customers_city (city=?)"
             ]
           ]
         }
       ],
-      "sql": "EXPLAIN QUERY PLAN\nSELECT *\nFROM users\nWHERE UPPER(city) = 'GOA'"
+      "sql": "EXPLAIN QUERY PLAN\nSELECT name FROM customers\nWHERE city = 'Hyderabad'"
     }
   ],
   "recap": [
-    "With no index, a filter reads every row (SCAN).",
-    "An index is a sorted copy of a column with pointers to the rows; the plan says SEARCH ... USING INDEX.",
-    "A function around the column, or LIKE with a leading %, cannot use it."
+    "SCAN reads every row; SEARCH jumps to the rows it needs.",
+    "An index is a sorted copy of a column with a pointer to each row.",
+    "CREATE INDEX name ON table (column) makes one.",
+    "A function on the column, like UPPER(city), stops the index being used."
   ],
   "keyPoints": [
-    "With no index, a filter reads every row: the plan says SCAN.",
-    "An index is a sorted copy of a column with pointers to the rows; the plan says SEARCH ... USING INDEX.",
-    "A function around the column, or LIKE with a leading %, cannot use the index."
+    "EXPLAIN QUERY PLAN shows how SQLite will run a query: SCAN reads every row, SEARCH uses an index.",
+    "An index is a sorted copy of a column with a pointer to each row.",
+    "CREATE INDEX name ON table (column) makes an index; the result of the query does not change, only the speed.",
+    "A function on the column, like UPPER(city), hides the index."
   ],
   "tryIt": {
-    "task": "Create an index named idx_users_city on users (city), then show the plan for SELECT * FROM users WHERE city = 'Goa' with EXPLAIN QUERY PLAN. The starter forgets the index: run it, read the plan, then fix it.",
-    "starter": "EXPLAIN QUERY PLAN\nSELECT * FROM users WHERE city = 'Goa';",
-    "solution": "CREATE INDEX idx_users_city ON users (city);\nEXPLAIN QUERY PLAN\nSELECT * FROM users WHERE city = 'Goa';",
+    "task": "Make an index on customers (city) named idx_customers_city, then show the plan of SELECT name FROM customers WHERE city = 'Mumbai'. The query below has UPPER on the column, so the plan is a SCAN: run it, then fix it.",
+    "starter": "CREATE INDEX idx_customers_city ON customers (city);\nEXPLAIN QUERY PLAN\nSELECT name FROM customers\nWHERE UPPER(city) = 'MUMBAI';",
+    "solution": "CREATE INDEX idx_customers_city ON customers (city);\nEXPLAIN QUERY PLAN\nSELECT name FROM customers\nWHERE city = 'Mumbai';",
     "hints": [
-      {
-        "when": {
-          "sql": "^(?![\\s\\S]*create\\s+index)"
-        },
-        "text": "The plan says SCAN users: there is no index yet. Put CREATE INDEX idx_users_city ON users (city); before the EXPLAIN."
-      },
       {
         "when": {
           "sql": "upper\\s*\\("
         },
-        "text": "A function around city stops the index being used. Compare city itself."
+        "text": "UPPER(city) is not in the index. Compare the column itself: city = 'Mumbai'."
+      },
+      {
+        "when": {
+          "result": "columns"
+        },
+        "text": "Show the plan with EXPLAIN QUERY PLAN."
       }
     ],
-    "hint": "CREATE INDEX first, then EXPLAIN QUERY PLAN of the Goa query.",
+    "hint": "Leave the indexed column bare in the WHERE.",
     "expect": {
       "columns": [
         "id",
@@ -408,7 +302,7 @@
           3,
           0,
           62,
-          "SEARCH users USING INDEX idx_users_city (city=?)"
+          "SEARCH customers USING INDEX idx_customers_city (city=?)"
         ]
       ]
     }

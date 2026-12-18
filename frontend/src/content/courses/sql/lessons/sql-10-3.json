@@ -8,52 +8,76 @@
   "topic": "select",
   "goal": "LIMIT with OFFSET skips rows and slips when new rows arrive. Keyset pagination continues from the last row you saw.",
   "scene": "tables",
-  "ordered": true,
+  "ordered": false,
   "tables": [
     {
-      "name": "posts",
+      "name": "deliveries",
       "columns": [
         [
-          "id",
+          "delivery_id",
           "INTEGER"
         ],
         [
-          "title",
+          "customer_name",
+          "TEXT"
+        ],
+        [
+          "amount",
+          "INTEGER"
+        ],
+        [
+          "placed_at",
           "TEXT"
         ]
       ],
       "rows": [
         [
-          1,
-          "Hello nm7"
+          18,
+          "Ravi Kumar",
+          280,
+          "2025-11-14 20:30:00"
         ],
         [
-          2,
-          "My first SQL win"
+          19,
+          "Mohit Jain",
+          520,
+          "2025-11-17 13:40:00"
         ],
         [
-          3,
-          "Joins finally clicked"
+          20,
+          "Harsha Vardhan",
+          760,
+          "2025-11-18 14:15:00"
         ],
         [
-          4,
-          "Week 2 streak"
+          21,
+          "Ananya Bhat",
+          299,
+          "2025-11-18 20:05:00"
         ],
         [
-          5,
-          "Mock test done"
+          22,
+          "Neelima Reddy",
+          440,
+          "2025-11-19 12:25:00"
         ],
         [
-          6,
-          "Got an interview"
+          23,
+          "Ravi Kumar",
+          360,
+          "2025-11-19 19:50:00"
         ],
         [
-          7,
-          "Window functions"
+          24,
+          "Rakesh Gowda",
+          249,
+          "2025-11-20 13:00:00"
         ],
         [
-          8,
-          "Offer letter"
+          25,
+          "Sowmya Iyer",
+          200,
+          "2025-11-20 13:35:00"
         ]
       ]
     }
@@ -62,26 +86,16 @@
     {
       "label": "result",
       "title": "Page 1",
-      "text": "A feed shows posts newest first, 3 per page. Page 1 is ORDER BY id DESC LIMIT 3: posts 8, 7 and 6.",
+      "text": "The food app's history page shows deliveries newest first, 3 per page. Page 1 is ORDER BY delivery_id DESC LIMIT 3: deliveries 25, 24 and 23.",
+      "sql": "SELECT delivery_id, customer_name, amount\nFROM deliveries\nORDER BY delivery_id DESC\nLIMIT 3",
       "actions": [
         {
           "type": "show",
-          "table": "posts"
-        },
-        {
-          "type": "type",
-          "sql": "SELECT id, title FROM posts\nORDER BY id DESC\nLIMIT 3"
-        },
-        {
-          "type": "highlight",
-          "lines": [
-            1,
-            2
-          ]
+          "table": "deliveries"
         },
         {
           "type": "mark",
-          "table": "posts",
+          "table": "deliveries",
           "rows": [
             7,
             6,
@@ -90,49 +104,55 @@
           "as": "lit"
         },
         {
+          "type": "type",
+          "sql": "SELECT delivery_id, customer_name, amount\nFROM deliveries\nORDER BY delivery_id DESC\nLIMIT 3"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            2,
+            3
+          ]
+        },
+        {
           "type": "result",
           "columns": [
-            "id",
-            "title"
+            "delivery_id",
+            "customer_name",
+            "amount"
           ],
           "rows": [
             [
-              8,
-              "Offer letter"
+              25,
+              "Sowmya Iyer",
+              200
             ],
             [
-              7,
-              "Window functions"
+              24,
+              "Rakesh Gowda",
+              249
             ],
             [
-              6,
-              "Got an interview"
+              23,
+              "Ravi Kumar",
+              360
             ]
           ]
         }
-      ],
-      "sql": "SELECT id, title FROM posts\nORDER BY id DESC\nLIMIT 3"
+      ]
     },
     {
       "label": "result",
       "title": "Page 2 with OFFSET",
-      "text": "Page 2 adds OFFSET 3: skip 3 rows, then take 3. Posts 5, 4 and 3. To skip, the database still finds and throws away the first 3 rows; for page 1000 it throws away 2997.",
+      "text": "Page 2 adds OFFSET 3: skip 3 rows, then take 3. Deliveries 22, 21 and 20. To skip, the database still finds and throws away the first 3 rows; for page 1000 it throws away 2997.",
+      "sql": "SELECT delivery_id, customer_name, amount\nFROM deliveries\nORDER BY delivery_id DESC\nLIMIT 3 OFFSET 3",
       "actions": [
         {
-          "type": "unmark",
-          "table": "posts"
-        },
-        {
-          "type": "type",
-          "sql": "SELECT id, title FROM posts\nORDER BY id DESC\nLIMIT 3 OFFSET 3"
-        },
-        {
-          "type": "highlight",
-          "line": 2
+          "type": "unmark"
         },
         {
           "type": "mark",
-          "table": "posts",
+          "table": "deliveries",
           "rows": [
             7,
             6,
@@ -142,7 +162,7 @@
         },
         {
           "type": "mark",
-          "table": "posts",
+          "table": "deliveries",
           "rows": [
             4,
             3,
@@ -151,86 +171,101 @@
           "as": "lit"
         },
         {
+          "type": "type",
+          "sql": "SELECT delivery_id, customer_name, amount\nFROM deliveries\nORDER BY delivery_id DESC\nLIMIT 3 OFFSET 3"
+        },
+        {
+          "type": "highlight",
+          "line": 3
+        },
+        {
           "type": "result",
           "columns": [
-            "id",
-            "title"
+            "delivery_id",
+            "customer_name",
+            "amount"
           ],
           "rows": [
             [
-              5,
-              "Mock test done"
+              22,
+              "Neelima Reddy",
+              440
             ],
             [
-              4,
-              "Week 2 streak"
+              21,
+              "Ananya Bhat",
+              299
             ],
             [
-              3,
-              "Joins finally clicked"
+              20,
+              "Harsha Vardhan",
+              760
             ]
           ]
         }
-      ],
-      "sql": "SELECT id, title FROM posts\nORDER BY id DESC\nLIMIT 3 OFFSET 3"
+      ]
     },
     {
       "label": "guess",
-      "title": "A new post arrives",
-      "text": "You are reading page 1 when someone writes post 9. Then you tap Next, and the app asks for OFFSET 3 again.",
-      "exec": "INSERT INTO posts VALUES (9, 'Placed!')",
+      "title": "A new delivery arrives",
+      "text": "You are reading page 1 when a new order, delivery 26, comes in. Then you tap Next, and the app asks for OFFSET 3 again.",
+      "exec": "INSERT INTO deliveries (delivery_id, customer_name, amount, placed_at)\nVALUES (26, 'Mohit Jain', 280, '2025-11-21 12:30:00')",
+      "sql": "SELECT delivery_id, customer_name, amount\nFROM deliveries\nORDER BY delivery_id DESC\nLIMIT 3 OFFSET 3",
       "actions": [
         {
-          "type": "unmark",
-          "table": "posts"
-        },
-        {
-          "type": "type",
-          "sql": "INSERT INTO posts VALUES (9, 'Placed!')"
-        },
-        {
-          "type": "hide",
-          "table": "posts"
+          "type": "unmark"
         },
         {
           "type": "clearResult"
         },
         {
           "type": "type",
-          "sql": "SELECT id, title FROM posts\nORDER BY id DESC\nLIMIT 3 OFFSET 3"
+          "sql": "INSERT INTO deliveries (delivery_id, customer_name, amount, placed_at)\nVALUES (26, 'Mohit Jain', 280, '2025-11-21 12:30:00')"
+        },
+        {
+          "type": "hide",
+          "table": "deliveries"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT delivery_id, customer_name, amount\nFROM deliveries\nORDER BY delivery_id DESC\nLIMIT 3 OFFSET 3"
         }
       ],
       "guess": {
-        "question": "Which post do you see a second time?",
+        "question": "Which delivery do you see a second time?",
         "options": [
-          "6",
-          "5",
+          "23",
+          "22",
           "None"
         ],
         "answer": 0,
-        "verify": "SELECT id FROM posts ORDER BY id DESC LIMIT 1 OFFSET 3",
-        "right": "Post 9 pushed every post down one place, so OFFSET 3 now starts at 6, which you already saw. Deleting a post would make you skip one instead.",
-        "wrong": "Post 6 appears again. Post 9 pushed everything down one place, so OFFSET 3 now starts at 6. A deleted post would make you skip one instead."
+        "verify": "SELECT delivery_id FROM deliveries ORDER BY delivery_id DESC LIMIT 1 OFFSET 3",
+        "right": "Delivery 26 pushed every row down one place, so OFFSET 3 now starts at 23, which you already saw. A deleted row would make you skip one instead.",
+        "wrong": "Delivery 23 appears again. Delivery 26 pushed everything down one place, so OFFSET 3 now starts at 23. A deleted row would make you skip one instead."
       },
       "reveal": [
         {
           "type": "result",
           "columns": [
-            "id",
-            "title"
+            "delivery_id",
+            "customer_name",
+            "amount"
           ],
           "rows": [
             [
-              6,
-              "Got an interview"
+              23,
+              "Ravi Kumar",
+              360
             ],
             [
-              5,
-              "Mock test done"
+              22,
+              "Neelima Reddy",
+              440
             ],
             [
-              4,
-              "Week 2 streak"
+              21,
+              "Ananya Bhat",
+              299
             ]
           ]
         },
@@ -242,115 +277,148 @@
           ],
           "as": "stale"
         }
-      ],
-      "sql": "SELECT id, title FROM posts\nORDER BY id DESC\nLIMIT 3 OFFSET 3"
+      ]
     },
     {
       "label": "result",
       "title": "Continue from the last row",
-      "text": "Keyset pagination remembers the last id you saw (6) and asks for what comes after it: WHERE id < 6 ORDER BY id DESC LIMIT 3. New posts do not shift it, and with an index on id the database jumps straight to 6 instead of counting from the top.",
+      "text": "Keyset pagination remembers the last delivery_id you saw (23) and asks for what comes after it: WHERE delivery_id < 23. New rows do not shift it, and with the key on delivery_id the database jumps straight to 23 instead of counting from the top.",
+      "sql": "SELECT delivery_id, customer_name, amount\nFROM deliveries\nWHERE delivery_id < 23\nORDER BY delivery_id DESC\nLIMIT 3",
       "actions": [
         {
           "type": "clearResult"
         },
         {
           "type": "type",
-          "sql": "SELECT id, title FROM posts\nWHERE id < 6\nORDER BY id DESC\nLIMIT 3"
+          "sql": "SELECT delivery_id, customer_name, amount\nFROM deliveries\nWHERE delivery_id < 23\nORDER BY delivery_id DESC\nLIMIT 3"
         },
         {
           "type": "highlight",
-          "line": 1
+          "line": 2
         },
         {
           "type": "result",
           "columns": [
-            "id",
-            "title"
+            "delivery_id",
+            "customer_name",
+            "amount"
           ],
           "rows": [
             [
-              5,
-              "Mock test done"
+              22,
+              "Neelima Reddy",
+              440
             ],
             [
-              4,
-              "Week 2 streak"
+              21,
+              "Ananya Bhat",
+              299
             ],
             [
-              3,
-              "Joins finally clicked"
+              20,
+              "Harsha Vardhan",
+              760
             ]
           ]
         }
-      ],
-      "sql": "SELECT id, title FROM posts\nWHERE id < 6\nORDER BY id DESC\nLIMIT 3"
+      ]
     },
     {
       "label": "mistake",
       "title": "The key must be unique",
-      "text": "Keyset needs an order with no ties. Sorting by created time alone, two posts made in the same second could be skipped. Add the id as a tie-breaker and compare both: WHERE (created, id) < (last_created, last_id) ORDER BY created DESC, id DESC.",
+      "text": "Keyset needs an order with no ties. Sorting by placed_at alone, two orders placed in the same second could be skipped. Add delivery_id as a tie-breaker and compare both at once: (placed_at, delivery_id) < (the last placed_at, the last delivery_id).",
+      "sql": "SELECT delivery_id, placed_at\nFROM deliveries\nWHERE (placed_at, delivery_id) < ('2025-11-19 19:50:00', 23)\nORDER BY placed_at DESC, delivery_id DESC\nLIMIT 3",
       "actions": [
         {
+          "type": "clearResult"
+        },
+        {
           "type": "type",
-          "sql": "SELECT id, title FROM posts\nWHERE (created, id) < (?, ?)\nORDER BY created DESC, id DESC\nLIMIT 3"
+          "sql": "SELECT delivery_id, placed_at\nFROM deliveries\nWHERE (placed_at, delivery_id) < ('2025-11-19 19:50:00', 23)\nORDER BY placed_at DESC, delivery_id DESC\nLIMIT 3"
         },
         {
           "type": "highlight",
           "lines": [
-            1,
-            2
+            2,
+            3
+          ]
+        },
+        {
+          "type": "result",
+          "columns": [
+            "delivery_id",
+            "placed_at"
+          ],
+          "rows": [
+            [
+              22,
+              "2025-11-19 12:25:00"
+            ],
+            [
+              21,
+              "2025-11-18 20:05:00"
+            ],
+            [
+              20,
+              "2025-11-18 14:15:00"
+            ]
           ]
         }
       ]
     }
   ],
   "recap": [
-    "LIMIT n OFFSET m skips m rows; deep pages are slow and new rows shift the pages.",
-    "Keyset: WHERE key < last key seen, ORDER BY key DESC, LIMIT n.",
-    "The key needs a fixed, unique order; add the id as a tie-breaker."
+    "LIMIT n OFFSET m skips m rows, then takes n.",
+    "OFFSET still reads the skipped rows, and new or deleted rows shift the pages.",
+    "Keyset: WHERE key < the last key seen, with the same ORDER BY and LIMIT.",
+    "The keyset order must be unique: add the id as a tie-breaker."
   ],
   "keyPoints": [
-    "LIMIT n OFFSET m skips m rows: deep pages are slow and new rows shift the pages.",
-    "Keyset pagination continues from the last row seen: WHERE key < last key, ORDER BY key DESC, LIMIT n.",
-    "The key needs a fixed, unique order, so add the id as a tie-breaker."
+    "LIMIT n OFFSET m skips m rows and takes n; deep pages get slow and slip when rows change.",
+    "Keyset pagination continues after the last row seen: WHERE key < last key, same ORDER BY.",
+    "The keyset order must have no ties, so add the id as a tie-breaker."
   ],
   "tryIt": {
-    "task": "Page 1 showed posts 8, 7 and 6. Get the next 3 posts, newest first, with keyset pagination (columns id and title). The starter forgot something: run it, then fix it.",
-    "starter": "SELECT id, title FROM posts\nWHERE id < 6\nLIMIT 3;",
-    "solution": "SELECT id, title FROM posts\nWHERE id < 6\nORDER BY id DESC\nLIMIT 3;",
+    "task": "Page 1 showed deliveries 25, 24 and 23. Get the next 3 deliveries, newest first, with keyset pagination (columns delivery_id, customer_name and amount). The starter forgot something: run it, then fix it.",
+    "starter": "SELECT delivery_id, customer_name, amount\nFROM deliveries\nWHERE delivery_id < 23\nLIMIT 3;",
+    "solution": "SELECT delivery_id, customer_name, amount\nFROM deliveries\nWHERE delivery_id < 23\nORDER BY delivery_id DESC\nLIMIT 3;",
     "ordered": true,
     "hints": [
       {
         "when": {
           "sql": "^(?![\\s\\S]*order\\s+by)"
         },
-        "text": "Without ORDER BY there is no \"next\": LIMIT takes whichever 3 rows come first, here the oldest. Add ORDER BY id DESC before LIMIT."
+        "text": "Without ORDER BY there is no \"next\": LIMIT takes whichever 3 rows come first, here the oldest. Add ORDER BY delivery_id DESC before LIMIT."
       },
       {
         "when": {
           "sql": "offset"
         },
-        "text": "Use the last id seen instead of OFFSET: WHERE id < 6."
+        "text": "Use the last delivery_id seen instead of OFFSET: WHERE delivery_id < 23."
       }
     ],
-    "hint": "WHERE id < 6 ORDER BY id DESC LIMIT 3.",
+    "hint": "WHERE delivery_id < 23 ORDER BY delivery_id DESC LIMIT 3.",
     "expect": {
       "columns": [
-        "id",
-        "title"
+        "delivery_id",
+        "customer_name",
+        "amount"
       ],
       "rows": [
         [
-          5,
-          "Mock test done"
+          22,
+          "Neelima Reddy",
+          440
         ],
         [
-          4,
-          "Week 2 streak"
+          21,
+          "Ananya Bhat",
+          299
         ],
         [
-          3,
-          "Joins finally clicked"
+          20,
+          "Harsha Vardhan",
+          760
         ]
       ]
     }

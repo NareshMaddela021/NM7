@@ -6,54 +6,51 @@
   "title": "Cleaning text",
   "minutes": 5,
   "topic": "strings",
-  "goal": "Typed text is messy. TRIM, UPPER, LOWER and REPLACE clean it before you group or compare.",
+  "goal": "Typed text is messy. TRIM, UPPER, LOWER, REPLACE, LENGTH, SUBSTR and INSTR clean and cut it before you group or compare.",
   "scene": "tables",
   "ordered": false,
   "tables": [
     {
-      "name": "customers",
+      "name": "deliveries",
       "columns": [
         [
-          "id",
+          "delivery_id",
           "INTEGER"
         ],
         [
-          "name",
+          "customer_name",
           "TEXT"
         ],
         [
-          "city",
-          "TEXT"
-        ],
-        [
-          "phone",
+          "customer_area",
           "TEXT"
         ]
       ],
       "rows": [
         [
-          1,
-          "Asha Rao",
-          " Pune",
-          "98480-12345"
-        ],
-        [
           2,
           "Ravi Kumar",
-          "pune",
-          "99000-55511"
-        ],
-        [
-          3,
-          "Meena Das",
-          "PUNE ",
-          "90100-22233"
+          "Ameerpet"
         ],
         [
           4,
-          "Kiran Pal",
-          "Chennai",
-          "98765-00011"
+          " ravi kumar",
+          "Madhapur"
+        ],
+        [
+          9,
+          "RAVI KUMAR ",
+          "ameerpet "
+        ],
+        [
+          12,
+          "Mohit  Jain",
+          "Ameerpet"
+        ],
+        [
+          18,
+          "Ravi Kumar",
+          "Ameerpet"
         ]
       ]
     }
@@ -61,37 +58,24 @@
   "steps": [
     {
       "label": "concept",
-      "title": "Pune, three ways",
-      "text": "Four customers. Three live in Pune, but it was typed three ways: with a space in front, in small letters, and in capitals with a space at the end. To a database those are three different texts.",
+      "title": "One customer, three spellings",
+      "text": "Five orders. Ravi Kumar ordered four times, but his name was typed in three ways: with a space in front and in small letters, in capitals with a space at the end, and the normal way. Mohit Jain has two spaces in the middle. To a database these are all different texts.",
       "actions": [
         {
           "type": "show",
-          "table": "customers"
-        },
-        {
-          "type": "mark",
-          "table": "customers",
-          "rows": [
-            0,
-            1,
-            2
-          ],
-          "as": "lit"
+          "table": "deliveries"
         }
       ]
     },
     {
       "label": "mistake",
       "title": "Grouping messy text",
-      "text": "Group by city and you get four groups of one. Pune is split three ways, because ' Pune', 'pune' and 'PUNE ' are not equal.",
+      "text": "Group by customer_name and Ravi Kumar is split into three groups, because ' ravi kumar', 'RAVI KUMAR ' and 'Ravi Kumar' are not equal.",
+      "sql": "SELECT customer_name, COUNT(*) AS orders\nFROM deliveries\nGROUP BY customer_name",
       "actions": [
         {
-          "type": "unmark",
-          "table": "customers"
-        },
-        {
           "type": "type",
-          "sql": "SELECT city, COUNT(*) AS customers\nFROM customers\nGROUP BY city"
+          "sql": "SELECT customer_name, COUNT(*) AS orders\nFROM deliveries\nGROUP BY customer_name"
         },
         {
           "type": "highlight",
@@ -100,42 +84,42 @@
         {
           "type": "result",
           "columns": [
-            "city",
-            "customers"
+            "customer_name",
+            "orders"
           ],
           "rows": [
             [
-              " Pune",
+              " ravi kumar",
               1
             ],
             [
-              "Chennai",
+              "Mohit  Jain",
               1
             ],
             [
-              "PUNE ",
+              "RAVI KUMAR ",
               1
             ],
             [
-              "pune",
-              1
+              "Ravi Kumar",
+              2
             ]
           ]
         }
-      ],
-      "sql": "SELECT city, COUNT(*) AS customers\nFROM customers\nGROUP BY city"
+      ]
     },
     {
       "label": "result",
       "title": "TRIM and UPPER",
-      "text": "TRIM removes the spaces at both ends. UPPER turns every letter into a capital (LOWER does the opposite). Together they turn all three spellings into the same text: PUNE.",
+      "text": "TRIM removes the spaces at both ends. UPPER turns every letter into a capital, and LOWER does the opposite. Together they turn all three spellings into the same text: RAVI KUMAR.",
+      "sql": "SELECT delivery_id, customer_name,\n  UPPER(TRIM(customer_name)) AS clean\nFROM deliveries",
       "actions": [
         {
           "type": "clearResult"
         },
         {
           "type": "type",
-          "sql": "SELECT id, city,\n  UPPER(TRIM(city)) AS clean\nFROM customers"
+          "sql": "SELECT delivery_id, customer_name,\n  UPPER(TRIM(customer_name)) AS clean\nFROM deliveries"
         },
         {
           "type": "highlight",
@@ -144,47 +128,49 @@
         {
           "type": "result",
           "columns": [
-            "id",
-            "city",
+            "delivery_id",
+            "customer_name",
             "clean"
           ],
           "rows": [
             [
-              1,
-              " Pune",
-              "PUNE"
-            ],
-            [
               2,
-              "pune",
-              "PUNE"
-            ],
-            [
-              3,
-              "PUNE ",
-              "PUNE"
+              "Ravi Kumar",
+              "RAVI KUMAR"
             ],
             [
               4,
-              "Chennai",
-              "CHENNAI"
+              " ravi kumar",
+              "RAVI KUMAR"
+            ],
+            [
+              9,
+              "RAVI KUMAR ",
+              "RAVI KUMAR"
+            ],
+            [
+              12,
+              "Mohit  Jain",
+              "MOHIT  JAIN"
+            ],
+            [
+              18,
+              "Ravi Kumar",
+              "RAVI KUMAR"
             ]
           ]
         }
-      ],
-      "sql": "SELECT id, city,\n  UPPER(TRIM(city)) AS clean\nFROM customers"
+      ]
     },
     {
       "label": "guess",
       "title": "Group the clean text",
-      "text": "Now group by the cleaned value, UPPER(TRIM(city)), instead of the raw one.",
+      "text": "Now group by the cleaned value, UPPER(TRIM(customer_name)), instead of the raw one.",
+      "sql": "SELECT UPPER(TRIM(customer_name)) AS customer,\n  COUNT(*) AS orders\nFROM deliveries\nGROUP BY UPPER(TRIM(customer_name))",
       "actions": [
         {
-          "type": "clearResult"
-        },
-        {
           "type": "type",
-          "sql": "SELECT UPPER(TRIM(city)) AS city,\n  COUNT(*) AS customers\nFROM customers\nGROUP BY UPPER(TRIM(city))"
+          "sql": "SELECT UPPER(TRIM(customer_name)) AS customer,\n  COUNT(*) AS orders\nFROM deliveries\nGROUP BY UPPER(TRIM(customer_name))"
         },
         {
           "type": "highlight",
@@ -192,49 +178,88 @@
         }
       ],
       "guess": {
-        "question": "How many customers does the PUNE row show?",
+        "question": "How many orders does the RAVI KUMAR row show now?",
         "options": [
-          "1",
           "2",
-          "3"
+          "3",
+          "4"
         ],
         "answer": 2,
-        "verify": "SELECT COUNT(*) FROM customers WHERE UPPER(TRIM(city)) = 'PUNE'",
-        "right": "All three spellings become PUNE, so they land in one group of 3.",
-        "wrong": "It is 3. After TRIM and UPPER all three spellings are the same text, PUNE, so they share one group."
+        "verify": "SELECT COUNT(*) FROM deliveries WHERE UPPER(TRIM(customer_name)) = 'RAVI KUMAR'",
+        "right": "All four of his orders give RAVI KUMAR once they are cleaned, so they fall into one group.",
+        "wrong": "After TRIM and UPPER, all four of his orders give the same text, RAVI KUMAR: one group of 4."
       },
       "reveal": [
         {
           "type": "result",
           "columns": [
-            "city",
-            "customers"
+            "customer",
+            "orders"
           ],
           "rows": [
             [
-              "CHENNAI",
+              "MOHIT  JAIN",
               1
             ],
             [
-              "PUNE",
-              3
+              "RAVI KUMAR",
+              4
             ]
           ]
         }
-      ],
-      "sql": "SELECT UPPER(TRIM(city)) AS city,\n  COUNT(*) AS customers\nFROM customers\nGROUP BY UPPER(TRIM(city))"
+      ]
     },
     {
       "label": "result",
       "title": "REPLACE and LENGTH",
-      "text": "REPLACE(text, find, with) swaps every copy of a piece: here it removes the dashes from phone numbers. LENGTH counts characters, a quick check that every number now has 10 digits. Other useful ones: SUBSTR to cut a piece out, INSTR to find where a piece starts, || to join texts.",
+      "text": "TRIM only cleans the ends. REPLACE(text, find, put) swaps every copy of a piece: here it turns two spaces into one. LENGTH counts the characters, so you can see the change: 'Mohit  Jain' has 11 and 'Mohit Jain' has 10.",
+      "sql": "SELECT delivery_id, customer_name,\n  LENGTH(customer_name) AS len,\n  REPLACE(customer_name, '  ', ' ') AS fixed\nFROM deliveries\nWHERE delivery_id = 12",
       "actions": [
         {
           "type": "clearResult"
         },
         {
           "type": "type",
-          "sql": "SELECT name,\n  REPLACE(phone, '-', '') AS phone,\n  LENGTH(REPLACE(phone, '-', '')) AS digits\nFROM customers"
+          "sql": "SELECT delivery_id, customer_name,\n  LENGTH(customer_name) AS len,\n  REPLACE(customer_name, '  ', ' ') AS fixed\nFROM deliveries\nWHERE delivery_id = 12"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "result",
+          "columns": [
+            "delivery_id",
+            "customer_name",
+            "len",
+            "fixed"
+          ],
+          "rows": [
+            [
+              12,
+              "Mohit  Jain",
+              11,
+              "Mohit Jain"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Cut and join",
+      "text": "INSTR(text, ' ') finds where the first space is. SUBSTR(text, 1, n) cuts the first n characters, so together they cut out the first name. || joins texts into one: here a short label for the rider's slip.",
+      "sql": "SELECT delivery_id,\n  substr(TRIM(customer_name), 1, INSTR(TRIM(customer_name), ' ') - 1) AS first_name,\n  'Order ' || delivery_id || ', ' || TRIM(customer_area) AS label\nFROM deliveries",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT delivery_id,\n  substr(TRIM(customer_name), 1, INSTR(TRIM(customer_name), ' ') - 1) AS first_name,\n  'Order ' || delivery_id || ', ' || TRIM(customer_area) AS label\nFROM deliveries"
         },
         {
           "type": "highlight",
@@ -246,79 +271,84 @@
         {
           "type": "result",
           "columns": [
-            "name",
-            "phone",
-            "digits"
+            "delivery_id",
+            "first_name",
+            "label"
           ],
           "rows": [
             [
-              "Asha Rao",
-              "9848012345",
-              10
+              2,
+              "Ravi",
+              "Order 2, Ameerpet"
             ],
             [
-              "Ravi Kumar",
-              "9900055511",
-              10
+              4,
+              "ravi",
+              "Order 4, Madhapur"
             ],
             [
-              "Meena Das",
-              "9010022233",
-              10
+              9,
+              "RAVI",
+              "Order 9, ameerpet"
             ],
             [
-              "Kiran Pal",
-              "9876500011",
-              10
+              12,
+              "Mohit",
+              "Order 12, Ameerpet"
+            ],
+            [
+              18,
+              "Ravi",
+              "Order 18, Ameerpet"
             ]
           ]
         }
-      ],
-      "sql": "SELECT name,\n  REPLACE(phone, '-', '') AS phone,\n  LENGTH(REPLACE(phone, '-', '')) AS digits\nFROM customers"
+      ]
     }
   ],
   "recap": [
     "TRIM removes spaces at the ends; UPPER and LOWER change the case.",
-    "Clean text before grouping or comparing: GROUP BY UPPER(TRIM(city)).",
-    "REPLACE swaps pieces; LENGTH, SUBSTR and INSTR measure and cut."
+    "Clean text before you group or compare: GROUP BY UPPER(TRIM(customer_name)).",
+    "REPLACE swaps pieces; LENGTH counts; SUBSTR and INSTR cut; || joins."
   ],
   "keyPoints": [
     "TRIM removes spaces at the ends; UPPER and LOWER change the case.",
-    "Clean text before grouping or comparing, for example GROUP BY UPPER(TRIM(city)).",
-    "REPLACE swaps pieces of text; LENGTH, SUBSTR and INSTR measure and cut it."
+    "Clean text before you group or compare, for example GROUP BY UPPER(TRIM(customer_name)).",
+    "REPLACE swaps every copy of a piece; LENGTH counts the characters.",
+    "SUBSTR and INSTR cut a piece out of a text; || joins texts."
   ],
   "tryIt": {
-    "task": "Count the customers per city, with the city cleaned to capitals and no spaces (columns city and customers). The query below fixes only half: run it, then fix it.",
-    "starter": "SELECT UPPER(city) AS city, COUNT(*) AS customers\nFROM customers\nGROUP BY UPPER(city);",
-    "solution": "SELECT UPPER(TRIM(city)) AS city,\n  COUNT(*) AS customers\nFROM customers\nGROUP BY UPPER(TRIM(city));",
+    "task": "Count the orders per customer, with the name cleaned to capitals and no spaces at the ends (columns customer and orders). The query below cleans only half: run it, then fix it.",
+    "starter": "SELECT UPPER(customer_name) AS customer, COUNT(*) AS orders\nFROM deliveries\nGROUP BY UPPER(customer_name);",
+    "solution": "SELECT UPPER(TRIM(customer_name)) AS customer, COUNT(*) AS orders\nFROM deliveries\nGROUP BY UPPER(TRIM(customer_name));",
     "hints": [
       {
         "when": {
-          "sql": "^(?![\\s\\S]*trim)"
+          "sql": "upper\\s*\\(\\s*customer_name"
         },
-        "text": "UPPER fixes the letters but not the spaces: ' PUNE' and 'PUNE ' are still different. Wrap it: UPPER(TRIM(city))."
+        "text": "UPPER fixes the capitals, but ' RAVI KUMAR' and 'RAVI KUMAR ' still have spaces at the ends. Add TRIM inside UPPER."
       },
       {
         "when": {
           "result": "rows"
         },
-        "text": "There are only two cities: PUNE and CHENNAI."
+        "text": "There are still too many groups: clean both the case and the spaces."
       }
     ],
-    "hint": "Group by UPPER(TRIM(city)).",
+    "hint": "UPPER(TRIM(customer_name)) in SELECT and in GROUP BY.",
     "expect": {
       "columns": [
-        "city",
-        "customers"
+        "customer",
+        "orders"
       ],
       "rows": [
         [
-          "CHENNAI",
+          "MOHIT  JAIN",
           1
         ],
         [
-          "PUNE",
-          3
+          "RAVI KUMAR",
+          4
         ]
       ]
     }

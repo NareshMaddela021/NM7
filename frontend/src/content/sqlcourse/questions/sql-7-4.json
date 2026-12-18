@@ -1,6 +1,7 @@
 {
   "lesson": "sql-7-4",
   "db": "food",
+  "finished": true,
   "questions": [
     {
       "id": "sql-7-4-q1",
@@ -12,48 +13,264 @@
       "tables": [
         "menu_items"
       ],
-      "prompt": "Return each menu item name, price and band: 'premium' for 300 or more, 'regular' for 100 or more, else 'budget'. Sort by item_id.",
+      "prompt": "Return each menu item name, price and band: 'Premium' for 300 or more, 'Regular' for 100 or more, else 'Budget'. Sort by item_id.",
       "examples": [
         {
-          "input": "The sample rows of menu_items (open Show tables to see them).",
-          "output": "Chicken Biryani | 280 | regular",
-          "why": "This is row 1 of the 16 rows the query returns on the sample data."
+          "rows": {
+            "menu_items": [
+              10
+            ]
+          },
+          "why": "Gongura Mutton costs Rs 380: Premium.",
+          "input": "menu_items\nitem_id | name | price\n10 | Gongura Mutton | 380",
+          "output": "name | price | band\nGongura Mutton | 380 | Premium"
         },
         {
-          "input": "The sample rows of menu_items (open Show tables to see them).",
-          "output": "Andhra Meals | 200 | regular",
-          "why": "This is row 9 of the 16 rows the query returns on the sample data."
+          "rows": {
+            "menu_items": [
+              1,
+              3
+            ]
+          },
+          "why": "Chicken Biryani (Rs 280) is Regular. Masala Dosa (Rs 90) is Budget.",
+          "input": "menu_items\nitem_id | name | price\n1 | Chicken Biryani | 280\n3 | Masala Dosa | 90",
+          "output": "name | price | band\nChicken Biryani | 280 | Regular\nMasala Dosa | 90 | Budget"
         },
         {
-          "input": "The sample rows of menu_items (open Show tables to see them).",
-          "output": "Osmania Biscuits | 60 | budget",
-          "why": "This is row 16 of the 16 rows the query returns on the sample data."
+          "rows": {
+            "menu_items": [
+              11,
+              15
+            ]
+          },
+          "why": "Margherita Pizza (Rs 299) is just below 300, so it is Regular.",
+          "input": "menu_items\nitem_id | name | price\n11 | Margherita Pizza | 299\n15 | Irani Chai | 30",
+          "output": "name | price | band\nMargherita Pizza | 299 | Regular\nIrani Chai | 30 | Budget"
         }
       ],
       "hints": [
         "Check the biggest band first.",
-        "The first true WHEN wins."
+        "ELSE catches everything below 100."
       ],
       "tutorial": {
         "steps": [
-          "WHEN price >= 300 THEN 'premium'.",
-          "WHEN price >= 100 THEN 'regular'.",
-          "ELSE 'budget'."
+          "Write a CASE with WHEN price >= 300 first, then WHEN price >= 100.",
+          "Give the rest 'Budget' with ELSE.",
+          "Name it band and sort by item_id."
         ],
-        "why": "If the 100 test came first, every premium item would stop there as regular.",
-        "answer": "SELECT name, price,\n  CASE\n    WHEN price >= 300 THEN 'premium'\n    WHEN price >= 100 THEN 'regular'\n    ELSE 'budget'\n  END AS band\nFROM menu_items\nORDER BY item_id;"
+        "why": "The first true WHEN wins, so testing 300 before 100 keeps the expensive items out of Regular.",
+        "answer": "SELECT name, price,\n  CASE\n    WHEN price >= 300 THEN 'Premium'\n    WHEN price >= 100 THEN 'Regular'\n    ELSE 'Budget'\n  END AS band\nFROM menu_items\nORDER BY item_id;"
       },
-      "solution": "SELECT name, price,\n  CASE\n    WHEN price >= 300 THEN 'premium'\n    WHEN price >= 100 THEN 'regular'\n    ELSE 'budget'\n  END AS band\nFROM menu_items\nORDER BY item_id;",
+      "solution": "SELECT name, price,\n  CASE\n    WHEN price >= 300 THEN 'Premium'\n    WHEN price >= 100 THEN 'Regular'\n    ELSE 'Budget'\n  END AS band\nFROM menu_items\nORDER BY item_id;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM menu_items;",
       "mistake": {
-        "sql": "SELECT name, price,\n  CASE\n    WHEN price >= 100 THEN 'regular'\n    WHEN price >= 300 THEN 'premium'\n    ELSE 'budget'\n  END AS band\nFROM menu_items\nORDER BY item_id;",
-        "why": "The 100 test catches the premium items first."
+        "sql": "SELECT name, price,\n  CASE\n    WHEN price >= 100 THEN 'Regular'\n    WHEN price >= 300 THEN 'Premium'\n    ELSE 'Budget'\n  END AS band\nFROM menu_items\nORDER BY item_id",
+        "why": "Every item of 300 or more is also >= 100, so Premium is never reached."
       }
     },
     {
-      "id": "sql-7-4-q2",
+      "id": "sql-7-4-q5",
       "display": "7.5.2",
+      "kind": "practice",
+      "title": "Veg or non-veg",
+      "level": "Easy",
+      "db": "food",
+      "tables": [
+        "menu_items"
+      ],
+      "prompt": "For the menu items of restaurants 1 and 4, return name and type: 'Veg' when is_veg is 1, else 'Non-veg'. Sort by item_id.",
+      "examples": [
+        {
+          "rows": {
+            "menu_items": [
+              1,
+              2
+            ]
+          },
+          "why": "Chicken Biryani has is_veg 0 and Veg Biryani has is_veg 1.",
+          "input": "menu_items\nitem_id | restaurant_id | name | is_veg\n1 | 1 | Chicken Biryani | 0\n2 | 1 | Veg Biryani | 1",
+          "output": "name | type\nChicken Biryani | Non-veg\nVeg Biryani | Veg"
+        },
+        {
+          "rows": {
+            "menu_items": [
+              5,
+              7
+            ]
+          },
+          "why": "Item 5 is from restaurant 3 and drops out. Veg Hakka Noodles is Veg.",
+          "input": "menu_items\nitem_id | restaurant_id | name | is_veg\n5 | 3 | Paneer Butter Masala | 1\n7 | 4 | Veg Hakka Noodles | 1",
+          "output": "name | type\nVeg Hakka Noodles | Veg"
+        },
+        {
+          "rows": {
+            "menu_items": [
+              8
+            ]
+          },
+          "why": "Chilli Chicken has is_veg 0: Non-veg.",
+          "input": "menu_items\nitem_id | restaurant_id | name | is_veg\n8 | 4 | Chilli Chicken | 0",
+          "output": "name | type\nChilli Chicken | Non-veg"
+        }
+      ],
+      "hints": [
+        "is_veg is 1 for a veg dish and 0 for a non-veg dish.",
+        "A CASE with one WHEN and an ELSE is enough."
+      ],
+      "tutorial": {
+        "steps": [
+          "Keep restaurants 1 and 4 with IN.",
+          "CASE WHEN is_veg = 1 THEN 'Veg' ELSE 'Non-veg' END AS type.",
+          "Sort by item_id."
+        ],
+        "why": "A 0 or 1 column is easier to read as words, and CASE turns it into words row by row.",
+        "answer": "SELECT name,\n  CASE WHEN is_veg = 1 THEN 'Veg' ELSE 'Non-veg' END AS type\nFROM menu_items\nWHERE restaurant_id IN (1, 4)\nORDER BY item_id;"
+      },
+      "solution": "SELECT name,\n  CASE WHEN is_veg = 1 THEN 'Veg' ELSE 'Non-veg' END AS type\nFROM menu_items\nWHERE restaurant_id IN (1, 4)\nORDER BY item_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM menu_items;",
+      "mistake": {
+        "sql": "SELECT name,\n  CASE WHEN is_veg = 0 THEN 'Veg' ELSE 'Non-veg' END AS type\nFROM menu_items\nWHERE restaurant_id IN (1, 4)\nORDER BY item_id",
+        "why": "This mixes the two up: 0 means non-veg."
+      }
+    },
+    {
+      "id": "sql-7-4-q4",
+      "display": "7.5.3",
+      "kind": "practice",
+      "title": "Rating labels",
+      "level": "Easy",
+      "db": "food",
+      "tables": [
+        "restaurants"
+      ],
+      "prompt": "Return each restaurant name, rating and label: 'New' when the rating is NULL, 'Top' for 4.3 or more, 'Good' for 4.0 or more, else 'Average'. Sort by name.",
+      "examples": [
+        {
+          "rows": {
+            "restaurants": [
+              8
+            ]
+          },
+          "why": "Irani Chai Cafe has no rating yet: 'New'.",
+          "input": "restaurants\nrestaurant_id | name | rating\n8 | Irani Chai Cafe | NULL",
+          "output": "name | rating | label\nIrani Chai Cafe | NULL | New"
+        },
+        {
+          "rows": {
+            "restaurants": [
+              1,
+              4
+            ]
+          },
+          "why": "Nawab Biryani House (4.4) is Top and Dragon Wok (3.8) is Average.",
+          "input": "restaurants\nrestaurant_id | name | rating\n1 | Nawab Biryani House | 4.4\n4 | Dragon Wok | 3.8",
+          "output": "name | rating | label\nDragon Wok | 3.8 | Average\nNawab Biryani House | 4.4 | Top"
+        },
+        {
+          "rows": {
+            "restaurants": [
+              3,
+              7
+            ]
+          },
+          "why": "Punjab Dhaba (4.0) and Green Bowl (4.1) are both Good.",
+          "input": "restaurants\nrestaurant_id | name | rating\n3 | Punjab Dhaba | 4\n7 | Green Bowl | 4.1",
+          "output": "name | rating | label\nGreen Bowl | 4.1 | Good\nPunjab Dhaba | 4 | Good"
+        }
+      ],
+      "hints": [
+        "Test for NULL first with IS NULL.",
+        "Then go from the highest band down."
+      ],
+      "tutorial": {
+        "steps": [
+          "Start with WHEN rating IS NULL THEN 'New'.",
+          "Then the 4.3 and 4.0 rules, then ELSE.",
+          "Sort by name."
+        ],
+        "why": "A NULL rating fails every >= test and would fall to ELSE, so it needs its own rule first.",
+        "answer": "SELECT name, rating,\n  CASE\n    WHEN rating IS NULL THEN 'New'\n    WHEN rating >= 4.3 THEN 'Top'\n    WHEN rating >= 4.0 THEN 'Good'\n    ELSE 'Average'\n  END AS label\nFROM restaurants\nORDER BY name;"
+      },
+      "solution": "SELECT name, rating,\n  CASE\n    WHEN rating IS NULL THEN 'New'\n    WHEN rating >= 4.3 THEN 'Top'\n    WHEN rating >= 4.0 THEN 'Good'\n    ELSE 'Average'\n  END AS label\nFROM restaurants\nORDER BY name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM restaurants;",
+      "mistake": {
+        "sql": "SELECT name, rating,\n  CASE\n    WHEN rating >= 4.3 THEN 'Top'\n    WHEN rating >= 4.0 THEN 'Good'\n    ELSE 'Average'\n  END AS label\nFROM restaurants\nORDER BY name",
+        "why": "Irani Chai Cafe has no rating but is labelled 'Average'."
+      }
+    },
+    {
+      "id": "sql-7-4-q6",
+      "display": "7.5.4",
+      "kind": "practice",
+      "title": "Meal time of each order",
+      "level": "Easy",
+      "db": "food",
+      "tables": [
+        "deliveries"
+      ],
+      "prompt": "For restaurant 1 (Nawab Biryani House), return delivery_id and meal: 'Breakfast' before 11:00, 'Lunch' before 16:00, else 'Dinner' (use strftime('%H', placed_at)). Sort by delivery_id.",
+      "examples": [
+        {
+          "rows": {
+            "deliveries": [
+              2
+            ]
+          },
+          "why": "Placed at 12:10: '12' is not below '11' but is below '16', so Lunch.",
+          "input": "deliveries\ndelivery_id | restaurant_id | placed_at\n2 | 1 | 2025-11-01 12:10:00",
+          "output": "delivery_id | meal\n2 | Lunch"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              1,
+              18
+            ]
+          },
+          "why": "Delivery 1 is from Udupi Tiffins. Delivery 18 at 20:30 is Dinner.",
+          "input": "deliveries\ndelivery_id | restaurant_id | placed_at\n1 | 2 | 2025-11-01 08:30:00\n18 | 1 | 2025-11-14 20:30:00",
+          "output": "delivery_id | meal\n18 | Dinner"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              6,
+              12,
+              22
+            ]
+          },
+          "why": "All three were placed between 12:00 and 13:59: Lunch.",
+          "input": "deliveries\ndelivery_id | restaurant_id | placed_at\n6 | 1 | 2025-11-03 13:20:00\n12 | 1 | 2025-11-09 12:50:00\n22 | 1 | 2025-11-19 12:25:00",
+          "output": "delivery_id | meal\n6 | Lunch\n12 | Lunch\n22 | Lunch"
+        }
+      ],
+      "hints": [
+        "The hour is strftime('%H', placed_at), as text.",
+        "Compare it with text: '11', '16'."
+      ],
+      "tutorial": {
+        "steps": [
+          "Keep restaurant 1.",
+          "Write the CASE with Breakfast first, then Lunch, then ELSE Dinner.",
+          "Sort by delivery_id."
+        ],
+        "why": "Two-digit hours compare as text in time order, so '08' < '11' and '12' < '16' work.",
+        "answer": "SELECT delivery_id,\n  CASE\n    WHEN strftime('%H', placed_at) < '11' THEN 'Breakfast'\n    WHEN strftime('%H', placed_at) < '16' THEN 'Lunch'\n    ELSE 'Dinner'\n  END AS meal\nFROM deliveries\nWHERE restaurant_id = 1\nORDER BY delivery_id;"
+      },
+      "solution": "SELECT delivery_id,\n  CASE\n    WHEN strftime('%H', placed_at) < '11' THEN 'Breakfast'\n    WHEN strftime('%H', placed_at) < '16' THEN 'Lunch'\n    ELSE 'Dinner'\n  END AS meal\nFROM deliveries\nWHERE restaurant_id = 1\nORDER BY delivery_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "SELECT delivery_id,\n  CASE\n    WHEN strftime('%H', placed_at) < 11 THEN 'Breakfast'\n    WHEN strftime('%H', placed_at) < 16 THEN 'Lunch'\n    ELSE 'Dinner'\n  END AS meal\nFROM deliveries\nWHERE restaurant_id = 1\nORDER BY delivery_id",
+        "why": "The hour is text and 11 is a number. In SQLite a number is always less than a text, so no WHEN is ever true."
+      }
+    },
+    {
+      "id": "sql-7-4-q7",
+      "display": "7.5.5",
       "kind": "practice",
       "title": "Delivery speed",
       "level": "Medium",
@@ -61,141 +278,512 @@
       "tables": [
         "deliveries"
       ],
-      "prompt": "For restaurant 6, return each delivery_id and speed: 'Cancelled' if the status is 'Cancelled', 'Fast' if it took 30 minutes or less, 'OK' if 60 or less, else 'Late'. Minutes are (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60. Sort by delivery_id.",
+      "prompt": "For restaurant 6 (Pizza Corner), return each delivery_id and speed: 'Cancelled' if the status is 'Cancelled', 'Fast' if it took 30 minutes or less, 'OK' if 40 or less, else 'Late'. Minutes are (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60. Sort by delivery_id.",
       "examples": [
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "8 | OK",
-          "why": "This is row 1 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              8
+            ]
+          },
+          "why": "Delivery 8 took 35 minutes: OK.",
+          "input": "deliveries\ndelivery_id | restaurant_id | status | placed_at | delivered_at\n8 | 6 | Delivered | 2025-11-06 21:00:00 | 2025-11-06 21:35:00",
+          "output": "delivery_id | speed\n8 | OK"
         },
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "13 | Cancelled",
-          "why": "This is row 2 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              13
+            ]
+          },
+          "why": "Delivery 13 was cancelled, so the first rule gives Cancelled.",
+          "input": "deliveries\ndelivery_id | restaurant_id | status | placed_at | delivered_at\n13 | 6 | Cancelled | 2025-11-10 22:10:00 | NULL",
+          "output": "delivery_id | speed\n13 | Cancelled"
         },
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "21 | Fast",
-          "why": "This is row 3 of the 3 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              7,
+              21
+            ]
+          },
+          "why": "Delivery 7 is from Green Bowl and drops out. Delivery 21 took 30 minutes: Fast.",
+          "input": "deliveries\ndelivery_id | restaurant_id | status | placed_at | delivered_at\n7 | 7 | Delivered | 2025-11-06 13:30:00 | 2025-11-06 13:58:00\n21 | 6 | Delivered | 2025-11-18 20:05:00 | 2025-11-18 20:35:00",
+          "output": "delivery_id | speed\n21 | Fast"
         }
       ],
       "hints": [
-        "Put the Cancelled test first: a cancelled order has no delivered_at.",
-        "Then the speed tests from fastest."
+        "Test the status first.",
+        "Then the minutes, from fastest to slowest."
       ],
       "tutorial": {
         "steps": [
-          "WHEN status = 'Cancelled' THEN 'Cancelled'.",
-          "WHEN minutes <= 30 THEN 'Fast', WHEN minutes <= 60 THEN 'OK'.",
-          "ELSE 'Late'."
+          "Keep restaurant 6.",
+          "First WHEN status = 'Cancelled'.",
+          "Then <= 30, then <= 40, then ELSE.",
+          "Sort by delivery_id."
         ],
-        "why": "For a cancelled order the minutes are NULL; without the first test it would fall to ELSE and look Late.",
-        "answer": "SELECT delivery_id,\n  CASE\n    WHEN status = 'Cancelled' THEN 'Cancelled'\n    WHEN (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 <= 30 THEN 'Fast'\n    WHEN (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 <= 60 THEN 'OK'\n    ELSE 'Late'\n  END AS speed\nFROM deliveries\nWHERE restaurant_id = 6\nORDER BY delivery_id;"
+        "why": "A cancelled order has no delivered_at, so its minutes are NULL. Testing the status first gives it a clear label.",
+        "answer": "SELECT delivery_id,\n  CASE\n    WHEN status = 'Cancelled' THEN 'Cancelled'\n    WHEN (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 <= 30 THEN 'Fast'\n    WHEN (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 <= 40 THEN 'OK'\n    ELSE 'Late'\n  END AS speed\nFROM deliveries\nWHERE restaurant_id = 6\nORDER BY delivery_id;"
       },
-      "solution": "SELECT delivery_id,\n  CASE\n    WHEN status = 'Cancelled' THEN 'Cancelled'\n    WHEN (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 <= 30 THEN 'Fast'\n    WHEN (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 <= 60 THEN 'OK'\n    ELSE 'Late'\n  END AS speed\nFROM deliveries\nWHERE restaurant_id = 6\nORDER BY delivery_id;",
+      "solution": "SELECT delivery_id,\n  CASE\n    WHEN status = 'Cancelled' THEN 'Cancelled'\n    WHEN (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 <= 30 THEN 'Fast'\n    WHEN (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 <= 40 THEN 'OK'\n    ELSE 'Late'\n  END AS speed\nFROM deliveries\nWHERE restaurant_id = 6\nORDER BY delivery_id;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM deliveries;",
       "mistake": {
-        "sql": "SELECT delivery_id,\n  CASE\n    WHEN (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 <= 60 THEN 'OK'\n    WHEN (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 <= 30 THEN 'Fast'\n    ELSE 'Late'\n  END AS speed\nFROM deliveries\nWHERE restaurant_id = 6\nORDER BY delivery_id;",
-        "why": "The 60 test comes first, so nothing is ever Fast."
+        "sql": "SELECT delivery_id,\n  CASE\n    WHEN (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 <= 30 THEN 'Fast'\n    WHEN (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60 <= 40 THEN 'OK'\n    ELSE 'Late'\n  END AS speed\nFROM deliveries\nWHERE restaurant_id = 6\nORDER BY delivery_id",
+        "why": "The cancelled order has NULL minutes, so it falls to ELSE and is called 'Late'."
       }
     },
     {
-      "id": "sql-7-4-q3",
-      "display": "7.5.3",
+      "id": "sql-7-4-q8",
+      "display": "7.5.6",
       "kind": "practice",
-      "title": "Orders by meal time",
-      "level": "Hard",
+      "title": "Cancelled orders per restaurant",
+      "level": "Medium",
       "db": "food",
       "tables": [
-        "deliveries"
+        "deliveries",
+        "restaurants"
       ],
-      "prompt": "Label each order by the hour it was placed: 'Breakfast' before 11, 'Lunch' before 15, 'Afternoon' before 19, 'Dinner' before 22, else 'Late night'. Return each meal and its number of orders as orders, most first.",
+      "prompt": "For each restaurant with orders, return its name, the number of orders as orders and the number of cancelled orders as cancelled. Sort by name.",
       "examples": [
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "Lunch | 13",
-          "why": "This is row 1 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              5,
+              15
+            ],
+            "restaurants": [
+              4
+            ]
+          },
+          "why": "Dragon Wok: 2 orders, and delivery 5 was cancelled.",
+          "input": "deliveries\ndelivery_id | restaurant_id | status\n5 | 4 | Cancelled\n15 | 4 | Delivered\n\nrestaurants\nrestaurant_id | name\n4 | Dragon Wok",
+          "output": "name | orders | cancelled\nDragon Wok | 2 | 1"
         },
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "Breakfast | 3",
-          "why": "This is row 3 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              2,
+              6
+            ],
+            "restaurants": [
+              1
+            ]
+          },
+          "why": "Nawab Biryani House: 2 orders, none cancelled, so 0.",
+          "input": "deliveries\ndelivery_id | restaurant_id | status\n2 | 1 | Delivered\n6 | 1 | Delivered\n\nrestaurants\nrestaurant_id | name\n1 | Nawab Biryani House",
+          "output": "name | orders | cancelled\nNawab Biryani House | 2 | 0"
         },
         {
-          "input": "The sample rows of deliveries (open Show tables to see them).",
-          "output": "Afternoon | 1",
-          "why": "This is row 5 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "deliveries": [
+              8,
+              13,
+              21
+            ],
+            "restaurants": [
+              6
+            ]
+          },
+          "why": "Pizza Corner: 3 orders and 1 cancelled.",
+          "input": "deliveries\ndelivery_id | restaurant_id | status\n8 | 6 | Delivered\n13 | 6 | Cancelled\n21 | 6 | Delivered\n\nrestaurants\nrestaurant_id | name\n6 | Pizza Corner",
+          "output": "name | orders | cancelled\nPizza Corner | 3 | 1"
         }
       ],
       "hints": [
-        "Label with CASE, then GROUP BY the label.",
-        "Compare two-digit hours as text."
+        "SUM(CASE WHEN ... THEN 1 ELSE 0 END) counts the matching rows.",
+        "Group by the restaurant."
       ],
       "tutorial": {
         "steps": [
-          "CASE on strftime('%H', placed_at) AS meal.",
-          "GROUP BY meal, COUNT(*).",
-          "ORDER BY orders DESC."
+          "Join deliveries to restaurants.",
+          "Group by the restaurant.",
+          "COUNT(*) AS orders and SUM(CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END) AS cancelled.",
+          "Sort by name."
         ],
-        "why": "A CASE label is just a value, so you can group and count by it.",
-        "answer": "SELECT\n  CASE\n    WHEN strftime('%H', placed_at) < '11' THEN 'Breakfast'\n    WHEN strftime('%H', placed_at) < '15' THEN 'Lunch'\n    WHEN strftime('%H', placed_at) < '19' THEN 'Afternoon'\n    WHEN strftime('%H', placed_at) < '22' THEN 'Dinner'\n    ELSE 'Late night'\n  END AS meal,\n  COUNT(*) AS orders\nFROM deliveries\nGROUP BY meal\nORDER BY orders DESC;"
+        "why": "Each cancelled row adds 1 and every other row adds 0, so the SUM is the number of cancelled orders in the group.",
+        "answer": "SELECT r.name, COUNT(*) AS orders,\n  SUM(CASE WHEN d.status = 'Cancelled' THEN 1 ELSE 0 END) AS cancelled\nFROM deliveries d\nJOIN restaurants r ON r.restaurant_id = d.restaurant_id\nGROUP BY r.restaurant_id, r.name\nORDER BY r.name;"
       },
-      "solution": "SELECT\n  CASE\n    WHEN strftime('%H', placed_at) < '11' THEN 'Breakfast'\n    WHEN strftime('%H', placed_at) < '15' THEN 'Lunch'\n    WHEN strftime('%H', placed_at) < '19' THEN 'Afternoon'\n    WHEN strftime('%H', placed_at) < '22' THEN 'Dinner'\n    ELSE 'Late night'\n  END AS meal,\n  COUNT(*) AS orders\nFROM deliveries\nGROUP BY meal\nORDER BY orders DESC;",
+      "solution": "SELECT r.name, COUNT(*) AS orders,\n  SUM(CASE WHEN d.status = 'Cancelled' THEN 1 ELSE 0 END) AS cancelled\nFROM deliveries d\nJOIN restaurants r ON r.restaurant_id = d.restaurant_id\nGROUP BY r.restaurant_id, r.name\nORDER BY r.name;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM deliveries;",
       "mistake": {
-        "sql": "SELECT\n  CASE\n    WHEN strftime('%H', placed_at) < '11' THEN 'Breakfast'\n    WHEN strftime('%H', placed_at) < '15' THEN 'Lunch'\n    WHEN strftime('%H', placed_at) < '19' THEN 'Afternoon'\n    ELSE 'Dinner'\n  END AS meal,\n  COUNT(*) AS orders\nFROM deliveries\nGROUP BY meal\nORDER BY orders DESC;",
-        "why": "The Late night band is missing, so orders after 22:00 are counted as Dinner."
+        "sql": "SELECT r.name, COUNT(*) AS orders,\n  COUNT(CASE WHEN d.status = 'Cancelled' THEN 1 ELSE 0 END) AS cancelled\nFROM deliveries d\nJOIN restaurants r ON r.restaurant_id = d.restaurant_id\nGROUP BY r.restaurant_id, r.name\nORDER BY r.name",
+        "why": "COUNT counts the zeros too, so cancelled always equals orders."
       }
     },
     {
-      "id": "sql-7-4-q4",
-      "display": "7.5.4",
-      "kind": "assignment",
-      "title": "Rating labels",
+      "id": "sql-7-4-q9",
+      "display": "7.5.7",
+      "kind": "practice",
+      "title": "Veg and non-veg dishes per restaurant",
+      "level": "Medium",
+      "db": "food",
+      "tables": [
+        "menu_items",
+        "restaurants"
+      ],
+      "prompt": "For each restaurant, return its name, the number of veg dishes as veg and the number of non-veg dishes as non_veg on its menu. Sort by restaurant_id.",
+      "examples": [
+        {
+          "rows": {
+            "menu_items": [
+              1,
+              2
+            ],
+            "restaurants": [
+              1
+            ]
+          },
+          "why": "Nawab Biryani House has 1 veg and 1 non-veg dish.",
+          "input": "menu_items\nitem_id | restaurant_id | name | is_veg\n1 | 1 | Chicken Biryani | 0\n2 | 1 | Veg Biryani | 1\n\nrestaurants\nrestaurant_id | name\n1 | Nawab Biryani House",
+          "output": "name | veg | non_veg\nNawab Biryani House | 1 | 1"
+        },
+        {
+          "rows": {
+            "menu_items": [
+              3,
+              4
+            ],
+            "restaurants": [
+              2
+            ]
+          },
+          "why": "Udupi Tiffins: 2 veg, 0 non-veg.",
+          "input": "menu_items\nitem_id | restaurant_id | name | is_veg\n3 | 2 | Masala Dosa | 1\n4 | 2 | Idli Vada | 1\n\nrestaurants\nrestaurant_id | name\n2 | Udupi Tiffins",
+          "output": "name | veg | non_veg\nUdupi Tiffins | 2 | 0"
+        },
+        {
+          "rows": {
+            "menu_items": [
+              9,
+              10,
+              15
+            ],
+            "restaurants": [
+              5,
+              8
+            ]
+          },
+          "why": "Andhra Ruchulu: 1 and 1. Irani Chai Cafe: 1 veg dish here.",
+          "input": "menu_items\nitem_id | restaurant_id | name | is_veg\n9 | 5 | Andhra Meals | 1\n10 | 5 | Gongura Mutton | 0\n15 | 8 | Irani Chai | 1\n\nrestaurants\nrestaurant_id | name\n5 | Andhra Ruchulu\n8 | Irani Chai Cafe",
+          "output": "name | veg | non_veg\nAndhra Ruchulu | 1 | 1\nIrani Chai Cafe | 1 | 0"
+        }
+      ],
+      "hints": [
+        "One SUM(CASE ...) per column.",
+        "Group by the restaurant."
+      ],
+      "tutorial": {
+        "steps": [
+          "Join restaurants to menu_items.",
+          "Group by the restaurant.",
+          "Add one SUM(CASE ...) for veg and one for non_veg.",
+          "Sort by restaurant_id."
+        ],
+        "why": "Two CASE sums in one SELECT turn one column of 0s and 1s into two count columns: rows become columns.",
+        "answer": "SELECT r.name,\n  SUM(CASE WHEN m.is_veg = 1 THEN 1 ELSE 0 END) AS veg,\n  SUM(CASE WHEN m.is_veg = 0 THEN 1 ELSE 0 END) AS non_veg\nFROM restaurants r\nJOIN menu_items m ON m.restaurant_id = r.restaurant_id\nGROUP BY r.restaurant_id, r.name\nORDER BY r.restaurant_id;"
+      },
+      "solution": "SELECT r.name,\n  SUM(CASE WHEN m.is_veg = 1 THEN 1 ELSE 0 END) AS veg,\n  SUM(CASE WHEN m.is_veg = 0 THEN 1 ELSE 0 END) AS non_veg\nFROM restaurants r\nJOIN menu_items m ON m.restaurant_id = r.restaurant_id\nGROUP BY r.restaurant_id, r.name\nORDER BY r.restaurant_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM menu_items;",
+      "mistake": {
+        "sql": "SELECT r.name,\n  SUM(m.is_veg) AS veg,\n  SUM(m.is_veg) AS non_veg\nFROM restaurants r\nJOIN menu_items m ON m.restaurant_id = r.restaurant_id\nGROUP BY r.restaurant_id, r.name\nORDER BY r.restaurant_id",
+        "why": "SUM(is_veg) counts the veg dishes twice; non_veg needs its own test."
+      }
+    },
+    {
+      "id": "sql-7-4-q10",
+      "display": "7.5.8",
+      "kind": "practice",
+      "title": "Restaurants in a custom order",
       "level": "Medium",
       "db": "food",
       "tables": [
         "restaurants"
       ],
-      "prompt": "Assignment: return each restaurant name, rating and label: 'New' when the rating is NULL, 'Top' for 4.3 or more, 'Good' for 4.0 or more, else 'Average'. Sort by name.",
+      "prompt": "Return restaurant name, city and rating. Show Hyderabad restaurants first, then Bengaluru. Inside each city, the best rating first, and a restaurant with no rating last; on a tie, by name.",
       "examples": [
         {
-          "input": "The sample rows of restaurants (open Show tables to see them).",
-          "output": "Andhra Ruchulu | 4.5 | Top",
-          "why": "This is row 1 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "restaurants": [
+              6,
+              7
+            ]
+          },
+          "why": "Both are in Bengaluru: Green Bowl (4.1) comes before Pizza Corner (3.9).",
+          "input": "restaurants\nrestaurant_id | name | city | rating\n6 | Pizza Corner | Bengaluru | 3.9\n7 | Green Bowl | Bengaluru | 4.1",
+          "output": "name | city | rating\nGreen Bowl | Bengaluru | 4.1\nPizza Corner | Bengaluru | 3.9"
         },
         {
-          "input": "The sample rows of restaurants (open Show tables to see them).",
-          "output": "Nawab Biryani House | 4.4 | Top",
-          "why": "This is row 5 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "restaurants": [
+              1,
+              7
+            ]
+          },
+          "why": "Nawab Biryani House is in Hyderabad, so it comes first.",
+          "input": "restaurants\nrestaurant_id | name | city | rating\n1 | Nawab Biryani House | Hyderabad | 4.4\n7 | Green Bowl | Bengaluru | 4.1",
+          "output": "name | city | rating\nNawab Biryani House | Hyderabad | 4.4\nGreen Bowl | Bengaluru | 4.1"
         },
         {
-          "input": "The sample rows of restaurants (open Show tables to see them).",
-          "output": "Udupi Tiffins | 4.2 | Good",
-          "why": "This is row 8 of the 8 rows the query returns on the sample data."
+          "rows": {
+            "restaurants": [
+              4,
+              5,
+              8
+            ]
+          },
+          "why": "In Hyderabad: Andhra Ruchulu (4.5), Dragon Wok (3.8), then Irani Chai Cafe with no rating.",
+          "input": "restaurants\nrestaurant_id | name | city | rating\n4 | Dragon Wok | Hyderabad | 3.8\n5 | Andhra Ruchulu | Hyderabad | 4.5\n8 | Irani Chai Cafe | Hyderabad | NULL",
+          "output": "name | city | rating\nAndhra Ruchulu | Hyderabad | 4.5\nDragon Wok | Hyderabad | 3.8\nIrani Chai Cafe | Hyderabad | NULL"
         }
       ],
       "hints": [
-        "Test IS NULL first.",
-        "Then from the highest band down."
+        "ORDER BY can hold a CASE.",
+        "One CASE for the city, one for the missing rating, then rating DESC."
       ],
       "tutorial": {
         "steps": [
-          "WHEN rating IS NULL THEN 'New'.",
-          "WHEN rating >= 4.3 THEN 'Top', WHEN rating >= 4.0 THEN 'Good'.",
-          "ELSE 'Average', ORDER BY name."
+          "First sort key: CASE WHEN city = 'Hyderabad' THEN 1 ELSE 2 END.",
+          "Second: CASE WHEN rating IS NULL THEN 1 ELSE 0 END.",
+          "Then rating DESC, then name."
         ],
-        "why": "A NULL rating fails every comparison, so without the first test it would be Average.",
-        "answer": "SELECT name, rating,\n  CASE\n    WHEN rating IS NULL THEN 'New'\n    WHEN rating >= 4.3 THEN 'Top'\n    WHEN rating >= 4.0 THEN 'Good'\n    ELSE 'Average'\n  END AS label\nFROM restaurants\nORDER BY name;"
+        "why": "Each CASE turns a rule into a number that sorts. SQLite already puts NULL last in DESC order, but some databases do not, so the second CASE says it clearly.",
+        "answer": "SELECT name, city, rating\nFROM restaurants\nORDER BY CASE WHEN city = 'Hyderabad' THEN 1 ELSE 2 END,\n  CASE WHEN rating IS NULL THEN 1 ELSE 0 END,\n  rating DESC,\n  name;"
       },
-      "solution": "SELECT name, rating,\n  CASE\n    WHEN rating IS NULL THEN 'New'\n    WHEN rating >= 4.3 THEN 'Top'\n    WHEN rating >= 4.0 THEN 'Good'\n    ELSE 'Average'\n  END AS label\nFROM restaurants\nORDER BY name;",
+      "solution": "SELECT name, city, rating\nFROM restaurants\nORDER BY CASE WHEN city = 'Hyderabad' THEN 1 ELSE 2 END,\n  CASE WHEN rating IS NULL THEN 1 ELSE 0 END,\n  rating DESC,\n  name;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM restaurants;",
       "mistake": {
-        "sql": "SELECT name, rating,\n  CASE\n    WHEN rating >= 4.3 THEN 'Top'\n    WHEN rating >= 4.0 THEN 'Good'\n    ELSE 'Average'\n  END AS label\nFROM restaurants\nORDER BY name;",
-        "why": "Irani Chai Cafe shows Average instead of New."
+        "sql": "SELECT name, city, rating\nFROM restaurants\nORDER BY city, rating DESC, name",
+        "why": "A to Z puts Bengaluru before Hyderabad. The question wants Hyderabad first."
+      }
+    },
+    {
+      "id": "sql-7-4-q11",
+      "display": "7.5.9",
+      "kind": "practice",
+      "title": "Share of orders by meal time",
+      "level": "Hard",
+      "db": "food",
+      "tables": [
+        "deliveries"
+      ],
+      "prompt": "Label each order 'Breakfast' (before 11:00), 'Lunch' (before 16:00) or 'Dinner'. Return each meal, its number of orders as orders, and its share of all orders as a percent rounded to 1 decimal place as share. Most orders first; on a tie, by meal.",
+      "examples": [
+        {
+          "rows": {
+            "deliveries": [
+              1,
+              2
+            ]
+          },
+          "why": "One Breakfast and one Lunch order: 50 percent each.",
+          "input": "deliveries\ndelivery_id | placed_at\n1 | 2025-11-01 08:30:00\n2 | 2025-11-01 12:10:00",
+          "output": "meal | orders | share\nBreakfast | 1 | 50\nLunch | 1 | 50"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              2,
+              3,
+              4
+            ]
+          },
+          "why": "Two Lunch orders and one Dinner: 66.7 and 33.3 percent.",
+          "input": "deliveries\ndelivery_id | placed_at\n2 | 2025-11-01 12:10:00\n3 | 2025-11-02 13:05:00\n4 | 2025-11-02 20:15:00",
+          "output": "meal | orders | share\nLunch | 2 | 66.7\nDinner | 1 | 33.3"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              10,
+              17,
+              18,
+              21
+            ]
+          },
+          "why": "Two Breakfast and two Dinner orders: a tie, so Breakfast comes first by name.",
+          "input": "deliveries\ndelivery_id | placed_at\n10 | 2025-11-08 08:05:00\n17 | 2025-11-14 08:45:00\n18 | 2025-11-14 20:30:00\n21 | 2025-11-18 20:05:00",
+          "output": "meal | orders | share\nBreakfast | 2 | 50\nDinner | 2 | 50"
+        }
+      ],
+      "hints": [
+        "Group by the CASE label.",
+        "SUM(COUNT(*)) OVER () is the total of all groups.",
+        "Use 100.0 so the division keeps the decimals."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write the meal CASE and GROUP BY it.",
+          "COUNT(*) AS orders.",
+          "ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS share.",
+          "Sort by orders DESC, then meal."
+        ],
+        "why": "The window runs after GROUP BY, so SUM(COUNT(*)) OVER () adds up the group counts: the total number of orders.",
+        "answer": "SELECT CASE\n    WHEN strftime('%H', placed_at) < '11' THEN 'Breakfast'\n    WHEN strftime('%H', placed_at) < '16' THEN 'Lunch'\n    ELSE 'Dinner'\n  END AS meal,\n  COUNT(*) AS orders,\n  ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS share\nFROM deliveries\nGROUP BY meal\nORDER BY orders DESC, meal;"
+      },
+      "solution": "SELECT CASE\n    WHEN strftime('%H', placed_at) < '11' THEN 'Breakfast'\n    WHEN strftime('%H', placed_at) < '16' THEN 'Lunch'\n    ELSE 'Dinner'\n  END AS meal,\n  COUNT(*) AS orders,\n  ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS share\nFROM deliveries\nGROUP BY meal\nORDER BY orders DESC, meal;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "SELECT CASE\n    WHEN strftime('%H', placed_at) < '11' THEN 'Breakfast'\n    WHEN strftime('%H', placed_at) < '16' THEN 'Lunch'\n    ELSE 'Dinner'\n  END AS meal,\n  COUNT(*) AS orders,\n  ROUND(100.0 * COUNT(*) / COUNT(*), 1) AS share\nFROM deliveries\nGROUP BY meal\nORDER BY orders DESC, meal",
+        "why": "COUNT(*) / COUNT(*) is the group divided by itself, so every share is 100. The total needs a window: SUM(COUNT(*)) OVER ()."
+      }
+    },
+    {
+      "id": "sql-7-4-q12",
+      "display": "7.5.10",
+      "kind": "practice",
+      "title": "Rider speed labels",
+      "level": "Hard",
+      "db": "food",
+      "tables": [
+        "riders",
+        "deliveries"
+      ],
+      "prompt": "For every rider, return the name, the number of delivered orders as delivered and a label: 'No deliveries' when they have none, 'Fast' when their average minutes are 30 or less, 'Steady' when 36 or less, else 'Slow'. Minutes are (strftime('%s', delivered_at) - strftime('%s', placed_at)) / 60. Sort by rider_id.",
+      "examples": [
+        {
+          "rows": {
+            "riders": [
+              3
+            ],
+            "deliveries": [
+              1,
+              10,
+              17
+            ]
+          },
+          "why": "Ramu Naik took 28, 25 and 30 minutes: an average of about 27.7, so Fast.",
+          "input": "riders\nrider_id | name\n3 | Ramu Naik\n\ndeliveries\ndelivery_id | rider_id | status | placed_at | delivered_at\n1 | 3 | Delivered | 2025-11-01 08:30:00 | 2025-11-01 08:58:00\n10 | 3 | Delivered | 2025-11-08 08:05:00 | 2025-11-08 08:30:00\n17 | 3 | Delivered | 2025-11-14 08:45:00 | 2025-11-14 09:15:00",
+          "output": "name | delivered | label\nRamu Naik | 3 | Fast"
+        },
+        {
+          "rows": {
+            "riders": [
+              1,
+              6
+            ],
+            "deliveries": [
+              9,
+              18
+            ]
+          },
+          "why": "Srinu Yadav averages 41.5 minutes: Slow. Manjunath Swamy has no deliveries.",
+          "input": "riders\nrider_id | name\n1 | Srinu Yadav\n6 | Manjunath Swamy\n\ndeliveries\ndelivery_id | rider_id | status | placed_at | delivered_at\n9 | 1 | Delivered | 2025-11-07 14:00:00 | 2025-11-07 14:38:00\n18 | 1 | Delivered | 2025-11-14 20:30:00 | 2025-11-14 21:15:00",
+          "output": "name | delivered | label\nSrinu Yadav | 2 | Slow\nManjunath Swamy | 0 | No deliveries"
+        },
+        {
+          "rows": {
+            "riders": [
+              4
+            ],
+            "deliveries": [
+              11,
+              15,
+              19
+            ]
+          },
+          "why": "Venkat Rao averages 37 minutes: Slow, just above 36.",
+          "input": "riders\nrider_id | name\n4 | Venkat Rao\n\ndeliveries\ndelivery_id | rider_id | status | placed_at | delivered_at\n11 | 4 | Delivered | 2025-11-08 20:40:00 | 2025-11-08 21:20:00\n15 | 4 | Delivered | 2025-11-12 19:15:00 | 2025-11-12 19:50:00\n19 | 4 | Delivered | 2025-11-17 13:40:00 | 2025-11-17 14:16:00",
+          "output": "name | delivered | label\nVenkat Rao | 3 | Slow"
+        }
+      ],
+      "hints": [
+        "LEFT JOIN keeps the rider with no deliveries.",
+        "Put the status test in ON, not in WHERE.",
+        "A CASE can test COUNT and AVG of the group."
+      ],
+      "tutorial": {
+        "steps": [
+          "LEFT JOIN deliveries ON the rider and status = 'Delivered'.",
+          "Group by the rider.",
+          "COUNT(d.delivery_id) AS delivered, then the CASE on COUNT and AVG.",
+          "Sort by rider_id."
+        ],
+        "why": "The CASE runs after grouping, so it can read the group's COUNT and AVG. The zero test comes first because AVG of no rows is NULL.",
+        "answer": "SELECT ri.name, COUNT(d.delivery_id) AS delivered,\n  CASE\n    WHEN COUNT(d.delivery_id) = 0 THEN 'No deliveries'\n    WHEN AVG((strftime('%s', d.delivered_at) - strftime('%s', d.placed_at)) / 60) <= 30 THEN 'Fast'\n    WHEN AVG((strftime('%s', d.delivered_at) - strftime('%s', d.placed_at)) / 60) <= 36 THEN 'Steady'\n    ELSE 'Slow'\n  END AS label\nFROM riders ri\nLEFT JOIN deliveries d ON d.rider_id = ri.rider_id AND d.status = 'Delivered'\nGROUP BY ri.rider_id, ri.name\nORDER BY ri.rider_id;"
+      },
+      "solution": "SELECT ri.name, COUNT(d.delivery_id) AS delivered,\n  CASE\n    WHEN COUNT(d.delivery_id) = 0 THEN 'No deliveries'\n    WHEN AVG((strftime('%s', d.delivered_at) - strftime('%s', d.placed_at)) / 60) <= 30 THEN 'Fast'\n    WHEN AVG((strftime('%s', d.delivered_at) - strftime('%s', d.placed_at)) / 60) <= 36 THEN 'Steady'\n    ELSE 'Slow'\n  END AS label\nFROM riders ri\nLEFT JOIN deliveries d ON d.rider_id = ri.rider_id AND d.status = 'Delivered'\nGROUP BY ri.rider_id, ri.name\nORDER BY ri.rider_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM riders;",
+      "mistake": {
+        "sql": "SELECT ri.name, COUNT(d.delivery_id) AS delivered,\n  CASE\n    WHEN COUNT(d.delivery_id) = 0 THEN 'No deliveries'\n    WHEN AVG((strftime('%s', d.delivered_at) - strftime('%s', d.placed_at)) / 60) <= 30 THEN 'Fast'\n    WHEN AVG((strftime('%s', d.delivered_at) - strftime('%s', d.placed_at)) / 60) <= 36 THEN 'Steady'\n    ELSE 'Slow'\n  END AS label\nFROM riders ri\nLEFT JOIN deliveries d ON d.rider_id = ri.rider_id\nWHERE d.status = 'Delivered'\nGROUP BY ri.rider_id, ri.name\nORDER BY ri.rider_id",
+        "why": "The WHERE on d.status throws away the rider with no deliveries, so Manjunath Swamy is missing."
+      }
+    },
+    {
+      "id": "sql-7-4-q13",
+      "display": "Assignment 7.5",
+      "kind": "assignment",
+      "title": "Customer tiers",
+      "level": "Hard",
+      "db": "food",
+      "tables": [
+        "deliveries"
+      ],
+      "prompt": "Clean each customer name as UPPER(REPLACE(TRIM(customer_name), '  ', ' ')). For delivered orders, return customer, the total amount as spent and a tier: 'Gold' for Rs 1500 or more, 'Silver' for Rs 800 or more, else 'Bronze'. Most spent first; on a tie, by customer.",
+      "examples": [
+        {
+          "rows": {
+            "deliveries": [
+              2,
+              9,
+              18,
+              23
+            ]
+          },
+          "why": "Ravi Kumar spent Rs 1580 over four orders, with his name typed in two ways: Gold.",
+          "input": "deliveries\ndelivery_id | customer_name | amount | status\n2 | Ravi Kumar | 560 | Delivered\n9 | RAVI KUMAR  | 380 | Delivered\n18 | Ravi Kumar | 280 | Delivered\n23 | Ravi Kumar | 360 | Delivered",
+          "output": "customer | spent | tier\nRAVI KUMAR | 1580 | Gold"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              12,
+              19
+            ]
+          },
+          "why": "Mohit Jain spent Rs 800: exactly enough for Silver.",
+          "input": "deliveries\ndelivery_id | customer_name | amount | status\n12 | Mohit  Jain | 280 | Delivered\n19 | Mohit Jain | 520 | Delivered",
+          "output": "customer | spent | tier\nMOHIT JAIN | 800 | Silver"
+        },
+        {
+          "rows": {
+            "deliveries": [
+              5,
+              11,
+              22
+            ]
+          },
+          "why": "Order 5 was cancelled. Neelima Reddy spent Rs 640: Bronze.",
+          "input": "deliveries\ndelivery_id | customer_name | amount | status\n5 | Neelima Reddy | 240 | Cancelled\n11 | Neelima Reddy | 200 | Delivered\n22 | Neelima Reddy | 440 | Delivered",
+          "output": "customer | spent | tier\nNEELIMA REDDY | 640 | Bronze"
+        }
+      ],
+      "hints": [
+        "Clean the name and group by it.",
+        "The CASE tests SUM(amount), the total of the group."
+      ],
+      "tutorial": {
+        "steps": [
+          "Keep status 'Delivered'.",
+          "Group by the clean name.",
+          "SUM(amount) AS spent and the CASE on SUM(amount) AS tier.",
+          "Sort by spent DESC, then customer."
+        ],
+        "why": "The tier depends on the total, so the CASE must use SUM(amount), which exists only after grouping.",
+        "answer": "SELECT UPPER(REPLACE(TRIM(customer_name), '  ', ' ')) AS customer,\n  SUM(amount) AS spent,\n  CASE\n    WHEN SUM(amount) >= 1500 THEN 'Gold'\n    WHEN SUM(amount) >= 800 THEN 'Silver'\n    ELSE 'Bronze'\n  END AS tier\nFROM deliveries\nWHERE status = 'Delivered'\nGROUP BY UPPER(REPLACE(TRIM(customer_name), '  ', ' '))\nORDER BY spent DESC, customer;"
+      },
+      "solution": "SELECT UPPER(REPLACE(TRIM(customer_name), '  ', ' ')) AS customer,\n  SUM(amount) AS spent,\n  CASE\n    WHEN SUM(amount) >= 1500 THEN 'Gold'\n    WHEN SUM(amount) >= 800 THEN 'Silver'\n    ELSE 'Bronze'\n  END AS tier\nFROM deliveries\nWHERE status = 'Delivered'\nGROUP BY UPPER(REPLACE(TRIM(customer_name), '  ', ' '))\nORDER BY spent DESC, customer;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM deliveries;",
+      "mistake": {
+        "sql": "SELECT UPPER(REPLACE(TRIM(customer_name), '  ', ' ')) AS customer,\n  SUM(amount) AS spent,\n  CASE\n    WHEN SUM(amount) >= 1500 THEN 'Gold'\n    WHEN SUM(amount) > 800 THEN 'Silver'\n    ELSE 'Bronze'\n  END AS tier\nFROM deliveries\nWHERE status = 'Delivered'\nGROUP BY UPPER(REPLACE(TRIM(customer_name), '  ', ' '))\nORDER BY spent DESC, customer",
+        "why": "> 800 leaves out a customer who spent exactly Rs 800; the rule says 800 or more."
       }
     }
   ]

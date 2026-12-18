@@ -1,60 +1,60 @@
 {
   "lesson": "sql-4-8",
   "name": "grouping by date",
-  "definition": "To group by month, cut each date down to its month first, then group on that.",
-  "when": "When a chart needs one bar per day, week or month.",
+  "definition": "Cut each date to the part you need, like the day or the hour, and then group the rows on that part.",
+  "when": "When a report is per day, per week, per weekday or per hour.",
   "picture": {
     "tables": [
       {
-        "name": "signups",
+        "name": "deliveries",
         "columns": [
           [
-            "name",
-            "TEXT"
+            "delivery_id",
+            "INTEGER"
           ],
           [
-            "joined",
+            "placed_at",
             "TEXT"
           ]
         ],
         "rows": [
           [
-            "Asha",
-            "2026-01-05"
+            3,
+            "2025-11-02 13:05:00"
           ],
           [
-            "Ravi",
-            "2026-01-20"
+            4,
+            "2025-11-02 20:15:00"
           ],
           [
-            "Meena",
-            "2026-02-02"
+            5,
+            "2025-11-03 12:40:00"
           ]
         ]
       }
     ],
-    "sql": "SELECT strftime('%Y-%m', joined) AS month,\n  COUNT(*) AS signups\nFROM signups GROUP BY month",
+    "sql": "SELECT date(placed_at) AS day,\n  COUNT(*) AS orders\nFROM deliveries\nGROUP BY day",
     "result": {
       "columns": [
-        "month",
-        "signups"
+        "day",
+        "orders"
       ],
       "rows": [
         [
-          "2026-01",
+          "2025-11-02",
           2
         ],
         [
-          "2026-02",
+          "2025-11-03",
           1
         ]
       ]
     },
-    "caption": "Two January dates fall in one bucket."
+    "caption": "The two orders of 2 November fall into one group once the time is cut off."
   },
-  "example": "A growth chart shows how many students joined each month.",
+  "example": "The food app counts its orders per day to plan how many riders to call in.",
   "needs": [
     "sql-4-2"
   ],
-  "usedIn": "Monthly sales, daily active users, signups per week."
+  "usedIn": "Daily sales, busy hours, orders per weekday, weekly reports."
 }

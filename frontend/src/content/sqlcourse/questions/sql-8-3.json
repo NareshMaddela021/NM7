@@ -1,6 +1,7 @@
 {
   "lesson": "sql-8-3",
   "db": "company",
+  "finished": true,
   "questions": [
     {
       "id": "sql-8-3-q1",
@@ -15,23 +16,42 @@
       "prompt": "A candidate key must be unique and never empty. Return total (the number of employees), emails (the number of different emails) and filled (the number of employees with an email).",
       "examples": [
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "16 | 16 | 16",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "employees": [
+              1,
+              2
+            ]
+          },
+          "why": "Two employees, two different emails, both filled: email could be a key.",
+          "input": "employees\nemployee_id | email\n1 | rajesh.iyer@company.example\n2 | anita.desai@company.example",
+          "output": "total | emails | filled\n2 | 2 | 2"
         },
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "16 | 16 | 16",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "employees": [
+              3,
+              4,
+              5
+            ]
+          },
+          "why": "Three rows, three emails: still unique.",
+          "input": "employees\nemployee_id | email\n3 | vikram.rao@company.example\n4 | meera.pillai@company.example\n5 | sanjay.kulkarni@company.example",
+          "output": "total | emails | filled\n3 | 3 | 3"
         },
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "16 | 16 | 16",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "employees": [
+              15,
+              16
+            ]
+          },
+          "why": "Tarun Bose and Ishita Malhotra have different emails, so all three counts are 2.",
+          "input": "employees\nemployee_id | email\n15 | tarun.bose@company.example\n16 | ishita.malhotra@company.example",
+          "output": "total | emails | filled\n2 | 2 | 2"
         }
       ],
       "hints": [
-        "COUNT(DISTINCT email) counts different emails.",
+        "COUNT(DISTINCT email) counts the different emails.",
         "COUNT(email) skips NULLs."
       ],
       "tutorial": {
@@ -40,20 +60,221 @@
           "COUNT(DISTINCT email) AS emails.",
           "COUNT(email) AS filled."
         ],
-        "why": "When all three counts match, the column is unique and never NULL right now.",
-        "answer": "SELECT COUNT(*) AS total, COUNT(DISTINCT email) AS emails, COUNT(email) AS filled\nFROM employees;"
+        "why": "If all three numbers are the same, no email repeats and none is empty, so email could be a key.",
+        "answer": "SELECT COUNT(*) AS total,\n  COUNT(DISTINCT email) AS emails,\n  COUNT(email) AS filled\nFROM employees;"
       },
-      "solution": "SELECT COUNT(*) AS total, COUNT(DISTINCT email) AS emails, COUNT(email) AS filled\nFROM employees;",
+      "solution": "SELECT COUNT(*) AS total,\n  COUNT(DISTINCT email) AS emails,\n  COUNT(email) AS filled\nFROM employees;",
       "orderMatters": false,
       "starter": "SELECT *\nFROM employees;",
       "mistake": {
-        "sql": "SELECT COUNT(*) AS total, COUNT(DISTINCT city) AS emails, COUNT(email) AS filled\nFROM employees;",
-        "why": "This counts different cities, not emails."
+        "sql": "SELECT COUNT(*) AS total,\n  COUNT(DISTINCT city) AS emails,\n  COUNT(email) AS filled\nFROM employees",
+        "why": "This counts the cities, not the emails."
+      }
+    },
+    {
+      "id": "sql-8-3-q5",
+      "display": "8.3.2",
+      "kind": "practice",
+      "title": "One contact per city",
+      "level": "Easy",
+      "db": "company",
+      "tables": [
+        "employees"
+      ],
+      "prompt": "Create a table office_contacts with city as the PRIMARY KEY and a name column. Fill it with INSERT OR IGNORE from employees (city, name), going in employee_id order, so the first employee of each city wins. Return its rows by city.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              1,
+              2
+            ]
+          },
+          "why": "Both are in Hyderabad. Rajesh Iyer comes first, so Anita Desai is skipped.",
+          "input": "employees\nemployee_id | name | city\n1 | Rajesh Iyer | Hyderabad\n2 | Anita Desai | Hyderabad",
+          "output": "city | name\nHyderabad | Rajesh Iyer"
+        },
+        {
+          "rows": {
+            "employees": [
+              3,
+              4,
+              13
+            ]
+          },
+          "why": "Three cities, one person each: all three go in.",
+          "input": "employees\nemployee_id | name | city\n3 | Vikram Rao | Bengaluru\n4 | Meera Pillai | Mumbai\n13 | Manish Agarwal | Pune",
+          "output": "city | name\nBengaluru | Vikram Rao\nMumbai | Meera Pillai\nPune | Manish Agarwal"
+        },
+        {
+          "rows": {
+            "employees": [
+              8,
+              9,
+              12
+            ]
+          },
+          "why": "Kavya Nair is first in Bengaluru, so Rohit Bansal is skipped. Divya Krishnan is in Chennai.",
+          "input": "employees\nemployee_id | name | city\n8 | Kavya Nair | Bengaluru\n9 | Rohit Bansal | Bengaluru\n12 | Divya Krishnan | Chennai",
+          "output": "city | name\nBengaluru | Kavya Nair\nChennai | Divya Krishnan"
+        }
+      ],
+      "hints": [
+        "A PRIMARY KEY on city lets each city in once.",
+        "OR IGNORE skips the later rows of the same city."
+      ],
+      "tutorial": {
+        "steps": [
+          "CREATE TABLE office_contacts (city TEXT PRIMARY KEY, name TEXT).",
+          "INSERT OR IGNORE ... SELECT city, name FROM employees ORDER BY employee_id.",
+          "Select its rows by city."
+        ],
+        "why": "The first row of each city takes the key; every later row of that city breaks it and is skipped.",
+        "answer": "CREATE TABLE office_contacts (\n  city TEXT PRIMARY KEY,\n  name TEXT\n);\nINSERT OR IGNORE INTO office_contacts\nSELECT city, name FROM employees\nORDER BY employee_id;\nSELECT * FROM office_contacts\nORDER BY city;"
+      },
+      "solution": "CREATE TABLE office_contacts (\n  city TEXT PRIMARY KEY,\n  name TEXT\n);\nINSERT OR IGNORE INTO office_contacts\nSELECT city, name FROM employees\nORDER BY employee_id;\nSELECT * FROM office_contacts\nORDER BY city;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "CREATE TABLE office_contacts (\n  city TEXT,\n  name TEXT\n);\nINSERT OR IGNORE INTO office_contacts\nSELECT city, name FROM employees\nORDER BY employee_id;\nSELECT * FROM office_contacts\nORDER BY city",
+        "why": "With no key nothing is refused, so every employee goes in."
+      }
+    },
+    {
+      "id": "sql-8-3-q3",
+      "display": "8.3.3",
+      "kind": "practice",
+      "title": "A key keeps out a repeat",
+      "level": "Easy",
+      "db": "company",
+      "tables": [
+        "employees"
+      ],
+      "prompt": "employee_id is the primary key. Insert two people with INSERT OR IGNORE: (5, 'Copy of Sanjay') and (17, 'Asha Rao'), giving only employee_id and name. Then return employee_id and name for employee_id 5 and 17, by employee_id.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              5
+            ]
+          },
+          "why": "Employee 5 is there, so the copy is skipped. Asha Rao is new and goes in.",
+          "input": "employees\nemployee_id | name\n5 | Sanjay Kulkarni",
+          "output": "employee_id | name\n5 | Sanjay Kulkarni\n17 | Asha Rao"
+        },
+        {
+          "rows": {
+            "employees": [
+              4
+            ]
+          },
+          "why": "Without employee 5, both rows go in.",
+          "input": "employees\nemployee_id | name\n4 | Meera Pillai",
+          "output": "employee_id | name\n5 | Copy of Sanjay\n17 | Asha Rao"
+        },
+        {
+          "rows": {
+            "employees": [
+              5,
+              16
+            ]
+          },
+          "why": "The copy of 5 is skipped; 17 is added.",
+          "input": "employees\nemployee_id | name\n5 | Sanjay Kulkarni\n16 | Ishita Malhotra",
+          "output": "employee_id | name\n5 | Sanjay Kulkarni\n17 | Asha Rao"
+        }
+      ],
+      "hints": [
+        "OR IGNORE skips a row whose key is taken.",
+        "Check both ids after."
+      ],
+      "tutorial": {
+        "steps": [
+          "INSERT OR IGNORE INTO employees (employee_id, name) VALUES (5, ...), (17, ...).",
+          "Select ids 5 and 17."
+        ],
+        "why": "The primary key refuses a second employee 5, and OR IGNORE skips that one row instead of stopping.",
+        "answer": "INSERT OR IGNORE INTO employees (employee_id, name)\nVALUES (5, 'Copy of Sanjay'), (17, 'Asha Rao');\nSELECT employee_id, name FROM employees\nWHERE employee_id IN (5, 17)\nORDER BY employee_id;"
+      },
+      "solution": "INSERT OR IGNORE INTO employees (employee_id, name)\nVALUES (5, 'Copy of Sanjay'), (17, 'Asha Rao');\nSELECT employee_id, name FROM employees\nWHERE employee_id IN (5, 17)\nORDER BY employee_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "INSERT OR IGNORE INTO employees (employee_id, name)\nVALUES (17, 'Asha Rao');\nSELECT employee_id, name FROM employees\nWHERE employee_id IN (17)\nORDER BY employee_id",
+        "why": "Leaving out the repeat hides what the key did: the answer must show employee 5 too."
+      }
+    },
+    {
+      "id": "sql-8-3-q6",
+      "display": "8.3.4",
+      "kind": "practice",
+      "title": "A mailing list with no repeats",
+      "level": "Easy",
+      "db": "company",
+      "tables": [
+        "employees"
+      ],
+      "prompt": "Create a table mailing_list (email TEXT UNIQUE, name TEXT). Add the email and name of every department 2 employee, then of every employee in 'Hyderabad', both with INSERT OR IGNORE. Return the names on the list, by name.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              2,
+              6
+            ]
+          },
+          "why": "Anita Desai is in both groups but is on the list once. Pooja Shetty comes from Hyderabad.",
+          "input": "employees\nemployee_id | name | email | dept_id | city\n2 | Anita Desai | anita.desai@company.example | 2 | Hyderabad\n6 | Pooja Shetty | pooja.shetty@company.example | 5 | Hyderabad",
+          "output": "name\nAnita Desai\nPooja Shetty"
+        },
+        {
+          "rows": {
+            "employees": [
+              8,
+              9
+            ]
+          },
+          "why": "Kavya Nair is in department 2. Rohit Bansal is in neither group.",
+          "input": "employees\nemployee_id | name | email | dept_id | city\n8 | Kavya Nair | kavya.nair@company.example | 2 | Bengaluru\n9 | Rohit Bansal | rohit.bansal@company.example | 3 | Bengaluru",
+          "output": "name\nKavya Nair"
+        },
+        {
+          "rows": {
+            "employees": [
+              1,
+              5,
+              7
+            ]
+          },
+          "why": "Sanjay Kulkarni and Arjun Menon are in both groups: each once.",
+          "input": "employees\nemployee_id | name | email | dept_id | city\n1 | Rajesh Iyer | rajesh.iyer@company.example | 1 | Hyderabad\n5 | Sanjay Kulkarni | sanjay.kulkarni@company.example | 2 | Hyderabad\n7 | Arjun Menon | arjun.menon@company.example | 2 | Hyderabad",
+          "output": "name\nArjun Menon\nRajesh Iyer\nSanjay Kulkarni"
+        }
+      ],
+      "hints": [
+        "UNIQUE on email refuses a second copy of the same email.",
+        "The second INSERT OR IGNORE skips people already on the list."
+      ],
+      "tutorial": {
+        "steps": [
+          "CREATE TABLE mailing_list (email TEXT UNIQUE, name TEXT).",
+          "INSERT OR IGNORE the department 2 people, then the Hyderabad people.",
+          "Select name by name."
+        ],
+        "why": "UNIQUE works for any column, not only the primary key, so a person in both groups is added once.",
+        "answer": "CREATE TABLE mailing_list (\n  email TEXT UNIQUE,\n  name TEXT\n);\nINSERT OR IGNORE INTO mailing_list\nSELECT email, name FROM employees WHERE dept_id = 2;\nINSERT OR IGNORE INTO mailing_list\nSELECT email, name FROM employees WHERE city = 'Hyderabad';\nSELECT name FROM mailing_list\nORDER BY name;"
+      },
+      "solution": "CREATE TABLE mailing_list (\n  email TEXT UNIQUE,\n  name TEXT\n);\nINSERT OR IGNORE INTO mailing_list\nSELECT email, name FROM employees WHERE dept_id = 2;\nINSERT OR IGNORE INTO mailing_list\nSELECT email, name FROM employees WHERE city = 'Hyderabad';\nSELECT name FROM mailing_list\nORDER BY name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "CREATE TABLE mailing_list (\n  email TEXT,\n  name TEXT\n);\nINSERT OR IGNORE INTO mailing_list\nSELECT email, name FROM employees WHERE dept_id = 2;\nINSERT OR IGNORE INTO mailing_list\nSELECT email, name FROM employees WHERE city = 'Hyderabad';\nSELECT name FROM mailing_list\nORDER BY name",
+        "why": "Without UNIQUE nothing is refused, so people in both groups are on the list twice."
       }
     },
     {
       "id": "sql-8-3-q2",
-      "display": "8.3.2",
+      "display": "8.3.5",
       "kind": "practice",
       "title": "Pairs that could form a composite key",
       "level": "Medium",
@@ -64,136 +285,493 @@
       "prompt": "Could (project_id, employee_id) together be a composite key of project_members? Return total (the number of rows) and pairs (the number of different project_id and employee_id pairs).",
       "examples": [
         {
-          "input": "The sample rows of project_members (open Show tables to see them).",
-          "output": "13 | 13",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "project_members": [
+              2,
+              4
+            ]
+          },
+          "why": "Arjun Menon is on project 1 and project 2: two different pairs.",
+          "input": "project_members\nmember_id | project_id | employee_id\n2 | 1 | 7\n4 | 2 | 7",
+          "output": "total | pairs\n2 | 2"
         },
         {
-          "input": "The sample rows of project_members (open Show tables to see them).",
-          "output": "13 | 13",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "project_members": [
+              5,
+              6
+            ]
+          },
+          "why": "Two developers on project 2: two pairs.",
+          "input": "project_members\nmember_id | project_id | employee_id\n5 | 2 | 8\n6 | 2 | 12",
+          "output": "total | pairs\n2 | 2"
         },
         {
-          "input": "The sample rows of project_members (open Show tables to see them).",
-          "output": "13 | 13",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "project_members": [
+              8,
+              9,
+              10
+            ]
+          },
+          "why": "Three people on project 3: three pairs for three rows.",
+          "input": "project_members\nmember_id | project_id | employee_id\n8 | 3 | 3\n9 | 3 | 9\n10 | 3 | 13",
+          "output": "total | pairs\n3 | 3"
         }
       ],
       "hints": [
-        "SELECT DISTINCT project_id, employee_id gives each pair once.",
-        "Count that inside a subquery."
+        "COUNT(DISTINCT a, b) does not work in SQLite.",
+        "Count the rows of SELECT DISTINCT project_id, employee_id."
       ],
       "tutorial": {
         "steps": [
-          "total: (SELECT COUNT(*) FROM project_members).",
-          "pairs: (SELECT COUNT(*) FROM (SELECT DISTINCT project_id, employee_id FROM project_members))."
+          "One subquery counts all rows.",
+          "Another counts the rows of a SELECT DISTINCT of the pair.",
+          "Return both as total and pairs."
         ],
-        "why": "Neither column is unique alone, but the pair can be: that is a composite key.",
+        "why": "If pairs equals total, no pair repeats, so the two columns together could be a composite key.",
         "answer": "SELECT\n  (SELECT COUNT(*) FROM project_members) AS total,\n  (SELECT COUNT(*) FROM (SELECT DISTINCT project_id, employee_id FROM project_members)) AS pairs;"
       },
       "solution": "SELECT\n  (SELECT COUNT(*) FROM project_members) AS total,\n  (SELECT COUNT(*) FROM (SELECT DISTINCT project_id, employee_id FROM project_members)) AS pairs;",
       "orderMatters": false,
       "starter": "SELECT *\nFROM project_members;",
       "mistake": {
-        "sql": "SELECT\n  (SELECT COUNT(*) FROM project_members) AS total,\n  (SELECT COUNT(DISTINCT employee_id) FROM project_members) AS pairs;",
-        "why": "employee_id alone repeats, so this is smaller."
+        "sql": "SELECT\n  (SELECT COUNT(*) FROM project_members) AS total,\n  (SELECT COUNT(DISTINCT employee_id) FROM project_members) AS pairs",
+        "why": "This counts people, not pairs: Arjun Menon is counted once though he is on two projects."
       }
     },
     {
-      "id": "sql-8-3-q3",
-      "display": "8.3.3",
+      "id": "sql-8-3-q7",
+      "display": "8.3.6",
       "kind": "practice",
-      "title": "A key keeps out a repeat",
+      "title": "Values that block a key",
+      "level": "Medium",
+      "db": "company",
+      "tables": [
+        "project_members"
+      ],
+      "prompt": "employee_id cannot be the key of project_members. Show why: return each employee_id that appears more than once and how many rows it has as projects, by employee_id.",
+      "examples": [
+        {
+          "rows": {
+            "project_members": [
+              2,
+              4
+            ]
+          },
+          "why": "Employee 7 has two rows, so the key would break.",
+          "input": "project_members\nmember_id | employee_id\n2 | 7\n4 | 7",
+          "output": "employee_id | projects\n7 | 2"
+        },
+        {
+          "rows": {
+            "project_members": [
+              6,
+              11
+            ]
+          },
+          "why": "Employee 12 is on projects 2 and 3.",
+          "input": "project_members\nmember_id | employee_id\n6 | 12\n11 | 12",
+          "output": "employee_id | projects\n12 | 2"
+        },
+        {
+          "rows": {
+            "project_members": [
+              1,
+              3,
+              5
+            ]
+          },
+          "why": "Every employee here has one row, so nothing is returned.",
+          "input": "project_members\nmember_id | employee_id\n1 | 5\n3 | 11\n5 | 8",
+          "output": "employee_id | projects\n(no rows)"
+        }
+      ],
+      "hints": [
+        "Group by the column and count.",
+        "HAVING keeps the groups with more than one row."
+      ],
+      "tutorial": {
+        "steps": [
+          "GROUP BY employee_id.",
+          "HAVING COUNT(*) > 1.",
+          "Return employee_id and COUNT(*) AS projects."
+        ],
+        "why": "A key needs one row per value. Any value with two or more rows breaks it.",
+        "answer": "SELECT employee_id, COUNT(*) AS projects\nFROM project_members\nGROUP BY employee_id\nHAVING COUNT(*) > 1\nORDER BY employee_id;"
+      },
+      "solution": "SELECT employee_id, COUNT(*) AS projects\nFROM project_members\nGROUP BY employee_id\nHAVING COUNT(*) > 1\nORDER BY employee_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM project_members;",
+      "mistake": {
+        "sql": "SELECT employee_id, COUNT(*) AS projects\nFROM project_members\nGROUP BY employee_id\nORDER BY employee_id",
+        "why": "Without HAVING every employee is listed, also those with one row."
+      }
+    },
+    {
+      "id": "sql-8-3-q8",
+      "display": "8.3.7",
+      "kind": "practice",
+      "title": "Hours with a composite key",
+      "level": "Medium",
+      "db": "company",
+      "tables": [
+        "project_members"
+      ],
+      "prompt": "Create a table member_hours (project_id INTEGER, employee_id INTEGER, hours INTEGER) whose PRIMARY KEY is (project_id, employee_id). Fill it from project_members with INSERT OR IGNORE. Then INSERT OR IGNORE the rows (2, 7, 99) and (5, 7, 10). Return every row for employee 7, by project_id.",
+      "examples": [
+        {
+          "rows": {
+            "project_members": [
+              2,
+              4
+            ]
+          },
+          "why": "Arjun Menon is on projects 1 and 2. (2, 7, 99) is skipped, so project 2 keeps 20. Project 5 is new.",
+          "input": "project_members\nmember_id | project_id | employee_id | hours_per_week\n2 | 1 | 7 | 30\n4 | 2 | 7 | 20",
+          "output": "project_id | employee_id | hours\n1 | 7 | 30\n2 | 7 | 20\n5 | 7 | 10"
+        },
+        {
+          "rows": {
+            "project_members": [
+              2
+            ]
+          },
+          "why": "Project 2 has no row for him here, so (2, 7, 99) goes in.",
+          "input": "project_members\nmember_id | project_id | employee_id | hours_per_week\n2 | 1 | 7 | 30",
+          "output": "project_id | employee_id | hours\n1 | 7 | 30\n2 | 7 | 99\n5 | 7 | 10"
+        },
+        {
+          "rows": {
+            "project_members": [
+              1,
+              4
+            ]
+          },
+          "why": "Project 2 keeps 20 hours, and project 5 is added.",
+          "input": "project_members\nmember_id | project_id | employee_id | hours_per_week\n1 | 1 | 5 | 10\n4 | 2 | 7 | 20",
+          "output": "project_id | employee_id | hours\n2 | 7 | 20\n5 | 7 | 10"
+        }
+      ],
+      "hints": [
+        "The key is the pair, written PRIMARY KEY (project_id, employee_id) at the end.",
+        "A repeat pair is skipped; a new pair goes in."
+      ],
+      "tutorial": {
+        "steps": [
+          "Create the table with the composite key.",
+          "Fill it from project_members.",
+          "INSERT OR IGNORE the two new rows.",
+          "Select employee 7 by project_id."
+        ],
+        "why": "The same person may be on many projects and a project may have many people, but each pair can be there only once.",
+        "answer": "CREATE TABLE member_hours (\n  project_id INTEGER,\n  employee_id INTEGER,\n  hours INTEGER,\n  PRIMARY KEY (project_id, employee_id)\n);\nINSERT OR IGNORE INTO member_hours\nSELECT project_id, employee_id, hours_per_week FROM project_members;\nINSERT OR IGNORE INTO member_hours\nVALUES (2, 7, 99), (5, 7, 10);\nSELECT * FROM member_hours\nWHERE employee_id = 7\nORDER BY project_id;"
+      },
+      "solution": "CREATE TABLE member_hours (\n  project_id INTEGER,\n  employee_id INTEGER,\n  hours INTEGER,\n  PRIMARY KEY (project_id, employee_id)\n);\nINSERT OR IGNORE INTO member_hours\nSELECT project_id, employee_id, hours_per_week FROM project_members;\nINSERT OR IGNORE INTO member_hours\nVALUES (2, 7, 99), (5, 7, 10);\nSELECT * FROM member_hours\nWHERE employee_id = 7\nORDER BY project_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM project_members;",
+      "mistake": {
+        "sql": "CREATE TABLE member_hours (\n  project_id INTEGER,\n  employee_id INTEGER PRIMARY KEY,\n  hours INTEGER\n);\nINSERT OR IGNORE INTO member_hours\nSELECT project_id, employee_id, hours_per_week FROM project_members;\nINSERT OR IGNORE INTO member_hours\nVALUES (2, 7, 99), (5, 7, 10);\nSELECT * FROM member_hours\nWHERE employee_id = 7\nORDER BY project_id",
+        "why": "With employee_id alone as the key, Arjun Menon can be on only one project."
+      }
+    },
+    {
+      "id": "sql-8-3-q9",
+      "display": "8.3.8",
+      "kind": "practice",
+      "title": "A surrogate key for cities",
+      "level": "Medium",
+      "db": "company",
+      "tables": [
+        "employees"
+      ],
+      "prompt": "Create a table cities (city_id INTEGER PRIMARY KEY, city TEXT UNIQUE). Fill city with INSERT OR IGNORE from employees in employee_id order, leaving city_id to be numbered for you. Then return the name and city_id of each employee in department 2, by employee_id.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              2,
+              8
+            ]
+          },
+          "why": "Hyderabad is the first city, so it gets 1, and Bengaluru gets 2.",
+          "input": "employees\nemployee_id | name | dept_id | city\n2 | Anita Desai | 2 | Hyderabad\n8 | Kavya Nair | 2 | Bengaluru",
+          "output": "name | city_id\nAnita Desai | 1\nKavya Nair | 2"
+        },
+        {
+          "rows": {
+            "employees": [
+              3,
+              12
+            ]
+          },
+          "why": "Vikram Rao (Bengaluru) gets city 1 but is not in department 2. Divya Krishnan (Chennai) gets 2.",
+          "input": "employees\nemployee_id | name | dept_id | city\n3 | Vikram Rao | 3 | Bengaluru\n12 | Divya Krishnan | 2 | Chennai",
+          "output": "name | city_id\nDivya Krishnan | 2"
+        },
+        {
+          "rows": {
+            "employees": [
+              5,
+              7,
+              11
+            ]
+          },
+          "why": "All in Hyderabad, city 1.",
+          "input": "employees\nemployee_id | name | dept_id | city\n5 | Sanjay Kulkarni | 2 | Hyderabad\n7 | Arjun Menon | 2 | Hyderabad\n11 | Farhan Qureshi | 2 | Hyderabad",
+          "output": "name | city_id\nSanjay Kulkarni | 1\nArjun Menon | 1\nFarhan Qureshi | 1"
+        }
+      ],
+      "hints": [
+        "An INTEGER PRIMARY KEY you leave out is numbered 1, 2, 3, ...",
+        "UNIQUE on city lets each city in once."
+      ],
+      "tutorial": {
+        "steps": [
+          "Create cities with the two keys.",
+          "INSERT OR IGNORE INTO cities (city) SELECT city FROM employees ORDER BY employee_id.",
+          "Join employees to cities on city and keep department 2."
+        ],
+        "why": "city_id is a surrogate key: a short number that stands for the city text, given in the order the cities first appear.",
+        "answer": "CREATE TABLE cities (\n  city_id INTEGER PRIMARY KEY,\n  city TEXT UNIQUE\n);\nINSERT OR IGNORE INTO cities (city)\nSELECT city FROM employees\nORDER BY employee_id;\nSELECT e.name, c.city_id\nFROM employees e\nJOIN cities c ON c.city = e.city\nWHERE e.dept_id = 2\nORDER BY e.employee_id;"
+      },
+      "solution": "CREATE TABLE cities (\n  city_id INTEGER PRIMARY KEY,\n  city TEXT UNIQUE\n);\nINSERT OR IGNORE INTO cities (city)\nSELECT city FROM employees\nORDER BY employee_id;\nSELECT e.name, c.city_id\nFROM employees e\nJOIN cities c ON c.city = e.city\nWHERE e.dept_id = 2\nORDER BY e.employee_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "CREATE TABLE cities (\n  city_id INTEGER PRIMARY KEY,\n  city TEXT\n);\nINSERT OR IGNORE INTO cities (city)\nSELECT city FROM employees\nORDER BY employee_id;\nSELECT e.name, c.city_id\nFROM employees e\nJOIN cities c ON c.city = e.city\nWHERE e.dept_id = 2\nORDER BY e.employee_id",
+        "why": "Without UNIQUE each city goes in once per employee, so the join returns each person many times."
+      }
+    },
+    {
+      "id": "sql-8-3-q10",
+      "display": "8.3.9",
+      "kind": "practice",
+      "title": "The busiest member of each project",
+      "level": "Hard",
+      "db": "company",
+      "tables": [
+        "project_members",
+        "projects",
+        "employees"
+      ],
+      "prompt": "Create a table busiest (project_id INTEGER PRIMARY KEY, employee_id INTEGER). Fill it with INSERT OR IGNORE from project_members, most hours_per_week first (then member_id), so the first row of each project wins. Return the project name as project and the employee name as employee, by project_id.",
+      "examples": [
+        {
+          "rows": {
+            "project_members": [
+              1,
+              3
+            ],
+            "projects": [
+              1
+            ],
+            "employees": [
+              5,
+              11
+            ]
+          },
+          "why": "Farhan Qureshi works 40 hours on Payroll App, more than Sanjay Kulkarni.",
+          "input": "project_members\nmember_id | project_id | employee_id | hours_per_week\n1 | 1 | 5 | 10\n3 | 1 | 11 | 40\n\nprojects\nproject_id | name\n1 | Payroll App\n\nemployees\nemployee_id | name\n5 | Sanjay Kulkarni\n11 | Farhan Qureshi",
+          "output": "project | employee\nPayroll App | Farhan Qureshi"
+        },
+        {
+          "rows": {
+            "project_members": [
+              5,
+              6
+            ],
+            "projects": [
+              2
+            ],
+            "employees": [
+              8,
+              12
+            ]
+          },
+          "why": "Both work 40 hours. Member 5 comes first, so Kavya Nair wins.",
+          "input": "project_members\nmember_id | project_id | employee_id | hours_per_week\n5 | 2 | 8 | 40\n6 | 2 | 12 | 40\n\nprojects\nproject_id | name\n2 | Customer Portal\n\nemployees\nemployee_id | name\n8 | Kavya Nair\n12 | Divya Krishnan",
+          "output": "project | employee\nCustomer Portal | Kavya Nair"
+        },
+        {
+          "rows": {
+            "project_members": [
+              8,
+              9,
+              13
+            ],
+            "projects": [
+              3,
+              4
+            ],
+            "employees": [
+              9,
+              10
+            ]
+          },
+          "why": "Rohit Bansal (20 hours) on Sales Dashboard; Neha Joshi on Tax Filing Tool.",
+          "input": "project_members\nmember_id | project_id | employee_id | hours_per_week\n8 | 3 | 3 | 10\n9 | 3 | 9 | 20\n13 | 4 | 10 | 30\n\nprojects\nproject_id | name\n3 | Sales Dashboard\n4 | Tax Filing Tool\n\nemployees\nemployee_id | name\n9 | Rohit Bansal\n10 | Neha Joshi",
+          "output": "project | employee\nSales Dashboard | Rohit Bansal\nTax Filing Tool | Neha Joshi"
+        }
+      ],
+      "hints": [
+        "The key on project_id lets only one row per project in.",
+        "The ORDER BY of the SELECT decides which row comes first."
+      ],
+      "tutorial": {
+        "steps": [
+          "Create busiest with project_id as the PRIMARY KEY.",
+          "INSERT OR IGNORE ... SELECT ... ORDER BY hours_per_week DESC, member_id.",
+          "Join projects and employees for the names."
+        ],
+        "why": "OR IGNORE keeps the first row it sees for each key, so sorting the rows first decides the winner.",
+        "answer": "CREATE TABLE busiest (\n  project_id INTEGER PRIMARY KEY,\n  employee_id INTEGER\n);\nINSERT OR IGNORE INTO busiest\nSELECT project_id, employee_id FROM project_members\nORDER BY hours_per_week DESC, member_id;\nSELECT p.name AS project, e.name AS employee\nFROM busiest b\nJOIN projects p ON p.project_id = b.project_id\nJOIN employees e ON e.employee_id = b.employee_id\nORDER BY b.project_id;"
+      },
+      "solution": "CREATE TABLE busiest (\n  project_id INTEGER PRIMARY KEY,\n  employee_id INTEGER\n);\nINSERT OR IGNORE INTO busiest\nSELECT project_id, employee_id FROM project_members\nORDER BY hours_per_week DESC, member_id;\nSELECT p.name AS project, e.name AS employee\nFROM busiest b\nJOIN projects p ON p.project_id = b.project_id\nJOIN employees e ON e.employee_id = b.employee_id\nORDER BY b.project_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM project_members;",
+      "mistake": {
+        "sql": "CREATE TABLE busiest (\n  project_id INTEGER PRIMARY KEY,\n  employee_id INTEGER\n);\nINSERT OR IGNORE INTO busiest\nSELECT project_id, employee_id FROM project_members\nORDER BY hours_per_week, member_id;\nSELECT p.name AS project, e.name AS employee\nFROM busiest b\nJOIN projects p ON p.project_id = b.project_id\nJOIN employees e ON e.employee_id = b.employee_id\nORDER BY b.project_id",
+        "why": "Fewest hours first: the least busy member wins."
+      }
+    },
+    {
+      "id": "sql-8-3-q11",
+      "display": "8.3.10",
+      "kind": "practice",
+      "title": "Which columns could be keys",
       "level": "Hard",
       "db": "company",
       "tables": [
         "employees"
       ],
-      "prompt": "employee_id is the primary key. Insert two people with INSERT OR IGNORE: (5, 'Copy of Sanjay') and (17, 'Asha Rao'), giving only employee_id and name. Then return employee_id and name for employee_id 5 and 17, by employee_id.",
+      "prompt": "For the columns name, email, city and job_title of employees, return column_name and could_be_key: 'yes' when the column has a value in every row and no value repeats, else 'no'. One row per column.",
       "examples": [
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "5 | Sanjay Kulkarni",
-          "why": "This is row 1 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              1,
+              2
+            ]
+          },
+          "why": "Two rows with different values in all four columns, except city: both are in Hyderabad.",
+          "input": "employees\nemployee_id | name | email | job_title | city\n1 | Rajesh Iyer | rajesh.iyer@company.example | Chief Executive Officer | Hyderabad\n2 | Anita Desai | anita.desai@company.example | Head of Engineering | Hyderabad",
+          "output": "column_name | could_be_key\nname | yes\nemail | yes\ncity | no\njob_title | yes"
         },
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "17 | Asha Rao",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              7,
+              8
+            ]
+          },
+          "why": "Both are Senior Developers, so job_title is no; their cities differ, so city is yes here.",
+          "input": "employees\nemployee_id | name | email | job_title | city\n7 | Arjun Menon | arjun.menon@company.example | Senior Developer | Hyderabad\n8 | Kavya Nair | kavya.nair@company.example | Senior Developer | Bengaluru",
+          "output": "column_name | could_be_key\nname | yes\nemail | yes\ncity | yes\njob_title | no"
         },
         {
-          "input": "The sample rows of employees (open Show tables to see them).",
-          "output": "17 | Asha Rao",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "employees": [
+              9,
+              13,
+              16
+            ]
+          },
+          "why": "Rohit Bansal and Manish Agarwal share a job title, and Rohit Bansal and Ishita Malhotra are both in Bengaluru. Names and emails differ.",
+          "input": "employees\nemployee_id | name | email | job_title | city\n9 | Rohit Bansal | rohit.bansal@company.example | Sales Executive | Bengaluru\n13 | Manish Agarwal | manish.agarwal@company.example | Sales Executive | Pune\n16 | Ishita Malhotra | ishita.malhotra@company.example | Junior Developer | Bengaluru",
+          "output": "column_name | could_be_key\nname | yes\nemail | yes\ncity | no\njob_title | no"
         }
       ],
       "hints": [
-        "INSERT OR IGNORE skips rows that break a key.",
-        "List the columns: (employee_id, name)."
+        "A candidate key: COUNT(DISTINCT col) = COUNT(*) and COUNT(col) = COUNT(*).",
+        "One SELECT per column, joined with UNION ALL."
       ],
       "tutorial": {
         "steps": [
-          "INSERT OR IGNORE INTO employees (employee_id, name) VALUES (5, 'Copy of Sanjay'), (17, 'Asha Rao');",
-          "SELECT the two ids."
+          "Write the test for name with CASE ... THEN 'yes' ELSE 'no' END.",
+          "Copy it for email, city and job_title.",
+          "Join the four with UNION ALL."
         ],
-        "why": "A primary key never allows two rows with the same value; OR IGNORE turns the error into a skip.",
-        "answer": "INSERT OR IGNORE INTO employees (employee_id, name)\nVALUES (5, 'Copy of Sanjay'), (17, 'Asha Rao');\nSELECT employee_id, name FROM employees WHERE employee_id IN (5, 17) ORDER BY employee_id;"
+        "why": "COUNT(DISTINCT col) = COUNT(*) says no value repeats, and COUNT(col) = COUNT(*) says no value is missing: both are needed for a key.",
+        "answer": "SELECT 'name' AS column_name,\n  CASE WHEN COUNT(DISTINCT name) = COUNT(*) AND COUNT(name) = COUNT(*) THEN 'yes' ELSE 'no' END AS could_be_key\nFROM employees\nUNION ALL\nSELECT 'email',\n  CASE WHEN COUNT(DISTINCT email) = COUNT(*) AND COUNT(email) = COUNT(*) THEN 'yes' ELSE 'no' END\nFROM employees\nUNION ALL\nSELECT 'city',\n  CASE WHEN COUNT(DISTINCT city) = COUNT(*) AND COUNT(city) = COUNT(*) THEN 'yes' ELSE 'no' END\nFROM employees\nUNION ALL\nSELECT 'job_title',\n  CASE WHEN COUNT(DISTINCT job_title) = COUNT(*) AND COUNT(job_title) = COUNT(*) THEN 'yes' ELSE 'no' END\nFROM employees;"
       },
-      "solution": "INSERT OR IGNORE INTO employees (employee_id, name)\nVALUES (5, 'Copy of Sanjay'), (17, 'Asha Rao');\nSELECT employee_id, name FROM employees WHERE employee_id IN (5, 17) ORDER BY employee_id;",
-      "orderMatters": true,
+      "solution": "SELECT 'name' AS column_name,\n  CASE WHEN COUNT(DISTINCT name) = COUNT(*) AND COUNT(name) = COUNT(*) THEN 'yes' ELSE 'no' END AS could_be_key\nFROM employees\nUNION ALL\nSELECT 'email',\n  CASE WHEN COUNT(DISTINCT email) = COUNT(*) AND COUNT(email) = COUNT(*) THEN 'yes' ELSE 'no' END\nFROM employees\nUNION ALL\nSELECT 'city',\n  CASE WHEN COUNT(DISTINCT city) = COUNT(*) AND COUNT(city) = COUNT(*) THEN 'yes' ELSE 'no' END\nFROM employees\nUNION ALL\nSELECT 'job_title',\n  CASE WHEN COUNT(DISTINCT job_title) = COUNT(*) AND COUNT(job_title) = COUNT(*) THEN 'yes' ELSE 'no' END\nFROM employees;",
+      "orderMatters": false,
       "starter": "SELECT *\nFROM employees;",
       "mistake": {
-        "sql": "INSERT OR IGNORE INTO employees (employee_id, name)\nVALUES (17, 'Asha Rao');\nSELECT employee_id, name FROM employees WHERE employee_id IN (17) ORDER BY employee_id;",
-        "why": "Employee 5 is missing from the result."
+        "sql": "SELECT 'name' AS column_name,\n  CASE WHEN COUNT(name) = COUNT(*) THEN 'yes' ELSE 'no' END AS could_be_key\nFROM employees\nUNION ALL\nSELECT 'email',\n  CASE WHEN COUNT(email) = COUNT(*) THEN 'yes' ELSE 'no' END\nFROM employees\nUNION ALL\nSELECT 'city',\n  CASE WHEN COUNT(city) = COUNT(*) THEN 'yes' ELSE 'no' END\nFROM employees\nUNION ALL\nSELECT 'job_title',\n  CASE WHEN COUNT(job_title) = COUNT(*) THEN 'yes' ELSE 'no' END\nFROM employees",
+        "why": "This only checks for missing values. city and job_title are always filled, but they repeat."
       }
     },
     {
-      "id": "sql-8-3-q4",
-      "display": "8.3.4",
+      "id": "sql-8-3-q12",
+      "display": "Assignment 8.3",
       "kind": "assignment",
-      "title": "Skills with a composite key",
-      "level": "Medium",
+      "title": "Clean a list with repeats",
+      "level": "Hard",
       "db": "company",
       "tables": [
-        "skills"
+        "project_members"
       ],
-      "prompt": "Assignment: create a table skills (employee_id INTEGER, skill TEXT) whose primary key is the pair (employee_id, skill). Insert with OR IGNORE: (13, 'SQL'), (13, 'Python'), (13, 'SQL'), (21, 'SQL'). Then return all rows by employee_id, then skill.",
+      "prompt": "Make a table signups from project_members (employee_id, project_id), with the Developer rows added a second time (UNION ALL), so some pairs repeat. Then create clean_signups (employee_id INTEGER, project_id INTEGER, PRIMARY KEY (employee_id, project_id)) and copy signups into it with INSERT OR IGNORE. Return before_rows (rows in signups) and after_rows (rows in clean_signups).",
       "examples": [
         {
-          "input": "(13, 'Python')",
-          "output": "13 | Python",
-          "why": "A new pair: kept."
+          "rows": {
+            "project_members": [
+              1,
+              2
+            ]
+          },
+          "why": "Arjun Menon is a Developer, so his row is in signups twice: 3 rows before, 2 after.",
+          "input": "project_members\nmember_id | project_id | employee_id | role\n1 | 1 | 5 | Lead\n2 | 1 | 7 | Developer",
+          "output": "before_rows | after_rows\n3 | 2"
         },
         {
-          "input": "(13, 'SQL') twice",
-          "output": "13 | SQL",
-          "why": "The second (13, SQL) repeats the pair, so it is skipped: it appears once."
+          "rows": {
+            "project_members": [
+              8,
+              9,
+              10
+            ]
+          },
+          "why": "No Developers: 3 rows before and after.",
+          "input": "project_members\nmember_id | project_id | employee_id | role\n8 | 3 | 3 | Lead\n9 | 3 | 9 | Analyst\n10 | 3 | 13 | Analyst",
+          "output": "before_rows | after_rows\n3 | 3"
         },
         {
-          "input": "(21, 'SQL')",
-          "output": "21 | SQL",
-          "why": "SQL again, but for employee 21: a different pair, so it is kept."
+          "rows": {
+            "project_members": [
+              3,
+              5,
+              6,
+              11
+            ]
+          },
+          "why": "Four Developer rows, each copied: 8 before, 4 after.",
+          "input": "project_members\nmember_id | project_id | employee_id | role\n3 | 1 | 11 | Developer\n5 | 2 | 8 | Developer\n6 | 2 | 12 | Developer\n11 | 3 | 12 | Developer",
+          "output": "before_rows | after_rows\n8 | 4"
         }
       ],
       "hints": [
-        "PRIMARY KEY (employee_id, skill) at the end of the column list.",
-        "INSERT OR IGNORE skips the repeated pair."
+        "UNION ALL keeps the copies, so signups has repeats.",
+        "The composite key lets each pair into clean_signups once."
       ],
       "tutorial": {
         "steps": [
-          "CREATE TABLE skills with the two columns and PRIMARY KEY (employee_id, skill).",
-          "INSERT OR IGNORE the four rows.",
-          "SELECT * ORDER BY employee_id, skill."
+          "CREATE TABLE signups AS the two SELECTs joined with UNION ALL.",
+          "Create clean_signups with PRIMARY KEY (employee_id, project_id).",
+          "INSERT OR IGNORE INTO clean_signups SELECT ... FROM signups.",
+          "Count both tables in one row."
         ],
-        "why": "A composite key makes the pair unique, while each column alone can repeat.",
-        "answer": "CREATE TABLE skills (\n  employee_id INTEGER,\n  skill TEXT,\n  PRIMARY KEY (employee_id, skill)\n);\nINSERT OR IGNORE INTO skills VALUES (13, 'SQL'), (13, 'Python'), (13, 'SQL'), (21, 'SQL');\nSELECT * FROM skills ORDER BY employee_id, skill;"
+        "why": "Each repeat breaks the composite key and is skipped, so the clean table keeps one row per pair.",
+        "answer": "CREATE TABLE signups AS\nSELECT employee_id, project_id FROM project_members\nUNION ALL\nSELECT employee_id, project_id FROM project_members\nWHERE role = 'Developer';\nCREATE TABLE clean_signups (\n  employee_id INTEGER,\n  project_id INTEGER,\n  PRIMARY KEY (employee_id, project_id)\n);\nINSERT OR IGNORE INTO clean_signups\nSELECT employee_id, project_id FROM signups;\nSELECT\n  (SELECT COUNT(*) FROM signups) AS before_rows,\n  (SELECT COUNT(*) FROM clean_signups) AS after_rows;"
       },
-      "solution": "CREATE TABLE skills (\n  employee_id INTEGER,\n  skill TEXT,\n  PRIMARY KEY (employee_id, skill)\n);\nINSERT OR IGNORE INTO skills VALUES (13, 'SQL'), (13, 'Python'), (13, 'SQL'), (21, 'SQL');\nSELECT * FROM skills ORDER BY employee_id, skill;",
-      "orderMatters": true,
-      "starter": "CREATE TABLE skills (\n  employee_id INTEGER,\n  skill TEXT\n);\nSELECT * FROM skills;",
+      "solution": "CREATE TABLE signups AS\nSELECT employee_id, project_id FROM project_members\nUNION ALL\nSELECT employee_id, project_id FROM project_members\nWHERE role = 'Developer';\nCREATE TABLE clean_signups (\n  employee_id INTEGER,\n  project_id INTEGER,\n  PRIMARY KEY (employee_id, project_id)\n);\nINSERT OR IGNORE INTO clean_signups\nSELECT employee_id, project_id FROM signups;\nSELECT\n  (SELECT COUNT(*) FROM signups) AS before_rows,\n  (SELECT COUNT(*) FROM clean_signups) AS after_rows;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM project_members;",
       "mistake": {
-        "sql": "CREATE TABLE skills (\n  employee_id INTEGER,\n  skill TEXT\n);\nINSERT OR IGNORE INTO skills VALUES (13, 'SQL'), (13, 'Python'), (13, 'SQL'), (21, 'SQL');\nSELECT * FROM skills ORDER BY employee_id, skill;",
-        "why": "Without the key the repeated (13, SQL) goes in twice."
+        "sql": "CREATE TABLE signups AS\nSELECT employee_id, project_id FROM project_members\nUNION ALL\nSELECT employee_id, project_id FROM project_members\nWHERE role = 'Developer';\nCREATE TABLE clean_signups (\n  employee_id INTEGER,\n  project_id INTEGER\n);\nINSERT OR IGNORE INTO clean_signups\nSELECT employee_id, project_id FROM signups;\nSELECT\n  (SELECT COUNT(*) FROM signups) AS before_rows,\n  (SELECT COUNT(*) FROM clean_signups) AS after_rows",
+        "why": "Without the key nothing is refused, so the repeats are copied too."
       }
     }
   ]

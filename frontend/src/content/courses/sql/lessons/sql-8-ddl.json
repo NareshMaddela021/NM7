@@ -6,208 +6,388 @@
   "title": "CREATE, ALTER and DROP TABLE",
   "minutes": 6,
   "topic": "interview",
-  "goal": "Make a table with CREATE TABLE, change its columns with ALTER TABLE, and remove it with DROP TABLE.",
+  "goal": "Make a new table with CREATE TABLE, fill one from a query, change its columns with ALTER TABLE and remove it with DROP TABLE.",
   "scene": "tables",
   "ordered": false,
   "tables": [
     {
-      "name": "students",
-      "columns": [["id", "INTEGER"], ["name", "TEXT"], ["city", "TEXT"]],
-      "rows": [[1, "Asha", "Pune"], [2, "Ravi", "Chennai"], [3, "Meena", "Pune"]]
+      "name": "employees",
+      "columns": [
+        [
+          "employee_id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
+        ],
+        [
+          "job_title",
+          "TEXT"
+        ],
+        [
+          "dept_id",
+          "INTEGER"
+        ],
+        [
+          "city",
+          "TEXT"
+        ]
+      ],
+      "rows": [
+        [
+          3,
+          "Vikram Rao",
+          "Head of Sales",
+          3,
+          "Bengaluru"
+        ],
+        [
+          5,
+          "Sanjay Kulkarni",
+          "Engineering Manager",
+          2,
+          "Hyderabad"
+        ],
+        [
+          6,
+          "Pooja Shetty",
+          "HR Manager",
+          5,
+          "Hyderabad"
+        ],
+        [
+          9,
+          "Rohit Bansal",
+          "Sales Executive",
+          3,
+          "Bengaluru"
+        ],
+        [
+          13,
+          "Manish Agarwal",
+          "Sales Executive",
+          3,
+          "Pune"
+        ]
+      ]
     }
   ],
   "steps": [
     {
       "label": "concept",
-      "title": "Where tables come from",
-      "text": "Every table so far was already there when you started. Someone made each one with CREATE TABLE: a name, then each column with its data type. students was made that way, with id INTEGER, name TEXT and city TEXT.",
+      "title": "Five people, one new table",
+      "text": "Five employees of the company. Until now every query only read tables. Now we make our own: an empty one, one filled from a query, and then we change and remove them.",
       "actions": [
         {
           "type": "show",
-          "table": "students"
+          "table": "employees"
         }
       ]
     },
     {
       "label": "result",
       "title": "CREATE TABLE makes an empty table",
-      "text": "CREATE TABLE courses lists three columns and their types, inside brackets, with commas between them. The new table has its columns but no rows yet: adding rows is the next lesson.",
+      "text": "CREATE TABLE gives the new table a name and lists its columns, each with a type. The table starts with no rows. SELECT * shows its two columns and nothing under them.",
+      "exec": "CREATE TABLE skills (\n  employee_id INTEGER,\n  skill TEXT\n)",
+      "sql": "SELECT * FROM skills",
       "actions": [
         {
           "type": "type",
-          "sql": "CREATE TABLE courses (\n  code TEXT,\n  title TEXT,\n  credits INTEGER\n);\nSELECT * FROM courses"
+          "sql": "CREATE TABLE skills (\n  employee_id INTEGER,\n  skill TEXT\n);\nSELECT * FROM skills"
         },
         {
           "type": "highlight",
-          "lines": [0, 1, 2, 3, 4]
+          "lines": [
+            0,
+            1,
+            2
+          ]
         },
         {
           "type": "result",
-          "columns": ["code", "title", "credits"]
+          "columns": [
+            "employee_id",
+            "skill"
+          ],
+          "rows": []
         }
-      ],
-      "exec": "CREATE TABLE courses (\n  code TEXT,\n  title TEXT,\n  credits INTEGER\n)",
-      "sql": "SELECT * FROM courses"
+      ]
     },
     {
       "label": "result",
       "title": "A table from a query",
-      "text": "CREATE TABLE ... AS SELECT makes a table out of a query's rows: a real copy, here of the Pune students. Unlike a view, the copy does not change when students changes later.",
+      "text": "CREATE TABLE ... AS SELECT makes the table and fills it in one go. The columns and rows are whatever the query returns: here the two people who work in Hyderabad.",
+      "exec": "CREATE TABLE hyderabad_staff AS\nSELECT employee_id, name, job_title\nFROM employees\nWHERE city = 'Hyderabad'",
+      "sql": "SELECT * FROM hyderabad_staff",
       "actions": [
         {
           "type": "clearResult"
         },
         {
           "type": "type",
-          "sql": "CREATE TABLE pune_students AS\nSELECT id, name\nFROM students\nWHERE city = 'Pune';\nSELECT * FROM pune_students"
+          "sql": "CREATE TABLE hyderabad_staff AS\nSELECT employee_id, name, job_title\nFROM employees\nWHERE city = 'Hyderabad';\nSELECT * FROM hyderabad_staff"
         },
         {
           "type": "highlight",
-          "line": 0
-        },
-        {
-          "type": "mark",
-          "table": "students",
-          "rows": [0, 2],
-          "as": "match"
+          "lines": [
+            0,
+            3
+          ]
         },
         {
           "type": "result",
-          "columns": ["id", "name"]
-        },
-        {
-          "type": "emit",
-          "rows": [[1, "Asha"], [3, "Meena"]],
-          "from": [["students", 0], ["students", 2]]
+          "columns": [
+            "employee_id",
+            "name",
+            "job_title"
+          ],
+          "rows": [
+            [
+              5,
+              "Sanjay Kulkarni",
+              "Engineering Manager"
+            ],
+            [
+              6,
+              "Pooja Shetty",
+              "HR Manager"
+            ]
+          ]
         }
-      ],
-      "exec": "CREATE TABLE pune_students AS\nSELECT id, name\nFROM students\nWHERE city = 'Pune'",
-      "sql": "SELECT * FROM pune_students"
+      ]
     },
     {
       "label": "guess",
       "title": "Add a column later",
-      "text": "The college now wants a phone number for every student. ALTER TABLE students ADD COLUMN phone TEXT adds the column to the table that is already there.",
+      "text": "ALTER TABLE ... ADD COLUMN adds a new column at the end of a table that already has rows.",
+      "exec": "ALTER TABLE hyderabad_staff\nADD COLUMN phone TEXT",
+      "sql": "SELECT * FROM hyderabad_staff",
       "actions": [
         {
-          "type": "unmark",
-          "table": "students"
-        },
-        {
-          "type": "clearResult"
-        },
-        {
-          "type": "hide",
-          "table": "students"
-        },
-        {
           "type": "type",
-          "sql": "ALTER TABLE students\nADD COLUMN phone TEXT;\nSELECT * FROM students"
+          "sql": "ALTER TABLE hyderabad_staff\nADD COLUMN phone TEXT;\nSELECT * FROM hyderabad_staff"
         },
         {
           "type": "highlight",
-          "lines": [0, 1]
+          "lines": [
+            0,
+            1
+          ]
         }
       ],
-      "exec": "ALTER TABLE students ADD COLUMN phone TEXT",
       "guess": {
-        "question": "students already has 3 rows. What is phone for them after the ALTER TABLE?",
-        "options": ["NULL: no value yet", "Empty text ''", "0"],
+        "question": "How many rows of hyderabad_staff have a phone right after ADD COLUMN?",
+        "options": [
+          "0",
+          "1",
+          "2"
+        ],
         "answer": 0,
-        "right": "Nobody has given a phone number yet, so every old row gets NULL in the new column.",
-        "wrong": "Every old row gets NULL in the new column: no phone number has been given yet. Empty text and 0 would be values."
+        "verify": "SELECT COUNT(phone) FROM hyderabad_staff",
+        "right": "Nobody typed a phone yet, so the new column is NULL in every row.",
+        "wrong": "ADD COLUMN only makes room. The old rows get NULL in the new column, so 0 rows have a phone."
       },
       "reveal": [
         {
           "type": "result",
-          "columns": ["id", "name", "city", "phone"],
-          "rows": [[1, "Asha", "Pune", null], [2, "Ravi", "Chennai", null], [3, "Meena", "Pune", null]]
+          "columns": [
+            "employee_id",
+            "name",
+            "job_title",
+            "phone"
+          ],
+          "rows": [
+            [
+              5,
+              "Sanjay Kulkarni",
+              "Engineering Manager",
+              null
+            ],
+            [
+              6,
+              "Pooja Shetty",
+              "HR Manager",
+              null
+            ]
+          ]
         }
-      ],
-      "sql": "SELECT * FROM students"
-    },
-    {
-      "label": "result",
-      "title": "Rename a column",
-      "text": "ALTER TABLE can also rename. RENAME COLUMN city TO home_city changes the column's name and keeps every value in it. A query that still says city now fails, so tell everyone who reads the table.",
-      "actions": [
-        {
-          "type": "clearResult"
-        },
-        {
-          "type": "type",
-          "sql": "ALTER TABLE students\nRENAME COLUMN city TO home_city;\nSELECT * FROM students"
-        },
-        {
-          "type": "highlight",
-          "lines": [0, 1]
-        },
-        {
-          "type": "result",
-          "columns": ["id", "name", "home_city", "phone"],
-          "rows": [[1, "Asha", "Pune", null], [2, "Ravi", "Chennai", null], [3, "Meena", "Pune", null]]
-        }
-      ],
-      "exec": "ALTER TABLE students RENAME COLUMN city TO home_city",
-      "sql": "SELECT * FROM students"
+      ]
     },
     {
       "label": "mistake",
-      "title": "DROP TABLE has no undo",
-      "text": "DROP TABLE pune_students removes the table, its columns and every row in it, at once. SQLite asks no question and keeps no copy. Check the table name twice before you run it: dropping the wrong table loses its data for good.",
+      "title": "A column with no name",
+      "text": "Here the query counts people per department but gives the count no name. The new table takes the column name from the query, so the column is called COUNT(*). That is hard to type in every later query.",
+      "exec": "CREATE TABLE dept_sizes AS\nSELECT dept_id, COUNT(*)\nFROM employees\nGROUP BY dept_id",
+      "sql": "SELECT * FROM dept_sizes",
       "actions": [
         {
           "type": "clearResult"
         },
         {
           "type": "type",
-          "sql": "DROP TABLE pune_students;"
+          "sql": "CREATE TABLE dept_sizes AS\nSELECT dept_id, COUNT(*)\nFROM employees\nGROUP BY dept_id;\nSELECT * FROM dept_sizes"
+        },
+        {
+          "type": "highlight",
+          "line": 1
+        },
+        {
+          "type": "result",
+          "columns": [
+            "dept_id",
+            "COUNT(*)"
+          ],
+          "rows": [
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              5,
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Rename the column",
+      "text": "ALTER TABLE ... RENAME COLUMN fixes it: the odd name goes in double quotes and the new one is staff. Next time, give every computed column a name with AS inside the query.",
+      "exec": "ALTER TABLE dept_sizes\nRENAME COLUMN \"COUNT(*)\" TO staff",
+      "sql": "SELECT * FROM dept_sizes",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "ALTER TABLE dept_sizes\nRENAME COLUMN \"COUNT(*)\" TO staff;\nSELECT * FROM dept_sizes"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            0,
+            1
+          ]
+        },
+        {
+          "type": "result",
+          "columns": [
+            "dept_id",
+            "staff"
+          ],
+          "rows": [
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              5,
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "DROP TABLE removes it all",
+      "text": "DROP TABLE deletes the table, its columns and every row in it. There is no undo, so check the name twice. IF EXISTS skips the drop with no error when the table is not there.",
+      "exec": "DROP TABLE IF EXISTS skills",
+      "sql": "SELECT * FROM dept_sizes",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "DROP TABLE IF EXISTS skills;\nSELECT * FROM dept_sizes"
         },
         {
           "type": "highlight",
           "line": 0
+        },
+        {
+          "type": "result",
+          "columns": [
+            "dept_id",
+            "staff"
+          ],
+          "rows": [
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              5,
+              1
+            ]
+          ]
         }
-      ],
-      "exec": "DROP TABLE pune_students"
+      ]
     }
   ],
   "recap": [
-    "CREATE TABLE name (column type, ...) makes an empty table; CREATE TABLE name AS SELECT copies a query's rows.",
-    "ALTER TABLE adds a column (old rows get NULL) or renames one.",
-    "DROP TABLE removes the table and all its rows, with no undo."
+    "CREATE TABLE name (column TYPE, ...) makes an empty table.",
+    "CREATE TABLE name AS SELECT ... makes a table and fills it with the rows of a query.",
+    "ALTER TABLE adds, renames or drops a column, or renames the table.",
+    "DROP TABLE removes the table and its rows for good."
   ],
   "keyPoints": [
-    "CREATE TABLE name (column type, ...) makes a new, empty table.",
-    "CREATE TABLE name AS SELECT ... copies a query's rows into a new table.",
-    "ALTER TABLE ... ADD COLUMN adds a column; the rows already there get NULL in it.",
-    "DROP TABLE removes the table and every row in it; there is no undo."
+    "CREATE TABLE name (column TYPE, ...) makes an empty table.",
+    "CREATE TABLE name AS SELECT ... makes a table from the rows of a query; name every computed column with AS.",
+    "ALTER TABLE ADD COLUMN, RENAME COLUMN, DROP COLUMN or RENAME TO change a table in place.",
+    "DROP TABLE removes the table and all its rows; there is no undo."
   ],
   "level": "beginner",
   "video": null,
   "tryIt": {
-    "task": "Make a table named rooms with three columns: id INTEGER, block TEXT and seats INTEGER. Then show every row of rooms (it has none yet, so you see only the column names).",
-    "starter": "CREATE TABLE rooms (\n  id INTEGER,\n  block TEXT\n);\nSELECT * FROM rooms;",
-    "solution": "CREATE TABLE rooms (\n  id INTEGER,\n  block TEXT,\n  seats INTEGER\n);\nSELECT * FROM rooms;",
-    "names": true,
+    "task": "Make a table bengaluru_staff with employee_id and name of the employees in Bengaluru, then return its rows. The query below copies everyone: run it, then fix it.",
+    "starter": "CREATE TABLE bengaluru_staff AS\nSELECT employee_id, name\nFROM employees;\nSELECT * FROM bengaluru_staff;",
+    "solution": "CREATE TABLE bengaluru_staff AS\nSELECT employee_id, name\nFROM employees\nWHERE city = 'Bengaluru';\nSELECT * FROM bengaluru_staff;",
     "hints": [
+      {
+        "when": {
+          "sql": "^(?![\\s\\S]*where)"
+        },
+        "text": "The query has no WHERE, so every employee is copied. Keep only the Bengaluru rows."
+      },
       {
         "when": {
           "result": "columns"
         },
-        "text": "The table needs three columns: id INTEGER, block TEXT and seats INTEGER, with commas between them."
-      },
-      {
-        "when": {
-          "result": "error"
-        },
-        "text": "Put the columns inside brackets, end CREATE TABLE with a semicolon, then SELECT * FROM rooms."
+        "text": "The new table needs two columns: employee_id and name."
       }
     ],
-    "hint": "CREATE TABLE rooms (id INTEGER, block TEXT, seats INTEGER); then SELECT * FROM rooms;",
+    "hint": "The SELECT after AS decides which rows go into the new table.",
     "expect": {
-      "columns": ["id", "block", "seats"],
-      "rows": []
+      "columns": [
+        "employee_id",
+        "name"
+      ],
+      "rows": [
+        [
+          3,
+          "Vikram Rao"
+        ],
+        [
+          9,
+          "Rohit Bansal"
+        ]
+      ]
     }
   },
-  "practice": ["sql-interview-m2", "sql-interview-m3", "sql-interview-m15"]
+  "practice": [
+    "sql-interview-m2",
+    "sql-interview-m3",
+    "sql-interview-m15"
+  ]
 }

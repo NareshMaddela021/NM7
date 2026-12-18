@@ -1,6 +1,14 @@
 {
   "lesson": "sql-9-3",
   "db": "shop",
+  "names": [
+    "pragma_index_info",
+    "seqno",
+    "tbl_name",
+    "sqlite_autoindex_newsletter_1",
+    "sqlite_autoindex_product_codes_1"
+  ],
+  "finished": true,
   "questions": [
     {
       "id": "sql-9-3-q1",
@@ -15,44 +23,257 @@
       "prompt": "Create idx_orders_customer on orders (customer_id) and idx_orders_status on orders (status). Then list the names of the indexes on orders from sqlite_master (type = 'index'), A to Z.",
       "examples": [
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "idx_orders_customer",
-          "why": "This is row 1 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "orders": [
+              1,
+              2
+            ]
+          },
+          "why": "The answer depends on the indexes, not on the rows, so it is the same here: the two indexes just made.",
+          "input": "orders\norder_id | customer_id | status\n1 | 1 | Delivered\n2 | 2 | Delivered",
+          "output": "name\nidx_orders_customer\nidx_orders_status"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "idx_orders_status",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "orders": []
+          },
+          "why": "An empty table still has its indexes: they are listed in sqlite_master, not in orders.",
+          "input": "orders\norder_id | customer_id | status\n(no rows)",
+          "output": "name\nidx_orders_customer\nidx_orders_status"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "idx_orders_status",
-          "why": "This is row 2 of the 2 rows the query returns on the sample data."
+          "rows": {
+            "orders": [
+              5,
+              12
+            ]
+          },
+          "why": "The answer depends on the indexes, not on the rows, so it is the same here: idx_orders_customer, then idx_orders_status.",
+          "input": "orders\norder_id | customer_id | status\n5 | 4 | Cancelled\n12 | 9 | Cancelled",
+          "output": "name\nidx_orders_customer\nidx_orders_status"
         }
       ],
       "hints": [
-        "sqlite_master has a row per table and index; type = 'index' picks the indexes.",
-        "tbl_name = 'orders'."
+        "sqlite_master has a row for every table and index.",
+        "Filter type = 'index' and tbl_name = 'orders'."
       ],
       "tutorial": {
         "steps": [
-          "Create the two indexes.",
-          "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'orders' ORDER BY name."
+          "Create both indexes.",
+          "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'orders'.",
+          "ORDER BY name."
         ],
-        "why": "Before adding an index, look at what is already there.",
+        "why": "sqlite_master is where SQLite keeps the list of what exists, so it is the first place to look before adding another index.",
         "answer": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nCREATE INDEX idx_orders_status ON orders (status);\nSELECT name FROM sqlite_master\nWHERE type = 'index' AND tbl_name = 'orders'\nORDER BY name;"
       },
       "solution": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nCREATE INDEX idx_orders_status ON orders (status);\nSELECT name FROM sqlite_master\nWHERE type = 'index' AND tbl_name = 'orders'\nORDER BY name;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM orders;",
       "mistake": {
-        "sql": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nCREATE INDEX idx_orders_status ON orders (status);\nSELECT name FROM sqlite_master\nWHERE type = 'table'\nORDER BY name;",
-        "why": "type = 'table' lists tables, not indexes."
+        "sql": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nCREATE INDEX idx_orders_status ON orders (status);\nSELECT name FROM sqlite_master\nWHERE tbl_name = 'orders'\nORDER BY name",
+        "why": "Without type = 'index', the table orders itself is listed too."
+      }
+    },
+    {
+      "id": "sql-9-3-q5",
+      "display": "9.3.2",
+      "kind": "practice",
+      "title": "The SQL behind an index",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "products"
+      ],
+      "prompt": "Create idx_products_category on products (category). Then return the name and sql of every index on products from sqlite_master.",
+      "examples": [
+        {
+          "rows": {
+            "products": [
+              1,
+              4
+            ]
+          },
+          "why": "The answer depends on the indexes, not on the rows, so it is the same here: the sql column holds the CREATE INDEX statement as it was written.",
+          "input": "products\nproduct_id | name | category\n1 | Wireless Mouse | Electronics\n4 | Cotton Kurta | Clothing",
+          "output": "name | sql\nidx_products_category | CREATE INDEX idx_products_category ON products (category)"
+        },
+        {
+          "rows": {
+            "products": [
+              9
+            ]
+          },
+          "why": "The answer depends on the indexes, not on the rows, so it is the same here: one index, with the statement that made it.",
+          "input": "products\nproduct_id | name | category\n9 | Notebook Pack | Stationery",
+          "output": "name | sql\nidx_products_category | CREATE INDEX idx_products_category ON products (category)"
+        },
+        {
+          "rows": {
+            "products": [
+              11,
+              12
+            ]
+          },
+          "why": "The answer depends on the indexes, not on the rows, so it is the same here: the statement shows the table and column the index sorts.",
+          "input": "products\nproduct_id | name | category\n11 | Yoga Mat | Sports\n12 | Smart Watch | Electronics",
+          "output": "name | sql\nidx_products_category | CREATE INDEX idx_products_category ON products (category)"
+        }
+      ],
+      "hints": [
+        "sqlite_master keeps the SQL of each table and index.",
+        "The column is called sql."
+      ],
+      "tutorial": {
+        "steps": [
+          "Create the index.",
+          "SELECT name, sql FROM sqlite_master WHERE type = 'index' AND tbl_name = 'products'."
+        ],
+        "why": "Reading the sql column tells you which columns an index sorts, without guessing from its name.",
+        "answer": "CREATE INDEX idx_products_category ON products (category);\nSELECT name, sql FROM sqlite_master\nWHERE type = 'index' AND tbl_name = 'products';"
+      },
+      "solution": "CREATE INDEX idx_products_category ON products (category);\nSELECT name, sql FROM sqlite_master\nWHERE type = 'index' AND tbl_name = 'products';",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM products;",
+      "mistake": {
+        "sql": "CREATE INDEX idx_products_category ON products (category);\nSELECT name, tbl_name FROM sqlite_master\nWHERE type = 'index' AND tbl_name = 'products'",
+        "why": "tbl_name is the table, not the statement: the question asks for sql."
+      }
+    },
+    {
+      "id": "sql-9-3-q6",
+      "display": "9.3.3",
+      "kind": "practice",
+      "title": "Drop an index",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Create idx_orders_status on orders (status), then drop it with DROP INDEX. Show the plan for SELECT order_id FROM orders WHERE status = 'Shipped'.",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              15,
+              16
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows. The index is gone, so SCAN orders.",
+          "input": "orders\norder_id | status\n15 | Shipped\n16 | Shipped",
+          "output": "id | parent | notused | detail\n2 | 0 | 216 | SCAN orders"
+        },
+        {
+          "rows": {
+            "orders": [
+              1,
+              2
+            ]
+          },
+          "why": "No shipped order here, and the plan is the same: SCAN orders.",
+          "input": "orders\norder_id | status\n1 | Delivered\n2 | Delivered",
+          "output": "id | parent | notused | detail\n2 | 0 | 216 | SCAN orders"
+        },
+        {
+          "rows": {
+            "orders": [
+              16,
+              17,
+              18
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows: after DROP INDEX there is none on status.",
+          "input": "orders\norder_id | status\n16 | Shipped\n17 | Delivered\n18 | Shipped",
+          "output": "id | parent | notused | detail\n2 | 0 | 216 | SCAN orders"
+        }
+      ],
+      "hints": [
+        "DROP INDEX name removes an index.",
+        "With no index on status, how does SQLite find the rows?"
+      ],
+      "tutorial": {
+        "steps": [
+          "CREATE INDEX idx_orders_status ON orders (status).",
+          "DROP INDEX idx_orders_status.",
+          "EXPLAIN QUERY PLAN the query."
+        ],
+        "why": "DROP INDEX removes only the sorted copy; the rows stay, and SQLite is back to reading every one.",
+        "answer": "CREATE INDEX idx_orders_status ON orders (status);\nDROP INDEX idx_orders_status;\nEXPLAIN QUERY PLAN\nSELECT order_id FROM orders\nWHERE status = 'Shipped';"
+      },
+      "solution": "CREATE INDEX idx_orders_status ON orders (status);\nDROP INDEX idx_orders_status;\nEXPLAIN QUERY PLAN\nSELECT order_id FROM orders\nWHERE status = 'Shipped';",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "CREATE INDEX idx_orders_status ON orders (status);\nEXPLAIN QUERY PLAN\nSELECT order_id FROM orders\nWHERE status = 'Shipped'",
+        "why": "The index was never dropped, so the plan still uses it."
+      }
+    },
+    {
+      "id": "sql-9-3-q7",
+      "display": "9.3.4",
+      "kind": "practice",
+      "title": "Indexes with PRAGMA",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "order_items"
+      ],
+      "prompt": "Create idx_items_order on order_items (order_id) and idx_items_product on order_items (product_id). Then list them with PRAGMA index_list('order_items').",
+      "examples": [
+        {
+          "rows": {
+            "order_items": [
+              1,
+              2
+            ]
+          },
+          "why": "The answer depends on the indexes, not on the rows, so it is the same here: one row per index; unique is 0 and origin is c, for CREATE INDEX.",
+          "input": "order_items\norder_item_id | order_id | product_id\n1 | 1 | 1\n2 | 1 | 9",
+          "output": "seq | name | unique | origin | partial\n0 | idx_items_product | 0 | c | 0\n1 | idx_items_order | 0 | c | 0"
+        },
+        {
+          "rows": {
+            "order_items": []
+          },
+          "why": "An empty table lists the same indexes.",
+          "input": "order_items\norder_item_id | order_id | product_id\n(no rows)",
+          "output": "seq | name | unique | origin | partial\n0 | idx_items_product | 0 | c | 0\n1 | idx_items_order | 0 | c | 0"
+        },
+        {
+          "rows": {
+            "order_items": [
+              3,
+              4,
+              5
+            ]
+          },
+          "why": "The answer depends on the indexes, not on the rows, so it is the same here: the newest index has seq 0.",
+          "input": "order_items\norder_item_id | order_id | product_id\n3 | 2 | 4\n4 | 3 | 3\n5 | 4 | 6",
+          "output": "seq | name | unique | origin | partial\n0 | idx_items_product | 0 | c | 0\n1 | idx_items_order | 0 | c | 0"
+        }
+      ],
+      "hints": [
+        "PRAGMA index_list('table') lists one table's indexes.",
+        "origin c means it was made by CREATE INDEX."
+      ],
+      "tutorial": {
+        "steps": [
+          "Create both indexes.",
+          "PRAGMA index_list('order_items')."
+        ],
+        "why": "PRAGMA index_list is a quick way to see the indexes of one table, and whether each one is unique.",
+        "answer": "CREATE INDEX idx_items_order ON order_items (order_id);\nCREATE INDEX idx_items_product ON order_items (product_id);\nPRAGMA index_list('order_items');"
+      },
+      "solution": "CREATE INDEX idx_items_order ON order_items (order_id);\nCREATE INDEX idx_items_product ON order_items (product_id);\nPRAGMA index_list('order_items');",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM order_items;",
+      "mistake": {
+        "sql": "CREATE INDEX idx_items_order ON order_items (order_id);\nCREATE INDEX idx_items_product ON order_items (product_id);\nPRAGMA index_list('orders')",
+        "why": "That lists the indexes of orders, which has none."
       }
     },
     {
       "id": "sql-9-3-q2",
-      "display": "9.3.2",
+      "display": "9.3.5",
       "kind": "practice",
       "title": "Drop the index another one covers",
       "level": "Medium",
@@ -60,48 +281,265 @@
       "tables": [
         "orders"
       ],
-      "prompt": "Create idx_a on orders (customer_id) and idx_b on orders (customer_id, ordered_on). idx_b already starts with customer_id, so drop idx_a. Then list the index names on orders, A to Z.",
+      "prompt": "Create idx_orders_customer on orders (customer_id) and idx_orders_cust_date on orders (customer_id, ordered_on). The second already starts with customer_id, so drop the first. Then list the index names on orders, A to Z.",
       "examples": [
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "idx_b",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "orders": [
+              1,
+              3
+            ]
+          },
+          "why": "The answer depends on the indexes, not on the rows, so it is the same here: only idx_orders_cust_date is left.",
+          "input": "orders\norder_id | customer_id | ordered_on\n1 | 1 | 2025-01-05\n3 | 1 | 2025-01-20",
+          "output": "name\nidx_orders_cust_date"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "idx_b",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "orders": [
+              2
+            ]
+          },
+          "why": "The answer depends on the indexes, not on the rows, so it is the same here: the covered index is gone.",
+          "input": "orders\norder_id | customer_id | ordered_on\n2 | 2 | 2025-01-12",
+          "output": "name\nidx_orders_cust_date"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "idx_b",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "orders": []
+          },
+          "why": "Even with no rows, the list of indexes is the same.",
+          "input": "orders\norder_id | customer_id | ordered_on\n(no rows)",
+          "output": "name\nidx_orders_cust_date"
         }
       ],
       "hints": [
-        "DROP INDEX name;",
-        "Then list from sqlite_master."
+        "An index on (a, b) serves searches on a.",
+        "DROP INDEX the one-column index."
       ],
       "tutorial": {
         "steps": [
           "Create both indexes.",
-          "DROP INDEX idx_a;",
-          "List the remaining indexes."
+          "DROP INDEX idx_orders_customer.",
+          "List the indexes on orders."
         ],
-        "why": "Each index costs space and slows every INSERT, UPDATE and DELETE, so keep only the useful ones.",
-        "answer": "CREATE INDEX idx_a ON orders (customer_id);\nCREATE INDEX idx_b ON orders (customer_id, ordered_on);\nDROP INDEX idx_a;\nSELECT name FROM sqlite_master\nWHERE type = 'index' AND tbl_name = 'orders'\nORDER BY name;"
+        "why": "Searches on customer_id still use idx_orders_cust_date, and every write now updates one index instead of two.",
+        "answer": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nCREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nDROP INDEX idx_orders_customer;\nSELECT name FROM sqlite_master\nWHERE type = 'index' AND tbl_name = 'orders'\nORDER BY name;"
       },
-      "solution": "CREATE INDEX idx_a ON orders (customer_id);\nCREATE INDEX idx_b ON orders (customer_id, ordered_on);\nDROP INDEX idx_a;\nSELECT name FROM sqlite_master\nWHERE type = 'index' AND tbl_name = 'orders'\nORDER BY name;",
+      "solution": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nCREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nDROP INDEX idx_orders_customer;\nSELECT name FROM sqlite_master\nWHERE type = 'index' AND tbl_name = 'orders'\nORDER BY name;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM orders;",
       "mistake": {
-        "sql": "CREATE INDEX idx_a ON orders (customer_id);\nCREATE INDEX idx_b ON orders (customer_id, ordered_on);\nDROP INDEX idx_b;\nSELECT name FROM sqlite_master\nWHERE type = 'index' AND tbl_name = 'orders'\nORDER BY name;",
-        "why": "Dropping idx_b loses the date part; idx_a was the redundant one."
+        "sql": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nCREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nDROP INDEX idx_orders_cust_date;\nSELECT name FROM sqlite_master\nWHERE type = 'index' AND tbl_name = 'orders'\nORDER BY name",
+        "why": "Dropping the two-column index loses the date part; the one-column index is the covered one."
+      }
+    },
+    {
+      "id": "sql-9-3-q4",
+      "display": "9.3.6",
+      "kind": "practice",
+      "title": "A covering index",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Create idx_orders_status_date on orders (status, ordered_on). Show the plan for SELECT status, ordered_on FROM orders WHERE status = 'Shipped'.",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              15,
+              16
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows: SEARCH using a COVERING INDEX.",
+          "input": "orders\norder_id | ordered_on | status\n15 | 2025-07-09 | Shipped\n16 | 2025-07-26 | Shipped",
+          "output": "id | parent | notused | detail\n2 | 0 | 55 | SEARCH orders USING COVERING INDEX idx_orders_status_date (status=?)"
+        },
+        {
+          "rows": {
+            "orders": [
+              1
+            ]
+          },
+          "why": "No shipped order here; same plan, made before any row is read.",
+          "input": "orders\norder_id | ordered_on | status\n1 | 2025-01-05 | Delivered",
+          "output": "id | parent | notused | detail\n2 | 0 | 55 | SEARCH orders USING COVERING INDEX idx_orders_status_date (status=?)"
+        },
+        {
+          "rows": {
+            "orders": [
+              16,
+              17,
+              18
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows: both columns asked for are in the index.",
+          "input": "orders\norder_id | ordered_on | status\n16 | 2025-07-26 | Shipped\n17 | 2025-08-04 | Delivered\n18 | 2025-08-17 | Shipped",
+          "output": "id | parent | notused | detail\n2 | 0 | 55 | SEARCH orders USING COVERING INDEX idx_orders_status_date (status=?)"
+        }
+      ],
+      "hints": [
+        "Which columns does the query need?",
+        "Are they all in the index?"
+      ],
+      "tutorial": {
+        "steps": [
+          "Create the index.",
+          "EXPLAIN QUERY PLAN the query."
+        ],
+        "why": "The index holds status and ordered_on, so SQLite answers from the index and never reads the table rows.",
+        "answer": "CREATE INDEX idx_orders_status_date ON orders (status, ordered_on);\nEXPLAIN QUERY PLAN\nSELECT status, ordered_on FROM orders\nWHERE status = 'Shipped';"
+      },
+      "solution": "CREATE INDEX idx_orders_status_date ON orders (status, ordered_on);\nEXPLAIN QUERY PLAN\nSELECT status, ordered_on FROM orders\nWHERE status = 'Shipped';",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "CREATE INDEX idx_orders_status_date ON orders (status, ordered_on);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE status = 'Shipped'",
+        "why": "SELECT * needs columns the index does not hold, so it is not a covering index."
+      }
+    },
+    {
+      "id": "sql-9-3-q8",
+      "display": "9.3.7",
+      "kind": "practice",
+      "title": "A UNIQUE rule makes an index",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "products"
+      ],
+      "prompt": "Create a table product_codes (product_id INTEGER, code TEXT UNIQUE) and fill it with every product_id and the code 'P' || product_id. Then return type and name of everything in sqlite_master for product_codes, by name.",
+      "examples": [
+        {
+          "rows": {
+            "products": [
+              1,
+              2
+            ]
+          },
+          "why": "The answer depends on the indexes, not on the rows, so it is the same here: the table, and the index SQLite made for the UNIQUE rule.",
+          "input": "products\nproduct_id | name\n1 | Wireless Mouse\n2 | USB-C Charger",
+          "output": "type | name\ntable | product_codes\nindex | sqlite_autoindex_product_codes_1"
+        },
+        {
+          "rows": {
+            "products": [
+              12
+            ]
+          },
+          "why": "The answer depends on the indexes, not on the rows, so it is the same here: sqlite_autoindex_product_codes_1 checks that no code appears twice.",
+          "input": "products\nproduct_id | name\n12 | Smart Watch",
+          "output": "type | name\ntable | product_codes\nindex | sqlite_autoindex_product_codes_1"
+        },
+        {
+          "rows": {
+            "products": []
+          },
+          "why": "With no products, the table is empty, but the UNIQUE index exists all the same.",
+          "input": "products\nproduct_id | name\n(no rows)",
+          "output": "type | name\ntable | product_codes\nindex | sqlite_autoindex_product_codes_1"
+        }
+      ],
+      "hints": [
+        "UNIQUE needs a fast way to check for a repeat.",
+        "Look at every row of sqlite_master with tbl_name = 'product_codes'."
+      ],
+      "tutorial": {
+        "steps": [
+          "CREATE TABLE with code TEXT UNIQUE.",
+          "INSERT INTO ... SELECT product_id, 'P' || product_id FROM products.",
+          "List type and name for tbl_name = 'product_codes'."
+        ],
+        "why": "Each UNIQUE rule costs an index, updated on every write. Do not add another index on the same column.",
+        "answer": "CREATE TABLE product_codes (product_id INTEGER, code TEXT UNIQUE);\nINSERT INTO product_codes\nSELECT product_id, 'P' || product_id FROM products;\nSELECT type, name FROM sqlite_master\nWHERE tbl_name = 'product_codes'\nORDER BY name;"
+      },
+      "solution": "CREATE TABLE product_codes (product_id INTEGER, code TEXT UNIQUE);\nINSERT INTO product_codes\nSELECT product_id, 'P' || product_id FROM products;\nSELECT type, name FROM sqlite_master\nWHERE tbl_name = 'product_codes'\nORDER BY name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM products;",
+      "mistake": {
+        "sql": "CREATE TABLE product_codes (product_id INTEGER, code TEXT);\nINSERT INTO product_codes\nSELECT product_id, 'P' || product_id FROM products;\nSELECT type, name FROM sqlite_master\nWHERE tbl_name = 'product_codes'\nORDER BY name",
+        "why": "Without UNIQUE there is no index: only the table is listed."
+      }
+    },
+    {
+      "id": "sql-9-3-q9",
+      "display": "9.3.8",
+      "kind": "practice",
+      "title": "How much each status matches",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "An index helps little when one value matches a big part of the table. Return each status, its number of orders as orders and its share of all orders as percent (rounded to 1 decimal). Most orders first.",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              1,
+              2,
+              5,
+              15
+            ]
+          },
+          "why": "Delivered 2 of 4 is 50.0; Cancelled and Shipped 25.0 each.",
+          "input": "orders\norder_id | status\n1 | Delivered\n2 | Delivered\n5 | Cancelled\n15 | Shipped",
+          "output": "status | orders | percent\nDelivered | 2 | 50\nShipped | 1 | 25\nCancelled | 1 | 25"
+        },
+        {
+          "rows": {
+            "orders": [
+              6,
+              7,
+              8
+            ]
+          },
+          "why": "All three were delivered: 100.0. An index on status would find every row.",
+          "input": "orders\norder_id | status\n6 | Delivered\n7 | Delivered\n8 | Delivered",
+          "output": "status | orders | percent\nDelivered | 3 | 100"
+        },
+        {
+          "rows": {
+            "orders": [
+              12,
+              15,
+              16,
+              18,
+              17
+            ]
+          },
+          "why": "Shipped 3 of 5 is 60.0, Cancelled and Delivered 20.0 each.",
+          "input": "orders\norder_id | status\n12 | Cancelled\n15 | Shipped\n16 | Shipped\n17 | Delivered\n18 | Shipped",
+          "output": "status | orders | percent\nShipped | 3 | 60\nDelivered | 1 | 20\nCancelled | 1 | 20"
+        }
+      ],
+      "hints": [
+        "COUNT(*) per status, and COUNT(*) of the whole table in a subquery.",
+        "Use 100.0, not 100, so the division keeps decimals."
+      ],
+      "tutorial": {
+        "steps": [
+          "GROUP BY status.",
+          "COUNT(*) AS orders.",
+          "ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM orders), 1) AS percent.",
+          "ORDER BY orders DESC."
+        ],
+        "why": "A status that matches most rows sends SQLite back to read most of the table anyway, so its index saves little.",
+        "answer": "SELECT status, COUNT(*) AS orders,\n  ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM orders), 1) AS percent\nFROM orders\nGROUP BY status\nORDER BY orders DESC;"
+      },
+      "solution": "SELECT status, COUNT(*) AS orders,\n  ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM orders), 1) AS percent\nFROM orders\nGROUP BY status\nORDER BY orders DESC;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT status, COUNT(*) AS orders,\n  ROUND(100 * COUNT(*) / (SELECT COUNT(*) FROM orders), 1) AS percent\nFROM orders\nGROUP BY status\nORDER BY orders DESC",
+        "why": "100 * COUNT(*) / ... divides whole numbers, so the decimals are lost."
       }
     },
     {
       "id": "sql-9-3-q3",
-      "display": "9.3.3",
+      "display": "9.3.9",
       "kind": "practice",
       "title": "Indexes per table",
       "level": "Hard",
@@ -114,88 +552,200 @@
       "prompt": "Create idx_orders_customer on orders (customer_id), idx_orders_date on orders (ordered_on), idx_items_order on order_items (order_id) and idx_products_category on products (category). Then return each tbl_name and its number of indexes as indexes, by tbl_name.",
       "examples": [
         {
-          "input": "two indexes on orders",
-          "output": "orders | 2",
-          "why": "orders has 2: every new order now updates both."
+          "rows": {
+            "orders": [
+              1
+            ],
+            "order_items": [
+              1
+            ],
+            "products": [
+              1
+            ]
+          },
+          "why": "The answer depends on the indexes, not on the rows, so it is the same here: orders has 2 indexes, order_items and products 1 each.",
+          "input": "orders\norder_id | customer_id | ordered_on\n1 | 1 | 2025-01-05\n\norder_items\norder_item_id | order_id\n1 | 1\n\nproducts\nproduct_id | category\n1 | Electronics",
+          "output": "tbl_name | indexes\norder_items | 1\norders | 2\nproducts | 1"
         },
         {
-          "input": "one index on order_items",
-          "output": "order_items | 1",
-          "why": "order_items has 1."
+          "rows": {
+            "orders": [],
+            "order_items": [],
+            "products": []
+          },
+          "why": "Empty tables keep their indexes, so the counts do not change.",
+          "input": "orders\norder_id | customer_id | ordered_on\n(no rows)\n\norder_items\norder_item_id | order_id\n(no rows)\n\nproducts\nproduct_id | category\n(no rows)",
+          "output": "tbl_name | indexes\norder_items | 1\norders | 2\nproducts | 1"
         },
         {
-          "input": "one index on products",
-          "output": "products | 1",
-          "why": "products has 1; customers has none, so it has no row."
+          "rows": {
+            "orders": [
+              2,
+              3
+            ],
+            "order_items": [
+              4
+            ],
+            "products": [
+              5
+            ]
+          },
+          "why": "The answer depends on the indexes, not on the rows, so it is the same here: customers has none, so it is not listed.",
+          "input": "orders\norder_id | customer_id | ordered_on\n2 | 2 | 2025-01-12\n3 | 1 | 2025-01-20\n\norder_items\norder_item_id | order_id\n4 | 3\n\nproducts\nproduct_id | category\n5 | Clothing",
+          "output": "tbl_name | indexes\norder_items | 1\norders | 2\nproducts | 1"
         }
       ],
       "hints": [
-        "GROUP BY tbl_name over the index rows.",
-        "WHERE type = 'index'."
+        "Filter sqlite_master on type = 'index'.",
+        "GROUP BY tbl_name and COUNT(*)."
       ],
       "tutorial": {
         "steps": [
           "Create the four indexes.",
-          "SELECT tbl_name, COUNT(*) FROM sqlite_master WHERE type = 'index' GROUP BY tbl_name.",
-          "ORDER BY tbl_name."
+          "SELECT tbl_name, COUNT(*) AS indexes FROM sqlite_master WHERE type = 'index'.",
+          "GROUP BY tbl_name, ORDER BY tbl_name."
         ],
-        "why": "The tables with the most indexes pay the most on every write.",
-        "answer": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nCREATE INDEX idx_orders_date ON orders (ordered_on);\nCREATE INDEX idx_items_order ON order_items (order_id);\nCREATE INDEX idx_products_category ON products (category);\nSELECT tbl_name, COUNT(*) AS indexes\nFROM sqlite_master\nWHERE type = 'index'\nGROUP BY tbl_name\nORDER BY tbl_name;"
+        "why": "A table with many indexes pays the most on every write: this count shows where to look first.",
+        "answer": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nCREATE INDEX idx_orders_date ON orders (ordered_on);\nCREATE INDEX idx_items_order ON order_items (order_id);\nCREATE INDEX idx_products_category ON products (category);\nSELECT tbl_name, COUNT(*) AS indexes FROM sqlite_master\nWHERE type = 'index'\nGROUP BY tbl_name\nORDER BY tbl_name;"
       },
-      "solution": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nCREATE INDEX idx_orders_date ON orders (ordered_on);\nCREATE INDEX idx_items_order ON order_items (order_id);\nCREATE INDEX idx_products_category ON products (category);\nSELECT tbl_name, COUNT(*) AS indexes\nFROM sqlite_master\nWHERE type = 'index'\nGROUP BY tbl_name\nORDER BY tbl_name;",
+      "solution": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nCREATE INDEX idx_orders_date ON orders (ordered_on);\nCREATE INDEX idx_items_order ON order_items (order_id);\nCREATE INDEX idx_products_category ON products (category);\nSELECT tbl_name, COUNT(*) AS indexes FROM sqlite_master\nWHERE type = 'index'\nGROUP BY tbl_name\nORDER BY tbl_name;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM orders;",
       "mistake": {
-        "sql": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nCREATE INDEX idx_orders_date ON orders (ordered_on);\nCREATE INDEX idx_items_order ON order_items (order_id);\nCREATE INDEX idx_products_category ON products (category);\nSELECT tbl_name, COUNT(*) AS indexes\nFROM sqlite_master\nGROUP BY tbl_name\nORDER BY tbl_name;",
-        "why": "Without the type test the tables themselves are counted too."
+        "sql": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nCREATE INDEX idx_orders_date ON orders (ordered_on);\nCREATE INDEX idx_items_order ON order_items (order_id);\nCREATE INDEX idx_products_category ON products (category);\nSELECT tbl_name, COUNT(*) AS indexes FROM sqlite_master\nGROUP BY tbl_name\nORDER BY tbl_name",
+        "why": "Without type = 'index', each table counts itself too, and customers appears."
       }
     },
     {
-      "id": "sql-9-3-q4",
-      "display": "9.3.4",
-      "kind": "assignment",
-      "title": "A covering index",
-      "level": "Medium",
+      "id": "sql-9-3-q10",
+      "display": "9.3.10",
+      "kind": "practice",
+      "title": "A partial index",
+      "level": "Hard",
       "db": "shop",
       "tables": [
         "orders"
       ],
-      "prompt": "Assignment: create idx_orders_status_date on orders (status, ordered_on). Show the plan for SELECT status, ordered_on FROM orders WHERE status = 'Pending'.",
+      "prompt": "Only shipped orders are searched by date. Create a partial index idx_orders_shipped on orders (ordered_on) WHERE status = 'Shipped'. Show the plan for SELECT order_id FROM orders WHERE status = 'Shipped' AND ordered_on >= '2025-07-01'.",
       "examples": [
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "2 | 0 | 55 | SEARCH orders USING COVERING INDEX idx_orders_status_date (status=?)",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "orders": [
+              15,
+              16,
+              18
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows: SEARCH using idx_orders_shipped (ordered_on>?).",
+          "input": "orders\norder_id | ordered_on | status\n15 | 2025-07-09 | Shipped\n16 | 2025-07-26 | Shipped\n18 | 2025-08-17 | Shipped",
+          "output": "id | parent | notused | detail\n2 | 0 | 182 | SEARCH orders USING COVERING INDEX idx_orders_shipped (ordered_on>?)"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "2 | 0 | 55 | SEARCH orders USING COVERING INDEX idx_orders_status_date (status=?)",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "orders": [
+              1,
+              2
+            ]
+          },
+          "why": "No shipped order here; the plan is the same, made before any row is read.",
+          "input": "orders\norder_id | ordered_on | status\n1 | 2025-01-05 | Delivered\n2 | 2025-01-12 | Delivered",
+          "output": "id | parent | notused | detail\n2 | 0 | 182 | SEARCH orders USING COVERING INDEX idx_orders_shipped (ordered_on>?)"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "2 | 0 | 55 | SEARCH orders USING COVERING INDEX idx_orders_status_date (status=?)",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "orders": [
+              17
+            ]
+          },
+          "why": "The plan depends on the indexes, not on the rows. The partial index holds only shipped rows, so status needs no test.",
+          "input": "orders\norder_id | ordered_on | status\n17 | 2025-08-04 | Delivered",
+          "output": "id | parent | notused | detail\n2 | 0 | 182 | SEARCH orders USING COVERING INDEX idx_orders_shipped (ordered_on>?)"
         }
       ],
       "hints": [
-        "Select only columns that are in the index.",
-        "Look for COVERING in the plan."
+        "CREATE INDEX ... WHERE ... keeps only the rows that match.",
+        "The query must have the same status = 'Shipped' test to use it."
       ],
       "tutorial": {
         "steps": [
-          "CREATE INDEX idx_orders_status_date ON orders (status, ordered_on);",
-          "EXPLAIN QUERY PLAN SELECT status, ordered_on FROM orders WHERE status = 'Pending';"
+          "CREATE INDEX idx_orders_shipped ON orders (ordered_on) WHERE status = 'Shipped'.",
+          "EXPLAIN QUERY PLAN the query."
         ],
-        "why": "A covering index is fast to read, but wider indexes cost more space and more work on writes.",
-        "answer": "CREATE INDEX idx_orders_status_date ON orders (status, ordered_on);\nEXPLAIN QUERY PLAN\nSELECT status, ordered_on FROM orders WHERE status = 'Pending';"
+        "why": "The index is small, holding three rows instead of eighteen, so it is cheap to keep up, and it answers exactly this search.",
+        "answer": "CREATE INDEX idx_orders_shipped ON orders (ordered_on)\nWHERE status = 'Shipped';\nEXPLAIN QUERY PLAN\nSELECT order_id FROM orders\nWHERE status = 'Shipped' AND ordered_on >= '2025-07-01';"
       },
-      "solution": "CREATE INDEX idx_orders_status_date ON orders (status, ordered_on);\nEXPLAIN QUERY PLAN\nSELECT status, ordered_on FROM orders WHERE status = 'Pending';",
+      "solution": "CREATE INDEX idx_orders_shipped ON orders (ordered_on)\nWHERE status = 'Shipped';\nEXPLAIN QUERY PLAN\nSELECT order_id FROM orders\nWHERE status = 'Shipped' AND ordered_on >= '2025-07-01';",
       "orderMatters": false,
       "starter": "SELECT *\nFROM orders;",
       "mistake": {
-        "sql": "CREATE INDEX idx_orders_status_date ON orders (status, ordered_on);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE status = 'Pending';",
-        "why": "SELECT * needs columns outside the index, so it is not covering."
+        "sql": "CREATE INDEX idx_orders_shipped ON orders (ordered_on)\nWHERE status = 'Shipped';\nEXPLAIN QUERY PLAN\nSELECT order_id FROM orders\nWHERE status = 'Delivered' AND ordered_on >= '2025-07-01'",
+        "why": "Delivered rows are not in the partial index, so this search is a SCAN."
+      }
+    },
+    {
+      "id": "sql-9-3-q11",
+      "display": "Assignment 9.3",
+      "kind": "assignment",
+      "title": "Find the covered indexes",
+      "level": "Hard",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Create five indexes on orders: idx_orders_customer (customer_id), idx_orders_cust_date (customer_id, ordered_on), idx_orders_status (status), idx_orders_status_date (status, ordered_on) and idx_orders_date (ordered_on). Using sqlite_master and pragma_index_info(name), which gives seqno and name for each column of an index, return redundant and covered_by: each one-column index whose column is the first column of a longer index. By redundant.",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              1,
+              2
+            ]
+          },
+          "why": "The answer depends on the indexes, not on the rows, so it is the same here: customer_id and status each start a longer index.",
+          "input": "orders\norder_id | customer_id | ordered_on | status\n1 | 1 | 2025-01-05 | Delivered\n2 | 2 | 2025-01-12 | Delivered",
+          "output": "redundant | covered_by\nidx_orders_customer | idx_orders_cust_date\nidx_orders_status | idx_orders_status_date"
+        },
+        {
+          "rows": {
+            "orders": []
+          },
+          "why": "An empty table has the same indexes, so the same answer.",
+          "input": "orders\norder_id | customer_id | ordered_on | status\n(no rows)",
+          "output": "redundant | covered_by\nidx_orders_customer | idx_orders_cust_date\nidx_orders_status | idx_orders_status_date"
+        },
+        {
+          "rows": {
+            "orders": [
+              9,
+              10,
+              11
+            ]
+          },
+          "why": "The answer depends on the indexes, not on the rows, so it is the same here: idx_orders_date is not covered: ordered_on is never the first column of another index.",
+          "input": "orders\norder_id | customer_id | ordered_on | status\n9 | 7 | 2025-04-02 | Delivered\n10 | 8 | 2025-04-15 | Delivered\n11 | 1 | 2025-05-01 | Delivered",
+          "output": "redundant | covered_by\nidx_orders_customer | idx_orders_cust_date\nidx_orders_status | idx_orders_status_date"
+        }
+      ],
+      "hints": [
+        "pragma_index_info(index name) has one row per column, with seqno 0 for the first.",
+        "Pair the index list with itself: a is the short index, b the longer one."
+      ],
+      "tutorial": {
+        "steps": [
+          "Create the five indexes.",
+          "FROM sqlite_master AS a, sqlite_master AS b, both type = 'index' on orders.",
+          "a has 1 column and b more than 1, counted with pragma_index_info.",
+          "a's column equals b's column with seqno = 0."
+        ],
+        "why": "This is how to audit a big schema: let SQL find the indexes another one already serves, then drop them.",
+        "answer": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nCREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nCREATE INDEX idx_orders_status ON orders (status);\nCREATE INDEX idx_orders_status_date ON orders (status, ordered_on);\nCREATE INDEX idx_orders_date ON orders (ordered_on);\nSELECT a.name AS redundant, b.name AS covered_by\nFROM sqlite_master AS a, sqlite_master AS b\nWHERE a.type = 'index' AND a.tbl_name = 'orders'\n  AND b.type = 'index' AND b.tbl_name = 'orders'\n  AND (SELECT COUNT(*) FROM pragma_index_info(a.name)) = 1\n  AND (SELECT COUNT(*) FROM pragma_index_info(b.name)) > 1\n  AND (SELECT name FROM pragma_index_info(a.name))\n    = (SELECT name FROM pragma_index_info(b.name) WHERE seqno = 0)\nORDER BY redundant;"
+      },
+      "solution": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nCREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nCREATE INDEX idx_orders_status ON orders (status);\nCREATE INDEX idx_orders_status_date ON orders (status, ordered_on);\nCREATE INDEX idx_orders_date ON orders (ordered_on);\nSELECT a.name AS redundant, b.name AS covered_by\nFROM sqlite_master AS a, sqlite_master AS b\nWHERE a.type = 'index' AND a.tbl_name = 'orders'\n  AND b.type = 'index' AND b.tbl_name = 'orders'\n  AND (SELECT COUNT(*) FROM pragma_index_info(a.name)) = 1\n  AND (SELECT COUNT(*) FROM pragma_index_info(b.name)) > 1\n  AND (SELECT name FROM pragma_index_info(a.name))\n    = (SELECT name FROM pragma_index_info(b.name) WHERE seqno = 0)\nORDER BY redundant;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nCREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);\nCREATE INDEX idx_orders_status ON orders (status);\nCREATE INDEX idx_orders_status_date ON orders (status, ordered_on);\nCREATE INDEX idx_orders_date ON orders (ordered_on);\nSELECT a.name AS redundant, b.name AS covered_by\nFROM sqlite_master AS a, sqlite_master AS b\nWHERE a.type = 'index' AND a.tbl_name = 'orders'\n  AND b.type = 'index' AND b.tbl_name = 'orders'\n  AND (SELECT COUNT(*) FROM pragma_index_info(a.name)) = 1\n  AND (SELECT name FROM pragma_index_info(a.name))\n    = (SELECT name FROM pragma_index_info(b.name) WHERE seqno = 0)\nORDER BY redundant",
+        "why": "Without the test that b is longer, each one-column index is also paired with itself."
       }
     }
   ]

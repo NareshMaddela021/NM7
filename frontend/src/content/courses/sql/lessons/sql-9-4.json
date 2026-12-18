@@ -14,26 +14,33 @@
       "name": "customers",
       "columns": [
         [
-          "id",
-          "INTEGER PRIMARY KEY"
+          "customer_id",
+          "INTEGER"
         ],
         [
           "name",
+          "TEXT"
+        ],
+        [
+          "city",
           "TEXT"
         ]
       ],
       "rows": [
         [
           1,
-          "Asha"
+          "Rohan Mehta",
+          "Mumbai"
         ],
         [
           2,
-          "Ravi"
+          "Sneha Kulkarni",
+          "Pune"
         ],
         [
-          3,
-          "Meena"
+          6,
+          "Lavanya Reddy",
+          "Hyderabad"
         ]
       ]
     },
@@ -41,38 +48,52 @@
       "name": "orders",
       "columns": [
         [
-          "id",
-          "INTEGER PRIMARY KEY"
+          "order_id",
+          "INTEGER"
         ],
         [
           "customer_id",
           "INTEGER"
         ],
         [
-          "amount",
-          "INTEGER"
+          "ordered_on",
+          "TEXT"
+        ],
+        [
+          "status",
+          "TEXT"
         ]
       ],
       "rows": [
         [
           1,
-          2,
-          450
-        ],
-        [
-          2,
           1,
-          900
+          "2025-01-05",
+          "Delivered"
         ],
         [
-          3,
           2,
-          300
+          2,
+          "2025-01-12",
+          "Delivered"
         ],
         [
-          4,
           3,
-          700
+          1,
+          "2025-01-20",
+          "Delivered"
+        ],
+        [
+          7,
+          6,
+          "2025-03-08",
+          "Delivered"
+        ],
+        [
+          8,
+          2,
+          "2025-03-19",
+          "Delivered"
         ]
       ]
     }
@@ -81,7 +102,8 @@
     {
       "label": "result",
       "title": "SCAN: read it all",
-      "text": "Each line of the plan is one step. SCAN orders: read every row of orders. Fine for four rows, slow for four million.",
+      "text": "Each line of the plan is one step, in the detail column. SCAN orders: read every row of orders. Fine for five rows, slow for fifty lakh.",
+      "sql": "EXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 2",
       "actions": [
         {
           "type": "show",
@@ -94,6 +116,10 @@
         {
           "type": "type",
           "sql": "EXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 2"
+        },
+        {
+          "type": "highlight",
+          "line": 0
         },
         {
           "type": "result",
@@ -112,21 +138,25 @@
             ]
           ]
         }
-      ],
-      "sql": "EXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 2"
+      ]
     },
     {
       "label": "result",
       "title": "SEARCH: jump with a key",
-      "text": "After CREATE INDEX on orders (customer_id) the line reads SEARCH orders USING INDEX idx_orders_customer (customer_id=?): jump into the index with the value, then fetch only those rows. The part in brackets is what the index is used for.",
-      "exec": "CREATE INDEX idx_orders_customer\nON orders (customer_id)",
+      "text": "After CREATE INDEX on orders (customer_id), the line reads SEARCH orders USING INDEX idx_orders_customer (customer_id=?). SQLite jumps into the index with the value, then fetches only those rows. The part in brackets is what the index is used for.",
+      "exec": "CREATE INDEX idx_orders_customer ON orders (customer_id)",
+      "sql": "EXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 2",
       "actions": [
         {
           "type": "clearResult"
         },
         {
           "type": "type",
-          "sql": "CREATE INDEX idx_orders_customer\nON orders (customer_id);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 2"
+          "sql": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nEXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 2"
+        },
+        {
+          "type": "highlight",
+          "line": 0
         },
         {
           "type": "result",
@@ -140,76 +170,44 @@
             [
               3,
               0,
-              62,
+              61,
               "SEARCH orders USING INDEX idx_orders_customer (customer_id=?)"
             ]
           ]
         }
-      ],
-      "sql": "EXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 2"
+      ]
     },
     {
       "label": "guess",
       "title": "A join, two lines",
-      "text": "Now the plan for a join of customers and orders. A join is a loop: read one table, and for each row look up the matching rows in the other.",
+      "text": "Now the plan for a join of customers and orders. A join is a loop: read one table, and for each of its rows look up the matching rows in the other.",
+      "sql": "EXPLAIN QUERY PLAN\nSELECT c.name, o.order_id\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id",
       "actions": [
         {
           "type": "clearResult"
         },
         {
           "type": "type",
-          "sql": "EXPLAIN QUERY PLAN\nSELECT c.name, o.amount\nFROM customers c\nJOIN orders o ON o.customer_id = c.id"
+          "sql": "EXPLAIN QUERY PLAN\nSELECT c.name, o.order_id\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id"
+        },
+        {
+          "type": "highlight",
+          "line": 3
         }
       ],
       "guess": {
-        "question": "Which table does SQLite read in full (SCAN)?",
+        "question": "Which table will SQLite read in full?",
         "options": [
           "customers",
-          "orders"
+          "orders",
+          "Both",
+          "Neither"
         ],
-        "answer": 1,
-        "right": "It scans orders (o) and, for each order, finds the customer with SEARCH c USING INTEGER PRIMARY KEY: a direct jump by id.",
-        "wrong": "It scans orders (o), and for each order jumps to its customer with SEARCH c USING INTEGER PRIMARY KEY, a direct lookup by id."
+        "answer": 0,
+        "right": "Right: SCAN c reads every customer, and for each one SEARCH o finds their orders through idx_orders_customer.",
+        "wrong": "orders has an index on customer_id, so it is the one SQLite can search. It reads customers in full (SCAN c) and searches orders for each one."
       },
       "reveal": [
-        {
-          "type": "result",
-          "columns": [
-            "id",
-            "parent",
-            "notused",
-            "detail"
-          ],
-          "rows": [
-            [
-              3,
-              0,
-              216,
-              "SCAN o"
-            ],
-            [
-              5,
-              0,
-              45,
-              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
-            ]
-          ]
-        }
-      ],
-      "sql": "EXPLAIN QUERY PLAN\nSELECT c.name, o.amount\nFROM customers c\nJOIN orders o ON o.customer_id = c.id"
-    },
-    {
-      "label": "mistake",
-      "title": "A sort it has to do",
-      "text": "Add ORDER BY o.amount and a new line appears: USE TEMP B-TREE FOR ORDER BY. No index gives the rows in amount order, so SQLite collects them and sorts them in a temporary structure. On big results that sort is often the slow part.",
-      "actions": [
-        {
-          "type": "clearResult"
-        },
-        {
-          "type": "type",
-          "sql": "EXPLAIN QUERY PLAN\nSELECT c.name, o.amount\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nORDER BY o.amount"
-        },
         {
           "type": "result",
           "columns": [
@@ -223,41 +221,78 @@
               4,
               0,
               216,
-              "SCAN o"
+              "SCAN c"
             ],
             [
               6,
               0,
-              45,
-              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+              61,
+              "SEARCH o USING INDEX idx_orders_customer (customer_id=?)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "A sort it has to do",
+      "text": "Add ORDER BY o.ordered_on and a new line appears: USE TEMP B-TREE FOR ORDER BY. No index gives the rows in date order, so SQLite collects them and sorts them in a temporary structure. On big results that sort is often the slow part.",
+      "sql": "EXPLAIN QUERY PLAN\nSELECT c.name, o.order_id\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nORDER BY o.ordered_on",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "EXPLAIN QUERY PLAN\nSELECT c.name, o.order_id\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nORDER BY o.ordered_on"
+        },
+        {
+          "type": "highlight",
+          "line": 4
+        },
+        {
+          "type": "result",
+          "columns": [
+            "id",
+            "parent",
+            "notused",
+            "detail"
+          ],
+          "rows": [
+            [
+              5,
+              0,
+              216,
+              "SCAN c"
             ],
             [
-              14,
+              7,
+              0,
+              61,
+              "SEARCH o USING INDEX idx_orders_customer (customer_id=?)"
+            ],
+            [
+              21,
               0,
               0,
               "USE TEMP B-TREE FOR ORDER BY"
             ]
           ]
         }
-      ],
-      "sql": "EXPLAIN QUERY PLAN\nSELECT c.name, o.amount\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nORDER BY o.amount"
+      ]
     },
     {
       "label": "concept",
       "title": "Plans in other databases",
-      "text": "Every database has its own plan words. PostgreSQL's EXPLAIN says Seq Scan for SCAN and Index Scan for SEARCH and adds cost estimates; EXPLAIN ANALYZE also runs the query and shows real times. MySQL's EXPLAIN gives one row per table. The questions are the same: which table is read in full, which index is used, is there a sort.",
-      "actions": [
-        {
-          "type": "type",
-          "sql": "-- PostgreSQL: EXPLAIN ANALYZE\nSELECT c.name, o.amount\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nORDER BY o.amount"
-        }
-      ]
+      "text": "Every database has its own plan words. PostgreSQL's EXPLAIN says Seq Scan for SCAN and Index Scan for SEARCH, and adds cost estimates; EXPLAIN ANALYZE also runs the query and shows real times. MySQL's EXPLAIN gives one row per table. The questions are the same: which table is read in full, which index is used, is there a sort.",
+      "actions": []
     }
   ],
   "recap": [
-    "EXPLAIN QUERY PLAN shows how SQLite will run a query, without running it.",
-    "SCAN t reads every row; SEARCH t USING INDEX ... jumps to the matches.",
-    "USE TEMP B-TREE FOR ORDER BY means an extra sort."
+    "Each line of the plan is one step: SCAN reads a whole table, SEARCH jumps through a key.",
+    "The brackets after SEARCH show what the index is used for, like (customer_id=?).",
+    "A join has a line per table: the outer one is read, the inner one is looked up for each row.",
+    "USE TEMP B-TREE means an extra sort, for ORDER BY, GROUP BY or DISTINCT."
   ],
   "keyPoints": [
     "EXPLAIN QUERY PLAN shows how SQLite will run a query, without running it.",
@@ -294,7 +329,7 @@
         [
           3,
           0,
-          62,
+          61,
           "SEARCH orders USING INDEX idx_orders_customer (customer_id=?)"
         ]
       ]

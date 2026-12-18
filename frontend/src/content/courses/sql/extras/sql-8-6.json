@@ -2,86 +2,96 @@
   "lesson": "sql-8-6",
   "cheatSheet": {
     "keyPoints": [
-      "BEGIN ... COMMIT makes several changes one unit: all of them happen or none do.",
-      "Until COMMIT, other connections still see the old values.",
-      "ROLLBACK, or a crash before COMMIT, undoes everything since BEGIN.",
+      "BEGIN starts a transaction. Its changes are not final until COMMIT.",
+      "COMMIT keeps every change since BEGIN; ROLLBACK undoes every one.",
+      "SAVEPOINT name marks a point; ROLLBACK TO name undoes only what came after it.",
+      "A SELECT inside the transaction sees its changes so far.",
       "Without BEGIN, each statement is final on its own."
     ],
     "syntax": [
       {
-        "code": "BEGIN;\nUPDATE accounts SET balance = balance - 300 WHERE id = 2;\nUPDATE accounts SET balance = balance + 300 WHERE id = 1;\nCOMMIT;",
-        "note": "A transfer as one unit."
+        "code": "BEGIN;\nUPDATE departments SET budget = budget - 1000000 WHERE dept_id = 2;\nUPDATE departments SET budget = budget + 1000000 WHERE dept_id = 6;\nCOMMIT;",
+        "note": "Both changes or neither."
       },
       {
-        "code": "ROLLBACK;",
-        "note": "Undo everything since BEGIN."
+        "code": "BEGIN;\nDELETE FROM project_members;\nROLLBACK;",
+        "note": "Try a change and undo it."
+      },
+      {
+        "code": "SAVEPOINT before_delete;\n-- ...\nROLLBACK TO before_delete;",
+        "note": "Undo only part of a transaction."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Doing a transfer as two separate statements.",
-        "fix": "A crash between them loses money. Wrap both in BEGIN ... COMMIT."
+        "mistake": "Two related changes with no BEGIN.",
+        "fix": "If the second fails, the first is already final. Wrap them in BEGIN and COMMIT."
+      },
+      {
+        "mistake": "ROLLBACK to undo only the last step.",
+        "fix": "ROLLBACK goes back to BEGIN. Use SAVEPOINT and ROLLBACK TO."
       },
       {
         "mistake": "Forgetting COMMIT.",
-        "fix": "Nothing is final until COMMIT. If the connection ends first, the changes are rolled back."
+        "fix": "The changes are not final, and they are lost when the connection closes."
       }
     ]
   },
   "quiz": [
     {
-      "q": "What does a transaction promise?",
+      "q": "Which statement makes the changes of a transaction final?",
       "options": [
-        "Each change is saved at once",
-        "The changes run faster",
-        "Nobody else can ever read the table",
-        "All of its changes happen, or none do"
-      ],
-      "answer": 3,
-      "explain": "That is what makes a transfer safe: never half done."
-    },
-    {
-      "q": "The app crashes after the first UPDATE, before COMMIT. What happens?",
-      "options": [
-        "The first change stays, and only the second is lost",
-        "Both changes are saved",
-        "The database rolls the change back",
-        "The table is deleted"
+        "BEGIN",
+        "SAVEPOINT",
+        "COMMIT",
+        "ROLLBACK"
       ],
       "answer": 2,
-      "explain": "A transaction that never reached COMMIT is undone."
+      "explain": "COMMIT keeps every change since BEGIN."
     },
     {
-      "q": "What does ROLLBACK do?",
+      "q": "BEGIN; UPDATE A; UPDATE B; ROLLBACK; What is kept?",
       "options": [
-        "Undoes only the last statement",
-        "Undoes every change since BEGIN",
-        "Saves the changes",
-        "Starts a new table"
-      ],
-      "answer": 1,
-      "explain": "ROLLBACK throws away the whole unit of work."
-    },
-    {
-      "q": "Without BEGIN, each UPDATE is...",
-      "options": [
-        "final on its own as soon as it runs",
-        "held until a COMMIT is written somewhere later",
-        "undone at the end",
-        "not allowed"
+        "Nothing",
+        "Only A",
+        "Only B",
+        "A and B"
       ],
       "answer": 0,
-      "explain": "Each statement is its own small transaction."
+      "explain": "ROLLBACK undoes every change since BEGIN."
     },
     {
-      "q": "Asha has 2000 and Ravi 500. She sends him 500 in a transaction. After COMMIT, what is their total?",
+      "q": "BEGIN; UPDATE A; SAVEPOINT s; UPDATE B; ROLLBACK TO s; COMMIT; What is kept?",
       "options": [
-        "2000",
-        "2500",
-        "3000"
+        "Nothing",
+        "A and B",
+        "Only B",
+        "Only A"
+      ],
+      "answer": 3,
+      "explain": "ROLLBACK TO s undoes only B, which came after the savepoint."
+    },
+    {
+      "q": "Inside a transaction, after an UPDATE but before COMMIT, what does a SELECT on that table show?",
+      "options": [
+        "The old values",
+        "The new values",
+        "An error",
+        "No rows"
       ],
       "answer": 1,
-      "explain": "Money moves; none is made or lost. The total stays 2500."
+      "explain": "The transaction sees its own changes so far."
+    },
+    {
+      "q": "Why move budget between two departments in one transaction?",
+      "options": [
+        "It runs faster",
+        "It needs no WHERE",
+        "So both changes happen or neither does",
+        "So the total can change"
+      ],
+      "answer": 2,
+      "explain": "A crash between the two UPDATEs can no longer leave the money half moved."
     }
   ]
 }

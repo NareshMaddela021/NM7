@@ -2,88 +2,96 @@
   "lesson": "sql-10-5",
   "cheatSheet": {
     "keyPoints": [
-      "The work runs FROM and JOIN, WHERE, GROUP BY, HAVING, SELECT (with windows), ORDER BY, LIMIT.",
-      "To keep rows with no match, use LEFT JOIN and put tests on the right table in ON.",
-      "COUNT(column) gives 0 when there is no match; SUM gives NULL, so use COALESCE.",
-      "Windows run after grouping, so they can rank groups.",
-      "Build a big query one step at a time and check each step's rows."
+      "The order: FROM and JOIN, WHERE, GROUP BY, HAVING, SELECT and windows, ORDER BY, LIMIT.",
+      "WHERE filters rows before grouping; HAVING filters groups after.",
+      "An inner JOIN drops rows with no match. LEFT JOIN keeps them, as long as no WHERE drops them again.",
+      "COUNT(column) skips NULLs, so it gives 0 for a LEFT JOIN row with no match; COUNT(*) gives 1.",
+      "Windows (RANK, LAG, SUM OVER) run after GROUP BY and see the grouped rows."
     ],
     "syntax": [
       {
-        "code": "SELECT s.name, COUNT(x.id) AS passed\nFROM students s\nLEFT JOIN submissions x\n  ON x.student_id = s.id AND x.score >= 50\nGROUP BY s.name;",
-        "note": "Every student, passes counted."
+        "code": "SELECT d.name, COUNT(ap.appointment_id) AS completed\nFROM doctors d\nLEFT JOIN appointments ap\n  ON ap.doctor_id = d.doctor_id AND ap.status = 'Completed'\nGROUP BY d.name;",
+        "note": "Every doctor, with 0 when none."
       },
       {
-        "code": "DENSE_RANK() OVER (ORDER BY COUNT(x.id) DESC) AS place",
-        "note": "Rank the groups."
+        "code": "SELECT ward, COUNT(*) AS stays\nFROM admissions\nGROUP BY ward\nHAVING COUNT(*) >= 3;",
+        "note": "HAVING tests the groups."
+      },
+      {
+        "code": "SELECT name, fee,\n  RANK() OVER (ORDER BY fee DESC) AS place\nFROM doctors;",
+        "note": "A window beside every row."
       }
     ],
     "mistakes": [
       {
         "mistake": "A WHERE on the right table after a LEFT JOIN.",
-        "fix": "It drops the students with no match. Put the test in ON."
+        "fix": "It drops the rows with no match. Put the test in ON."
       },
       {
-        "mistake": "SUM for a student with no rows.",
-        "fix": "It is NULL, not 0. Use COALESCE(SUM(...), 0)."
+        "mistake": "COUNT(*) after a LEFT JOIN.",
+        "fix": "It counts 1 for a row with no match. COUNT a column of the joined table."
+      },
+      {
+        "mistake": "Using a SELECT alias in WHERE.",
+        "fix": "WHERE runs before SELECT, so the alias does not exist yet."
       }
     ]
   },
   "quiz": [
     {
-      "q": "What is the run order of a full query?",
+      "q": "Which runs first?",
       "options": [
-        "SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT",
-        "FROM and JOIN, WHERE, GROUP BY, HAVING, SELECT (windows), ORDER BY, LIMIT",
-        "FROM, SELECT, WHERE, GROUP BY, ORDER BY, HAVING, LIMIT",
-        "FROM, WHERE, SELECT, GROUP BY, HAVING, LIMIT, ORDER BY"
-      ],
-      "answer": 1,
-      "explain": "Rows are found, filtered, grouped, filtered again, picked, sorted and cut, in that order."
-    },
-    {
-      "q": "After a LEFT JOIN, where should a test on the right table go to keep every left row?",
-      "options": [
-        "In ON",
-        "In WHERE",
-        "In HAVING",
-        "In ORDER BY"
-      ],
-      "answer": 0,
-      "explain": "WHERE runs after the join and would drop the rows with NULL."
-    },
-    {
-      "q": "Kiran has no submissions. After a LEFT JOIN, what does COUNT(x.id) give for him?",
-      "options": [
-        "1",
-        "NULL",
-        "He is not in the result",
-        "0"
-      ],
-      "answer": 3,
-      "explain": "COUNT of a column skips NULL, and his only row has NULL there."
-    },
-    {
-      "q": "Kiran has no submissions. After a LEFT JOIN, what does SUM(x.score) give for him?",
-      "options": [
-        "0",
-        "1",
-        "NULL, so wrap it: COALESCE(SUM(x.score), 0)",
-        "0, because SUM treats a missing value as nothing"
+        "SELECT",
+        "ORDER BY",
+        "WHERE",
+        "HAVING"
       ],
       "answer": 2,
-      "explain": "SUM of nothing but NULL is NULL. COALESCE turns it into 0."
+      "explain": "FROM and JOIN, then WHERE, then GROUP BY and HAVING, then SELECT."
     },
     {
-      "q": "Can a window function rank the groups made by GROUP BY?",
+      "q": "Doctors LEFT JOIN appointments, then WHERE ap.status = 'Completed'. What happens to a doctor with no appointments?",
       "options": [
-        "No: windows and GROUP BY cannot be mixed in one SELECT, so use two queries",
-        "Yes: windows run after grouping, so they can use aggregates like SUM(x.score)",
-        "Only with HAVING",
-        "Only inside a WITH step"
+        "Shown with 0",
+        "Shown with NULL",
+        "An error",
+        "Dropped"
+      ],
+      "answer": 3,
+      "explain": "The WHERE removes the row whose status is NULL."
+    },
+    {
+      "q": "Where does a test on COUNT(*) go?",
+      "options": [
+        "HAVING",
+        "WHERE",
+        "ON",
+        "ORDER BY"
+      ],
+      "answer": 0,
+      "explain": "It tests a group, so it goes after GROUP BY."
+    },
+    {
+      "q": "Why can ORDER BY use a SELECT alias but WHERE cannot?",
+      "options": [
+        "ORDER BY is faster",
+        "ORDER BY runs after SELECT",
+        "WHERE needs numbers",
+        "It can in both"
       ],
       "answer": 1,
-      "explain": "SELECT, and its windows, runs after GROUP BY, so each group is one row to rank."
+      "explain": "WHERE runs before the alias is made."
+    },
+    {
+      "q": "When does RANK() OVER (...) run?",
+      "options": [
+        "Before WHERE",
+        "Before GROUP BY",
+        "After GROUP BY, with SELECT",
+        "After LIMIT"
+      ],
+      "answer": 2,
+      "explain": "Windows see the grouped rows."
     }
   ]
 }

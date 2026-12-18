@@ -2,88 +2,100 @@
   "lesson": "sql-9-3",
   "cheatSheet": {
     "keyPoints": [
-      "Every INSERT, UPDATE and DELETE also has to update every index on the table.",
-      "Indexes take space, so many of them make the database bigger and writes slower.",
-      "An index on (a, b) already serves searches on a alone, so a separate index on a is waste.",
-      "UNIQUE and PRIMARY KEY rules build indexes by themselves.",
-      "Index what slow queries filter, join or sort on, and check with EXPLAIN QUERY PLAN."
+      "Every INSERT, UPDATE and DELETE also updates every index on the table, and each index takes space.",
+      "sqlite_master lists every table and index: SELECT name FROM sqlite_master WHERE type = 'index'.",
+      "PRAGMA index_list('table') lists the indexes of one table.",
+      "An index on (a, b) already serves searches on a alone: drop a separate index on a with DROP INDEX.",
+      "A partial index (CREATE INDEX ... WHERE status = 'Shipped') holds only the rows a query asks for."
     ],
     "syntax": [
       {
-        "code": "SELECT name FROM sqlite_master\nWHERE type = 'index' AND tbl_name = 'users';",
-        "note": "List the indexes on users."
+        "code": "SELECT name, tbl_name FROM sqlite_master\nWHERE type = 'index';",
+        "note": "Every index and its table."
       },
       {
-        "code": "DROP INDEX idx_city;",
-        "note": "Remove a redundant index."
+        "code": "PRAGMA index_list('orders');",
+        "note": "The indexes of orders."
+      },
+      {
+        "code": "DROP INDEX idx_orders_customer;",
+        "note": "Remove an index; the table and its rows stay."
+      },
+      {
+        "code": "CREATE INDEX idx_orders_shipped ON orders (ordered_on)\nWHERE status = 'Shipped';",
+        "note": "A partial index: only shipped orders."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Indexing every column just in case.",
-        "fix": "Each index slows every write. Add one when a real query needs it."
+        "mistake": "Indexing every column \"to be safe\".",
+        "fix": "Each index slows every write. Index what slow queries filter, join or sort on."
       },
       {
-        "mistake": "Keeping (city) next to (city, name).",
-        "fix": "The second already covers the first. Drop the shorter one."
+        "mistake": "Keeping an index on (a) next to one on (a, b).",
+        "fix": "The second already serves searches on a: drop the first."
+      },
+      {
+        "mistake": "An index on a column with two or three values, like status.",
+        "fix": "Each value matches a big part of the table, so the index saves little."
       }
     ]
   },
   "quiz": [
     {
-      "q": "What extra work does every index add?",
+      "q": "What does each extra index cost?",
       "options": [
-        "Every SELECT gets slower, even ones that do not use it",
-        "The rows are copied twice a day",
-        "Every INSERT, UPDATE and DELETE must also update the index",
-        "Nothing: indexes are free"
-      ],
-      "answer": 2,
-      "explain": "Each index is a sorted copy that must stay in step with the table."
-    },
-    {
-      "q": "You have idx_city_name on (city, name). Is a separate index on (city) useful?",
-      "options": [
-        "Yes: each column needs its own index",
-        "No: (city, name) already serves searches by city",
-        "Yes: an index can hold only one column",
-        "Only for UPDATE"
+        "Nothing after it is made",
+        "Slower writes and more space",
+        "Slower reads",
+        "Fewer rows"
       ],
       "answer": 1,
-      "explain": "The composite index is sorted by city first, so it can jump to a city."
+      "explain": "Every INSERT, UPDATE and DELETE must update it too."
     },
     {
-      "q": "Where does SQLite list the indexes of a table?",
+      "q": "There are indexes on orders (customer_id) and orders (customer_id, ordered_on). Which can go?",
       "options": [
-        "In sqlite_master, with type = 'index'",
-        "In the table's first row",
-        "In a hidden column called index on every table",
-        "Nowhere: they are hidden"
-      ],
-      "answer": 0,
-      "explain": "sqlite_master is SQLite's own list of tables, indexes and more."
-    },
-    {
-      "q": "Where did the index sqlite_autoindex_users_1 come from?",
-      "options": [
-        "Someone ran CREATE INDEX on email by hand",
-        "Every table gets one per column",
-        "It is a backup",
-        "The UNIQUE rule on email built it by itself"
+        "orders (customer_id, ordered_on)",
+        "Neither",
+        "Both",
+        "orders (customer_id)"
       ],
       "answer": 3,
-      "explain": "To check UNIQUE quickly, SQLite keeps an index on that column."
+      "explain": "The two-column index already serves searches on customer_id."
     },
     {
-      "q": "Which columns are worth indexing?",
+      "q": "Which query lists the index names?",
       "options": [
-        "Every column, so that any query can use one",
-        "Only the id",
-        "The ones slow queries filter, join or sort on",
-        "Only text columns"
+        "SELECT name FROM sqlite_master WHERE type = 'index'",
+        "SELECT * FROM indexes",
+        "SHOW INDEXES",
+        "SELECT index FROM orders"
+      ],
+      "answer": 0,
+      "explain": "sqlite_master holds every table and index."
+    },
+    {
+      "q": "What does DROP INDEX idx_orders_status do to the rows of orders?",
+      "options": [
+        "Deletes them",
+        "Sorts them",
+        "Nothing: only the index goes",
+        "Removes the status column"
       ],
       "answer": 2,
-      "explain": "An index pays off only when a real query uses it."
+      "explain": "The index is a copy; the table is untouched."
+    },
+    {
+      "q": "Why can an index on status help little?",
+      "options": [
+        "status is text",
+        "Few values, so each matches many rows",
+        "Indexes do not work on text",
+        "status changes often"
+      ],
+      "answer": 1,
+      "explain": "An index helps most when a search matches a small part of the table."
     }
   ]
 }

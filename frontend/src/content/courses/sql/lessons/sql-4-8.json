@@ -6,36 +6,69 @@
   "title": "Grouping by date",
   "minutes": 5,
   "topic": "dates",
-  "goal": "Group dates by month: cut each date down to its month first, then group on that.",
+  "goal": "Group rows by a part of a date: cut each date to its day, weekday or hour first, then group on that.",
   "scene": "tables",
   "ordered": false,
   "tables": [
     {
-      "name": "signups",
-      "columns": [["id", "INTEGER"], ["name", "TEXT"], ["joined", "TEXT"]],
+      "name": "deliveries",
+      "columns": [
+        [
+          "delivery_id",
+          "INTEGER"
+        ],
+        [
+          "placed_at",
+          "TEXT"
+        ],
+        [
+          "amount",
+          "INTEGER"
+        ]
+      ],
       "rows": [
-        [1, "Asha", "2026-01-05"],
-        [2, "Ravi", "2026-01-20"],
-        [3, "Meena", "2026-02-03"],
-        [4, "Kiran", "2026-02-14"],
-        [5, "Divya", "2026-02-28"],
-        [6, "Imran", "2026-03-09"]
+        [
+          1,
+          "2025-11-01 08:30:00",
+          180
+        ],
+        [
+          3,
+          "2025-11-02 13:05:00",
+          200
+        ],
+        [
+          4,
+          "2025-11-02 20:15:00",
+          260
+        ],
+        [
+          5,
+          "2025-11-03 12:40:00",
+          240
+        ],
+        [
+          7,
+          "2025-11-06 13:30:00",
+          249
+        ]
       ]
     }
   ],
   "steps": [
     {
       "label": "mistake",
-      "title": "Every day is its own group",
-      "text": "Six people signed up in three months. Group by the date itself and you get six groups of 1: every day is different. The question was per month.",
+      "title": "Every time is its own group",
+      "text": "Five deliveries from the first week of November. We want the number of orders per day. GROUP BY placed_at makes one group for each different value. Every order has its own time, so we get five groups of 1.",
+      "sql": "SELECT placed_at, COUNT(*) AS orders\nFROM deliveries\nGROUP BY placed_at",
       "actions": [
         {
           "type": "show",
-          "table": "signups"
+          "table": "deliveries"
         },
         {
           "type": "type",
-          "sql": "SELECT joined, COUNT(*) AS signups\nFROM signups\nGROUP BY joined"
+          "sql": "SELECT placed_at, COUNT(*) AS orders\nFROM deliveries\nGROUP BY placed_at"
         },
         {
           "type": "highlight",
@@ -43,30 +76,47 @@
         },
         {
           "type": "result",
-          "columns": ["joined", "signups"],
+          "columns": [
+            "placed_at",
+            "orders"
+          ],
           "rows": [
-            ["2026-01-05", 1],
-            ["2026-01-20", 1],
-            ["2026-02-03", 1],
-            ["2026-02-14", 1],
-            ["2026-02-28", 1],
-            ["2026-03-09", 1]
+            [
+              "2025-11-01 08:30:00",
+              1
+            ],
+            [
+              "2025-11-02 13:05:00",
+              1
+            ],
+            [
+              "2025-11-02 20:15:00",
+              1
+            ],
+            [
+              "2025-11-03 12:40:00",
+              1
+            ],
+            [
+              "2025-11-06 13:30:00",
+              1
+            ]
           ]
         }
-      ],
-      "sql": "SELECT joined, COUNT(*) AS signups\nFROM signups\nGROUP BY joined"
+      ]
     },
     {
       "label": "concept",
-      "title": "Cut the date to its month",
-      "text": "In SQLite a date is text like 2026-02-14. strftime('%Y-%m', joined) keeps the year and the month: 2026-02. Now dates in the same month give the same value.",
+      "title": "Cut the time off",
+      "text": "date(placed_at) keeps only the date part. Now the two orders of 2 November give the same value: 2025-11-02.",
+      "sql": "SELECT delivery_id, placed_at,\n  date(placed_at) AS day\nFROM deliveries",
       "actions": [
         {
           "type": "clearResult"
         },
         {
           "type": "type",
-          "sql": "SELECT name, joined,\n  strftime('%Y-%m', joined) AS month\nFROM signups"
+          "sql": "SELECT delivery_id, placed_at,\n  date(placed_at) AS day\nFROM deliveries"
         },
         {
           "type": "highlight",
@@ -74,123 +124,289 @@
         },
         {
           "type": "result",
-          "columns": ["name", "joined", "month"],
+          "columns": [
+            "delivery_id",
+            "placed_at",
+            "day"
+          ],
           "rows": [
-            ["Asha", "2026-01-05", "2026-01"],
-            ["Ravi", "2026-01-20", "2026-01"],
-            ["Meena", "2026-02-03", "2026-02"],
-            ["Kiran", "2026-02-14", "2026-02"],
-            ["Divya", "2026-02-28", "2026-02"],
-            ["Imran", "2026-03-09", "2026-03"]
+            [
+              1,
+              "2025-11-01 08:30:00",
+              "2025-11-01"
+            ],
+            [
+              3,
+              "2025-11-02 13:05:00",
+              "2025-11-02"
+            ],
+            [
+              4,
+              "2025-11-02 20:15:00",
+              "2025-11-02"
+            ],
+            [
+              5,
+              "2025-11-03 12:40:00",
+              "2025-11-03"
+            ],
+            [
+              7,
+              "2025-11-06 13:30:00",
+              "2025-11-06"
+            ]
           ]
         }
-      ],
-      "sql": "SELECT name, joined,\n  strftime('%Y-%m', joined) AS month\nFROM signups"
+      ]
     },
     {
       "label": "guess",
-      "title": "Group on the month",
-      "text": "Group by that month value and count.",
+      "title": "Group on the day",
+      "text": "Group by that day value. COUNT(*) counts the orders of each day, and SUM(amount) adds up their money.",
+      "sql": "SELECT date(placed_at) AS day,\n  COUNT(*) AS orders,\n  SUM(amount) AS sales\nFROM deliveries\nGROUP BY day",
       "actions": [
         {
-          "type": "clearResult"
-        },
-        {
           "type": "type",
-          "sql": "SELECT strftime('%Y-%m', joined) AS month,\n  COUNT(*) AS signups\nFROM signups\nGROUP BY month"
+          "sql": "SELECT date(placed_at) AS day,\n  COUNT(*) AS orders,\n  SUM(amount) AS sales\nFROM deliveries\nGROUP BY day"
         },
         {
           "type": "highlight",
-          "line": 3
-        },
-        {
-          "type": "mark",
-          "table": "signups",
-          "rows": [2, 3, 4],
-          "as": "lit",
-          "oneByOne": true
+          "line": 4
         }
       ],
       "guess": {
-        "question": "How many sign-ups does 2026-02 get?",
-        "options": ["1", "2", "3"],
-        "answer": 2,
-        "verify": "SELECT COUNT(*) FROM signups WHERE joined LIKE '2026-02%'",
-        "right": "Meena, Kiran and Divya all joined in February: 3.",
-        "wrong": "It is 3: Meena, Kiran and Divya all joined in February 2026."
+        "question": "How many orders does the row for 2025-11-02 show?",
+        "options": [
+          "1",
+          "2",
+          "3"
+        ],
+        "answer": 1,
+        "verify": "SELECT COUNT(*) FROM deliveries WHERE date(placed_at) = '2025-11-02'",
+        "right": "Deliveries 3 and 4 were both placed on 2 November, so that group has 2 rows.",
+        "wrong": "Deliveries 3 and 4 were both placed on 2 November. Once the time is cut off they fall into one group of 2."
       },
       "reveal": [
         {
           "type": "result",
-          "columns": ["month", "signups"],
-          "rows": [["2026-01", 2], ["2026-02", 3], ["2026-03", 1]]
+          "columns": [
+            "day",
+            "orders",
+            "sales"
+          ],
+          "rows": [
+            [
+              "2025-11-01",
+              1,
+              180
+            ],
+            [
+              "2025-11-02",
+              2,
+              460
+            ],
+            [
+              "2025-11-03",
+              1,
+              240
+            ],
+            [
+              "2025-11-06",
+              1,
+              249
+            ]
+          ]
         }
-      ],
-      "sql": "SELECT strftime('%Y-%m', joined) AS month,\n  COUNT(*) AS signups\nFROM signups\nGROUP BY month"
+      ]
     },
     {
-      "label": "concept",
-      "title": "The same idea everywhere",
-      "text": "Because the date text starts with year and month, strftime('%Y-%m', joined) gives each sign-up's month. Other databases have their own words for it: PostgreSQL has DATE_TRUNC('month', joined), MySQL has DATE_FORMAT. A month with no sign-ups would not show up at all: no rows, no group.",
+      "label": "result",
+      "title": "Group by weekday or hour",
+      "text": "Any part of a date can be the group. strftime('%H', placed_at) groups by the hour, so you see the busy hours. strftime('%w', placed_at) would group by the weekday in the same way.",
+      "sql": "SELECT strftime('%H', placed_at) AS hour,\n  COUNT(*) AS orders\nFROM deliveries\nGROUP BY hour\nORDER BY hour",
       "actions": [
-        {
-          "type": "unmark",
-          "table": "signups"
-        },
         {
           "type": "clearResult"
         },
         {
           "type": "type",
-          "sql": "SELECT strftime('%Y-%m', joined) AS month,\n  COUNT(*) AS signups\nFROM signups\nGROUP BY month\nORDER BY month"
+          "sql": "SELECT strftime('%H', placed_at) AS hour,\n  COUNT(*) AS orders\nFROM deliveries\nGROUP BY hour\nORDER BY hour"
         },
         {
           "type": "highlight",
-          "lines": [0, 4]
+          "lines": [
+            0,
+            3
+          ]
         },
         {
           "type": "result",
-          "columns": ["month", "signups"],
-          "rows": [["2026-01", 2], ["2026-02", 3], ["2026-03", 1]]
+          "columns": [
+            "hour",
+            "orders"
+          ],
+          "rows": [
+            [
+              "08",
+              1
+            ],
+            [
+              "12",
+              1
+            ],
+            [
+              "13",
+              2
+            ],
+            [
+              "20",
+              1
+            ]
+          ]
         }
-      ],
-      "sql": "SELECT strftime('%Y-%m', joined) AS month,\n  COUNT(*) AS signups\nFROM signups\nGROUP BY month\nORDER BY month",
-      "ordered": true
+      ]
+    },
+    {
+      "label": "result",
+      "title": "A week number",
+      "text": "strftime('%W', placed_at) gives the week of the year. A week starts on a Monday, so Saturday 1 November and Sunday 2 November are in week 43, and Monday 3 November starts week 44.",
+      "sql": "SELECT strftime('%W', placed_at) AS week,\n  COUNT(*) AS orders,\n  SUM(amount) AS sales\nFROM deliveries\nGROUP BY week\nORDER BY week",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT strftime('%W', placed_at) AS week,\n  COUNT(*) AS orders,\n  SUM(amount) AS sales\nFROM deliveries\nGROUP BY week\nORDER BY week"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            0,
+            4
+          ]
+        },
+        {
+          "type": "result",
+          "columns": [
+            "week",
+            "orders",
+            "sales"
+          ],
+          "rows": [
+            [
+              "43",
+              3,
+              640
+            ],
+            [
+              "44",
+              2,
+              489
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "concept",
+      "title": "A day with no orders",
+      "text": "Back to orders per day. There were no orders on 4 and 5 November, so those days are not in the result at all. A group is made only from rows that exist. The next lesson shows how to find such missing days.",
+      "sql": "SELECT date(placed_at) AS day,\n  COUNT(*) AS orders\nFROM deliveries\nGROUP BY day\nORDER BY day",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT date(placed_at) AS day,\n  COUNT(*) AS orders\nFROM deliveries\nGROUP BY day\nORDER BY day"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "day",
+            "orders"
+          ],
+          "rows": [
+            [
+              "2025-11-01",
+              1
+            ],
+            [
+              "2025-11-02",
+              2
+            ],
+            [
+              "2025-11-03",
+              1
+            ],
+            [
+              "2025-11-06",
+              1
+            ]
+          ]
+        }
+      ]
     }
   ],
   "recap": [
-    "Grouping by a full date gives one group per day.",
-    "Cut the date to the part you want (strftime('%Y-%m', d) in SQLite), then group on it.",
-    "A period with no rows does not appear in the result."
+    "GROUP BY a full date and time gives one group for every row.",
+    "Cut the date to the part you want, like date(d), strftime('%H', d) or strftime('%W', d), then group on it.",
+    "A day with no rows does not appear in the result."
   ],
   "keyPoints": [
-    "Grouping by a full date gives one group for every day.",
-    "Cut the date to the part you want first, for example strftime('%Y-%m', d) in SQLite, then group on it.",
-    "A month with no rows does not appear in the result at all."
+    "GROUP BY a full date and time gives one group for every different time.",
+    "Cut the date first, like date(d), strftime('%w', d) or strftime('%H', d), then group on it.",
+    "strftime('%W', d) is the week of the year; a week starts on Monday.",
+    "A day with no rows does not appear in the result at all."
   ],
   "tryIt": {
-    "task": "Count the sign-ups per month (columns month and signups, month as 2026-01). The query below groups by the day: run it, then fix it.",
-    "starter": "SELECT joined AS month, COUNT(*) AS signups\nFROM signups\nGROUP BY joined;",
-    "solution": "SELECT strftime('%Y-%m', joined) AS month,\n  COUNT(*) AS signups\nFROM signups\nGROUP BY month;",
+    "task": "Count the orders per day (columns day and orders, day like 2025-11-02). The query below groups by the full time: run it, then fix it.",
+    "starter": "SELECT placed_at AS day, COUNT(*) AS orders\nFROM deliveries\nGROUP BY placed_at;",
+    "solution": "SELECT date(placed_at) AS day, COUNT(*) AS orders\nFROM deliveries\nGROUP BY day;",
     "hints": [
       {
         "when": {
-          "sql": "group\\s+by\\s+joined"
+          "sql": "group\\s+by\\s+placed_at"
         },
-        "text": "Each day is its own group. Group by the month instead: strftime('%Y-%m', joined)."
+        "text": "placed_at has a time, so every row is its own group. Group by date(placed_at) instead."
       },
       {
         "when": {
           "result": "rows"
         },
-        "text": "There should be one row per month: three rows."
+        "text": "You should get one row per day: cut the time off with date()."
       }
     ],
-    "hint": "Cut the date to its month with strftime('%Y-%m', joined) and group on that.",
+    "hint": "Use date(placed_at) in SELECT and group by it.",
     "expect": {
-      "columns": ["month", "signups"],
-      "rows": [["2026-01", 2], ["2026-02", 3], ["2026-03", 1]]
+      "columns": [
+        "day",
+        "orders"
+      ],
+      "rows": [
+        [
+          "2025-11-01",
+          1
+        ],
+        [
+          "2025-11-02",
+          2
+        ],
+        [
+          "2025-11-03",
+          1
+        ],
+        [
+          "2025-11-06",
+          1
+        ]
+      ]
     }
   },
-  "practice": ["sql-dates-e8", "sql-aggregates-m12", "sql-dates-e20"]
+  "practice": [
+    "sql-dates-e8",
+    "sql-aggregates-m12",
+    "sql-dates-e20"
+  ]
 }

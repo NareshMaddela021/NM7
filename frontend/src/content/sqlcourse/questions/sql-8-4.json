@@ -1,6 +1,7 @@
 {
   "lesson": "sql-8-4",
   "db": "company",
+  "finished": true,
   "questions": [
     {
       "id": "sql-8-4-q1",
@@ -13,43 +14,69 @@
         "employees",
         "departments"
       ],
-      "prompt": "Someone adds an employee with a dept_id that does not exist: INSERT INTO employees (employee_id, name, dept_id) VALUES (40, 'Test Person', 9). Run that insert, then return the employee_id, name and dept_id of every employee whose dept_id points at no department.",
+      "prompt": "Someone adds an employee with a dept_id that does not exist: INSERT INTO employees (employee_id, name, dept_id) VALUES (17, 'Asha Rao', 9). Run that insert, then return the employee_id, name and dept_id of every employee whose dept_id points at no department.",
       "examples": [
         {
-          "input": "The sample rows of employees, departments (open Show tables to see them).",
-          "output": "40 | Test Person | 9",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "employees": [
+              1
+            ],
+            "departments": [
+              1
+            ]
+          },
+          "why": "Rajesh Iyer has his department. Asha Rao points at 9, which does not exist.",
+          "input": "employees\nemployee_id | name | dept_id\n1 | Rajesh Iyer | 1\n\ndepartments\ndept_id | name\n1 | Leadership",
+          "output": "employee_id | name | dept_id\n17 | Asha Rao | 9"
         },
         {
-          "input": "The sample rows of employees, departments (open Show tables to see them).",
-          "output": "40 | Test Person | 9",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "employees": [
+              2,
+              3
+            ],
+            "departments": [
+              2
+            ]
+          },
+          "why": "Vikram Rao points at Sales (3), which is not in these rows, so he is an orphan here too.",
+          "input": "employees\nemployee_id | name | dept_id\n2 | Anita Desai | 2\n3 | Vikram Rao | 3\n\ndepartments\ndept_id | name\n2 | Engineering",
+          "output": "employee_id | name | dept_id\n3 | Vikram Rao | 3\n17 | Asha Rao | 9"
         },
         {
-          "input": "The sample rows of employees, departments (open Show tables to see them).",
-          "output": "40 | Test Person | 9",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "employees": [
+              4
+            ],
+            "departments": [
+              4,
+              6
+            ]
+          },
+          "why": "Meera Pillai is fine; only Asha Rao is an orphan.",
+          "input": "employees\nemployee_id | name | dept_id\n4 | Meera Pillai | 4\n\ndepartments\ndept_id | name\n4 | Finance\n6 | Legal",
+          "output": "employee_id | name | dept_id\n17 | Asha Rao | 9"
         }
       ],
       "hints": [
-        "SQLite let the bad row in because foreign key checks are off by default.",
-        "LEFT JOIN to departments and keep the rows with no match."
+        "With foreign_keys off, SQLite lets the bad row in.",
+        "LEFT JOIN to departments and keep the NULL parents."
       ],
       "tutorial": {
         "steps": [
           "Run the INSERT.",
-          "LEFT JOIN departments d ON d.dept_id = e.dept_id.",
-          "WHERE d.dept_id IS NULL."
+          "LEFT JOIN employees to departments on dept_id.",
+          "Keep WHERE d.dept_id IS NULL."
         ],
-        "why": "A foreign key says dept_id must point at a real department. Without the check switched on, orphans can creep in, and this query finds them.",
-        "answer": "INSERT INTO employees (employee_id, name, dept_id) VALUES (40, 'Test Person', 9);\nSELECT e.employee_id, e.name, e.dept_id\nFROM employees e\nLEFT JOIN departments d ON d.dept_id = e.dept_id\nWHERE d.dept_id IS NULL;"
+        "why": "An inner JOIN would hide the orphan; the LEFT JOIN keeps it with a NULL department, and IS NULL picks it out.",
+        "answer": "INSERT INTO employees (employee_id, name, dept_id)\nVALUES (17, 'Asha Rao', 9);\nSELECT e.employee_id, e.name, e.dept_id\nFROM employees e\nLEFT JOIN departments d ON d.dept_id = e.dept_id\nWHERE d.dept_id IS NULL;"
       },
-      "solution": "INSERT INTO employees (employee_id, name, dept_id) VALUES (40, 'Test Person', 9);\nSELECT e.employee_id, e.name, e.dept_id\nFROM employees e\nLEFT JOIN departments d ON d.dept_id = e.dept_id\nWHERE d.dept_id IS NULL;",
+      "solution": "INSERT INTO employees (employee_id, name, dept_id)\nVALUES (17, 'Asha Rao', 9);\nSELECT e.employee_id, e.name, e.dept_id\nFROM employees e\nLEFT JOIN departments d ON d.dept_id = e.dept_id\nWHERE d.dept_id IS NULL;",
       "orderMatters": false,
-      "starter": "INSERT INTO employees (employee_id, name, dept_id) VALUES (40, 'Test Person', 9);\nSELECT * FROM employees;",
+      "starter": "SELECT *\nFROM employees;",
       "mistake": {
-        "sql": "INSERT INTO employees (employee_id, name, dept_id) VALUES (40, 'Test Person', 9);\nSELECT e.employee_id, e.name, e.dept_id\nFROM employees e\nJOIN departments d ON d.dept_id = e.dept_id\nWHERE d.dept_id IS NULL;",
-        "why": "An inner join already removed the orphan, so nothing is left."
+        "sql": "INSERT INTO employees (employee_id, name, dept_id)\nVALUES (17, 'Asha Rao', 9);\nSELECT e.employee_id, e.name, e.dept_id\nFROM employees e\nJOIN departments d ON d.dept_id = e.dept_id\nWHERE d.dept_id IS NULL",
+        "why": "An inner JOIN drops the orphan before the WHERE runs, so nothing is returned."
       }
     },
     {
@@ -57,47 +84,82 @@
       "display": "8.5.2",
       "kind": "practice",
       "title": "Ask SQLite for broken links",
-      "level": "Medium",
+      "level": "Easy",
       "db": "company",
       "tables": [
-        "project_members"
+        "project_members",
+        "projects",
+        "employees"
       ],
-      "prompt": "Insert an assignment to a project that does not exist: INSERT INTO project_members VALUES (14, 9, 15, 'Tester', 10). Then run PRAGMA foreign_key_check to list the rows whose foreign keys point nowhere.",
+      "prompt": "Insert an assignment to a project that does not exist: INSERT INTO project_members VALUES (14, 9, 15, 'Tester', 10). Then run PRAGMA foreign_key_check(project_members) to list its rows whose foreign keys point nowhere.",
       "examples": [
         {
-          "input": "The sample rows of project_members (open Show tables to see them).",
-          "output": "project_members | 14 | projects | 1",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "project_members": [
+              7
+            ],
+            "projects": [
+              2
+            ],
+            "employees": [
+              15
+            ]
+          },
+          "why": "Member 7 is fine. Row 14 points at project 9, which does not exist.",
+          "input": "project_members\nmember_id\n7\n\nprojects\nproject_id\n2\n\nemployees\nemployee_id\n15",
+          "output": "table | rowid | parent | fkid\nproject_members | 14 | projects | 1"
         },
         {
-          "input": "The sample rows of project_members (open Show tables to see them).",
-          "output": "project_members | 14 | projects | 1",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "project_members": [
+              1
+            ],
+            "projects": [
+              1
+            ],
+            "employees": [
+              15
+            ]
+          },
+          "why": "Sanjay Kulkarni (5) is not in these rows, so member 1 breaks its employee link as well as row 14 its project link.",
+          "input": "project_members\nmember_id\n1\n\nprojects\nproject_id\n1\n\nemployees\nemployee_id\n15",
+          "output": "table | rowid | parent | fkid\nproject_members | 1 | employees | 0\nproject_members | 14 | projects | 1"
         },
         {
-          "input": "The sample rows of project_members (open Show tables to see them).",
-          "output": "project_members | 14 | projects | 1",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "project_members": [
+              8
+            ],
+            "projects": [
+              3
+            ],
+            "employees": [
+              15
+            ]
+          },
+          "why": "Vikram Rao (3) is not in these rows, so member 8 also breaks its employee link.",
+          "input": "project_members\nmember_id\n8\n\nprojects\nproject_id\n3\n\nemployees\nemployee_id\n15",
+          "output": "table | rowid | parent | fkid\nproject_members | 8 | employees | 0\nproject_members | 14 | projects | 1"
         }
       ],
       "hints": [
-        "PRAGMA foreign_key_check works even while foreign keys are switched off.",
-        "It returns table, rowid, parent and fkid."
+        "PRAGMA foreign_key_check(table) lists the rows of that table with a broken link.",
+        "It reads the REFERENCES of the table."
       ],
       "tutorial": {
         "steps": [
           "Run the INSERT.",
-          "Run PRAGMA foreign_key_check;"
+          "Run PRAGMA foreign_key_check(project_members)."
         ],
-        "why": "The check reads every declared foreign key and reports each row that points at nothing.",
-        "answer": "INSERT INTO project_members VALUES (14, 9, 15, 'Tester', 10);\nPRAGMA foreign_key_check;"
+        "why": "The check reads every REFERENCES of project_members and lists each row whose parent is missing, with the parent table it misses.",
+        "answer": "INSERT INTO project_members VALUES (14, 9, 15, 'Tester', 10);\n-- project_members points at projects and employees\nPRAGMA foreign_key_check(project_members);"
       },
-      "solution": "INSERT INTO project_members VALUES (14, 9, 15, 'Tester', 10);\nPRAGMA foreign_key_check;",
+      "solution": "INSERT INTO project_members VALUES (14, 9, 15, 'Tester', 10);\n-- project_members points at projects and employees\nPRAGMA foreign_key_check(project_members);",
       "orderMatters": false,
-      "starter": "INSERT INTO project_members VALUES (14, 9, 15, 'Tester', 10);\nSELECT * FROM project_members;",
+      "starter": "SELECT *\nFROM project_members;",
       "mistake": {
-        "sql": "INSERT INTO project_members VALUES (14, 5, 15, 'Tester', 10);\nPRAGMA foreign_key_check;",
-        "why": "Project 5 exists, so nothing is broken and the check returns no rows."
+        "sql": "INSERT INTO project_members VALUES (14, 9, 15, 'Tester', 10);\nPRAGMA foreign_key_check(projects)",
+        "why": "projects has no foreign keys to break, so the check finds nothing."
       }
     },
     {
@@ -105,7 +167,7 @@
       "display": "8.5.3",
       "kind": "practice",
       "title": "Deleting a parent leaves orphans",
-      "level": "Hard",
+      "level": "Easy",
       "db": "company",
       "tables": [
         "projects",
@@ -114,48 +176,76 @@
       "prompt": "Delete project 3 (Sales Dashboard) without touching its members. Then return the member_id, project_id and employee_id of every member row whose project no longer exists, by member_id.",
       "examples": [
         {
-          "input": "The sample rows of projects, project_members (open Show tables to see them).",
-          "output": "8 | 3 | 3",
-          "why": "This is row 1 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "projects": [
+              3
+            ],
+            "project_members": [
+              8,
+              9
+            ]
+          },
+          "why": "Both members were on project 3, so both are orphans now.",
+          "input": "projects\nproject_id\n3\n\nproject_members\nmember_id | project_id | employee_id\n8 | 3 | 3\n9 | 3 | 9",
+          "output": "member_id | project_id | employee_id\n8 | 3 | 3\n9 | 3 | 9"
         },
         {
-          "input": "The sample rows of projects, project_members (open Show tables to see them).",
-          "output": "10 | 3 | 13",
-          "why": "This is row 3 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "projects": [
+              2,
+              3
+            ],
+            "project_members": [
+              7,
+              10
+            ]
+          },
+          "why": "Member 7 is on project 2, which still exists. Member 10 is an orphan.",
+          "input": "projects\nproject_id\n2\n3\n\nproject_members\nmember_id | project_id | employee_id\n7 | 2 | 15\n10 | 3 | 13",
+          "output": "member_id | project_id | employee_id\n10 | 3 | 13"
         },
         {
-          "input": "The sample rows of projects, project_members (open Show tables to see them).",
-          "output": "11 | 3 | 12",
-          "why": "This is row 4 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "projects": [
+              1
+            ],
+            "project_members": [
+              1,
+              2
+            ]
+          },
+          "why": "Nothing on project 3 here, so no orphans.",
+          "input": "projects\nproject_id\n1\n\nproject_members\nmember_id | project_id | employee_id\n1 | 1 | 5\n2 | 1 | 7",
+          "output": "member_id | project_id | employee_id\n(no rows)"
         }
       ],
       "hints": [
-        "DELETE the parent first.",
-        "Then LEFT JOIN children to parents and keep the unmatched."
+        "With foreign_keys off, the DELETE leaves the members behind.",
+        "Then find them with LEFT JOIN and IS NULL."
       ],
       "tutorial": {
         "steps": [
-          "DELETE FROM projects WHERE project_id = 3;",
-          "LEFT JOIN projects from project_members.",
-          "WHERE p.project_id IS NULL, ORDER BY a.member_id."
+          "DELETE FROM projects WHERE project_id = 3.",
+          "LEFT JOIN project_members to projects.",
+          "Keep p.project_id IS NULL, sorted by member_id."
         ],
-        "why": "With foreign keys switched on (PRAGMA foreign_keys = ON) SQLite would have refused this delete; that is what the switch is for.",
+        "why": "Deleting a parent does not touch its children unless the link says so, so the member rows of project 3 become orphans.",
         "answer": "DELETE FROM projects WHERE project_id = 3;\nSELECT a.member_id, a.project_id, a.employee_id\nFROM project_members a\nLEFT JOIN projects p ON p.project_id = a.project_id\nWHERE p.project_id IS NULL\nORDER BY a.member_id;"
       },
       "solution": "DELETE FROM projects WHERE project_id = 3;\nSELECT a.member_id, a.project_id, a.employee_id\nFROM project_members a\nLEFT JOIN projects p ON p.project_id = a.project_id\nWHERE p.project_id IS NULL\nORDER BY a.member_id;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM projects;",
       "mistake": {
-        "sql": "DELETE FROM projects WHERE project_id = 3;\nSELECT a.member_id, a.project_id, a.employee_id\nFROM project_members a\nJOIN projects p ON p.project_id = a.project_id\nWHERE p.project_id IS NULL\nORDER BY a.member_id;",
-        "why": "An inner join cannot see rows with no parent, so nothing comes back."
+        "sql": "DELETE FROM projects WHERE project_id = 3;\nSELECT a.member_id, a.project_id, a.employee_id\nFROM project_members a\nJOIN projects p ON p.project_id = a.project_id\nORDER BY a.member_id",
+        "why": "This lists the members whose project still exists, the opposite of the question."
       }
     },
     {
       "id": "sql-8-4-q4",
       "display": "8.5.4",
-      "kind": "assignment",
+      "kind": "practice",
       "title": "Who points at employee 13",
-      "level": "Medium",
+      "level": "Easy",
       "db": "company",
       "tables": [
         "projects",
@@ -163,42 +253,657 @@
         "salaries",
         "employees"
       ],
-      "prompt": "Assignment: before removing employee 13, count the rows in each child table that point at them. Return child_table and rows_pointing for: projects (lead_id), project_members (employee_id), salaries (employee_id) and employees (manager_id), in that order.",
+      "prompt": "Before removing employee 13, count the rows in each child table that point at them. Return child_table and rows_pointing for: projects (lead_id), project_members (employee_id), salaries (employee_id) and employees (manager_id).",
       "examples": [
         {
-          "input": "The sample rows of projects, project_members, salaries, employees (open Show tables to see them).",
-          "output": "projects | 0",
-          "why": "This is row 1 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "projects": [
+              3
+            ],
+            "project_members": [
+              10
+            ],
+            "salaries": [
+              17
+            ],
+            "employees": [
+              13
+            ]
+          },
+          "why": "Manish Agarwal is on one project and has one salary; nobody reports to him.",
+          "input": "projects\nproject_id | lead_id\n3 | 3\n\nproject_members\nmember_id | employee_id\n10 | 13\n\nsalaries\nsalary_id | employee_id\n17 | 13\n\nemployees\nemployee_id | manager_id\n13 | 3",
+          "output": "child_table | rows_pointing\nprojects | 0\nproject_members | 1\nsalaries | 1\nemployees | 0"
         },
         {
-          "input": "The sample rows of projects, project_members, salaries, employees (open Show tables to see them).",
-          "output": "salaries | 1",
-          "why": "This is row 3 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "projects": [],
+            "project_members": [
+              9
+            ],
+            "salaries": [
+              12
+            ],
+            "employees": []
+          },
+          "why": "These rows are for Rohit Bansal, so every count is 0.",
+          "input": "projects\nproject_id | lead_id\n(no rows)\n\nproject_members\nmember_id | employee_id\n9 | 9\n\nsalaries\nsalary_id | employee_id\n12 | 9\n\nemployees\nemployee_id | manager_id\n(no rows)",
+          "output": "child_table | rows_pointing\nprojects | 0\nproject_members | 0\nsalaries | 0\nemployees | 0"
         },
         {
-          "input": "The sample rows of projects, project_members, salaries, employees (open Show tables to see them).",
-          "output": "employees | 0",
-          "why": "This is row 4 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "projects": [
+              1
+            ],
+            "project_members": [
+              10,
+              11
+            ],
+            "salaries": [
+              16,
+              17
+            ],
+            "employees": [
+              12
+            ]
+          },
+          "why": "One member row and one salary point at employee 13.",
+          "input": "projects\nproject_id | lead_id\n1 | 5\n\nproject_members\nmember_id | employee_id\n10 | 13\n11 | 12\n\nsalaries\nsalary_id | employee_id\n16 | 12\n17 | 13\n\nemployees\nemployee_id | manager_id\n12 | 7",
+          "output": "child_table | rows_pointing\nprojects | 0\nproject_members | 1\nsalaries | 1\nemployees | 0"
         }
       ],
       "hints": [
-        "One COUNT per child table, stacked with UNION ALL.",
-        "Label each part with a fixed text."
+        "One COUNT per child table, joined with UNION ALL.",
+        "Give each count a label like 'projects'."
       ],
       "tutorial": {
         "steps": [
           "SELECT 'projects' AS child_table, COUNT(*) AS rows_pointing FROM projects WHERE lead_id = 13.",
-          "UNION ALL the same for the other three tables."
+          "Do the same for the other three tables.",
+          "Join the four with UNION ALL."
         ],
-        "why": "Every foreign key that points at employee 13 would be broken by deleting them; these rows must be moved first.",
+        "why": "Every child row that points at employee 13 would become an orphan, so they must be moved or deleted first.",
         "answer": "SELECT 'projects' AS child_table, COUNT(*) AS rows_pointing FROM projects WHERE lead_id = 13\nUNION ALL\nSELECT 'project_members', COUNT(*) FROM project_members WHERE employee_id = 13\nUNION ALL\nSELECT 'salaries', COUNT(*) FROM salaries WHERE employee_id = 13\nUNION ALL\nSELECT 'employees', COUNT(*) FROM employees WHERE manager_id = 13;"
       },
       "solution": "SELECT 'projects' AS child_table, COUNT(*) AS rows_pointing FROM projects WHERE lead_id = 13\nUNION ALL\nSELECT 'project_members', COUNT(*) FROM project_members WHERE employee_id = 13\nUNION ALL\nSELECT 'salaries', COUNT(*) FROM salaries WHERE employee_id = 13\nUNION ALL\nSELECT 'employees', COUNT(*) FROM employees WHERE manager_id = 13;",
       "orderMatters": false,
       "starter": "SELECT *\nFROM projects;",
       "mistake": {
-        "sql": "SELECT 'projects' AS child_table, COUNT(*) AS rows_pointing FROM projects WHERE lead_id = 13\nUNION ALL\nSELECT 'project_members', COUNT(*) FROM project_members WHERE employee_id = 13\nUNION ALL\nSELECT 'salaries', COUNT(*) FROM salaries WHERE employee_id = 13\nUNION ALL\nSELECT 'employees', COUNT(*) FROM employees WHERE employee_id = 13;",
-        "why": "employees should count manager_id = 13, the people who report to him."
+        "sql": "SELECT 'projects' AS child_table, COUNT(*) AS rows_pointing FROM projects WHERE lead_id = 13\nUNION\nSELECT 'project_members', COUNT(*) FROM project_members WHERE employee_id = 13\nUNION\nSELECT 'salaries', COUNT(*) FROM salaries WHERE employee_id = 13",
+        "why": "The employees table (manager_id) is missing."
+      }
+    },
+    {
+      "id": "sql-8-4-q5",
+      "display": "8.5.5",
+      "kind": "practice",
+      "title": "A broken manager link",
+      "level": "Medium",
+      "db": "company",
+      "tables": [
+        "employees"
+      ],
+      "prompt": "employees.manager_id points at another employee. Run UPDATE employees SET manager_id = 20 WHERE employee_id = 16. Then return name and manager_id of every employee whose manager_id is set but points at no employee. A NULL manager_id is not broken.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              1,
+              16
+            ]
+          },
+          "why": "Rajesh Iyer has no manager, which is allowed. Ishita Malhotra now points at 20, which does not exist.",
+          "input": "employees\nemployee_id | name | manager_id\n1 | Rajesh Iyer | NULL\n16 | Ishita Malhotra | 8",
+          "output": "name | manager_id\nIshita Malhotra | 20"
+        },
+        {
+          "rows": {
+            "employees": [
+              7,
+              11
+            ]
+          },
+          "why": "Arjun Menon points at 5, who is not in these rows. Farhan Qureshi points at 7, who is.",
+          "input": "employees\nemployee_id | name | manager_id\n7 | Arjun Menon | 5\n11 | Farhan Qureshi | 7",
+          "output": "name | manager_id\nArjun Menon | 5"
+        },
+        {
+          "rows": {
+            "employees": [
+              5,
+              8,
+              16
+            ]
+          },
+          "why": "Sanjay Kulkarni points at 2, who is not here. Kavya Nair points at 5. Ishita Malhotra points at 20.",
+          "input": "employees\nemployee_id | name | manager_id\n5 | Sanjay Kulkarni | 2\n8 | Kavya Nair | 5\n16 | Ishita Malhotra | 8",
+          "output": "name | manager_id\nSanjay Kulkarni | 2\nIshita Malhotra | 20"
+        }
+      ],
+      "hints": [
+        "Join employees to itself: e is the child, m the manager.",
+        "Leave out the NULL manager_id: the CEO has no manager on purpose."
+      ],
+      "tutorial": {
+        "steps": [
+          "Run the UPDATE.",
+          "LEFT JOIN employees m ON m.employee_id = e.manager_id.",
+          "Keep e.manager_id IS NOT NULL AND m.employee_id IS NULL."
+        ],
+        "why": "A NULL foreign key points at nothing on purpose and is allowed. Only a value with no matching parent is broken.",
+        "answer": "UPDATE employees SET manager_id = 20 WHERE employee_id = 16;\nSELECT e.name, e.manager_id\nFROM employees e\nLEFT JOIN employees m ON m.employee_id = e.manager_id\nWHERE e.manager_id IS NOT NULL\n  AND m.employee_id IS NULL;"
+      },
+      "solution": "UPDATE employees SET manager_id = 20 WHERE employee_id = 16;\nSELECT e.name, e.manager_id\nFROM employees e\nLEFT JOIN employees m ON m.employee_id = e.manager_id\nWHERE e.manager_id IS NOT NULL\n  AND m.employee_id IS NULL;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "UPDATE employees SET manager_id = 20 WHERE employee_id = 16;\nSELECT e.name, e.manager_id\nFROM employees e\nLEFT JOIN employees m ON m.employee_id = e.manager_id\nWHERE m.employee_id IS NULL",
+        "why": "This also lists Rajesh Iyer, whose NULL manager_id is not a broken link."
+      }
+    },
+    {
+      "id": "sql-8-4-q6",
+      "display": "8.5.6",
+      "kind": "practice",
+      "title": "Clean up the orphans",
+      "level": "Medium",
+      "db": "company",
+      "tables": [
+        "projects",
+        "project_members"
+      ],
+      "prompt": "Delete project 4 (Tax Filing Tool) from projects, leaving its members behind. Then delete every project_members row whose project_id is not in projects. Return each project_id left in project_members with its number of rows as members, by project_id.",
+      "examples": [
+        {
+          "rows": {
+            "projects": [
+              3,
+              4
+            ],
+            "project_members": [
+              10,
+              12,
+              13
+            ]
+          },
+          "why": "Project 4 is deleted, so its two members are orphans and go. Sales Dashboard keeps 1.",
+          "input": "projects\nproject_id\n3\n4\n\nproject_members\nmember_id | project_id\n10 | 3\n12 | 4\n13 | 4",
+          "output": "project_id | members\n3 | 1"
+        },
+        {
+          "rows": {
+            "projects": [
+              1,
+              2
+            ],
+            "project_members": [
+              2,
+              4,
+              5
+            ]
+          },
+          "why": "Nothing of project 4 here; every member has its project.",
+          "input": "projects\nproject_id\n1\n2\n\nproject_members\nmember_id | project_id\n2 | 1\n4 | 2\n5 | 2",
+          "output": "project_id | members\n1 | 1\n2 | 2"
+        },
+        {
+          "rows": {
+            "projects": [
+              2
+            ],
+            "project_members": [
+              1,
+              7
+            ]
+          },
+          "why": "Payroll App is not in these rows, so member 1 is an orphan too and goes.",
+          "input": "projects\nproject_id\n2\n\nproject_members\nmember_id | project_id\n1 | 1\n7 | 2",
+          "output": "project_id | members\n2 | 1"
+        }
+      ],
+      "hints": [
+        "First make the orphans, then remove them.",
+        "NOT IN (SELECT project_id FROM projects) finds the members with no project."
+      ],
+      "tutorial": {
+        "steps": [
+          "DELETE project 4.",
+          "DELETE FROM project_members WHERE project_id NOT IN (subquery).",
+          "Count what is left per project."
+        ],
+        "why": "With no CASCADE the children stay behind, so a second DELETE has to find and remove them.",
+        "answer": "DELETE FROM projects WHERE project_id = 4;\nDELETE FROM project_members\nWHERE project_id NOT IN (SELECT project_id FROM projects);\nSELECT project_id, COUNT(*) AS members\nFROM project_members\nGROUP BY project_id\nORDER BY project_id;"
+      },
+      "solution": "DELETE FROM projects WHERE project_id = 4;\nDELETE FROM project_members\nWHERE project_id NOT IN (SELECT project_id FROM projects);\nSELECT project_id, COUNT(*) AS members\nFROM project_members\nGROUP BY project_id\nORDER BY project_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM projects;",
+      "mistake": {
+        "sql": "DELETE FROM projects WHERE project_id = 4;\nDELETE FROM project_members\nWHERE project_id IN (SELECT project_id FROM projects);\nSELECT project_id, COUNT(*) AS members\nFROM project_members\nGROUP BY project_id\nORDER BY project_id",
+        "why": "IN keeps the orphans and deletes every member whose project still exists."
+      }
+    },
+    {
+      "id": "sql-8-4-q7",
+      "display": "8.5.7",
+      "kind": "practice",
+      "title": "Ended projects take their members with them",
+      "level": "Medium",
+      "db": "company",
+      "tables": [
+        "projects",
+        "project_members"
+      ],
+      "prompt": "Create proj (project_id INTEGER PRIMARY KEY, name TEXT) and team (member_id INTEGER PRIMARY KEY, project_id INTEGER REFERENCES proj(project_id) ON DELETE CASCADE, employee_id INTEGER), copied from projects and project_members. Turn on foreign_keys, then delete from proj every project that has ended in projects. Return each project_id left in team with its number of rows as members, by project_id.",
+      "examples": [
+        {
+          "rows": {
+            "projects": [
+              1,
+              2
+            ],
+            "project_members": [
+              1,
+              4
+            ]
+          },
+          "why": "Payroll App has ended, so its member goes with it. Customer Portal keeps 1.",
+          "input": "projects\nproject_id | name | ends_on\n1 | Payroll App | 2024-09-30\n2 | Customer Portal | NULL\n\nproject_members\nmember_id | project_id | employee_id\n1 | 1 | 5\n4 | 2 | 7",
+          "output": "project_id | members\n2 | 1"
+        },
+        {
+          "rows": {
+            "projects": [
+              3,
+              4
+            ],
+            "project_members": [
+              8,
+              9,
+              12
+            ]
+          },
+          "why": "Tax Filing Tool has ended: its Lead goes. Sales Dashboard keeps 2.",
+          "input": "projects\nproject_id | name | ends_on\n3 | Sales Dashboard | NULL\n4 | Tax Filing Tool | 2025-08-31\n\nproject_members\nmember_id | project_id | employee_id\n8 | 3 | 3\n9 | 3 | 9\n12 | 4 | 4",
+          "output": "project_id | members\n3 | 2"
+        },
+        {
+          "rows": {
+            "projects": [
+              2
+            ],
+            "project_members": [
+              5,
+              6,
+              7
+            ]
+          },
+          "why": "Customer Portal is still running: all 3 stay.",
+          "input": "projects\nproject_id | name | ends_on\n2 | Customer Portal | NULL\n\nproject_members\nmember_id | project_id | employee_id\n5 | 2 | 8\n6 | 2 | 12\n7 | 2 | 15",
+          "output": "project_id | members\n2 | 3"
+        }
+      ],
+      "hints": [
+        "ON DELETE CASCADE goes after REFERENCES.",
+        "The cascade only happens after PRAGMA foreign_keys = ON."
+      ],
+      "tutorial": {
+        "steps": [
+          "Create proj and team with the CASCADE link.",
+          "Copy the rows in.",
+          "PRAGMA foreign_keys = ON.",
+          "Delete the ended projects from proj, then count team per project."
+        ],
+        "why": "Deleting a parent row deletes every child that points at it, so the member rows of ended projects go too.",
+        "answer": "CREATE TABLE proj (\n  project_id INTEGER PRIMARY KEY,\n  name TEXT\n);\nCREATE TABLE team (\n  member_id INTEGER PRIMARY KEY,\n  project_id INTEGER REFERENCES proj(project_id) ON DELETE CASCADE,\n  employee_id INTEGER\n);\nINSERT INTO proj SELECT project_id, name FROM projects;\nINSERT INTO team SELECT member_id, project_id, employee_id FROM project_members;\nPRAGMA foreign_keys = ON;\nDELETE FROM proj\nWHERE project_id IN (SELECT project_id FROM projects WHERE ends_on IS NOT NULL);\nSELECT project_id, COUNT(*) AS members\nFROM team\nGROUP BY project_id\nORDER BY project_id;"
+      },
+      "solution": "CREATE TABLE proj (\n  project_id INTEGER PRIMARY KEY,\n  name TEXT\n);\nCREATE TABLE team (\n  member_id INTEGER PRIMARY KEY,\n  project_id INTEGER REFERENCES proj(project_id) ON DELETE CASCADE,\n  employee_id INTEGER\n);\nINSERT INTO proj SELECT project_id, name FROM projects;\nINSERT INTO team SELECT member_id, project_id, employee_id FROM project_members;\nPRAGMA foreign_keys = ON;\nDELETE FROM proj\nWHERE project_id IN (SELECT project_id FROM projects WHERE ends_on IS NOT NULL);\nSELECT project_id, COUNT(*) AS members\nFROM team\nGROUP BY project_id\nORDER BY project_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM projects;",
+      "mistake": {
+        "sql": "CREATE TABLE proj (\n  project_id INTEGER PRIMARY KEY,\n  name TEXT\n);\nCREATE TABLE team (\n  member_id INTEGER PRIMARY KEY,\n  project_id INTEGER REFERENCES proj(project_id) ON DELETE CASCADE,\n  employee_id INTEGER\n);\nINSERT INTO proj SELECT project_id, name FROM projects;\nINSERT INTO team SELECT member_id, project_id, employee_id FROM project_members;\nDELETE FROM proj\nWHERE project_id IN (SELECT project_id FROM projects WHERE ends_on IS NOT NULL);\nSELECT project_id, COUNT(*) AS members\nFROM team\nGROUP BY project_id\nORDER BY project_id",
+        "why": "Without PRAGMA foreign_keys = ON the CASCADE never runs, so the members of ended projects stay."
+      }
+    },
+    {
+      "id": "sql-8-4-q8",
+      "display": "8.5.8",
+      "kind": "practice",
+      "title": "A manager leaves: SET NULL",
+      "level": "Medium",
+      "db": "company",
+      "tables": [
+        "employees"
+      ],
+      "prompt": "Create staff (employee_id INTEGER PRIMARY KEY, name TEXT, manager_id INTEGER REFERENCES staff(employee_id) ON DELETE SET NULL) and copy employee_id, name and manager_id from employees. Turn on foreign_keys, then delete Sanjay Kulkarni (5) from staff. Return name and manager_id of everyone in staff with no manager, by name.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              1,
+              5,
+              7
+            ]
+          },
+          "why": "Rajesh Iyer never had a manager. Arjun Menon reported to Sanjay, so his manager_id becomes NULL.",
+          "input": "employees\nemployee_id | name | manager_id\n1 | Rajesh Iyer | NULL\n5 | Sanjay Kulkarni | 2\n7 | Arjun Menon | 5",
+          "output": "name | manager_id\nArjun Menon | NULL\nRajesh Iyer | NULL"
+        },
+        {
+          "rows": {
+            "employees": [
+              5,
+              8
+            ]
+          },
+          "why": "Kavya Nair loses her manager when Sanjay goes.",
+          "input": "employees\nemployee_id | name | manager_id\n5 | Sanjay Kulkarni | 2\n8 | Kavya Nair | 5",
+          "output": "name | manager_id\nKavya Nair | NULL"
+        },
+        {
+          "rows": {
+            "employees": [
+              2,
+              3
+            ]
+          },
+          "why": "Sanjay is not in these rows, so nothing is deleted. Both still point at employee 1, so nobody has NULL.",
+          "input": "employees\nemployee_id | name | manager_id\n2 | Anita Desai | 1\n3 | Vikram Rao | 1",
+          "output": "name | manager_id\n(no rows)"
+        }
+      ],
+      "hints": [
+        "ON DELETE SET NULL keeps the child row but empties its link.",
+        "A table can point at itself."
+      ],
+      "tutorial": {
+        "steps": [
+          "Create staff with the self link and SET NULL.",
+          "Copy employees in.",
+          "PRAGMA foreign_keys = ON, then delete employee 5.",
+          "Select the rows with manager_id IS NULL."
+        ],
+        "why": "SET NULL keeps the people who reported to Sanjay but clears their manager_id, so they no longer point at a missing row.",
+        "answer": "CREATE TABLE staff (\n  employee_id INTEGER PRIMARY KEY,\n  name TEXT,\n  manager_id INTEGER REFERENCES staff(employee_id) ON DELETE SET NULL\n);\nINSERT INTO staff SELECT employee_id, name, manager_id FROM employees;\nPRAGMA foreign_keys = ON;\nDELETE FROM staff WHERE employee_id = 5;\nSELECT name, manager_id FROM staff\nWHERE manager_id IS NULL\nORDER BY name;"
+      },
+      "solution": "CREATE TABLE staff (\n  employee_id INTEGER PRIMARY KEY,\n  name TEXT,\n  manager_id INTEGER REFERENCES staff(employee_id) ON DELETE SET NULL\n);\nINSERT INTO staff SELECT employee_id, name, manager_id FROM employees;\nPRAGMA foreign_keys = ON;\nDELETE FROM staff WHERE employee_id = 5;\nSELECT name, manager_id FROM staff\nWHERE manager_id IS NULL\nORDER BY name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "CREATE TABLE staff (\n  employee_id INTEGER PRIMARY KEY,\n  name TEXT,\n  manager_id INTEGER REFERENCES staff(employee_id) ON DELETE CASCADE\n);\nINSERT INTO staff SELECT employee_id, name, manager_id FROM employees;\nPRAGMA foreign_keys = ON;\nDELETE FROM staff WHERE employee_id = 5;\nSELECT name, manager_id FROM staff\nWHERE manager_id IS NULL\nORDER BY name",
+        "why": "CASCADE deletes everyone below Sanjay, all the way down the chain."
+      }
+    },
+    {
+      "id": "sql-8-4-q9",
+      "display": "8.5.9",
+      "kind": "practice",
+      "title": "Delete a project the safe way",
+      "level": "Hard",
+      "db": "company",
+      "tables": [
+        "project_members",
+        "projects"
+      ],
+      "prompt": "With PRAGMA foreign_keys = ON, delete Payroll App (project 1) in the order the links need: first its rows in project_members, then the project. Then return every project name with its number of members as members (0 when none), by project_id.",
+      "examples": [
+        {
+          "rows": {
+            "project_members": [
+              1,
+              2
+            ],
+            "projects": [
+              1,
+              2
+            ]
+          },
+          "why": "Payroll App and its two members are gone. Customer Portal has no member rows here: 0.",
+          "input": "project_members\nmember_id | project_id\n1 | 1\n2 | 1\n\nprojects\nproject_id | name\n1 | Payroll App\n2 | Customer Portal",
+          "output": "name | members\nCustomer Portal | 0"
+        },
+        {
+          "rows": {
+            "project_members": [
+              4,
+              5
+            ],
+            "projects": [
+              2,
+              5
+            ]
+          },
+          "why": "Nothing of project 1 here. Customer Portal has 2, Hiring Tracker 0.",
+          "input": "project_members\nmember_id | project_id\n4 | 2\n5 | 2\n\nprojects\nproject_id | name\n2 | Customer Portal\n5 | Hiring Tracker",
+          "output": "name | members\nCustomer Portal | 2\nHiring Tracker | 0"
+        },
+        {
+          "rows": {
+            "project_members": [
+              3,
+              8
+            ],
+            "projects": [
+              1,
+              3
+            ]
+          },
+          "why": "Member 3 and Payroll App go. Sales Dashboard keeps its 1 member.",
+          "input": "project_members\nmember_id | project_id\n3 | 1\n8 | 3\n\nprojects\nproject_id | name\n1 | Payroll App\n3 | Sales Dashboard",
+          "output": "name | members\nSales Dashboard | 1"
+        }
+      ],
+      "hints": [
+        "With the checks on, deleting a parent that still has children fails.",
+        "Delete the children first."
+      ],
+      "tutorial": {
+        "steps": [
+          "PRAGMA foreign_keys = ON.",
+          "DELETE the project_members rows of project 1.",
+          "DELETE project 1.",
+          "LEFT JOIN projects to project_members, count, sort by project_id."
+        ],
+        "why": "project_members.project_id REFERENCES projects, so while member rows point at project 1 the delete is refused. Removing them first makes it safe.",
+        "answer": "PRAGMA foreign_keys = ON;\nDELETE FROM project_members WHERE project_id = 1;\nDELETE FROM projects WHERE project_id = 1;\nSELECT p.name, COUNT(m.member_id) AS members\nFROM projects p\nLEFT JOIN project_members m ON m.project_id = p.project_id\nGROUP BY p.project_id, p.name\nORDER BY p.project_id;"
+      },
+      "solution": "PRAGMA foreign_keys = ON;\nDELETE FROM project_members WHERE project_id = 1;\nDELETE FROM projects WHERE project_id = 1;\nSELECT p.name, COUNT(m.member_id) AS members\nFROM projects p\nLEFT JOIN project_members m ON m.project_id = p.project_id\nGROUP BY p.project_id, p.name\nORDER BY p.project_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM project_members;",
+      "mistake": {
+        "sql": "PRAGMA foreign_keys = ON;\nDELETE FROM projects WHERE project_id = 1;\nDELETE FROM project_members WHERE project_id = 1;\nSELECT p.name, COUNT(m.member_id) AS members\nFROM projects p\nLEFT JOIN project_members m ON m.project_id = p.project_id\nGROUP BY p.project_id, p.name\nORDER BY p.project_id",
+        "why": "The parent goes first while its members still point at it, so SQLite stops with a FOREIGN KEY error."
+      }
+    },
+    {
+      "id": "sql-8-4-q10",
+      "display": "8.5.10",
+      "kind": "practice",
+      "title": "Orphans after Arjun leaves",
+      "level": "Hard",
+      "db": "company",
+      "tables": [
+        "employees",
+        "salaries",
+        "project_members",
+        "projects"
+      ],
+      "prompt": "Delete Arjun Menon (employee 7) from employees only. Then, for each child table, count the rows that now point at no employee: return child_table and orphans for salaries (employee_id), project_members (employee_id), projects (lead_id) and employees (manager_id).",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              5,
+              7,
+              11
+            ],
+            "salaries": [
+              9,
+              10
+            ],
+            "project_members": [
+              2,
+              4
+            ],
+            "projects": [
+              2
+            ]
+          },
+          "why": "Arjun has two salaries and two member rows, leads Customer Portal and manages Farhan Qureshi: all of them are orphans now.",
+          "input": "employees\nemployee_id | manager_id\n5 | 2\n7 | 5\n11 | 7\n\nsalaries\nsalary_id | employee_id\n9 | 7\n10 | 7\n\nproject_members\nmember_id | employee_id\n2 | 7\n4 | 7\n\nprojects\nproject_id | lead_id\n2 | 7",
+          "output": "child_table | orphans\nsalaries | 2\nproject_members | 2\nprojects | 1\nemployees | 2"
+        },
+        {
+          "rows": {
+            "employees": [
+              7,
+              8
+            ],
+            "salaries": [
+              11
+            ],
+            "project_members": [
+              5
+            ],
+            "projects": []
+          },
+          "why": "Kavya Nair has her salary and member row. Her manager (5) is not in these rows, so she counts as an orphan.",
+          "input": "employees\nemployee_id | manager_id\n7 | 5\n8 | 5\n\nsalaries\nsalary_id | employee_id\n11 | 8\n\nproject_members\nmember_id | employee_id\n5 | 8\n\nprojects\nproject_id | lead_id\n(no rows)",
+          "output": "child_table | orphans\nsalaries | 0\nproject_members | 0\nprojects | 0\nemployees | 1"
+        },
+        {
+          "rows": {
+            "employees": [
+              1,
+              2,
+              7
+            ],
+            "salaries": [
+              1,
+              3
+            ],
+            "project_members": [],
+            "projects": []
+          },
+          "why": "Only Arjun goes, and nothing here points at him: every count is 0.",
+          "input": "employees\nemployee_id | manager_id\n1 | NULL\n2 | 1\n7 | 5\n\nsalaries\nsalary_id | employee_id\n1 | 1\n3 | 2\n\nproject_members\nmember_id | employee_id\n(no rows)\n\nprojects\nproject_id | lead_id\n(no rows)",
+          "output": "child_table | orphans\nsalaries | 0\nproject_members | 0\nprojects | 0\nemployees | 0"
+        }
+      ],
+      "hints": [
+        "NOT EXISTS (SELECT 1 FROM employees e WHERE e.employee_id = child.column) finds an orphan.",
+        "One count per child table, joined with UNION ALL.",
+        "A NULL manager_id is not an orphan."
+      ],
+      "tutorial": {
+        "steps": [
+          "DELETE employee 7.",
+          "For salaries, count the rows with no matching employee.",
+          "Do the same for project_members, projects (lead_id) and employees (manager_id, not NULL).",
+          "Join the four counts with UNION ALL."
+        ],
+        "why": "Every link to Arjun is broken at once: his salaries, his project rows, the project he leads and the person he manages. A NULL manager_id is left out because it points at nobody on purpose.",
+        "answer": "DELETE FROM employees WHERE employee_id = 7;\nSELECT 'salaries' AS child_table, COUNT(*) AS orphans\nFROM salaries s\nWHERE NOT EXISTS (SELECT 1 FROM employees e WHERE e.employee_id = s.employee_id)\nUNION ALL\nSELECT 'project_members', COUNT(*)\nFROM project_members m\nWHERE NOT EXISTS (SELECT 1 FROM employees e WHERE e.employee_id = m.employee_id)\nUNION ALL\nSELECT 'projects', COUNT(*)\nFROM projects p\nWHERE NOT EXISTS (SELECT 1 FROM employees e WHERE e.employee_id = p.lead_id)\nUNION ALL\nSELECT 'employees', COUNT(*)\nFROM employees c\nWHERE c.manager_id IS NOT NULL\n  AND NOT EXISTS (SELECT 1 FROM employees e WHERE e.employee_id = c.manager_id);"
+      },
+      "solution": "DELETE FROM employees WHERE employee_id = 7;\nSELECT 'salaries' AS child_table, COUNT(*) AS orphans\nFROM salaries s\nWHERE NOT EXISTS (SELECT 1 FROM employees e WHERE e.employee_id = s.employee_id)\nUNION ALL\nSELECT 'project_members', COUNT(*)\nFROM project_members m\nWHERE NOT EXISTS (SELECT 1 FROM employees e WHERE e.employee_id = m.employee_id)\nUNION ALL\nSELECT 'projects', COUNT(*)\nFROM projects p\nWHERE NOT EXISTS (SELECT 1 FROM employees e WHERE e.employee_id = p.lead_id)\nUNION ALL\nSELECT 'employees', COUNT(*)\nFROM employees c\nWHERE c.manager_id IS NOT NULL\n  AND NOT EXISTS (SELECT 1 FROM employees e WHERE e.employee_id = c.manager_id);",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "DELETE FROM employees WHERE employee_id = 7;\nSELECT 'salaries' AS child_table, COUNT(*) AS orphans\nFROM salaries s\nWHERE NOT EXISTS (SELECT 1 FROM employees e WHERE e.employee_id = s.employee_id)\nUNION ALL\nSELECT 'project_members', COUNT(*)\nFROM project_members m\nWHERE NOT EXISTS (SELECT 1 FROM employees e WHERE e.employee_id = m.employee_id)\nUNION ALL\nSELECT 'projects', COUNT(*)\nFROM projects p\nWHERE NOT EXISTS (SELECT 1 FROM employees e WHERE e.employee_id = p.lead_id)\nUNION ALL\nSELECT 'employees', COUNT(*)\nFROM employees c\nWHERE NOT EXISTS (SELECT 1 FROM employees e WHERE e.employee_id = c.manager_id)",
+        "why": "Without manager_id IS NOT NULL, Rajesh Iyer counts as an orphan, though he has no manager on purpose."
+      }
+    },
+    {
+      "id": "sql-8-4-q11",
+      "display": "Assignment 8.5",
+      "kind": "assignment",
+      "title": "Close a department safely",
+      "level": "Hard",
+      "db": "company",
+      "tables": [
+        "employees",
+        "projects",
+        "departments"
+      ],
+      "prompt": "Human Resources (dept_id 5) is closing. With PRAGMA foreign_keys = ON, move its employees and its projects to department 2, then delete department 5. Return each department name with its number of employees as staff (0 when none), by dept_id.",
+      "examples": [
+        {
+          "rows": {
+            "employees": [
+              1,
+              6,
+              14
+            ],
+            "projects": [
+              5
+            ],
+            "departments": [
+              1,
+              2,
+              5
+            ]
+          },
+          "why": "Pooja Shetty and Shalini Das move to Engineering, and Hiring Tracker too. Human Resources is gone.",
+          "input": "employees\nemployee_id | name | dept_id\n1 | Rajesh Iyer | 1\n6 | Pooja Shetty | 5\n14 | Shalini Das | 5\n\nprojects\nproject_id | name | dept_id\n5 | Hiring Tracker | 5\n\ndepartments\ndept_id | name\n1 | Leadership\n2 | Engineering\n5 | Human Resources",
+          "output": "name | staff\nLeadership | 1\nEngineering | 2"
+        },
+        {
+          "rows": {
+            "employees": [
+              1,
+              2,
+              6
+            ],
+            "projects": [],
+            "departments": [
+              1,
+              2,
+              5,
+              6
+            ]
+          },
+          "why": "Engineering now has Anita Desai and Pooja Shetty. Legal has 0.",
+          "input": "employees\nemployee_id | name | dept_id\n1 | Rajesh Iyer | 1\n2 | Anita Desai | 2\n6 | Pooja Shetty | 5\n\nprojects\nproject_id | name | dept_id\n(no rows)\n\ndepartments\ndept_id | name\n1 | Leadership\n2 | Engineering\n5 | Human Resources\n6 | Legal",
+          "output": "name | staff\nLeadership | 1\nEngineering | 2\nLegal | 0"
+        },
+        {
+          "rows": {
+            "employees": [
+              4,
+              10
+            ],
+            "projects": [
+              4
+            ],
+            "departments": [
+              2,
+              4,
+              5
+            ]
+          },
+          "why": "Nobody moves here. Finance keeps its 2 people and Engineering has 0.",
+          "input": "employees\nemployee_id | name | dept_id\n4 | Meera Pillai | 4\n10 | Neha Joshi | 4\n\nprojects\nproject_id | name | dept_id\n4 | Tax Filing Tool | 4\n\ndepartments\ndept_id | name\n2 | Engineering\n4 | Finance\n5 | Human Resources",
+          "output": "name | staff\nEngineering | 0\nFinance | 2"
+        }
+      ],
+      "hints": [
+        "employees and projects both point at departments.",
+        "Move every child before you delete the parent."
+      ],
+      "tutorial": {
+        "steps": [
+          "PRAGMA foreign_keys = ON.",
+          "UPDATE employees and projects from dept_id 5 to 2.",
+          "DELETE department 5.",
+          "LEFT JOIN departments to employees and count, by dept_id."
+        ],
+        "why": "With the checks on, department 5 can only go once no employee and no project points at it, so both child tables are moved first.",
+        "answer": "PRAGMA foreign_keys = ON;\nUPDATE employees SET dept_id = 2 WHERE dept_id = 5;\nUPDATE projects SET dept_id = 2 WHERE dept_id = 5;\nDELETE FROM departments WHERE dept_id = 5;\nSELECT d.name, COUNT(e.employee_id) AS staff\nFROM departments d\nLEFT JOIN employees e ON e.dept_id = d.dept_id\nGROUP BY d.dept_id, d.name\nORDER BY d.dept_id;"
+      },
+      "solution": "PRAGMA foreign_keys = ON;\nUPDATE employees SET dept_id = 2 WHERE dept_id = 5;\nUPDATE projects SET dept_id = 2 WHERE dept_id = 5;\nDELETE FROM departments WHERE dept_id = 5;\nSELECT d.name, COUNT(e.employee_id) AS staff\nFROM departments d\nLEFT JOIN employees e ON e.dept_id = d.dept_id\nGROUP BY d.dept_id, d.name\nORDER BY d.dept_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM employees;",
+      "mistake": {
+        "sql": "PRAGMA foreign_keys = ON;\nUPDATE employees SET dept_id = 2 WHERE dept_id = 5;\nDELETE FROM departments WHERE dept_id = 5;\nSELECT d.name, COUNT(e.employee_id) AS staff\nFROM departments d\nLEFT JOIN employees e ON e.dept_id = d.dept_id\nGROUP BY d.dept_id, d.name\nORDER BY d.dept_id",
+        "why": "Hiring Tracker still points at department 5, so the DELETE stops with a FOREIGN KEY error."
       }
     }
   ]

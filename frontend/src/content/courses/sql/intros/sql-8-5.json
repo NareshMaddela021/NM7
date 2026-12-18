@@ -1,65 +1,70 @@
 {
   "lesson": "sql-8-5",
-  "name": "an upsert",
-  "definition": "An upsert inserts a row, or updates it if its key is already there, in one statement.",
-  "when": "When the same item may arrive again, like stock being restocked.",
+  "name": "Upserts",
+  "definition": "An upsert inserts a row, or updates the row that is already there when the key clashes: INSERT ... ON CONFLICT DO UPDATE.",
+  "when": "When data arrives that may be new or may already be in the table: a budget list, a sync from another system, running totals.",
   "picture": {
     "tables": [
       {
-        "name": "stock",
+        "name": "departments",
         "columns": [
           [
-            "sku",
-            "TEXT PRIMARY KEY"
+            "dept_id",
+            "INTEGER"
           ],
           [
-            "qty",
+            "name",
+            "TEXT"
+          ],
+          [
+            "budget",
             "INTEGER"
           ]
         ],
         "rows": [
           [
-            "PEN",
-            10
+            5,
+            "Human Resources",
+            2500000
           ],
           [
-            "INK",
-            4
+            6,
+            "Legal",
+            1500000
           ]
         ]
       }
     ],
-    "sql": "INSERT INTO stock (sku, qty) VALUES ('INK', 5)\nON CONFLICT (sku) DO UPDATE SET qty = qty + excluded.qty;\nSELECT * FROM stock",
+    "sql": "CREATE TABLE dept_budgets (\n  dept_id INTEGER PRIMARY KEY,\n  name TEXT,\n  budget INTEGER\n);\nINSERT INTO dept_budgets SELECT dept_id, name, budget FROM departments;\nINSERT INTO dept_budgets (dept_id, name, budget)\nVALUES (6, 'Legal', 2000000), (7, 'Support', 3000000)\nON CONFLICT (dept_id) DO UPDATE SET budget = excluded.budget;\nSELECT * FROM dept_budgets",
     "result": {
       "columns": [
-        "sku",
-        "qty"
+        "dept_id",
+        "name",
+        "budget"
       ],
       "rows": [
         [
-          "PEN",
-          10
+          5,
+          "Human Resources",
+          2500000
         ],
         [
-          "INK",
-          9
+          6,
+          "Legal",
+          2000000
+        ],
+        [
+          7,
+          "Support",
+          3000000
         ]
       ]
     },
-    "marks": [
-      {
-        "table": "stock",
-        "rows": [
-          1
-        ],
-        "as": "stale"
-      }
-    ],
-    "caption": "INK is already there, so its qty goes from 4 to 9."
+    "caption": "Legal is updated; Support is new and inserted."
   },
-  "example": "A warehouse scans a delivery: new items are added, known items get more stock.",
+  "example": "Finance's yearly budget list holds old and new departments; one upsert loads it all.",
   "needs": [
     "sql-8-4"
   ],
-  "usedIn": "Stock counts, saving settings, daily totals that are updated many times."
+  "usedIn": "Syncing data, counters and running totals, loading files that may repeat rows."
 }

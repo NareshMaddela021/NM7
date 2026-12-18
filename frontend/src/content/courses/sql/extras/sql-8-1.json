@@ -2,91 +2,100 @@
   "lesson": "sql-8-1",
   "cheatSheet": {
     "keyPoints": [
-      "INSERT INTO t (cols) VALUES (...) adds a row; the values go in the same order as the columns.",
-      "UPDATE t SET col = value WHERE ... changes the rows WHERE picks.",
-      "DELETE FROM t WHERE ... removes the rows WHERE picks.",
-      "With no WHERE, UPDATE and DELETE hit every row. Check with a SELECT first."
+      "INSERT INTO table (columns) VALUES (...) adds a row; several rows go in one VALUES list.",
+      "INSERT INTO table (columns) SELECT ... adds the rows a query returns.",
+      "UPDATE table SET column = value WHERE ... changes the picked rows; SET can use the old value.",
+      "DELETE FROM table WHERE ... removes the picked rows.",
+      "With no WHERE, UPDATE and DELETE touch every row. Test the WHERE with a SELECT first."
     ],
     "syntax": [
       {
-        "code": "INSERT INTO students (id, name, city, paid)\nVALUES (4, 'Divya', 'Kochi', 0);",
-        "note": "Add a row."
+        "code": "INSERT INTO departments (dept_id, name, city, budget)\nVALUES (7, 'Support', 'Vijayawada', 3000000);",
+        "note": "Add one department."
       },
       {
-        "code": "UPDATE students\nSET paid = 1\nWHERE id = 2;",
-        "note": "Change one row."
+        "code": "UPDATE departments\nSET city = 'Hyderabad', budget = budget + 1000000\nWHERE dept_id = 6;",
+        "note": "Change two columns of one row."
       },
       {
-        "code": "DELETE FROM students\nWHERE city = 'Pune';",
-        "note": "Remove some rows."
+        "code": "DELETE FROM project_members\nWHERE project_id = 4;",
+        "note": "Remove the members of one project."
+      },
+      {
+        "code": "INSERT INTO project_members (project_id, employee_id, role, hours_per_week)\nSELECT 5, employee_id, 'Interviewer', 5\nFROM employees\nWHERE dept_id = 5;",
+        "note": "Add the rows a query returns."
       }
     ],
     "mistakes": [
       {
         "mistake": "UPDATE or DELETE with no WHERE.",
-        "fix": "Every row is changed. Write the WHERE first and test it with a SELECT."
+        "fix": "Every row changes. Run the WHERE as a SELECT first."
       },
       {
-        "mistake": "Values in a different order from the columns.",
-        "fix": "VALUES are matched to the column list by position."
+        "mistake": "VALUES in a different order from the column list.",
+        "fix": "The values go into the columns in the order you list them."
+      },
+      {
+        "mistake": "Forgetting that SET runs on every picked row.",
+        "fix": "budget + 1000000 adds to each row the WHERE picks."
       }
     ]
   },
   "quiz": [
     {
-      "q": "What does INSERT INTO students (id, name) VALUES (5, 'Kiran') do?",
+      "q": "What does UPDATE departments SET city = 'Pune' do with no WHERE?",
       "options": [
-        "Changes the row with id 5",
-        "Replaces the table",
-        "Reads the row with id 5",
-        "Adds one row"
-      ],
-      "answer": 3,
-      "explain": "INSERT adds a new row. Columns you leave out get NULL (or their default)."
-    },
-    {
-      "q": "UPDATE students SET paid = 1; has no WHERE. What happens?",
-      "options": [
-        "Only the first row changes",
-        "Nothing: UPDATE needs a WHERE",
-        "Every row gets paid = 1",
-        "An error"
+        "Changes no rows",
+        "Gives an error",
+        "Changes every row",
+        "Changes the first row"
       ],
       "answer": 2,
-      "explain": "Without WHERE the change applies to every row, and there is no warning."
+      "explain": "With no WHERE every row is picked."
     },
     {
-      "q": "Which statement removes the Pune students?",
+      "q": "Which statement adds a new row?",
       "options": [
-        "DELETE city = 'Pune' FROM students;",
-        "DELETE FROM students WHERE city = 'Pune';",
-        "UPDATE students SET city = NULL WHERE city = 'Pune';",
-        "SELECT * FROM students WHERE city <> 'Pune';"
-      ],
-      "answer": 1,
-      "explain": "DELETE FROM the table, WHERE picks the rows. The SELECT only hides them from one result."
-    },
-    {
-      "q": "What is a safe habit before an UPDATE or DELETE?",
-      "options": [
-        "Run a SELECT with the same WHERE and check the rows",
-        "Remove the WHERE to be sure every row you need is hit",
-        "Run it twice to make sure it worked",
-        "Add ORDER BY"
+        "INSERT",
+        "UPDATE",
+        "ALTER TABLE",
+        "SELECT"
       ],
       "answer": 0,
-      "explain": "The SELECT shows exactly which rows the change will hit."
+      "explain": "INSERT adds rows; UPDATE changes rows that are already there."
     },
     {
-      "q": "In INSERT INTO t (a, b) VALUES (1, 2), which value goes into b?",
+      "q": "A budget is 2500000. What is it after SET budget = budget + 1000000?",
       "options": [
-        "1",
-        "Both",
-        "Neither: VALUES ignores the order",
-        "2"
+        "1000000",
+        "2500000",
+        "1500000",
+        "3500000"
       ],
       "answer": 3,
-      "explain": "Values match the column list by position: a gets 1, b gets 2."
+      "explain": "SET reads the old value and adds to it."
+    },
+    {
+      "q": "What does DELETE FROM project_members WHERE project_id = 4 remove?",
+      "options": [
+        "The project_members table",
+        "The rows of project 4 only",
+        "Project 4 from projects",
+        "Every row"
+      ],
+      "answer": 1,
+      "explain": "DELETE removes only the rows the WHERE picks; the table stays."
+    },
+    {
+      "q": "In INSERT INTO departments (dept_id, name) VALUES ('Support', 7), what goes into name?",
+      "options": [
+        "'Support'",
+        "7",
+        "NULL",
+        "'dept_id'"
+      ],
+      "answer": 1,
+      "explain": "The values follow the column list: the first value goes into dept_id and the second into name."
     }
   ]
 }

@@ -2,88 +2,100 @@
   "lesson": "sql-8-2",
   "cheatSheet": {
     "keyPoints": [
-      "PRIMARY KEY and UNIQUE refuse a value that is already in the table.",
-      "NOT NULL makes a value required; CHECK limits the allowed values.",
-      "A plain INSERT that breaks a rule stops with an error, and that row is not saved.",
-      "UNIQUE still allows many NULLs.",
-      "In SQLite, INSERT OR IGNORE skips the rows that break a rule and keeps the rest."
+      "NOT NULL: the column must have a value.",
+      "CHECK (test): every row must pass the test. A NULL makes the test NULL, which passes.",
+      "DEFAULT value: used when the INSERT leaves the column out.",
+      "UNIQUE: no two rows may share the value.",
+      "A plain INSERT that breaks a rule stops with an error; INSERT OR IGNORE skips that row."
     ],
     "syntax": [
       {
-        "code": "CREATE TABLE users (\n  id INTEGER PRIMARY KEY,\n  email TEXT NOT NULL UNIQUE,\n  age INTEGER CHECK (age >= 16)\n);",
-        "note": "Rules written on the table."
+        "code": "CREATE TABLE bonuses (\n  employee_id INTEGER PRIMARY KEY,\n  amount INTEGER NOT NULL CHECK (amount > 0),\n  reason TEXT DEFAULT 'Annual'\n);",
+        "note": "Three rules on one table."
       },
       {
-        "code": "INSERT OR IGNORE INTO users VALUES\n  (4, 'kiran@mail.test', NULL, 20),\n  (5, 'divya@mail.test', NULL, 18);",
-        "note": "Skip the rows that break a rule."
+        "code": "CHECK (ends_on IS NULL OR ends_on > starts_on)",
+        "note": "A CHECK that reads two columns."
+      },
+      {
+        "code": "CHECK (role IN ('Lead', 'Developer', 'Tester', 'Analyst'))",
+        "note": "Only these values."
+      },
+      {
+        "code": "email TEXT NOT NULL UNIQUE",
+        "note": "Must be there and must not repeat."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Reusing an id that is taken.",
-        "fix": "A primary key must be unique. Use the next free id."
+        "mistake": "CHECK (amount > 0) with no NOT NULL.",
+        "fix": "A NULL amount passes the CHECK. Add NOT NULL."
       },
       {
-        "mistake": "Expecting UNIQUE to block a second NULL.",
-        "fix": "NULL is unknown, so two NULLs are not equal. Add NOT NULL if the value is required."
+        "mistake": "Giving NULL for a column with a DEFAULT.",
+        "fix": "The DEFAULT is used only when the column is left out of the INSERT."
+      },
+      {
+        "mistake": "A CHECK that compares with other rows.",
+        "fix": "A CHECK sees only its own row. Use a query to test totals."
       }
     ]
   },
   "quiz": [
     {
-      "q": "What does PRIMARY KEY on id refuse?",
+      "q": "Which rule refuses a row with no email?",
       "options": [
-        "Any id above 100",
-        "A NULL in the email or phone column",
-        "An id that is already in the table",
-        "Text in the email column"
-      ],
-      "answer": 2,
-      "explain": "A primary key names each row once, so a repeated id is refused."
-    },
-    {
-      "q": "What does email TEXT NOT NULL mean?",
-      "options": [
-        "The email must be unique",
-        "Every row must have an email",
-        "The email can be left out",
-        "The email is a number"
+        "DEFAULT",
+        "NOT NULL",
+        "CHECK (email > 0)",
+        "ORDER BY"
       ],
       "answer": 1,
-      "explain": "NOT NULL makes the value required. UNIQUE is a separate rule."
+      "explain": "NOT NULL refuses an empty value."
     },
     {
-      "q": "phone is UNIQUE and Ravi's phone is NULL. Can Divya also have a NULL phone?",
+      "q": "amount has CHECK (amount > 0) and no NOT NULL. Which value gets in?",
       "options": [
-        "Yes: NULLs are not counted as equal",
-        "No: UNIQUE allows only one NULL",
-        "Only if she is older",
-        "Only with INSERT OR IGNORE"
-      ],
-      "answer": 0,
-      "explain": "NULL means unknown, so two unknown phones are not the same value."
-    },
-    {
-      "q": "The table has age CHECK (age >= 16). What happens to a plain INSERT with age 14?",
-      "options": [
-        "The age is changed to 16",
-        "It is saved with a warning",
-        "It is saved as NULL",
-        "It is refused with an error"
-      ],
-      "answer": 3,
-      "explain": "CHECK refuses any row where the test is false."
-    },
-    {
-      "q": "INSERT OR IGNORE adds three rows and one breaks a rule. What happens?",
-      "options": [
-        "No row goes in, because the whole INSERT is cancelled",
-        "All three go in",
-        "The good rows go in and the bad one is skipped",
-        "Only the first row goes in"
+        "-1",
+        "0",
+        "NULL",
+        "-500"
       ],
       "answer": 2,
-      "explain": "OR IGNORE skips just the refused row, with no error."
+      "explain": "NULL > 0 is NULL, not false, so the CHECK lets it in."
+    },
+    {
+      "q": "reason has DEFAULT 'Annual'. What does INSERT INTO bonuses (employee_id, amount) VALUES (5, 9000) put in reason?",
+      "options": [
+        "NULL",
+        "''",
+        "An error",
+        "'Annual'"
+      ],
+      "answer": 3,
+      "explain": "reason is left out of the INSERT, so it takes its DEFAULT."
+    },
+    {
+      "q": "What does INSERT OR IGNORE do with a row that breaks a CHECK?",
+      "options": [
+        "Skips it",
+        "Stops with an error",
+        "Adds it anyway",
+        "Changes the value to 0"
+      ],
+      "answer": 0,
+      "explain": "OR IGNORE skips the rows that break a rule and adds the rest."
+    },
+    {
+      "q": "Can CHECK make sure the total hours of one person over all rows stays at 40 or less?",
+      "options": [
+        "Yes, with SUM in the CHECK",
+        "Only with UNIQUE",
+        "No, a CHECK sees only its own row",
+        "Only with DEFAULT"
+      ],
+      "answer": 2,
+      "explain": "A CHECK tests one row at a time; a total across rows needs a query."
     }
   ]
 }

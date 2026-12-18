@@ -6,56 +6,60 @@
   "title": "CASE labels each row",
   "minutes": 5,
   "topic": "strings",
-  "goal": "CASE gives every row a label from rules checked top to bottom, and the first rule that is true wins.",
+  "goal": "Use CASE with dates and text, count with CASE inside SUM, and sort with CASE in ORDER BY.",
   "scene": "tables",
   "ordered": false,
   "tables": [
     {
-      "name": "payments",
+      "name": "deliveries",
       "columns": [
         [
-          "id",
+          "delivery_id",
           "INTEGER"
         ],
         [
-          "customer",
+          "placed_at",
           "TEXT"
         ],
         [
           "amount",
           "INTEGER"
+        ],
+        [
+          "status",
+          "TEXT"
         ]
       ],
       "rows": [
         [
           1,
-          "Asha",
-          250
+          "2025-11-01 08:30:00",
+          180,
+          "Delivered"
         ],
         [
           2,
-          "Ravi",
-          2500
-        ],
-        [
-          3,
-          "Meena",
-          800
+          "2025-11-01 12:10:00",
+          560,
+          "Delivered"
         ],
         [
           4,
-          "Kiran",
-          1999
+          "2025-11-02 20:15:00",
+          260,
+          "Delivered"
         ],
         [
           5,
-          "Divya",
-          4000
+          "2025-11-03 12:40:00",
+          240,
+          "Cancelled"
         ],
         [
-          6,
-          "Imran",
-          499
+          8,
+          "2025-11-06 21:00:00",
+          598,
+          "Delivered"
         ]
       ]
     }
@@ -63,61 +67,24 @@
   "steps": [
     {
       "label": "concept",
-      "title": "Six payments",
-      "text": "Six payments from 250 to 4000. The finance team wants each one labelled: large from 2000, medium from 500, small below that.",
+      "title": "Five orders, three meals",
+      "text": "Five orders from the food app. The team wants each order labelled by meal: Breakfast before 11:00, Lunch before 16:00 and Dinner after that. CASE gives one label per row, and the hour comes from strftime.",
       "actions": [
         {
           "type": "show",
-          "table": "payments"
-        },
-        {
-          "type": "type",
-          "sql": "SELECT id, amount\nFROM payments"
-        },
-        {
-          "type": "result",
-          "columns": [
-            "id",
-            "amount"
-          ],
-          "rows": [
-            [
-              1,
-              250
-            ],
-            [
-              2,
-              2500
-            ],
-            [
-              3,
-              800
-            ],
-            [
-              4,
-              1999
-            ],
-            [
-              5,
-              4000
-            ],
-            [
-              6,
-              499
-            ]
-          ]
+          "table": "deliveries"
         }
-      ],
-      "sql": "SELECT id, amount\nFROM payments"
+      ]
     },
     {
       "label": "result",
-      "title": "One label per row",
-      "text": "CASE reads its WHEN lines top to bottom for each row and gives the THEN of the first one that is true. If none is true, it gives the ELSE. Watch the labels go on one by one.",
+      "title": "A label from the hour",
+      "text": "CASE reads its WHEN lines from the top for each row. The first one that is true gives its THEN. If none is true, the row gets the ELSE. The hour is text, so it is compared with text like '11'.",
+      "sql": "SELECT delivery_id, placed_at,\n  CASE\n    WHEN strftime('%H', placed_at) < '11' THEN 'Breakfast'\n    WHEN strftime('%H', placed_at) < '16' THEN 'Lunch'\n    ELSE 'Dinner'\n  END AS meal\nFROM deliveries",
       "actions": [
         {
           "type": "type",
-          "sql": "SELECT id, amount,\n  CASE\n    WHEN amount >= 2000 THEN 'large'\n    WHEN amount >= 500 THEN 'medium'\n    ELSE 'small'\n  END AS band\nFROM payments"
+          "sql": "SELECT delivery_id, placed_at,\n  CASE\n    WHEN strftime('%H', placed_at) < '11' THEN 'Breakfast'\n    WHEN strftime('%H', placed_at) < '16' THEN 'Lunch'\n    ELSE 'Dinner'\n  END AS meal\nFROM deliveries"
         },
         {
           "type": "highlight",
@@ -128,28 +95,51 @@
           ]
         },
         {
-          "type": "rank",
-          "column": "band",
-          "values": [
-            "small",
-            "large",
-            "medium",
-            "medium",
-            "large",
-            "small"
+          "type": "result",
+          "columns": [
+            "delivery_id",
+            "placed_at",
+            "meal"
+          ],
+          "rows": [
+            [
+              1,
+              "2025-11-01 08:30:00",
+              "Breakfast"
+            ],
+            [
+              2,
+              "2025-11-01 12:10:00",
+              "Lunch"
+            ],
+            [
+              4,
+              "2025-11-02 20:15:00",
+              "Dinner"
+            ],
+            [
+              5,
+              "2025-11-03 12:40:00",
+              "Lunch"
+            ],
+            [
+              8,
+              "2025-11-06 21:00:00",
+              "Dinner"
+            ]
           ]
         }
-      ],
-      "sql": "SELECT id, amount,\n  CASE\n    WHEN amount >= 2000 THEN 'large'\n    WHEN amount >= 500 THEN 'medium'\n    ELSE 'small'\n  END AS band\nFROM payments"
+      ]
     },
     {
       "label": "guess",
       "title": "Swap the rules",
-      "text": "Someone writes the medium rule first: WHEN amount >= 500 THEN 'medium', then WHEN amount >= 2000 THEN 'large'.",
+      "text": "Someone writes the Lunch rule first: WHEN hour < '16' THEN 'Lunch', and the Breakfast rule after it.",
+      "sql": "SELECT delivery_id, placed_at,\n  CASE\n    WHEN strftime('%H', placed_at) < '16' THEN 'Lunch'\n    WHEN strftime('%H', placed_at) < '11' THEN 'Breakfast'\n    ELSE 'Dinner'\n  END AS meal\nFROM deliveries",
       "actions": [
         {
           "type": "type",
-          "sql": "SELECT id, amount,\n  CASE\n    WHEN amount >= 500 THEN 'medium'\n    WHEN amount >= 2000 THEN 'large'\n    ELSE 'small'\n  END AS band\nFROM payments"
+          "sql": "SELECT delivery_id, placed_at,\n  CASE\n    WHEN strftime('%H', placed_at) < '16' THEN 'Lunch'\n    WHEN strftime('%H', placed_at) < '11' THEN 'Breakfast'\n    ELSE 'Dinner'\n  END AS meal\nFROM deliveries"
         },
         {
           "type": "highlight",
@@ -160,219 +150,251 @@
         }
       ],
       "guess": {
-        "question": "What label does the 4000 payment get now?",
+        "question": "What label does delivery 1, placed at 08:30, get now?",
         "options": [
-          "large",
-          "medium",
-          "small"
+          "Breakfast",
+          "Lunch",
+          "Dinner"
         ],
         "answer": 1,
-        "verify": "SELECT CASE WHEN 4000 >= 500 THEN 'medium' WHEN 4000 >= 2000 THEN 'large' ELSE 'small' END",
-        "right": "4000 >= 500 is true, so CASE stops at the first line. The large rule is never reached, for any row.",
-        "wrong": "It gets medium. 4000 >= 500 is already true, and CASE stops at the first true line, so the large rule is never reached."
+        "verify": "SELECT CASE WHEN strftime('%H', placed_at) < '16' THEN 'Lunch' WHEN strftime('%H', placed_at) < '11' THEN 'Breakfast' ELSE 'Dinner' END FROM deliveries WHERE delivery_id = 1",
+        "right": "'08' is below '16', so the first rule is already true and the Breakfast rule is never read.",
+        "wrong": "CASE stops at the first true WHEN. '08' < '16' is true, so the order is labelled Lunch. Put the strictest rule first."
       },
       "reveal": [
         {
           "type": "result",
           "columns": [
-            "id",
-            "amount",
-            "band"
+            "delivery_id",
+            "placed_at",
+            "meal"
           ],
           "rows": [
             [
               1,
-              250,
-              "small"
+              "2025-11-01 08:30:00",
+              "Lunch"
             ],
             [
               2,
-              2500,
-              "medium"
-            ],
-            [
-              3,
-              800,
-              "medium"
+              "2025-11-01 12:10:00",
+              "Lunch"
             ],
             [
               4,
-              1999,
-              "medium"
+              "2025-11-02 20:15:00",
+              "Dinner"
             ],
             [
               5,
-              4000,
-              "medium"
+              "2025-11-03 12:40:00",
+              "Lunch"
             ],
             [
-              6,
-              499,
-              "small"
+              8,
+              "2025-11-06 21:00:00",
+              "Dinner"
             ]
           ]
         }
-      ],
-      "sql": "SELECT id, amount,\n  CASE\n    WHEN amount >= 500 THEN 'medium'\n    WHEN amount >= 2000 THEN 'large'\n    ELSE 'small'\n  END AS band\nFROM payments"
-    },
-    {
-      "label": "mistake",
-      "title": "No ELSE gives NULL",
-      "text": "Put the rules back in order but leave out ELSE. A payment that matches no WHEN gets NULL: the two small payments have no label at all. Always say what the rest should be.",
-      "actions": [
-        {
-          "type": "clearResult"
-        },
-        {
-          "type": "type",
-          "sql": "SELECT id, amount,\n  CASE\n    WHEN amount >= 2000 THEN 'large'\n    WHEN amount >= 500 THEN 'medium'\n  END AS band\nFROM payments"
-        },
-        {
-          "type": "highlight",
-          "line": 1
-        },
-        {
-          "type": "result",
-          "columns": [
-            "id",
-            "amount",
-            "band"
-          ],
-          "rows": [
-            [
-              1,
-              250,
-              null
-            ],
-            [
-              2,
-              2500,
-              "large"
-            ],
-            [
-              3,
-              800,
-              "medium"
-            ],
-            [
-              4,
-              1999,
-              "medium"
-            ],
-            [
-              5,
-              4000,
-              "large"
-            ],
-            [
-              6,
-              499,
-              null
-            ]
-          ]
-        }
-      ],
-      "sql": "SELECT id, amount,\n  CASE\n    WHEN amount >= 2000 THEN 'large'\n    WHEN amount >= 500 THEN 'medium'\n  END AS band\nFROM payments"
+      ]
     },
     {
       "label": "result",
-      "title": "Count by label",
-      "text": "A CASE can be grouped like any column: one row per band with its count. This is how reports turn numbers into ranges.",
+      "title": "Count with CASE inside SUM",
+      "text": "CASE can sit inside SUM. For each row it gives 1 when the order was cancelled and 0 when not, and SUM adds them up. In the same way, the second SUM adds the amount only for delivered orders. One row, three counts.",
+      "sql": "SELECT COUNT(*) AS orders,\n  SUM(CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END) AS cancelled,\n  SUM(CASE WHEN status = 'Delivered' THEN amount ELSE 0 END) AS sales\nFROM deliveries",
       "actions": [
         {
           "type": "clearResult"
         },
         {
           "type": "type",
-          "sql": "SELECT CASE\n    WHEN amount >= 2000 THEN 'large'\n    WHEN amount >= 500 THEN 'medium'\n    ELSE 'small'\n  END AS band,\n  COUNT(*) AS payments\nFROM payments\nGROUP BY band"
+          "sql": "SELECT COUNT(*) AS orders,\n  SUM(CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END) AS cancelled,\n  SUM(CASE WHEN status = 'Delivered' THEN amount ELSE 0 END) AS sales\nFROM deliveries"
         },
         {
           "type": "highlight",
-          "line": 6
+          "lines": [
+            1,
+            2
+          ]
         },
         {
           "type": "result",
           "columns": [
-            "band",
-            "payments"
+            "orders",
+            "cancelled",
+            "sales"
           ],
           "rows": [
             [
-              "large",
-              2
-            ],
+              5,
+              1,
+              1598
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "mistake",
+      "title": "COUNT counts the zeros too",
+      "text": "Swap SUM for COUNT and the cancelled count says 5. COUNT counts every value that is not NULL, and 0 is a value. Use SUM with 1 and 0, or COUNT with no ELSE, so the other rows give NULL.",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT COUNT(CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END) AS cancelled\nFROM deliveries"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "cancelled"
+          ],
+          "rows": [
             [
-              "medium",
-              2
-            ],
+              5
+            ]
+          ]
+        },
+        {
+          "type": "check",
+          "sql": "SELECT COUNT(CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END) AS cancelled\nFROM deliveries"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT COUNT(CASE WHEN status = 'Cancelled' THEN 1 END) AS cancelled\nFROM deliveries"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "cancelled"
+          ],
+          "rows": [
             [
-              "small",
-              2
+              1
             ]
           ]
         }
       ],
-      "sql": "SELECT CASE\n    WHEN amount >= 2000 THEN 'large'\n    WHEN amount >= 500 THEN 'medium'\n    ELSE 'small'\n  END AS band,\n  COUNT(*) AS payments\nFROM payments\nGROUP BY band"
+      "sql": "SELECT COUNT(CASE WHEN status = 'Cancelled' THEN 1 END) AS cancelled\nFROM deliveries"
+    },
+    {
+      "label": "result",
+      "title": "CASE in ORDER BY",
+      "text": "CASE can also decide the order. Here every cancelled order gets 1 and every other order gets 0, so the cancelled order goes to the end. Inside each part the orders stay in delivery_id order.",
+      "sql": "SELECT delivery_id, status, amount\nFROM deliveries\nORDER BY CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END,\n  delivery_id",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT delivery_id, status, amount\nFROM deliveries\nORDER BY CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END,\n  delivery_id"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "result",
+          "columns": [
+            "delivery_id",
+            "status",
+            "amount"
+          ],
+          "rows": [
+            [
+              1,
+              "Delivered",
+              180
+            ],
+            [
+              2,
+              "Delivered",
+              560
+            ],
+            [
+              4,
+              "Delivered",
+              260
+            ],
+            [
+              8,
+              "Delivered",
+              598
+            ],
+            [
+              5,
+              "Cancelled",
+              240
+            ]
+          ]
+        }
+      ],
+      "ordered": true
     }
   ],
   "recap": [
-    "CASE WHEN ... THEN ... ELSE ... END gives each row one value.",
-    "The WHEN lines are checked in order; the first true one wins, so put the strictest first.",
-    "Without ELSE, a row that matches nothing gets NULL."
+    "CASE gives each row one value; the first true WHEN wins, so put the strictest rule first.",
+    "SUM(CASE WHEN ... THEN 1 ELSE 0 END) counts the rows that pass a test.",
+    "CASE in ORDER BY puts rows in an order of your own."
   ],
   "keyPoints": [
-    "CASE WHEN ... THEN ... ELSE ... END gives each row one value.",
-    "The WHEN lines are checked in order and the first true one wins, so put the strictest rule first.",
-    "Without ELSE, a row that matches no rule gets NULL."
+    "CASE gives each row one value; the first true WHEN wins, so put the strictest rule first.",
+    "CASE works with any test, also on date parts like strftime('%H', placed_at).",
+    "SUM(CASE WHEN ... THEN 1 ELSE 0 END) counts the rows that pass a test; COUNT would count the zeros too.",
+    "CASE in ORDER BY puts rows in an order of your own."
   ],
   "tryIt": {
-    "task": "Label each payment: large from 2000, medium from 500, small below 500 (columns id and band). The query below has the rules in the wrong order: run it, then fix it.",
-    "starter": "SELECT id,\n  CASE\n    WHEN amount >= 500 THEN 'medium'\n    WHEN amount >= 2000 THEN 'large'\n    ELSE 'small'\n  END AS band\nFROM payments;",
-    "solution": "SELECT id,\n  CASE\n    WHEN amount >= 2000 THEN 'large'\n    WHEN amount >= 500 THEN 'medium'\n    ELSE 'small'\n  END AS band\nFROM payments;",
+    "task": "Label each order by meal: Breakfast before 11:00, Lunch before 16:00, else Dinner (columns delivery_id and meal). The query below has the rules in the wrong order: run it, then fix it.",
+    "starter": "SELECT delivery_id,\n  CASE\n    WHEN strftime('%H', placed_at) < '16' THEN 'Lunch'\n    WHEN strftime('%H', placed_at) < '11' THEN 'Breakfast'\n    ELSE 'Dinner'\n  END AS meal\nFROM deliveries;",
+    "solution": "SELECT delivery_id,\n  CASE\n    WHEN strftime('%H', placed_at) < '11' THEN 'Breakfast'\n    WHEN strftime('%H', placed_at) < '16' THEN 'Lunch'\n    ELSE 'Dinner'\n  END AS meal\nFROM deliveries;",
     "hints": [
       {
         "when": {
-          "sql": "when\\s+amount\\s*>=\\s*500[\\s\\S]*when\\s+amount\\s*>=\\s*2000"
+          "sql": "<\\s*'16'\\s*then\\s*'lunch'\\s*when"
         },
-        "text": "CASE stops at the first true WHEN, and every large payment is also >= 500. Check >= 2000 first."
+        "text": "The Lunch rule comes first, and every morning hour is also below '16'. Put the Breakfast rule first."
       },
       {
         "when": {
           "result": "columns"
         },
-        "text": "Return id and band."
+        "text": "Return two columns: delivery_id and meal."
       }
     ],
-    "hint": "Put the >= 2000 rule above the >= 500 rule.",
+    "hint": "CASE stops at the first true WHEN: the strictest rule goes first.",
     "expect": {
       "columns": [
-        "id",
-        "band"
+        "delivery_id",
+        "meal"
       ],
       "rows": [
         [
           1,
-          "small"
+          "Breakfast"
         ],
         [
           2,
-          "large"
-        ],
-        [
-          3,
-          "medium"
+          "Lunch"
         ],
         [
           4,
-          "medium"
+          "Dinner"
         ],
         [
           5,
-          "large"
+          "Lunch"
         ],
         [
-          6,
-          "small"
+          8,
+          "Dinner"
         ]
       ]
     }

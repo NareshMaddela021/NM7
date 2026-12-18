@@ -6,42 +6,60 @@
   "title": "Date parts",
   "minutes": 5,
   "topic": "dates",
-  "goal": "Pull the year, month, day and weekday out of a date, add days to it, and compare dates safely.",
+  "goal": "Cut the year, month, day, hour and weekday out of a date, move a date, and count the minutes between two times.",
   "scene": "tables",
   "ordered": false,
   "tables": [
     {
-      "name": "orders",
+      "name": "deliveries",
       "columns": [
         [
-          "id",
+          "delivery_id",
           "INTEGER"
         ],
         [
-          "placed",
+          "customer_name",
+          "TEXT"
+        ],
+        [
+          "placed_at",
+          "TEXT"
+        ],
+        [
+          "delivered_at",
           "TEXT"
         ]
       ],
       "rows": [
         [
           1,
-          "2026-03-06 09:15"
-        ],
-        [
-          2,
-          "2026-03-07 21:40"
-        ],
-        [
-          3,
-          "2026-03-08 13:05"
+          "Sowmya Iyer",
+          "2025-11-01 08:30:00",
+          "2025-11-01 08:58:00"
         ],
         [
           4,
-          "2026-03-09 18:30"
+          " ravi kumar",
+          "2025-11-02 20:15:00",
+          "2025-11-02 20:55:00"
         ],
         [
-          5,
-          "2026-04-02 11:00"
+          7,
+          "Ananya Bhat",
+          "2025-11-06 13:30:00",
+          "2025-11-06 13:58:00"
+        ],
+        [
+          9,
+          "RAVI KUMAR ",
+          "2025-11-07 14:00:00",
+          "2025-11-07 14:38:00"
+        ],
+        [
+          12,
+          "Mohit  Jain",
+          "2025-11-09 12:50:00",
+          "2025-11-09 13:30:00"
         ]
       ]
     }
@@ -49,23 +67,24 @@
   "steps": [
     {
       "label": "concept",
-      "title": "Dates as text",
-      "text": "Five orders with the time they were placed. SQLite has no separate date type: a date is text like 2026-03-06 09:15, year first. Because the biggest part comes first, these texts sort in time order.",
+      "title": "Dates are text",
+      "text": "Here are five deliveries from the food app. placed_at is the date and time the customer placed the order. SQLite keeps it as text, like 2025-11-01 08:30:00. The year comes first, then the month, the day and the time. Because the biggest part comes first, this text sorts in time order.",
       "actions": [
         {
           "type": "show",
-          "table": "orders"
+          "table": "deliveries"
         }
       ]
     },
     {
       "label": "result",
-      "title": "Year, month, day",
-      "text": "strftime(format, date) cuts out the part you ask for: %Y the year, %m the month, %d the day. The answers are text, like 03. Other databases write this EXTRACT(MONTH FROM placed) or MONTH(placed); the idea is the same.",
+      "title": "Year, month and day",
+      "text": "strftime(format, date) cuts out the part you ask for. '%Y' gives the year, '%m' the month and '%d' the day. The answer is always text, like '11' or '01'.",
+      "sql": "SELECT delivery_id,\n  strftime('%Y', placed_at) AS year,\n  strftime('%m', placed_at) AS month,\n  strftime('%d', placed_at) AS day\nFROM deliveries",
       "actions": [
         {
           "type": "type",
-          "sql": "SELECT id,\n  strftime('%Y', placed) AS yr,\n  strftime('%m', placed) AS mon,\n  strftime('%d', placed) AS dy\nFROM orders"
+          "sql": "SELECT delivery_id,\n  strftime('%Y', placed_at) AS year,\n  strftime('%m', placed_at) AS month,\n  strftime('%d', placed_at) AS day\nFROM deliveries"
         },
         {
           "type": "highlight",
@@ -78,147 +97,179 @@
         {
           "type": "result",
           "columns": [
-            "id",
-            "yr",
-            "mon",
-            "dy"
+            "delivery_id",
+            "year",
+            "month",
+            "day"
           ],
           "rows": [
             [
               1,
-              "2026",
-              "03",
-              "06"
-            ],
-            [
-              2,
-              "2026",
-              "03",
-              "07"
-            ],
-            [
-              3,
-              "2026",
-              "03",
-              "08"
+              "2025",
+              "11",
+              "01"
             ],
             [
               4,
-              "2026",
-              "03",
-              "09"
+              "2025",
+              "11",
+              "02"
             ],
             [
-              5,
-              "2026",
-              "04",
-              "02"
+              7,
+              "2025",
+              "11",
+              "06"
+            ],
+            [
+              9,
+              "2025",
+              "11",
+              "07"
+            ],
+            [
+              12,
+              "2025",
+              "11",
+              "09"
             ]
           ]
         }
-      ],
-      "sql": "SELECT id,\n  strftime('%Y', placed) AS yr,\n  strftime('%m', placed) AS mon,\n  strftime('%d', placed) AS dy\nFROM orders"
+      ]
     },
     {
       "label": "guess",
       "title": "The weekday",
-      "text": "%w gives the day of the week as a number, counting from Sunday. Order 3 was placed on Sunday 8 March.",
+      "text": "'%w' gives the day of the week as a number, and '%H' gives the hour. Delivery 4 was placed on Sunday 2 November, at 20:15.",
+      "sql": "SELECT delivery_id,\n  strftime('%w', placed_at) AS weekday,\n  strftime('%H', placed_at) AS hour\nFROM deliveries",
       "actions": [
         {
           "type": "type",
-          "sql": "SELECT id,\n  strftime('%Y', placed) AS yr,\n  strftime('%m', placed) AS mon,\n  strftime('%d', placed) AS dy,\n  strftime('%w', placed) AS weekday\nFROM orders"
+          "sql": "SELECT delivery_id,\n  strftime('%w', placed_at) AS weekday,\n  strftime('%H', placed_at) AS hour\nFROM deliveries"
         },
         {
           "type": "highlight",
-          "line": 4
+          "lines": [
+            1,
+            2
+          ]
         }
       ],
       "guess": {
-        "question": "What does strftime('%w', ...) give for a Sunday?",
+        "question": "What does strftime('%w', placed_at) give for delivery 4, placed on a Sunday?",
         "options": [
           "0",
           "1",
           "7"
         ],
         "answer": 0,
-        "verify": "SELECT strftime('%w', placed) FROM orders WHERE id = 3",
-        "right": "Sunday is 0 and Saturday is 6. Monday is 1.",
-        "wrong": "Sunday is 0. The week runs 0 (Sunday) to 6 (Saturday), so Monday is 1."
+        "verify": "SELECT strftime('%w', placed_at) FROM deliveries WHERE delivery_id = 4",
+        "right": "The week starts on Sunday at '0' and ends on Saturday at '6'. Monday is '1'.",
+        "wrong": "Sunday is '0'. The week runs from '0' (Sunday) to '6' (Saturday), so Monday is '1'."
       },
       "reveal": [
         {
-          "type": "mark",
-          "table": "orders",
-          "rows": [
-            2
-          ],
-          "as": "lit"
-        },
-        {
           "type": "result",
           "columns": [
-            "id",
-            "yr",
-            "mon",
-            "dy",
-            "weekday"
+            "delivery_id",
+            "weekday",
+            "hour"
           ],
           "rows": [
             [
               1,
-              "2026",
-              "03",
-              "06",
-              "5"
-            ],
-            [
-              2,
-              "2026",
-              "03",
-              "07",
-              "6"
-            ],
-            [
-              3,
-              "2026",
-              "03",
-              "08",
-              "0"
+              "6",
+              "08"
             ],
             [
               4,
-              "2026",
-              "03",
-              "09",
-              "1"
+              "0",
+              "20"
             ],
             [
-              5,
-              "2026",
-              "04",
-              "02",
-              "4"
+              7,
+              "4",
+              "13"
+            ],
+            [
+              9,
+              "5",
+              "14"
+            ],
+            [
+              12,
+              "0",
+              "12"
             ]
           ]
         }
-      ],
-      "sql": "SELECT id,\n  strftime('%Y', placed) AS yr,\n  strftime('%m', placed) AS mon,\n  strftime('%d', placed) AS dy,\n  strftime('%w', placed) AS weekday\nFROM orders"
+      ]
     },
     {
-      "label": "result",
-      "title": "Add days",
-      "text": "date(placed, '+7 days') moves a date: a week later, and it knows month ends, so 2026-03-30 plus 7 days would be 2026-04-06. date() also drops the time of day.",
+      "label": "mistake",
+      "title": "A date with a time",
+      "text": "Find the deliveries placed up to 2 November. placed_at <= '2025-11-02' misses delivery 4, placed that day at 20:15. As text, '2025-11-02 20:15:00' is longer than '2025-11-02', so it comes after it. date(placed_at) keeps only the date part, and then the compare works.",
       "actions": [
-        {
-          "type": "unmark",
-          "table": "orders"
-        },
         {
           "type": "clearResult"
         },
         {
           "type": "type",
-          "sql": "SELECT id, placed,\n  date(placed, '+7 days') AS deliver_by\nFROM orders"
+          "sql": "SELECT delivery_id, placed_at\nFROM deliveries\nWHERE placed_at <= '2025-11-02'"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "delivery_id",
+            "placed_at"
+          ],
+          "rows": [
+            [
+              1,
+              "2025-11-01 08:30:00"
+            ]
+          ]
+        },
+        {
+          "type": "check",
+          "sql": "SELECT delivery_id, placed_at\nFROM deliveries\nWHERE placed_at <= '2025-11-02'"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT delivery_id, placed_at\nFROM deliveries\nWHERE date(placed_at) <= '2025-11-02'"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "delivery_id",
+            "placed_at"
+          ],
+          "rows": [
+            [
+              1,
+              "2025-11-01 08:30:00"
+            ],
+            [
+              4,
+              "2025-11-02 20:15:00"
+            ]
+          ]
+        }
+      ],
+      "sql": "SELECT delivery_id, placed_at\nFROM deliveries\nWHERE date(placed_at) <= '2025-11-02'"
+    },
+    {
+      "label": "result",
+      "title": "Move a date",
+      "text": "date(placed_at, '+1 day') moves a date one day on, and it knows where each month ends. datetime(placed_at, '+40 minutes') moves the time and keeps it. Here it is the time the app promises the food.",
+      "sql": "SELECT delivery_id, placed_at,\n  datetime(placed_at, '+40 minutes') AS promised_by\nFROM deliveries",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT delivery_id, placed_at,\n  datetime(placed_at, '+40 minutes') AS promised_by\nFROM deliveries"
         },
         {
           "type": "highlight",
@@ -227,131 +278,113 @@
         {
           "type": "result",
           "columns": [
-            "id",
-            "placed",
-            "deliver_by"
+            "delivery_id",
+            "placed_at",
+            "promised_by"
           ],
           "rows": [
             [
               1,
-              "2026-03-06 09:15",
-              "2026-03-13"
-            ],
-            [
-              2,
-              "2026-03-07 21:40",
-              "2026-03-14"
-            ],
-            [
-              3,
-              "2026-03-08 13:05",
-              "2026-03-15"
+              "2025-11-01 08:30:00",
+              "2025-11-01 09:10:00"
             ],
             [
               4,
-              "2026-03-09 18:30",
-              "2026-03-16"
+              "2025-11-02 20:15:00",
+              "2025-11-02 20:55:00"
             ],
             [
-              5,
-              "2026-04-02 11:00",
-              "2026-04-09"
+              7,
+              "2025-11-06 13:30:00",
+              "2025-11-06 14:10:00"
+            ],
+            [
+              9,
+              "2025-11-07 14:00:00",
+              "2025-11-07 14:40:00"
+            ],
+            [
+              12,
+              "2025-11-09 12:50:00",
+              "2025-11-09 13:30:00"
             ]
           ]
         }
-      ],
-      "sql": "SELECT id, placed,\n  date(placed, '+7 days') AS deliver_by\nFROM orders"
+      ]
     },
     {
-      "label": "mistake",
-      "title": "A date with a time",
-      "text": "Orders up to 8 March: WHERE placed <= '2026-03-08' misses order 3, placed that day at 13:05. As text, 2026-03-08 13:05 is longer, so it comes after 2026-03-08. Compare the date part only: date(placed) <= '2026-03-08'.",
+      "label": "result",
+      "title": "Minutes between two times",
+      "text": "strftime('%s', t) turns a time into seconds. Take the seconds of placed_at from the seconds of delivered_at, then divide by 60: that is how many minutes the delivery took. Delivery 12 took 40 minutes.",
+      "sql": "SELECT delivery_id,\n  (strftime('%s', delivered_at)\n   - strftime('%s', placed_at)) / 60 AS minutes\nFROM deliveries",
       "actions": [
         {
           "type": "clearResult"
         },
         {
           "type": "type",
-          "sql": "SELECT id, placed\nFROM orders\nWHERE placed <= '2026-03-08'"
+          "sql": "SELECT delivery_id,\n  (strftime('%s', delivered_at)\n   - strftime('%s', placed_at)) / 60 AS minutes\nFROM deliveries"
         },
         {
           "type": "highlight",
-          "line": 2
-        },
-        {
-          "type": "result",
-          "columns": [
-            "id",
-            "placed"
-          ],
-          "rows": [
-            [
-              1,
-              "2026-03-06 09:15"
-            ],
-            [
-              2,
-              "2026-03-07 21:40"
-            ]
+          "lines": [
+            1,
+            2
           ]
         },
         {
-          "type": "check",
-          "sql": "SELECT id, placed\nFROM orders\nWHERE placed <= '2026-03-08'"
-        },
-        {
-          "type": "type",
-          "sql": "SELECT id, placed\nFROM orders\nWHERE date(placed) <= '2026-03-08'"
-        },
-        {
-          "type": "highlight",
-          "line": 2
-        },
-        {
           "type": "result",
           "columns": [
-            "id",
-            "placed"
+            "delivery_id",
+            "minutes"
           ],
           "rows": [
             [
               1,
-              "2026-03-06 09:15"
+              28
             ],
             [
-              2,
-              "2026-03-07 21:40"
+              4,
+              40
             ],
             [
-              3,
-              "2026-03-08 13:05"
+              7,
+              28
+            ],
+            [
+              9,
+              38
+            ],
+            [
+              12,
+              40
             ]
           ]
         }
-      ],
-      "sql": "SELECT id, placed\nFROM orders\nWHERE date(placed) <= '2026-03-08'"
+      ]
     }
   ],
   "recap": [
-    "strftime('%Y' | '%m' | '%d' | '%w', d) cuts out a part of a date (as text).",
-    "date(d, '+7 days') moves a date; date(d) drops the time.",
-    "Compare dates with a time through date(d), or the last day goes missing."
+    "strftime('%Y', d), '%m', '%d', '%H' and '%w' cut a part out of a date, as text.",
+    "date(d) keeps only the date; date(d, '+1 day') and datetime(d, '+40 minutes') move it.",
+    "(strftime('%s', b) - strftime('%s', a)) / 60 is the minutes from a to b."
   ],
   "keyPoints": [
-    "strftime('%Y', d), '%m', '%d' and '%w' cut a part out of a date, as text.",
-    "date(d, '+7 days') moves a date; date(d) drops the time.",
-    "Compare dates that carry a time through date(d), or rows on the last day go missing."
+    "strftime('%Y', d), '%m', '%d', '%H' and '%w' cut a part out of a date, as text.",
+    "Compare a date that has a time through date(d), or the last day goes missing.",
+    "date(d, '+1 day') and datetime(d, '+40 minutes') move a date or a time.",
+    "(strftime('%s', b) - strftime('%s', a)) / 60 gives the minutes between two times."
   ],
   "tryIt": {
-    "task": "List the ids of the orders placed on a weekend (Saturday or Sunday). The query below has two small mistakes: run it, then fix it.",
-    "starter": "SELECT id\nFROM orders\nWHERE strftime('%w', placed) IN (6, 7);",
-    "solution": "SELECT id\nFROM orders\nWHERE strftime('%w', placed) IN ('0', '6');",
+    "task": "List the delivery_id of every delivery placed on a weekend (a Saturday or a Sunday). The query below has two small mistakes: run it, then fix it.",
+    "starter": "SELECT delivery_id\nFROM deliveries\nWHERE strftime('%w', placed_at) IN (6, 7);",
+    "solution": "SELECT delivery_id\nFROM deliveries\nWHERE strftime('%w', placed_at) IN ('0', '6');",
     "hints": [
       {
         "when": {
           "sql": "in\\s*\\(\\s*6\\s*,\\s*7"
         },
-        "text": "The week runs 0 (Sunday) to 6 (Saturday), so 7 never comes up. And strftime gives text, so compare with text: IN ('0', '6')."
+        "text": "The week runs from '0' (Sunday) to '6' (Saturday), so 7 never comes up. strftime also gives text, so compare with text: IN ('0', '6')."
       },
       {
         "when": {
@@ -363,14 +396,17 @@
     "hint": "Saturday is '6' and Sunday is '0'.",
     "expect": {
       "columns": [
-        "id"
+        "delivery_id"
       ],
       "rows": [
         [
-          2
+          1
         ],
         [
-          3
+          4
+        ],
+        [
+          12
         ]
       ]
     }

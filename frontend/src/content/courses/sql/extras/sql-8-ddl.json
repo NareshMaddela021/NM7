@@ -2,90 +2,108 @@
   "lesson": "sql-8-ddl",
   "cheatSheet": {
     "keyPoints": [
-      "CREATE TABLE makes a new table: its name, then each column with a data type.",
-      "CREATE TABLE ... AS SELECT copies a query's rows into a new table.",
-      "ALTER TABLE ... ADD COLUMN adds a column; old rows get NULL in it.",
-      "ALTER TABLE ... RENAME COLUMN renames a column and keeps its values.",
-      "DROP TABLE removes the table and all its rows. There is no undo."
+      "CREATE TABLE name (column TYPE, ...) makes an empty table.",
+      "CREATE TABLE name AS SELECT ... makes a table and fills it with the rows of the query.",
+      "Name every computed column with AS, or the new column is named after the expression.",
+      "ALTER TABLE adds a column (it is NULL in the old rows), renames a column, drops a column or renames the table.",
+      "DROP TABLE removes the table and every row in it. IF EXISTS skips it when the table is not there."
     ],
     "syntax": [
       {
-        "code": "CREATE TABLE courses (\n  code TEXT,\n  title TEXT,\n  credits INTEGER\n);",
-        "note": "A new, empty table."
+        "code": "CREATE TABLE skills (\n  employee_id INTEGER,\n  skill TEXT\n);",
+        "note": "An empty table with two columns."
       },
       {
-        "code": "CREATE TABLE pune_students AS\nSELECT id, name FROM students\nWHERE city = 'Pune';",
-        "note": "A new table filled from a query."
+        "code": "CREATE TABLE hyderabad_staff AS\nSELECT employee_id, name, job_title\nFROM employees\nWHERE city = 'Hyderabad';",
+        "note": "A table made from a query."
       },
       {
-        "code": "ALTER TABLE students ADD COLUMN phone TEXT;\nALTER TABLE students RENAME COLUMN city TO home_city;",
-        "note": "Add a column; rename a column."
+        "code": "ALTER TABLE hyderabad_staff ADD COLUMN phone TEXT;",
+        "note": "A new column, NULL in every old row."
       },
       {
-        "code": "DROP TABLE pune_students;",
-        "note": "Remove the table and its rows."
+        "code": "ALTER TABLE hyderabad_staff RENAME COLUMN job_title TO role;",
+        "note": "A new name for a column."
+      },
+      {
+        "code": "ALTER TABLE hyderabad_staff RENAME TO office_staff;",
+        "note": "A new name for the table."
+      },
+      {
+        "code": "DROP TABLE IF EXISTS office_staff;",
+        "note": "Remove the table, with no error if it is gone."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Making a table whose name is already taken.",
-        "fix": "CREATE TABLE fails with an error. Pick a new name, or DROP the old table first if you really mean it."
+        "mistake": "CREATE TABLE ... AS SELECT dept_id, COUNT(*) ...",
+        "fix": "The column is named COUNT(*). Write COUNT(*) AS staff."
       },
       {
-        "mistake": "Running DROP TABLE on the wrong table.",
-        "fix": "There is no undo. Read the name twice; on real data, keep a copy first."
+        "mistake": "Expecting values in a column you just added.",
+        "fix": "ADD COLUMN gives NULL in every old row."
       },
       {
-        "mistake": "Expecting old rows to have a value in a new column.",
-        "fix": "ADD COLUMN gives every row already there NULL. Fill it in afterwards."
+        "mistake": "DROP TABLE on the wrong name.",
+        "fix": "There is no undo. Check the name, and use IF EXISTS in scripts."
       }
     ]
   },
   "quiz": [
     {
-      "q": "What does CREATE TABLE rooms (id INTEGER, block TEXT); make?",
+      "q": "What is in a new table made with CREATE TABLE skills (employee_id INTEGER, skill TEXT)?",
       "options": [
-        "A table rooms with two columns and no rows",
-        "A table rooms with one empty row",
-        "A view named rooms",
-        "Nothing until rows are added"
+        "One empty row",
+        "No rows",
+        "Every employee",
+        "An error"
       ],
-      "answer": 0,
-      "explain": "CREATE TABLE makes the table with its columns. It starts with no rows."
-    },
-    {
-      "q": "students has 50 rows. You run ALTER TABLE students ADD COLUMN email TEXT. What is email for those 50 rows?",
-      "options": ["Empty text ''", "NULL", "The word email", "The query fails"],
       "answer": 1,
-      "explain": "No email has been given yet, so every row that was already there gets NULL in the new column."
+      "explain": "CREATE TABLE with a column list makes the table with no rows."
     },
     {
-      "q": "How is CREATE TABLE top AS SELECT ... different from a view?",
+      "q": "What does CREATE TABLE t AS SELECT name FROM employees WHERE city = 'Pune' put in t?",
       "options": [
-        "It is not: both keep the query",
-        "The view copies the rows; the table keeps the query",
-        "The table holds a copy of the rows that does not follow later changes",
-        "The table updates itself when the source changes"
+        "Every employee",
+        "Only the column list",
+        "The Pune employees, with one column: name",
+        "A copy of employees with all its columns"
       ],
       "answer": 2,
-      "explain": "CREATE TABLE ... AS SELECT stores the rows as they were. A view stores the query and works the rows out again each time."
+      "explain": "The new table holds exactly what the query returns."
     },
     {
-      "q": "Which statement removes the table logs and every row in it?",
-      "options": ["ERASE TABLE logs;", "REMOVE logs;", "ALTER TABLE logs DROP;", "DROP TABLE logs;"],
-      "answer": 3,
-      "explain": "DROP TABLE removes the whole table. It asks nothing and cannot be undone."
-    },
-    {
-      "q": "You rename students.city to home_city. What happens to an old query that says SELECT city FROM students?",
+      "q": "After ALTER TABLE t ADD COLUMN phone TEXT, what is phone in the rows t already had?",
       "options": [
-        "It fails: there is no column city any more",
-        "It still works, the old name is kept too",
-        "It gives NULL for every row",
-        "It returns home_city"
+        "''",
+        "0",
+        "An error",
+        "NULL"
+      ],
+      "answer": 3,
+      "explain": "The old rows have no value for the new column, so it is NULL."
+    },
+    {
+      "q": "Which statement gives the column job_title the new name role?",
+      "options": [
+        "ALTER TABLE t RENAME COLUMN job_title TO role",
+        "ALTER TABLE t RENAME TO role",
+        "CREATE TABLE role",
+        "DROP TABLE job_title"
       ],
       "answer": 0,
-      "explain": "RENAME COLUMN changes the name for good. Queries that use the old name must be changed too."
+      "explain": "RENAME COLUMN renames one column; RENAME TO renames the table."
+    },
+    {
+      "q": "What does DROP TABLE IF EXISTS t do when there is no table t?",
+      "options": [
+        "It makes an empty t",
+        "It gives an error",
+        "Nothing, with no error",
+        "It drops every table"
+      ],
+      "answer": 2,
+      "explain": "IF EXISTS skips the drop quietly when the table is not there."
     }
   ]
 }

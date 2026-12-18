@@ -1,30 +1,36 @@
 {
   "lesson": "sql-9-4",
-  "name": "a query plan",
-  "definition": "A query plan is the database's own description of how it will run your query: SCAN reads all, SEARCH jumps.",
-  "when": "When a query is slow and you want to know why before you change it.",
+  "name": "Reading a query plan",
+  "definition": "EXPLAIN QUERY PLAN lists the steps SQLite will take, one line each: SCAN reads a whole table, SEARCH jumps through an index or key, and USE TEMP B-TREE is an extra sort.",
+  "when": "When a query is slow: read its plan to see which table is read in full and where a sort happens, then add the index that fixes it.",
   "picture": {
     "tables": [
       {
         "name": "customers",
         "columns": [
           [
-            "id",
+            "customer_id",
             "INTEGER"
           ],
           [
             "name",
+            "TEXT"
+          ],
+          [
+            "city",
             "TEXT"
           ]
         ],
         "rows": [
           [
             1,
-            "Asha"
+            "Rohan Mehta",
+            "Mumbai"
           ],
           [
             2,
-            "Ravi"
+            "Sneha Kulkarni",
+            "Pune"
           ]
         ]
       },
@@ -32,7 +38,7 @@
         "name": "orders",
         "columns": [
           [
-            "id",
+            "order_id",
             "INTEGER"
           ],
           [
@@ -40,61 +46,57 @@
             "INTEGER"
           ],
           [
-            "amount",
-            "INTEGER"
+            "ordered_on",
+            "TEXT"
           ]
         ],
         "rows": [
           [
             1,
-            2,
-            450
+            1,
+            "2025-01-05"
           ],
           [
             2,
-            1,
-            900
+            2,
+            "2025-01-12"
           ],
           [
             3,
-            2,
-            300
+            1,
+            "2025-01-20"
           ]
         ]
       }
     ],
-    "sql": "SELECT id, amount FROM orders\nWHERE customer_id = 2",
+    "sql": "CREATE INDEX idx_orders_customer ON orders (customer_id);\nEXPLAIN QUERY PLAN\nSELECT c.name, o.order_id\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id",
     "result": {
       "columns": [
         "id",
-        "amount"
+        "parent",
+        "notused",
+        "detail"
       ],
       "rows": [
         [
-          1,
-          450
+          4,
+          0,
+          216,
+          "SCAN c"
         ],
         [
-          3,
-          300
+          6,
+          0,
+          61,
+          "SEARCH o USING INDEX idx_orders_customer (customer_id=?)"
         ]
       ]
     },
-    "marks": [
-      {
-        "table": "orders",
-        "rows": [
-          0,
-          2
-        ],
-        "as": "match"
-      }
-    ],
-    "caption": "Without an index this is a SCAN of every order; with one, a SEARCH."
+    "caption": "Two lines: customers is read in full, orders is searched for each customer."
   },
-  "example": "A developer sees SCAN orders in the plan, adds an index, and the plan says SEARCH.",
+  "example": "The shop's order history page is slow. Its plan shows SCAN orders inside the join; an index on orders (customer_id) turns it into a SEARCH.",
   "needs": [
     "sql-9-1"
   ],
-  "usedIn": "Fixing slow pages, performance interviews."
+  "usedIn": "Tuning slow pages and reports, interview questions on query plans, checking that a new index is used."
 }

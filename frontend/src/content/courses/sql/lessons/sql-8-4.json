@@ -6,16 +6,16 @@
   "title": "Foreign keys",
   "minutes": 5,
   "topic": "joins",
-  "goal": "A foreign key says this column must point to a real row in another table. See an orphan row, find it, and why SQLite needs a switch.",
+  "goal": "Link a child table to its parent with REFERENCES, find orphans, turn the check on with PRAGMA foreign_keys and use ON DELETE CASCADE.",
   "scene": "tables",
   "ordered": false,
   "tables": [
     {
-      "name": "customers",
+      "name": "departments",
       "columns": [
         [
-          "id",
-          "INTEGER PRIMARY KEY"
+          "dept_id",
+          "INTEGER"
         ],
         [
           "name",
@@ -24,55 +24,55 @@
       ],
       "rows": [
         [
-          1,
-          "Asha"
-        ],
-        [
-          2,
-          "Ravi"
-        ],
-        [
           3,
-          "Meena"
+          "Sales"
+        ],
+        [
+          5,
+          "Human Resources"
+        ],
+        [
+          6,
+          "Legal"
         ]
       ]
     },
     {
-      "name": "orders",
+      "name": "employees",
       "columns": [
         [
-          "id",
-          "INTEGER PRIMARY KEY"
+          "employee_id",
+          "INTEGER"
         ],
         [
-          "customer_id",
-          "INTEGER REFERENCES customers(id)"
+          "name",
+          "TEXT"
         ],
         [
-          "amount",
+          "dept_id",
           "INTEGER"
         ]
       ],
       "rows": [
         [
-          1,
-          1,
-          450
+          6,
+          "Pooja Shetty",
+          5
         ],
         [
-          2,
-          3,
-          900
+          8,
+          "Kavya Nair",
+          2
         ],
         [
-          3,
-          1,
-          300
-        ],
-        [
-          4,
           9,
-          250
+          "Rohit Bansal",
+          3
+        ],
+        [
+          13,
+          "Manish Agarwal",
+          3
         ]
       ]
     }
@@ -80,102 +80,28 @@
   "steps": [
     {
       "label": "concept",
-      "title": "An arrow between tables",
-      "text": "orders.customer_id was declared REFERENCES customers(id): a foreign key. It promises that every order points to a customer that exists. These orders were copied in from an old system.",
+      "title": "A column that points at a row",
+      "text": "employees.dept_id points at a row of departments. departments is the parent and employees the child. A column that points at the key of another table is a foreign key.",
       "actions": [
         {
           "type": "show",
-          "table": "customers"
+          "table": "departments"
         },
         {
           "type": "show",
-          "table": "orders"
-        }
-      ]
-    },
-    {
-      "label": "concept",
-      "title": "Follow each arrow",
-      "text": "Follow each order to its customer. Orders 1 and 3 belong to Asha, order 2 to Meena. Order 4 points to customer 9, and there is no customer 9: it shakes. An order with no customer is an orphan.",
-      "actions": [
-        {
-          "type": "scan",
-          "table": "orders",
-          "row": 0,
-          "against": "customers",
-          "matches": [
-            0
-          ]
-        },
-        {
-          "type": "scan",
-          "table": "orders",
-          "row": 1,
-          "against": "customers",
-          "matches": [
-            2
-          ]
-        },
-        {
-          "type": "scan",
-          "table": "orders",
-          "row": 2,
-          "against": "customers",
-          "matches": [
-            0
-          ]
-        },
-        {
-          "type": "scan",
-          "table": "orders",
-          "row": 3,
-          "against": "customers",
-          "matches": []
-        }
-      ]
-    },
-    {
-      "label": "guess",
-      "title": "Why was it let in?",
-      "text": "The column has a foreign key, yet order 4 is there.",
-      "actions": [
-        {
-          "type": "unmark"
-        }
-      ],
-      "guess": {
-        "question": "Why did SQLite accept order 4?",
-        "options": [
-          "Foreign keys are not checked unless switched on",
-          "Foreign keys only check UPDATE, not INSERT",
-          "Customer 9 was deleted later, which is always allowed"
-        ],
-        "answer": 0,
-        "right": "SQLite checks foreign keys only after PRAGMA foreign_keys = ON, once per connection. With it on, this INSERT would fail: FOREIGN KEY constraint failed. PostgreSQL and MySQL check them always.",
-        "wrong": "SQLite checks foreign keys only after PRAGMA foreign_keys = ON, once per connection, and the old system never switched it on. PostgreSQL and MySQL check them always."
-      },
-      "reveal": [
-        {
-          "type": "mark",
-          "table": "orders",
-          "rows": [
-            3
-          ],
-          "as": "miss"
+          "table": "employees"
         }
       ]
     },
     {
       "label": "result",
-      "title": "Find the orphans",
-      "text": "Find orphans in any database with a LEFT JOIN: keep every order, and the ones whose customer side is NULL have no match. Order 4 is the only one.",
+      "title": "An orphan",
+      "text": "Engineering (dept_id 2) is not in these rows, so Kavya Nair points at nothing: she is an orphan. LEFT JOIN to the parent and keep the rows where the parent is NULL to find orphans.",
+      "sql": "SELECT e.name, e.dept_id\nFROM employees e\nLEFT JOIN departments d ON d.dept_id = e.dept_id\nWHERE d.dept_id IS NULL",
       "actions": [
         {
-          "type": "unmark"
-        },
-        {
           "type": "type",
-          "sql": "SELECT o.id, o.customer_id, o.amount\nFROM orders o\nLEFT JOIN customers c ON c.id = o.customer_id\nWHERE c.id IS NULL"
+          "sql": "SELECT e.name, e.dept_id\nFROM employees e\nLEFT JOIN departments d ON d.dept_id = e.dept_id\nWHERE d.dept_id IS NULL"
         },
         {
           "type": "highlight",
@@ -187,32 +113,38 @@
         {
           "type": "result",
           "columns": [
-            "id",
-            "customer_id",
-            "amount"
+            "name",
+            "dept_id"
           ],
           "rows": [
             [
-              4,
-              9,
-              250
+              "Kavya Nair",
+              2
             ]
           ]
         }
-      ],
-      "sql": "SELECT o.id, o.customer_id, o.amount\nFROM orders o\nLEFT JOIN customers c ON c.id = o.customer_id\nWHERE c.id IS NULL"
+      ]
     },
     {
       "label": "result",
-      "title": "SQLite's own check",
-      "text": "SQLite can also list rows that break their foreign keys: PRAGMA foreign_key_check. It names the table, the row, and the table it should point to. Fix the data (add customer 9 or delete the order), then switch checking on so it cannot happen again.",
+      "title": "REFERENCES declares the link",
+      "text": "REFERENCES depts(dept_id) tells SQLite that staff.dept_id must point at a real dept_id. PRAGMA foreign_key_check lists every row that breaks a link: the table, the rowid of the bad row and the parent it misses.",
+      "exec": "CREATE TABLE depts (\n  dept_id INTEGER PRIMARY KEY,\n  name TEXT\n);\nCREATE TABLE staff (\n  employee_id INTEGER PRIMARY KEY,\n  name TEXT,\n  dept_id INTEGER REFERENCES depts(dept_id) ON DELETE CASCADE\n);\nINSERT INTO depts SELECT dept_id, name FROM departments;\nINSERT INTO staff SELECT employee_id, name, dept_id FROM employees",
+      "sql": "PRAGMA foreign_key_check",
       "actions": [
         {
           "type": "clearResult"
         },
         {
           "type": "type",
-          "sql": "PRAGMA foreign_key_check"
+          "sql": "CREATE TABLE depts (\n  dept_id INTEGER PRIMARY KEY,\n  name TEXT\n);\nCREATE TABLE staff (\n  employee_id INTEGER PRIMARY KEY,\n  name TEXT,\n  dept_id INTEGER REFERENCES depts(dept_id) ON DELETE CASCADE\n);\nINSERT INTO depts SELECT dept_id, name FROM departments;\nINSERT INTO staff SELECT employee_id, name, dept_id FROM employees;\nPRAGMA foreign_key_check"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            7,
+            11
+          ]
         },
         {
           "type": "result",
@@ -224,53 +156,191 @@
           ],
           "rows": [
             [
-              "orders",
-              4,
-              "customers",
+              "staff",
+              8,
+              "depts",
               0
             ]
           ]
         }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Turn the check on",
+      "text": "SQLite checks links only after PRAGMA foreign_keys = ON, and only for that connection, so an app turns it on each time it connects. First the orphan is removed; from now on an INSERT with a dept_id that does not exist stops with an error.",
+      "exec": "DELETE FROM staff WHERE employee_id = 8;\nPRAGMA foreign_keys = ON",
+      "sql": "SELECT * FROM staff",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "DELETE FROM staff WHERE employee_id = 8;\nPRAGMA foreign_keys = ON;\nSELECT * FROM staff"
+        },
+        {
+          "type": "highlight",
+          "line": 1
+        },
+        {
+          "type": "result",
+          "columns": [
+            "employee_id",
+            "name",
+            "dept_id"
+          ],
+          "rows": [
+            [
+              6,
+              "Pooja Shetty",
+              5
+            ],
+            [
+              9,
+              "Rohit Bansal",
+              3
+            ],
+            [
+              13,
+              "Manish Agarwal",
+              3
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "ON DELETE CASCADE",
+      "text": "ON DELETE CASCADE says what happens to the children when a parent is deleted: they are deleted too. Sales is removed from depts.",
+      "exec": "DELETE FROM depts WHERE dept_id = 3",
+      "sql": "SELECT * FROM staff",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "DELETE FROM depts WHERE dept_id = 3;\nSELECT * FROM staff"
+        },
+        {
+          "type": "highlight",
+          "line": 0
+        }
       ],
-      "sql": "PRAGMA foreign_key_check"
+      "guess": {
+        "question": "How many rows does staff have after Sales is deleted?",
+        "options": [
+          "3",
+          "2",
+          "1"
+        ],
+        "answer": 2,
+        "verify": "SELECT COUNT(*) FROM staff",
+        "right": "Rohit Bansal and Manish Agarwal were in Sales, so CASCADE deletes them; only Pooja Shetty is left.",
+        "wrong": "CASCADE deletes the children with the parent. Both Sales people go, and only Pooja Shetty is left."
+      },
+      "reveal": [
+        {
+          "type": "result",
+          "columns": [
+            "employee_id",
+            "name",
+            "dept_id"
+          ],
+          "rows": [
+            [
+              6,
+              "Pooja Shetty",
+              5
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "mistake",
+      "title": "No REFERENCES, no guard",
+      "text": "departments and employees here have no REFERENCES, so deleting Human Resources is allowed and leaves Pooja Shetty pointing at nothing. A link is only guarded when it is declared with REFERENCES and foreign_keys is ON.",
+      "exec": "DELETE FROM departments WHERE dept_id = 5",
+      "sql": "SELECT e.name, e.dept_id\nFROM employees e\nLEFT JOIN departments d ON d.dept_id = e.dept_id\nWHERE d.dept_id IS NULL",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "DELETE FROM departments WHERE dept_id = 5;\nSELECT e.name, e.dept_id\nFROM employees e\nLEFT JOIN departments d ON d.dept_id = e.dept_id\nWHERE d.dept_id IS NULL"
+        },
+        {
+          "type": "highlight",
+          "line": 0
+        },
+        {
+          "type": "hide",
+          "table": "departments"
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "dept_id"
+          ],
+          "rows": [
+            [
+              "Pooja Shetty",
+              5
+            ],
+            [
+              "Kavya Nair",
+              2
+            ]
+          ]
+        }
+      ]
     }
   ],
   "recap": [
-    "A foreign key (REFERENCES) says a column must match a row of another table.",
-    "Find orphans with LEFT JOIN ... WHERE parent.id IS NULL.",
-    "SQLite enforces foreign keys only after PRAGMA foreign_keys = ON; PostgreSQL and MySQL always do."
+    "A foreign key points at the key of a parent table.",
+    "Find orphans with LEFT JOIN to the parent and WHERE parent key IS NULL.",
+    "REFERENCES declares the link; PRAGMA foreign_keys = ON makes SQLite check it.",
+    "ON DELETE CASCADE deletes the children with the parent; ON DELETE SET NULL empties their link."
   ],
   "keyPoints": [
-    "A foreign key (REFERENCES) says a column must match a row of another table.",
-    "Find orphan rows with LEFT JOIN ... WHERE parent.id IS NULL.",
-    "SQLite enforces foreign keys only after PRAGMA foreign_keys = ON; PostgreSQL and MySQL always do."
+    "A foreign key points at the key of a parent row; a row that points at nothing is an orphan.",
+    "Find orphans with LEFT JOIN to the parent and WHERE the parent key IS NULL.",
+    "REFERENCES declares the link. SQLite checks it only after PRAGMA foreign_keys = ON.",
+    "ON DELETE CASCADE deletes the children too; ON DELETE SET NULL sets their link to NULL."
   ],
   "tryIt": {
-    "task": "List the id of every order whose customer does not exist. The query below uses the wrong join: run it, then fix it.",
-    "starter": "SELECT o.id\nFROM orders o\nJOIN customers c ON c.id = o.customer_id\nWHERE c.id IS NULL;",
-    "solution": "SELECT o.id\nFROM orders o\nLEFT JOIN customers c ON c.id = o.customer_id\nWHERE c.id IS NULL;",
+    "task": "Return the name and dept_id of every employee whose department is not in departments. The query below uses an inner JOIN, which drops exactly those rows: run it, then fix it.",
+    "starter": "SELECT e.name, e.dept_id\nFROM employees e\nJOIN departments d ON d.dept_id = e.dept_id;",
+    "solution": "SELECT e.name, e.dept_id\nFROM employees e\nLEFT JOIN departments d ON d.dept_id = e.dept_id\nWHERE d.dept_id IS NULL;",
     "hints": [
       {
         "when": {
-          "sql": "^(?![\\s\\S]*left\\s+join)"
+          "sql": "^(?![\\s\\S]*left)"
         },
-        "text": "An inner JOIN keeps only orders that found a customer, so an orphan can never be in it. Use LEFT JOIN."
+        "text": "An inner JOIN keeps only the rows that match. Use LEFT JOIN and keep the rows where d.dept_id IS NULL."
       },
       {
         "when": {
-          "result": "empty"
+          "result": "columns"
         },
-        "text": "Nothing came back: the orphan was dropped by the join. Keep every order with LEFT JOIN."
+        "text": "Return name and dept_id."
       }
     ],
-    "hint": "LEFT JOIN customers, then keep the rows where c.id IS NULL.",
+    "hint": "An orphan is a child whose parent is NULL after a LEFT JOIN.",
     "expect": {
       "columns": [
-        "id"
+        "name",
+        "dept_id"
       ],
       "rows": [
         [
-          4
+          "Kavya Nair",
+          2
         ]
       ]
     }
