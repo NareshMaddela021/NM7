@@ -3,8 +3,9 @@
 // the SQL playground (ModePlayground: Playground, Notes, Discuss), with a draggable bar between them (Left / Right
 // move it, double-click resets; between VIDEO_SPLIT.min and .max per cent). Layout buttons: Video + playground, Video
 // only, Full screen (the page's own full screen where the browser has none). The course sidebar hides by itself here
-// (CourseMode.jsx). On a phone the video and the playground stack. Real videos come later: until a lesson has one
-// (lesson.video.src) a clean placeholder stands in and the controls wait.
+// (CourseMode.jsx). On a phone the video and the playground stack. A lesson's video is the one an admin uploaded
+// (Admin -> Courses -> SQL -> Lesson videos, laid over the lesson as lesson.video.src by progress.js loadLessonData);
+// until a lesson has one a clean placeholder stands in and the controls wait.
 import { useEffect, useRef, useState } from 'react';
 import { IcMaximize, IcMinimize, IcPause, IcPlay } from '../../../../components/icons';
 import { hasVideo } from '../../../../lib/lessons/player';

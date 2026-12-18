@@ -281,6 +281,7 @@ const liveAdmin = { billing: () => import('./pages/admin/live/BillingPages'), pa
 // D3: Admin -> Demo college and its demo script (live API only, in both builds)
 const AdminDemoCollege = lazy(() => import('./pages/admin/live/DemoCollege').then((m) => ({ default: m.LiveDemoCollege })));
 const AdminDemoScript = lazy(() => import('./pages/admin/live/DemoCollege').then((m) => ({ default: m.LiveDemoScript })));
+const AdminLessonVideos = lazy(() => import('./pages/admin/live/LessonVideosAdmin').then((m) => ({ default: m.LiveLessonVideos }))); // AV: Courses -> SQL -> Lesson videos
 const ADMIN = LIVE ? {
   Layout: named(liveAdmin.common, 'LiveAdminLayout'), Dashboard: named(liveAdmin.ops, 'LiveDashboard'), Orders: named(liveAdmin.ops, 'LiveOrders'),
   Experts: named(liveAdmin.people, 'LiveExperts'), Refunds: named(liveAdmin.ops, 'LiveRefunds'), Payments: named(liveAdmin.ops, 'LivePayments'),
@@ -618,6 +619,7 @@ export default function App() {
           <Route path="dashboard-menu" element={<ADMIN.DashboardMenu />} />
           <Route path="contests" element={<ADMIN.Contests />} />
           <Route path="practice-courses" element={<ADMIN.Lessons />} />
+          <Route path="practice-courses/sql/videos" element={<AdminLessonVideos />} />
           <Route path="prep-packs" element={<ADMIN.PrepPacks />} />
           <Route path="demo-college" element={<AdminDemoCollege />} />
           <Route path="demo-college/script" element={<AdminDemoScript />} />

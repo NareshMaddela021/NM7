@@ -13,6 +13,7 @@
 // useLessonRecord records a lesson's steps (saveStep) and completes the lesson once all of them are done.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLessons, finishLesson } from '../../../../lib/lessons/store';
+import { loadVideoMap, withVideo } from '../../../../lib/lessons/videos';
 import { loadLessonState, saveStep } from '../../../../lib/lessons/stepStore';
 import { applicableSteps, lessonComplete } from '../../../../lib/lessons/steps';
 import { loadLesson } from '../../../../lib/lessons/load';
@@ -107,14 +108,15 @@ export function useCourseProgress(items) {
 /* ---------- one lesson's data and its steps ---------- */
 
 const lessonCache = new Map();
-/** A lesson's file and extras (with its intros), cached for the visit: { lesson, extras } (lesson null: not there). */
+/** A lesson's file (with Admin's uploaded video) and extras (with its intros), cached for the visit: { lesson, extras } (lesson null: not there). */
 export function loadLessonData(lessonId) {
   if (!lessonCache.has(lessonId)) {
     lessonCache.set(lessonId, Promise.all([
       loadLesson(COURSE_ID, lessonId).then(withOverrides, () => null),
       loadExtras(COURSE_ID, lessonId).catch(() => null),
       loadLessonIntros(COURSE_ID, lessonId).catch(() => ({})),
-    ]).then(([lesson, x, ix]) => ({ lesson: lesson || null, extras: { ...(x || {}), lessonIntro: ix?.lessonIntro || null, topicIntro: ix?.topicIntro || null } }), () => ({ lesson: null, extras: {} })));
+      loadVideoMap(COURSE_ID), // AV: the lesson's video uploaded from Admin (replaces "Video coming soon")
+    ]).then(([lesson, x, ix, vids]) => ({ lesson: withVideo(lesson, vids) || null, extras: { ...(x || {}), lessonIntro: ix?.lessonIntro || null, topicIntro: ix?.topicIntro || null } }), () => ({ lesson: null, extras: {} })));
   }
   return lessonCache.get(lessonId);
 }

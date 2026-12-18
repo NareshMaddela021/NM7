@@ -24,6 +24,9 @@ vi.mock('../../../lib/lessons/stepStore', () => ({
   }),
   saveNote: vi.fn(async (id, text) => ({ note: { text, updatedAt: 1 } })),
 }));
+// Plan AV: Admin's uploaded lesson videos ({ lessonId: url }); none unless a test sets one
+const vids = { map: {} };
+vi.mock('../../../lib/lessons/videos', async (real) => ({ ...(await real()), loadVideoMap: vi.fn(async () => vids.map) }));
 const coding = { solved: [] };
 vi.mock('../../../lib/codingStore', () => ({ useCoding: () => coding }));
 vi.mock('./TryIt', () => ({ default: ({ onSolved }) => <div data-testid="tryit-mock"><button type="button" data-testid="tryit-right" onClick={() => onSolved(0)}>right</button></div> }));
@@ -78,6 +81,7 @@ beforeEach(() => {
   progress.quizzes = {};
   coding.solved = [];
   steps.saved = []; steps.calls = []; steps.note = null;
+  vids.map = {};
   store.finishLesson.mockClear();
   stepStore.saveNote.mockClear();
   try { localStorage.clear(); } catch { /* none */ }
@@ -102,6 +106,17 @@ describe('the 6-step lesson with extras', () => {
     await ready('[data-testid="ls-cheat"]');
     expect(q('cx-nav-back').textContent).toBe('Previous: Step-through');
     expect(q('cx-nav-next').textContent).toBe('Next: Quiz');
+  });
+
+  it('a video uploaded from Admin (Plan AV): the Video row appears and plays the uploaded file', async () => {
+    vids.map = { 'sql-3-2': 'https://pub-fake.r2.dev/courses/sql/sql-3-2/1797584017000.mp4' };
+    await show('/me/courses/sql/sql-3-2', '[data-testid="ls-playlist"]'); // the Video part opens first
+    const rows = [...q('ls-playlist').querySelectorAll('[data-testid^="cx-part-"]')].map((b) => [b.dataset.testid.slice(8), b.querySelector('.ls-pl-name').textContent]);
+    expect(rows.slice(0, 3)).toEqual([['intro', 'Intro card'], ['watch', 'Video'], ['understand', 'Step-through']]);
+    expect(q('ls-pl-count-sql-3-2').textContent).toBe('0/7'); // the video counts as a step once it is there
+    expect(q('cx-part-watch').getAttribute('aria-current')).toBe('step');
+    await ready('[data-testid="cx-video"]');
+    expect(q('cx-video').querySelector('video').getAttribute('src')).toBe(vids.map['sql-3-2']);
   });
 
   it('Cheat sheet: key points, syntax, Common mistakes with the fix, a PDF button; opening it counts the step', async () => {
