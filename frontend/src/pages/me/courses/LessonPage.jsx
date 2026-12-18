@@ -89,6 +89,7 @@ import { MOVED_HERE } from '../../../lib/lessons/moved';
 import { POINTS_PER_LESSON, chapterOf, coursePath, courseById, lessonInfo, lessonPath, nextLesson, withOverrides } from '../../../lib/lessons';
 import { loadLesson } from '../../../lib/lessons/load';
 import { finishLesson, loadOverrides, useLessons } from '../../../lib/lessons/store';
+import { loadVideoMap, withVideo } from '../../../lib/lessons/videos';
 import { loadLessonState, saveStep } from '../../../lib/lessons/stepStore';
 import { getMarks, setMark } from '../../../lib/lessons/marks';
 import { useStepT } from '../../../lib/lessons/stepStrings';
@@ -384,9 +385,9 @@ export default function LessonPage() {
     if (courseId === 'excel') loadExcelScene().catch(() => {}); // the sheet drawing loads alongside the lesson file
     // the extras: Cheat sheet, Quiz, Assignment, and (PR L6-SQL) the intro card and the chapter's topic intro
     const intros = loadLessonIntros(courseId, lessonId).catch(() => ({}));
-    Promise.all([loadLesson(courseId, lessonId), loadOverrides(), loadExtras(courseId, lessonId), intros])
-      .then(async ([l, , x, ix]) => { if (l) await loadPlayer(l.scene); return [l, ix?.lessonIntro || ix?.topicIntro ? { ...(x || {}), ...ix } : x]; }) // the course's own player, before the lesson shows
-      .then(([l, x]) => { if (on) { setExtras(x); setLesson(withOverrides(l)); } }, () => on && setLesson(null)); // K3: hidden or edited by Admin
+    Promise.all([loadLesson(courseId, lessonId), loadOverrides(), loadExtras(courseId, lessonId), intros, loadVideoMap(courseId)])
+      .then(async ([l, , x, ix, vids]) => { if (l) await loadPlayer(l.scene); return [l, ix?.lessonIntro || ix?.topicIntro ? { ...(x || {}), ...ix } : x, vids]; }) // the course's own player, before the lesson shows
+      .then(([l, x, vids]) => { if (on) { setExtras(x); setLesson(withVideo(withOverrides(l), vids)); } }, () => on && setLesson(null)); // K3: hidden or edited by Admin; AV: Admin's uploaded video
     return () => { on = false; };
   }, [courseId, lessonId]);
   let body;

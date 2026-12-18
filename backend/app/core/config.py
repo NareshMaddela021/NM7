@@ -190,6 +190,18 @@ class Settings(BaseSettings):
     hygraph_endpoint: str = "https://ap-south-1.cdn.hygraph.com/content/cmtxihlft00uf06v1drejgj89/master"
     blog_cache_minutes: int = 360
 
+    # Admin -> Courses -> SQL -> Lesson videos (app/courses/videos.py): lesson videos uploaded by an admin straight from
+    # the browser to a Cloudflare R2 bucket (S3-compatible). R2_ACCOUNT_ID is the Cloudflare account id (the upload
+    # endpoint is https://<id>.r2.cloudflarestorage.com), the key pair is an R2 API token with Object Read & Write on
+    # that one bucket, R2_BUCKET its name and R2_PUBLIC_BASE_URL the bucket's public address (its r2.dev URL or a custom
+    # domain) the videos are played from. All five are needed; until then Admin says "Video storage not set up" and
+    # every lesson keeps "Video coming soon". The keys are never printed, logged or returned.
+    r2_account_id: str = ""
+    r2_access_key_id: str = ""
+    r2_secret_access_key: str = ""
+    r2_bucket: str = ""
+    r2_public_base_url: str = ""
+
     # Razorpay — empty until keys exist
     razorpay_key_id: str = ""
     razorpay_key_secret: str = ""

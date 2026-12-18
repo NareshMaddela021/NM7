@@ -9,7 +9,9 @@
 //    and hints. Never the SQL, tables or expected rows (the server refuses those paths), so the checked results stay
 //    true. An empty box puts the file's words back.
 // Lessons are files keyed by id (frontend/src/content/courses); the overrides are laid over them by id.
+// The SQL card links to its Lesson videos page (LessonVideosAdmin.jsx: upload each lesson's video to Cloudflare R2).
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useToast } from '../../../components/ui';
 import { PageHead } from '../AdminUI';
 import { Loading, http, useAction, useApi } from './common';
@@ -135,7 +137,10 @@ export function LiveLessons() {
               const plan = courseById(c.id);
               return (
                 <section key={c.id} className="card stack g8" data-testid={`ad-ls-course-${c.id}`}>
-                  <strong>{plan?.title || c.id}</strong>
+                  <div className="row g8 wrap" style={{ alignItems: 'center', justifyContent: 'space-between' }}>
+                    <strong>{plan?.title || c.id}</strong>
+                    {c.id === 'sql' && <Link className="btn btn-outline btn-sm" to="/admin/practice-courses/sql/videos" data-testid="ad-ls-videos">Lesson videos</Link>}
+                  </div>
                   <span className="small muted">{c.lessons.length} of {c.planned} lessons live · {c.students} students with a lesson finished. Drop-off: of the students who finished the lesson before, the share who haven’t finished this one.</span>
                   <div style={{ overflowX: 'auto' }}>
                     <table className="table" data-testid="ad-ls-table">

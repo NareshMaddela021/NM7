@@ -104,6 +104,7 @@ from app.core.observability import RequestContext, init_sentry
 from app.core.readonly import ReadOnlyGuard
 from app.coupons import router as coupons
 from app.courses import router as courses
+from app.courses import videos as course_videos
 from app.downloads.router import router as downloads_router
 from app.experts.router import router as expert_router
 from app.health import service as resume_health
@@ -561,6 +562,8 @@ def create_app() -> FastAPI:
     app.include_router(lessons_git.me)  # /api/me/git (nm7 Practice, Git: my solved tasks in the practice terminal)
     app.include_router(prompt_challenges_router.me)  # /api/me/prompt-challenges (nm7 Practice: Prompt challenges)
     app.include_router(lessons_admin.admin)  # /api/admin/lessons (Admin -> Practice -> Courses: hide, edit words)
+    app.include_router(course_videos.admin)  # /api/admin/course-videos (Admin -> Courses -> SQL -> Lesson videos, R2)
+    app.include_router(course_videos.public)  # /api/public/course-videos/{course} ({lesson: url} for course mode)
     app.include_router(seek_points.me)  # /api/me/points (Nm7 Practice: points, activity grid, activity streak)
     app.include_router(social_shares.me)  # /api/me/shares (share cards: make, list, delete, the milestone prompt)
     app.include_router(social_shares.public)  # /api/public/s/{code} (the public card page, its image and link preview)

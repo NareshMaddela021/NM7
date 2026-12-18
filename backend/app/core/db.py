@@ -268,6 +268,7 @@ POINTS_LEDGER = "points_ledger"  # Nm7 Practice points, _id = user:source:item[:
 BASICS_CHECKPOINTS = "basics_checkpoints"  # Nm7 Practice, _id = user:topic: a Programming basics checkpoint (badge)
 LESSON_PROGRESS = "lesson_progress"  # nm7 Courses, _id = user:lesson: a lesson finished (when, Try it runs)
 LESSON_OVERRIDES = "lesson_overrides"  # nm7 Courses, _id = lesson id: Admin's hide flag and edited words (no person)
+COURSE_VIDEOS = "course_videos"  # nm7 Courses, _id = course:lesson: a lesson video an admin put in R2 (no student)
 COURSE_QUIZZES = "course_quizzes"  # nm7 Courses, _id = user:quiz: a chapter quiz (best score, tries, when passed)
 LESSON_STEPS = "lesson_steps"  # nm7 Courses, _id = user:lesson: the 6 lesson steps done (quiz score, assignment checks)
 LESSON_NOTES = "lesson_notes"  # nm7 Courses, _id = user:lesson: My notes on a lesson (owner only)
@@ -565,6 +566,7 @@ COLLECTIONS = (
     BASICS_CHECKPOINTS,
     LESSON_PROGRESS,
     LESSON_OVERRIDES,
+    COURSE_VIDEOS,
     COURSE_QUIZZES,
     LESSON_STEPS,
     LESSON_NOTES,
@@ -847,6 +849,7 @@ INDEXES: dict[str, list[IndexModel]] = {
     LESSON_PROGRESS: [IndexModel("user_id"), IndexModel("updated_at"), IndexModel("lesson")],
     COURSE_QUIZZES: [IndexModel("user_id"), IndexModel("updated_at")],
     LESSON_STEPS: [IndexModel("user_id"), IndexModel("updated_at")],
+    COURSE_VIDEOS: [IndexModel("course")],
     LESSON_NOTES: [IndexModel("user_id"), IndexModel("updated_at")],
     COURSE_EXAM_ATTEMPTS: [IndexModel([("user_id", ASCENDING), ("course", ASCENDING)]), IndexModel("updated_at")],
     COURSE_CERTIFICATES: [

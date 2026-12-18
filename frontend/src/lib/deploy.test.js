@@ -44,6 +44,18 @@ describe('vercel.json', () => {
     expect(csp).not.toMatch(/\*\.google\.com|googleapis\.com\/[^\s;]*gsi/);
   });
 
+  it('lesson videos (Plan AV): admins PUT to Cloudflare R2 and every page plays from the public r2.dev bucket', () => {
+    const pages = vercel.headers.filter((h) => !h.source.startsWith('/engines/') && !h.source.startsWith('/assets/'))
+      .map((h) => h.headers.find((x) => x.key === 'Content-Security-Policy')?.value).filter(Boolean);
+    expect(pages.length).toBe(4);
+    for (const csp of pages) {
+      const dir = (name) => csp.split(';').map((d) => d.trim()).find((d) => d.startsWith(`${name} `)) || '';
+      expect(dir('connect-src').split(' ')).toContain('https://*.r2.cloudflarestorage.com');
+      expect(dir('media-src').split(' ').slice(1)).toEqual(["'self'", 'blob:', 'https://*.r2.dev']);
+      expect(csp.match(/[^\s;]*r2\.[^\s;]*/g).sort()).toEqual(['https://*.r2.cloudflarestorage.com', 'https://*.r2.dev']);
+    }
+  });
+
   it('recruiter links and kiosks are never cached or indexed', () => {
     const rule = vercel.headers.find((h) => new RegExp(`^${h.source}$`).test('/r/abc') && h.source !== '/(.*)');
     expect(rule.headers).toEqual(expect.arrayContaining([{ key: 'Cache-Control', value: 'no-store' }, { key: 'X-Robots-Tag', value: 'noindex, nofollow' }]));
