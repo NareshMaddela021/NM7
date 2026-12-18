@@ -6,61 +6,66 @@
   "title": "UNION and UNION ALL",
   "minutes": 5,
   "topic": "ctes",
-  "goal": "UNION ALL stacks the rows of two queries; UNION also removes the repeats.",
+  "goal": "UNION stacks the rows of two queries into one list and drops repeats. UNION ALL keeps every row.",
   "scene": "tables",
   "ordered": false,
   "tables": [
     {
-      "name": "online",
+      "name": "transactions",
       "columns": [
         [
-          "customer",
+          "transaction_id",
+          "INTEGER"
+        ],
+        [
+          "account_id",
+          "INTEGER"
+        ],
+        [
+          "type",
           "TEXT"
         ],
         [
-          "city",
-          "TEXT"
+          "amount",
+          "INTEGER"
         ]
       ],
       "rows": [
         [
-          "Asha",
-          "Pune"
+          1,
+          1,
+          "Credit",
+          85000
         ],
         [
-          "Ravi",
-          "Chennai"
+          2,
+          1,
+          "Debit",
+          2500
         ],
         [
-          "Meena",
-          "Delhi"
-        ]
-      ]
-    },
-    {
-      "name": "store",
-      "columns": [
-        [
-          "customer",
-          "TEXT"
+          3,
+          3,
+          "Debit",
+          4000
         ],
         [
-          "city",
-          "TEXT"
-        ]
-      ],
-      "rows": [
-        [
-          "Ravi",
-          "Chennai"
+          4,
+          4,
+          "Credit",
+          150000
         ],
         [
-          "Kiran",
-          "Kochi"
+          5,
+          6,
+          "Credit",
+          62000
         ],
         [
-          "Asha",
-          "Pune"
+          6,
+          6,
+          "Debit",
+          18000
         ]
       ]
     }
@@ -68,272 +73,279 @@
   "steps": [
     {
       "label": "concept",
-      "title": "Two lists of customers",
-      "text": "A shop keeps online buyers and in-store buyers in two tables with the same columns. Asha and Ravi bought both ways. The owner wants one list.",
+      "title": "Two questions, one list",
+      "text": "The bank wants to check accounts with a big credit (over 60000) or a big debit (over 3000). That is two queries. UNION puts their rows in one list.",
       "actions": [
         {
           "type": "show",
-          "table": "online"
-        },
-        {
-          "type": "show",
-          "table": "store"
+          "table": "transactions"
         }
       ]
     },
     {
       "label": "result",
-      "title": "UNION ALL stacks",
-      "text": "UNION ALL runs both queries and puts the second result under the first. Every row is kept: 3 + 3 = 6 rows, with Asha and Ravi twice.",
+      "title": "The first list",
+      "text": "Big credits come from accounts 1, 4 and 6.",
+      "sql": "SELECT account_id\nFROM transactions\nWHERE type = 'Credit' AND amount > 60000",
       "actions": [
         {
           "type": "type",
-          "sql": "SELECT customer FROM online\nUNION ALL\nSELECT customer FROM store"
+          "sql": "SELECT account_id\nFROM transactions\nWHERE type = 'Credit' AND amount > 60000"
+        },
+        {
+          "type": "mark",
+          "table": "transactions",
+          "rows": [
+            0,
+            3,
+            4
+          ],
+          "as": "lit"
         },
         {
           "type": "result",
           "columns": [
-            "customer"
-          ]
-        },
-        {
-          "type": "emit",
+            "account_id"
+          ],
           "rows": [
             [
-              "Asha"
-            ],
-            [
-              "Ravi"
-            ],
-            [
-              "Meena"
-            ]
-          ],
-          "from": [
-            [
-              "online",
-              0
-            ],
-            [
-              "online",
               1
             ],
             [
-              "online",
-              2
-            ]
-          ]
-        },
-        {
-          "type": "emit",
-          "rows": [
-            [
-              "Ravi"
+              4
             ],
             [
-              "Kiran"
-            ],
-            [
-              "Asha"
-            ]
-          ],
-          "from": [
-            [
-              "store",
-              0
-            ],
-            [
-              "store",
-              1
-            ],
-            [
-              "store",
-              2
+              6
             ]
           ]
         }
-      ],
-      "sql": "SELECT customer FROM online\nUNION ALL\nSELECT customer FROM store"
+      ]
     },
     {
       "label": "guess",
-      "title": "UNION removes repeats",
-      "text": "Drop the word ALL. UNION stacks the rows and then removes rows that appear more than once.",
+      "title": "Stack the second list",
+      "text": "Big debits come from accounts 3 and 6. Write UNION between the two queries.",
+      "sql": "SELECT account_id\nFROM transactions\nWHERE type = 'Credit' AND amount > 60000\nUNION\nSELECT account_id\nFROM transactions\nWHERE type = 'Debit' AND amount > 3000",
       "actions": [
         {
           "type": "type",
-          "sql": "SELECT customer FROM online\nUNION\nSELECT customer FROM store"
+          "sql": "SELECT account_id\nFROM transactions\nWHERE type = 'Credit' AND amount > 60000\nUNION\nSELECT account_id\nFROM transactions\nWHERE type = 'Debit' AND amount > 3000"
         },
         {
           "type": "highlight",
-          "line": 1
+          "line": 3
+        },
+        {
+          "type": "mark",
+          "table": "transactions",
+          "rows": [
+            2,
+            5
+          ],
+          "as": "match"
         }
       ],
       "guess": {
-        "question": "How many rows does UNION give?",
+        "question": "How many rows does the UNION give?",
         "options": [
           "3",
           "4",
+          "5",
           "6"
         ],
         "answer": 1,
-        "verify": "SELECT COUNT(*) FROM (SELECT customer FROM online\nUNION\nSELECT customer FROM store)",
-        "right": "Asha, Ravi, Meena and Kiran: the second Asha and Ravi are removed.",
-        "wrong": "It is 4: Asha, Ravi, Meena and Kiran. The repeated Asha and Ravi are removed."
+        "verify": "SELECT COUNT(*) FROM (SELECT account_id FROM transactions WHERE type = 'Credit' AND amount > 60000 UNION SELECT account_id FROM transactions WHERE type = 'Debit' AND amount > 3000)",
+        "right": "Account 6 is in both lists. UNION drops the repeat: 1, 3, 4 and 6.",
+        "wrong": "It is 4. Account 6 is in both lists, and UNION keeps it once."
       },
       "reveal": [
         {
-          "type": "filter",
+          "type": "result",
+          "columns": [
+            "account_id"
+          ],
           "rows": [
-            3,
-            5
+            [
+              1
+            ],
+            [
+              3
+            ],
+            [
+              4
+            ],
+            [
+              6
+            ]
           ]
         }
-      ],
-      "sql": "SELECT customer FROM online\nUNION\nSELECT customer FROM store"
+      ]
+    },
+    {
+      "label": "result",
+      "title": "UNION ALL keeps repeats",
+      "text": "UNION ALL does not look for repeats. It keeps all 5 rows, so account 6 shows twice. It is also faster.",
+      "sql": "SELECT account_id\nFROM transactions\nWHERE type = 'Credit' AND amount > 60000\nUNION ALL\nSELECT account_id\nFROM transactions\nWHERE type = 'Debit' AND amount > 3000",
+      "actions": [
+        {
+          "type": "unmark",
+          "table": "transactions"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT account_id\nFROM transactions\nWHERE type = 'Credit' AND amount > 60000\nUNION ALL\nSELECT account_id\nFROM transactions\nWHERE type = 'Debit' AND amount > 3000"
+        },
+        {
+          "type": "highlight",
+          "line": 3
+        },
+        {
+          "type": "result",
+          "columns": [
+            "account_id"
+          ],
+          "rows": [
+            [
+              1
+            ],
+            [
+              4
+            ],
+            [
+              6
+            ],
+            [
+              3
+            ],
+            [
+              6
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Label each part",
+      "text": "Add a text column to say where each row came from: 'In' or 'Out'. The column names come from the first query. ORDER BY goes once, at the very end, and sorts the whole list.",
+      "sql": "SELECT 'In' AS kind, account_id, amount\nFROM transactions WHERE type = 'Credit'\nUNION ALL\nSELECT 'Out', account_id, amount\nFROM transactions WHERE type = 'Debit'\nORDER BY amount DESC",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT 'In' AS kind, account_id, amount\nFROM transactions WHERE type = 'Credit'\nUNION ALL\nSELECT 'Out', account_id, amount\nFROM transactions WHERE type = 'Debit'\nORDER BY amount DESC"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            0,
+            5
+          ]
+        },
+        {
+          "type": "result",
+          "columns": [
+            "kind",
+            "account_id",
+            "amount"
+          ],
+          "rows": [
+            [
+              "In",
+              4,
+              150000
+            ],
+            [
+              "In",
+              1,
+              85000
+            ],
+            [
+              "In",
+              6,
+              62000
+            ],
+            [
+              "Out",
+              6,
+              18000
+            ],
+            [
+              "Out",
+              3,
+              4000
+            ],
+            [
+              "Out",
+              1,
+              2500
+            ]
+          ]
+        }
+      ]
     },
     {
       "label": "mistake",
-      "title": "Columns match by position",
-      "text": "UNION lines columns up by their place, not their names. Swap the order in the second query and the cities land in the customer column. The database does not warn you: both are text. Keep the columns in the same order on both sides.",
+      "title": "The columns must line up",
+      "text": "Both queries need the same number of columns, in the same order. The second query's column names do not matter: the first query names them.",
       "actions": [
         {
-          "type": "clearResult"
-        },
-        {
-          "type": "type",
-          "sql": "SELECT customer, city FROM online\nUNION ALL\nSELECT city, customer FROM store"
-        },
-        {
-          "type": "result",
-          "columns": [
-            "customer",
-            "city"
-          ],
-          "rows": [
-            [
-              "Asha",
-              "Pune"
-            ],
-            [
-              "Ravi",
-              "Chennai"
-            ],
-            [
-              "Meena",
-              "Delhi"
-            ],
-            [
-              "Chennai",
-              "Ravi"
-            ],
-            [
-              "Kochi",
-              "Kiran"
-            ],
-            [
-              "Pune",
-              "Asha"
-            ]
-          ]
+          "type": "highlight",
+          "line": 3
         }
-      ],
-      "sql": "SELECT customer, city FROM online\nUNION ALL\nSELECT city, customer FROM store"
-    },
-    {
-      "label": "concept",
-      "title": "Label where each row came from",
-      "text": "A fixed value per side tells you which list each row came from. Here UNION ALL is the right choice: Asha online and Asha in store are different facts, and UNION ALL is also faster, because it does not have to look for repeats.",
-      "actions": [
-        {
-          "type": "clearResult"
-        },
-        {
-          "type": "type",
-          "sql": "SELECT customer, 'online' AS channel FROM online\nUNION ALL\nSELECT customer, 'store' FROM store"
-        },
-        {
-          "type": "result",
-          "columns": [
-            "customer",
-            "channel"
-          ],
-          "rows": [
-            [
-              "Asha",
-              "online"
-            ],
-            [
-              "Ravi",
-              "online"
-            ],
-            [
-              "Meena",
-              "online"
-            ],
-            [
-              "Ravi",
-              "store"
-            ],
-            [
-              "Kiran",
-              "store"
-            ],
-            [
-              "Asha",
-              "store"
-            ]
-          ]
-        }
-      ],
-      "sql": "SELECT customer, 'online' AS channel FROM online\nUNION ALL\nSELECT customer, 'store' FROM store"
+      ]
     }
   ],
   "recap": [
-    "UNION ALL keeps every row of both queries.",
-    "UNION removes rows that repeat.",
-    "Both sides need the same number of columns, matched by position."
+    "UNION stacks two queries and drops repeated rows.",
+    "UNION ALL keeps every row.",
+    "The first query names the columns; ORDER BY goes at the end."
   ],
   "keyPoints": [
-    "UNION ALL stacks every row of both queries.",
-    "UNION also removes rows that repeat.",
-    "Both sides need the same number of columns, matched by position, not by name."
+    "UNION stacks the rows of two queries and drops repeats.",
+    "UNION ALL keeps every row, repeats too.",
+    "Both parts need the same number of columns; ORDER BY goes once, at the end."
   ],
   "tryIt": {
-    "task": "List every different customer who bought online or in store, each name once (one column customer). The query below keeps the repeats: run it, then fix it.",
-    "starter": "SELECT customer FROM online\nUNION ALL\nSELECT customer FROM store;",
-    "solution": "SELECT customer FROM online\nUNION\nSELECT customer FROM store;",
+    "task": "List each account with a big credit (over 60000) or a big debit (over 3000), each account once. The query below keeps repeats: run it, then fix it.",
+    "starter": "SELECT account_id\nFROM transactions\nWHERE type = 'Credit' AND amount > 60000\nUNION ALL\nSELECT account_id\nFROM transactions\nWHERE type = 'Debit' AND amount > 3000;",
+    "solution": "SELECT account_id\nFROM transactions\nWHERE type = 'Credit' AND amount > 60000\nUNION\nSELECT account_id\nFROM transactions\nWHERE type = 'Debit' AND amount > 3000;",
     "hints": [
       {
         "when": {
           "sql": "union\\s+all"
         },
-        "text": "UNION ALL keeps Asha and Ravi twice. UNION, without ALL, removes the repeats."
+        "text": "UNION ALL keeps account 6 twice. Use UNION to drop repeats."
+      },
+      {
+        "when": {
+          "result": "rows"
+        },
+        "text": "There are 4 accounts, each once."
       },
       {
         "when": {
           "result": "columns"
         },
-        "text": "Return only the customer column."
+        "text": "Return one column: account_id."
       }
     ],
-    "hint": "Use UNION to stack the two lists without repeats.",
+    "hint": "Change UNION ALL to UNION.",
     "expect": {
       "columns": [
-        "customer"
+        "account_id"
       ],
       "rows": [
         [
-          "Asha"
+          1
         ],
         [
-          "Kiran"
+          3
         ],
         [
-          "Meena"
+          4
         ],
         [
-          "Ravi"
+          6
         ]
       ]
     }

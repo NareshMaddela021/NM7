@@ -1,6 +1,7 @@
 {
   "lesson": "sql-4-5",
   "db": "shop",
+  "finished": true,
   "questions": [
     {
       "id": "sql-4-5-q1",
@@ -12,47 +13,346 @@
       "tables": [
         "customers"
       ],
-      "prompt": "Return the number of customers as customers and the number of customers with a phone number as with_phone.",
+      "prompt": "Return the number of customers as customers and the number of customers with a phone number as phones.",
       "examples": [
         {
-          "input": "The sample rows of customers (open Show tables to see them).",
-          "output": "12 | 11",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "customers": [
+              1,
+              2,
+              3
+            ]
+          },
+          "columns": {
+            "customers": [
+              "customer_id",
+              "name",
+              "phone"
+            ]
+          },
+          "why": "All three have a phone: 3 and 3.",
+          "input": "customers\ncustomer_id | name | phone\n1 | Rohan Mehta | 9820011001\n2 | Sneha Kulkarni | 9822011002\n3 | Aditya Rao | 9845011003",
+          "output": "customers | phones\n3 | 3"
         },
         {
-          "input": "The sample rows of customers (open Show tables to see them).",
-          "output": "12 | 11",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "customers": [
+              3,
+              4,
+              5
+            ]
+          },
+          "columns": {
+            "customers": [
+              "customer_id",
+              "name",
+              "phone"
+            ]
+          },
+          "why": "Fatima's phone is NULL, so COUNT(phone) gives 2.",
+          "input": "customers\ncustomer_id | name | phone\n3 | Aditya Rao | 9845011003\n4 | Fatima Shaikh | NULL\n5 | Gaurav Singh | 9810011005",
+          "output": "customers | phones\n3 | 2"
         },
         {
-          "input": "The sample rows of customers (open Show tables to see them).",
-          "output": "12 | 11",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "customers": [
+              4
+            ]
+          },
+          "columns": {
+            "customers": [
+              "customer_id",
+              "name",
+              "phone"
+            ]
+          },
+          "why": "One row, but its phone is NULL: 1 and 0.",
+          "input": "customers\ncustomer_id | name | phone\n4 | Fatima Shaikh | NULL",
+          "output": "customers | phones\n1 | 0"
         }
       ],
       "hints": [
         "COUNT(*) counts rows.",
-        "COUNT(column) skips NULLs."
+        "COUNT(phone) skips NULL phones."
       ],
       "tutorial": {
         "steps": [
           "COUNT(*) AS customers.",
-          "COUNT(phone) AS with_phone."
+          "COUNT(phone) AS phones."
         ],
-        "why": "COUNT(column) counts only the rows where that column has a value.",
-        "answer": "SELECT COUNT(*) AS customers, COUNT(phone) AS with_phone\nFROM customers;"
+        "why": "COUNT(column) only counts the values that are there.",
+        "answer": "SELECT COUNT(*) AS customers, COUNT(phone) AS phones\nFROM customers;"
       },
-      "solution": "SELECT COUNT(*) AS customers, COUNT(phone) AS with_phone\nFROM customers;",
+      "solution": "SELECT COUNT(*) AS customers, COUNT(phone) AS phones\nFROM customers;",
       "orderMatters": false,
       "starter": "SELECT *\nFROM customers;",
       "mistake": {
-        "sql": "SELECT COUNT(*) AS customers, COUNT(*) AS with_phone\nFROM customers;",
-        "why": "COUNT(*) counts customers without a phone too."
+        "sql": "SELECT COUNT(*) AS customers, COUNT(*) AS phones\nFROM customers;",
+        "why": "COUNT(*) counts Fatima too, even though she has no phone."
+      }
+    },
+    {
+      "id": "sql-4-5-q5",
+      "display": "4.5.2",
+      "kind": "practice",
+      "title": "Customers with no phone",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "customers"
+      ],
+      "prompt": "Return how many customers have no phone number, as missing. Work it out as COUNT(*) minus COUNT(phone).",
+      "examples": [
+        {
+          "rows": {
+            "customers": [
+              3,
+              4
+            ]
+          },
+          "columns": {
+            "customers": [
+              "customer_id",
+              "name",
+              "phone"
+            ]
+          },
+          "why": "2 rows, 1 phone: 2 - 1 = 1.",
+          "input": "customers\ncustomer_id | name | phone\n3 | Aditya Rao | 9845011003\n4 | Fatima Shaikh | NULL",
+          "output": "missing\n1"
+        },
+        {
+          "rows": {
+            "customers": [
+              1,
+              2
+            ]
+          },
+          "columns": {
+            "customers": [
+              "customer_id",
+              "name",
+              "phone"
+            ]
+          },
+          "why": "Both have a phone: 2 - 2 = 0.",
+          "input": "customers\ncustomer_id | name | phone\n1 | Rohan Mehta | 9820011001\n2 | Sneha Kulkarni | 9822011002",
+          "output": "missing\n0"
+        },
+        {
+          "rows": {
+            "customers": [
+              4,
+              5,
+              6
+            ]
+          },
+          "columns": {
+            "customers": [
+              "customer_id",
+              "name",
+              "phone"
+            ]
+          },
+          "why": "3 rows, 2 phones: 1 missing.",
+          "input": "customers\ncustomer_id | name | phone\n4 | Fatima Shaikh | NULL\n5 | Gaurav Singh | 9810011005\n6 | Lavanya Reddy | 9848011006",
+          "output": "missing\n1"
+        }
+      ],
+      "hints": [
+        "COUNT(*) counts every row; COUNT(phone) skips NULLs.",
+        "The gap between them is the number of NULLs."
+      ],
+      "tutorial": {
+        "steps": [
+          "Write COUNT(*) - COUNT(phone).",
+          "Name it AS missing."
+        ],
+        "why": "Every row counts in COUNT(*), but a NULL phone does not count in COUNT(phone).",
+        "answer": "SELECT COUNT(*) - COUNT(phone) AS missing\nFROM customers;"
+      },
+      "solution": "SELECT COUNT(*) - COUNT(phone) AS missing\nFROM customers;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "SELECT COUNT(phone) AS missing\nFROM customers;",
+        "why": "This counts the phones that are there, not the missing ones."
+      }
+    },
+    {
+      "id": "sql-4-5-q6",
+      "display": "4.5.3",
+      "kind": "practice",
+      "title": "Different cities",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "customers"
+      ],
+      "prompt": "Return how many different cities the customers live in, as cities.",
+      "examples": [
+        {
+          "rows": {
+            "customers": [
+              1,
+              2
+            ]
+          },
+          "columns": {
+            "customers": [
+              "customer_id",
+              "city"
+            ]
+          },
+          "why": "Mumbai and Pune: 2 cities.",
+          "input": "customers\ncustomer_id | city\n1 | Mumbai\n2 | Pune",
+          "output": "cities\n2"
+        },
+        {
+          "rows": {
+            "customers": [
+              4,
+              6
+            ]
+          },
+          "columns": {
+            "customers": [
+              "customer_id",
+              "city"
+            ]
+          },
+          "why": "Both live in Hyderabad, so it is 1 city.",
+          "input": "customers\ncustomer_id | city\n4 | Hyderabad\n6 | Hyderabad",
+          "output": "cities\n1"
+        },
+        {
+          "rows": {
+            "customers": [
+              1,
+              9,
+              12
+            ]
+          },
+          "columns": {
+            "customers": [
+              "customer_id",
+              "city"
+            ]
+          },
+          "why": "Mumbai twice and Delhi once: 2 cities.",
+          "input": "customers\ncustomer_id | city\n1 | Mumbai\n9 | Mumbai\n12 | Delhi",
+          "output": "cities\n2"
+        }
+      ],
+      "hints": [
+        "COUNT(city) would count Mumbai twice.",
+        "Use COUNT(DISTINCT city)."
+      ],
+      "tutorial": {
+        "steps": [
+          "COUNT(DISTINCT city).",
+          "Name it AS cities."
+        ],
+        "why": "DISTINCT inside COUNT counts each different value once.",
+        "answer": "SELECT COUNT(DISTINCT city) AS cities\nFROM customers;"
+      },
+      "solution": "SELECT COUNT(DISTINCT city) AS cities\nFROM customers;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "SELECT COUNT(city) AS cities\nFROM customers;",
+        "why": "This counts every row, so a city with 2 customers counts twice."
+      }
+    },
+    {
+      "id": "sql-4-5-q7",
+      "display": "4.5.4",
+      "kind": "practice",
+      "title": "Customers who have ordered",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Return how many different customers have placed an order, as buyers.",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              1,
+              3
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "customer_id"
+            ]
+          },
+          "why": "Both orders are from customer 1: 1 buyer.",
+          "input": "orders\norder_id | customer_id\n1 | 1\n3 | 1",
+          "output": "buyers\n1"
+        },
+        {
+          "rows": {
+            "orders": [
+              1,
+              2,
+              3
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "customer_id"
+            ]
+          },
+          "why": "Customers 1 and 2: 2 buyers.",
+          "input": "orders\norder_id | customer_id\n1 | 1\n2 | 2\n3 | 1",
+          "output": "buyers\n2"
+        },
+        {
+          "rows": {
+            "orders": [
+              5,
+              12
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "customer_id",
+              "status"
+            ]
+          },
+          "why": "Two cancelled orders from 2 customers. They still placed orders: 2.",
+          "input": "orders\norder_id | customer_id | status\n5 | 4 | Cancelled\n12 | 9 | Cancelled",
+          "output": "buyers\n2"
+        }
+      ],
+      "hints": [
+        "Each order row has a customer_id.",
+        "Count each customer_id once."
+      ],
+      "tutorial": {
+        "steps": [
+          "COUNT(DISTINCT customer_id).",
+          "Name it AS buyers."
+        ],
+        "why": "A customer with 3 orders still counts once with DISTINCT.",
+        "answer": "SELECT COUNT(DISTINCT customer_id) AS buyers\nFROM orders;"
+      },
+      "solution": "SELECT COUNT(DISTINCT customer_id) AS buyers\nFROM orders;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT COUNT(customer_id) AS buyers\nFROM orders;",
+        "why": "This counts orders, not different customers."
       }
     },
     {
       "id": "sql-4-5-q2",
-      "display": "4.5.2",
+      "display": "4.5.5",
       "kind": "practice",
       "title": "Phones per state",
       "level": "Medium",
@@ -60,48 +360,339 @@
       "tables": [
         "customers"
       ],
-      "prompt": "For each state, return the state, the number of customers as customers and how many of them have no phone as no_phone.",
+      "prompt": "For each state, return the state, the number of customers as customers and how many of them have no phone as missing.",
       "examples": [
         {
-          "input": "The sample rows of customers (open Show tables to see them).",
-          "output": "Delhi | 2 | 0",
-          "why": "This is row 1 of the 7 rows the query returns on the sample data."
+          "rows": {
+            "customers": [
+              4,
+              6
+            ]
+          },
+          "columns": {
+            "customers": [
+              "customer_id",
+              "state",
+              "phone"
+            ]
+          },
+          "why": "Telangana has 2 customers. Fatima has no phone: 1 missing.",
+          "input": "customers\ncustomer_id | state | phone\n4 | Telangana | NULL\n6 | Telangana | 9848011006",
+          "output": "state | customers | missing\nTelangana | 2 | 1"
         },
         {
-          "input": "The sample rows of customers (open Show tables to see them).",
-          "output": "Kerala | 1 | 0",
-          "why": "This is row 4 of the 7 rows the query returns on the sample data."
+          "rows": {
+            "customers": [
+              1,
+              2
+            ]
+          },
+          "columns": {
+            "customers": [
+              "customer_id",
+              "state",
+              "phone"
+            ]
+          },
+          "why": "Maharashtra: 2 customers, both with a phone.",
+          "input": "customers\ncustomer_id | state | phone\n1 | Maharashtra | 9820011001\n2 | Maharashtra | 9822011002",
+          "output": "state | customers | missing\nMaharashtra | 2 | 0"
         },
         {
-          "input": "The sample rows of customers (open Show tables to see them).",
-          "output": "Uttar Pradesh | 1 | 0",
-          "why": "This is row 7 of the 7 rows the query returns on the sample data."
+          "rows": {
+            "customers": [
+              3,
+              5
+            ]
+          },
+          "columns": {
+            "customers": [
+              "customer_id",
+              "state",
+              "phone"
+            ]
+          },
+          "why": "Karnataka and Delhi, one customer each, no NULLs.",
+          "input": "customers\ncustomer_id | state | phone\n3 | Karnataka | 9845011003\n5 | Delhi | 9810011005",
+          "output": "state | customers | missing\nDelhi | 1 | 0\nKarnataka | 1 | 0"
         }
       ],
       "hints": [
-        "No phone = all rows minus rows with a phone.",
-        "COUNT(*) - COUNT(phone)."
+        "Group by state.",
+        "COUNT(*) - COUNT(phone) gives the missing phones in each group."
       ],
       "tutorial": {
         "steps": [
           "GROUP BY state.",
           "COUNT(*) AS customers.",
-          "COUNT(*) - COUNT(phone) AS no_phone."
+          "COUNT(*) - COUNT(phone) AS missing."
         ],
-        "why": "The difference between the two counts is exactly the number of NULLs.",
-        "answer": "SELECT state, COUNT(*) AS customers, COUNT(*) - COUNT(phone) AS no_phone\nFROM customers\nGROUP BY state;"
+        "why": "Both counts run inside each state group, and their gap is the number of NULL phones.",
+        "answer": "SELECT state, COUNT(*) AS customers, COUNT(*) - COUNT(phone) AS missing\nFROM customers\nGROUP BY state;"
       },
-      "solution": "SELECT state, COUNT(*) AS customers, COUNT(*) - COUNT(phone) AS no_phone\nFROM customers\nGROUP BY state;",
+      "solution": "SELECT state, COUNT(*) AS customers, COUNT(*) - COUNT(phone) AS missing\nFROM customers\nGROUP BY state;",
       "orderMatters": false,
       "starter": "SELECT *\nFROM customers;",
       "mistake": {
-        "sql": "SELECT state, COUNT(*) AS customers, COUNT(phone) AS no_phone\nFROM customers\nGROUP BY state;",
-        "why": "COUNT(phone) is the number with a phone, the opposite."
+        "sql": "SELECT state, COUNT(*) AS customers, COUNT(phone) AS missing\nFROM customers\nGROUP BY state;",
+        "why": "COUNT(phone) counts the phones that are there."
+      }
+    },
+    {
+      "id": "sql-4-5-q8",
+      "display": "4.5.6",
+      "kind": "practice",
+      "title": "Order lines and products",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "order_items"
+      ],
+      "prompt": "Return the number of order items as lines and the number of different products ordered as products.",
+      "examples": [
+        {
+          "rows": {
+            "order_items": [
+              1,
+              9
+            ]
+          },
+          "columns": {
+            "order_items": [
+              "order_item_id",
+              "product_id"
+            ]
+          },
+          "why": "Two lines, both product 1: 2 and 1.",
+          "input": "order_items\norder_item_id | product_id\n1 | 1\n9 | 1",
+          "output": "lines | products\n2 | 1"
+        },
+        {
+          "rows": {
+            "order_items": [
+              1,
+              2,
+              3
+            ]
+          },
+          "columns": {
+            "order_items": [
+              "order_item_id",
+              "product_id"
+            ]
+          },
+          "why": "Three lines with three different products.",
+          "input": "order_items\norder_item_id | product_id\n1 | 1\n2 | 9\n3 | 4",
+          "output": "lines | products\n3 | 3"
+        },
+        {
+          "rows": {
+            "order_items": [
+              2,
+              11,
+              12,
+              21
+            ]
+          },
+          "columns": {
+            "order_items": [
+              "order_item_id",
+              "product_id"
+            ]
+          },
+          "why": "Product 9 appears 3 times. With product 10 that is 2 products.",
+          "input": "order_items\norder_item_id | product_id\n2 | 9\n11 | 9\n12 | 10\n21 | 9",
+          "output": "lines | products\n4 | 2"
+        }
+      ],
+      "hints": [
+        "COUNT(*) counts the lines.",
+        "COUNT(DISTINCT product_id) counts the products."
+      ],
+      "tutorial": {
+        "steps": [
+          "COUNT(*) AS lines.",
+          "COUNT(DISTINCT product_id) AS products."
+        ],
+        "why": "The same product can be in many lines. DISTINCT counts it once.",
+        "answer": "SELECT COUNT(*) AS lines, COUNT(DISTINCT product_id) AS products\nFROM order_items;"
+      },
+      "solution": "SELECT COUNT(*) AS lines, COUNT(DISTINCT product_id) AS products\nFROM order_items;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM order_items;",
+      "mistake": {
+        "sql": "SELECT COUNT(*) AS lines, COUNT(product_id) AS products\nFROM order_items;",
+        "why": "COUNT(product_id) counts every line again."
+      }
+    },
+    {
+      "id": "sql-4-5-q9",
+      "display": "4.5.7",
+      "kind": "practice",
+      "title": "Products and brands per category",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "products"
+      ],
+      "prompt": "For each category, return the category, its number of products as products and its number of different brands as brands.",
+      "examples": [
+        {
+          "rows": {
+            "products": [
+              1,
+              2,
+              3
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "category",
+              "brand"
+            ]
+          },
+          "why": "Electronics: 3 products from 2 brands, Orbit and Zenith.",
+          "input": "products\nproduct_id | category | brand\n1 | Electronics | Orbit\n2 | Electronics | Orbit\n3 | Electronics | Zenith",
+          "output": "category | products | brands\nElectronics | 3 | 2"
+        },
+        {
+          "rows": {
+            "products": [
+              4,
+              5
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "category",
+              "brand"
+            ]
+          },
+          "why": "Clothing: 2 products, both Kaveri.",
+          "input": "products\nproduct_id | category | brand\n4 | Clothing | Kaveri\n5 | Clothing | Kaveri",
+          "output": "category | products | brands\nClothing | 2 | 1"
+        },
+        {
+          "rows": {
+            "products": [
+              7,
+              8,
+              11
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "category",
+              "brand"
+            ]
+          },
+          "why": "Home has 2 Nilgiri products. Sports has 1 Stride product.",
+          "input": "products\nproduct_id | category | brand\n7 | Home | Nilgiri\n8 | Home | Nilgiri\n11 | Sports | Stride",
+          "output": "category | products | brands\nHome | 2 | 1\nSports | 1 | 1"
+        }
+      ],
+      "hints": [
+        "Group by category.",
+        "COUNT(*) for products, COUNT(DISTINCT brand) for brands."
+      ],
+      "tutorial": {
+        "steps": [
+          "GROUP BY category.",
+          "COUNT(*) AS products.",
+          "COUNT(DISTINCT brand) AS brands."
+        ],
+        "why": "Both counts run inside each category. DISTINCT counts each brand once.",
+        "answer": "SELECT category, COUNT(*) AS products, COUNT(DISTINCT brand) AS brands\nFROM products\nGROUP BY category;"
+      },
+      "solution": "SELECT category, COUNT(*) AS products, COUNT(DISTINCT brand) AS brands\nFROM products\nGROUP BY category;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM products;",
+      "mistake": {
+        "sql": "SELECT category, COUNT(*) AS products, COUNT(brand) AS brands\nFROM products\nGROUP BY category;",
+        "why": "COUNT(brand) counts Orbit twice."
+      }
+    },
+    {
+      "id": "sql-4-5-q10",
+      "display": "4.5.8",
+      "kind": "practice",
+      "title": "Customers who never ordered",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "customers",
+        "orders"
+      ],
+      "prompt": "Return the name of every customer with no orders. Use a LEFT JOIN and count the orders of each customer.",
+      "examples": [
+        {
+          "rows": {
+            "customers": [
+              11,
+              12
+            ],
+            "orders": []
+          },
+          "why": "Kiran and Ritu have no orders: both counts are 0.",
+          "input": "customers\ncustomer_id | name\n11 | Kiran Shetty\n12 | Ritu Chawla\n\norders\norder_id | customer_id\n(no rows)",
+          "output": "name\nKiran Shetty\nRitu Chawla"
+        },
+        {
+          "rows": {
+            "customers": [
+              1,
+              11
+            ],
+            "orders": [
+              1
+            ]
+          },
+          "why": "Rohan has 1 order, so he is dropped. Kiran has 0.",
+          "input": "customers\ncustomer_id | name\n1 | Rohan Mehta\n11 | Kiran Shetty\n\norders\norder_id | customer_id\n1 | 1",
+          "output": "name\nKiran Shetty"
+        },
+        {
+          "rows": {
+            "customers": [
+              9,
+              12
+            ],
+            "orders": [
+              12
+            ]
+          },
+          "why": "Imran has 1 order, even if it was cancelled. Ritu has 0.",
+          "input": "customers\ncustomer_id | name\n9 | Imran Sheikh\n12 | Ritu Chawla\n\norders\norder_id | customer_id\n12 | 9",
+          "output": "name\nRitu Chawla"
+        }
+      ],
+      "hints": [
+        "LEFT JOIN keeps the customers with no orders.",
+        "HAVING COUNT(o.order_id) = 0 keeps only them."
+      ],
+      "tutorial": {
+        "steps": [
+          "customers c LEFT JOIN orders o ON o.customer_id = c.customer_id.",
+          "GROUP BY c.customer_id, c.name.",
+          "HAVING COUNT(o.order_id) = 0."
+        ],
+        "why": "A customer with no orders has one joined row with a NULL order_id. COUNT(o.order_id) gives 0 for them.",
+        "answer": "SELECT c.name\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nHAVING COUNT(o.order_id) = 0;"
+      },
+      "solution": "SELECT c.name\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nHAVING COUNT(o.order_id) = 0;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "SELECT c.name\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nHAVING COUNT(*) = 0;",
+        "why": "COUNT(*) is never 0 here: the NULL row counts as 1."
       }
     },
     {
       "id": "sql-4-5-q3",
-      "display": "4.5.3",
+      "display": "4.5.9",
       "kind": "practice",
       "title": "Orders per customer, zero included",
       "level": "Hard",
@@ -113,32 +704,60 @@
       "prompt": "Return every customer name and their number of orders as orders, including customers with no orders (0). Fewest first; on a tie, by name.",
       "examples": [
         {
-          "input": "The sample rows of customers, orders (open Show tables to see them).",
-          "output": "Kiran Shetty | 0",
-          "why": "This is row 1 of the 12 rows the query returns on the sample data."
+          "rows": {
+            "customers": [
+              1,
+              11
+            ],
+            "orders": [
+              1,
+              3
+            ]
+          },
+          "why": "Kiran has 0 and comes first. Rohan has 2.",
+          "input": "customers\ncustomer_id | name\n1 | Rohan Mehta\n11 | Kiran Shetty\n\norders\norder_id | customer_id\n1 | 1\n3 | 1",
+          "output": "name | orders\nKiran Shetty | 0\nRohan Mehta | 2"
         },
         {
-          "input": "The sample rows of customers, orders (open Show tables to see them).",
-          "output": "Deepika Menon | 2",
-          "why": "This is row 7 of the 12 rows the query returns on the sample data."
+          "rows": {
+            "customers": [
+              2,
+              3
+            ],
+            "orders": [
+              2,
+              4,
+              8
+            ]
+          },
+          "why": "Aditya has 1 and Sneha has 2.",
+          "input": "customers\ncustomer_id | name\n2 | Sneha Kulkarni\n3 | Aditya Rao\n\norders\norder_id | customer_id\n2 | 2\n4 | 3\n8 | 2",
+          "output": "name | orders\nAditya Rao | 1\nSneha Kulkarni | 2"
         },
         {
-          "input": "The sample rows of customers, orders (open Show tables to see them).",
-          "output": "Rohan Mehta | 3",
-          "why": "This is row 12 of the 12 rows the query returns on the sample data."
+          "rows": {
+            "customers": [
+              11,
+              12
+            ],
+            "orders": []
+          },
+          "why": "Both have 0, so they are sorted by name.",
+          "input": "customers\ncustomer_id | name\n11 | Kiran Shetty\n12 | Ritu Chawla\n\norders\norder_id | customer_id\n(no rows)",
+          "output": "name | orders\nKiran Shetty | 0\nRitu Chawla | 0"
         }
       ],
       "hints": [
-        "LEFT JOIN keeps customers with no orders.",
-        "COUNT(*) would count their NULL row as 1; count o.order_id."
+        "LEFT JOIN keeps every customer.",
+        "COUNT(o.order_id) gives 0 for the NULL rows."
       ],
       "tutorial": {
         "steps": [
-          "FROM customers c LEFT JOIN orders o.",
-          "GROUP BY c.customer_id, c.name.",
-          "COUNT(o.order_id) AS orders, ORDER BY orders, c.name."
+          "customers c LEFT JOIN orders o.",
+          "GROUP BY c.customer_id, c.name with COUNT(o.order_id) AS orders.",
+          "ORDER BY orders, c.name."
         ],
-        "why": "After a LEFT JOIN a customer with no orders still has one row. COUNT(*) counts it as 1; COUNT(o.order_id) skips the NULL and gives 0.",
+        "why": "COUNT(column) skips the NULL order_id of a customer with no orders.",
         "answer": "SELECT c.name, COUNT(o.order_id) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nORDER BY orders, c.name;"
       },
       "solution": "SELECT c.name, COUNT(o.order_id) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nORDER BY orders, c.name;",
@@ -146,12 +765,88 @@
       "starter": "SELECT *\nFROM customers;",
       "mistake": {
         "sql": "SELECT c.name, COUNT(*) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nORDER BY orders, c.name;",
-        "why": "COUNT(*) shows 1 for customers who never ordered."
+        "why": "COUNT(*) gives 1 to customers with no orders."
+      }
+    },
+    {
+      "id": "sql-4-5-q11",
+      "display": "4.5.10",
+      "kind": "practice",
+      "title": "Products sold per category",
+      "level": "Hard",
+      "db": "shop",
+      "tables": [
+        "products",
+        "order_items"
+      ],
+      "prompt": "For each category, return the category, its number of products as products and how many of those products were ever ordered as sold. Sort by category.",
+      "examples": [
+        {
+          "rows": {
+            "products": [
+              1,
+              12
+            ],
+            "order_items": [
+              1,
+              9
+            ]
+          },
+          "why": "Electronics has 2 products. Only the Wireless Mouse was ordered, twice, so sold is 1.",
+          "input": "products\nproduct_id | category\n1 | Electronics\n12 | Electronics\n\norder_items\norder_item_id | product_id\n1 | 1\n9 | 1",
+          "output": "category | products | sold\nElectronics | 2 | 1"
+        },
+        {
+          "rows": {
+            "products": [
+              11
+            ],
+            "order_items": []
+          },
+          "why": "The Yoga Mat was never ordered: Sports has 1 product and 0 sold.",
+          "input": "products\nproduct_id | category\n11 | Sports\n\norder_items\norder_item_id | product_id\n(no rows)",
+          "output": "category | products | sold\nSports | 1 | 0"
+        },
+        {
+          "rows": {
+            "products": [
+              4,
+              5
+            ],
+            "order_items": [
+              3,
+              7
+            ]
+          },
+          "why": "Both Clothing products were ordered: 2 and 2.",
+          "input": "products\nproduct_id | category\n4 | Clothing\n5 | Clothing\n\norder_items\norder_item_id | product_id\n3 | 4\n7 | 5",
+          "output": "category | products | sold\nClothing | 2 | 2"
+        }
+      ],
+      "hints": [
+        "LEFT JOIN products to order_items to keep products never ordered.",
+        "Count different product ids on each side."
+      ],
+      "tutorial": {
+        "steps": [
+          "products p LEFT JOIN order_items oi ON oi.product_id = p.product_id.",
+          "GROUP BY p.category.",
+          "COUNT(DISTINCT p.product_id) AS products, COUNT(DISTINCT oi.product_id) AS sold, ORDER BY p.category."
+        ],
+        "why": "The join repeats a product once per order, so DISTINCT is needed. oi.product_id is NULL for products never ordered, and COUNT skips it.",
+        "answer": "SELECT p.category, COUNT(DISTINCT p.product_id) AS products, COUNT(DISTINCT oi.product_id) AS sold\nFROM products p\nLEFT JOIN order_items oi ON oi.product_id = p.product_id\nGROUP BY p.category\nORDER BY p.category;"
+      },
+      "solution": "SELECT p.category, COUNT(DISTINCT p.product_id) AS products, COUNT(DISTINCT oi.product_id) AS sold\nFROM products p\nLEFT JOIN order_items oi ON oi.product_id = p.product_id\nGROUP BY p.category\nORDER BY p.category;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM products;",
+      "mistake": {
+        "sql": "SELECT p.category, COUNT(*) AS products, COUNT(oi.product_id) AS sold\nFROM products p\nLEFT JOIN order_items oi ON oi.product_id = p.product_id\nGROUP BY p.category\nORDER BY p.category;",
+        "why": "Without DISTINCT a product ordered 3 times counts 3 times."
       }
     },
     {
       "id": "sql-4-5-q4",
-      "display": "4.5.4",
+      "display": "Assignment 4.5",
       "kind": "assignment",
       "title": "Orders and people per payment method",
       "level": "Medium",
@@ -159,27 +854,67 @@
       "tables": [
         "orders"
       ],
-      "prompt": "Assignment: for each payment_method, return the number of orders as orders and the number of different customers who used it as customers.",
+      "prompt": "For each payment_method, return the number of orders as orders and the number of different customers who used it as customers.",
       "examples": [
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "Card | 4 | 4",
-          "why": "This is row 1 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "orders": [
+              1,
+              3
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "customer_id",
+              "payment_method"
+            ]
+          },
+          "why": "Two UPI orders, both from customer 1.",
+          "input": "orders\norder_id | customer_id | payment_method\n1 | 1 | UPI\n3 | 1 | UPI",
+          "output": "payment_method | orders | customers\nUPI | 2 | 1"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "Net Banking | 2 | 2",
-          "why": "This is row 3 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "orders": [
+              2,
+              10
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "customer_id",
+              "payment_method"
+            ]
+          },
+          "why": "Two Card orders from customers 2 and 8.",
+          "input": "orders\norder_id | customer_id | payment_method\n2 | 2 | Card\n10 | 8 | Card",
+          "output": "payment_method | orders | customers\nCard | 2 | 2"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "UPI | 8 | 6",
-          "why": "This is row 4 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "orders": [
+              4,
+              9,
+              12
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "customer_id",
+              "payment_method"
+            ]
+          },
+          "why": "Three Cash on Delivery orders from 3 customers.",
+          "input": "orders\norder_id | customer_id | payment_method\n4 | 3 | Cash on Delivery\n9 | 7 | Cash on Delivery\n12 | 9 | Cash on Delivery",
+          "output": "payment_method | orders | customers\nCash on Delivery | 3 | 3"
         }
       ],
       "hints": [
-        "COUNT(DISTINCT column) counts different values.",
-        "GROUP BY payment_method."
+        "Group by payment_method.",
+        "COUNT(*) and COUNT(DISTINCT customer_id)."
       ],
       "tutorial": {
         "steps": [
@@ -187,7 +922,7 @@
           "COUNT(*) AS orders.",
           "COUNT(DISTINCT customer_id) AS customers."
         ],
-        "why": "COUNT(customer_id) would count a returning customer each time; DISTINCT counts them once.",
+        "why": "One customer can use a method many times. DISTINCT counts them once.",
         "answer": "SELECT payment_method, COUNT(*) AS orders, COUNT(DISTINCT customer_id) AS customers\nFROM orders\nGROUP BY payment_method;"
       },
       "solution": "SELECT payment_method, COUNT(*) AS orders, COUNT(DISTINCT customer_id) AS customers\nFROM orders\nGROUP BY payment_method;",
@@ -195,7 +930,7 @@
       "starter": "SELECT *\nFROM orders;",
       "mistake": {
         "sql": "SELECT payment_method, COUNT(*) AS orders, COUNT(customer_id) AS customers\nFROM orders\nGROUP BY payment_method;",
-        "why": "Without DISTINCT a customer is counted once per order."
+        "why": "This counts orders twice, not different customers."
       }
     }
   ]

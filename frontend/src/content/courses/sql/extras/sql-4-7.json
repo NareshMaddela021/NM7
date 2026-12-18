@@ -2,29 +2,30 @@
   "lesson": "sql-4-7",
   "cheatSheet": {
     "keyPoints": [
-      "A pivot turns the values of one column into columns of their own.",
-      "SUM(CASE WHEN ... THEN 1 ELSE 0 END) counts the matching rows in each group.",
-      "Write one CASE per new column.",
-      "COUNT counts zeros too: with COUNT, leave out ELSE so the rest are NULL."
+      "GROUP BY two columns gives one row per pair: a tall result.",
+      "CASE WHEN ... THEN 1 ELSE 0 END gives each row a 1 or a 0.",
+      "SUM of that CASE counts the matching rows in each group.",
+      "Write one SUM(CASE ...) for each value you want as a column.",
+      "Without GROUP BY, the pivot gives one row for the whole table."
     ],
     "syntax": [
       {
-        "code": "SELECT doctor,\n  SUM(CASE WHEN status = 'done' THEN 1 ELSE 0 END) AS done,\n  SUM(CASE WHEN status = 'missed' THEN 1 ELSE 0 END) AS missed\nFROM appointments\nGROUP BY doctor;",
-        "note": "One row per doctor, one column per status."
+        "code": "SELECT payment_method,\n  SUM(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) AS delivered,\n  SUM(CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END) AS cancelled\nFROM orders\nGROUP BY payment_method;",
+        "note": "One row per method, one column per status."
       },
       {
-        "code": "COUNT(CASE WHEN status = 'done' THEN 1 END)",
-        "note": "The same count, written with COUNT."
+        "code": "SELECT status,\n  SUM(CASE WHEN payment_method = 'UPI' THEN shipping_fee ELSE 0 END) AS upi\nFROM orders\nGROUP BY status;",
+        "note": "SUM an amount instead of 1."
       }
     ],
     "mistakes": [
       {
-        "mistake": "COUNT with ELSE 0.",
-        "fix": "0 is a value, so COUNT counts every row. Use SUM, or leave out ELSE."
+        "mistake": "Using COUNT(CASE ... ELSE 0 END).",
+        "fix": "COUNT counts the 0s too. Use SUM, or leave out ELSE so the others are NULL."
       },
       {
-        "mistake": "Grouping by the column you are turning into columns.",
-        "fix": "Group by the row label only; the CASE columns split the rest."
+        "mistake": "Forgetting ELSE 0 when you add amounts.",
+        "fix": "Without ELSE the other rows give NULL; with ELSE 0 the sum is clear."
       }
     ]
   },
@@ -32,57 +33,57 @@
     {
       "q": "What does a pivot do?",
       "options": [
-        "Sorts rows by two columns",
-        "Turns the values of one column into columns of their own",
-        "Removes repeated rows",
-        "Joins a table to itself to compare two rows"
+        "Sorts the rows",
+        "Turns values of a column into columns",
+        "Deletes groups",
+        "Joins two tables"
       ],
       "answer": 1,
-      "explain": "Instead of a tall list of (doctor, status, count), each status gets its own column."
+      "explain": "A pivot makes a column for each value, like one column for Delivered and one for Cancelled."
     },
     {
-      "q": "For a missed appointment, what does CASE WHEN status = 'done' THEN 1 ELSE 0 END give?",
+      "q": "What does CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END give for a cancelled order?",
       "options": [
-        "0",
         "1",
         "NULL",
-        "missed"
-      ],
-      "answer": 0,
-      "explain": "The test is false, so CASE gives the ELSE value, 0."
-    },
-    {
-      "q": "Why does SUM(CASE WHEN status = 'done' THEN 1 ELSE 0 END) count the done rows?",
-      "options": [
-        "SUM counts rows like COUNT(*)",
-        "CASE removes the rows that are not done from the group",
-        "It adds up the ids",
-        "It adds 1 for each done row and 0 for the rest"
-      ],
-      "answer": 3,
-      "explain": "Adding 1s and 0s gives the number of 1s."
-    },
-    {
-      "q": "What does COUNT(CASE WHEN status = 'done' THEN 1 ELSE 0 END) give?",
-      "options": [
-        "Only the done rows, because the others give 0",
         "0",
-        "Every row of the group: COUNT counts the 0s too",
-        "NULL"
+        "Cancelled"
       ],
       "answer": 2,
-      "explain": "COUNT counts every value that is not NULL, and 0 is a value."
+      "explain": "The WHEN test fails, so the ELSE value 0 is used."
     },
     {
-      "q": "With COUNT, how do you count only the done rows?",
+      "q": "UPI has 2 delivered orders and 1 cancelled order. What does SUM(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) give for UPI?",
       "options": [
-        "Use ELSE 0",
-        "Leave out ELSE, so the other rows give NULL",
-        "Use ELSE 1",
-        "Add DISTINCT inside COUNT so each 1 counts once"
+        "1",
+        "2",
+        "3",
+        "0"
       ],
       "answer": 1,
-      "explain": "COUNT(CASE WHEN status = 'done' THEN 1 END) skips the NULLs, so only done rows count."
+      "explain": "Two rows give 1 and one row gives 0: 1 + 1 + 0 = 2."
+    },
+    {
+      "q": "You want columns for Delivered, Shipped and Cancelled. How many SUM(CASE ...) lines do you write?",
+      "options": [
+        "1",
+        "2",
+        "4",
+        "3"
+      ],
+      "answer": 3,
+      "explain": "One SUM(CASE ...) for each value you want as a column: 3."
+    },
+    {
+      "q": "Why is COUNT(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) wrong?",
+      "options": [
+        "COUNT counts the 0s too",
+        "COUNT cannot hold a CASE",
+        "It gives NULL",
+        "It needs DISTINCT"
+      ],
+      "answer": 0,
+      "explain": "A 0 is a value, not NULL, so COUNT counts it. SUM adds only the 1s."
     }
   ]
 }

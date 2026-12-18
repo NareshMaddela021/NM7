@@ -6,28 +6,104 @@
   "title": "COUNT(*) vs COUNT(column)",
   "minutes": 5,
   "topic": "aggregates",
-  "goal": "COUNT(*) counts rows, COUNT(column) counts values that are not NULL. Most aggregates skip NULL.",
+  "goal": "COUNT(*) counts rows, COUNT(column) counts the values that are not NULL, and COUNT(DISTINCT column) counts different values.",
   "scene": "tables",
   "ordered": false,
   "tables": [
     {
-      "name": "orders",
-      "columns": [["id", "INTEGER"], ["customer", "TEXT"], ["rider", "TEXT"], ["tip", "INTEGER"]],
+      "name": "customers",
+      "columns": [
+        [
+          "customer_id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
+        ],
+        [
+          "phone",
+          "TEXT"
+        ]
+      ],
       "rows": [
-        [1, "Asha", "Imran", 20],
-        [2, "Ravi", null, null],
-        [3, "Meena", "Joseph", 40],
-        [4, "Kiran", null, null],
-        [5, "Divya", "Imran", 30]
+        [
+          4,
+          "Fatima Shaikh",
+          null
+        ],
+        [
+          9,
+          "Imran Sheikh",
+          "9820011009"
+        ],
+        [
+          10,
+          "Bhavna Patel",
+          "9825011010"
+        ],
+        [
+          11,
+          "Kiran Shetty",
+          "9845011011"
+        ],
+        [
+          12,
+          "Ritu Chawla",
+          "9810011012"
+        ]
+      ]
+    },
+    {
+      "name": "orders",
+      "columns": [
+        [
+          "order_id",
+          "INTEGER"
+        ],
+        [
+          "customer_id",
+          "INTEGER"
+        ],
+        [
+          "payment_method",
+          "TEXT"
+        ]
+      ],
+      "rows": [
+        [
+          5,
+          4,
+          "UPI"
+        ],
+        [
+          12,
+          9,
+          "Cash on Delivery"
+        ],
+        [
+          13,
+          10,
+          "UPI"
+        ],
+        [
+          17,
+          4,
+          "Net Banking"
+        ]
       ]
     }
   ],
   "steps": [
     {
       "label": "concept",
-      "title": "Some orders have no rider",
-      "text": "Five food orders. Two of them have no rider yet, so rider is NULL, and their tip is NULL too. Watch what COUNT does with those NULLs.",
+      "title": "Five customers, four orders",
+      "text": "Fatima Shaikh has no phone number: her phone is NULL. Kiran Shetty and Ritu Chawla have placed no orders yet.",
       "actions": [
+        {
+          "type": "show",
+          "table": "customers"
+        },
         {
           "type": "show",
           "table": "orders"
@@ -36,228 +112,271 @@
     },
     {
       "label": "result",
-      "title": "COUNT(*) counts rows",
-      "text": "COUNT(*) counts rows. It does not look inside them, so the rows with NULL count like any other: 5.",
+      "title": "COUNT(column) skips NULL",
+      "text": "COUNT(*) counts rows: 5 customers. COUNT(phone) counts only the phones that are there. Fatima's NULL is skipped, so it gives 4.",
+      "sql": "SELECT COUNT(*) AS customers,\n  COUNT(phone) AS phones\nFROM customers",
       "actions": [
         {
           "type": "type",
-          "sql": "SELECT COUNT(*) AS all_rows\nFROM orders"
-        },
-        {
-          "type": "mark",
-          "table": "orders",
-          "rows": [0, 1, 2, 3, 4],
-          "as": "lit",
-          "oneByOne": true
-        },
-        {
-          "type": "result",
-          "columns": ["all_rows"],
-          "rows": [[5]]
-        }
-      ],
-      "sql": "SELECT COUNT(*) AS all_rows\nFROM orders"
-    },
-    {
-      "label": "guess",
-      "title": "COUNT(rider)",
-      "text": "COUNT(rider) names a column. It counts the rows where that column has a value.",
-      "actions": [
-        {
-          "type": "unmark",
-          "table": "orders"
-        },
-        {
-          "type": "type",
-          "sql": "SELECT COUNT(*) AS all_rows,\n  COUNT(rider) AS with_rider\nFROM orders"
+          "sql": "SELECT COUNT(*) AS customers,\n  COUNT(phone) AS phones\nFROM customers"
         },
         {
           "type": "highlight",
           "line": 1
-        }
-      ],
-      "guess": {
-        "question": "What does COUNT(rider) give?",
-        "options": ["5", "3", "2"],
-        "answer": 1,
-        "verify": "SELECT COUNT(rider) FROM orders",
-        "right": "The two rows where rider is NULL are skipped: 3.",
-        "wrong": "It is 3. COUNT(column) skips the rows where that column is NULL, and two riders are NULL."
-      },
-      "reveal": [
-        {
-          "type": "mark",
-          "table": "orders",
-          "rows": [0, 2, 4],
-          "as": "match"
         },
         {
           "type": "mark",
-          "table": "orders",
-          "rows": [1, 3],
+          "table": "customers",
+          "rows": [
+            0
+          ],
           "as": "miss"
         },
         {
           "type": "result",
-          "columns": ["all_rows", "with_rider"],
-          "rows": [[5, 3]]
+          "columns": [
+            "customers",
+            "phones"
+          ],
+          "rows": [
+            [
+              5,
+              4
+            ]
+          ]
         }
-      ],
-      "sql": "SELECT COUNT(*) AS all_rows,\n  COUNT(rider) AS with_rider\nFROM orders"
+      ]
     },
     {
       "label": "result",
-      "title": "COUNT(DISTINCT rider)",
-      "text": "COUNT(DISTINCT rider) counts different values, also skipping NULL. Imran delivered twice and Joseph once, so there are 2 riders.",
+      "title": "A LEFT JOIN makes NULLs",
+      "text": "A LEFT JOIN keeps Kiran and Ritu. They have no order, so their order_id is NULL. Fatima has two orders, so she has two rows.",
+      "sql": "SELECT c.name, o.order_id\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id",
       "actions": [
         {
           "type": "unmark",
-          "table": "orders"
+          "table": "customers"
         },
         {
           "type": "type",
-          "sql": "SELECT COUNT(*) AS all_rows,\n  COUNT(rider) AS with_rider,\n  COUNT(DISTINCT rider) AS riders\nFROM orders"
+          "sql": "SELECT c.name, o.order_id\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id"
         },
         {
           "type": "highlight",
           "line": 2
         },
         {
-          "type": "mark",
-          "table": "orders",
-          "rows": [0, 4],
-          "as": "lit"
-        },
-        {
           "type": "result",
-          "columns": ["all_rows", "with_rider", "riders"],
-          "rows": [[5, 3, 2]]
+          "columns": [
+            "name",
+            "order_id"
+          ],
+          "rows": [
+            [
+              "Fatima Shaikh",
+              5
+            ],
+            [
+              "Fatima Shaikh",
+              17
+            ],
+            [
+              "Imran Sheikh",
+              12
+            ],
+            [
+              "Bhavna Patel",
+              13
+            ],
+            [
+              "Kiran Shetty",
+              null
+            ],
+            [
+              "Ritu Chawla",
+              null
+            ]
+          ]
         }
-      ],
-      "sql": "SELECT COUNT(*) AS all_rows,\n  COUNT(rider) AS with_rider,\n  COUNT(DISTINCT rider) AS riders\nFROM orders"
+      ]
     },
     {
-      "label": "result",
-      "title": "SUM skips NULL",
-      "text": "SUM(tip) adds the tips that exist: 20 + 40 + 30 = 90. The two NULL tips are not counted as 0, they are skipped. COUNT(tip) shows how many values were added: 3.",
+      "label": "guess",
+      "title": "Count orders per customer",
+      "text": "Now group by name and count two ways. COUNT(*) counts the joined rows. COUNT(o.order_id) counts real orders only.",
+      "sql": "SELECT c.name, COUNT(*) AS joined,\n  COUNT(o.order_id) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.name",
       "actions": [
         {
-          "type": "unmark",
-          "table": "orders"
-        },
-        {
-          "type": "clearResult"
-        },
-        {
           "type": "type",
-          "sql": "SELECT SUM(tip) AS tips,\n  COUNT(tip) AS tipped\nFROM orders"
-        },
-        {
-          "type": "mark",
-          "table": "orders",
-          "rows": [1, 3],
-          "as": "dim"
-        },
-        {
-          "type": "result",
-          "columns": ["tips", "tipped"],
-          "rows": [[90, 3]]
-        }
-      ],
-      "sql": "SELECT SUM(tip) AS tips,\n  COUNT(tip) AS tipped\nFROM orders"
-    },
-    {
-      "label": "mistake",
-      "title": "AVG skips NULL too",
-      "text": "AVG(tip) adds the tips it has (20 + 40 + 30 = 90) and divides by the 3 values, not by the 5 orders: 30. Spread over every order it is 90 / 5 = 18. Both are right answers to different questions; know which one you are asking.",
-      "actions": [
-        {
-          "type": "unmark",
-          "table": "orders"
-        },
-        {
-          "type": "clearResult"
-        },
-        {
-          "type": "type",
-          "sql": "SELECT AVG(tip) AS avg_tip,\n  SUM(tip) * 1.0 / COUNT(*) AS per_order\nFROM orders"
-        },
-        {
-          "type": "result",
-          "columns": ["avg_tip", "per_order"],
-          "rows": [[30, 18]]
-        }
-      ],
-      "sql": "SELECT AVG(tip) AS avg_tip,\n  SUM(tip) * 1.0 / COUNT(*) AS per_order\nFROM orders"
-    },
-    {
-      "label": "result",
-      "title": "Group the missing ones",
-      "text": "Group by rider and the two orders with no rider land in one group whose name is NULL, a blank on the page. COALESCE(rider, 'No rider'), from chapter 2, gives that group a name you can read.",
-      "actions": [
-        {
-          "type": "unmark",
-          "table": "orders"
-        },
-        {
-          "type": "clearResult"
-        },
-        {
-          "type": "type",
-          "sql": "SELECT COALESCE(rider, 'No rider') AS rider,\n  COUNT(*) AS orders\nFROM orders\nGROUP BY COALESCE(rider, 'No rider')"
+          "sql": "SELECT c.name, COUNT(*) AS joined,\n  COUNT(o.order_id) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.name"
         },
         {
           "type": "highlight",
-          "line": 3
+          "lines": [
+            0,
+            1
+          ]
+        }
+      ],
+      "guess": {
+        "question": "What does COUNT(*) give in Kiran Shetty's row?",
+        "options": [
+          "0",
+          "1",
+          "2"
+        ],
+        "answer": 1,
+        "verify": "SELECT COUNT(*) FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id WHERE c.name = 'Kiran Shetty'",
+        "right": "Kiran has one joined row, the row with NULLs, so COUNT(*) says 1. COUNT(o.order_id) says 0, which is right.",
+        "wrong": "It is 1: the LEFT JOIN made one row for Kiran. Only COUNT(o.order_id) gives the true 0."
+      },
+      "reveal": [
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "joined",
+            "orders"
+          ],
+          "rows": [
+            [
+              "Bhavna Patel",
+              1,
+              1
+            ],
+            [
+              "Fatima Shaikh",
+              2,
+              2
+            ],
+            [
+              "Imran Sheikh",
+              1,
+              1
+            ],
+            [
+              "Kiran Shetty",
+              1,
+              0
+            ],
+            [
+              "Ritu Chawla",
+              1,
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "result",
+      "title": "COUNT(DISTINCT) counts different values",
+      "text": "The four orders used UPI, Cash on Delivery, UPI and Net Banking. COUNT(payment_method) counts 4 values. COUNT(DISTINCT payment_method) counts the different ones: 3.",
+      "sql": "SELECT COUNT(payment_method) AS payments,\n  COUNT(DISTINCT payment_method) AS methods\nFROM orders",
+      "actions": [
+        {
+          "type": "clearResult"
+        },
+        {
+          "type": "type",
+          "sql": "SELECT COUNT(payment_method) AS payments,\n  COUNT(DISTINCT payment_method) AS methods\nFROM orders"
+        },
+        {
+          "type": "highlight",
+          "line": 1
         },
         {
           "type": "mark",
           "table": "orders",
-          "rows": [1, 3],
+          "rows": [
+            0,
+            2
+          ],
           "as": "lit"
         },
         {
           "type": "result",
-          "columns": ["rider", "orders"],
-          "rows": [["Imran", 2], ["Joseph", 1], ["No rider", 2]]
+          "columns": [
+            "payments",
+            "methods"
+          ],
+          "rows": [
+            [
+              4,
+              3
+            ]
+          ]
         }
-      ],
-      "sql": "SELECT COALESCE(rider, 'No rider') AS rider,\n  COUNT(*) AS orders\nFROM orders\nGROUP BY COALESCE(rider, 'No rider')"
+      ]
     }
   ],
   "recap": [
-    "COUNT(*) counts rows, NULLs included.",
-    "COUNT(column) counts only the values that are not NULL; COUNT(DISTINCT column) counts different values.",
-    "SUM, AVG, MIN and MAX skip NULL as well."
+    "COUNT(*) counts rows, NULLs and all.",
+    "COUNT(column) skips NULL values.",
+    "After a LEFT JOIN, count a column of the right table to get 0."
   ],
   "keyPoints": [
-    "COUNT(*) counts rows, NULLs included.",
-    "COUNT(column) counts only values that are not NULL; COUNT(DISTINCT column) counts different values.",
-    "SUM, AVG, MIN and MAX skip NULL too, so AVG divides only by the rows that have a value."
+    "COUNT(*) counts rows; COUNT(column) counts only the values that are not NULL.",
+    "After a LEFT JOIN, count a column of the right table, like COUNT(o.order_id), to get 0.",
+    "COUNT(DISTINCT column) counts the different values."
   ],
   "tryIt": {
-    "task": "How many orders already have a rider? Return one number named with_rider. The query below counts every order: run it, then fix it.",
-    "starter": "SELECT COUNT(*) AS with_rider\nFROM orders;",
-    "solution": "SELECT COUNT(rider) AS with_rider\nFROM orders;",
+    "task": "Show each customer with their number of orders, 0 for none (columns name and orders). The query below gives 1 to Kiran and Ritu: run it, then fix it.",
+    "starter": "SELECT c.name, COUNT(*) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.name;",
+    "solution": "SELECT c.name, COUNT(o.order_id) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.name;",
     "hints": [
       {
         "when": {
-          "sql": "count\\s*\\(\\s*\\*\\s*\\)"
+          "sql": "count\\s*\\(\\s*\\*"
         },
-        "text": "COUNT(*) counts all 5 rows, NULL riders too. COUNT(rider) counts only the rows that have a rider."
+        "text": "COUNT(*) counts the joined row with NULLs too. Count a column of orders instead: COUNT(o.order_id)."
       },
       {
         "when": {
-          "sql": "distinct"
+          "sql": "^(?![\\s\\S]*left)"
         },
-        "text": "DISTINCT counts different riders (2). The question is how many orders have one."
+        "text": "Keep the customers with no orders: use LEFT JOIN."
+      },
+      {
+        "when": {
+          "result": "columns"
+        },
+        "text": "Return two columns: name and orders."
       }
     ],
-    "hint": "Name the column inside COUNT so NULLs are skipped.",
+    "hint": "COUNT(o.order_id) skips the NULL of a customer with no orders.",
     "expect": {
-      "columns": ["with_rider"],
-      "rows": [[3]]
+      "columns": [
+        "name",
+        "orders"
+      ],
+      "rows": [
+        [
+          "Bhavna Patel",
+          1
+        ],
+        [
+          "Fatima Shaikh",
+          2
+        ],
+        [
+          "Imran Sheikh",
+          1
+        ],
+        [
+          "Kiran Shetty",
+          0
+        ],
+        [
+          "Ritu Chawla",
+          0
+        ]
+      ]
     }
   },
-  "practice": ["sql-aggregates-e1", "sql-joins-m5", "sql-joins-m6"]
+  "practice": [
+    "sql-aggregates-e1",
+    "sql-joins-m5",
+    "sql-joins-m6"
+  ]
 }

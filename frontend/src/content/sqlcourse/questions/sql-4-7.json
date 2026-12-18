@@ -1,6 +1,7 @@
 {
   "lesson": "sql-4-7",
   "db": "shop",
+  "finished": true,
   "questions": [
     {
       "id": "sql-4-7-q1",
@@ -12,42 +13,82 @@
       "tables": [
         "orders"
       ],
-      "prompt": "Return one row with three columns: delivered, cancelled and returned, the number of orders with each of those statuses.",
+      "prompt": "Return one row with three columns: delivered, shipped and cancelled, the number of orders with each of those statuses.",
       "examples": [
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "13 | 2 | 0",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "orders": [
+              1,
+              2,
+              3
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "status"
+            ]
+          },
+          "why": "All three were delivered: 3, 0, 0.",
+          "input": "orders\norder_id | status\n1 | Delivered\n2 | Delivered\n3 | Delivered",
+          "output": "delivered | shipped | cancelled\n3 | 0 | 0"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "13 | 2 | 0",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "orders": [
+              4,
+              5,
+              15
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "status"
+            ]
+          },
+          "why": "One of each status.",
+          "input": "orders\norder_id | status\n4 | Delivered\n5 | Cancelled\n15 | Shipped",
+          "output": "delivered | shipped | cancelled\n1 | 1 | 1"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "13 | 2 | 0",
-          "why": "This is the one row the query returns on the sample data."
+          "rows": {
+            "orders": [
+              12,
+              16,
+              18
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "status"
+            ]
+          },
+          "why": "One cancelled order and two shipped orders.",
+          "input": "orders\norder_id | status\n12 | Cancelled\n16 | Shipped\n18 | Shipped",
+          "output": "delivered | shipped | cancelled\n0 | 2 | 1"
         }
       ],
       "hints": [
-        "CASE turns each row into a 1 or a 0.",
-        "SUM adds up the 1s."
+        "SUM(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) counts the delivered orders.",
+        "Write one line like that for each status."
       ],
       "tutorial": {
         "steps": [
-          "For each status, write SUM(CASE WHEN status = '...' THEN 1 ELSE 0 END).",
-          "Give each one its alias."
+          "One SUM(CASE ...) for Delivered, AS delivered.",
+          "The same for Shipped and Cancelled.",
+          "No GROUP BY: one row for the whole table."
         ],
-        "why": "Pivoting turns values of one column into separate columns: one SUM of a CASE per value.",
-        "answer": "SELECT\n  SUM(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) AS delivered,\n  SUM(CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END) AS cancelled,\n  SUM(CASE WHEN status = 'Returned' THEN 1 ELSE 0 END) AS returned\nFROM orders;"
+        "why": "Each CASE gives 1 for its own status. SUM adds the 1s.",
+        "answer": "SELECT\n  SUM(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) AS delivered,\n  SUM(CASE WHEN status = 'Shipped' THEN 1 ELSE 0 END) AS shipped,\n  SUM(CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END) AS cancelled\nFROM orders;"
       },
-      "solution": "SELECT\n  SUM(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) AS delivered,\n  SUM(CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END) AS cancelled,\n  SUM(CASE WHEN status = 'Returned' THEN 1 ELSE 0 END) AS returned\nFROM orders;",
+      "solution": "SELECT\n  SUM(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) AS delivered,\n  SUM(CASE WHEN status = 'Shipped' THEN 1 ELSE 0 END) AS shipped,\n  SUM(CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END) AS cancelled\nFROM orders;",
       "orderMatters": false,
       "starter": "SELECT *\nFROM orders;",
       "mistake": {
-        "sql": "SELECT status, COUNT(*) AS n\nFROM orders\nGROUP BY status;",
-        "why": "This gives one row per status, not one row with three columns."
+        "sql": "SELECT status, COUNT(*) AS orders\nFROM orders\nGROUP BY status;",
+        "why": "This is the tall result: one row per status, not one row with three columns."
       }
     },
     {
@@ -55,7 +96,7 @@
       "display": "4.6.2",
       "kind": "practice",
       "title": "Delivered or not, per payment method",
-      "level": "Medium",
+      "level": "Easy",
       "db": "shop",
       "tables": [
         "orders"
@@ -63,47 +104,621 @@
       "prompt": "For each payment_method, return delivered (orders with status 'Delivered') and other (all other orders).",
       "examples": [
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "Card | 3 | 1",
-          "why": "This is row 1 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "orders": [
+              1,
+              3,
+              5
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "status",
+              "payment_method"
+            ]
+          },
+          "why": "UPI: orders 1 and 3 were delivered, order 5 was not.",
+          "input": "orders\norder_id | status | payment_method\n1 | Delivered | UPI\n3 | Delivered | UPI\n5 | Cancelled | UPI",
+          "output": "payment_method | delivered | other\nUPI | 2 | 1"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "Net Banking | 2 | 0",
-          "why": "This is row 3 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "orders": [
+              2,
+              15
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "status",
+              "payment_method"
+            ]
+          },
+          "why": "Card: one delivered order and one still shipped.",
+          "input": "orders\norder_id | status | payment_method\n2 | Delivered | Card\n15 | Shipped | Card",
+          "output": "payment_method | delivered | other\nCard | 1 | 1"
         },
         {
-          "input": "The sample rows of orders (open Show tables to see them).",
-          "output": "UPI | 6 | 2",
-          "why": "This is row 4 of the 4 rows the query returns on the sample data."
+          "rows": {
+            "orders": [
+              4,
+              6
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "status",
+              "payment_method"
+            ]
+          },
+          "why": "Two methods, each with one delivered order.",
+          "input": "orders\norder_id | status | payment_method\n4 | Delivered | Cash on Delivery\n6 | Delivered | Net Banking",
+          "output": "payment_method | delivered | other\nCash on Delivery | 1 | 0\nNet Banking | 1 | 0"
         }
       ],
       "hints": [
-        "GROUP BY payment_method.",
-        "Then two SUM(CASE ...) columns, one per answer."
+        "Group by payment_method.",
+        "One SUM(CASE ...) for status = 'Delivered', one for status <> 'Delivered'."
       ],
       "tutorial": {
         "steps": [
           "GROUP BY payment_method.",
-          "SUM(CASE WHEN status = 'Delivered' ...) AS delivered.",
-          "SUM(CASE WHEN status <> 'Delivered' ...) AS other."
+          "SUM(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) AS delivered.",
+          "SUM(CASE WHEN status <> 'Delivered' THEN 1 ELSE 0 END) AS other."
         ],
-        "why": "Each bucket (payment method) gets its own sums, so the statuses become columns per method.",
+        "why": "The two CASEs split each group into delivered and the rest.",
         "answer": "SELECT payment_method,\n  SUM(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) AS delivered,\n  SUM(CASE WHEN status <> 'Delivered' THEN 1 ELSE 0 END) AS other\nFROM orders\nGROUP BY payment_method;"
       },
       "solution": "SELECT payment_method,\n  SUM(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) AS delivered,\n  SUM(CASE WHEN status <> 'Delivered' THEN 1 ELSE 0 END) AS other\nFROM orders\nGROUP BY payment_method;",
       "orderMatters": false,
       "starter": "SELECT *\nFROM orders;",
       "mistake": {
-        "sql": "SELECT payment_method,\n  COUNT(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) AS delivered,\n  COUNT(CASE WHEN status <> 'Delivered' THEN 1 ELSE 0 END) AS other\nFROM orders\nGROUP BY payment_method;",
-        "why": "COUNT counts the 0s too, because 0 is not NULL; both columns become the total."
+        "sql": "SELECT payment_method,\n  SUM(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) AS delivered,\n  COUNT(*) AS other\nFROM orders\nGROUP BY payment_method;",
+        "why": "COUNT(*) counts all the orders, the delivered ones too."
+      }
+    },
+    {
+      "id": "sql-4-7-q5",
+      "display": "4.6.3",
+      "kind": "practice",
+      "title": "Cheap and dear products per category",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "products"
+      ],
+      "prompt": "For each category, return cheap (products priced under 1000) and dear (products priced 1000 or more).",
+      "examples": [
+        {
+          "rows": {
+            "products": [
+              1,
+              2,
+              3
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "category",
+              "price"
+            ]
+          },
+          "why": "Electronics: the mouse (699) is cheap; the charger and speaker are dear.",
+          "input": "products\nproduct_id | category | price\n1 | Electronics | 699\n2 | Electronics | 1299\n3 | Electronics | 2499",
+          "output": "category | cheap | dear\nElectronics | 1 | 2"
+        },
+        {
+          "rows": {
+            "products": [
+              4,
+              5
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "category",
+              "price"
+            ]
+          },
+          "why": "Clothing: the kurta is cheap and the jeans are dear.",
+          "input": "products\nproduct_id | category | price\n4 | Clothing | 899\n5 | Clothing | 1599",
+          "output": "category | cheap | dear\nClothing | 1 | 1"
+        },
+        {
+          "rows": {
+            "products": [
+              9,
+              10
+            ]
+          },
+          "columns": {
+            "products": [
+              "product_id",
+              "category",
+              "price"
+            ]
+          },
+          "why": "Stationery: both are cheap.",
+          "input": "products\nproduct_id | category | price\n9 | Stationery | 250\n10 | Stationery | 120",
+          "output": "category | cheap | dear\nStationery | 2 | 0"
+        }
+      ],
+      "hints": [
+        "Group by category.",
+        "CASE WHEN price < 1000 THEN 1 ELSE 0 END marks the cheap ones."
+      ],
+      "tutorial": {
+        "steps": [
+          "GROUP BY category.",
+          "SUM(CASE WHEN price < 1000 THEN 1 ELSE 0 END) AS cheap.",
+          "SUM(CASE WHEN price >= 1000 THEN 1 ELSE 0 END) AS dear."
+        ],
+        "why": "Each product gives a 1 to exactly one of the two columns.",
+        "answer": "SELECT category,\n  SUM(CASE WHEN price < 1000 THEN 1 ELSE 0 END) AS cheap,\n  SUM(CASE WHEN price >= 1000 THEN 1 ELSE 0 END) AS dear\nFROM products\nGROUP BY category;"
+      },
+      "solution": "SELECT category,\n  SUM(CASE WHEN price < 1000 THEN 1 ELSE 0 END) AS cheap,\n  SUM(CASE WHEN price >= 1000 THEN 1 ELSE 0 END) AS dear\nFROM products\nGROUP BY category;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM products;",
+      "mistake": {
+        "sql": "SELECT category,\n  SUM(CASE WHEN price < 1000 THEN 1 ELSE 0 END) AS cheap,\n  COUNT(*) AS dear\nFROM products\nGROUP BY category;",
+        "why": "COUNT(*) counts every product of the category, the cheap ones too."
+      }
+    },
+    {
+      "id": "sql-4-7-q6",
+      "display": "4.6.4",
+      "kind": "practice",
+      "title": "Payment methods in one row",
+      "level": "Easy",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "Return one row with the number of orders paid by each method: upi ('UPI'), card ('Card'), cod ('Cash on Delivery') and netbanking ('Net Banking').",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              1,
+              2,
+              3
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "payment_method"
+            ]
+          },
+          "why": "Two UPI orders and one Card order.",
+          "input": "orders\norder_id | payment_method\n1 | UPI\n2 | Card\n3 | UPI",
+          "output": "upi | card | cod | netbanking\n2 | 1 | 0 | 0"
+        },
+        {
+          "rows": {
+            "orders": [
+              4,
+              6
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "payment_method"
+            ]
+          },
+          "why": "One Cash on Delivery and one Net Banking order.",
+          "input": "orders\norder_id | payment_method\n4 | Cash on Delivery\n6 | Net Banking",
+          "output": "upi | card | cod | netbanking\n0 | 0 | 1 | 1"
+        },
+        {
+          "rows": {
+            "orders": [
+              9,
+              12,
+              18
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "payment_method"
+            ]
+          },
+          "why": "All three were Cash on Delivery.",
+          "input": "orders\norder_id | payment_method\n9 | Cash on Delivery\n12 | Cash on Delivery\n18 | Cash on Delivery",
+          "output": "upi | card | cod | netbanking\n0 | 0 | 3 | 0"
+        }
+      ],
+      "hints": [
+        "One SUM(CASE ...) per payment method.",
+        "No GROUP BY: one row for all orders."
+      ],
+      "tutorial": {
+        "steps": [
+          "SUM(CASE WHEN payment_method = 'UPI' THEN 1 ELSE 0 END) AS upi.",
+          "The same for Card, Cash on Delivery and Net Banking."
+        ],
+        "why": "Each CASE picks out one payment method. Without GROUP BY the answer is one row.",
+        "answer": "SELECT\n  SUM(CASE WHEN payment_method = 'UPI' THEN 1 ELSE 0 END) AS upi,\n  SUM(CASE WHEN payment_method = 'Card' THEN 1 ELSE 0 END) AS card,\n  SUM(CASE WHEN payment_method = 'Cash on Delivery' THEN 1 ELSE 0 END) AS cod,\n  SUM(CASE WHEN payment_method = 'Net Banking' THEN 1 ELSE 0 END) AS netbanking\nFROM orders;"
+      },
+      "solution": "SELECT\n  SUM(CASE WHEN payment_method = 'UPI' THEN 1 ELSE 0 END) AS upi,\n  SUM(CASE WHEN payment_method = 'Card' THEN 1 ELSE 0 END) AS card,\n  SUM(CASE WHEN payment_method = 'Cash on Delivery' THEN 1 ELSE 0 END) AS cod,\n  SUM(CASE WHEN payment_method = 'Net Banking' THEN 1 ELSE 0 END) AS netbanking\nFROM orders;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT\n  COUNT(CASE WHEN payment_method = 'UPI' THEN 1 ELSE 0 END) AS upi,\n  COUNT(CASE WHEN payment_method = 'Card' THEN 1 ELSE 0 END) AS card,\n  COUNT(CASE WHEN payment_method = 'Cash on Delivery' THEN 1 ELSE 0 END) AS cod,\n  COUNT(CASE WHEN payment_method = 'Net Banking' THEN 1 ELSE 0 END) AS netbanking\nFROM orders;",
+        "why": "COUNT counts the 0s too, so every column shows the number of all orders."
+      }
+    },
+    {
+      "id": "sql-4-7-q7",
+      "display": "4.6.5",
+      "kind": "practice",
+      "title": "Cash on Delivery shipping per status",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "For each status, return the shipping_fee paid on 'Cash on Delivery' orders as cod and on all other orders as other.",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              4,
+              9
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "status",
+              "payment_method",
+              "shipping_fee"
+            ]
+          },
+          "why": "Both are delivered Cash on Delivery orders: cod is 60 + 60 = 120.",
+          "input": "orders\norder_id | status | payment_method | shipping_fee\n4 | Delivered | Cash on Delivery | 60\n9 | Delivered | Cash on Delivery | 60",
+          "output": "status | cod | other\nDelivered | 120 | 0"
+        },
+        {
+          "rows": {
+            "orders": [
+              5,
+              12
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "status",
+              "payment_method",
+              "shipping_fee"
+            ]
+          },
+          "why": "Cancelled: order 12 is Cash on Delivery (60), order 5 is UPI (0).",
+          "input": "orders\norder_id | status | payment_method | shipping_fee\n5 | Cancelled | UPI | 0\n12 | Cancelled | Cash on Delivery | 60",
+          "output": "status | cod | other\nCancelled | 60 | 0"
+        },
+        {
+          "rows": {
+            "orders": [
+              15,
+              18
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "status",
+              "payment_method",
+              "shipping_fee"
+            ]
+          },
+          "why": "Shipped: 60 for Cash on Delivery and 40 for Card.",
+          "input": "orders\norder_id | status | payment_method | shipping_fee\n15 | Shipped | Card | 40\n18 | Shipped | Cash on Delivery | 60",
+          "output": "status | cod | other\nShipped | 60 | 40"
+        }
+      ],
+      "hints": [
+        "This time the CASE gives the fee, not 1.",
+        "CASE WHEN payment_method = 'Cash on Delivery' THEN shipping_fee ELSE 0 END."
+      ],
+      "tutorial": {
+        "steps": [
+          "GROUP BY status.",
+          "SUM(CASE WHEN payment_method = 'Cash on Delivery' THEN shipping_fee ELSE 0 END) AS cod.",
+          "SUM(CASE WHEN payment_method <> 'Cash on Delivery' THEN shipping_fee ELSE 0 END) AS other."
+        ],
+        "why": "SUM adds whatever the CASE gives. Giving the fee adds money instead of counting rows.",
+        "answer": "SELECT status,\n  SUM(CASE WHEN payment_method = 'Cash on Delivery' THEN shipping_fee ELSE 0 END) AS cod,\n  SUM(CASE WHEN payment_method <> 'Cash on Delivery' THEN shipping_fee ELSE 0 END) AS other\nFROM orders\nGROUP BY status;"
+      },
+      "solution": "SELECT status,\n  SUM(CASE WHEN payment_method = 'Cash on Delivery' THEN shipping_fee ELSE 0 END) AS cod,\n  SUM(CASE WHEN payment_method <> 'Cash on Delivery' THEN shipping_fee ELSE 0 END) AS other\nFROM orders\nGROUP BY status;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT status,\n  SUM(CASE WHEN payment_method = 'Cash on Delivery' THEN 1 ELSE 0 END) AS cod,\n  SUM(CASE WHEN payment_method <> 'Cash on Delivery' THEN 1 ELSE 0 END) AS other\nFROM orders\nGROUP BY status;",
+        "why": "This counts orders. The task asks for the money paid as shipping."
+      }
+    },
+    {
+      "id": "sql-4-7-q8",
+      "display": "4.6.6",
+      "kind": "practice",
+      "title": "Early and late orders per payment method",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "For each payment_method, return early (orders placed before 2025-04-01) and late (orders placed on or after 2025-04-01). Sort by payment_method.",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              1,
+              3,
+              7
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "payment_method",
+              "ordered_on"
+            ]
+          },
+          "why": "UPI: orders in January and March are all early.",
+          "input": "orders\norder_id | ordered_on | payment_method\n1 | 2025-01-05 | UPI\n3 | 2025-01-20 | UPI\n7 | 2025-03-08 | UPI",
+          "output": "payment_method | early | late\nUPI | 3 | 0"
+        },
+        {
+          "rows": {
+            "orders": [
+              2,
+              10,
+              11
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "payment_method",
+              "ordered_on"
+            ]
+          },
+          "why": "Card: order 2 (January) is early; orders 10 and 11 (April, May) are late.",
+          "input": "orders\norder_id | ordered_on | payment_method\n2 | 2025-01-12 | Card\n10 | 2025-04-15 | Card\n11 | 2025-05-01 | Card",
+          "output": "payment_method | early | late\nCard | 1 | 2"
+        },
+        {
+          "rows": {
+            "orders": [
+              4,
+              9
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "payment_method",
+              "ordered_on"
+            ]
+          },
+          "why": "Cash on Delivery: one in February, one on 2025-04-02.",
+          "input": "orders\norder_id | ordered_on | payment_method\n4 | 2025-02-03 | Cash on Delivery\n9 | 2025-04-02 | Cash on Delivery",
+          "output": "payment_method | early | late\nCash on Delivery | 1 | 1"
+        }
+      ],
+      "hints": [
+        "Dates in YYYY-MM-DD form compare like text: ordered_on < '2025-04-01'.",
+        "One SUM(CASE ...) for each side of the date."
+      ],
+      "tutorial": {
+        "steps": [
+          "GROUP BY payment_method.",
+          "SUM(CASE WHEN ordered_on < '2025-04-01' THEN 1 ELSE 0 END) AS early.",
+          "SUM(CASE WHEN ordered_on >= '2025-04-01' THEN 1 ELSE 0 END) AS late, ORDER BY payment_method."
+        ],
+        "why": "The CASE test can be any WHERE-style test, like a date compare.",
+        "answer": "SELECT payment_method,\n  SUM(CASE WHEN ordered_on < '2025-04-01' THEN 1 ELSE 0 END) AS early,\n  SUM(CASE WHEN ordered_on >= '2025-04-01' THEN 1 ELSE 0 END) AS late\nFROM orders\nGROUP BY payment_method\nORDER BY payment_method;"
+      },
+      "solution": "SELECT payment_method,\n  SUM(CASE WHEN ordered_on < '2025-04-01' THEN 1 ELSE 0 END) AS early,\n  SUM(CASE WHEN ordered_on >= '2025-04-01' THEN 1 ELSE 0 END) AS late\nFROM orders\nGROUP BY payment_method\nORDER BY payment_method;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT payment_method,\n  SUM(CASE WHEN ordered_on >= '2025-04-01' THEN 1 ELSE 0 END) AS early,\n  SUM(CASE WHEN ordered_on < '2025-04-01' THEN 1 ELSE 0 END) AS late\nFROM orders\nGROUP BY payment_method\nORDER BY payment_method;",
+        "why": "The two tests are swapped, so early holds the late orders."
+      }
+    },
+    {
+      "id": "sql-4-7-q9",
+      "display": "4.6.7",
+      "kind": "practice",
+      "title": "Customers with a cancelled order",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "For each customer_id, return delivered and cancelled order counts, only for customers with at least one cancelled order. Sort by customer_id.",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              5,
+              17
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "customer_id",
+              "status"
+            ]
+          },
+          "why": "Customer 4: order 17 was delivered and order 5 cancelled.",
+          "input": "orders\norder_id | customer_id | status\n5 | 4 | Cancelled\n17 | 4 | Delivered",
+          "output": "customer_id | delivered | cancelled\n4 | 1 | 1"
+        },
+        {
+          "rows": {
+            "orders": [
+              1,
+              3
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "customer_id",
+              "status"
+            ]
+          },
+          "why": "Customer 1 has no cancelled order, so HAVING drops the group.",
+          "input": "orders\norder_id | customer_id | status\n1 | 1 | Delivered\n3 | 1 | Delivered",
+          "output": "customer_id | delivered | cancelled\n(no rows)"
+        },
+        {
+          "rows": {
+            "orders": [
+              12,
+              13
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "customer_id",
+              "status"
+            ]
+          },
+          "why": "Customer 9 has one cancelled order. Customer 10 has none.",
+          "input": "orders\norder_id | customer_id | status\n12 | 9 | Cancelled\n13 | 10 | Delivered",
+          "output": "customer_id | delivered | cancelled\n9 | 0 | 1"
+        }
+      ],
+      "hints": [
+        "Pivot the statuses per customer.",
+        "HAVING can test a SUM(CASE ...) too."
+      ],
+      "tutorial": {
+        "steps": [
+          "GROUP BY customer_id with the two SUM(CASE ...) columns.",
+          "HAVING SUM(CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END) >= 1.",
+          "ORDER BY customer_id."
+        ],
+        "why": "HAVING tests the cancelled count of each customer group.",
+        "answer": "SELECT customer_id,\n  SUM(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) AS delivered,\n  SUM(CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END) AS cancelled\nFROM orders\nGROUP BY customer_id\nHAVING SUM(CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END) >= 1\nORDER BY customer_id;"
+      },
+      "solution": "SELECT customer_id,\n  SUM(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) AS delivered,\n  SUM(CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END) AS cancelled\nFROM orders\nGROUP BY customer_id\nHAVING SUM(CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END) >= 1\nORDER BY customer_id;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT customer_id,\n  SUM(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) AS delivered,\n  SUM(CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END) AS cancelled\nFROM orders\nWHERE status = 'Cancelled'\nGROUP BY customer_id\nORDER BY customer_id;",
+        "why": "WHERE drops the delivered rows, so delivered is always 0."
+      }
+    },
+    {
+      "id": "sql-4-7-q10",
+      "display": "4.6.8",
+      "kind": "practice",
+      "title": "Delivery rate per payment method",
+      "level": "Medium",
+      "db": "shop",
+      "tables": [
+        "orders"
+      ],
+      "prompt": "For each payment_method, return the number of orders as orders and the percentage of them that were delivered, rounded to 1 decimal place, as rate.",
+      "examples": [
+        {
+          "rows": {
+            "orders": [
+              1,
+              3,
+              5,
+              7
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "status",
+              "payment_method"
+            ]
+          },
+          "why": "UPI: 3 of 4 orders were delivered: 75.0.",
+          "input": "orders\norder_id | status | payment_method\n1 | Delivered | UPI\n3 | Delivered | UPI\n5 | Cancelled | UPI\n7 | Delivered | UPI",
+          "output": "payment_method | orders | rate\nUPI | 4 | 75"
+        },
+        {
+          "rows": {
+            "orders": [
+              6,
+              17
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "status",
+              "payment_method"
+            ]
+          },
+          "why": "Net Banking: 2 of 2 were delivered: 100.0.",
+          "input": "orders\norder_id | status | payment_method\n6 | Delivered | Net Banking\n17 | Delivered | Net Banking",
+          "output": "payment_method | orders | rate\nNet Banking | 2 | 100"
+        },
+        {
+          "rows": {
+            "orders": [
+              4,
+              12
+            ]
+          },
+          "columns": {
+            "orders": [
+              "order_id",
+              "status",
+              "payment_method"
+            ]
+          },
+          "why": "Cash on Delivery: 1 of 2: 50.0.",
+          "input": "orders\norder_id | status | payment_method\n4 | Delivered | Cash on Delivery\n12 | Cancelled | Cash on Delivery",
+          "output": "payment_method | orders | rate\nCash on Delivery | 2 | 50"
+        }
+      ],
+      "hints": [
+        "The delivered count is a SUM(CASE ...).",
+        "Use 100.0 so the division keeps decimals."
+      ],
+      "tutorial": {
+        "steps": [
+          "GROUP BY payment_method, COUNT(*) AS orders.",
+          "100.0 * SUM(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) / COUNT(*).",
+          "ROUND(..., 1) AS rate."
+        ],
+        "why": "The SUM counts the delivered orders and COUNT(*) all of them. 100.0 times their ratio is the percentage.",
+        "answer": "SELECT payment_method, COUNT(*) AS orders,\n  ROUND(100.0 * SUM(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) / COUNT(*), 1) AS rate\nFROM orders\nGROUP BY payment_method;"
+      },
+      "solution": "SELECT payment_method, COUNT(*) AS orders,\n  ROUND(100.0 * SUM(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) / COUNT(*), 1) AS rate\nFROM orders\nGROUP BY payment_method;",
+      "orderMatters": false,
+      "starter": "SELECT *\nFROM orders;",
+      "mistake": {
+        "sql": "SELECT payment_method, COUNT(*) AS orders,\n  ROUND(SUM(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) / COUNT(*), 1) AS rate\nFROM orders\nGROUP BY payment_method;",
+        "why": "Without 100.0 this is whole-number division: 6 / 8 gives 0, not 75.0."
       }
     },
     {
       "id": "sql-4-7-q3",
-      "display": "4.6.3",
+      "display": "4.6.9",
       "kind": "practice",
-      "title": "Units sold per year, by category",
+      "title": "Units sold early and late, by category",
       "level": "Hard",
       "db": "shop",
       "tables": [
@@ -111,48 +726,182 @@
         "orders",
         "products"
       ],
-      "prompt": "For each product category, return units_2024 (units sold in orders dated before 2025-01-01) and units_2025 (units in orders on or after 2025-01-01), by category.",
+      "prompt": "For each product category, return early (units in orders placed before 2025-05-01) and late (units in orders placed on or after 2025-05-01). Sort by category.",
       "examples": [
         {
-          "input": "The sample rows of order_items, orders, products (open Show tables to see them).",
-          "output": "Clothing | 0 | 6",
-          "why": "This is row 1 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "order_items": [
+              1,
+              20
+            ],
+            "orders": [
+              1,
+              15
+            ],
+            "products": [
+              1
+            ]
+          },
+          "why": "Electronics: 1 mouse in January and 2 in July.",
+          "input": "order_items\norder_item_id | order_id | product_id | quantity\n1 | 1 | 1 | 1\n20 | 15 | 1 | 2\n\norders\norder_id | ordered_on\n1 | 2025-01-05\n15 | 2025-07-09\n\nproducts\nproduct_id | category\n1 | Electronics",
+          "output": "category | early | late\nElectronics | 1 | 2"
         },
         {
-          "input": "The sample rows of order_items, orders, products (open Show tables to see them).",
-          "output": "Footwear | 0 | 2",
-          "why": "This is row 3 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "order_items": [
+              6,
+              15
+            ],
+            "orders": [
+              4,
+              11
+            ],
+            "products": [
+              7
+            ]
+          },
+          "why": "Home: 2 bottles in February, 4 on 2025-05-01, which counts as late.",
+          "input": "order_items\norder_item_id | order_id | product_id | quantity\n6 | 4 | 7 | 2\n15 | 11 | 7 | 4\n\norders\norder_id | ordered_on\n4 | 2025-02-03\n11 | 2025-05-01\n\nproducts\nproduct_id | category\n7 | Home",
+          "output": "category | early | late\nHome | 2 | 4"
         },
         {
-          "input": "The sample rows of order_items, orders, products (open Show tables to see them).",
-          "output": "Stationery | 0 | 15",
-          "why": "This is row 5 of the 5 rows the query returns on the sample data."
+          "rows": {
+            "order_items": [
+              2,
+              11,
+              21
+            ],
+            "orders": [
+              1,
+              8,
+              16
+            ],
+            "products": [
+              9
+            ]
+          },
+          "why": "Stationery: 2 + 3 notebooks early, 5 late.",
+          "input": "order_items\norder_item_id | order_id | product_id | quantity\n2 | 1 | 9 | 2\n11 | 8 | 9 | 3\n21 | 16 | 9 | 5\n\norders\norder_id | ordered_on\n1 | 2025-01-05\n8 | 2025-03-19\n16 | 2025-07-26\n\nproducts\nproduct_id | category\n9 | Stationery",
+          "output": "category | early | late\nStationery | 5 | 5"
         }
       ],
       "hints": [
-        "THEN oi.quantity instead of THEN 1.",
-        "Two joins: orders for the date, products for the category."
+        "The date is in orders and the category in products.",
+        "SUM(CASE WHEN o.ordered_on < '2025-05-01' THEN oi.quantity ELSE 0 END)."
       ],
       "tutorial": {
         "steps": [
-          "Join order_items to orders and products.",
+          "Join order_items oi to orders o and products p.",
           "GROUP BY p.category.",
-          "Two SUM(CASE WHEN date test THEN oi.quantity ELSE 0 END) columns, ORDER BY p.category."
+          "One SUM(CASE ... THEN oi.quantity ELSE 0 END) for each side of the date, ORDER BY p.category."
         ],
-        "why": "The CASE can return any value, not just 1; here it returns the quantity so SUM adds units.",
-        "answer": "SELECT p.category,\n  SUM(CASE WHEN o.ordered_on < '2025-01-01' THEN oi.quantity ELSE 0 END) AS units_2024,\n  SUM(CASE WHEN o.ordered_on >= '2025-01-01' THEN oi.quantity ELSE 0 END) AS units_2025\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY p.category\nORDER BY p.category;"
+        "why": "The joins bring the date and category to each item. The CASE sends its quantity to one of the two columns.",
+        "answer": "SELECT p.category,\n  SUM(CASE WHEN o.ordered_on < '2025-05-01' THEN oi.quantity ELSE 0 END) AS early,\n  SUM(CASE WHEN o.ordered_on >= '2025-05-01' THEN oi.quantity ELSE 0 END) AS late\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY p.category\nORDER BY p.category;"
       },
-      "solution": "SELECT p.category,\n  SUM(CASE WHEN o.ordered_on < '2025-01-01' THEN oi.quantity ELSE 0 END) AS units_2024,\n  SUM(CASE WHEN o.ordered_on >= '2025-01-01' THEN oi.quantity ELSE 0 END) AS units_2025\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY p.category\nORDER BY p.category;",
+      "solution": "SELECT p.category,\n  SUM(CASE WHEN o.ordered_on < '2025-05-01' THEN oi.quantity ELSE 0 END) AS early,\n  SUM(CASE WHEN o.ordered_on >= '2025-05-01' THEN oi.quantity ELSE 0 END) AS late\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY p.category\nORDER BY p.category;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM order_items;",
       "mistake": {
-        "sql": "SELECT p.category,\n  SUM(CASE WHEN o.ordered_on < '2025-01-01' THEN 1 ELSE 0 END) AS units_2024,\n  SUM(CASE WHEN o.ordered_on >= '2025-01-01' THEN 1 ELSE 0 END) AS units_2025\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY p.category\nORDER BY p.category;",
-        "why": "THEN 1 counts order lines, not units."
+        "sql": "SELECT p.category,\n  SUM(CASE WHEN o.ordered_on < '2025-05-01' THEN 1 ELSE 0 END) AS early,\n  SUM(CASE WHEN o.ordered_on >= '2025-05-01' THEN 1 ELSE 0 END) AS late\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nGROUP BY p.category\nORDER BY p.category;",
+        "why": "This counts order items, not units."
+      }
+    },
+    {
+      "id": "sql-4-7-q11",
+      "display": "4.6.10",
+      "kind": "practice",
+      "title": "Delivered and waiting money per customer",
+      "level": "Hard",
+      "db": "shop",
+      "tables": [
+        "customers",
+        "orders",
+        "order_items"
+      ],
+      "prompt": "For each customer with a 'Shipped' order, return the name, delivered (money in their 'Delivered' orders) and waiting (money in their 'Shipped' orders). Money is quantity times unit_price. Sort by name.",
+      "examples": [
+        {
+          "rows": {
+            "customers": [
+              5
+            ],
+            "orders": [
+              6,
+              15
+            ],
+            "order_items": [
+              8,
+              9,
+              20
+            ]
+          },
+          "why": "Gaurav: order 6 delivered 1299 + 699 = 1998; order 15 waits with 2 x 699 = 1398.",
+          "input": "customers\ncustomer_id | name\n5 | Gaurav Singh\n\norders\norder_id | customer_id | status\n6 | 5 | Delivered\n15 | 5 | Shipped\n\norder_items\norder_item_id | order_id | quantity | unit_price\n8 | 6 | 1 | 1299\n9 | 6 | 1 | 699\n20 | 15 | 2 | 699",
+          "output": "name | delivered | waiting\nGaurav Singh | 1998 | 1398"
+        },
+        {
+          "rows": {
+            "customers": [
+              1
+            ],
+            "orders": [
+              1
+            ],
+            "order_items": [
+              1,
+              2
+            ]
+          },
+          "why": "Rohan has nothing shipped, so HAVING drops him.",
+          "input": "customers\ncustomer_id | name\n1 | Rohan Mehta\n\norders\norder_id | customer_id | status\n1 | 1 | Delivered\n\norder_items\norder_item_id | order_id | quantity | unit_price\n1 | 1 | 1 | 699\n2 | 1 | 2 | 250",
+          "output": "name | delivered | waiting\n(no rows)"
+        },
+        {
+          "rows": {
+            "customers": [
+              6,
+              8
+            ],
+            "orders": [
+              7,
+              16,
+              18
+            ],
+            "order_items": [
+              10,
+              21,
+              25
+            ]
+          },
+          "why": "Lavanya: 2199 delivered, 1250 waiting. Deepika: 0 delivered here, 360 waiting.",
+          "input": "customers\ncustomer_id | name\n6 | Lavanya Reddy\n8 | Deepika Menon\n\norders\norder_id | customer_id | status\n7 | 6 | Delivered\n16 | 6 | Shipped\n18 | 8 | Shipped\n\norder_items\norder_item_id | order_id | quantity | unit_price\n10 | 7 | 1 | 2199\n21 | 16 | 5 | 250\n25 | 18 | 3 | 120",
+          "output": "name | delivered | waiting\nDeepika Menon | 0 | 360\nLavanya Reddy | 2199 | 1250"
+        }
+      ],
+      "hints": [
+        "Join customers, orders and order_items.",
+        "Pivot the money by status, then HAVING the Shipped money > 0."
+      ],
+      "tutorial": {
+        "steps": [
+          "Join the three tables.",
+          "SUM(CASE WHEN o.status = 'Delivered' THEN oi.quantity * oi.unit_price ELSE 0 END) AS delivered, and the same for 'Shipped' AS waiting.",
+          "GROUP BY c.customer_id, c.name, HAVING the Shipped sum > 0, ORDER BY c.name."
+        ],
+        "why": "The pivot splits each customer's money by status. HAVING keeps the customers with money still on its way.",
+        "answer": "SELECT c.name,\n  SUM(CASE WHEN o.status = 'Delivered' THEN oi.quantity * oi.unit_price ELSE 0 END) AS delivered,\n  SUM(CASE WHEN o.status = 'Shipped' THEN oi.quantity * oi.unit_price ELSE 0 END) AS waiting\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\nGROUP BY c.customer_id, c.name\nHAVING SUM(CASE WHEN o.status = 'Shipped' THEN oi.quantity * oi.unit_price ELSE 0 END) > 0\nORDER BY c.name;"
+      },
+      "solution": "SELECT c.name,\n  SUM(CASE WHEN o.status = 'Delivered' THEN oi.quantity * oi.unit_price ELSE 0 END) AS delivered,\n  SUM(CASE WHEN o.status = 'Shipped' THEN oi.quantity * oi.unit_price ELSE 0 END) AS waiting\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\nGROUP BY c.customer_id, c.name\nHAVING SUM(CASE WHEN o.status = 'Shipped' THEN oi.quantity * oi.unit_price ELSE 0 END) > 0\nORDER BY c.name;",
+      "orderMatters": true,
+      "starter": "SELECT *\nFROM customers;",
+      "mistake": {
+        "sql": "SELECT c.name,\n  SUM(CASE WHEN o.status = 'Delivered' THEN oi.quantity * oi.unit_price ELSE 0 END) AS delivered,\n  SUM(CASE WHEN o.status = 'Shipped' THEN oi.quantity * oi.unit_price ELSE 0 END) AS waiting\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.status = 'Shipped'\nGROUP BY c.customer_id, c.name\nORDER BY c.name;",
+        "why": "WHERE drops the delivered orders before the pivot, so delivered is always 0."
       }
     },
     {
       "id": "sql-4-7-q4",
-      "display": "4.6.4",
+      "display": "Assignment 4.6",
       "kind": "assignment",
       "title": "Phone or no phone, per state",
       "level": "Medium",
@@ -160,43 +909,82 @@
       "tables": [
         "customers"
       ],
-      "prompt": "Assignment: for each state, return with_phone and without_phone: how many customers have a phone and how many do not. Sort by state.",
+      "prompt": "For each state, return phones (customers with a phone number) and missing (customers without one). Sort by state.",
       "examples": [
         {
-          "input": "The sample rows of customers (open Show tables to see them).",
-          "output": "Delhi | 2 | 0",
-          "why": "This is row 1 of the 7 rows the query returns on the sample data."
+          "rows": {
+            "customers": [
+              4,
+              6
+            ]
+          },
+          "columns": {
+            "customers": [
+              "customer_id",
+              "state",
+              "phone"
+            ]
+          },
+          "why": "Telangana: Lavanya has a phone, Fatima does not.",
+          "input": "customers\ncustomer_id | state | phone\n4 | Telangana | NULL\n6 | Telangana | 9848011006",
+          "output": "state | phones | missing\nTelangana | 1 | 1"
         },
         {
-          "input": "The sample rows of customers (open Show tables to see them).",
-          "output": "Kerala | 1 | 0",
-          "why": "This is row 4 of the 7 rows the query returns on the sample data."
+          "rows": {
+            "customers": [
+              1,
+              2
+            ]
+          },
+          "columns": {
+            "customers": [
+              "customer_id",
+              "state",
+              "phone"
+            ]
+          },
+          "why": "Maharashtra: both have a phone.",
+          "input": "customers\ncustomer_id | state | phone\n1 | Maharashtra | 9820011001\n2 | Maharashtra | 9822011002",
+          "output": "state | phones | missing\nMaharashtra | 2 | 0"
         },
         {
-          "input": "The sample rows of customers (open Show tables to see them).",
-          "output": "Uttar Pradesh | 1 | 0",
-          "why": "This is row 7 of the 7 rows the query returns on the sample data."
+          "rows": {
+            "customers": [
+              7,
+              8
+            ]
+          },
+          "columns": {
+            "customers": [
+              "customer_id",
+              "state",
+              "phone"
+            ]
+          },
+          "why": "Kerala and Uttar Pradesh, one phone each.",
+          "input": "customers\ncustomer_id | state | phone\n7 | Uttar Pradesh | 9839011007\n8 | Kerala | 9847011008",
+          "output": "state | phones | missing\nKerala | 1 | 0\nUttar Pradesh | 1 | 0"
         }
       ],
       "hints": [
-        "Test phone IS NULL inside CASE.",
-        "GROUP BY state, ORDER BY state."
+        "Test the phone with IS NULL inside CASE.",
+        "One SUM(CASE ...) for each column."
       ],
       "tutorial": {
         "steps": [
           "GROUP BY state.",
-          "SUM(CASE WHEN phone IS NULL THEN 0 ELSE 1 END) AS with_phone.",
-          "SUM(CASE WHEN phone IS NULL THEN 1 ELSE 0 END) AS without_phone."
+          "SUM(CASE WHEN phone IS NULL THEN 0 ELSE 1 END) AS phones.",
+          "SUM(CASE WHEN phone IS NULL THEN 1 ELSE 0 END) AS missing, ORDER BY state."
         ],
-        "why": "Each CASE answers one yes or no question per row; SUM counts the yeses per state.",
-        "answer": "SELECT state,\n  SUM(CASE WHEN phone IS NULL THEN 0 ELSE 1 END) AS with_phone,\n  SUM(CASE WHEN phone IS NULL THEN 1 ELSE 0 END) AS without_phone\nFROM customers\nGROUP BY state\nORDER BY state;"
+        "why": "Each customer gives a 1 to exactly one of the two columns.",
+        "answer": "SELECT state,\n  SUM(CASE WHEN phone IS NULL THEN 0 ELSE 1 END) AS phones,\n  SUM(CASE WHEN phone IS NULL THEN 1 ELSE 0 END) AS missing\nFROM customers\nGROUP BY state\nORDER BY state;"
       },
-      "solution": "SELECT state,\n  SUM(CASE WHEN phone IS NULL THEN 0 ELSE 1 END) AS with_phone,\n  SUM(CASE WHEN phone IS NULL THEN 1 ELSE 0 END) AS without_phone\nFROM customers\nGROUP BY state\nORDER BY state;",
+      "solution": "SELECT state,\n  SUM(CASE WHEN phone IS NULL THEN 0 ELSE 1 END) AS phones,\n  SUM(CASE WHEN phone IS NULL THEN 1 ELSE 0 END) AS missing\nFROM customers\nGROUP BY state\nORDER BY state;",
       "orderMatters": true,
       "starter": "SELECT *\nFROM customers;",
       "mistake": {
-        "sql": "SELECT state,\n  SUM(CASE WHEN phone = NULL THEN 0 ELSE 1 END) AS with_phone,\n  SUM(CASE WHEN phone = NULL THEN 1 ELSE 0 END) AS without_phone\nFROM customers\nGROUP BY state\nORDER BY state;",
-        "why": "= NULL is never true, so everyone counts as having a phone."
+        "sql": "SELECT state,\n  SUM(CASE WHEN phone = NULL THEN 0 ELSE 1 END) AS phones,\n  SUM(CASE WHEN phone = NULL THEN 1 ELSE 0 END) AS missing\nFROM customers\nGROUP BY state\nORDER BY state;",
+        "why": "= NULL is never true, so nobody counts as missing. Use IS NULL."
       }
     }
   ]

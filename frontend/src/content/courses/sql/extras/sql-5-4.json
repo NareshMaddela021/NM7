@@ -2,82 +2,92 @@
   "lesson": "sql-5-4",
   "cheatSheet": {
     "keyPoints": [
-      "WITH RECURSIVE has a starting query, UNION ALL, and a query that joins to the rows found so far.",
-      "The second part runs round after round until it adds no new rows.",
-      "Carry a level column: level + 1 each round.",
-      "Add a level limit when the data could loop, so the query always ends."
+      "WITH RECURSIVE name AS (start UNION ALL step) walks a tree.",
+      "The start part runs once; the step part joins the table to the rows just found.",
+      "It stops when a round finds no new rows.",
+      "Down: e.manager_id = t.employee_id. Up: e.employee_id = u.manager_id.",
+      "A level column that adds 1 each round shows the depth."
     ],
     "syntax": [
       {
-        "code": "WITH RECURSIVE chart(id, name, level) AS (\n  SELECT id, name, 1 FROM emp WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.id, e.name, c.level + 1\n  FROM emp e JOIN chart c ON e.manager_id = c.id\n)\nSELECT name, level FROM chart;",
-        "note": "The whole org chart, with levels."
+        "code": "WITH RECURSIVE team AS (\n  SELECT employee_id, name FROM employees WHERE manager_id = 2\n  UNION ALL\n  SELECT e.employee_id, e.name\n  FROM employees e JOIN team t ON e.manager_id = t.employee_id\n)\nSELECT * FROM team;",
+        "note": "Everyone under employee 2."
+      },
+      {
+        "code": "WITH RECURSIVE chart AS (\n  SELECT employee_id, 1 AS level FROM employees WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.employee_id, c.level + 1\n  FROM employees e JOIN chart c ON e.manager_id = c.employee_id\n)\nSELECT * FROM chart;",
+        "note": "Every employee with their level."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Joining the wrong way: ON e.id = c.manager_id.",
-        "fix": "That walks up to the bosses. To go down, match e.manager_id = c.id."
+        "mistake": "Forgetting RECURSIVE.",
+        "fix": "A step that reads itself needs WITH RECURSIVE."
       },
       {
-        "mistake": "No way to stop on data that loops.",
-        "fix": "Add WHERE c.level < 20 in the second part."
+        "mistake": "Pointing the join the wrong way.",
+        "fix": "Down a tree, match e.manager_id to the rows found. Up, match e.employee_id to their manager_id."
+      },
+      {
+        "mistake": "Starting from the person instead of their reports.",
+        "fix": "Start with manager_id = 2 to leave the manager out."
       }
     ]
   },
   "quiz": [
     {
-      "q": "What are the parts of a recursive CTE?",
+      "q": "What does the part above UNION ALL in a recursive CTE do?",
       "options": [
-        "Two SELECTs joined with JOIN, and a WHERE that stops it",
-        "A starting query, UNION ALL, and a query that joins to the rows found so far",
-        "One SELECT with GROUP BY",
-        "A starting query and a LIMIT"
-      ],
-      "answer": 1,
-      "explain": "The start gives the first rows; the second part keeps adding the next level."
-    },
-    {
-      "q": "When does the recursive part stop?",
-      "options": [
-        "When a round adds no new rows",
-        "After exactly 10 rounds",
-        "After the first round",
-        "When it reaches the last id"
+        "Runs once and gives the starting rows",
+        "Runs every round",
+        "Sorts the rows",
+        "Stops the loop"
       ],
       "answer": 0,
-      "explain": "Each round works on the rows just added. A round that finds nobody ends it."
+      "explain": "The start part runs once. The part below UNION ALL runs again for each round."
     },
     {
-      "q": "The starting part picks Lakshmi with level 1. Arjun and Fatima report to her. What level do they get?",
+      "q": "When does a recursive CTE stop?",
+      "options": [
+        "After 10 rounds",
+        "When it reaches the CEO",
+        "When a round finds no new rows",
+        "Never"
+      ],
+      "answer": 2,
+      "explain": "Each round reads only the rows the last round found. No new rows means nothing left to join."
+    },
+    {
+      "q": "To walk down from a manager, which join is right?",
+      "options": [
+        "e.employee_id = t.employee_id",
+        "e.manager_id = t.employee_id",
+        "e.employee_id = t.manager_id",
+        "e.manager_id = t.manager_id"
+      ],
+      "answer": 1,
+      "explain": "You want the people whose manager is a row you just found."
+    },
+    {
+      "q": "A has reports B and C; B has report D. How many rows does the team under A have?",
       "options": [
         "1",
         "2",
+        "4",
         "3"
       ],
-      "answer": 1,
-      "explain": "The second part adds c.level + 1, so 1 + 1 = 2."
+      "answer": 3,
+      "explain": "B, C and D: three people."
     },
     {
-      "q": "Why add a limit such as WHERE c.level < 20?",
+      "q": "The start rows get level 1 and each round adds 1. D reports to B, who reports to A. Starting under A, what is D's level?",
       "options": [
-        "To make every query faster",
-        "A recursive CTE cannot run at all without a WHERE",
-        "So the query always ends, even if the data loops",
-        "To sort the levels"
-      ],
-      "answer": 2,
-      "explain": "If someone is entered as their own manager's manager, the rounds would never stop."
-    },
-    {
-      "q": "Which join finds the people one level down?",
-      "options": [
-        "JOIN chart c ON e.id = c.id",
-        "JOIN chart c ON e.manager_id = c.id",
-        "JOIN chart c ON e.manager_id = c.manager_id",
-        "JOIN chart c ON e.id = c.manager_id"
+        "1",
+        "2",
+        "3",
+        "0"
       ],
       "answer": 1,
-      "explain": "A person is one level down when their manager_id is the id of someone already found."
+      "explain": "B is level 1, so D is level 2."
     }
   ]
 }

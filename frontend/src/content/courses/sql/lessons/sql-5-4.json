@@ -6,15 +6,15 @@
   "title": "Recursive CTE: an org chart",
   "minutes": 5,
   "topic": "ctes",
-  "goal": "A recursive CTE starts from one row and keeps adding the next level until no new rows come: a whole org chart.",
+  "goal": "WITH RECURSIVE starts from some rows, then keeps joining the table to the rows it just found, until no new rows come.",
   "scene": "tables",
   "ordered": false,
   "tables": [
     {
-      "name": "emp",
+      "name": "employees",
       "columns": [
         [
-          "id",
+          "employee_id",
           "INTEGER"
         ],
         [
@@ -29,33 +29,33 @@
       "rows": [
         [
           1,
-          "Lakshmi",
+          "Rajesh Iyer",
           null
         ],
         [
           2,
-          "Arjun",
+          "Anita Desai",
           1
-        ],
-        [
-          3,
-          "Fatima",
-          1
-        ],
-        [
-          4,
-          "Vikram",
-          2
         ],
         [
           5,
-          "Neha",
+          "Sanjay Kulkarni",
           2
         ],
         [
-          6,
-          "Sameer",
-          4
+          7,
+          "Arjun Menon",
+          5
+        ],
+        [
+          11,
+          "Farhan Qureshi",
+          7
+        ],
+        [
+          15,
+          "Tarun Bose",
+          11
         ]
       ]
     }
@@ -63,171 +63,179 @@
   "steps": [
     {
       "label": "concept",
-      "title": "Who reports to whom",
-      "text": "Each person has a manager_id: the id of their manager. Lakshmi has none: she is the top. Arjun and Fatima report to her, and the chain goes down from there. How many levels are there, and who is on each?",
+      "title": "A tree in a table",
+      "text": "Each employee row holds manager_id, the id of their boss. Anita (2) manages Sanjay (5), who manages Arjun (7), and so on down to Tarun (15). Who is in Anita's team, at any depth?",
       "actions": [
         {
           "type": "show",
-          "table": "emp"
+          "table": "employees"
         }
       ]
     },
     {
       "label": "result",
-      "title": "Start from the top",
-      "text": "A recursive CTE has two parts joined by UNION ALL. The first part is the starting row: the person with no manager. Lakshmi goes in with level 1.",
+      "title": "The first level is easy",
+      "text": "manager_id = 2 finds only the people who report straight to Anita: Sanjay. The people under Sanjay are missing. A join could add one more level, but how many joins do you need?",
+      "sql": "SELECT employee_id, name\nFROM employees\nWHERE manager_id = 2",
       "actions": [
         {
           "type": "type",
-          "sql": "WITH RECURSIVE chart(id, name, level) AS (\n  SELECT id, name, 1 FROM emp\n  WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.id, e.name, c.level + 1\n  FROM emp e JOIN chart c ON e.manager_id = c.id\n)\nSELECT name, level FROM chart"
+          "sql": "SELECT employee_id, name\nFROM employees\nWHERE manager_id = 2"
         },
         {
-          "type": "highlight",
-          "lines": [
-            1,
+          "type": "mark",
+          "table": "employees",
+          "rows": [
             2
-          ]
+          ],
+          "as": "match"
         },
         {
           "type": "result",
           "columns": [
-            "name",
-            "level"
-          ]
-        },
-        {
-          "type": "emit",
+            "employee_id",
+            "name"
+          ],
           "rows": [
             [
-              "Lakshmi",
-              1
+              5,
+              "Sanjay Kulkarni"
             ]
-          ],
-          "from": [
-            "emp",
-            0
           ]
         }
-      ],
-      "sql": "SELECT name, 1 AS level\nFROM emp\nWHERE manager_id IS NULL"
+      ]
     },
     {
       "label": "result",
-      "title": "Then the next level",
-      "text": "The second part joins emp to the rows found so far: anyone whose manager_id is in chart. Arjun and Fatima report to Lakshmi, so they come in with level 1 + 1 = 2.",
+      "title": "Let the step read itself",
+      "text": "WITH RECURSIVE team starts with Sanjay (the part above UNION ALL). The part below joins employees to the rows team just found: Arjun, then Farhan, then Tarun. It stops when a round finds no one new.",
+      "sql": "WITH RECURSIVE team AS (\n  SELECT employee_id, name\n  FROM employees WHERE manager_id = 2\n  UNION ALL\n  SELECT e.employee_id, e.name\n  FROM employees e\n  JOIN team t ON e.manager_id = t.employee_id\n)\nSELECT * FROM team",
       "actions": [
         {
+          "type": "unmark"
+        },
+        {
+          "type": "type",
+          "sql": "WITH RECURSIVE team AS (\n  SELECT employee_id, name\n  FROM employees WHERE manager_id = 2\n  UNION ALL\n  SELECT e.employee_id, e.name\n  FROM employees e\n  JOIN team t ON e.manager_id = t.employee_id\n)\nSELECT * FROM team"
+        },
+        {
           "type": "highlight",
-          "lines": [
+          "line": 6
+        },
+        {
+          "type": "mark",
+          "table": "employees",
+          "rows": [
+            2,
+            3,
             4,
             5
-          ]
-        },
-        {
-          "type": "scan",
-          "table": "emp",
-          "row": 0,
-          "against": "emp",
-          "matches": [
-            1,
-            2
           ],
-          "link": false
+          "as": "match"
         },
         {
-          "type": "emit",
+          "type": "result",
+          "columns": [
+            "employee_id",
+            "name"
+          ],
           "rows": [
             [
-              "Arjun",
-              2
+              5,
+              "Sanjay Kulkarni"
             ],
             [
-              "Fatima",
-              2
-            ]
-          ],
-          "from": [
-            [
-              "emp",
-              1
+              7,
+              "Arjun Menon"
             ],
             [
-              "emp",
-              2
+              11,
+              "Farhan Qureshi"
+            ],
+            [
+              15,
+              "Tarun Bose"
             ]
           ]
         }
-      ],
-      "sql": "WITH RECURSIVE chart(id, name, level) AS (\n  SELECT id, name, 1 FROM emp\n  WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.id, e.name, c.level + 1\n  FROM emp e JOIN chart c ON e.manager_id = c.id\n)\nSELECT name, level FROM chart\nWHERE level <= 2"
+      ]
     },
     {
       "label": "guess",
-      "title": "Round after round",
-      "text": "The second part runs again on the rows just added, and again, until a round finds nobody new.",
+      "title": "Count the levels",
+      "text": "Add a level column. It starts at 1 for Sanjay, and each round adds 1.",
+      "sql": "WITH RECURSIVE team AS (\n  SELECT employee_id, name, 1 AS level\n  FROM employees WHERE manager_id = 2\n  UNION ALL\n  SELECT e.employee_id, e.name, t.level + 1\n  FROM employees e\n  JOIN team t ON e.manager_id = t.employee_id\n)\nSELECT * FROM team",
       "actions": [
         {
-          "type": "unmark",
-          "table": "emp"
+          "type": "unmark"
+        },
+        {
+          "type": "type",
+          "sql": "WITH RECURSIVE team AS (\n  SELECT employee_id, name, 1 AS level\n  FROM employees WHERE manager_id = 2\n  UNION ALL\n  SELECT e.employee_id, e.name, t.level + 1\n  FROM employees e\n  JOIN team t ON e.manager_id = t.employee_id\n)\nSELECT * FROM team"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            1,
+            4
+          ]
         }
       ],
       "guess": {
-        "question": "What level does Sameer get?",
+        "question": "What level does Tarun get?",
         "options": [
+          "2",
           "3",
           "4",
           "5"
         ],
-        "answer": 1,
-        "verify": "WITH RECURSIVE chart(id, name, level) AS (\n  SELECT id, name, 1 FROM emp\n  WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.id, e.name, c.level + 1\n  FROM emp e JOIN chart c ON e.manager_id = c.id\n)\nSELECT level FROM chart\nWHERE name = 'Sameer'",
-        "right": "Lakshmi 1, Arjun 2, Vikram 3, Sameer 4: one level per round.",
-        "wrong": "It is 4. Lakshmi is 1, Arjun 2, Vikram 3 and Sameer, who reports to Vikram, 4."
+        "answer": 2,
+        "verify": "WITH RECURSIVE team AS (SELECT employee_id, 1 AS level FROM employees WHERE manager_id = 2 UNION ALL SELECT e.employee_id, t.level + 1 FROM employees e JOIN team t ON e.manager_id = t.employee_id) SELECT level FROM team WHERE employee_id = 15",
+        "right": "Sanjay 1, Arjun 2, Farhan 3, Tarun 4.",
+        "wrong": "It is 4: Sanjay 1, Arjun 2, Farhan 3, Tarun 4."
       },
       "reveal": [
         {
-          "type": "emit",
+          "type": "result",
+          "columns": [
+            "employee_id",
+            "name",
+            "level"
+          ],
           "rows": [
             [
-              "Vikram",
+              5,
+              "Sanjay Kulkarni",
+              1
+            ],
+            [
+              7,
+              "Arjun Menon",
+              2
+            ],
+            [
+              11,
+              "Farhan Qureshi",
               3
             ],
             [
-              "Neha",
-              3
-            ],
-            [
-              "Sameer",
+              15,
+              "Tarun Bose",
               4
-            ]
-          ],
-          "from": [
-            [
-              "emp",
-              3
-            ],
-            [
-              "emp",
-              4
-            ],
-            [
-              "emp",
-              5
             ]
           ]
         }
-      ],
-      "sql": "WITH RECURSIVE chart(id, name, level) AS (\n  SELECT id, name, 1 FROM emp\n  WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.id, e.name, c.level + 1\n  FROM emp e JOIN chart c ON e.manager_id = c.id\n)\nSELECT name, level FROM chart"
+      ]
     },
     {
-      "label": "mistake",
-      "title": "Always have a way out",
-      "text": "It stops when a round adds no rows. If the data had a loop (two people listed as each other's manager) it would never stop. A limit on the level is a seat belt: with AND c.level < 3 the chart stops after level 3, and Sameer is left out.",
+      "label": "result",
+      "title": "Walk up instead of down",
+      "text": "Flip the join to walk up the tree. Start at Tarun and join on e.employee_id = u.manager_id: each round finds the boss of the last row, up to Rajesh, who has no manager.",
+      "sql": "WITH RECURSIVE up AS (\n  SELECT employee_id, name, manager_id\n  FROM employees WHERE employee_id = 15\n  UNION ALL\n  SELECT e.employee_id, e.name, e.manager_id\n  FROM employees e\n  JOIN up u ON e.employee_id = u.manager_id\n)\nSELECT employee_id, name FROM up",
       "actions": [
         {
-          "type": "clearResult"
-        },
-        {
           "type": "type",
-          "sql": "WITH RECURSIVE chart(id, name, level) AS (\n  SELECT id, name, 1 FROM emp\n  WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.id, e.name, c.level + 1\n  FROM emp e JOIN chart c ON e.manager_id = c.id\n  AND c.level < 3\n)\nSELECT name, level FROM chart"
+          "sql": "WITH RECURSIVE up AS (\n  SELECT employee_id, name, manager_id\n  FROM employees WHERE employee_id = 15\n  UNION ALL\n  SELECT e.employee_id, e.name, e.manager_id\n  FROM employees e\n  JOIN up u ON e.employee_id = u.manager_id\n)\nSELECT employee_id, name FROM up"
         },
         {
           "type": "highlight",
@@ -236,78 +244,102 @@
         {
           "type": "result",
           "columns": [
-            "name",
-            "level"
+            "employee_id",
+            "name"
           ],
           "rows": [
             [
-              "Lakshmi",
-              1
+              15,
+              "Tarun Bose"
             ],
             [
-              "Arjun",
-              2
+              11,
+              "Farhan Qureshi"
             ],
             [
-              "Fatima",
-              2
+              7,
+              "Arjun Menon"
             ],
             [
-              "Vikram",
-              3
+              5,
+              "Sanjay Kulkarni"
             ],
             [
-              "Neha",
-              3
+              2,
+              "Anita Desai"
+            ],
+            [
+              1,
+              "Rajesh Iyer"
             ]
           ]
         }
-      ],
-      "sql": "WITH RECURSIVE chart(id, name, level) AS (\n  SELECT id, name, 1 FROM emp\n  WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.id, e.name, c.level + 1\n  FROM emp e JOIN chart c ON e.manager_id = c.id\n  AND c.level < 3\n)\nSELECT name, level FROM chart"
+      ]
+    },
+    {
+      "label": "mistake",
+      "title": "Which way does the join point?",
+      "text": "Going down: e.manager_id = t.employee_id (people whose boss we just found). Going up: e.employee_id = u.manager_id (the boss of the row we just found). Mix them up and you walk the wrong way.",
+      "actions": [
+        {
+          "type": "highlight",
+          "line": 6
+        }
+      ]
     }
   ],
   "recap": [
-    "WITH RECURSIVE: a starting query, UNION ALL, and a query that joins to the rows found so far.",
-    "The second part runs round after round until it adds nothing new.",
-    "Add a level limit when the data could loop."
+    "WITH RECURSIVE has a start part, UNION ALL, and a part that joins to the step itself.",
+    "Each round finds the rows linked to the last round, until none are new.",
+    "Down a tree: e.manager_id = t.employee_id. Up: e.employee_id = u.manager_id."
   ],
   "keyPoints": [
-    "WITH RECURSIVE has a starting query, UNION ALL, and a query that joins to the rows found so far.",
-    "The second part runs round after round until it adds no new rows.",
-    "Add a level limit when the data could loop, so the query always ends."
+    "WITH RECURSIVE: a start part, UNION ALL, then a part that joins the table to the step itself.",
+    "Each round adds the rows linked to the last round, and it stops when a round finds none.",
+    "A level column that adds 1 each round shows how deep each row is."
   ],
   "tryIt": {
-    "task": "List the names of everyone who reports to Arjun (id 2), directly or through someone else. The query below finds only his direct reports: run it, then make it recursive.",
-    "starter": "SELECT name\nFROM emp\nWHERE manager_id = 2;",
-    "solution": "WITH RECURSIVE team(id, name) AS (\n  SELECT id, name FROM emp WHERE manager_id = 2\n  UNION ALL\n  SELECT e.id, e.name\n  FROM emp e JOIN team t ON e.manager_id = t.id\n)\nSELECT name FROM team;",
+    "task": "List everyone under Sanjay (employee 5), at any depth (columns employee_id and name). The query below only finds his direct reports: run it, then fix it.",
+    "starter": "SELECT employee_id, name\nFROM employees\nWHERE manager_id = 5;",
+    "solution": "WITH RECURSIVE team AS (\n  SELECT employee_id, name FROM employees WHERE manager_id = 5\n  UNION ALL\n  SELECT e.employee_id, e.name\n  FROM employees e\n  JOIN team t ON e.manager_id = t.employee_id\n)\nSELECT employee_id, name FROM team;",
     "hints": [
       {
         "when": {
           "sql": "^(?![\\s\\S]*recursive)"
         },
-        "text": "That finds only the people right under Arjun. Sameer reports to Vikram, who reports to Arjun. Use WITH RECURSIVE: start with manager_id = 2, then join emp to the rows found so far."
+        "text": "One WHERE finds one level. Use WITH RECURSIVE to keep going down."
+      },
+      {
+        "when": {
+          "result": "rows"
+        },
+        "text": "There are 3 people under Sanjay here: Arjun, Farhan and Tarun."
       },
       {
         "when": {
           "result": "columns"
         },
-        "text": "Return only the name column."
+        "text": "Return two columns: employee_id and name."
       }
     ],
-    "hint": "Start from Arjun's direct reports, then keep adding the people who report to anyone already found.",
+    "hint": "Start with manager_id = 5, then UNION ALL a join on e.manager_id = t.employee_id.",
     "expect": {
       "columns": [
+        "employee_id",
         "name"
       ],
       "rows": [
         [
-          "Vikram"
+          7,
+          "Arjun Menon"
         ],
         [
-          "Neha"
+          11,
+          "Farhan Qureshi"
         ],
         [
-          "Sameer"
+          15,
+          "Tarun Bose"
         ]
       ]
     }

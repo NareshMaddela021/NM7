@@ -2,91 +2,92 @@
   "lesson": "sql-6-6",
   "cheatSheet": {
     "keyPoints": [
-      "LAG(col) reads the value from the row before; LEAD(col) from the row after.",
-      "OVER (ORDER BY ...) sets what before and after mean.",
-      "PARTITION BY keeps it inside each group.",
-      "The first row (LAG) or last row (LEAD) gets NULL unless you give a default."
+      "LAG(x) reads x from the row before.",
+      "LEAD(x) reads x from the row after.",
+      "OVER (PARTITION BY ... ORDER BY ...) sets the groups and the order.",
+      "The first row has no row before it, so LAG gives NULL.",
+      "LAG(x, 1, 0) gives 0 instead of NULL, which can hide a missing row."
     ],
     "syntax": [
       {
-        "code": "LAG(amount) OVER (ORDER BY day) AS prev",
-        "note": "Yesterday's amount."
+        "code": "SELECT match_id, runs,\n  runs - LAG(runs) OVER (PARTITION BY player_id ORDER BY match_id) AS change\nFROM scores;",
+        "note": "Change since the last match."
       },
       {
-        "code": "amount - LAG(amount) OVER (ORDER BY day) AS change",
-        "note": "Up or down from yesterday."
-      },
-      {
-        "code": "LEAD(amount) OVER (ORDER BY day) AS next_amount",
-        "note": "Tomorrow's amount."
+        "code": "SELECT match_id, played_on,\n  LEAD(played_on) OVER (ORDER BY played_on) AS after\nFROM matches;",
+        "note": "The date of the next match."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Mixing up LAG and LEAD.",
-        "fix": "LAG looks back, LEAD looks ahead."
+        "mistake": "Forgetting PARTITION BY.",
+        "fix": "LAG then reads another group's row."
       },
       {
-        "mistake": "A default of 0 on the first row.",
-        "fix": "It makes the first day look like a big jump. Leave it NULL unless 0 is true."
+        "mistake": "Mixing up LAG and LEAD.",
+        "fix": "LAG looks back; LEAD looks ahead."
+      },
+      {
+        "mistake": "A default of 0 on LAG.",
+        "fix": "It makes a first row look like a big change. Keep the NULL."
       }
     ]
   },
   "quiz": [
     {
-      "q": "What does LAG(amount) OVER (ORDER BY day) read?",
+      "q": "Runs are 10, 30, 20 in match order. What does LAG(runs) give?",
       "options": [
-        "The amount from the row before",
-        "The amount from the row after",
-        "The first day's amount",
-        "The biggest amount so far"
+        "NULL, 10, 30",
+        "10, 30, 20",
+        "30, 20, NULL",
+        "0, 10, 30"
       ],
       "answer": 0,
-      "explain": "LAG looks back one row, in the order given in OVER."
+      "explain": "Each row gets the runs of the row before; the first has none."
     },
     {
-      "q": "What does LAG give on the first row?",
+      "q": "Same runs. What does LEAD(runs) give?",
       "options": [
-        "0",
-        "The same row's amount, since there is nothing to compare",
-        "The last row's amount",
-        "NULL: there is no row before it"
-      ],
-      "answer": 3,
-      "explain": "Nothing comes before the first row, so the value is missing."
-    },
-    {
-      "q": "Which gives the change from the day before?",
-      "options": [
-        "LAG(amount) - LEAD(amount)",
-        "amount - LEAD(amount) OVER (ORDER BY day)",
-        "amount - LAG(amount) OVER (ORDER BY day)",
-        "SUM(amount) OVER (ORDER BY day)"
-      ],
-      "answer": 2,
-      "explain": "Today's amount minus yesterday's. LEAD would compare with tomorrow."
-    },
-    {
-      "q": "With LAG(amount, 1, 0), why can the 0 mislead?",
-      "options": [
-        "It makes every value 0",
-        "The first day looks like it grew from 0",
-        "It skips the first row, so the result has one row less",
-        "It is not allowed"
+        "NULL, 10, 30",
+        "30, 20, NULL",
+        "10, 30, 20",
+        "20, 30, 10"
       ],
       "answer": 1,
-      "explain": "There was no day before, not a day with 0 sales."
+      "explain": "Each row gets the runs of the row after; the last has none."
     },
     {
-      "q": "Sales are kept per store per day. How do you keep LAG inside each store?",
+      "q": "Same runs. What does runs - LAG(runs) give?",
       "options": [
-        "OVER (PARTITION BY store ORDER BY day)",
-        "OVER (ORDER BY store, day)",
-        "GROUP BY store",
-        "OVER ()"
+        "10, 20, -10",
+        "NULL, 20, 10",
+        "0, 20, -10",
+        "NULL, 20, -10"
       ],
-      "answer": 0,
-      "explain": "PARTITION BY makes before mean the same store's earlier day."
+      "answer": 3,
+      "explain": "30 - 10 = 20, 20 - 30 = -10, and the first row has nothing to compare."
+    },
+    {
+      "q": "What does LAG(runs, 1, 0) do on the first row?",
+      "options": [
+        "Gives NULL",
+        "Gives an error",
+        "Gives 0",
+        "Skips the row"
+      ],
+      "answer": 2,
+      "explain": "The third value is the default when there is no row before."
+    },
+    {
+      "q": "Why add PARTITION BY player_id?",
+      "options": [
+        "To sort the result",
+        "So each player is compared only with their own matches",
+        "To remove NULLs",
+        "It is needed for LEAD only"
+      ],
+      "answer": 1,
+      "explain": "Without it the row before can belong to another player."
     }
   ]
 }

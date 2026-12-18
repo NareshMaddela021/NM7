@@ -2,87 +2,92 @@
   "lesson": "sql-5-5",
   "cheatSheet": {
     "keyPoints": [
-      "UNION ALL stacks every row of both queries.",
-      "UNION also removes rows that repeat.",
-      "Both sides need the same number of columns, matched by position, not by name.",
-      "Add a label column, such as 'online' AS channel, to show where each row came from."
+      "UNION stacks two queries and drops repeated rows.",
+      "UNION ALL keeps every row and is faster.",
+      "Both parts need the same number of columns, in the same order.",
+      "The first query names the columns.",
+      "ORDER BY goes once, at the very end."
     ],
     "syntax": [
       {
-        "code": "SELECT customer FROM online\nUNION\nSELECT customer FROM store;",
-        "note": "Each customer once."
+        "code": "SELECT name FROM customers WHERE city = 'Pune'\nUNION\nSELECT name FROM customers WHERE kyc_status = 'Pending';",
+        "note": "One list, no repeats."
       },
       {
-        "code": "SELECT customer, 'online' AS channel FROM online\nUNION ALL\nSELECT customer, 'store' FROM store;",
-        "note": "Every row, labelled."
+        "code": "SELECT 'Account' AS kind, balance AS amount FROM accounts\nUNION ALL\nSELECT 'Loan', amount FROM loans\nORDER BY amount DESC;",
+        "note": "A label column says where each row came from."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Using UNION when every row should count.",
-        "fix": "UNION drops repeats. Use UNION ALL before you count or add up."
+        "mistake": "Different numbers of columns in the two parts.",
+        "fix": "Make both parts return the same columns, in the same order."
       },
       {
-        "mistake": "Listing the columns in a different order on each side.",
-        "fix": "Columns match by position. Write them in the same order."
+        "mistake": "ORDER BY inside the first part.",
+        "fix": "Put one ORDER BY at the end, for the whole list."
+      },
+      {
+        "mistake": "Using UNION when repeats matter.",
+        "fix": "UNION ALL keeps every row, for example two equal payments."
       }
     ]
   },
   "quiz": [
     {
-      "q": "What does UNION ALL do?",
+      "q": "What does UNION do with a row that is in both lists?",
       "options": [
-        "Stacks every row of both queries",
-        "Stacks the rows and removes repeats",
-        "Keeps rows found in both",
-        "Joins rows side by side"
-      ],
-      "answer": 0,
-      "explain": "UNION ALL puts the second result under the first and keeps everything."
-    },
-    {
-      "q": "online has 3 rows and store has 3. Two rows are in both. How many rows does UNION give?",
-      "options": [
-        "2",
-        "3",
-        "4",
-        "6"
-      ],
-      "answer": 2,
-      "explain": "6 rows stacked, minus 2 repeats: 4."
-    },
-    {
-      "q": "How are the columns of the two queries matched?",
-      "options": [
-        "By name, whatever order they are written in",
-        "By type",
-        "By position, not by name",
-        "Alphabetically"
-      ],
-      "answer": 2,
-      "explain": "The first column goes under the first, the second under the second."
-    },
-    {
-      "q": "SELECT customer, city FROM online UNION SELECT city, customer FROM store. What happens?",
-      "options": [
-        "An error",
-        "It runs, and cities land in the customer column",
-        "SQL swaps them back by matching the names",
-        "The second query is skipped"
+        "Keeps it twice",
+        "Keeps it once",
+        "Drops it",
+        "Gives an error"
       ],
       "answer": 1,
-      "explain": "There is no warning: columns line up by place."
+      "explain": "UNION drops repeated rows."
     },
     {
-      "q": "When should you choose UNION ALL over UNION?",
+      "q": "List A has 3 rows, list B has 2, and 1 row is in both. How many rows does UNION ALL give?",
       "options": [
-        "When repeats are real and must be counted",
-        "When the queries have different numbers of columns",
-        "When you want each value once",
-        "Never: UNION is always better"
+        "4",
+        "3",
+        "6",
+        "5"
+      ],
+      "answer": 3,
+      "explain": "UNION ALL keeps every row: 3 + 2 = 5."
+    },
+    {
+      "q": "Where do the column names of a UNION come from?",
+      "options": [
+        "The first query",
+        "The last query",
+        "The table",
+        "ORDER BY"
       ],
       "answer": 0,
-      "explain": "Two buys in Pune are two buys. UNION would turn them into one."
+      "explain": "The first query names the columns."
+    },
+    {
+      "q": "Where does ORDER BY go?",
+      "options": [
+        "In each part",
+        "In the first part",
+        "Once, at the very end",
+        "Before UNION"
+      ],
+      "answer": 2,
+      "explain": "ORDER BY sorts the whole stacked list, so it goes once, at the end."
+    },
+    {
+      "q": "The first part returns 2 columns and the second returns 3. What happens?",
+      "options": [
+        "The extra column is dropped",
+        "An error",
+        "NULLs are added",
+        "It works"
+      ],
+      "answer": 1,
+      "explain": "Both parts must have the same number of columns."
     }
   ]
 }

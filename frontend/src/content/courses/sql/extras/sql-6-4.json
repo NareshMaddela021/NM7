@@ -2,83 +2,92 @@
   "lesson": "sql-6-4",
   "cheatSheet": {
     "keyPoints": [
-      "ROW_NUMBER() OVER (PARTITION BY group ORDER BY measure DESC) numbers each group from 1.",
-      "Put the numbering in a WITH step, then keep WHERE rn <= N.",
-      "LIMIT cuts the whole result, never each group.",
-      "Use RANK or DENSE_RANK instead when tied rows should all be kept."
+      "ROW_NUMBER() OVER (PARTITION BY g ORDER BY v DESC) numbers rows inside each group.",
+      "Keep rn <= N in a later step for the top N of every group.",
+      "LIMIT works on the whole result, not per group.",
+      "Use RANK instead when tied rows should all be kept.",
+      "NTILE(n) splits the ordered rows into n groups of about the same size."
     ],
     "syntax": [
       {
-        "code": "WITH ranked AS (\n  SELECT name, category, price,\n    ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC) AS rn\n  FROM products\n)\nSELECT name, category, price\nFROM ranked\nWHERE rn <= 2;",
-        "note": "The 2 dearest of each category."
+        "code": "WITH ranked AS (\n  SELECT match_id, player_id, runs,\n    ROW_NUMBER() OVER (PARTITION BY match_id ORDER BY runs DESC, player_id) AS rn\n  FROM scores\n)\nSELECT * FROM ranked WHERE rn <= 2;",
+        "note": "The top 2 of each match."
+      },
+      {
+        "code": "SELECT player_id, runs,\n  NTILE(4) OVER (ORDER BY runs DESC) AS quarter\nFROM scores;",
+        "note": "Split the rows into quarters."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Using LIMIT for the top N per group.",
-        "fix": "LIMIT is for the whole result. Number the rows per group and filter on the number."
+        "mistake": "Using LIMIT for a top N per group.",
+        "fix": "Number the rows with PARTITION BY and keep rn <= N."
       },
       {
-        "mistake": "Filtering on rn in the same SELECT that makes it.",
-        "fix": "Window values are not ready in WHERE. Use a WITH step."
+        "mistake": "Filtering rn in the same query.",
+        "fix": "Window values cannot go in WHERE: filter in a later step."
+      },
+      {
+        "mistake": "ROW_NUMBER with ties and no tie-breaker.",
+        "fix": "Add a second column, like player_id, inside OVER."
       }
     ]
   },
   "quiz": [
     {
-      "q": "ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC). What number does the dearest phone get?",
+      "q": "What does PARTITION BY match_id do to ROW_NUMBER?",
       "options": [
-        "0",
-        "Its place among all 7 products",
-        "1",
-        "NULL"
-      ],
-      "answer": 2,
-      "explain": "The numbering starts again at 1 in every category."
-    },
-    {
-      "q": "Why does the numbering go in a WITH step?",
-      "options": [
-        "WITH makes windows faster",
-        "A window value cannot be used in WHERE of the same query",
-        "ROW_NUMBER only works inside a WITH step, never in a plain SELECT",
-        "To sort the result"
+        "Nothing",
+        "Starts the numbering again at 1 for every match",
+        "Sorts by match",
+        "Keeps one row per match"
       ],
       "answer": 1,
-      "explain": "Windows are worked out after WHERE, so the filter on rn needs a later step."
+      "explain": "Each match is its own window, so each starts at 1."
     },
     {
-      "q": "What does ORDER BY price DESC LIMIT 2 give?",
+      "q": "Why can't LIMIT 2 give the top 2 of each match?",
       "options": [
-        "The two dearest products overall",
-        "The two dearest of each category",
-        "Two random products",
-        "An error"
+        "LIMIT only works on the whole result",
+        "LIMIT needs GROUP BY",
+        "LIMIT sorts the rows",
+        "It can"
       ],
       "answer": 0,
-      "explain": "LIMIT cuts the whole sorted result. Here both are laptops."
+      "explain": "LIMIT cuts the whole result once, not each group."
     },
     {
-      "q": "To keep the top 3 of each group, the main query uses...",
+      "q": "Three matches have 5 scores each. How many rows does WHERE rn <= 2 keep?",
       "options": [
-        "LIMIT 3",
-        "WHERE rn = 3",
-        "HAVING rn <= 3",
-        "WHERE rn <= 3"
+        "2",
+        "5",
+        "15",
+        "6"
       ],
       "answer": 3,
-      "explain": "rn is 1, 2, 3 ... in each group, so rn <= 3 keeps three per group."
+      "explain": "2 per match, 3 matches: 6."
     },
     {
-      "q": "Which window numbers each category from 1, cheapest first?",
+      "q": "Two players tie for second. Which keeps both of them in a top 2?",
       "options": [
-        "ROW_NUMBER() OVER (ORDER BY price)",
-        "ROW_NUMBER() OVER (PARTITION BY price ORDER BY category)",
-        "ROW_NUMBER() OVER (PARTITION BY category ORDER BY price)",
-        "COUNT(*) OVER (PARTITION BY category)"
+        "ROW_NUMBER",
+        "LIMIT",
+        "RANK",
+        "NTILE"
       ],
       "answer": 2,
-      "explain": "Partition by the group, order by the measure. Without ORDER BY DESC the cheapest is first."
+      "explain": "RANK gives both the same place, so place <= 2 keeps both."
+    },
+    {
+      "q": "8 rows go into NTILE(4). How many rows get 1?",
+      "options": [
+        "1",
+        "2",
+        "4",
+        "8"
+      ],
+      "answer": 1,
+      "explain": "8 rows in 4 groups: 2 rows each."
     }
   ]
 }

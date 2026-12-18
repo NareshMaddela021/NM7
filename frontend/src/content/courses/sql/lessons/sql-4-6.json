@@ -6,31 +6,112 @@
   "title": "Row explosion",
   "minutes": 5,
   "topic": "aggregates",
-  "goal": "Join two lists to the same parent and every row is copied. Sum after that and the totals grow.",
+  "goal": "Joining two lists to the same row multiplies them. Add each list up on its own first, or count with DISTINCT.",
   "scene": "tables",
   "ordered": false,
   "tables": [
     {
       "name": "customers",
-      "columns": [["id", "INTEGER"], ["name", "TEXT"]],
-      "rows": [[1, "Asha"], [2, "Ravi"]]
+      "columns": [
+        [
+          "customer_id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "TEXT"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "Ramesh Choudhary"
+        ],
+        [
+          2,
+          "Sunita Agarwal"
+        ]
+      ]
     },
     {
-      "name": "orders",
-      "columns": [["id", "INTEGER"], ["customer_id", "INTEGER"], ["amount", "INTEGER"]],
-      "rows": [[1, 1, 500], [2, 1, 300], [3, 2, 700]]
+      "name": "accounts",
+      "columns": [
+        [
+          "account_id",
+          "INTEGER"
+        ],
+        [
+          "customer_id",
+          "INTEGER"
+        ],
+        [
+          "balance",
+          "INTEGER"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          1,
+          245000
+        ],
+        [
+          2,
+          1,
+          500000
+        ],
+        [
+          3,
+          2,
+          82000
+        ],
+        [
+          4,
+          2,
+          310000
+        ]
+      ]
     },
     {
-      "name": "tickets",
-      "columns": [["id", "INTEGER"], ["customer_id", "INTEGER"], ["issue", "TEXT"]],
-      "rows": [[1, 1, "Late"], [2, 1, "Refund"], [3, 2, "Late"]]
+      "name": "loans",
+      "columns": [
+        [
+          "loan_id",
+          "INTEGER"
+        ],
+        [
+          "customer_id",
+          "INTEGER"
+        ],
+        [
+          "amount",
+          "INTEGER"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          1,
+          3500000
+        ],
+        [
+          2,
+          2,
+          800000
+        ],
+        [
+          9,
+          1,
+          700000
+        ]
+      ]
     }
   ],
   "steps": [
     {
       "label": "concept",
-      "title": "Orders and tickets",
-      "text": "Two customers, their orders and their support tickets. Asha has 2 orders (500 and 300) and 2 tickets. Ravi has 1 order of 700 and 1 ticket.",
+      "title": "Two lists for one customer",
+      "text": "Ramesh has 2 accounts and 2 loans. Sunita has 2 accounts and 1 loan. Both lists hang off the customer row.",
       "actions": [
         {
           "type": "show",
@@ -38,166 +119,297 @@
         },
         {
           "type": "show",
-          "table": "orders"
+          "table": "accounts"
         },
         {
           "type": "show",
-          "table": "tickets"
+          "table": "loans"
+        },
+        {
+          "type": "mark",
+          "table": "accounts",
+          "rows": [
+            0,
+            1
+          ],
+          "as": "lit"
+        },
+        {
+          "type": "mark",
+          "table": "loans",
+          "rows": [
+            0,
+            2
+          ],
+          "as": "lit"
         }
       ]
     },
     {
       "label": "result",
-      "title": "Totals with one join",
-      "text": "Join customers to orders and add up: Asha 800, Ravi 700. One join to one list is safe: each order appears once.",
-      "actions": [
-        {
-          "type": "type",
-          "sql": "SELECT c.name, SUM(o.amount) AS total\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nGROUP BY c.name"
-        },
-        {
-          "type": "highlight",
-          "line": 2
-        },
-        {
-          "type": "result",
-          "columns": ["name", "total"],
-          "rows": [["Asha", 800], ["Ravi", 700]]
-        }
-      ],
-      "sql": "SELECT c.name, SUM(o.amount) AS total\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nGROUP BY c.name"
-    },
-    {
-      "label": "concept",
-      "title": "Add a second list",
-      "text": "Now join tickets as well, to show tickets in the same report. Look at Asha's rows before any sum: each of her 2 orders pairs with each of her 2 tickets, so 2 x 2 = 4 rows. Every order is there twice.",
-      "actions": [
-        {
-          "type": "clearResult"
-        },
-        {
-          "type": "type",
-          "sql": "SELECT c.name, o.amount, t.issue\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nJOIN tickets t ON t.customer_id = c.id\nWHERE c.id = 1"
-        },
-        {
-          "type": "highlight",
-          "line": 3
-        },
-        {
-          "type": "mark",
-          "table": "orders",
-          "rows": [0, 1],
-          "as": "lit"
-        },
-        {
-          "type": "mark",
-          "table": "tickets",
-          "rows": [0, 1],
-          "as": "match"
-        },
-        {
-          "type": "result",
-          "columns": ["name", "amount", "issue"],
-          "rows": [["Asha", 500, "Late"], ["Asha", 500, "Refund"], ["Asha", 300, "Late"], ["Asha", 300, "Refund"]]
-        }
-      ],
-      "sql": "SELECT c.name, o.amount, t.issue\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nJOIN tickets t ON t.customer_id = c.id\nWHERE c.id = 1"
-    },
-    {
-      "label": "guess",
-      "title": "Sum the copies",
-      "text": "Group these rows by name and add up o.amount, and count the tickets with COUNT(t.id).",
+      "title": "Every account meets every loan",
+      "text": "Join both lists to customers. Each of Ramesh's 2 accounts meets each of his 2 loans: 2 x 2 = 4 rows. Sunita gets 2 x 1 = 2 rows.",
+      "sql": "SELECT c.name, a.account_id, a.balance, l.loan_id\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nJOIN loans l ON l.customer_id = c.customer_id",
       "actions": [
         {
           "type": "unmark"
         },
         {
-          "type": "clearResult"
-        },
-        {
           "type": "type",
-          "sql": "SELECT c.name, SUM(o.amount) AS total,\n  COUNT(t.id) AS tickets\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nJOIN tickets t ON t.customer_id = c.id\nGROUP BY c.name"
+          "sql": "SELECT c.name, a.account_id, a.balance, l.loan_id\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nJOIN loans l ON l.customer_id = c.customer_id"
         },
         {
           "type": "highlight",
-          "lines": [0, 1]
+          "lines": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "account_id",
+            "balance",
+            "loan_id"
+          ],
+          "rows": [
+            [
+              "Ramesh Choudhary",
+              1,
+              245000,
+              1
+            ],
+            [
+              "Ramesh Choudhary",
+              1,
+              245000,
+              9
+            ],
+            [
+              "Ramesh Choudhary",
+              2,
+              500000,
+              1
+            ],
+            [
+              "Ramesh Choudhary",
+              2,
+              500000,
+              9
+            ],
+            [
+              "Sunita Agarwal",
+              3,
+              82000,
+              2
+            ],
+            [
+              "Sunita Agarwal",
+              4,
+              310000,
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "guess",
+      "title": "Add up the balances",
+      "text": "Now add up each customer's balance on these joined rows. Ramesh really holds 245000 + 500000 = 745000.",
+      "sql": "SELECT c.name, SUM(a.balance) AS balance\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nJOIN loans l ON l.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "SELECT c.name, SUM(a.balance) AS balance\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nJOIN loans l ON l.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name"
+        },
+        {
+          "type": "highlight",
+          "line": 0
         }
       ],
       "guess": {
-        "question": "What total does Asha get now?",
-        "options": ["800", "1600", "400"],
+        "question": "What SUM(a.balance) does this give for Ramesh?",
+        "options": [
+          "745000",
+          "1490000",
+          "2235000",
+          "500000"
+        ],
         "answer": 1,
-        "verify": "SELECT SUM(o.amount) FROM customers c JOIN orders o ON o.customer_id = c.id JOIN tickets t ON t.customer_id = c.id WHERE c.name = 'Asha'",
-        "right": "Each order was copied once per ticket, so the sum doubles to 1600, and she shows 4 tickets instead of 2.",
-        "wrong": "It is 1600. Each order was copied once per ticket, so 500 and 300 are each added twice. Her ticket count also shows 4 instead of 2."
+        "verify": "SELECT SUM(a.balance) FROM customers c JOIN accounts a ON a.customer_id = c.customer_id JOIN loans l ON l.customer_id = c.customer_id WHERE c.customer_id = 1",
+        "right": "Each balance is on 2 rows, one per loan, so it is counted twice: 1490000.",
+        "wrong": "It is 1490000: each balance appears once per loan, so it is counted twice."
       },
       "reveal": [
         {
           "type": "result",
-          "columns": ["name", "total", "tickets"],
-          "rows": [["Asha", 1600, 4], ["Ravi", 700, 1]]
+          "columns": [
+            "name",
+            "balance"
+          ],
+          "rows": [
+            [
+              "Ramesh Choudhary",
+              1490000
+            ],
+            [
+              "Sunita Agarwal",
+              392000
+            ]
+          ]
         }
-      ],
-      "sql": "SELECT c.name, SUM(o.amount) AS total,\n  COUNT(t.id) AS tickets\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nJOIN tickets t ON t.customer_id = c.id\nGROUP BY c.name"
+      ]
     },
     {
       "label": "result",
-      "title": "Sum each list first",
-      "text": "The fix: add up each list on its own, one row per customer, and join those small results. Now each customer has exactly one row on every side, nothing is copied, and the numbers are right: Asha 800 and 2 tickets. WITH names the two steps, as in Naming steps with WITH.",
+      "title": "Count with DISTINCT",
+      "text": "COUNT(*) would say Ramesh has 4 accounts. COUNT(DISTINCT a.account_id) counts each account once: 2 accounts and 2 loans.",
+      "sql": "SELECT c.name,\n  COUNT(DISTINCT a.account_id) AS accounts,\n  COUNT(DISTINCT l.loan_id) AS loans\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nJOIN loans l ON l.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name",
       "actions": [
         {
-          "type": "clearResult"
-        },
-        {
           "type": "type",
-          "sql": "WITH o AS (SELECT customer_id, SUM(amount) AS total\n  FROM orders GROUP BY customer_id),\nt AS (SELECT customer_id, COUNT(*) AS tickets\n  FROM tickets GROUP BY customer_id)\nSELECT c.name, o.total, t.tickets\nFROM customers c\nJOIN o ON o.customer_id = c.id\nJOIN t ON t.customer_id = c.id"
+          "sql": "SELECT c.name,\n  COUNT(DISTINCT a.account_id) AS accounts,\n  COUNT(DISTINCT l.loan_id) AS loans\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nJOIN loans l ON l.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name"
         },
         {
           "type": "highlight",
-          "lines": [0, 2]
+          "lines": [
+            1,
+            2
+          ]
         },
         {
           "type": "result",
-          "columns": ["name", "total", "tickets"],
-          "rows": [["Asha", 800, 2], ["Ravi", 700, 1]]
+          "columns": [
+            "name",
+            "accounts",
+            "loans"
+          ],
+          "rows": [
+            [
+              "Ramesh Choudhary",
+              2,
+              2
+            ],
+            [
+              "Sunita Agarwal",
+              2,
+              1
+            ]
+          ]
         }
-      ],
-      "sql": "WITH o AS (SELECT customer_id, SUM(amount) AS total\n  FROM orders GROUP BY customer_id),\nt AS (SELECT customer_id, COUNT(*) AS tickets\n  FROM tickets GROUP BY customer_id)\nSELECT c.name, o.total, t.tickets\nFROM customers c\nJOIN o ON o.customer_id = c.id\nJOIN t ON t.customer_id = c.id"
+      ]
+    },
+    {
+      "label": "result",
+      "title": "Add up each list first",
+      "text": "For sums, add up each list on its own in a step. Each step has one row per customer, so the join cannot multiply anything. Ramesh: 745000 saved, 4200000 borrowed.",
+      "sql": "WITH bal AS (\n  SELECT customer_id, SUM(balance) AS balance\n  FROM accounts GROUP BY customer_id\n),\nowed AS (\n  SELECT customer_id, SUM(amount) AS borrowed\n  FROM loans GROUP BY customer_id\n)\nSELECT c.name, b.balance, o.borrowed\nFROM customers c\nJOIN bal b ON b.customer_id = c.customer_id\nJOIN owed o ON o.customer_id = c.customer_id",
+      "actions": [
+        {
+          "type": "type",
+          "sql": "WITH bal AS (\n  SELECT customer_id, SUM(balance) AS balance\n  FROM accounts GROUP BY customer_id\n),\nowed AS (\n  SELECT customer_id, SUM(amount) AS borrowed\n  FROM loans GROUP BY customer_id\n)\nSELECT c.name, b.balance, o.borrowed\nFROM customers c\nJOIN bal b ON b.customer_id = c.customer_id\nJOIN owed o ON o.customer_id = c.customer_id"
+        },
+        {
+          "type": "highlight",
+          "lines": [
+            0,
+            4
+          ]
+        },
+        {
+          "type": "result",
+          "columns": [
+            "name",
+            "balance",
+            "borrowed"
+          ],
+          "rows": [
+            [
+              "Ramesh Choudhary",
+              745000,
+              4200000
+            ],
+            [
+              "Sunita Agarwal",
+              392000,
+              800000
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "mistake",
+      "title": "SUM(DISTINCT) is not the fix",
+      "text": "SUM(DISTINCT a.balance) looks like a fix, but it adds each different value once. Two accounts with the same balance would count only once. Add up each list first instead.",
+      "actions": [
+        {
+          "type": "highlight",
+          "line": 8
+        }
+      ]
     }
   ],
   "recap": [
-    "Joining two lists to the same parent pairs every row of one with every row of the other.",
-    "Sums and counts taken after that are too big.",
-    "Aggregate each list first, then join one row per key."
+    "Joining two lists to one row makes every pair: rows multiply.",
+    "COUNT(DISTINCT ...) counts each row once.",
+    "For sums, add up each list in its own step, then join."
   ],
   "keyPoints": [
-    "Joining two lists to the same parent pairs every row of one list with every row of the other.",
-    "Sums and counts taken after such a join come out too big.",
-    "Aggregate each list on its own first, then join one row per key."
+    "Two one-to-many joins on the same row multiply the rows.",
+    "Count with COUNT(DISTINCT id) after such a join.",
+    "Add up each list in its own step first, then join the totals."
   ],
   "tryIt": {
-    "task": "Show each customer's total order amount (columns name and total). The query below joins tickets too and doubles Asha: run it, then fix it.",
-    "starter": "SELECT c.name, SUM(o.amount) AS total\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nJOIN tickets t ON t.customer_id = c.id\nGROUP BY c.name;",
-    "solution": "SELECT c.name, SUM(o.amount) AS total\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nGROUP BY c.name;",
+    "task": "Show each customer's number of accounts and number of loans (columns name, accounts, loans). The query below counts every joined row: run it, then fix it.",
+    "starter": "SELECT c.name, COUNT(a.account_id) AS accounts, COUNT(l.loan_id) AS loans\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nJOIN loans l ON l.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name;",
+    "solution": "SELECT c.name, COUNT(DISTINCT a.account_id) AS accounts, COUNT(DISTINCT l.loan_id) AS loans\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nJOIN loans l ON l.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name;",
     "hints": [
       {
         "when": {
-          "sql": "join\\s+tickets"
+          "sql": "^(?![\\s\\S]*distinct)"
         },
-        "text": "Joining tickets copies each order once per ticket, so Asha's total doubles. The question needs only orders: drop the tickets join."
+        "text": "Each account is on one row per loan. Count with COUNT(DISTINCT a.account_id)."
+      },
+      {
+        "when": {
+          "result": "rows"
+        },
+        "text": "Ramesh has 2 accounts and 2 loans; Sunita has 2 accounts and 1 loan."
       },
       {
         "when": {
           "result": "columns"
         },
-        "text": "Return name and total."
+        "text": "Return three columns: name, accounts and loans."
       }
     ],
-    "hint": "Join only the table you are adding up.",
+    "hint": "Use COUNT(DISTINCT a.account_id) and COUNT(DISTINCT l.loan_id).",
     "expect": {
-      "columns": ["name", "total"],
-      "rows": [["Asha", 800], ["Ravi", 700]]
+      "columns": [
+        "name",
+        "accounts",
+        "loans"
+      ],
+      "rows": [
+        [
+          "Ramesh Choudhary",
+          2,
+          2
+        ],
+        [
+          "Sunita Agarwal",
+          2,
+          1
+        ]
+      ]
     }
   },
-  "practice": ["sql-joins-m15", "sql-aggregates-h1", "sql-joins-h4"]
+  "practice": [
+    "sql-joins-m15",
+    "sql-aggregates-h1",
+    "sql-joins-h4"
+  ]
 }

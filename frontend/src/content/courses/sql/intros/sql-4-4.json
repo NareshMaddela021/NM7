@@ -1,60 +1,55 @@
 {
   "lesson": "sql-4-4",
   "name": "WHERE vs HAVING",
-  "definition": "WHERE drops rows before grouping; HAVING drops groups after.",
-  "when": "When a query has both a row rule and a group rule, and you must put each in its place.",
+  "definition": "WHERE drops rows before grouping. HAVING drops groups after grouping.",
+  "when": "When a question has both: only delivered orders (rows), only methods with 2 or more (groups).",
   "picture": {
     "tables": [
       {
         "name": "orders",
         "columns": [
           [
-            "customer",
-            "TEXT"
+            "order_id",
+            "INTEGER"
           ],
           [
             "status",
             "TEXT"
           ],
           [
-            "amount",
-            "INTEGER"
+            "payment_method",
+            "TEXT"
           ]
         ],
         "rows": [
           [
-            "Asha",
-            "delivered",
-            450
+            1,
+            "Delivered",
+            "UPI"
           ],
           [
-            "Ravi",
-            "cancelled",
-            1200
+            3,
+            "Delivered",
+            "UPI"
           ],
           [
-            "Asha",
-            "delivered",
-            300
-          ],
-          [
-            "Ravi",
-            "delivered",
-            500
+            5,
+            "Cancelled",
+            "UPI"
           ]
         ]
       }
     ],
-    "sql": "SELECT customer, SUM(amount) AS total\nFROM orders WHERE status = 'delivered'\nGROUP BY customer HAVING SUM(amount) >= 700",
+    "sql": "SELECT payment_method, COUNT(*) AS orders\nFROM orders\nWHERE status = 'Delivered'\nGROUP BY payment_method\nHAVING COUNT(*) >= 2",
     "result": {
       "columns": [
-        "customer",
-        "total"
+        "payment_method",
+        "orders"
       ],
       "rows": [
         [
-          "Asha",
-          750
+          "UPI",
+          2
         ]
       ]
     },
@@ -62,16 +57,16 @@
       {
         "table": "orders",
         "rows": [
-          1
+          2
         ],
         "as": "out"
       }
     ],
-    "caption": "The cancelled row goes first, then the small group goes."
+    "caption": "WHERE drops order 5; HAVING keeps UPI with 2."
   },
-  "example": "Finance counts only delivered orders, then keeps customers who spent 700 or more.",
+  "example": "The shop counts only delivered orders, then keeps the payment methods used 2 or more times.",
   "needs": [
     "sql-4-3"
   ],
-  "usedIn": "Every report that filters rows and then totals."
+  "usedIn": "Reports that first clean the rows, then test the totals."
 }

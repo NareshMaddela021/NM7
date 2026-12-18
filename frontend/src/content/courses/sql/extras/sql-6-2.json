@@ -2,86 +2,92 @@
   "lesson": "sql-6-2",
   "cheatSheet": {
     "keyPoints": [
-      "PARTITION BY splits the window into one part for each value.",
-      "Each row gets the value worked out over its own part, and keeps its place.",
-      "PARTITION BY is like GROUP BY's buckets, without squashing.",
-      "The window sees only the rows that passed WHERE."
+      "OVER (PARTITION BY col) makes one window per value of col.",
+      "Each row gets the value of its own group.",
+      "Every row stays, unlike GROUP BY.",
+      "WHERE runs before the window and changes what it sees.",
+      "To keep the top row of each group, compare with the group MAX in a WITH step."
     ],
     "syntax": [
       {
-        "code": "SELECT name, dept,\n  AVG(salary) OVER (PARTITION BY dept) AS dept_avg\nFROM staff;",
-        "note": "Each person with their department's average."
+        "code": "SELECT match_id, runs,\n  SUM(runs) OVER (PARTITION BY match_id) AS match_runs\nFROM scores;",
+        "note": "The match total beside each score."
       },
       {
-        "code": "MAX(salary) OVER (PARTITION BY dept) - salary",
-        "note": "The gap to the top of the department."
+        "code": "WITH s AS (\n  SELECT match_id, player_id, runs,\n    MAX(runs) OVER (PARTITION BY match_id) AS best\n  FROM scores\n)\nSELECT * FROM s WHERE runs = best;",
+        "note": "The top scorer of each match."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Writing OVER () when the value should be per group.",
-        "fix": "Add PARTITION BY dept inside OVER."
+        "mistake": "Using OVER () when each group needs its own value.",
+        "fix": "Add PARTITION BY inside the brackets."
       },
       {
-        "mistake": "Expecting the window to see rows that WHERE removed.",
-        "fix": "WHERE runs first. The window works only on the rows left."
+        "mistake": "Expecting WHERE to run after the window.",
+        "fix": "WHERE runs first; filter window values in a later step."
+      },
+      {
+        "mistake": "Using GROUP BY when every row is needed.",
+        "fix": "PARTITION BY keeps the rows."
       }
     ]
   },
   "quiz": [
     {
-      "q": "What does PARTITION BY dept do inside OVER?",
+      "q": "What does PARTITION BY match_id do inside OVER?",
       "options": [
-        "Splits the window into one part per department",
-        "Sorts the rows by department",
-        "Squashes each department into one row",
-        "Removes departments with one person"
-      ],
-      "answer": 0,
-      "explain": "Each row is worked out over its own department's rows."
-    },
-    {
-      "q": "For Asha, who is in Sales, SUM(salary) OVER (PARTITION BY dept) adds...",
-      "options": [
-        "every salary",
-        "Asha's salary only",
-        "every department except Sales",
-        "the salaries of Sales only"
-      ],
-      "answer": 3,
-      "explain": "Her window is her own part: the Sales rows."
-    },
-    {
-      "q": "A PARTITION BY window runs over 5 people in 3 departments. How many rows come back?",
-      "options": [
-        "1",
-        "3",
-        "5"
+        "Sorts by match",
+        "Removes repeats",
+        "Makes one window per match",
+        "Groups rows into one"
       ],
       "answer": 2,
-      "explain": "Windows never squash: 5 rows in, 5 rows out."
+      "explain": "Each match gets its own window; every row stays."
     },
     {
-      "q": "PARTITION BY or GROUP BY: which keeps every row?",
+      "q": "Match 1 scores are 10 and 20; match 2 has 30. What does SUM(runs) OVER (PARTITION BY match_id) show for the 10?",
       "options": [
-        "GROUP BY",
-        "PARTITION BY",
-        "Both",
-        "Neither"
-      ],
-      "answer": 1,
-      "explain": "GROUP BY makes one row per group; a partitioned window keeps each row."
-    },
-    {
-      "q": "You add WHERE dept <> 'Support'. What does the window see?",
-      "options": [
-        "Only the rows WHERE kept",
-        "Every row of the table",
-        "Only the Support rows",
-        "The rows before WHERE removed them"
+        "30",
+        "10",
+        "60",
+        "20"
       ],
       "answer": 0,
-      "explain": "WHERE runs before the window is worked out."
+      "explain": "Match 1 adds up to 30."
+    },
+    {
+      "q": "How many rows does that query give?",
+      "options": [
+        "2",
+        "1",
+        "3",
+        "6"
+      ],
+      "answer": 2,
+      "explain": "Window functions keep every row: 3."
+    },
+    {
+      "q": "Which clause runs before the window is worked out?",
+      "options": [
+        "ORDER BY",
+        "WHERE",
+        "LIMIT",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "WHERE removes rows first, so the window sees only the rows left."
+    },
+    {
+      "q": "How do you find the top scorer of each match?",
+      "options": [
+        "ORDER BY runs DESC LIMIT 1",
+        "WHERE runs = MAX(runs)",
+        "GROUP BY player_id",
+        "Put MAX(runs) OVER (PARTITION BY match_id) in a WITH step and keep runs = best"
+      ],
+      "answer": 3,
+      "explain": "The step writes each match's best beside its rows; then WHERE can test it."
     }
   ]
 }

@@ -2,87 +2,92 @@
   "lesson": "sql-5-3",
   "cheatSheet": {
     "keyPoints": [
-      "WITH name AS (query) gives one step of the work a name.",
-      "The main query, and later steps, read that name like a table.",
-      "Steps are separated by commas; each can read the ones before it.",
-      "The names exist only inside that one query."
+      "WITH name AS ( ... ) gives a query a name.",
+      "The main query reads the step like a table, and can join it.",
+      "Write WITH once; join more steps with commas.",
+      "A later step can read an earlier one.",
+      "A step lives only for its own query."
     ],
     "syntax": [
       {
-        "code": "WITH totals AS (\n  SELECT customer, SUM(amount) AS total\n  FROM orders\n  GROUP BY customer\n)\nSELECT customer, total\nFROM totals\nWHERE total > (SELECT AVG(total) FROM totals);",
-        "note": "Two steps, one query."
+        "code": "WITH totals AS (\n  SELECT customer_id, SUM(balance) AS total\n  FROM accounts\n  GROUP BY customer_id\n)\nSELECT * FROM totals WHERE total > 200000;",
+        "note": "Name a step, then filter it."
       },
       {
-        "code": "WITH a AS (...),\n     b AS (SELECT ... FROM a)\nSELECT ... FROM b;",
-        "note": "More steps, separated by commas."
+        "code": "WITH totals AS (...),\nbig AS (SELECT customer_id FROM totals WHERE total > 100000)\nSELECT COUNT(*) FROM big;",
+        "note": "Two steps joined by a comma."
       }
     ],
     "mistakes": [
       {
-        "mistake": "Writing WITH twice for two steps.",
-        "fix": "Write WITH once and separate the steps with commas."
+        "mistake": "Writing WITH before every step.",
+        "fix": "Write WITH once; put a comma between steps."
       },
       {
-        "mistake": "Mixing up the average order and the average customer total.",
-        "fix": "Average the totals step: SELECT AVG(total) FROM totals."
+        "mistake": "Reading a step from a later query.",
+        "fix": "A step lives only for the query it is part of."
+      },
+      {
+        "mistake": "A comma after the last step.",
+        "fix": "The last step is followed straight by the main SELECT."
       }
     ]
   },
   "quiz": [
     {
-      "q": "What does WITH totals AS (...) do?",
+      "q": "What does WITH totals AS ( ... ) do?",
       "options": [
-        "Creates a new table called totals in the database",
-        "Sorts the result",
-        "Gives the result of the inner query the name totals",
-        "Renames a column"
-      ],
-      "answer": 2,
-      "explain": "The main query can then read totals as if it were a table."
-    },
-    {
-      "q": "How long does the name totals last?",
-      "options": [
-        "Until the database restarts",
-        "Only inside that one query",
-        "Forever, like a table",
-        "Until the next WITH"
+        "Makes a new table on disk",
+        "Gives the query in brackets a name for this query",
+        "Sorts the rows",
+        "Saves the query for every later query"
       ],
       "answer": 1,
-      "explain": "A CTE is part of the query. Nothing is saved."
+      "explain": "The name lives only for the query it belongs to. Nothing is saved."
     },
     {
       "q": "How do you write two steps?",
       "options": [
-        "WITH a AS (...), b AS (...) SELECT ...",
-        "WITH a AS (...) WITH b AS (...) SELECT ...",
-        "WITH a, b AS (...) SELECT ...",
-        "WITH a AS (...); b AS (...); SELECT ..."
-      ],
-      "answer": 0,
-      "explain": "WITH is written once; the steps are separated by commas."
-    },
-    {
-      "q": "Can a later step read an earlier one?",
-      "options": [
-        "No, steps cannot see each other",
-        "Only the main query can",
-        "Only if they have the same columns",
-        "Yes, each step can read the ones before it"
-      ],
-      "answer": 3,
-      "explain": "That is how a question is broken into small, named steps."
-    },
-    {
-      "q": "The customer totals are 1100, 1100, 800 and 1500, so their average is 1125. Who is above the average?",
-      "options": [
-        "The two with 1100 and the one with 1500",
-        "Every customer",
-        "Only the customer with 1500",
-        "Nobody"
+        "WITH a AS (...) WITH b AS (...)",
+        "WITH a AS (...) AND b AS (...)",
+        "WITH a AS (...), b AS (...)",
+        "WITH a, b AS (...)"
       ],
       "answer": 2,
-      "explain": "1100 and 800 are below 1125; only 1500 is above."
+      "explain": "Write WITH once and join the steps with a comma."
+    },
+    {
+      "q": "Customer totals are 100, 300 and 500. What does SELECT AVG(total) FROM totals give?",
+      "options": [
+        "900",
+        "300",
+        "500",
+        "100"
+      ],
+      "answer": 1,
+      "explain": "(100 + 300 + 500) / 3 = 300."
+    },
+    {
+      "q": "Can the second step read the first step?",
+      "options": [
+        "No",
+        "Only with a JOIN",
+        "Only in WHERE",
+        "Yes"
+      ],
+      "answer": 3,
+      "explain": "A later step can read any step above it."
+    },
+    {
+      "q": "You run WITH totals AS (...) SELECT * FROM totals; and then SELECT * FROM totals; on its own. What happens?",
+      "options": [
+        "The second query fails: totals is gone",
+        "Both work",
+        "The second gives no rows",
+        "The first fails"
+      ],
+      "answer": 0,
+      "explain": "A step lives only for the query it belongs to."
     }
   ]
 }

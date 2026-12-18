@@ -6,7 +6,7 @@
   "title": "HAVING",
   "minutes": 5,
   "topic": "aggregates",
-  "goal": "HAVING keeps or drops whole groups, using the aggregate of each group.",
+  "goal": "HAVING keeps or drops whole groups, using an aggregate of each group.",
   "scene": "tables",
   "ordered": false,
   "tables": [
@@ -14,53 +14,70 @@
       "name": "orders",
       "columns": [
         [
-          "id",
+          "order_id",
           "INTEGER"
         ],
         [
-          "customer",
+          "customer_id",
+          "INTEGER"
+        ],
+        [
+          "status",
           "TEXT"
         ],
         [
-          "amount",
+          "shipping_fee",
           "INTEGER"
         ]
       ],
       "rows": [
         [
           1,
-          "Asha",
-          450
+          1,
+          "Delivered",
+          0
         ],
         [
           2,
-          "Ravi",
-          1200
+          2,
+          "Delivered",
+          40
         ],
         [
           3,
-          "Asha",
-          300
+          1,
+          "Delivered",
+          0
         ],
         [
           4,
-          "Meena",
-          800
+          3,
+          "Delivered",
+          60
         ],
         [
           5,
-          "Ravi",
-          250
+          4,
+          "Cancelled",
+          0
         ],
         [
           6,
-          "Asha",
-          150
+          5,
+          "Delivered",
+          40
         ],
         [
           7,
-          "Divya",
-          600
+          6,
+          "Delivered",
+          0
+        ],
+        [
+          8,
+          2,
+          "Delivered",
+          0
         ]
       ]
     }
@@ -69,7 +86,8 @@
     {
       "label": "concept",
       "title": "Orders per customer",
-      "text": "Seven orders from four customers. GROUP BY customer with COUNT(*) gives one row per customer. The shop wants only its repeat customers: those with 2 orders or more.",
+      "text": "Eight orders from six customers. GROUP BY customer_id with COUNT(*) gives one row per customer. The shop wants only its repeat customers: those with 2 orders or more.",
+      "sql": "SELECT customer_id, COUNT(*) AS orders\nFROM orders\nGROUP BY customer_id",
       "actions": [
         {
           "type": "show",
@@ -77,49 +95,57 @@
         },
         {
           "type": "type",
-          "sql": "SELECT customer, COUNT(*) AS orders\nFROM orders\nGROUP BY customer"
+          "sql": "SELECT customer_id, COUNT(*) AS orders\nFROM orders\nGROUP BY customer_id"
         },
         {
           "type": "group",
           "table": "orders",
-          "by": "customer"
+          "by": "customer_id"
         },
         {
           "type": "result",
           "columns": [
-            "customer",
+            "customer_id",
             "orders"
           ],
           "rows": [
             [
-              "Asha",
-              3
-            ],
-            [
-              "Divya",
-              1
-            ],
-            [
-              "Meena",
-              1
-            ],
-            [
-              "Ravi",
+              1,
               2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              6,
+              1
             ]
           ]
         }
-      ],
-      "sql": "SELECT customer, COUNT(*) AS orders\nFROM orders\nGROUP BY customer"
+      ]
     },
     {
       "label": "result",
       "title": "HAVING filters groups",
-      "text": "HAVING COUNT(*) >= 2 runs after the groups are made. It looks at each group's count and crosses out the groups that fail: Meena and Divya have one order each, so their rows slide away.",
+      "text": "HAVING COUNT(*) >= 2 runs after the groups are made. It looks at the count of each group. Customers 3, 4, 5 and 6 have one order each, so their rows slide away. Customers 1 and 2 stay.",
+      "sql": "SELECT customer_id, COUNT(*) AS orders\nFROM orders\nGROUP BY customer_id\nHAVING COUNT(*) >= 2",
       "actions": [
         {
           "type": "type",
-          "sql": "SELECT customer, COUNT(*) AS orders\nFROM orders\nGROUP BY customer\nHAVING COUNT(*) >= 2"
+          "sql": "SELECT customer_id, COUNT(*) AS orders\nFROM orders\nGROUP BY customer_id\nHAVING COUNT(*) >= 2"
         },
         {
           "type": "highlight",
@@ -128,53 +154,63 @@
         {
           "type": "filter",
           "rows": [
-            1,
-            2
+            2,
+            3,
+            4,
+            5
           ]
         }
-      ],
-      "sql": "SELECT customer, COUNT(*) AS orders\nFROM orders\nGROUP BY customer\nHAVING COUNT(*) >= 2"
+      ]
     },
     {
       "label": "guess",
-      "title": "Big spenders",
-      "text": "Now the total per customer, and keep only the customers who spent more than 1000 in all.",
+      "title": "Who paid for shipping?",
+      "text": "Now the shipping each customer paid in all. Keep only the customers who paid more than 0.",
+      "sql": "SELECT customer_id, SUM(shipping_fee) AS shipping\nFROM orders\nGROUP BY customer_id\nHAVING SUM(shipping_fee) > 0",
       "actions": [
         {
           "type": "clearResult"
         },
         {
           "type": "type",
-          "sql": "SELECT customer, SUM(amount) AS total\nFROM orders\nGROUP BY customer"
+          "sql": "SELECT customer_id, SUM(shipping_fee) AS shipping\nFROM orders\nGROUP BY customer_id"
         },
         {
           "type": "result",
           "columns": [
-            "customer",
-            "total"
+            "customer_id",
+            "shipping"
           ],
           "rows": [
             [
-              "Asha",
-              900
+              1,
+              0
             ],
             [
-              "Divya",
-              600
+              2,
+              40
             ],
             [
-              "Meena",
-              800
+              3,
+              60
             ],
             [
-              "Ravi",
-              1450
+              4,
+              0
+            ],
+            [
+              5,
+              40
+            ],
+            [
+              6,
+              0
             ]
           ]
         },
         {
           "type": "type",
-          "sql": "SELECT customer, SUM(amount) AS total\nFROM orders\nGROUP BY customer\nHAVING SUM(amount) > 1000"
+          "sql": "SELECT customer_id, SUM(shipping_fee) AS shipping\nFROM orders\nGROUP BY customer_id\nHAVING SUM(shipping_fee) > 0"
         },
         {
           "type": "highlight",
@@ -182,79 +218,61 @@
         }
       ],
       "guess": {
-        "question": "How many customers have a total above 1000?",
+        "question": "How many customers paid more than 0 for shipping?",
         "options": [
-          "0",
           "1",
           "2",
-          "3"
+          "3",
+          "6"
         ],
-        "answer": 1,
-        "verify": "SELECT COUNT(*) FROM (SELECT customer FROM orders GROUP BY customer HAVING SUM(amount) > 1000)",
-        "right": "Only Ravi: 1200 + 250 = 1450. Asha's three orders add up to 900.",
-        "wrong": "Only Ravi passes: 1200 + 250 = 1450. Asha has the most orders, but they add up to 900."
+        "answer": 2,
+        "verify": "SELECT COUNT(*) FROM (SELECT customer_id FROM orders GROUP BY customer_id HAVING SUM(shipping_fee) > 0)",
+        "right": "Customers 2, 3 and 5 paid 40, 60 and 40. The other three paid nothing.",
+        "wrong": "It is 3: customers 2, 3 and 5. The others paid 0 in all."
       },
       "reveal": [
         {
           "type": "filter",
           "rows": [
             0,
-            1,
-            2
+            3,
+            5
           ]
         }
-      ],
-      "sql": "SELECT customer, SUM(amount) AS total\nFROM orders\nGROUP BY customer\nHAVING SUM(amount) > 1000"
+      ]
     },
     {
       "label": "mistake",
       "title": "WHERE cannot see groups",
-      "text": "Try the same filter with WHERE SUM(amount) > 1000 and the database refuses: misuse of aggregate. WHERE runs on single rows before any group exists, so there is no sum yet to test. A condition on an aggregate goes in HAVING.",
+      "text": "Try WHERE COUNT(*) >= 2 and the database refuses: misuse of aggregate. WHERE runs on single rows before any group exists, so there is no count yet to test. A test on an aggregate goes in HAVING.",
       "actions": [
-        {
-          "type": "type",
-          "sql": "SELECT customer, SUM(amount) AS total\nFROM orders\nWHERE SUM(amount) > 1000\nGROUP BY customer"
-        },
-        {
-          "type": "highlight",
-          "line": 2
-        },
-        {
-          "type": "wait",
-          "ms": 1200
-        },
-        {
-          "type": "type",
-          "sql": "SELECT customer, SUM(amount) AS total\nFROM orders\nGROUP BY customer\nHAVING SUM(amount) > 1000"
-        },
         {
           "type": "highlight",
           "line": 3
         }
-      ],
-      "sql": "SELECT customer, SUM(amount) AS total\nFROM orders\nGROUP BY customer\nHAVING SUM(amount) > 1000"
+      ]
     }
   ],
   "recap": [
-    "HAVING filters after GROUP BY: it keeps or drops whole groups.",
-    "It can test aggregates like COUNT(*) and SUM(amount).",
+    "HAVING runs after GROUP BY and keeps or drops whole groups.",
+    "HAVING can test an aggregate, like COUNT(*) >= 2.",
     "WHERE cannot use an aggregate; HAVING can."
   ],
   "keyPoints": [
     "HAVING runs after GROUP BY and keeps or drops whole groups.",
-    "HAVING can test aggregates such as COUNT(*) > 1 or SUM(amount) >= 1000.",
+    "HAVING can test aggregates such as COUNT(*) >= 2 or SUM(shipping_fee) > 0.",
     "WHERE cannot use an aggregate, because it runs before the groups exist."
   ],
   "tryIt": {
-    "task": "List the customers with 2 or more orders and their order count (columns customer and orders). The query below puts the condition in the wrong place: run it, then fix it.",
-    "starter": "SELECT customer, COUNT(*) AS orders\nFROM orders\nWHERE COUNT(*) >= 2\nGROUP BY customer;",
-    "solution": "SELECT customer, COUNT(*) AS orders\nFROM orders\nGROUP BY customer\nHAVING COUNT(*) >= 2;",
+    "task": "List the customers with 2 or more orders and their order count (columns customer_id and orders). The query below puts the test in the wrong place: run it, then fix it.",
+    "starter": "SELECT customer_id, COUNT(*) AS orders\nFROM orders\nWHERE COUNT(*) >= 2\nGROUP BY customer_id;",
+    "solution": "SELECT customer_id, COUNT(*) AS orders\nFROM orders\nGROUP BY customer_id\nHAVING COUNT(*) >= 2;",
     "hints": [
       {
         "when": {
           "sql": "where\\s+count"
         },
-        "text": "WHERE runs before the groups exist, so it cannot use COUNT(*). Move the condition to HAVING, after GROUP BY."
+        "text": "WHERE runs before the groups exist, so it cannot use COUNT(*). Move the test to HAVING, after GROUP BY."
       },
       {
         "when": {
@@ -266,22 +284,22 @@
         "when": {
           "result": "columns"
         },
-        "text": "Return customer and orders."
+        "text": "Return two columns: customer_id and orders."
       }
     ],
-    "hint": "GROUP BY customer, then HAVING COUNT(*) >= 2.",
+    "hint": "Group by customer_id, then keep the groups with HAVING COUNT(*) >= 2.",
     "expect": {
       "columns": [
-        "customer",
+        "customer_id",
         "orders"
       ],
       "rows": [
         [
-          "Asha",
-          3
+          1,
+          2
         ],
         [
-          "Ravi",
+          2,
           2
         ]
       ]

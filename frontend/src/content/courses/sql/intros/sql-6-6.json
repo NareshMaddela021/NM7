@@ -1,68 +1,84 @@
 {
   "lesson": "sql-6-6",
   "name": "LAG and LEAD",
-  "definition": "LAG reads a value from the row before; LEAD reads it from the row after.",
-  "when": "When each row must be compared with its neighbour, like today against yesterday.",
+  "definition": "LAG reads a value from the row before, and LEAD from the row after, in the order you set inside OVER.",
+  "when": "When each row is compared with its neighbour: change since last time, the next date, up or down.",
   "picture": {
     "tables": [
       {
-        "name": "sales",
+        "name": "scores",
         "columns": [
           [
-            "day",
-            "TEXT"
+            "score_id",
+            "INTEGER"
           ],
           [
-            "amount",
+            "match_id",
+            "INTEGER"
+          ],
+          [
+            "runs",
             "INTEGER"
           ]
         ],
         "rows": [
           [
-            "2026-03-01",
-            500
+            4,
+            1,
+            48
           ],
           [
-            "2026-03-02",
-            200
+            13,
+            3,
+            62
           ],
           [
-            "2026-03-03",
-            300
+            25,
+            6,
+            52
           ]
         ]
       }
     ],
-    "sql": "SELECT day, amount,\n  LAG(amount) OVER (ORDER BY day) AS prev\nFROM sales",
+    "sql": "SELECT match_id, runs,\n  runs - LAG(runs) OVER (ORDER BY match_id) AS change\nFROM scores",
     "result": {
       "columns": [
-        "day",
-        "amount",
-        "prev"
+        "match_id",
+        "runs",
+        "change"
       ],
       "rows": [
         [
-          "2026-03-01",
-          500,
+          1,
+          48,
           null
         ],
         [
-          "2026-03-02",
-          200,
-          500
+          3,
+          62,
+          14
         ],
         [
-          "2026-03-03",
-          300,
-          200
+          6,
+          52,
+          -10
         ]
       ]
     },
-    "caption": "Each day gets the day before's amount; the first has none."
+    "marks": [
+      {
+        "table": "scores",
+        "rows": [
+          1
+        ],
+        "as": "lit"
+      }
+    ],
+    "caption": "Up 14 in match 3, then down 10 in match 6."
   },
-  "example": "A sales app shows how much more or less was sold than the day before.",
+  "example": "The commentator says whether Karthik Raja scored more or less than in his last match.",
   "needs": [
     "sql-6-5"
   ],
-  "usedIn": "Day-on-day change, time between visits, streaks."
+  "usedIn": "Change since last time, gaps between events, streaks."
 }

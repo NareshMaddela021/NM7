@@ -2,86 +2,92 @@
   "lesson": "sql-6-5",
   "cheatSheet": {
     "keyPoints": [
-      "SUM(x) OVER (ORDER BY ...) gives a running total.",
-      "PARTITION BY starts the running total again for each group.",
-      "Rows that tie on the ORDER BY share one total.",
-      "Add a tie-breaker and ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW to add row by row."
+      "SUM(x) OVER (ORDER BY col) is a running total.",
+      "PARTITION BY starts a new running total for each group.",
+      "Rows that tie in the ORDER BY share the same running total.",
+      "ROWS BETWEEN n PRECEDING AND CURRENT ROW makes a moving window.",
+      "ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW means from the first row to this one."
     ],
     "syntax": [
       {
-        "code": "SUM(amount) OVER (ORDER BY day) AS running",
-        "note": "The total so far."
+        "code": "SELECT match_id, runs,\n  SUM(runs) OVER (PARTITION BY player_id ORDER BY match_id) AS total\nFROM scores;",
+        "note": "A running total per player."
       },
       {
-        "code": "SUM(amount) OVER (PARTITION BY store ORDER BY day)",
-        "note": "The total so far, per store."
-      },
-      {
-        "code": "SUM(amount) OVER (ORDER BY day, store\n  ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)",
-        "note": "Row by row, even on ties."
+        "code": "SELECT match_id, runs,\n  AVG(runs) OVER (ORDER BY match_id ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS average\nFROM scores;",
+        "note": "A two-row moving average."
       }
     ],
     "mistakes": [
       {
-        "mistake": "One running total across groups that should be separate.",
-        "fix": "Add PARTITION BY store."
+        "mistake": "Forgetting ORDER BY inside OVER.",
+        "fix": "Without it SUM gives the full total on every row."
       },
       {
-        "mistake": "Surprise when tied rows show the same total.",
-        "fix": "By default ties are added together. Add a tie-breaker and ROWS."
+        "mistake": "Forgetting PARTITION BY.",
+        "fix": "One total runs through every group; partition to start again."
+      },
+      {
+        "mistake": "Expecting tied rows to get different totals.",
+        "fix": "Tied rows share a total; add a tie-breaker or use ROWS."
       }
     ]
   },
   "quiz": [
     {
-      "q": "What does SUM(amount) OVER (ORDER BY day) give?",
+      "q": "Runs are 10, 20, 30 in match order. What does SUM(runs) OVER (ORDER BY match_id) give?",
       "options": [
-        "The total of all days, the same number on every row",
-        "A running total: everything from the first day up to this row",
-        "The amount of the day before",
-        "One row per day"
-      ],
-      "answer": 1,
-      "explain": "With ORDER BY in the window, the window grows from the first row to the current one."
-    },
-    {
-      "q": "Pune sells 500, 300 and 700 on three days. What is its running total?",
-      "options": ["500, 800, 1500", "500, 300, 700", "1500, 1500, 1500", "500, 800, 1000"],
-      "answer": 0,
-      "explain": "Each day adds its amount to the total so far."
-    },
-    {
-      "q": "What does PARTITION BY store add to a running total?",
-      "options": [
-        "It adds the two stores together into one running total",
-        "It sorts by store only",
-        "Nothing",
-        "The total starts again for each store"
-      ],
-      "answer": 3,
-      "explain": "Each store gets its own running total."
-    },
-    {
-      "q": "Two rows share the same day and the window has only ORDER BY day. What happens?",
-      "options": [
-        "The first row gets its own total and the second adds to it",
-        "The query fails",
-        "Both rows get the same total, which includes both amounts",
-        "The second row is dropped"
+        "60, 60, 60",
+        "10, 20, 30",
+        "10, 30, 60",
+        "30, 50, 60"
       ],
       "answer": 2,
-      "explain": "By default the window takes in every row with the same day at once."
+      "explain": "Each row adds its runs to the total so far."
     },
     {
-      "q": "How do you make the total grow one row at a time, even on ties?",
+      "q": "What does PARTITION BY player_id add to a running total?",
       "options": [
-        "Use GROUP BY day so each day gets one total",
-        "Add a tie-breaker to ORDER BY and ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW",
-        "Use DISTINCT",
-        "Add the row before by hand in a second query"
+        "A new running total for each player",
+        "Sorting by player",
+        "One row per player",
+        "Nothing"
+      ],
+      "answer": 0,
+      "explain": "Each player gets their own window, starting again from 0."
+    },
+    {
+      "q": "What does SUM(runs) OVER () give, with no ORDER BY?",
+      "options": [
+        "A running total",
+        "An error",
+        "The first row",
+        "The full total on every row"
+      ],
+      "answer": 3,
+      "explain": "Without ORDER BY the window is all the rows."
+    },
+    {
+      "q": "Runs are 10, 20, 30. What does AVG over ROWS BETWEEN 1 PRECEDING AND CURRENT ROW give?",
+      "options": [
+        "10, 15, 25",
+        "10, 15, 20",
+        "20, 20, 20",
+        "10, 20, 30"
+      ],
+      "answer": 0,
+      "explain": "10 alone, (10 + 20) / 2, then (20 + 30) / 2."
+    },
+    {
+      "q": "Two rows tie in the ORDER BY of a running SUM. What do they show?",
+      "options": [
+        "Different totals",
+        "The same total",
+        "NULL",
+        "An error"
       ],
       "answer": 1,
-      "explain": "ROWS counts rows, not values, so each row adds only itself."
+      "explain": "Tied rows are added in together, so both show the same total."
     }
   ]
 }
