@@ -6,7 +6,7 @@
   "title": "When greedy fails: coins",
   "minutes": 5,
   "topic": "greedy",
-  "goal": "Largest coin first works for rupee coins, but not for every set of coins: see it win, then see it lose, and why.",
+  "goal": "See largest coin first work for rupee coins, then see it fail for other coins, and learn why a greedy rule needs a reason to be safe.",
   "scene": "dsa",
   "level": "intermediate",
   "video": null,
@@ -18,9 +18,12 @@
   "code": {
     "plain": [
       ["start","Sort the coins, biggest first"],
-      [null,"For each coin c:"],
-      ["take","    Take as many c as fit: amount / c of them; amount = what is left"],
-      ["skip","    (none fit: move to the next coin)"],
+      [null,"Look at each coin c in turn"],
+      [
+        "take",
+        "    Take as many c as fit. That is amount / c of them, rounded down. The amount becomes what is left"
+      ],
+      ["skip","    None fit? Move to the next coin"],
       ["ret","Give back how many coins were taken"]
     ],
     "python": [
@@ -64,35 +67,38 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
       "title": "Pay 18 with few coins",
       "trace": [0,0],
-      "text": "Coins of 1, 2, 5 and 10. Pay 18 with as few coins as possible. The greedy way: biggest coin first, as many as fit, then the next one down.",
+      "text": "We have coins of 1, 2, 5 and 10 rupees. We want to pay 18 with as few coins as we can. The plan: take the biggest coin first, as many as fit, then the next one down.",
       "frames": [
         {"line":"start","vars":[["amount",18]],"checks":0,"views":[{"kind":"array","name":"coins, biggest first","items":[10,5,2,1]}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Biggest first",
       "trace": [1,2],
-      "text": "One 10 fits (8 left), then one 5 (3 left). Each choice takes the biggest bite it can.",
+      "text": "One 10 fits, and 8 is left. Then one 5 fits, and 3 is left. Each choice takes the biggest bite it can.",
       "frames": [
         {"line":"take","vars":[["coin",10],["take",1],["left",8],["coins",1]],"checks":1,"views":[{"kind":"array","name":"coins, biggest first","items":[10,5,2,1],"scan":0,"marks":{"0":"ok"}}]},
         {"line":"take","vars":[["coin",5],["take",1],["left",3],["coins",2]],"checks":2,"views":[{"kind":"array","name":"coins, biggest first","items":[10,5,2,1],"scan":1,"marks":{"0":"ok","1":"ok"}}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "How many coins?",
       "trace": [3,3],
       "reveal": [4,5],
-      "text": "One 2 fits: 1 is left.",
+      "text": "One 2 fits. 1 is left.",
       "guess": {
-        "question": "How many coins does largest-first use for 18?",
+        "question": "How many coins does largest first use for 18?",
         "options": ["3","4","5"],
         "answer": 1,
-        "right": "Yes. One 1 finishes it: 10 + 5 + 2 + 1, 4 coins, and that is the fewest possible.",
+        "right": "Yes. One 1 finishes it: 10 + 5 + 2 + 1. That is 4 coins, and it is the fewest possible.",
         "wrong": "It took 10, 5 and 2, and the last 1 makes 4 coins. Here that is also the best possible.",
         "verify": {"var":"answer"}
       },
@@ -105,26 +111,23 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
-      "title": "Fast when it works",
-      "trace": [5,5],
-      "race": {"n":1000000,"k":4,"mine":4,"other":4000000},
-      "text": "Largest first looks at each coin once: 4 steps, whatever the amount. Rupee coins (1, 2, 5, 10, 20 ...) are built so that it always gives the fewest. The always-right way (lesson 15.4) checks every coin for every amount: 4,000,000 steps for 1,000,000.",
-      "where": [
-        "Change from a cash counter or a vending machine",
-        "ATMs choosing which notes to give",
-        "Splitting a load into the biggest standard boxes"
-      ],
+      "title": "Read the code panel",
+      "trace": [1,2],
+      "text": "Look at the code panel. It sorts the coins, biggest first. For each coin, it works out how many fit with a division, rounded down. It adds that many to the count, and the amount becomes what is left.",
       "frames": [
-        {"line":"ret","vars":[["answer",4],["used",[10,5,2,1]],["best possible",4]],"checks":4,"views":[{"kind":"array","name":"coins, biggest first","items":[10,5,2,1],"marks":{"0":"ok","1":"ok","2":"ok","3":"ok"}}]}
+        {"line":"take","vars":[["coin",10],["take",1],["left",8],["coins",1]],"checks":1,"views":[{"kind":"array","name":"coins, biggest first","items":[10,5,2,1],"scan":0,"marks":{"0":"ok"}}]},
+        {"line":"take","vars":[["coin",5],["take",1],["left",3],["coins",2]],"checks":2,"views":[{"kind":"array","name":"coins, biggest first","items":[10,5,2,1],"scan":1,"marks":{"0":"ok","1":"ok"}}]}
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
       "title": "Where students slip: greedy is not always right",
       "run": "trap",
       "trace": [0,4],
-      "text": "With coins 1, 3 and 4, pay 6. Greedy takes 4, then 3 does not fit, then 1 and 1: 3 coins. But 3 + 3 is only 2 coins. Taking the biggest coin first threw away a better plan. A greedy rule needs a reason it is safe; when there is none, use DP.",
+      "text": "Now take coins 1, 3 and 4, and pay 6. Greedy takes 4. Then 3 does not fit, so it takes 1 and 1. That is 3 coins. But 3 + 3 is only 2 coins. Taking the biggest coin first threw away a better plan.",
       "frames": [
         {"line":"start","vars":[["amount",6]],"checks":0,"views":[{"kind":"array","name":"coins, biggest first","items":[4,3,1]}]},
         {"line":"take","vars":[["coin",4],["take",1],["left",2],["coins",1]],"checks":1,"views":[{"kind":"array","name":"coins, biggest first","items":[4,3,1],"scan":0,"marks":{"0":"ok"}}]},
@@ -132,18 +135,34 @@
         {"line":"take","vars":[["coin",1],["take",2],["left",0],["coins",3]],"checks":3,"views":[{"kind":"array","name":"coins, biggest first","items":[4,3,1],"scan":2,"marks":{"0":"ok","2":"ok"}}]},
         {"line":"ret","vars":[["answer",3],["used",[4,1,1]],["best possible",2]],"checks":3,"views":[{"kind":"array","name":"coins, biggest first","items":[4,3,1],"marks":{"0":"ok","2":"ok"}}]}
       ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "The name: a greedy rule needs a reason",
+      "trace": [5,5],
+      "race": {"n":1000000,"k":4,"mine":4,"other":4000000},
+      "text": "Now the name. Taking the biggest bite now is a greedy rule. Rupee coins, like 1, 2, 5, 10 and 20, are made so that it always gives the fewest. Then it is very fast: one look per coin. For other coins, we must try every option. Chapter 18 shows a fast way to do that.",
+      "where": [
+        "Change from a cash counter or a vending machine",
+        "ATMs choosing which notes to give",
+        "Packing a load into the biggest standard boxes"
+      ],
+      "frames": [
+        {"line":"ret","vars":[["answer",4],["used",[10,5,2,1]],["best possible",4]],"checks":4,"views":[{"kind":"array","name":"coins, biggest first","items":[10,5,2,1],"marks":{"0":"ok","1":"ok","2":"ok","3":"ok"}}]}
+      ]
     }
   ],
   "recap": [
-    "Largest coin first is greedy: biggest bite now.",
-    "It is right for rupee coins but wrong for 1, 3, 4.",
-    "When greedy has no proof, use DP (lesson 15.4)."
+    "Largest coin first is greedy: the biggest bite now.",
+    "It is right for rupee coins, but wrong for coins 1, 3 and 4.",
+    "When a greedy rule has no reason to be safe, try every option."
   ],
   "keyPoints": [
     "Largest coin first takes as many of the biggest coin as fit, then the next.",
     "It gives the fewest coins for rupee-like sets, not for every set.",
-    "With coins 1, 3, 4 and amount 6, greedy uses 3 coins; the best is 2.",
-    "A greedy choice must be proved safe; otherwise try every option with DP."
+    "With coins 1, 3 and 4 and amount 6, greedy uses 3 coins. The best is 2.",
+    "A greedy choice must have a reason to be safe. Otherwise try every option."
   ],
   "tryIt": {
     "task": "Write greedy_coins(coins, amount): the number of coins the largest-first rule uses (take as many of the biggest coin as fit, then the next biggest...). The coins always include 1. The coins may come in any order. The starter has a classic bug.",

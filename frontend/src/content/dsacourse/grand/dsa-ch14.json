@@ -1,0 +1,146 @@
+{
+  "chapter": "dsa-ch14",
+  "finished": true,
+  "problem": {
+    "id": "dsa-ch14-grand",
+    "display": "Grand assignment 14",
+    "kind": "grand",
+    "level": "Hard",
+    "title": "Running median of marks",
+    "prompt": "Marks arrive one at a time. After each mark, write down the median of the marks so far: the middle one when sorted, or the average of the two middle ones when there is an even count. Give back what you wrote down. Use two heaps: a max-heap for the lower half and a min-heap for the upper half.",
+    "type": "function",
+    "fn": "running_median",
+    "params": [
+      {
+        "name": "nums",
+        "type": "long[]"
+      }
+    ],
+    "returns": "double[]",
+    "tests": [
+      [
+        [
+          [
+            5,
+            15,
+            1,
+            3
+          ]
+        ],
+        [
+          5.0,
+          10.0,
+          5.0,
+          4.0
+        ]
+      ],
+      [
+        [
+          [
+            2
+          ]
+        ],
+        [
+          2.0
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        [
+          1.0,
+          1.5,
+          2.0,
+          2.5,
+          3.0
+        ]
+      ],
+      [
+        [
+          [
+            4,
+            4,
+            4
+          ]
+        ],
+        [
+          4.0,
+          4.0,
+          4.0
+        ]
+      ],
+      [
+        [
+          [
+            10,
+            1,
+            7,
+            3,
+            9
+          ]
+        ],
+        [
+          10.0,
+          5.5,
+          7.0,
+          5.0,
+          7.0
+        ]
+      ],
+      [
+        [
+          [
+            6,
+            2
+          ]
+        ],
+        [
+          6.0,
+          4.0
+        ]
+      ]
+    ],
+    "examples": [
+      {
+        "test": 0,
+        "why": "After 5: 5. After 5, 15: (5 + 15) / 2 = 10. After 1, 5, 15: 5. After 1, 3, 5, 15: (3 + 5) / 2 = 4."
+      },
+      {
+        "test": 2,
+        "why": "The medians are 1, 1.5, 2, 2.5 and 3."
+      },
+      {
+        "test": 4,
+        "why": "Sorted so far: 10, then 1 10, then 1 7 10, then 1 3 7 10, then 1 3 7 9 10. The medians are 10, 5.5, 7, 5 and 7."
+      }
+    ],
+    "hints": {
+      "idea": "Split the marks into a lower half and an upper half. The median sits at the edge between them.",
+      "approach": "Keep the lower half in a max-heap and the upper half in a min-heap. Keep their sizes equal, or the lower half one bigger.",
+      "outline": "Push each mark into the lower half, move the lower top to the upper half, and if the upper half is now bigger, move its top back. The median is the lower top, or the average of both tops."
+    },
+    "tutorial": {
+      "steps": [
+        "Keep low, a max-heap (negatives in Python), and high, a min-heap.",
+        "Push the new mark into low, then move the biggest of low into high.",
+        "If high now has more marks than low, move the smallest of high back into low.",
+        "If low has more, the median is the top of low.",
+        "Else the median is the average of the top of low and the top of high."
+      ],
+      "why": "Every mark in low is at most every mark in high, and the sizes differ by at most 1. So the middle marks are always the two tops, read in one step. Each new mark costs only about log n."
+    },
+    "solution": {
+      "python": "import heapq\n\ndef running_median(nums):\n    low = []\n    high = []\n    out = []\n    for x in nums:\n        heapq.heappush(low, -x)\n        heapq.heappush(high, -heapq.heappop(low))\n        if len(high) > len(low):\n            heapq.heappush(low, -heapq.heappop(high))\n        if len(low) > len(high):\n            out.append(float(-low[0]))\n        else:\n            out.append((-low[0] + high[0]) / 2)\n    return out\n",
+      "javascript": "function heapPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (h[p] <= h[i]) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction heapPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && h[l] < h[c]) c = l;\n      if (r < h.length && h[r] < h[c]) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n\nfunction runningMedian(nums) {\n  const low = [];\n  const high = [];\n  const out = [];\n  for (const x of nums) {\n    heapPush(low, -x);\n    heapPush(high, -heapPop(low));\n    if (high.length > low.length) heapPush(low, -heapPop(high));\n    if (low.length > high.length) out.push(-low[0]);\n    else out.push((-low[0] + high[0]) / 2);\n  }\n  return out;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public double[] runningMedian(long[] nums) {\n        PriorityQueue<Long> low = new PriorityQueue<>(Collections.reverseOrder());\n        PriorityQueue<Long> high = new PriorityQueue<>();\n        double[] out = new double[nums.length];\n        for (int i = 0; i < nums.length; i++) {\n            low.add(nums[i]);\n            high.add(low.poll());\n            if (high.size() > low.size()) low.add(high.poll());\n            if (low.size() > high.size()) out[i] = low.peek();\n            else out[i] = (low.peek() + high.peek()) / 2.0;\n        }\n        return out;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<double> runningMedian(vector<long long> nums) {\n        priority_queue<long long> low;\n        priority_queue<long long, vector<long long>, greater<long long>> high;\n        vector<double> out;\n        for (long long x : nums) {\n            low.push(x);\n            high.push(low.top()); low.pop();\n            if (high.size() > low.size()) { low.push(high.top()); high.pop(); }\n            if (low.size() > high.size()) out.push_back(low.top());\n            else out.push_back((low.top() + high.top()) / 2.0);\n        }\n        return out;\n    }\n};\n"
+    }
+  }
+}

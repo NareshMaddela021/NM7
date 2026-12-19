@@ -1,0 +1,108 @@
+{
+  "lesson": "dsa-12-3",
+  "cheatSheet": {
+    "keyPoints": [
+      "For the k biggest numbers, keep a MIN-heap of size k.",
+      "The top of that heap is the number to beat.",
+      "A new number gets in only when it is bigger than the top.",
+      "For the k smallest numbers, keep a MAX-heap of size k.",
+      "Time is about n log k, and memory is only k numbers."
+    ],
+    "syntax": [
+      {
+        "code": "if len(keep) < k:\n    heapq.heappush(keep, x)\nelif x > keep[0]:\n    heapq.heapreplace(keep, x)",
+        "note": "Keep the k biggest so far. heapreplace pops the top and pushes x in one step.",
+        "langs": {
+          "javascript": "if (keep.length < k) heapPush(keep, x);\nelse if (x > keep[0]) { heapPop(keep); heapPush(keep, x); }",
+          "java": "if (keep.size() < k) keep.add(x);\nelse if (x > keep.peek()) { keep.poll(); keep.add(x); }",
+          "cpp": "if ((int) keep.size() < k) keep.push(x);\nelse if (x > keep.top()) { keep.pop(); keep.push(x); }"
+        }
+      },
+      {
+        "code": "sorted(keep, reverse=True)",
+        "note": "The kept numbers, biggest first.",
+        "langs": {
+          "javascript": "[...keep].sort((a, b) => b - a)",
+          "java": "Collections.sort(list, Collections.reverseOrder());",
+          "cpp": "sort(v.rbegin(), v.rend());"
+        }
+      },
+      {
+        "code": "heapq.heappush(heap, (count, word))",
+        "note": "A heap can hold pairs. They are compared by the first item, then the second.",
+        "langs": {
+          "javascript": "pairPush(heap, [count, word]);",
+          "java": "PriorityQueue<long[]> heap = new PriorityQueue<>((a, b) -> Long.compare(a[0], b[0]));",
+          "cpp": "priority_queue<pair<long long, string>> heap;"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Replacing the top without comparing first.",
+        "fix": "Only a number bigger than the top may get in. Else small numbers push big ones out."
+      },
+      {
+        "mistake": "Keeping a MAX-heap for the k biggest.",
+        "fix": "The number to beat is the smallest of the best k, so the heap must keep the smallest on top."
+      },
+      {
+        "mistake": "Forgetting that the heap is not sorted.",
+        "fix": "Sort the k kept numbers, or pop them, before you give them back in order."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "To find the 5 biggest numbers, which heap do we keep?",
+      "options": [
+        "A max-heap of all the numbers",
+        "A min-heap of size 5",
+        "A max-heap of size 5"
+      ],
+      "answer": 1,
+      "explain": "The top of a min-heap of size 5 is the smallest of the best 5: the number a new one must beat."
+    },
+    {
+      "q": "The heap holds 4, 9, 7 for k = 3. The next number is 5. What happens?",
+      "options": [
+        "5 is skipped",
+        "5 replaces 4",
+        "5 replaces 9"
+      ],
+      "answer": 1,
+      "explain": "The top is 4, the smallest kept. 5 > 4, so 4 goes out and 5 comes in."
+    },
+    {
+      "q": "The heap holds 4, 9, 7 for k = 3. The next number is 2. What happens?",
+      "options": [
+        "2 replaces 4",
+        "2 replaces 9",
+        "2 is skipped"
+      ],
+      "answer": 2,
+      "explain": "2 does not beat the top, 4, so it cannot be in the top 3."
+    },
+    {
+      "q": "About how many steps does top K with a heap take for n numbers?",
+      "options": [
+        "n log k",
+        "n squared",
+        "k squared",
+        "log n"
+      ],
+      "answer": 0,
+      "explain": "Each number costs one compare, plus about log k swaps when it gets in."
+    },
+    {
+      "q": "Why is a heap of size k better than sorting everything when k is small?",
+      "options": [
+        "It gives a different answer",
+        "It uses less time and only k boxes of memory",
+        "It works only on sorted lists"
+      ],
+      "answer": 1,
+      "explain": "n log k is less than n log n, and the heap keeps only k numbers."
+    }
+  ]
+}

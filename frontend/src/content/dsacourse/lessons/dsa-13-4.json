@@ -1,0 +1,1802 @@
+{
+  "lesson": "dsa-13-4",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "A grid map of land and water. One flood fill colours a whole island, and the count goes up by one for each new island.",
+      "views": [
+        {
+          "kind": "grid",
+          "cells": [
+            [
+              1,
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              0,
+              1,
+              1
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              1,
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    "example": "A satellite map of a coast: count how many separate islands there are, where land squares that touch side by side are one island.",
+    "name": "Flood fill on a grid",
+    "definition": "Each land cell is a node joined to the land cells up, down, left and right. One DFS (flood fill) from a land cell covers its whole island.",
+    "usedIn": "Paint bucket tools, counting islands or lakes on maps, and regions in games."
+  },
+  "questions": [
+    {
+      "id": "dsa-13-4-q1",
+      "display": "16.4.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Count the islands",
+      "prompt": "grid has 1 for land and 0 for water. Land cells that touch up, down, left or right are one island. Give back the number of islands. One line in the flood fill never goes up. Change it.",
+      "type": "function",
+      "fn": "count_islands",
+      "params": [
+        {
+          "name": "grid",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                1,
+                1
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ]
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1
+              ]
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              [
+                1,
+                0,
+                1,
+                0,
+                1
+              ]
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              [
+                1,
+                0,
+                1
+              ],
+              [
+                1,
+                1,
+                1
+              ]
+            ]
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The top-left block is one island, the right side another, and the bottom-left cell a third: 3 islands."
+        },
+        {
+          "test": 1,
+          "why": "All the land is joined through the middle column: 1 island."
+        },
+        {
+          "test": 4,
+          "why": "The bottom row joins both top cells, so all the land is 1 island. To reach the top right from below, the fill must go up."
+        }
+      ],
+      "hints": {
+        "idea": "From a cell the fill must try all four sides.",
+        "approach": "Two of the calls both go down. One of them should go up.",
+        "outline": "Change one sink(r + 1, c) to sink(r - 1, c)."
+      },
+      "tutorial": {
+        "steps": [
+          "Copy the grid so the input is not changed.",
+          "Scan every cell, row by row.",
+          "When a cell is land, add 1 to the count and sink the whole island.",
+          "sink(r, c) stops at the edge or at water. Else it sets the cell to 0 and sinks the 4 neighbours.",
+          "Give back the count."
+        ],
+        "why": "Each island is counted at its first cell found. Sinking it means its other cells are seen as water later."
+      },
+      "solution": {
+        "python": "def count_islands(grid):\n    grid = [row[:] for row in grid]\n    rows = len(grid)\n    cols = len(grid[0])\n    def sink(r, c):\n        if r < 0 or r >= rows or c < 0 or c >= cols:\n            return\n        if grid[r][c] != 1:\n            return\n        grid[r][c] = 0\n        sink(r + 1, c)\n        sink(r - 1, c)\n        sink(r, c + 1)\n        sink(r, c - 1)\n    count = 0\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == 1:\n                count += 1\n                sink(r, c)\n    return count\n",
+        "javascript": "function countIslands(grid) {\n  grid = grid.map((row) => row.slice());\n  const rows = grid.length;\n  const cols = grid[0].length;\n  function sink(r, c) {\n    if (r < 0 || r >= rows || c < 0 || c >= cols) return;\n    if (grid[r][c] !== 1) return;\n    grid[r][c] = 0;\n    sink(r + 1, c);\n    sink(r - 1, c);\n    sink(r, c + 1);\n    sink(r, c - 1);\n  }\n  let count = 0;\n  for (let r = 0; r < rows; r++) {\n    for (let c = 0; c < cols; c++) {\n      if (grid[r][c] === 1) {\n        count += 1;\n        sink(r, c);\n      }\n    }\n  }\n  return count;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    long[][] g;\n    int rows, cols;\n\n    int size(int r, int c) {\n        if (r < 0 || r >= rows || c < 0 || c >= cols || g[r][c] != 1) return 0;\n        g[r][c] = 0;\n        return 1 + size(r + 1, c) + size(r - 1, c) + size(r, c + 1) + size(r, c - 1);\n    }\n\n    void load(long[][] grid) {\n        rows = grid.length;\n        cols = grid[0].length;\n        g = new long[rows][];\n        for (int r = 0; r < rows; r++) g[r] = grid[r].clone();\n    }\n\n    public int countIslands(long[][] grid) {\n        load(grid);\n        int count = 0;\n        for (int r = 0; r < rows; r++)\n            for (int c = 0; c < cols; c++)\n                if (g[r][c] == 1) { count++; size(r, c); }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<long long>> g;\n    int rows, cols;\n\n    int size(int r, int c) {\n        if (r < 0 || r >= rows || c < 0 || c >= cols || g[r][c] != 1) return 0;\n        g[r][c] = 0;\n        return 1 + size(r + 1, c) + size(r - 1, c) + size(r, c + 1) + size(r, c - 1);\n    }\n\n    void load(vector<vector<long long>>& grid) {\n        g = grid;\n        rows = g.size();\n        cols = g[0].size();\n    }\n\n    int countIslands(vector<vector<long long>> grid) {\n        load(grid);\n        int count = 0;\n        for (int r = 0; r < rows; r++)\n            for (int c = 0; c < cols; c++)\n                if (g[r][c] == 1) { count++; size(r, c); }\n        return count;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def count_islands(grid):\n    grid = [row[:] for row in grid]\n    rows = len(grid)\n    cols = len(grid[0])\n    def sink(r, c):\n        if r < 0 or r >= rows or c < 0 or c >= cols:\n            return\n        if grid[r][c] != 1:\n            return\n        grid[r][c] = 0\n        sink(r + 1, c)\n        sink(r + 1, c)\n        sink(r, c + 1)\n        sink(r, c - 1)\n    count = 0\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == 1:\n                count += 1\n                sink(r, c)\n    return count\n",
+        "javascript": "function countIslands(grid) {\n  grid = grid.map((row) => row.slice());\n  const rows = grid.length;\n  const cols = grid[0].length;\n  function sink(r, c) {\n    if (r < 0 || r >= rows || c < 0 || c >= cols) return;\n    if (grid[r][c] !== 1) return;\n    grid[r][c] = 0;\n    sink(r + 1, c);\n    sink(r + 1, c);\n    sink(r, c + 1);\n    sink(r, c - 1);\n  }\n  let count = 0;\n  for (let r = 0; r < rows; r++) {\n    for (let c = 0; c < cols; c++) {\n      if (grid[r][c] === 1) {\n        count += 1;\n        sink(r, c);\n      }\n    }\n  }\n  return count;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-13-4-q2",
+      "display": "16.4.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Count land cells",
+      "prompt": "grid has 1 for land and 0 for water. Give back how many cells are land. Fill the blank.",
+      "type": "function",
+      "fn": "count_land",
+      "params": [
+        {
+          "name": "grid",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                1,
+                1
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ]
+            ]
+          ],
+          7
+        ],
+        [
+          [
+            [
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1
+              ]
+            ]
+          ],
+          7
+        ],
+        [
+          [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              [
+                1,
+                0,
+                1,
+                0,
+                1
+              ]
+            ]
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Row by row: 2, 2, 2 and 1 land cells. That is 7."
+        },
+        {
+          "test": 1,
+          "why": "Rows have 3, 1 and 3 land cells: 7."
+        },
+        {
+          "test": 2,
+          "why": "All water, so 0."
+        }
+      ],
+      "hints": {
+        "idea": "Visit every cell with two loops.",
+        "approach": "Add 1 when the cell is land.",
+        "outline": "Land is written as 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Start the count at 0.",
+          "Loop over every row, and every column in that row.",
+          "Add 1 when the cell is land.",
+          "Give back the count."
+        ],
+        "why": "Two loops, one inside the other, visit every cell of a grid once."
+      },
+      "solution": {
+        "python": "def count_land(grid):\n    count = 0\n    for r in range(len(grid)):\n        for c in range(len(grid[0])):\n            if grid[r][c] == 1:\n                count += 1\n    return count\n",
+        "javascript": "function countLand(grid) {\n  let count = 0;\n  for (let r = 0; r < grid.length; r++) {\n    for (let c = 0; c < grid[0].length; c++) {\n      if (grid[r][c] === 1) count += 1;\n    }\n  }\n  return count;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public int countLand(long[][] grid) {\n        int count = 0;\n        for (long[] row : grid) for (long x : row) if (x == 1) count++;\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int countLand(vector<vector<long long>> grid) {\n        int count = 0;\n        for (auto& row : grid) for (long long x : row) if (x == 1) count++;\n        return count;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def count_land(grid):\n    count = 0\n    for r in range(len(grid)):\n        for c in range(len(grid[0])):\n            if grid[r][c] == ___:\n                count += 1\n    return count\n",
+        "javascript": "function countLand(grid) {\n  let count = 0;\n  for (let r = 0; r < grid.length; r++) {\n    for (let c = 0; c < grid[0].length; c++) {\n      if (grid[r][c] === ___) count += 1;\n    }\n  }\n  return count;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-13-4-q3",
+      "display": "16.4.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "How big is this island?",
+      "prompt": "grid has 1 for land and 0 for water. Give back the number of cells in the island that cell (r, c) is part of, or 0 if (r, c) is water.",
+      "type": "function",
+      "fn": "island_size_at",
+      "params": [
+        {
+          "name": "grid",
+          "type": "long[][]"
+        },
+        {
+          "name": "r",
+          "type": "int"
+        },
+        {
+          "name": "c",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                1,
+                1
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ]
+            ],
+            0,
+            0
+          ],
+          3
+        ],
+        [
+          [
+            [
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                1,
+                1
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ]
+            ],
+            2,
+            3
+          ],
+          3
+        ],
+        [
+          [
+            [
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1
+              ]
+            ],
+            1,
+            1
+          ],
+          7
+        ],
+        [
+          [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            0,
+            1
+          ],
+          0
+        ],
+        [
+          [
+            [
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                1,
+                1
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ]
+            ],
+            3,
+            0
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The top-left island is (0, 0), (0, 1) and (1, 0): 3 cells."
+        },
+        {
+          "test": 1,
+          "why": "The right island is (1, 3), (2, 2) and (2, 3): 3 cells."
+        },
+        {
+          "test": 3,
+          "why": "The cell is water, so the answer is 0."
+        }
+      ],
+      "hints": {
+        "idea": "Flood fill from (r, c) and count the cells you sink.",
+        "approach": "Let size(r, c) give back how many cells it sinks.",
+        "outline": "size = 0 at an edge or water. Else sink it and give back 1 + the sizes of the 4 neighbours."
+      },
+      "tutorial": {
+        "steps": [
+          "Copy the grid.",
+          "size(r, c) gives back 0 outside the grid or on water.",
+          "Else it sinks the cell and gives back 1 plus size of the 4 neighbours.",
+          "Give back size at the given cell."
+        ],
+        "why": "Each call counts its own cell plus everything it floods."
+      },
+      "solution": {
+        "python": "def island_size_at(grid, r, c):\n    grid = [row[:] for row in grid]\n    rows = len(grid)\n    cols = len(grid[0])\n    def size(r, c):\n        if r < 0 or r >= rows or c < 0 or c >= cols:\n            return 0\n        if grid[r][c] != 1:\n            return 0\n        grid[r][c] = 0\n        return 1 + size(r + 1, c) + size(r - 1, c) + size(r, c + 1) + size(r, c - 1)\n    return size(r, c)\n",
+        "javascript": "function islandSizeAt(grid, r, c) {\n  grid = grid.map((row) => row.slice());\n  const rows = grid.length;\n  const cols = grid[0].length;\n  function size(r, c) {\n    if (r < 0 || r >= rows || c < 0 || c >= cols) return 0;\n    if (grid[r][c] !== 1) return 0;\n    grid[r][c] = 0;\n    return 1 + size(r + 1, c) + size(r - 1, c) + size(r, c + 1) + size(r, c - 1);\n  }\n  return size(r, c);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    long[][] g;\n    int rows, cols;\n\n    int size(int r, int c) {\n        if (r < 0 || r >= rows || c < 0 || c >= cols || g[r][c] != 1) return 0;\n        g[r][c] = 0;\n        return 1 + size(r + 1, c) + size(r - 1, c) + size(r, c + 1) + size(r, c - 1);\n    }\n\n    void load(long[][] grid) {\n        rows = grid.length;\n        cols = grid[0].length;\n        g = new long[rows][];\n        for (int r = 0; r < rows; r++) g[r] = grid[r].clone();\n    }\n\n    public int islandSizeAt(long[][] grid, int r, int c) {\n        load(grid);\n        return size(r, c);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<long long>> g;\n    int rows, cols;\n\n    int size(int r, int c) {\n        if (r < 0 || r >= rows || c < 0 || c >= cols || g[r][c] != 1) return 0;\n        g[r][c] = 0;\n        return 1 + size(r + 1, c) + size(r - 1, c) + size(r, c + 1) + size(r, c - 1);\n    }\n\n    void load(vector<vector<long long>>& grid) {\n        g = grid;\n        rows = g.size();\n        cols = g[0].size();\n    }\n\n    int islandSizeAt(vector<vector<long long>> grid, int r, int c) {\n        load(grid);\n        return size(r, c);\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-4-q4",
+      "display": "16.4.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Coastline length",
+      "prompt": "grid has 1 for land and 0 for water, and each cell is a 1 by 1 square. Give back the total length of coast: every side of a land cell that touches water or the edge of the map.",
+      "type": "function",
+      "fn": "perimeter",
+      "params": [
+        {
+          "name": "grid",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ]
+          ],
+          12
+        ],
+        [
+          [
+            [
+              [
+                1
+              ]
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              [
+                1,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          ],
+          8
+        ],
+        [
+          [
+            [
+              [
+                1,
+                0,
+                1,
+                0,
+                1
+              ]
+            ]
+          ],
+          12
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "A plus shape: the middle cell has no coast, and each of the 4 arms has 3 sides of coast: 12."
+        },
+        {
+          "test": 1,
+          "why": "One land cell has 4 sides of coast."
+        },
+        {
+          "test": 3,
+          "why": "A 2 by 2 block has 2 sides on each of its 4 edges: 8."
+        }
+      ],
+      "hints": {
+        "idea": "Look at each land cell and its 4 sides one by one.",
+        "approach": "A side is coast when the next cell is outside the map or water.",
+        "outline": "For each land cell, for each of the 4 moves: if the next cell is outside or 0, add 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Start total at 0.",
+          "For each land cell, try the 4 moves.",
+          "Add 1 when the move leaves the map or lands on water.",
+          "Give back total."
+        ],
+        "why": "No flood fill is needed here: each side is judged on its own."
+      },
+      "solution": {
+        "python": "def perimeter(grid):\n    rows = len(grid)\n    cols = len(grid[0])\n    total = 0\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == 1:\n                for dr, dc in [(1, 0), (-1, 0), (0, 1), (0, -1)]:\n                    nr = r + dr\n                    nc = c + dc\n                    if nr < 0 or nr >= rows or nc < 0 or nc >= cols or grid[nr][nc] == 0:\n                        total += 1\n    return total\n",
+        "javascript": "function perimeter(grid) {\n  const rows = grid.length;\n  const cols = grid[0].length;\n  let total = 0;\n  for (let r = 0; r < rows; r++) {\n    for (let c = 0; c < cols; c++) {\n      if (grid[r][c] !== 1) continue;\n      for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {\n        const nr = r + dr;\n        const nc = c + dc;\n        if (nr < 0 || nr >= rows || nc < 0 || nc >= cols || grid[nr][nc] === 0) total += 1;\n      }\n    }\n  }\n  return total;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public int perimeter(long[][] grid) {\n        int rows = grid.length, cols = grid[0].length, total = 0;\n        int[][] moves = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n        for (int r = 0; r < rows; r++)\n            for (int c = 0; c < cols; c++) {\n                if (grid[r][c] != 1) continue;\n                for (int[] m : moves) {\n                    int nr = r + m[0], nc = c + m[1];\n                    if (nr < 0 || nr >= rows || nc < 0 || nc >= cols || grid[nr][nc] == 0) total++;\n                }\n            }\n        return total;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int perimeter(vector<vector<long long>> grid) {\n        int rows = grid.size(), cols = grid[0].size(), total = 0;\n        int moves[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n        for (int r = 0; r < rows; r++)\n            for (int c = 0; c < cols; c++) {\n                if (grid[r][c] != 1) continue;\n                for (auto& m : moves) {\n                    int nr = r + m[0], nc = c + m[1];\n                    if (nr < 0 || nr >= rows || nc < 0 || nc >= cols || grid[nr][nc] == 0) total++;\n                }\n            }\n        return total;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-4-q5",
+      "display": "16.4.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "The biggest island",
+      "prompt": "grid has 1 for land and 0 for water. Give back the number of cells in the biggest island, or 0 if there is no land.",
+      "type": "function",
+      "fn": "biggest_island",
+      "params": [
+        {
+          "name": "grid",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                1,
+                1
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ]
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1
+              ]
+            ]
+          ],
+          7
+        ],
+        [
+          [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              [
+                1,
+                0,
+                1,
+                0,
+                1
+              ]
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              [
+                1,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                1
+              ]
+            ]
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Islands have 3, 3 and 1 cells. The biggest has 3."
+        },
+        {
+          "test": 2,
+          "why": "No land, so 0."
+        },
+        {
+          "test": 4,
+          "why": "The top island has 2 cells, the bottom one 3."
+        }
+      ],
+      "hints": {
+        "idea": "Find the size of every island with flood fill.",
+        "approach": "Keep the biggest size so far.",
+        "outline": "Scan cells. On land, s = size(r, c). best = max(best, s)."
+      },
+      "tutorial": {
+        "steps": [
+          "Copy the grid.",
+          "Scan every cell.",
+          "On land, flood fill and count its size.",
+          "Keep the biggest size.",
+          "Give it back."
+        ],
+        "why": "Every island is flooded once, so this is O(rows x cols)."
+      },
+      "solution": {
+        "python": "def biggest_island(grid):\n    grid = [row[:] for row in grid]\n    rows = len(grid)\n    cols = len(grid[0])\n    def size(r, c):\n        if r < 0 or r >= rows or c < 0 or c >= cols:\n            return 0\n        if grid[r][c] != 1:\n            return 0\n        grid[r][c] = 0\n        return 1 + size(r + 1, c) + size(r - 1, c) + size(r, c + 1) + size(r, c - 1)\n    best = 0\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == 1:\n                best = max(best, size(r, c))\n    return best\n",
+        "javascript": "function biggestIsland(grid) {\n  grid = grid.map((row) => row.slice());\n  const rows = grid.length;\n  const cols = grid[0].length;\n  function size(r, c) {\n    if (r < 0 || r >= rows || c < 0 || c >= cols) return 0;\n    if (grid[r][c] !== 1) return 0;\n    grid[r][c] = 0;\n    return 1 + size(r + 1, c) + size(r - 1, c) + size(r, c + 1) + size(r, c - 1);\n  }\n  let best = 0;\n  for (let r = 0; r < rows; r++) {\n    for (let c = 0; c < cols; c++) {\n      if (grid[r][c] === 1) best = Math.max(best, size(r, c));\n    }\n  }\n  return best;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    long[][] g;\n    int rows, cols;\n\n    int size(int r, int c) {\n        if (r < 0 || r >= rows || c < 0 || c >= cols || g[r][c] != 1) return 0;\n        g[r][c] = 0;\n        return 1 + size(r + 1, c) + size(r - 1, c) + size(r, c + 1) + size(r, c - 1);\n    }\n\n    void load(long[][] grid) {\n        rows = grid.length;\n        cols = grid[0].length;\n        g = new long[rows][];\n        for (int r = 0; r < rows; r++) g[r] = grid[r].clone();\n    }\n\n    public int biggestIsland(long[][] grid) {\n        load(grid);\n        int best = 0;\n        for (int r = 0; r < rows; r++)\n            for (int c = 0; c < cols; c++)\n                if (g[r][c] == 1) best = Math.max(best, size(r, c));\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<long long>> g;\n    int rows, cols;\n\n    int size(int r, int c) {\n        if (r < 0 || r >= rows || c < 0 || c >= cols || g[r][c] != 1) return 0;\n        g[r][c] = 0;\n        return 1 + size(r + 1, c) + size(r - 1, c) + size(r, c + 1) + size(r, c - 1);\n    }\n\n    void load(vector<vector<long long>>& grid) {\n        g = grid;\n        rows = g.size();\n        cols = g[0].size();\n    }\n\n    int biggestIsland(vector<vector<long long>> grid) {\n        load(grid);\n        int best = 0;\n        for (int r = 0; r < rows; r++)\n            for (int c = 0; c < cols; c++)\n                if (g[r][c] == 1) best = max(best, size(r, c));\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-4-q6",
+      "display": "16.4.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Every island size",
+      "prompt": "grid has 1 for land and 0 for water. Give back the size of every island, smallest first.",
+      "type": "function",
+      "fn": "island_sizes",
+      "params": [
+        {
+          "name": "grid",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                1,
+                1
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ]
+            ]
+          ],
+          [
+            1,
+            3,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1
+              ]
+            ]
+          ],
+          [
+            7
+          ]
+        ],
+        [
+          [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          []
+        ],
+        [
+          [
+            [
+              [
+                1,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                1
+              ]
+            ]
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Sizes 3, 3 and 1. Sorted: 1, 3, 3."
+        },
+        {
+          "test": 2,
+          "why": "No islands, so the list is empty."
+        },
+        {
+          "test": 3,
+          "why": "Sizes 2 and 3."
+        }
+      ],
+      "hints": {
+        "idea": "Same scan as counting islands.",
+        "approach": "Save the size of each island instead of adding 1.",
+        "outline": "On land, append size(r, c). Sort at the end."
+      },
+      "tutorial": {
+        "steps": [
+          "Copy the grid.",
+          "Scan every cell.",
+          "On land, flood fill it and save its size.",
+          "Sort the sizes and give them back."
+        ],
+        "why": "Counting, biggest and all sizes are the same scan with a different thing kept."
+      },
+      "solution": {
+        "python": "def island_sizes(grid):\n    grid = [row[:] for row in grid]\n    rows = len(grid)\n    cols = len(grid[0])\n    def size(r, c):\n        if r < 0 or r >= rows or c < 0 or c >= cols:\n            return 0\n        if grid[r][c] != 1:\n            return 0\n        grid[r][c] = 0\n        return 1 + size(r + 1, c) + size(r - 1, c) + size(r, c + 1) + size(r, c - 1)\n    sizes = []\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == 1:\n                sizes.append(size(r, c))\n    return sorted(sizes)\n",
+        "javascript": "function islandSizes(grid) {\n  grid = grid.map((row) => row.slice());\n  const rows = grid.length;\n  const cols = grid[0].length;\n  function size(r, c) {\n    if (r < 0 || r >= rows || c < 0 || c >= cols) return 0;\n    if (grid[r][c] !== 1) return 0;\n    grid[r][c] = 0;\n    return 1 + size(r + 1, c) + size(r - 1, c) + size(r, c + 1) + size(r, c - 1);\n  }\n  const sizes = [];\n  for (let r = 0; r < rows; r++) {\n    for (let c = 0; c < cols; c++) {\n      if (grid[r][c] === 1) sizes.push(size(r, c));\n    }\n  }\n  return sizes.sort((x, y) => x - y);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    long[][] g;\n    int rows, cols;\n\n    int size(int r, int c) {\n        if (r < 0 || r >= rows || c < 0 || c >= cols || g[r][c] != 1) return 0;\n        g[r][c] = 0;\n        return 1 + size(r + 1, c) + size(r - 1, c) + size(r, c + 1) + size(r, c - 1);\n    }\n\n    void load(long[][] grid) {\n        rows = grid.length;\n        cols = grid[0].length;\n        g = new long[rows][];\n        for (int r = 0; r < rows; r++) g[r] = grid[r].clone();\n    }\n\n    public long[] islandSizes(long[][] grid) {\n        load(grid);\n        List<Long> sizes = new ArrayList<>();\n        for (int r = 0; r < rows; r++)\n            for (int c = 0; c < cols; c++)\n                if (g[r][c] == 1) sizes.add((long) size(r, c));\n        Collections.sort(sizes);\n        long[] out = new long[sizes.size()];\n        for (int i = 0; i < out.length; i++) out[i] = sizes.get(i);\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<long long>> g;\n    int rows, cols;\n\n    int size(int r, int c) {\n        if (r < 0 || r >= rows || c < 0 || c >= cols || g[r][c] != 1) return 0;\n        g[r][c] = 0;\n        return 1 + size(r + 1, c) + size(r - 1, c) + size(r, c + 1) + size(r, c - 1);\n    }\n\n    void load(vector<vector<long long>>& grid) {\n        g = grid;\n        rows = g.size();\n        cols = g[0].size();\n    }\n\n    vector<long long> islandSizes(vector<vector<long long>> grid) {\n        load(grid);\n        vector<long long> sizes;\n        for (int r = 0; r < rows; r++)\n            for (int c = 0; c < cols; c++)\n                if (g[r][c] == 1) sizes.push_back(size(r, c));\n        sort(sizes.begin(), sizes.end());\n        return sizes;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-4-q7",
+      "display": "16.4.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Islands with corners",
+      "prompt": "grid has 1 for land and 0 for water. Now land cells that touch on a side OR a corner are one island (8 directions). Give back the number of islands.",
+      "type": "function",
+      "fn": "count_islands_8",
+      "params": [
+        {
+          "name": "grid",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                1,
+                1
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ]
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              [
+                1,
+                0,
+                1,
+                0,
+                1
+              ]
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                1,
+                0,
+                0
+              ]
+            ]
+          ],
+          2
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The top-left block, the right side and the bottom-left cell: none touch even at a corner, so 3."
+        },
+        {
+          "test": 1,
+          "why": "The two 1s touch at a corner, so they are one island."
+        },
+        {
+          "test": 4,
+          "why": "The diagonal of three is one island. The cell at the bottom left touches none of them: 2."
+        }
+      ],
+      "hints": {
+        "idea": "Same flood fill, more moves.",
+        "approach": "Try all 8 neighbour cells: every dr and dc from -1 to 1 except both 0.",
+        "outline": "In sink, loop dr in -1, 0, 1 and dc in -1, 0, 1, and call sink(r + dr, c + dc)."
+      },
+      "tutorial": {
+        "steps": [
+          "Copy the grid.",
+          "sink(r, c) stops at the edge or water. Else it sets the cell to 0.",
+          "Then it calls sink on all 8 neighbours.",
+          "Scan the cells. On land add 1 and sink.",
+          "Give back the count."
+        ],
+        "why": "Calling sink on dr and dc both 0 is harmless: that cell is already water."
+      },
+      "solution": {
+        "python": "def count_islands_8(grid):\n    grid = [row[:] for row in grid]\n    rows = len(grid)\n    cols = len(grid[0])\n    def sink(r, c):\n        if r < 0 or r >= rows or c < 0 or c >= cols:\n            return\n        if grid[r][c] != 1:\n            return\n        grid[r][c] = 0\n        for dr in [-1, 0, 1]:\n            for dc in [-1, 0, 1]:\n                sink(r + dr, c + dc)\n    count = 0\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == 1:\n                count += 1\n                sink(r, c)\n    return count\n",
+        "javascript": "function countIslands8(grid) {\n  grid = grid.map((row) => row.slice());\n  const rows = grid.length;\n  const cols = grid[0].length;\n  function sink(r, c) {\n    if (r < 0 || r >= rows || c < 0 || c >= cols) return;\n    if (grid[r][c] !== 1) return;\n    grid[r][c] = 0;\n    for (const dr of [-1, 0, 1]) {\n      for (const dc of [-1, 0, 1]) sink(r + dr, c + dc);\n    }\n  }\n  let count = 0;\n  for (let r = 0; r < rows; r++) {\n    for (let c = 0; c < cols; c++) {\n      if (grid[r][c] === 1) {\n        count += 1;\n        sink(r, c);\n      }\n    }\n  }\n  return count;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    long[][] g;\n    int rows, cols;\n\n    void sink(int r, int c) {\n        if (r < 0 || r >= rows || c < 0 || c >= cols || g[r][c] != 1) return;\n        g[r][c] = 0;\n        for (int dr = -1; dr <= 1; dr++)\n            for (int dc = -1; dc <= 1; dc++) sink(r + dr, c + dc);\n    }\n\n    public int countIslands8(long[][] grid) {\n        rows = grid.length;\n        cols = grid[0].length;\n        g = new long[rows][];\n        for (int r = 0; r < rows; r++) g[r] = grid[r].clone();\n        int count = 0;\n        for (int r = 0; r < rows; r++)\n            for (int c = 0; c < cols; c++)\n                if (g[r][c] == 1) { count++; sink(r, c); }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<long long>> g;\n    int rows, cols;\n\n    void sink(int r, int c) {\n        if (r < 0 || r >= rows || c < 0 || c >= cols || g[r][c] != 1) return;\n        g[r][c] = 0;\n        for (int dr = -1; dr <= 1; dr++)\n            for (int dc = -1; dc <= 1; dc++) sink(r + dr, c + dc);\n    }\n\n    int countIslands8(vector<vector<long long>> grid) {\n        g = grid;\n        rows = g.size();\n        cols = g[0].size();\n        int count = 0;\n        for (int r = 0; r < rows; r++)\n            for (int c = 0; c < cols; c++)\n                if (g[r][c] == 1) { count++; sink(r, c); }\n        return count;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-4-q8",
+      "display": "16.4.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Paint bucket",
+      "prompt": "grid is a picture where each number is a colour. Like the paint bucket in a drawing app, change cell (r, c) and every cell joined to it (up, down, left, right) with the same old colour into the new colour. Give back the new picture.",
+      "type": "function",
+      "fn": "paint_fill",
+      "params": [
+        {
+          "name": "grid",
+          "type": "long[][]"
+        },
+        {
+          "name": "r",
+          "type": "int"
+        },
+        {
+          "name": "c",
+          "type": "int"
+        },
+        {
+          "name": "colour",
+          "type": "int"
+        }
+      ],
+      "returns": "long[][]",
+      "tests": [
+        [
+          [
+            [
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                1
+              ]
+            ],
+            1,
+            1,
+            2
+          ],
+          [
+            [
+              2,
+              2,
+              2
+            ],
+            [
+              2,
+              2,
+              0
+            ],
+            [
+              2,
+              0,
+              1
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            0,
+            0,
+            0
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              [
+                5,
+                3
+              ],
+              [
+                3,
+                3
+              ]
+            ],
+            1,
+            1,
+            7
+          ],
+          [
+            [
+              5,
+              7
+            ],
+            [
+              7,
+              7
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              [
+                4
+              ]
+            ],
+            0,
+            0,
+            9
+          ],
+          [
+            [
+              9
+            ]
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "All the 1s joined to the middle become 2. The 1 at the bottom right is cut off by 0s, so it stays."
+        },
+        {
+          "test": 1,
+          "why": "The new colour is the same as the old one, so nothing changes."
+        },
+        {
+          "test": 2,
+          "why": "The three 3s are joined, so all become 7. The 5 stays."
+        }
+      ],
+      "hints": {
+        "idea": "This is flood fill with a colour instead of land.",
+        "approach": "Remember the old colour first. Fill only cells with that colour.",
+        "outline": "If old == colour, give back the grid as it is. Else fill(r, c): stop at edges or other colours, set the new colour, fill the 4 neighbours."
+      },
+      "tutorial": {
+        "steps": [
+          "Copy the grid and save old, the colour at (r, c).",
+          "If old is the new colour, give back the copy.",
+          "fill(r, c) stops outside the grid or on a cell that is not old.",
+          "Else set the cell to the new colour and fill the 4 neighbours.",
+          "Call fill(r, c) and give back the grid."
+        ],
+        "why": "The check for the same colour matters: without it the fill would keep visiting cells that still look old."
+      },
+      "solution": {
+        "python": "def paint_fill(grid, r, c, colour):\n    grid = [row[:] for row in grid]\n    rows = len(grid)\n    cols = len(grid[0])\n    old = grid[r][c]\n    if old == colour:\n        return grid\n    def fill(r, c):\n        if r < 0 or r >= rows or c < 0 or c >= cols:\n            return\n        if grid[r][c] != old:\n            return\n        grid[r][c] = colour\n        fill(r + 1, c)\n        fill(r - 1, c)\n        fill(r, c + 1)\n        fill(r, c - 1)\n    fill(r, c)\n    return grid\n",
+        "javascript": "function paintFill(grid, r, c, colour) {\n  grid = grid.map((row) => row.slice());\n  const rows = grid.length;\n  const cols = grid[0].length;\n  const old = grid[r][c];\n  if (old === colour) return grid;\n  function fill(r, c) {\n    if (r < 0 || r >= rows || c < 0 || c >= cols) return;\n    if (grid[r][c] !== old) return;\n    grid[r][c] = colour;\n    fill(r + 1, c);\n    fill(r - 1, c);\n    fill(r, c + 1);\n    fill(r, c - 1);\n  }\n  fill(r, c);\n  return grid;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    long[][] g;\n    long old, colour;\n\n    void fill(int r, int c) {\n        if (r < 0 || r >= g.length || c < 0 || c >= g[0].length || g[r][c] != old) return;\n        g[r][c] = colour;\n        fill(r + 1, c);\n        fill(r - 1, c);\n        fill(r, c + 1);\n        fill(r, c - 1);\n    }\n\n    public long[][] paintFill(long[][] grid, int r, int c, int colour) {\n        g = new long[grid.length][];\n        for (int i = 0; i < grid.length; i++) g[i] = grid[i].clone();\n        old = g[r][c];\n        this.colour = colour;\n        if (old != colour) fill(r, c);\n        return g;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<long long>> g;\n    long long old, colour;\n\n    void fill(int r, int c) {\n        if (r < 0 || r >= (int) g.size() || c < 0 || c >= (int) g[0].size() || g[r][c] != old) return;\n        g[r][c] = colour;\n        fill(r + 1, c);\n        fill(r - 1, c);\n        fill(r, c + 1);\n        fill(r, c - 1);\n    }\n\n    vector<vector<long long>> paintFill(vector<vector<long long>> grid, int r, int c, int colour) {\n        g = grid;\n        old = g[r][c];\n        this->colour = colour;\n        if (old != colour) fill(r, c);\n        return g;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-4-q9",
+      "display": "16.4.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Islands away from the edge",
+      "prompt": "grid has 1 for land and 0 for water. Count only the islands that do NOT touch the outer edge of the map.",
+      "type": "function",
+      "fn": "closed_islands",
+      "params": [
+        {
+          "name": "grid",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                1,
+                0
+              ]
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                1,
+                1
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ]
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ]
+          ],
+          2
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The middle island does not touch the edge. The two cells on the bottom row do. So 1."
+        },
+        {
+          "test": 1,
+          "why": "Every island in this map touches the edge, so 0."
+        },
+        {
+          "test": 4,
+          "why": "Both islands sit inside a ring of water: 2."
+        }
+      ],
+      "hints": {
+        "idea": "First get rid of every island that touches the edge.",
+        "approach": "Flood fill (sink) from every land cell on the outer border.",
+        "outline": "After that, count the islands left in the usual way."
+      },
+      "tutorial": {
+        "steps": [
+          "Copy the grid.",
+          "Sink every island that has a cell on the first or last row, or the first or last column.",
+          "Then scan the grid and count the islands left, sinking each one.",
+          "Give back that count."
+        ],
+        "why": "Doing the edges first means the second scan only sees islands that are closed in by water."
+      },
+      "solution": {
+        "python": "def closed_islands(grid):\n    grid = [row[:] for row in grid]\n    rows = len(grid)\n    cols = len(grid[0])\n    def sink(r, c):\n        if r < 0 or r >= rows or c < 0 or c >= cols:\n            return\n        if grid[r][c] != 1:\n            return\n        grid[r][c] = 0\n        sink(r + 1, c)\n        sink(r - 1, c)\n        sink(r, c + 1)\n        sink(r, c - 1)\n    for r in range(rows):\n        sink(r, 0)\n        sink(r, cols - 1)\n    for c in range(cols):\n        sink(0, c)\n        sink(rows - 1, c)\n    count = 0\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == 1:\n                count += 1\n                sink(r, c)\n    return count\n",
+        "javascript": "function closedIslands(grid) {\n  grid = grid.map((row) => row.slice());\n  const rows = grid.length;\n  const cols = grid[0].length;\n  function sink(r, c) {\n    if (r < 0 || r >= rows || c < 0 || c >= cols) return;\n    if (grid[r][c] !== 1) return;\n    grid[r][c] = 0;\n    sink(r + 1, c);\n    sink(r - 1, c);\n    sink(r, c + 1);\n    sink(r, c - 1);\n  }\n  for (let r = 0; r < rows; r++) {\n    sink(r, 0);\n    sink(r, cols - 1);\n  }\n  for (let c = 0; c < cols; c++) {\n    sink(0, c);\n    sink(rows - 1, c);\n  }\n  let count = 0;\n  for (let r = 0; r < rows; r++) {\n    for (let c = 0; c < cols; c++) {\n      if (grid[r][c] === 1) {\n        count += 1;\n        sink(r, c);\n      }\n    }\n  }\n  return count;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    long[][] g;\n    int rows, cols;\n\n    int size(int r, int c) {\n        if (r < 0 || r >= rows || c < 0 || c >= cols || g[r][c] != 1) return 0;\n        g[r][c] = 0;\n        return 1 + size(r + 1, c) + size(r - 1, c) + size(r, c + 1) + size(r, c - 1);\n    }\n\n    void load(long[][] grid) {\n        rows = grid.length;\n        cols = grid[0].length;\n        g = new long[rows][];\n        for (int r = 0; r < rows; r++) g[r] = grid[r].clone();\n    }\n\n    public int closedIslands(long[][] grid) {\n        load(grid);\n        for (int r = 0; r < rows; r++) { size(r, 0); size(r, cols - 1); }\n        for (int c = 0; c < cols; c++) { size(0, c); size(rows - 1, c); }\n        int count = 0;\n        for (int r = 0; r < rows; r++)\n            for (int c = 0; c < cols; c++)\n                if (g[r][c] == 1) { count++; size(r, c); }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<long long>> g;\n    int rows, cols;\n\n    int size(int r, int c) {\n        if (r < 0 || r >= rows || c < 0 || c >= cols || g[r][c] != 1) return 0;\n        g[r][c] = 0;\n        return 1 + size(r + 1, c) + size(r - 1, c) + size(r, c + 1) + size(r, c - 1);\n    }\n\n    void load(vector<vector<long long>>& grid) {\n        g = grid;\n        rows = g.size();\n        cols = g[0].size();\n    }\n\n    int closedIslands(vector<vector<long long>> grid) {\n        load(grid);\n        for (int r = 0; r < rows; r++) { size(r, 0); size(r, cols - 1); }\n        for (int c = 0; c < cols; c++) { size(0, c); size(rows - 1, c); }\n        int count = 0;\n        for (int r = 0; r < rows; r++)\n            for (int c = 0; c < cols; c++)\n                if (g[r][c] == 1) { count++; size(r, c); }\n        return count;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-4-q10",
+      "display": "16.4.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Count the farm plots",
+      "prompt": "A village map is given as text rows. Each letter is a crop: plots are groups of cells with the SAME letter that touch up, down, left or right. Give back the number of plots.",
+      "type": "function",
+      "fn": "farm_plots",
+      "params": [
+        {
+          "name": "rows",
+          "type": "string[]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              "aab",
+              "abb",
+              "ccb"
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              "aaa",
+              "aaa"
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              "ab",
+              "ba"
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              "x"
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              "abca",
+              "aaca",
+              "bbcc"
+            ]
+          ],
+          5
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "One a plot (3 cells), one b plot (4 cells) and one c plot (2 cells): 3 plots."
+        },
+        {
+          "test": 1,
+          "why": "All a and all joined: 1 plot."
+        },
+        {
+          "test": 2,
+          "why": "Same letters only touch at corners, so each cell is its own plot: 4."
+        }
+      ],
+      "hints": {
+        "idea": "This is island counting where each letter is its own kind of land.",
+        "approach": "Flood fill only into cells with the same letter, and mark cells seen.",
+        "outline": "Keep a seen grid. On an unseen cell, add 1 and fill(r, c, letter), which stops on seen cells or other letters."
+      },
+      "tutorial": {
+        "steps": [
+          "Make a seen grid of False.",
+          "Scan every cell.",
+          "On an unseen cell, add 1 and flood fill from it with its letter.",
+          "fill stops outside the map, on seen cells, or on a different letter. Else it marks the cell and fills the 4 sides.",
+          "Give back the count."
+        ],
+        "why": "We cannot sink by changing the letter, since text cannot be changed in place, so a seen grid does the marking."
+      },
+      "solution": {
+        "python": "def farm_plots(rows):\n    h = len(rows)\n    w = len(rows[0])\n    seen = []\n    for r in range(h):\n        seen.append([False] * w)\n    def fill(r, c, ch):\n        if r < 0 or r >= h or c < 0 or c >= w:\n            return\n        if seen[r][c] or rows[r][c] != ch:\n            return\n        seen[r][c] = True\n        fill(r + 1, c, ch)\n        fill(r - 1, c, ch)\n        fill(r, c + 1, ch)\n        fill(r, c - 1, ch)\n    count = 0\n    for r in range(h):\n        for c in range(w):\n            if not seen[r][c]:\n                count += 1\n                fill(r, c, rows[r][c])\n    return count\n",
+        "javascript": "function farmPlots(rows) {\n  const h = rows.length;\n  const w = rows[0].length;\n  const seen = [];\n  for (let r = 0; r < h; r++) seen.push(Array(w).fill(false));\n  function fill(r, c, ch) {\n    if (r < 0 || r >= h || c < 0 || c >= w) return;\n    if (seen[r][c] || rows[r][c] !== ch) return;\n    seen[r][c] = true;\n    fill(r + 1, c, ch);\n    fill(r - 1, c, ch);\n    fill(r, c + 1, ch);\n    fill(r, c - 1, ch);\n  }\n  let count = 0;\n  for (let r = 0; r < h; r++) {\n    for (let c = 0; c < w; c++) {\n      if (!seen[r][c]) {\n        count += 1;\n        fill(r, c, rows[r][c]);\n      }\n    }\n  }\n  return count;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    String[] map;\n    boolean[][] seen;\n\n    void fill(int r, int c, char ch) {\n        if (r < 0 || r >= map.length || c < 0 || c >= map[0].length()) return;\n        if (seen[r][c] || map[r].charAt(c) != ch) return;\n        seen[r][c] = true;\n        fill(r + 1, c, ch);\n        fill(r - 1, c, ch);\n        fill(r, c + 1, ch);\n        fill(r, c - 1, ch);\n    }\n\n    public int farmPlots(String[] rows) {\n        map = rows;\n        seen = new boolean[rows.length][rows[0].length()];\n        int count = 0;\n        for (int r = 0; r < rows.length; r++)\n            for (int c = 0; c < rows[0].length(); c++)\n                if (!seen[r][c]) { count++; fill(r, c, rows[r].charAt(c)); }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<string> mp;\n    vector<vector<bool>> seen;\n\n    void fill(int r, int c, char ch) {\n        if (r < 0 || r >= (int) mp.size() || c < 0 || c >= (int) mp[0].size()) return;\n        if (seen[r][c] || mp[r][c] != ch) return;\n        seen[r][c] = true;\n        fill(r + 1, c, ch);\n        fill(r - 1, c, ch);\n        fill(r, c + 1, ch);\n        fill(r, c - 1, ch);\n    }\n\n    int farmPlots(vector<string> rows) {\n        mp = rows;\n        seen.assign(rows.size(), vector<bool>(rows[0].size(), false));\n        int count = 0;\n        for (int r = 0; r < (int) rows.size(); r++)\n            for (int c = 0; c < (int) rows[0].size(); c++)\n                if (!seen[r][c]) { count++; fill(r, c, rows[r][c]); }\n        return count;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-4-q11",
+      "display": "Assignment 16.4",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Islands big enough to build on",
+      "prompt": "grid has 1 for land and 0 for water. Give back how many islands have at least k cells.",
+      "type": "function",
+      "fn": "count_big_islands",
+      "params": [
+        {
+          "name": "grid",
+          "type": "long[][]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                1,
+                1
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ]
+            ],
+            3
+          ],
+          2
+        ],
+        [
+          [
+            [
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                1,
+                1
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ]
+            ],
+            1
+          ],
+          3
+        ],
+        [
+          [
+            [
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                1,
+                1
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ]
+            ],
+            4
+          ],
+          0
+        ],
+        [
+          [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            1
+          ],
+          0
+        ],
+        [
+          [
+            [
+              [
+                1,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                1
+              ]
+            ],
+            3
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Island sizes are 3, 3 and 1. Two have at least 3 cells."
+        },
+        {
+          "test": 1,
+          "why": "Every island has at least 1 cell: 3."
+        },
+        {
+          "test": 4,
+          "why": "Sizes 2 and 3. Only one has at least 3."
+        }
+      ],
+      "hints": {
+        "idea": "Find the size of each island with flood fill.",
+        "approach": "Count the ones whose size is at least k.",
+        "outline": "On land: if size(r, c) >= k, add 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Copy the grid.",
+          "Scan every cell.",
+          "On land, flood fill and get the island size.",
+          "Add 1 when the size is at least k.",
+          "Give back the count."
+        ],
+        "why": "The scan visits each island once, and the flood fill counts its cells."
+      },
+      "solution": {
+        "python": "def count_big_islands(grid, k):\n    grid = [row[:] for row in grid]\n    rows = len(grid)\n    cols = len(grid[0])\n    def size(r, c):\n        if r < 0 or r >= rows or c < 0 or c >= cols:\n            return 0\n        if grid[r][c] != 1:\n            return 0\n        grid[r][c] = 0\n        return 1 + size(r + 1, c) + size(r - 1, c) + size(r, c + 1) + size(r, c - 1)\n    count = 0\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == 1 and size(r, c) >= k:\n                count += 1\n    return count\n",
+        "javascript": "function countBigIslands(grid, k) {\n  grid = grid.map((row) => row.slice());\n  const rows = grid.length;\n  const cols = grid[0].length;\n  function size(r, c) {\n    if (r < 0 || r >= rows || c < 0 || c >= cols) return 0;\n    if (grid[r][c] !== 1) return 0;\n    grid[r][c] = 0;\n    return 1 + size(r + 1, c) + size(r - 1, c) + size(r, c + 1) + size(r, c - 1);\n  }\n  let count = 0;\n  for (let r = 0; r < rows; r++) {\n    for (let c = 0; c < cols; c++) {\n      if (grid[r][c] === 1 && size(r, c) >= k) count += 1;\n    }\n  }\n  return count;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    long[][] g;\n    int rows, cols;\n\n    int size(int r, int c) {\n        if (r < 0 || r >= rows || c < 0 || c >= cols || g[r][c] != 1) return 0;\n        g[r][c] = 0;\n        return 1 + size(r + 1, c) + size(r - 1, c) + size(r, c + 1) + size(r, c - 1);\n    }\n\n    void load(long[][] grid) {\n        rows = grid.length;\n        cols = grid[0].length;\n        g = new long[rows][];\n        for (int r = 0; r < rows; r++) g[r] = grid[r].clone();\n    }\n\n    public int countBigIslands(long[][] grid, int k) {\n        load(grid);\n        int count = 0;\n        for (int r = 0; r < rows; r++)\n            for (int c = 0; c < cols; c++)\n                if (g[r][c] == 1 && size(r, c) >= k) count++;\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<long long>> g;\n    int rows, cols;\n\n    int size(int r, int c) {\n        if (r < 0 || r >= rows || c < 0 || c >= cols || g[r][c] != 1) return 0;\n        g[r][c] = 0;\n        return 1 + size(r + 1, c) + size(r - 1, c) + size(r, c + 1) + size(r, c - 1);\n    }\n\n    void load(vector<vector<long long>>& grid) {\n        g = grid;\n        rows = g.size();\n        cols = g[0].size();\n    }\n\n    int countBigIslands(vector<vector<long long>> grid, int k) {\n        load(grid);\n        int count = 0;\n        for (int r = 0; r < rows; r++)\n            for (int c = 0; c < cols; c++)\n                if (g[r][c] == 1 && size(r, c) >= k) count++;\n        return count;\n    }\n};\n"
+      }
+    }
+  ]
+}

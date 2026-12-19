@@ -1,0 +1,2373 @@
+{
+  "lesson": "dsa-13-6",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "A road map with a length on each road. The nearest unfinished place is fixed each round, and its roads may make other places cheaper.",
+      "views": [
+        {
+          "kind": "graph",
+          "nodes": [
+            {
+              "id": "A",
+              "x": 10,
+              "y": 50
+            },
+            {
+              "id": "B",
+              "x": 45,
+              "y": 15
+            },
+            {
+              "id": "C",
+              "x": 45,
+              "y": 85
+            },
+            {
+              "id": "D",
+              "x": 72,
+              "y": 50
+            },
+            {
+              "id": "E",
+              "x": 92,
+              "y": 15
+            }
+          ],
+          "edges": [
+            [
+              "A",
+              "B",
+              4
+            ],
+            [
+              "A",
+              "C",
+              1
+            ],
+            [
+              "C",
+              "B",
+              2
+            ],
+            [
+              "B",
+              "D",
+              1
+            ],
+            [
+              "C",
+              "D",
+              5
+            ],
+            [
+              "D",
+              "E",
+              3
+            ]
+          ],
+          "frontier": [
+            "A"
+          ]
+        },
+        {
+          "kind": "dp",
+          "name": "distance",
+          "cells": [
+            [
+              0,
+              "∞",
+              "∞",
+              "∞",
+              "∞"
+            ]
+          ],
+          "cur": [
+            0,
+            0
+          ],
+          "colLabels": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E"
+          ]
+        },
+        {
+          "kind": "array",
+          "name": "heap (node:distance), smallest first",
+          "items": [
+            "A:0"
+          ]
+        }
+      ]
+    },
+    "example": "A map app finding the quickest way from home to college, where each road takes a different number of minutes.",
+    "name": "Dijkstra's shortest path",
+    "definition": "Dijkstra finds the cheapest cost from a start to every place when road costs are 0 or more. A min-heap always hands out the nearest place not yet fixed.",
+    "usedIn": "Map and ride apps, network routing, and game paths with different costs."
+  },
+  "questions": [
+    {
+      "id": "dsa-13-6-q1",
+      "display": "16.7.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Cheapest cost to every place",
+      "prompt": "Places are 0 to n - 1 and every edge [a, b, cost] is a two-way road. Give back the cheapest cost from s to each place, in place order, with -1 for a place that cannot be reached. One line only updates a place the first time it is seen. Change it so a cheaper way also wins.",
+      "type": "function",
+      "fn": "shortest_costs",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        },
+        {
+          "name": "s",
+          "type": "int"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1,
+                4
+              ],
+              [
+                0,
+                2,
+                1
+              ],
+              [
+                2,
+                1,
+                2
+              ],
+              [
+                1,
+                3,
+                1
+              ],
+              [
+                2,
+                3,
+                5
+              ]
+            ],
+            0
+          ],
+          [
+            0,
+            3,
+            1,
+            4
+          ]
+        ],
+        [
+          [
+            6,
+            [
+              [
+                0,
+                1,
+                7
+              ],
+              [
+                0,
+                2,
+                9
+              ],
+              [
+                0,
+                5,
+                14
+              ],
+              [
+                1,
+                2,
+                10
+              ],
+              [
+                1,
+                3,
+                15
+              ],
+              [
+                2,
+                3,
+                11
+              ],
+              [
+                2,
+                5,
+                2
+              ],
+              [
+                3,
+                4,
+                6
+              ],
+              [
+                4,
+                5,
+                9
+              ]
+            ],
+            0
+          ],
+          [
+            0,
+            7,
+            9,
+            20,
+            20,
+            11
+          ]
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1,
+                5
+              ],
+              [
+                2,
+                3,
+                1
+              ]
+            ],
+            0
+          ],
+          [
+            0,
+            5,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            1,
+            [],
+            0
+          ],
+          [
+            0
+          ]
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1,
+                4
+              ],
+              [
+                0,
+                2,
+                1
+              ],
+              [
+                2,
+                1,
+                2
+              ],
+              [
+                1,
+                3,
+                1
+              ],
+              [
+                2,
+                3,
+                5
+              ]
+            ],
+            3
+          ],
+          [
+            4,
+            1,
+            3,
+            0
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The direct road to 1 costs 4, but 0 to 2 to 1 costs 1 + 2 = 3. Then 3 costs 3 + 1 = 4."
+        },
+        {
+          "test": 1,
+          "why": "The direct road to 5 costs 14, but 0, 2, 5 costs 9 + 2 = 11. Place 4 costs 11 + 9 = 20."
+        },
+        {
+          "test": 2,
+          "why": "Only place 1 can be reached from 0. Places 2 and 3 get -1."
+        }
+      ],
+      "hints": {
+        "idea": "The first way found to a place is not always the cheapest.",
+        "approach": "A road should update v whenever it gives a smaller cost.",
+        "outline": "Change the check to d + w < dist[v]."
+      },
+      "tutorial": {
+        "steps": [
+          "Build two-way lists with costs.",
+          "Set every dist to infinity and dist[s] to 0. Push (0, s).",
+          "Pop the cheapest (d, u). Skip it if d is bigger than dist[u].",
+          "For each road u to v with cost w, if d + w is less than dist[v], update it and push (dist[v], v).",
+          "At the end, turn infinity into -1 and give back dist."
+        ],
+        "why": "Relaxing means: keep the smaller of the old cost and the new way through u."
+      },
+      "solution": {
+        "python": "from heapq import heappush, heappop\n\ndef shortest_costs(n, edges, s):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append((e[1], e[2]))\n        adj[e[1]].append((e[0], e[2]))\n    INF = float(\"inf\")\n    dist = [INF] * n\n    dist[s] = 0\n    heap = [(0, s)]\n    while len(heap) > 0:\n        d, u = heappop(heap)\n        if d > dist[u]:\n            continue\n        for v, w in adj[u]:\n            if d + w < dist[v]:\n                dist[v] = d + w\n                heappush(heap, (dist[v], v))\n    out = []\n    for x in dist:\n        if x == INF:\n            out.append(-1)\n        else:\n            out.append(x)\n    return out\n",
+        "javascript": "function shortestCosts(n, edges, s) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push([e[1], e[2]]);\n    adj[e[1]].push([e[0], e[2]]);\n  }\n  const dist = Array(n).fill(Infinity);\n  dist[s] = 0;\n  const heap = [[0, s]];\n  while (heap.length > 0) {\n    const [d, u] = pairPop(heap);\n    if (d > dist[u]) continue;\n    for (const [v, w] of adj[u]) {\n      if (d + w < dist[v]) {\n        dist[v] = d + w;\n        pairPush(heap, [dist[v], v]);\n      }\n    }\n  }\n  return dist.map((x) => (x === Infinity ? -1 : x));\n}\n\nfunction less(a, b) {\n  for (let i = 0; i < a.length; i++) {\n    if (a[i] !== b[i]) return a[i] < b[i];\n  }\n  return false;\n}\n\nfunction pairPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (!less(h[i], h[p])) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction pairPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && less(h[l], h[c])) c = l;\n      if (r < h.length && less(h[r], h[c])) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static final long INF = Long.MAX_VALUE;\n\n    long[] dijkstra(List<List<int[]>> adj, int s) {\n        long[] dist = new long[adj.size()];\n        Arrays.fill(dist, INF);\n        dist[s] = 0;\n        PriorityQueue<long[]> heap = new PriorityQueue<>((x, y) -> Long.compare(x[0], y[0]));\n        heap.add(new long[]{0, s});\n        while (!heap.isEmpty()) {\n            long[] top = heap.poll();\n            long d = top[0];\n            int u = (int) top[1];\n            if (d > dist[u]) continue;\n            for (int[] vw : adj.get(u)) {\n                int v = vw[0];\n                if (d + vw[1] < dist[v]) {\n                    dist[v] = d + vw[1];\n                    heap.add(new long[]{dist[v], v});\n                }\n            }\n        }\n        return dist;\n    }\n\n    public long[] shortestCosts(int n, long[][] edges, int s) {\n        List<List<int[]>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add(new int[]{(int) e[1], (int) e[2]});\n            adj.get((int) e[1]).add(new int[]{(int) e[0], (int) e[2]});\n        }\n        long[] dist = dijkstra(adj, s);\n        for (int i = 0; i < n; i++) if (dist[i] == INF) dist[i] = -1;\n        return dist;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    const long long INF = LLONG_MAX;\n\n    vector<long long> dijkstra(vector<vector<pair<int, long long>>>& adj, int s) {\n        vector<long long> dist(adj.size(), INF);\n        dist[s] = 0;\n        priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<pair<long long, int>>> heap;\n        heap.push({0, s});\n        while (!heap.empty()) {\n            auto [d, u] = heap.top();\n            heap.pop();\n            if (d > dist[u]) continue;\n            for (auto [v, w] : adj[u]) {\n                if (d + w < dist[v]) {\n                    dist[v] = d + w;\n                    heap.push({dist[v], v});\n                }\n            }\n        }\n        return dist;\n    }\n\n    vector<long long> shortestCosts(int n, vector<vector<long long>> edges, int s) {\n        vector<vector<pair<int, long long>>> adj(n);\n        for (auto& e : edges) {\n            adj[e[0]].push_back({(int) e[1], e[2]});\n            adj[e[1]].push_back({(int) e[0], e[2]});\n        }\n        vector<long long> dist = dijkstra(adj, s);\n        for (auto& x : dist) if (x == INF) x = -1;\n        return dist;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "from heapq import heappush, heappop\n\ndef shortest_costs(n, edges, s):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append((e[1], e[2]))\n        adj[e[1]].append((e[0], e[2]))\n    INF = float(\"inf\")\n    dist = [INF] * n\n    dist[s] = 0\n    heap = [(0, s)]\n    while len(heap) > 0:\n        d, u = heappop(heap)\n        if d > dist[u]:\n            continue\n        for v, w in adj[u]:\n            if dist[v] == INF:\n                dist[v] = d + w\n                heappush(heap, (dist[v], v))\n    out = []\n    for x in dist:\n        if x == INF:\n            out.append(-1)\n        else:\n            out.append(x)\n    return out\n",
+        "javascript": "function shortestCosts(n, edges, s) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push([e[1], e[2]]);\n    adj[e[1]].push([e[0], e[2]]);\n  }\n  const dist = Array(n).fill(Infinity);\n  dist[s] = 0;\n  const heap = [[0, s]];\n  while (heap.length > 0) {\n    const [d, u] = pairPop(heap);\n    if (d > dist[u]) continue;\n    for (const [v, w] of adj[u]) {\n      if (dist[v] === Infinity) {\n        dist[v] = d + w;\n        pairPush(heap, [dist[v], v]);\n      }\n    }\n  }\n  return dist.map((x) => (x === Infinity ? -1 : x));\n}\n\nfunction less(a, b) {\n  for (let i = 0; i < a.length; i++) {\n    if (a[i] !== b[i]) return a[i] < b[i];\n  }\n  return false;\n}\n\nfunction pairPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (!less(h[i], h[p])) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction pairPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && less(h[l], h[c])) c = l;\n      if (r < h.length && less(h[r], h[c])) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-13-6-q2",
+      "display": "16.7.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Cheapest trip from s to t",
+      "prompt": "Every edge [a, b, cost] is a two-way road. Give back the cheapest cost from s to t, or -1 if t cannot be reached. Fill the blank.",
+      "type": "function",
+      "fn": "cost_to",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        },
+        {
+          "name": "s",
+          "type": "int"
+        },
+        {
+          "name": "t",
+          "type": "int"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1,
+                4
+              ],
+              [
+                0,
+                2,
+                1
+              ],
+              [
+                2,
+                1,
+                2
+              ],
+              [
+                1,
+                3,
+                1
+              ],
+              [
+                2,
+                3,
+                5
+              ]
+            ],
+            0,
+            3
+          ],
+          4
+        ],
+        [
+          [
+            6,
+            [
+              [
+                0,
+                1,
+                7
+              ],
+              [
+                0,
+                2,
+                9
+              ],
+              [
+                0,
+                5,
+                14
+              ],
+              [
+                1,
+                2,
+                10
+              ],
+              [
+                1,
+                3,
+                15
+              ],
+              [
+                2,
+                3,
+                11
+              ],
+              [
+                2,
+                5,
+                2
+              ],
+              [
+                3,
+                4,
+                6
+              ],
+              [
+                4,
+                5,
+                9
+              ]
+            ],
+            0,
+            4
+          ],
+          20
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1,
+                5
+              ],
+              [
+                2,
+                3,
+                1
+              ]
+            ],
+            1,
+            3
+          ],
+          -1
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1,
+                4
+              ],
+              [
+                0,
+                2,
+                1
+              ],
+              [
+                2,
+                1,
+                2
+              ],
+              [
+                1,
+                3,
+                1
+              ],
+              [
+                2,
+                3,
+                5
+              ]
+            ],
+            2,
+            2
+          ],
+          0
+        ],
+        [
+          [
+            6,
+            [
+              [
+                0,
+                1,
+                7
+              ],
+              [
+                0,
+                2,
+                9
+              ],
+              [
+                0,
+                5,
+                14
+              ],
+              [
+                1,
+                2,
+                10
+              ],
+              [
+                1,
+                3,
+                15
+              ],
+              [
+                2,
+                3,
+                11
+              ],
+              [
+                2,
+                5,
+                2
+              ],
+              [
+                3,
+                4,
+                6
+              ],
+              [
+                4,
+                5,
+                9
+              ]
+            ],
+            3,
+            5
+          ],
+          13
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "0 to 2 to 1 to 3 costs 1 + 2 + 1 = 4."
+        },
+        {
+          "test": 1,
+          "why": "0 to 2 to 5 to 4 costs 9 + 2 + 9 = 20."
+        },
+        {
+          "test": 2,
+          "why": "Place 3 is in a different group from 1, so -1."
+        }
+      ],
+      "hints": {
+        "idea": "The heap holds pairs: cost first, then the place.",
+        "approach": "After updating dist[v], push the new cost with the place it belongs to.",
+        "outline": "The blank is the place whose cost just went down."
+      },
+      "tutorial": {
+        "steps": [
+          "Run Dijkstra from s.",
+          "If dist[t] is still infinity, give back -1.",
+          "Else give back dist[t]."
+        ],
+        "why": "Putting the cost first in each pair makes the heap order them by cost."
+      },
+      "solution": {
+        "python": "from heapq import heappush, heappop\n\ndef cost_to(n, edges, s, t):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append((e[1], e[2]))\n        adj[e[1]].append((e[0], e[2]))\n    INF = float(\"inf\")\n    dist = [INF] * n\n    dist[s] = 0\n    heap = [(0, s)]\n    while len(heap) > 0:\n        d, u = heappop(heap)\n        if d > dist[u]:\n            continue\n        for v, w in adj[u]:\n            if d + w < dist[v]:\n                dist[v] = d + w\n                heappush(heap, (dist[v], v))\n    if dist[t] == INF:\n        return -1\n    return dist[t]\n",
+        "javascript": "function costTo(n, edges, s, t) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push([e[1], e[2]]);\n    adj[e[1]].push([e[0], e[2]]);\n  }\n  const dist = Array(n).fill(Infinity);\n  dist[s] = 0;\n  const heap = [[0, s]];\n  while (heap.length > 0) {\n    const [d, u] = pairPop(heap);\n    if (d > dist[u]) continue;\n    for (const [v, w] of adj[u]) {\n      if (d + w < dist[v]) {\n        dist[v] = d + w;\n        pairPush(heap, [dist[v], v]);\n      }\n    }\n  }\n  if (dist[t] === Infinity) return -1;\n  return dist[t];\n}\n\nfunction less(a, b) {\n  for (let i = 0; i < a.length; i++) {\n    if (a[i] !== b[i]) return a[i] < b[i];\n  }\n  return false;\n}\n\nfunction pairPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (!less(h[i], h[p])) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction pairPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && less(h[l], h[c])) c = l;\n      if (r < h.length && less(h[r], h[c])) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static final long INF = Long.MAX_VALUE;\n\n    long[] dijkstra(List<List<int[]>> adj, int s) {\n        long[] dist = new long[adj.size()];\n        Arrays.fill(dist, INF);\n        dist[s] = 0;\n        PriorityQueue<long[]> heap = new PriorityQueue<>((x, y) -> Long.compare(x[0], y[0]));\n        heap.add(new long[]{0, s});\n        while (!heap.isEmpty()) {\n            long[] top = heap.poll();\n            long d = top[0];\n            int u = (int) top[1];\n            if (d > dist[u]) continue;\n            for (int[] vw : adj.get(u)) {\n                int v = vw[0];\n                if (d + vw[1] < dist[v]) {\n                    dist[v] = d + vw[1];\n                    heap.add(new long[]{dist[v], v});\n                }\n            }\n        }\n        return dist;\n    }\n\n    public long costTo(int n, long[][] edges, int s, int t) {\n        List<List<int[]>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add(new int[]{(int) e[1], (int) e[2]});\n            adj.get((int) e[1]).add(new int[]{(int) e[0], (int) e[2]});\n        }\n        long[] dist = dijkstra(adj, s);\n        return dist[t] == INF ? -1 : dist[t];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    const long long INF = LLONG_MAX;\n\n    vector<long long> dijkstra(vector<vector<pair<int, long long>>>& adj, int s) {\n        vector<long long> dist(adj.size(), INF);\n        dist[s] = 0;\n        priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<pair<long long, int>>> heap;\n        heap.push({0, s});\n        while (!heap.empty()) {\n            auto [d, u] = heap.top();\n            heap.pop();\n            if (d > dist[u]) continue;\n            for (auto [v, w] : adj[u]) {\n                if (d + w < dist[v]) {\n                    dist[v] = d + w;\n                    heap.push({dist[v], v});\n                }\n            }\n        }\n        return dist;\n    }\n\n    long long costTo(int n, vector<vector<long long>> edges, int s, int t) {\n        vector<vector<pair<int, long long>>> adj(n);\n        for (auto& e : edges) {\n            adj[e[0]].push_back({(int) e[1], e[2]});\n            adj[e[1]].push_back({(int) e[0], e[2]});\n        }\n        vector<long long> dist = dijkstra(adj, s);\n        return dist[t] == INF ? -1 : dist[t];\n    }\n};\n"
+      },
+      "starter": {
+        "python": "from heapq import heappush, heappop\n\ndef cost_to(n, edges, s, t):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append((e[1], e[2]))\n        adj[e[1]].append((e[0], e[2]))\n    INF = float(\"inf\")\n    dist = [INF] * n\n    dist[s] = 0\n    heap = [(0, s)]\n    while len(heap) > 0:\n        d, u = heappop(heap)\n        if d > dist[u]:\n            continue\n        for v, w in adj[u]:\n            if d + w < dist[v]:\n                dist[v] = d + w\n                heappush(heap, (dist[v], ___))\n    if dist[t] == INF:\n        return -1\n    return dist[t]\n",
+        "javascript": "function costTo(n, edges, s, t) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push([e[1], e[2]]);\n    adj[e[1]].push([e[0], e[2]]);\n  }\n  const dist = Array(n).fill(Infinity);\n  dist[s] = 0;\n  const heap = [[0, s]];\n  while (heap.length > 0) {\n    const [d, u] = pairPop(heap);\n    if (d > dist[u]) continue;\n    for (const [v, w] of adj[u]) {\n      if (d + w < dist[v]) {\n        dist[v] = d + w;\n        pairPush(heap, [dist[v], ___]);\n      }\n    }\n  }\n  if (dist[t] === Infinity) return -1;\n  return dist[t];\n}\n\nfunction less(a, b) {\n  for (let i = 0; i < a.length; i++) {\n    if (a[i] !== b[i]) return a[i] < b[i];\n  }\n  return false;\n}\n\nfunction pairPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (!less(h[i], h[p])) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction pairPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && less(h[l], h[c])) c = l;\n      if (r < h.length && less(h[r], h[c])) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-13-6-q3",
+      "display": "16.7.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "One-way streets",
+      "prompt": "Now every edge [a, b, cost] is a ONE-WAY street from a to b. Give back the cheapest cost from s to t, or -1 if t cannot be reached.",
+      "type": "function",
+      "fn": "one_way_cost",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        },
+        {
+          "name": "s",
+          "type": "int"
+        },
+        {
+          "name": "t",
+          "type": "int"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1,
+                4
+              ],
+              [
+                0,
+                2,
+                1
+              ],
+              [
+                2,
+                1,
+                2
+              ],
+              [
+                1,
+                3,
+                1
+              ],
+              [
+                2,
+                3,
+                5
+              ]
+            ],
+            0,
+            3
+          ],
+          4
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1,
+                4
+              ],
+              [
+                0,
+                2,
+                1
+              ],
+              [
+                2,
+                1,
+                2
+              ],
+              [
+                1,
+                3,
+                1
+              ],
+              [
+                2,
+                3,
+                5
+              ]
+            ],
+            3,
+            0
+          ],
+          -1
+        ],
+        [
+          [
+            3,
+            [
+              [
+                0,
+                1,
+                2
+              ],
+              [
+                1,
+                2,
+                2
+              ],
+              [
+                2,
+                0,
+                1
+              ]
+            ],
+            2,
+            1
+          ],
+          3
+        ],
+        [
+          [
+            3,
+            [
+              [
+                0,
+                1,
+                9
+              ],
+              [
+                0,
+                2,
+                1
+              ],
+              [
+                2,
+                1,
+                1
+              ]
+            ],
+            0,
+            1
+          ],
+          2
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "0 to 2 to 1 to 3 is allowed: 1 + 2 + 1 = 4."
+        },
+        {
+          "test": 1,
+          "why": "No street leaves 3, so 0 cannot be reached: -1."
+        },
+        {
+          "test": 3,
+          "why": "0 to 2 to 1 costs 2, cheaper than the direct 9."
+        }
+      ],
+      "hints": {
+        "idea": "Same Dijkstra, different lists.",
+        "approach": "Add each street only to the list of its start.",
+        "outline": "Build one-way lists, run Dijkstra from s, read dist[t]."
+      },
+      "tutorial": {
+        "steps": [
+          "Build one-way lists: for [a, b, cost], add (b, cost) to the list of a only.",
+          "Run Dijkstra from s.",
+          "Give back dist[t], or -1 for infinity."
+        ],
+        "why": "Dijkstra works the same on one-way and two-way roads. Only the lists change."
+      },
+      "solution": {
+        "python": "from heapq import heappush, heappop\n\ndef one_way_cost(n, edges, s, t):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append((e[1], e[2]))\n    INF = float(\"inf\")\n    dist = [INF] * n\n    dist[s] = 0\n    heap = [(0, s)]\n    while len(heap) > 0:\n        d, u = heappop(heap)\n        if d > dist[u]:\n            continue\n        for v, w in adj[u]:\n            if d + w < dist[v]:\n                dist[v] = d + w\n                heappush(heap, (dist[v], v))\n    if dist[t] == INF:\n        return -1\n    return dist[t]\n",
+        "javascript": "function oneWayCost(n, edges, s, t) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push([e[1], e[2]]);\n  }\n  const dist = Array(n).fill(Infinity);\n  dist[s] = 0;\n  const heap = [[0, s]];\n  while (heap.length > 0) {\n    const [d, u] = pairPop(heap);\n    if (d > dist[u]) continue;\n    for (const [v, w] of adj[u]) {\n      if (d + w < dist[v]) {\n        dist[v] = d + w;\n        pairPush(heap, [dist[v], v]);\n      }\n    }\n  }\n  if (dist[t] === Infinity) return -1;\n  return dist[t];\n}\n\nfunction less(a, b) {\n  for (let i = 0; i < a.length; i++) {\n    if (a[i] !== b[i]) return a[i] < b[i];\n  }\n  return false;\n}\n\nfunction pairPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (!less(h[i], h[p])) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction pairPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && less(h[l], h[c])) c = l;\n      if (r < h.length && less(h[r], h[c])) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static final long INF = Long.MAX_VALUE;\n\n    long[] dijkstra(List<List<int[]>> adj, int s) {\n        long[] dist = new long[adj.size()];\n        Arrays.fill(dist, INF);\n        dist[s] = 0;\n        PriorityQueue<long[]> heap = new PriorityQueue<>((x, y) -> Long.compare(x[0], y[0]));\n        heap.add(new long[]{0, s});\n        while (!heap.isEmpty()) {\n            long[] top = heap.poll();\n            long d = top[0];\n            int u = (int) top[1];\n            if (d > dist[u]) continue;\n            for (int[] vw : adj.get(u)) {\n                int v = vw[0];\n                if (d + vw[1] < dist[v]) {\n                    dist[v] = d + vw[1];\n                    heap.add(new long[]{dist[v], v});\n                }\n            }\n        }\n        return dist;\n    }\n\n    public long oneWayCost(int n, long[][] edges, int s, int t) {\n        List<List<int[]>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add(new int[]{(int) e[1], (int) e[2]});\n        }\n        long[] dist = dijkstra(adj, s);\n        return dist[t] == INF ? -1 : dist[t];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    const long long INF = LLONG_MAX;\n\n    vector<long long> dijkstra(vector<vector<pair<int, long long>>>& adj, int s) {\n        vector<long long> dist(adj.size(), INF);\n        dist[s] = 0;\n        priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<pair<long long, int>>> heap;\n        heap.push({0, s});\n        while (!heap.empty()) {\n            auto [d, u] = heap.top();\n            heap.pop();\n            if (d > dist[u]) continue;\n            for (auto [v, w] : adj[u]) {\n                if (d + w < dist[v]) {\n                    dist[v] = d + w;\n                    heap.push({dist[v], v});\n                }\n            }\n        }\n        return dist;\n    }\n\n    long long oneWayCost(int n, vector<vector<long long>> edges, int s, int t) {\n        vector<vector<pair<int, long long>>> adj(n);\n        for (auto& e : edges) {\n            adj[e[0]].push_back({(int) e[1], e[2]});\n        }\n        vector<long long> dist = dijkstra(adj, s);\n        return dist[t] == INF ? -1 : dist[t];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-6-q4",
+      "display": "16.7.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "The nearest other place",
+      "prompt": "Every edge [a, b, cost] is a two-way road. Give back the place other than s with the cheapest cost from s. On a tie, give back the smaller place. Give back -1 if no other place can be reached.",
+      "type": "function",
+      "fn": "nearest_place",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        },
+        {
+          "name": "s",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1,
+                4
+              ],
+              [
+                0,
+                2,
+                1
+              ],
+              [
+                2,
+                1,
+                2
+              ],
+              [
+                1,
+                3,
+                1
+              ],
+              [
+                2,
+                3,
+                5
+              ]
+            ],
+            0
+          ],
+          2
+        ],
+        [
+          [
+            6,
+            [
+              [
+                0,
+                1,
+                7
+              ],
+              [
+                0,
+                2,
+                9
+              ],
+              [
+                0,
+                5,
+                14
+              ],
+              [
+                1,
+                2,
+                10
+              ],
+              [
+                1,
+                3,
+                15
+              ],
+              [
+                2,
+                3,
+                11
+              ],
+              [
+                2,
+                5,
+                2
+              ],
+              [
+                3,
+                4,
+                6
+              ],
+              [
+                4,
+                5,
+                9
+              ]
+            ],
+            3
+          ],
+          4
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1,
+                5
+              ],
+              [
+                2,
+                3,
+                1
+              ]
+            ],
+            2
+          ],
+          3
+        ],
+        [
+          [
+            3,
+            [],
+            0
+          ],
+          -1
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1,
+                5
+              ],
+              [
+                0,
+                2,
+                3
+              ],
+              [
+                0,
+                3,
+                3
+              ]
+            ],
+            0
+          ],
+          2
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Costs from 0: place 1 is 3, place 2 is 1, place 3 is 4. Place 2 is nearest."
+        },
+        {
+          "test": 2,
+          "why": "From 2, only place 3 can be reached."
+        },
+        {
+          "test": 4,
+          "why": "Places 2 and 3 both cost 3. The smaller is 2."
+        }
+      ],
+      "hints": {
+        "idea": "Run Dijkstra, then look through the costs.",
+        "approach": "Skip s and places with infinity.",
+        "outline": "Keep the best place. Change it only when a cost is strictly smaller."
+      },
+      "tutorial": {
+        "steps": [
+          "Run Dijkstra from s.",
+          "Set best = -1.",
+          "Go through places in order. Skip s and unreachable places.",
+          "If best is -1 or this cost is smaller than the cost of best, set best to this place.",
+          "Give back best."
+        ],
+        "why": "Going in place order with strictly smaller keeps the smaller place on a tie."
+      },
+      "solution": {
+        "python": "from heapq import heappush, heappop\n\ndef nearest_place(n, edges, s):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append((e[1], e[2]))\n        adj[e[1]].append((e[0], e[2]))\n    INF = float(\"inf\")\n    dist = [INF] * n\n    dist[s] = 0\n    heap = [(0, s)]\n    while len(heap) > 0:\n        d, u = heappop(heap)\n        if d > dist[u]:\n            continue\n        for v, w in adj[u]:\n            if d + w < dist[v]:\n                dist[v] = d + w\n                heappush(heap, (dist[v], v))\n    best = -1\n    for v in range(n):\n        if v != s and dist[v] != INF:\n            if best == -1 or dist[v] < dist[best]:\n                best = v\n    return best\n",
+        "javascript": "function nearestPlace(n, edges, s) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push([e[1], e[2]]);\n    adj[e[1]].push([e[0], e[2]]);\n  }\n  const dist = Array(n).fill(Infinity);\n  dist[s] = 0;\n  const heap = [[0, s]];\n  while (heap.length > 0) {\n    const [d, u] = pairPop(heap);\n    if (d > dist[u]) continue;\n    for (const [v, w] of adj[u]) {\n      if (d + w < dist[v]) {\n        dist[v] = d + w;\n        pairPush(heap, [dist[v], v]);\n      }\n    }\n  }\n  let best = -1;\n  for (let v = 0; v < n; v++) {\n    if (v !== s && dist[v] !== Infinity) {\n      if (best === -1 || dist[v] < dist[best]) best = v;\n    }\n  }\n  return best;\n}\n\nfunction less(a, b) {\n  for (let i = 0; i < a.length; i++) {\n    if (a[i] !== b[i]) return a[i] < b[i];\n  }\n  return false;\n}\n\nfunction pairPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (!less(h[i], h[p])) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction pairPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && less(h[l], h[c])) c = l;\n      if (r < h.length && less(h[r], h[c])) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static final long INF = Long.MAX_VALUE;\n\n    long[] dijkstra(List<List<int[]>> adj, int s) {\n        long[] dist = new long[adj.size()];\n        Arrays.fill(dist, INF);\n        dist[s] = 0;\n        PriorityQueue<long[]> heap = new PriorityQueue<>((x, y) -> Long.compare(x[0], y[0]));\n        heap.add(new long[]{0, s});\n        while (!heap.isEmpty()) {\n            long[] top = heap.poll();\n            long d = top[0];\n            int u = (int) top[1];\n            if (d > dist[u]) continue;\n            for (int[] vw : adj.get(u)) {\n                int v = vw[0];\n                if (d + vw[1] < dist[v]) {\n                    dist[v] = d + vw[1];\n                    heap.add(new long[]{dist[v], v});\n                }\n            }\n        }\n        return dist;\n    }\n\n    public int nearestPlace(int n, long[][] edges, int s) {\n        List<List<int[]>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add(new int[]{(int) e[1], (int) e[2]});\n            adj.get((int) e[1]).add(new int[]{(int) e[0], (int) e[2]});\n        }\n        long[] dist = dijkstra(adj, s);\n        int best = -1;\n        for (int v = 0; v < n; v++)\n            if (v != s && dist[v] != INF && (best == -1 || dist[v] < dist[best])) best = v;\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    const long long INF = LLONG_MAX;\n\n    vector<long long> dijkstra(vector<vector<pair<int, long long>>>& adj, int s) {\n        vector<long long> dist(adj.size(), INF);\n        dist[s] = 0;\n        priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<pair<long long, int>>> heap;\n        heap.push({0, s});\n        while (!heap.empty()) {\n            auto [d, u] = heap.top();\n            heap.pop();\n            if (d > dist[u]) continue;\n            for (auto [v, w] : adj[u]) {\n                if (d + w < dist[v]) {\n                    dist[v] = d + w;\n                    heap.push({dist[v], v});\n                }\n            }\n        }\n        return dist;\n    }\n\n    int nearestPlace(int n, vector<vector<long long>> edges, int s) {\n        vector<vector<pair<int, long long>>> adj(n);\n        for (auto& e : edges) {\n            adj[e[0]].push_back({(int) e[1], e[2]});\n            adj[e[1]].push_back({(int) e[0], e[2]});\n        }\n        vector<long long> dist = dijkstra(adj, s);\n        int best = -1;\n        for (int v = 0; v < n; v++)\n            if (v != s && dist[v] != INF && (best == -1 || dist[v] < dist[best])) best = v;\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-6-q5",
+      "display": "16.7.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Places within budget",
+      "prompt": "Every edge [a, b, cost] is a two-way road. Give back how many places (counting s) can be reached from s with a total cost of at most budget.",
+      "type": "function",
+      "fn": "count_within",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        },
+        {
+          "name": "s",
+          "type": "int"
+        },
+        {
+          "name": "budget",
+          "type": "long"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1,
+                4
+              ],
+              [
+                0,
+                2,
+                1
+              ],
+              [
+                2,
+                1,
+                2
+              ],
+              [
+                1,
+                3,
+                1
+              ],
+              [
+                2,
+                3,
+                5
+              ]
+            ],
+            0,
+            3
+          ],
+          3
+        ],
+        [
+          [
+            6,
+            [
+              [
+                0,
+                1,
+                7
+              ],
+              [
+                0,
+                2,
+                9
+              ],
+              [
+                0,
+                5,
+                14
+              ],
+              [
+                1,
+                2,
+                10
+              ],
+              [
+                1,
+                3,
+                15
+              ],
+              [
+                2,
+                3,
+                11
+              ],
+              [
+                2,
+                5,
+                2
+              ],
+              [
+                3,
+                4,
+                6
+              ],
+              [
+                4,
+                5,
+                9
+              ]
+            ],
+            0,
+            10
+          ],
+          3
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1,
+                5
+              ],
+              [
+                2,
+                3,
+                1
+              ]
+            ],
+            0,
+            100
+          ],
+          2
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1,
+                4
+              ],
+              [
+                0,
+                2,
+                1
+              ],
+              [
+                2,
+                1,
+                2
+              ],
+              [
+                1,
+                3,
+                1
+              ],
+              [
+                2,
+                3,
+                5
+              ]
+            ],
+            0,
+            0
+          ],
+          1
+        ],
+        [
+          [
+            6,
+            [
+              [
+                0,
+                1,
+                7
+              ],
+              [
+                0,
+                2,
+                9
+              ],
+              [
+                0,
+                5,
+                14
+              ],
+              [
+                1,
+                2,
+                10
+              ],
+              [
+                1,
+                3,
+                15
+              ],
+              [
+                2,
+                3,
+                11
+              ],
+              [
+                2,
+                5,
+                2
+              ],
+              [
+                3,
+                4,
+                6
+              ],
+              [
+                4,
+                5,
+                9
+              ]
+            ],
+            0,
+            100
+          ],
+          6
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Costs are 0, 3, 1 and 4. Three of them are at most 3."
+        },
+        {
+          "test": 1,
+          "why": "Costs are 0, 7 and 9 for places 0, 1 and 2. The rest cost more than 10."
+        },
+        {
+          "test": 3,
+          "why": "Only s itself costs 0."
+        }
+      ],
+      "hints": {
+        "idea": "Find every cost with Dijkstra.",
+        "approach": "Count the costs that are at most the budget.",
+        "outline": "Unreachable places have infinity, which is never within budget."
+      },
+      "tutorial": {
+        "steps": [
+          "Run Dijkstra from s.",
+          "Count the places whose cost is at most budget.",
+          "Give back the count."
+        ],
+        "why": "Infinity is bigger than any budget, so unreachable places are left out on their own."
+      },
+      "solution": {
+        "python": "from heapq import heappush, heappop\n\ndef count_within(n, edges, s, budget):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append((e[1], e[2]))\n        adj[e[1]].append((e[0], e[2]))\n    INF = float(\"inf\")\n    dist = [INF] * n\n    dist[s] = 0\n    heap = [(0, s)]\n    while len(heap) > 0:\n        d, u = heappop(heap)\n        if d > dist[u]:\n            continue\n        for v, w in adj[u]:\n            if d + w < dist[v]:\n                dist[v] = d + w\n                heappush(heap, (dist[v], v))\n    count = 0\n    for x in dist:\n        if x <= budget:\n            count += 1\n    return count\n",
+        "javascript": "function countWithin(n, edges, s, budget) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push([e[1], e[2]]);\n    adj[e[1]].push([e[0], e[2]]);\n  }\n  const dist = Array(n).fill(Infinity);\n  dist[s] = 0;\n  const heap = [[0, s]];\n  while (heap.length > 0) {\n    const [d, u] = pairPop(heap);\n    if (d > dist[u]) continue;\n    for (const [v, w] of adj[u]) {\n      if (d + w < dist[v]) {\n        dist[v] = d + w;\n        pairPush(heap, [dist[v], v]);\n      }\n    }\n  }\n  let count = 0;\n  for (const x of dist) {\n    if (x <= budget) count += 1;\n  }\n  return count;\n}\n\nfunction less(a, b) {\n  for (let i = 0; i < a.length; i++) {\n    if (a[i] !== b[i]) return a[i] < b[i];\n  }\n  return false;\n}\n\nfunction pairPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (!less(h[i], h[p])) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction pairPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && less(h[l], h[c])) c = l;\n      if (r < h.length && less(h[r], h[c])) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static final long INF = Long.MAX_VALUE;\n\n    long[] dijkstra(List<List<int[]>> adj, int s) {\n        long[] dist = new long[adj.size()];\n        Arrays.fill(dist, INF);\n        dist[s] = 0;\n        PriorityQueue<long[]> heap = new PriorityQueue<>((x, y) -> Long.compare(x[0], y[0]));\n        heap.add(new long[]{0, s});\n        while (!heap.isEmpty()) {\n            long[] top = heap.poll();\n            long d = top[0];\n            int u = (int) top[1];\n            if (d > dist[u]) continue;\n            for (int[] vw : adj.get(u)) {\n                int v = vw[0];\n                if (d + vw[1] < dist[v]) {\n                    dist[v] = d + vw[1];\n                    heap.add(new long[]{dist[v], v});\n                }\n            }\n        }\n        return dist;\n    }\n\n    public int countWithin(int n, long[][] edges, int s, long budget) {\n        List<List<int[]>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add(new int[]{(int) e[1], (int) e[2]});\n            adj.get((int) e[1]).add(new int[]{(int) e[0], (int) e[2]});\n        }\n        int count = 0;\n        for (long x : dijkstra(adj, s)) if (x <= budget) count++;\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    const long long INF = LLONG_MAX;\n\n    vector<long long> dijkstra(vector<vector<pair<int, long long>>>& adj, int s) {\n        vector<long long> dist(adj.size(), INF);\n        dist[s] = 0;\n        priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<pair<long long, int>>> heap;\n        heap.push({0, s});\n        while (!heap.empty()) {\n            auto [d, u] = heap.top();\n            heap.pop();\n            if (d > dist[u]) continue;\n            for (auto [v, w] : adj[u]) {\n                if (d + w < dist[v]) {\n                    dist[v] = d + w;\n                    heap.push({dist[v], v});\n                }\n            }\n        }\n        return dist;\n    }\n\n    int countWithin(int n, vector<vector<long long>> edges, int s, long long budget) {\n        vector<vector<pair<int, long long>>> adj(n);\n        for (auto& e : edges) {\n            adj[e[0]].push_back({(int) e[1], e[2]});\n            adj[e[1]].push_back({(int) e[0], e[2]});\n        }\n        int count = 0;\n        for (long long x : dijkstra(adj, s)) if (x <= budget) count++;\n        return count;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-6-q6",
+      "display": "16.7.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "When does everyone get the message?",
+      "prompt": "Each edge [a, b, time] is a one-way link: a message sent from a reaches b after time minutes. A message starts at s at minute 0 and every place passes it on at once. Give back the minute when the last place gets it, or -1 if some place never does.",
+      "type": "function",
+      "fn": "signal_time",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        },
+        {
+          "name": "s",
+          "type": "int"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1,
+                1
+              ],
+              [
+                0,
+                2,
+                4
+              ],
+              [
+                1,
+                2,
+                2
+              ],
+              [
+                2,
+                3,
+                1
+              ]
+            ],
+            0
+          ],
+          4
+        ],
+        [
+          [
+            3,
+            [
+              [
+                0,
+                1,
+                1
+              ]
+            ],
+            0
+          ],
+          -1
+        ],
+        [
+          [
+            1,
+            [],
+            0
+          ],
+          0
+        ],
+        [
+          [
+            3,
+            [
+              [
+                1,
+                0,
+                2
+              ],
+              [
+                1,
+                2,
+                3
+              ],
+              [
+                2,
+                0,
+                1
+              ]
+            ],
+            1
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Place 2 gets it at 1 + 2 = 3, and place 3 at 4. The last is minute 4."
+        },
+        {
+          "test": 1,
+          "why": "Place 2 has no link coming in, so -1."
+        },
+        {
+          "test": 3,
+          "why": "Place 0 gets it at minute 2 and place 2 at minute 3. The last is minute 3."
+        }
+      ],
+      "hints": {
+        "idea": "Each place gets the message at its cheapest time.",
+        "approach": "Run Dijkstra on one-way links.",
+        "outline": "If any time is infinity, give back -1. Else give back the biggest time."
+      },
+      "tutorial": {
+        "steps": [
+          "Build one-way lists with times.",
+          "Run Dijkstra from s.",
+          "If any place still has infinity, give back -1.",
+          "Else give back the biggest time."
+        ],
+        "why": "Everyone gets the message along their quickest way, so the answer is the slowest of those quickest times."
+      },
+      "solution": {
+        "python": "from heapq import heappush, heappop\n\ndef signal_time(n, edges, s):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append((e[1], e[2]))\n    INF = float(\"inf\")\n    dist = [INF] * n\n    dist[s] = 0\n    heap = [(0, s)]\n    while len(heap) > 0:\n        d, u = heappop(heap)\n        if d > dist[u]:\n            continue\n        for v, w in adj[u]:\n            if d + w < dist[v]:\n                dist[v] = d + w\n                heappush(heap, (dist[v], v))\n    last = max(dist)\n    if last == INF:\n        return -1\n    return last\n",
+        "javascript": "function signalTime(n, edges, s) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push([e[1], e[2]]);\n  }\n  const dist = Array(n).fill(Infinity);\n  dist[s] = 0;\n  const heap = [[0, s]];\n  while (heap.length > 0) {\n    const [d, u] = pairPop(heap);\n    if (d > dist[u]) continue;\n    for (const [v, w] of adj[u]) {\n      if (d + w < dist[v]) {\n        dist[v] = d + w;\n        pairPush(heap, [dist[v], v]);\n      }\n    }\n  }\n  const last = Math.max(...dist);\n  if (last === Infinity) return -1;\n  return last;\n}\n\nfunction less(a, b) {\n  for (let i = 0; i < a.length; i++) {\n    if (a[i] !== b[i]) return a[i] < b[i];\n  }\n  return false;\n}\n\nfunction pairPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (!less(h[i], h[p])) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction pairPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && less(h[l], h[c])) c = l;\n      if (r < h.length && less(h[r], h[c])) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static final long INF = Long.MAX_VALUE;\n\n    long[] dijkstra(List<List<int[]>> adj, int s) {\n        long[] dist = new long[adj.size()];\n        Arrays.fill(dist, INF);\n        dist[s] = 0;\n        PriorityQueue<long[]> heap = new PriorityQueue<>((x, y) -> Long.compare(x[0], y[0]));\n        heap.add(new long[]{0, s});\n        while (!heap.isEmpty()) {\n            long[] top = heap.poll();\n            long d = top[0];\n            int u = (int) top[1];\n            if (d > dist[u]) continue;\n            for (int[] vw : adj.get(u)) {\n                int v = vw[0];\n                if (d + vw[1] < dist[v]) {\n                    dist[v] = d + vw[1];\n                    heap.add(new long[]{dist[v], v});\n                }\n            }\n        }\n        return dist;\n    }\n\n    public long signalTime(int n, long[][] edges, int s) {\n        List<List<int[]>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add(new int[]{(int) e[1], (int) e[2]});\n        }\n        long last = 0;\n        for (long x : dijkstra(adj, s)) last = Math.max(last, x);\n        return last == INF ? -1 : last;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    const long long INF = LLONG_MAX;\n\n    vector<long long> dijkstra(vector<vector<pair<int, long long>>>& adj, int s) {\n        vector<long long> dist(adj.size(), INF);\n        dist[s] = 0;\n        priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<pair<long long, int>>> heap;\n        heap.push({0, s});\n        while (!heap.empty()) {\n            auto [d, u] = heap.top();\n            heap.pop();\n            if (d > dist[u]) continue;\n            for (auto [v, w] : adj[u]) {\n                if (d + w < dist[v]) {\n                    dist[v] = d + w;\n                    heap.push({dist[v], v});\n                }\n            }\n        }\n        return dist;\n    }\n\n    long long signalTime(int n, vector<vector<long long>> edges, int s) {\n        vector<vector<pair<int, long long>>> adj(n);\n        for (auto& e : edges) {\n            adj[e[0]].push_back({(int) e[1], e[2]});\n        }\n        vector<long long> dist = dijkstra(adj, s);\n        long long last = *max_element(dist.begin(), dist.end());\n        return last == INF ? -1 : last;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-6-q7",
+      "display": "16.7.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Show the cheapest route",
+      "prompt": "Every edge [a, b, cost] is a two-way road, and there is only one cheapest route. Give back the places on the cheapest route from s to t, s first and t last, or an empty list if t cannot be reached.",
+      "type": "function",
+      "fn": "cheapest_route",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        },
+        {
+          "name": "s",
+          "type": "int"
+        },
+        {
+          "name": "t",
+          "type": "int"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1,
+                4
+              ],
+              [
+                0,
+                2,
+                1
+              ],
+              [
+                2,
+                1,
+                2
+              ],
+              [
+                1,
+                3,
+                1
+              ],
+              [
+                2,
+                3,
+                5
+              ]
+            ],
+            0,
+            3
+          ],
+          [
+            0,
+            2,
+            1,
+            3
+          ]
+        ],
+        [
+          [
+            6,
+            [
+              [
+                0,
+                1,
+                7
+              ],
+              [
+                0,
+                2,
+                9
+              ],
+              [
+                0,
+                5,
+                14
+              ],
+              [
+                1,
+                2,
+                10
+              ],
+              [
+                1,
+                3,
+                15
+              ],
+              [
+                2,
+                3,
+                11
+              ],
+              [
+                2,
+                5,
+                2
+              ],
+              [
+                3,
+                4,
+                6
+              ],
+              [
+                4,
+                5,
+                9
+              ]
+            ],
+            0,
+            4
+          ],
+          [
+            0,
+            2,
+            5,
+            4
+          ]
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1,
+                5
+              ],
+              [
+                2,
+                3,
+                1
+              ]
+            ],
+            0,
+            3
+          ],
+          []
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1,
+                4
+              ],
+              [
+                0,
+                2,
+                1
+              ],
+              [
+                2,
+                1,
+                2
+              ],
+              [
+                1,
+                3,
+                1
+              ],
+              [
+                2,
+                3,
+                5
+              ]
+            ],
+            1,
+            1
+          ],
+          [
+            1
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The cheapest route is 0, 2, 1, 3, costing 4."
+        },
+        {
+          "test": 1,
+          "why": "The cheapest route is 0, 2, 5, 4, costing 20."
+        },
+        {
+          "test": 2,
+          "why": "Place 3 cannot be reached from 0."
+        }
+      ],
+      "hints": {
+        "idea": "Remember where each cheapest cost came from.",
+        "approach": "When dist[v] is updated from u, set prev[v] = u.",
+        "outline": "At the end, walk back from t using prev until s, then turn the list round."
+      },
+      "tutorial": {
+        "steps": [
+          "Run Dijkstra from s, and keep prev[v] = u each time dist[v] is updated from u.",
+          "If dist[t] is infinity, give back an empty list.",
+          "Start at t and follow prev back to s, writing each place down.",
+          "Turn the list round and give it back."
+        ],
+        "why": "The last update to each place is its cheapest way in, so following prev gives the cheapest route."
+      },
+      "solution": {
+        "python": "from heapq import heappush, heappop\n\ndef cheapest_route(n, edges, s, t):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append((e[1], e[2]))\n        adj[e[1]].append((e[0], e[2]))\n    INF = float(\"inf\")\n    dist = [INF] * n\n    prev = [-1] * n\n    dist[s] = 0\n    heap = [(0, s)]\n    while len(heap) > 0:\n        d, u = heappop(heap)\n        if d > dist[u]:\n            continue\n        for v, w in adj[u]:\n            if d + w < dist[v]:\n                dist[v] = d + w\n                prev[v] = u\n                heappush(heap, (dist[v], v))\n    if dist[t] == INF:\n        return []\n    route = [t]\n    while route[-1] != s:\n        route.append(prev[route[-1]])\n    return route[::-1]\n",
+        "javascript": "function cheapestRoute(n, edges, s, t) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push([e[1], e[2]]);\n    adj[e[1]].push([e[0], e[2]]);\n  }\n  const dist = Array(n).fill(Infinity);\n  const prev = Array(n).fill(-1);\n  dist[s] = 0;\n  const heap = [[0, s]];\n  while (heap.length > 0) {\n    const [d, u] = pairPop(heap);\n    if (d > dist[u]) continue;\n    for (const [v, w] of adj[u]) {\n      if (d + w < dist[v]) {\n        dist[v] = d + w;\n        prev[v] = u;\n        pairPush(heap, [dist[v], v]);\n      }\n    }\n  }\n  if (dist[t] === Infinity) return [];\n  const route = [t];\n  while (route[route.length - 1] !== s) route.push(prev[route[route.length - 1]]);\n  return route.reverse();\n}\n\nfunction less(a, b) {\n  for (let i = 0; i < a.length; i++) {\n    if (a[i] !== b[i]) return a[i] < b[i];\n  }\n  return false;\n}\n\nfunction pairPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (!less(h[i], h[p])) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction pairPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && less(h[l], h[c])) c = l;\n      if (r < h.length && less(h[r], h[c])) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] cheapestRoute(int n, long[][] edges, int s, int t) {\n        List<List<int[]>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add(new int[]{(int) e[1], (int) e[2]});\n            adj.get((int) e[1]).add(new int[]{(int) e[0], (int) e[2]});\n        }\n        long[] dist = new long[n];\n        int[] prev = new int[n];\n        Arrays.fill(dist, Long.MAX_VALUE);\n        dist[s] = 0;\n        PriorityQueue<long[]> heap = new PriorityQueue<>((x, y) -> Long.compare(x[0], y[0]));\n        heap.add(new long[]{0, s});\n        while (!heap.isEmpty()) {\n            long[] top = heap.poll();\n            long d = top[0];\n            int u = (int) top[1];\n            if (d > dist[u]) continue;\n            for (int[] vw : adj.get(u)) {\n                int v = vw[0];\n                if (d + vw[1] < dist[v]) {\n                    dist[v] = d + vw[1];\n                    prev[v] = u;\n                    heap.add(new long[]{dist[v], v});\n                }\n            }\n        }\n        if (dist[t] == Long.MAX_VALUE) return new long[0];\n        List<Integer> route = new ArrayList<>();\n        route.add(t);\n        while (route.get(route.size() - 1) != s) route.add(prev[route.get(route.size() - 1)]);\n        Collections.reverse(route);\n        return toArray(route);\n    }\n\n    static long[] toArray(List<? extends Number> a) {\n        long[] r = new long[a.size()];\n        for (int i = 0; i < r.length; i++) r[i] = a.get(i).longValue();\n        return r;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> cheapestRoute(int n, vector<vector<long long>> edges, int s, int t) {\n        vector<vector<pair<int, long long>>> adj(n);\n        for (auto& e : edges) {\n            adj[e[0]].push_back({(int) e[1], e[2]});\n            adj[e[1]].push_back({(int) e[0], e[2]});\n        }\n        vector<long long> dist(n, LLONG_MAX);\n        vector<int> prev(n, -1);\n        dist[s] = 0;\n        priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<pair<long long, int>>> heap;\n        heap.push({0, s});\n        while (!heap.empty()) {\n            auto [d, u] = heap.top();\n            heap.pop();\n            if (d > dist[u]) continue;\n            for (auto [v, w] : adj[u]) {\n                if (d + w < dist[v]) {\n                    dist[v] = d + w;\n                    prev[v] = u;\n                    heap.push({dist[v], v});\n                }\n            }\n        }\n        if (dist[t] == LLONG_MAX) return {};\n        vector<long long> route = {t};\n        while (route.back() != s) route.push_back(prev[route.back()]);\n        reverse(route.begin(), route.end());\n        return route;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-6-q8",
+      "display": "16.7.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Cheapest walk across a field",
+      "prompt": "Each cell of grid holds the cost to step onto it. Start on the top-left cell (paying its cost) and walk up, down, left or right to the bottom-right cell. Give back the lowest total cost.",
+      "type": "function",
+      "fn": "grid_cheapest",
+      "params": [
+        {
+          "name": "grid",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              [
+                1,
+                3,
+                1
+              ],
+              [
+                1,
+                5,
+                1
+              ],
+              [
+                4,
+                2,
+                1
+              ]
+            ]
+          ],
+          7
+        ],
+        [
+          [
+            [
+              [
+                5
+              ]
+            ]
+          ],
+          5
+        ],
+        [
+          [
+            [
+              [
+                1,
+                9,
+                1,
+                1
+              ],
+              [
+                1,
+                9,
+                1,
+                9
+              ],
+              [
+                1,
+                1,
+                1,
+                9
+              ],
+              [
+                9,
+                9,
+                1,
+                1
+              ]
+            ]
+          ],
+          7
+        ],
+        [
+          [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          7
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Right, right, down, down: 1 + 3 + 1 + 1 + 1 = 7."
+        },
+        {
+          "test": 1,
+          "why": "One cell: its cost is 5."
+        },
+        {
+          "test": 2,
+          "why": "Down 2, right 2, down 1, right 1: seven cells that each cost 1, total 7."
+        }
+      ],
+      "hints": {
+        "idea": "Each cell is a place. A move onto a cell costs that cell's number.",
+        "approach": "Run Dijkstra on cells. The start costs grid[0][0].",
+        "outline": "Push (cost, r, c). Pop the cheapest. For each of the 4 moves inside the grid, the new cost is the old cost plus the number on the new cell."
+      },
+      "tutorial": {
+        "steps": [
+          "Make dist, a grid of infinity. Set dist[0][0] to grid[0][0] and push it.",
+          "Pop the cheapest (d, r, c). Skip it if d is bigger than dist[r][c].",
+          "For each of the 4 moves inside the grid, the new cost is d plus the new cell.",
+          "If that is smaller, update and push.",
+          "Give back dist at the bottom-right cell."
+        ],
+        "why": "Cells and moves make a graph without writing any lists. Dijkstra works on it the same way."
+      },
+      "solution": {
+        "python": "from heapq import heappush, heappop\n\ndef grid_cheapest(grid):\n    rows = len(grid)\n    cols = len(grid[0])\n    INF = float(\"inf\")\n    dist = []\n    for r in range(rows):\n        dist.append([INF] * cols)\n    dist[0][0] = grid[0][0]\n    heap = [(grid[0][0], 0, 0)]\n    while len(heap) > 0:\n        d, r, c = heappop(heap)\n        if d > dist[r][c]:\n            continue\n        for dr, dc in [(1, 0), (-1, 0), (0, 1), (0, -1)]:\n            nr = r + dr\n            nc = c + dc\n            if 0 <= nr < rows and 0 <= nc < cols:\n                nd = d + grid[nr][nc]\n                if nd < dist[nr][nc]:\n                    dist[nr][nc] = nd\n                    heappush(heap, (nd, nr, nc))\n    return dist[rows - 1][cols - 1]\n",
+        "javascript": "function gridCheapest(grid) {\n  const rows = grid.length;\n  const cols = grid[0].length;\n  const dist = [];\n  for (let r = 0; r < rows; r++) dist.push(Array(cols).fill(Infinity));\n  dist[0][0] = grid[0][0];\n  const heap = [[grid[0][0], 0, 0]];\n  while (heap.length > 0) {\n    const [d, r, c] = pairPop(heap);\n    if (d > dist[r][c]) continue;\n    for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {\n      const nr = r + dr;\n      const nc = c + dc;\n      if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {\n        const nd = d + grid[nr][nc];\n        if (nd < dist[nr][nc]) {\n          dist[nr][nc] = nd;\n          pairPush(heap, [nd, nr, nc]);\n        }\n      }\n    }\n  }\n  return dist[rows - 1][cols - 1];\n}\n\nfunction less(a, b) {\n  for (let i = 0; i < a.length; i++) {\n    if (a[i] !== b[i]) return a[i] < b[i];\n  }\n  return false;\n}\n\nfunction pairPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (!less(h[i], h[p])) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction pairPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && less(h[l], h[c])) c = l;\n      if (r < h.length && less(h[r], h[c])) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long gridCheapest(long[][] grid) {\n        int rows = grid.length, cols = grid[0].length;\n        long[][] dist = new long[rows][cols];\n        for (long[] row : dist) Arrays.fill(row, Long.MAX_VALUE);\n        dist[0][0] = grid[0][0];\n        PriorityQueue<long[]> heap = new PriorityQueue<>((x, y) -> Long.compare(x[0], y[0]));\n        heap.add(new long[]{grid[0][0], 0, 0});\n        int[][] moves = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n        while (!heap.isEmpty()) {\n            long[] top = heap.poll();\n            long d = top[0];\n            int r = (int) top[1], c = (int) top[2];\n            if (d > dist[r][c]) continue;\n            for (int[] m : moves) {\n                int nr = r + m[0], nc = c + m[1];\n                if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {\n                    long nd = d + grid[nr][nc];\n                    if (nd < dist[nr][nc]) {\n                        dist[nr][nc] = nd;\n                        heap.add(new long[]{nd, nr, nc});\n                    }\n                }\n            }\n        }\n        return dist[rows - 1][cols - 1];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long gridCheapest(vector<vector<long long>> grid) {\n        int rows = grid.size(), cols = grid[0].size();\n        vector<vector<long long>> dist(rows, vector<long long>(cols, LLONG_MAX));\n        dist[0][0] = grid[0][0];\n        priority_queue<array<long long, 3>, vector<array<long long, 3>>, greater<array<long long, 3>>> heap;\n        heap.push({grid[0][0], 0, 0});\n        int moves[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n        while (!heap.empty()) {\n            auto top = heap.top();\n            heap.pop();\n            long long d = top[0];\n            int r = top[1], c = top[2];\n            if (d > dist[r][c]) continue;\n            for (auto& m : moves) {\n                int nr = r + m[0], nc = c + m[1];\n                if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {\n                    long long nd = d + grid[nr][nc];\n                    if (nd < dist[nr][nc]) {\n                        dist[nr][nc] = nd;\n                        heap.push({nd, nr, nc});\n                    }\n                }\n            }\n        }\n        return dist[rows - 1][cols - 1];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-6-q9",
+      "display": "16.7.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Where should two friends meet?",
+      "prompt": "Every edge [a, b, minutes] is a two-way road. Two friends start at a and b and travel at the same time. Pick the meeting place where the friend who arrives LATER arrives as early as possible. On a tie, pick the smaller place. Give back -1 if no place can be reached by both.",
+      "type": "function",
+      "fn": "meeting_point",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        },
+        {
+          "name": "a",
+          "type": "int"
+        },
+        {
+          "name": "b",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1,
+                4
+              ],
+              [
+                0,
+                2,
+                1
+              ],
+              [
+                2,
+                1,
+                2
+              ],
+              [
+                1,
+                3,
+                1
+              ],
+              [
+                2,
+                3,
+                5
+              ]
+            ],
+            0,
+            3
+          ],
+          1
+        ],
+        [
+          [
+            6,
+            [
+              [
+                0,
+                1,
+                7
+              ],
+              [
+                0,
+                2,
+                9
+              ],
+              [
+                0,
+                5,
+                14
+              ],
+              [
+                1,
+                2,
+                10
+              ],
+              [
+                1,
+                3,
+                15
+              ],
+              [
+                2,
+                3,
+                11
+              ],
+              [
+                2,
+                5,
+                2
+              ],
+              [
+                3,
+                4,
+                6
+              ],
+              [
+                4,
+                5,
+                9
+              ]
+            ],
+            0,
+            4
+          ],
+          2
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1,
+                5
+              ],
+              [
+                2,
+                3,
+                1
+              ]
+            ],
+            0,
+            2
+          ],
+          -1
+        ],
+        [
+          [
+            3,
+            [
+              [
+                0,
+                1,
+                2
+              ],
+              [
+                1,
+                2,
+                2
+              ]
+            ],
+            0,
+            2
+          ],
+          1
+        ],
+        [
+          [
+            3,
+            [
+              [
+                0,
+                1,
+                5
+              ]
+            ],
+            1,
+            1
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "From 0 the costs are 0, 3, 1, 4. From 3 they are 4, 1, 3, 0. At place 1 the later friend arrives at 3, at place 2 also 3. The smaller place is 1."
+        },
+        {
+          "test": 2,
+          "why": "Places 0 and 1 cannot be reached from 2, and 2 and 3 cannot be reached from 0: -1."
+        },
+        {
+          "test": 3,
+          "why": "Meeting at 1, both arrive at minute 2."
+        }
+      ],
+      "hints": {
+        "idea": "Run Dijkstra twice: once from a and once from b.",
+        "approach": "At place v, the later arrival is the bigger of the two costs.",
+        "outline": "Pick the place where that bigger cost is smallest, skipping places one friend cannot reach."
+      },
+      "tutorial": {
+        "steps": [
+          "Run Dijkstra from a to get da, and from b to get db.",
+          "Set best = -1.",
+          "For each place v reached by both, let later = the bigger of da[v] and db[v].",
+          "If best is -1 or later is smaller than the best later so far, set best to v.",
+          "Give back best."
+        ],
+        "why": "Two runs of Dijkstra answer the question for every meeting place at once."
+      },
+      "solution": {
+        "python": "from heapq import heappush, heappop\n\ndef meeting_point(n, edges, a, b):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append((e[1], e[2]))\n        adj[e[1]].append((e[0], e[2]))\n    INF = float(\"inf\")\n    def dijkstra(s):\n        dist = [INF] * n\n        dist[s] = 0\n        heap = [(0, s)]\n        while len(heap) > 0:\n            d, u = heappop(heap)\n            if d > dist[u]:\n                continue\n            for v, w in adj[u]:\n                if d + w < dist[v]:\n                    dist[v] = d + w\n                    heappush(heap, (dist[v], v))\n        return dist\n    da = dijkstra(a)\n    db = dijkstra(b)\n    best = -1\n    best_time = INF\n    for v in range(n):\n        later = max(da[v], db[v])\n        if later < best_time:\n            best_time = later\n            best = v\n    return best\n",
+        "javascript": "function meetingPoint(n, edges, a, b) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push([e[1], e[2]]);\n    adj[e[1]].push([e[0], e[2]]);\n  }\n  function dijkstra(s) {\n    const dist = Array(n).fill(Infinity);\n    dist[s] = 0;\n    const heap = [[0, s]];\n    while (heap.length > 0) {\n      const [d, u] = pairPop(heap);\n      if (d > dist[u]) continue;\n      for (const [v, w] of adj[u]) {\n        if (d + w < dist[v]) {\n          dist[v] = d + w;\n          pairPush(heap, [dist[v], v]);\n        }\n      }\n    }\n    return dist;\n  }\n  const da = dijkstra(a);\n  const db = dijkstra(b);\n  let best = -1;\n  let bestTime = Infinity;\n  for (let v = 0; v < n; v++) {\n    const later = Math.max(da[v], db[v]);\n    if (later < bestTime) {\n      bestTime = later;\n      best = v;\n    }\n  }\n  return best;\n}\n\nfunction less(a, b) {\n  for (let i = 0; i < a.length; i++) {\n    if (a[i] !== b[i]) return a[i] < b[i];\n  }\n  return false;\n}\n\nfunction pairPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (!less(h[i], h[p])) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction pairPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && less(h[l], h[c])) c = l;\n      if (r < h.length && less(h[r], h[c])) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static final long INF = Long.MAX_VALUE;\n\n    long[] dijkstra(List<List<int[]>> adj, int s) {\n        long[] dist = new long[adj.size()];\n        Arrays.fill(dist, INF);\n        dist[s] = 0;\n        PriorityQueue<long[]> heap = new PriorityQueue<>((x, y) -> Long.compare(x[0], y[0]));\n        heap.add(new long[]{0, s});\n        while (!heap.isEmpty()) {\n            long[] top = heap.poll();\n            long d = top[0];\n            int u = (int) top[1];\n            if (d > dist[u]) continue;\n            for (int[] vw : adj.get(u)) {\n                int v = vw[0];\n                if (d + vw[1] < dist[v]) {\n                    dist[v] = d + vw[1];\n                    heap.add(new long[]{dist[v], v});\n                }\n            }\n        }\n        return dist;\n    }\n\n    public int meetingPoint(int n, long[][] edges, int a, int b) {\n        List<List<int[]>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add(new int[]{(int) e[1], (int) e[2]});\n            adj.get((int) e[1]).add(new int[]{(int) e[0], (int) e[2]});\n        }\n        long[] da = dijkstra(adj, a), db = dijkstra(adj, b);\n        int best = -1;\n        long bestTime = INF;\n        for (int v = 0; v < n; v++) {\n            long later = Math.max(da[v], db[v]);\n            if (later < bestTime) { bestTime = later; best = v; }\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    const long long INF = LLONG_MAX;\n\n    vector<long long> dijkstra(vector<vector<pair<int, long long>>>& adj, int s) {\n        vector<long long> dist(adj.size(), INF);\n        dist[s] = 0;\n        priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<pair<long long, int>>> heap;\n        heap.push({0, s});\n        while (!heap.empty()) {\n            auto [d, u] = heap.top();\n            heap.pop();\n            if (d > dist[u]) continue;\n            for (auto [v, w] : adj[u]) {\n                if (d + w < dist[v]) {\n                    dist[v] = d + w;\n                    heap.push({dist[v], v});\n                }\n            }\n        }\n        return dist;\n    }\n\n    int meetingPoint(int n, vector<vector<long long>> edges, int a, int b) {\n        vector<vector<pair<int, long long>>> adj(n);\n        for (auto& e : edges) {\n            adj[e[0]].push_back({(int) e[1], e[2]});\n            adj[e[1]].push_back({(int) e[0], e[2]});\n        }\n        vector<long long> da = dijkstra(adj, a), db = dijkstra(adj, b);\n        int best = -1;\n        long long bestTime = INF;\n        for (int v = 0; v < n; v++) {\n            long long later = max(da[v], db[v]);\n            if (later < bestTime) { bestTime = later; best = v; }\n        }\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-6-q10",
+      "display": "16.7.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "One half-price ticket",
+      "prompt": "Every edge [a, b, fare] is a two-way bus route. You have ONE coupon that makes a single route cost half its fare (rounded down). Give back the cheapest total fare from s to t, or -1 if t cannot be reached.",
+      "type": "function",
+      "fn": "half_price_once",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        },
+        {
+          "name": "s",
+          "type": "int"
+        },
+        {
+          "name": "t",
+          "type": "int"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1,
+                4
+              ],
+              [
+                0,
+                2,
+                1
+              ],
+              [
+                2,
+                1,
+                2
+              ],
+              [
+                1,
+                3,
+                1
+              ],
+              [
+                2,
+                3,
+                5
+              ]
+            ],
+            0,
+            3
+          ],
+          3
+        ],
+        [
+          [
+            3,
+            [
+              [
+                0,
+                1,
+                10
+              ],
+              [
+                1,
+                2,
+                10
+              ]
+            ],
+            0,
+            2
+          ],
+          15
+        ],
+        [
+          [
+            3,
+            [
+              [
+                0,
+                1,
+                2
+              ],
+              [
+                1,
+                2,
+                2
+              ],
+              [
+                0,
+                2,
+                9
+              ]
+            ],
+            0,
+            2
+          ],
+          3
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1,
+                5
+              ],
+              [
+                2,
+                3,
+                1
+              ]
+            ],
+            0,
+            3
+          ],
+          -1
+        ],
+        [
+          [
+            2,
+            [
+              [
+                0,
+                1,
+                7
+              ]
+            ],
+            0,
+            1
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Route 0, 2, 1, 3 costs 1 + 2 + 1. Using the coupon on the fare of 2 makes it 1 + 1 + 1 = 3."
+        },
+        {
+          "test": 1,
+          "why": "Pay 10 for one route and 5 for the other: 15."
+        },
+        {
+          "test": 2,
+          "why": "Going 0, 1, 2 costs 2 + 2. With the coupon on one route it is 2 + 1 = 3, cheaper than the direct route at half price (4)."
+        }
+      ],
+      "hints": {
+        "idea": "Your state is not just the place: it is the place and whether the coupon is used.",
+        "approach": "Run Dijkstra on pairs (place, used), where used is 0 or 1.",
+        "outline": "From (u, 0) you can go to (v, 0) for w or to (v, 1) for w // 2. From (u, 1) only to (v, 1) for w. The answer is the smaller of the two costs at t."
+      },
+      "tutorial": {
+        "steps": [
+          "Build two-way lists with fares.",
+          "Keep dist[used][place] for used 0 and 1, all infinity, with dist[0][s] = 0.",
+          "Push (0, s, 0). Pop the cheapest and skip old entries.",
+          "For each route: pay the full fare and keep the same used. If used is 0, also try paying half and setting used to 1.",
+          "Give back the smaller of dist[0][t] and dist[1][t], or -1 if both are infinity."
+        ],
+        "why": "Adding the coupon to the state turns one map into two layers. Dijkstra then finds the cheapest way through both."
+      },
+      "solution": {
+        "python": "from heapq import heappush, heappop\n\ndef half_price_once(n, edges, s, t):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append((e[1], e[2]))\n        adj[e[1]].append((e[0], e[2]))\n    INF = float(\"inf\")\n    dist = [[INF] * n, [INF] * n]\n    dist[0][s] = 0\n    heap = [(0, s, 0)]\n    while len(heap) > 0:\n        d, u, used = heappop(heap)\n        if d > dist[used][u]:\n            continue\n        for v, w in adj[u]:\n            if d + w < dist[used][v]:\n                dist[used][v] = d + w\n                heappush(heap, (d + w, v, used))\n            if used == 0 and d + w // 2 < dist[1][v]:\n                dist[1][v] = d + w // 2\n                heappush(heap, (d + w // 2, v, 1))\n    best = min(dist[0][t], dist[1][t])\n    if best == INF:\n        return -1\n    return best\n",
+        "javascript": "function halfPriceOnce(n, edges, s, t) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push([e[1], e[2]]);\n    adj[e[1]].push([e[0], e[2]]);\n  }\n  const dist = [Array(n).fill(Infinity), Array(n).fill(Infinity)];\n  dist[0][s] = 0;\n  const heap = [[0, s, 0]];\n  while (heap.length > 0) {\n    const [d, u, used] = pairPop(heap);\n    if (d > dist[used][u]) continue;\n    for (const [v, w] of adj[u]) {\n      if (d + w < dist[used][v]) {\n        dist[used][v] = d + w;\n        pairPush(heap, [d + w, v, used]);\n      }\n      const half = Math.floor(w / 2);\n      if (used === 0 && d + half < dist[1][v]) {\n        dist[1][v] = d + half;\n        pairPush(heap, [d + half, v, 1]);\n      }\n    }\n  }\n  const best = Math.min(dist[0][t], dist[1][t]);\n  if (best === Infinity) return -1;\n  return best;\n}\n\nfunction less(a, b) {\n  for (let i = 0; i < a.length; i++) {\n    if (a[i] !== b[i]) return a[i] < b[i];\n  }\n  return false;\n}\n\nfunction pairPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (!less(h[i], h[p])) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction pairPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && less(h[l], h[c])) c = l;\n      if (r < h.length && less(h[r], h[c])) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long halfPriceOnce(int n, long[][] edges, int s, int t) {\n        List<List<int[]>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add(new int[]{(int) e[1], (int) e[2]});\n            adj.get((int) e[1]).add(new int[]{(int) e[0], (int) e[2]});\n        }\n        long INF = Long.MAX_VALUE;\n        long[][] dist = new long[2][n];\n        Arrays.fill(dist[0], INF);\n        Arrays.fill(dist[1], INF);\n        dist[0][s] = 0;\n        PriorityQueue<long[]> heap = new PriorityQueue<>((x, y) -> Long.compare(x[0], y[0]));\n        heap.add(new long[]{0, s, 0});\n        while (!heap.isEmpty()) {\n            long[] top = heap.poll();\n            long d = top[0];\n            int u = (int) top[1], used = (int) top[2];\n            if (d > dist[used][u]) continue;\n            for (int[] vw : adj.get(u)) {\n                int v = vw[0], w = vw[1];\n                if (d + w < dist[used][v]) {\n                    dist[used][v] = d + w;\n                    heap.add(new long[]{d + w, v, used});\n                }\n                if (used == 0 && d + w / 2 < dist[1][v]) {\n                    dist[1][v] = d + w / 2;\n                    heap.add(new long[]{d + w / 2, v, 1});\n                }\n            }\n        }\n        long best = Math.min(dist[0][t], dist[1][t]);\n        return best == INF ? -1 : best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long halfPriceOnce(int n, vector<vector<long long>> edges, int s, int t) {\n        vector<vector<pair<int, long long>>> adj(n);\n        for (auto& e : edges) {\n            adj[e[0]].push_back({(int) e[1], e[2]});\n            adj[e[1]].push_back({(int) e[0], e[2]});\n        }\n        const long long INF = LLONG_MAX;\n        vector<vector<long long>> dist(2, vector<long long>(n, INF));\n        dist[0][s] = 0;\n        priority_queue<array<long long, 3>, vector<array<long long, 3>>, greater<array<long long, 3>>> heap;\n        heap.push({0, s, 0});\n        while (!heap.empty()) {\n            auto top = heap.top();\n            heap.pop();\n            long long d = top[0];\n            int u = top[1], used = top[2];\n            if (d > dist[used][u]) continue;\n            for (auto [v, w] : adj[u]) {\n                if (d + w < dist[used][v]) {\n                    dist[used][v] = d + w;\n                    heap.push({d + w, v, used});\n                }\n                if (used == 0 && d + w / 2 < dist[1][v]) {\n                    dist[1][v] = d + w / 2;\n                    heap.push({d + w / 2, v, 1});\n                }\n            }\n        }\n        long long best = min(dist[0][t], dist[1][t]);\n        return best == INF ? -1 : best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-6-q11",
+      "display": "Assignment 16.7",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Delivery from the shop",
+      "prompt": "Every edge [a, b, cost] is a two-way road. A shop at s sends a separate delivery to each place in drops, each by its cheapest way. Give back the total cost of all deliveries, or -1 if some drop cannot be reached.",
+      "type": "function",
+      "fn": "delivery_total",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        },
+        {
+          "name": "s",
+          "type": "int"
+        },
+        {
+          "name": "drops",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1,
+                4
+              ],
+              [
+                0,
+                2,
+                1
+              ],
+              [
+                2,
+                1,
+                2
+              ],
+              [
+                1,
+                3,
+                1
+              ],
+              [
+                2,
+                3,
+                5
+              ]
+            ],
+            0,
+            [
+              1,
+              3
+            ]
+          ],
+          7
+        ],
+        [
+          [
+            6,
+            [
+              [
+                0,
+                1,
+                7
+              ],
+              [
+                0,
+                2,
+                9
+              ],
+              [
+                0,
+                5,
+                14
+              ],
+              [
+                1,
+                2,
+                10
+              ],
+              [
+                1,
+                3,
+                15
+              ],
+              [
+                2,
+                3,
+                11
+              ],
+              [
+                2,
+                5,
+                2
+              ],
+              [
+                3,
+                4,
+                6
+              ],
+              [
+                4,
+                5,
+                9
+              ]
+            ],
+            0,
+            [
+              4,
+              5,
+              5
+            ]
+          ],
+          42
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1,
+                5
+              ],
+              [
+                2,
+                3,
+                1
+              ]
+            ],
+            0,
+            [
+              1,
+              2
+            ]
+          ],
+          -1
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1,
+                4
+              ],
+              [
+                0,
+                2,
+                1
+              ],
+              [
+                2,
+                1,
+                2
+              ],
+              [
+                1,
+                3,
+                1
+              ],
+              [
+                2,
+                3,
+                5
+              ]
+            ],
+            2,
+            []
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Place 1 costs 3 and place 3 costs 4: total 7."
+        },
+        {
+          "test": 1,
+          "why": "Place 4 costs 20 and place 5 costs 11, twice: 20 + 11 + 11 = 42."
+        },
+        {
+          "test": 2,
+          "why": "Place 2 cannot be reached from 0, so -1."
+        }
+      ],
+      "hints": {
+        "idea": "One Dijkstra from s gives the cost to every drop.",
+        "approach": "Add up dist of each drop.",
+        "outline": "If any drop has infinity, give back -1."
+      },
+      "tutorial": {
+        "steps": [
+          "Run Dijkstra from s.",
+          "For each drop, if its cost is infinity give back -1.",
+          "Else add its cost to the total.",
+          "Give back the total."
+        ],
+        "why": "One run serves every drop, so this is much faster than a run per drop."
+      },
+      "solution": {
+        "python": "from heapq import heappush, heappop\n\ndef delivery_total(n, edges, s, drops):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append((e[1], e[2]))\n        adj[e[1]].append((e[0], e[2]))\n    INF = float(\"inf\")\n    dist = [INF] * n\n    dist[s] = 0\n    heap = [(0, s)]\n    while len(heap) > 0:\n        d, u = heappop(heap)\n        if d > dist[u]:\n            continue\n        for v, w in adj[u]:\n            if d + w < dist[v]:\n                dist[v] = d + w\n                heappush(heap, (dist[v], v))\n    total = 0\n    for p in drops:\n        if dist[p] == INF:\n            return -1\n        total += dist[p]\n    return total\n",
+        "javascript": "function deliveryTotal(n, edges, s, drops) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push([e[1], e[2]]);\n    adj[e[1]].push([e[0], e[2]]);\n  }\n  const dist = Array(n).fill(Infinity);\n  dist[s] = 0;\n  const heap = [[0, s]];\n  while (heap.length > 0) {\n    const [d, u] = pairPop(heap);\n    if (d > dist[u]) continue;\n    for (const [v, w] of adj[u]) {\n      if (d + w < dist[v]) {\n        dist[v] = d + w;\n        pairPush(heap, [dist[v], v]);\n      }\n    }\n  }\n  let total = 0;\n  for (const p of drops) {\n    if (dist[p] === Infinity) return -1;\n    total += dist[p];\n  }\n  return total;\n}\n\nfunction less(a, b) {\n  for (let i = 0; i < a.length; i++) {\n    if (a[i] !== b[i]) return a[i] < b[i];\n  }\n  return false;\n}\n\nfunction pairPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (!less(h[i], h[p])) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction pairPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && less(h[l], h[c])) c = l;\n      if (r < h.length && less(h[r], h[c])) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static final long INF = Long.MAX_VALUE;\n\n    long[] dijkstra(List<List<int[]>> adj, int s) {\n        long[] dist = new long[adj.size()];\n        Arrays.fill(dist, INF);\n        dist[s] = 0;\n        PriorityQueue<long[]> heap = new PriorityQueue<>((x, y) -> Long.compare(x[0], y[0]));\n        heap.add(new long[]{0, s});\n        while (!heap.isEmpty()) {\n            long[] top = heap.poll();\n            long d = top[0];\n            int u = (int) top[1];\n            if (d > dist[u]) continue;\n            for (int[] vw : adj.get(u)) {\n                int v = vw[0];\n                if (d + vw[1] < dist[v]) {\n                    dist[v] = d + vw[1];\n                    heap.add(new long[]{dist[v], v});\n                }\n            }\n        }\n        return dist;\n    }\n\n    public long deliveryTotal(int n, long[][] edges, int s, long[] drops) {\n        List<List<int[]>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add(new int[]{(int) e[1], (int) e[2]});\n            adj.get((int) e[1]).add(new int[]{(int) e[0], (int) e[2]});\n        }\n        long[] dist = dijkstra(adj, s);\n        long total = 0;\n        for (long p : drops) {\n            if (dist[(int) p] == INF) return -1;\n            total += dist[(int) p];\n        }\n        return total;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    const long long INF = LLONG_MAX;\n\n    vector<long long> dijkstra(vector<vector<pair<int, long long>>>& adj, int s) {\n        vector<long long> dist(adj.size(), INF);\n        dist[s] = 0;\n        priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<pair<long long, int>>> heap;\n        heap.push({0, s});\n        while (!heap.empty()) {\n            auto [d, u] = heap.top();\n            heap.pop();\n            if (d > dist[u]) continue;\n            for (auto [v, w] : adj[u]) {\n                if (d + w < dist[v]) {\n                    dist[v] = d + w;\n                    heap.push({dist[v], v});\n                }\n            }\n        }\n        return dist;\n    }\n\n    long long deliveryTotal(int n, vector<vector<long long>> edges, int s, vector<long long> drops) {\n        vector<vector<pair<int, long long>>> adj(n);\n        for (auto& e : edges) {\n            adj[e[0]].push_back({(int) e[1], e[2]});\n            adj[e[1]].push_back({(int) e[0], e[2]});\n        }\n        vector<long long> dist = dijkstra(adj, s);\n        long long total = 0;\n        for (long long p : drops) {\n            if (dist[p] == INF) return -1;\n            total += dist[p];\n        }\n        return total;\n    }\n};\n"
+      }
+    }
+  ]
+}

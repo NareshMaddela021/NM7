@@ -1,0 +1,98 @@
+{
+  "lesson": "dsa-14-2",
+  "cheatSheet": {
+    "keyPoints": [
+      "Greedy change: sort coins from biggest to smallest and take as many of each as fit.",
+      "For a coin c, amount // c coins fit, and amount % c is left over.",
+      "It is right for Indian money (1, 2, 5, 10, 20, 50, 100, 200, 500).",
+      "It can fail for other sets: with 1, 3 and 4, paying 6 greedily uses 3 coins, but 3 + 3 uses 2.",
+      "To be sure of the fewest coins for any set, try every coin at every amount (chapter 18)."
+    ],
+    "syntax": [
+      {
+        "code": "coins = sorted(coins, reverse=True)\nfor c in coins:\n    count += amount // c\n    amount = amount % c",
+        "note": "Greedy change, biggest coin first.",
+        "langs": {
+          "javascript": "coins = coins.slice().sort((a, b) => b - a);\nfor (const c of coins) {\n  count += Math.floor(amount / c);\n  amount = amount % c;\n}",
+          "java": "Arrays.sort(coins);\nfor (int i = coins.length - 1; i >= 0; i--) {\n    count += amount / coins[i];\n    amount %= coins[i];\n}",
+          "cpp": "sort(coins.rbegin(), coins.rend());\nfor (long long c : coins) {\n    count += amount / c;\n    amount %= c;\n}"
+        }
+      },
+      {
+        "code": "amount // c\namount % c",
+        "note": "How many coins of c fit, and what is left.",
+        "langs": {
+          "javascript": "Math.floor(amount / c)\namount % c",
+          "java": "amount / c\namount % c",
+          "cpp": "amount / c\namount % c"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Trusting greedy change for any set of coins.",
+        "fix": "Check it against the best answer, or use dynamic programming when the coins are unusual."
+      },
+      {
+        "mistake": "Going through the coins smallest first.",
+        "fix": "Sort from biggest to smallest first."
+      },
+      {
+        "mistake": "Forgetting that greedy can leave an amount it cannot pay.",
+        "fix": "If amount is not 0 at the end, greedy failed to pay exactly."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Greedy change with Indian money for 380 rupees gives which notes?",
+      "options": [
+        "200, 100, 50, 20, 10",
+        "200, 100, 50, 20, 5, 5",
+        "100, 100, 100, 50, 20, 10"
+      ],
+      "answer": 0,
+      "explain": "200 fits once, then 100, 50, 20 and 10."
+    },
+    {
+      "q": "Coins 1, 3 and 4. How many coins does greedy use for 6?",
+      "options": [
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 1,
+      "explain": "Greedy takes 4, then 1 and 1: 3 coins."
+    },
+    {
+      "q": "Coins 1, 3 and 4. What is the fewest coins for 6?",
+      "options": [
+        "2",
+        "1",
+        "3"
+      ],
+      "answer": 0,
+      "explain": "3 + 3 = 6 uses 2 coins."
+    },
+    {
+      "q": "Coins 5 and 3, amount 9. What happens with greedy?",
+      "options": [
+        "It pays 5 + 3 + 1",
+        "It takes 5 and 3 and gets stuck with 1 left",
+        "It pays 3 + 3 + 3"
+      ],
+      "answer": 1,
+      "explain": "There is no 1 coin, so greedy fails, though 3 + 3 + 3 works."
+    },
+    {
+      "q": "When is a greedy method safe to use?",
+      "options": [
+        "Always",
+        "When you can show the best-looking choice never spoils the final answer",
+        "Only on sorted lists"
+      ],
+      "answer": 1,
+      "explain": "Greedy is right only when taking the local best choice is proven safe, like ending earliest for meetings."
+    }
+  ]
+}

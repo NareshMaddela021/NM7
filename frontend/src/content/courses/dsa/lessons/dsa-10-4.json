@@ -6,7 +6,7 @@
   "title": "Subsets",
   "minutes": 5,
   "topic": "recursion-backtracking",
-  "goal": "List every subset with backtracking: choose a number, explore, then undo the choice and try the next one.",
+  "goal": "List every subset of some numbers by choosing a number, exploring further, then undoing the choice and trying the next one.",
   "scene": "dsa",
   "level": "intermediate",
   "video": null,
@@ -17,13 +17,13 @@
   "race": {"mine":"Backtracking (one path)","simple":"Build each subset from scratch","unit":"steps","other":24},
   "code": {
     "plain": [
-      ["start","path = empty; go(0)"],
-      [null,"go(start):"],
-      ["record","    Record a copy of path: it is one subset"],
-      [null,"    For each i from start to the end:"],
-      ["choose","        Choose a[i]: add it to path, then go(i + 1)"],
-      ["undo","        Undo: take a[i] off path, so the next choice starts clean"],
-      ["done","All 2^n subsets are recorded"]
+      ["start","The path is empty. Start the search at box 0"],
+      [null,"At each call, with a start box"],
+      ["record","    Write down a copy of the path. It is one subset"],
+      [null,"    Try each box i, from the start box to the end"],
+      ["choose","        Choose a[i]. Add it to the path, then search on from box i + 1"],
+      ["undo","        Undo. Take a[i] off the path, so the next choice starts clean"],
+      ["done","All 2^n subsets are written down"]
     ],
     "python": [
       [null,"def all_subsets(a):"],
@@ -78,19 +78,21 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
       "title": "Every way to pick",
       "trace": [0,0],
-      "text": "The subsets of 1 2 3 are all the ways to pick some of them: [], [1], [1, 2], ... 8 in all. Backtracking builds them with one path list: add a number, go deeper, then take it back off.",
+      "text": "Take the numbers 1, 2 and 3. A subset is any group we can pick from them. We can pick none, or 1, or 1 and 2, and so on. There are 8 groups in all. We build them with one path: add a number, go deeper, then take it back off.",
       "frames": [
         {"line":"start","vars":[["n",3]],"checks":0,"views":[{"kind":"array","items":[1,2,3]},{"kind":"array","name":"subsets","items":[]},{"kind":"calls","frames":[]}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Go deep first",
       "trace": [1,7],
-      "text": "Record [], choose 1, record [1], choose 2, record [1, 2], choose 3, record [1, 2, 3]. There is nothing left to choose.",
+      "text": "Write down the empty path. Add 1 and write down [1]. Add 2 and write down [1, 2]. Add 3 and write down [1, 2, 3]. There is nothing left to add.",
       "frames": [
         {"line":"record","vars":[["start",0],["path",[]],["found",1]],"checks":1,"views":[{"kind":"array","items":[1,2,3]},{"kind":"array","name":"subsets","items":["[]"],"scan":0},{"kind":"calls","frames":[{"call":"dfs(0, [])"}],"pushed":true}]},
         {"line":"choose","vars":[["i",0],["path",[1]]],"checks":1,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":0},"marks":{"0":"ok"}},{"kind":"array","name":"subsets","items":["[]"]},{"kind":"calls","frames":[{"call":"dfs(0, [])"}]}]},
@@ -102,17 +104,18 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "Back up and try another",
       "trace": [7,7],
       "reveal": [8,10],
-      "text": "Now we back up: undo 3, then undo 2. From [1], the next choice is 3.",
+      "text": "Now we back up. Take 3 off, then take 2 off. The path is [1] again. The next choice is 3.",
       "guess": {
-        "question": "What is path after choosing 3?",
+        "question": "What is the path after adding 3?",
         "options": ["[1, 3]","[1, 2, 3]","[3]"],
         "answer": 0,
-        "right": "Yes. 2 and 3 were undone, so path was [1], and choosing 3 gives [1, 3].",
-        "wrong": "Undo took 3 and 2 off, leaving [1]. Then 3 is chosen: [1, 3].",
+        "right": "Yes. 2 and 3 were taken off, so the path was [1]. Adding 3 gives [1, 3].",
+        "wrong": "We took 3 and 2 off, which left [1]. Then 3 is added. The path is [1, 3].",
         "verify": {"var":"path"}
       },
       "frames": [
@@ -125,11 +128,12 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "All eight",
       "trace": [11,23],
       "speed": "fast",
-      "text": "Undo back to [], then start with 2: [2], [2, 3], then [3]. Every subset is recorded exactly once: 8 = 2^3.",
+      "text": "Back up to the empty path. Then start with 2: [2], then [2, 3]. Then [3] alone. Every subset is written down exactly once. That is 8, which is 2^3.",
       "frames": [
         {"line":"record","vars":[["start",3],["path",[1,3]],["found",5]],"checks":5,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"ok","2":"ok"}},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3","1,3"],"scan":4},{"kind":"calls","frames":[{"call":"dfs(0, [])"},{"call":"dfs(1, [1])"},{"call":"dfs(3, [1, 3])"}],"pushed":true}]},
         {"line":"undo","vars":[["i",2],["path",[1]]],"checks":5,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":2},"marks":{"0":"ok"}},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3","1,3"]},{"kind":"calls","frames":[{"call":"dfs(0, [])"},{"call":"dfs(1, [1])"}]}]},
@@ -147,21 +151,23 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
-      "title": "2^n subsets",
-      "trace": [23,23],
-      "race": {"n":20,"mine":1048576,"other":20971520},
-      "text": "Each number is either in or out, so n numbers have 2^n subsets: over a million for 20 numbers. Backtracking changes the path by one number per step. Building every subset from scratch costs up to n steps each. Either way it grows fast, so this only works for small n.",
-      "where": [
-        "Choosing items for an exact bill",
-        "Picking a team from a group",
-        "Testing every mix of options in small puzzles"
-      ],
+      "title": "Read the code panel",
+      "trace": [1,7],
+      "text": "Look at the code panel. The search calls itself. Each call first writes down a copy of the path. Then it tries each next number. It adds the number, calls itself for the numbers after it, and then takes the number back off.",
       "frames": [
-        {"line":"done","vars":[["subsets",8]],"checks":8,"views":[{"kind":"array","items":[1,2,3]},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3","1,3","2","2,3","3"]},{"kind":"calls","frames":[]}]}
+        {"line":"record","vars":[["start",0],["path",[]],["found",1]],"checks":1,"views":[{"kind":"array","items":[1,2,3]},{"kind":"array","name":"subsets","items":["[]"],"scan":0},{"kind":"calls","frames":[{"call":"dfs(0, [])"}],"pushed":true}]},
+        {"line":"choose","vars":[["i",0],["path",[1]]],"checks":1,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":0},"marks":{"0":"ok"}},{"kind":"array","name":"subsets","items":["[]"]},{"kind":"calls","frames":[{"call":"dfs(0, [])"}]}]},
+        {"line":"record","vars":[["start",1],["path",[1]],["found",2]],"checks":2,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"ok"}},{"kind":"array","name":"subsets","items":["[]","1"],"scan":1},{"kind":"calls","frames":[{"call":"dfs(0, [])"},{"call":"dfs(1, [1])"}],"pushed":true}]},
+        {"line":"choose","vars":[["i",1],["path",[1,2]]],"checks":2,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":1},"marks":{"0":"ok","1":"ok"}},{"kind":"array","name":"subsets","items":["[]","1"]},{"kind":"calls","frames":[{"call":"dfs(0, [])"},{"call":"dfs(1, [1])"}]}]},
+        {"line":"record","vars":[["start",2],["path",[1,2]],["found",3]],"checks":3,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"ok","1":"ok"}},{"kind":"array","name":"subsets","items":["[]","1","1,2"],"scan":2},{"kind":"calls","frames":[{"call":"dfs(0, [])"},{"call":"dfs(1, [1])"},{"call":"dfs(2, [1, 2])"}],"pushed":true}]},
+        {"line":"choose","vars":[["i",2],["path",[1,2,3]]],"checks":3,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":2},"marks":{"0":"ok","1":"ok","2":"ok"}},{"kind":"array","name":"subsets","items":["[]","1","1,2"]},{"kind":"calls","frames":[{"call":"dfs(0, [])"},{"call":"dfs(1, [1])"},{"call":"dfs(2, [1, 2])"}]}]},
+        {"line":"record","vars":[["start",3],["path",[1,2,3]],["found",4]],"checks":4,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"ok","1":"ok","2":"ok"}},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3"],"scan":3},{"kind":"calls","frames":[{"call":"dfs(0, [])"},{"call":"dfs(1, [1])"},{"call":"dfs(2, [1, 2])"},{"call":"dfs(3, [1, 2, 3])"}],"pushed":true}]}
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
       "title": "Where students slip: no undo",
       "run": "trap",
@@ -176,7 +182,7 @@
           "javascript": "      // path.pop(); is missing"
         }
       },
-      "text": "Without the undo, numbers are never taken off. After [1, 2, 3] the next \"subset\" is [1, 2, 3, 3], then [1, 2, 3, 3, 2]. Every choice must be undone after exploring it, so the next choice starts from the same path.",
+      "text": "Suppose we never take a number back off. After [1, 2, 3], the next group becomes [1, 2, 3, 3], then [1, 2, 3, 3, 2]. Those are not subsets. Every choice must be undone after we explore it. Then the next choice starts from the same path.",
       "frames": [
         {"line":"record","vars":[["start",3],["path",[1,2,3]],["found",4]],"checks":4,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"ok","1":"ok","2":"ok"}},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3"],"scan":3},{"kind":"calls","frames":[{"call":"dfs(0, [])"},{"call":"dfs(1, [1])"},{"call":"dfs(2, [1, 2])"},{"call":"dfs(3, [1, 2, 3])"}],"pushed":true}]},
         {"line":"choose","vars":[["i",2],["path",[1,2,3,3]]],"checks":4,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":2},"marks":{"0":"ok","1":"ok","2":"ok"}},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3"]},{"kind":"calls","frames":[{"call":"dfs(0, [])"},{"call":"dfs(1, [1])"}]}]},
@@ -184,13 +190,29 @@
         {"line":"choose","vars":[["i",1],["path",[1,2,3,3,2]]],"checks":5,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":1},"marks":{"0":"ok","1":"ok","2":"ok"}},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3","1,2,3,3"]},{"kind":"calls","frames":[{"call":"dfs(0, [])"}]}]},
         {"line":"record","vars":[["start",2],["path",[1,2,3,3,2]],["found",6]],"checks":6,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"ok","1":"ok","2":"ok"}},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3","1,2,3,3","1,2,3,3,2"],"scan":5},{"kind":"calls","frames":[{"call":"dfs(0, [])"},{"call":"dfs(2, [1, 2, 3, 3, 2])"}],"pushed":true}]}
       ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "The name: backtracking",
+      "trace": [23,23],
+      "race": {"n":20,"mine":1048576,"other":20971520},
+      "text": "Now the name. Choose, explore, undo: this is called backtracking. Each number is either in or out, so n numbers have 2^n subsets. For 20 numbers that is over a million. Backtracking changes the path by one number per step. Still, the count grows very fast, so this only works for small n.",
+      "where": [
+        "Choosing items that add up to an exact bill",
+        "Picking a team from a group of students",
+        "Trying every mix of options in small puzzles"
+      ],
+      "frames": [
+        {"line":"done","vars":[["subsets",8]],"checks":8,"views":[{"kind":"array","items":[1,2,3]},{"kind":"array","name":"subsets","items":["[]","1","1,2","1,2,3","1,3","2","2,3","3"]},{"kind":"calls","frames":[]}]}
+      ]
     }
   ],
-  "recap": ["Record the path, then try each next number.","Choose, go deeper, undo.","n numbers have 2^n subsets."],
+  "recap": ["Write down the path, then try each next number.","Choose, go deeper, undo.","n numbers have 2^n subsets."],
   "keyPoints": [
     "Backtracking: choose, explore deeper, then undo the choice.",
-    "Record a copy of the path at each call to collect every subset.",
-    "n numbers have 2^n subsets, so it only works for small n."
+    "Write down a copy of the path at each call to collect every subset.",
+    "n numbers have 2^n subsets, so this only works for small n."
   ],
   "tryIt": {
     "task": "Write all_subsets(nums): give back every subset with backtracking, in this order: record the path, then for each next index i choose nums[i], go deeper, undo. For [1, 2] that is [], [1], [1, 2], [2]. The starter has a classic bug.",

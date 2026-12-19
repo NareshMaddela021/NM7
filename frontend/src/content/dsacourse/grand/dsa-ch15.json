@@ -1,0 +1,133 @@
+{
+  "chapter": "dsa-ch15",
+  "finished": true,
+  "problem": {
+    "id": "dsa-ch15-grand",
+    "display": "Grand assignment 15",
+    "kind": "grand",
+    "level": "Hard",
+    "title": "Split text into words",
+    "prompt": "Give back every way to split s into words from the list, each way written with one space between the words. A word may be used many times. Try the shortest first piece first, and give the ways in the order the search finds them. If there is no way, give back an empty list. s is not empty.",
+    "type": "function",
+    "fn": "word_break_all",
+    "params": [
+      {
+        "name": "s",
+        "type": "string"
+      },
+      {
+        "name": "words",
+        "type": "string[]"
+      }
+    ],
+    "returns": "string[]",
+    "tests": [
+      [
+        [
+          "catsanddog",
+          [
+            "cat",
+            "cats",
+            "and",
+            "sand",
+            "dog"
+          ]
+        ],
+        [
+          "cat sand dog",
+          "cats and dog"
+        ]
+      ],
+      [
+        [
+          "ilikechai",
+          [
+            "i",
+            "like",
+            "chai",
+            "li",
+            "ke"
+          ]
+        ],
+        [
+          "i li ke chai",
+          "i like chai"
+        ]
+      ],
+      [
+        [
+          "abc",
+          [
+            "x"
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          "aaa",
+          [
+            "a",
+            "aa"
+          ]
+        ],
+        [
+          "a a a",
+          "a aa",
+          "aa a"
+        ]
+      ],
+      [
+        [
+          "pineapple",
+          [
+            "apple",
+            "pine",
+            "pineapple",
+            "pen"
+          ]
+        ],
+        [
+          "pine apple",
+          "pineapple"
+        ]
+      ]
+    ],
+    "examples": [
+      {
+        "test": 0,
+        "why": "The first piece can be cat (then sand dog) or cats (then and dog). Shorter first gives \"cat sand dog\", then \"cats and dog\"."
+      },
+      {
+        "test": 1,
+        "why": "After i, the shorter piece li comes before like: \"i li ke chai\", then \"i like chai\"."
+      },
+      {
+        "test": 3,
+        "why": "aaa splits as a a a, a aa, or aa a."
+      }
+    ],
+    "hints": {
+      "idea": "At each position, choose the next word, explore the rest, then undo.",
+      "approach": "Keep the words in a set so checking a piece is quick. Try piece lengths from short to long.",
+      "outline": "go(start): if start is the end, join the path and write it down. Else for each end from start + 1: if s[start:end] is a word, add it, go(end), take it off."
+    },
+    "tutorial": {
+      "steps": [
+        "Put the words into a set.",
+        "go(start) works on the text from start to the end.",
+        "If start is the end of s, join the path with spaces and save it.",
+        "Else for each end from start + 1 to the length, cut the piece s[start:end].",
+        "If the piece is a word: add it to the path, call go(end), then take it off.",
+        "Call go(0) and give back the saved ways."
+      ],
+      "why": "This uses slices and join from strings, a set from hashing, and choose, explore, undo from backtracking. Trying ends in order makes the answer order fixed."
+    },
+    "solution": {
+      "python": "def word_break_all(s, words):\n    dictionary = set(words)\n    out = []\n    path = []\n    def go(start):\n        if start == len(s):\n            out.append(\" \".join(path))\n            return\n        for end in range(start + 1, len(s) + 1):\n            piece = s[start:end]\n            if piece in dictionary:\n                path.append(piece)\n                go(end)\n                path.pop()\n    go(0)\n    return out\n",
+      "javascript": "function wordBreakAll(s, words) {\n  const dictionary = new Set(words);\n  const out = [];\n  const path = [];\n  function go(start) {\n    if (start === s.length) {\n      out.push(path.join(\" \"));\n      return;\n    }\n    for (let end = start + 1; end <= s.length; end++) {\n      const piece = s.slice(start, end);\n      if (dictionary.has(piece)) {\n        path.push(piece);\n        go(end);\n        path.pop();\n      }\n    }\n  }\n  go(0);\n  return out;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    Set<String> dictionary;\n    List<String> out = new ArrayList<>();\n    List<String> path = new ArrayList<>();\n\n    void go(String s, int start) {\n        if (start == s.length()) {\n            out.add(String.join(\" \", path));\n            return;\n        }\n        for (int end = start + 1; end <= s.length(); end++) {\n            String piece = s.substring(start, end);\n            if (dictionary.contains(piece)) {\n                path.add(piece);\n                go(s, end);\n                path.remove(path.size() - 1);\n            }\n        }\n    }\n\n    public String[] wordBreakAll(String s, String[] words) {\n        dictionary = new HashSet<>(Arrays.asList(words));\n        out.clear();\n        go(s, 0);\n        return out.toArray(new String[0]);\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    set<string> dictionary;\n    vector<string> out;\n    vector<string> path;\n\n    void go(string& s, int start) {\n        if (start == (int) s.size()) {\n            string line;\n            for (size_t j = 0; j < path.size(); j++) line += (j ? \" \" : \"\") + path[j];\n            out.push_back(line);\n            return;\n        }\n        for (int end = start + 1; end <= (int) s.size(); end++) {\n            string piece = s.substr(start, end - start);\n            if (dictionary.count(piece)) {\n                path.push_back(piece);\n                go(s, end);\n                path.pop_back();\n            }\n        }\n    }\n\n    vector<string> wordBreakAll(string s, vector<string> words) {\n        dictionary = set<string>(words.begin(), words.end());\n        out.clear();\n        go(s, 0);\n        return out;\n    }\n};\n"
+    }
+  }
+}

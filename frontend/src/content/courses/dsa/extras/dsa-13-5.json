@@ -1,0 +1,98 @@
+{
+  "lesson": "dsa-13-5",
+  "cheatSheet": {
+    "keyPoints": [
+      "An arrow a to b means a must come before b.",
+      "The in-degree of a task is how many arrows come into it.",
+      "Tasks with in-degree 0 can go now. Put them in a queue.",
+      "Take a task, write it down, and lower the in-degree of each task it points to. A task that reaches 0 joins the queue.",
+      "If fewer than n tasks get written down, the arrows have a loop and no order exists."
+    ],
+    "syntax": [
+      {
+        "code": "indeg = [0] * n\nfor e in edges:\n    indeg[e[1]] += 1",
+        "note": "Count the arrows coming into each task.",
+        "langs": {
+          "javascript": "const indeg = Array(n).fill(0);\nfor (const e of edges) indeg[e[1]] += 1;",
+          "java": "int[] indeg = new int[n];\nfor (long[] e : edges) indeg[(int) e[1]]++;",
+          "cpp": "vector<int> indeg(n, 0);\nfor (auto& e : edges) indeg[e[1]]++;"
+        }
+      },
+      {
+        "code": "while len(q) > 0:\n    u = q.popleft()\n    order.append(u)\n    for w in adj[u]:\n        indeg[w] -= 1\n        if indeg[w] == 0:\n            q.append(w)",
+        "note": "Take a ready task and free the tasks after it.",
+        "langs": {
+          "javascript": "while (head < q.length) {\n  const u = q[head];\n  head += 1;\n  order.push(u);\n  for (const w of adj[u]) {\n    indeg[w] -= 1;\n    if (indeg[w] === 0) q.push(w);\n  }\n}",
+          "java": "while (!q.isEmpty()) {\n    int u = q.poll();\n    order.add(u);\n    for (int w : adj.get(u))\n        if (--indeg[w] == 0) q.add(w);\n}",
+          "cpp": "while (!q.empty()) {\n    int u = q.front(); q.pop();\n    order.push_back(u);\n    for (int w : adj[u])\n        if (--indeg[w] == 0) q.push(w);\n}"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Counting arrows going OUT of a task as its in-degree.",
+        "fix": "For arrow [a, b], add 1 to the in-degree of b, the task that waits."
+      },
+      {
+        "mistake": "Forgetting to check for a loop.",
+        "fix": "If the order has fewer than n tasks, there is a loop: give back an empty order."
+      },
+      {
+        "mistake": "Building two-way lists for one-way arrows.",
+        "fix": "Add only b to the list of a."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "An arrow from a to b means what here?",
+      "options": [
+        "b must be done before a",
+        "a must be done before b",
+        "a and b are the same task"
+      ],
+      "answer": 1,
+      "explain": "The arrow points from the task that goes first to the task that waits for it."
+    },
+    {
+      "q": "Which tasks can be done at the very start?",
+      "options": [
+        "Tasks with no arrows coming in",
+        "Tasks with the most arrows",
+        "Task 0 only"
+      ],
+      "answer": 0,
+      "explain": "In-degree 0 means nothing has to happen first."
+    },
+    {
+      "q": "Arrows: 0 to 1, 1 to 2, 2 to 0. What does topological sort give?",
+      "options": [
+        "0, 1, 2",
+        "2, 1, 0",
+        "No order: the arrows make a loop"
+      ],
+      "answer": 2,
+      "explain": "Every task waits for another in the loop, so none can start."
+    },
+    {
+      "q": "After task u is taken, what happens to each task w it points to?",
+      "options": [
+        "w is taken next at once",
+        "The in-degree of w goes down by 1",
+        "w is removed"
+      ],
+      "answer": 1,
+      "explain": "One of the tasks w waited for is now done."
+    },
+    {
+      "q": "How long does this take for n tasks and e arrows?",
+      "options": [
+        "O(n + e)",
+        "O(n x e)",
+        "O(n squared)"
+      ],
+      "answer": 0,
+      "explain": "Each task joins the queue once and each arrow is used once."
+    }
+  ]
+}

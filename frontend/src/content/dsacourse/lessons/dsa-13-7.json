@@ -1,0 +1,1692 @@
+{
+  "lesson": "dsa-13-7",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "Each group is a little tree pointing up to one leader. Joining two groups points one leader at the other.",
+      "views": [
+        {
+          "kind": "graph",
+          "nodes": [
+            {
+              "id": 0,
+              "x": 8,
+              "y": 82
+            },
+            {
+              "id": 1,
+              "x": 25,
+              "y": 82
+            },
+            {
+              "id": 2,
+              "x": 42,
+              "y": 82
+            },
+            {
+              "id": 3,
+              "x": 58,
+              "y": 82
+            },
+            {
+              "id": 4,
+              "x": 75,
+              "y": 82
+            },
+            {
+              "id": 5,
+              "x": 92,
+              "y": 82
+            }
+          ],
+          "edges": [],
+          "directed": true,
+          "marks": {
+            "0": "ok",
+            "1": "ok",
+            "2": "ok",
+            "3": "ok",
+            "4": "ok",
+            "5": "ok"
+          }
+        },
+        {
+          "kind": "array",
+          "name": "parent",
+          "items": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    "example": "Students joining study circles: to know if two students are in the same circle, ask each for their circle leader and compare.",
+    "name": "Union-find (disjoint set union)",
+    "definition": "Union-find keeps groups as trees with a parent list. find walks up to the leader (root). union joins two groups by pointing one root at the other.",
+    "usedIn": "Friend circles, joining networks, checking for loops, and cheapest-road plans (Kruskal)."
+  },
+  "questions": [
+    {
+      "id": "dsa-13-7-q1",
+      "display": "16.6.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Count the circles",
+      "prompt": "People are 0 to n - 1 and every edge [a, b] joins their circles. Give back how many circles there are at the end, using union-find. One line joins the wrong things. Change it.",
+      "type": "function",
+      "fn": "count_circles",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            3,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ]
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            6,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                4,
+                5
+              ]
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            4,
+            []
+          ],
+          4
+        ],
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                0,
+                2
+              ]
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            3,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Joining 0 with 1, then 0 with 2, puts everyone in one circle."
+        },
+        {
+          "test": 1,
+          "why": "0, 1, 2 and 3 end up in one circle, and 4 and 5 in another: 2."
+        },
+        {
+          "test": 2,
+          "why": "No joins, so 4 circles of one person each."
+        }
+      ],
+      "hints": {
+        "idea": "Joining must connect the two ROOTS, not the two people.",
+        "approach": "Pointing a at b can cut a off from the group it already led.",
+        "outline": "Change the line to parent[ra] = rb."
+      },
+      "tutorial": {
+        "steps": [
+          "Start with groups = n and every person as their own root.",
+          "For each edge [a, b], find the roots ra and rb.",
+          "If they differ, point ra at rb and take 1 off groups.",
+          "Give back groups."
+        ],
+        "why": "Each real join merges two circles into one, so the count goes down by exactly 1."
+      },
+      "solution": {
+        "python": "def count_circles(n, edges):\n    parent = list(range(n))\n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]\n            x = parent[x]\n        return x\n    groups = n\n    for e in edges:\n        a = e[0]\n        b = e[1]\n        ra = find(a)\n        rb = find(b)\n        if ra != rb:\n            parent[ra] = rb\n            groups -= 1\n    return groups\n",
+        "javascript": "function countCircles(n, edges) {\n  const parent = [];\n  for (let i = 0; i < n; i++) parent.push(i);\n  function find(x) {\n    while (parent[x] !== x) {\n      parent[x] = parent[parent[x]];\n      x = parent[x];\n    }\n    return x;\n  }\n  let groups = n;\n  for (const e of edges) {\n    const a = e[0];\n    const b = e[1];\n    const ra = find(a);\n    const rb = find(b);\n    if (ra !== rb) {\n      parent[ra] = rb;\n      groups -= 1;\n    }\n  }\n  return groups;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    int[] parent;\n\n    int find(int x) {\n        while (parent[x] != x) {\n            parent[x] = parent[parent[x]];\n            x = parent[x];\n        }\n        return x;\n    }\n\n    void init(int n) {\n        parent = new int[n];\n        for (int i = 0; i < n; i++) parent[i] = i;\n    }\n\n    public int countCircles(int n, long[][] edges) {\n        init(n);\n        int groups = n;\n        for (long[] e : edges) {\n            int ra = find((int) e[0]), rb = find((int) e[1]);\n            if (ra != rb) { parent[ra] = rb; groups--; }\n        }\n        return groups;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> parent;\n\n    int find(int x) {\n        while (parent[x] != x) {\n            parent[x] = parent[parent[x]];\n            x = parent[x];\n        }\n        return x;\n    }\n\n    void init(int n) {\n        parent.resize(n);\n        for (int i = 0; i < n; i++) parent[i] = i;\n    }\n\n    int countCircles(int n, vector<vector<long long>> edges) {\n        init(n);\n        int groups = n;\n        for (auto& e : edges) {\n            int ra = find(e[0]), rb = find(e[1]);\n            if (ra != rb) { parent[ra] = rb; groups--; }\n        }\n        return groups;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def count_circles(n, edges):\n    parent = list(range(n))\n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]\n            x = parent[x]\n        return x\n    groups = n\n    for e in edges:\n        a = e[0]\n        b = e[1]\n        ra = find(a)\n        rb = find(b)\n        if ra != rb:\n            parent[a] = b\n            groups -= 1\n    return groups\n",
+        "javascript": "function countCircles(n, edges) {\n  const parent = [];\n  for (let i = 0; i < n; i++) parent.push(i);\n  function find(x) {\n    while (parent[x] !== x) {\n      parent[x] = parent[parent[x]];\n      x = parent[x];\n    }\n    return x;\n  }\n  let groups = n;\n  for (const e of edges) {\n    const a = e[0];\n    const b = e[1];\n    const ra = find(a);\n    const rb = find(b);\n    if (ra !== rb) {\n      parent[a] = b;\n      groups -= 1;\n    }\n  }\n  return groups;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-13-7-q2",
+      "display": "16.6.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Walk up to the leader",
+      "prompt": "parent is a union-find list: parent[i] is who i points to, and a root points to itself. Give back the root of x. Fill the blank.",
+      "type": "function",
+      "fn": "find_root",
+      "params": [
+        {
+          "name": "parent",
+          "type": "long[]"
+        },
+        {
+          "name": "x",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              0,
+              0,
+              1,
+              2
+            ],
+            3
+          ],
+          0
+        ],
+        [
+          [
+            [
+              1,
+              1,
+              1,
+              0
+            ],
+            3
+          ],
+          1
+        ],
+        [
+          [
+            [
+              0,
+              1,
+              2
+            ],
+            2
+          ],
+          2
+        ],
+        [
+          [
+            [
+              2,
+              2,
+              2,
+              4,
+              4
+            ],
+            3
+          ],
+          4
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "3 points to 2, 2 to 1, 1 to 0, and 0 to itself. Root: 0."
+        },
+        {
+          "test": 1,
+          "why": "3 points to 0, 0 to 1, and 1 to itself. Root: 1."
+        },
+        {
+          "test": 2,
+          "why": "2 points to itself, so it is the root."
+        }
+      ],
+      "hints": {
+        "idea": "Keep moving x up until it points to itself.",
+        "approach": "Each step, x becomes the node it points to.",
+        "outline": "The blank is the node we are standing on."
+      },
+      "tutorial": {
+        "steps": [
+          "While parent[x] is not x, move x to parent[x].",
+          "Give back x."
+        ],
+        "why": "This is find without the shortcut. The shortcut only makes it faster."
+      },
+      "solution": {
+        "python": "def find_root(parent, x):\n    while parent[x] != x:\n        x = parent[x]\n    return x\n",
+        "javascript": "function findRoot(parent, x) {\n  while (parent[x] !== x) {\n    x = parent[x];\n  }\n  return x;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public int findRoot(long[] parent, int x) {\n        while (parent[x] != x) x = (int) parent[x];\n        return x;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int findRoot(vector<long long> parent, int x) {\n        while (parent[x] != x) x = parent[x];\n        return x;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def find_root(parent, x):\n    while parent[x] != x:\n        x = parent[___]\n    return x\n",
+        "javascript": "function findRoot(parent, x) {\n  while (parent[x] !== x) {\n    x = parent[___];\n  }\n  return x;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-13-7-q3",
+      "display": "16.6.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Same circle?",
+      "prompt": "Every edge [a, b] joins two circles. After all joins, give back true when a and b are in the same circle.",
+      "type": "function",
+      "fn": "same_group",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        },
+        {
+          "name": "a",
+          "type": "int"
+        },
+        {
+          "name": "b",
+          "type": "int"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            6,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                4,
+                5
+              ]
+            ],
+            0,
+            3
+          ],
+          true
+        ],
+        [
+          [
+            6,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                4,
+                5
+              ]
+            ],
+            0,
+            5
+          ],
+          false
+        ],
+        [
+          [
+            3,
+            [],
+            2,
+            2
+          ],
+          true
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            1,
+            2
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "0 joins 1, 1 joins 2, 2 joins 3, so 0 and 3 share a circle."
+        },
+        {
+          "test": 1,
+          "why": "5 is only joined to 4, which is not in the circle of 0."
+        },
+        {
+          "test": 3,
+          "why": "The circles are 0 and 1, and 2 and 3. 1 and 2 are apart."
+        }
+      ],
+      "hints": {
+        "idea": "Do all the joins first.",
+        "approach": "Then compare roots.",
+        "outline": "Give back find(a) == find(b)."
+      },
+      "tutorial": {
+        "steps": [
+          "Set up parent and find.",
+          "For each edge, join the two roots.",
+          "Give back whether a and b have the same root."
+        ],
+        "why": "Same root means same circle, however the trees look inside."
+      },
+      "solution": {
+        "python": "def same_group(n, edges, a, b):\n    parent = list(range(n))\n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]\n            x = parent[x]\n        return x\n    for e in edges:\n        ra = find(e[0])\n        rb = find(e[1])\n        if ra != rb:\n            parent[ra] = rb\n    return find(a) == find(b)\n",
+        "javascript": "function sameGroup(n, edges, a, b) {\n  const parent = [];\n  for (let i = 0; i < n; i++) parent.push(i);\n  function find(x) {\n    while (parent[x] !== x) {\n      parent[x] = parent[parent[x]];\n      x = parent[x];\n    }\n    return x;\n  }\n  for (const e of edges) {\n    const ra = find(e[0]);\n    const rb = find(e[1]);\n    if (ra !== rb) parent[ra] = rb;\n  }\n  return find(a) === find(b);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    int[] parent;\n\n    int find(int x) {\n        while (parent[x] != x) {\n            parent[x] = parent[parent[x]];\n            x = parent[x];\n        }\n        return x;\n    }\n\n    void init(int n) {\n        parent = new int[n];\n        for (int i = 0; i < n; i++) parent[i] = i;\n    }\n\n    public boolean sameGroup(int n, long[][] edges, int a, int b) {\n        init(n);\n        for (long[] e : edges) {\n            int ra = find((int) e[0]), rb = find((int) e[1]);\n            if (ra != rb) parent[ra] = rb;\n        }\n        return find(a) == find(b);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> parent;\n\n    int find(int x) {\n        while (parent[x] != x) {\n            parent[x] = parent[parent[x]];\n            x = parent[x];\n        }\n        return x;\n    }\n\n    void init(int n) {\n        parent.resize(n);\n        for (int i = 0; i < n; i++) parent[i] = i;\n    }\n\n    bool sameGroup(int n, vector<vector<long long>> edges, int a, int b) {\n        init(n);\n        for (auto& e : edges) {\n            int ra = find(e[0]), rb = find(e[1]);\n            if (ra != rb) parent[ra] = rb;\n        }\n        return find(a) == find(b);\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-7-q4",
+      "display": "16.6.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "How big is my circle?",
+      "prompt": "Every edge [a, b] joins two circles. After all joins, give back how many people are in the circle of q.",
+      "type": "function",
+      "fn": "group_size",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        },
+        {
+          "name": "q",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            6,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                4,
+                5
+              ]
+            ],
+            0
+          ],
+          4
+        ],
+        [
+          [
+            6,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                4,
+                5
+              ]
+            ],
+            5
+          ],
+          2
+        ],
+        [
+          [
+            3,
+            [],
+            1
+          ],
+          1
+        ],
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            2
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "0, 1, 2 and 3 share a circle: 4 people."
+        },
+        {
+          "test": 1,
+          "why": "4 and 5 share a circle: 2 people."
+        },
+        {
+          "test": 2,
+          "why": "No joins, so 1."
+        }
+      ],
+      "hints": {
+        "idea": "Do all the joins.",
+        "approach": "Count the people whose root is the same as the root of q.",
+        "outline": "r = find(q). Count x with find(x) == r."
+      },
+      "tutorial": {
+        "steps": [
+          "Set up parent and find, and do all the joins.",
+          "Find r, the root of q.",
+          "Count every person whose root is r.",
+          "Give back the count."
+        ],
+        "why": "Each find is short thanks to the shortcut, so the count is quick."
+      },
+      "solution": {
+        "python": "def group_size(n, edges, q):\n    parent = list(range(n))\n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]\n            x = parent[x]\n        return x\n    for e in edges:\n        ra = find(e[0])\n        rb = find(e[1])\n        if ra != rb:\n            parent[ra] = rb\n    r = find(q)\n    count = 0\n    for x in range(n):\n        if find(x) == r:\n            count += 1\n    return count\n",
+        "javascript": "function groupSize(n, edges, q) {\n  const parent = [];\n  for (let i = 0; i < n; i++) parent.push(i);\n  function find(x) {\n    while (parent[x] !== x) {\n      parent[x] = parent[parent[x]];\n      x = parent[x];\n    }\n    return x;\n  }\n  for (const e of edges) {\n    const ra = find(e[0]);\n    const rb = find(e[1]);\n    if (ra !== rb) parent[ra] = rb;\n  }\n  const r = find(q);\n  let count = 0;\n  for (let x = 0; x < n; x++) {\n    if (find(x) === r) count += 1;\n  }\n  return count;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    int[] parent;\n\n    int find(int x) {\n        while (parent[x] != x) {\n            parent[x] = parent[parent[x]];\n            x = parent[x];\n        }\n        return x;\n    }\n\n    void init(int n) {\n        parent = new int[n];\n        for (int i = 0; i < n; i++) parent[i] = i;\n    }\n\n    public int groupSize(int n, long[][] edges, int q) {\n        init(n);\n        for (long[] e : edges) {\n            int ra = find((int) e[0]), rb = find((int) e[1]);\n            if (ra != rb) parent[ra] = rb;\n        }\n        int r = find(q), count = 0;\n        for (int x = 0; x < n; x++) if (find(x) == r) count++;\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> parent;\n\n    int find(int x) {\n        while (parent[x] != x) {\n            parent[x] = parent[parent[x]];\n            x = parent[x];\n        }\n        return x;\n    }\n\n    void init(int n) {\n        parent.resize(n);\n        for (int i = 0; i < n; i++) parent[i] = i;\n    }\n\n    int groupSize(int n, vector<vector<long long>> edges, int q) {\n        init(n);\n        for (auto& e : edges) {\n            int ra = find(e[0]), rb = find(e[1]);\n            if (ra != rb) parent[ra] = rb;\n        }\n        int r = find(q), count = 0;\n        for (int x = 0; x < n; x++) if (find(x) == r) count++;\n        return count;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-7-q5",
+      "display": "16.6.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "The road that makes a loop",
+      "prompt": "Roads are added one by one in the given order. Give back the first road whose two ends were already joined (so it makes a loop), or an empty list if no road does.",
+      "type": "function",
+      "fn": "extra_road",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            3,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                2
+              ]
+            ]
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          ],
+          []
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "After 0 - 1 and 1 - 2, places 0 and 2 are already joined, so road [0, 2] makes a loop."
+        },
+        {
+          "test": 1,
+          "why": "After 0 - 1, 1 - 2 and 2 - 3, places 1 and 3 are joined. Road [1, 3] makes a loop."
+        },
+        {
+          "test": 2,
+          "why": "No road joins places that were already joined."
+        }
+      ],
+      "hints": {
+        "idea": "Before adding a road, check whether its ends share a root.",
+        "approach": "If they do, this road closes a loop.",
+        "outline": "For each road: if find(a) == find(b), give back the road. Else join them."
+      },
+      "tutorial": {
+        "steps": [
+          "Set up parent and find.",
+          "For each road in order, find both roots.",
+          "If the roots are the same, give back this road.",
+          "Else join the roots.",
+          "If every road was fine, give back an empty list."
+        ],
+        "why": "A road between two places that are already joined is a second way between them: a loop."
+      },
+      "solution": {
+        "python": "def extra_road(n, edges):\n    parent = list(range(n))\n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]\n            x = parent[x]\n        return x\n    for e in edges:\n        ra = find(e[0])\n        rb = find(e[1])\n        if ra == rb:\n            return e\n        parent[ra] = rb\n    return []\n",
+        "javascript": "function extraRoad(n, edges) {\n  const parent = [];\n  for (let i = 0; i < n; i++) parent.push(i);\n  function find(x) {\n    while (parent[x] !== x) {\n      parent[x] = parent[parent[x]];\n      x = parent[x];\n    }\n    return x;\n  }\n  for (const e of edges) {\n    const ra = find(e[0]);\n    const rb = find(e[1]);\n    if (ra === rb) return e;\n    parent[ra] = rb;\n  }\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    int[] parent;\n\n    int find(int x) {\n        while (parent[x] != x) {\n            parent[x] = parent[parent[x]];\n            x = parent[x];\n        }\n        return x;\n    }\n\n    void init(int n) {\n        parent = new int[n];\n        for (int i = 0; i < n; i++) parent[i] = i;\n    }\n\n    public long[] extraRoad(int n, long[][] edges) {\n        init(n);\n        for (long[] e : edges) {\n            int ra = find((int) e[0]), rb = find((int) e[1]);\n            if (ra == rb) return e;\n            parent[ra] = rb;\n        }\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> parent;\n\n    int find(int x) {\n        while (parent[x] != x) {\n            parent[x] = parent[parent[x]];\n            x = parent[x];\n        }\n        return x;\n    }\n\n    void init(int n) {\n        parent.resize(n);\n        for (int i = 0; i < n; i++) parent[i] = i;\n    }\n\n    vector<long long> extraRoad(int n, vector<vector<long long>> edges) {\n        init(n);\n        for (auto& e : edges) {\n            int ra = find(e[0]), rb = find(e[1]);\n            if (ra == rb) return e;\n            parent[ra] = rb;\n        }\n        return {};\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-7-q6",
+      "display": "16.6.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "The biggest circle",
+      "prompt": "Every edge [a, b] joins two circles. Keep a size for each root while joining, and give back the size of the biggest circle at the end. n is at least 1.",
+      "type": "function",
+      "fn": "biggest_circle",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            6,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                4,
+                5
+              ]
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            3,
+            []
+          ],
+          1
+        ],
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            7,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                4,
+                5
+              ],
+              [
+                5,
+                6
+              ],
+              [
+                6,
+                4
+              ]
+            ]
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The circles have 4 and 2 people. The biggest has 4."
+        },
+        {
+          "test": 1,
+          "why": "No joins: every circle has 1."
+        },
+        {
+          "test": 3,
+          "why": "Circles: 0 and 1, 2 and 3, and 4, 5, 6. The biggest has 3."
+        }
+      ],
+      "hints": {
+        "idea": "Keep size[root], starting at 1 for everyone.",
+        "approach": "When root ra is pointed at rb, rb gets the people of ra too.",
+        "outline": "On a join: parent[ra] = rb and size[rb] += size[ra]. Keep the biggest size[rb]."
+      },
+      "tutorial": {
+        "steps": [
+          "Set up parent and find, and size, a list of 1s.",
+          "For each edge, find both roots.",
+          "If they differ, point ra at rb and add size[ra] to size[rb].",
+          "Keep the biggest size seen, starting at 1.",
+          "Give it back."
+        ],
+        "why": "The size is only kept right at the root, which is the only place we read it."
+      },
+      "solution": {
+        "python": "def biggest_circle(n, edges):\n    parent = list(range(n))\n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]\n            x = parent[x]\n        return x\n    size = [1] * n\n    best = 1\n    for e in edges:\n        ra = find(e[0])\n        rb = find(e[1])\n        if ra != rb:\n            parent[ra] = rb\n            size[rb] += size[ra]\n            best = max(best, size[rb])\n    return best\n",
+        "javascript": "function biggestCircle(n, edges) {\n  const parent = [];\n  for (let i = 0; i < n; i++) parent.push(i);\n  function find(x) {\n    while (parent[x] !== x) {\n      parent[x] = parent[parent[x]];\n      x = parent[x];\n    }\n    return x;\n  }\n  const size = Array(n).fill(1);\n  let best = 1;\n  for (const e of edges) {\n    const ra = find(e[0]);\n    const rb = find(e[1]);\n    if (ra !== rb) {\n      parent[ra] = rb;\n      size[rb] += size[ra];\n      best = Math.max(best, size[rb]);\n    }\n  }\n  return best;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    int[] parent;\n\n    int find(int x) {\n        while (parent[x] != x) {\n            parent[x] = parent[parent[x]];\n            x = parent[x];\n        }\n        return x;\n    }\n\n    void init(int n) {\n        parent = new int[n];\n        for (int i = 0; i < n; i++) parent[i] = i;\n    }\n\n    public int biggestCircle(int n, long[][] edges) {\n        init(n);\n        int[] size = new int[n];\n        Arrays.fill(size, 1);\n        int best = 1;\n        for (long[] e : edges) {\n            int ra = find((int) e[0]), rb = find((int) e[1]);\n            if (ra != rb) {\n                parent[ra] = rb;\n                size[rb] += size[ra];\n                best = Math.max(best, size[rb]);\n            }\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> parent;\n\n    int find(int x) {\n        while (parent[x] != x) {\n            parent[x] = parent[parent[x]];\n            x = parent[x];\n        }\n        return x;\n    }\n\n    void init(int n) {\n        parent.resize(n);\n        for (int i = 0; i < n; i++) parent[i] = i;\n    }\n\n    int biggestCircle(int n, vector<vector<long long>> edges) {\n        init(n);\n        vector<int> size(n, 1);\n        int best = 1;\n        for (auto& e : edges) {\n            int ra = find(e[0]), rb = find(e[1]);\n            if (ra != rb) {\n                parent[ra] = rb;\n                size[rb] += size[ra];\n                best = max(best, size[rb]);\n            }\n        }\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-7-q7",
+      "display": "16.6.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Circles after each join",
+      "prompt": "Every edge [a, b] joins two circles, one by one. Give back a list with the number of circles after each join.",
+      "type": "function",
+      "fn": "groups_after_each",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            6,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                4,
+                5
+              ]
+            ]
+          ],
+          [
+            5,
+            4,
+            3,
+            2
+          ]
+        ],
+        [
+          [
+            3,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          [
+            2,
+            2,
+            1
+          ]
+        ],
+        [
+          [
+            2,
+            []
+          ],
+          []
+        ],
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          [
+            4,
+            3,
+            3,
+            2
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Start with 6. Joins give 5, 4, 3, then 2."
+        },
+        {
+          "test": 1,
+          "why": "Start with 3. 0 - 1 gives 2. 1 - 0 changes nothing: 2. 1 - 2 gives 1."
+        },
+        {
+          "test": 2,
+          "why": "No joins, so the list is empty."
+        }
+      ],
+      "hints": {
+        "idea": "Keep a running count of circles, starting at n.",
+        "approach": "Each real join takes 1 off.",
+        "outline": "After each edge, append the count."
+      },
+      "tutorial": {
+        "steps": [
+          "Set up parent and find. Set groups = n.",
+          "For each edge, join the roots if they differ, taking 1 off groups.",
+          "After each edge, write down groups.",
+          "Give back the list."
+        ],
+        "why": "This answers many questions as roads arrive, which is where union-find beats running BFS again each time."
+      },
+      "solution": {
+        "python": "def groups_after_each(n, edges):\n    parent = list(range(n))\n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]\n            x = parent[x]\n        return x\n    groups = n\n    out = []\n    for e in edges:\n        ra = find(e[0])\n        rb = find(e[1])\n        if ra != rb:\n            parent[ra] = rb\n            groups -= 1\n        out.append(groups)\n    return out\n",
+        "javascript": "function groupsAfterEach(n, edges) {\n  const parent = [];\n  for (let i = 0; i < n; i++) parent.push(i);\n  function find(x) {\n    while (parent[x] !== x) {\n      parent[x] = parent[parent[x]];\n      x = parent[x];\n    }\n    return x;\n  }\n  let groups = n;\n  const out = [];\n  for (const e of edges) {\n    const ra = find(e[0]);\n    const rb = find(e[1]);\n    if (ra !== rb) {\n      parent[ra] = rb;\n      groups -= 1;\n    }\n    out.push(groups);\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    int[] parent;\n\n    int find(int x) {\n        while (parent[x] != x) {\n            parent[x] = parent[parent[x]];\n            x = parent[x];\n        }\n        return x;\n    }\n\n    void init(int n) {\n        parent = new int[n];\n        for (int i = 0; i < n; i++) parent[i] = i;\n    }\n\n    public long[] groupsAfterEach(int n, long[][] edges) {\n        init(n);\n        int groups = n;\n        long[] out = new long[edges.length];\n        for (int i = 0; i < edges.length; i++) {\n            int ra = find((int) edges[i][0]), rb = find((int) edges[i][1]);\n            if (ra != rb) { parent[ra] = rb; groups--; }\n            out[i] = groups;\n        }\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> parent;\n\n    int find(int x) {\n        while (parent[x] != x) {\n            parent[x] = parent[parent[x]];\n            x = parent[x];\n        }\n        return x;\n    }\n\n    void init(int n) {\n        parent.resize(n);\n        for (int i = 0; i < n; i++) parent[i] = i;\n    }\n\n    vector<long long> groupsAfterEach(int n, vector<vector<long long>> edges) {\n        init(n);\n        int groups = n;\n        vector<long long> out;\n        for (auto& e : edges) {\n            int ra = find(e[0]), rb = find(e[1]);\n            if (ra != rb) { parent[ra] = rb; groups--; }\n            out.push_back(groups);\n        }\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-7-q8",
+      "display": "16.6.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Join all the computers",
+      "prompt": "Computers 0 to n - 1, and every edge [a, b] is a cable between two of them. You may also move cables: a cable that joins two computers already joined another way is spare. Give back the fewest cable moves to join every computer, or -1 if there are not enough cables.",
+      "type": "function",
+      "fn": "cables_needed",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            6,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                1,
+                3
+              ]
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            6,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          -1
+        ],
+        [
+          [
+            1,
+            []
+          ],
+          0
+        ],
+        [
+          [
+            3,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Cable 1 - 2 is spare. Computer 3 is alone, so one move joins it."
+        },
+        {
+          "test": 1,
+          "why": "There are 3 groups (0 to 3, then 4, then 5) and 2 spare cables. 2 moves join them all."
+        },
+        {
+          "test": 2,
+          "why": "There are 3 groups but only 1 spare cable. Not enough: -1."
+        }
+      ],
+      "hints": {
+        "idea": "Joining g groups needs g - 1 cables.",
+        "approach": "With n computers you need at least n - 1 cables in total.",
+        "outline": "If len(edges) < n - 1, give back -1. Else count the groups with union-find and give back groups - 1."
+      },
+      "tutorial": {
+        "steps": [
+          "If there are fewer than n - 1 cables, give back -1.",
+          "Set up union-find and join the ends of every cable, counting the groups.",
+          "Give back groups - 1."
+        ],
+        "why": "With at least n - 1 cables, there are always enough spare cables to join the groups."
+      },
+      "solution": {
+        "python": "def cables_needed(n, edges):\n    if len(edges) < n - 1:\n        return -1\n    parent = list(range(n))\n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]\n            x = parent[x]\n        return x\n    groups = n\n    for e in edges:\n        ra = find(e[0])\n        rb = find(e[1])\n        if ra != rb:\n            parent[ra] = rb\n            groups -= 1\n    return groups - 1\n",
+        "javascript": "function cablesNeeded(n, edges) {\n  if (edges.length < n - 1) return -1;\n  const parent = [];\n  for (let i = 0; i < n; i++) parent.push(i);\n  function find(x) {\n    while (parent[x] !== x) {\n      parent[x] = parent[parent[x]];\n      x = parent[x];\n    }\n    return x;\n  }\n  let groups = n;\n  for (const e of edges) {\n    const ra = find(e[0]);\n    const rb = find(e[1]);\n    if (ra !== rb) {\n      parent[ra] = rb;\n      groups -= 1;\n    }\n  }\n  return groups - 1;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    int[] parent;\n\n    int find(int x) {\n        while (parent[x] != x) {\n            parent[x] = parent[parent[x]];\n            x = parent[x];\n        }\n        return x;\n    }\n\n    void init(int n) {\n        parent = new int[n];\n        for (int i = 0; i < n; i++) parent[i] = i;\n    }\n\n    public int cablesNeeded(int n, long[][] edges) {\n        if (edges.length < n - 1) return -1;\n        init(n);\n        int groups = n;\n        for (long[] e : edges) {\n            int ra = find((int) e[0]), rb = find((int) e[1]);\n            if (ra != rb) { parent[ra] = rb; groups--; }\n        }\n        return groups - 1;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> parent;\n\n    int find(int x) {\n        while (parent[x] != x) {\n            parent[x] = parent[parent[x]];\n            x = parent[x];\n        }\n        return x;\n    }\n\n    void init(int n) {\n        parent.resize(n);\n        for (int i = 0; i < n; i++) parent[i] = i;\n    }\n\n    int cablesNeeded(int n, vector<vector<long long>> edges) {\n        if ((int) edges.size() < n - 1) return -1;\n        init(n);\n        int groups = n;\n        for (auto& e : edges) {\n            int ra = find(e[0]), rb = find(e[1]);\n            if (ra != rb) { parent[ra] = rb; groups--; }\n        }\n        return groups - 1;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-7-q9",
+      "display": "16.6.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Cheapest way to join every village",
+      "prompt": "Villages 0 to n - 1. Each edge [a, b, cost] is a road that could be built. Give back the lowest total cost to build roads so every village is joined to every other, or -1 if that is not possible.",
+      "type": "function",
+      "fn": "cheapest_network",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1,
+                1
+              ],
+              [
+                1,
+                2,
+                2
+              ],
+              [
+                0,
+                2,
+                3
+              ],
+              [
+                2,
+                3,
+                4
+              ],
+              [
+                1,
+                3,
+                5
+              ]
+            ]
+          ],
+          7
+        ],
+        [
+          [
+            3,
+            [
+              [
+                0,
+                1,
+                5
+              ],
+              [
+                1,
+                2,
+                5
+              ],
+              [
+                0,
+                2,
+                1
+              ]
+            ]
+          ],
+          6
+        ],
+        [
+          [
+            3,
+            [
+              [
+                0,
+                1,
+                4
+              ]
+            ]
+          ],
+          -1
+        ],
+        [
+          [
+            1,
+            []
+          ],
+          0
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1,
+                3
+              ],
+              [
+                2,
+                3,
+                3
+              ],
+              [
+                1,
+                2,
+                10
+              ],
+              [
+                0,
+                3,
+                2
+              ]
+            ]
+          ],
+          8
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Take roads of cost 1, 2 and 4. Cost 3 would join 0 and 2 again, so skip it: total 7."
+        },
+        {
+          "test": 1,
+          "why": "Take 0 - 2 (cost 1) and one road of cost 5: total 6."
+        },
+        {
+          "test": 2,
+          "why": "Village 2 can never be joined, so -1."
+        }
+      ],
+      "hints": {
+        "idea": "Try the cheapest roads first.",
+        "approach": "Sort the roads by cost (put the cost first in each road so sort uses it). Take a road only if it joins two different groups.",
+        "outline": "Use union-find. Add the cost of each road taken and count them. If fewer than n - 1 are taken, give back -1."
+      },
+      "tutorial": {
+        "steps": [
+          "Sort the roads by cost, cheapest first.",
+          "Set up union-find.",
+          "For each road, if its ends have different roots, join them, add the cost and count the road.",
+          "If the count is n - 1, give back the total. Else give back -1."
+        ],
+        "why": "This is Kruskal's method. Taking the cheapest road that does not make a loop is always safe, so the total is the lowest possible."
+      },
+      "solution": {
+        "python": "def cheapest_network(n, edges):\n    roads = []\n    for e in edges:\n        roads.append([e[2], e[0], e[1]])\n    roads.sort()\n    parent = list(range(n))\n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]\n            x = parent[x]\n        return x\n    total = 0\n    taken = 0\n    for road in roads:\n        ra = find(road[1])\n        rb = find(road[2])\n        if ra != rb:\n            parent[ra] = rb\n            total += road[0]\n            taken += 1\n    if taken < n - 1:\n        return -1\n    return total\n",
+        "javascript": "function cheapestNetwork(n, edges) {\n  const roads = edges.slice().sort((x, y) => x[2] - y[2]);\n  const parent = [];\n  for (let i = 0; i < n; i++) parent.push(i);\n  function find(x) {\n    while (parent[x] !== x) {\n      parent[x] = parent[parent[x]];\n      x = parent[x];\n    }\n    return x;\n  }\n  let total = 0;\n  let taken = 0;\n  for (const e of roads) {\n    const ra = find(e[0]);\n    const rb = find(e[1]);\n    if (ra !== rb) {\n      parent[ra] = rb;\n      total += e[2];\n      taken += 1;\n    }\n  }\n  if (taken < n - 1) return -1;\n  return total;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    int[] parent;\n\n    int find(int x) {\n        while (parent[x] != x) {\n            parent[x] = parent[parent[x]];\n            x = parent[x];\n        }\n        return x;\n    }\n\n    void init(int n) {\n        parent = new int[n];\n        for (int i = 0; i < n; i++) parent[i] = i;\n    }\n\n    public long cheapestNetwork(int n, long[][] edges) {\n        long[][] roads = edges.clone();\n        Arrays.sort(roads, (x, y) -> Long.compare(x[2], y[2]));\n        init(n);\n        long total = 0;\n        int taken = 0;\n        for (long[] e : roads) {\n            int ra = find((int) e[0]), rb = find((int) e[1]);\n            if (ra != rb) { parent[ra] = rb; total += e[2]; taken++; }\n        }\n        return taken < n - 1 ? -1 : total;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> parent;\n\n    int find(int x) {\n        while (parent[x] != x) {\n            parent[x] = parent[parent[x]];\n            x = parent[x];\n        }\n        return x;\n    }\n\n    void init(int n) {\n        parent.resize(n);\n        for (int i = 0; i < n; i++) parent[i] = i;\n    }\n\n    long long cheapestNetwork(int n, vector<vector<long long>> edges) {\n        sort(edges.begin(), edges.end(), [](auto& x, auto& y) { return x[2] < y[2]; });\n        init(n);\n        long long total = 0;\n        int taken = 0;\n        for (auto& e : edges) {\n            int ra = find(e[0]), rb = find(e[1]);\n            if (ra != rb) { parent[ra] = rb; total += e[2]; taken++; }\n        }\n        return taken < n - 1 ? -1 : total;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-7-q10",
+      "display": "16.6.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Islands as land appears",
+      "prompt": "A rows by cols map starts as all water. Each pair [r, c] in cells turns that cell into land, one at a time. Land touching up, down, left or right is one island. Give back the number of islands after each step.",
+      "type": "function",
+      "fn": "islands_as_land_rises",
+      "params": [
+        {
+          "name": "rows",
+          "type": "int"
+        },
+        {
+          "name": "cols",
+          "type": "int"
+        },
+        {
+          "name": "cells",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            3,
+            3,
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          ],
+          [
+            1,
+            1,
+            2,
+            3,
+            1
+          ]
+        ],
+        [
+          [
+            1,
+            3,
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          [
+            1,
+            2,
+            1
+          ]
+        ],
+        [
+          [
+            2,
+            2,
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          ],
+          [
+            1,
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            2,
+            2,
+            []
+          ],
+          []
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Counts go 1, 1 (joins the first), 2, 3, then the middle cell joins all three: 1."
+        },
+        {
+          "test": 1,
+          "why": "Two separate cells make 2 islands. The middle one joins them: 1."
+        },
+        {
+          "test": 2,
+          "why": "The same cell twice changes nothing. The corner cell (1, 1) touches no land: 2."
+        }
+      ],
+      "hints": {
+        "idea": "Number each cell: r x cols + c. Each cell is a node in union-find.",
+        "approach": "A new land cell adds 1 island. Then join it with each land neighbour, taking 1 off for every real join.",
+        "outline": "Keep a land grid. Skip a cell that is already land, but still write down the count."
+      },
+      "tutorial": {
+        "steps": [
+          "Set up union-find with rows x cols nodes, and a land grid of False.",
+          "For each new cell: if it is already land, write down the count and go on.",
+          "Else mark it land and add 1 to the count.",
+          "For each of the 4 neighbours that is land, join the two roots if they differ and take 1 off.",
+          "Write down the count after each step."
+        ],
+        "why": "Running a flood fill after every step would redo the whole map each time. Union-find only joins what changed."
+      },
+      "solution": {
+        "python": "def islands_as_land_rises(rows, cols, cells):\n    n = rows * cols\n    parent = list(range(n))\n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]\n            x = parent[x]\n        return x\n    land = [False] * n\n    count = 0\n    out = []\n    for cell in cells:\n        r = cell[0]\n        c = cell[1]\n        k = r * cols + c\n        if not land[k]:\n            land[k] = True\n            count += 1\n            for dr, dc in [(1, 0), (-1, 0), (0, 1), (0, -1)]:\n                nr = r + dr\n                nc = c + dc\n                if 0 <= nr < rows and 0 <= nc < cols and land[nr * cols + nc]:\n                    ra = find(k)\n                    rb = find(nr * cols + nc)\n                    if ra != rb:\n                        parent[ra] = rb\n                        count -= 1\n        out.append(count)\n    return out\n",
+        "javascript": "function islandsAsLandRises(rows, cols, cells) {\n  const n = rows * cols;\n  const parent = [];\n  for (let i = 0; i < n; i++) parent.push(i);\n  function find(x) {\n    while (parent[x] !== x) {\n      parent[x] = parent[parent[x]];\n      x = parent[x];\n    }\n    return x;\n  }\n  const land = Array(n).fill(false);\n  let count = 0;\n  const out = [];\n  for (const [r, c] of cells) {\n    const k = r * cols + c;\n    if (!land[k]) {\n      land[k] = true;\n      count += 1;\n      for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {\n        const nr = r + dr;\n        const nc = c + dc;\n        if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && land[nr * cols + nc]) {\n          const ra = find(k);\n          const rb = find(nr * cols + nc);\n          if (ra !== rb) {\n            parent[ra] = rb;\n            count -= 1;\n          }\n        }\n      }\n    }\n    out.push(count);\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    int[] parent;\n\n    int find(int x) {\n        while (parent[x] != x) {\n            parent[x] = parent[parent[x]];\n            x = parent[x];\n        }\n        return x;\n    }\n\n    void init(int n) {\n        parent = new int[n];\n        for (int i = 0; i < n; i++) parent[i] = i;\n    }\n\n    public long[] islandsAsLandRises(int rows, int cols, long[][] cells) {\n        init(rows * cols);\n        boolean[] land = new boolean[rows * cols];\n        int[][] moves = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n        int count = 0;\n        long[] out = new long[cells.length];\n        for (int i = 0; i < cells.length; i++) {\n            int r = (int) cells[i][0], c = (int) cells[i][1], k = r * cols + c;\n            if (!land[k]) {\n                land[k] = true;\n                count++;\n                for (int[] m : moves) {\n                    int nr = r + m[0], nc = c + m[1];\n                    if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && land[nr * cols + nc]) {\n                        int ra = find(k), rb = find(nr * cols + nc);\n                        if (ra != rb) { parent[ra] = rb; count--; }\n                    }\n                }\n            }\n            out[i] = count;\n        }\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> parent;\n\n    int find(int x) {\n        while (parent[x] != x) {\n            parent[x] = parent[parent[x]];\n            x = parent[x];\n        }\n        return x;\n    }\n\n    void init(int n) {\n        parent.resize(n);\n        for (int i = 0; i < n; i++) parent[i] = i;\n    }\n\n    vector<long long> islandsAsLandRises(int rows, int cols, vector<vector<long long>> cells) {\n        init(rows * cols);\n        vector<bool> land(rows * cols, false);\n        int moves[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n        int count = 0;\n        vector<long long> out;\n        for (auto& cell : cells) {\n            int r = cell[0], c = cell[1], k = r * cols + c;\n            if (!land[k]) {\n                land[k] = true;\n                count++;\n                for (auto& m : moves) {\n                    int nr = r + m[0], nc = c + m[1];\n                    if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && land[nr * cols + nc]) {\n                        int ra = find(k), rb = find(nr * cols + nc);\n                        if (ra != rb) { parent[ra] = rb; count--; }\n                    }\n                }\n            }\n            out.push_back(count);\n        }\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-7-q11",
+      "display": "Assignment 16.6",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Is the network a tree?",
+      "prompt": "Every edge is a two-way road. A network is a tree when every place is joined and there is no loop. Give back true when the network is a tree. n is at least 1.",
+      "type": "function",
+      "fn": "is_tree",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            3,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                0
+              ]
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            1,
+            []
+          ],
+          true
+        ],
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          true
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "All 4 places are joined by 3 roads and there is no loop: a tree."
+        },
+        {
+          "test": 1,
+          "why": "The roads make a loop, so it is not a tree."
+        },
+        {
+          "test": 2,
+          "why": "Places 0 and 1 are cut off from 2 and 3, so it is not a tree."
+        }
+      ],
+      "hints": {
+        "idea": "A loop shows up as a road whose ends already share a root.",
+        "approach": "Also, a tree on n places has exactly n - 1 roads.",
+        "outline": "If len(edges) != n - 1, give back false. Else join every road; if any road has both ends with the same root, give back false."
+      },
+      "tutorial": {
+        "steps": [
+          "If the number of roads is not n - 1, give back false.",
+          "Set up union-find.",
+          "For each road, if both ends already have the same root, give back false.",
+          "Else join them.",
+          "Give back true."
+        ],
+        "why": "n - 1 roads with no loop must join all n places, so both checks together prove it is a tree."
+      },
+      "solution": {
+        "python": "def is_tree(n, edges):\n    if len(edges) != n - 1:\n        return False\n    parent = list(range(n))\n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]\n            x = parent[x]\n        return x\n    for e in edges:\n        ra = find(e[0])\n        rb = find(e[1])\n        if ra == rb:\n            return False\n        parent[ra] = rb\n    return True\n",
+        "javascript": "function isTree(n, edges) {\n  if (edges.length !== n - 1) return false;\n  const parent = [];\n  for (let i = 0; i < n; i++) parent.push(i);\n  function find(x) {\n    while (parent[x] !== x) {\n      parent[x] = parent[parent[x]];\n      x = parent[x];\n    }\n    return x;\n  }\n  for (const e of edges) {\n    const ra = find(e[0]);\n    const rb = find(e[1]);\n    if (ra === rb) return false;\n    parent[ra] = rb;\n  }\n  return true;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    int[] parent;\n\n    int find(int x) {\n        while (parent[x] != x) {\n            parent[x] = parent[parent[x]];\n            x = parent[x];\n        }\n        return x;\n    }\n\n    void init(int n) {\n        parent = new int[n];\n        for (int i = 0; i < n; i++) parent[i] = i;\n    }\n\n    public boolean isTree(int n, long[][] edges) {\n        if (edges.length != n - 1) return false;\n        init(n);\n        for (long[] e : edges) {\n            int ra = find((int) e[0]), rb = find((int) e[1]);\n            if (ra == rb) return false;\n            parent[ra] = rb;\n        }\n        return true;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> parent;\n\n    int find(int x) {\n        while (parent[x] != x) {\n            parent[x] = parent[parent[x]];\n            x = parent[x];\n        }\n        return x;\n    }\n\n    void init(int n) {\n        parent.resize(n);\n        for (int i = 0; i < n; i++) parent[i] = i;\n    }\n\n    bool isTree(int n, vector<vector<long long>> edges) {\n        if ((int) edges.size() != n - 1) return false;\n        init(n);\n        for (auto& e : edges) {\n            int ra = find(e[0]), rb = find(e[1]);\n            if (ra == rb) return false;\n            parent[ra] = rb;\n        }\n        return true;\n    }\n};\n"
+      }
+    }
+  ]
+}

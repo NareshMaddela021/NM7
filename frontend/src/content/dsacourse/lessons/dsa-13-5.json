@@ -1,0 +1,1982 @@
+{
+  "lesson": "dsa-13-5",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "Tasks with arrows meaning do this first. Tasks with no arrows coming in go first, and each one done frees the next.",
+      "views": [
+        {
+          "kind": "graph",
+          "nodes": [
+            {
+              "id": "A",
+              "x": 10,
+              "y": 25
+            },
+            {
+              "id": "B",
+              "x": 10,
+              "y": 75
+            },
+            {
+              "id": "C",
+              "x": 40,
+              "y": 25
+            },
+            {
+              "id": "D",
+              "x": 40,
+              "y": 75
+            },
+            {
+              "id": "E",
+              "x": 68,
+              "y": 50
+            },
+            {
+              "id": "F",
+              "x": 92,
+              "y": 50
+            }
+          ],
+          "edges": [
+            [
+              "A",
+              "C"
+            ],
+            [
+              "B",
+              "C"
+            ],
+            [
+              "B",
+              "D"
+            ],
+            [
+              "C",
+              "E"
+            ],
+            [
+              "D",
+              "E"
+            ],
+            [
+              "E",
+              "F"
+            ]
+          ],
+          "directed": true
+        },
+        {
+          "kind": "dp",
+          "name": "arrows in",
+          "cells": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "colLabels": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F"
+          ]
+        },
+        {
+          "kind": "queue",
+          "name": "ready",
+          "items": []
+        }
+      ]
+    },
+    "example": "Getting ready for college: bath before dress, dress before shoes, and breakfast any time before leaving. Topological sort gives an order that keeps every rule.",
+    "name": "Topological sort",
+    "definition": "An order of the nodes where every arrow points forward: for each arrow a to b, a comes before b. It exists only when the arrows have no loop.",
+    "usedIn": "Course prerequisites, build steps in software, and project task planning."
+  },
+  "questions": [
+    {
+      "id": "dsa-13-5-q1",
+      "display": "16.5.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Put the tasks in order",
+      "prompt": "Tasks are 0 to n - 1 and every edge [a, b] means a must be done before b. Use a queue: start with every task that has no arrows coming in, in number order. Give back the order the tasks leave the queue, or an empty list if there is a loop. One line counts the arrows for the wrong task. Change it.",
+      "type": "function",
+      "fn": "topo_order",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            5,
+            [
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                4,
+                0
+              ]
+            ]
+          ],
+          [
+            2,
+            3,
+            4,
+            1,
+            0
+          ]
+        ],
+        [
+          [
+            3,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                0
+              ]
+            ]
+          ],
+          []
+        ],
+        [
+          [
+            3,
+            []
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            4,
+            [
+              [
+                2,
+                3
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Only 0 has no arrows in. After 0, tasks 1 and 2 are free. After both, 3 is free. Order: 0, 1, 2, 3."
+        },
+        {
+          "test": 1,
+          "why": "Tasks 2, 3 and 4 start free. After 3 and 2, task 1 is free. After 4 and 1, task 0 is free. Order: 2, 3, 4, 1, 0."
+        },
+        {
+          "test": 2,
+          "why": "Every task waits for another, so nothing can start: empty list."
+        }
+      ],
+      "hints": {
+        "idea": "The in-degree counts the arrows coming INTO a task.",
+        "approach": "For arrow [a, b], task b is the one that waits.",
+        "outline": "Change the line to add 1 at e[1]."
+      },
+      "tutorial": {
+        "steps": [
+          "Build one-way lists and count the in-degree of each task.",
+          "Put every task with in-degree 0 in a queue, in number order.",
+          "Take a task, write it down, and lower the in-degree of each task it points to.",
+          "Any task that reaches 0 joins the queue.",
+          "If fewer than n tasks are written, give back an empty list. Else give back the order."
+        ],
+        "why": "This is Kahn's method. A task joins the queue only after everything before it is done."
+      },
+      "solution": {
+        "python": "from collections import deque\n\ndef topo_order(n, edges):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append(e[1])\n    indeg = [0] * n\n    for e in edges:\n        indeg[e[1]] += 1\n    q = deque()\n    for u in range(n):\n        if indeg[u] == 0:\n            q.append(u)\n    order = []\n    while len(q) > 0:\n        u = q.popleft()\n        order.append(u)\n        for w in adj[u]:\n            indeg[w] -= 1\n            if indeg[w] == 0:\n                q.append(w)\n    if len(order) < n:\n        return []\n    return order\n",
+        "javascript": "function topoOrder(n, edges) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push(e[1]);\n  }\n  const indeg = Array(n).fill(0);\n  for (const e of edges) indeg[e[1]] += 1;\n  const q = [];\n  for (let u = 0; u < n; u++) {\n    if (indeg[u] === 0) q.push(u);\n  }\n  let head = 0;\n  while (head < q.length) {\n    const u = q[head];\n    head += 1;\n    for (const w of adj[u]) {\n      indeg[w] -= 1;\n      if (indeg[w] === 0) q.push(w);\n    }\n  }\n  const order = q;\n  if (order.length < n) return [];\n  return order;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] topoOrder(int n, long[][] edges) {\n        List<List<Integer>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add((int) e[1]);\n        }\n        int[] indeg = new int[n];\n        for (long[] e : edges) indeg[(int) e[1]]++;\n        ArrayDeque<Integer> q = new ArrayDeque<>();\n        for (int u = 0; u < n; u++) if (indeg[u] == 0) q.add(u);\n        List<Integer> order = new ArrayList<>();\n        while (!q.isEmpty()) {\n            int u = q.poll();\n            order.add(u);\n            for (int w : adj.get(u)) if (--indeg[w] == 0) q.add(w);\n        }\n        if (order.size() < n) return new long[0];\n        return toArray(order);\n    }\n\n    static long[] toArray(List<? extends Number> a) {\n        long[] r = new long[a.size()];\n        for (int i = 0; i < r.length; i++) r[i] = a.get(i).longValue();\n        return r;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> topoOrder(int n, vector<vector<long long>> edges) {\n        vector<vector<int>> adj(n);\n        for (auto& e : edges) {\n            adj[e[0]].push_back(e[1]);\n        }\n        vector<int> indeg(n, 0);\n        for (auto& e : edges) indeg[e[1]]++;\n        queue<int> q;\n        for (int u = 0; u < n; u++) if (indeg[u] == 0) q.push(u);\n        vector<long long> order;\n        while (!q.empty()) {\n            int u = q.front(); q.pop();\n            order.push_back(u);\n            for (int w : adj[u]) if (--indeg[w] == 0) q.push(w);\n        }\n        if ((int) order.size() < n) return {};\n        return order;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "from collections import deque\n\ndef topo_order(n, edges):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append(e[1])\n    indeg = [0] * n\n    for e in edges:\n        indeg[e[0]] += 1\n    q = deque()\n    for u in range(n):\n        if indeg[u] == 0:\n            q.append(u)\n    order = []\n    while len(q) > 0:\n        u = q.popleft()\n        order.append(u)\n        for w in adj[u]:\n            indeg[w] -= 1\n            if indeg[w] == 0:\n                q.append(w)\n    if len(order) < n:\n        return []\n    return order\n",
+        "javascript": "function topoOrder(n, edges) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push(e[1]);\n  }\n  const indeg = Array(n).fill(0);\n  for (const e of edges) indeg[e[0]] += 1;\n  const q = [];\n  for (let u = 0; u < n; u++) {\n    if (indeg[u] === 0) q.push(u);\n  }\n  let head = 0;\n  while (head < q.length) {\n    const u = q[head];\n    head += 1;\n    for (const w of adj[u]) {\n      indeg[w] -= 1;\n      if (indeg[w] === 0) q.push(w);\n    }\n  }\n  const order = q;\n  if (order.length < n) return [];\n  return order;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-13-5-q2",
+      "display": "16.5.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Count the arrows coming in",
+      "prompt": "Every edge [a, b] is an arrow from a to b. Give back, for each task, how many arrows come into it. Fill the blank.",
+      "type": "function",
+      "fn": "in_degrees",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          ],
+          [
+            0,
+            1,
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            5,
+            [
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                4,
+                0
+              ]
+            ]
+          ],
+          [
+            2,
+            2,
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            2,
+            []
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            3,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                0
+              ]
+            ]
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Task 0 has none, 1 and 2 have one each, and 3 has two."
+        },
+        {
+          "test": 1,
+          "why": "Task 0 gets arrows from 1 and 4, task 1 gets arrows from 3 and 2."
+        },
+        {
+          "test": 2,
+          "why": "No arrows, so every count is 0."
+        }
+      ],
+      "hints": {
+        "idea": "An arrow [a, b] comes INTO b.",
+        "approach": "Add 1 to the count of the second task in the pair.",
+        "outline": "The blank is the place in the pair that holds b."
+      },
+      "tutorial": {
+        "steps": [
+          "Make a list of n zeros.",
+          "For each arrow [a, b], add 1 at b.",
+          "Give back the list."
+        ],
+        "why": "In-degree 0 means a task is free to start."
+      },
+      "solution": {
+        "python": "def in_degrees(n, edges):\n    indeg = [0] * n\n    for e in edges:\n        indeg[e[1]] += 1\n    return indeg\n",
+        "javascript": "function inDegrees(n, edges) {\n  const indeg = Array(n).fill(0);\n  for (const e of edges) indeg[e[1]] += 1;\n  return indeg;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] inDegrees(int n, long[][] edges) {\n        long[] indeg = new long[n];\n        for (long[] e : edges) indeg[(int) e[1]]++;\n        return indeg;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> inDegrees(int n, vector<vector<long long>> edges) {\n        vector<long long> indeg(n, 0);\n        for (auto& e : edges) indeg[e[1]]++;\n        return indeg;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def in_degrees(n, edges):\n    indeg = [0] * n\n    for e in edges:\n        indeg[e[___]] += 1\n    return indeg\n",
+        "javascript": "function inDegrees(n, edges) {\n  const indeg = Array(n).fill(0);\n  for (const e of edges) indeg[e[___]] += 1;\n  return indeg;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-13-5-q3",
+      "display": "16.5.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Can every course be done?",
+      "prompt": "Courses are 0 to n - 1 and every edge [a, b] means course a must be done before course b. Give back true when there is an order that finishes every course.",
+      "type": "function",
+      "fn": "can_finish",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            3,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                0
+              ]
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            2,
+            []
+          ],
+          true
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                3
+              ]
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            5,
+            [
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                4,
+                0
+              ]
+            ]
+          ],
+          true
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The order 0, 1, 2, 3 works."
+        },
+        {
+          "test": 1,
+          "why": "0 needs 2, 2 needs 1 and 1 needs 0: a loop, so no."
+        },
+        {
+          "test": 3,
+          "why": "Courses 1 and 2 each need the other, so they can never start."
+        }
+      ],
+      "hints": {
+        "idea": "Run the queue method.",
+        "approach": "Every course gets taken only if there is no loop.",
+        "outline": "Give back whether the order has all n courses."
+      },
+      "tutorial": {
+        "steps": [
+          "Build one-way lists and in-degrees.",
+          "Run the queue method, counting the courses taken.",
+          "Give back true when the count is n."
+        ],
+        "why": "A course in a loop never reaches in-degree 0, so it is never taken."
+      },
+      "solution": {
+        "python": "from collections import deque\n\ndef can_finish(n, edges):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append(e[1])\n    indeg = [0] * n\n    for e in edges:\n        indeg[e[1]] += 1\n    q = deque()\n    for u in range(n):\n        if indeg[u] == 0:\n            q.append(u)\n    order = []\n    while len(q) > 0:\n        u = q.popleft()\n        order.append(u)\n        for w in adj[u]:\n            indeg[w] -= 1\n            if indeg[w] == 0:\n                q.append(w)\n    return len(order) == n\n",
+        "javascript": "function canFinish(n, edges) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push(e[1]);\n  }\n  const indeg = Array(n).fill(0);\n  for (const e of edges) indeg[e[1]] += 1;\n  const q = [];\n  for (let u = 0; u < n; u++) {\n    if (indeg[u] === 0) q.push(u);\n  }\n  let head = 0;\n  while (head < q.length) {\n    const u = q[head];\n    head += 1;\n    for (const w of adj[u]) {\n      indeg[w] -= 1;\n      if (indeg[w] === 0) q.push(w);\n    }\n  }\n  const order = q;\n  return order.length === n;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public boolean canFinish(int n, long[][] edges) {\n        List<List<Integer>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add((int) e[1]);\n        }\n        int[] indeg = new int[n];\n        for (long[] e : edges) indeg[(int) e[1]]++;\n        ArrayDeque<Integer> q = new ArrayDeque<>();\n        for (int u = 0; u < n; u++) if (indeg[u] == 0) q.add(u);\n        List<Integer> order = new ArrayList<>();\n        while (!q.isEmpty()) {\n            int u = q.poll();\n            order.add(u);\n            for (int w : adj.get(u)) if (--indeg[w] == 0) q.add(w);\n        }\n        return order.size() == n;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool canFinish(int n, vector<vector<long long>> edges) {\n        vector<vector<int>> adj(n);\n        for (auto& e : edges) {\n            adj[e[0]].push_back(e[1]);\n        }\n        vector<int> indeg(n, 0);\n        for (auto& e : edges) indeg[e[1]]++;\n        queue<int> q;\n        for (int u = 0; u < n; u++) if (indeg[u] == 0) q.push(u);\n        vector<long long> order;\n        while (!q.empty()) {\n            int u = q.front(); q.pop();\n            order.push_back(u);\n            for (int w : adj[u]) if (--indeg[w] == 0) q.push(w);\n        }\n        return (int) order.size() == n;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-5-q4",
+      "display": "16.5.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "What can start right now?",
+      "prompt": "Every edge [a, b] means a must be done before b. Give back every task that does not wait for anything, smallest first.",
+      "type": "function",
+      "fn": "start_tasks",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          ],
+          [
+            0
+          ]
+        ],
+        [
+          [
+            5,
+            [
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                4,
+                0
+              ]
+            ]
+          ],
+          [
+            2,
+            3,
+            4
+          ]
+        ],
+        [
+          [
+            3,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                0
+              ]
+            ]
+          ],
+          []
+        ],
+        [
+          [
+            3,
+            []
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Only task 0 has no arrows coming in."
+        },
+        {
+          "test": 1,
+          "why": "Tasks 2, 3 and 4 wait for nothing."
+        },
+        {
+          "test": 2,
+          "why": "In a loop every task waits, so the list is empty."
+        }
+      ],
+      "hints": {
+        "idea": "A task that waits for nothing has in-degree 0.",
+        "approach": "Count in-degrees, then pick the zeros.",
+        "outline": "For u from 0 to n - 1, keep u when indeg[u] == 0."
+      },
+      "tutorial": {
+        "steps": [
+          "Count the in-degree of each task.",
+          "Go through the tasks in order.",
+          "Keep those with in-degree 0.",
+          "Give them back."
+        ],
+        "why": "These are exactly the tasks the queue starts with."
+      },
+      "solution": {
+        "python": "def start_tasks(n, edges):\n    indeg = [0] * n\n    for e in edges:\n        indeg[e[1]] += 1\n    out = []\n    for u in range(n):\n        if indeg[u] == 0:\n            out.append(u)\n    return out\n",
+        "javascript": "function startTasks(n, edges) {\n  const indeg = Array(n).fill(0);\n  for (const e of edges) indeg[e[1]] += 1;\n  const out = [];\n  for (let u = 0; u < n; u++) {\n    if (indeg[u] === 0) out.push(u);\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] startTasks(int n, long[][] edges) {\n        int[] indeg = new int[n];\n        for (long[] e : edges) indeg[(int) e[1]]++;\n        List<Integer> out = new ArrayList<>();\n        for (int u = 0; u < n; u++) if (indeg[u] == 0) out.add(u);\n        return toArray(out);\n    }\n\n    static long[] toArray(List<? extends Number> a) {\n        long[] r = new long[a.size()];\n        for (int i = 0; i < r.length; i++) r[i] = a.get(i).longValue();\n        return r;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> startTasks(int n, vector<vector<long long>> edges) {\n        vector<int> indeg(n, 0);\n        for (auto& e : edges) indeg[e[1]]++;\n        vector<long long> out;\n        for (int u = 0; u < n; u++) if (indeg[u] == 0) out.push_back(u);\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-5-q5",
+      "display": "16.5.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Check a plan",
+      "prompt": "Every edge [a, b] means a must be done before b. order lists every task 0 to n - 1 once. Give back true when the order keeps every rule.",
+      "type": "function",
+      "fn": "is_valid_order",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        },
+        {
+          "name": "order",
+          "type": "long[]"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            [
+              0,
+              2,
+              1,
+              3
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            [
+              0,
+              3,
+              1,
+              2
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            5,
+            [
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                4,
+                0
+              ]
+            ],
+            [
+              4,
+              3,
+              2,
+              1,
+              0
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            3,
+            [],
+            [
+              2,
+              0,
+              1
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            5,
+            [
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                4,
+                0
+              ]
+            ],
+            [
+              3,
+              2,
+              0,
+              4,
+              1
+            ]
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "0 is before 1 and 2, and both are before 3. Every rule is kept."
+        },
+        {
+          "test": 1,
+          "why": "3 comes before 1, but the arrow 1 to 3 says 1 must be first."
+        },
+        {
+          "test": 4,
+          "why": "0 comes before 4, but 4 must be done before 0."
+        }
+      ],
+      "hints": {
+        "idea": "Find where each task sits in the order.",
+        "approach": "Make pos[task] = its place in the order.",
+        "outline": "For each arrow [a, b], if pos[a] > pos[b], give back false."
+      },
+      "tutorial": {
+        "steps": [
+          "Make pos, a list where pos[t] is the place of task t in the order.",
+          "For each arrow [a, b], check that pos[a] is less than pos[b].",
+          "If any arrow fails, give back false.",
+          "Else give back true."
+        ],
+        "why": "Looking up a place in pos takes one step, so checking all arrows takes O(n + e)."
+      },
+      "solution": {
+        "python": "def is_valid_order(n, edges, order):\n    pos = [0] * n\n    for i in range(n):\n        pos[order[i]] = i\n    for e in edges:\n        if pos[e[0]] > pos[e[1]]:\n            return False\n    return True\n",
+        "javascript": "function isValidOrder(n, edges, order) {\n  const pos = Array(n).fill(0);\n  for (let i = 0; i < n; i++) pos[order[i]] = i;\n  for (const e of edges) {\n    if (pos[e[0]] > pos[e[1]]) return false;\n  }\n  return true;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public boolean isValidOrder(int n, long[][] edges, long[] order) {\n        int[] pos = new int[n];\n        for (int i = 0; i < n; i++) pos[(int) order[i]] = i;\n        for (long[] e : edges) if (pos[(int) e[0]] > pos[(int) e[1]]) return false;\n        return true;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool isValidOrder(int n, vector<vector<long long>> edges, vector<long long> order) {\n        vector<int> pos(n);\n        for (int i = 0; i < n; i++) pos[order[i]] = i;\n        for (auto& e : edges) if (pos[e[0]] > pos[e[1]]) return false;\n        return true;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-5-q6",
+      "display": "16.5.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Smallest ready task first",
+      "prompt": "Every edge [a, b] means a must be done before b. Each time, do the SMALLEST numbered task that is ready. Give back the order, or an empty list if there is a loop.",
+      "type": "function",
+      "fn": "smallest_first_order",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            4,
+            [
+              [
+                3,
+                0
+              ],
+              [
+                2,
+                1
+              ]
+            ]
+          ],
+          [
+            2,
+            1,
+            3,
+            0
+          ]
+        ],
+        [
+          [
+            5,
+            [
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                4,
+                0
+              ]
+            ]
+          ],
+          [
+            2,
+            3,
+            1,
+            4,
+            0
+          ]
+        ],
+        [
+          [
+            3,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                0
+              ]
+            ]
+          ],
+          []
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            6,
+            [
+              [
+                5,
+                2
+              ],
+              [
+                5,
+                0
+              ],
+              [
+                4,
+                0
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                1
+              ]
+            ]
+          ],
+          [
+            4,
+            5,
+            0,
+            2,
+            3,
+            1
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Ready at the start: 2 and 3. Take 2, which frees 1. Ready: 1 and 3. Take 1, then 3, which frees 0."
+        },
+        {
+          "test": 1,
+          "why": "Ready: 2, 3, 4. Take 2, then 3, which frees 1. Ready: 1 and 4. Take 1, then 4, then 0."
+        },
+        {
+          "test": 4,
+          "why": "Ready: 4 and 5. Take 4. Ready: 5. Take 5, which frees 0 and 2. Then 0, 2, 3 and 1."
+        }
+      ],
+      "hints": {
+        "idea": "Use a min-heap (lesson 14.2) instead of a queue.",
+        "approach": "The heap always gives the smallest ready task.",
+        "outline": "Push the in-degree 0 tasks. Pop the smallest, write it down, and push each task that reaches in-degree 0."
+      },
+      "tutorial": {
+        "steps": [
+          "Count in-degrees and build one-way lists.",
+          "Push every task with in-degree 0 onto a min-heap.",
+          "Pop the smallest, write it down, and lower the in-degree of the tasks it points to.",
+          "Push any task that reaches 0.",
+          "Give back the order, or an empty list if it has fewer than n tasks."
+        ],
+        "why": "Swapping the queue for a heap changes which ready task goes first, but every rule is still kept."
+      },
+      "solution": {
+        "python": "from heapq import heappush, heappop\n\ndef smallest_first_order(n, edges):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append(e[1])\n    indeg = [0] * n\n    for e in edges:\n        indeg[e[1]] += 1\n    heap = []\n    for u in range(n):\n        if indeg[u] == 0:\n            heappush(heap, u)\n    order = []\n    while len(heap) > 0:\n        u = heappop(heap)\n        order.append(u)\n        for w in adj[u]:\n            indeg[w] -= 1\n            if indeg[w] == 0:\n                heappush(heap, w)\n    if len(order) < n:\n        return []\n    return order\n",
+        "javascript": "function smallestFirstOrder(n, edges) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push(e[1]);\n  }\n  const indeg = Array(n).fill(0);\n  for (const e of edges) indeg[e[1]] += 1;\n  const heap = [];\n  for (let u = 0; u < n; u++) {\n    if (indeg[u] === 0) pairPush(heap, [u]);\n  }\n  const order = [];\n  while (heap.length > 0) {\n    const u = pairPop(heap)[0];\n    order.push(u);\n    for (const w of adj[u]) {\n      indeg[w] -= 1;\n      if (indeg[w] === 0) pairPush(heap, [w]);\n    }\n  }\n  if (order.length < n) return [];\n  return order;\n}\n\nfunction less(a, b) {\n  for (let i = 0; i < a.length; i++) {\n    if (a[i] !== b[i]) return a[i] < b[i];\n  }\n  return false;\n}\n\nfunction pairPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (!less(h[i], h[p])) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction pairPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && less(h[l], h[c])) c = l;\n      if (r < h.length && less(h[r], h[c])) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] smallestFirstOrder(int n, long[][] edges) {\n        List<List<Integer>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add((int) e[1]);\n        }\n        int[] indeg = new int[n];\n        for (long[] e : edges) indeg[(int) e[1]]++;\n        PriorityQueue<Integer> heap = new PriorityQueue<>();\n        for (int u = 0; u < n; u++) if (indeg[u] == 0) heap.add(u);\n        List<Integer> order = new ArrayList<>();\n        while (!heap.isEmpty()) {\n            int u = heap.poll();\n            order.add(u);\n            for (int w : adj.get(u)) if (--indeg[w] == 0) heap.add(w);\n        }\n        if (order.size() < n) return new long[0];\n        return toArray(order);\n    }\n\n    static long[] toArray(List<? extends Number> a) {\n        long[] r = new long[a.size()];\n        for (int i = 0; i < r.length; i++) r[i] = a.get(i).longValue();\n        return r;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> smallestFirstOrder(int n, vector<vector<long long>> edges) {\n        vector<vector<int>> adj(n);\n        for (auto& e : edges) {\n            adj[e[0]].push_back(e[1]);\n        }\n        vector<int> indeg(n, 0);\n        for (auto& e : edges) indeg[e[1]]++;\n        priority_queue<int, vector<int>, greater<int>> heap;\n        for (int u = 0; u < n; u++) if (indeg[u] == 0) heap.push(u);\n        vector<long long> order;\n        while (!heap.empty()) {\n            int u = heap.top(); heap.pop();\n            order.push_back(u);\n            for (int w : adj[u]) if (--indeg[w] == 0) heap.push(w);\n        }\n        if ((int) order.size() < n) return {};\n        return order;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-5-q7",
+      "display": "16.5.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "How many semesters?",
+      "prompt": "Courses are 0 to n - 1, and every edge [a, b] means a must be passed in an EARLIER semester than b. Any number of courses can be taken in one semester. Give back the fewest semesters to pass them all, or -1 if there is a loop. n is at least 1.",
+      "type": "function",
+      "fn": "semesters",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            5,
+            [
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                4,
+                0
+              ]
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            3,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                0
+              ]
+            ]
+          ],
+          -1
+        ],
+        [
+          [
+            3,
+            []
+          ],
+          1
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          ],
+          4
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Semester 1: course 0. Semester 2: courses 1 and 2. Semester 3: course 3."
+        },
+        {
+          "test": 1,
+          "why": "Semester 1: 2, 3 and 4. Semester 2: 1. Semester 3: 0."
+        },
+        {
+          "test": 3,
+          "why": "No rules, so everything fits in 1 semester."
+        }
+      ],
+      "hints": {
+        "idea": "Take ALL the ready courses together as one semester.",
+        "approach": "Work in rounds: the ready list now, then the courses they free.",
+        "outline": "While the ready list is not empty: add 1 semester, and build the next ready list from the courses that reach in-degree 0."
+      },
+      "tutorial": {
+        "steps": [
+          "Count in-degrees and build one-way lists.",
+          "ready = every course with in-degree 0.",
+          "While ready is not empty: add 1 to semesters, and lower the in-degrees of the courses each ready course points to.",
+          "The courses that reach 0 make the next ready list. Count every course taken.",
+          "If the count is less than n, give back -1. Else give back semesters."
+        ],
+        "why": "Each round is one ring, like BFS on the arrows. The number of rounds is the longest chain of rules."
+      },
+      "solution": {
+        "python": "def semesters(n, edges):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append(e[1])\n    indeg = [0] * n\n    for e in edges:\n        indeg[e[1]] += 1\n    ready = []\n    for u in range(n):\n        if indeg[u] == 0:\n            ready.append(u)\n    count = 0\n    rounds = 0\n    while len(ready) > 0:\n        rounds += 1\n        count += len(ready)\n        nxt = []\n        for u in ready:\n            for w in adj[u]:\n                indeg[w] -= 1\n                if indeg[w] == 0:\n                    nxt.append(w)\n        ready = nxt\n    if count < n:\n        return -1\n    return rounds\n",
+        "javascript": "function semesters(n, edges) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push(e[1]);\n  }\n  const indeg = Array(n).fill(0);\n  for (const e of edges) indeg[e[1]] += 1;\n  let ready = [];\n  for (let u = 0; u < n; u++) {\n    if (indeg[u] === 0) ready.push(u);\n  }\n  let count = 0;\n  let rounds = 0;\n  while (ready.length > 0) {\n    rounds += 1;\n    count += ready.length;\n    const nxt = [];\n    for (const u of ready) {\n      for (const w of adj[u]) {\n        indeg[w] -= 1;\n        if (indeg[w] === 0) nxt.push(w);\n      }\n    }\n    ready = nxt;\n  }\n  if (count < n) return -1;\n  return rounds;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public int semesters(int n, long[][] edges) {\n        List<List<Integer>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add((int) e[1]);\n        }\n        int[] indeg = new int[n];\n        for (long[] e : edges) indeg[(int) e[1]]++;\n        List<Integer> ready = new ArrayList<>();\n        for (int u = 0; u < n; u++) if (indeg[u] == 0) ready.add(u);\n        int count = 0, rounds = 0;\n        while (!ready.isEmpty()) {\n            rounds++;\n            count += ready.size();\n            List<Integer> nxt = new ArrayList<>();\n            for (int u : ready) for (int w : adj.get(u)) if (--indeg[w] == 0) nxt.add(w);\n            ready = nxt;\n        }\n        return count < n ? -1 : rounds;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int semesters(int n, vector<vector<long long>> edges) {\n        vector<vector<int>> adj(n);\n        for (auto& e : edges) {\n            adj[e[0]].push_back(e[1]);\n        }\n        vector<int> indeg(n, 0);\n        for (auto& e : edges) indeg[e[1]]++;\n        vector<int> ready;\n        for (int u = 0; u < n; u++) if (indeg[u] == 0) ready.push_back(u);\n        int count = 0, rounds = 0;\n        while (!ready.empty()) {\n            rounds++;\n            count += ready.size();\n            vector<int> nxt;\n            for (int u : ready) for (int w : adj[u]) if (--indeg[w] == 0) nxt.push_back(w);\n            ready = nxt;\n        }\n        return count < n ? -1 : rounds;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-5-q8",
+      "display": "16.5.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Everything that must come first",
+      "prompt": "Every edge [a, b] means a must be done before b. Give back how many tasks must be done (directly or through other tasks) before task t.",
+      "type": "function",
+      "fn": "count_before",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        },
+        {
+          "name": "t",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            3
+          ],
+          3
+        ],
+        [
+          [
+            5,
+            [
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                4,
+                0
+              ]
+            ],
+            0
+          ],
+          4
+        ],
+        [
+          [
+            5,
+            [
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                4,
+                0
+              ]
+            ],
+            1
+          ],
+          2
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            0
+          ],
+          0
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            3
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Task 3 needs 1 and 2, and they need 0. That is 3 tasks."
+        },
+        {
+          "test": 1,
+          "why": "Task 0 needs 1 and 4, and 1 needs 2 and 3. That is 4 tasks."
+        },
+        {
+          "test": 3,
+          "why": "Task 0 waits for nothing, so 0."
+        }
+      ],
+      "hints": {
+        "idea": "Walk the arrows backwards from t.",
+        "approach": "Build lists of arrows turned round: for [a, b], add a to the list of b.",
+        "outline": "Run DFS from t on the turned-round lists and count the tasks reached, not counting t."
+      },
+      "tutorial": {
+        "steps": [
+          "Build turned-round lists: for each arrow [a, b], add a to the list of b.",
+          "Run DFS from t, marking tasks seen.",
+          "Count every task reached except t itself.",
+          "Give back the count."
+        ],
+        "why": "Turning the arrows round changes what must come after into what must come before."
+      },
+      "solution": {
+        "python": "def count_before(n, edges, t):\n    back = []\n    for _ in range(n):\n        back.append([])\n    for e in edges:\n        back[e[1]].append(e[0])\n    seen = [False] * n\n    def go(u):\n        seen[u] = True\n        for w in back[u]:\n            if not seen[w]:\n                go(w)\n    go(t)\n    count = 0\n    for u in range(n):\n        if seen[u]:\n            count += 1\n    return count - 1\n",
+        "javascript": "function countBefore(n, edges, t) {\n  const back = [];\n  for (let i = 0; i < n; i++) back.push([]);\n  for (const e of edges) back[e[1]].push(e[0]);\n  const seen = Array(n).fill(false);\n  let count = 0;\n  function go(u) {\n    seen[u] = true;\n    count += 1;\n    for (const w of back[u]) {\n      if (!seen[w]) go(w);\n    }\n  }\n  go(t);\n  return count - 1;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    List<List<Integer>> back;\n    boolean[] seen;\n    int count;\n\n    void go(int u) {\n        seen[u] = true;\n        count++;\n        for (int w : back.get(u)) if (!seen[w]) go(w);\n    }\n\n    public int countBefore(int n, long[][] edges, int t) {\n        back = new ArrayList<>();\n        for (int i = 0; i < n; i++) back.add(new ArrayList<>());\n        for (long[] e : edges) back.get((int) e[1]).add((int) e[0]);\n        seen = new boolean[n];\n        count = 0;\n        go(t);\n        return count - 1;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<int>> back;\n    vector<bool> seen;\n    int count = 0;\n\n    void go(int u) {\n        seen[u] = true;\n        count++;\n        for (int w : back[u]) if (!seen[w]) go(w);\n    }\n\n    int countBefore(int n, vector<vector<long long>> edges, int t) {\n        back.assign(n, {});\n        for (auto& e : edges) back[e[1]].push_back(e[0]);\n        seen.assign(n, false);\n        count = 0;\n        go(t);\n        return count - 1;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-5-q9",
+      "display": "16.5.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Order the build steps",
+      "prompt": "names lists the steps of a project. Each pair [x, y] in deps means step x must be done before step y. Each time, do the ready step that comes first in A to Z order. Give back the order, or an empty list if there is a loop.",
+      "type": "function",
+      "fn": "build_order",
+      "params": [
+        {
+          "name": "names",
+          "type": "string[]"
+        },
+        {
+          "name": "deps",
+          "type": "string[][]"
+        }
+      ],
+      "returns": "string[]",
+      "tests": [
+        [
+          [
+            [
+              "walls",
+              "base",
+              "roof",
+              "paint"
+            ],
+            [
+              [
+                "base",
+                "walls"
+              ],
+              [
+                "walls",
+                "roof"
+              ],
+              [
+                "walls",
+                "paint"
+              ]
+            ]
+          ],
+          [
+            "base",
+            "walls",
+            "paint",
+            "roof"
+          ]
+        ],
+        [
+          [
+            [
+              "tea",
+              "boil",
+              "cups"
+            ],
+            [
+              [
+                "boil",
+                "tea"
+              ],
+              [
+                "cups",
+                "tea"
+              ]
+            ]
+          ],
+          [
+            "boil",
+            "cups",
+            "tea"
+          ]
+        ],
+        [
+          [
+            [
+              "a",
+              "b"
+            ],
+            [
+              [
+                "a",
+                "b"
+              ],
+              [
+                "b",
+                "a"
+              ]
+            ]
+          ],
+          []
+        ],
+        [
+          [
+            [
+              "zip",
+              "app",
+              "mid"
+            ],
+            []
+          ],
+          [
+            "app",
+            "mid",
+            "zip"
+          ]
+        ],
+        [
+          [
+            [
+              "test",
+              "code",
+              "plan",
+              "ship"
+            ],
+            [
+              [
+                "plan",
+                "code"
+              ],
+              [
+                "code",
+                "test"
+              ],
+              [
+                "test",
+                "ship"
+              ],
+              [
+                "plan",
+                "test"
+              ]
+            ]
+          ],
+          [
+            "plan",
+            "code",
+            "test",
+            "ship"
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Only base is ready. Then walls. Then paint and roof are ready: paint comes first in A to Z order."
+        },
+        {
+          "test": 1,
+          "why": "boil and cups are ready. boil comes first, then cups, then tea."
+        },
+        {
+          "test": 2,
+          "why": "a waits for b and b waits for a: a loop, so the list is empty."
+        }
+      ],
+      "hints": {
+        "idea": "Turn each name into a number, or use dictionaries keyed by name.",
+        "approach": "Keep in-degrees and lists in dictionaries. Use a min-heap of names so the smallest name comes out first.",
+        "outline": "Push every name with in-degree 0. Pop, write down, lower the in-degrees after it, push any that reach 0."
+      },
+      "tutorial": {
+        "steps": [
+          "Make a dictionary of lists and a dictionary of in-degrees, one entry per name.",
+          "For each pair [x, y], add y to the list of x and 1 to the in-degree of y.",
+          "Push every name with in-degree 0 onto a min-heap.",
+          "Pop the smallest name, write it down, and free the names after it.",
+          "If fewer than all names are written, give back an empty list."
+        ],
+        "why": "Names work the same as numbers once dictionaries hold the lists. A heap of text gives the smallest in A to Z order."
+      },
+      "solution": {
+        "python": "from heapq import heappush, heappop\n\ndef build_order(names, deps):\n    after = {}\n    indeg = {}\n    for name in names:\n        after[name] = []\n        indeg[name] = 0\n    for d in deps:\n        after[d[0]].append(d[1])\n        indeg[d[1]] += 1\n    heap = []\n    for name in names:\n        if indeg[name] == 0:\n            heappush(heap, name)\n    order = []\n    while len(heap) > 0:\n        x = heappop(heap)\n        order.append(x)\n        for y in after[x]:\n            indeg[y] -= 1\n            if indeg[y] == 0:\n                heappush(heap, y)\n    if len(order) < len(names):\n        return []\n    return order\n",
+        "javascript": "function buildOrder(names, deps) {\n  const after = new Map();\n  const indeg = new Map();\n  for (const name of names) {\n    after.set(name, []);\n    indeg.set(name, 0);\n  }\n  for (const d of deps) {\n    after.get(d[0]).push(d[1]);\n    indeg.set(d[1], indeg.get(d[1]) + 1);\n  }\n  const heap = [];\n  for (const name of names) {\n    if (indeg.get(name) === 0) pairPush(heap, [name]);\n  }\n  const order = [];\n  while (heap.length > 0) {\n    const x = pairPop(heap)[0];\n    order.push(x);\n    for (const y of after.get(x)) {\n      indeg.set(y, indeg.get(y) - 1);\n      if (indeg.get(y) === 0) pairPush(heap, [y]);\n    }\n  }\n  if (order.length < names.length) return [];\n  return order;\n}\n\nfunction less(a, b) {\n  for (let i = 0; i < a.length; i++) {\n    if (a[i] !== b[i]) return a[i] < b[i];\n  }\n  return false;\n}\n\nfunction pairPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (!less(h[i], h[p])) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction pairPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && less(h[l], h[c])) c = l;\n      if (r < h.length && less(h[r], h[c])) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public String[] buildOrder(String[] names, String[][] deps) {\n        Map<String, List<String>> after = new HashMap<>();\n        Map<String, Integer> indeg = new HashMap<>();\n        for (String name : names) { after.put(name, new ArrayList<>()); indeg.put(name, 0); }\n        for (String[] d : deps) {\n            after.get(d[0]).add(d[1]);\n            indeg.put(d[1], indeg.get(d[1]) + 1);\n        }\n        PriorityQueue<String> heap = new PriorityQueue<>();\n        for (String name : names) if (indeg.get(name) == 0) heap.add(name);\n        List<String> order = new ArrayList<>();\n        while (!heap.isEmpty()) {\n            String x = heap.poll();\n            order.add(x);\n            for (String y : after.get(x)) {\n                indeg.put(y, indeg.get(y) - 1);\n                if (indeg.get(y) == 0) heap.add(y);\n            }\n        }\n        if (order.size() < names.length) return new String[0];\n        return order.toArray(new String[0]);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<string> buildOrder(vector<string> names, vector<vector<string>> deps) {\n        map<string, vector<string>> after;\n        map<string, int> indeg;\n        for (auto& name : names) { after[name] = {}; indeg[name] = 0; }\n        for (auto& d : deps) {\n            after[d[0]].push_back(d[1]);\n            indeg[d[1]]++;\n        }\n        priority_queue<string, vector<string>, greater<string>> heap;\n        for (auto& name : names) if (indeg[name] == 0) heap.push(name);\n        vector<string> order;\n        while (!heap.empty()) {\n            string x = heap.top(); heap.pop();\n            order.push_back(x);\n            for (auto& y : after[x]) if (--indeg[y] == 0) heap.push(y);\n        }\n        if (order.size() < names.size()) return {};\n        return order;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-5-q10",
+      "display": "16.5.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "The longest chain of rules",
+      "prompt": "Every edge [a, b] means a must be done before b, and there is no loop. Give back the number of tasks in the longest chain where each task must come before the next. n is at least 1.",
+      "type": "function",
+      "fn": "longest_chain",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            5,
+            [
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                4,
+                0
+              ]
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            3,
+            []
+          ],
+          1
+        ],
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                4,
+                3
+              ]
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            6,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "0, 1, 3 is a chain of 3 tasks. No chain is longer."
+        },
+        {
+          "test": 1,
+          "why": "3, 1, 0 is a chain of 3 tasks."
+        },
+        {
+          "test": 2,
+          "why": "No rules, so every chain is a single task: 1."
+        }
+      ],
+      "hints": {
+        "idea": "Go through the tasks in a topological order.",
+        "approach": "chain[u] is the longest chain that ends at u. It starts at 1.",
+        "outline": "When taking u, for each w after it, set chain[w] = max(chain[w], chain[u] + 1). Give back the biggest chain."
+      },
+      "tutorial": {
+        "steps": [
+          "Build one-way lists and in-degrees.",
+          "Set chain[u] = 1 for every task.",
+          "Run the queue method. When u is taken, for each w it points to, chain[w] becomes the bigger of chain[w] and chain[u] + 1.",
+          "Give back the biggest value in chain."
+        ],
+        "why": "In topological order every task before w is done before w, so chain[w] is final when w is taken. This is a first taste of dynamic programming (chapter 18)."
+      },
+      "solution": {
+        "python": "from collections import deque\n\ndef longest_chain(n, edges):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append(e[1])\n    indeg = [0] * n\n    for e in edges:\n        indeg[e[1]] += 1\n    chain = [1] * n\n    q = deque()\n    for u in range(n):\n        if indeg[u] == 0:\n            q.append(u)\n    while len(q) > 0:\n        u = q.popleft()\n        for w in adj[u]:\n            chain[w] = max(chain[w], chain[u] + 1)\n            indeg[w] -= 1\n            if indeg[w] == 0:\n                q.append(w)\n    return max(chain)\n",
+        "javascript": "function longestChain(n, edges) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push(e[1]);\n  }\n  const indeg = Array(n).fill(0);\n  for (const e of edges) indeg[e[1]] += 1;\n  const chain = Array(n).fill(1);\n  const q = [];\n  for (let u = 0; u < n; u++) {\n    if (indeg[u] === 0) q.push(u);\n  }\n  let head = 0;\n  while (head < q.length) {\n    const u = q[head];\n    head += 1;\n    for (const w of adj[u]) {\n      chain[w] = Math.max(chain[w], chain[u] + 1);\n      indeg[w] -= 1;\n      if (indeg[w] === 0) q.push(w);\n    }\n  }\n  return Math.max(...chain);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public int longestChain(int n, long[][] edges) {\n        List<List<Integer>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add((int) e[1]);\n        }\n        int[] indeg = new int[n];\n        for (long[] e : edges) indeg[(int) e[1]]++;\n        int[] chain = new int[n];\n        Arrays.fill(chain, 1);\n        ArrayDeque<Integer> q = new ArrayDeque<>();\n        for (int u = 0; u < n; u++) if (indeg[u] == 0) q.add(u);\n        while (!q.isEmpty()) {\n            int u = q.poll();\n            for (int w : adj.get(u)) {\n                chain[w] = Math.max(chain[w], chain[u] + 1);\n                if (--indeg[w] == 0) q.add(w);\n            }\n        }\n        int best = 0;\n        for (int c : chain) best = Math.max(best, c);\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int longestChain(int n, vector<vector<long long>> edges) {\n        vector<vector<int>> adj(n);\n        for (auto& e : edges) {\n            adj[e[0]].push_back(e[1]);\n        }\n        vector<int> indeg(n, 0);\n        for (auto& e : edges) indeg[e[1]]++;\n        vector<int> chain(n, 1);\n        queue<int> q;\n        for (int u = 0; u < n; u++) if (indeg[u] == 0) q.push(u);\n        while (!q.empty()) {\n            int u = q.front(); q.pop();\n            for (int w : adj[u]) {\n                chain[w] = max(chain[w], chain[u] + 1);\n                if (--indeg[w] == 0) q.push(w);\n            }\n        }\n        return *max_element(chain.begin(), chain.end());\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-5-q11",
+      "display": "Assignment 16.5",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "When is the project done?",
+      "prompt": "Task i takes days[i] days. Every edge [a, b] means b can start only after a is finished, and there is no loop. Tasks that are free can run at the same time. Give back the day the last task finishes.",
+      "type": "function",
+      "fn": "earliest_finish",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "days",
+          "type": "long[]"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            4,
+            [
+              2,
+              3,
+              1,
+              4
+            ],
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          ],
+          9
+        ],
+        [
+          [
+            3,
+            [
+              5,
+              1,
+              2
+            ],
+            []
+          ],
+          5
+        ],
+        [
+          [
+            5,
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            [
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                4,
+                0
+              ]
+            ]
+          ],
+          7
+        ],
+        [
+          [
+            3,
+            [
+              2,
+              2,
+              2
+            ],
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          6
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Task 0 ends on day 2. Task 1 ends on day 5 and task 2 on day 3. Task 3 waits for both: 5 + 4 = 9."
+        },
+        {
+          "test": 1,
+          "why": "All tasks run at once. The longest takes 5 days."
+        },
+        {
+          "test": 3,
+          "why": "One after another: 2 + 2 + 2 = 6."
+        }
+      ],
+      "hints": {
+        "idea": "A task can start when the LAST task before it finishes.",
+        "approach": "Go in topological order and keep finish[u].",
+        "outline": "start of w = the biggest finish of the tasks before it. finish[w] = start + days[w]. Give back the biggest finish."
+      },
+      "tutorial": {
+        "steps": [
+          "Build one-way lists and in-degrees.",
+          "Set start[u] = 0 for every task.",
+          "Run the queue method. When u is taken, finish = start[u] + days[u]. For each w after u, start[w] becomes the bigger of start[w] and that finish.",
+          "Keep the biggest finish seen.",
+          "Give it back."
+        ],
+        "why": "This is how project planners find the critical path: the chain of tasks that decides the end date."
+      },
+      "solution": {
+        "python": "from collections import deque\n\ndef earliest_finish(n, days, edges):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append(e[1])\n    indeg = [0] * n\n    for e in edges:\n        indeg[e[1]] += 1\n    start = [0] * n\n    q = deque()\n    for u in range(n):\n        if indeg[u] == 0:\n            q.append(u)\n    last = 0\n    while len(q) > 0:\n        u = q.popleft()\n        finish = start[u] + days[u]\n        last = max(last, finish)\n        for w in adj[u]:\n            start[w] = max(start[w], finish)\n            indeg[w] -= 1\n            if indeg[w] == 0:\n                q.append(w)\n    return last\n",
+        "javascript": "function earliestFinish(n, days, edges) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push(e[1]);\n  }\n  const indeg = Array(n).fill(0);\n  for (const e of edges) indeg[e[1]] += 1;\n  const start = Array(n).fill(0);\n  const q = [];\n  for (let u = 0; u < n; u++) {\n    if (indeg[u] === 0) q.push(u);\n  }\n  let last = 0;\n  let head = 0;\n  while (head < q.length) {\n    const u = q[head];\n    head += 1;\n    const finish = start[u] + days[u];\n    last = Math.max(last, finish);\n    for (const w of adj[u]) {\n      start[w] = Math.max(start[w], finish);\n      indeg[w] -= 1;\n      if (indeg[w] === 0) q.push(w);\n    }\n  }\n  return last;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long earliestFinish(int n, long[] days, long[][] edges) {\n        List<List<Integer>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add((int) e[1]);\n        }\n        int[] indeg = new int[n];\n        for (long[] e : edges) indeg[(int) e[1]]++;\n        long[] start = new long[n];\n        ArrayDeque<Integer> q = new ArrayDeque<>();\n        for (int u = 0; u < n; u++) if (indeg[u] == 0) q.add(u);\n        long last = 0;\n        while (!q.isEmpty()) {\n            int u = q.poll();\n            long finish = start[u] + days[u];\n            last = Math.max(last, finish);\n            for (int w : adj.get(u)) {\n                start[w] = Math.max(start[w], finish);\n                if (--indeg[w] == 0) q.add(w);\n            }\n        }\n        return last;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long earliestFinish(int n, vector<long long> days, vector<vector<long long>> edges) {\n        vector<vector<int>> adj(n);\n        for (auto& e : edges) {\n            adj[e[0]].push_back(e[1]);\n        }\n        vector<int> indeg(n, 0);\n        for (auto& e : edges) indeg[e[1]]++;\n        vector<long long> start(n, 0);\n        queue<int> q;\n        for (int u = 0; u < n; u++) if (indeg[u] == 0) q.push(u);\n        long long last = 0;\n        while (!q.empty()) {\n            int u = q.front(); q.pop();\n            long long finish = start[u] + days[u];\n            last = max(last, finish);\n            for (int w : adj[u]) {\n                start[w] = max(start[w], finish);\n                if (--indeg[w] == 0) q.push(w);\n            }\n        }\n        return last;\n    }\n};\n"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1325 @@
+{
+  "lesson": "dsa-12-1",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "A small tree of numbers with 2 on top, and the same 7 numbers in a row of boxes under it.",
+      "views": [
+        {
+          "kind": "tree",
+          "nodes": [
+            {
+              "id": "h0",
+              "v": 2,
+              "l": "h1",
+              "r": "h2"
+            },
+            {
+              "id": "h1",
+              "v": 5,
+              "l": "h3",
+              "r": "h4"
+            },
+            {
+              "id": "h2",
+              "v": 3,
+              "l": "h5",
+              "r": "h6"
+            },
+            {
+              "id": "h3",
+              "v": 9,
+              "l": null,
+              "r": null
+            },
+            {
+              "id": "h4",
+              "v": 6,
+              "l": null,
+              "r": null
+            },
+            {
+              "id": "h5",
+              "v": 4,
+              "l": null,
+              "r": null
+            },
+            {
+              "id": "h6",
+              "v": 8,
+              "l": null,
+              "r": null
+            }
+          ],
+          "root": "h0"
+        },
+        {
+          "kind": "array",
+          "name": "the same heap as a list",
+          "items": [
+            2,
+            5,
+            3,
+            9,
+            6,
+            4,
+            8
+          ]
+        }
+      ]
+    },
+    "example": "At a hospital, the most urgent patient is seen first. The desk keeps the list so that the most urgent name is always on top.",
+    "name": "Heap (min-heap)",
+    "definition": "A heap is a tree kept in a list, where every parent is at most its children, so the smallest is always in box 0.",
+    "usedIn": "Hospital and job queues, top 10 lists, and the shortest route on a map."
+  },
+  "questions": [
+    {
+      "id": "dsa-12-1-q1",
+      "display": "14.1.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Find the parent box",
+      "prompt": "Boxes are counted from 0. Give back the parent box of box i (i is at least 1). The code uses the rule for boxes counted from 1. Change that one line.",
+      "type": "function",
+      "fn": "parent_index",
+      "params": [
+        {
+          "name": "i",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            1
+          ],
+          0
+        ],
+        [
+          [
+            2
+          ],
+          0
+        ],
+        [
+          [
+            5
+          ],
+          2
+        ],
+        [
+          [
+            6
+          ],
+          2
+        ],
+        [
+          [
+            3
+          ],
+          1
+        ],
+        [
+          [
+            10
+          ],
+          4
+        ]
+      ],
+      "examples": [
+        {
+          "test": 1,
+          "why": "Box 2 is the right child of box 0. (2 - 1) / 2 = 0.5, rounded down to 0."
+        },
+        {
+          "test": 2,
+          "why": "Box 5 is a child of box 2. (5 - 1) / 2 = 2."
+        },
+        {
+          "test": 4,
+          "why": "Box 3 is the left child of box 1. (3 - 1) / 2 = 1."
+        }
+      ],
+      "hints": {
+        "idea": "The starter uses i / 2. That rule is for boxes counted from 1.",
+        "approach": "Counting from 0, the parent of box i is (i - 1) / 2, rounded down.",
+        "outline": "Change the return line so it takes 1 away from i before dividing by 2."
+      },
+      "tutorial": {
+        "steps": [
+          "The children of box p are 2p + 1 and 2p + 2.",
+          "Going back from a child: take 1 away, then divide by 2 and round down.",
+          "Box 2 gives (2 - 1) / 2 = 0, box 0. Box 5 gives 2."
+        ],
+        "why": "Both children of p, 2p + 1 and 2p + 2, give p again when we take 1 away, divide by 2 and round down."
+      },
+      "solution": {
+        "python": "def parent_index(i):\n    return (i - 1) // 2\n",
+        "javascript": "function parentIndex(i) {\n  return Math.floor((i - 1) / 2);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public int parentIndex(int i) {\n        return (i - 1) / 2;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int parentIndex(int i) {\n        return (i - 1) / 2;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def parent_index(i):\n    return i // 2\n",
+        "javascript": "function parentIndex(i) {\n  return Math.floor(i / 2);\n}\n"
+      }
+    },
+    {
+      "id": "dsa-12-1-q2",
+      "display": "14.1.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Find the left child",
+      "prompt": "Boxes are counted from 0. Give back the left child box of box p. Fill the blank.",
+      "type": "function",
+      "fn": "left_child",
+      "params": [
+        {
+          "name": "p",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            0
+          ],
+          1
+        ],
+        [
+          [
+            1
+          ],
+          3
+        ],
+        [
+          [
+            2
+          ],
+          5
+        ],
+        [
+          [
+            3
+          ],
+          7
+        ],
+        [
+          [
+            10
+          ],
+          21
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The left child of the top box 0 is box 1."
+        },
+        {
+          "test": 1,
+          "why": "The left child of box 1 is 2 x 1 + 1 = 3."
+        },
+        {
+          "test": 3,
+          "why": "The left child of box 3 is 2 x 3 + 1 = 7."
+        }
+      ],
+      "hints": {
+        "idea": "Each level of the tree is twice as wide as the one above it.",
+        "approach": "The children of box p are 2p + 1 (left) and 2p + 2 (right).",
+        "outline": "Put the number that makes 2 x p + ? the LEFT child."
+      },
+      "tutorial": {
+        "steps": [
+          "Box 0 has children 1 and 2.",
+          "Box 1 has children 3 and 4. Box 2 has children 5 and 6.",
+          "So the left child is 2p + 1."
+        ],
+        "why": "The boxes are filled level by level, so the children of p come right after the children of p - 1."
+      },
+      "solution": {
+        "python": "def left_child(p):\n    return 2 * p + 1\n",
+        "javascript": "function leftChild(p) {\n  return 2 * p + 1;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public int leftChild(int p) {\n        return 2 * p + 1;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int leftChild(int p) {\n        return 2 * p + 1;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def left_child(p):\n    return 2 * p + ___\n",
+        "javascript": "function leftChild(p) {\n  return 2 * p + ___;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-12-1-q3",
+      "display": "14.1.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "The smallest number",
+      "prompt": "heap is a min-heap with at least one number. Give back the smallest number. Do it with one read, without a loop.",
+      "type": "function",
+      "fn": "smallest_in_heap",
+      "params": [
+        {
+          "name": "heap",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              2,
+              5,
+              3,
+              9
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              1
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              4,
+              4,
+              7
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              0,
+              8,
+              3,
+              9,
+              10
+            ]
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "In a min-heap the smallest sits in box 0. Box 0 holds 2."
+        },
+        {
+          "test": 1,
+          "why": "One number: it is the smallest."
+        },
+        {
+          "test": 2,
+          "why": "Box 0 holds 4. A child may be equal to its parent, like the other 4."
+        }
+      ],
+      "hints": {
+        "idea": "Where does a min-heap keep its smallest number?",
+        "approach": "Every parent is at most its children, so the top is the smallest.",
+        "outline": "Give back the number in box 0."
+      },
+      "tutorial": {
+        "steps": [
+          "The top of the tree is box 0.",
+          "Every parent is at most its children, so nothing below is smaller than the top.",
+          "Give back heap[0]."
+        ],
+        "why": "The rule holds on every level, so the number at the top is the smallest of all. One read is enough."
+      },
+      "solution": {
+        "python": "def smallest_in_heap(heap):\n    return heap[0]\n",
+        "javascript": "function smallestInHeap(heap) {\n  return heap[0];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long smallestInHeap(long[] heap) {\n        return heap[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long smallestInHeap(vector<long long> heap) {\n        return heap[0];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-12-1-q4",
+      "display": "14.1.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "The children of a box",
+      "prompt": "Give back the numbers in the children of box p, left child first. A box may have 2, 1 or 0 children: leave out a child box that is past the end of the list.",
+      "type": "function",
+      "fn": "children_values",
+      "params": [
+        {
+          "name": "heap",
+          "type": "long[]"
+        },
+        {
+          "name": "p",
+          "type": "int"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              2,
+              5,
+              3,
+              9,
+              6,
+              4,
+              8
+            ],
+            1
+          ],
+          [
+            9,
+            6
+          ]
+        ],
+        [
+          [
+            [
+              2,
+              5,
+              3,
+              9,
+              6,
+              4,
+              8
+            ],
+            2
+          ],
+          [
+            4,
+            8
+          ]
+        ],
+        [
+          [
+            [
+              2,
+              5,
+              3,
+              9,
+              6,
+              4,
+              8
+            ],
+            3
+          ],
+          []
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ],
+            0
+          ],
+          [
+            2
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            1
+          ],
+          [
+            4
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Box 1 has children 3 and 4. They hold 9 and 6."
+        },
+        {
+          "test": 2,
+          "why": "Box 3 would have children 7 and 8, but the list has only 7 boxes. So there are none."
+        },
+        {
+          "test": 3,
+          "why": "Box 0 has children 1 and 2. Only box 1 exists, and it holds 2."
+        }
+      ],
+      "hints": {
+        "idea": "The children of box p are boxes 2p + 1 and 2p + 2.",
+        "approach": "A child box exists only when its number is less than the length of the list.",
+        "outline": "Make an empty list. For each of the two child boxes, if it is inside the list, add its number."
+      },
+      "tutorial": {
+        "steps": [
+          "Work out the two child boxes: 2p + 1 and 2p + 2.",
+          "Start with an empty list.",
+          "For each child box, check it is less than the length.",
+          "If it is, add the number in that box. Give back the list."
+        ],
+        "why": "Near the bottom of the tree, boxes have fewer children. The check against the length stops us from reading past the end."
+      },
+      "solution": {
+        "python": "def children_values(heap, p):\n    out = []\n    for c in [2 * p + 1, 2 * p + 2]:\n        if c < len(heap):\n            out.append(heap[c])\n    return out\n",
+        "javascript": "function childrenValues(heap, p) {\n  const out = [];\n  for (const c of [2 * p + 1, 2 * p + 2]) {\n    if (c < heap.length) out.push(heap[c]);\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] childrenValues(long[] heap, int p) {\n        List<Long> out = new ArrayList<>();\n        for (int c = 2 * p + 1; c <= 2 * p + 2; c++) {\n            if (c < heap.length) out.add(heap[c]);\n        }\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> childrenValues(vector<long long> heap, int p) {\n        vector<long long> out;\n        for (int c = 2 * p + 1; c <= 2 * p + 2; c++) {\n            if (c < (int) heap.size()) out.push_back(heap[c]);\n        }\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-12-1-q5",
+      "display": "14.1.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Is it a min-heap?",
+      "prompt": "Give back true when every box is at least its parent (boxes counted from 0), else false. An empty list or a list of one number is a min-heap.",
+      "type": "function",
+      "fn": "is_min_heap",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              1,
+              5,
+              2,
+              6,
+              7,
+              3
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              2,
+              5,
+              3,
+              9,
+              6,
+              4,
+              8
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              3,
+              1
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            []
+          ],
+          true
+        ],
+        [
+          [
+            [
+              7
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              0
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            [
+              5,
+              5,
+              5
+            ]
+          ],
+          true
+        ]
+      ],
+      "examples": [
+        {
+          "test": 1,
+          "why": "Every parent is at most its children: 2 <= 5, 2 <= 3, 5 <= 9, 5 <= 6, 3 <= 4 and 3 <= 8."
+        },
+        {
+          "test": 2,
+          "why": "Box 1 holds 1, but its parent, box 0, holds 3. 3 > 1, so it is not a min-heap."
+        },
+        {
+          "test": 5,
+          "why": "Box 5 holds 0. Its parent is box 2, which holds 3. 3 > 0, so the rule is broken."
+        }
+      ],
+      "hints": {
+        "idea": "Every box except box 0 has a parent. Check each box against its parent.",
+        "approach": "The parent of box i is (i - 1) / 2, rounded down.",
+        "outline": "Loop i from 1 to the end. If the parent is bigger than box i, give back false. After the loop, give back true."
+      },
+      "tutorial": {
+        "steps": [
+          "Box 0 has no parent, so start at box 1.",
+          "For each box i, find the parent box (i - 1) / 2.",
+          "If the parent holds a bigger number, the rule is broken: give back false.",
+          "If the loop ends, every box passed: give back true."
+        ],
+        "why": "The rule is about each parent and child pair. Every pair is one box and its parent, so one loop over the boxes checks them all."
+      },
+      "solution": {
+        "python": "def is_min_heap(nums):\n    for i in range(1, len(nums)):\n        parent = (i - 1) // 2\n        if nums[parent] > nums[i]:\n            return False\n    return True\n",
+        "javascript": "function isMinHeap(nums) {\n  for (let i = 1; i < nums.length; i++) {\n    const parent = Math.floor((i - 1) / 2);\n    if (nums[parent] > nums[i]) return false;\n  }\n  return true;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public boolean isMinHeap(long[] nums) {\n        for (int i = 1; i < nums.length; i++) {\n            int parent = (i - 1) / 2;\n            if (nums[parent] > nums[i]) return false;\n        }\n        return true;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool isMinHeap(vector<long long> nums) {\n        for (int i = 1; i < (int) nums.size(); i++) {\n            int parent = (i - 1) / 2;\n            if (nums[parent] > nums[i]) return false;\n        }\n        return true;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Using i / 2 as the parent.",
+        "why": "That is the parent only when boxes are counted from 1. It makes a good heap like 2, 5, 3 look broken."
+      }
+    },
+    {
+      "id": "dsa-12-1-q6",
+      "display": "14.1.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Count the broken boxes",
+      "prompt": "Count the boxes whose parent holds a bigger number (boxes counted from 0). A min-heap gives 0.",
+      "type": "function",
+      "fn": "count_bad_boxes",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              2,
+              5,
+              3,
+              9,
+              6,
+              4,
+              8
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              5,
+              3,
+              8,
+              1
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              9,
+              8,
+              7,
+              6,
+              5
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              1
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              4,
+              2,
+              6
+            ]
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "This list is a min-heap, so no box is broken."
+        },
+        {
+          "test": 1,
+          "why": "Box 1 (3) has parent 5: broken. Box 2 (8) has parent 5: fine. Box 3 (1) has parent box 1, which holds 3: broken. That is 2."
+        },
+        {
+          "test": 2,
+          "why": "Each of boxes 1 to 4 has a bigger parent: 9 > 8, 9 > 7, 8 > 6 and 8 > 5. That is 4."
+        }
+      ],
+      "hints": {
+        "idea": "This is the min-heap check, but it keeps going and counts.",
+        "approach": "For each box i from 1, compare it with its parent (i - 1) / 2.",
+        "outline": "Start a count at 0. Add 1 each time the parent is bigger. Give back the count."
+      },
+      "tutorial": {
+        "steps": [
+          "Start count at 0.",
+          "Loop over the boxes from 1 to the end.",
+          "Find the parent box and compare.",
+          "If the parent is bigger, add 1. Give back the count."
+        ],
+        "why": "Each box has exactly one parent, so each broken parent and child pair is counted once."
+      },
+      "solution": {
+        "python": "def count_bad_boxes(nums):\n    count = 0\n    for i in range(1, len(nums)):\n        if nums[(i - 1) // 2] > nums[i]:\n            count += 1\n    return count\n",
+        "javascript": "function countBadBoxes(nums) {\n  let count = 0;\n  for (let i = 1; i < nums.length; i++) {\n    if (nums[Math.floor((i - 1) / 2)] > nums[i]) count += 1;\n  }\n  return count;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public int countBadBoxes(long[] nums) {\n        int count = 0;\n        for (int i = 1; i < nums.length; i++) {\n            if (nums[(i - 1) / 2] > nums[i]) count++;\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int countBadBoxes(vector<long long> nums) {\n        int count = 0;\n        for (int i = 1; i < (int) nums.size(); i++) {\n            if (nums[(i - 1) / 2] > nums[i]) count++;\n        }\n        return count;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-12-1-q7",
+      "display": "14.1.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Is it a max-heap?",
+      "prompt": "A max-heap is the other way round: every parent is at least its children, so the biggest is in box 0. Give back true when nums is a max-heap. An empty list is a max-heap.",
+      "type": "function",
+      "fn": "is_max_heap",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              9,
+              5,
+              8,
+              1,
+              4
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              9,
+              5,
+              8,
+              6,
+              4
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            []
+          ],
+          true
+        ],
+        [
+          [
+            [
+              3,
+              3,
+              3
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            [
+              50,
+              30,
+              40,
+              10,
+              20,
+              35,
+              5
+            ]
+          ],
+          true
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "9 >= 5, 9 >= 8, 5 >= 1 and 5 >= 4. Every parent is at least its children."
+        },
+        {
+          "test": 1,
+          "why": "Box 3 holds 6. Its parent is box 1, which holds 5. 5 < 6, so it is not a max-heap."
+        },
+        {
+          "test": 4,
+          "why": "Box 1 holds 2, but its parent holds 1. The parent is smaller, so it is not a max-heap."
+        }
+      ],
+      "hints": {
+        "idea": "Same boxes, same parent rule. Only the compare turns round.",
+        "approach": "A box breaks the rule when its parent is SMALLER than it.",
+        "outline": "Loop i from 1. If nums[parent] < nums[i], give back false. Else, at the end, give back true."
+      },
+      "tutorial": {
+        "steps": [
+          "Start at box 1, because box 0 has no parent.",
+          "Find the parent box (i - 1) / 2.",
+          "If the parent is smaller than box i, give back false.",
+          "After the loop, give back true."
+        ],
+        "why": "A max-heap keeps the biggest on top, so every parent must be at least its children."
+      },
+      "solution": {
+        "python": "def is_max_heap(nums):\n    for i in range(1, len(nums)):\n        if nums[(i - 1) // 2] < nums[i]:\n            return False\n    return True\n",
+        "javascript": "function isMaxHeap(nums) {\n  for (let i = 1; i < nums.length; i++) {\n    if (nums[Math.floor((i - 1) / 2)] < nums[i]) return false;\n  }\n  return true;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public boolean isMaxHeap(long[] nums) {\n        for (int i = 1; i < nums.length; i++) {\n            if (nums[(i - 1) / 2] < nums[i]) return false;\n        }\n        return true;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool isMaxHeap(vector<long long> nums) {\n        for (int i = 1; i < (int) nums.size(); i++) {\n            if (nums[(i - 1) / 2] < nums[i]) return false;\n        }\n        return true;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-12-1-q8",
+      "display": "14.1.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Which level is a box on?",
+      "prompt": "Box 0 is level 0. Boxes 1 and 2 are level 1. Boxes 3 to 6 are level 2, and so on. Give back the level of box i.",
+      "type": "function",
+      "fn": "level_of",
+      "params": [
+        {
+          "name": "i",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            0
+          ],
+          0
+        ],
+        [
+          [
+            1
+          ],
+          1
+        ],
+        [
+          [
+            2
+          ],
+          1
+        ],
+        [
+          [
+            3
+          ],
+          2
+        ],
+        [
+          [
+            6
+          ],
+          2
+        ],
+        [
+          [
+            7
+          ],
+          3
+        ],
+        [
+          [
+            14
+          ],
+          3
+        ],
+        [
+          [
+            15
+          ],
+          4
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Box 0 is the top, level 0."
+        },
+        {
+          "test": 4,
+          "why": "From box 6 we go up to box 2, then to box 0. That is 2 steps up, so level 2."
+        },
+        {
+          "test": 5,
+          "why": "Box 7 goes up to 3, then 1, then 0. That is 3 steps, so level 3."
+        }
+      ],
+      "hints": {
+        "idea": "The level is how many steps up it takes to reach box 0.",
+        "approach": "Each step up goes to the parent, (i - 1) / 2.",
+        "outline": "Start level at 0. While i > 0, move i to its parent and add 1 to level."
+      },
+      "tutorial": {
+        "steps": [
+          "Start level at 0.",
+          "While i is not 0, set i to its parent (i - 1) / 2.",
+          "Add 1 to the level each time.",
+          "When i reaches 0, give back the level."
+        ],
+        "why": "Each step to the parent climbs one level, so counting the steps to the top gives the level."
+      },
+      "solution": {
+        "python": "def level_of(i):\n    level = 0\n    while i > 0:\n        i = (i - 1) // 2\n        level += 1\n    return level\n",
+        "javascript": "function levelOf(i) {\n  let level = 0;\n  while (i > 0) {\n    i = Math.floor((i - 1) / 2);\n    level += 1;\n  }\n  return level;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public int levelOf(int i) {\n        int level = 0;\n        while (i > 0) {\n            i = (i - 1) / 2;\n            level++;\n        }\n        return level;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int levelOf(int i) {\n        int level = 0;\n        while (i > 0) {\n            i = (i - 1) / 2;\n            level++;\n        }\n        return level;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-12-1-q9",
+      "display": "14.1.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Cut the list into levels",
+      "prompt": "Give back the levels of the tree, top first. Level 0 is 1 box, level 1 is the next 2 boxes, level 2 the next 4, and so on. The last level may be short.",
+      "type": "function",
+      "fn": "heap_levels",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[][]",
+      "tests": [
+        [
+          [
+            [
+              2,
+              5,
+              3,
+              9,
+              6,
+              4,
+              8
+            ]
+          ],
+          [
+            [
+              2
+            ],
+            [
+              5,
+              3
+            ],
+            [
+              9,
+              6,
+              4,
+              8
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ]
+          ],
+          [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              7
+            ]
+          ],
+          [
+            [
+              7
+            ]
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ]
+          ],
+          [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6,
+              7
+            ],
+            [
+              8,
+              9
+            ]
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1 box, then 2 boxes, then 4 boxes: [2], [5, 3], [9, 6, 4, 8]."
+        },
+        {
+          "test": 1,
+          "why": "The third level would hold 4 boxes, but only 1 is left: [4]."
+        },
+        {
+          "test": 3,
+          "why": "An empty list has no levels."
+        }
+      ],
+      "hints": {
+        "idea": "Each level is twice as long as the one before.",
+        "approach": "Keep a start box and a size. Cut out size boxes from start, then move start on and double the size.",
+        "outline": "start = 0, size = 1. While start < length: add the slice from start to start + size, then start += size and size *= 2."
+      },
+      "tutorial": {
+        "steps": [
+          "Start at box 0 with a level size of 1.",
+          "Cut out the boxes from start to start + size with a slice. A slice stops at the end of the list by itself.",
+          "Add that piece to the answer.",
+          "Move start on by size, and double the size.",
+          "Stop when start reaches the end."
+        ],
+        "why": "The tree is stored level by level, and each level is twice as wide, so the levels are pieces of length 1, 2, 4, 8 and so on."
+      },
+      "solution": {
+        "python": "def heap_levels(nums):\n    levels = []\n    start = 0\n    size = 1\n    while start < len(nums):\n        levels.append(nums[start:start + size])\n        start += size\n        size *= 2\n    return levels\n",
+        "javascript": "function heapLevels(nums) {\n  const levels = [];\n  let start = 0;\n  let size = 1;\n  while (start < nums.length) {\n    levels.push(nums.slice(start, start + size));\n    start += size;\n    size *= 2;\n  }\n  return levels;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[][] heapLevels(long[] nums) {\n        List<long[]> levels = new ArrayList<>();\n        int start = 0, size = 1;\n        while (start < nums.length) {\n            int end = Math.min(start + size, nums.length);\n            levels.add(Arrays.copyOfRange(nums, start, end));\n            start += size;\n            size *= 2;\n        }\n        return levels.toArray(new long[0][]);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<long long>> heapLevels(vector<long long> nums) {\n        vector<vector<long long>> levels;\n        int start = 0, size = 1, n = nums.size();\n        while (start < n) {\n            int end = min(start + size, n);\n            levels.push_back(vector<long long>(nums.begin() + start, nums.begin() + end));\n            start += size;\n            size *= 2;\n        }\n        return levels;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-12-1-q10",
+      "display": "14.1.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "The biggest in a min-heap",
+      "prompt": "heap is a min-heap with at least one number. The biggest number must sit in a box with no children (a leaf). Give back the biggest number, looking only at the leaves. Box i is a leaf when 2i + 1 is not less than the length.",
+      "type": "function",
+      "fn": "biggest_in_min_heap",
+      "params": [
+        {
+          "name": "heap",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              2,
+              5,
+              3,
+              9,
+              6,
+              4,
+              8
+            ]
+          ],
+          9
+        ],
+        [
+          [
+            [
+              1,
+              3,
+              2,
+              7
+            ]
+          ],
+          7
+        ],
+        [
+          [
+            [
+              5
+            ]
+          ],
+          5
+        ],
+        [
+          [
+            [
+              1,
+              10,
+              2,
+              11,
+              12,
+              3,
+              4
+            ]
+          ],
+          12
+        ],
+        [
+          [
+            [
+              1,
+              20,
+              2
+            ]
+          ],
+          20
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The leaves are boxes 3 to 6: 9, 6, 4 and 8. The biggest is 9."
+        },
+        {
+          "test": 1,
+          "why": "Box 1 has child box 3, so the leaves are boxes 2 and 3: 2 and 7. The biggest is 7."
+        },
+        {
+          "test": 3,
+          "why": "The leaves are boxes 3 to 6: 11, 12, 3 and 4. The biggest is 12."
+        }
+      ],
+      "hints": {
+        "idea": "A parent is never bigger than its child, so the biggest cannot be a parent.",
+        "approach": "The leaves start at box length / 2, rounded down, and go to the end.",
+        "outline": "Take the slice from length // 2 to the end and give back its max."
+      },
+      "tutorial": {
+        "steps": [
+          "A box with a child is a parent, and a parent is at most its child.",
+          "So the biggest number is in a leaf.",
+          "The first leaf is box length / 2, rounded down.",
+          "Give back the biggest of the boxes from there to the end."
+        ],
+        "why": "This looks at only half the boxes. The heap rule tells us the other half cannot hold the biggest."
+      },
+      "solution": {
+        "python": "def biggest_in_min_heap(heap):\n    return max(heap[len(heap) // 2:])\n",
+        "javascript": "function biggestInMinHeap(heap) {\n  return Math.max(...heap.slice(Math.floor(heap.length / 2)));\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long biggestInMinHeap(long[] heap) {\n        long best = heap[heap.length / 2];\n        for (int i = heap.length / 2; i < heap.length; i++) best = Math.max(best, heap[i]);\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long biggestInMinHeap(vector<long long> heap) {\n        int n = heap.size();\n        long long best = heap[n / 2];\n        for (int i = n / 2; i < n; i++) best = max(best, heap[i]);\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-12-1-q11",
+      "display": "Assignment 14.1",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Who is my parent?",
+      "prompt": "For every box, give back the number in its parent box, in box order. Box 0 has no parent: give -1 for it.",
+      "type": "function",
+      "fn": "parent_values",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              2,
+              5,
+              3,
+              9,
+              6,
+              4,
+              8
+            ]
+          ],
+          [
+            -1,
+            2,
+            2,
+            5,
+            5,
+            3,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              4
+            ]
+          ],
+          [
+            -1
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            -1,
+            1
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              3,
+              1,
+              2,
+              0
+            ]
+          ],
+          [
+            -1,
+            3,
+            3,
+            1
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Box 0 gets -1. Boxes 1 and 2 have parent 2. Boxes 3 and 4 have parent 5. Boxes 5 and 6 have parent 3."
+        },
+        {
+          "test": 2,
+          "why": "Box 0 gets -1. Box 1 has parent box 0, which holds 1."
+        },
+        {
+          "test": 4,
+          "why": "Box 0 gets -1. Boxes 1 and 2 have parent 3. Box 3 has parent box 1, which holds 1."
+        }
+      ],
+      "hints": {
+        "idea": "Every box except box 0 has exactly one parent.",
+        "approach": "The parent of box i is (i - 1) / 2, rounded down.",
+        "outline": "Start the answer with -1 if the list is not empty. Then for i from 1, add nums[(i - 1) // 2]."
+      },
+      "tutorial": {
+        "steps": [
+          "Make an empty answer list.",
+          "If there is a box 0, add -1 for it.",
+          "For each box i from 1, find the parent box and add its number.",
+          "Give back the answer."
+        ],
+        "why": "The parent rule turns any box number into its parent box number, so one loop gives every parent."
+      },
+      "solution": {
+        "python": "def parent_values(nums):\n    out = []\n    for i in range(len(nums)):\n        if i == 0:\n            out.append(-1)\n        else:\n            out.append(nums[(i - 1) // 2])\n    return out\n",
+        "javascript": "function parentValues(nums) {\n  const out = [];\n  for (let i = 0; i < nums.length; i++) {\n    if (i === 0) out.push(-1);\n    else out.push(nums[Math.floor((i - 1) / 2)]);\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] parentValues(long[] nums) {\n        long[] out = new long[nums.length];\n        for (int i = 0; i < nums.length; i++) {\n            out[i] = i == 0 ? -1 : nums[(i - 1) / 2];\n        }\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> parentValues(vector<long long> nums) {\n        vector<long long> out;\n        for (int i = 0; i < (int) nums.size(); i++) {\n            out.push_back(i == 0 ? -1 : nums[(i - 1) / 2]);\n        }\n        return out;\n    }\n};\n"
+      }
+    }
+  ]
+}

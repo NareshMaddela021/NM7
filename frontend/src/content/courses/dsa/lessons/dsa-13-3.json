@@ -6,7 +6,7 @@
   "title": "DFS",
   "minutes": 5,
   "topic": "graphs-bfs-dfs",
-  "goal": "Depth-first search goes as deep as it can along unseen roads, then backs up: the call stack holds the path so far.",
+  "goal": "Go as deep as we can along roads not seen yet, then back up: the call stack holds the path so far.",
   "scene": "dsa",
   "level": "intermediate",
   "video": null,
@@ -40,13 +40,13 @@
   "code": {
     "plain": [
       ["start","Start at the start node"],
-      [null,"dfs(u):"],
-      ["call","    Mark u seen; write it down"],
-      [null,"    For each neighbour w of u:"],
-      ["look","        Seen already? Skip it. Not seen? Go there: dfs(w)"],
-      ["back","    All neighbours done: go back to the caller"],
+      [null,"At each call, for a node u"],
+      ["call","    Mark u seen. Write it down"],
+      [null,"    Look at each neighbour w of u"],
+      ["look","        Seen already? Skip it. Not seen? Go there with a new call"],
+      ["back","    All neighbours done. Go back to the caller"],
       ["done","The visit order"],
-      ["stuck","(without seen marks: round and round a loop)"]
+      ["stuck","Without seen marks, the search goes round and round a loop"]
     ],
     "python": [
       ["start","def dfs(u):"],
@@ -90,10 +90,11 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
       "title": "Go deep first",
       "trace": [0,3],
-      "text": "DFS from A: visit A, then its first unseen neighbour B, then B's first unseen neighbour, and so on. Each visit is a call: the call stack on the right is the path from A to where we are.",
+      "text": "Start at A. Visit A, then its first neighbour not seen yet, B. Then the first new neighbour of B, and so on. Each visit is a call. The stack of calls on the right is the path from A to where we are.",
       "frames": [
         {"line":"start","vars":[["start","A"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]]},{"kind":"calls","frames":[]}]},
         {"line":"call","vars":[["visit","A"],["depth",1],["order",["A"]]],"checks":1,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"A","order":["A"]},{"kind":"calls","frames":[{"call":"dfs(A)"}],"pushed":true}]},
@@ -102,10 +103,11 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Skip what was seen",
       "trace": [4,9],
-      "text": "From B, A is already seen, so go to D. From D, B is seen, so go to C. Without the seen marks we would walk back and forth forever.",
+      "text": "From B, A is already seen, so go to D. From D, B is seen, so go to C. Without the seen marks we would walk back and forth for ever.",
       "frames": [
         {"line":"look","vars":[["at","B"],["next","A"],["seen","yes"]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"B","order":["A","B"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"}]}]},
         {"line":"look","vars":[["at","B"],["next","D"],["seen","no"]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"B","order":["A","B"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"}]}]},
@@ -116,10 +118,11 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Stuck? Go back",
       "trace": [10,13],
-      "text": "Every neighbour of C is seen, so dfs(C) returns: the stack shrinks back to D. D still has an unseen neighbour, E.",
+      "text": "Every neighbour of C is seen. So the call for C ends, and the stack shrinks back to D. D still has a neighbour not seen yet: E.",
       "frames": [
         {"line":"look","vars":[["at","C"],["next","A"],["seen","yes"]],"checks":4,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"C","order":["A","B","D","C"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(D)"},{"call":"dfs(C)"}]}]},
         {"line":"look","vars":[["at","C"],["next","D"],["seen","yes"]],"checks":4,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"C","order":["A","B","D","C"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(D)"},{"call":"dfs(C)"}]}]},
@@ -128,17 +131,18 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "The last node",
       "trace": [14,16],
       "reveal": [17,25],
-      "text": "From E, D is seen; one neighbour of E is left.",
+      "text": "From E, D is seen. One neighbour of E is left.",
       "guess": {
         "question": "What is the full visit order?",
         "options": ["[A, B, D, C, E, F]","[A, B, C, D, E, F]","[A, C, D, B, E, F]"],
         "answer": 0,
-        "right": "Yes. F is the last one; then every call returns, down to A, and A's other neighbour C is already seen.",
-        "wrong": "DFS went A, B, D, then C (deep before wide), then back to D for E, then F.",
+        "right": "Yes. F is the last one. Then every call ends, back down to A. The other neighbour of A, C, is already seen.",
+        "wrong": "The search went A, B, D, then C, deep before wide. Then it came back to D for E, and then F.",
         "verify": {"var":"order"}
       },
       "frames": [
@@ -159,26 +163,27 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
-      "title": "Each road twice, at most",
-      "trace": [25,25],
-      "race": {"n":1000,"e":5000,"mine":6000,"other":1000000},
-      "text": "Every node is called once and every road is looked at from its two ends: O(n + e), 6,000 steps for 1,000 nodes and 5,000 roads. On a table of n by n each node reads a whole row: 1,000,000. The stack is as deep as the longest path, so a very deep graph can need an explicit stack instead.",
-      "where": [
-        "Finding all the cells of a region in paint tools (flood fill)",
-        "Checking a build has no circular dependency",
-        "Solving mazes and puzzles by trying a path, then backing up"
-      ],
+      "title": "Read the code panel",
+      "trace": [4,9],
+      "text": "Look at the code panel. The search calls itself. A call marks its node seen and writes it down. Then it looks at each neighbour. A neighbour not seen yet gets its own call. When all neighbours are done, the call ends and we are back in the caller.",
       "frames": [
-        {"line":"done","vars":[["order",["A","B","D","C","E","F"]]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"order":["A","B","D","C","E","F"]},{"kind":"calls","frames":[]}]}
+        {"line":"look","vars":[["at","B"],["next","A"],["seen","yes"]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"B","order":["A","B"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"}]}]},
+        {"line":"look","vars":[["at","B"],["next","D"],["seen","no"]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"B","order":["A","B"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"}]}]},
+        {"line":"call","vars":[["visit","D"],["depth",3],["order",["A","B","D"]]],"checks":3,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"D","order":["A","B","D"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(D)"}],"pushed":true}]},
+        {"line":"look","vars":[["at","D"],["next","B"],["seen","yes"]],"checks":3,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"D","order":["A","B","D"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(D)"}]}]},
+        {"line":"look","vars":[["at","D"],["next","C"],["seen","no"]],"checks":3,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"D","order":["A","B","D"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(D)"}]}]},
+        {"line":"call","vars":[["visit","C"],["depth",4],["order",["A","B","D","C"]]],"checks":4,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"cur":"C","order":["A","B","D","C"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(D)"},{"call":"dfs(C)"}],"pushed":true}]}
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
       "title": "Where students slip: no seen marks",
       "run": "trap",
       "trace": [0,11],
-      "text": "On a loop A - B - C, forgetting the seen marks makes A call B, B call A, A call B again: the call stack grows until the program crashes. Mark a node seen as soon as you visit it, before going to its neighbours.",
+      "text": "Take a loop A - B - C. Without seen marks, A calls B, B calls A, A calls B again. The call stack grows until the program crashes. Mark a node seen as soon as you visit it, before you go to its neighbours.",
       "bug": {
         "key": "call",
         "text": {
@@ -203,16 +208,32 @@
         {"line":"look","vars":[["at","A"],["next","B"],["seen","no"]],"checks":5,"views":[{"kind":"graph","nodes":[{"id":"A","x":20,"y":75},{"id":"B","x":50,"y":20},{"id":"C","x":80,"y":75}],"edges":[["A","B"],["B","C"],["C","A"]],"cur":"A","order":["A","B","A","B","A"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(A)"}]}]},
         {"line":"stuck","vars":[["visit","B"],["depth",5],["loop","forever"]],"checks":5,"views":[{"kind":"graph","nodes":[{"id":"A","x":20,"y":75},{"id":"B","x":50,"y":20},{"id":"C","x":80,"y":75}],"edges":[["A","B"],["B","C"],["C","A"]],"cur":"B","order":["A","B","A","B","A"]},{"kind":"calls","frames":[{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(A)"},{"call":"dfs(B)"},{"call":"dfs(A)"}]}]}
       ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "The name: depth-first search",
+      "trace": [25,25],
+      "race": {"n":1000,"e":5000,"mine":6000,"other":1000000},
+      "text": "Now the name. This is depth-first search, or DFS. Depth means going deep. Every node is called once, and every road is looked at from its two ends. That is O(n + e). The stack is as deep as the longest path, so a very deep map may need a stack we keep ourselves.",
+      "where": [
+        "Finding all the cells of a region in paint tools",
+        "Checking that a set of tasks has no circle",
+        "Solving mazes by trying a path, then backing up"
+      ],
+      "frames": [
+        {"line":"done","vars":[["order",["A","B","D","C","E","F"]]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":35,"y":18},{"id":"C","x":35,"y":82},{"id":"D","x":60,"y":50},{"id":"E","x":85,"y":25},{"id":"F","x":85,"y":75}],"edges":[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["E","F"]],"order":["A","B","D","C","E","F"]},{"kind":"calls","frames":[]}]}
+      ]
     }
   ],
   "recap": [
-    "DFS goes deep along unseen roads, then backs up.",
+    "Go deep along roads not seen yet, then back up.",
     "The call stack holds the path from the start.",
     "Mark a node seen before you go to its neighbours."
   ],
   "keyPoints": [
     "DFS follows one road as deep as it can, then backs up.",
-    "Recursion keeps the path for you: the call stack.",
+    "Recursion keeps the path for you in the call stack.",
     "Mark a node seen when you visit it, or a loop never ends.",
     "It takes O(n + e) on an adjacency list."
   ],

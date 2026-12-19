@@ -1,0 +1,1973 @@
+{
+  "lesson": "dsa-13-1",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "Five places joined by roads, and next to them one short list per place naming its neighbours.",
+      "views": [
+        {
+          "kind": "graph",
+          "nodes": [
+            {
+              "id": 0,
+              "x": 12,
+              "y": 50
+            },
+            {
+              "id": 1,
+              "x": 35,
+              "y": 18
+            },
+            {
+              "id": 2,
+              "x": 35,
+              "y": 82
+            },
+            {
+              "id": 3,
+              "x": 62,
+              "y": 50
+            },
+            {
+              "id": 4,
+              "x": 88,
+              "y": 50
+            }
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "kind": "buckets",
+          "name": "neighbours of each node",
+          "n": 5,
+          "buckets": [
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        }
+      ]
+    },
+    "example": "A metro map: each station has a list of the stations one stop away. To plan a trip you read those short lists.",
+    "name": "Graph and adjacency list",
+    "definition": "A graph is nodes joined by edges. An adjacency list keeps, for each node, the list of nodes it is joined to.",
+    "usedIn": "Friends lists, road and metro maps, and links between web pages."
+  },
+  "questions": [
+    {
+      "id": "dsa-13-1-q1",
+      "display": "16.1.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Build the lists",
+      "prompt": "Nodes are 0 to n - 1 and every edge [a, b] is a two-way road. Give back the adjacency list: for each node, its neighbours in the order the roads are given. One line adds the road to the wrong list. Change it.",
+      "type": "function",
+      "fn": "build_list",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long[][]",
+      "tests": [
+        [
+          [
+            3,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          [
+            [
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1
+            ]
+          ]
+        ],
+        [
+          [
+            2,
+            []
+          ],
+          [
+            [],
+            []
+          ]
+        ],
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          [
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              3
+            ]
+          ]
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                3
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          ],
+          [
+            [
+              3,
+              1
+            ],
+            [
+              0
+            ],
+            [
+              3
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        ],
+        [
+          [
+            1,
+            []
+          ],
+          [
+            []
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Road 0 - 1 puts 1 in list 0 and 0 in list 1. Road 1 - 2 puts 2 in list 1 and 1 in list 2."
+        },
+        {
+          "test": 1,
+          "why": "No roads, so both lists are empty."
+        },
+        {
+          "test": 3,
+          "why": "List 0 gets 3, then 1. List 3 gets 0, then 2."
+        }
+      ],
+      "hints": {
+        "idea": "A two-way road belongs in two lists.",
+        "approach": "For [a, b], add b to the list of a, and a to the list of b.",
+        "outline": "The second line in the loop should add e[0] to the list of e[1]."
+      },
+      "tutorial": {
+        "steps": [
+          "Make n empty lists.",
+          "For each road [a, b], add b to the list of a.",
+          "Also add a to the list of b.",
+          "Give back the lists."
+        ],
+        "why": "Each road can be travelled both ways, so each end must know about the other."
+      },
+      "solution": {
+        "python": "def build_list(n, edges):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append(e[1])\n        adj[e[1]].append(e[0])\n    return adj\n",
+        "javascript": "function buildList(n, edges) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push(e[1]);\n    adj[e[1]].push(e[0]);\n  }\n  return adj;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[][] buildList(int n, long[][] edges) {\n        List<List<Integer>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add((int) e[1]);\n            adj.get((int) e[1]).add((int) e[0]);\n        }\n        long[][] out = new long[n][];\n        for (int i = 0; i < n; i++) out[i] = toArray(adj.get(i));\n        return out;\n    }\n\n    static long[] toArray(List<? extends Number> a) {\n        long[] r = new long[a.size()];\n        for (int i = 0; i < r.length; i++) r[i] = a.get(i).longValue();\n        return r;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<long long>> buildList(int n, vector<vector<long long>> edges) {\n        vector<vector<long long>> adj(n);\n        for (auto& e : edges) {\n            adj[e[0]].push_back(e[1]);\n            adj[e[1]].push_back(e[0]);\n        }\n        return adj;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def build_list(n, edges):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append(e[1])\n        adj[e[0]].append(e[1])\n    return adj\n",
+        "javascript": "function buildList(n, edges) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push(e[1]);\n    adj[e[0]].push(e[1]);\n  }\n  return adj;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-13-1-q2",
+      "display": "16.1.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Count the roads of a node",
+      "prompt": "Every edge [a, b] is a two-way road. Give back how many roads touch node q. Fill the blank.",
+      "type": "function",
+      "fn": "degree",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        },
+        {
+          "name": "q",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            3
+          ],
+          3
+        ],
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            4
+          ],
+          1
+        ],
+        [
+          [
+            3,
+            [],
+            0
+          ],
+          0
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                3
+              ]
+            ],
+            0
+          ],
+          3
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                3
+              ]
+            ],
+            2
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Roads 1 - 3, 2 - 3 and 3 - 4 touch node 3. That is 3 roads."
+        },
+        {
+          "test": 1,
+          "why": "Only road 3 - 4 touches node 4."
+        },
+        {
+          "test": 3,
+          "why": "All three roads start at node 0."
+        }
+      ],
+      "hints": {
+        "idea": "A road touches q when one of its two ends is q.",
+        "approach": "Check both ends of every road.",
+        "outline": "The blank is the node we are counting for."
+      },
+      "tutorial": {
+        "steps": [
+          "Start count at 0.",
+          "For each road, check if its first end or its second end is q.",
+          "If so, add 1.",
+          "Give back count."
+        ],
+        "why": "The number of roads touching a node is called its degree. It is also the length of its neighbour list."
+      },
+      "solution": {
+        "python": "def degree(n, edges, q):\n    count = 0\n    for e in edges:\n        if e[0] == q or e[1] == q:\n            count += 1\n    return count\n",
+        "javascript": "function degree(n, edges, q) {\n  let count = 0;\n  for (const e of edges) {\n    if (e[0] === q || e[1] === q) count += 1;\n  }\n  return count;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public int degree(int n, long[][] edges, int q) {\n        int count = 0;\n        for (long[] e : edges) if (e[0] == q || e[1] == q) count++;\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int degree(int n, vector<vector<long long>> edges, int q) {\n        int count = 0;\n        for (auto& e : edges) if (e[0] == q || e[1] == q) count++;\n        return count;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def degree(n, edges, q):\n    count = 0\n    for e in edges:\n        if e[0] == q or e[1] == ___:\n            count += 1\n    return count\n",
+        "javascript": "function degree(n, edges, q) {\n  let count = 0;\n  for (const e of edges) {\n    if (e[0] === q || e[1] === ___) count += 1;\n  }\n  return count;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-13-1-q3",
+      "display": "16.1.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Who is next to q?",
+      "prompt": "Every edge [a, b] is a two-way road. Build the adjacency list, then give back the neighbours of q, smallest first.",
+      "type": "function",
+      "fn": "neighbours",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        },
+        {
+          "name": "q",
+          "type": "int"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            3
+          ],
+          [
+            1,
+            2,
+            4
+          ]
+        ],
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            0
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            4,
+            [
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                1
+              ]
+            ],
+            1
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            3,
+            [],
+            2
+          ],
+          []
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                0
+              ]
+            ],
+            0
+          ],
+          [
+            1,
+            3
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Roads 1 - 3, 2 - 3 and 3 - 4 give 1, 2 and 4."
+        },
+        {
+          "test": 2,
+          "why": "Node 1 is joined to 3 and to 2. Smallest first: 2, 3."
+        },
+        {
+          "test": 3,
+          "why": "Node 2 has no roads, so the list is empty."
+        }
+      ],
+      "hints": {
+        "idea": "Build the lists, then read one.",
+        "approach": "The list of q holds its neighbours in road order. Sort it.",
+        "outline": "Build adj, then give back sorted(adj[q])."
+      },
+      "tutorial": {
+        "steps": [
+          "Make n empty lists.",
+          "Add each road to both lists.",
+          "Take the list of q and sort it.",
+          "Give it back."
+        ],
+        "why": "Once the lists are built, the neighbours of any node can be read straight away."
+      },
+      "solution": {
+        "python": "def neighbours(n, edges, q):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append(e[1])\n        adj[e[1]].append(e[0])\n    return sorted(adj[q])\n",
+        "javascript": "function neighbours(n, edges, q) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push(e[1]);\n    adj[e[1]].push(e[0]);\n  }\n  return adj[q].sort((x, y) => x - y);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] neighbours(int n, long[][] edges, int q) {\n        List<List<Integer>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add((int) e[1]);\n            adj.get((int) e[1]).add((int) e[0]);\n        }\n        List<Integer> a = adj.get(q);\n        Collections.sort(a);\n        return toArray(a);\n    }\n\n    static long[] toArray(List<? extends Number> a) {\n        long[] r = new long[a.size()];\n        for (int i = 0; i < r.length; i++) r[i] = a.get(i).longValue();\n        return r;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> neighbours(int n, vector<vector<long long>> edges, int q) {\n        vector<vector<int>> adj(n);\n        for (auto& e : edges) {\n            adj[e[0]].push_back(e[1]);\n            adj[e[1]].push_back(e[0]);\n        }\n        vector<long long> a(adj[q].begin(), adj[q].end());\n        sort(a.begin(), a.end());\n        return a;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-1-q4",
+      "display": "16.1.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "The busiest node",
+      "prompt": "Every edge [a, b] is a two-way road, and n is at least 1. Give back the node with the most neighbours. On a tie, give back the smallest node.",
+      "type": "function",
+      "fn": "most_connected",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            3,
+            []
+          ],
+          0
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                3,
+                1
+              ]
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            6,
+            [
+              [
+                5,
+                4
+              ],
+              [
+                4,
+                3
+              ],
+              [
+                5,
+                3
+              ],
+              [
+                0,
+                5
+              ]
+            ]
+          ],
+          5
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Node 3 has 3 neighbours: 1, 2 and 4. No node has more."
+        },
+        {
+          "test": 1,
+          "why": "Every node has 0 neighbours. The smallest node is 0."
+        },
+        {
+          "test": 3,
+          "why": "Every node has 1 neighbour. The smallest node is 0."
+        }
+      ],
+      "hints": {
+        "idea": "Build the lists. The length of a list is the number of neighbours.",
+        "approach": "Go through the nodes in order and keep the best so far.",
+        "outline": "best = 0. For each u, if len(adj[u]) > len(adj[best]), set best = u."
+      },
+      "tutorial": {
+        "steps": [
+          "Build the adjacency list.",
+          "Start with best = node 0.",
+          "For each node u, if its list is longer than the list of best, set best to u.",
+          "Give back best."
+        ],
+        "why": "Using strictly greater keeps the first, smallest node on a tie."
+      },
+      "solution": {
+        "python": "def most_connected(n, edges):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append(e[1])\n        adj[e[1]].append(e[0])\n    best = 0\n    for u in range(n):\n        if len(adj[u]) > len(adj[best]):\n            best = u\n    return best\n",
+        "javascript": "function mostConnected(n, edges) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push(e[1]);\n    adj[e[1]].push(e[0]);\n  }\n  let best = 0;\n  for (let u = 0; u < n; u++) {\n    if (adj[u].length > adj[best].length) best = u;\n  }\n  return best;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public int mostConnected(int n, long[][] edges) {\n        List<List<Integer>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add((int) e[1]);\n            adj.get((int) e[1]).add((int) e[0]);\n        }\n        int best = 0;\n        for (int u = 0; u < n; u++) if (adj.get(u).size() > adj.get(best).size()) best = u;\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int mostConnected(int n, vector<vector<long long>> edges) {\n        vector<vector<int>> adj(n);\n        for (auto& e : edges) {\n            adj[e[0]].push_back(e[1]);\n            adj[e[1]].push_back(e[0]);\n        }\n        int best = 0;\n        for (int u = 0; u < n; u++) if (adj[u].size() > adj[best].size()) best = u;\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-1-q5",
+      "display": "16.1.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "One-way arrows",
+      "prompt": "Now every edge [a, b] is a one-way arrow from a to b. Give back the adjacency list: for each node, the nodes its arrows point to, smallest first.",
+      "type": "function",
+      "fn": "one_way_lists",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long[][]",
+      "tests": [
+        [
+          [
+            3,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                2
+              ]
+            ]
+          ],
+          [
+            [
+              1,
+              2
+            ],
+            [
+              2
+            ],
+            []
+          ]
+        ],
+        [
+          [
+            3,
+            [
+              [
+                2,
+                0
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          ],
+          [
+            [],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            2,
+            []
+          ],
+          [
+            [],
+            []
+          ]
+        ],
+        [
+          [
+            4,
+            [
+              [
+                3,
+                0
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                1,
+                3
+              ]
+            ]
+          ],
+          [
+            [],
+            [
+              3
+            ],
+            [],
+            [
+              0,
+              1,
+              2
+            ]
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Node 0 points to 1 and 2, node 1 points to 2, and node 2 points to nothing."
+        },
+        {
+          "test": 1,
+          "why": "Both arrows point INTO node 0, so list 0 is empty. Lists 1 and 2 each hold 0."
+        },
+        {
+          "test": 3,
+          "why": "Node 3 points to 0, 2 and 1: sorted, that is 0, 1, 2. Node 1 points to 3."
+        }
+      ],
+      "hints": {
+        "idea": "A one-way arrow is written in one list only.",
+        "approach": "For [a, b], add b to the list of a. Do not add a to the list of b.",
+        "outline": "Build the lists with one append per edge, then sort each list."
+      },
+      "tutorial": {
+        "steps": [
+          "Make n empty lists.",
+          "For each arrow [a, b], add b to the list of a.",
+          "Sort each list.",
+          "Give back the lists."
+        ],
+        "why": "One-way arrows show things like follows on social apps or one-way streets. You can travel only from a to b."
+      },
+      "solution": {
+        "python": "def one_way_lists(n, edges):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append(e[1])\n    for lst in adj:\n        lst.sort()\n    return adj\n",
+        "javascript": "function oneWayLists(n, edges) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push(e[1]);\n  }\n  for (const lst of adj) lst.sort((x, y) => x - y);\n  return adj;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[][] oneWayLists(int n, long[][] edges) {\n        List<List<Integer>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add((int) e[1]);\n        }\n        for (List<Integer> lst : adj) Collections.sort(lst);\n        long[][] out = new long[n][];\n        for (int i = 0; i < n; i++) out[i] = toArray(adj.get(i));\n        return out;\n    }\n\n    static long[] toArray(List<? extends Number> a) {\n        long[] r = new long[a.size()];\n        for (int i = 0; i < r.length; i++) r[i] = a.get(i).longValue();\n        return r;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<long long>> oneWayLists(int n, vector<vector<long long>> edges) {\n        vector<vector<long long>> adj(n);\n        for (auto& e : edges) adj[e[0]].push_back(e[1]);\n        for (auto& a : adj) sort(a.begin(), a.end());\n        return adj;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-1-q6",
+      "display": "16.1.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Is there a direct road?",
+      "prompt": "Every edge is a two-way road. Give back true when there is a road straight between a and b. Build the adjacency list and read the list of a.",
+      "type": "function",
+      "fn": "are_neighbours",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        },
+        {
+          "name": "a",
+          "type": "int"
+        },
+        {
+          "name": "b",
+          "type": "int"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            1,
+            3
+          ],
+          true
+        ],
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            0,
+            3
+          ],
+          false
+        ],
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            4,
+            3
+          ],
+          true
+        ],
+        [
+          [
+            2,
+            [],
+            0,
+            1
+          ],
+          false
+        ],
+        [
+          [
+            3,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ]
+            ],
+            2,
+            0
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Road 1 - 3 exists, so the answer is true."
+        },
+        {
+          "test": 1,
+          "why": "Node 0 is joined to 1 and 2 only. There is no road 0 - 3."
+        },
+        {
+          "test": 2,
+          "why": "Road 3 - 4 also works from 4 to 3, so the answer is true."
+        }
+      ],
+      "hints": {
+        "idea": "Build the lists first.",
+        "approach": "b is a neighbour of a when b is in the list of a.",
+        "outline": "Give back b in adj[a]."
+      },
+      "tutorial": {
+        "steps": [
+          "Build the adjacency list.",
+          "Look for b in the list of a.",
+          "Give back true if it is there, else false."
+        ],
+        "why": "The list of a is short, so checking it is quick. We never look at roads far away from a."
+      },
+      "solution": {
+        "python": "def are_neighbours(n, edges, a, b):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append(e[1])\n        adj[e[1]].append(e[0])\n    return b in adj[a]\n",
+        "javascript": "function areNeighbours(n, edges, a, b) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push(e[1]);\n    adj[e[1]].push(e[0]);\n  }\n  return adj[a].includes(b);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public boolean areNeighbours(int n, long[][] edges, int a, int b) {\n        List<List<Integer>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add((int) e[1]);\n            adj.get((int) e[1]).add((int) e[0]);\n        }\n        return adj.get(a).contains(b);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool areNeighbours(int n, vector<vector<long long>> edges, int a, int b) {\n        vector<vector<int>> adj(n);\n        for (auto& e : edges) {\n            adj[e[0]].push_back(e[1]);\n            adj[e[1]].push_back(e[0]);\n        }\n        return find(adj[a].begin(), adj[a].end(), b) != adj[a].end();\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-1-q7",
+      "display": "16.1.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Nodes with no roads",
+      "prompt": "Every edge is a two-way road. Give back every node that has no road at all, smallest first.",
+      "type": "function",
+      "fn": "lonely_nodes",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                3,
+                1
+              ]
+            ]
+          ],
+          [
+            2,
+            4
+          ]
+        ],
+        [
+          [
+            3,
+            []
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          []
+        ],
+        [
+          [
+            4,
+            [
+              [
+                2,
+                2
+              ]
+            ]
+          ],
+          [
+            0,
+            1,
+            3
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Roads touch 0, 1 and 3. Nodes 2 and 4 have no road."
+        },
+        {
+          "test": 1,
+          "why": "With no roads, every node is lonely: 0, 1, 2."
+        },
+        {
+          "test": 2,
+          "why": "Every node has at least one road, so the list is empty."
+        }
+      ],
+      "hints": {
+        "idea": "A lonely node has an empty neighbour list.",
+        "approach": "Build the lists, then check which ones are empty.",
+        "outline": "For u in 0 to n - 1, if len(adj[u]) == 0, add u."
+      },
+      "tutorial": {
+        "steps": [
+          "Build the adjacency list.",
+          "Go through the nodes in order.",
+          "Add a node to the answer when its list is empty.",
+          "Give back the answer."
+        ],
+        "why": "Going through the nodes in order gives the answer smallest first, with no sorting."
+      },
+      "solution": {
+        "python": "def lonely_nodes(n, edges):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append(e[1])\n        adj[e[1]].append(e[0])\n    out = []\n    for u in range(n):\n        if len(adj[u]) == 0:\n            out.append(u)\n    return out\n",
+        "javascript": "function lonelyNodes(n, edges) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push(e[1]);\n    adj[e[1]].push(e[0]);\n  }\n  const out = [];\n  for (let u = 0; u < n; u++) {\n    if (adj[u].length === 0) out.push(u);\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] lonelyNodes(int n, long[][] edges) {\n        List<List<Integer>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add((int) e[1]);\n            adj.get((int) e[1]).add((int) e[0]);\n        }\n        List<Integer> out = new ArrayList<>();\n        for (int u = 0; u < n; u++) if (adj.get(u).isEmpty()) out.add(u);\n        return toArray(out);\n    }\n\n    static long[] toArray(List<? extends Number> a) {\n        long[] r = new long[a.size()];\n        for (int i = 0; i < r.length; i++) r[i] = a.get(i).longValue();\n        return r;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> lonelyNodes(int n, vector<vector<long long>> edges) {\n        vector<vector<int>> adj(n);\n        for (auto& e : edges) {\n            adj[e[0]].push_back(e[1]);\n            adj[e[1]].push_back(e[0]);\n        }\n        vector<long long> out;\n        for (int u = 0; u < n; u++) if (adj[u].empty()) out.push_back(u);\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-1-q8",
+      "display": "16.1.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Common friends",
+      "prompt": "People are nodes and every edge is a two-way friendship. Give back the friends that a and b have in common, smallest first.",
+      "type": "function",
+      "fn": "common_friends",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        },
+        {
+          "name": "a",
+          "type": "int"
+        },
+        {
+          "name": "b",
+          "type": "int"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            0,
+            3
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            1,
+            2
+          ],
+          [
+            0,
+            3
+          ]
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                3,
+                2
+              ]
+            ],
+            0,
+            3
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            3,
+            [
+              [
+                0,
+                1
+              ]
+            ],
+            0,
+            2
+          ],
+          []
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            0,
+            1
+          ],
+          [
+            2
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Friends of 0 are 1 and 2. Friends of 3 are 1, 2 and 4. In common: 1 and 2."
+        },
+        {
+          "test": 1,
+          "why": "Friends of 1 are 0 and 3. Friends of 2 are 0 and 3. In common: 0 and 3."
+        },
+        {
+          "test": 3,
+          "why": "Node 2 has no friends, so there are none in common."
+        }
+      ],
+      "hints": {
+        "idea": "Build the lists. A common friend is in both lists.",
+        "approach": "Put the friends of b in a set, so each check is quick.",
+        "outline": "For each w in adj[a], if w is in the set of b, add it. Sort the answer."
+      },
+      "tutorial": {
+        "steps": [
+          "Build the adjacency list.",
+          "Make a set of the friends of b.",
+          "Go through the friends of a. Keep those that are in the set.",
+          "Sort and give back."
+        ],
+        "why": "A set answers is it in there in about one step, so this takes about as long as the two lists are."
+      },
+      "solution": {
+        "python": "def common_friends(n, edges, a, b):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append(e[1])\n        adj[e[1]].append(e[0])\n    friends_b = set(adj[b])\n    out = []\n    for w in adj[a]:\n        if w in friends_b:\n            out.append(w)\n    return sorted(out)\n",
+        "javascript": "function commonFriends(n, edges, a, b) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push(e[1]);\n    adj[e[1]].push(e[0]);\n  }\n  const friendsB = new Set(adj[b]);\n  const out = [];\n  for (const w of adj[a]) {\n    if (friendsB.has(w)) out.push(w);\n  }\n  return out.sort((x, y) => x - y);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] commonFriends(int n, long[][] edges, int a, int b) {\n        List<List<Integer>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add((int) e[1]);\n            adj.get((int) e[1]).add((int) e[0]);\n        }\n        Set<Integer> friendsB = new HashSet<>(adj.get(b));\n        List<Integer> out = new ArrayList<>();\n        for (int w : adj.get(a)) if (friendsB.contains(w)) out.add(w);\n        Collections.sort(out);\n        return toArray(out);\n    }\n\n    static long[] toArray(List<? extends Number> a) {\n        long[] r = new long[a.size()];\n        for (int i = 0; i < r.length; i++) r[i] = a.get(i).longValue();\n        return r;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> commonFriends(int n, vector<vector<long long>> edges, int a, int b) {\n        vector<vector<int>> adj(n);\n        for (auto& e : edges) {\n            adj[e[0]].push_back(e[1]);\n            adj[e[1]].push_back(e[0]);\n        }\n        set<int> friendsB(adj[b].begin(), adj[b].end());\n        vector<long long> out;\n        for (int w : adj[a]) if (friendsB.count(w)) out.push_back(w);\n        sort(out.begin(), out.end());\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-1-q9",
+      "display": "16.1.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Friend suggestions",
+      "prompt": "People are nodes and every edge is a two-way friendship. Suggest friends for q: people who are friends of a friend of q, but are not q and are not already friends of q. Give them back smallest first, each once.",
+      "type": "function",
+      "fn": "friends_of_friends",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        },
+        {
+          "name": "q",
+          "type": "int"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            0
+          ],
+          [
+            3
+          ]
+        ],
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            4
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            0
+          ],
+          [
+            3
+          ]
+        ],
+        [
+          [
+            3,
+            [
+              [
+                0,
+                1
+              ]
+            ],
+            2
+          ],
+          []
+        ],
+        [
+          [
+            6,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                4,
+                5
+              ]
+            ],
+            1
+          ],
+          [
+            2,
+            4
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Friends of 0 are 1 and 2. Their friends are 0 and 3. Leave out 0 itself: the suggestion is 3."
+        },
+        {
+          "test": 1,
+          "why": "Node 4 has one friend, 3. The friends of 3 are 1, 2 and 4. Leave out 4: 1 and 2."
+        },
+        {
+          "test": 2,
+          "why": "Friends of 0 are 1 and 2. Friends of 2 include 3, which is new. 1 and 2 are already friends."
+        }
+      ],
+      "hints": {
+        "idea": "Look two steps away: friends, then their friends.",
+        "approach": "Keep a set of the direct friends, so you can skip them.",
+        "outline": "For each friend f of q, for each friend w of f: if w is not q and not a direct friend, add w to a set. Sort the set."
+      },
+      "tutorial": {
+        "steps": [
+          "Build the adjacency list.",
+          "Make a set of the friends of q.",
+          "For each friend f, look at each friend w of f.",
+          "Skip w if it is q or already a friend. Else add it to a suggestions set.",
+          "Give back the suggestions, sorted."
+        ],
+        "why": "The set of suggestions removes repeats, like 3 reached through both 1 and 2. This is the idea behind people you may know on social apps."
+      },
+      "solution": {
+        "python": "def friends_of_friends(n, edges, q):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append(e[1])\n        adj[e[1]].append(e[0])\n    direct = set(adj[q])\n    found = set()\n    for f in adj[q]:\n        for w in adj[f]:\n            if w != q and w not in direct:\n                found.add(w)\n    return sorted(found)\n",
+        "javascript": "function friendsOfFriends(n, edges, q) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push(e[1]);\n    adj[e[1]].push(e[0]);\n  }\n  const direct = new Set(adj[q]);\n  const found = new Set();\n  for (const f of adj[q]) {\n    for (const w of adj[f]) {\n      if (w !== q && !direct.has(w)) found.add(w);\n    }\n  }\n  return [...found].sort((x, y) => x - y);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] friendsOfFriends(int n, long[][] edges, int q) {\n        List<List<Integer>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add((int) e[1]);\n            adj.get((int) e[1]).add((int) e[0]);\n        }\n        Set<Integer> direct = new HashSet<>(adj.get(q));\n        TreeSet<Integer> found = new TreeSet<>();\n        for (int f : adj.get(q))\n            for (int w : adj.get(f))\n                if (w != q && !direct.contains(w)) found.add(w);\n        return toArray(new ArrayList<>(found));\n    }\n\n    static long[] toArray(List<? extends Number> a) {\n        long[] r = new long[a.size()];\n        for (int i = 0; i < r.length; i++) r[i] = a.get(i).longValue();\n        return r;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> friendsOfFriends(int n, vector<vector<long long>> edges, int q) {\n        vector<vector<int>> adj(n);\n        for (auto& e : edges) {\n            adj[e[0]].push_back(e[1]);\n            adj[e[1]].push_back(e[0]);\n        }\n        set<int> direct(adj[q].begin(), adj[q].end());\n        set<int> found;\n        for (int f : adj[q])\n            for (int w : adj[f])\n                if (w != q && !direct.count(w)) found.insert(w);\n        return vector<long long>(found.begin(), found.end());\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-1-q10",
+      "display": "16.1.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Count friend triangles",
+      "prompt": "Every edge is a two-way friendship, and no friendship is listed twice. A triangle is three people who are all friends with each other. Count the triangles.",
+      "type": "function",
+      "fn": "count_triangles",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            3,
+            []
+          ],
+          0
+        ],
+        [
+          [
+            6,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                4,
+                5
+              ],
+              [
+                5,
+                3
+              ]
+            ]
+          ],
+          2
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "0, 1 and 2 are all friends. 3 is friends with 2 only. So there is 1 triangle."
+        },
+        {
+          "test": 1,
+          "why": "The roads make a square 0, 1, 3, 2 and a tail to 4. No three are all joined, so 0."
+        },
+        {
+          "test": 2,
+          "why": "Everyone is friends with everyone. Any 3 of the 4 people make a triangle: 4 triangles."
+        }
+      ],
+      "hints": {
+        "idea": "A triangle a, b, c has the roads a - b, a - c and b - c.",
+        "approach": "Count each triangle once: only when a < b < c.",
+        "outline": "Make a set of neighbours per node. For each road with a < b, count the c > b that are in both sets."
+      },
+      "tutorial": {
+        "steps": [
+          "Make a set of neighbours for each node.",
+          "For each road, call its smaller end a and its bigger end b.",
+          "For each c in the set of a with c > b, check if c is also in the set of b.",
+          "Each such c makes one triangle. Add them all up."
+        ],
+        "why": "Asking for a < b < c means each triangle is counted from exactly one road, its two smallest people."
+      },
+      "solution": {
+        "python": "def count_triangles(n, edges):\n    friends = []\n    for _ in range(n):\n        friends.append(set())\n    for e in edges:\n        friends[e[0]].add(e[1])\n        friends[e[1]].add(e[0])\n    count = 0\n    for e in edges:\n        a = min(e[0], e[1])\n        b = max(e[0], e[1])\n        for c in friends[a]:\n            if c > b and c in friends[b]:\n                count += 1\n    return count\n",
+        "javascript": "function countTriangles(n, edges) {\n  const friends = [];\n  for (let i = 0; i < n; i++) friends.push(new Set());\n  for (const e of edges) {\n    friends[e[0]].add(e[1]);\n    friends[e[1]].add(e[0]);\n  }\n  let count = 0;\n  for (const e of edges) {\n    const a = Math.min(e[0], e[1]);\n    const b = Math.max(e[0], e[1]);\n    for (const c of friends[a]) {\n      if (c > b && friends[b].has(c)) count += 1;\n    }\n  }\n  return count;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public int countTriangles(int n, long[][] edges) {\n        List<Set<Integer>> friends = new ArrayList<>();\n        for (int i = 0; i < n; i++) friends.add(new HashSet<>());\n        for (long[] e : edges) {\n            friends.get((int) e[0]).add((int) e[1]);\n            friends.get((int) e[1]).add((int) e[0]);\n        }\n        int count = 0;\n        for (long[] e : edges) {\n            int a = (int) Math.min(e[0], e[1]), b = (int) Math.max(e[0], e[1]);\n            for (int c : friends.get(a)) if (c > b && friends.get(b).contains(c)) count++;\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int countTriangles(int n, vector<vector<long long>> edges) {\n        vector<set<int>> friends(n);\n        for (auto& e : edges) {\n            friends[e[0]].insert(e[1]);\n            friends[e[1]].insert(e[0]);\n        }\n        int count = 0;\n        for (auto& e : edges) {\n            int a = min(e[0], e[1]), b = max(e[0], e[1]);\n            for (int c : friends[a]) if (c > b && friends[b].count(c)) count++;\n        }\n        return count;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-1-q11",
+      "display": "Assignment 16.1",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Roads per city",
+      "prompt": "Cities are nodes 0 to n - 1 and every edge is a two-way road. Give back a list with the number of roads of each city, in city order.",
+      "type": "function",
+      "fn": "degree_list",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          [
+            2,
+            2,
+            2,
+            3,
+            1
+          ]
+        ],
+        [
+          [
+            3,
+            []
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            3,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                3
+              ]
+            ]
+          ],
+          [
+            1,
+            0,
+            0,
+            1
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "City 0 has 2 roads, 1 has 2, 2 has 2, 3 has 3 and 4 has 1."
+        },
+        {
+          "test": 1,
+          "why": "No roads, so every city has 0."
+        },
+        {
+          "test": 3,
+          "why": "Only cities 0 and 3 have a road each."
+        }
+      ],
+      "hints": {
+        "idea": "The number of roads of a city is the length of its list.",
+        "approach": "Build the lists, then take the length of each.",
+        "outline": "Give back [len(adj[u]) for each u]."
+      },
+      "tutorial": {
+        "steps": [
+          "Build the adjacency list.",
+          "For each city in order, add the length of its list to the answer.",
+          "Give back the answer."
+        ],
+        "why": "Each road adds one to the count of both its cities, so all the numbers add up to 2 times the number of roads."
+      },
+      "solution": {
+        "python": "def degree_list(n, edges):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append(e[1])\n        adj[e[1]].append(e[0])\n    out = []\n    for u in range(n):\n        out.append(len(adj[u]))\n    return out\n",
+        "javascript": "function degreeList(n, edges) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push(e[1]);\n    adj[e[1]].push(e[0]);\n  }\n  const out = [];\n  for (let u = 0; u < n; u++) out.push(adj[u].length);\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] degreeList(int n, long[][] edges) {\n        List<List<Integer>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add((int) e[1]);\n            adj.get((int) e[1]).add((int) e[0]);\n        }\n        long[] out = new long[n];\n        for (int u = 0; u < n; u++) out[u] = adj.get(u).size();\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> degreeList(int n, vector<vector<long long>> edges) {\n        vector<vector<int>> adj(n);\n        for (auto& e : edges) {\n            adj[e[0]].push_back(e[1]);\n            adj[e[1]].push_back(e[0]);\n        }\n        vector<long long> out;\n        for (int u = 0; u < n; u++) out.push_back(adj[u].size());\n        return out;\n    }\n};\n"
+      }
+    }
+  ]
+}

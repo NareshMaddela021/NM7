@@ -6,7 +6,7 @@
   "title": "Topological sort",
   "minutes": 5,
   "topic": "graphs-bfs-dfs",
-  "goal": "Put tasks with \"this before that\" arrows in an order that respects every arrow, by always taking a task with no arrows left into it.",
+  "goal": "Put tasks with \"this before that\" arrows in an order that keeps every arrow, by always taking a task with no arrows left coming into it.",
   "scene": "dsa",
   "level": "advanced",
   "video": null,
@@ -44,12 +44,12 @@
   "race": {"mine":"Count arrows in (Kahn)","simple":"Rescan all arrows each time","unit":"steps","other":36},
   "code": {
     "plain": [
-      ["start","Tasks and arrows a -> b (a must come before b)"],
-      ["count","Count the arrows into each task; tasks with 0 are ready"],
-      [null,"While some task is ready:"],
+      ["start","Tasks and arrows a to b: a must come before b"],
+      ["count","Count the arrows into each task. Tasks with 0 are ready"],
+      [null,"Repeat while some task is ready"],
       ["take","    Take it and put it next in the order"],
-      ["drop","    Remove its arrows: each target loses one; at 0 it is ready"],
-      ["loop","Not every task placed? There is a loop: no order exists"],
+      ["drop","    Remove its arrows. Each target loses one. At 0 it is ready"],
+      ["loop","Some task never placed? There is a loop, and no order exists"],
       ["ret","Give back the order"]
     ],
     "python": [
@@ -112,20 +112,22 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
       "title": "This before that",
       "trace": [0,1],
-      "text": "Each arrow says \"do this before that\", like a course before the next one. Count the arrows INTO each task (the row under the graph): A and B have none, so they can go first. They wait in the ready queue.",
+      "text": "Each arrow says do this before that, like one subject before the next. Under each task we count the arrows coming INTO it. A and B have none, so they can go first. They wait in the ready line.",
       "frames": [
         {"line":"start","vars":[["nodes",6]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":25},{"id":"B","x":10,"y":75},{"id":"C","x":40,"y":25},{"id":"D","x":40,"y":75},{"id":"E","x":68,"y":50},{"id":"F","x":92,"y":50}],"edges":[["A","C"],["B","C"],["B","D"],["C","E"],["D","E"],["E","F"]],"directed":true},{"kind":"dp","name":"arrows in","cells":[[0,0,0,0,0,0]],"colLabels":["A","B","C","D","E","F"]},{"kind":"queue","name":"ready","items":[]}]},
         {"line":"count","vars":[["ready",["A","B"]]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":25},{"id":"B","x":10,"y":75},{"id":"C","x":40,"y":25},{"id":"D","x":40,"y":75},{"id":"E","x":68,"y":50},{"id":"F","x":92,"y":50}],"edges":[["A","C"],["B","C"],["B","D"],["C","E"],["D","E"],["E","F"]],"directed":true,"frontier":["A","B"]},{"kind":"dp","name":"arrows in","cells":[[0,0,2,1,2,1]],"colLabels":["A","B","C","D","E","F"]},{"kind":"queue","name":"ready","items":["A","B"]}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Take a ready task",
       "trace": [2,6],
-      "text": "Take A: its arrow to C goes away, so C has 1 left. Take B: C drops to 0 and D drops to 0, so both are ready now.",
+      "text": "Take A. Its arrow to C goes away, so C has 1 left. Take B. C drops to 0 and D drops to 0. Both are ready now.",
       "frames": [
         {"line":"take","vars":[["take","A"],["order",["A"]]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":25},{"id":"B","x":10,"y":75},{"id":"C","x":40,"y":25},{"id":"D","x":40,"y":75},{"id":"E","x":68,"y":50},{"id":"F","x":92,"y":50}],"edges":[["A","C"],["B","C"],["B","D"],["C","E"],["D","E"],["E","F"]],"directed":true,"cur":"A","order":["A"],"frontier":["B"]},{"kind":"dp","name":"arrows in","cells":[[0,0,2,1,2,1]],"colLabels":["A","B","C","D","E","F"]},{"kind":"queue","name":"ready","items":["B"],"out":"front","popped":"A"}]},
         {"line":"drop","vars":[["arrow","A to C"],["in C",1],["ready",["B"]]],"checks":7,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":25},{"id":"B","x":10,"y":75},{"id":"C","x":40,"y":25},{"id":"D","x":40,"y":75},{"id":"E","x":68,"y":50},{"id":"F","x":92,"y":50}],"edges":[["A","C"],["B","C"],["B","D"],["C","E"],["D","E"],["E","F"]],"directed":true,"cur":"A","order":["A"],"frontier":["B"]},{"kind":"dp","name":"arrows in","cells":[[0,0,1,1,2,1]],"cur":[0,2],"colLabels":["A","B","C","D","E","F"]},{"kind":"queue","name":"ready","items":["B"]}]},
@@ -135,17 +137,18 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "The full order",
       "trace": [7,10],
       "reveal": [11,14],
-      "text": "Take C (E drops to 1), then D (E drops to 0 and is ready).",
+      "text": "Take C, and E drops to 1. Take D, and E drops to 0, so E is ready.",
       "guess": {
-        "question": "What order does it give back?",
+        "question": "What is the full order?",
         "options": ["[A, B, C, D, E, F]","[A, C, B, D, E, F]","[B, A, D, C, E, F]"],
         "answer": 0,
         "right": "Yes. E is taken next, which frees F. Every arrow points forward in A, B, C, D, E, F.",
-        "wrong": "Tasks leave the ready queue in the order they got ready: A, B, then C, D, then E and F.",
+        "wrong": "Tasks leave the ready line in the order they got ready: A and B, then C and D, then E and F.",
         "verify": {"var":"answer"}
       },
       "frames": [
@@ -162,11 +165,12 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "A loop means no order",
       "run": "loop",
       "trace": [0,4],
-      "text": "Here B needs C and C needs B. After A is taken, B still has an arrow in, and nothing else is ready. Only 1 of 4 tasks got placed, so there is a loop and no order exists: the answer is empty.",
+      "text": "Here B needs C, and C needs B. After A is taken, B still has an arrow coming in, and nothing else is ready. Only 1 of 4 tasks was placed. So there is a loop, and no order exists. The answer is empty.",
       "frames": [
         {"line":"start","vars":[["nodes",4]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":40,"y":20},{"id":"C","x":70,"y":50},{"id":"D","x":92,"y":85}],"edges":[["A","B"],["B","C"],["C","B"],["C","D"]],"directed":true},{"kind":"dp","name":"arrows in","cells":[[0,0,0,0]],"colLabels":["A","B","C","D"]},{"kind":"queue","name":"ready","items":[]}]},
         {"line":"count","vars":[["ready",["A"]]],"checks":4,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":40,"y":20},{"id":"C","x":70,"y":50},{"id":"D","x":92,"y":85}],"edges":[["A","B"],["B","C"],["C","B"],["C","D"]],"directed":true,"frontier":["A"]},{"kind":"dp","name":"arrows in","cells":[[0,2,1,1]],"colLabels":["A","B","C","D"]},{"kind":"queue","name":"ready","items":["A"]}]},
@@ -176,26 +180,26 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
-      "title": "Each arrow removed once",
-      "trace": [14,14],
-      "race": {"n":1000,"e":5000,"mine":6000,"other":5000000},
-      "text": "Counting the arrows and removing each one once is O(n + e): 6,000 steps for 1,000 tasks and 5,000 arrows. Rescanning all arrows every time to find the next ready task is n times e: 5,000,000.",
-      "where": [
-        "Build tools and package managers: what to build first",
-        "Course plans: which subjects need which ones first",
-        "Spreadsheets: which cells to recalculate first"
-      ],
+      "title": "Read the code panel",
+      "trace": [2,6],
+      "text": "Look at the code panel. It counts the arrows into every task and puts the tasks with 0 in a queue. Each turn takes a task from the queue and adds it to the order. Each arrow out of it is removed. A task that drops to 0 joins the queue.",
       "frames": [
-        {"line":"ret","vars":[["answer",["A","B","C","D","E","F"]]],"checks":12,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":25},{"id":"B","x":10,"y":75},{"id":"C","x":40,"y":25},{"id":"D","x":40,"y":75},{"id":"E","x":68,"y":50},{"id":"F","x":92,"y":50}],"edges":[["A","C"],["B","C"],["B","D"],["C","E"],["D","E"],["E","F"]],"directed":true,"order":["A","B","C","D","E","F"]},{"kind":"dp","name":"arrows in","cells":[[0,0,0,0,0,0]],"colLabels":["A","B","C","D","E","F"]},{"kind":"queue","name":"ready","items":[]}]}
+        {"line":"take","vars":[["take","A"],["order",["A"]]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":25},{"id":"B","x":10,"y":75},{"id":"C","x":40,"y":25},{"id":"D","x":40,"y":75},{"id":"E","x":68,"y":50},{"id":"F","x":92,"y":50}],"edges":[["A","C"],["B","C"],["B","D"],["C","E"],["D","E"],["E","F"]],"directed":true,"cur":"A","order":["A"],"frontier":["B"]},{"kind":"dp","name":"arrows in","cells":[[0,0,2,1,2,1]],"colLabels":["A","B","C","D","E","F"]},{"kind":"queue","name":"ready","items":["B"],"out":"front","popped":"A"}]},
+        {"line":"drop","vars":[["arrow","A to C"],["in C",1],["ready",["B"]]],"checks":7,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":25},{"id":"B","x":10,"y":75},{"id":"C","x":40,"y":25},{"id":"D","x":40,"y":75},{"id":"E","x":68,"y":50},{"id":"F","x":92,"y":50}],"edges":[["A","C"],["B","C"],["B","D"],["C","E"],["D","E"],["E","F"]],"directed":true,"cur":"A","order":["A"],"frontier":["B"]},{"kind":"dp","name":"arrows in","cells":[[0,0,1,1,2,1]],"cur":[0,2],"colLabels":["A","B","C","D","E","F"]},{"kind":"queue","name":"ready","items":["B"]}]},
+        {"line":"take","vars":[["take","B"],["order",["A","B"]]],"checks":7,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":25},{"id":"B","x":10,"y":75},{"id":"C","x":40,"y":25},{"id":"D","x":40,"y":75},{"id":"E","x":68,"y":50},{"id":"F","x":92,"y":50}],"edges":[["A","C"],["B","C"],["B","D"],["C","E"],["D","E"],["E","F"]],"directed":true,"cur":"B","order":["A","B"]},{"kind":"dp","name":"arrows in","cells":[[0,0,1,1,2,1]],"colLabels":["A","B","C","D","E","F"]},{"kind":"queue","name":"ready","items":[],"out":"front","popped":"B"}]},
+        {"line":"drop","vars":[["arrow","B to C"],["in C",0],["ready",["C"]]],"checks":8,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":25},{"id":"B","x":10,"y":75},{"id":"C","x":40,"y":25},{"id":"D","x":40,"y":75},{"id":"E","x":68,"y":50},{"id":"F","x":92,"y":50}],"edges":[["A","C"],["B","C"],["B","D"],["C","E"],["D","E"],["E","F"]],"directed":true,"cur":"B","order":["A","B"],"frontier":["C"]},{"kind":"dp","name":"arrows in","cells":[[0,0,0,1,2,1]],"cur":[0,2],"colLabels":["A","B","C","D","E","F"]},{"kind":"queue","name":"ready","items":["C"],"in":"back"}]},
+        {"line":"drop","vars":[["arrow","B to D"],["in D",0],["ready",["C","D"]]],"checks":9,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":25},{"id":"B","x":10,"y":75},{"id":"C","x":40,"y":25},{"id":"D","x":40,"y":75},{"id":"E","x":68,"y":50},{"id":"F","x":92,"y":50}],"edges":[["A","C"],["B","C"],["B","D"],["C","E"],["D","E"],["E","F"]],"directed":true,"cur":"B","order":["A","B"],"frontier":["C","D"]},{"kind":"dp","name":"arrows in","cells":[[0,0,0,0,2,1]],"cur":[0,3],"colLabels":["A","B","C","D","E","F"]},{"kind":"queue","name":"ready","items":["C","D"],"in":"back"}]}
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
       "title": "Where students slip: not checking for a loop",
       "run": "trap",
       "trace": [0,4],
-      "text": "Without the final check, the loop example gives back [A] as if it were a full order, but B, C and D were never placed. Always check that every task got placed; if not, there is a loop.",
+      "text": "Without the last check, the loop example gives back A as if it were a full order. But B, C and D were never placed. Always check that every task was placed. If not, there is a loop.",
       "bug": {
         "key": "loop",
         "text": {
@@ -213,16 +217,32 @@
         {"line":"drop","vars":[["arrow","A to B"],["in B",1],["ready",[]]],"checks":5,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":40,"y":20},{"id":"C","x":70,"y":50},{"id":"D","x":92,"y":85}],"edges":[["A","B"],["B","C"],["C","B"],["C","D"]],"directed":true,"cur":"A","order":["A"]},{"kind":"dp","name":"arrows in","cells":[[0,1,1,1]],"cur":[0,1],"colLabels":["A","B","C","D"]},{"kind":"queue","name":"ready","items":[]}]},
         {"line":"ret","vars":[["answer",["A"]]],"checks":5,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":40,"y":20},{"id":"C","x":70,"y":50},{"id":"D","x":92,"y":85}],"edges":[["A","B"],["B","C"],["C","B"],["C","D"]],"directed":true,"order":["A"]},{"kind":"dp","name":"arrows in","cells":[[0,1,1,1]],"colLabels":["A","B","C","D"]},{"kind":"queue","name":"ready","items":[]}]}
       ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "The name: topological sort",
+      "trace": [14,14],
+      "race": {"n":1000,"e":5000,"mine":6000,"other":5000000},
+      "text": "Now the name. An order that keeps every arrow is a topological order. Finding it is called topological sort. Counting arrows in and removing each arrow once is O(n + e). For 1,000 tasks and 5,000 arrows that is about 6,000 steps.",
+      "where": [
+        "Build tools: what to build first",
+        "Course plans: which subjects need which ones first",
+        "Spreadsheets: which cells to work out first"
+      ],
+      "frames": [
+        {"line":"ret","vars":[["answer",["A","B","C","D","E","F"]]],"checks":12,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":25},{"id":"B","x":10,"y":75},{"id":"C","x":40,"y":25},{"id":"D","x":40,"y":75},{"id":"E","x":68,"y":50},{"id":"F","x":92,"y":50}],"edges":[["A","C"],["B","C"],["B","D"],["C","E"],["D","E"],["E","F"]],"directed":true,"order":["A","B","C","D","E","F"]},{"kind":"dp","name":"arrows in","cells":[[0,0,0,0,0,0]],"colLabels":["A","B","C","D","E","F"]},{"kind":"queue","name":"ready","items":[]}]}
+      ]
     }
   ],
   "recap": [
-    "Count the arrows into each task; those with 0 are ready.",
+    "Count the arrows into each task. Those with 0 are ready.",
     "Take a ready task, remove its arrows, and repeat.",
     "Fewer placed than tasks means a loop: no order."
   ],
   "keyPoints": [
-    "A topological order puts every arrow's start before its end.",
-    "Kahn's way: count arrows in, take tasks with 0, remove their arrows.",
+    "A topological order puts the start of every arrow before its end.",
+    "Count arrows in, take tasks with 0, then remove their arrows.",
     "If some tasks are never placed, the arrows have a loop.",
     "It takes O(n + e)."
   ],

@@ -1,0 +1,1737 @@
+{
+  "lesson": "dsa-14-3",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "Time ranges on a line, sorted by start. Each range that touches the last merged block stretches it, and a gap starts a new block.",
+      "views": [
+        {
+          "kind": "array",
+          "name": "sorted by start",
+          "items": [
+            "1-3",
+            "2-6",
+            "8-10",
+            "9-12",
+            "15-18",
+            "16-17"
+          ]
+        },
+        {
+          "kind": "array",
+          "name": "merged",
+          "items": []
+        }
+      ]
+    },
+    "example": "A lab booking sheet with many overlapping bookings. Merging them shows the times the lab is really busy.",
+    "name": "Merge intervals",
+    "definition": "Sort the ranges by start. Walk through them, and either stretch the last merged range (when they overlap) or start a new one.",
+    "usedIn": "Calendars and booking systems, finding free time, and joining time ranges in logs."
+  },
+  "questions": [
+    {
+      "id": "dsa-14-3-q1",
+      "display": "17.2.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Merge the bookings",
+      "prompt": "Each booking is [start, end]. Merge every booking that overlaps or touches another, and give back the merged ranges sorted by start. One line can shrink a merged range. Change it.",
+      "type": "function",
+      "fn": "merge_ranges",
+      "params": [
+        {
+          "name": "intervals",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long[][]",
+      "tests": [
+        [
+          [
+            [
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                6
+              ],
+              [
+                8,
+                10
+              ],
+              [
+                15,
+                18
+              ]
+            ]
+          ],
+          [
+            [
+              1,
+              6
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              15,
+              18
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              [
+                1,
+                4
+              ],
+              [
+                4,
+                5
+              ]
+            ]
+          ],
+          [
+            [
+              1,
+              5
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              [
+                6,
+                8
+              ],
+              [
+                1,
+                9
+              ],
+              [
+                2,
+                4
+              ],
+              [
+                4,
+                7
+              ]
+            ]
+          ],
+          [
+            [
+              1,
+              9
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              [
+                5,
+                7
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              5,
+              7
+            ]
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              [
+                1,
+                10
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          ],
+          [
+            [
+              1,
+              10
+            ]
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "[1, 3] and [2, 6] overlap into [1, 6]. [8, 10] and [15, 18] stay apart."
+        },
+        {
+          "test": 1,
+          "why": "[1, 4] and [4, 5] touch at 4, so they merge into [1, 5]."
+        },
+        {
+          "test": 2,
+          "why": "Sorted: [1, 9], [2, 4], [4, 7], [6, 8]. All sit inside [1, 9]."
+        }
+      ],
+      "hints": {
+        "idea": "A short range inside a long one must not cut it short.",
+        "approach": "The merged end must be the bigger of the old end and the new end.",
+        "outline": "Use max of out[-1][1] and end."
+      },
+      "tutorial": {
+        "steps": [
+          "Sort the ranges by start.",
+          "For each range, if out is not empty and the start is at or before the last merged end, they overlap.",
+          "Then the last merged end becomes the bigger of the two ends.",
+          "Else add a copy of the range to out.",
+          "Give back out."
+        ],
+        "why": "Example 3 shows why max is needed: [2, 4] lies inside [1, 9] and must not make it [1, 4]."
+      },
+      "solution": {
+        "python": "def merge_ranges(intervals):\n    out = []\n    for iv in sorted(intervals):\n        start = iv[0]\n        end = iv[1]\n        if len(out) > 0 and start <= out[-1][1]:\n            out[-1][1] = max(out[-1][1], end)\n        else:\n            out.append([start, end])\n    return out\n",
+        "javascript": "function mergeRanges(intervals) {\n  const out = [];\n  const sorted = intervals.slice().sort((a, b) => a[0] - b[0]);\n  for (const [start, end] of sorted) {\n    if (out.length > 0 && start <= out[out.length - 1][1]) {\n      out[out.length - 1][1] = Math.max(out[out.length - 1][1], end);\n    } else {\n      out.push([start, end]);\n    }\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static List<long[]> mergeAll(long[][] intervals) {\n        long[][] s = new long[intervals.length][];\n        for (int i = 0; i < s.length; i++) s[i] = intervals[i].clone();\n        Arrays.sort(s, (a, b) -> Long.compare(a[0], b[0]));\n        List<long[]> out = new ArrayList<>();\n        for (long[] iv : s) {\n            if (!out.isEmpty() && iv[0] <= out.get(out.size() - 1)[1])\n                out.get(out.size() - 1)[1] = Math.max(out.get(out.size() - 1)[1], iv[1]);\n            else\n                out.add(iv);\n        }\n        return out;\n    }\n\n    public long[][] mergeRanges(long[][] intervals) {\n        return mergeAll(intervals).toArray(new long[0][]);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    static vector<vector<long long>> mergeAll(vector<vector<long long>> intervals) {\n        sort(intervals.begin(), intervals.end());\n        vector<vector<long long>> out;\n        for (auto& iv : intervals) {\n            if (!out.empty() && iv[0] <= out.back()[1])\n                out.back()[1] = max(out.back()[1], iv[1]);\n            else\n                out.push_back(iv);\n        }\n        return out;\n    }\n\n    vector<vector<long long>> mergeRanges(vector<vector<long long>> intervals) {\n        return mergeAll(intervals);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def merge_ranges(intervals):\n    out = []\n    for iv in sorted(intervals):\n        start = iv[0]\n        end = iv[1]\n        if len(out) > 0 and start <= out[-1][1]:\n            out[-1][1] = end\n        else:\n            out.append([start, end])\n    return out\n",
+        "javascript": "function mergeRanges(intervals) {\n  const out = [];\n  const sorted = intervals.slice().sort((a, b) => a[0] - b[0]);\n  for (const [start, end] of sorted) {\n    if (out.length > 0 && start <= out[out.length - 1][1]) {\n      out[out.length - 1][1] = end;\n    } else {\n      out.push([start, end]);\n    }\n  }\n  return out;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-14-3-q2",
+      "display": "17.2.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Do two bookings overlap?",
+      "prompt": "a and b are ranges [start, end]. Give back true when they overlap or touch. Fill the blank.",
+      "type": "function",
+      "fn": "overlaps",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        },
+        {
+          "name": "b",
+          "type": "long[]"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              6
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              1,
+              3
+            ],
+            [
+              4,
+              6
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            [
+              1,
+              4
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              5,
+              9
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            [
+              1,
+              10
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          true
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "2 is inside [1, 3], so they overlap."
+        },
+        {
+          "test": 1,
+          "why": "[1, 3] ends before [4, 6] starts: no overlap."
+        },
+        {
+          "test": 3,
+          "why": "[1, 2] ends before [5, 9] starts: no overlap."
+        }
+      ],
+      "hints": {
+        "idea": "Two ranges overlap unless one ends before the other starts.",
+        "approach": "a must start before b ends, and b must start before a ends.",
+        "outline": "The blank is the end of a."
+      },
+      "tutorial": {
+        "steps": [
+          "Check that a starts at or before the end of b.",
+          "Check that b starts at or before the end of a.",
+          "They overlap when both are true."
+        ],
+        "why": "It is easier to think of when they do NOT overlap: one ends before the other starts."
+      },
+      "solution": {
+        "python": "def overlaps(a, b):\n    return a[0] <= b[1] and b[0] <= a[1]\n",
+        "javascript": "function overlaps(a, b) {\n  return a[0] <= b[1] && b[0] <= a[1];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public boolean overlaps(long[] a, long[] b) {\n        return a[0] <= b[1] && b[0] <= a[1];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool overlaps(vector<long long> a, vector<long long> b) {\n        return a[0] <= b[1] && b[0] <= a[1];\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def overlaps(a, b):\n    return a[0] <= b[1] and b[0] <= ___\n",
+        "javascript": "function overlaps(a, b) {\n  return a[0] <= b[1] && b[0] <= ___;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-14-3-q3",
+      "display": "17.2.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Total busy time",
+      "prompt": "Each booking is [start, end]. Give back the total length of time covered by at least one booking (time where bookings overlap counts once).",
+      "type": "function",
+      "fn": "total_covered",
+      "params": [
+        {
+          "name": "intervals",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                6
+              ],
+              [
+                8,
+                10
+              ],
+              [
+                15,
+                18
+              ]
+            ]
+          ],
+          10
+        ],
+        [
+          [
+            [
+              [
+                1,
+                4
+              ],
+              [
+                4,
+                5
+              ]
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              [
+                6,
+                8
+              ],
+              [
+                1,
+                9
+              ],
+              [
+                2,
+                4
+              ],
+              [
+                4,
+                7
+              ]
+            ]
+          ],
+          8
+        ],
+        [
+          [
+            [
+              [
+                5,
+                7
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Merged: [1, 6], [8, 10] and [15, 18]. Lengths 5 + 2 + 3 = 10."
+        },
+        {
+          "test": 2,
+          "why": "Everything merges into [1, 9]: length 8."
+        },
+        {
+          "test": 3,
+          "why": "Nothing overlaps: 1 + 1 + 2 = 4."
+        }
+      ],
+      "hints": {
+        "idea": "Overlaps must not be counted twice.",
+        "approach": "Merge first, then add up the lengths.",
+        "outline": "For each merged range, add end - start."
+      },
+      "tutorial": {
+        "steps": [
+          "Merge the ranges.",
+          "For each merged range, add end minus start to the total.",
+          "Give back the total."
+        ],
+        "why": "After merging no two ranges overlap, so adding lengths counts each minute once."
+      },
+      "solution": {
+        "python": "def total_covered(intervals):\n    out = []\n    for iv in sorted(intervals):\n        start = iv[0]\n        end = iv[1]\n        if len(out) > 0 and start <= out[-1][1]:\n            out[-1][1] = max(out[-1][1], end)\n        else:\n            out.append([start, end])\n    total = 0\n    for r in out:\n        total += r[1] - r[0]\n    return total\n",
+        "javascript": "function totalCovered(intervals) {\n  const out = [];\n  const sorted = intervals.slice().sort((a, b) => a[0] - b[0]);\n  for (const [start, end] of sorted) {\n    if (out.length > 0 && start <= out[out.length - 1][1]) {\n      out[out.length - 1][1] = Math.max(out[out.length - 1][1], end);\n    } else {\n      out.push([start, end]);\n    }\n  }\n  let total = 0;\n  for (const r of out) total += r[1] - r[0];\n  return total;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static List<long[]> mergeAll(long[][] intervals) {\n        long[][] s = new long[intervals.length][];\n        for (int i = 0; i < s.length; i++) s[i] = intervals[i].clone();\n        Arrays.sort(s, (a, b) -> Long.compare(a[0], b[0]));\n        List<long[]> out = new ArrayList<>();\n        for (long[] iv : s) {\n            if (!out.isEmpty() && iv[0] <= out.get(out.size() - 1)[1])\n                out.get(out.size() - 1)[1] = Math.max(out.get(out.size() - 1)[1], iv[1]);\n            else\n                out.add(iv);\n        }\n        return out;\n    }\n\n    public long totalCovered(long[][] intervals) {\n        long total = 0;\n        for (long[] r : mergeAll(intervals)) total += r[1] - r[0];\n        return total;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    static vector<vector<long long>> mergeAll(vector<vector<long long>> intervals) {\n        sort(intervals.begin(), intervals.end());\n        vector<vector<long long>> out;\n        for (auto& iv : intervals) {\n            if (!out.empty() && iv[0] <= out.back()[1])\n                out.back()[1] = max(out.back()[1], iv[1]);\n            else\n                out.push_back(iv);\n        }\n        return out;\n    }\n\n    long long totalCovered(vector<vector<long long>> intervals) {\n        long long total = 0;\n        for (auto& r : mergeAll(intervals)) total += r[1] - r[0];\n        return total;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-14-3-q4",
+      "display": "17.2.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "How many busy blocks?",
+      "prompt": "Each booking is [start, end]. After merging overlapping or touching bookings, give back how many separate busy blocks there are.",
+      "type": "function",
+      "fn": "count_merged",
+      "params": [
+        {
+          "name": "intervals",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                6
+              ],
+              [
+                8,
+                10
+              ],
+              [
+                15,
+                18
+              ]
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              [
+                1,
+                4
+              ],
+              [
+                4,
+                5
+              ]
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              [
+                6,
+                8
+              ],
+              [
+                1,
+                9
+              ],
+              [
+                2,
+                4
+              ],
+              [
+                4,
+                7
+              ]
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              [
+                5,
+                7
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Blocks [1, 6], [8, 10] and [15, 18]: 3."
+        },
+        {
+          "test": 1,
+          "why": "They touch, so they make 1 block."
+        },
+        {
+          "test": 3,
+          "why": "Nothing overlaps: 3 blocks."
+        }
+      ],
+      "hints": {
+        "idea": "Merge the ranges.",
+        "approach": "Count the merged ranges.",
+        "outline": "Give back the length of the merged list."
+      },
+      "tutorial": {
+        "steps": [
+          "Merge the ranges.",
+          "Give back how many merged ranges there are."
+        ],
+        "why": "Merging is the main work, and many questions are then simple to answer."
+      },
+      "solution": {
+        "python": "def count_merged(intervals):\n    out = []\n    for iv in sorted(intervals):\n        start = iv[0]\n        end = iv[1]\n        if len(out) > 0 and start <= out[-1][1]:\n            out[-1][1] = max(out[-1][1], end)\n        else:\n            out.append([start, end])\n    return len(out)\n",
+        "javascript": "function countMerged(intervals) {\n  const out = [];\n  const sorted = intervals.slice().sort((a, b) => a[0] - b[0]);\n  for (const [start, end] of sorted) {\n    if (out.length > 0 && start <= out[out.length - 1][1]) {\n      out[out.length - 1][1] = Math.max(out[out.length - 1][1], end);\n    } else {\n      out.push([start, end]);\n    }\n  }\n  return out.length;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static List<long[]> mergeAll(long[][] intervals) {\n        long[][] s = new long[intervals.length][];\n        for (int i = 0; i < s.length; i++) s[i] = intervals[i].clone();\n        Arrays.sort(s, (a, b) -> Long.compare(a[0], b[0]));\n        List<long[]> out = new ArrayList<>();\n        for (long[] iv : s) {\n            if (!out.isEmpty() && iv[0] <= out.get(out.size() - 1)[1])\n                out.get(out.size() - 1)[1] = Math.max(out.get(out.size() - 1)[1], iv[1]);\n            else\n                out.add(iv);\n        }\n        return out;\n    }\n\n    public int countMerged(long[][] intervals) {\n        return mergeAll(intervals).size();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    static vector<vector<long long>> mergeAll(vector<vector<long long>> intervals) {\n        sort(intervals.begin(), intervals.end());\n        vector<vector<long long>> out;\n        for (auto& iv : intervals) {\n            if (!out.empty() && iv[0] <= out.back()[1])\n                out.back()[1] = max(out.back()[1], iv[1]);\n            else\n                out.push_back(iv);\n        }\n        return out;\n    }\n\n    int countMerged(vector<vector<long long>> intervals) {\n        return mergeAll(intervals).size();\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-14-3-q5",
+      "display": "17.2.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Add one booking",
+      "prompt": "intervals is a list of ranges that do not overlap, sorted by start. Add the range extra and give back the merged list, sorted by start.",
+      "type": "function",
+      "fn": "insert_range",
+      "params": [
+        {
+          "name": "intervals",
+          "type": "long[][]"
+        },
+        {
+          "name": "extra",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[][]",
+      "tests": [
+        [
+          [
+            [
+              [
+                1,
+                3
+              ],
+              [
+                6,
+                9
+              ]
+            ],
+            [
+              2,
+              5
+            ]
+          ],
+          [
+            [
+              1,
+              5
+            ],
+            [
+              6,
+              9
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                6,
+                7
+              ],
+              [
+                8,
+                10
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            [
+              4,
+              8
+            ]
+          ],
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              10
+            ],
+            [
+              12,
+              16
+            ]
+          ]
+        ],
+        [
+          [
+            [],
+            [
+              5,
+              7
+            ]
+          ],
+          [
+            [
+              5,
+              7
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              [
+                1,
+                5
+              ]
+            ],
+            [
+              6,
+              8
+            ]
+          ],
+          [
+            [
+              1,
+              5
+            ],
+            [
+              6,
+              8
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              [
+                3,
+                4
+              ]
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "[2, 5] overlaps [1, 3], making [1, 5]. [6, 9] stays."
+        },
+        {
+          "test": 1,
+          "why": "[4, 8] overlaps [3, 5], [6, 7] and [8, 10], making [3, 10]."
+        },
+        {
+          "test": 4,
+          "why": "[1, 2] comes before [3, 4] and does not touch it."
+        }
+      ],
+      "hints": {
+        "idea": "Put the new range in the list.",
+        "approach": "Then merge as usual.",
+        "outline": "Make a list with all the old ranges plus new, then run the merge."
+      },
+      "tutorial": {
+        "steps": [
+          "Make a new list with every old range and the new one.",
+          "Sort it by start and merge it.",
+          "Give back the merged list."
+        ],
+        "why": "Reusing the merge keeps the code short. A faster way exists for huge lists, but this is easy to get right."
+      },
+      "solution": {
+        "python": "def insert_range(intervals, extra):\n    intervals = intervals + [extra]\n    out = []\n    for iv in sorted(intervals):\n        start = iv[0]\n        end = iv[1]\n        if len(out) > 0 and start <= out[-1][1]:\n            out[-1][1] = max(out[-1][1], end)\n        else:\n            out.append([start, end])\n    return out\n",
+        "javascript": "function insertRange(intervals, extra) {\n  intervals = intervals.concat([extra]);\n  const out = [];\n  const sorted = intervals.slice().sort((a, b) => a[0] - b[0]);\n  for (const [start, end] of sorted) {\n    if (out.length > 0 && start <= out[out.length - 1][1]) {\n      out[out.length - 1][1] = Math.max(out[out.length - 1][1], end);\n    } else {\n      out.push([start, end]);\n    }\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static List<long[]> mergeAll(long[][] intervals) {\n        long[][] s = new long[intervals.length][];\n        for (int i = 0; i < s.length; i++) s[i] = intervals[i].clone();\n        Arrays.sort(s, (a, b) -> Long.compare(a[0], b[0]));\n        List<long[]> out = new ArrayList<>();\n        for (long[] iv : s) {\n            if (!out.isEmpty() && iv[0] <= out.get(out.size() - 1)[1])\n                out.get(out.size() - 1)[1] = Math.max(out.get(out.size() - 1)[1], iv[1]);\n            else\n                out.add(iv);\n        }\n        return out;\n    }\n\n    public long[][] insertRange(long[][] intervals, long[] extra) {\n        long[][] all = Arrays.copyOf(intervals, intervals.length + 1);\n        all[intervals.length] = extra;\n        return mergeAll(all).toArray(new long[0][]);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    static vector<vector<long long>> mergeAll(vector<vector<long long>> intervals) {\n        sort(intervals.begin(), intervals.end());\n        vector<vector<long long>> out;\n        for (auto& iv : intervals) {\n            if (!out.empty() && iv[0] <= out.back()[1])\n                out.back()[1] = max(out.back()[1], iv[1]);\n            else\n                out.push_back(iv);\n        }\n        return out;\n    }\n\n    vector<vector<long long>> insertRange(vector<vector<long long>> intervals, vector<long long> extra) {\n        intervals.push_back(extra);\n        return mergeAll(intervals);\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-14-3-q6",
+      "display": "17.2.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "When is the lab free?",
+      "prompt": "busy lists booked ranges [start, end], all inside the day from day_start to day_end. Give back the free ranges in that day (gaps longer than 0), sorted by start.",
+      "type": "function",
+      "fn": "free_times",
+      "params": [
+        {
+          "name": "busy",
+          "type": "long[][]"
+        },
+        {
+          "name": "day_start",
+          "type": "long"
+        },
+        {
+          "name": "day_end",
+          "type": "long"
+        }
+      ],
+      "returns": "long[][]",
+      "tests": [
+        [
+          [
+            [
+              [
+                10,
+                11
+              ],
+              [
+                13,
+                15
+              ],
+              [
+                14,
+                16
+              ]
+            ],
+            9,
+            18
+          ],
+          [
+            [
+              9,
+              10
+            ],
+            [
+              11,
+              13
+            ],
+            [
+              16,
+              18
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              [
+                9,
+                18
+              ]
+            ],
+            9,
+            18
+          ],
+          []
+        ],
+        [
+          [
+            [],
+            9,
+            17
+          ],
+          [
+            [
+              9,
+              17
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              [
+                9,
+                10
+              ],
+              [
+                10,
+                12
+              ]
+            ],
+            9,
+            12
+          ],
+          []
+        ],
+        [
+          [
+            [
+              [
+                12,
+                13
+              ]
+            ],
+            9,
+            13
+          ],
+          [
+            [
+              9,
+              12
+            ]
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Merged busy: [10, 11] and [13, 16]. Free: 9 to 10, 11 to 13 and 16 to 18."
+        },
+        {
+          "test": 1,
+          "why": "Booked all day, so nothing is free."
+        },
+        {
+          "test": 2,
+          "why": "Nothing is booked, so the whole day is free."
+        }
+      ],
+      "hints": {
+        "idea": "Merge the bookings first.",
+        "approach": "Walk through the merged ranges, keeping the time the lab became free.",
+        "outline": "free_from = day_start. For each merged range, if its start > free_from, add [free_from, start]. Then free_from = its end. At the end, add [free_from, day_end] if it is longer than 0."
+      },
+      "tutorial": {
+        "steps": [
+          "Merge the busy ranges.",
+          "Set free_from = day_start.",
+          "For each merged range, if it starts after free_from, add the gap [free_from, start].",
+          "Set free_from to the end of that range.",
+          "After the loop, add [free_from, day_end] if free_from is before day_end."
+        ],
+        "why": "The gaps between merged busy blocks are exactly the free times."
+      },
+      "solution": {
+        "python": "def free_times(busy, day_start, day_end):\n    intervals = busy\n    out = []\n    for iv in sorted(intervals):\n        start = iv[0]\n        end = iv[1]\n        if len(out) > 0 and start <= out[-1][1]:\n            out[-1][1] = max(out[-1][1], end)\n        else:\n            out.append([start, end])\n    free = []\n    free_from = day_start\n    for r in out:\n        if r[0] > free_from:\n            free.append([free_from, r[0]])\n        free_from = max(free_from, r[1])\n    if free_from < day_end:\n        free.append([free_from, day_end])\n    return free\n",
+        "javascript": "function freeTimes(busy, dayStart, dayEnd) {\n  const intervals = busy;\n  const out = [];\n  const sorted = intervals.slice().sort((a, b) => a[0] - b[0]);\n  for (const [start, end] of sorted) {\n    if (out.length > 0 && start <= out[out.length - 1][1]) {\n      out[out.length - 1][1] = Math.max(out[out.length - 1][1], end);\n    } else {\n      out.push([start, end]);\n    }\n  }\n  const free = [];\n  let freeFrom = dayStart;\n  for (const r of out) {\n    if (r[0] > freeFrom) free.push([freeFrom, r[0]]);\n    freeFrom = Math.max(freeFrom, r[1]);\n  }\n  if (freeFrom < dayEnd) free.push([freeFrom, dayEnd]);\n  return free;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static List<long[]> mergeAll(long[][] intervals) {\n        long[][] s = new long[intervals.length][];\n        for (int i = 0; i < s.length; i++) s[i] = intervals[i].clone();\n        Arrays.sort(s, (a, b) -> Long.compare(a[0], b[0]));\n        List<long[]> out = new ArrayList<>();\n        for (long[] iv : s) {\n            if (!out.isEmpty() && iv[0] <= out.get(out.size() - 1)[1])\n                out.get(out.size() - 1)[1] = Math.max(out.get(out.size() - 1)[1], iv[1]);\n            else\n                out.add(iv);\n        }\n        return out;\n    }\n\n    public long[][] freeTimes(long[][] busy, long dayStart, long dayEnd) {\n        List<long[]> free = new ArrayList<>();\n        long freeFrom = dayStart;\n        for (long[] r : mergeAll(busy)) {\n            if (r[0] > freeFrom) free.add(new long[]{freeFrom, r[0]});\n            freeFrom = Math.max(freeFrom, r[1]);\n        }\n        if (freeFrom < dayEnd) free.add(new long[]{freeFrom, dayEnd});\n        return free.toArray(new long[0][]);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    static vector<vector<long long>> mergeAll(vector<vector<long long>> intervals) {\n        sort(intervals.begin(), intervals.end());\n        vector<vector<long long>> out;\n        for (auto& iv : intervals) {\n            if (!out.empty() && iv[0] <= out.back()[1])\n                out.back()[1] = max(out.back()[1], iv[1]);\n            else\n                out.push_back(iv);\n        }\n        return out;\n    }\n\n    vector<vector<long long>> freeTimes(vector<vector<long long>> busy, long long dayStart, long long dayEnd) {\n        vector<vector<long long>> free;\n        long long freeFrom = dayStart;\n        for (auto& r : mergeAll(busy)) {\n            if (r[0] > freeFrom) free.push_back({freeFrom, r[0]});\n            freeFrom = max(freeFrom, r[1]);\n        }\n        if (freeFrom < dayEnd) free.push_back({freeFrom, dayEnd});\n        return free;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-14-3-q7",
+      "display": "17.2.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "When are both free to meet?",
+      "prompt": "a and b are the free ranges of two friends. Each list is sorted by start and has no overlaps. Give back the ranges when BOTH are free (only parts longer than 0), sorted by start.",
+      "type": "function",
+      "fn": "common_times",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[][]"
+        },
+        {
+          "name": "b",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long[][]",
+      "tests": [
+        [
+          [
+            [
+              [
+                0,
+                2
+              ],
+              [
+                5,
+                10
+              ],
+              [
+                13,
+                23
+              ],
+              [
+                24,
+                25
+              ]
+            ],
+            [
+              [
+                1,
+                5
+              ],
+              [
+                8,
+                12
+              ],
+              [
+                15,
+                24
+              ],
+              [
+                25,
+                26
+              ]
+            ]
+          ],
+          [
+            [
+              1,
+              2
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              15,
+              23
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              [
+                1,
+                3
+              ]
+            ],
+            [
+              [
+                3,
+                5
+              ]
+            ]
+          ],
+          []
+        ],
+        [
+          [
+            [
+              [
+                1,
+                10
+              ]
+            ],
+            [
+              [
+                2,
+                3
+              ],
+              [
+                5,
+                7
+              ]
+            ]
+          ],
+          [
+            [
+              2,
+              3
+            ],
+            [
+              5,
+              7
+            ]
+          ]
+        ],
+        [
+          [
+            [],
+            [
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          []
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Both are free 1 to 2, 8 to 10 and 15 to 23. Points where they only touch, like 5 or 24, have length 0 and are left out."
+        },
+        {
+          "test": 1,
+          "why": "They only touch at 3, which has length 0, so the list is empty."
+        },
+        {
+          "test": 2,
+          "why": "Both of the second friend's ranges are inside the first friend's: 2 to 3 and 5 to 7."
+        }
+      ],
+      "hints": {
+        "idea": "Use two pointers, one in each list.",
+        "approach": "The common part of two ranges is from the bigger start to the smaller end.",
+        "outline": "If that part is longer than 0, add it. Then move the pointer whose range ends first."
+      },
+      "tutorial": {
+        "steps": [
+          "Set i = 0 and j = 0.",
+          "While both pointers are inside their lists, take lo = the bigger start and hi = the smaller end.",
+          "If lo < hi, add [lo, hi].",
+          "Move i forward if a[i] ends first, else move j.",
+          "Give back the list."
+        ],
+        "why": "The range that ends first cannot overlap anything later in the other list, so it is safe to move past it. This is two pointers from chapter 6."
+      },
+      "solution": {
+        "python": "def common_times(a, b):\n    out = []\n    i = 0\n    j = 0\n    while i < len(a) and j < len(b):\n        lo = max(a[i][0], b[j][0])\n        hi = min(a[i][1], b[j][1])\n        if lo < hi:\n            out.append([lo, hi])\n        if a[i][1] < b[j][1]:\n            i += 1\n        else:\n            j += 1\n    return out\n",
+        "javascript": "function commonTimes(a, b) {\n  const out = [];\n  let i = 0;\n  let j = 0;\n  while (i < a.length && j < b.length) {\n    const lo = Math.max(a[i][0], b[j][0]);\n    const hi = Math.min(a[i][1], b[j][1]);\n    if (lo < hi) out.push([lo, hi]);\n    if (a[i][1] < b[j][1]) i += 1;\n    else j += 1;\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[][] commonTimes(long[][] a, long[][] b) {\n        List<long[]> out = new ArrayList<>();\n        int i = 0, j = 0;\n        while (i < a.length && j < b.length) {\n            long lo = Math.max(a[i][0], b[j][0]), hi = Math.min(a[i][1], b[j][1]);\n            if (lo < hi) out.add(new long[]{lo, hi});\n            if (a[i][1] < b[j][1]) i++;\n            else j++;\n        }\n        return out.toArray(new long[0][]);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<long long>> commonTimes(vector<vector<long long>> a, vector<vector<long long>> b) {\n        vector<vector<long long>> out;\n        size_t i = 0, j = 0;\n        while (i < a.size() && j < b.size()) {\n            long long lo = max(a[i][0], b[j][0]), hi = min(a[i][1], b[j][1]);\n            if (lo < hi) out.push_back({lo, hi});\n            if (a[i][1] < b[j][1]) i++;\n            else j++;\n        }\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-14-3-q8",
+      "display": "17.2.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "The longest busy stretch",
+      "prompt": "Each booking is [start, end]. After merging overlapping or touching bookings, give back the length of the longest busy block, or 0 if there are no bookings.",
+      "type": "function",
+      "fn": "longest_busy",
+      "params": [
+        {
+          "name": "intervals",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                6
+              ],
+              [
+                8,
+                10
+              ],
+              [
+                15,
+                18
+              ]
+            ]
+          ],
+          5
+        ],
+        [
+          [
+            [
+              [
+                1,
+                4
+              ],
+              [
+                4,
+                5
+              ]
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              [
+                6,
+                8
+              ],
+              [
+                1,
+                9
+              ],
+              [
+                2,
+                4
+              ],
+              [
+                4,
+                7
+              ]
+            ]
+          ],
+          8
+        ],
+        [
+          [
+            [
+              [
+                5,
+                7
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Blocks [1, 6], [8, 10], [15, 18] have lengths 5, 2 and 3. The longest is 5."
+        },
+        {
+          "test": 1,
+          "why": "One block [1, 5]: length 4."
+        },
+        {
+          "test": 4,
+          "why": "No bookings, so 0."
+        }
+      ],
+      "hints": {
+        "idea": "Merge first.",
+        "approach": "The length of a block is end - start.",
+        "outline": "Keep the biggest length."
+      },
+      "tutorial": {
+        "steps": [
+          "Merge the ranges.",
+          "Set best = 0.",
+          "For each merged range, best becomes the bigger of best and its length.",
+          "Give back best."
+        ],
+        "why": "Without merging, [1, 4] and [4, 5] would look like two short blocks instead of one of length 4."
+      },
+      "solution": {
+        "python": "def longest_busy(intervals):\n    out = []\n    for iv in sorted(intervals):\n        start = iv[0]\n        end = iv[1]\n        if len(out) > 0 and start <= out[-1][1]:\n            out[-1][1] = max(out[-1][1], end)\n        else:\n            out.append([start, end])\n    best = 0\n    for r in out:\n        best = max(best, r[1] - r[0])\n    return best\n",
+        "javascript": "function longestBusy(intervals) {\n  const out = [];\n  const sorted = intervals.slice().sort((a, b) => a[0] - b[0]);\n  for (const [start, end] of sorted) {\n    if (out.length > 0 && start <= out[out.length - 1][1]) {\n      out[out.length - 1][1] = Math.max(out[out.length - 1][1], end);\n    } else {\n      out.push([start, end]);\n    }\n  }\n  let best = 0;\n  for (const r of out) best = Math.max(best, r[1] - r[0]);\n  return best;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static List<long[]> mergeAll(long[][] intervals) {\n        long[][] s = new long[intervals.length][];\n        for (int i = 0; i < s.length; i++) s[i] = intervals[i].clone();\n        Arrays.sort(s, (a, b) -> Long.compare(a[0], b[0]));\n        List<long[]> out = new ArrayList<>();\n        for (long[] iv : s) {\n            if (!out.isEmpty() && iv[0] <= out.get(out.size() - 1)[1])\n                out.get(out.size() - 1)[1] = Math.max(out.get(out.size() - 1)[1], iv[1]);\n            else\n                out.add(iv);\n        }\n        return out;\n    }\n\n    public long longestBusy(long[][] intervals) {\n        long best = 0;\n        for (long[] r : mergeAll(intervals)) best = Math.max(best, r[1] - r[0]);\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    static vector<vector<long long>> mergeAll(vector<vector<long long>> intervals) {\n        sort(intervals.begin(), intervals.end());\n        vector<vector<long long>> out;\n        for (auto& iv : intervals) {\n            if (!out.empty() && iv[0] <= out.back()[1])\n                out.back()[1] = max(out.back()[1], iv[1]);\n            else\n                out.push_back(iv);\n        }\n        return out;\n    }\n\n    long long longestBusy(vector<vector<long long>> intervals) {\n        long long best = 0;\n        for (auto& r : mergeAll(intervals)) best = max(best, r[1] - r[0]);\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-14-3-q9",
+      "display": "17.2.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Book a call for two people",
+      "prompt": "a_busy and b_busy are the bookings [start, end] of two people (any order, may overlap). Give back the earliest start time of a free gap of at least need minutes for BOTH, between day_start and day_end. Give back -1 if there is none.",
+      "type": "function",
+      "fn": "first_shared_slot",
+      "params": [
+        {
+          "name": "a_busy",
+          "type": "long[][]"
+        },
+        {
+          "name": "b_busy",
+          "type": "long[][]"
+        },
+        {
+          "name": "day_start",
+          "type": "long"
+        },
+        {
+          "name": "day_end",
+          "type": "long"
+        },
+        {
+          "name": "need",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              [
+                10,
+                50
+              ],
+              [
+                60,
+                120
+              ],
+              [
+                140,
+                210
+              ]
+            ],
+            [
+              [
+                0,
+                15
+              ],
+              [
+                60,
+                70
+              ]
+            ],
+            0,
+            240,
+            8
+          ],
+          50
+        ],
+        [
+          [
+            [
+              [
+                10,
+                50
+              ],
+              [
+                60,
+                120
+              ],
+              [
+                140,
+                210
+              ]
+            ],
+            [
+              [
+                0,
+                15
+              ],
+              [
+                60,
+                70
+              ]
+            ],
+            0,
+            240,
+            30
+          ],
+          210
+        ],
+        [
+          [
+            [],
+            [],
+            0,
+            60,
+            60
+          ],
+          0
+        ],
+        [
+          [
+            [
+              [
+                0,
+                30
+              ]
+            ],
+            [
+              [
+                30,
+                60
+              ]
+            ],
+            0,
+            60,
+            1
+          ],
+          -1
+        ],
+        [
+          [
+            [
+              [
+                5,
+                10
+              ]
+            ],
+            [
+              [
+                20,
+                25
+              ]
+            ],
+            0,
+            30,
+            5
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Busy together: [0, 50], [60, 120], [140, 210]. The first gap is 50 to 60, which is 10 minutes: start at 50."
+        },
+        {
+          "test": 1,
+          "why": "Gaps are 10, 20 and 30 minutes long. The first of at least 30 is 210 to 240: start at 210."
+        },
+        {
+          "test": 3,
+          "why": "One person is busy 0 to 30 and the other 30 to 60: no free time."
+        }
+      ],
+      "hints": {
+        "idea": "A time is free for both when neither is busy.",
+        "approach": "Put both lists of bookings together and merge them.",
+        "outline": "Then walk the gaps like in free times, and give back the first gap whose length is at least need."
+      },
+      "tutorial": {
+        "steps": [
+          "Join both lists of bookings into one list.",
+          "Merge it.",
+          "Set free_from = day_start. For each merged range, if start - free_from is at least need, give back free_from.",
+          "Set free_from to the bigger of free_from and the end of the range.",
+          "After the loop, check the last gap up to day_end. If none fits, give back -1."
+        ],
+        "why": "Joining both calendars and merging turns two people into one busy list. The rest is the free-time walk."
+      },
+      "solution": {
+        "python": "def first_shared_slot(a_busy, b_busy, day_start, day_end, need):\n    intervals = a_busy + b_busy\n    out = []\n    for iv in sorted(intervals):\n        start = iv[0]\n        end = iv[1]\n        if len(out) > 0 and start <= out[-1][1]:\n            out[-1][1] = max(out[-1][1], end)\n        else:\n            out.append([start, end])\n    free_from = day_start\n    for r in out:\n        if r[0] - free_from >= need:\n            return free_from\n        free_from = max(free_from, r[1])\n    if day_end - free_from >= need:\n        return free_from\n    return -1\n",
+        "javascript": "function firstSharedSlot(aBusy, bBusy, dayStart, dayEnd, need) {\n  const intervals = aBusy.concat(bBusy);\n  const out = [];\n  const sorted = intervals.slice().sort((a, b) => a[0] - b[0]);\n  for (const [start, end] of sorted) {\n    if (out.length > 0 && start <= out[out.length - 1][1]) {\n      out[out.length - 1][1] = Math.max(out[out.length - 1][1], end);\n    } else {\n      out.push([start, end]);\n    }\n  }\n  let freeFrom = dayStart;\n  for (const r of out) {\n    if (r[0] - freeFrom >= need) return freeFrom;\n    freeFrom = Math.max(freeFrom, r[1]);\n  }\n  if (dayEnd - freeFrom >= need) return freeFrom;\n  return -1;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static List<long[]> mergeAll(long[][] intervals) {\n        long[][] s = new long[intervals.length][];\n        for (int i = 0; i < s.length; i++) s[i] = intervals[i].clone();\n        Arrays.sort(s, (a, b) -> Long.compare(a[0], b[0]));\n        List<long[]> out = new ArrayList<>();\n        for (long[] iv : s) {\n            if (!out.isEmpty() && iv[0] <= out.get(out.size() - 1)[1])\n                out.get(out.size() - 1)[1] = Math.max(out.get(out.size() - 1)[1], iv[1]);\n            else\n                out.add(iv);\n        }\n        return out;\n    }\n\n    public long firstSharedSlot(long[][] aBusy, long[][] bBusy, long dayStart, long dayEnd, long need) {\n        long[][] all = new long[aBusy.length + bBusy.length][];\n        for (int i = 0; i < aBusy.length; i++) all[i] = aBusy[i];\n        for (int i = 0; i < bBusy.length; i++) all[aBusy.length + i] = bBusy[i];\n        long freeFrom = dayStart;\n        for (long[] r : mergeAll(all)) {\n            if (r[0] - freeFrom >= need) return freeFrom;\n            freeFrom = Math.max(freeFrom, r[1]);\n        }\n        return dayEnd - freeFrom >= need ? freeFrom : -1;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    static vector<vector<long long>> mergeAll(vector<vector<long long>> intervals) {\n        sort(intervals.begin(), intervals.end());\n        vector<vector<long long>> out;\n        for (auto& iv : intervals) {\n            if (!out.empty() && iv[0] <= out.back()[1])\n                out.back()[1] = max(out.back()[1], iv[1]);\n            else\n                out.push_back(iv);\n        }\n        return out;\n    }\n\n    long long firstSharedSlot(vector<vector<long long>> aBusy, vector<vector<long long>> bBusy, long long dayStart, long long dayEnd, long long need) {\n        for (auto& r : bBusy) aBusy.push_back(r);\n        long long freeFrom = dayStart;\n        for (auto& r : mergeAll(aBusy)) {\n            if (r[0] - freeFrom >= need) return freeFrom;\n            freeFrom = max(freeFrom, r[1]);\n        }\n        return dayEnd - freeFrom >= need ? freeFrom : -1;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-14-3-q10",
+      "display": "17.2.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Ranges not inside another",
+      "prompt": "Each range is [start, end], and no range appears twice. A range [c, d] is covered by [a, b] when a <= c and d <= b. Give back how many ranges are NOT covered by any other range.",
+      "type": "function",
+      "fn": "not_covered_count",
+      "params": [
+        {
+          "name": "intervals",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              [
+                1,
+                4
+              ],
+              [
+                3,
+                6
+              ],
+              [
+                2,
+                8
+              ]
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              [
+                1,
+                4
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                6
+              ],
+              [
+                8,
+                10
+              ],
+              [
+                15,
+                18
+              ]
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                1,
+                4
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "[3, 6] is inside [2, 8]. [1, 4] and [2, 8] are not inside anything: 2."
+        },
+        {
+          "test": 1,
+          "why": "[2, 3] is inside [1, 4]: 1 left."
+        },
+        {
+          "test": 3,
+          "why": "[1, 2] and [3, 4] are both inside [1, 4]: 1 left."
+        }
+      ],
+      "hints": {
+        "idea": "Sort so that a range that could cover another comes before it.",
+        "approach": "Sort by start, and for the same start put the LONGER range (bigger end) first.",
+        "outline": "Walk in that order keeping the biggest end so far. A range whose end is at most that biggest end is covered."
+      },
+      "tutorial": {
+        "steps": [
+          "Sort by start, and for equal starts by end from big to small.",
+          "Set far = -1 (the biggest end seen) and count = 0.",
+          "For each range, if its end is bigger than far, it is not covered: add 1 and set far to its end.",
+          "Else it is covered by an earlier range: skip it.",
+          "Give back count."
+        ],
+        "why": "Every earlier range starts at or before this one. If one of them also ends at or after it, it covers this range."
+      },
+      "solution": {
+        "python": "def not_covered_count(intervals):\n    order = sorted(intervals, key=lambda iv: (iv[0], -iv[1]))\n    far = -1\n    count = 0\n    for iv in order:\n        if iv[1] > far:\n            count += 1\n            far = iv[1]\n    return count\n",
+        "javascript": "function notCoveredCount(intervals) {\n  const order = intervals.slice().sort((a, b) => (a[0] !== b[0] ? a[0] - b[0] : b[1] - a[1]));\n  let far = -1;\n  let count = 0;\n  for (const iv of order) {\n    if (iv[1] > far) {\n      count += 1;\n      far = iv[1];\n    }\n  }\n  return count;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public int notCoveredCount(long[][] intervals) {\n        long[][] order = intervals.clone();\n        Arrays.sort(order, (a, b) -> a[0] != b[0] ? Long.compare(a[0], b[0]) : Long.compare(b[1], a[1]));\n        long far = -1;\n        int count = 0;\n        for (long[] iv : order) if (iv[1] > far) { count++; far = iv[1]; }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int notCoveredCount(vector<vector<long long>> intervals) {\n        sort(intervals.begin(), intervals.end(), [](auto& a, auto& b) { return a[0] != b[0] ? a[0] < b[0] : a[1] > b[1]; });\n        long long far = -1;\n        int count = 0;\n        for (auto& iv : intervals) if (iv[1] > far) { count++; far = iv[1]; }\n        return count;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-14-3-q11",
+      "display": "Assignment 17.2",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Free minutes in the day",
+      "prompt": "busy lists booked ranges [start, end], all inside the day from day_start to day_end, in any order and maybe overlapping. Give back how many minutes of the day are free.",
+      "type": "function",
+      "fn": "total_free",
+      "params": [
+        {
+          "name": "busy",
+          "type": "long[][]"
+        },
+        {
+          "name": "day_start",
+          "type": "long"
+        },
+        {
+          "name": "day_end",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              [
+                10,
+                11
+              ],
+              [
+                13,
+                15
+              ],
+              [
+                14,
+                16
+              ]
+            ],
+            9,
+            18
+          ],
+          5
+        ],
+        [
+          [
+            [
+              [
+                9,
+                18
+              ]
+            ],
+            9,
+            18
+          ],
+          0
+        ],
+        [
+          [
+            [],
+            9,
+            17
+          ],
+          8
+        ],
+        [
+          [
+            [
+              [
+                9,
+                10
+              ],
+              [
+                10,
+                12
+              ],
+              [
+                11,
+                12
+              ]
+            ],
+            9,
+            12
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Busy time after merging: 1 + 3 = 4 hours of a 9 hour day, so 5 are free."
+        },
+        {
+          "test": 1,
+          "why": "Booked all day, so 0."
+        },
+        {
+          "test": 2,
+          "why": "Nothing booked: the whole 8 hours are free."
+        }
+      ],
+      "hints": {
+        "idea": "Free time = the day length minus the busy time.",
+        "approach": "Merge the bookings so overlaps are counted once.",
+        "outline": "Give back (day_end - day_start) minus the sum of merged lengths."
+      },
+      "tutorial": {
+        "steps": [
+          "Merge the bookings.",
+          "Add up end minus start of each merged range.",
+          "Give back the day length minus that total."
+        ],
+        "why": "Merging first stops the overlap between 13 to 15 and 14 to 16 being counted twice."
+      },
+      "solution": {
+        "python": "def total_free(busy, day_start, day_end):\n    intervals = busy\n    out = []\n    for iv in sorted(intervals):\n        start = iv[0]\n        end = iv[1]\n        if len(out) > 0 and start <= out[-1][1]:\n            out[-1][1] = max(out[-1][1], end)\n        else:\n            out.append([start, end])\n    used = 0\n    for r in out:\n        used += r[1] - r[0]\n    return day_end - day_start - used\n",
+        "javascript": "function totalFree(busy, dayStart, dayEnd) {\n  const intervals = busy;\n  const out = [];\n  const sorted = intervals.slice().sort((a, b) => a[0] - b[0]);\n  for (const [start, end] of sorted) {\n    if (out.length > 0 && start <= out[out.length - 1][1]) {\n      out[out.length - 1][1] = Math.max(out[out.length - 1][1], end);\n    } else {\n      out.push([start, end]);\n    }\n  }\n  let used = 0;\n  for (const r of out) used += r[1] - r[0];\n  return dayEnd - dayStart - used;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static List<long[]> mergeAll(long[][] intervals) {\n        long[][] s = new long[intervals.length][];\n        for (int i = 0; i < s.length; i++) s[i] = intervals[i].clone();\n        Arrays.sort(s, (a, b) -> Long.compare(a[0], b[0]));\n        List<long[]> out = new ArrayList<>();\n        for (long[] iv : s) {\n            if (!out.isEmpty() && iv[0] <= out.get(out.size() - 1)[1])\n                out.get(out.size() - 1)[1] = Math.max(out.get(out.size() - 1)[1], iv[1]);\n            else\n                out.add(iv);\n        }\n        return out;\n    }\n\n    public long totalFree(long[][] busy, long dayStart, long dayEnd) {\n        long used = 0;\n        for (long[] r : mergeAll(busy)) used += r[1] - r[0];\n        return dayEnd - dayStart - used;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    static vector<vector<long long>> mergeAll(vector<vector<long long>> intervals) {\n        sort(intervals.begin(), intervals.end());\n        vector<vector<long long>> out;\n        for (auto& iv : intervals) {\n            if (!out.empty() && iv[0] <= out.back()[1])\n                out.back()[1] = max(out.back()[1], iv[1]);\n            else\n                out.push_back(iv);\n        }\n        return out;\n    }\n\n    long long totalFree(vector<vector<long long>> busy, long long dayStart, long long dayEnd) {\n        long long used = 0;\n        for (auto& r : mergeAll(busy)) used += r[1] - r[0];\n        return dayEnd - dayStart - used;\n    }\n};\n"
+      }
+    }
+  ]
+}
