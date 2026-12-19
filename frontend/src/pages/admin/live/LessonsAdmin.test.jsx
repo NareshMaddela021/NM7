@@ -92,7 +92,7 @@ describe('Admin courses', () => {
   it('DSA, visually is listed too, and its preview shows the Try it solution in Python', async () => {
     await show();
     expect($('ad-ls-course-dsa').textContent).toContain('DSA, visually');
-    expect($('ad-ls-row-dsa-13-6').textContent).toContain('13.6 Dijkstra');
+    expect($('ad-ls-row-dsa-13-6').textContent).toContain('16.7 Dijkstra'); // PLAN DSA-BEGINNER order
     await click($('ad-ls-open-dsa-13-6'));
     for (let i = 0; i < 50 && !$('ad-ls-preview'); i += 1) await flush();
     expect($('ad-ls-solution').textContent).toContain('def shortest');

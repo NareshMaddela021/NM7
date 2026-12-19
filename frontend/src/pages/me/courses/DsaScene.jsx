@@ -260,8 +260,22 @@ function CallsView({ v }) {
   );
 }
 
+/** The computer's screen (DSA course chapter 1): the lines shown so far, the newest lit, or an error in plain words. */
+function ConsoleView({ v }) {
+  return (
+    <figure className="dx-view dx-console" data-testid="dx-console">
+      <figcaption className="dx-name">{v.name || 'screen'}</figcaption>
+      <div className="dx-screen" role="img" aria-label={v.error || `screen: ${v.lines.join(', ') || 'empty'}`}>
+        {v.lines.map((l, k) => <div key={k} className="dx-sline" data-new={k === v.cur || undefined}>{l || ' '}</div>)}
+        {!v.lines.length && !v.error && <div className="dx-sline dx-hollow">empty</div>}
+        {v.error && <div className="dx-sline dx-serr">{v.error}</div>}
+      </div>
+    </figure>
+  );
+}
+
 const VIEWS = { array: ArrayView, buckets: BucketsView, stack: StackView, queue: QueueView, list: ListView, tree: TreeView, graph: GraphView, calls: CallsView,
-  grid: (p) => <TableView {...p} kind="grid" />, dp: (p) => <TableView {...p} kind="dp" /> };
+  grid: (p) => <TableView {...p} kind="grid" />, dp: (p) => <TableView {...p} kind="dp" />, console: ConsoleView };
 export const VIEW_KINDS = Object.keys(VIEWS);
 
 /** The stage: every view of the snapshot. */
@@ -404,7 +418,7 @@ export default function DsaScene({ lesson, frame, step, lang, onLang, t }) {
       <div className="dx-side">
         <CodePanel lesson={lesson} frame={frame} step={step} lang={lang} onLang={onLang} t={t} />
         <Tracker frame={frame} t={t} />
-        <RaceBar lesson={lesson} frame={frame} step={step} t={t} />
+        {lesson.race?.mine && <RaceBar lesson={lesson} frame={frame} step={step} t={t} />}
       </div>
     </div>
   );

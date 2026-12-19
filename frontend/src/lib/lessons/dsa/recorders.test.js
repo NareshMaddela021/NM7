@@ -8,11 +8,13 @@
 import { describe, expect, it } from 'vitest';
 import { RECORDERS, bucketOf, record } from './recorders';
 import { D3_RECORDERS } from './recordersD3';
+import { BASICS_RECORDERS } from './recordersBasics';
 
 const REF = [3, 8, 12, 15, 21, 26, 30, 37, 41, 45, 52, 58, 63, 70, 77];
 const VIEW_KINDS = ['array', 'buckets', 'stack', 'queue', 'list', 'tree', 'graph', 'grid', 'dp', 'calls'];
-// Chapters 12 to 16 have their own samples and scene checks in recordersD3.test.js.
-const OWN = Object.keys(RECORDERS).filter((k) => !(k in D3_RECORDERS));
+// Chapters 12 to 16 have their own samples and scene checks in recordersD3.test.js, and the new course's chapter 1
+// (Coding basics in Python) in recordersBasics.test.js.
+const OWN = Object.keys(RECORDERS).filter((k) => !(k in D3_RECORDERS) && !(k in BASICS_RECORDERS));
 const vars = (f) => Object.fromEntries(f.vars);
 const view = (f, kind) => f.views.find((v) => v.kind === kind);
 

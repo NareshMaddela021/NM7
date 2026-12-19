@@ -237,7 +237,7 @@ export function startCourse(done) {
 // fundamentals" and other roles' Excel steps) gets course tasks: one per block of chapters, shown once a lesson of the
 // block is live.
 export const COURSE_BLOCKS = [[1, 3], [4, 6], [7, 10]];
-export const DSA_BLOCKS = [[1, 5], [6, 11], [12, 16]];
+export const DSA_BLOCKS = [[1, 7], [8, 13], [14, 20]]; // PLAN DSA-BEGINNER: 20 chapters
 export const EXCEL_BLOCKS = [[1, 4], [5, 8], [9, 11]];
 /** How the web works and APIs on the Full Stack Developer path: the step titles (content/roadmaps/full-stack-developer.json)
  *  and the chapter blocks each one asks for. */

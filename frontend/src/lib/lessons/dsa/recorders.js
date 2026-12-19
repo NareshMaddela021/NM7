@@ -21,11 +21,13 @@
 //     grid    { kind, name?, cells: [[v]], cur?: [r, c], marks?: {"r,c": mark}, rowLabels?, colLabels? }
 //     dp      { kind, name?, cells: [[v | null]], cur?: [r, c], from?: [[r, c]], rowLabels?, colLabels? }
 //     calls   { kind, frames: [{ call, note? }] (bottom first), pushed?, popped? }
+//     console { kind, name?, lines, cur?, error? } (the screen: chapter 1, recordersBasics.js)
 // Every recorder: run(input, variant) -> { trace, other }  (other: the simple way's count for the same input, the race
 // bar's second bar), cost(args) -> { mine, other } for a big input (the cost step's race: "about 20 checks for
 // 1,000,000"), keys: every code line key it uses, variants: the classic bugs it can play (common mistake steps).
 
 import { D3_RECORDERS } from './recordersD3.js';
+import { BASICS_RECORDERS } from './recordersBasics.js';
 
 const LIMIT = 400; // no run records more than this (a buggy variant that loops forever is cut off: see binarySearch)
 
@@ -2123,6 +2125,7 @@ const pairsN = ({ n }) => (n * (n - 1)) / 2;
  *  each key it shows). */
 export const RECORDERS = {
   ...D3_RECORDERS, // chapters 12 to 16 (recordersD3.js)
+  ...BASICS_RECORDERS, // PLAN DSA-BEGINNER chapter 1, Coding basics in Python (recordersBasics.js)
   linearSearch: { run: linearSearch, cost: ({ n }) => ({ mine: n, other: n }), keys: ['start', 'check', 'found', 'notfound'], variants: ['noStop'] },
   binarySearch: { run: binarySearch, cost: ({ n }) => ({ mine: log2floor(n) + 1, other: n }), keys: ['start', 'mid', 'found', 'right', 'left', 'notfound', 'stuck'], variants: ['ltBug', 'highMid'] },
   halving: { run: halving, cost: ({ n }) => ({ mine: log2ceil(n), other: n }), keys: ['start', 'mid', 'right', 'left', 'done'], variants: ['toZero'] },
