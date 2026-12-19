@@ -1,0 +1,122 @@
+{
+ "chapter": "dsa-ch8",
+ "finished": true,
+ "problem": {
+  "id": "dsa-ch8-grand",
+  "display": "Grand assignment 8",
+  "kind": "grand",
+  "level": "Hard",
+  "title": "Stairs with broken steps",
+  "prompt": "Asha climbs from the ground (stair 0) to the top, stair n. Each move climbs 1 or 2 stairs. Some stairs are broken: their numbers are in the list broken, and she must never step on them. Write climb_ways(n, broken): the number of ways to reach stair n. The top is never broken. n is at most 60. Use recursion with a memo.",
+  "type": "function",
+  "fn": "climb_ways",
+  "params": [
+   {
+    "name": "n",
+    "type": "int"
+   },
+   {
+    "name": "broken",
+    "type": "long[]"
+   }
+  ],
+  "returns": "long",
+  "tests": [
+   [
+    [
+     4,
+     [
+      2
+     ]
+    ],
+    1
+   ],
+   [
+    [
+     3,
+     []
+    ],
+    3
+   ],
+   [
+    [
+     5,
+     [
+      2,
+      3
+     ]
+    ],
+    0
+   ],
+   [
+    [
+     1,
+     []
+    ],
+    1
+   ],
+   [
+    [
+     10,
+     [
+      5
+     ]
+    ],
+    25
+   ],
+   [
+    [
+     60,
+     [
+      7,
+      30
+     ]
+    ],
+    191571385720
+   ],
+   [
+    [
+     6,
+     [
+      1,
+      4
+     ]
+    ],
+    1
+   ]
+  ],
+  "examples": [
+   {
+    "test": 0,
+    "why": "Stair 2 is broken, so she must go 0, 1, 3, 4: just 1 way."
+   },
+   {
+    "test": 1,
+    "why": "Nothing broken: 1+1+1, 1+2, 2+1: 3 ways."
+   },
+   {
+    "test": 2,
+    "why": "Stairs 2 and 3 are both broken; no move of 1 or 2 jumps over two stairs: 0 ways."
+   }
+  ],
+  "hints": {
+   "idea": "Let go(i) be the number of ways from stair i to the top.",
+   "approach": "Base cases: i == n gives 1, i > n gives 0, a broken stair gives 0.",
+   "outline": "Else go(i) = go(i + 1) + go(i + 2), stored in a memo under i."
+  },
+  "tutorial": {
+   "steps": [
+    "Turn broken into a set so checking a stair is fast.",
+    "Write go(i): base cases first, then the memo check.",
+    "Store go(i + 1) + go(i + 2) under i and give it back. The answer is go(0)."
+   ],
+   "why": "Three kinds of base case stop the calls (the top, past the top, a broken stair), and the memo keeps n = 60 fast."
+  },
+  "solution": {
+   "python": "def go(i, n, bad, memo):\n    if i == n:\n        return 1\n    if i > n or i in bad:\n        return 0\n    if i in memo:\n        return memo[i]\n    memo[i] = go(i + 1, n, bad, memo) + go(i + 2, n, bad, memo)\n    return memo[i]\n\ndef climb_ways(n, broken):\n    return go(0, n, set(broken), {})\n\n",
+   "javascript": "function go(i, n, bad, memo) {\n  if (i === n) {\n    return 1;\n  }\n  if (i > n || bad.has(i)) {\n    return 0;\n  }\n  if (memo.has(i)) {\n    return memo.get(i);\n  }\n  memo.set(i, go(i + 1, n, bad, memo) + go(i + 2, n, bad, memo));\n  return memo.get(i);\n}\n\nfunction climbWays(n, broken) {\n  return go(0, n, new Set(broken), new Map());\n}\n\n",
+   "java": "import java.util.*;\n\nclass Solution {\n    long go(int i, int n, Set<Long> bad, long[] memo) {\n        if (i == n) {\n            return 1;\n        }\n        if (i > n || bad.contains((long) i)) {\n            return 0;\n        }\n        if (memo[i] != -1) {\n            return memo[i];\n        }\n        memo[i] = go(i + 1, n, bad, memo) + go(i + 2, n, bad, memo);\n        return memo[i];\n    }\n\n    public long climbWays(int n, long[] broken) {\n        Set<Long> bad = new HashSet<>();\n        for (long b : broken) bad.add(b);\n        long[] memo = new long[n + 1];\n        Arrays.fill(memo, -1);\n        return go(0, n, bad, memo);\n    }\n}\n\n",
+   "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n          class Solution {\n          public:\n              long long go(int i, int n, set<long long>& bad, vector<long long>& memo) {\n                  if (i == n) {\n                      return 1;\n                  }\n                  if (i > n || bad.count(i)) {\n                      return 0;\n                  }\n                  if (memo[i] != -1) {\n                      return memo[i];\n                  }\n                  memo[i] = go(i + 1, n, bad, memo) + go(i + 2, n, bad, memo);\n                  return memo[i];\n              }\n\n              long long climbWays(int n, vector<long long> broken) {\n                  set<long long> bad(broken.begin(), broken.end());\n                  vector<long long> memo(n + 1, -1);\n                  return go(0, n, bad, memo);\n              }\n          };\n          \n"
+  }
+ }
+}

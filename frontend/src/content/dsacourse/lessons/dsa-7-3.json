@@ -1,0 +1,1310 @@
+{
+ "lesson": "dsa-7-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Possible capacities 6 to 20 in a row: small ones fail (grey), big ones work (green). The smallest green one is the answer.",
+   "views": [
+    {
+     "kind": "array",
+     "name": "capacity",
+     "items": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ],
+     "ptrs": {
+      "answer": 6
+     }
+    }
+   ]
+  },
+  "example": "What is the slowest reading speed that still finishes the syllabus before the exam? Too slow fails, fast enough works, so halve the range of speeds.",
+  "name": "Binary search on the answer",
+  "definition": "When every answer below some point fails and every answer from it works, binary search the range of answers with a check for each try.",
+  "usedIn": "Smallest truck, server or machine size for a load, fewest days for a task, slowest safe speed, and many company test problems."
+ },
+ "questions": [
+  {
+   "id": "dsa-7-3-q1",
+   "display": "10.5.1",
+   "kind": "practice",
+   "level": "Easy",
+   "warmup": "change",
+   "title": "Keep the capacity that works",
+   "prompt": "smallest_capacity(w, days) gives the smallest truck capacity that carries the parcels w, in order, within days days. Right now it throws away a capacity that works. Change one line.",
+   "type": "function",
+   "fn": "smallest_capacity",
+   "params": [
+    {
+     "name": "w",
+     "type": "long[]"
+    },
+    {
+     "name": "days",
+     "type": "int"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      [
+       4,
+       2,
+       6,
+       3,
+       5
+      ],
+      2
+     ],
+     12
+    ],
+    [
+     [
+      [
+       6,
+       3,
+       4
+      ],
+      2
+     ],
+     7
+    ],
+    [
+     [
+      [
+       7
+      ],
+      1
+     ],
+     7
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10
+      ],
+      5
+     ],
+     15
+    ],
+    [
+     [
+      [
+       5,
+       5,
+       5,
+       5
+      ],
+      4
+     ],
+     5
+    ],
+    [
+     [
+      [
+       10,
+       1,
+       1,
+       1
+      ],
+      1
+     ],
+     13
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "12 is the smallest that fits in 2 days."
+    },
+    {
+     "test": 1,
+     "why": "7 works: 6, then 3 + 4. 6 needs 3 days."
+    },
+    {
+     "test": 2,
+     "why": "One parcel: capacity 7."
+    }
+   ],
+   "hints": {
+    "idea": "When mid works, it might be the answer.",
+    "approach": "So it must stay in the range.",
+    "outline": "On a fit, high = mid."
+   },
+   "tutorial": {
+    "steps": [
+     "Find the line after the days check.",
+     "It sets high = mid - 1, which can throw away the answer.",
+     "Make it high = mid."
+    ],
+    "why": "Keeping a working mid means the smallest working capacity is never lost."
+   },
+   "solution": {
+    "python": "def days_needed(w, cap):\n    days = 1\n    load = 0\n    for x in w:\n        if load + x > cap:\n            days += 1\n            load = 0\n        load += x\n    return days\n\ndef smallest_capacity(w, days):\n    low = max(w)\n    high = sum(w)\n    while low < high:\n        mid = (low + high) // 2\n        if days_needed(w, mid) <= days:\n            high = mid\n        else:\n            low = mid + 1\n    return low\n",
+    "javascript": "function daysNeeded(w, cap) {\n  let days = 1;\n  let load = 0;\n  for (const x of w) {\n    if (load + x > cap) {\n      days += 1;\n      load = 0;\n    }\n    load += x;\n  }\n  return days;\n}\n\nfunction smallestCapacity(w, days) {\n  let low = Math.max(...w);\n  let high = w.reduce((s, x) => s + x, 0);\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (daysNeeded(w, mid) <= days) {\n      high = mid;\n    } else {\n      low = mid + 1;\n    }\n  }\n  return low;\n}\n",
+    "java": "class Solution {\n    int daysNeeded(long[] w, long cap) {\n        int days = 1;\n        long load = 0;\n        for (long x : w) {\n            if (load + x > cap) {\n                days++;\n                load = 0;\n            }\n            load += x;\n        }\n        return days;\n    }\n\n    public long smallestCapacity(long[] w, int days) {\n        long low = 0, high = 0;\n        for (long x : w) {\n            low = Math.max(low, x);\n            high += x;\n        }\n        while (low < high) {\n            long mid = (low + high) / 2;\n            if (daysNeeded(w, mid) <= days) {\n                high = mid;\n            } else {\n                low = mid + 1;\n            }\n        }\n        return low;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int daysNeeded(vector<long long>& w, long long cap) {\n        int days = 1;\n        long long load = 0;\n        for (long long x : w) {\n            if (load + x > cap) {\n                days++;\n                load = 0;\n            }\n            load += x;\n        }\n        return days;\n    }\n\n    long long smallestCapacity(vector<long long> w, int days) {\n        long long low = 0, high = 0;\n        for (long long x : w) {\n            low = max(low, x);\n            high += x;\n        }\n        while (low < high) {\n            long long mid = (low + high) / 2;\n            if (daysNeeded(w, mid) <= days) {\n                high = mid;\n            } else {\n                low = mid + 1;\n            }\n        }\n        return low;\n    }\n};\n"
+   },
+   "starter": {
+    "python": "def days_needed(w, cap):\n    days = 1\n    load = 0\n    for x in w:\n        if load + x > cap:\n            days += 1\n            load = 0\n        load += x\n    return days\n\ndef smallest_capacity(w, days):\n    low = max(w)\n    high = sum(w)\n    while low < high:\n        mid = (low + high) // 2\n        if days_needed(w, mid) <= days:\n            high = mid - 1\n        else:\n            low = mid + 1\n    return low\n",
+    "javascript": "function daysNeeded(w, cap) {\n  let days = 1;\n  let load = 0;\n  for (const x of w) {\n    if (load + x > cap) {\n      days += 1;\n      load = 0;\n    }\n    load += x;\n  }\n  return days;\n}\n\nfunction smallestCapacity(w, days) {\n  let low = Math.max(...w);\n  let high = w.reduce((s, x) => s + x, 0);\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (daysNeeded(w, mid) <= days) {\n      high = mid - 1;\n    } else {\n      low = mid + 1;\n    }\n  }\n  return low;\n}\n"
+   }
+  },
+  {
+   "id": "dsa-7-3-q2",
+   "display": "10.5.2",
+   "kind": "practice",
+   "level": "Easy",
+   "warmup": "blank",
+   "title": "Check against the days",
+   "prompt": "smallest_capacity(w, days) is complete except for one blank: a capacity works when the days it needs are at most the days allowed. Fill it in.",
+   "type": "function",
+   "fn": "smallest_capacity",
+   "params": [
+    {
+     "name": "w",
+     "type": "long[]"
+    },
+    {
+     "name": "days",
+     "type": "int"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      [
+       4,
+       2,
+       6,
+       3,
+       5
+      ],
+      2
+     ],
+     12
+    ],
+    [
+     [
+      [
+       6,
+       3,
+       4
+      ],
+      2
+     ],
+     7
+    ],
+    [
+     [
+      [
+       7
+      ],
+      1
+     ],
+     7
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10
+      ],
+      5
+     ],
+     15
+    ],
+    [
+     [
+      [
+       5,
+       5,
+       5,
+       5
+      ],
+      4
+     ],
+     5
+    ],
+    [
+     [
+      [
+       10,
+       1,
+       1,
+       1
+      ],
+      1
+     ],
+     13
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "12 is the smallest that fits in 2 days."
+    },
+    {
+     "test": 1,
+     "why": "7 works; 6 needs 3 days."
+    },
+    {
+     "test": 2,
+     "why": "One parcel: capacity 7."
+    }
+   ],
+   "hints": {
+    "idea": "Compare the days needed with the days allowed.",
+    "approach": "The allowed number is the parameter days.",
+    "outline": "The blank is days."
+   },
+   "tutorial": {
+    "steps": [
+     "days_needed(w, mid) counts the days for capacity mid.",
+     "It works when that is at most days.",
+     "Write days."
+    ],
+    "why": "The check is the heart of the method: each try asks only does this answer work?"
+   },
+   "solution": {
+    "python": "def days_needed(w, cap):\n    days = 1\n    load = 0\n    for x in w:\n        if load + x > cap:\n            days += 1\n            load = 0\n        load += x\n    return days\n\ndef smallest_capacity(w, days):\n    low = max(w)\n    high = sum(w)\n    while low < high:\n        mid = (low + high) // 2\n        if days_needed(w, mid) <= days:\n            high = mid\n        else:\n            low = mid + 1\n    return low\n",
+    "javascript": "function daysNeeded(w, cap) {\n  let days = 1;\n  let load = 0;\n  for (const x of w) {\n    if (load + x > cap) {\n      days += 1;\n      load = 0;\n    }\n    load += x;\n  }\n  return days;\n}\n\nfunction smallestCapacity(w, days) {\n  let low = Math.max(...w);\n  let high = w.reduce((s, x) => s + x, 0);\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (daysNeeded(w, mid) <= days) {\n      high = mid;\n    } else {\n      low = mid + 1;\n    }\n  }\n  return low;\n}\n",
+    "java": "class Solution {\n    int daysNeeded(long[] w, long cap) {\n        int days = 1;\n        long load = 0;\n        for (long x : w) {\n            if (load + x > cap) {\n                days++;\n                load = 0;\n            }\n            load += x;\n        }\n        return days;\n    }\n\n    public long smallestCapacity(long[] w, int days) {\n        long low = 0, high = 0;\n        for (long x : w) {\n            low = Math.max(low, x);\n            high += x;\n        }\n        while (low < high) {\n            long mid = (low + high) / 2;\n            if (daysNeeded(w, mid) <= days) {\n                high = mid;\n            } else {\n                low = mid + 1;\n            }\n        }\n        return low;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int daysNeeded(vector<long long>& w, long long cap) {\n        int days = 1;\n        long long load = 0;\n        for (long long x : w) {\n            if (load + x > cap) {\n                days++;\n                load = 0;\n            }\n            load += x;\n        }\n        return days;\n    }\n\n    long long smallestCapacity(vector<long long> w, int days) {\n        long long low = 0, high = 0;\n        for (long long x : w) {\n            low = max(low, x);\n            high += x;\n        }\n        while (low < high) {\n            long long mid = (low + high) / 2;\n            if (daysNeeded(w, mid) <= days) {\n                high = mid;\n            } else {\n                low = mid + 1;\n            }\n        }\n        return low;\n    }\n};\n"
+   },
+   "starter": {
+    "python": "def days_needed(w, cap):\n    days = 1\n    load = 0\n    for x in w:\n        if load + x > cap:\n            days += 1\n            load = 0\n        load += x\n    return days\n\ndef smallest_capacity(w, days):\n    low = max(w)\n    high = sum(w)\n    while low < high:\n        mid = (low + high) // 2\n        if days_needed(w, mid) <= ___:\n            high = mid\n        else:\n            low = mid + 1\n    return low\n",
+    "javascript": "function daysNeeded(w, cap) {\n  let days = 1;\n  let load = 0;\n  for (const x of w) {\n    if (load + x > cap) {\n      days += 1;\n      load = 0;\n    }\n    load += x;\n  }\n  return days;\n}\n\nfunction smallestCapacity(w, days) {\n  let low = Math.max(...w);\n  let high = w.reduce((s, x) => s + x, 0);\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (daysNeeded(w, mid) <= ___) {\n      high = mid;\n    } else {\n      low = mid + 1;\n    }\n  }\n  return low;\n}\n"
+   }
+  },
+  {
+   "id": "dsa-7-3-q3",
+   "display": "10.5.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Days for one capacity",
+   "prompt": "Write days_needed(w, cap): how many days a truck with capacity cap needs to carry the parcels w in order. Each parcel is at most cap. Load parcels while they fit; when the next one does not fit, start a new day.",
+   "type": "function",
+   "fn": "days_needed",
+   "params": [
+    {
+     "name": "w",
+     "type": "long[]"
+    },
+    {
+     "name": "cap",
+     "type": "long"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       4,
+       2,
+       6,
+       3,
+       5
+      ],
+      13
+     ],
+     2
+    ],
+    [
+     [
+      [
+       4,
+       2,
+       6,
+       3,
+       5
+      ],
+      9
+     ],
+     3
+    ],
+    [
+     [
+      [
+       5
+      ],
+      5
+     ],
+     1
+    ],
+    [
+     [
+      [
+       1,
+       1,
+       1,
+       1
+      ],
+      2
+     ],
+     2
+    ],
+    [
+     [
+      [
+       3,
+       3,
+       3
+      ],
+      100
+     ],
+     1
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "4 + 2 + 6 = 12, then 3 + 5: 2 days."
+    },
+    {
+     "test": 1,
+     "why": "4 + 2, then 6 + 3, then 5: 3 days."
+    },
+    {
+     "test": 2,
+     "why": "One parcel: 1 day."
+    }
+   ],
+   "hints": {
+    "idea": "Keep load, what is on the truck today.",
+    "approach": "If load + x is over cap, start a new day with load 0.",
+    "outline": "Then add x to load."
+   },
+   "tutorial": {
+    "steps": [
+     "days = 1, load = 0.",
+     "For each x: if load + x > cap, days += 1 and load = 0. Then load += x.",
+     "Give back days."
+    ],
+    "why": "This check is O(n), and binary search calls it about log of the range times."
+   },
+   "solution": {
+    "python": "def days_needed(w, cap):\n    days = 1\n    load = 0\n    for x in w:\n        if load + x > cap:\n            days += 1\n            load = 0\n        load += x\n    return days\n",
+    "javascript": "function daysNeeded(w, cap) {\n  let days = 1;\n  let load = 0;\n  for (const x of w) {\n    if (load + x > cap) {\n      days += 1;\n      load = 0;\n    }\n    load += x;\n  }\n  return days;\n}\n",
+    "java": "class Solution {\n    public int daysNeeded(long[] w, long cap) {\n        int days = 1;\n        long load = 0;\n        for (long x : w) {\n            if (load + x > cap) {\n                days++;\n                load = 0;\n            }\n            load += x;\n        }\n        return days;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int daysNeeded(vector<long long> w, long long cap) {\n        int days = 1;\n        long long load = 0;\n        for (long long x : w) {\n            if (load + x > cap) {\n                days++;\n                load = 0;\n            }\n            load += x;\n        }\n        return days;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-3-q4",
+   "display": "10.5.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Whole square root",
+   "prompt": "Write sqrt_floor(n): the biggest whole number r with r times r at most n (n is 0 or more). Binary search r from 0 to n: small r work, big r fail.",
+   "type": "function",
+   "fn": "sqrt_floor",
+   "params": [
+    {
+     "name": "n",
+     "type": "long"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      26
+     ],
+     5
+    ],
+    [
+     [
+      0
+     ],
+     0
+    ],
+    [
+     [
+      1
+     ],
+     1
+    ],
+    [
+     [
+      100
+     ],
+     10
+    ],
+    [
+     [
+      99
+     ],
+     9
+    ],
+    [
+     [
+      1000000000000
+     ],
+     1000000
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "5 times 5 is 25, 6 times 6 is 36: 5."
+    },
+    {
+     "test": 1,
+     "why": "0."
+    },
+    {
+     "test": 2,
+     "why": "1."
+    }
+   ],
+   "hints": {
+    "idea": "r works when r * r <= n.",
+    "approach": "Find the biggest r that works.",
+    "outline": "If mid works, the answer is mid or bigger: low = mid. Else high = mid - 1."
+   },
+   "tutorial": {
+    "steps": [
+     "low, high = 0, n.",
+     "while low < high: mid = (low + high + 1) // 2; if mid * mid <= n, low = mid, else high = mid - 1.",
+     "Give back low."
+    ],
+    "why": "Searching for the biggest answer that works needs mid rounded up, or low = mid could loop forever."
+   },
+   "solution": {
+    "python": "def sqrt_floor(n):\n    low = 0\n    high = n\n    while low < high:\n        mid = (low + high + 1) // 2\n        if mid * mid <= n:\n            low = mid\n        else:\n            high = mid - 1\n    return low\n\n",
+    "javascript": "function sqrtFloor(n) {\n  let low = 0;\n  let high = Math.min(n, 3000000000);\n  while (low < high) {\n    const mid = Math.floor((low + high + 1) / 2);\n    if (mid * mid <= n) {\n      low = mid;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return low;\n}\n\n",
+    "java": "class Solution {\n    public long sqrtFloor(long n) {\n        long low = 0, high = Math.min(n, 3000000000L);\n        while (low < high) {\n            long mid = (low + high + 1) / 2;\n            if (mid * mid <= n) {\n                low = mid;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return low;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long sqrtFloor(long long n) {\n        long long low = 0, high = min(n, 3000000000LL);\n        while (low < high) {\n            long long mid = (low + high + 1) / 2;\n            if (mid * mid <= n) {\n                low = mid;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return low;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-3-q5",
+   "display": "10.5.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Smallest truck",
+   "prompt": "Write smallest_capacity(w, days): the smallest capacity that carries the parcels w, in order, within days days. Use binary search on the answer with a days_needed check.",
+   "type": "function",
+   "fn": "smallest_capacity",
+   "params": [
+    {
+     "name": "w",
+     "type": "long[]"
+    },
+    {
+     "name": "days",
+     "type": "int"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      [
+       4,
+       2,
+       6,
+       3,
+       5
+      ],
+      2
+     ],
+     12
+    ],
+    [
+     [
+      [
+       6,
+       3,
+       4
+      ],
+      2
+     ],
+     7
+    ],
+    [
+     [
+      [
+       7
+      ],
+      1
+     ],
+     7
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10
+      ],
+      5
+     ],
+     15
+    ],
+    [
+     [
+      [
+       5,
+       5,
+       5,
+       5
+      ],
+      4
+     ],
+     5
+    ],
+    [
+     [
+      [
+       10,
+       1,
+       1,
+       1
+      ],
+      1
+     ],
+     13
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "12 is the smallest that fits in 2 days."
+    },
+    {
+     "test": 1,
+     "why": "7 works; 6 needs 3 days."
+    },
+    {
+     "test": 2,
+     "why": "One parcel: capacity 7."
+    }
+   ],
+   "hints": {
+    "idea": "The answer is at least the heaviest parcel and at most all parcels together.",
+    "approach": "If capacity mid works, try smaller: high = mid. Else low = mid + 1.",
+    "outline": "Write days_needed as a helper."
+   },
+   "tutorial": {
+    "steps": [
+     "low, high = max(w), sum(w).",
+     "while low < high: mid; if days_needed(w, mid) <= days, high = mid, else low = mid + 1.",
+     "Give back low."
+    ],
+    "why": "The work is n times log of the range, instead of trying every capacity."
+   },
+   "solution": {
+    "python": "def days_needed(w, cap):\n    days = 1\n    load = 0\n    for x in w:\n        if load + x > cap:\n            days += 1\n            load = 0\n        load += x\n    return days\n\ndef smallest_capacity(w, days):\n    low = max(w)\n    high = sum(w)\n    while low < high:\n        mid = (low + high) // 2\n        if days_needed(w, mid) <= days:\n            high = mid\n        else:\n            low = mid + 1\n    return low\n",
+    "javascript": "function daysNeeded(w, cap) {\n  let days = 1;\n  let load = 0;\n  for (const x of w) {\n    if (load + x > cap) {\n      days += 1;\n      load = 0;\n    }\n    load += x;\n  }\n  return days;\n}\n\nfunction smallestCapacity(w, days) {\n  let low = Math.max(...w);\n  let high = w.reduce((s, x) => s + x, 0);\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (daysNeeded(w, mid) <= days) {\n      high = mid;\n    } else {\n      low = mid + 1;\n    }\n  }\n  return low;\n}\n",
+    "java": "class Solution {\n    int daysNeeded(long[] w, long cap) {\n        int days = 1;\n        long load = 0;\n        for (long x : w) {\n            if (load + x > cap) {\n                days++;\n                load = 0;\n            }\n            load += x;\n        }\n        return days;\n    }\n\n    public long smallestCapacity(long[] w, int days) {\n        long low = 0, high = 0;\n        for (long x : w) {\n            low = Math.max(low, x);\n            high += x;\n        }\n        while (low < high) {\n            long mid = (low + high) / 2;\n            if (daysNeeded(w, mid) <= days) {\n                high = mid;\n            } else {\n                low = mid + 1;\n            }\n        }\n        return low;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int daysNeeded(vector<long long>& w, long long cap) {\n        int days = 1;\n        long long load = 0;\n        for (long long x : w) {\n            if (load + x > cap) {\n                days++;\n                load = 0;\n            }\n            load += x;\n        }\n        return days;\n    }\n\n    long long smallestCapacity(vector<long long> w, int days) {\n        long long low = 0, high = 0;\n        for (long long x : w) {\n            low = max(low, x);\n            high += x;\n        }\n        while (low < high) {\n            long long mid = (low + high) / 2;\n            if (daysNeeded(w, mid) <= days) {\n                high = mid;\n            } else {\n                low = mid + 1;\n            }\n        }\n        return low;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-3-q6",
+   "display": "10.5.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Slowest reading speed",
+   "prompt": "chapters[i] is the number of pages in chapter i. Reading at speed s pages per hour, a chapter of p pages takes p divided by s hours, rounded up, and you never start two chapters in the same hour. Write slowest_speed(chapters, hours): the smallest whole speed that finishes within hours. hours is at least the number of chapters.",
+   "type": "function",
+   "fn": "slowest_speed",
+   "params": [
+    {
+     "name": "chapters",
+     "type": "long[]"
+    },
+    {
+     "name": "hours",
+     "type": "long"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      [
+       3,
+       6,
+       7,
+       11
+      ],
+      8
+     ],
+     4
+    ],
+    [
+     [
+      [
+       30,
+       11,
+       23,
+       4,
+       20
+      ],
+      5
+     ],
+     30
+    ],
+    [
+     [
+      [
+       30,
+       11,
+       23,
+       4,
+       20
+      ],
+      6
+     ],
+     23
+    ],
+    [
+     [
+      [
+       1
+      ],
+      1
+     ],
+     1
+    ],
+    [
+     [
+      [
+       1000000000
+      ],
+      2
+     ],
+     500000000
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Speed 4 takes 1 + 2 + 2 + 3 = 8 hours; speed 3 needs 10."
+    },
+    {
+     "test": 1,
+     "why": "Each chapter must take 1 hour: speed 30."
+    },
+    {
+     "test": 2,
+     "why": "Speed 23 fits in 6 hours."
+    }
+   ],
+   "hints": {
+    "idea": "Hours for speed s: add (p + s - 1) // s over all chapters.",
+    "approach": "Slow speeds fail and fast ones work.",
+    "outline": "Search s from 1 to the biggest chapter."
+   },
+   "tutorial": {
+    "steps": [
+     "low, high = 1, max(chapters).",
+     "If the hours for mid are at most hours, high = mid, else low = mid + 1.",
+     "Give back low."
+    ],
+    "why": "Rounding up with (p + s - 1) // s avoids decimals and keeps the check exact."
+   },
+   "solution": {
+    "python": "def hours_at(chapters, s):\n    total = 0\n    for p in chapters:\n        total += (p + s - 1) // s\n    return total\n\ndef slowest_speed(chapters, hours):\n    low = 1\n    high = max(chapters)\n    while low < high:\n        mid = (low + high) // 2\n        if hours_at(chapters, mid) <= hours:\n            high = mid\n        else:\n            low = mid + 1\n    return low\n\n",
+    "javascript": "function hoursAt(chapters, s) {\n  let total = 0;\n  for (const p of chapters) {\n    total += Math.floor((p + s - 1) / s);\n  }\n  return total;\n}\n\nfunction slowestSpeed(chapters, hours) {\n  let low = 1;\n  let high = Math.max(...chapters);\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (hoursAt(chapters, mid) <= hours) {\n      high = mid;\n    } else {\n      low = mid + 1;\n    }\n  }\n  return low;\n}\n\n",
+    "java": "class Solution {\n    long hoursAt(long[] chapters, long s) {\n        long total = 0;\n        for (long p : chapters) total += (p + s - 1) / s;\n        return total;\n    }\n\n    public long slowestSpeed(long[] chapters, long hours) {\n        long low = 1, high = 1;\n        for (long p : chapters) high = Math.max(high, p);\n        while (low < high) {\n            long mid = (low + high) / 2;\n            if (hoursAt(chapters, mid) <= hours) {\n                high = mid;\n            } else {\n                low = mid + 1;\n            }\n        }\n        return low;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long hoursAt(vector<long long>& chapters, long long s) {\n        long long total = 0;\n        for (long long p : chapters) total += (p + s - 1) / s;\n        return total;\n    }\n\n    long long slowestSpeed(vector<long long> chapters, long long hours) {\n        long long low = 1, high = 1;\n        for (long long p : chapters) high = max(high, p);\n        while (low < high) {\n            long long mid = (low + high) / 2;\n            if (hoursAt(chapters, mid) <= hours) {\n                high = mid;\n            } else {\n                low = mid + 1;\n            }\n        }\n        return low;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-3-q7",
+   "display": "10.5.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Whole cube root",
+   "prompt": "Write cube_floor(n): the biggest whole number r with r times r times r at most n (n is 0 to 10 to the power 15). Binary search r.",
+   "type": "function",
+   "fn": "cube_floor",
+   "params": [
+    {
+     "name": "n",
+     "type": "long"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      30
+     ],
+     3
+    ],
+    [
+     [
+      0
+     ],
+     0
+    ],
+    [
+     [
+      27
+     ],
+     3
+    ],
+    [
+     [
+      1000000000000000
+     ],
+     100000
+    ],
+    [
+     [
+      7
+     ],
+     1
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "3 cubed is 27, 4 cubed is 64: 3."
+    },
+    {
+     "test": 1,
+     "why": "0."
+    },
+    {
+     "test": 2,
+     "why": "3 cubed is exactly 27: 3."
+    }
+   ],
+   "hints": {
+    "idea": "r works when r * r * r <= n.",
+    "approach": "Search r from 0 to 100,000, since 100,000 cubed is 10 to the power 15.",
+    "outline": "Find the biggest r that works, rounding mid up."
+   },
+   "tutorial": {
+    "steps": [
+     "low, high = 0, 100000.",
+     "mid = (low + high + 1) // 2; if mid * mid * mid <= n, low = mid, else high = mid - 1.",
+     "Give back low."
+    ],
+    "why": "A small upper limit keeps mid cubed inside the number range of every language."
+   },
+   "solution": {
+    "python": "def cube_floor(n):\n    low = 0\n    high = 100000\n    while low < high:\n        mid = (low + high + 1) // 2\n        if mid * mid * mid <= n:\n            low = mid\n        else:\n            high = mid - 1\n    return low\n\n",
+    "javascript": "function cubeFloor(n) {\n  let low = 0;\n  let high = 100000;\n  while (low < high) {\n    const mid = Math.floor((low + high + 1) / 2);\n    if (mid * mid * mid <= n) {\n      low = mid;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return low;\n}\n\n",
+    "java": "class Solution {\n    public long cubeFloor(long n) {\n        long low = 0, high = 100000;\n        while (low < high) {\n            long mid = (low + high + 1) / 2;\n            if (mid * mid * mid <= n) {\n                low = mid;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return low;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long cubeFloor(long long n) {\n        long long low = 0, high = 100000;\n        while (low < high) {\n            long long mid = (low + high + 1) / 2;\n            if (mid * mid * mid <= n) {\n                low = mid;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return low;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-3-q8",
+   "display": "10.5.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "When is the goal reached?",
+   "prompt": "saved[i] is the money saved on day i (0 or more). Write goal_day(saved, goal): the first day (counting from 0) when the total saved so far reaches goal, or -1 if it never does. Build running totals, then binary search them.",
+   "type": "function",
+   "fn": "goal_day",
+   "params": [
+    {
+     "name": "saved",
+     "type": "long[]"
+    },
+    {
+     "name": "goal",
+     "type": "long"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       100,
+       50,
+       0,
+       200,
+       30
+      ],
+      300
+     ],
+     3
+    ],
+    [
+     [
+      [],
+      10
+     ],
+     -1
+    ],
+    [
+     [
+      [
+       10,
+       20
+      ],
+      100
+     ],
+     -1
+    ],
+    [
+     [
+      [
+       500
+      ],
+      500
+     ],
+     0
+    ],
+    [
+     [
+      [
+       5,
+       0,
+       5,
+       0,
+       5
+      ],
+      10
+     ],
+     2
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Totals 100, 150, 150, 350, 380: day 3 first reaches 300."
+    },
+    {
+     "test": 1,
+     "why": "No days: -1."
+    },
+    {
+     "test": 2,
+     "why": "Only 30 in all: -1."
+    }
+   ],
+   "hints": {
+    "idea": "Running totals never go down, so they are sorted.",
+    "approach": "The answer is the first total that is at least goal: a lower bound.",
+    "outline": "If that is past the end, give back -1."
+   },
+   "tutorial": {
+    "steps": [
+     "totals = running totals of saved.",
+     "p = lower bound of goal in totals.",
+     "Give back p if p < len(totals), else -1."
+    ],
+    "why": "Prefix sums from chapter 7 turn the question into a sorted list, and binary search finishes it."
+   },
+   "solution": {
+    "python": "from bisect import bisect_left\n\ndef goal_day(saved, goal):\n    totals = []\n    running = 0\n    for x in saved:\n        running += x\n        totals.append(running)\n    p = bisect_left(totals, goal)\n    if p < len(totals):\n        return p\n    return -1\n\n",
+    "javascript": "function lowerBound(nums, x) {\n  let low = 0;\n  let high = nums.length;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] < x) {\n      low = mid + 1;\n    } else {\n      high = mid;\n    }\n  }\n  return low;\n}\n\nfunction goalDay(saved, goal) {\n  const totals = [];\n  let running = 0;\n  for (const x of saved) {\n    running += x;\n    totals.push(running);\n  }\n  const p = lowerBound(totals, goal);\n  return p < totals.length ? p : -1;\n}\n",
+    "java": "class Solution {\n    int lowerBound(long[] nums, long x) {\n    int low = 0, high = nums.length;\n    while (low < high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] < x) {\n            low = mid + 1;\n        } else {\n            high = mid;\n        }\n    }\n    return low;\n    }\n\n    public int goalDay(long[] saved, long goal) {\n        long[] totals = new long[saved.length];\n        long running = 0;\n        for (int i = 0; i < saved.length; i++) {\n            running += saved[i];\n            totals[i] = running;\n        }\n        int p = lowerBound(totals, goal);\n        return p < totals.length ? p : -1;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int goalDay(vector<long long> saved, long long goal) {\n        vector<long long> totals;\n        long long running = 0;\n        for (long long x : saved) {\n            running += x;\n            totals.push_back(running);\n        }\n        int p = lower_bound(totals.begin(), totals.end(), goal) - totals.begin();\n        return p < (int) totals.size() ? p : -1;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-3-q9",
+   "display": "10.5.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Spread out the shops",
+   "prompt": "positions are spots on a long road (in any order, all different). Write widest_gap(positions, k): place k shops (2 <= k <= number of spots) on the spots so that the smallest distance between two shops is as big as possible, and give back that distance.",
+   "type": "function",
+   "fn": "widest_gap",
+   "params": [
+    {
+     "name": "positions",
+     "type": "long[]"
+    },
+    {
+     "name": "k",
+     "type": "int"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      [
+       1,
+       2,
+       8,
+       4,
+       9
+      ],
+      3
+     ],
+     3
+    ],
+    [
+     [
+      [
+       1,
+       100
+      ],
+      2
+     ],
+     99
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      5
+     ],
+     1
+    ],
+    [
+     [
+      [
+       5,
+       17,
+       100,
+       11
+      ],
+      3
+     ],
+     12
+    ],
+    [
+     [
+      [
+       0,
+       3,
+       6,
+       9,
+       12,
+       15
+      ],
+      4
+     ],
+     3
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Shops at 1, 4 and 8 (or 9): smallest gap 3."
+    },
+    {
+     "test": 1,
+     "why": "Two shops at the ends: 99."
+    },
+    {
+     "test": 2,
+     "why": "Every spot is used: gap 1."
+    }
+   ],
+   "hints": {
+    "idea": "Sort the spots.",
+    "approach": "Distance d works if placing shops greedily, each as soon as it is at least d after the last, fits k shops.",
+    "outline": "Small d works, big d fails: binary search the biggest d that works."
+   },
+   "tutorial": {
+    "steps": [
+     "a = sorted(positions). fits(d): count = 1, last = a[0]; for each x, if x - last >= d, count += 1, last = x; give back count >= k.",
+     "low, high = 1, a[-1] - a[0]. Round mid up; if fits(mid), low = mid, else high = mid - 1.",
+     "Give back low."
+    ],
+    "why": "Checking a distance is easy even though choosing spots is hard: that is when searching on the answer shines."
+   },
+   "solution": {
+    "python": "def fits(a, k, d):\n    count = 1\n    last = a[0]\n    for x in a:\n        if x - last >= d:\n            count += 1\n            last = x\n    return count >= k\n\ndef widest_gap(positions, k):\n    a = sorted(positions)\n    low = 1\n    high = a[len(a) - 1] - a[0]\n    while low < high:\n        mid = (low + high + 1) // 2\n        if fits(a, k, mid):\n            low = mid\n        else:\n            high = mid - 1\n    return low\n\n",
+    "javascript": "function fits(a, k, d) {\n  let count = 1;\n  let last = a[0];\n  for (const x of a) {\n    if (x - last >= d) {\n      count += 1;\n      last = x;\n    }\n  }\n  return count >= k;\n}\n\nfunction widestGap(positions, k) {\n  const a = positions.slice().sort((x, y) => x - y);\n  let low = 1;\n  let high = a[a.length - 1] - a[0];\n  while (low < high) {\n    const mid = Math.floor((low + high + 1) / 2);\n    if (fits(a, k, mid)) {\n      low = mid;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return low;\n}\n\n",
+    "java": "class Solution {\n    boolean fits(long[] a, int k, long d) {\n        int count = 1;\n        long last = a[0];\n        for (long x : a) {\n            if (x - last >= d) {\n                count++;\n                last = x;\n            }\n        }\n        return count >= k;\n    }\n\n    public long widestGap(long[] positions, int k) {\n        long[] a = positions.clone();\n        java.util.Arrays.sort(a);\n        long low = 1, high = a[a.length - 1] - a[0];\n        while (low < high) {\n            long mid = (low + high + 1) / 2;\n            if (fits(a, k, mid)) {\n                low = mid;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return low;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool fits(vector<long long>& a, int k, long long d) {\n        int count = 1;\n        long long last = a[0];\n        for (long long x : a) {\n            if (x - last >= d) {\n                count++;\n                last = x;\n            }\n        }\n        return count >= k;\n    }\n\n    long long widestGap(vector<long long> positions, int k) {\n        sort(positions.begin(), positions.end());\n        long long low = 1, high = positions.back() - positions[0];\n        while (low < high) {\n            long long mid = (low + high + 1) / 2;\n            if (fits(positions, k, mid)) {\n                low = mid;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return low;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-3-q10",
+   "display": "10.5.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Marigold garlands",
+   "prompt": "bloom[i] is the day flower i in a row opens. A garland needs k flowers next to each other, all open. Write garland_day(bloom, m, k): the fewest days to wait to make m garlands (each flower used once), or -1 if there are not enough flowers.",
+   "type": "function",
+   "fn": "garland_day",
+   "params": [
+    {
+     "name": "bloom",
+     "type": "long[]"
+    },
+    {
+     "name": "m",
+     "type": "int"
+    },
+    {
+     "name": "k",
+     "type": "int"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      [
+       1,
+       10,
+       3,
+       10,
+       2
+      ],
+      3,
+      1
+     ],
+     3
+    ],
+    [
+     [
+      [
+       1,
+       10,
+       3,
+       10,
+       2
+      ],
+      3,
+      2
+     ],
+     -1
+    ],
+    [
+     [
+      [
+       7,
+       7,
+       7,
+       7,
+       12,
+       7,
+       7
+      ],
+      2,
+      3
+     ],
+     12
+    ],
+    [
+     [
+      [
+       5
+      ],
+      1,
+      1
+     ],
+     5
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      2,
+      3
+     ],
+     6
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "On day 3 flowers 1, 3 and 2 are open: 3 garlands of 1."
+    },
+    {
+     "test": 1,
+     "why": "3 garlands of 2 need 6 flowers, there are 5: -1."
+    },
+    {
+     "test": 2,
+     "why": "By day 12 every flower is open: 7, 7, 7 and then 12, 7, 7 make 2 garlands."
+    }
+   ],
+   "hints": {
+    "idea": "If m * k is more than the flowers, give back -1.",
+    "approach": "On day d, walk the row and count runs of open flowers; each k in a row makes a garland.",
+    "outline": "Waiting longer never hurts: binary search the first day that works, from the earliest bloom to the latest."
+   },
+   "tutorial": {
+    "steps": [
+     "can(d): run = 0, made = 0; for each b: if b <= d, run += 1 and if run == k then made += 1, run = 0; else run = 0. Give back made >= m.",
+     "low, high = min(bloom), max(bloom); if can(mid), high = mid, else low = mid + 1.",
+     "Give back low."
+    ],
+    "why": "The check is O(n) and the days are searched by halving: O(n log of the days)."
+   },
+   "solution": {
+    "python": "def can(bloom, m, k, d):\n    run = 0\n    made = 0\n    for b in bloom:\n        if b <= d:\n            run += 1\n            if run == k:\n                made += 1\n                run = 0\n        else:\n            run = 0\n    return made >= m\n\ndef garland_day(bloom, m, k):\n    if m * k > len(bloom):\n        return -1\n    low = min(bloom)\n    high = max(bloom)\n    while low < high:\n        mid = (low + high) // 2\n        if can(bloom, m, k, mid):\n            high = mid\n        else:\n            low = mid + 1\n    return low\n\n",
+    "javascript": "function can(bloom, m, k, d) {\n  let run = 0;\n  let made = 0;\n  for (const b of bloom) {\n    if (b <= d) {\n      run += 1;\n      if (run === k) {\n        made += 1;\n        run = 0;\n      }\n    } else {\n      run = 0;\n    }\n  }\n  return made >= m;\n}\n\nfunction garlandDay(bloom, m, k) {\n  if (m * k > bloom.length) {\n    return -1;\n  }\n  let low = Math.min(...bloom);\n  let high = Math.max(...bloom);\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (can(bloom, m, k, mid)) {\n      high = mid;\n    } else {\n      low = mid + 1;\n    }\n  }\n  return low;\n}\n\n",
+    "java": "class Solution {\n    boolean can(long[] bloom, int m, int k, long d) {\n        int run = 0, made = 0;\n        for (long b : bloom) {\n            if (b <= d) {\n                run++;\n                if (run == k) {\n                    made++;\n                    run = 0;\n                }\n            } else {\n                run = 0;\n            }\n        }\n        return made >= m;\n    }\n\n    public long garlandDay(long[] bloom, int m, int k) {\n        if ((long) m * k > bloom.length) {\n            return -1;\n        }\n        long low = Long.MAX_VALUE, high = Long.MIN_VALUE;\n        for (long b : bloom) {\n            low = Math.min(low, b);\n            high = Math.max(high, b);\n        }\n        while (low < high) {\n            long mid = (low + high) / 2;\n            if (can(bloom, m, k, mid)) {\n                high = mid;\n            } else {\n                low = mid + 1;\n            }\n        }\n        return low;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool can(vector<long long>& bloom, int m, int k, long long d) {\n        int run = 0, made = 0;\n        for (long long b : bloom) {\n            if (b <= d) {\n                run++;\n                if (run == k) {\n                    made++;\n                    run = 0;\n                }\n            } else {\n                run = 0;\n            }\n        }\n        return made >= m;\n    }\n\n    long long garlandDay(vector<long long> bloom, int m, int k) {\n        if ((long long) m * k > (long long) bloom.size()) {\n            return -1;\n        }\n        long long low = *min_element(bloom.begin(), bloom.end());\n        long long high = *max_element(bloom.begin(), bloom.end());\n        while (low < high) {\n            long long mid = (low + high) / 2;\n            if (can(bloom, m, k, mid)) {\n                high = mid;\n            } else {\n                low = mid + 1;\n            }\n        }\n        return low;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-3-q11",
+   "display": "Assignment 10.5",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Cut the ribbons",
+   "prompt": "ribbons[i] is the length of ribbon i. Write longest_piece(ribbons, k): the longest whole length L such that cutting the ribbons into pieces of length L gives at least k pieces (leftovers are thrown away). Give back 0 if even length 1 is not enough.",
+   "type": "function",
+   "fn": "longest_piece",
+   "params": [
+    {
+     "name": "ribbons",
+     "type": "long[]"
+    },
+    {
+     "name": "k",
+     "type": "long"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      [
+       9,
+       7,
+       5
+      ],
+      3
+     ],
+     5
+    ],
+    [
+     [
+      [
+       7,
+       5,
+       9
+      ],
+      4
+     ],
+     4
+    ],
+    [
+     [
+      [
+       5,
+       7,
+       9
+      ],
+      22
+     ],
+     0
+    ],
+    [
+     [
+      [
+       100
+      ],
+      1
+     ],
+     100
+    ],
+    [
+     [
+      [
+       1,
+       1,
+       1
+      ],
+      3
+     ],
+     1
+    ],
+    [
+     [
+      [
+       3,
+       8,
+       12
+      ],
+      6
+     ],
+     3
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Length 5 gives 1 + 1 + 1 = 3 pieces; length 6 gives 2."
+    },
+    {
+     "test": 1,
+     "why": "Length 4 gives 1 + 1 + 2 = 4 pieces; length 5 gives 3."
+    },
+    {
+     "test": 2,
+     "why": "Length 1 gives only 21 pieces: 0."
+    }
+   ],
+   "hints": {
+    "idea": "Pieces for length L: add r // L over all ribbons.",
+    "approach": "Short lengths work, long ones fail: find the biggest length that works.",
+    "outline": "Search from 1 to the longest ribbon, rounding mid up."
+   },
+   "tutorial": {
+    "steps": [
+     "If pieces for length 1 is below k, give back 0.",
+     "low, high = 1, max(ribbons); mid = (low + high + 1) // 2; if pieces(mid) >= k, low = mid, else high = mid - 1.",
+     "Give back low."
+    ],
+    "why": "This searches for the biggest answer that works, so mid rounds up and the working side moves low."
+   },
+   "solution": {
+    "python": "def pieces(ribbons, length):\n    total = 0\n    for r in ribbons:\n        total += r // length\n    return total\n\ndef longest_piece(ribbons, k):\n    if pieces(ribbons, 1) < k:\n        return 0\n    low = 1\n    high = max(ribbons)\n    while low < high:\n        mid = (low + high + 1) // 2\n        if pieces(ribbons, mid) >= k:\n            low = mid\n        else:\n            high = mid - 1\n    return low\n\n",
+    "javascript": "function pieces(ribbons, length) {\n  let total = 0;\n  for (const r of ribbons) {\n    total += Math.floor(r / length);\n  }\n  return total;\n}\n\nfunction longestPiece(ribbons, k) {\n  if (pieces(ribbons, 1) < k) {\n    return 0;\n  }\n  let low = 1;\n  let high = Math.max(...ribbons);\n  while (low < high) {\n    const mid = Math.floor((low + high + 1) / 2);\n    if (pieces(ribbons, mid) >= k) {\n      low = mid;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return low;\n}\n\n",
+    "java": "class Solution {\n    long pieces(long[] ribbons, long length) {\n        long total = 0;\n        for (long r : ribbons) total += r / length;\n        return total;\n    }\n\n    public long longestPiece(long[] ribbons, long k) {\n        if (pieces(ribbons, 1) < k) {\n            return 0;\n        }\n        long low = 1, high = 1;\n        for (long r : ribbons) high = Math.max(high, r);\n        while (low < high) {\n            long mid = (low + high + 1) / 2;\n            if (pieces(ribbons, mid) >= k) {\n                low = mid;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return low;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long pieces(vector<long long>& ribbons, long long length) {\n        long long total = 0;\n        for (long long r : ribbons) total += r / length;\n        return total;\n    }\n\n    long long longestPiece(vector<long long> ribbons, long long k) {\n        if (pieces(ribbons, 1) < k) {\n            return 0;\n        }\n        long long low = 1, high = 1;\n        for (long long r : ribbons) high = max(high, r);\n        while (low < high) {\n            long long mid = (low + high + 1) / 2;\n            if (pieces(ribbons, mid) >= k) {\n                low = mid;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return low;\n    }\n};\n"
+   }
+  }
+ ]
+}

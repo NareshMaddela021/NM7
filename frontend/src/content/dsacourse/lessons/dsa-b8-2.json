@@ -1,0 +1,1046 @@
+{
+ "lesson": "dsa-b8-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A screen showing 3, 2, 1 and Go, one under the other. The call from 0 shows Go and makes no more calls.",
+   "views": [
+    {
+     "kind": "console",
+     "name": "screen",
+     "lines": [
+      "3",
+      "2",
+      "1",
+      "Go"
+     ]
+    }
+   ]
+  },
+  "example": "A rocket countdown: 3, 2, 1, Go. At Go the counting stops. Without a Go, the counting would never end.",
+  "name": "Base case and recursive case",
+  "definition": "The base case is the smallest problem, answered at once with no more calls; every other call must move towards it.",
+  "usedIn": "Every recursive function: tree and folder searches, sorting, and puzzles that try choices one by one."
+ },
+ "questions": [
+  {
+   "id": "dsa-b8-2-q1",
+   "display": "8.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "warmup": "change",
+   "title": "Count down to 1",
+   "prompt": "count_down(n) should give back the list [n, n - 1, ..., 1]. count_down(0) is the empty list. Right now every list ends with an extra 0. Change one line to fix it.",
+   "type": "function",
+   "fn": "count_down",
+   "params": [
+    {
+     "name": "n",
+     "type": "int"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      3
+     ],
+     [
+      3,
+      2,
+      1
+     ]
+    ],
+    [
+     [
+      0
+     ],
+     []
+    ],
+    [
+     [
+      5
+     ],
+     [
+      5,
+      4,
+      3,
+      2,
+      1
+     ]
+    ],
+    [
+     [
+      1
+     ],
+     [
+      1
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "3, then 2, then 1."
+    },
+    {
+     "test": 1,
+     "why": "Nothing to count: the empty list."
+    },
+    {
+     "test": 2,
+     "why": "5 down to 1."
+    }
+   ],
+   "hints": {
+    "idea": "Look at what the base case gives back.",
+    "approach": "Every list is built on top of the base case answer.",
+    "outline": "The base case should give back an empty list, not [0]."
+   },
+   "tutorial": {
+    "steps": [
+     "Find the line under if n == 0.",
+     "It gives back [0], so 0 lands at the end of every list.",
+     "Make it give back []."
+    ],
+    "why": "The answer of the base case is part of every answer, so it must add nothing extra."
+   },
+   "solution": {
+    "python": "def count_down(n):\n    if n == 0:\n        return []\n    return [n] + count_down(n - 1)\n\n",
+    "javascript": "function countDown(n) {\n  if (n === 0) {\n    return [];\n  }\n  return [n].concat(countDown(n - 1));\n}\n\n",
+    "java": "class Solution {\n    public long[] countDown(int n) {\n        if (n == 0) {\n            return new long[0];\n        }\n        long[] rest = countDown(n - 1);\n        long[] out = new long[rest.length + 1];\n        out[0] = n;\n        for (int i = 0; i < rest.length; i++) out[i + 1] = rest[i];\n        return out;\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          vector<long long> countDown(int n) {\n              if (n == 0) {\n                  return {};\n              }\n              vector<long long> out = {n};\n              vector<long long> rest = countDown(n - 1);\n              out.insert(out.end(), rest.begin(), rest.end());\n              return out;\n          }\n      };\n      \n"
+   },
+   "starter": {
+    "python": "def count_down(n):\n    if n == 0:\n        return [0]\n    return [n] + count_down(n - 1)\n\n",
+    "javascript": "function countDown(n) {\n  if (n === 0) {\n    return [0];\n  }\n  return [n].concat(countDown(n - 1));\n}\n\n"
+   }
+  },
+  {
+   "id": "dsa-b8-2-q2",
+   "display": "8.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "warmup": "blank",
+   "title": "A row of stars",
+   "prompt": "stars(n) gives back n stars as text, like *** for 3. Fill the blank with the number where the counting stops.",
+   "type": "function",
+   "fn": "stars",
+   "params": [
+    {
+     "name": "n",
+     "type": "int"
+    }
+   ],
+   "returns": "string",
+   "tests": [
+    [
+     [
+      3
+     ],
+     "***"
+    ],
+    [
+     [
+      0
+     ],
+     ""
+    ],
+    [
+     [
+      1
+     ],
+     "*"
+    ],
+    [
+     [
+      6
+     ],
+     "******"
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Three stars."
+    },
+    {
+     "test": 1,
+     "why": "No stars: empty text."
+    },
+    {
+     "test": 2,
+     "why": "One star."
+    }
+   ],
+   "hints": {
+    "idea": "The base case is the smallest n, with no stars at all.",
+    "approach": "stars of 0 is empty text.",
+    "outline": "The blank is 0."
+   },
+   "tutorial": {
+    "steps": [
+     "The base case is n == 0, which gives back empty text.",
+     "Else give back one star plus stars(n - 1).",
+     "So the blank is 0."
+    ],
+    "why": "The smallest case is no stars at all, so the stop is at 0."
+   },
+   "solution": {
+    "python": "def stars(n):\n    if n == 0:\n        return \"\"\n    return \"*\" + stars(n - 1)\n\n",
+    "javascript": "function stars(n) {\n  if (n === 0) {\n    return \"\";\n  }\n  return \"*\" + stars(n - 1);\n}\n\n",
+    "java": "class Solution {\n    public String stars(int n) {\n        if (n == 0) {\n            return \"\";\n        }\n        return \"*\" + stars(n - 1);\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          string stars(int n) {\n              if (n == 0) {\n                  return \"\";\n              }\n              return \"*\" + stars(n - 1);\n          }\n      };\n      \n"
+   },
+   "starter": {
+    "python": "def stars(n):\n    if n == ___:\n        return \"\"\n    return \"*\" + stars(n - 1)\n\n",
+    "javascript": "function stars(n) {\n  if (n === ___) {\n    return \"\";\n  }\n  return \"*\" + stars(n - 1);\n}\n\n"
+   }
+  },
+  {
+   "id": "dsa-b8-2-q3",
+   "display": "8.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Count up to n",
+   "prompt": "Write count_up(n) with recursion: give back the list [1, 2, ..., n]. count_up(0) is the empty list.",
+   "type": "function",
+   "fn": "count_up",
+   "params": [
+    {
+     "name": "n",
+     "type": "int"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      3
+     ],
+     [
+      1,
+      2,
+      3
+     ]
+    ],
+    [
+     [
+      0
+     ],
+     []
+    ],
+    [
+     [
+      5
+     ],
+     [
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    ],
+    [
+     [
+      1
+     ],
+     [
+      1
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1, 2, 3."
+    },
+    {
+     "test": 1,
+     "why": "The empty list."
+    },
+    {
+     "test": 2,
+     "why": "1 up to 5."
+    }
+   ],
+   "hints": {
+    "idea": "count_up(3) is count_up(2) with 3 added at the end.",
+    "approach": "The base case is n == 0: the empty list.",
+    "outline": "if n == 0 give back [], else count_up(n - 1) + [n]."
+   },
+   "tutorial": {
+    "steps": [
+     "Base case: n == 0 gives back [].",
+     "Else make the list for n - 1 first.",
+     "Put n at the end of it."
+    ],
+    "why": "Putting n after the smaller answer, not before it, makes the list go up instead of down."
+   },
+   "solution": {
+    "python": "def count_up(n):\n    if n == 0:\n        return []\n    return count_up(n - 1) + [n]\n\n",
+    "javascript": "function countUp(n) {\n  if (n === 0) {\n    return [];\n  }\n  return countUp(n - 1).concat([n]);\n}\n\n",
+    "java": "class Solution {\n    public long[] countUp(int n) {\n        if (n == 0) {\n            return new long[0];\n        }\n        long[] rest = countUp(n - 1);\n        long[] out = new long[rest.length + 1];\n        for (int i = 0; i < rest.length; i++) out[i] = rest[i];\n        out[rest.length] = n;\n        return out;\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          vector<long long> countUp(int n) {\n              if (n == 0) {\n                  return {};\n              }\n              vector<long long> out = countUp(n - 1);\n              out.push_back(n);\n              return out;\n          }\n      };\n      \n"
+   }
+  },
+  {
+   "id": "dsa-b8-2-q4",
+   "display": "8.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Say it n times",
+   "prompt": "Write repeat_word(word, n) with recursion: the word n times with one space between. n is 1 or more, so the base case is n == 1.",
+   "type": "function",
+   "fn": "repeat_word",
+   "params": [
+    {
+     "name": "word",
+     "type": "string"
+    },
+    {
+     "name": "n",
+     "type": "int"
+    }
+   ],
+   "returns": "string",
+   "tests": [
+    [
+     [
+      "hi",
+      3
+     ],
+     "hi hi hi"
+    ],
+    [
+     [
+      "Go",
+      1
+     ],
+     "Go"
+    ],
+    [
+     [
+      "jai",
+      2
+     ],
+     "jai jai"
+    ],
+    [
+     [
+      "ok",
+      5
+     ],
+     "ok ok ok ok ok"
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "hi hi hi."
+    },
+    {
+     "test": 1,
+     "why": "n is 1, the base case: just the word."
+    },
+    {
+     "test": 2,
+     "why": "jai jai."
+    }
+   ],
+   "hints": {
+    "idea": "The smallest allowed n is 1, so stop there.",
+    "approach": "For n = 1 the answer is the word itself.",
+    "outline": "if n == 1 give back word, else word + \" \" + repeat_word(word, n - 1)."
+   },
+   "tutorial": {
+    "steps": [
+     "Base case: n == 1 gives back the word.",
+     "Else give back the word, a space, and repeat_word(word, n - 1).",
+     "The space goes between words, never at the end."
+    ],
+    "why": "The base case does not have to be 0. It is the smallest problem the function is ever asked."
+   },
+   "solution": {
+    "python": "def repeat_word(word, n):\n    if n == 1:\n        return word\n    return word + \" \" + repeat_word(word, n - 1)\n\n",
+    "javascript": "function repeatWord(word, n) {\n  if (n === 1) {\n    return word;\n  }\n  return word + \" \" + repeatWord(word, n - 1);\n}\n\n",
+    "java": "class Solution {\n    public String repeatWord(String word, int n) {\n        if (n == 1) {\n            return word;\n        }\n        return word + \" \" + repeatWord(word, n - 1);\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          string repeatWord(string word, int n) {\n              if (n == 1) {\n                  return word;\n              }\n              return word + \" \" + repeatWord(word, n - 1);\n          }\n      };\n      \n"
+   },
+   "mistake": {
+    "text": "Stopping at n == 0 with empty text.",
+    "why": "Then the answer ends with an extra space, like hi hi hi with a space after it."
+   }
+  },
+  {
+   "id": "dsa-b8-2-q5",
+   "display": "8.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Count the sevens",
+   "prompt": "Write count_sevens(n) with recursion: how many of the digits of n are 7. n is 0 or more.",
+   "type": "function",
+   "fn": "count_sevens",
+   "params": [
+    {
+     "name": "n",
+     "type": "int"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      717
+     ],
+     2
+    ],
+    [
+     [
+      0
+     ],
+     0
+    ],
+    [
+     [
+      123
+     ],
+     0
+    ],
+    [
+     [
+      7
+     ],
+     1
+    ],
+    [
+     [
+      77777
+     ],
+     5
+    ],
+    [
+     [
+      70707
+     ],
+     3
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two 7s: the first and the last digit."
+    },
+    {
+     "test": 1,
+     "why": "No digits: 0."
+    },
+    {
+     "test": 2,
+     "why": "No 7 in 123."
+    }
+   ],
+   "hints": {
+    "idea": "Look at the last digit, n % 10, then the rest, n // 10.",
+    "approach": "The base case is n == 0: no digits, so 0 sevens.",
+    "outline": "Add 1 when the last digit is 7, plus count_sevens(n // 10)."
+   },
+   "tutorial": {
+    "steps": [
+     "Base case: n == 0 gives back 0.",
+     "Count the rest with count_sevens(n // 10).",
+     "If n % 10 is 7, add 1 to that count."
+    ],
+    "why": "Each call checks one digit and hands the other digits to a smaller call."
+   },
+   "solution": {
+    "python": "def count_sevens(n):\n    if n == 0:\n        return 0\n    rest = count_sevens(n // 10)\n    if n % 10 == 7:\n        return rest + 1\n    return rest\n\n",
+    "javascript": "function countSevens(n) {\n  if (n === 0) {\n    return 0;\n  }\n  const rest = countSevens(Math.floor(n / 10));\n  if (n % 10 === 7) {\n    return rest + 1;\n  }\n  return rest;\n}\n\n",
+    "java": "class Solution {\n    public int countSevens(int n) {\n        if (n == 0) {\n            return 0;\n        }\n        int rest = countSevens(n / 10);\n        if (n % 10 == 7) {\n            return rest + 1;\n        }\n        return rest;\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          int countSevens(int n) {\n              if (n == 0) {\n                  return 0;\n              }\n              int rest = countSevens(n / 10);\n              if (n % 10 == 7) {\n                  return rest + 1;\n              }\n              return rest;\n          }\n      };\n      \n"
+   }
+  },
+  {
+   "id": "dsa-b8-2-q6",
+   "display": "8.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Steps to reach 1",
+   "prompt": "Start from n. If n is even, halve it. If n is odd, make it 3 times n + 1. Write steps(n) with recursion: how many moves until n becomes 1. n is 1 or more.",
+   "type": "function",
+   "fn": "steps",
+   "params": [
+    {
+     "name": "n",
+     "type": "int"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      6
+     ],
+     8
+    ],
+    [
+     [
+      1
+     ],
+     0
+    ],
+    [
+     [
+      3
+     ],
+     7
+    ],
+    [
+     [
+      16
+     ],
+     4
+    ],
+    [
+     [
+      27
+     ],
+     111
+    ],
+    [
+     [
+      7
+     ],
+     16
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "6, 3, 10, 5, 16, 8, 4, 2, 1: 8 moves."
+    },
+    {
+     "test": 1,
+     "why": "Already 1: 0 moves."
+    },
+    {
+     "test": 2,
+     "why": "3, 10, 5, 16, 8, 4, 2, 1: 7 moves."
+    }
+   ],
+   "hints": {
+    "idea": "The base case is n == 1: no more moves.",
+    "approach": "There are two recursive cases, one for even n and one for odd n.",
+    "outline": "Each move counts 1, plus the moves from the new number."
+   },
+   "tutorial": {
+    "steps": [
+     "Base case: n == 1 gives back 0.",
+     "If n % 2 == 0, give back 1 + steps(n // 2).",
+     "Else give back 1 + steps(3 * n + 1)."
+    ],
+    "why": "A function can have more than one recursive case; each one counts its move and calls on the next number."
+   },
+   "solution": {
+    "python": "def steps(n):\n    if n == 1:\n        return 0\n    if n % 2 == 0:\n        return 1 + steps(n // 2)\n    return 1 + steps(3 * n + 1)\n\n",
+    "javascript": "function steps(n) {\n  if (n === 1) {\n    return 0;\n  }\n  if (n % 2 === 0) {\n    return 1 + steps(n / 2);\n  }\n  return 1 + steps(3 * n + 1);\n}\n\n",
+    "java": "class Solution {\n    public int steps(int n) {\n        return go(n);\n    }\n\n    int go(long n) {\n        if (n == 1) {\n            return 0;\n        }\n        if (n % 2 == 0) {\n            return 1 + go(n / 2);\n        }\n        return 1 + go(3 * n + 1);\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          int go(long long n) {\n              if (n == 1) {\n                  return 0;\n              }\n              if (n % 2 == 0) {\n                  return 1 + go(n / 2);\n              }\n              return 1 + go(3 * n + 1);\n          }\n\n          int steps(int n) {\n              return go(n);\n          }\n      };\n      \n"
+   }
+  },
+  {
+   "id": "dsa-b8-2-q7",
+   "display": "8.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "First digit",
+   "prompt": "Write first_digit(n) with recursion: the first (leftmost) digit of n. n is 0 or more.",
+   "type": "function",
+   "fn": "first_digit",
+   "params": [
+    {
+     "name": "n",
+     "type": "int"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      4821
+     ],
+     4
+    ],
+    [
+     [
+      0
+     ],
+     0
+    ],
+    [
+     [
+      9
+     ],
+     9
+    ],
+    [
+     [
+      70005
+     ],
+     7
+    ],
+    [
+     [
+      12
+     ],
+     1
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "4821 starts with 4."
+    },
+    {
+     "test": 1,
+     "why": "0 is a single digit: 0."
+    },
+    {
+     "test": 2,
+     "why": "A single digit is its own first digit."
+    }
+   ],
+   "hints": {
+    "idea": "Dropping the last digit with n // 10 keeps the first digit.",
+    "approach": "The base case is a number with one digit: n < 10.",
+    "outline": "if n < 10 give back n, else first_digit(n // 10)."
+   },
+   "tutorial": {
+    "steps": [
+     "Base case: n < 10 gives back n.",
+     "Else drop the last digit and ask again.",
+     "first_digit(4821) asks 482, then 48, then 4."
+    ],
+    "why": "Here the work is all in the base case: the recursive case only makes the number shorter."
+   },
+   "solution": {
+    "python": "def first_digit(n):\n    if n < 10:\n        return n\n    return first_digit(n // 10)\n\n",
+    "javascript": "function firstDigit(n) {\n  if (n < 10) {\n    return n;\n  }\n  return firstDigit(Math.floor(n / 10));\n}\n\n",
+    "java": "class Solution {\n    public int firstDigit(int n) {\n        if (n < 10) {\n            return n;\n        }\n        return firstDigit(n / 10);\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          int firstDigit(int n) {\n              if (n < 10) {\n                  return n;\n              }\n              return firstDigit(n / 10);\n          }\n      };\n      \n"
+   }
+  },
+  {
+   "id": "dsa-b8-2-q8",
+   "display": "8.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Power of two?",
+   "prompt": "Write is_power_of_two(n) with recursion: True if n is 1, 2, 4, 8, 16 and so on, else False. n is 0 or more.",
+   "type": "function",
+   "fn": "is_power_of_two",
+   "params": [
+    {
+     "name": "n",
+     "type": "int"
+    }
+   ],
+   "returns": "bool",
+   "tests": [
+    [
+     [
+      8
+     ],
+     true
+    ],
+    [
+     [
+      0
+     ],
+     false
+    ],
+    [
+     [
+      12
+     ],
+     false
+    ],
+    [
+     [
+      1
+     ],
+     true
+    ],
+    [
+     [
+      1024
+     ],
+     true
+    ],
+    [
+     [
+      6
+     ],
+     false
+    ],
+    [
+     [
+      2
+     ],
+     true
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "8 = 2 times 2 times 2."
+    },
+    {
+     "test": 1,
+     "why": "0 is not a power of two."
+    },
+    {
+     "test": 2,
+     "why": "12 halves to 6, then 3, which is odd and not 1."
+    }
+   ],
+   "hints": {
+    "idea": "There are two base cases: one answers True and one answers False.",
+    "approach": "n == 1 is True. n == 0 or an odd n is False.",
+    "outline": "Else n is even: ask about n // 2."
+   },
+   "tutorial": {
+    "steps": [
+     "Base case 1: n == 1 gives back True.",
+     "Base case 2: n == 0 or n % 2 == 1 gives back False.",
+     "Else give back is_power_of_two(n // 2)."
+    ],
+    "why": "A function can have more than one base case, and each must be checked before the call."
+   },
+   "solution": {
+    "python": "def is_power_of_two(n):\n    if n == 1:\n        return True\n    if n == 0 or n % 2 == 1:\n        return False\n    return is_power_of_two(n // 2)\n\n",
+    "javascript": "function isPowerOfTwo(n) {\n  if (n === 1) {\n    return true;\n  }\n  if (n === 0 || n % 2 === 1) {\n    return false;\n  }\n  return isPowerOfTwo(n / 2);\n}\n\n",
+    "java": "class Solution {\n    public boolean isPowerOfTwo(int n) {\n        if (n == 1) {\n            return true;\n        }\n        if (n == 0 || n % 2 == 1) {\n            return false;\n        }\n        return isPowerOfTwo(n / 2);\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          bool isPowerOfTwo(int n) {\n              if (n == 1) {\n                  return true;\n              }\n              if (n == 0 || n % 2 == 1) {\n                  return false;\n              }\n              return isPowerOfTwo(n / 2);\n          }\n      };\n      \n"
+   },
+   "mistake": {
+    "text": "Forgetting the n == 0 check.",
+    "why": "Then 0 halves to 0 again and again, and the calls never stop."
+   }
+  },
+  {
+   "id": "dsa-b8-2-q9",
+   "display": "8.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Palindrome with recursion",
+   "prompt": "Write is_palindrome(s) with recursion: True if s reads the same from both ends, else False. Compare the first and last letters, then check the middle.",
+   "type": "function",
+   "fn": "is_palindrome",
+   "params": [
+    {
+     "name": "s",
+     "type": "string"
+    }
+   ],
+   "returns": "bool",
+   "tests": [
+    [
+     [
+      "madam"
+     ],
+     true
+    ],
+    [
+     [
+      ""
+     ],
+     true
+    ],
+    [
+     [
+      "ab"
+     ],
+     false
+    ],
+    [
+     [
+      "a"
+     ],
+     true
+    ],
+    [
+     [
+      "racecar"
+     ],
+     true
+    ],
+    [
+     [
+      "abca"
+     ],
+     false
+    ],
+    [
+     [
+      "noon"
+     ],
+     true
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "m and m match, a and a match, d is the middle."
+    },
+    {
+     "test": 1,
+     "why": "Empty text reads the same both ways."
+    },
+    {
+     "test": 2,
+     "why": "a and b do not match."
+    }
+   ],
+   "hints": {
+    "idea": "Text with 0 or 1 letters is always a palindrome: that is the base case.",
+    "approach": "If the first and last letters differ, the answer is False at once.",
+    "outline": "Else check the middle part s[1:-1] the same way."
+   },
+   "tutorial": {
+    "steps": [
+     "Base case: len(s) < 2 gives back True.",
+     "If s[0] != s[-1], give back False.",
+     "Else give back is_palindrome(s[1:-1])."
+    ],
+    "why": "Each call checks one pair of letters and hands the middle, which is 2 letters shorter, to a smaller call."
+   },
+   "solution": {
+    "python": "def is_palindrome(s):\n    if len(s) < 2:\n        return True\n    if s[0] != s[-1]:\n        return False\n    return is_palindrome(s[1:-1])\n\n",
+    "javascript": "function isPalindrome(s) {\n  if (s.length < 2) {\n    return true;\n  }\n  if (s[0] !== s[s.length - 1]) {\n    return false;\n  }\n  return isPalindrome(s.slice(1, -1));\n}\n\n",
+    "java": "class Solution {\n    public boolean isPalindrome(String s) {\n        if (s.length() < 2) {\n            return true;\n        }\n        if (s.charAt(0) != s.charAt(s.length() - 1)) {\n            return false;\n        }\n        return isPalindrome(s.substring(1, s.length() - 1));\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          bool isPalindrome(string s) {\n              if (s.size() < 2) {\n                  return true;\n              }\n              if (s[0] != s[s.size() - 1]) {\n                  return false;\n              }\n              return isPalindrome(s.substr(1, s.size() - 2));\n          }\n      };\n      \n"
+   },
+   "mistake": {
+    "text": "Only checking len(s) == 0 as the base case.",
+    "why": "Text with one letter, like the middle of madam, then becomes s[1:-1] of one letter, which breaks. Stop at fewer than 2 letters."
+   }
+  },
+  {
+   "id": "dsa-b8-2-q10",
+   "display": "8.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Down and back up",
+   "prompt": "Write mirror(n) with recursion: the list n, n - 1, ..., 1, ..., n - 1, n. For example mirror(3) is [3, 2, 1, 2, 3]. n is 1 or more.",
+   "type": "function",
+   "fn": "mirror",
+   "params": [
+    {
+     "name": "n",
+     "type": "int"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      3
+     ],
+     [
+      3,
+      2,
+      1,
+      2,
+      3
+     ]
+    ],
+    [
+     [
+      1
+     ],
+     [
+      1
+     ]
+    ],
+    [
+     [
+      2
+     ],
+     [
+      2,
+      1,
+      2
+     ]
+    ],
+    [
+     [
+      5
+     ],
+     [
+      5,
+      4,
+      3,
+      2,
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Down 3, 2, 1, then back up 2, 3."
+    },
+    {
+     "test": 1,
+     "why": "The base case: just [1]."
+    },
+    {
+     "test": 2,
+     "why": "2, 1, 2."
+    }
+   ],
+   "hints": {
+    "idea": "mirror(3) is 3, then mirror(2), then 3 again.",
+    "approach": "The base case is n == 1: the list [1].",
+    "outline": "if n == 1 give back [1], else [n] + mirror(n - 1) + [n]."
+   },
+   "tutorial": {
+    "steps": [
+     "Base case: n == 1 gives back [1].",
+     "Make the smaller mirror(n - 1).",
+     "Put n before it and n after it."
+    ],
+    "why": "The call does work both before and after the smaller call: n goes in front on the way down and at the back on the way up."
+   },
+   "solution": {
+    "python": "def mirror(n):\n    if n == 1:\n        return [1]\n    return [n] + mirror(n - 1) + [n]\n\n",
+    "javascript": "function mirror(n) {\n  if (n === 1) {\n    return [1];\n  }\n  return [n].concat(mirror(n - 1), [n]);\n}\n\n",
+    "java": "class Solution {\n    public long[] mirror(int n) {\n        if (n == 1) {\n            return new long[]{1};\n        }\n        long[] mid = mirror(n - 1);\n        long[] out = new long[mid.length + 2];\n        out[0] = n;\n        for (int i = 0; i < mid.length; i++) out[i + 1] = mid[i];\n        out[mid.length + 1] = n;\n        return out;\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          vector<long long> mirror(int n) {\n              if (n == 1) {\n                  return {1};\n              }\n              vector<long long> out = {n};\n              vector<long long> mid = mirror(n - 1);\n              out.insert(out.end(), mid.begin(), mid.end());\n              out.push_back(n);\n              return out;\n          }\n      };\n      \n"
+   }
+  },
+  {
+   "id": "dsa-b8-2-q11",
+   "display": "Assignment 8.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Count down in steps",
+   "prompt": "Write count_down_by(n, step) with recursion: the list n, n - step, n - 2 times step, and so on, while the numbers are above 0. step is 1 or more. Careful: the numbers may jump past 0.",
+   "type": "function",
+   "fn": "count_down_by",
+   "params": [
+    {
+     "name": "n",
+     "type": "int"
+    },
+    {
+     "name": "step",
+     "type": "int"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      7,
+      4,
+      1
+     ]
+    ],
+    [
+     [
+      0,
+      2
+     ],
+     []
+    ],
+    [
+     [
+      6,
+      2
+     ],
+     [
+      6,
+      4,
+      2
+     ]
+    ],
+    [
+     [
+      5,
+      5
+     ],
+     [
+      5
+     ]
+    ],
+    [
+     [
+      7,
+      10
+     ],
+     [
+      7
+     ]
+    ],
+    [
+     [
+      1,
+      1
+     ],
+     [
+      1
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "10, 7, 4, 1. The next would be -2, which is not above 0."
+    },
+    {
+     "test": 1,
+     "why": "n is 0: nothing above 0, the empty list."
+    },
+    {
+     "test": 2,
+     "why": "6, 4, 2. The next is 0, which is not above 0."
+    }
+   ],
+   "hints": {
+    "idea": "The numbers can jump from 1 to -2, so a check for exactly 0 would miss.",
+    "approach": "Use n <= 0 as the base case.",
+    "outline": "if n <= 0 give back [], else [n] + count_down_by(n - step, step)."
+   },
+   "tutorial": {
+    "steps": [
+     "Base case: n <= 0 gives back the empty list.",
+     "Else put n in front of count_down_by(n - step, step).",
+     "Test 10 and 3: 10, 7, 4, 1, then -2 stops."
+    ],
+    "why": "n == 0 would be skipped when the steps jump past 0, and the calls would never stop. n <= 0 catches every way of reaching the end."
+   },
+   "solution": {
+    "python": "def count_down_by(n, step):\n    if n <= 0:\n        return []\n    return [n] + count_down_by(n - step, step)\n\n",
+    "javascript": "function countDownBy(n, step) {\n  if (n <= 0) {\n    return [];\n  }\n  return [n].concat(countDownBy(n - step, step));\n}\n\n",
+    "java": "class Solution {\n    public long[] countDownBy(int n, int step) {\n        if (n <= 0) {\n            return new long[0];\n        }\n        long[] rest = countDownBy(n - step, step);\n        long[] out = new long[rest.length + 1];\n        out[0] = n;\n        for (int i = 0; i < rest.length; i++) out[i + 1] = rest[i];\n        return out;\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          vector<long long> countDownBy(int n, int step) {\n              if (n <= 0) {\n                  return {};\n              }\n              vector<long long> out = {n};\n              vector<long long> rest = countDownBy(n - step, step);\n              out.insert(out.end(), rest.begin(), rest.end());\n              return out;\n          }\n      };\n      \n"
+   },
+   "mistake": {
+    "text": "Using n == 0 as the base case.",
+    "why": "With n = 10 and step 3 the numbers go 1 and then -2, never 0, so the calls never stop."
+   }
+  }
+ ]
+}

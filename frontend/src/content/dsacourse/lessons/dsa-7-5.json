@@ -1,0 +1,1398 @@
+{
+ "lesson": "dsa-7-5",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A sorted list and the number 25, which is not in it. The arrow points at box 3, the first number that is at least 25: where 25 would go.",
+   "views": [
+    {
+     "kind": "array",
+     "items": [
+      10,
+      20,
+      20,
+      30,
+      40,
+      50
+     ],
+     "ptrs": {
+      "place": 3
+     }
+    }
+   ]
+  },
+  "example": "A new student scored 72. Where does that score go in the sorted merit list? Lower bound gives the exact box, without moving anyone.",
+  "name": "Lower bound",
+  "definition": "Lower bound is the first box whose number is at least x; it can be n, after every number. Upper bound is the first box whose number is bigger than x.",
+  "usedIn": "Inserting into sorted lists, counting numbers below a cutoff, range counts, and ready-made as bisect_left in Python and lower_bound in C++."
+ },
+ "questions": [
+  {
+   "id": "dsa-7-5-q1",
+   "display": "10.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "warmup": "change",
+   "title": "Room at the end",
+   "prompt": "lower_bound(nums, x) should give back the first box whose number is at least x, or len(nums) if every number is smaller. Right now it can never answer len(nums). Change one line.",
+   "type": "function",
+   "fn": "lower_bound",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "x",
+     "type": "long"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       10,
+       20,
+       20,
+       30,
+       40,
+       50
+      ],
+      25
+     ],
+     3
+    ],
+    [
+     [
+      [
+       10,
+       20,
+       30
+      ],
+      60
+     ],
+     3
+    ],
+    [
+     [
+      [],
+      5
+     ],
+     0
+    ],
+    [
+     [
+      [
+       10,
+       20,
+       20,
+       30
+      ],
+      20
+     ],
+     1
+    ],
+    [
+     [
+      [
+       5,
+       6,
+       7
+      ],
+      1
+     ],
+     0
+    ],
+    [
+     [
+      [
+       1,
+       3,
+       5,
+       7,
+       9
+      ],
+      9
+     ],
+     4
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "30 in box 3 is the first number at least 25."
+    },
+    {
+     "test": 1,
+     "why": "60 is bigger than everything: box 3, after the end."
+    },
+    {
+     "test": 2,
+     "why": "Empty list: box 0."
+    }
+   ],
+   "hints": {
+    "idea": "The answer can be one past the last box.",
+    "approach": "So high must start at len(nums).",
+    "outline": "Fix the line that sets high."
+   },
+   "tutorial": {
+    "steps": [
+     "Find the line high = ...",
+     "It starts at the last box.",
+     "Make it len(nums)."
+    ],
+    "why": "Starting high one past the end keeps after everything as a possible answer."
+   },
+   "solution": {
+    "python": "def lower_bound(nums, x):\n    low = 0\n    high = len(nums)\n    while low < high:\n        mid = (low + high) // 2\n        if nums[mid] < x:\n            low = mid + 1\n        else:\n            high = mid\n    return low\n",
+    "javascript": "function lowerBound(nums, x) {\n  let low = 0;\n  let high = nums.length;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] < x) {\n      low = mid + 1;\n    } else {\n      high = mid;\n    }\n  }\n  return low;\n}\n",
+    "java": "class Solution {\n    public int lowerBound(long[] nums, long x) {\n        int low = 0, high = nums.length;\n        while (low < high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] < x) {\n                low = mid + 1;\n            } else {\n                high = mid;\n            }\n        }\n        return low;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int lowerBound(vector<long long> nums, long long x) {\n        int low = 0, high = (int) nums.size();\n        while (low < high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] < x) {\n                low = mid + 1;\n            } else {\n                high = mid;\n            }\n        }\n        return low;\n    }\n};\n"
+   },
+   "starter": {
+    "python": "def lower_bound(nums, x):\n    low = 0\n    high = len(nums) - 1\n    while low < high:\n        mid = (low + high) // 2\n        if nums[mid] < x:\n            low = mid + 1\n        else:\n            high = mid\n    return low\n",
+    "javascript": "function lowerBound(nums, x) {\n  let low = 0;\n  let high = nums.length - 1;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] < x) {\n      low = mid + 1;\n    } else {\n      high = mid;\n    }\n  }\n  return low;\n}\n"
+   }
+  },
+  {
+   "id": "dsa-7-5-q2",
+   "display": "10.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "warmup": "blank",
+   "title": "Keep mid",
+   "prompt": "lower_bound(nums, x) gives the first box whose number is at least x. Fill the blank: when nums[mid] is at least x, mid could be the answer, so what is high set to?",
+   "type": "function",
+   "fn": "lower_bound",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "x",
+     "type": "long"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       10,
+       20,
+       20,
+       30,
+       40,
+       50
+      ],
+      25
+     ],
+     3
+    ],
+    [
+     [
+      [
+       10,
+       20,
+       30
+      ],
+      60
+     ],
+     3
+    ],
+    [
+     [
+      [],
+      5
+     ],
+     0
+    ],
+    [
+     [
+      [
+       10,
+       20,
+       20,
+       30
+      ],
+      20
+     ],
+     1
+    ],
+    [
+     [
+      [
+       5,
+       6,
+       7
+      ],
+      1
+     ],
+     0
+    ],
+    [
+     [
+      [
+       1,
+       3,
+       5,
+       7,
+       9
+      ],
+      9
+     ],
+     4
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "30 in box 3 is the first number at least 25."
+    },
+    {
+     "test": 1,
+     "why": "60 is bigger than everything: box 3."
+    },
+    {
+     "test": 2,
+     "why": "Empty list: box 0."
+    }
+   ],
+   "hints": {
+    "idea": "nums[mid] is big enough, so mid may be the answer.",
+    "approach": "Do not throw it away.",
+    "outline": "The blank is mid."
+   },
+   "tutorial": {
+    "steps": [
+     "Look at the else branch.",
+     "high must keep mid inside the range.",
+     "Write mid."
+    ],
+    "why": "high = mid keeps a possible answer; the loop still ends because low < high makes mid smaller than high."
+   },
+   "solution": {
+    "python": "def lower_bound(nums, x):\n    low = 0\n    high = len(nums)\n    while low < high:\n        mid = (low + high) // 2\n        if nums[mid] < x:\n            low = mid + 1\n        else:\n            high = mid\n    return low\n",
+    "javascript": "function lowerBound(nums, x) {\n  let low = 0;\n  let high = nums.length;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] < x) {\n      low = mid + 1;\n    } else {\n      high = mid;\n    }\n  }\n  return low;\n}\n",
+    "java": "class Solution {\n    public int lowerBound(long[] nums, long x) {\n        int low = 0, high = nums.length;\n        while (low < high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] < x) {\n                low = mid + 1;\n            } else {\n                high = mid;\n            }\n        }\n        return low;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int lowerBound(vector<long long> nums, long long x) {\n        int low = 0, high = (int) nums.size();\n        while (low < high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] < x) {\n                low = mid + 1;\n            } else {\n                high = mid;\n            }\n        }\n        return low;\n    }\n};\n"
+   },
+   "starter": {
+    "python": "def lower_bound(nums, x):\n    low = 0\n    high = len(nums)\n    while low < high:\n        mid = (low + high) // 2\n        if nums[mid] < x:\n            low = mid + 1\n        else:\n            high = ___\n    return low\n",
+    "javascript": "function lowerBound(nums, x) {\n  let low = 0;\n  let high = nums.length;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] < x) {\n      low = mid + 1;\n    } else {\n      high = ___;\n    }\n  }\n  return low;\n}\n"
+   }
+  },
+  {
+   "id": "dsa-7-5-q3",
+   "display": "10.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Lower bound",
+   "prompt": "Write lower_bound(nums, x): the first box of the sorted list whose number is at least x, or len(nums) if there is none.",
+   "type": "function",
+   "fn": "lower_bound",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "x",
+     "type": "long"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       10,
+       20,
+       20,
+       30,
+       40,
+       50
+      ],
+      25
+     ],
+     3
+    ],
+    [
+     [
+      [
+       10,
+       20,
+       30
+      ],
+      60
+     ],
+     3
+    ],
+    [
+     [
+      [],
+      5
+     ],
+     0
+    ],
+    [
+     [
+      [
+       10,
+       20,
+       20,
+       30
+      ],
+      20
+     ],
+     1
+    ],
+    [
+     [
+      [
+       5,
+       6,
+       7
+      ],
+      1
+     ],
+     0
+    ],
+    [
+     [
+      [
+       1,
+       3,
+       5,
+       7,
+       9
+      ],
+      9
+     ],
+     4
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "30 in box 3 is the first number at least 25."
+    },
+    {
+     "test": 1,
+     "why": "60 is bigger than everything: box 3."
+    },
+    {
+     "test": 2,
+     "why": "Empty list: box 0."
+    }
+   ],
+   "hints": {
+    "idea": "low = 0, high = len(nums).",
+    "approach": "If nums[mid] < x the answer is after mid: low = mid + 1.",
+    "outline": "Else high = mid. Loop while low < high and give back low."
+   },
+   "tutorial": {
+    "steps": [
+     "low, high = 0, len(nums).",
+     "while low < high: mid = (low + high) // 2; move low or high.",
+     "Give back low."
+    ],
+    "why": "It always gives a place, even for numbers that are not in the list."
+   },
+   "solution": {
+    "python": "def lower_bound(nums, x):\n    low = 0\n    high = len(nums)\n    while low < high:\n        mid = (low + high) // 2\n        if nums[mid] < x:\n            low = mid + 1\n        else:\n            high = mid\n    return low\n",
+    "javascript": "function lowerBound(nums, x) {\n  let low = 0;\n  let high = nums.length;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] < x) {\n      low = mid + 1;\n    } else {\n      high = mid;\n    }\n  }\n  return low;\n}\n",
+    "java": "class Solution {\n    public int lowerBound(long[] nums, long x) {\n        int low = 0, high = nums.length;\n        while (low < high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] < x) {\n                low = mid + 1;\n            } else {\n                high = mid;\n            }\n        }\n        return low;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int lowerBound(vector<long long> nums, long long x) {\n        int low = 0, high = (int) nums.size();\n        while (low < high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] < x) {\n                low = mid + 1;\n            } else {\n                high = mid;\n            }\n        }\n        return low;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-5-q4",
+   "display": "10.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "How many are smaller?",
+   "prompt": "Write count_smaller(nums, x): how many numbers in the sorted list are smaller than x. In Python you may use bisect_left from the bisect module, which is a ready-made lower bound.",
+   "type": "function",
+   "fn": "count_smaller",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "x",
+     "type": "long"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       35,
+       42,
+       55,
+       60,
+       71
+      ],
+      60
+     ],
+     3
+    ],
+    [
+     [
+      [],
+      1
+     ],
+     0
+    ],
+    [
+     [
+      [
+       5,
+       5,
+       5
+      ],
+      5
+     ],
+     0
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ],
+      10
+     ],
+     3
+    ],
+    [
+     [
+      [
+       -3,
+       -1,
+       0,
+       2
+      ],
+      0
+     ],
+     2
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "35, 42 and 55: 3."
+    },
+    {
+     "test": 1,
+     "why": "Empty: 0."
+    },
+    {
+     "test": 2,
+     "why": "None is smaller than 5: 0."
+    }
+   ],
+   "hints": {
+    "idea": "Everything before the lower bound of x is smaller than x.",
+    "approach": "So the count is the lower bound itself.",
+    "outline": "bisect_left(nums, x) gives it in Python."
+   },
+   "tutorial": {
+    "steps": [
+     "from bisect import bisect_left.",
+     "Give back bisect_left(nums, x).",
+     "In other languages write lower bound."
+    ],
+    "why": "Counting below a cutoff is one lower bound: O(log n)."
+   },
+   "solution": {
+    "python": "from bisect import bisect_left\n\ndef count_smaller(nums, x):\n    return bisect_left(nums, x)\n\n",
+    "javascript": "function lowerBound(nums, x) {\n  let low = 0;\n  let high = nums.length;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] < x) {\n      low = mid + 1;\n    } else {\n      high = mid;\n    }\n  }\n  return low;\n}\n\nfunction countSmaller(nums, x) {\n  return lowerBound(nums, x);\n}\n",
+    "java": "class Solution {\n    int lowerBound(long[] nums, long x) {\n    int low = 0, high = nums.length;\n    while (low < high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] < x) {\n            low = mid + 1;\n        } else {\n            high = mid;\n        }\n    }\n    return low;\n    }\n\n    public int countSmaller(long[] nums, long x) {\n        return lowerBound(nums, x);\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int countSmaller(vector<long long> nums, long long x) {\n        return lower_bound(nums.begin(), nums.end(), x) - nums.begin();\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-5-q5",
+   "display": "10.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Upper bound",
+   "prompt": "Write upper_bound(nums, x): the first box whose number is bigger than x, or len(nums) if there is none.",
+   "type": "function",
+   "fn": "upper_bound",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "x",
+     "type": "long"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       10,
+       20,
+       20,
+       30,
+       40
+      ],
+      20
+     ],
+     3
+    ],
+    [
+     [
+      [],
+      3
+     ],
+     0
+    ],
+    [
+     [
+      [
+       10,
+       20,
+       30
+      ],
+      30
+     ],
+     3
+    ],
+    [
+     [
+      [
+       5,
+       6,
+       7
+      ],
+      1
+     ],
+     0
+    ],
+    [
+     [
+      [
+       2,
+       2,
+       2
+      ],
+      2
+     ],
+     3
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "After the two 20s: box 3."
+    },
+    {
+     "test": 1,
+     "why": "Empty: 0."
+    },
+    {
+     "test": 2,
+     "why": "Nothing is bigger than 30: box 3."
+    }
+   ],
+   "hints": {
+    "idea": "Same as lower bound, but a number equal to x is also too small.",
+    "approach": "Move low past mid when nums[mid] <= x.",
+    "outline": "Else high = mid."
+   },
+   "tutorial": {
+    "steps": [
+     "low, high = 0, len(nums).",
+     "while low < high: if nums[mid] <= x, low = mid + 1, else high = mid.",
+     "Give back low."
+    ],
+    "why": "upper_bound - lower_bound is the count of copies of x: another way to count, in O(log n)."
+   },
+   "solution": {
+    "python": "def upper_bound(nums, x):\n    low = 0\n    high = len(nums)\n    while low < high:\n        mid = (low + high) // 2\n        if nums[mid] <= x:\n            low = mid + 1\n        else:\n            high = mid\n    return low\n",
+    "javascript": "function upperBound(nums, x) {\n  let low = 0;\n  let high = nums.length;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] <= x) {\n      low = mid + 1;\n    } else {\n      high = mid;\n    }\n  }\n  return low;\n}\n",
+    "java": "class Solution {\n    public int upperBound(long[] nums, long x) {\n        int low = 0, high = nums.length;\n        while (low < high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] <= x) {\n                low = mid + 1;\n            } else {\n                high = mid;\n            }\n        }\n        return low;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int upperBound(vector<long long> nums, long long x) {\n        int low = 0, high = (int) nums.size();\n        while (low < high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] <= x) {\n                low = mid + 1;\n            } else {\n                high = mid;\n            }\n        }\n        return low;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-5-q6",
+   "display": "10.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Insert in order",
+   "prompt": "Write insert_sorted(nums, x): a new sorted list with x added, placed before any copies of x already there. Use lower bound to find the place, then join the two parts around x.",
+   "type": "function",
+   "fn": "insert_sorted",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "x",
+     "type": "long"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      [
+       10,
+       20,
+       30,
+       40
+      ],
+      25
+     ],
+     [
+      10,
+      20,
+      25,
+      30,
+      40
+     ]
+    ],
+    [
+     [
+      [],
+      7
+     ],
+     [
+      7
+     ]
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ],
+      9
+     ],
+     [
+      1,
+      2,
+      3,
+      9
+     ]
+    ],
+    [
+     [
+      [
+       5,
+       5
+      ],
+      5
+     ],
+     [
+      5,
+      5,
+      5
+     ]
+    ],
+    [
+     [
+      [
+       3,
+       6,
+       9
+      ],
+      0
+     ],
+     [
+      0,
+      3,
+      6,
+      9
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "25 goes in box 2: 10, 20, 25, 30, 40."
+    },
+    {
+     "test": 1,
+     "why": "Empty: just 7."
+    },
+    {
+     "test": 2,
+     "why": "9 goes at the end."
+    }
+   ],
+   "hints": {
+    "idea": "Find p, the lower bound of x.",
+    "approach": "Everything before p stays in front; everything from p comes after x.",
+    "outline": "Join nums[:p], x and nums[p:]."
+   },
+   "tutorial": {
+    "steps": [
+     "p = lower_bound(nums, x).",
+     "Give back nums[:p] + [x] + nums[p:].",
+     "No full sort needed."
+    ],
+    "why": "Finding the place is O(log n); making the new list is still O(n), because the later numbers shift along."
+   },
+   "solution": {
+    "python": "def lower_bound(nums, x):\n    low = 0\n    high = len(nums)\n    while low < high:\n        mid = (low + high) // 2\n        if nums[mid] < x:\n            low = mid + 1\n        else:\n            high = mid\n    return low\n\ndef insert_sorted(nums, x):\n    p = lower_bound(nums, x)\n    return nums[:p] + [x] + nums[p:]\n",
+    "javascript": "function lowerBound(nums, x) {\n  let low = 0;\n  let high = nums.length;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] < x) {\n      low = mid + 1;\n    } else {\n      high = mid;\n    }\n  }\n  return low;\n}\n\nfunction insertSorted(nums, x) {\n  const p = lowerBound(nums, x);\n  return nums.slice(0, p).concat([x], nums.slice(p));\n}\n",
+    "java": "class Solution {\n    int lowerBound(long[] nums, long x) {\n    int low = 0, high = nums.length;\n    while (low < high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] < x) {\n            low = mid + 1;\n        } else {\n            high = mid;\n        }\n    }\n    return low;\n    }\n\n    public long[] insertSorted(long[] nums, long x) {\n        int p = lowerBound(nums, x);\n        long[] out = new long[nums.length + 1];\n        for (int i = 0; i < p; i++) out[i] = nums[i];\n        out[p] = x;\n        for (int i = p; i < nums.length; i++) out[i + 1] = nums[i];\n        return out;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> insertSorted(vector<long long> nums, long long x) {\n        nums.insert(lower_bound(nums.begin(), nums.end(), x), x);\n        return nums;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-5-q7",
+   "display": "10.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Marks in a band, the short way",
+   "prompt": "Write count_between(nums, lo, hi): how many numbers in the sorted list are from lo to hi, both included (lo <= hi). Use upper bound of hi minus lower bound of lo. In Python, bisect_right is the ready-made upper bound.",
+   "type": "function",
+   "fn": "count_between",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "lo",
+     "type": "long"
+    },
+    {
+     "name": "hi",
+     "type": "long"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       35,
+       42,
+       55,
+       60,
+       60,
+       71,
+       88
+      ],
+      50,
+      70
+     ],
+     3
+    ],
+    [
+     [
+      [],
+      1,
+      5
+     ],
+     0
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ],
+      4,
+      9
+     ],
+     0
+    ],
+    [
+     [
+      [
+       5,
+       5,
+       5
+      ],
+      5,
+      5
+     ],
+     3
+    ],
+    [
+     [
+      [
+       10,
+       20,
+       30,
+       40
+      ],
+      0,
+      100
+     ],
+     4
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "55, 60 and 60: 3."
+    },
+    {
+     "test": 1,
+     "why": "Empty: 0."
+    },
+    {
+     "test": 2,
+     "why": "Nothing from 4 to 9: 0."
+    }
+   ],
+   "hints": {
+    "idea": "Numbers below lo: lower bound of lo.",
+    "approach": "Numbers at most hi: upper bound of hi.",
+    "outline": "Subtract."
+   },
+   "tutorial": {
+    "steps": [
+     "from bisect import bisect_left, bisect_right.",
+     "Give back bisect_right(nums, hi) - bisect_left(nums, lo).",
+     "In other languages use your own lower and upper bound."
+    ],
+    "why": "Two bounds answer any range count in O(log n)."
+   },
+   "solution": {
+    "python": "from bisect import bisect_left, bisect_right\n\ndef count_between(nums, lo, hi):\n    return bisect_right(nums, hi) - bisect_left(nums, lo)\n\n",
+    "javascript": "function lowerBound(nums, x) {\n  let low = 0;\n  let high = nums.length;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] < x) {\n      low = mid + 1;\n    } else {\n      high = mid;\n    }\n  }\n  return low;\n}\n\nfunction upperBound(nums, x) {\n  let low = 0;\n  let high = nums.length;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] <= x) {\n      low = mid + 1;\n    } else {\n      high = mid;\n    }\n  }\n  return low;\n}\n\nfunction countBetween(nums, lo, hi) {\n  return upperBound(nums, hi) - lowerBound(nums, lo);\n}\n",
+    "java": "class Solution {\n    int lowerBound(long[] nums, long x) {\n    int low = 0, high = nums.length;\n    while (low < high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] < x) {\n            low = mid + 1;\n        } else {\n            high = mid;\n        }\n    }\n    return low;\n    }\n\n    int upperBound(long[] nums, long x) {\n    int low = 0, high = nums.length;\n    while (low < high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] <= x) {\n            low = mid + 1;\n        } else {\n            high = mid;\n        }\n    }\n    return low;\n    }\n\n    public int countBetween(long[] nums, long lo, long hi) {\n        return upperBound(nums, hi) - lowerBound(nums, lo);\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int countBetween(vector<long long> nums, long long lo, long long hi) {\n        return upper_bound(nums.begin(), nums.end(), hi) - lower_bound(nums.begin(), nums.end(), lo);\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-5-q8",
+   "display": "10.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Closest number",
+   "prompt": "nums is sorted and has at least one number. Write closest(nums, x): the number in nums closest to x. If two are equally close, give back the smaller one.",
+   "type": "function",
+   "fn": "closest",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "x",
+     "type": "long"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      [
+       10,
+       20,
+       30,
+       40
+      ],
+      26
+     ],
+     30
+    ],
+    [
+     [
+      [
+       5
+      ],
+      100
+     ],
+     5
+    ],
+    [
+     [
+      [
+       10,
+       20
+      ],
+      15
+     ],
+     10
+    ],
+    [
+     [
+      [
+       1,
+       4,
+       9
+      ],
+      0
+     ],
+     1
+    ],
+    [
+     [
+      [
+       2,
+       5,
+       8,
+       11
+      ],
+      8
+     ],
+     8
+    ],
+    [
+     [
+      [
+       -10,
+       -3,
+       4
+      ],
+      -6
+     ],
+     -3
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "26 is 4 from 30 and 6 from 20: 30."
+    },
+    {
+     "test": 1,
+     "why": "Only 5."
+    },
+    {
+     "test": 2,
+     "why": "15 is 5 from both: the smaller, 10."
+    }
+   ],
+   "hints": {
+    "idea": "The lower bound p is the first number at least x.",
+    "approach": "The closest is nums[p] or the number just before it.",
+    "outline": "Check both, if they exist."
+   },
+   "tutorial": {
+    "steps": [
+     "p = lower_bound(nums, x).",
+     "If p == len(nums) give back the last number; if p == 0 give back nums[0].",
+     "Else compare x - nums[p - 1] with nums[p] - x; on a tie pick nums[p - 1]."
+    ],
+    "why": "Only two numbers can be closest, the ones on either side of where x would go."
+   },
+   "solution": {
+    "python": "def lower_bound(nums, x):\n    low = 0\n    high = len(nums)\n    while low < high:\n        mid = (low + high) // 2\n        if nums[mid] < x:\n            low = mid + 1\n        else:\n            high = mid\n    return low\n\ndef closest(nums, x):\n    p = lower_bound(nums, x)\n    if p == len(nums):\n        return nums[p - 1]\n    if p == 0:\n        return nums[0]\n    if x - nums[p - 1] <= nums[p] - x:\n        return nums[p - 1]\n    return nums[p]\n",
+    "javascript": "function lowerBound(nums, x) {\n  let low = 0;\n  let high = nums.length;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] < x) {\n      low = mid + 1;\n    } else {\n      high = mid;\n    }\n  }\n  return low;\n}\n\nfunction closest(nums, x) {\n  const p = lowerBound(nums, x);\n  if (p === nums.length) {\n    return nums[p - 1];\n  }\n  if (p === 0) {\n    return nums[0];\n  }\n  if (x - nums[p - 1] <= nums[p] - x) {\n    return nums[p - 1];\n  }\n  return nums[p];\n}\n",
+    "java": "class Solution {\n    int lowerBound(long[] nums, long x) {\n    int low = 0, high = nums.length;\n    while (low < high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] < x) {\n            low = mid + 1;\n        } else {\n            high = mid;\n        }\n    }\n    return low;\n    }\n\n    public long closest(long[] nums, long x) {\n        int p = lowerBound(nums, x);\n        if (p == nums.length) {\n            return nums[p - 1];\n        }\n        if (p == 0) {\n            return nums[0];\n        }\n        if (x - nums[p - 1] <= nums[p] - x) {\n            return nums[p - 1];\n        }\n        return nums[p];\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int lowerBound(vector<long long>& nums, long long x) {\n    int low = 0, high = (int) nums.size();\n    while (low < high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] < x) {\n            low = mid + 1;\n        } else {\n            high = mid;\n        }\n    }\n    return low;\n    }\n\n    long long closest(vector<long long> nums, long long x) {\n        int p = lowerBound(nums, x);\n        if (p == (int) nums.size()) {\n            return nums[p - 1];\n        }\n        if (p == 0) {\n            return nums[0];\n        }\n        if (x - nums[p - 1] <= nums[p] - x) {\n            return nums[p - 1];\n        }\n        return nums[p];\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-5-q9",
+   "display": "10.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Pairs within a budget",
+   "prompt": "prices is a list of item prices in any order. Write pairs_within(prices, budget): how many pairs of two different items cost at most budget together. Sort first, then for each item use upper bound to count the later items that fit.",
+   "type": "function",
+   "fn": "pairs_within",
+   "params": [
+    {
+     "name": "prices",
+     "type": "long[]"
+    },
+    {
+     "name": "budget",
+     "type": "long"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      [
+       40,
+       10,
+       30,
+       20
+      ],
+      50
+     ],
+     4
+    ],
+    [
+     [
+      [],
+      10
+     ],
+     0
+    ],
+    [
+     [
+      [
+       5,
+       5,
+       5
+      ],
+      10
+     ],
+     3
+    ],
+    [
+     [
+      [
+       100,
+       200
+      ],
+      50
+     ],
+     0
+    ],
+    [
+     [
+      [
+       7,
+       1,
+       3,
+       9,
+       2,
+       8
+      ],
+      10
+     ],
+     9
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "10+20, 10+30, 10+40, 20+30: 4 pairs."
+    },
+    {
+     "test": 1,
+     "why": "No items: 0."
+    },
+    {
+     "test": 2,
+     "why": "Every pair is 10: 3 pairs."
+    }
+   ],
+   "hints": {
+    "idea": "Sort the prices.",
+    "approach": "For item i, a later item j fits when prices[j] <= budget - prices[i].",
+    "outline": "Count those j with upper bound, searching only after i."
+   },
+   "tutorial": {
+    "steps": [
+     "a = sorted(prices).",
+     "For each i: u = upper bound of budget - a[i] in a; add max(0, u - (i + 1)).",
+     "Give back the total."
+    ],
+    "why": "Checking every pair is O(n squared). Sorting and one search per item is O(n log n)."
+   },
+   "solution": {
+    "python": "from bisect import bisect_right\n\ndef pairs_within(prices, budget):\n    a = sorted(prices)\n    total = 0\n    for i in range(len(a)):\n        u = bisect_right(a, budget - a[i])\n        total += max(0, u - (i + 1))\n    return total\n\n",
+    "javascript": "function upperBound(nums, x) {\n  let low = 0;\n  let high = nums.length;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] <= x) {\n      low = mid + 1;\n    } else {\n      high = mid;\n    }\n  }\n  return low;\n}\n\nfunction pairsWithin(prices, budget) {\n  const a = prices.slice().sort((x, y) => x - y);\n  let total = 0;\n  for (let i = 0; i < a.length; i++) {\n    const u = upperBound(a, budget - a[i]);\n    total += Math.max(0, u - (i + 1));\n  }\n  return total;\n}\n",
+    "java": "class Solution {\n    int upperBound(long[] nums, long x) {\n    int low = 0, high = nums.length;\n    while (low < high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] <= x) {\n            low = mid + 1;\n        } else {\n            high = mid;\n        }\n    }\n    return low;\n    }\n\n    public long pairsWithin(long[] prices, long budget) {\n        long[] a = prices.clone();\n        java.util.Arrays.sort(a);\n        long total = 0;\n        for (int i = 0; i < a.length; i++) {\n            int u = upperBound(a, budget - a[i]);\n            total += Math.max(0, u - (i + 1));\n        }\n        return total;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long pairsWithin(vector<long long> prices, long long budget) {\n        sort(prices.begin(), prices.end());\n        long long total = 0;\n        for (int i = 0; i < (int) prices.size(); i++) {\n            int u = upper_bound(prices.begin(), prices.end(), budget - prices[i]) - prices.begin();\n            total += max(0, u - (i + 1));\n        }\n        return total;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-5-q10",
+   "display": "10.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Grade from cutoffs",
+   "prompt": "cutoffs is sorted, for example [40, 60, 75, 90], and grades has one more item, for example [\"F\", \"D\", \"C\", \"B\", \"A\"]. A mark gets grades[k], where k is how many cutoffs are at most the mark. Write grade_all(cutoffs, grades, marks): the grade for every mark.",
+   "type": "function",
+   "fn": "grade_all",
+   "params": [
+    {
+     "name": "cutoffs",
+     "type": "long[]"
+    },
+    {
+     "name": "grades",
+     "type": "string[]"
+    },
+    {
+     "name": "marks",
+     "type": "long[]"
+    }
+   ],
+   "returns": "string[]",
+   "tests": [
+    [
+     [
+      [
+       40,
+       60,
+       75,
+       90
+      ],
+      [
+       "F",
+       "D",
+       "C",
+       "B",
+       "A"
+      ],
+      [
+       95,
+       40,
+       39,
+       75,
+       61
+      ]
+     ],
+     [
+      "A",
+      "D",
+      "F",
+      "B",
+      "C"
+     ]
+    ],
+    [
+     [
+      [
+       50
+      ],
+      [
+       "Fail",
+       "Pass"
+      ],
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       50
+      ],
+      [
+       "Fail",
+       "Pass"
+      ],
+      [
+       50,
+       49
+      ]
+     ],
+     [
+      "Pass",
+      "Fail"
+     ]
+    ],
+    [
+     [
+      [],
+      [
+       "Only"
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     [
+      "Only",
+      "Only"
+     ]
+    ],
+    [
+     [
+      [
+       35,
+       50,
+       65,
+       80
+      ],
+      [
+       "E",
+       "D",
+       "C",
+       "B",
+       "A"
+      ],
+      [
+       100,
+       0,
+       80,
+       64,
+       35
+      ]
+     ],
+     [
+      "A",
+      "E",
+      "A",
+      "C",
+      "D"
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "95 passes all 4 cutoffs: A. 40 passes 1: D. 39 passes none: F. 75: B. 61: C."
+    },
+    {
+     "test": 1,
+     "why": "No marks."
+    },
+    {
+     "test": 2,
+     "why": "50 is at least 50: Pass. 49: Fail."
+    }
+   ],
+   "hints": {
+    "idea": "The number of cutoffs at most the mark is an upper bound.",
+    "approach": "upper bound of mark in cutoffs gives k.",
+    "outline": "Look up grades[k]."
+   },
+   "tutorial": {
+    "steps": [
+     "For each mark: k = upper bound of mark in cutoffs.",
+     "Append grades[k].",
+     "Give back the list."
+    ],
+    "why": "Each mark costs O(log c) for c cutoffs, so even long grade tables stay fast."
+   },
+   "solution": {
+    "python": "from bisect import bisect_right\n\ndef grade_all(cutoffs, grades, marks):\n    out = []\n    for m in marks:\n        out.append(grades[bisect_right(cutoffs, m)])\n    return out\n\n",
+    "javascript": "function upperBound(nums, x) {\n  let low = 0;\n  let high = nums.length;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] <= x) {\n      low = mid + 1;\n    } else {\n      high = mid;\n    }\n  }\n  return low;\n}\n\nfunction gradeAll(cutoffs, grades, marks) {\n  const out = [];\n  for (const m of marks) {\n    out.push(grades[upperBound(cutoffs, m)]);\n  }\n  return out;\n}\n",
+    "java": "class Solution {\n    int upperBound(long[] nums, long x) {\n    int low = 0, high = nums.length;\n    while (low < high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] <= x) {\n            low = mid + 1;\n        } else {\n            high = mid;\n        }\n    }\n    return low;\n    }\n\n    public String[] gradeAll(long[] cutoffs, String[] grades, long[] marks) {\n        String[] out = new String[marks.length];\n        for (int i = 0; i < marks.length; i++) {\n            out[i] = grades[upperBound(cutoffs, marks[i])];\n        }\n        return out;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<string> gradeAll(vector<long long> cutoffs, vector<string> grades, vector<long long> marks) {\n        vector<string> out;\n        for (long long m : marks) {\n            out.push_back(grades[upper_bound(cutoffs.begin(), cutoffs.end(), m) - cutoffs.begin()]);\n        }\n        return out;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-5-q11",
+   "display": "Assignment 10.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Rank in the merit list",
+   "prompt": "marks is sorted smallest first. Write ranks(marks, queries): for each query mark q, its rank if added: 1 plus how many marks are strictly higher than q.",
+   "type": "function",
+   "fn": "ranks",
+   "params": [
+    {
+     "name": "marks",
+     "type": "long[]"
+    },
+    {
+     "name": "queries",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      [
+       50,
+       60,
+       60,
+       75,
+       90
+      ],
+      [
+       80,
+       60,
+       100,
+       10
+      ]
+     ],
+     [
+      2,
+      3,
+      1,
+      6
+     ]
+    ],
+    [
+     [
+      [],
+      [
+       5
+      ]
+     ],
+     [
+      1
+     ]
+    ],
+    [
+     [
+      [
+       70,
+       70
+      ],
+      [
+       70
+      ]
+     ],
+     [
+      1
+     ]
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ],
+      []
+     ],
+     []
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Higher than 80: only 90, rank 2. Higher than 60: 75 and 90, rank 3. 100: rank 1. 10: rank 6."
+    },
+    {
+     "test": 1,
+     "why": "No marks: rank 1."
+    },
+    {
+     "test": 2,
+     "why": "No mark is higher than 70: rank 1."
+    }
+   ],
+   "hints": {
+    "idea": "Marks higher than q start at the upper bound of q.",
+    "approach": "So the count higher is len(marks) - upper bound.",
+    "outline": "Add 1."
+   },
+   "tutorial": {
+    "steps": [
+     "For each q: u = upper bound of q in marks.",
+     "Append len(marks) - u + 1.",
+     "Give back the list."
+    ],
+    "why": "One upper bound per query: many queries on a long list stay fast."
+   },
+   "solution": {
+    "python": "from bisect import bisect_right\n\ndef ranks(marks, queries):\n    out = []\n    for q in queries:\n        out.append(len(marks) - bisect_right(marks, q) + 1)\n    return out\n\n",
+    "javascript": "function upperBound(marks, x) {\n  let low = 0;\n  let high = marks.length;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (marks[mid] <= x) {\n      low = mid + 1;\n    } else {\n      high = mid;\n    }\n  }\n  return low;\n}\n\nfunction ranks(marks, queries) {\n  const out = [];\n  for (const q of queries) {\n    out.push(marks.length - upperBound(marks, q) + 1);\n  }\n  return out;\n}\n",
+    "java": "class Solution {\n    int upperBound(long[] nums, long x) {\n    int low = 0, high = nums.length;\n    while (low < high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] <= x) {\n            low = mid + 1;\n        } else {\n            high = mid;\n        }\n    }\n    return low;\n    }\n\n    public long[] ranks(long[] marks, long[] queries) {\n        long[] out = new long[queries.length];\n        for (int i = 0; i < queries.length; i++) {\n            out[i] = marks.length - upperBound(marks, queries[i]) + 1;\n        }\n        return out;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> ranks(vector<long long> marks, vector<long long> queries) {\n        vector<long long> out;\n        for (long long q : queries) {\n            out.push_back((long long) marks.size() - (upper_bound(marks.begin(), marks.end(), q) - marks.begin()) + 1);\n        }\n        return out;\n    }\n};\n"
+   }
+  }
+ ]
+}

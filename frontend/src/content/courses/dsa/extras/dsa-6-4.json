@@ -1,0 +1,101 @@
+{
+ "lesson": "dsa-6-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Merge sort splits the list in half, sorts each half, then merges them.",
+   "Merging two sorted lists takes the smaller front number each time: O(n).",
+   "About log n levels of splitting, each costing O(n): O(n log n) always.",
+   "It needs extra space for the merged lists, and it is stable when ties take the left one first."
+  ],
+  "syntax": [
+   {
+    "code": "def merge(a, b):\n    out = []\n    i = 0\n    j = 0\n    while i < len(a) and j < len(b):\n        if a[i] <= b[j]:\n            out.append(a[i])\n            i += 1\n        else:\n            out.append(b[j])\n            j += 1\n    return out + a[i:] + b[j:]\n\ndef merge_sort(nums):\n    if len(nums) <= 1:\n        return nums\n    mid = len(nums) // 2\n    left = merge_sort(nums[:mid])\n    right = merge_sort(nums[mid:])\n    return merge(left, right)",
+    "note": "Split, sort both halves, merge.",
+    "langs": {
+     "javascript": "function merge(a, b) {\n  const out = [];\n  let i = 0;\n  let j = 0;\n  while (i < a.length && j < b.length) {\n    if (a[i] <= b[j]) {\n      out.push(a[i]);\n      i += 1;\n    } else {\n      out.push(b[j]);\n      j += 1;\n    }\n  }\n  return out.concat(a.slice(i), b.slice(j));\n}\n\nfunction mergeSort(nums) {\n  if (nums.length <= 1) {\n    return nums;\n  }\n  const mid = Math.floor(nums.length / 2);\n  const left = mergeSort(nums.slice(0, mid));\n  const right = mergeSort(nums.slice(mid));\n  return merge(left, right);\n}"
+    }
+   },
+   {
+    "code": "print(merge_sort([38, 27, 43, 3, 9, 82, 10]))",
+    "note": "Sorted smallest first.",
+    "output": "[3, 9, 10, 27, 38, 43, 82]",
+    "langs": {
+     "javascript": "console.log(mergeSort([38, 27, 43, 3, 9, 82, 10]));"
+    }
+   },
+   {
+    "code": "return out + a[i:] + b[j:]",
+    "note": "Add whatever is left of either list.",
+    "langs": {
+     "javascript": "return out.concat(a.slice(i), b.slice(j));"
+    }
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Forgetting the base case for a list of 0 or 1 numbers.",
+    "fix": "Without it the splitting never stops. A list that short is already sorted."
+   },
+   {
+    "mistake": "Forgetting to add the rest of a list after the merge loop.",
+    "fix": "When one list runs out, the other still has numbers. Add a[i:] and b[j:] at the end."
+   },
+   {
+    "mistake": "Using < instead of <= in the merge.",
+    "fix": "The list is still sorted, but equal numbers from the right half jump ahead, so the sort is no longer stable."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does merge sort do first with a list of 8 numbers?",
+   "options": [
+    "Finds the smallest number",
+    "Splits it into two halves of 4",
+    "Compares every pair"
+   ],
+   "answer": 1,
+   "explain": "It keeps splitting in half until pieces have 1 number."
+  },
+  {
+   "q": "Merging 3, 27, 38 with 9, 10, 43, 82: which number is taken first?",
+   "options": [
+    "3",
+    "9",
+    "38"
+   ],
+   "answer": 0,
+   "explain": "Compare the two front numbers, 3 and 9, and take the smaller."
+  },
+  {
+   "q": "What is the time of merge sort on n numbers?",
+   "options": [
+    "O(n)",
+    "O(n log n)",
+    "O(n squared)"
+   ],
+   "answer": 1,
+   "explain": "There are about log n levels and each level merges n numbers."
+  },
+  {
+   "q": "What is a cost of merge sort compared with insertion sort?",
+   "options": [
+    "It needs extra space for merged lists",
+    "It is slower on big lists",
+    "It only sorts numbers"
+   ],
+   "answer": 0,
+   "explain": "Merging builds new lists, so it uses O(n) extra space."
+  },
+  {
+   "q": "How many levels of splitting does a list of 16 numbers need to reach single numbers?",
+   "options": [
+    "16",
+    "8",
+    "4"
+   ],
+   "answer": 2,
+   "explain": "16, 8, 4, 2, 1: four halvings, which is log of 16."
+  }
+ ]
+}

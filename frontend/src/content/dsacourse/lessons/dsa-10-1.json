@@ -1,0 +1,1029 @@
+{
+ "lesson": "dsa-10-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A pile of waiting calls: fact of 3 on the bottom, then fact of 2, fact of 1 and fact of 0 on top.",
+   "views": [
+    {
+     "kind": "calls",
+     "frames": [
+      {
+       "call": "fact(3)"
+      },
+      {
+       "call": "fact(2)"
+      },
+      {
+       "call": "fact(1)"
+      },
+      {
+       "call": "fact(0)",
+       "note": "= 1"
+      }
+     ]
+    }
+   ]
+  },
+  "example": "Asha asks Ravi the answer, Ravi asks Priya, and Priya knows it. Priya tells Ravi, then Ravi tells Asha. The last one asked answers first.",
+  "name": "Recursion and the call stack",
+  "definition": "A recursive function calls itself on a smaller problem; the waiting calls sit on the call stack.",
+  "usedIn": "Folders inside folders, family trees, searching trees and graphs, and fast sorts like merge sort."
+ },
+ "questions": [
+  {
+   "id": "dsa-10-1-q1",
+   "display": "8.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "warmup": "change",
+   "title": "Fix the factorial",
+   "prompt": "fact(n) should give back 1 times 2 times ... times n, and fact(0) is 1. Right now it gives back 0 for every n. Change one line to fix it.",
+   "type": "function",
+   "fn": "fact",
+   "params": [
+    {
+     "name": "n",
+     "type": "int"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      3
+     ],
+     6
+    ],
+    [
+     [
+      0
+     ],
+     1
+    ],
+    [
+     [
+      5
+     ],
+     120
+    ],
+    [
+     [
+      1
+     ],
+     1
+    ],
+    [
+     [
+      10
+     ],
+     3628800
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "3 times 2 times 1 = 6."
+    },
+    {
+     "test": 1,
+     "why": "fact(0) is the stop: it gives back 1."
+    },
+    {
+     "test": 2,
+     "why": "5 times 4 times 3 times 2 times 1 = 120."
+    }
+   ],
+   "hints": {
+    "idea": "Every answer is built on the answer of fact(0).",
+    "approach": "If the stop gives back 0, every product becomes 0.",
+    "outline": "Change the line under if n == 0 so it gives back 1."
+   },
+   "tutorial": {
+    "steps": [
+     "Find the stop check, if n == 0.",
+     "It gives back 0, so 3 times 2 times 1 times 0 = 0.",
+     "Make it give back 1."
+    ],
+    "why": "The answers come back from the top of the call stack, starting from fact(0). If that answer is wrong, every answer built on it is wrong."
+   },
+   "solution": {
+    "python": "def fact(n):\n    if n == 0:\n        return 1\n    return n * fact(n - 1)\n\n",
+    "javascript": "function fact(n) {\n  if (n === 0) {\n    return 1;\n  }\n  return n * fact(n - 1);\n}\n\n",
+    "java": "class Solution {\n    public long fact(int n) {\n        if (n == 0) {\n            return 1;\n        }\n        return n * fact(n - 1);\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long fact(int n) {\n        if (n == 0) {\n            return 1;\n        }\n        return n * fact(n - 1);\n    }\n};\n\n"
+   },
+   "starter": {
+    "python": "def fact(n):\n    if n == 0:\n        return 0\n    return n * fact(n - 1)\n\n",
+    "javascript": "function fact(n) {\n  if (n === 0) {\n    return 0;\n  }\n  return n * fact(n - 1);\n}\n\n"
+   }
+  },
+  {
+   "id": "dsa-10-1-q2",
+   "display": "8.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "warmup": "blank",
+   "title": "Powers of two",
+   "prompt": "power_two(n) gives back 2 times 2 times ... (n times). power_two(0) is 1. Fill the blank so each call doubles the answer of the smaller call.",
+   "type": "function",
+   "fn": "power_two",
+   "params": [
+    {
+     "name": "n",
+     "type": "int"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      3
+     ],
+     8
+    ],
+    [
+     [
+      0
+     ],
+     1
+    ],
+    [
+     [
+      10
+     ],
+     1024
+    ],
+    [
+     [
+      1
+     ],
+     2
+    ],
+    [
+     [
+      20
+     ],
+     1048576
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "2 times 2 times 2 = 8."
+    },
+    {
+     "test": 1,
+     "why": "n is 0, the stop: 1."
+    },
+    {
+     "test": 2,
+     "why": "2 to the power 10 is 1024."
+    }
+   ],
+   "hints": {
+    "idea": "power_two(n) is 2 times power_two(n - 1).",
+    "approach": "The blank is the number we multiply by each time.",
+    "outline": "Write 2 in the blank."
+   },
+   "tutorial": {
+    "steps": [
+     "The stop is n == 0: give back 1.",
+     "Else ask power_two(n - 1) and double it.",
+     "So the blank is 2."
+    ],
+    "why": "Each call does one doubling and hands the rest to a smaller call, just like fact does one multiplication."
+   },
+   "solution": {
+    "python": "def power_two(n):\n    if n == 0:\n        return 1\n    return 2 * power_two(n - 1)\n\n",
+    "javascript": "function powerTwo(n) {\n  if (n === 0) {\n    return 1;\n  }\n  return 2 * powerTwo(n - 1);\n}\n\n",
+    "java": "class Solution {\n    public long powerTwo(int n) {\n        if (n == 0) {\n            return 1;\n        }\n        return 2 * powerTwo(n - 1);\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long powerTwo(int n) {\n        if (n == 0) {\n            return 1;\n        }\n        return 2 * powerTwo(n - 1);\n    }\n};\n\n"
+   },
+   "starter": {
+    "python": "def power_two(n):\n    if n == 0:\n        return 1\n    return ___ * power_two(n - 1)\n\n",
+    "javascript": "function powerTwo(n) {\n  if (n === 0) {\n    return 1;\n  }\n  return ___ * powerTwo(n - 1);\n}\n\n"
+   }
+  },
+  {
+   "id": "dsa-10-1-q3",
+   "display": "8.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Add up 1 to n",
+   "prompt": "Write sum_to(n) with recursion: give back 1 + 2 + ... + n. sum_to(0) is 0.",
+   "type": "function",
+   "fn": "sum_to",
+   "params": [
+    {
+     "name": "n",
+     "type": "int"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      4
+     ],
+     10
+    ],
+    [
+     [
+      0
+     ],
+     0
+    ],
+    [
+     [
+      10
+     ],
+     55
+    ],
+    [
+     [
+      1
+     ],
+     1
+    ],
+    [
+     [
+      100
+     ],
+     5050
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1 + 2 + 3 + 4 = 10."
+    },
+    {
+     "test": 1,
+     "why": "Nothing to add: 0."
+    },
+    {
+     "test": 2,
+     "why": "1 + 2 + ... + 10 = 55."
+    }
+   ],
+   "hints": {
+    "idea": "sum_to(4) is 4 + sum_to(3).",
+    "approach": "The stop is n == 0, where the sum is 0.",
+    "outline": "if n == 0 give back 0, else give back n + sum_to(n - 1)."
+   },
+   "tutorial": {
+    "steps": [
+     "Write the stop first: n == 0 gives back 0.",
+     "Else give back n plus sum_to(n - 1).",
+     "sum_to(4) waits for sum_to(3), which waits for sum_to(2), and so on down to 0."
+    ],
+    "why": "It has the same shape as fact, with + in place of times and 0 in place of 1."
+   },
+   "solution": {
+    "python": "def sum_to(n):\n    if n == 0:\n        return 0\n    return n + sum_to(n - 1)\n\n",
+    "javascript": "function sumTo(n) {\n  if (n === 0) {\n    return 0;\n  }\n  return n + sumTo(n - 1);\n}\n\n",
+    "java": "class Solution {\n    public long sumTo(int n) {\n        if (n == 0) {\n            return 0;\n        }\n        return n + sumTo(n - 1);\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long sumTo(int n) {\n        if (n == 0) {\n            return 0;\n        }\n        return n + sumTo(n - 1);\n    }\n};\n\n"
+   },
+   "mistake": {
+    "text": "Giving back 1 when n is 0.",
+    "why": "Then every sum is one too big: sum_to(4) would be 11."
+   }
+  },
+  {
+   "id": "dsa-10-1-q4",
+   "display": "8.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "x to the power n",
+   "prompt": "Write power(x, n) with recursion: x times x times ... (n times). power(x, 0) is 1. n is 0 or more.",
+   "type": "function",
+   "fn": "power",
+   "params": [
+    {
+     "name": "x",
+     "type": "int"
+    },
+    {
+     "name": "n",
+     "type": "int"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      3,
+      2
+     ],
+     9
+    ],
+    [
+     [
+      5,
+      0
+     ],
+     1
+    ],
+    [
+     [
+      2,
+      5
+     ],
+     32
+    ],
+    [
+     [
+      7,
+      1
+     ],
+     7
+    ],
+    [
+     [
+      10,
+      6
+     ],
+     1000000
+    ],
+    [
+     [
+      -2,
+      3
+     ],
+     -8
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "3 times 3 = 9."
+    },
+    {
+     "test": 1,
+     "why": "Anything to the power 0 is 1."
+    },
+    {
+     "test": 2,
+     "why": "2 times 2 times 2 times 2 times 2 = 32."
+    }
+   ],
+   "hints": {
+    "idea": "power(x, n) is x times power(x, n - 1).",
+    "approach": "The stop is n == 0.",
+    "outline": "if n == 0 give back 1, else x * power(x, n - 1)."
+   },
+   "tutorial": {
+    "steps": [
+     "The stop: n == 0 gives back 1.",
+     "Else call power(x, n - 1) and multiply by x.",
+     "Only n gets smaller; x stays the same in every call."
+    ],
+    "why": "Each call does one multiplication by x, and n goes down by 1 until it reaches the stop."
+   },
+   "solution": {
+    "python": "def power(x, n):\n    if n == 0:\n        return 1\n    return x * power(x, n - 1)\n\n",
+    "javascript": "function power(x, n) {\n  if (n === 0) {\n    return 1;\n  }\n  return x * power(x, n - 1);\n}\n\n",
+    "java": "class Solution {\n    public long power(int x, int n) {\n        if (n == 0) {\n            return 1;\n        }\n        return x * power(x, n - 1);\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long power(int x, int n) {\n        if (n == 0) {\n            return 1;\n        }\n        return x * power(x, n - 1);\n    }\n};\n\n"
+   }
+  },
+  {
+   "id": "dsa-10-1-q5",
+   "display": "8.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Sum of digits",
+   "prompt": "Write sum_digits(n) with recursion: add up the digits of n. n is 0 or more. sum_digits(0) is 0.",
+   "type": "function",
+   "fn": "sum_digits",
+   "params": [
+    {
+     "name": "n",
+     "type": "int"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      1234
+     ],
+     10
+    ],
+    [
+     [
+      0
+     ],
+     0
+    ],
+    [
+     [
+      907
+     ],
+     16
+    ],
+    [
+     [
+      5
+     ],
+     5
+    ],
+    [
+     [
+      99999
+     ],
+     45
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1 + 2 + 3 + 4 = 10."
+    },
+    {
+     "test": 1,
+     "why": "No digits to add: 0."
+    },
+    {
+     "test": 2,
+     "why": "9 + 0 + 7 = 16."
+    }
+   ],
+   "hints": {
+    "idea": "n % 10 is the last digit, and n // 10 is n without its last digit.",
+    "approach": "The sum of digits of 1234 is 4 + the sum of digits of 123.",
+    "outline": "if n == 0 give back 0, else n % 10 + sum_digits(n // 10)."
+   },
+   "tutorial": {
+    "steps": [
+     "Stop when n is 0: give back 0.",
+     "Take the last digit with n % 10.",
+     "Add it to sum_digits(n // 10), the same number without that digit."
+    ],
+    "why": "Each call removes one digit, so n gets smaller every time and reaches 0."
+   },
+   "solution": {
+    "python": "def sum_digits(n):\n    if n == 0:\n        return 0\n    return n % 10 + sum_digits(n // 10)\n\n",
+    "javascript": "function sumDigits(n) {\n  if (n === 0) {\n    return 0;\n  }\n  return n % 10 + sumDigits(Math.floor(n / 10));\n}\n\n",
+    "java": "class Solution {\n    public int sumDigits(int n) {\n        if (n == 0) {\n            return 0;\n        }\n        return n % 10 + sumDigits(n / 10);\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int sumDigits(int n) {\n        if (n == 0) {\n            return 0;\n        }\n        return n % 10 + sumDigits(n / 10);\n    }\n};\n\n"
+   },
+   "mistake": {
+    "text": "Writing n / 10 in Python.",
+    "why": "In Python / gives a decimal like 123.4, so the digits never run out cleanly. Use // to drop the last digit."
+   }
+  },
+  {
+   "id": "dsa-10-1-q6",
+   "display": "8.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Multiply by adding",
+   "prompt": "Write multiply(a, b) with recursion and no times sign: a + a + ... (b times). b is 0 or more.",
+   "type": "function",
+   "fn": "multiply",
+   "params": [
+    {
+     "name": "a",
+     "type": "int"
+    },
+    {
+     "name": "b",
+     "type": "int"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      4,
+      3
+     ],
+     12
+    ],
+    [
+     [
+      9,
+      0
+     ],
+     0
+    ],
+    [
+     [
+      7,
+      1
+     ],
+     7
+    ],
+    [
+     [
+      0,
+      5
+     ],
+     0
+    ],
+    [
+     [
+      12,
+      12
+     ],
+     144
+    ],
+    [
+     [
+      -3,
+      4
+     ],
+     -12
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "4 + 4 + 4 = 12."
+    },
+    {
+     "test": 1,
+     "why": "Adding a zero times gives 0."
+    },
+    {
+     "test": 2,
+     "why": "One copy of 7 is 7."
+    }
+   ],
+   "hints": {
+    "idea": "a times b is a + (a times (b - 1)).",
+    "approach": "The stop is b == 0, where the answer is 0.",
+    "outline": "if b == 0 give back 0, else a + multiply(a, b - 1)."
+   },
+   "tutorial": {
+    "steps": [
+     "Stop when b is 0: give back 0.",
+     "Else add one copy of a to multiply(a, b - 1).",
+     "b goes down by 1 each call until it reaches 0."
+    ],
+    "why": "Multiplying is adding the same number again and again, and each call adds one copy."
+   },
+   "solution": {
+    "python": "def multiply(a, b):\n    if b == 0:\n        return 0\n    return a + multiply(a, b - 1)\n\n",
+    "javascript": "function multiply(a, b) {\n  if (b === 0) {\n    return 0;\n  }\n  return a + multiply(a, b - 1);\n}\n\n",
+    "java": "class Solution {\n    public long multiply(int a, int b) {\n        if (b == 0) {\n            return 0;\n        }\n        return a + multiply(a, b - 1);\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long multiply(int a, int b) {\n        if (b == 0) {\n            return 0;\n        }\n        return a + multiply(a, b - 1);\n    }\n};\n\n"
+   }
+  },
+  {
+   "id": "dsa-10-1-q7",
+   "display": "8.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "How many digits",
+   "prompt": "Write num_digits(n) with recursion: how many digits n has. n is 0 or more, and 0 has 1 digit.",
+   "type": "function",
+   "fn": "num_digits",
+   "params": [
+    {
+     "name": "n",
+     "type": "int"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      4521
+     ],
+     4
+    ],
+    [
+     [
+      0
+     ],
+     1
+    ],
+    [
+     [
+      7
+     ],
+     1
+    ],
+    [
+     [
+      100
+     ],
+     3
+    ],
+    [
+     [
+      999999
+     ],
+     6
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "4, 5, 2 and 1: 4 digits."
+    },
+    {
+     "test": 1,
+     "why": "0 is written with one digit."
+    },
+    {
+     "test": 2,
+     "why": "A single digit."
+    }
+   ],
+   "hints": {
+    "idea": "A number below 10 has 1 digit.",
+    "approach": "Else it has 1 digit more than n // 10.",
+    "outline": "if n < 10 give back 1, else 1 + num_digits(n // 10)."
+   },
+   "tutorial": {
+    "steps": [
+     "Stop when n < 10: give back 1. This also covers 0.",
+     "Else drop the last digit with n // 10.",
+     "Give back 1 + num_digits(n // 10)."
+    ],
+    "why": "The stop at n < 10 (not n == 0) is what makes 0 count as one digit."
+   },
+   "solution": {
+    "python": "def num_digits(n):\n    if n < 10:\n        return 1\n    return 1 + num_digits(n // 10)\n\n",
+    "javascript": "function numDigits(n) {\n  if (n < 10) {\n    return 1;\n  }\n  return 1 + numDigits(Math.floor(n / 10));\n}\n\n",
+    "java": "class Solution {\n    public int numDigits(int n) {\n        if (n < 10) {\n            return 1;\n        }\n        return 1 + numDigits(n / 10);\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int numDigits(int n) {\n        if (n < 10) {\n            return 1;\n        }\n        return 1 + numDigits(n / 10);\n    }\n};\n\n"
+   },
+   "mistake": {
+    "text": "Stopping at n == 0 and giving back 0.",
+    "why": "Then num_digits(0) is 0, but 0 has one digit."
+   }
+  },
+  {
+   "id": "dsa-10-1-q8",
+   "display": "8.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Greatest common divisor",
+   "prompt": "Write gcd(a, b) with recursion: the biggest number that divides both a and b. Use this rule: gcd(a, 0) is a, and gcd(a, b) is gcd(b, a % b). a and b are 0 or more, not both 0.",
+   "type": "function",
+   "fn": "gcd",
+   "params": [
+    {
+     "name": "a",
+     "type": "int"
+    },
+    {
+     "name": "b",
+     "type": "int"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      12,
+      18
+     ],
+     6
+    ],
+    [
+     [
+      7,
+      0
+     ],
+     7
+    ],
+    [
+     [
+      17,
+      5
+     ],
+     1
+    ],
+    [
+     [
+      100,
+      75
+     ],
+     25
+    ],
+    [
+     [
+      0,
+      9
+     ],
+     9
+    ],
+    [
+     [
+      48,
+      180
+     ],
+     12
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "6 divides 12 and 18, and nothing bigger does."
+    },
+    {
+     "test": 1,
+     "why": "b is 0, the stop: the answer is a, 7."
+    },
+    {
+     "test": 2,
+     "why": "17 and 5 share only 1."
+    }
+   ],
+   "hints": {
+    "idea": "The rule is given: follow it.",
+    "approach": "The stop is b == 0. Else call gcd(b, a % b).",
+    "outline": "if b == 0 give back a, else gcd(b, a % b)."
+   },
+   "tutorial": {
+    "steps": [
+     "Stop when b is 0: give back a.",
+     "Else call gcd(b, a % b). The second number gets smaller every time.",
+     "gcd(12, 18) calls gcd(18, 12), then gcd(12, 6), then gcd(6, 0), which gives 6."
+    ],
+    "why": "a % b is always smaller than b, so the second number keeps getting smaller and reaches 0."
+   },
+   "solution": {
+    "python": "def gcd(a, b):\n    if b == 0:\n        return a\n    return gcd(b, a % b)\n\n",
+    "javascript": "function gcd(a, b) {\n  if (b === 0) {\n    return a;\n  }\n  return gcd(b, a % b);\n}\n\n",
+    "java": "class Solution {\n    public int gcd(int a, int b) {\n        if (b == 0) {\n            return a;\n        }\n        return gcd(b, a % b);\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int gcd(int a, int b) {\n        if (b == 0) {\n            return a;\n        }\n        return gcd(b, a % b);\n    }\n};\n\n"
+   }
+  },
+  {
+   "id": "dsa-10-1-q9",
+   "display": "8.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Reverse a word",
+   "prompt": "Write reverse_text(s) with recursion: give back the text backwards. Do not use slicing with a step of -1.",
+   "type": "function",
+   "fn": "reverse_text",
+   "params": [
+    {
+     "name": "s",
+     "type": "string"
+    }
+   ],
+   "returns": "string",
+   "tests": [
+    [
+     [
+      "abc"
+     ],
+     "cba"
+    ],
+    [
+     [
+      ""
+     ],
+     ""
+    ],
+    [
+     [
+      "Chennai"
+     ],
+     "iannehC"
+    ],
+    [
+     [
+      "a"
+     ],
+     "a"
+    ],
+    [
+     [
+      "level"
+     ],
+     "level"
+    ],
+    [
+     [
+      "Asha Rao"
+     ],
+     "oaR ahsA"
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "c, then b, then a."
+    },
+    {
+     "test": 1,
+     "why": "Empty text backwards is still empty."
+    },
+    {
+     "test": 2,
+     "why": "Read Chennai from the end: iannehC."
+    }
+   ],
+   "hints": {
+    "idea": "The reverse of abc is the reverse of bc, then a at the end.",
+    "approach": "The stop is the empty text.",
+    "outline": "if s is empty give back \"\", else reverse_text(s[1:]) + s[0]."
+   },
+   "tutorial": {
+    "steps": [
+     "Stop when the text is empty: give back empty text.",
+     "Reverse everything after the first letter with a smaller call.",
+     "Put the first letter at the end: reverse_text(s[1:]) + s[0]."
+    ],
+    "why": "Each call keeps one letter and hands a shorter text on; the letters are joined on the way back, so the first letter lands last."
+   },
+   "solution": {
+    "python": "def reverse_text(s):\n    if len(s) == 0:\n        return \"\"\n    return reverse_text(s[1:]) + s[0]\n\n",
+    "javascript": "function reverseText(s) {\n  if (s.length === 0) {\n    return \"\";\n  }\n  return reverseText(s.slice(1)) + s[0];\n}\n\n",
+    "java": "class Solution {\n    public String reverseText(String s) {\n        if (s.length() == 0) {\n            return \"\";\n        }\n        return reverseText(s.substring(1)) + s.charAt(0);\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    string reverseText(string s) {\n        if (s.size() == 0) {\n            return \"\";\n        }\n        return reverseText(s.substr(1)) + s[0];\n    }\n};\n\n"
+   },
+   "mistake": {
+    "text": "Writing s[0] + reverse_text(s[1:]).",
+    "why": "That keeps the first letter in front, so the text comes back unchanged."
+   }
+  },
+  {
+   "id": "dsa-10-1-q10",
+   "display": "8.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Number to binary",
+   "prompt": "Write to_binary(n) with recursion: give back n written in binary (only 0s and 1s) as text. n is 0 or more. Use this: n in binary is (n // 2 in binary) followed by the digit n % 2.",
+   "type": "function",
+   "fn": "to_binary",
+   "params": [
+    {
+     "name": "n",
+     "type": "int"
+    }
+   ],
+   "returns": "string",
+   "tests": [
+    [
+     [
+      5
+     ],
+     "101"
+    ],
+    [
+     [
+      0
+     ],
+     "0"
+    ],
+    [
+     [
+      6
+     ],
+     "110"
+    ],
+    [
+     [
+      1
+     ],
+     "1"
+    ],
+    [
+     [
+      255
+     ],
+     "11111111"
+    ],
+    [
+     [
+      1024
+     ],
+     "10000000000"
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "5 // 2 = 2, which is 10 in binary, then 5 % 2 = 1: 101."
+    },
+    {
+     "test": 1,
+     "why": "Zero is just 0."
+    },
+    {
+     "test": 2,
+     "why": "6 // 2 = 3, which is 11, then 6 % 2 = 0: 110."
+    }
+   ],
+   "hints": {
+    "idea": "Numbers 0 and 1 are their own binary.",
+    "approach": "For bigger n, the binary of n // 2 comes first, then the last digit n % 2.",
+    "outline": "if n < 2 give back str(n), else to_binary(n // 2) + str(n % 2)."
+   },
+   "tutorial": {
+    "steps": [
+     "Stop when n < 2: give back str(n), which is \"0\" or \"1\".",
+     "Else work out to_binary(n // 2).",
+     "Add str(n % 2) at the end and give it back."
+    ],
+    "why": "Dividing by 2 drops the last binary digit and n % 2 is that digit, the same way // 10 and % 10 work for normal digits."
+   },
+   "solution": {
+    "python": "def to_binary(n):\n    if n < 2:\n        return str(n)\n    return to_binary(n // 2) + str(n % 2)\n\n",
+    "javascript": "function toBinary(n) {\n  if (n < 2) {\n    return String(n);\n  }\n  return toBinary(Math.floor(n / 2)) + String(n % 2);\n}\n\n",
+    "java": "class Solution {\n    public String toBinary(int n) {\n        if (n < 2) {\n            return String.valueOf(n);\n        }\n        return toBinary(n / 2) + String.valueOf(n % 2);\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    string toBinary(int n) {\n        if (n < 2) {\n            return to_string(n);\n        }\n        return toBinary(n / 2) + to_string(n % 2);\n    }\n};\n\n"
+   }
+  },
+  {
+   "id": "dsa-10-1-q11",
+   "display": "Assignment 8.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Digital root",
+   "prompt": "Keep adding the digits of n until one digit is left, and give back that digit. Write digital_root(n) with recursion. You may write a sum_digits helper too. n is 0 or more.",
+   "type": "function",
+   "fn": "digital_root",
+   "params": [
+    {
+     "name": "n",
+     "type": "int"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      38
+     ],
+     2
+    ],
+    [
+     [
+      7
+     ],
+     7
+    ],
+    [
+     [
+      99999
+     ],
+     9
+    ],
+    [
+     [
+      0
+     ],
+     0
+    ],
+    [
+     [
+      123456789
+     ],
+     9
+    ],
+    [
+     [
+      10
+     ],
+     1
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "3 + 8 = 11, then 1 + 1 = 2."
+    },
+    {
+     "test": 1,
+     "why": "Already one digit."
+    },
+    {
+     "test": 2,
+     "why": "The digits add to 45, then 4 + 5 = 9."
+    }
+   ],
+   "hints": {
+    "idea": "A number below 10 is already one digit.",
+    "approach": "Else add its digits and ask the same question about the result.",
+    "outline": "if n < 10 give back n, else digital_root(sum_digits(n))."
+   },
+   "tutorial": {
+    "steps": [
+     "Write sum_digits(n) with recursion, as in 8.1.5.",
+     "In digital_root, stop when n < 10.",
+     "Else give back digital_root(sum_digits(n))."
+    ],
+    "why": "The sum of the digits is always smaller than the number once it has two or more digits, so the calls reach one digit."
+   },
+   "solution": {
+    "python": "def sum_digits(n):\n    if n == 0:\n        return 0\n    return n % 10 + sum_digits(n // 10)\n\ndef digital_root(n):\n    if n < 10:\n        return n\n    return digital_root(sum_digits(n))\n\n",
+    "javascript": "function sumDigits(n) {\n  if (n === 0) {\n    return 0;\n  }\n  return n % 10 + sumDigits(Math.floor(n / 10));\n}\n\nfunction digitalRoot(n) {\n  if (n < 10) {\n    return n;\n  }\n  return digitalRoot(sumDigits(n));\n}\n\n",
+    "java": "class Solution {\n    int sumDigits(int n) {\n        if (n == 0) {\n            return 0;\n        }\n        return n % 10 + sumDigits(n / 10);\n    }\n\n    public int digitalRoot(int n) {\n        if (n < 10) {\n            return n;\n        }\n        return digitalRoot(sumDigits(n));\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int sumDigits(int n) {\n        if (n == 0) {\n            return 0;\n        }\n        return n % 10 + sumDigits(n / 10);\n    }\n\n    int digitalRoot(int n) {\n        if (n < 10) {\n            return n;\n        }\n        return digitalRoot(sumDigits(n));\n    }\n};\n\n"
+   }
+  }
+ ]
+}

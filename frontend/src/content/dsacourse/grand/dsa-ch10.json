@@ -1,0 +1,120 @@
+{
+ "chapter": "dsa-ch10",
+ "finished": true,
+ "problem": {
+  "id": "dsa-ch10-grand",
+  "display": "Grand assignment 10",
+  "kind": "grand",
+  "level": "Hard",
+  "title": "Printing the question papers",
+  "prompt": "An exam centre has several printers. Printer i takes times[i] minutes per copy, and all printers work at the same time. Write print_time(times, copies): the fewest minutes to print at least copies copies. times has at least one printer.",
+  "type": "function",
+  "fn": "print_time",
+  "params": [
+   {
+    "name": "times",
+    "type": "long[]"
+   },
+   {
+    "name": "copies",
+    "type": "long"
+   }
+  ],
+  "returns": "long",
+  "tests": [
+   [
+    [
+     [
+      2,
+      3
+     ],
+     5
+    ],
+    6
+   ],
+   [
+    [
+     [
+      5
+     ],
+     4
+    ],
+    20
+   ],
+   [
+    [
+     [
+      1,
+      1,
+      1
+     ],
+     0
+    ],
+    0
+   ],
+   [
+    [
+     [
+      3,
+      7,
+      4
+     ],
+     20
+    ],
+    28
+   ],
+   [
+    [
+     [
+      1000
+     ],
+     1000000
+    ],
+    1000000000
+   ],
+   [
+    [
+     [
+      6,
+      10
+     ],
+     1
+    ],
+    6
+   ]
+  ],
+  "examples": [
+   {
+    "test": 0,
+    "why": "By minute 6: 3 copies plus 2 copies = 5."
+   },
+   {
+    "test": 1,
+    "why": "One printer: 4 times 5 = 20 minutes."
+   },
+   {
+    "test": 2,
+    "why": "No copies needed: 0 minutes."
+   }
+  ],
+  "hints": {
+   "idea": "In T minutes, printer i makes T // times[i] copies.",
+   "approach": "Small T fails and big T works: binary search the smallest T that prints enough.",
+   "outline": "T is at most the fastest printer doing all copies alone."
+  },
+  "tutorial": {
+   "steps": [
+    "made(T) = sum of T // t over all printers.",
+    "low, high = 0, min(times) * copies. If made(mid) >= copies, high = mid, else low = mid + 1.",
+    "Give back low."
+   ],
+   "why": "Trying minute after minute could take up to a billion tries; halving the range needs about 30."
+  },
+  "solution": {
+   "python": "def made(times, t_total):\n    total = 0\n    for t in times:\n        total += t_total // t\n    return total\n\ndef print_time(times, copies):\n    low = 0\n    high = min(times) * copies\n    while low < high:\n        mid = (low + high) // 2\n        if made(times, mid) >= copies:\n            high = mid\n        else:\n            low = mid + 1\n    return low\n\n",
+   "javascript": "function made(times, total) {\n  let count = 0;\n  for (const t of times) {\n    count += Math.floor(total / t);\n  }\n  return count;\n}\n\nfunction printTime(times, copies) {\n  let low = 0;\n  let high = Math.min(...times) * copies;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (made(times, mid) >= copies) {\n      high = mid;\n    } else {\n      low = mid + 1;\n    }\n  }\n  return low;\n}\n\n",
+   "java": "class Solution {\n    long made(long[] times, long total, long need) {\n        long count = 0;\n        for (long t : times) {\n            count += total / t;\n            if (count >= need) {\n                return count;\n            }\n        }\n        return count;\n    }\n\n    public long printTime(long[] times, long copies) {\n        long fastest = Long.MAX_VALUE;\n        for (long t : times) fastest = Math.min(fastest, t);\n        long low = 0, high = fastest * copies;\n        while (low < high) {\n            long mid = low + (high - low) / 2;\n            if (made(times, mid, copies) >= copies) {\n                high = mid;\n            } else {\n                low = mid + 1;\n            }\n        }\n        return low;\n    }\n}\n",
+   "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long made(vector<long long>& times, long long total, long long need) {\n        long long count = 0;\n        for (long long t : times) {\n            count += total / t;\n            if (count >= need) {\n                return count;\n            }\n        }\n        return count;\n    }\n\n    long long printTime(vector<long long> times, long long copies) {\n        long long fastest = *min_element(times.begin(), times.end());\n        long long low = 0, high = fastest * copies;\n        while (low < high) {\n            long long mid = low + (high - low) / 2;\n            if (made(times, mid, copies) >= copies) {\n                high = mid;\n            } else {\n                low = mid + 1;\n            }\n        }\n        return low;\n    }\n};\n"
+  }
+ }
+}

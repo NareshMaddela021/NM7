@@ -1,20 +1,29 @@
 // nm7 Courses: what the course page needs of the chapter quizzes, without the map of every quiz file (quiz.js
 // QUIZ_FILES, which loads with the quiz itself). QUIZ_RANGES lists, per course, the first and last quiz number of its
 // quiz files (content/courses/<course>/quizzes/<course>-q<n>.json, every number in between); quiz.test.js checks it
-// against the files, so add a course's quizzes here when its files arrive.
-const QUIZ_RANGES = { ai: [1, 8], aptitude: [0, 10], dsa: [1, 16], excel: [1, 11], git: [1, 10], sql: [1, 10], web: [0, 9] };
+// against the files, so add a course's quizzes here when its files arrive. The DSA course (PLAN DSA-BEGINNER) is
+// written chapter by chapter, so its quizzes are the ones its course.json names (a chapter names its quiz, dsa-q<20+n>,
+// when the file arrives; quiz.test.js checks both match).
+import DSA from '../../content/courses/dsa/course.json';
+
+const QUIZ_RANGES = { ai: [1, 8], aptitude: [0, 10], excel: [1, 11], git: [1, 10], sql: [1, 10], web: [0, 9] };
+const QUIZ_SETS = { dsa: new Set(DSA.chapters.map((c) => c.quiz).filter(Boolean)) };
 
 export const POINTS_PER_QUIZ = 10; // backend points_rules.COURSE_QUIZ
 
 /** Is the quiz in the app (its question file exists)? The same answer as quiz.js hasQuiz. */
 export function quizListed(course, id) {
+  if (QUIZ_SETS[course]) return typeof id === 'string' && QUIZ_SETS[course].has(id);
   const r = QUIZ_RANGES[course];
   const m = r && new RegExp(`^${course}-q(0|[1-9]\\d*)$`).exec(typeof id === 'string' ? id : '');
   return !!m && Number(m[1]) >= r[0] && Number(m[1]) <= r[1];
 }
 
 /** Every quiz id QUIZ_RANGES lists (for quiz.test.js). */
-export const listedQuizzes = () => Object.entries(QUIZ_RANGES).flatMap(([c, [a, b]]) => Array.from({ length: b - a + 1 }, (_, i) => `${c}-q${a + i}`));
+export const listedQuizzes = () => [
+  ...Object.entries(QUIZ_RANGES).flatMap(([c, [a, b]]) => Array.from({ length: b - a + 1 }, (_, i) => `${c}-q${a + i}`)),
+  ...Object.values(QUIZ_SETS).flatMap((s) => [...s]),
+];
 
 /** { done, total } of a course's chapter quizzes passed. */
 export function quizProgress(course, quizzes) {
