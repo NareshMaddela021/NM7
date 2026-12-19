@@ -1,0 +1,1909 @@
+{
+  "lesson": "dsa-13-3",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "A path that goes as deep as it can down one road, then walks back to the last fork and tries the next road.",
+      "views": [
+        {
+          "kind": "graph",
+          "nodes": [
+            {
+              "id": "A",
+              "x": 10,
+              "y": 50
+            },
+            {
+              "id": "B",
+              "x": 35,
+              "y": 18
+            },
+            {
+              "id": "C",
+              "x": 35,
+              "y": 82
+            },
+            {
+              "id": "D",
+              "x": 60,
+              "y": 50
+            },
+            {
+              "id": "E",
+              "x": 85,
+              "y": 25
+            },
+            {
+              "id": "F",
+              "x": 85,
+              "y": 75
+            }
+          ],
+          "edges": [
+            [
+              "A",
+              "B"
+            ],
+            [
+              "A",
+              "C"
+            ],
+            [
+              "B",
+              "D"
+            ],
+            [
+              "C",
+              "D"
+            ],
+            [
+              "D",
+              "E"
+            ],
+            [
+              "E",
+              "F"
+            ]
+          ]
+        },
+        {
+          "kind": "calls",
+          "frames": []
+        }
+      ]
+    },
+    "example": "Exploring a new college building: walk down a corridor to its end, then come back to the last turning you skipped.",
+    "name": "Depth-first search (DFS)",
+    "definition": "DFS goes deep along one road before trying the next, coming back (backtracking) when it is stuck. Recursion or a stack keeps the way back.",
+    "usedIn": "Mazes and puzzles, finding groups of friends, and checking for loops."
+  },
+  "questions": [
+    {
+      "id": "dsa-13-3-q1",
+      "display": "16.3.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "The DFS visit order",
+      "prompt": "Every edge is a two-way road. Give back the order in which DFS from s enters places, trying neighbours smallest first. One line has the check the wrong way round. Change it.",
+      "type": "function",
+      "fn": "dfs_order",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        },
+        {
+          "name": "s",
+          "type": "int"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            0
+          ],
+          [
+            0,
+            1,
+            3,
+            2,
+            4
+          ]
+        ],
+        [
+          [
+            6,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                2,
+                5
+              ]
+            ],
+            0
+          ],
+          [
+            0,
+            1,
+            3,
+            2,
+            5,
+            4
+          ]
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            3
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        [
+          [
+            1,
+            [],
+            0
+          ],
+          [
+            0
+          ]
+        ],
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            4
+          ],
+          [
+            4,
+            3,
+            1,
+            0,
+            2
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "From 0 go to 1, then 3. From 3 the smallest new place is 2, then back to 3 and on to 4. Order: 0, 1, 3, 2, 4."
+        },
+        {
+          "test": 1,
+          "why": "From 0: 1, 3, then 2 (from 3). From 2 go to 5. Back at 3, go to 4. Order: 0, 1, 3, 2, 5, 4."
+        },
+        {
+          "test": 2,
+          "why": "From 3 the only road goes to 2."
+        }
+      ],
+      "hints": {
+        "idea": "DFS should go to a neighbour only if it is NOT seen yet.",
+        "approach": "The check before the call is the wrong way round.",
+        "outline": "Change the condition so it calls go(w) when w is not seen."
+      },
+      "tutorial": {
+        "steps": [
+          "Sort each neighbour list.",
+          "go(u): mark u seen and write it down.",
+          "For each neighbour w of u, if w is not seen, call go(w).",
+          "Call go(s) and give back the order."
+        ],
+        "why": "Each call goes deeper. When a call ends, the one before it carries on with its next neighbour: that is the walk back."
+      },
+      "solution": {
+        "python": "def dfs_order(n, edges, s):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append(e[1])\n        adj[e[1]].append(e[0])\n    for lst in adj:\n        lst.sort()\n    seen = [False] * n\n    order = []\n    def go(u):\n        seen[u] = True\n        order.append(u)\n        for w in adj[u]:\n            if not seen[w]:\n                go(w)\n    go(s)\n    return order\n",
+        "javascript": "function dfsOrder(n, edges, s) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push(e[1]);\n    adj[e[1]].push(e[0]);\n  }\n  for (const lst of adj) lst.sort((x, y) => x - y);\n  const seen = Array(n).fill(false);\n  const order = [];\n  function go(u) {\n    seen[u] = true;\n    order.push(u);\n    for (const w of adj[u]) {\n      if (!seen[w]) go(w);\n    }\n  }\n  go(s);\n  return order;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    List<List<Integer>> adj;\n    boolean[] seen;\n    List<Integer> order = new ArrayList<>();\n\n    void go(int u) {\n        seen[u] = true;\n        order.add(u);\n        for (int w : adj.get(u)) if (!seen[w]) go(w);\n    }\n\n    public long[] dfsOrder(int n, long[][] edges, int s) {\n        adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add((int) e[1]);\n            adj.get((int) e[1]).add((int) e[0]);\n        }\n        for (List<Integer> lst : adj) Collections.sort(lst);\n        seen = new boolean[n];\n        order.clear();\n        go(s);\n        return toArray(order);\n    }\n\n    static long[] toArray(List<? extends Number> a) {\n        long[] r = new long[a.size()];\n        for (int i = 0; i < r.length; i++) r[i] = a.get(i).longValue();\n        return r;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<int>> adj;\n    vector<bool> seen;\n    vector<long long> order;\n\n    void go(int u) {\n        seen[u] = true;\n        order.push_back(u);\n        for (int w : adj[u]) if (!seen[w]) go(w);\n    }\n\n    vector<long long> dfsOrder(int n, vector<vector<long long>> edges, int s) {\n        adj.assign(n, {});\n        for (auto& e : edges) {\n            adj[e[0]].push_back(e[1]);\n            adj[e[1]].push_back(e[0]);\n        }\n        for (auto& a : adj) sort(a.begin(), a.end());\n        seen.assign(n, false);\n        order.clear();\n        go(s);\n        return order;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def dfs_order(n, edges, s):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append(e[1])\n        adj[e[1]].append(e[0])\n    for lst in adj:\n        lst.sort()\n    seen = [False] * n\n    order = []\n    def go(u):\n        seen[u] = True\n        order.append(u)\n        for w in adj[u]:\n            if seen[w]:\n                go(w)\n    go(s)\n    return order\n",
+        "javascript": "function dfsOrder(n, edges, s) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push(e[1]);\n    adj[e[1]].push(e[0]);\n  }\n  for (const lst of adj) lst.sort((x, y) => x - y);\n  const seen = Array(n).fill(false);\n  const order = [];\n  function go(u) {\n    seen[u] = true;\n    order.push(u);\n    for (const w of adj[u]) {\n      if (seen[w]) go(w);\n    }\n  }\n  go(s);\n  return order;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-13-3-q2",
+      "display": "16.3.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Count with DFS",
+      "prompt": "Every edge is a two-way road. Give back how many places DFS from s can enter, counting s. Fill the blank.",
+      "type": "function",
+      "fn": "count_reachable",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        },
+        {
+          "name": "s",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            0
+          ],
+          5
+        ],
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            3
+          ],
+          2
+        ],
+        [
+          [
+            3,
+            [],
+            2
+          ],
+          1
+        ],
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            1
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Every place is joined to 0, so DFS enters all 5."
+        },
+        {
+          "test": 1,
+          "why": "From 3 only 4 can be reached. That is 2 places."
+        },
+        {
+          "test": 3,
+          "why": "From 1, DFS enters 1, 0 and 2. That is 3 places."
+        }
+      ],
+      "hints": {
+        "idea": "DFS goes deeper into a neighbour that is not seen.",
+        "approach": "The recursive call moves to that neighbour.",
+        "outline": "The blank is the neighbour w."
+      },
+      "tutorial": {
+        "steps": [
+          "go(u) marks u seen and adds 1 to the count.",
+          "For each neighbour not seen yet, call go on it.",
+          "Call go(s) and give back the count."
+        ],
+        "why": "Every place in the group of s is entered exactly once."
+      },
+      "solution": {
+        "python": "def count_reachable(n, edges, s):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append(e[1])\n        adj[e[1]].append(e[0])\n    seen = [False] * n\n    count = [0]\n    def go(u):\n        seen[u] = True\n        count[0] += 1\n        for w in adj[u]:\n            if not seen[w]:\n                go(w)\n    go(s)\n    return count[0]\n",
+        "javascript": "function countReachable(n, edges, s) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push(e[1]);\n    adj[e[1]].push(e[0]);\n  }\n  const seen = Array(n).fill(false);\n  let count = 0;\n  function go(u) {\n    seen[u] = true;\n    count += 1;\n    for (const w of adj[u]) {\n      if (!seen[w]) go(w);\n    }\n  }\n  go(s);\n  return count;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    List<List<Integer>> adj;\n    boolean[] seen;\n    int count;\n\n    void go(int u) {\n        seen[u] = true;\n        count++;\n        for (int w : adj.get(u)) if (!seen[w]) go(w);\n    }\n\n    public int countReachable(int n, long[][] edges, int s) {\n        adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add((int) e[1]);\n            adj.get((int) e[1]).add((int) e[0]);\n        }\n        seen = new boolean[n];\n        count = 0;\n        go(s);\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<int>> adj;\n    vector<bool> seen;\n    int count = 0;\n\n    void go(int u) {\n        seen[u] = true;\n        count++;\n        for (int w : adj[u]) if (!seen[w]) go(w);\n    }\n\n    int countReachable(int n, vector<vector<long long>> edges, int s) {\n        adj.assign(n, {});\n        for (auto& e : edges) {\n            adj[e[0]].push_back(e[1]);\n            adj[e[1]].push_back(e[0]);\n        }\n        seen.assign(n, false);\n        count = 0;\n        go(s);\n        return count;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def count_reachable(n, edges, s):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append(e[1])\n        adj[e[1]].append(e[0])\n    seen = [False] * n\n    count = [0]\n    def go(u):\n        seen[u] = True\n        count[0] += 1\n        for w in adj[u]:\n            if not seen[w]:\n                go(___)\n    go(s)\n    return count[0]\n",
+        "javascript": "function countReachable(n, edges, s) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push(e[1]);\n    adj[e[1]].push(e[0]);\n  }\n  const seen = Array(n).fill(false);\n  let count = 0;\n  function go(u) {\n    seen[u] = true;\n    count += 1;\n    for (const w of adj[u]) {\n      if (!seen[w]) go(___);\n    }\n  }\n  go(s);\n  return count;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-13-3-q3",
+      "display": "16.3.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Is there any way?",
+      "prompt": "Every edge is a two-way road. Give back true when there is some way from a to b (any length). Use DFS.",
+      "type": "function",
+      "fn": "can_reach",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        },
+        {
+          "name": "a",
+          "type": "int"
+        },
+        {
+          "name": "b",
+          "type": "int"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            0,
+            2
+          ],
+          true
+        ],
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            0,
+            4
+          ],
+          false
+        ],
+        [
+          [
+            3,
+            [],
+            1,
+            1
+          ],
+          true
+        ],
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            4,
+            0
+          ],
+          true
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            1,
+            2
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "0 to 1 to 2 is a way."
+        },
+        {
+          "test": 1,
+          "why": "0 is in the group 0, 1, 2. 4 is in the group 3, 4. No way."
+        },
+        {
+          "test": 2,
+          "why": "a and b are the same place, so the answer is true."
+        }
+      ],
+      "hints": {
+        "idea": "Run DFS from a.",
+        "approach": "After DFS, b is reachable when it was marked seen.",
+        "outline": "go(a), then give back seen[b]."
+      },
+      "tutorial": {
+        "steps": [
+          "Build the lists.",
+          "Run DFS from a, marking places seen.",
+          "Give back whether b is seen."
+        ],
+        "why": "DFS from a marks exactly the places that can be reached from a."
+      },
+      "solution": {
+        "python": "def can_reach(n, edges, a, b):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append(e[1])\n        adj[e[1]].append(e[0])\n    seen = [False] * n\n    def go(u):\n        seen[u] = True\n        for w in adj[u]:\n            if not seen[w]:\n                go(w)\n    go(a)\n    return seen[b]\n",
+        "javascript": "function canReach(n, edges, a, b) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push(e[1]);\n    adj[e[1]].push(e[0]);\n  }\n  const seen = Array(n).fill(false);\n  function go(u) {\n    seen[u] = true;\n    for (const w of adj[u]) {\n      if (!seen[w]) go(w);\n    }\n  }\n  go(a);\n  return seen[b];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    List<List<Integer>> adj;\n    boolean[] seen;\n\n    void go(int u) {\n        seen[u] = true;\n        for (int w : adj.get(u)) if (!seen[w]) go(w);\n    }\n\n    public boolean canReach(int n, long[][] edges, int a, int b) {\n        adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add((int) e[1]);\n            adj.get((int) e[1]).add((int) e[0]);\n        }\n        seen = new boolean[n];\n        go(a);\n        return seen[b];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<int>> adj;\n    vector<bool> seen;\n\n    void go(int u) {\n        seen[u] = true;\n        for (int w : adj[u]) if (!seen[w]) go(w);\n    }\n\n    bool canReach(int n, vector<vector<long long>> edges, int a, int b) {\n        adj.assign(n, {});\n        for (auto& e : edges) {\n            adj[e[0]].push_back(e[1]);\n            adj[e[1]].push_back(e[0]);\n        }\n        seen.assign(n, false);\n        go(a);\n        return seen[b];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-3-q4",
+      "display": "16.3.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Count the friend groups",
+      "prompt": "People are nodes and every edge is a two-way friendship. A group is everyone who can be reached from each other through friends. Give back the number of groups.",
+      "type": "function",
+      "fn": "count_groups",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            3,
+            []
+          ],
+          3
+        ],
+        [
+          [
+            6,
+            [
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                4
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "0, 1 and 2 are one group, and 3 and 4 another: 2 groups."
+        },
+        {
+          "test": 2,
+          "why": "No friendships, so every person is a group of one: 3 groups."
+        },
+        {
+          "test": 3,
+          "why": "Three pairs: 0 and 5, 1 and 4, 2 and 3. That is 3 groups."
+        }
+      ],
+      "hints": {
+        "idea": "One DFS marks one whole group.",
+        "approach": "Go through every person. If they are not seen yet, they start a new group.",
+        "outline": "For u in 0 to n - 1: if not seen[u], add 1 and go(u)."
+      },
+      "tutorial": {
+        "steps": [
+          "Build the lists and a seen list.",
+          "Go through the people in order.",
+          "When a person is not seen, add 1 to groups and run DFS from them.",
+          "Give back groups."
+        ],
+        "why": "The DFS marks the whole group, so the rest of that group is skipped by the loop."
+      },
+      "solution": {
+        "python": "def count_groups(n, edges):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append(e[1])\n        adj[e[1]].append(e[0])\n    seen = [False] * n\n    def go(u):\n        seen[u] = True\n        for w in adj[u]:\n            if not seen[w]:\n                go(w)\n    groups = 0\n    for u in range(n):\n        if not seen[u]:\n            groups += 1\n            go(u)\n    return groups\n",
+        "javascript": "function countGroups(n, edges) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push(e[1]);\n    adj[e[1]].push(e[0]);\n  }\n  const seen = Array(n).fill(false);\n  function go(u) {\n    seen[u] = true;\n    for (const w of adj[u]) {\n      if (!seen[w]) go(w);\n    }\n  }\n  let groups = 0;\n  for (let u = 0; u < n; u++) {\n    if (!seen[u]) {\n      groups += 1;\n      go(u);\n    }\n  }\n  return groups;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    List<List<Integer>> adj;\n    boolean[] seen;\n\n    void go(int u) {\n        seen[u] = true;\n        for (int w : adj.get(u)) if (!seen[w]) go(w);\n    }\n\n    public int countGroups(int n, long[][] edges) {\n        adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add((int) e[1]);\n            adj.get((int) e[1]).add((int) e[0]);\n        }\n        seen = new boolean[n];\n        int groups = 0;\n        for (int u = 0; u < n; u++) if (!seen[u]) { groups++; go(u); }\n        return groups;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<int>> adj;\n    vector<bool> seen;\n\n    void go(int u) {\n        seen[u] = true;\n        for (int w : adj[u]) if (!seen[w]) go(w);\n    }\n\n    int countGroups(int n, vector<vector<long long>> edges) {\n        adj.assign(n, {});\n        for (auto& e : edges) {\n            adj[e[0]].push_back(e[1]);\n            adj[e[1]].push_back(e[0]);\n        }\n        seen.assign(n, false);\n        int groups = 0;\n        for (int u = 0; u < n; u++) if (!seen[u]) { groups++; go(u); }\n        return groups;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-3-q5",
+      "display": "16.3.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Size of each group",
+      "prompt": "Every edge is a two-way road. Give back the size of every group of joined places, smallest first.",
+      "type": "function",
+      "fn": "group_sizes",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          [
+            5
+          ]
+        ],
+        [
+          [
+            3,
+            []
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            7,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                4,
+                5
+              ]
+            ]
+          ],
+          [
+            1,
+            2,
+            4
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Groups 0, 1, 2 (size 3) and 3, 4 (size 2). Smallest first: 2, 3."
+        },
+        {
+          "test": 1,
+          "why": "All 5 places are one group."
+        },
+        {
+          "test": 3,
+          "why": "Groups: 0 and 1 (2), 2 to 5 (4), and 6 alone (1). Sorted: 1, 2, 4."
+        }
+      ],
+      "hints": {
+        "idea": "Each DFS covers one group. Count the places it enters.",
+        "approach": "Let go(u) give back the number of places it entered.",
+        "outline": "go(u) = 1 + the sum of go(w) for each new neighbour w. Collect one size per group, then sort."
+      },
+      "tutorial": {
+        "steps": [
+          "Build the lists and a seen list.",
+          "go(u) marks u, starts size at 1, and adds go(w) for each new neighbour w.",
+          "For each place not seen, save go(u) as one group size.",
+          "Sort the sizes and give them back."
+        ],
+        "why": "Each call counts itself plus everything it reaches deeper, so the first call gets the whole group."
+      },
+      "solution": {
+        "python": "def group_sizes(n, edges):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append(e[1])\n        adj[e[1]].append(e[0])\n    seen = [False] * n\n    def go(u):\n        seen[u] = True\n        size = 1\n        for w in adj[u]:\n            if not seen[w]:\n                size += go(w)\n        return size\n    sizes = []\n    for u in range(n):\n        if not seen[u]:\n            sizes.append(go(u))\n    return sorted(sizes)\n",
+        "javascript": "function groupSizes(n, edges) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push(e[1]);\n    adj[e[1]].push(e[0]);\n  }\n  const seen = Array(n).fill(false);\n  function go(u) {\n    seen[u] = true;\n    let size = 1;\n    for (const w of adj[u]) {\n      if (!seen[w]) size += go(w);\n    }\n    return size;\n  }\n  const sizes = [];\n  for (let u = 0; u < n; u++) {\n    if (!seen[u]) sizes.push(go(u));\n  }\n  return sizes.sort((x, y) => x - y);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    List<List<Integer>> adj;\n    boolean[] seen;\n\n    int go(int u) {\n        seen[u] = true;\n        int size = 1;\n        for (int w : adj.get(u)) if (!seen[w]) size += go(w);\n        return size;\n    }\n\n    public long[] groupSizes(int n, long[][] edges) {\n        adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add((int) e[1]);\n            adj.get((int) e[1]).add((int) e[0]);\n        }\n        seen = new boolean[n];\n        List<Integer> sizes = new ArrayList<>();\n        for (int u = 0; u < n; u++) if (!seen[u]) sizes.add(go(u));\n        Collections.sort(sizes);\n        return toArray(sizes);\n    }\n\n    static long[] toArray(List<? extends Number> a) {\n        long[] r = new long[a.size()];\n        for (int i = 0; i < r.length; i++) r[i] = a.get(i).longValue();\n        return r;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<int>> adj;\n    vector<bool> seen;\n\n    int go(int u) {\n        seen[u] = true;\n        int size = 1;\n        for (int w : adj[u]) if (!seen[w]) size += go(w);\n        return size;\n    }\n\n    vector<long long> groupSizes(int n, vector<vector<long long>> edges) {\n        adj.assign(n, {});\n        for (auto& e : edges) {\n            adj[e[0]].push_back(e[1]);\n            adj[e[1]].push_back(e[0]);\n        }\n        seen.assign(n, false);\n        vector<long long> sizes;\n        for (int u = 0; u < n; u++) if (!seen[u]) sizes.push_back(go(u));\n        sort(sizes.begin(), sizes.end());\n        return sizes;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-3-q6",
+      "display": "16.3.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Is there a loop?",
+      "prompt": "Every edge is a two-way road, and no road is listed twice. Give back true when you can start at a place, follow three or more different roads, and come back to it (a loop).",
+      "type": "function",
+      "fn": "has_loop",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            3,
+            []
+          ],
+          false
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            6,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                4,
+                5
+              ],
+              [
+                5,
+                3
+              ]
+            ]
+          ],
+          true
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "0, 1, 3, 2 and back to 0 is a loop."
+        },
+        {
+          "test": 1,
+          "why": "The roads make two straight lines, so there is no loop."
+        },
+        {
+          "test": 4,
+          "why": "3, 4, 5 and back to 3 is a loop."
+        }
+      ],
+      "hints": {
+        "idea": "In DFS, every road goes to a new place or back to the place you came from, unless there is a loop.",
+        "approach": "Pass the parent into go. A seen neighbour that is not the parent means a loop.",
+        "outline": "go(u, parent): for each w: if w is not seen, go(w, u) and pass on true. Else if w != parent, give back true."
+      },
+      "tutorial": {
+        "steps": [
+          "Build the lists and a seen list.",
+          "go(u, parent) marks u seen.",
+          "For each neighbour w: if not seen, explore it with parent u. If it finds a loop, give back true.",
+          "If w is seen and is not the parent, you came round a loop: give back true.",
+          "Run go from every place not seen yet. Give back false if no loop is found."
+        ],
+        "why": "The road back to the parent is the road you just used, so it does not count. Any other seen place means a second way in."
+      },
+      "solution": {
+        "python": "def has_loop(n, edges):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append(e[1])\n        adj[e[1]].append(e[0])\n    seen = [False] * n\n    def go(u, parent):\n        seen[u] = True\n        for w in adj[u]:\n            if not seen[w]:\n                if go(w, u):\n                    return True\n            elif w != parent:\n                return True\n        return False\n    for u in range(n):\n        if not seen[u]:\n            if go(u, -1):\n                return True\n    return False\n",
+        "javascript": "function hasLoop(n, edges) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push(e[1]);\n    adj[e[1]].push(e[0]);\n  }\n  const seen = Array(n).fill(false);\n  function go(u, parent) {\n    seen[u] = true;\n    for (const w of adj[u]) {\n      if (!seen[w]) {\n        if (go(w, u)) return true;\n      } else if (w !== parent) {\n        return true;\n      }\n    }\n    return false;\n  }\n  for (let u = 0; u < n; u++) {\n    if (!seen[u] && go(u, -1)) return true;\n  }\n  return false;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    List<List<Integer>> adj;\n    boolean[] seen;\n\n    boolean go(int u, int parent) {\n        seen[u] = true;\n        for (int w : adj.get(u)) {\n            if (!seen[w]) {\n                if (go(w, u)) return true;\n            } else if (w != parent) return true;\n        }\n        return false;\n    }\n\n    public boolean hasLoop(int n, long[][] edges) {\n        adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add((int) e[1]);\n            adj.get((int) e[1]).add((int) e[0]);\n        }\n        seen = new boolean[n];\n        for (int u = 0; u < n; u++) if (!seen[u] && go(u, -1)) return true;\n        return false;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<int>> adj;\n    vector<bool> seen;\n\n    bool go(int u, int parent) {\n        seen[u] = true;\n        for (int w : adj[u]) {\n            if (!seen[w]) {\n                if (go(w, u)) return true;\n            } else if (w != parent) return true;\n        }\n        return false;\n    }\n\n    bool hasLoop(int n, vector<vector<long long>> edges) {\n        adj.assign(n, {});\n        for (auto& e : edges) {\n            adj[e[0]].push_back(e[1]);\n            adj[e[1]].push_back(e[0]);\n        }\n        seen.assign(n, false);\n        for (int u = 0; u < n; u++) if (!seen[u] && go(u, -1)) return true;\n        return false;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-3-q7",
+      "display": "16.3.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "The biggest group",
+      "prompt": "Every edge is a two-way road, and n is at least 1. Give back the number of places in the biggest group of joined places.",
+      "type": "function",
+      "fn": "largest_group",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          5
+        ],
+        [
+          [
+            3,
+            []
+          ],
+          1
+        ],
+        [
+          [
+            7,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                4,
+                5
+              ]
+            ]
+          ],
+          4
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The groups have 3 and 2 places. The biggest has 3."
+        },
+        {
+          "test": 2,
+          "why": "Every place is alone, so the biggest group has 1."
+        },
+        {
+          "test": 3,
+          "why": "Places 2, 3, 4 and 5 make a group of 4."
+        }
+      ],
+      "hints": {
+        "idea": "Find the size of each group with DFS.",
+        "approach": "Keep the biggest size seen so far.",
+        "outline": "For each place not seen, size = go(u). best = max(best, size)."
+      },
+      "tutorial": {
+        "steps": [
+          "Build the lists.",
+          "go(u) gives back the number of places it enters.",
+          "Run go from each place not seen, and keep the biggest answer.",
+          "Give back the biggest."
+        ],
+        "why": "Same idea as group sizes, but we keep only the biggest."
+      },
+      "solution": {
+        "python": "def largest_group(n, edges):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append(e[1])\n        adj[e[1]].append(e[0])\n    seen = [False] * n\n    def go(u):\n        seen[u] = True\n        size = 1\n        for w in adj[u]:\n            if not seen[w]:\n                size += go(w)\n        return size\n    best = 0\n    for u in range(n):\n        if not seen[u]:\n            best = max(best, go(u))\n    return best\n",
+        "javascript": "function largestGroup(n, edges) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push(e[1]);\n    adj[e[1]].push(e[0]);\n  }\n  const seen = Array(n).fill(false);\n  function go(u) {\n    seen[u] = true;\n    let size = 1;\n    for (const w of adj[u]) {\n      if (!seen[w]) size += go(w);\n    }\n    return size;\n  }\n  let best = 0;\n  for (let u = 0; u < n; u++) {\n    if (!seen[u]) best = Math.max(best, go(u));\n  }\n  return best;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    List<List<Integer>> adj;\n    boolean[] seen;\n\n    int go(int u) {\n        seen[u] = true;\n        int size = 1;\n        for (int w : adj.get(u)) if (!seen[w]) size += go(w);\n        return size;\n    }\n\n    public int largestGroup(int n, long[][] edges) {\n        adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add((int) e[1]);\n            adj.get((int) e[1]).add((int) e[0]);\n        }\n        seen = new boolean[n];\n        int best = 0;\n        for (int u = 0; u < n; u++) if (!seen[u]) best = Math.max(best, go(u));\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<int>> adj;\n    vector<bool> seen;\n\n    int go(int u) {\n        seen[u] = true;\n        int size = 1;\n        for (int w : adj[u]) if (!seen[w]) size += go(w);\n        return size;\n    }\n\n    int largestGroup(int n, vector<vector<long long>> edges) {\n        adj.assign(n, {});\n        for (auto& e : edges) {\n            adj[e[0]].push_back(e[1]);\n            adj[e[1]].push_back(e[0]);\n        }\n        seen.assign(n, false);\n        int best = 0;\n        for (int u = 0; u < n; u++) if (!seen[u]) best = max(best, go(u));\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-3-q8",
+      "display": "16.3.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Find a way with DFS",
+      "prompt": "Every edge is a two-way road. Give back the places on the first way DFS finds from a to b, trying neighbours smallest first, a first and b last. Give back an empty list if there is no way.",
+      "type": "function",
+      "fn": "dfs_path",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        },
+        {
+          "name": "a",
+          "type": "int"
+        },
+        {
+          "name": "b",
+          "type": "int"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            0,
+            4
+          ],
+          [
+            0,
+            1,
+            3,
+            4
+          ]
+        ],
+        [
+          [
+            6,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                2,
+                5
+              ]
+            ],
+            0,
+            5
+          ],
+          [
+            0,
+            1,
+            3,
+            2,
+            5
+          ]
+        ],
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            0,
+            4
+          ],
+          []
+        ],
+        [
+          [
+            3,
+            [
+              [
+                0,
+                1
+              ]
+            ],
+            1,
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                3
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            0,
+            3
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "DFS goes 0, 1, 3, then tries 2 (dead end), then 4. The way is 0, 1, 3, 4."
+        },
+        {
+          "test": 1,
+          "why": "DFS goes 0, 1, 3, 2, 5. So the way is 0, 1, 3, 2, 5, which is not the shortest."
+        },
+        {
+          "test": 4,
+          "why": "Neighbours of 0 sorted are 1 and 3, so DFS tries 1 first: 0, 1, 2, 3."
+        }
+      ],
+      "hints": {
+        "idea": "Keep the current path as you go deeper. Take a place off when you come back.",
+        "approach": "This is choose, explore, undo, like backtracking.",
+        "outline": "go(u): add u to path. If u is b, give back true. For each new w, if go(w) is true, give back true. Take u off and give back false."
+      },
+      "tutorial": {
+        "steps": [
+          "Sort the neighbour lists.",
+          "go(u) marks u seen and adds it to the path.",
+          "If u is b, the path is done: give back true.",
+          "Try each new neighbour. If one leads to b, give back true.",
+          "Else take u off the path and give back false."
+        ],
+        "why": "Example 2 shows that DFS finds A way, not the shortest. BFS would give 0, 2, 5."
+      },
+      "solution": {
+        "python": "def dfs_path(n, edges, a, b):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append(e[1])\n        adj[e[1]].append(e[0])\n    for lst in adj:\n        lst.sort()\n    seen = [False] * n\n    path = []\n    def go(u):\n        seen[u] = True\n        path.append(u)\n        if u == b:\n            return True\n        for w in adj[u]:\n            if not seen[w]:\n                if go(w):\n                    return True\n        path.pop()\n        return False\n    go(a)\n    return path\n",
+        "javascript": "function dfsPath(n, edges, a, b) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push(e[1]);\n    adj[e[1]].push(e[0]);\n  }\n  for (const lst of adj) lst.sort((x, y) => x - y);\n  const seen = Array(n).fill(false);\n  const path = [];\n  function go(u) {\n    seen[u] = true;\n    path.push(u);\n    if (u === b) return true;\n    for (const w of adj[u]) {\n      if (!seen[w] && go(w)) return true;\n    }\n    path.pop();\n    return false;\n  }\n  go(a);\n  return path;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    List<List<Integer>> adj;\n    boolean[] seen;\n    List<Integer> path = new ArrayList<>();\n    int target;\n\n    boolean go(int u) {\n        seen[u] = true;\n        path.add(u);\n        if (u == target) return true;\n        for (int w : adj.get(u)) if (!seen[w] && go(w)) return true;\n        path.remove(path.size() - 1);\n        return false;\n    }\n\n    public long[] dfsPath(int n, long[][] edges, int a, int b) {\n        adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add((int) e[1]);\n            adj.get((int) e[1]).add((int) e[0]);\n        }\n        for (List<Integer> lst : adj) Collections.sort(lst);\n        seen = new boolean[n];\n        path.clear();\n        target = b;\n        go(a);\n        return toArray(path);\n    }\n\n    static long[] toArray(List<? extends Number> a) {\n        long[] r = new long[a.size()];\n        for (int i = 0; i < r.length; i++) r[i] = a.get(i).longValue();\n        return r;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<int>> adj;\n    vector<bool> seen;\n    vector<long long> path;\n    int target;\n\n    bool go(int u) {\n        seen[u] = true;\n        path.push_back(u);\n        if (u == target) return true;\n        for (int w : adj[u]) if (!seen[w] && go(w)) return true;\n        path.pop_back();\n        return false;\n    }\n\n    vector<long long> dfsPath(int n, vector<vector<long long>> edges, int a, int b) {\n        adj.assign(n, {});\n        for (auto& e : edges) {\n            adj[e[0]].push_back(e[1]);\n            adj[e[1]].push_back(e[0]);\n        }\n        for (auto& x : adj) sort(x.begin(), x.end());\n        seen.assign(n, false);\n        path.clear();\n        target = b;\n        go(a);\n        return path;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-3-q9",
+      "display": "16.3.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Two teams",
+      "prompt": "Every edge [a, b] means a and b do not get along, so they must be in different teams. Give back true when everyone can be split into two teams with no such pair in the same team.",
+      "type": "function",
+      "fn": "is_two_colour",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                0
+              ]
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            3,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                0
+              ]
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            3,
+            []
+          ],
+          true
+        ],
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            6,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                4,
+                2
+              ]
+            ]
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Team A gets 0 and 2, team B gets 1 and 3. Every pair is split."
+        },
+        {
+          "test": 1,
+          "why": "0, 1 and 2 all clash with each other. Two teams cannot split three people who all clash."
+        },
+        {
+          "test": 4,
+          "why": "2, 3 and 4 clash in a triangle, so it fails, even though 0 and 1 are fine."
+        }
+      ],
+      "hints": {
+        "idea": "Give the first person team 0. Each person they clash with must get the other team.",
+        "approach": "Use DFS to give teams. If a neighbour already has the SAME team, it fails.",
+        "outline": "team[u] = t. For each w: if team[w] is -1, go(w, 1 - t). Else if team[w] == t, give back false."
+      },
+      "tutorial": {
+        "steps": [
+          "Make team, a list of -1 (no team yet).",
+          "For each person with no team, give them team 0 and run DFS.",
+          "go(u, t) sets team[u] = t. Each neighbour with no team gets team 1 - t.",
+          "If a neighbour already has team t, give back false.",
+          "If DFS never fails, give back true."
+        ],
+        "why": "A split into two teams works exactly when there is no loop with an odd number of people. A graph like this is called bipartite."
+      },
+      "solution": {
+        "python": "def is_two_colour(n, edges):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append(e[1])\n        adj[e[1]].append(e[0])\n    team = [-1] * n\n    def go(u, t):\n        team[u] = t\n        for w in adj[u]:\n            if team[w] == -1:\n                if not go(w, 1 - t):\n                    return False\n            elif team[w] == t:\n                return False\n        return True\n    for u in range(n):\n        if team[u] == -1:\n            if not go(u, 0):\n                return False\n    return True\n",
+        "javascript": "function isTwoColour(n, edges) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push(e[1]);\n    adj[e[1]].push(e[0]);\n  }\n  const team = Array(n).fill(-1);\n  function go(u, t) {\n    team[u] = t;\n    for (const w of adj[u]) {\n      if (team[w] === -1) {\n        if (!go(w, 1 - t)) return false;\n      } else if (team[w] === t) {\n        return false;\n      }\n    }\n    return true;\n  }\n  for (let u = 0; u < n; u++) {\n    if (team[u] === -1 && !go(u, 0)) return false;\n  }\n  return true;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    List<List<Integer>> adj;\n    int[] team;\n\n    boolean go(int u, int t) {\n        team[u] = t;\n        for (int w : adj.get(u)) {\n            if (team[w] == -1) {\n                if (!go(w, 1 - t)) return false;\n            } else if (team[w] == t) return false;\n        }\n        return true;\n    }\n\n    public boolean isTwoColour(int n, long[][] edges) {\n        adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add((int) e[1]);\n            adj.get((int) e[1]).add((int) e[0]);\n        }\n        team = new int[n];\n        Arrays.fill(team, -1);\n        for (int u = 0; u < n; u++) if (team[u] == -1 && !go(u, 0)) return false;\n        return true;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<int>> adj;\n    vector<int> team;\n\n    bool go(int u, int t) {\n        team[u] = t;\n        for (int w : adj[u]) {\n            if (team[w] == -1) {\n                if (!go(w, 1 - t)) return false;\n            } else if (team[w] == t) return false;\n        }\n        return true;\n    }\n\n    bool isTwoColour(int n, vector<vector<long long>> edges) {\n        adj.assign(n, {});\n        for (auto& e : edges) {\n            adj[e[0]].push_back(e[1]);\n            adj[e[1]].push_back(e[0]);\n        }\n        team.assign(n, -1);\n        for (int u = 0; u < n; u++) if (team[u] == -1 && !go(u, 0)) return false;\n        return true;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-3-q10",
+      "display": "16.3.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Count all the ways",
+      "prompt": "Every edge [a, b] is a one-way arrow from a to b, and the arrows never lead round in a loop. Give back the number of different ways from s to t. If s is t, that is 1 way.",
+      "type": "function",
+      "fn": "count_paths",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        },
+        {
+          "name": "s",
+          "type": "int"
+        },
+        {
+          "name": "t",
+          "type": "int"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            0,
+            3
+          ],
+          2
+        ],
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                1,
+                4
+              ]
+            ],
+            0,
+            4
+          ],
+          3
+        ],
+        [
+          [
+            3,
+            [
+              [
+                0,
+                1
+              ]
+            ],
+            0,
+            2
+          ],
+          0
+        ],
+        [
+          [
+            2,
+            [],
+            1,
+            1
+          ],
+          1
+        ],
+        [
+          [
+            6,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                4,
+                5
+              ]
+            ],
+            0,
+            5
+          ],
+          6
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "0, 1, 3 and 0, 2, 3: 2 ways."
+        },
+        {
+          "test": 1,
+          "why": "Two ways reach 3 and each goes on to 4, plus the way 0, 1, 4: 3 ways."
+        },
+        {
+          "test": 2,
+          "why": "No arrow reaches 2, so 0 ways."
+        }
+      ],
+      "hints": {
+        "idea": "The ways from u to t is the sum of the ways from each next place.",
+        "approach": "ways(t) = 1. ways(u) = the sum of ways(w) over the arrows u to w.",
+        "outline": "A place can be reached many times, so save each answer in a memo (lesson 8.5)."
+      },
+      "tutorial": {
+        "steps": [
+          "Build one-way lists.",
+          "ways(u): if u is t, give back 1.",
+          "If u is in the memo, give back the saved answer.",
+          "Else add up ways(w) for each arrow u to w, save it, and give it back.",
+          "Give back ways(s)."
+        ],
+        "why": "With no loops, DFS with a memo works out each place once. Without the memo the count could take very long."
+      },
+      "solution": {
+        "python": "def count_paths(n, edges, s, t):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append(e[1])\n    memo = {}\n    def ways(u):\n        if u == t:\n            return 1\n        if u in memo:\n            return memo[u]\n        total = 0\n        for w in adj[u]:\n            total += ways(w)\n        memo[u] = total\n        return total\n    return ways(s)\n",
+        "javascript": "function countPaths(n, edges, s, t) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push(e[1]);\n  }\n  const memo = new Map();\n  function ways(u) {\n    if (u === t) return 1;\n    if (memo.has(u)) return memo.get(u);\n    let total = 0;\n    for (const w of adj[u]) total += ways(w);\n    memo.set(u, total);\n    return total;\n  }\n  return ways(s);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    List<List<Integer>> adj;\n    Map<Integer, Long> memo = new HashMap<>();\n    int target;\n\n    long ways(int u) {\n        if (u == target) return 1;\n        if (memo.containsKey(u)) return memo.get(u);\n        long total = 0;\n        for (int w : adj.get(u)) total += ways(w);\n        memo.put(u, total);\n        return total;\n    }\n\n    public long countPaths(int n, long[][] edges, int s, int t) {\n        adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add((int) e[1]);\n        }\n        memo.clear();\n        target = t;\n        return ways(s);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<int>> adj;\n    map<int, long long> memo;\n    int target;\n\n    long long ways(int u) {\n        if (u == target) return 1;\n        if (memo.count(u)) return memo[u];\n        long long total = 0;\n        for (int w : adj[u]) total += ways(w);\n        memo[u] = total;\n        return total;\n    }\n\n    long long countPaths(int n, vector<vector<long long>> edges, int s, int t) {\n        adj.assign(n, {});\n        for (auto& e : edges) adj[e[0]].push_back(e[1]);\n        memo.clear();\n        target = t;\n        return ways(s);\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-13-3-q11",
+      "display": "Assignment 16.3",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Label the groups",
+      "prompt": "Every edge is a two-way road. Give each place a group number: the first group found gets 0, the next 1, and so on, going through the places from 0. Give back the group number of each place.",
+      "type": "function",
+      "fn": "group_of_each",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "edges",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            3,
+            []
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            6,
+            [
+              [
+                5,
+                0
+              ],
+              [
+                1,
+                4
+              ],
+              [
+                3,
+                2
+              ]
+            ]
+          ],
+          [
+            0,
+            1,
+            2,
+            2,
+            1,
+            0
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "DFS from 0 labels 0, 1 and 2 as group 0. Place 3 is new: 3 and 4 are group 1."
+        },
+        {
+          "test": 2,
+          "why": "No roads, so each place is its own group: 0, 1, 2."
+        },
+        {
+          "test": 3,
+          "why": "Group 0 is 0 and 5. Group 1 is 1 and 4. Group 2 is 2 and 3."
+        }
+      ],
+      "hints": {
+        "idea": "Use the group-counting loop.",
+        "approach": "Instead of seen, keep label[u]: -1 for not seen.",
+        "outline": "For each u with label -1, run DFS that sets label to the current group number, then add 1 to the group number."
+      },
+      "tutorial": {
+        "steps": [
+          "Make label, a list of -1.",
+          "Set g = 0.",
+          "For each place u with label -1, run DFS from u that sets every place it enters to g.",
+          "Add 1 to g after each DFS.",
+          "Give back label."
+        ],
+        "why": "Two places are in the same group exactly when they get the same label."
+      },
+      "solution": {
+        "python": "def group_of_each(n, edges):\n    adj = []\n    for _ in range(n):\n        adj.append([])\n    for e in edges:\n        adj[e[0]].append(e[1])\n        adj[e[1]].append(e[0])\n    label = [-1] * n\n    def go(u, g):\n        label[u] = g\n        for w in adj[u]:\n            if label[w] == -1:\n                go(w, g)\n    g = 0\n    for u in range(n):\n        if label[u] == -1:\n            go(u, g)\n            g += 1\n    return label\n",
+        "javascript": "function groupOfEach(n, edges) {\n  const adj = [];\n  for (let i = 0; i < n; i++) adj.push([]);\n  for (const e of edges) {\n    adj[e[0]].push(e[1]);\n    adj[e[1]].push(e[0]);\n  }\n  const label = Array(n).fill(-1);\n  function go(u, g) {\n    label[u] = g;\n    for (const w of adj[u]) {\n      if (label[w] === -1) go(w, g);\n    }\n  }\n  let g = 0;\n  for (let u = 0; u < n; u++) {\n    if (label[u] === -1) {\n      go(u, g);\n      g += 1;\n    }\n  }\n  return label;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    List<List<Integer>> adj;\n    long[] label;\n\n    void go(int u, int g) {\n        label[u] = g;\n        for (int w : adj.get(u)) if (label[w] == -1) go(w, g);\n    }\n\n    public long[] groupOfEach(int n, long[][] edges) {\n        adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (long[] e : edges) {\n            adj.get((int) e[0]).add((int) e[1]);\n            adj.get((int) e[1]).add((int) e[0]);\n        }\n        label = new long[n];\n        Arrays.fill(label, -1);\n        int g = 0;\n        for (int u = 0; u < n; u++) if (label[u] == -1) { go(u, g); g++; }\n        return label;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<int>> adj;\n    vector<long long> label;\n\n    void go(int u, int g) {\n        label[u] = g;\n        for (int w : adj[u]) if (label[w] == -1) go(w, g);\n    }\n\n    vector<long long> groupOfEach(int n, vector<vector<long long>> edges) {\n        adj.assign(n, {});\n        for (auto& e : edges) {\n            adj[e[0]].push_back(e[1]);\n            adj[e[1]].push_back(e[0]);\n        }\n        label.assign(n, -1);\n        int g = 0;\n        for (int u = 0; u < n; u++) if (label[u] == -1) { go(u, g); g++; }\n        return label;\n    }\n};\n"
+      }
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "lesson": "dsa-13-2",
+  "cheatSheet": {
+    "keyPoints": [
+      "BFS takes places from the front of a queue and adds new ones at the back.",
+      "Mark a place seen when it JOINS the queue, so it joins only once.",
+      "The first time BFS reaches a place is by the fewest roads.",
+      "Keep hops[u], the number of roads from the start. A new place gets hops[u] + 1.",
+      "It takes O(n + e): every place once, every road from each end once."
+    ],
+    "syntax": [
+      {
+        "code": "from collections import deque\nq = deque([s])\nwhile len(q) > 0:\n    u = q.popleft()\n    for w in adj[u]:\n        if hops[w] == -1:\n            hops[w] = hops[u] + 1\n            q.append(w)",
+        "note": "The BFS loop. hops of -1 means not seen yet.",
+        "langs": {
+          "javascript": "const q = [s];\nlet head = 0;\nwhile (head < q.length) {\n  const u = q[head];\n  head += 1;\n  for (const w of adj[u]) {\n    if (hops[w] === -1) {\n      hops[w] = hops[u] + 1;\n      q.push(w);\n    }\n  }\n}",
+          "java": "ArrayDeque<Integer> q = new ArrayDeque<>();\nq.add(s);\nwhile (!q.isEmpty()) {\n    int u = q.poll();\n    for (int w : adj.get(u)) {\n        if (hops[w] == -1) {\n            hops[w] = hops[u] + 1;\n            q.add(w);\n        }\n    }\n}",
+          "cpp": "queue<int> q;\nq.push(s);\nwhile (!q.empty()) {\n    int u = q.front(); q.pop();\n    for (int w : adj[u]) {\n        if (hops[w] == -1) {\n            hops[w] = hops[u] + 1;\n            q.push(w);\n        }\n    }\n}"
+        }
+      },
+      {
+        "code": "hops = [-1] * n\nhops[s] = 0",
+        "note": "Every place starts as not seen, except the start.",
+        "langs": {
+          "javascript": "const hops = Array(n).fill(-1);\nhops[s] = 0;",
+          "java": "int[] hops = new int[n];\nArrays.fill(hops, -1);\nhops[s] = 0;",
+          "cpp": "vector<int> hops(n, -1);\nhops[s] = 0;"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Marking a place seen only when it leaves the queue.",
+        "fix": "Mark it when it joins, or the same place can join many times."
+      },
+      {
+        "mistake": "Using a stack (take from the back) instead of a queue.",
+        "fix": "BFS needs first in, first out. Take from the FRONT."
+      },
+      {
+        "mistake": "Using BFS when roads have different lengths.",
+        "fix": "BFS counts roads, not lengths. For lengths, use Dijkstra (lesson 16.7)."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Which line does BFS use to hold the places waiting to be visited?",
+      "options": [
+        "A stack: last in, first out",
+        "A queue: first in, first out",
+        "A sorted list"
+      ],
+      "answer": 1,
+      "explain": "A queue makes the places leave in the order they joined, so closer places are visited first."
+    },
+    {
+      "q": "When should a place be marked seen?",
+      "options": [
+        "When it joins the queue",
+        "When it leaves the queue",
+        "At the end"
+      ],
+      "answer": 0,
+      "explain": "Marking on joining stops the same place from joining twice."
+    },
+    {
+      "q": "B is 2 roads from the start. Its new neighbour C joins the queue. How far is C?",
+      "options": [
+        "1 road",
+        "2 roads",
+        "3 roads"
+      ],
+      "answer": 2,
+      "explain": "C gets the roads of B plus 1: 2 + 1 = 3."
+    },
+    {
+      "q": "What does BFS find on a map where every road counts the same?",
+      "options": [
+        "The longest route",
+        "The fewest roads to each place",
+        "Only whether a place can be reached"
+      ],
+      "answer": 1,
+      "explain": "BFS reaches each place first by the fewest roads."
+    },
+    {
+      "q": "How long does BFS take for n places and e roads?",
+      "options": [
+        "O(n squared)",
+        "O(n + e)",
+        "O(log n)"
+      ],
+      "answer": 1,
+      "explain": "Each place joins the queue once and each road is looked at from each end once."
+    }
+  ]
+}

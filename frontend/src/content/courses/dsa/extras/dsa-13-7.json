@@ -1,0 +1,99 @@
+{
+  "lesson": "dsa-13-7",
+  "cheatSheet": {
+    "keyPoints": [
+      "parent[x] is who x points to. A root points to itself and leads its group.",
+      "find(x) walks up the parents to the root.",
+      "While walking, point nodes at their grandparent so later finds are shorter.",
+      "union(a, b): find both roots. If they differ, point one root at the other.",
+      "Two nodes are in the same group exactly when they have the same root."
+    ],
+    "syntax": [
+      {
+        "code": "parent = list(range(n))\ndef find(x):\n    while parent[x] != x:\n        parent[x] = parent[parent[x]]\n        x = parent[x]\n    return x",
+        "note": "Everyone starts as their own leader. find walks to the root.",
+        "langs": {
+          "javascript": "const parent = [];\nfor (let i = 0; i < n; i++) parent.push(i);\nfunction find(x) {\n  while (parent[x] !== x) {\n    parent[x] = parent[parent[x]];\n    x = parent[x];\n  }\n  return x;\n}",
+          "java": "int find(int x) {\n    while (parent[x] != x) {\n        parent[x] = parent[parent[x]];\n        x = parent[x];\n    }\n    return x;\n}",
+          "cpp": "int find(int x) {\n    while (parent[x] != x) {\n        parent[x] = parent[parent[x]];\n        x = parent[x];\n    }\n    return x;\n}"
+        }
+      },
+      {
+        "code": "ra = find(a)\nrb = find(b)\nif ra != rb:\n    parent[ra] = rb",
+        "note": "Join the groups of a and b.",
+        "langs": {
+          "javascript": "const ra = find(a);\nconst rb = find(b);\nif (ra !== rb) parent[ra] = rb;",
+          "java": "int ra = find(a), rb = find(b);\nif (ra != rb) parent[ra] = rb;",
+          "cpp": "int ra = find(a), rb = find(b);\nif (ra != rb) parent[ra] = rb;"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Pointing a at b (parent[a] = b) instead of joining the roots.",
+        "fix": "Always find both roots first, then point one ROOT at the other."
+      },
+      {
+        "mistake": "Comparing parent[a] with parent[b] to test the same group.",
+        "fix": "Compare find(a) with find(b): parents may differ even in one group."
+      },
+      {
+        "mistake": "Joining two nodes that already share a root and counting it as a new join.",
+        "fix": "Check ra != rb before joining or counting."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "In union-find, how do you know x is a root?",
+      "options": [
+        "parent[x] is 0",
+        "parent[x] is x itself",
+        "x has no children"
+      ],
+      "answer": 1,
+      "explain": "A root points to itself."
+    },
+    {
+      "q": "What does find(x) give back?",
+      "options": [
+        "The parent of x",
+        "The root (leader) of the group of x",
+        "The size of the group"
+      ],
+      "answer": 1,
+      "explain": "find walks up until it reaches the node that points to itself."
+    },
+    {
+      "q": "How do you test if a and b are in the same group?",
+      "options": [
+        "find(a) equals find(b)",
+        "parent[a] equals parent[b]",
+        "a equals b"
+      ],
+      "answer": 0,
+      "explain": "Same root means same group."
+    },
+    {
+      "q": "Five people, no joins yet. After joining 0 with 1 and 2 with 3, how many groups?",
+      "options": [
+        "2",
+        "5",
+        "3",
+        "4"
+      ],
+      "answer": 2,
+      "explain": "Groups: 0 and 1, 2 and 3, and 4 alone."
+    },
+    {
+      "q": "Why point nodes at their grandparent while walking up?",
+      "options": [
+        "It makes later finds shorter",
+        "It joins groups",
+        "It counts groups"
+      ],
+      "answer": 0,
+      "explain": "The tree gets flatter, so later walks to the root take fewer steps."
+    }
+  ]
+}

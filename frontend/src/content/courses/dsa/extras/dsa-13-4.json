@@ -1,0 +1,98 @@
+{
+  "lesson": "dsa-13-4",
+  "cheatSheet": {
+    "keyPoints": [
+      "A grid is a graph: each cell is a node, and its neighbours are up, down, left and right.",
+      "Flood fill = DFS on the grid: visit a land cell, then its 4 neighbours.",
+      "Sink each visited land cell (turn 1 into 0), so it is never counted again.",
+      "Count islands: scan every cell, and each time you find land, add 1 and flood it.",
+      "Check the edge of the grid before reading a cell."
+    ],
+    "syntax": [
+      {
+        "code": "def sink(r, c):\n    if r < 0 or r >= rows or c < 0 or c >= cols:\n        return\n    if grid[r][c] != 1:\n        return\n    grid[r][c] = 0\n    sink(r + 1, c)\n    sink(r - 1, c)\n    sink(r, c + 1)\n    sink(r, c - 1)",
+        "note": "Flood fill: sink this cell and all land joined to it.",
+        "langs": {
+          "javascript": "function sink(r, c) {\n  if (r < 0 || r >= rows || c < 0 || c >= cols) return;\n  if (grid[r][c] !== 1) return;\n  grid[r][c] = 0;\n  sink(r + 1, c);\n  sink(r - 1, c);\n  sink(r, c + 1);\n  sink(r, c - 1);\n}",
+          "java": "void sink(int r, int c) {\n    if (r < 0 || r >= rows || c < 0 || c >= cols) return;\n    if (grid[r][c] != 1) return;\n    grid[r][c] = 0;\n    sink(r + 1, c); sink(r - 1, c);\n    sink(r, c + 1); sink(r, c - 1);\n}",
+          "cpp": "void sink(int r, int c) {\n    if (r < 0 || r >= rows || c < 0 || c >= cols) return;\n    if (grid[r][c] != 1) return;\n    grid[r][c] = 0;\n    sink(r + 1, c); sink(r - 1, c);\n    sink(r, c + 1); sink(r, c - 1);\n}"
+        }
+      },
+      {
+        "code": "for r in range(rows):\n    for c in range(cols):\n        if grid[r][c] == 1:\n            count += 1\n            sink(r, c)",
+        "note": "Count the islands.",
+        "langs": {
+          "javascript": "for (let r = 0; r < rows; r++)\n  for (let c = 0; c < cols; c++)\n    if (grid[r][c] === 1) {\n      count += 1;\n      sink(r, c);\n    }",
+          "java": "for (int r = 0; r < rows; r++)\n    for (int c = 0; c < cols; c++)\n        if (grid[r][c] == 1) { count++; sink(r, c); }",
+          "cpp": "for (int r = 0; r < rows; r++)\n    for (int c = 0; c < cols; c++)\n        if (grid[r][c] == 1) { count++; sink(r, c); }"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Reading grid[r][c] before checking r and c are inside the grid.",
+        "fix": "Check the edges first, then read the cell."
+      },
+      {
+        "mistake": "Not sinking or marking a cell before visiting its neighbours.",
+        "fix": "Mark it first, or two land cells will keep calling each other forever."
+      },
+      {
+        "mistake": "Counting diagonal cells as joined when the problem says up, down, left and right.",
+        "fix": "Use only the 4 side moves unless the problem says 8."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "In a grid, which cells are neighbours of a cell (in this lesson)?",
+      "options": [
+        "Only the cell to the right",
+        "Up, down, left and right",
+        "Every cell in the same row"
+      ],
+      "answer": 1,
+      "explain": "Four side moves: up, down, left and right."
+    },
+    {
+      "q": "Why do we sink a land cell (set it to 0) when we visit it?",
+      "options": [
+        "To make the grid smaller",
+        "So it is not visited or counted again",
+        "To count the water"
+      ],
+      "answer": 1,
+      "explain": "Sinking works like marking it seen."
+    },
+    {
+      "q": "Grid rows: 1 1 0 and 0 0 1. How many islands?",
+      "options": [
+        "1",
+        "2",
+        "3"
+      ],
+      "answer": 1,
+      "explain": "The two 1s on top touch. The 1 on the bottom right touches no other land."
+    },
+    {
+      "q": "When scanning finds a 1, what happens?",
+      "options": [
+        "Add 1 to the count, then flood fill that island",
+        "Flood fill first, then check again",
+        "Only add 1"
+      ],
+      "answer": 0,
+      "explain": "The new land starts a new island. Flooding it stops the rest of that island being counted."
+    },
+    {
+      "q": "How long does counting islands take on a grid of R rows and C columns?",
+      "options": [
+        "O(R x C)",
+        "O(R + C)",
+        "O((R x C) squared)"
+      ],
+      "answer": 0,
+      "explain": "Every cell is looked at a few times at most."
+    }
+  ]
+}

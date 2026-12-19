@@ -1,0 +1,197 @@
+{
+  "chapter": "dsa-ch16",
+  "finished": true,
+  "problem": {
+    "id": "dsa-ch16-grand",
+    "display": "Grand assignment 16",
+    "kind": "grand",
+    "level": "Hard",
+    "title": "Fire drill map",
+    "prompt": "A college floor plan: 0 is floor, 1 is a wall and 2 is an exit. Students move up, down, left or right, one step at a time, and cannot pass walls. Give back a map of the same size where each floor cell holds the fewest steps to the NEAREST exit, each exit holds 0, and walls and floor cells that cannot reach any exit hold -1.",
+    "type": "function",
+    "fn": "evacuate",
+    "params": [
+      {
+        "name": "grid",
+        "type": "long[][]"
+      }
+    ],
+    "returns": "long[][]",
+    "tests": [
+      [
+        [
+          [
+            [
+              0,
+              0,
+              2
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            2,
+            1,
+            0
+          ],
+          [
+            3,
+            -1,
+            1
+          ],
+          [
+            4,
+            3,
+            2
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            [
+              2,
+              0,
+              1,
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            0,
+            1,
+            -1,
+            -1
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            [
+              2,
+              0,
+              0,
+              2
+            ]
+          ]
+        ],
+        [
+          [
+            0,
+            1,
+            1,
+            0
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              2,
+              0,
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            6,
+            5,
+            4
+          ],
+          [
+            -1,
+            -1,
+            3
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ]
+      ]
+    ],
+    "examples": [
+      {
+        "test": 0,
+        "why": "The exit is at the top right. The cell below it is 1 step away, and the far corner at the bottom left is 4 steps away."
+      },
+      {
+        "test": 1,
+        "why": "The cell after the wall cannot reach the exit, so it holds -1."
+      },
+      {
+        "test": 3,
+        "why": "Two exits: each floor cell takes the nearer one, so both middle cells are 1 step away."
+      }
+    ],
+    "hints": {
+      "idea": "Think of every exit as a start at the same time, like the rotting mangoes in lesson 16.2.",
+      "approach": "Put all exits in the BFS queue with distance 0, then spread out.",
+      "outline": "Start with a map of -1. Set every exit to 0 and put it in the queue. Each floor neighbour with -1 gets the distance plus 1 and joins the queue."
+    },
+    "tutorial": {
+      "steps": [
+        "Make out, a grid of -1 the same size.",
+        "Put every exit cell in a queue and set it to 0 in out.",
+        "Take a cell from the front. For each of the 4 moves inside the map onto floor with out still -1, set out to the distance plus 1 and add the cell to the queue.",
+        "When the queue is empty, give back out."
+      ],
+      "why": "This brings together grids as graphs, BFS for fewest steps, and many starting places at once. Walls stay -1 because they never join the queue."
+    },
+    "solution": {
+      "python": "from collections import deque\n\ndef evacuate(grid):\n    rows = len(grid)\n    cols = len(grid[0])\n    out = []\n    for r in range(rows):\n        out.append([-1] * cols)\n    q = deque()\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == 2:\n                out[r][c] = 0\n                q.append((r, c))\n    while len(q) > 0:\n        r, c = q.popleft()\n        for dr, dc in [(1, 0), (-1, 0), (0, 1), (0, -1)]:\n            nr = r + dr\n            nc = c + dc\n            if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 0 and out[nr][nc] == -1:\n                out[nr][nc] = out[r][c] + 1\n                q.append((nr, nc))\n    return out\n",
+      "javascript": "function evacuate(grid) {\n  const rows = grid.length;\n  const cols = grid[0].length;\n  const out = [];\n  for (let r = 0; r < rows; r++) out.push(Array(cols).fill(-1));\n  const q = [];\n  for (let r = 0; r < rows; r++) {\n    for (let c = 0; c < cols; c++) {\n      if (grid[r][c] === 2) {\n        out[r][c] = 0;\n        q.push([r, c]);\n      }\n    }\n  }\n  let head = 0;\n  while (head < q.length) {\n    const [r, c] = q[head];\n    head += 1;\n    for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {\n      const nr = r + dr;\n      const nc = c + dc;\n      if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr][nc] === 0 && out[nr][nc] === -1) {\n        out[nr][nc] = out[r][c] + 1;\n        q.push([nr, nc]);\n      }\n    }\n  }\n  return out;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long[][] evacuate(long[][] grid) {\n        int rows = grid.length, cols = grid[0].length;\n        long[][] out = new long[rows][cols];\n        for (long[] row : out) Arrays.fill(row, -1);\n        ArrayDeque<int[]> q = new ArrayDeque<>();\n        for (int r = 0; r < rows; r++)\n            for (int c = 0; c < cols; c++)\n                if (grid[r][c] == 2) { out[r][c] = 0; q.add(new int[]{r, c}); }\n        int[][] moves = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n        while (!q.isEmpty()) {\n            int[] cell = q.poll();\n            for (int[] m : moves) {\n                int nr = cell[0] + m[0], nc = cell[1] + m[1];\n                if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr][nc] == 0 && out[nr][nc] == -1) {\n                    out[nr][nc] = out[cell[0]][cell[1]] + 1;\n                    q.add(new int[]{nr, nc});\n                }\n            }\n        }\n        return out;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<long long>> evacuate(vector<vector<long long>> grid) {\n        int rows = grid.size(), cols = grid[0].size();\n        vector<vector<long long>> out(rows, vector<long long>(cols, -1));\n        queue<pair<int, int>> q;\n        for (int r = 0; r < rows; r++)\n            for (int c = 0; c < cols; c++)\n                if (grid[r][c] == 2) { out[r][c] = 0; q.push({r, c}); }\n        int moves[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n        while (!q.empty()) {\n            auto [r, c] = q.front(); q.pop();\n            for (auto& m : moves) {\n                int nr = r + m[0], nc = c + m[1];\n                if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr][nc] == 0 && out[nr][nc] == -1) {\n                    out[nr][nc] = out[r][c] + 1;\n                    q.push({nr, nc});\n                }\n            }\n        }\n        return out;\n    }\n};\n"
+    }
+  }
+}
