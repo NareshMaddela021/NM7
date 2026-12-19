@@ -64,11 +64,13 @@ export function CodingList({ item, list, local, dbs }) {
   useEffect(() => { preloadWorkspace(); }, []);
   return (
     <div className="cm-coding" data-testid="cm-coding-list">
-      <div className="cm-dbchip" data-testid="cm-dbline">
-        Databases in this chapter: {dbs.length ? dbs.map((d, k) => (
-          <span key={d.id}>{k > 0 && <> &middot; </>}<b>{d.name}</b>{d.tables.length > 0 && <span className="cm-mut"> ({d.tables.join(', ')})</span>}</span>
-        )) : <span className="cm-mut">to be added</span>}
-      </div>
+      {dbs.length > 0 && (
+        <div className="cm-dbchip" data-testid="cm-dbline">
+          Databases in this chapter: {dbs.map((d, k) => (
+            <span key={d.id}>{k > 0 && <> &middot; </>}<b>{d.name}</b>{d.tables.length > 0 && <span className="cm-mut"> ({d.tables.join(', ')})</span>}</span>
+          ))}
+        </div>
+      )}
       <div className="cm-table-wrap" onPointerOver={preloadEditor} onFocus={preloadEditor}>
         <table className="cm-qt">
           <thead><tr><th scope="col">Question</th><th scope="col">Difficulty</th><th scope="col">Checks passed</th><th scope="col">Score</th><th scope="col">Status</th><td className="cm-qt-go" aria-hidden="true" /></tr></thead>

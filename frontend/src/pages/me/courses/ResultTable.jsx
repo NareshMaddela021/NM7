@@ -1,6 +1,5 @@
 // nm7 Courses: a result table (a lesson table, my rows, the expected rows) and the database picker's list, shared by
 // Try it (TryIt.jsx) and the SQL Assignment (Assignment.jsx).
-import { DIALECTS } from '../../../lib/sql/dialectList';
 import { cellText, realColumns } from '../../../lib/lessons/engine';
 
 export function ResultTable({ r, label, testid, t }) {
@@ -20,6 +19,7 @@ export function ResultTable({ r, label, testid, t }) {
   );
 }
 
-/** The database picker's list: SQLite, the others coming soon (lesson answers are SQLite). */
-export const TRY_DATABASES = DIALECTS.map((d) => ({ id: d.id, label: d.id === 'sqlite' ? d.label : `${d.label} (coming soon)`, disabled: d.id !== 'sqlite' }));
+/** The database picker's list on the course pages: SQLite only, the database lesson answers run on (SCF-2: the
+ *  disabled "coming soon" ones are gone; Practice keeps its own list). */
+export const TRY_DATABASES = [{ id: 'sqlite', label: 'SQLite' }];
 

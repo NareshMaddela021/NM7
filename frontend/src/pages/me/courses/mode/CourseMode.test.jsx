@@ -55,7 +55,7 @@ vi.mock('../../../../lib/sql/run', () => ({
       : { status: 'ok', runs: [{ got: /WRONG/.test(job.user) ? { columns: ['name', 'dept'], rows: [['Ananya', 'CSE']] } : ROWS, expected: ROWS }] }),
   })),
 }));
-// CM2-CM4 fixtures: CM3's order (with a New and a Moved lesson), CM4's questions for 3.2, CM2's College database
+// CM2-CM4 fixtures: CM3's order (an old order file's New and Moved labels, which students never see: SCF-2), CM4's questions for 3.2, CM2's College database
 const fixtures = { questions: {} };
 vi.mock('./sources', async (orig) => {
   const real = await orig();
@@ -194,13 +194,15 @@ describe('the course sidebar', () => {
     await click('cm-row-ch:1');
     expect(q('cm-items-ch:1')).toBe(null);
     expect(q('cm-items-ch:2')).toBeTruthy();
-    // ticks, type icons and the New / Moved badges on the lesson videos
+    // ticks and type icons; no internal New / Moved labels (SCF-2), even from an order file that still has them
     await click('cm-row-ch:1');
     expect(q('cm-item-sql-1-1:watch').getAttribute('data-done')).toBe('true');
     for (const part of items.LESSON_PARTS) expect(q(`cm-item-sql-1-2:${part}`).getAttribute('data-done'), part).toBe(null);
     expect(q(`cm-item-${fixtures.badges[0]}:watch`).getAttribute('data-done')).toBe(null);
-    expect(q(`cm-badge-${fixtures.badges[0]}:watch`).textContent).toBe('New');
-    expect(q(`cm-badge-${fixtures.badges[1]}:watch`).textContent).toBe('Moved');
+    expect(q(`cm-item-${fixtures.badges[0]}:watch`).textContent).not.toMatch(/\bNew\b/);
+    expect(q(`cm-item-${fixtures.badges[1]}:watch`).textContent).not.toMatch(/\bMoved\b/);
+    expect(q('cm-sidebar').querySelector('.cm-badge')).toBe(null);
+    expect(q('cm-sidebar').textContent).not.toMatch(/\bMoved\b/);
     expect(q('cm-items-ch:1').querySelectorAll('.cm-type').length).toBe(ch1);
     // the exam row says Locked and opens to the locked Course exam item
     expect(q('cm-exam-locked').textContent).toBe('Locked');
@@ -244,6 +246,31 @@ describe('the course sidebar', () => {
     await click('cm-next');
     await ready('cm-cheat');
     expect(q('course-mode').getAttribute('data-side')).toBe('closed');
+  });
+  it('SCF-2: a narrow computer window hides it by itself; shown again there it stays for the session; the saved choice is kept', async () => {
+    const { NARROW_QUERY } = await import('../../../../lib/courseFit');
+    try { sessionStorage.clear(); } catch { /* none */ }
+    window.matchMedia = (m) => ({ matches: m === NARROW_QUERY || m.includes('reduce'), media: m, addEventListener() {}, removeEventListener() {} });
+    await show('/me/courses/sql/sql-3-2?part=watch', 'cm-video-screen');
+    expect(q('course-mode').getAttribute('data-side')).toBe('closed'); // saved: open (nothing saved yet)
+    expect(q('course-mode').hasAttribute('data-phone')).toBe(false);
+    await click('cm-side-toggle');
+    expect(q('course-mode').getAttribute('data-side')).toBe('open');
+    expect(localStorage.getItem('nm7-sqlcourse-side')).toBe(null); // the saved choice is not touched
+    expect(sessionStorage.getItem('nm7-sqlcourse-side-narrow')).toBe('1');
+    await click('cm-next');
+    await ready('cm-cheat');
+    expect(q('course-mode').getAttribute('data-side')).toBe('open');
+    await show('/me/courses/sql/sql-3-3?part=watch', 'cm-video-screen'); // a reload in the same session
+    expect(q('course-mode').getAttribute('data-side')).toBe('open');
+    await click('cm-side-toggle');
+    expect(q('course-mode').getAttribute('data-side')).toBe('closed');
+    expect(sessionStorage.getItem('nm7-sqlcourse-side-narrow')).toBe('0');
+    // a wide window: the saved choice again
+    window.matchMedia = media(false);
+    await show('/me/courses/sql/sql-3-3?part=watch', 'cm-video-screen');
+    expect(q('course-mode').getAttribute('data-side')).toBe('open');
+    sessionStorage.clear();
   });
   it('chapter rows keep the student\'s choice while moving through items, remembered per course (D11)', async () => {
     await show('/me/courses/sql/sql-3-2?part=watch', 'cm-sidebar');
@@ -400,7 +427,7 @@ describe('the screens', () => {
     expect(q('cm-pg')).toBeTruthy();
     expect(q('cm-lay-full')).toBeNull(); // Full screen only with a video (VideoScreen.test.jsx)
   });
-  it('b) Cheat sheet, SQL in real life, the syllabus with badges and databases, the Introduction', async () => {
+  it('b) Cheat sheet, SQL in real life, the syllabus with databases (no internal labels), the Introduction', async () => {
     await show('/me/courses/sql/sql-3-2?part=cheatsheet', 'cm-cheat');
     expect(q('cm-cheat').querySelector('h1').textContent).toBeTruthy();
     expect(q('cm-mistakes').textContent).toContain('Common mistakes');
@@ -409,8 +436,8 @@ describe('the screens', () => {
     expect(q('cm-real-life').textContent).toContain('Cricket league');
     await show('/me/courses/sql/start/syllabus', 'cm-syllabus');
     expect(q('cm-syl-ch-1').textContent).toContain('· College');
-    expect(q('cm-syl-ch-1').textContent).toContain('New');
-    expect(q('cm-syl-ch-2').textContent).toContain('Moved');
+    expect(q('cm-syllabus').textContent).not.toMatch(/\bNew\b|\bMoved\b|to be added|moved from another chapter/);
+    expect(q('cm-syllabus').querySelector('.cm-badge')).toBe(null);
     expect(q('cm-syl-exam').textContent).toContain('85%');
     await show('/me/courses/sql/topic/sql-ch3', 'cm-intro');
     await ready('ix-topic');
@@ -560,7 +587,8 @@ describe('the screens', () => {
     expect(q('cm-ws-divider')).toBeTruthy();
     expect(q('cm-ws-back').getAttribute('href')).toBe('/me/courses/sql/sql-3-2?part=practise');
     expect(q('cm-ws-next').getAttribute('href')).toBe('/me/courses/sql/sql-3-2?part=practise&q=3.2.2');
-    expect([...q('cm-dialect').options].map((o) => [o.textContent, o.disabled])).toEqual([['SQLite', false], ['MySQL (coming soon)', true], ['Pandas (coming soon)', true]]);
+    expect(q('cm-dialect').textContent).toBe('SQLite'); // the one database the course runs on; no disabled coming soon ones (SCF-2)
+    expect(q('cm-workspace').textContent).not.toMatch(/MySQL|Pandas \(coming soon\)/);
     for (const id of ['cm-showtables', 'cm-format', 'cm-reset', 'cm-focus', 'cm-full', 'cm-resetdb', 'cm-saved', 'cm-debug', 'cm-run', 'cm-submit', 'cm-rtab-result', 'cm-rtab-compare']) expect(q(id), id).toBeTruthy();
     expect(q('cm-submit').className).toContain('cm-btn-sig');
     expect(q('cm-bottom')).toBe(null); // the open question: no crumb, no bottom bar
@@ -779,6 +807,14 @@ describe('the SQL being written follows the student (E18)', () => {
 const QUESTION_FILES = import.meta.glob('../../../../content/sqlcourse/questions/*.json', { import: 'default', eager: true });
 const ORDER_FILE = import.meta.glob('../../../../content/sqlcourse/order.json', { import: 'default', eager: true });
 describe('the contract files', () => {
+  it('SCF-2: no internal course-building labels in the course mode (New / Moved badges, "to be added", disabled coming soon databases)', () => {
+    for (const f of readdirSync(import.meta.dirname).filter((x) => /\.(jsx?|css)$/.test(x) && !x.includes('.test.'))) {
+      const src = readFileSync(join(import.meta.dirname, f), 'utf8');
+      expect(src, f).not.toMatch(/cm-badge|'Moved'|to be added|MySQL \(coming soon\)|Pandas \(coming soon\)/);
+    }
+    const shared = readFileSync(join(import.meta.dirname, '../ResultTable.jsx'), 'utf8');
+    expect(shared).not.toMatch(/coming soon`|\(coming soon\)/);
+  });
   it.skipIf(!Object.keys(QUESTION_FILES).length)('every SQL lesson in the order has a question file with practice questions and an assignment', () => {
     const raw = Object.values(ORDER_FILE)[0];
     const order = (raw && sources.validOrder(raw)) || sources.orderFromCatalog();

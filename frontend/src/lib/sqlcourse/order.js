@@ -1,6 +1,6 @@
 // SQL course mode (PR CM3): the course order, from content/sqlcourse/order.json (the shared contract of PLAN CM).
-// Start here comes before chapter 1; each chapter lists its lessons in order with the number students see ("3.2"), a
-// New or Moved badge and the chapter's database(s). Lesson ids are the internal ids of content/courses/sql/course.json
+// Start here comes before chapter 1; each chapter lists its lessons in order with the number students see ("3.2") and
+// the chapter's database(s). Lesson ids are the internal ids of content/courses/sql/course.json
 // and never change (progress, points and old links stay with their lesson); order.test.js keeps both files the same.
 import ORDER from '../../content/sqlcourse/order.json';
 
@@ -10,7 +10,7 @@ export const CHAPTERS = ORDER.chapters;
 const LESSONS = CHAPTERS.flatMap((c) => c.lessons.map((l) => ({ ...l, chapter: c.n })));
 const BY_ID = new Map(LESSONS.map((l) => [l.id, l]));
 
-/** Every lesson in course order: [{ id, display, title, badge, minutes, chapter }]. */
+/** Every lesson in course order: [{ id, display, title, minutes, chapter }]. */
 export const lessonsInOrder = () => LESSONS;
 
 /** The number students see for a lesson id ("2.7" for sql-1-7, CASE basics), or '' for an unknown id. */
