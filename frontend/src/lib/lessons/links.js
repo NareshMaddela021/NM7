@@ -9,6 +9,7 @@
 // (Home, Daily practice, Learning paths' Git steps; its Job Profile and Projects page nudges: lib/lessons/git/links.js).
 import LINKS from '../../content/courses/sql/links.json';
 import DSA_LINKS from '../../content/courses/dsa/links.json';
+import DSA_COURSE_FILE from '../../content/courses/dsa/course.json';
 import EXCEL_LINKS from '../../content/courses/excel/links.json';
 import WEB_LINKS from '../../content/courses/web/links.json';
 import APT_LINKS from '../../content/courses/aptitude/links.json';
@@ -25,8 +26,10 @@ export const GIT = 'git';
 const HOME_COURSES = [SQL, DSA, EXCEL, WEB, APTITUDE, AI, GIT];
 /** lesson id -> its SQL practice topic (content/sql/topics.json), for all 64 planned lessons. */
 export const LESSON_TOPIC = LINKS.topic;
-/** DSA lesson id -> its Coding practice topic (content/coding/topics.json), for all 83 planned lessons. */
-export const DSA_TOPIC = DSA_LINKS.topic;
+/** DSA lesson id -> its Coding practice topic (content/coding/topics.json), for every planned lesson: its chapter's
+ *  topic (links.json chapterTopic) unless links.json topic names another for that lesson (kept small: it is in every
+ *  course page's download). */
+export const DSA_TOPIC = Object.fromEntries((DSA_COURSE_FILE.chapters || []).flatMap((ch) => ch.lessons.map((l) => [l.id, DSA_LINKS.topic?.[l.id] || DSA_LINKS.chapterTopic?.[ch.id]])));
 /** Aptitude lesson id -> its Placement aptitude topic (content/aptitude/topics.json or a course-only set), all 46. */
 export const APT_TOPIC = APT_LINKS.topic;
 const TOPIC_OF = { [SQL]: LESSON_TOPIC, [DSA]: DSA_TOPIC, [APTITUDE]: APT_TOPIC };
@@ -237,7 +240,7 @@ export function startCourse(done) {
 // fundamentals" and other roles' Excel steps) gets course tasks: one per block of chapters, shown once a lesson of the
 // block is live.
 export const COURSE_BLOCKS = [[1, 3], [4, 6], [7, 10]];
-export const DSA_BLOCKS = [[1, 5], [6, 11], [12, 16]];
+export const DSA_BLOCKS = [[1, 7], [8, 13], [14, 20]]; // PLAN DSA-BEGINNER: 20 chapters
 export const EXCEL_BLOCKS = [[1, 4], [5, 8], [9, 11]];
 /** How the web works and APIs on the Full Stack Developer path: the step titles (content/roadmaps/full-stack-developer.json)
  *  and the chapter blocks each one asks for. */

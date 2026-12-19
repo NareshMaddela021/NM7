@@ -193,17 +193,17 @@ const DSA_LESSONS = Object.values(DSA_FILES);
 const DSA_PLANNED = DSA_COURSE.chapters.flatMap((c) => c.lessons.map((l) => l.id));
 
 describe('DSA, visually: connections to Coding practice', () => {
-  it('links.json gives all 83 planned lessons a real Coding practice topic, and live lessons agree with it', () => {
+  it('links.json gives all 109 planned lessons a real Coding practice topic, and live lessons agree with it', () => {
     expect(Object.keys(DSA_TOPIC).sort()).toEqual([...DSA_PLANNED].sort());
     const topics = new Set(CODING_TOPICS.topics.map((t) => t.id));
     for (const [id, t] of Object.entries(DSA_TOPIC)) expect(topics.has(t), id).toBe(true);
     for (const l of DSA_LESSONS) expect(DSA_TOPIC[l.id], l.id).toBe(l.topic);
   });
-  it('every Practise problem of every lesson (all 16 chapters) reviews a lesson that lists it', () => {
+  it('every Practise problem of every lesson reviews a lesson that lists it (the 82 lessons kept from before list 3)', () => {
     const byId = Object.fromEntries(DSA_LESSONS.map((l) => [l.id, l]));
     for (const [problem, id] of Object.entries(DSA_LINKS.review)) expect(byId[id]?.practice, problem).toContain(problem);
-    expect(DSA_LESSONS).toHaveLength(83);
-    for (const l of DSA_LESSONS) for (const p of l.practice) expect(DSA_LINKS.review[p], p).toBeTruthy();
+    expect(DSA_LESSONS.filter((l) => l.practice)).toHaveLength(82);
+    for (const l of DSA_LESSONS) for (const p of l.practice || []) expect(DSA_LINKS.review[p], p).toBeTruthy();
   });
   it('a Coding practice topic lists its DSA lessons in order (See how it works), live ones linked inside nm7', () => {
     const graphs = codingTopicLessons('graphs-bfs-dfs');
@@ -230,15 +230,16 @@ describe('DSA, visually: connections to Coding practice', () => {
   });
   it('Continue your course works for DSA, and picks the course of the latest lesson done', () => {
     const c = continueCourse({ 'dsa-1-1': 5 });
-    expect(c).toMatchObject({ course: { id: 'dsa', to: '/me/courses/dsa' }, done: 1, total: 83 });
-    expect(c.lesson).toMatchObject({ id: 'dsa-1-2', course: 'dsa', to: '/me/courses/dsa/dsa-1-2' });
+    expect(c).toMatchObject({ course: { id: 'dsa', to: '/me/courses/dsa' }, done: 1, total: 109 });
+    // the course starts with chapter 1 (Coding basics in Python); dsa-1-1 is now 2.1
+    expect(c.lesson).toMatchObject({ id: 'dsa-b1-1', course: 'dsa', to: '/me/courses/dsa/dsa-b1-1' });
     expect(continueCourse({ 'dsa-1-1': 5, 'sql-1-1': 9 }).course.id).toBe('sql');
     expect(continueCourse({ 'dsa-1-1': 9, 'sql-1-1': 5 }).course.id).toBe('dsa');
   });
   it('Learning paths: a DSA step gets DSA course tasks for live blocks only, linking inside nm7', () => {
     const tasks = courseTasks({ id: 's3', title: 'Data structures and algorithms' }, { 'dsa-12-1': 1 });
-    expect(tasks.map((t) => t.id)).toEqual(expect.arrayContaining(['dsa-ch1-5', 'dsa-ch12-16']));
-    expect(tasks.find((t) => t.id === 'dsa-ch12-16')).toMatchObject({ text: 'Finish DSA course chapters 12 to 16', done: 1, total: 23, to: '/me/courses/dsa/dsa-12-2' });
+    expect(tasks.map((t) => t.id)).toEqual(expect.arrayContaining(['dsa-ch1-7', 'dsa-ch14-20']));
+    expect(tasks.find((t) => t.id === 'dsa-ch14-20')).toMatchObject({ text: 'Finish DSA course chapters 14 to 20', done: 1, total: 31, to: '/me/courses/dsa/dsa-12-2' });
     for (const t of tasks) expect(t.to.startsWith('/me/courses/dsa')).toBe(true);
     expect(tasks.length).toBeLessThanOrEqual(DSA_BLOCKS.length);
     expect(courseTasks({ id: 's4', title: 'DSA practice' }, {}).length).toBeGreaterThan(0);

@@ -6,59 +6,72 @@
 // Pages re-render when it changes (useLocalCourse, useSyncExternalStore), so the sidebar's ticks follow at once.
 import { useSyncExternalStore } from 'react';
 
-const KEY = 'nm7-sqlcourse-v1';
 const SUBS_KEPT = 20;
-const listeners = new Set();
-let cache = null;
 
-function read() {
-  if (cache) return cache;
-  let v = {};
-  try { v = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { v = {}; }
-  cache = { start: v.start && typeof v.start === 'object' ? v.start : {}, intro: v.intro && typeof v.intro === 'object' ? v.intro : {}, quiz: v.quiz && typeof v.quiz === 'object' ? v.quiz : {}, q: v.q && typeof v.q === 'object' ? v.q : {} };
-  return cache;
+/** One course's store in this browser (PLAN DSA-BEGINNER: SQL keeps nm7-sqlcourse-v1, DSA has nm7-dsacourse-v1). */
+export function createLocalStore(KEY) {
+  const listeners = new Set();
+  let cache = null;
+  function read() {
+    if (cache) return cache;
+    let v = {};
+    try { v = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { v = {}; }
+    cache = { start: v.start && typeof v.start === 'object' ? v.start : {}, intro: v.intro && typeof v.intro === 'object' ? v.intro : {}, quiz: v.quiz && typeof v.quiz === 'object' ? v.quiz : {}, q: v.q && typeof v.q === 'object' ? v.q : {} };
+    return cache;
+  }
+  function write(next) {
+    cache = next;
+    try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* not remembered */ }
+    listeners.forEach((f) => f());
+  }
+  const subscribe = (f) => { listeners.add(f); return () => listeners.delete(f); };
+  const store = {
+    /** The whole store ({ start, intro, quiz, q }), re-rendering on change. */
+    useLocalCourse: () => useSyncExternalStore(subscribe, read, read),
+    localCourse: read,
+    /** A Start here item read (or the quick check passed). */
+    markStart: (id) => { const s = read(); if (!s.start[id]) write({ ...s, start: { ...s.start, [id]: Date.now() } }); },
+    /** A chapter's Introduction read (a chapter without a topic intro file). */
+    markIntro: (n) => { const s = read(); if (!s.intro[n]) write({ ...s, intro: { ...s.intro, [n]: Date.now() } }); },
+    /** One attempt of a quiz kept here (the Start here quick check): { at, right, total, results, answers }. */
+    addQuizAttempt(id, attempt) {
+      const s = read();
+      const list = [...(s.quiz[id] || []), { at: Date.now(), ...attempt }].slice(-SUBS_KEPT);
+      write({ ...s, quiz: { ...s.quiz, [id]: list } });
+      return list;
+    },
+    /** Keep the editor's code for a question. */
+    saveCode(qid, code) {
+      const s = read();
+      const was = s.q[qid] || {};
+      if (was.code === code) return;
+      write({ ...s, q: { ...s.q, [qid]: { ...was, code } } });
+    },
+    /** A Submit of a course coding question: { checks (0-3), score (0-10), verdict }. Solved once every check passed
+     *  (or, a DSA problem, once `solved` says so: every test passed). */
+    saveSubmit(qid, sub) {
+      const s = read();
+      const was = s.q[qid] || {};
+      const best = !was.best || sub.score > was.best.score ? { checks: sub.checks, score: sub.score } : was.best;
+      const subs = [...(was.subs || []), { at: Date.now(), ...sub }].slice(-SUBS_KEPT);
+      write({ ...s, q: { ...s.q, [qid]: { ...was, best, subs, solved: !!was.solved || sub.checks === 3 || sub.solved === true } } });
+    },
+    _reset: () => { cache = null; },
+  };
+  return store;
 }
-function write(next) {
-  cache = next;
-  try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* not remembered */ }
-  listeners.forEach((f) => f());
-}
-const subscribe = (f) => { listeners.add(f); return () => listeners.delete(f); };
+
+const SQL = createLocalStore('nm7-sqlcourse-v1');
+export const DSA_STORE = createLocalStore('nm7-dsacourse-v1');
+/** The store of a course (SQL's for any other id). */
+export const storeOf = (courseId) => (courseId === 'dsa' ? DSA_STORE : SQL);
 
 /** The whole store ({ start, intro, quiz, q }), re-rendering on change. */
-export const useLocalCourse = () => useSyncExternalStore(subscribe, read, read);
-export const localCourse = read;
-
-/** A Start here item read (or the quick check passed). */
-export const markStart = (id) => { const s = read(); if (!s.start[id]) write({ ...s, start: { ...s.start, [id]: Date.now() } }); };
-/** A chapter's Introduction read (a chapter without a topic intro file). */
-export const markIntro = (n) => { const s = read(); if (!s.intro[n]) write({ ...s, intro: { ...s.intro, [n]: Date.now() } }); };
-
-/** One attempt of a quiz kept here (the Start here quick check): { at, right, total, results, answers }. */
-export function addQuizAttempt(id, attempt) {
-  const s = read();
-  const list = [...(s.quiz[id] || []), { at: Date.now(), ...attempt }].slice(-SUBS_KEPT);
-  write({ ...s, quiz: { ...s.quiz, [id]: list } });
-  return list;
-}
-
+export const useLocalCourse = SQL.useLocalCourse;
+export const localCourse = SQL.localCourse;
+export const { markStart, markIntro, addQuizAttempt, saveCode, saveSubmit } = SQL;
 /** A course coding question as saved here: { code, solved, best: { checks, score }, subs: [...] } or {}. */
 export const questionState = (s, qid) => s.q[qid] || {};
-/** Keep the editor's code for a question. */
-export function saveCode(qid, code) {
-  const s = read();
-  const was = s.q[qid] || {};
-  if (was.code === code) return;
-  write({ ...s, q: { ...s.q, [qid]: { ...was, code } } });
-}
-/** A Submit of a course coding question: { checks (0-3), score (0-10), verdict }. Solved once every check passed. */
-export function saveSubmit(qid, sub) {
-  const s = read();
-  const was = s.q[qid] || {};
-  const best = !was.best || sub.score > was.best.score ? { checks: sub.checks, score: sub.score } : was.best;
-  const subs = [...(was.subs || []), { at: Date.now(), ...sub }].slice(-SUBS_KEPT);
-  write({ ...s, q: { ...s.q, [qid]: { ...was, best, subs, solved: !!was.solved || sub.checks === 3 } } });
-}
 
 /** For tests: forget the copy read. */
-export const _resetLocalCourse = () => { cache = null; };
+export const _resetLocalCourse = () => { SQL._reset(); DSA_STORE._reset(); };
