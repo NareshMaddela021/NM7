@@ -15,6 +15,7 @@ from app.core.db import CODING_PROGRESS, COLLECTIONS, LESSON_NOTES, LESSON_PROGR
 from app.core.errors import ApiError
 from app.lessons import catalog as C
 from app.lessons import router as L
+from app.lessons import sqlcourse as Q
 from app.lessons import steps as S
 from app.trust import retention as R
 from tests.points_fakedb import FakeDB
@@ -126,7 +127,7 @@ async def record_course_assignment(db, lesson: str) -> None:
     await db[LESSON_STEPS].update_one(
         {"_id": _id},
         {
-            "$set": {"steps.assignment": 1},
+            "$set": {"steps.assignment": 1, f"course_questions.{Q.lesson_keys(lesson)['assignment']}.solved": True},
             "$setOnInsert": {"user_id": UID, "course": "sql", "lesson": C.stored_id(lesson)},
         },
         upsert=True,

@@ -34,6 +34,9 @@ const ExamScreen = lazy(lazyRetry(() => import('./ExamScreen')));
 const SCREENS = { video: VideoScreen, reading: ReadingScreen, syllabus: ReadingScreen, intro: ReadingScreen, mcq: McqScreen, coding: CodingScreen, assignment: CodingScreen, grand: ChapterScreen, chquiz: ChapterScreen, exam: ExamScreen };
 
 export const PHONE = '(max-width: 899px)';
+/** A2: the screens whose Mark as complete waits until the screen says so (the readings: until scrolled to the end). */
+export const GATED = ['reading', 'syllabus', 'intro'];
+const WAIT_TEXT = 'Read to the end to mark it complete';
 const SIDE_KEY = 'nm7-sqlcourse-side'; // the sidebar hidden (1) or shown, remembered in this browser
 const readSide = () => { try { return localStorage.getItem(SIDE_KEY) !== '1'; } catch { return true; } };
 const saveSide = (open) => { try { localStorage.setItem(SIDE_KEY, open ? '0' : '1'); } catch { /* not remembered */ } };
@@ -60,7 +63,8 @@ function Wait() {
 }
 
 /** The bar under every item: Previous, Mark as complete (what you watch or read; "Marked as complete" once done) and
- *  Next unit, as the approved mock draws it. */
+ *  Next unit, as the approved mock draws it. Plan SQL-COURSE-FIX (A2): Mark as complete is offered (canMark) but waits
+ *  (markWait: why, shown as its title) until it may be used: a reading scrolled to its end, a video 90% watched. */
 export function BottomBar({ prev, next, canMark, marked, onMark, markWait = '' }) {
   return (
     <div className="cm-bottom" data-testid="cm-bottom">
@@ -94,6 +98,10 @@ export default function CourseMode() {
   const [sideOpen, setSide, phone] = useSidebar(`${item?.key || ''}${loc?.q ? `:${loc.q}` : ''}`, autoHide);
   const lessonId = item?.lessonId || (item?.kind === 'topic' ? item.firstLesson : null);
   const lr = useLessonRecord(lessonId, progress);
+  // A2: a reading says when Mark as complete may be used (markGate(ready), once scrolled to its end)
+  const itemKey = item?.key || '';
+  const [gate, setGate] = useState({ key: '', ready: false });
+  const markGate = useCallback((ready) => setGate({ key: itemKey, ready: !!ready }), [itemKey]);
   useEffect(() => { if (item) document.title = `${item.lessonTitle && item.part !== 'watch' ? `${item.display} ${item.lessonTitle}: ${item.title}` : item.title} | SQL step by step`; }, [item]);
 
   if (!order) return <div className="cm cm-loading" data-testid="cm-loading"><p className="muted" role="status">Loading the course...</p></div>;
@@ -112,15 +120,20 @@ export default function CourseMode() {
   const done = item ? progress.isDone(item) : false;
   const markable = !!item && MARKABLE.includes(item.screen);
   const canMark = markable && !done;
-  // A2: a Video with an uploaded video is marked only once 90 per cent of it was really watched (VideoScreen tracks it)
+  // A2: a reading waits for its end (markGate from the screen); a Video with an uploaded video is marked only once 90
+  // per cent of it was really watched (VideoScreen tracks it, steps.py checks it: POST .../steps/watch
+  // {watchedS, durationS, complete})
   const watch = item?.screen === 'video' && lr.watchLive?.key === item.key ? lr.watchLive : null;
-  const markWait = item?.screen !== 'video' ? '' : !watch ? 'Loading the video' : watch.has && watch.pct < 90 ? 'Watch at least 90% of the video to mark it complete' : '';
+  const readWait = GATED.includes(item?.screen) && !(gate.key === itemKey && gate.ready) ? WAIT_TEXT : '';
+  const markWait = item?.screen !== 'video' ? readWait : !watch ? 'Loading the video' : watch.has && watch.pct < 90 ? 'Watch at least 90% of the video to mark it complete' : '';
   const mark = async () => {
     if (!item || markWait) return;
     if (watch?.has) await watch.complete?.();
     if (item.kind === 'start') { markStart(item.startId); return; }
     if (item.kind === 'topic') { markIntro(item.chapter); await lr.markRead(['topic']); return; }
-    if (item.part === 'watch') { await lr.markRead(watch?.has ? ['intro', 'understand'] : ['intro', 'watch', 'understand']); progress.markLocal(item.lessonId, 'understand'); return; }
+    // A1: with an uploaded video the Watch step is the server's (complete with 90% watched); without one the Video item
+    // is done from the step-through read (understand)
+    if (item.part === 'watch') { await lr.markRead(['intro', 'understand']); progress.markLocal(item.lessonId, 'understand'); return; }
     if (item.part === 'cheatsheet') { await lr.record('cheatsheet'); progress.markLocal(item.lessonId, 'cheatsheet'); }
   };
   const Screen = item ? SCREENS[item.screen] : null;
@@ -156,7 +169,7 @@ export default function CourseMode() {
           )}
           {item && Screen && (
             <Suspense fallback={<Wait />}>
-              <Screen key={item.key} item={item} items={items} order={order} course={course} progress={progress} lr={lr} q={loc?.q || null} phone={phone} done={done} onMark={canMark ? mark : null} vids={vids} />
+              <Screen key={item.key} item={item} items={items} order={order} course={course} progress={progress} lr={lr} q={loc?.q || null} phone={phone} done={done} onMark={canMark ? mark : null} vids={vids} markGate={markGate} />
             </Suspense>
           )}
         </div>

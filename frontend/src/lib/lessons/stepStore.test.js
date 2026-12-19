@@ -3,7 +3,8 @@
 // (they only grow, never past the length) and is done only when completed with 90 per cent watched, like the server
 // (app/lessons/steps.py). Fake lesson ids only.
 import { beforeEach, describe, expect, it } from 'vitest';
-import { loadLessonState, saveStep, watchRecord } from './stepStore';
+import { loadLessonState, saveStep } from './stepStore';
+import { watchRecord } from './stepLocal';
 
 beforeEach(() => { try { localStorage.clear(); } catch { /* none */ } });
 

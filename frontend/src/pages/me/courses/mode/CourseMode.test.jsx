@@ -16,6 +16,10 @@ import { join } from 'node:path';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 vi.setConfig({ testTimeout: 40_000 });
+// A2: the readings' end mark is seen by an IntersectionObserver; here it fires only when a test scrolls to the end
+const seen = new Set();
+class FakeIO { constructor(fn) { this.fn = fn; } observe(el) { this.el = el; seen.add(this); } disconnect() { seen.delete(this); } }
+const seeEnd = async () => { await act(async () => { [...seen].forEach((o) => o.fn([{ isIntersecting: true, target: o.el }])); }); };
 const progress = { loading: false, done: {}, steps: {}, quizzes: {}, reload: vi.fn() };
 vi.mock('../../../../lib/lessons/store', () => ({ useLessons: () => progress, finishLesson: vi.fn(async () => ({ points: 5 })), loadOverrides: async () => null }));
 const steps = { saved: {}, calls: [] };
@@ -124,6 +128,7 @@ beforeEach(() => {
   try { localStorage.clear(); } catch { /* none */ }
   _resetLocalCourse(); _resetProgress(); _resetLessonData();
   window.matchMedia = media(false);
+  window.IntersectionObserver = FakeIO; seen.clear();
   host = document.createElement('div');
   document.body.appendChild(host);
   root = createRoot(host);
@@ -165,18 +170,20 @@ describe('items and sources (pure)', () => {
 
 describe('the course sidebar', () => {
   it('rows with time and x/y done or Completed, the exam locked, rows open and close and several stay open', async () => {
+    // A1: sql-1-1's parts really done (its records); sql-1-2 only complete on the old rule: none of its parts is Done
     progress.done = { 'sql-1-1': 1, 'sql-1-2': 1 };
+    progress.steps = { 'sql-1-1': ['topic', 'understand', 'cheatsheet', 'quiz', 'practise', 'assignment'] };
     await show('/me/courses/sql/start/syllabus', 'cm-sidebar');
     const rows = all('.cm-topic').map((b) => b.getAttribute('data-testid'));
     expect(rows).toEqual(['cm-row-start', ...Array.from({ length: 10 }, (_, k) => `cm-row-ch:${k + 1}`), 'cm-row-exam']);
-    // Introduction + the chapter's lessons x 5 + Grand + Chapter quiz; 2 lessons complete (and so the Introduction)
+    // Introduction + the chapter's lessons x 5 + Grand + Chapter quiz; the Introduction and sql-1-1's 5 parts
     const ch1 = 3 + courseById('sql').chapters[0].lessons.length * 5;
-    expect(q('cm-row-status-ch:1').textContent).toBe(`11/${ch1} done`);
+    expect(q('cm-row-status-ch:1').textContent).toBe(`6/${ch1} done`);
     expect(q('cm-row-ch:1').textContent).toMatch(/\d+ hrs?|\d+ mins?/);
     expect(q('cm-row-start').textContent).toContain('Start here · What is SQL?');
     expect(q('cm-row-status-start').textContent).toBe('Begin with this');
     expect(q('cm-row-exam').textContent).toContain('Locked');
-    expect(q('cm-summary').textContent).toMatch(/^11 of \d+ done · 10 chapters · \d+ hrs( \d+ mins?)?$/);
+    expect(q('cm-summary').textContent).toMatch(/^6 of \d+ done · 10 chapters · \d+ hrs( \d+ mins?)?$/);
     // Start here is open (it holds the item on screen); open chapter 1 and chapter 2 too: all three stay open
     expect(q('cm-items-start')).toBeTruthy();
     await click('cm-row-ch:1');
@@ -189,6 +196,7 @@ describe('the course sidebar', () => {
     // ticks, type icons and the New / Moved badges on the lesson videos
     await click('cm-row-ch:1');
     expect(q('cm-item-sql-1-1:watch').getAttribute('data-done')).toBe('true');
+    for (const part of items.LESSON_PARTS) expect(q(`cm-item-sql-1-2:${part}`).getAttribute('data-done'), part).toBe(null);
     expect(q(`cm-item-${fixtures.badges[0]}:watch`).getAttribute('data-done')).toBe(null);
     expect(q(`cm-badge-${fixtures.badges[0]}:watch`).textContent).toBe('New');
     expect(q(`cm-badge-${fixtures.badges[1]}:watch`).textContent).toBe('Moved');
@@ -201,7 +209,7 @@ describe('the course sidebar', () => {
   it('a chapter with every item done says Completed; the server\'s exam lock wins', async () => {
     const ch1 = courseById('sql').chapters[0];
     progress.done = Object.fromEntries(ch1.lessons.map((l) => [l.id, 1]));
-    progress.steps = { [ch1.lessons[0].id]: ['topic'] };
+    progress.steps = Object.fromEntries(ch1.lessons.map((l, k) => [l.id, [...(k ? [] : ['topic']), 'understand', 'cheatsheet', 'quiz', 'practise', 'assignment']]));
     progress.quizzes = { 'sql-q1': { passed: true } };
     localStorage.setItem('nm7-sqlcourse-v1', JSON.stringify({ intro: {} }));
     const { loadGrandList } = await import('../../../../lib/lessons/exam');
@@ -250,6 +258,13 @@ describe('one item per screen and the bottom bar', () => {
   });
   it('Mark as complete only on Video, readings and the Introduction; it records the steps and ticks the item', async () => {
     await show('/me/courses/sql/start/sql-in-real-life', 'cm-real-life');
+    // A2: not before the reading is scrolled to its end
+    expect(q('cm-mark').disabled).toBe(true);
+    expect(q('cm-mark').title).toBe('Read to the end to mark it complete');
+    await click('cm-mark');
+    expect(q('cm-item-start:sql-in-real-life').getAttribute('data-done')).toBe(null);
+    await seeEnd();
+    expect(q('cm-mark').disabled).toBe(false);
     await click('cm-mark');
     expect(q('cm-mark')).toBe(null);
     expect(q('cm-marked').textContent).toBe('Marked as complete');
@@ -260,9 +275,12 @@ describe('one item per screen and the bottom bar', () => {
     await click('cm-mark');
     await wait(() => steps.calls.some(([id, s]) => id === 'sql-3-2' && s === 'understand'), 'understand recorded');
     expect(steps.calls.filter(([id]) => id === 'sql-3-2').map(([, s]) => s)).toContain('intro');
+    expect(steps.calls.some(([, s]) => s === 'watch')).toBe(false); // A1: watched only with real play time
     await wait(() => !q('cm-mark'), 'mark gone');
-    // the Cheat sheet: marked; MCQ practice, Coding practice, Assignment: no Mark as complete
+    // the Cheat sheet: marked once read to the end; MCQ practice, Coding practice, Assignment: no Mark as complete
     await show('/me/courses/sql/sql-3-2?part=cheatsheet', 'cm-cheat');
+    expect(q('cm-mark').disabled).toBe(true);
+    await seeEnd();
     await click('cm-mark');
     expect(steps.calls.some(([, s]) => s === 'cheatsheet')).toBe(true);
     for (const part of ['quiz', 'practise', 'assignment']) {
@@ -340,7 +358,7 @@ describe('the screens', () => {
     await show('/me/courses/sql/start/quick-check', 'cm-mcq');
     expect(q('cm-mcq-count').textContent).toBe('5');
     expect(q('cm-mcq-intro').textContent).toContain('No negative marks');
-    expect(q('cm-attempts').querySelectorAll('.cm-att')).toHaveLength(0);
+    expect(q('cm-attempts')).toBe(null); // E16: no Attempts heading before the first attempt
     expect(q('cm-mcq').textContent).not.toMatch(/JOIN/);
     await click('cm-mcq-start');
     // 4 right and one left out: needs improvement, not complete
@@ -348,18 +366,27 @@ describe('the screens', () => {
     await click('cm-mcq-submit');
     expect(q('cm-q-1').getAttribute('data-right')).toBe('true');
     expect(q('cm-q-5-explain').textContent).toContain('Not answered');
+    // E16: right or wrong only; the answers and explanations wait for a pass or the 3rd attempt
+    expect(q('cm-q-5-explain').textContent).not.toContain('The answer is');
+    expect(host.querySelector('[data-answer]')).toBe(null);
+    expect(q('cm-mcq-later')).toBeTruthy();
     expect(q('cm-att-1-state').textContent).toBe('Needs improvement');
     expect(q('cm-att-1-score').textContent).toBe('4/5');
     expect(q('cm-att-1').textContent).toContain('Passing score (5)');
     expect(q('cm-att-1').querySelector('.cm-cwu').textContent).toBe('4Correct0Wrong1Unanswered');
     await click('cm-att-1-review');
     expect(q('cm-att-1-mistakes').textContent).toContain('Why is SQL worth learning');
+    expect(q('cm-att-1-later')).toBeTruthy();
     expect(q('cm-item-start:quick-check').getAttribute('data-done')).toBe(null);
     // Try again, all right: complete
     await click('cm-mcq-again');
     for (const [k, j] of [[1, 1], [2, 0], [3, 1], [4, 1], [5, 1]]) await click(`cm-q-${k}-${j}`);
     await click('cm-mcq-submit');
     expect(q('cm-att-2-state').textContent).toBe('Completed');
+    expect(q('cm-q-1-explain').textContent).toMatch(/^Right\. ./); // a pass shows the explanations
+    expect(host.querySelectorAll('[data-answer]')).toHaveLength(5);
+    expect(q('cm-att-1-later')).toBe(null); // the open Review mistakes now has the answers
+    expect(q('cm-att-1-mistakes').textContent).toMatch(/Why is SQL worth learning.*\..+/);
     expect(q('cm-item-start:quick-check').getAttribute('data-done')).toBe('true');
     // a lesson's quiz goes to the account (the server keeps the attempts)
     await show('/me/courses/sql/sql-3-2?part=quiz', 'cm-mcq');
@@ -371,7 +398,8 @@ describe('the screens', () => {
     expect(q('cm-att-1').querySelector('.cm-cwu').textContent).toContain('5Unanswered');
   });
   it('c) a lesson MCQ completed before attempts were kept: the Attempts panel says Completed earlier, not empty', async () => {
-    progress.steps = { 'sql-3-2': ['quiz'] }; // done on the old lesson page: the step, no attempts stored
+    // done on the old lesson page at full marks (the server keeps the step only then): the step, no attempts stored
+    progress.steps = { 'sql-3-2': ['quiz'] };
     await show('/me/courses/sql/sql-3-2?part=quiz', 'cm-mcq');
     await ready('cm-mcq-done');
     expect(q('cm-mcq-done').textContent).toBe('Completed. You can practise again any time.');
