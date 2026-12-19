@@ -1,5 +1,6 @@
 // Admin -> Courses -> SQL -> Lesson videos (Plan AV; backend app/courses/videos.py, "jobs" access, every change audit
-// logged). All 64 SQL lessons in course order (3.2 and the title), each with its video status: No video, or Uploaded
+// logged). The Start here video "What is SQL, where it is used and why" first (start-video, Plan SQL-COURSE-FIX B7),
+// then all 64 SQL lessons in course order (3.2 and the title), each with its video status: No video, or Uploaded
 // with its size and date and a small preview player. Upload (file picker, or drag and drop a file onto the row) goes
 // straight from this browser to the Cloudflare R2 bucket:
 //   1 the file is checked here (MP4 or WebM, up to 500 MB) and its length read from a hidden video element
@@ -19,6 +20,9 @@ import '../../../styles/me-kit.css';
 import '../../../styles/admin-jobs.css';
 
 export const TYPES = ['video/mp4', 'video/webm'];
+/** B7: the SQL course's Start here video (its id in content/sqlcourse/order.json; backend videos.START). */
+export const START_ROW = { id: 'start-video', title: 'What is SQL, where it is used and why', start: true };
+const label = (l) => (l.start ? 'Start here' : `${l.chapter}.${l.n}`);
 export const MAX_BYTES = 500 * 1024 * 1024;
 const CORS_HINT = 'The upload was blocked before it reached storage. The bucket’s CORS rule must allow PUT from https://nm7.si (and https://www.nm7.si).';
 
@@ -98,7 +102,7 @@ function Row({ l, v, canUpload, busy, setBusy, onChanged }) {
     }
   };
   const remove = async () => {
-    if (!window.confirm(`Remove the video of ${l.chapter}.${l.n} ${l.title}? Students will see "Video coming soon" again.`)) return;
+    if (!window.confirm(`Remove the video of ${label(l)} ${l.title}? ${l.start ? 'Students will not see a video there until a new one is uploaded.' : 'Students will see "Video coming soon" again.'}`)) return;
     setErr(''); setBusy(l.id);
     try {
       await http(`/api/admin/course-videos/sql/${encodeURIComponent(l.id)}`, { method: 'DELETE' });
@@ -114,7 +118,7 @@ function Row({ l, v, canUpload, busy, setBusy, onChanged }) {
   return (
     <li className="card stack g8" style={{ padding: 12, outline: over ? '2px dashed #5b4bdb' : undefined, minWidth: 0 }} data-testid={`av-row-${l.id}`} {...drop}>
       <div className="row g8 wrap" style={{ alignItems: 'center', minWidth: 0 }}>
-        <strong style={{ minWidth: 34 }}>{l.chapter}.{l.n}</strong>
+        <strong style={{ minWidth: 34 }}>{label(l)}</strong>
         <span style={{ flex: '1 1 180px', minWidth: 0, overflowWrap: 'anywhere' }}>{l.title}</span>
         <span className={`mchip ${v ? 'mchip-ok' : 'mchip-neutral'}`} data-testid={`av-status-${l.id}`}>
           {v ? `Uploaded · ${sizeText(v.sizeBytes)}${v.durationS ? ` · ${lengthText(v.durationS)}` : ''} · ${day(v.uploadedAt)}` : 'No video'}
@@ -144,7 +148,7 @@ function Row({ l, v, canUpload, busy, setBusy, onChanged }) {
 export function LiveLessonVideos() {
   const st = useApi('/api/admin/course-videos/sql');
   const [busy, setBusy] = useState(null);
-  const lessons = courseById('sql')?.lessons || [];
+  const lessons = [START_ROW, ...(courseById('sql')?.lessons || [])];
   return (
     <div className="adx stack g16" style={{ minWidth: 0 }}>
       <Link className="btn btn-ghost btn-sm" style={{ alignSelf: 'flex-start' }} to="/admin/practice-courses">All courses</Link>
@@ -159,7 +163,7 @@ export function LiveLessonVideos() {
                 <span className="small muted">Add R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET and R2_PUBLIC_BASE_URL in Render, then reload this page.</span>
               </div>
             )}
-            <span className="small muted" data-testid="av-count">{n} of {lessons.length} lessons have a video.</span>
+            <span className="small muted" data-testid="av-count">{n} of {lessons.length} videos uploaded (the Start here video and {lessons.length - 1} lessons).</span>
             <ol className="stack g8" style={{ listStyle: 'none', padding: 0, margin: 0 }} data-testid="av-list">
               {lessons.map((l) => <Row key={l.id} l={l} v={d.videos?.[l.id] || null} canUpload={!!d.configured} busy={busy} setBusy={setBusy} onChanged={st.reload} />)}
             </ol>

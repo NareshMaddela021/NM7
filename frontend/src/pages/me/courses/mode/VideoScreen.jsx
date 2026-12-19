@@ -1,30 +1,47 @@
-// SQL course mode (PR CM1), screen a) Video: the video on the left with its controls (play, time, progress, CC, speed,
-// full screen), caption language chips (Telugu, English), Slides and Download notes, and "In this video". On the right,
-// the SQL playground (ModePlayground: Playground, Notes, Discuss), with a draggable bar between them (Left / Right
-// move it, double-click resets; between VIDEO_SPLIT.min and .max per cent). Layout buttons: Video + playground, Video
-// only, Full screen (the page's own full screen where the browser has none). The course sidebar hides by itself here
-// (CourseMode.jsx). On a phone the video and the playground stack. A lesson's video is the one an admin uploaded
-// (Admin -> Courses -> SQL -> Lesson videos, laid over the lesson as lesson.video.src by progress.js loadLessonData);
-// until a lesson has one a clean placeholder stands in and the controls wait.
-import { useEffect, useRef, useState } from 'react';
+// SQL course mode (PR CM1), screen a) Video: the video on the left with its controls (play, time, progress, speed and
+// full screen), Download cheat sheet and "In this video". On the right, the SQL playground (ModePlayground), with a
+// draggable bar between them (Left / Right move it, double-click resets; between VIDEO_SPLIT.min and .max per cent).
+// Layout buttons: Video + playground, Video only, Full screen. The course sidebar hides by itself here (CourseMode.jsx).
+// On a phone the video and the playground stack. A lesson's video is the one an admin uploaded (Admin -> Courses -> SQL
+// -> Lesson videos, laid over the lesson as lesson.video.src with its length by progress.js loadLessonData); the Start
+// here video is the one uploaded for start-video.
+// Plan SQL-COURSE-FIX:
+//   A2  how much of the video was really watched is counted here (seconds of normal play: the time moving forward a
+//       little at a time while it plays; a seek or a jump never counts), saved to the account about every 15 s and on
+//       pause and end (POST /api/me/lessons/<id>/steps/watch, app/lessons/steps.py), and read back on a reload. Mark as
+//       complete waits for 90 per cent; the video ending after that much watching marks it complete by itself.
+//   B3  Full screen (the layout button and the player's own button) puts the PLAYER in full screen: the video fills
+//       the screen (object-fit: contain). Esc and the button leave it; the buttons follow fullscreenchange. iPhone
+//       Safari: the video's own full screen (webkitEnterFullscreen). A browser with neither: the player fills the
+//       window. On a phone the screen turns to landscape where the browser allows it.
+//   B4  the player is sized by the height there is, keeping 16:9, so its controls are always on screen.
+//   B5  the real length (the uploaded file's, else the file's own once read), never a guessed one.
+//   B6  a title card (the lesson number and title) until the video first plays.
+//   B7  Start here without an uploaded video shows no player; a lesson without one keeps "Video coming soon".
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { IcMaximize, IcMinimize, IcPause, IcPlay } from '../../../../components/icons';
 import { hasVideo } from '../../../../lib/lessons/player';
 import { setupSql } from '../../../../lib/lessons/engine';
+import { videoOf } from '../../../../lib/lessons/videos';
+import { saveStep } from '../../../../lib/lessons/stepStore';
 import { useStepT } from '../../../../lib/lessons/stepStrings';
 import Divider, { clampTo } from '../../practice/problem/Divider';
 import { startSql } from '../pg/SqlPlayground';
 import ModePlayground from './ModePlayground';
 import { loadDatabase } from './sources';
-import { timeText } from './items';
+import { clockText } from './items';
 
 export const VIDEO_SPLIT = { min: 35, max: 80, def: 60, step: 2 };
 const fitSplit = clampTo(VIDEO_SPLIT.min, VIDEO_SPLIT.max, VIDEO_SPLIT.def);
-const PREF = 'nm7-sqlcourse-video'; // { split, layout, cc, captions, speed } in this browser
+const PREF = 'nm7-sqlcourse-video'; // { split, layout, speed } in this browser
 const readPref = () => { try { return JSON.parse(localStorage.getItem(PREF) || '{}') || {}; } catch { return {}; } };
 const savePref = (v) => { try { localStorage.setItem(PREF, JSON.stringify(v)); } catch { /* not remembered */ } };
 const SPEEDS = [0.75, 1, 1.25, 1.5, 2];
-const CAPTIONS = [['te', 'Telugu'], ['en', 'English']];
-const clock = (s) => { const n = Math.max(0, Math.round(s || 0)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
+/** A2: watched at least this much (per cent) before Mark as complete; saved this often while playing (ms). */
+export const WATCH_DONE = 90;
+export const SAVE_EVERY = 15000;
+/** A2: the most one timeupdate step may move (seconds, times the speed) and still count as normal play. */
+const STEP_MAX = 1.5;
 
 /** The Start here video: what it covers, and the playground's first query on the College students. */
 export const START_VIDEO = {
@@ -39,94 +56,256 @@ export const START_VIDEO = {
   setup: "CREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT, dept TEXT, year INTEGER);\nINSERT INTO students VALUES (1, 'Ananya', 'CSE', 2), (2, 'Ravi', 'ECE', 3), (3, 'Meena', 'CSE', 1), (4, 'Arjun', 'MECH', 2), (5, 'Sana', 'IT', 4);",
 };
 
-/** The player, as the mock draws it: a black 16:9 box with a white round play button and, at the bottom over a dark
- *  fade, play, time, progress, CC, speed and full screen. A real video plays once the lesson has one; until then the
- *  box says the video is coming and the controls wait. */
-function Player({ src, title, minutes, boxRef, onFull, full, cc, onCc, speed, onSpeed }) {
-  const v = useRef(null);
+/** A2, pure: the watched seconds after one timeupdate. `last` is the time at the step before (null right after a
+ *  play, a seek or a jump); only a small step forward while playing counts. */
+export function watchStep(watched, last, now, { playing = true, seeking = false, rate = 1 } = {}) {
+  if (!playing || seeking || last == null || !Number.isFinite(now)) return watched;
+  const d = now - last;
+  return d > 0 && d <= STEP_MAX * Math.max(1, rate) + 0.25 ? watched + d : watched;
+}
+/** Whole per cent watched (0 without a length). */
+export const watchPct = (watched, len) => (len > 0 ? Math.min(100, Math.floor((watched * 100) / len)) : 0);
+
+/** A2: counts the seconds really watched on `videoRef`, keeps them on the account (`save(body)`, throttled), and
+ *  reports { watchedS, pct } on every whole per cent. `start`: the seconds saved before (a reload continues). */
+function useWatch({ videoRef, active, len, start, save, onEnded }) {
+  const watched = useRef(0);
+  const last = useRef(null);
+  const saved = useRef(0);
+  const lenRef = useRef(len);
+  lenRef.current = len;
+  const saveRef = useRef(save);
+  saveRef.current = save;
+  const endRef = useRef(onEnded);
+  endRef.current = onEnded;
+  const [pct, setPct] = useState(0);
+  useEffect(() => {
+    if (start > watched.current) { watched.current = start; saved.current = Math.max(saved.current, start); setPct(watchPct(start, lenRef.current)); }
+  }, [start]);
+  useEffect(() => { setPct(watchPct(watched.current, len)); }, [len]);
+  const flush = useCallback((complete = false, quiet = false) => { // stable: it reads the latest save
+    if (!saveRef.current || !lenRef.current) return null;
+    if (!complete && watched.current - saved.current < 1) return null;
+    saved.current = watched.current;
+    return saveRef.current({ watchedS: Math.round(watched.current * 10) / 10, durationS: Math.round(lenRef.current * 10) / 10, complete }, quiet);
+  }, []);
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return undefined;
+    const tick = () => {
+      const was = watched.current;
+      watched.current = watchStep(was, last.current, el.currentTime, { playing: !el.paused, seeking: el.seeking, rate: el.playbackRate || 1 });
+      last.current = el.seeking ? null : el.currentTime;
+      if (Math.floor(was) !== Math.floor(watched.current)) setPct(watchPct(watched.current, lenRef.current));
+    };
+    const restart = () => { last.current = null; };
+    const play = () => { last.current = el.currentTime; };
+    const pause = () => { last.current = null; flush(); };
+    const ended = () => { tick(); last.current = null; setPct(watchPct(watched.current, lenRef.current)); endRef.current?.(watchPct(watched.current, lenRef.current)); };
+    const on = [['timeupdate', tick], ['seeking', restart], ['seeked', restart], ['play', play], ['pause', pause], ['ended', ended]];
+    on.forEach(([k, f]) => el.addEventListener(k, f));
+    const timer = setInterval(() => { if (!el.paused) flush(); }, SAVE_EVERY);
+    const hide = () => flush(false, true);
+    window.addEventListener('pagehide', hide);
+    return () => { on.forEach(([k, f]) => el.removeEventListener(k, f)); clearInterval(timer); window.removeEventListener('pagehide', hide); flush(false, true); };
+  }, [videoRef, active, flush]);
+  return { pct, watched, flush };
+}
+
+/** B3: the player's own full screen, with the fallbacks; returns [full, toggle]. */
+function useFullScreen(boxRef, videoRef, phone) {
+  const [native, setNative] = useState(false);
+  const [fallback, setFallback] = useState(false);
+  const lock = () => { if (!phone) return; try { const p = window.screen?.orientation?.lock?.('landscape'); p?.catch?.(() => {}); } catch { /* not allowed here */ } };
+  const unlock = () => { try { window.screen?.orientation?.unlock?.(); } catch { /* not locked */ } };
+  useEffect(() => {
+    const change = () => {
+      const el = document.fullscreenElement || document.webkitFullscreenElement || null;
+      const on = !!el && el === boxRef.current;
+      setNative(on);
+      if (on) lock(); else unlock();
+    };
+    document.addEventListener('fullscreenchange', change);
+    document.addEventListener('webkitfullscreenchange', change);
+    const v = videoRef.current;
+    const iosEnd = () => setNative(false);
+    v?.addEventListener('webkitendfullscreen', iosEnd);
+    return () => { document.removeEventListener('fullscreenchange', change); document.removeEventListener('webkitfullscreenchange', change); v?.removeEventListener('webkitendfullscreen', iosEnd); };
+  });
+  useEffect(() => {
+    if (!fallback) return undefined;
+    const esc = (e) => { if (e.key === 'Escape') { setFallback(false); unlock(); } };
+    document.addEventListener('keydown', esc);
+    return () => document.removeEventListener('keydown', esc);
+  }, [fallback]);
+  const own = () => {
+    const v = videoRef.current;
+    if (v?.webkitEnterFullscreen && !document.fullscreenEnabled) { try { v.webkitEnterFullscreen(); setNative(true); return; } catch { /* the page's own below */ } }
+    setFallback(true); lock();
+  };
+  const toggle = () => {
+    if (document.fullscreenElement || document.webkitFullscreenElement) { (document.exitFullscreen || document.webkitExitFullscreen)?.call(document)?.catch?.(() => {}); return; }
+    if (fallback) { setFallback(false); unlock(); return; }
+    const box = boxRef.current;
+    const req = box?.requestFullscreen || box?.webkitRequestFullscreen;
+    if (!req) { own(); return; }
+    try { const p = req.call(box); if (p?.catch) p.catch(own); } catch { own(); }
+  };
+  return [native || fallback, toggle, fallback];
+}
+
+/** B4: the widest the player may be so all of it (its controls too) fits in the height there is, at 16:9. */
+function useFit(leftRef, boxRef, phone, deps) {
+  const [maxW, setMaxW] = useState(null);
+  useEffect(() => {
+    const fit = () => {
+      const left = leftRef.current;
+      const box = boxRef.current;
+      if (!left || !box) return;
+      let h;
+      if (phone) { // the page scrolls: the window less the bars that stay on screen
+        const bar = (sel) => document.querySelector(sel)?.getBoundingClientRect().height || 0;
+        const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--app-top')) || 60;
+        h = window.innerHeight - top - bar('.cm-crumb') - bar('.cm-bottom') - 24;
+      } else { // the left panel scrolls: its height under what sits above the player
+        const pad = parseFloat(getComputedStyle(left).paddingBottom) || 0;
+        const above = box.getBoundingClientRect().top - left.getBoundingClientRect().top + left.scrollTop;
+        h = left.clientHeight - above - pad;
+      }
+      if (!(h > 0)) return;
+      setMaxW(Math.max(240, Math.floor((h * 16) / 9)));
+    };
+    fit();
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
+    if (ro && leftRef.current) ro.observe(leftRef.current);
+    window.addEventListener('resize', fit);
+    return () => { ro?.disconnect(); window.removeEventListener('resize', fit); };
+  }, [phone, ...deps]); // eslint-disable-line react-hooks/exhaustive-deps
+  return maxW;
+}
+
+/** B6: the title card over the player until the video first plays (and the card of a lesson with no video yet). */
+function TitleCard({ kicker, title, onPlay, soon }) {
+  return (
+    <div className="cm-poster" data-testid={soon ? 'cm-video-soon' : 'cm-poster'} onClick={onPlay} role={onPlay ? 'presentation' : undefined}>
+      <span className="cm-poster-brand" aria-hidden="true">nm7 · SQL, step by step</span>
+      <span className="cm-poster-kicker">{kicker}</span>
+      <strong className="cm-poster-title">{title}</strong>
+      {soon
+        ? <span className="cm-poster-soon">Video coming soon. Read the points below and try the query in the playground.</span>
+        : (
+          <button type="button" className="cm-bigplay" onClick={(e) => { e.stopPropagation(); onPlay(); }} aria-label={`Play ${title}`} data-testid="cm-poster-play">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="#5b4bdb" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+          </button>
+        )}
+    </div>
+  );
+}
+
+/** The player: the video (or the "Video coming soon" card), the title card until it first plays, and play, time,
+ *  progress, speed and full screen. */
+function Player({ src, title, kicker, len, setLen, videoRef, boxRef, full, onFull, fallback, speed, onSpeed, maxW }) {
   const [playing, setPlaying] = useState(false);
+  const [started, setStarted] = useState(false);
   const [at, setAt] = useState(0);
-  const [len, setLen] = useState((minutes || 5) * 60);
-  useEffect(() => { if (v.current) v.current.playbackRate = speed; }, [speed]);
+  useEffect(() => { if (videoRef.current) videoRef.current.playbackRate = speed; }, [speed, videoRef]);
   const has = !!src;
-  const toggle = () => { const el = v.current; if (!el) return; if (el.paused) el.play?.()?.catch?.(() => {}); else el.pause?.(); };
+  const play = () => { const el = videoRef.current; if (el) el.play?.()?.catch?.(() => {}); };
+  const toggle = () => { const el = videoRef.current; if (!el) return; if (el.paused) play(); else el.pause?.(); };
   const pct = len ? Math.min(100, (at / len) * 100) : 0;
   return (
-    <div className="cm-player" ref={boxRef} data-testid="cm-player">
+    <div className="cm-player" ref={boxRef} data-pfull={fallback || undefined} data-full={full || undefined} style={maxW && !full ? { maxWidth: maxW } : undefined} data-testid="cm-player">
       <div className="cm-video" data-state={has ? 'video' : 'soon'}>
-        {has
-          ? <video ref={v} src={src} title={title} preload="metadata" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onTimeUpdate={(e) => setAt(e.currentTarget.currentTime)} onLoadedMetadata={(e) => setLen(e.currentTarget.duration || len)} data-testid="cm-video-el" />
-          : (
-            <div className="cm-video-soon" data-testid="cm-video-soon">
-              <span className="cm-bigplay" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="#5b4bdb"><path d="M8 5v14l11-7z" /></svg></span>
-              <span className="cm-cap"><span>Video coming soon. Read the points below and try the query in the playground.</span></span>
-            </div>
-          )}
-        <div className="cm-controls" role="toolbar" aria-label="Video controls">
-          <button type="button" className="cm-vb" onClick={toggle} disabled={!has} aria-label={playing ? 'Pause' : 'Play'} data-testid="cm-play">{playing ? <IcPause size={13} /> : <IcPlay size={13} />}</button>
-          <span className="cm-time" data-testid="cm-time">{clock(at)} / {clock(len)}</span>
-          <span className="cm-vprog"><i style={{ width: `${pct}%` }} />
-            <input className="cm-seek" type="range" min={0} max={Math.max(1, Math.round(len))} value={Math.round(at)} disabled={!has} aria-label="Video progress"
-              onChange={(e) => { if (v.current) v.current.currentTime = Number(e.target.value); setAt(Number(e.target.value)); }} data-testid="cm-seek" />
-          </span>
-          <button type="button" className="cm-vb cm-cc" aria-pressed={cc} onClick={onCc} disabled={!has} title="Captions" data-testid="cm-cc">CC</button>
-          <button type="button" className="cm-vb" onClick={onSpeed} disabled={!has} title="Speed" aria-label={`Speed ${speed}x`} data-testid="cm-speed">{speed}x</button>
-          <button type="button" className="cm-vb" onClick={onFull} aria-label={full ? 'Exit full screen' : 'Full screen'} data-testid="cm-video-full">{full ? <IcMinimize size={13} /> : <IcMaximize size={13} />}</button>
-        </div>
+        {has && (
+          <video ref={videoRef} src={src} title={title} preload="metadata" playsInline onClick={toggle}
+            onPlay={() => { setPlaying(true); setStarted(true); }} onPause={() => setPlaying(false)}
+            onTimeUpdate={(e) => setAt(e.currentTarget.currentTime)}
+            onLoadedMetadata={(e) => { const d = e.currentTarget.duration; if (Number.isFinite(d) && d > 0) setLen(d); e.currentTarget.playbackRate = speed; }}
+            data-testid="cm-video-el" />
+        )}
+        {(!has || !started) && <TitleCard kicker={kicker} title={title} soon={!has} onPlay={has ? play : null} />}
+        {has && (
+          <div className="cm-controls" role="toolbar" aria-label="Video controls">
+            <button type="button" className="cm-vb" onClick={toggle} aria-label={playing ? 'Pause' : 'Play'} data-testid="cm-play">{playing ? <IcPause size={13} /> : <IcPlay size={13} />}</button>
+            <span className="cm-time" data-testid="cm-time">{len ? `${clockText(at)} / ${clockText(len)}` : ''}</span>
+            <span className="cm-vprog"><i style={{ width: `${pct}%` }} />
+              <input className="cm-seek" type="range" min={0} max={Math.max(1, Math.round(len || 0))} value={Math.round(at)} disabled={!len} aria-label="Video progress"
+                onChange={(e) => { if (videoRef.current) videoRef.current.currentTime = Number(e.target.value); setAt(Number(e.target.value)); }} data-testid="cm-seek" />
+            </span>
+            <button type="button" className="cm-vb" onClick={onSpeed} title="Speed" aria-label={`Speed ${speed}x`} data-testid="cm-speed">{speed}x</button>
+            <button type="button" className="cm-vb" onClick={onFull} aria-label={full ? 'Exit full screen' : 'Full screen'} aria-pressed={full} data-testid="cm-video-full">{full ? <IcMinimize size={13} /> : <IcMaximize size={13} />}</button>
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
-export default function VideoScreen({ item, lr, phone }) {
+export default function VideoScreen({ item, lr, phone, vids, onMark }) {
   const t = useStepT();
   const [pref, setPref] = useState(readPref);
   const set = (p) => setPref((x) => { const n = { ...x, ...p }; savePref(n); return n; });
-  const [full, setFull] = useState(false);
-  const [fallback, setFallback] = useState(false);
   const [college, setCollege] = useState(null); // the College database (CM2) for the Start here playground
-  const root = useRef(null);
   const row = useRef(null);
+  const left = useRef(null);
+  const box = useRef(null);
+  const video = useRef(null);
   const isStart = item.kind === 'start';
   const lesson = isStart ? null : lr?.data?.lesson;
   const extras = isStart ? null : lr?.data?.extras;
-  useEffect(() => {
-    const f = () => setFull(!!root.current && document.fullscreenElement === root.current);
-    document.addEventListener('fullscreenchange', f);
-    return () => document.removeEventListener('fullscreenchange', f);
-  }, []);
-  useEffect(() => { let on = true; if (isStart) loadDatabase('college').then((d) => on && setCollege(d?.sql || null)); return () => { on = false; }; }, [isStart]);
-  useEffect(() => {
-    if (!fallback) return undefined;
-    const esc = (e) => { if (e.key === 'Escape') setFallback(false); };
-    document.addEventListener('keydown', esc);
-    return () => document.removeEventListener('keydown', esc);
-  }, [fallback]);
-  const fullscreen = () => {
-    if (document.fullscreenElement) { document.exitFullscreen?.(); return; }
-    if (fallback) { setFallback(false); return; }
-    const p = root.current?.requestFullscreen?.();
-    if (p?.catch) p.catch(() => setFallback(true)); else if (!p) setFallback(true);
-  };
-  if (!isStart && lr?.data === undefined) return <div className="cm-wait" aria-busy="true" />;
-  if (!isStart && !lesson) return <div className="cm-card cm-reading" role="status" data-testid="cm-soon">This lesson is coming soon.</div>;
+  const startVid = isStart ? videoOf(vids, item.startId) : null;
+  const src = isStart ? startVid?.url || '' : hasVideo(lesson) ? lesson.video.src : '';
+  const known = (isStart ? startVid?.durationS : lesson?.video?.durationS) || item.durationS || null;
+  const [metaLen, setMetaLen] = useState(null);
+  const len = known || metaLen;
+  const lessonId = isStart ? null : lesson?.id || null;
+  const record = lr?.record;
+  // saved for the account; on leaving (quiet) straight to the store, so the next item's state is never touched
+  const save = useCallback((body, quiet) => {
+    if (!lessonId) return null;
+    if (quiet || !record) return saveStep(lessonId, 'watch', body).catch(() => null);
+    return record('watch', body);
+  }, [lessonId, record]);
+  const [ended, setEnded] = useState(false);
+  const onEnded = useCallback((p) => { if (p >= WATCH_DONE) setEnded(true); }, []);
+  const has = !!src;
+  const ready = isStart || lr?.data !== undefined;
+  const w = useWatch({ videoRef: video, active: ready && has, len, start: Number(lr?.state?.watch?.watchedS) || 0, save, onEnded });
+  const [full, toggleFull, fallback] = useFullScreen(box, video, phone);
   const layout = pref.layout === 'video' ? 'video' : 'split';
+  const maxW = useFit(left, box, phone, [layout, !!src, lr?.data]);
+  // A2: tell the bottom bar how much was watched (Mark as complete waits for 90 per cent) and how to complete it
+  const setWatchLive = lr?.setWatchLive;
+  const { flush } = w;
+  useEffect(() => {
+    if (!ready) return;
+    setWatchLive?.({ key: item.key, has, pct: has ? w.pct : 100, complete: () => flush(true) });
+  }, [ready, has, w.pct, item.key, setWatchLive, flush]);
+  useEffect(() => () => setWatchLive?.(null), [setWatchLive]);
+  // A2: the video ended after 90 per cent of real watching: complete, as Mark as complete does
+  const live = lr?.watchLive?.key === item.key ? lr.watchLive : null;
+  const livePct = live ? live.pct : 0;
+  useEffect(() => { if (ended && onMark && livePct >= WATCH_DONE) { setEnded(false); onMark(); } }, [ended, onMark, livePct]);
+  useEffect(() => { let on = true; if (isStart) loadDatabase('college').then((d) => on && setCollege(d?.sql || null)); return () => { on = false; }; }, [isStart]);
+  if (!ready) return <div className="cm-wait" aria-busy="true" />;
+  if (!isStart && !lesson) return <div className="cm-card cm-reading" role="status" data-testid="cm-soon">This lesson is coming soon.</div>;
   const split = fitSplit(pref.split);
-  const caption = CAPTIONS.some(([k]) => k === pref.cc) ? pref.cc : 'en';
-  const cc = pref.captions !== false;
   const speed = SPEEDS.includes(pref.speed) ? pref.speed : 1;
   const points = isStart ? START_VIDEO.points : [lesson.goal, ...(lesson.keyPoints || [])].filter(Boolean);
   const setup = isStart ? college || START_VIDEO.setup : setupSql(lesson);
   const starter = isStart ? START_VIDEO.starter : startSql(lesson);
-  const notes = async () => {
+  // C8: the lesson's cheat sheet as a PDF (lib/lessons/extras/cheatPdf), only where the lesson has one
+  const sheet = async () => {
     if (!extras?.cheatSheet) return;
     const { downloadCheatSheet } = await import('../../../../lib/lessons/extras/cheatPdf');
     await downloadCheatSheet({ title: lesson.title, course: 'SQL, step by step', sheet: extras.cheatSheet,
       words: { cheat: t('ls.cheatH'), key: t('ls.cheatKey'), syntax: t('ls.cheatSyntax'), mistakes: t('ls.cheatMistakes'), fix: t('ls.cheatFix') } }, lesson.id).catch(() => {});
   };
-  const isFull = full || fallback;
   const nextSpeed = () => set({ speed: SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length] });
   const tables = isStart ? 'students' : (lesson.tables || []).map((x) => x.name || x).filter((x) => typeof x === 'string').join(', ');
+  const showPlayer = has || !isStart; // B7: Start here shows no player until its video is uploaded
+  const kicker = isStart ? 'Start here' : `Lesson ${item.display || ''}`.trim();
+  const title = isStart ? item.title : item.lessonTitle || lesson.title || item.title;
   // on a phone the playground comes straight under the video card and In this video follows it
   const inThis = (
     <section className="cm-inthis" aria-labelledby="cm-inthis-h" data-testid="cm-inthis">
@@ -135,38 +314,35 @@ export default function VideoScreen({ item, lr, phone }) {
     </section>
   );
   return (
-    <div className={`cm-vscreen ${fallback ? 'cm-full' : ''}`} ref={root} data-layout={layout} data-full={isFull || undefined} data-testid="cm-video-screen">
+    <div className="cm-vscreen" data-layout={layout} data-full={full || undefined} data-testid="cm-video-screen">
       <div className="cm-vrow" ref={row} style={layout === 'split' && !phone ? { '--cm-vsplit': `${split}%` } : undefined}>
-        <div className="cm-panel cm-vleft">
+        <div className="cm-panel cm-vleft" ref={left}>
           <div className="cm-layouts" role="group" aria-label="Layout">
             <span className="cm-mut cm-lay-label">Layout</span>
-            <button type="button" className="cm-ibtn" aria-pressed={layout === 'split' && !isFull} onClick={() => { if (isFull) fullscreen(); set({ layout: 'split' }); }} data-testid="cm-lay-split">Video + playground</button>
-            <button type="button" className="cm-ibtn" aria-pressed={layout === 'video' && !isFull} onClick={() => { if (isFull) fullscreen(); set({ layout: 'video' }); }} data-testid="cm-lay-video">Video only</button>
-            <button type="button" className="cm-ibtn" aria-pressed={isFull} onClick={fullscreen} data-testid="cm-lay-full">{isFull ? 'Exit full screen' : 'Full screen'}</button>
+            <button type="button" className="cm-ibtn" aria-pressed={layout === 'split' && !full} onClick={() => { if (full) toggleFull(); set({ layout: 'split' }); }} data-testid="cm-lay-split">Video + playground</button>
+            <button type="button" className="cm-ibtn" aria-pressed={layout === 'video' && !full} onClick={() => { if (full) toggleFull(); set({ layout: 'video' }); }} data-testid="cm-lay-video">Video only</button>
+            {has && <button type="button" className="cm-ibtn" aria-pressed={full} onClick={toggleFull} data-testid="cm-lay-full">{full ? 'Exit full screen' : 'Full screen'}</button>}
           </div>
-          <div className="cm-vhead"><h2 className="cm-h2">{item.title}</h2><span className="cm-mut">{timeText(item.minutes)}</span></div>
-          <Player src={!isStart && hasVideo(lesson) ? lesson.video.src : ''} title={item.title} minutes={item.minutes} onFull={fullscreen} full={isFull}
-            cc={cc} onCc={() => set({ captions: !cc })} speed={speed} onSpeed={nextSpeed} />
-          <div className="cm-vbar">
-            <div className="cm-chips" role="group" aria-label="Captions">
-              {CAPTIONS.map(([k, l]) => <button key={k} type="button" className="cm-chip" aria-pressed={caption === k} onClick={() => set({ cc: k })} data-testid={`cm-cc-${k}`}>{l}</button>)}
-              <button type="button" className="cm-chip" aria-pressed={cc} onClick={() => set({ captions: !cc })} data-testid="cm-cc-chip">{cc ? 'Captions on' : 'Captions off'}</button>
-              <button type="button" className="cm-chip" onClick={nextSpeed} aria-label={`Speed ${speed}x`} data-testid="cm-speed-chip">{speed}x</button>
+          <div className="cm-vhead">
+            <h2 className="cm-h2">{item.title}</h2>
+            {has && len ? <span className="cm-mut" data-testid="cm-vlen">{clockText(len)}{onMark && w.pct < WATCH_DONE ? ` · ${w.pct}% watched` : ''}</span> : null}
+          </div>
+          {showPlayer && (
+            <Player src={src} title={title} kicker={kicker} len={len} setLen={setMetaLen} videoRef={video} boxRef={box} full={full} fallback={fallback}
+              onFull={toggleFull} speed={speed} onSpeed={nextSpeed} maxW={maxW} />
+          )}
+          {extras?.cheatSheet && (
+            <div className="cm-vbar">
+              <button type="button" className="cm-textbtn" onClick={sheet} title="Download the cheat sheet as a PDF" data-testid="cm-sheet-pdf">Download cheat sheet</button>
             </div>
-            <span className="cm-vlinks">
-              <button type="button" className="cm-textbtn" disabled title="Coming soon" data-testid="cm-slides">Slides</button>
-              <span aria-hidden="true">&middot;</span>
-              <button type="button" className="cm-textbtn" onClick={notes} disabled={!extras?.cheatSheet} title={extras?.cheatSheet ? 'Download the notes as a PDF' : 'Coming soon'} data-testid="cm-notes-pdf">Download notes</button>
-            </span>
-          </div>
+          )}
           {!phone && inThis}
         </div>
         {layout === 'split' && !phone && (
           <Divider value={split} min={VIDEO_SPLIT.min} max={VIDEO_SPLIT.max} def={VIDEO_SPLIT.def} step={VIDEO_SPLIT.step} set={(n) => set({ split: n })} boxRef={row} label="Resize the video" testid="cm-vdivider" />
         )}
         {layout === 'split' && (
-          <ModePlayground setup={setup} starter={starter} docKey={item.key} lessonId={isStart ? null : lesson.id} note={lr?.state?.note} onNote={(n) => lr?.setNote?.(n)} t={t}
-            tables={tables} empty={isStart ? 'Press Run to see your first result.' : 'Try it while you watch.'} />
+          <ModePlayground setup={setup} starter={starter} docKey={item.key} t={t} tables={tables} empty={isStart ? 'Press Run to see your first result.' : ''} />
         )}
         {phone && <div className="cm-panel cm-vafter">{inThis}</div>}
       </div>

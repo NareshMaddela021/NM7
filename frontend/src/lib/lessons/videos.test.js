@@ -9,7 +9,7 @@ vi.mock('../../services/http', () => ({
   http: vi.fn(async () => { const r = replies.shift(); if (r instanceof Error) throw r; return r ?? {}; }),
 }));
 const { http } = await import('../../services/http');
-const { loadVideoMap, resetVideoMaps, withVideo } = await import('./videos');
+const { loadVideoMap, resetVideoMaps, videoOf, withVideo } = await import('./videos');
 const URL1 = 'https://pub-fake.r2.dev/courses/sql/sql-3-2/1797584017000.mp4';
 
 beforeEach(() => { replies.length = 0; http.mockClear(); resetVideoMaps(); });
@@ -22,7 +22,7 @@ describe('lesson videos from Admin', () => {
     expect(b).toBe(a);
     expect(await loadVideoMap('sql')).toBe(a);
     expect(http).toHaveBeenCalledTimes(1);
-    expect(http).toHaveBeenCalledWith('/api/public/course-videos/sql');
+    expect(http).toHaveBeenCalledWith('/api/public/course-videos/sql?detail=1'); // B5: with each video's length
   });
 
   it('an error gives {} and is not kept: the next lesson asks again', async () => {
@@ -35,10 +35,21 @@ describe('lesson videos from Admin', () => {
 
   it('withVideo sets lesson.video.src only for a lesson with an uploaded video', () => {
     const lesson = { id: 'sql-3-2', title: 'INNER JOIN', video: { poster: 'p.png' } };
-    expect(withVideo(lesson, { 'sql-3-2': URL1 })).toEqual({ ...lesson, video: { poster: 'p.png', src: URL1 } });
+    expect(withVideo(lesson, { 'sql-3-2': URL1 })).toEqual({ ...lesson, video: { poster: 'p.png', src: URL1, durationS: null } });
     expect(withVideo(lesson, { 'sql-3-3': URL1 })).toBe(lesson);
     expect(withVideo(lesson, {})).toBe(lesson);
     expect(withVideo(null, { 'sql-3-2': URL1 })).toBeNull();
-    expect(withVideo({ id: 'sql-1-1' }, { 'sql-1-1': URL1 }).video).toEqual({ src: URL1 });
+    expect(withVideo({ id: 'sql-1-1' }, { 'sql-1-1': URL1 }).video).toEqual({ src: URL1, durationS: null });
+  });
+
+  it('B5: the detail map carries the real length; a bad entry is no video', () => {
+    const map = { 'sql-3-2': { url: URL1, durationS: 312.4 }, 'sql-1-1': { url: URL1, durationS: null }, 'start-video': { url: URL1, durationS: 241 }, bad: { url: '' }, odd: { durationS: 4 } };
+    expect(withVideo({ id: 'sql-3-2' }, map).video).toEqual({ src: URL1, durationS: 312.4 });
+    expect(videoOf(map, 'sql-1-1')).toEqual({ url: URL1, durationS: null });
+    expect(videoOf(map, 'start-video').durationS).toBe(241);
+    expect(videoOf(map, 'bad')).toBeNull();
+    expect(videoOf(map, 'odd')).toBeNull();
+    expect(videoOf(map, 'none')).toBeNull();
+    expect(videoOf({ x: { url: URL1, durationS: -3 } }, 'x').durationS).toBeNull();
   });
 });

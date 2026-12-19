@@ -3,11 +3,11 @@
 // time and Completed (green) or "x/y done"; the exam row says Locked until every chapter is complete (PR #593). A click
 // opens or closes a row (several can be open; the row holding the item on screen opens by itself). Inside, the items
 // sit on a vertical timeline: a dot (a green tick when done), the type icon (video, read, pen, code, lock), the name,
-// a New or Moved badge on a lesson's Video, and the time. On a phone it slides in over the page (Esc or a pick closes).
+// a New or Moved badge on a lesson's Video, and the time (a video's real length, or none until it is known: B5). On a phone it slides in over the page (Esc or a pick closes).
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IcBookOpen, IcChevronRight, IcClock, IcCode, IcLock, IcPen, IcVideo, IcX } from '../../../../components/icons';
-import { countOf, timeText } from './items';
+import { countOf, itemTime, timeText } from './items';
 
 const ICONS = { video: IcVideo, read: IcBookOpen, pen: IcPen, code: IcCode, lock: IcLock };
 const BADGE = { new: 'New', moved: 'Moved' };
@@ -21,7 +21,7 @@ function ItemRow({ item, done, now, locked, onPick }) {
         <span>{item.title}{item.badge && <span className={`cm-badge cm-badge-${item.badge}`} data-testid={`cm-badge-${item.key}`}>{BADGE[item.badge]}</span>}</span>
         <Icon size={15} className="cm-type" />
       </span>
-      <span className="cm-item-time"><IcClock size={11} />{timeText(item.minutes)}</span>
+      {itemTime(item) ? <span className="cm-item-time" data-testid={`cm-time-${item.key}`}><IcClock size={11} />{itemTime(item)}</span> : null}
       {done && <span className="sr-only">Done</span>}
     </>
   );
