@@ -20,7 +20,7 @@ from fastapi import APIRouter, Request
 from app.admin.deps import AdminAuth
 from app.audit import audit
 from app.auth.sessions import client_ip
-from app.core.db import DB, LESSON_OVERRIDES, LESSON_PROGRESS
+from app.core.db import DB, LESSON_OVERRIDES
 from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import now
@@ -31,20 +31,11 @@ admin = APIRouter(prefix="/api/admin/lessons", tags=["admin-lessons"])
 
 
 async def counts(db) -> tuple[dict[str, dict[str, float]], dict[str, int]]:
-    """({lesson: {done, tries (average)}}, {course: students with a lesson done})."""
-    per: dict[str, dict[str, float]] = {}
-    cur = await db[LESSON_PROGRESS].aggregate(
-        [{"$group": {"_id": "$lesson", "done": {"$sum": 1}, "tries": {"$avg": {"$ifNull": ["$tries", 0]}}}}]
-    )
-    async for r in cur:
-        per[C.public_id(r["_id"])] = {"done": int(r["done"]), "tries": float(r["tries"] or 0)}
-    students: dict[str, int] = {}
-    cur = await db[LESSON_PROGRESS].aggregate(
-        [{"$group": {"_id": {"c": "$course", "u": "$user_id"}}}, {"$group": {"_id": "$_id.c", "n": {"$sum": 1}}}]
-    )
-    async for r in cur:
-        students[r["_id"]] = int(r["n"])
-    return per, students
+    """({lesson: {done, tries (average)}}, {course: students with a lesson done}). SCF-3: the SQL course counts a
+    lesson only when every part is really done (app/lessons/finished.py), like every other page."""
+    from app.lessons import finished as F
+
+    return await F.counts(db)
 
 
 @admin.get("")

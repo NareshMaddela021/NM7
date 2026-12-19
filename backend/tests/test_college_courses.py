@@ -29,6 +29,7 @@ from app.core.db import (
 )
 from app.core.time import IST, now
 from app.lessons import catalog as C
+from app.lessons import finished as F
 from app.me.erase import erase_user_data
 from app.seek import points_rules as P
 from app.trust import retention as RT
@@ -67,22 +68,29 @@ async def login(make_client, email):
     return c
 
 
-async def finished(db, uid, lessons):
+async def finished(db, uid, lessons, parts=True):
+    """Lessons finished: the lesson_progress record and (SCF-3: what makes a SQL lesson finished) every part really
+    done in lesson_steps. parts=False: the old record alone, as an older rule wrote it."""
     for x in lessons:
+        key = C.stored_id(x)
         await db[LESSON_PROGRESS].update_one(
-            {"_id": f"{uid}:{x}"},
-            {"$set": {"user_id": uid, "lesson": x, "course": C.course_of(x), "done_at": now(), "tries": 1}},
+            {"_id": f"{uid}:{key}"},
+            {"$set": {"user_id": uid, "lesson": key, "course": C.course_of(x), "done_at": now(), "tries": 1}},
             upsert=True,
         )
+        if parts and C.course_of(x) == "sql":
+            doc = F.all_parts_record(uid, x, now())
+            await db[LESSON_STEPS].update_one({"_id": doc.pop("_id")}, {"$set": doc}, upsert=True)
 
 
 async def stepped(db, uid, lesson, best=None, passed=None):
-    d = {"user_id": uid, "lesson": lesson, "course": C.course_of(lesson), "steps": {}, "updated_at": now()}
+    """A lesson's Quiz and Assignment results, laid over what the lesson_steps record already has."""
+    d = {"user_id": uid, "lesson": C.stored_id(lesson), "course": C.course_of(lesson), "updated_at": now()}
     if best is not None:
         d["quiz"] = {"best": best, "tries": 1, "last": [True] * best + [False] * (5 - best)}
     if passed is not None:
         d["assignment"] = {"passed": passed, "tries": 1, "results": [True, passed]}
-    await db[LESSON_STEPS].replace_one({"_id": f"{uid}:{lesson}"}, d, upsert=True)
+    await db[LESSON_STEPS].update_one({"_id": f"{uid}:{C.stored_id(lesson)}"}, {"$set": d}, upsert=True)
 
 
 def sent(outbox):
@@ -119,8 +127,10 @@ async def test_numbers_per_batch_consent_and_filters(owner, make_client, outbox,
     sql = next(c for c in d["courses"] if c["course"] == "sql")
     n = len(SQL)
     assert d["students"] == 3 and sql["students"] == 3 and sql["started"] == 2 and sql["lessons"] == n
-    assert sql["avgPct"] == round((100 * 6 / n + 100 * 3 / n) / 3)
-    assert sql["quizAvg"] == round(((100 + 60) / 2 + 40) / 2)
+    # SCF-3: a lesson whose MCQ is below full marks is not finished (s0's SQL[1] at 3 of 5, s1's SQL[0] at 2 of 5)
+    assert sql["avgPct"] == round((100 * 5 / n + 100 * 2 / n) / 3)
+    # every finished lesson's MCQ at full marks, the two laid over below it
+    assert sql["quizAvg"] == round(((5 * 100 + 60) / 6 + (2 * 100 + 40) / 3) / 2)
     assert sql["assignmentsSubmitted"] == 2 and sql["assignmentsPassed"] == 1
     assert sql["examTook"] == 2 and sql["examPassed"] == 1 and sql["examPassRate"] == 50
     assert d["options"]["batches"] == [2026, 2027] and d["options"]["departments"] == ["CSE", "ECE"]
@@ -225,6 +235,20 @@ async def test_behind_is_at_risk_on_the_list_card_and_dashboard(owner, make_clie
     await finished(db, uids[0], SQL[:expected])
     rows = (await boss.get(f"/api/org/{oid}/readiness/at-risk")).json()["rows"]
     assert all(r["name"] != "Student s0" for r in rows)
+
+
+async def test_course_tracking_counts_a_sql_lesson_only_with_every_part_done(owner, make_client, outbox, db, daytime):
+    """SCF-3: college course tracking reads the strict rule: an old record alone does not count, nothing is removed."""
+    oid, g, g2, uids, u5, boss, mids = await seeded_college(owner, make_client, outbox, db)
+    await finished(db, uids[0], SQL[:4], parts=False)  # finished on an older rule, parts not really done
+    await finished(db, uids[0], SQL[4:6])  # every part done
+    await assign(boss, oid)
+    s0 = await login(make_client, "s0@example.com")
+    (c,) = (await s0.get("/api/me/course-assignments")).json()["courses"]
+    assert c["progress"]["done"] == 2
+    sql = next(x for x in (await boss.get(base(oid))).json()["courses"] if x["course"] == "sql")
+    assert sql["started"] == 1 and sql["avgPct"] == round(100 * 2 / len(SQL) / sql["students"])
+    assert await db[LESSON_PROGRESS].count_documents({"user_id": uids[0]}) == 6  # nothing was removed
 
 
 async def test_department_coordinator_viewer_and_switch(owner, make_client, outbox, db, daytime):

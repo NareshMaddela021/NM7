@@ -11,11 +11,12 @@ from types import SimpleNamespace
 import pytest
 
 from app.college import practice_rules as PR
-from app.core.db import CODING_PROGRESS, COLLECTIONS, LESSON_OVERRIDES, LESSON_PROGRESS
+from app.core.db import CODING_PROGRESS, COLLECTIONS, LESSON_OVERRIDES, LESSON_PROGRESS, LESSON_STEPS
 from app.core.errors import ApiError
 from app.core.time import IST
 from app.lessons import admin as A
 from app.lessons import catalog as C
+from app.lessons import finished as F
 from app.lessons import overrides as O
 from app.lessons import router as L
 from app.seek import daily
@@ -180,6 +181,7 @@ async def _done(db, lesson: str, at: datetime, tries: int = 0):
     key = C.stored_id(lesson)  # saved as the server saves it (PR L6-SQL: catalog.STORED)
     db[LESSON_PROGRESS].docs[f"{UID}:{key}"] = {"_id": f"{UID}:{key}", "user_id": UID, "course": "sql",
                                                 "lesson": key, "done_at": at, "tries": tries}  # fmt: skip
+    db[LESSON_STEPS].docs[f"{UID}:{key}"] = F.all_parts_record(UID, lesson, at)  # SCF-3: every part really done
 
 
 async def test_todays_lesson_only_for_students_in_a_course():
@@ -191,6 +193,17 @@ async def test_todays_lesson_only_for_students_in_a_course():
     await _done(db, LIVE[1], ist("2026-12-09", 11))
     assert await daily.today_lesson(db, UID, "2026-12-09") == {"course": "sql", "id": LIVE[1], "done": True}
     assert (await daily.today_lesson(db, UID, "2026-12-10"))["id"] == LIVE[2]
+
+
+async def test_todays_lesson_reads_the_strict_rule():
+    """SCF-3: a SQL lesson with only an old record (parts not really done) is not finished: it is Today's lesson."""
+    db = FakeDB()
+    await _done(db, LIVE[0], ist("2026-12-07"))
+    await _done(db, LIVE[1], ist("2026-12-07"))
+    db[LESSON_STEPS].docs.pop(f"{UID}:{C.stored_id(LIVE[1])}")
+    assert await daily.today_lesson(db, UID, "2026-12-09") == {"course": "sql", "id": LIVE[1], "done": False}
+    db[LESSON_STEPS].docs.pop(f"{UID}:{C.stored_id(LIVE[0])}")
+    assert await daily.today_lesson(db, UID, "2026-12-09") is None  # no lesson really finished: not in a course yet
 
 
 async def test_todays_lesson_skips_hidden_lessons_and_ends_with_the_course():

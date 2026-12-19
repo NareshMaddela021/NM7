@@ -86,18 +86,32 @@ async def test_lesson_points_stay_inside_the_300_cap():
 
 
 async def test_finish_needs_one_practice_problem_solved():
+    """Other courses: one of the lesson's 3 practice problems solved (the old rule)."""
     db = FakeDB()
     with pytest.raises(ApiError) as e:
-        await L.finish("sql-1-1", L.DoneIn(), AUTH, db)
+        await L.finish("dsa-2-2", L.DoneIn(), AUTH, db)
     assert e.value.status == 409 and e.value.code == "practice_first"
-    solve(db, C.PRACTICE["sql-1-1"][0], solved=False)  # tried, not solved
-    solve(db, C.PRACTICE["sql-1-2"][2])  # another lesson's problem (sql-select-e16 is not one of sql-1-1's)
-    solve(db, "sql-joins-e11")
+    solve(db, C.PRACTICE["dsa-2-2"][0], solved=False)  # tried, not solved
+    solve(db, C.PRACTICE["dsa-2-3"][2])  # another lesson's problem
     with pytest.raises(ApiError):
+        await L.finish("dsa-2-2", L.DoneIn(), AUTH, db)
+    assert f"{UID}:dsa-2-2" not in db[LESSON_PROGRESS].docs and not db[POINTS_LEDGER].docs
+    solve(db, C.PRACTICE["dsa-2-2"][2])  # any one of the three is enough
+    r = await L.finish("dsa-2-2", L.DoneIn(), AUTH, db)
+    assert r["first"] is True and r["points"] == 5
+
+
+async def test_a_sql_lesson_needs_every_part_and_no_practice_sql_solve_stands_in():
+    """SCF-3: the SQL course's POST /done asks every part really done; a Practice > SQL solve is not enough."""
+    db = FakeDB()
+    for pid in C.PRACTICE["sql-1-1"]:
+        solve(db, pid)
+    with pytest.raises(ApiError) as e:
         await L.finish("sql-1-1", L.DoneIn(), AUTH, db)
+    assert e.value.status == 409 and e.value.code == "steps_first"
+    assert e.value.extra["missing"] == ["understand", "cheatsheet", "quiz", "practise", "assignment"]
     assert f"{UID}:sql-1-1" not in db[LESSON_PROGRESS].docs and not db[POINTS_LEDGER].docs
-    solve(db, C.PRACTICE["sql-1-1"][2])  # any one of the three is enough
-    await do_checked_steps(db, AUTH, "sql-1-1")  # PR L1: sql-1-1 has a Cheat sheet, Quiz and Assignment
+    await do_checked_steps(db, AUTH, "sql-1-1")
     r = await L.finish("sql-1-1", L.DoneIn(), AUTH, db)
     assert r["first"] is True and r["points"] == 5
 

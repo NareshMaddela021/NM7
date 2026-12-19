@@ -14,8 +14,9 @@ Who is shown: active members who agreed to share with the college (left, rejecte
 appear), one row per person even when they are in two groups.
 
 Practice data only, read from the practice records (points_days, aptitude_answers, coding_progress, mock_attempts,
-and lesson_progress for nm7 Courses: which lessons a student finished and the Try it runs it took, already counted
-in their practice points): never resumes, applications, email addresses or phone numbers, and never code or answers.
+and nm7 Courses: which lessons a student finished, app/lessons/finished.py (the SQL course by the strict rule from
+lesson_steps, SCF-3), and the Try it runs it took from lesson_progress, already counted in their practice points):
+never resumes, applications, email addresses or phone numbers, and never code or answers.
 
 Activity log: opening the page writes "practice_view" (at most once per person per organization every 30 minutes,
 so paging and filters don't flood the log) and every CSV download writes "practice_export" with the row count.
@@ -40,7 +41,6 @@ from app.core.db import (
     AUDIT_LOG,
     CODING_PROGRESS,
     DB,
-    LESSON_PROGRESS,
     MEMBERSHIPS,
     MOCK_ATTEMPTS,
     POINTS_DAYS,
@@ -49,7 +49,6 @@ from app.core.db import (
 from app.core.errors import ApiError
 from app.core.exports import CSV_BOM
 from app.core.time import now
-from app.lessons.catalog import public_id
 from app.orgs.scope import NOT_FOUND, OrgScope, Scope
 from app.orgs.service import roll_key
 from app.seek import points_rules as P
@@ -238,11 +237,10 @@ async def latest_mocks(db, uids: list[str]) -> dict[str, dict[str, float]]:
 
 async def lessons(db, uids: list[str]) -> dict[str, dict[str, int]]:
     """{uid: {lesson: Try it runs before the right one}}: the nm7 Courses lessons each student finished."""
-    out: dict[str, dict[str, int]] = {}
-    for part in _chunks(uids):
-        async for d in db[LESSON_PROGRESS].find({"user_id": {"$in": part}}, {"user_id": 1, "lesson": 1, "tries": 1}):
-            out.setdefault(d["user_id"], {})[public_id(d["lesson"])] = int(d.get("tries") or 0)
-    return out
+    from app.lessons import finished as F  # SCF-3: the SQL course's strict rule, the others their records
+
+    maps = await F.finished_maps(db, uids, tries=True)
+    return {u: {k: v["tries"] for k, v in m.items()} for u, m in maps.items() if m}
 
 
 def _test_names() -> dict[str, str]:

@@ -23,6 +23,7 @@ from app.core.db import (
     GRAND_ASSIGNMENTS,
     LESSON_OVERRIDES,
     LESSON_PROGRESS,
+    LESSON_STEPS,
     POINTS_LEDGER,
     SETTINGS,
     USERS,
@@ -31,6 +32,7 @@ from app.core.errors import ApiError
 from app.lessons import catalog as C
 from app.lessons import exam_rules as X
 from app.lessons import exams as E
+from app.lessons import finished as F
 from app.lessons import router as L
 from app.seek import points_rules as P
 from app.trust import retention as R
@@ -77,6 +79,7 @@ def finished_db(skip: set[str] | frozenset[str] = frozenset()) -> FakeDB:
                 key = C.stored_id(x["id"])
                 db[LESSON_PROGRESS].docs[f"{UID}:{key}"] = {"_id": f"{UID}:{key}", "user_id": UID, "course": "sql",
                                                             "lesson": key, "done_at": T0}  # fmt: skip
+                db[LESSON_STEPS].docs[f"{UID}:{key}"] = F.all_parts_record(UID, x["id"], T0)  # SCF-3: every part
             elif x["kind"] == "quiz":
                 db[COURSE_QUIZZES].docs[f"{UID}:{x['id']}"] = {"_id": f"{UID}:{x['id']}", "user_id": UID,
                                                                "quiz": x["id"], "passed": True}  # fmt: skip
@@ -414,6 +417,7 @@ async def test_a_student_who_passed_keeps_the_result_and_certificate_and_tries_s
     await E.submit("sql", AUTH, db)
     # later a lesson is added or a record is gone: the chapters are no longer all complete
     db[LESSON_PROGRESS].docs.pop(f"{UID}:sql-1-1")
+    db[LESSON_STEPS].docs.pop(f"{UID}:sql-1-1")
     r = await E.my_exam("sql", AUTH, db)
     assert not r["locked"] and r["passed"] and r["why"] == "passed" and r["certificate"]["code"].startswith("NMC-")
     assert r["used"] == 1 and r["last"]["passed"] and r["chapters_done"] == 9

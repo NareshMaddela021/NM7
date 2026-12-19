@@ -3,7 +3,8 @@ create_demo while it builds every record in memory, so a reset stays a few datab
 
   practice     8 weeks of practice days for every student (points_days: the activity squares, points and streaks),
                busier for students further along; the readiness snapshots' points are worked out from the same days
-  course       nm7's SQL course: lessons done over the 8 weeks (lesson_progress), more for students further along
+  course       nm7's SQL course: lessons done over the 8 weeks (lesson_progress, and lesson_steps with every part
+               done, SCF-3), more for students further along
   departments  ECE a little behind CSE, so "readiness by department" has something to show
   featured     one student (FEATURED_ID) whose journey is the demo's story: a course, then practice, then readiness
                climbing from "Building up" to "Placement ready" over the 8 weeks, with a resume, in the hiring drive
@@ -30,6 +31,7 @@ from app.core.db import (
     HIRING_DRIVE_STUDENTS,
     HIRING_DRIVES,
     LESSON_PROGRESS,
+    LESSON_STEPS,
     OFFERS,
     POINTS_DAYS,
     POINTS_LEDGER,
@@ -79,6 +81,7 @@ def by_people(uids: list) -> tuple:
         (POINTS_DAYS, {"user_id": {"$in": uids}}),
         (POINTS_LEDGER, {"user_id": {"$in": uids}}),
         (LESSON_PROGRESS, {"user_id": {"$in": uids}}),
+        (LESSON_STEPS, {"user_id": {"$in": uids}}),
     )
 
 
@@ -203,8 +206,9 @@ def _practice(docs: Docs, members: list[dict[str, Any]], overall: dict[str, int 
 
 
 def _course(docs: Docs, members: list[dict[str, Any]], overall: dict[str, int | None], rng: random.Random) -> None:
-    """nm7's SQL course: lessons done in order over the 8 weeks."""
+    """nm7's SQL course: lessons done in order over the 8 weeks (SCF-3: with every part really done)."""
     from app.lessons import catalog as C
+    from app.lessons import finished as F
 
     lessons = C.LESSONS[COURSE]
     t = now()
@@ -216,6 +220,7 @@ def _course(docs: Docs, members: list[dict[str, Any]], overall: dict[str, int | 
             docs[LESSON_PROGRESS].append({"_id": f"{uid}:{lesson}", "user_id": uid, "course": COURSE, "lesson": lesson,
                                           "done_at": at, "tries": rng.randint(0, 3), "created_at": at, "updated_at": at,
                                           "demo": True})  # fmt: skip
+            docs[LESSON_STEPS].append({**F.all_parts_record(uid, lesson, at), "demo": True})
 
 
 # ---------- Test hall: one finished TCS NQT-style mock ----------

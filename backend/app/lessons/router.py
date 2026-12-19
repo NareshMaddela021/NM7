@@ -19,6 +19,12 @@
                                           finished before stays finished (grandfathered on read).
                                           -> {first, points, courses}. A hidden lesson is refused (404) like an
                                           unknown one; progress on it is kept.
+                                          SCF-3: a SQL course lesson needs every part really done (the strict
+                                          rule, app/lessons/finished.py: Video watched when uploaded, Cheat sheet,
+                                          MCQ at full marks, every coding practice question, the Assignment), also
+                                          when an older record exists (409 steps_first {missing}); no Practice > SQL
+                                          solve stands in for it.
+GET done and courses use the same rule (app/lessons/finished.py): the SQL course strict, the others their records.
   POST /api/me/lessons/quizzes/{quiz} {answers: [5 option indices]}
                                           a chapter quiz, marked here against the server's answer key
                                           (catalog.quiz_key: the browser has only the questions). 4 of 5 right passes;
@@ -65,6 +71,7 @@ from app.core.time import now
 from app.lessons import catalog as C
 from app.lessons import exams as EX
 from app.lessons import excel as X
+from app.lessons import finished as F
 from app.lessons import gittasks as G
 from app.lessons import overrides as O
 from app.lessons import steps as S
@@ -84,6 +91,14 @@ R.register(R.DataType("course_quizzes", "Courses: your chapter quiz results (bes
 
 
 async def done_map(db, uid: str) -> dict[str, Any]:
+    """{lesson: finished at}: what every page counts (SCF-3: the SQL course by the strict rule, app/lessons/finished.py;
+    other courses by their lesson_progress records)."""
+    return await F.finished_map(db, uid)
+
+
+async def recorded_map(db, uid: str) -> dict[str, Any]:
+    """{lesson: done_at} of the lesson_progress records as stored. Read only for the old-way certificate (every lesson
+    and quiz, earned before a course exam went live): a certificate already earned stays earned (SCF-3)."""
     return {C.public_id(d["lesson"]): d.get("done_at") async for d in db[LESSON_PROGRESS].find({"user_id": uid})}
 
 
@@ -137,7 +152,7 @@ def certificates(done: dict[str, Any], quizzes: dict[str, dict[str, Any]],
 
 async def certificates_of(db, uid: str) -> dict[str, dict[str, Any]]:
     """Every course's certificate for the Job Profile (the caller checks the switch)."""
-    return certificates(await done_map(db, uid), await quiz_docs(db, uid), await EX.exam_certs(db, uid),
+    return certificates(await recorded_map(db, uid), await quiz_docs(db, uid), await EX.exam_certs(db, uid),
                         await EX.live_times(db), await added_times(db))  # fmt: skip
 
 
@@ -155,7 +170,8 @@ async def mine(auth: CustomerAuth, db: DB) -> dict[str, Any]:
     exam = await EX.exam_certs(db, uid)
     live = await EX.live_times(db)
     added = await added_times(db)
-    certs = {c: {**v, "showOnJobProfile": show} for c, v in certificates(done, quizzes, exam, live, added).items()}
+    recorded = await recorded_map(db, uid)
+    certs = {c: {**v, "showOnJobProfile": show} for c, v in certificates(recorded, quizzes, exam, live, added).items()}
     return {"done": {k: ms(v) for k, v in done.items()}, "courses": C.progress(set(done)), "pointsPerLesson": P.LESSON,
             "quizzes": {q: quiz_view(d) for q, d in quizzes.items()}, "pointsPerQuiz": P.COURSE_QUIZ,
             "certificates": certs, "steps": await S.steps_map(db, uid)}  # fmt: skip
@@ -189,7 +205,7 @@ async def take_quiz(quiz: str, body: QuizIn, auth: CustomerAuth, db: DB) -> dict
     quizzes = await quiz_docs(db, uid)
     return {**m, "first": bool(first), "points": got, "key": [q["answer"] for q in key], "why": [q["why"] for q in key],
             "quizzes": {q: quiz_view(d) for q, d in quizzes.items()},
-            "certificates": certificates(await done_map(db, uid), quizzes, await EX.exam_certs(db, uid),
+            "certificates": certificates(await recorded_map(db, uid), quizzes, await EX.exam_certs(db, uid),
                                          await EX.live_times(db), await added_times(db))}  # fmt: skip
 
 
@@ -242,11 +258,16 @@ async def finish(lesson: str, body: DoneIn, auth: CustomerAuth, db: DB) -> dict[
     key = C.stored_id(lesson)  # PR L6-SQL: the id its records are saved under (catalog.STORED)
     _id = f"{uid}:{key}"
     before = await db[LESSON_PROGRESS].find_one({"_id": _id}, {"_id": 1})
-    if before is None and not await solved_practice(db, uid, lesson):
-        raise ApiError(409, "practice_first", "Solve one of this lesson's 3 practice problems first.")
-    # PR L1: a lesson with a Cheat sheet, Quiz or Assignment completes only once those are done too (steps.py).
-    # A lesson already complete (a lesson_progress record) stays complete: nothing new is asked of it.
-    missing = await S.missing_steps(db, uid, lesson) if before is None else []
+    if F.strict(course):
+        # SCF-3: a SQL lesson is finished only when every part is really done (app/lessons/finished.py), also when an
+        # older rule wrote its record (that record and its points stay; points.on_lesson never gives them twice)
+        missing = await F.sql_missing(db, uid, lesson)
+    else:
+        if before is None and not await solved_practice(db, uid, lesson):
+            raise ApiError(409, "practice_first", "Solve one of this lesson's 3 practice problems first.")
+        # PR L1: a lesson with a Cheat sheet, Quiz or Assignment completes only once those are done too (steps.py).
+        # A lesson already complete (a lesson_progress record) stays complete: nothing new is asked of it.
+        missing = await S.missing_steps(db, uid, lesson) if before is None else []
     if missing:
         raise ApiError(409, "steps_first", "Finish every step of this lesson first.", extra={"missing": missing})
     await db[LESSON_PROGRESS].update_one(

@@ -1,5 +1,6 @@
 """nm7 Courses test helper (PR L1): do a lesson's Cheat sheet, Quiz and Assignment steps through the real endpoints
-(app/lessons/steps.py), so a test about something else (points, hiding) can finish a lesson that has extras."""
+(app/lessons/steps.py), so a test about something else (points, hiding) can finish a lesson that has extras. SCF-3: a
+SQL course lesson also needs its step-through read (Understand) and every course practice question solved."""
 
 from app.core.db import LESSON_STEPS
 from app.lessons import catalog as C
@@ -30,3 +31,10 @@ async def do_checked_steps(db, auth, lesson: str) -> None:
                 },
                 upsert=True,
             )
+    if C.course_of(lesson) == "sql":  # SCF-3: every part really done (app/lessons/finished.py)
+        await S.save_step(lesson, "understand", S.StepIn(), auth, db)
+        k = Q.lesson_keys(lesson)
+        if k:
+            solved = {f"course_questions.{q}.solved": True for q in k["practice"]}
+            await db[LESSON_STEPS].update_one({"_id": f"{auth.user.id}:{C.stored_id(lesson)}"},
+                                              {"$set": {"steps.practise": 1, **solved}})  # fmt: skip

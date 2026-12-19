@@ -66,7 +66,7 @@ def test_leftover_steps_are_not_done_and_real_ones_are():
     assert S.real_steps({"lesson": "dsa-2-2", "steps": {"practise": 1, "quiz": 1}}) == {"practise": 1, "quiz": 1}
 
 
-async def test_the_lesson_list_and_state_show_only_real_parts_and_keep_the_lesson_finished():
+async def test_the_lesson_list_and_state_show_only_real_parts_and_the_old_record_does_not_finish_it():
     db = FakeDB()
     put(db, steps={"quiz": 1, "practise": 1, "assignment": 1}, quiz={"best": 3, "tries": 1})
     _id = f"{UID}:{C.stored_id(LESSON)}"
@@ -74,7 +74,9 @@ async def test_the_lesson_list_and_state_show_only_real_parts_and_keep_the_lesso
                                      "done_at": None}  # fmt: skip
     mine = await L.mine(AUTH, db)
     assert mine["steps"][LESSON] == []  # no Done parts from the old model
-    assert LESSON in mine["done"]  # the lesson stays finished (points, exam lock, certificate)
+    # SCF-3: a lesson counts as finished only with every part really done; the old record is kept as it was
+    assert LESSON not in mine["done"] and mine["courses"]["sql"]["done"] == 0
+    assert _id in db[LESSON_PROGRESS].docs
     st = await S.state(LESSON, AUTH, db)
     assert st["steps"] == [] and st["quiz"]["best"] == 3
 
