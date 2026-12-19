@@ -22,12 +22,11 @@ import { describe, expect, it } from 'vitest';
 import { LABELS, labelOf } from '../engine';
 import { camel } from '../../coding/langs';
 import COURSE from '../../../content/courses/dsa/course.json';
-import ORDER from '../../../content/dsacourse/order.json';
 import { CODE_LANGS, showValue } from './play';
 import { RECORDERS } from './recorders';
 import { fillLesson, lessonText, linesUsed } from './steps';
 import { TRY_LANGS, dsaHint } from './tryit';
-import { lessonLangs } from '../../dsacourse/order';
+import { lessonLangs, lessonsInOrder } from '../../dsacourse/order';
 
 const FILES = import.meta.glob('../../../content/courses/dsa/lessons/*.json', { eager: true, import: 'default' });
 const LESSONS = Object.entries(FILES).map(([path, lesson]) => ({ path, file: path.split('/').pop().replace(/\.json$/, ''), lesson }));
@@ -65,10 +64,12 @@ describe('the DSA course', () => {
 
   it('has a file for every reused lesson (82 kept from before) and only planned lessons', () => {
     const planned = new Set(COURSE.chapters.flatMap((ch) => ch.lessons.map((l) => l.id)));
-    // a reused lesson moved to the new format (PLAN DSA-BEGINNER content PRs) drops its Try it, so at most 82 are old
-    expect(LESSONS.filter((x) => x.lesson.tryIt).length).toBeLessThanOrEqual(82);
-    const reused = ORDER.chapters.flatMap((ch) => ch.lessons.filter((l) => l.reuses).map((l) => l.id));
-    for (const id of reused) expect(LESSONS.some((x) => x.file === id), id).toBe(true);
+    // A reused lesson keeps its file whether it is still in the old format (tryIt) or already moved to the new one.
+    const reused = lessonsInOrder().filter((l) => l.reuses).map((l) => l.id);
+    expect(reused).toHaveLength(82);
+    const files = new Set(LESSONS.map((x) => x.file));
+    for (const id of reused) expect(files.has(id), id).toBe(true);
+    for (const x of LESSONS.filter((y) => y.lesson.tryIt)) expect(reused, x.file).toContain(x.file);
     for (const x of LESSONS) expect(planned.has(x.file), x.file).toBe(true);
   });
 });

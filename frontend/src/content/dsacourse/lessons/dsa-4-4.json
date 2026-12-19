@@ -1,0 +1,1201 @@
+{
+  "lesson": "dsa-4-4",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "A row 4, 2, 7, 1, 8, 3, 9 with a frame around 3 boxes in a row. The frame slides one box to the right at a time.",
+      "views": [
+        {
+          "kind": "array",
+          "name": "a",
+          "items": [
+            4,
+            2,
+            7,
+            1,
+            8,
+            3,
+            9
+          ],
+          "win": [
+            0,
+            2
+          ]
+        }
+      ]
+    },
+    "example": "A cricket commentator says: the best 3 overs of the innings. To find them, slide a 3-over frame along the scorecard.",
+    "name": "Fixed sliding window",
+    "definition": "A window is k boxes in a row. Slide it one box at a time: add the box coming in and drop the box going out.",
+    "usedIn": "Best 7-day sales, moving averages of prices and temperatures, busiest hour of traffic, and many coding test questions."
+  },
+  "questions": [
+    {
+      "id": "dsa-4-4-q1",
+      "display": "6.4.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Best window sum",
+      "prompt": "Give back the biggest sum of k numbers in a row in a (1 <= k <= len(a)). The loop stops one window early. Change one line.",
+      "type": "function",
+      "fn": "best_window",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              4,
+              2,
+              7,
+              1,
+              8,
+              3,
+              9
+            ],
+            3
+          ],
+          20
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            2
+          ],
+          7
+        ],
+        [
+          [
+            [
+              5
+            ],
+            1
+          ],
+          5
+        ],
+        [
+          [
+            [
+              3,
+              -1,
+              2
+            ],
+            3
+          ],
+          4
+        ],
+        [
+          [
+            [
+              9,
+              1,
+              1,
+              1
+            ],
+            1
+          ],
+          9
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The windows add to 13, 10, 16, 12, 20; the last one, 8 + 3 + 9, is best."
+        },
+        {
+          "test": 1,
+          "why": "3 + 4 = 7 is the last and best window."
+        },
+        {
+          "test": 2,
+          "why": "One window: 5."
+        }
+      ],
+      "hints": {
+        "idea": "The last window ends at the last index, len(a) - 1.",
+        "approach": "range(k, len(a)) reaches it; range(k, len(a) - 1) stops before it.",
+        "outline": "The loop should be range(k, len(a))."
+      },
+      "tutorial": {
+        "steps": [
+          "Find the loop line.",
+          "It ends at len(a) - 1, so the last window is never checked.",
+          "Make it end at len(a)."
+        ],
+        "why": "Stopping one index early misses the last window, and in the first example that is exactly the best one."
+      },
+      "solution": {
+        "python": "def best_window(a, k):\n    s = sum(a[:k])\n    best = s\n    for i in range(k, len(a)):\n        s = s + a[i] - a[i - k]\n        best = max(best, s)\n    return best\n",
+        "javascript": "function bestWindow(a, k) {\n  let s = 0;\n  for (let i = 0; i < k; i++) s = s + a[i];\n  let best = s;\n  for (let i = k; i < a.length; i++) {\n    s = s + a[i] - a[i - k];\n    best = Math.max(best, s);\n  }\n  return best;\n}\n",
+        "java": "class Solution {\n    public int bestWindow(int[] a, int k) {\n        int s = 0;\n        for (int i = 0; i < k; i++) s = s + a[i];\n        int best = s;\n        for (int i = k; i < a.length; i++) {\n            s = s + a[i] - a[i - k];\n            best = Math.max(best, s);\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int bestWindow(vector<int> a, int k) {\n        int s = 0;\n        for (int i = 0; i < k; i++) s = s + a[i];\n        int best = s;\n        for (int i = k; i < (int) a.size(); i++) {\n            s = s + a[i] - a[i - k];\n            best = max(best, s);\n        }\n        return best;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def best_window(a, k):\n    s = sum(a[:k])\n    best = s\n    for i in range(k, len(a) - 1):\n        s = s + a[i] - a[i - k]\n        best = max(best, s)\n    return best\n",
+        "javascript": "function bestWindow(a, k) {\n  let s = 0;\n  for (let i = 0; i < k; i++) s = s + a[i];\n  let best = s;\n  for (let i = k; i < a.length - 1; i++) {\n    s = s + a[i] - a[i - k];\n    best = Math.max(best, s);\n  }\n  return best;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-4-4-q2",
+      "display": "6.4.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Every window sum",
+      "prompt": "Give back the list of the sums of every window of k numbers in a row (1 <= k <= len(a)). Fill the blank with the index of the number leaving the window.",
+      "type": "function",
+      "fn": "window_sums",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "int[]",
+      "tests": [
+        [
+          [
+            [
+              4,
+              2,
+              7,
+              1,
+              8
+            ],
+            3
+          ],
+          [
+            13,
+            10,
+            16
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            [
+              5,
+              6
+            ],
+            2
+          ],
+          [
+            11
+          ]
+        ],
+        [
+          [
+            [
+              2,
+              4,
+              6,
+              8
+            ],
+            2
+          ],
+          [
+            6,
+            10,
+            14
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "4 + 2 + 7 = 13, then 2 + 7 + 1 = 10, then 7 + 1 + 8 = 16."
+        },
+        {
+          "test": 1,
+          "why": "Each number is its own window."
+        },
+        {
+          "test": 2,
+          "why": "One window: 11."
+        }
+      ],
+      "hints": {
+        "idea": "When a[i] comes in, the number k places back leaves.",
+        "approach": "That number is at index i - k.",
+        "outline": "s = s + a[i] - a[i - k]."
+      },
+      "tutorial": {
+        "steps": [
+          "Add the first k numbers.",
+          "For each new index i, add a[i] and drop a[i - k].",
+          "Add each window sum to the answer list."
+        ],
+        "why": "Each slide costs one add and one drop, however big k is."
+      },
+      "solution": {
+        "python": "def window_sums(a, k):\n    s = sum(a[:k])\n    out = [s]\n    for i in range(k, len(a)):\n        s = s + a[i] - a[i - k]\n        out.append(s)\n    return out\n",
+        "javascript": "function windowSums(a, k) {\n  let s = 0;\n  for (let i = 0; i < k; i++) s = s + a[i];\n  const out = [s];\n  for (let i = k; i < a.length; i++) {\n    s = s + a[i] - a[i - k];\n    out.push(s);\n  }\n  return out;\n}\n",
+        "java": "class Solution {\n    public int[] windowSums(int[] a, int k) {\n        int s = 0;\n        for (int i = 0; i < k; i++) s = s + a[i];\n        int[] out = new int[a.length - k + 1];\n        out[0] = s;\n        for (int i = k; i < a.length; i++) {\n            s = s + a[i] - a[i - k];\n            out[i - k + 1] = s;\n        }\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> windowSums(vector<int> a, int k) {\n        int s = 0;\n        for (int i = 0; i < k; i++) s = s + a[i];\n        vector<int> out = {s};\n        for (int i = k; i < (int) a.size(); i++) {\n            s = s + a[i] - a[i - k];\n            out.push_back(s);\n        }\n        return out;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def window_sums(a, k):\n    s = sum(a[:k])\n    out = [s]\n    for i in range(k, len(a)):\n        s = s + a[i] - a[___]\n        out.append(s)\n    return out\n",
+        "javascript": "function windowSums(a, k) {\n  let s = 0;\n  for (let i = 0; i < k; i++) s = s + a[i];\n  const out = [s];\n  for (let i = k; i < a.length; i++) {\n    s = s + a[i] - a[___];\n    out.push(s);\n  }\n  return out;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-4-4-q3",
+      "display": "6.4.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "First window",
+      "prompt": "Give back the sum of the first k numbers of a (0 <= k <= len(a)).",
+      "type": "function",
+      "fn": "first_window",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              4,
+              2,
+              7,
+              1
+            ],
+            3
+          ],
+          13
+        ],
+        [
+          [
+            [
+              5,
+              5
+            ],
+            2
+          ],
+          10
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            0
+          ],
+          0
+        ],
+        [
+          [
+            [
+              9,
+              8,
+              7
+            ],
+            1
+          ],
+          9
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "4 + 2 + 7 = 13."
+        },
+        {
+          "test": 1,
+          "why": "5 + 5 = 10."
+        },
+        {
+          "test": 2,
+          "why": "No numbers: 0."
+        }
+      ],
+      "hints": {
+        "idea": "The first window is a slice from 0 up to k.",
+        "approach": "sum adds up a list.",
+        "outline": "Give back sum(a[:k])."
+      },
+      "tutorial": {
+        "steps": [
+          "Slice the first k numbers.",
+          "Add them up."
+        ],
+        "why": "Every sliding window starts from this first sum; after that each slide is one add and one drop."
+      },
+      "solution": {
+        "python": "def first_window(a, k):\n    return sum(a[:k])\n",
+        "javascript": "function firstWindow(a, k) {\n  let s = 0;\n  for (let i = 0; i < k; i++) s = s + a[i];\n  return s;\n}\n",
+        "java": "class Solution {\n    public int firstWindow(int[] a, int k) {\n        int s = 0;\n        for (int i = 0; i < k; i++) s = s + a[i];\n        return s;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int firstWindow(vector<int> a, int k) {\n        int s = 0;\n        for (int i = 0; i < k; i++) s = s + a[i];\n        return s;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-4-q4",
+      "display": "6.4.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Smallest window sum",
+      "prompt": "Give back the smallest sum of k numbers in a row in a (1 <= k <= len(a)).",
+      "type": "function",
+      "fn": "smallest_window",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              4,
+              2,
+              7,
+              1,
+              8,
+              3,
+              9
+            ],
+            3
+          ],
+          10
+        ],
+        [
+          [
+            [
+              5,
+              1,
+              1,
+              5
+            ],
+            2
+          ],
+          2
+        ],
+        [
+          [
+            [
+              3
+            ],
+            1
+          ],
+          3
+        ],
+        [
+          [
+            [
+              2,
+              2,
+              2,
+              2
+            ],
+            4
+          ],
+          8
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The windows are 13, 10, 16, 12, 20: the smallest is 10."
+        },
+        {
+          "test": 1,
+          "why": "1 + 1 = 2."
+        },
+        {
+          "test": 2,
+          "why": "One window: 3."
+        }
+      ],
+      "hints": {
+        "idea": "Slide the window as before.",
+        "approach": "Keep the smallest sum instead of the biggest.",
+        "outline": "best = min(best, s)."
+      },
+      "tutorial": {
+        "steps": [
+          "Add the first k numbers; that is best so far.",
+          "Slide: add the new number, drop the old one.",
+          "Keep the smallest sum.",
+          "Give back it."
+        ],
+        "why": "Only the comparison changes; the sliding is exactly the same."
+      },
+      "solution": {
+        "python": "def smallest_window(a, k):\n    s = sum(a[:k])\n    best = s\n    for i in range(k, len(a)):\n        s = s + a[i] - a[i - k]\n        best = min(best, s)\n    return best\n",
+        "javascript": "function smallestWindow(a, k) {\n  let s = 0;\n  for (let i = 0; i < k; i++) s = s + a[i];\n  let best = s;\n  for (let i = k; i < a.length; i++) {\n    s = s + a[i] - a[i - k];\n    best = Math.min(best, s);\n  }\n  return best;\n}\n",
+        "java": "class Solution {\n    public int smallestWindow(int[] a, int k) {\n        int s = 0;\n        for (int i = 0; i < k; i++) s = s + a[i];\n        int best = s;\n        for (int i = k; i < a.length; i++) {\n            s = s + a[i] - a[i - k];\n            best = Math.min(best, s);\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int smallestWindow(vector<int> a, int k) {\n        int s = 0;\n        for (int i = 0; i < k; i++) s = s + a[i];\n        int best = s;\n        for (int i = k; i < (int) a.size(); i++) {\n            s = s + a[i] - a[i - k];\n            best = min(best, s);\n        }\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-4-q5",
+      "display": "6.4.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Best average",
+      "prompt": "Give back the biggest average of k numbers in a row in a (1 <= k <= len(a)), as a decimal number.",
+      "type": "function",
+      "fn": "best_average",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "double",
+      "tests": [
+        [
+          [
+            [
+              1,
+              12,
+              -5,
+              -6,
+              50,
+              3
+            ],
+            4
+          ],
+          12.75
+        ],
+        [
+          [
+            [
+              5
+            ],
+            1
+          ],
+          5.0
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            2
+          ],
+          3.5
+        ],
+        [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            3
+          ],
+          0.0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The best window is 12, -5, -6, 50 with sum 51: 51 / 4 = 12.75."
+        },
+        {
+          "test": 1,
+          "why": "One number: 5.0."
+        },
+        {
+          "test": 2,
+          "why": "3 + 4 = 7, and 7 / 2 = 3.5."
+        }
+      ],
+      "hints": {
+        "idea": "The best average comes from the best sum, because k is the same for every window.",
+        "approach": "Find the best sum, then divide by k once.",
+        "outline": "Give back best / k."
+      },
+      "tutorial": {
+        "steps": [
+          "Find the biggest window sum by sliding.",
+          "Divide it by k.",
+          "Give back the result."
+        ],
+        "why": "Dividing every window by the same k keeps their order, so divide only once at the end."
+      },
+      "solution": {
+        "python": "def best_average(a, k):\n    s = sum(a[:k])\n    best = s\n    for i in range(k, len(a)):\n        s = s + a[i] - a[i - k]\n        best = max(best, s)\n    return best / k\n",
+        "javascript": "function bestAverage(a, k) {\n  let s = 0;\n  for (let i = 0; i < k; i++) s = s + a[i];\n  let best = s;\n  for (let i = k; i < a.length; i++) {\n    s = s + a[i] - a[i - k];\n    best = Math.max(best, s);\n  }\n  return best / k;\n}\n",
+        "java": "class Solution {\n    public double bestAverage(int[] a, int k) {\n        int s = 0;\n        for (int i = 0; i < k; i++) s = s + a[i];\n        int best = s;\n        for (int i = k; i < a.length; i++) {\n            s = s + a[i] - a[i - k];\n            best = Math.max(best, s);\n        }\n        return (double) best / k;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    double bestAverage(vector<int> a, int k) {\n        int s = 0;\n        for (int i = 0; i < k; i++) s = s + a[i];\n        int best = s;\n        for (int i = k; i < (int) a.size(); i++) {\n            s = s + a[i] - a[i - k];\n            best = max(best, s);\n        }\n        return (double) best / k;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-4-q6",
+      "display": "6.4.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Windows that reach a goal",
+      "prompt": "Give back how many windows of k numbers in a row have a sum of at least goal (1 <= k <= len(a)).",
+      "type": "function",
+      "fn": "windows_at_least",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        },
+        {
+          "name": "goal",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              4,
+              2,
+              7,
+              1,
+              8,
+              3,
+              9
+            ],
+            3,
+            13
+          ],
+          3
+        ],
+        [
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            2,
+            3
+          ],
+          0
+        ],
+        [
+          [
+            [
+              5,
+              5
+            ],
+            1,
+            5
+          ],
+          2
+        ],
+        [
+          [
+            [
+              2,
+              3,
+              4
+            ],
+            3,
+            9
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The window sums are 13, 10, 16, 12, 20; 13, 16 and 20 reach 13: 3."
+        },
+        {
+          "test": 1,
+          "why": "Every window sums to 2: 0."
+        },
+        {
+          "test": 2,
+          "why": "Both windows are 5: 2."
+        }
+      ],
+      "hints": {
+        "idea": "Check every window sum as you slide.",
+        "approach": "Count the first window too.",
+        "outline": "count + 1 whenever s >= goal."
+      },
+      "tutorial": {
+        "steps": [
+          "Add the first k numbers and check it.",
+          "Slide to every next window and check each sum.",
+          "Give back the count."
+        ],
+        "why": "Forgetting to check the first window is a common slip; it is checked before the loop starts."
+      },
+      "solution": {
+        "python": "def windows_at_least(a, k, goal):\n    s = sum(a[:k])\n    count = 0\n    if s >= goal:\n        count = 1\n    for i in range(k, len(a)):\n        s = s + a[i] - a[i - k]\n        if s >= goal:\n            count = count + 1\n    return count\n",
+        "javascript": "function windowsAtLeast(a, k, goal) {\n  let s = 0;\n  for (let i = 0; i < k; i++) s = s + a[i];\n  let count = s >= goal ? 1 : 0;\n  for (let i = k; i < a.length; i++) {\n    s = s + a[i] - a[i - k];\n    if (s >= goal) count = count + 1;\n  }\n  return count;\n}\n",
+        "java": "class Solution {\n    public int windowsAtLeast(int[] a, int k, int goal) {\n        int s = 0;\n        for (int i = 0; i < k; i++) s = s + a[i];\n        int count = s >= goal ? 1 : 0;\n        for (int i = k; i < a.length; i++) {\n            s = s + a[i] - a[i - k];\n            if (s >= goal) count = count + 1;\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int windowsAtLeast(vector<int> a, int k, int goal) {\n        int s = 0;\n        for (int i = 0; i < k; i++) s = s + a[i];\n        int count = s >= goal ? 1 : 0;\n        for (int i = k; i < (int) a.size(); i++) {\n            s = s + a[i] - a[i - k];\n            if (s >= goal) count = count + 1;\n        }\n        return count;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-4-q7",
+      "display": "6.4.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Most vowels in a window",
+      "prompt": "Give back the largest number of vowels (small a, e, i, o, u) in any k characters in a row of s (1 <= k <= len(s)).",
+      "type": "function",
+      "fn": "max_vowels",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            "abciiidef",
+            3
+          ],
+          3
+        ],
+        [
+          [
+            "aeiou",
+            2
+          ],
+          2
+        ],
+        [
+          [
+            "xyz",
+            1
+          ],
+          0
+        ],
+        [
+          [
+            "leetcode",
+            3
+          ],
+          2
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "iii has 3 vowels."
+        },
+        {
+          "test": 1,
+          "why": "Every 2 letters are vowels: 2."
+        },
+        {
+          "test": 2,
+          "why": "No vowels: 0."
+        }
+      ],
+      "hints": {
+        "idea": "Slide a window of k characters and keep a vowel count.",
+        "approach": "When a character comes in, add 1 if it is a vowel; when one leaves, take 1 if it was.",
+        "outline": "Count the first k; then for i from k: add for s[i], take for s[i - k]; keep the best."
+      },
+      "tutorial": {
+        "steps": [
+          "Count vowels in the first k characters.",
+          "Slide: update the count for the character in and the character out.",
+          "Keep the biggest count.",
+          "Give back it."
+        ],
+        "why": "The window holds a count instead of a sum, but sliding works the same way."
+      },
+      "solution": {
+        "python": "def max_vowels(s, k):\n    count = 0\n    for i in range(k):\n        if s[i] in \"aeiou\":\n            count = count + 1\n    best = count\n    for i in range(k, len(s)):\n        if s[i] in \"aeiou\":\n            count = count + 1\n        if s[i - k] in \"aeiou\":\n            count = count - 1\n        best = max(best, count)\n    return best\n",
+        "javascript": "function maxVowels(s, k) {\n  const v = \"aeiou\";\n  let count = 0;\n  for (let i = 0; i < k; i++) if (v.includes(s[i])) count = count + 1;\n  let best = count;\n  for (let i = k; i < s.length; i++) {\n    if (v.includes(s[i])) count = count + 1;\n    if (v.includes(s[i - k])) count = count - 1;\n    best = Math.max(best, count);\n  }\n  return best;\n}\n",
+        "java": "class Solution {\n    public int maxVowels(String s, int k) {\n        String v = \"aeiou\";\n        int count = 0;\n        for (int i = 0; i < k; i++) if (v.indexOf(s.charAt(i)) >= 0) count = count + 1;\n        int best = count;\n        for (int i = k; i < s.length(); i++) {\n            if (v.indexOf(s.charAt(i)) >= 0) count = count + 1;\n            if (v.indexOf(s.charAt(i - k)) >= 0) count = count - 1;\n            best = Math.max(best, count);\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int maxVowels(string s, int k) {\n        string v = \"aeiou\";\n        int count = 0;\n        for (int i = 0; i < k; i++) if (v.find(s[i]) != string::npos) count = count + 1;\n        int best = count;\n        for (int i = k; i < (int) s.size(); i++) {\n            if (v.find(s[i]) != string::npos) count = count + 1;\n            if (v.find(s[i - k]) != string::npos) count = count - 1;\n            best = max(best, count);\n        }\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-4-q8",
+      "display": "6.4.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Where is the best window?",
+      "prompt": "Give back the start index of the window of k numbers in a row with the biggest sum (1 <= k <= len(a)). On a tie, give back the first one.",
+      "type": "function",
+      "fn": "best_start",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              4,
+              2,
+              7,
+              1,
+              8,
+              3,
+              9
+            ],
+            3
+          ],
+          4
+        ],
+        [
+          [
+            [
+              1,
+              3,
+              3,
+              1
+            ],
+            2
+          ],
+          1
+        ],
+        [
+          [
+            [
+              7
+            ],
+            1
+          ],
+          0
+        ],
+        [
+          [
+            [
+              5,
+              5,
+              5
+            ],
+            2
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "8 + 3 + 9 = 20 starts at index 4."
+        },
+        {
+          "test": 1,
+          "why": "3 + 3 = 6 starts at index 1."
+        },
+        {
+          "test": 2,
+          "why": "One window, at 0."
+        }
+      ],
+      "hints": {
+        "idea": "The window that ends at i starts at i - k + 1.",
+        "approach": "Remember the start whenever the sum beats the best.",
+        "outline": "If s > best: best = s, start = i - k + 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Start with the first window: best = its sum, start = 0.",
+          "Slide; if a sum is bigger than best, save it and its start.",
+          "Give back start."
+        ],
+        "why": "Using only a bigger sum (not equal) keeps the first window on a tie."
+      },
+      "solution": {
+        "python": "def best_start(a, k):\n    s = sum(a[:k])\n    best = s\n    start = 0\n    for i in range(k, len(a)):\n        s = s + a[i] - a[i - k]\n        if s > best:\n            best = s\n            start = i - k + 1\n    return start\n",
+        "javascript": "function bestStart(a, k) {\n  let s = 0;\n  for (let i = 0; i < k; i++) s = s + a[i];\n  let best = s;\n  let start = 0;\n  for (let i = k; i < a.length; i++) {\n    s = s + a[i] - a[i - k];\n    if (s > best) {\n      best = s;\n      start = i - k + 1;\n    }\n  }\n  return start;\n}\n",
+        "java": "class Solution {\n    public int bestStart(int[] a, int k) {\n        int s = 0;\n        for (int i = 0; i < k; i++) s = s + a[i];\n        int best = s, start = 0;\n        for (int i = k; i < a.length; i++) {\n            s = s + a[i] - a[i - k];\n            if (s > best) {\n                best = s;\n                start = i - k + 1;\n            }\n        }\n        return start;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int bestStart(vector<int> a, int k) {\n        int s = 0;\n        for (int i = 0; i < k; i++) s = s + a[i];\n        int best = s, start = 0;\n        for (int i = k; i < (int) a.size(); i++) {\n            s = s + a[i] - a[i - k];\n            if (s > best) {\n                best = s;\n                start = i - k + 1;\n            }\n        }\n        return start;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-4-q9",
+      "display": "6.4.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Repeat nearby",
+      "prompt": "Give back True if two equal numbers of a are at most k places apart (k is 1 or more).",
+      "type": "function",
+      "fn": "repeat_within",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              1
+            ],
+            3
+          ],
+          true
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              1
+            ],
+            2
+          ],
+          false
+        ],
+        [
+          [
+            [
+              1,
+              0,
+              1,
+              1
+            ],
+            1
+          ],
+          true
+        ],
+        [
+          [
+            [],
+            2
+          ],
+          false
+        ],
+        [
+          [
+            [
+              5,
+              6,
+              7,
+              8
+            ],
+            3
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The two 1s are at 0 and 3, 3 places apart: True."
+        },
+        {
+          "test": 1,
+          "why": "3 places is more than 2: False."
+        },
+        {
+          "test": 2,
+          "why": "The 1s at 2 and 3 are next to each other: True."
+        }
+      ],
+      "hints": {
+        "idea": "Keep a set of the last k numbers: the window.",
+        "approach": "Before adding a[i], check it in the set; then drop a[i - k] when the window gets too big.",
+        "outline": "If a[i] in win: True. Add a[i]; if i >= k, remove a[i - k]."
+      },
+      "tutorial": {
+        "steps": [
+          "Start with an empty set.",
+          "For each i, check a[i] in the set.",
+          "Add a[i]; remove a[i - k] once the window holds more than k numbers.",
+          "Give back False at the end."
+        ],
+        "why": "The window is a set here instead of a sum, but it slides the same way: one number in, one number out."
+      },
+      "solution": {
+        "python": "def repeat_within(a, k):\n    win = set()\n    for i in range(len(a)):\n        if a[i] in win:\n            return True\n        win.add(a[i])\n        if i >= k:\n            win.remove(a[i - k])\n    return False\n",
+        "javascript": "function repeatWithin(a, k) {\n  const win = new Set();\n  for (let i = 0; i < a.length; i++) {\n    if (win.has(a[i])) return true;\n    win.add(a[i]);\n    if (i >= k) win.delete(a[i - k]);\n  }\n  return false;\n}\n",
+        "java": "class Solution {\n    public boolean repeatWithin(int[] a, int k) {\n        Set<Integer> win = new HashSet<>();\n        for (int i = 0; i < a.length; i++) {\n            if (win.contains(a[i])) return true;\n            win.add(a[i]);\n            if (i >= k) win.remove(a[i - k]);\n        }\n        return false;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool repeatWithin(vector<int> a, int k) {\n        unordered_set<int> win;\n        for (int i = 0; i < (int) a.size(); i++) {\n            if (win.count(a[i])) return true;\n            win.insert(a[i]);\n            if (i >= k) win.erase(a[i - k]);\n        }\n        return false;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-4-q10",
+      "display": "6.4.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Anagram windows",
+      "prompt": "Small letters only. Give back how many windows of s with the length of p are anagrams of p. Slide one window with 26 counts.",
+      "type": "function",
+      "fn": "count_anagram_windows",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        },
+        {
+          "name": "p",
+          "type": "string"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            "cbaebabacd",
+            "abc"
+          ],
+          2
+        ],
+        [
+          [
+            "abab",
+            "ab"
+          ],
+          3
+        ],
+        [
+          [
+            "aaaa",
+            "b"
+          ],
+          0
+        ],
+        [
+          [
+            "ab",
+            "abc"
+          ],
+          0
+        ],
+        [
+          [
+            "forxxorfxdofr",
+            "for"
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "cba at 0 and bac at 6: 2."
+        },
+        {
+          "test": 1,
+          "why": "ab, ba, ab: 3."
+        },
+        {
+          "test": 2,
+          "why": "No b: 0."
+        }
+      ],
+      "hints": {
+        "idea": "Keep letter counts of the current window and compare them with the counts of p.",
+        "approach": "Sliding adds 1 for the letter coming in and takes 1 for the letter going out.",
+        "outline": "Compare the two 26-count lists after each slide."
+      },
+      "tutorial": {
+        "steps": [
+          "If p is longer than s, give back 0.",
+          "Count p, and count the first window of s.",
+          "Slide: update the counts for the letter in and the letter out.",
+          "Count every window whose counts equal those of p."
+        ],
+        "why": "Each slide changes just two counts, so this takes about 26 times n steps instead of re-counting every window."
+      },
+      "solution": {
+        "python": "def count_anagram_windows(s, p):\n    m = len(p)\n    if m > len(s):\n        return 0\n    need = [0] * 26\n    have = [0] * 26\n    for c in p:\n        need[ord(c) - ord(\"a\")] += 1\n    for i in range(m):\n        have[ord(s[i]) - ord(\"a\")] += 1\n    count = 0\n    if have == need:\n        count = 1\n    for i in range(m, len(s)):\n        have[ord(s[i]) - ord(\"a\")] += 1\n        have[ord(s[i - m]) - ord(\"a\")] -= 1\n        if have == need:\n            count = count + 1\n    return count\n",
+        "javascript": "function countAnagramWindows(s, p) {\n  const m = p.length;\n  if (m > s.length) return 0;\n  const need = [];\n  const have = [];\n  for (let i = 0; i < 26; i++) {\n    need.push(0);\n    have.push(0);\n  }\n  for (const c of p) need[c.charCodeAt(0) - 97] += 1;\n  for (let i = 0; i < m; i++) have[s.charCodeAt(i) - 97] += 1;\n  const same = () => need.every((x, j) => x === have[j]);\n  let count = same() ? 1 : 0;\n  for (let i = m; i < s.length; i++) {\n    have[s.charCodeAt(i) - 97] += 1;\n    have[s.charCodeAt(i - m) - 97] -= 1;\n    if (same()) count = count + 1;\n  }\n  return count;\n}\n",
+        "java": "class Solution {\n    public int countAnagramWindows(String s, String p) {\n        int m = p.length();\n        if (m > s.length()) return 0;\n        int[] need = new int[26], have = new int[26];\n        for (char c : p.toCharArray()) need[c - 'a'] += 1;\n        for (int i = 0; i < m; i++) have[s.charAt(i) - 'a'] += 1;\n        int count = Arrays.equals(have, need) ? 1 : 0;\n        for (int i = m; i < s.length(); i++) {\n            have[s.charAt(i) - 'a'] += 1;\n            have[s.charAt(i - m) - 'a'] -= 1;\n            if (Arrays.equals(have, need)) count = count + 1;\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int countAnagramWindows(string s, string p) {\n        int m = p.size();\n        if (m > (int) s.size()) return 0;\n        vector<int> need(26, 0), have(26, 0);\n        for (char c : p) need[c - 'a'] += 1;\n        for (int i = 0; i < m; i++) have[s[i] - 'a'] += 1;\n        int count = have == need ? 1 : 0;\n        for (int i = m; i < (int) s.size(); i++) {\n            have[s[i] - 'a'] += 1;\n            have[s[i - m] - 'a'] -= 1;\n            if (have == need) count = count + 1;\n        }\n        return count;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-4-q11",
+      "display": "Assignment 6.4",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Different numbers per window",
+      "prompt": "Give back a list: for every window of k numbers in a row (1 <= k <= len(a)), how many different numbers it holds.",
+      "type": "function",
+      "fn": "distinct_per_window",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "int[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              1,
+              3,
+              4,
+              2,
+              3
+            ],
+            4
+          ],
+          [
+            3,
+            4,
+            4,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              5,
+              5,
+              5
+            ],
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            3
+          ],
+          [
+            3
+          ]
+        ],
+        [
+          [
+            [
+              7,
+              8
+            ],
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1, 2, 1, 3 has 3 different; 2, 1, 3, 4 has 4; 1, 3, 4, 2 has 4; 3, 4, 2, 3 has 3."
+        },
+        {
+          "test": 1,
+          "why": "Every window is 5, 5: 1 each."
+        },
+        {
+          "test": 2,
+          "why": "One window with 3 different numbers."
+        }
+      ],
+      "hints": {
+        "idea": "Keep counts of the numbers in the window in a dictionary.",
+        "approach": "Adding a number adds 1 to its count; dropping one takes 1 away and removes it at 0.",
+        "outline": "The number of keys is the number of different values in the window."
+      },
+      "tutorial": {
+        "steps": [
+          "Count the first k numbers in a dictionary.",
+          "Record its number of keys.",
+          "Slide: add a[i], take away a[i - k] (delete the key at 0).",
+          "Record the number of keys after each slide."
+        ],
+        "why": "A set cannot hold two copies of a number, so counts are needed to know when the last copy leaves the window."
+      },
+      "solution": {
+        "python": "def distinct_per_window(a, k):\n    count = {}\n    for i in range(k):\n        count[a[i]] = count.get(a[i], 0) + 1\n    out = [len(count)]\n    for i in range(k, len(a)):\n        count[a[i]] = count.get(a[i], 0) + 1\n        old = a[i - k]\n        count[old] = count[old] - 1\n        if count[old] == 0:\n            del count[old]\n        out.append(len(count))\n    return out\n",
+        "javascript": "function distinctPerWindow(a, k) {\n  const count = new Map();\n  for (let i = 0; i < k; i++) count.set(a[i], (count.get(a[i]) || 0) + 1);\n  const out = [count.size];\n  for (let i = k; i < a.length; i++) {\n    count.set(a[i], (count.get(a[i]) || 0) + 1);\n    const old = a[i - k];\n    count.set(old, count.get(old) - 1);\n    if (count.get(old) === 0) count.delete(old);\n    out.push(count.size);\n  }\n  return out;\n}\n",
+        "java": "class Solution {\n    public int[] distinctPerWindow(int[] a, int k) {\n        Map<Integer, Integer> count = new HashMap<>();\n        for (int i = 0; i < k; i++) count.put(a[i], count.getOrDefault(a[i], 0) + 1);\n        int[] out = new int[a.length - k + 1];\n        out[0] = count.size();\n        for (int i = k; i < a.length; i++) {\n            count.put(a[i], count.getOrDefault(a[i], 0) + 1);\n            int old = a[i - k];\n            count.put(old, count.get(old) - 1);\n            if (count.get(old) == 0) count.remove(old);\n            out[i - k + 1] = count.size();\n        }\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> distinctPerWindow(vector<int> a, int k) {\n        unordered_map<int, int> count;\n        for (int i = 0; i < k; i++) count[a[i]] = count[a[i]] + 1;\n        vector<int> out = {(int) count.size()};\n        for (int i = k; i < (int) a.size(); i++) {\n            count[a[i]] = count[a[i]] + 1;\n            int old = a[i - k];\n            count[old] = count[old] - 1;\n            if (count[old] == 0) count.erase(old);\n            out.push_back(count.size());\n        }\n        return out;\n    }\n};\n"
+      }
+    }
+  ]
+}
