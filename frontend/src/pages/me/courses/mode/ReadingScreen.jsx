@@ -3,7 +3,7 @@
 //   Introduction         the chapter's topic intro (Intros.jsx TopicIntroBody); a chapter without one shows its
 //                        lessons, its database and what it ends with
 //   SQL in real life     the Start here reading (CM3 may give its words as item.sections; these stand in until then)
-//   Course syllabus      every chapter and lesson in the course order, with New / Moved badges, each chapter's
+//   Course syllabus      every chapter and lesson in the course order, each chapter's
 //                        database and the exam rules (worked out from the order, so it follows CM3's order.json)
 // Mark as complete is in the bottom bar (CourseMode.jsx). Plan SQL-COURSE-FIX (A2): it waits until the reading is
 // scrolled to its end (EndMark, a mark at the end of the card seen by an IntersectionObserver); a reading shorter than
@@ -18,8 +18,6 @@ import { cellText, realColumns } from '../../../../lib/lessons/engine';
 import LESSON_DB from '../../../../content/sqlcourse/db/lessons.json';
 import { nextItem } from './items';
 import { markIntro } from './localStore';
-
-const BADGE = { new: 'New', moved: 'Moved' };
 
 /** The end of a reading: tells markGate(true) once it has been on screen (scrolled to, or the reading is short). */
 export function EndMark({ markGate }) {
@@ -56,8 +54,6 @@ export const REAL_LIFE = {
     ['cricket', 'Teams, players, matches and every player\'s runs and wickets per match.', 'teams, players, matches, scores'],
   ],
 };
-
-const Badge = ({ b }) => (b ? <span className={`cm-badge cm-badge-${b}`}> {BADGE[b]}</span> : null);
 
 function RealLife({ item, order, markGate }) {
   if (Array.isArray(item.sections) && item.sections.length) {
@@ -107,12 +103,11 @@ function Syllabus({ order, markGate }) {
     <article className="cm-card cm-read cm-syllabus" data-testid="cm-syllabus">
       <h1>Course syllabus</h1>
       <p>{order.chapters.length} chapters, {lessons} lessons, then the course exam. Each lesson has a video, cheat sheet, MCQ practice, coding practice and an assignment. Each chapter ends with a grand assignment and a chapter quiz.</p>
-      <p className="cm-mut cm-small"><span className="cm-badge cm-badge-new">New</span> new lesson &nbsp; <span className="cm-badge cm-badge-moved">Moved</span> moved from another chapter so nothing is used before it is taught</p>
       {order.chapters.map((c) => (
         <section key={c.n} data-testid={`cm-syl-ch-${c.n}`}>
-          <h2>Chapter {c.n}: {c.title} <span className="cm-mut cm-syl-db">· {dbNames(c.db) || 'database to be added'}</span></h2>
+          <h2>Chapter {c.n}: {c.title} {dbNames(c.db) && <span className="cm-mut cm-syl-db">· {dbNames(c.db)}</span>}</h2>
           <ol className="cm-syl-lessons">
-            {c.lessons.map((l) => <li key={l.id}><span className="cm-syl-n">{l.display}</span>{l.title}<Badge b={l.badge} /></li>)}
+            {c.lessons.map((l) => <li key={l.id}><span className="cm-syl-n">{l.display}</span>{l.title}</li>)}
           </ol>
         </section>
       ))}
@@ -209,8 +204,8 @@ function Introduction({ item, items, order, course, lr, markGate }) {
       <h1>{item.title}</h1>
       <section>
         <h2 className="cm-h2">In this chapter</h2>
-        <ol className="cm-syl-lessons">{(ch?.lessons || []).map((l) => <li key={l.id}><span className="cm-syl-n">{l.display}</span><span>{l.title}</span>{l.badge && <span className={`cm-badge cm-badge-${l.badge}`}>{BADGE[l.badge]}</span>}</li>)}</ol>
-        <p className="small muted">Database: {dbNames(ch?.db) || 'to be added'}. The chapter ends with a Grand assignment and a Chapter quiz.</p>
+        <ol className="cm-syl-lessons">{(ch?.lessons || []).map((l) => <li key={l.id}><span className="cm-syl-n">{l.display}</span><span>{l.title}</span></li>)}</ol>
+        <p className="small muted">{dbNames(ch?.db) ? `Database: ${dbNames(ch?.db)}. ` : ''}The chapter ends with a Grand assignment and a Chapter quiz.</p>
       </section>
       <EndMark markGate={markGate} />
     </article>

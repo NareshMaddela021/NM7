@@ -1,6 +1,6 @@
 // SQL course mode (PR CM3): content/sqlcourse/order.json, the shared order contract of PLAN CM, agrees with the course
 // plan the pages read (content/courses/sql/course.json): the same 64 lessons in the same order, display numbers in
-// sequence, the New and Moved badges, each chapter's databases, and Start here before chapter 1.
+// sequence, no internal New / Moved labels, each chapter's databases, and Start here before chapter 1.
 import { describe, expect, it } from 'vitest';
 import ORDER from '../../content/sqlcourse/order.json';
 import COURSE from '../../content/courses/sql/course.json';
@@ -12,8 +12,6 @@ const lessonFile = (id) => LESSON_FILES[`../../content/courses/sql/lessons/${id}
 
 // The CM2 contract: chapter -> its sample database(s).
 const DBS = { 1: ['college'], 2: ['hospital'], 3: ['college', 'company'], 4: ['shop'], 5: ['bank', 'company'], 6: ['cricket'], 7: ['food'], 8: ['company'], 9: ['shop'], 10: ['college', 'hospital', 'company', 'shop', 'bank', 'food', 'cricket'] };
-const NEW = ['sql-1-types', 'sql-5-views', 'sql-8-ddl'];
-const MOVED = ['sql-1-7', 'sql-7-5', 'sql-1-8', 'sql-3-7', 'sql-4-6', 'sql-4-8'];
 
 describe('order.json', () => {
   it('has the same 10 chapters and 64 lessons, in the same order, as course.json', () => {
@@ -46,11 +44,9 @@ describe('order.json', () => {
     expect(displayNumber('nope')).toBe('');
   });
 
-  it('marks the 3 new lessons New and the 6 that changed chapter Moved, nothing else', () => {
-    const all = lessonsInOrder();
-    expect(all.filter((l) => l.badge === 'new').map((l) => l.id)).toEqual(NEW);
-    expect(all.filter((l) => l.badge === 'moved').map((l) => l.id).sort()).toEqual([...MOVED].sort());
-    for (const l of all) expect([null, 'new', 'moved']).toContain(l.badge);
+  it('carries no internal course-building labels (New / Moved were for the course team, never for students: SCF-2)', () => {
+    for (const l of lessonsInOrder()) expect(l, l.id).not.toHaveProperty('badge');
+    expect(JSON.stringify(ORDER)).not.toMatch(/"badge"|\bMoved\b/);
   });
 
   it("gives every chapter its databases (the CM2 contract)", () => {

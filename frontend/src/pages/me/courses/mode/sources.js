@@ -48,7 +48,7 @@ export function orderFromCatalog(course = courseById(COURSE_ID)) {
       n: ch.n,
       title: ch.title,
       db: CHAPTER_DB_DEFAULT[ch.n] || [],
-      lessons: ch.lessons.map((l) => ({ id: l.id, display: `${ch.n}.${l.n}`, title: l.title, badge: null, minutes: null })),
+      lessons: ch.lessons.map((l) => ({ id: l.id, display: `${ch.n}.${l.n}`, title: l.title, minutes: null })),
     })),
   };
 }
@@ -58,7 +58,7 @@ export function validOrder(o) {
   if (!o || !Array.isArray(o.chapters) || !o.chapters.length) return null;
   const chapters = o.chapters.filter((c) => Number.isInteger(c?.n) && Array.isArray(c.lessons)).map((c) => ({
     n: c.n, title: String(c.title || `Chapter ${c.n}`), db: Array.isArray(c.db) ? c.db : CHAPTER_DB_DEFAULT[c.n] || [],
-    lessons: c.lessons.filter((l) => l && typeof l.id === 'string').map((l) => ({ id: l.id, display: String(l.display || ''), title: String(l.title || l.id), badge: l.badge === 'new' || l.badge === 'moved' ? l.badge : null, minutes: Number.isFinite(l.minutes) ? l.minutes : null })),
+    lessons: c.lessons.filter((l) => l && typeof l.id === 'string').map((l) => ({ id: l.id, display: String(l.display || ''), title: String(l.title || l.id), minutes: Number.isFinite(l.minutes) ? l.minutes : null })),
   }));
   if (!chapters.length) return null;
   const startHere = Array.isArray(o.startHere) && o.startHere.length ? o.startHere.filter((s) => s && typeof s.id === 'string') : START_HERE_DEFAULT;
