@@ -22,6 +22,7 @@ import { describe, expect, it } from 'vitest';
 import { LABELS, labelOf } from '../engine';
 import { camel } from '../../coding/langs';
 import COURSE from '../../../content/courses/dsa/course.json';
+import ORDER from '../../../content/dsacourse/order.json';
 import { CODE_LANGS, showValue } from './play';
 import { RECORDERS } from './recorders';
 import { fillLesson, lessonText, linesUsed } from './steps';
@@ -64,7 +65,10 @@ describe('the DSA course', () => {
 
   it('has a file for every reused lesson (82 kept from before) and only planned lessons', () => {
     const planned = new Set(COURSE.chapters.flatMap((ch) => ch.lessons.map((l) => l.id)));
-    expect(LESSONS.filter((x) => x.lesson.tryIt)).toHaveLength(82);
+    // a reused lesson moved to the new format (PLAN DSA-BEGINNER content PRs) drops its Try it, so at most 82 are old
+    expect(LESSONS.filter((x) => x.lesson.tryIt).length).toBeLessThanOrEqual(82);
+    const reused = ORDER.chapters.flatMap((ch) => ch.lessons.filter((l) => l.reuses).map((l) => l.id));
+    for (const id of reused) expect(LESSONS.some((x) => x.file === id), id).toBe(true);
     for (const x of LESSONS) expect(planned.has(x.file), x.file).toBe(true);
   });
 });

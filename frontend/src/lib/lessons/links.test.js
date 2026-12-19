@@ -201,8 +201,13 @@ describe('DSA, visually: connections to Coding practice', () => {
   });
   it('every Practise problem of every lesson reviews a lesson that lists it (the 82 lessons kept from before list 3)', () => {
     const byId = Object.fromEntries(DSA_LESSONS.map((l) => [l.id, l]));
-    for (const [problem, id] of Object.entries(DSA_LINKS.review)) expect(byId[id]?.practice, problem).toContain(problem);
-    expect(DSA_LESSONS.filter((l) => l.practice)).toHaveLength(82);
+    // a lesson moved to the new format (PLAN DSA-BEGINNER) has no Practise list; its review links still send a Coding
+    // practice problem back to it
+    for (const [problem, id] of Object.entries(DSA_LINKS.review)) {
+      expect(byId[id], problem).toBeTruthy();
+      if (byId[id].practice) expect(byId[id].practice, problem).toContain(problem);
+    }
+    expect(DSA_LESSONS.filter((l) => l.practice).length).toBeLessThanOrEqual(82);
     for (const l of DSA_LESSONS) for (const p of l.practice || []) expect(DSA_LINKS.review[p], p).toBeTruthy();
   });
   it('a Coding practice topic lists its DSA lessons in order (See how it works), live ones linked inside nm7', () => {
