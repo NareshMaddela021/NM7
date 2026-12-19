@@ -12,6 +12,8 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { DEFAULTS, writePrefs } from '../../../lib/practicePrefs';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const progress = { done: {}, quizzes: {}, reload: vi.fn() };
@@ -25,6 +27,15 @@ vi.mock('../MeLayout', () => ({ MeHead: ({ title, sub }) => <header><h1>{title}<
 const { default: LessonPage } = await import('./LessonPage');
 const { default: CoursePage } = await import('./CoursePage');
 const { default: lesson } = await import('../../../content/courses/dsa/lessons/dsa-1-1.json');
+const CONTENT = join(process.cwd(), 'src/content');
+const readJson = (p) => JSON.parse(readFileSync(join(CONTENT, p), 'utf8'));
+const DSA_CHAPTERS = readJson('courses/dsa/course.json').chapters;
+const DSA_ORDER = DSA_CHAPTERS.flatMap((ch) => ch.lessons.map((l) => l.id));
+// The first DSA lesson still on the old Coding practice (Try it and 3 problems): the beginner lessons move to course mode chapter by chapter.
+const OLD_ID = DSA_ORDER.find((id) => !existsSync(join(CONTENT, `dsacourse/lessons/${id}.json`)) && existsSync(join(CONTENT, `courses/dsa/lessons/${id}.json`)) && readJson(`courses/dsa/lessons/${id}.json`).tryIt);
+const old = readJson(`courses/dsa/lessons/${OLD_ID}.json`);
+const oldFirst = readJson(`coding/problems/${old.practice[0].replace(/-[a-z]+\d+$/, '')}.json`).find((p) => p.id === old.practice[0]);
+const NO_QUIZ = DSA_CHAPTERS.findIndex((ch) => !ch.quiz) + 1; // a chapter whose quiz is not written yet
 const store = await import('../../../lib/lessons/store');
 
 let host; let root;
@@ -81,7 +92,8 @@ describe('the DSA course page', () => {
     expect(q('cx-lesson-dsa-5-3').getAttribute('href')).toBe('/me/courses/dsa/dsa-5-3');
     expect(q('cx-lesson-dsa-11-7').getAttribute('href')).toBe('/me/courses/dsa/dsa-11-7'); // D2: chapters 6 to 11
     expect(q('cx-lesson-dsa-12-1').getAttribute('href')).toBe('/me/courses/dsa/dsa-12-1'); // D3: chapters 12 to 16
-    expect(q('cx-quiz-1').tagName).toBe('SPAN'); // a chapter quiz opens once its file is written
+    expect(q(`cx-quiz-${NO_QUIZ}`).tagName).toBe('SPAN'); // a chapter quiz opens once its file is written
+    expect(q('cx-quiz-1').tagName).toBe('BUTTON'); // chapter 1 has its quiz
   });
 });
 
@@ -130,26 +142,26 @@ describe('a DSA lesson on the lesson page', () => {
   });
 
   it('Coding practice: Try it, then the 3 problems as tabs, solved in the coding workspace inside the lesson', async () => {
-    marks('dsa-1-1', { watched: true });
-    await show('/me/courses/dsa/dsa-1-1', '[data-testid="codetry-mock"]'); // it opens on Practise, the first step not done
-    expect(q('codetry-mock').textContent).toContain('find_first');
+    marks(OLD_ID, { watched: true });
+    await show(`/me/courses/dsa/${OLD_ID}`, '[data-testid="codetry-mock"]'); // it opens on Practise, the first step not done
+    expect(q('codetry-mock').textContent).toContain(old.tryIt.fn);
     expect(q('ls-practise-sub').textContent).toBe('Try it: 1 small function. Practise: 3 nm7 problems.');
     await click('codetry-right');
     await ready('[data-testid="ip-tab-1"]');
     expect([1, 2, 3].map((n) => q(`ip-tab-${n}`).textContent)).toEqual(['Problem 1', 'Problem 2', 'Problem 3']);
     await ready('[data-testid="pp-desc"]');
-    expect(q('pp-desc').textContent).toContain('Find the first position');
+    expect(q('pp-desc').textContent).toContain(oldFirst.title);
     expect(q('pp-submit')).toBeTruthy(); // the coding workspace's own Submit, the same as on the problem page
     expect(host.querySelector('a[href^="/me/practice"]')).toBeNull(); // solved here, never on a Practice page
     expect(store.finishLesson).not.toHaveBeenCalled();
-  });
+  }, 20000); // the first visit loads the lesson's Coding practice pieces
 
   it('back from a solved Coding practice problem: the lesson completes with +5 points', async () => {
-    marks('dsa-1-1', { watched: true, tried: true, tries: 1 });
-    coding.solved = [...lesson.practice]; // PR L7: every problem solved
-    await show('/me/courses/dsa/dsa-1-1', '[data-testid="cx-complete"]');
-    expect(store.finishLesson).toHaveBeenCalledWith('dsa-1-1', 1);
+    marks(OLD_ID, { watched: true, tried: true, tries: 1 });
+    coding.solved = [...old.practice]; // PR L7: every problem solved
+    await show(`/me/courses/dsa/${OLD_ID}`, '[data-testid="cx-complete"]');
+    expect(store.finishLesson).toHaveBeenCalledWith(OLD_ID, 1);
     expect(q('cx-complete-points').textContent).toBe('+5 points');
-    expect(q('cx-next-lesson').getAttribute('href')).toBe('/me/courses/dsa/dsa-1-2');
-  });
+    expect(q('cx-next-lesson').getAttribute('href')).toBe(`/me/courses/dsa/${DSA_ORDER.slice(DSA_ORDER.indexOf(OLD_ID) + 1).find((id) => existsSync(join(CONTENT, `courses/dsa/lessons/${id}.json`)))}`); // the next written lesson
+  }, 20000);
 });

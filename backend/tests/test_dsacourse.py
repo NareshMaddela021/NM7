@@ -65,7 +65,8 @@ def test_the_catalog_follows_the_course_order():
 def test_a_finished_lesson_has_the_course_parts():
     assert S.applicable(LESSON) == ["intro", "understand", "cheatsheet", "quiz", "practise", "assignment"]
     assert S.extras_of(LESSON)["quizWhy"]  # the MCQ explanations are sent by the server (reveal)
-    assert S.applicable("dsa-2-2") == ["understand", "practise"]  # a kept lesson not rewritten yet
+    kept = [x for x in C.LESSONS["dsa"] if C.PRACTICE.get(x) and not S._course_questions(x)]
+    assert any(S.applicable(x) == ["understand", "practise"] for x in kept)  # a kept lesson not rewritten yet
 
 
 async def solve_all(db, uid: str, lesson: str, lang: str = "python") -> dict:
@@ -147,7 +148,8 @@ async def test_the_exam_lock_asks_every_planned_lesson_and_grand_assignment(db):
     assert grands == list(C.DSA_CHAPTERS)
     p = await EX.chapter_progress(db, "d4", "dsa")
     assert p["complete"] is False and p["chapters_total"] == 20 and p["next"]["id"] == "dsa-b1-1"
-    unwritten = next(ch for ch in C.DSA_CHAPTERS if not D.grand_of(ch))  # a chapter whose grand assignment is not written yet
+    # a chapter whose grand assignment is not written yet
+    unwritten = next(ch for ch in C.DSA_CHAPTERS if not D.grand_of(ch))
     with pytest.raises(ApiError) as e:
         await D.grand_result(unwritten, D.ResultIn(lang="python", passed=True), auth("d4"), db)
     assert e.value.status == 404
