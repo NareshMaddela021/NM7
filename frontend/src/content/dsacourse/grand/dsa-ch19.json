@@ -1,0 +1,142 @@
+{
+  "chapter": "dsa-ch19",
+  "finished": true,
+  "problem": {
+    "id": "dsa-ch19-grand",
+    "display": "Grand assignment 19",
+    "kind": "grand",
+    "level": "Hard",
+    "title": "The best XOR pair",
+    "prompt": "max_xor_pair(a) gives the largest value of a[i] XOR a[j] over all pairs of the numbers (i and j can be the same, so the answer is at least 0). The numbers are from 0 to 1,000,000,000 and there can be thousands of them, so trying every pair is too slow: use a trie of bits.",
+    "type": "function",
+    "fn": "max_xor_pair",
+    "params": [
+      {
+        "name": "a",
+        "type": "long[]"
+      }
+    ],
+    "returns": "long",
+    "tests": [
+      [
+        [
+          [
+            3,
+            10,
+            5,
+            25,
+            2,
+            8
+          ]
+        ],
+        28
+      ],
+      [
+        [
+          [
+            0
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            1,
+            2
+          ]
+        ],
+        3
+      ],
+      [
+        [
+          [
+            7,
+            7,
+            7
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            14,
+            70,
+            53,
+            83,
+            49,
+            91,
+            36,
+            80,
+            92,
+            51,
+            66,
+            70
+          ]
+        ],
+        127
+      ],
+      [
+        [
+          [
+            1000000000,
+            1
+          ]
+        ],
+        1000000001
+      ],
+      [
+        [
+          [
+            8,
+            1,
+            2,
+            12,
+            7,
+            6
+          ]
+        ],
+        15
+      ]
+    ],
+    "examples": [
+      {
+        "test": 0,
+        "why": "5 XOR 25 is 28."
+      },
+      {
+        "test": 2,
+        "why": "01 XOR 10 is 11."
+      },
+      {
+        "test": 3,
+        "why": "Equal numbers XOR to 0."
+      }
+    ],
+    "hints": {
+      "idea": "Write every number as 30 bits, from the top bit down, and store them in a trie whose children are 0 and 1.",
+      "approach": "For each number, walk the trie from the top bit and try to go to the opposite bit at every step: a different bit gives a 1 in the XOR there, and a high 1 beats all the lower bits together.",
+      "outline": "Insert all numbers (bits 29 down to 0). For each x: node = root, best = 0; for each bit b: want = 1 - bit; if that child exists, go there and add 1 << b to best, else take the other child. Keep the largest best."
+    },
+    "tutorial": {
+      "steps": [
+        "Insert every number into a trie of bits, from bit 29 down to bit 0.",
+        "For each number, walk from the root, preferring the child with the opposite bit.",
+        "Each time the opposite bit is there, add that bit's value to this number's best.",
+        "Keep the largest best over all numbers."
+      ],
+      "why": "A 1 in a higher bit is worth more than all lower bits together, so choosing greedily from the top bit is always right. Each number takes 30 steps, so n numbers take about 30 x n."
+    },
+    "solution": {
+      "python": "class Node:\n    def __init__(self):\n        self.kids = [None, None]\n\ndef max_xor_pair(a):\n    root = Node()\n    for x in a:\n        node = root\n        for b in range(29, -1, -1):\n            bit = (x >> b) & 1\n            if node.kids[bit] is None:\n                node.kids[bit] = Node()\n            node = node.kids[bit]\n    answer = 0\n    for x in a:\n        node = root\n        best = 0\n        for b in range(29, -1, -1):\n            bit = (x >> b) & 1\n            if node.kids[1 - bit] is not None:\n                best = best | (1 << b)\n                node = node.kids[1 - bit]\n            else:\n                node = node.kids[bit]\n        answer = max(answer, best)\n    return answer\n",
+      "javascript": "function maxXorPair(a) {\n  const root = { kids: [null, null] };\n  for (const x of a) {\n    let node = root;\n    for (let b = 29; b >= 0; b--) {\n      const bit = (x >> b) & 1;\n      if (node.kids[bit] === null) node.kids[bit] = { kids: [null, null] };\n      node = node.kids[bit];\n    }\n  }\n  let answer = 0;\n  for (const x of a) {\n    let node = root;\n    let best = 0;\n    for (let b = 29; b >= 0; b--) {\n      const bit = (x >> b) & 1;\n      if (node.kids[1 - bit] !== null) {\n        best = best | (1 << b);\n        node = node.kids[1 - bit];\n      } else {\n        node = node.kids[bit];\n      }\n    }\n    answer = Math.max(answer, best);\n  }\n  return answer;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    static class Node {\n        Node[] kids = new Node[2];\n    }\n\n    public long maxXorPair(long[] a) {\n        Node root = new Node();\n        for (long x : a) {\n            Node node = root;\n            for (int b = 29; b >= 0; b--) {\n                int bit = (int) ((x >> b) & 1);\n                if (node.kids[bit] == null) node.kids[bit] = new Node();\n                node = node.kids[bit];\n            }\n        }\n        long answer = 0;\n        for (long x : a) {\n            Node node = root;\n            long best = 0;\n            for (int b = 29; b >= 0; b--) {\n                int bit = (int) ((x >> b) & 1);\n                if (node.kids[1 - bit] != null) {\n                    best |= 1L << b;\n                    node = node.kids[1 - bit];\n                } else {\n                    node = node.kids[bit];\n                }\n            }\n            answer = Math.max(answer, best);\n        }\n        return answer;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    struct Node {\n        Node* kids[2] = {nullptr, nullptr};\n    };\n\n    long long maxXorPair(vector<long long> a) {\n        Node* root = new Node();\n        for (long long x : a) {\n            Node* node = root;\n            for (int b = 29; b >= 0; b--) {\n                int bit = (x >> b) & 1;\n                if (!node->kids[bit]) node->kids[bit] = new Node();\n                node = node->kids[bit];\n            }\n        }\n        long long answer = 0;\n        for (long long x : a) {\n            Node* node = root;\n            long long best = 0;\n            for (int b = 29; b >= 0; b--) {\n                int bit = (x >> b) & 1;\n                if (node->kids[1 - bit]) {\n                    best |= 1LL << b;\n                    node = node->kids[1 - bit];\n                } else {\n                    node = node->kids[bit];\n                }\n            }\n            answer = max(answer, best);\n        }\n        return answer;\n    }\n};\n"
+    },
+    "mistake": {
+      "text": "Walking the bits from the lowest one up.",
+      "why": "A high bit is worth more than all the lower ones, so the choice must start at the top bit."
+    }
+  }
+}

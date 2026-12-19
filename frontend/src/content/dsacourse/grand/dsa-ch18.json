@@ -1,0 +1,158 @@
+{
+  "chapter": "dsa-ch18",
+  "finished": true,
+  "problem": {
+    "id": "dsa-ch18-grand",
+    "display": "Grand assignment 18",
+    "kind": "grand",
+    "level": "Hard",
+    "title": "Fix a typed word at the lowest cost",
+    "prompt": "A typing tutor turns a typed word s into the right word t. Adding a letter costs add, removing a letter costs cut, and swapping one letter for another costs swap. fix_cost(s, t, add, cut, swap) gives the lowest total cost.",
+    "type": "function",
+    "fn": "fix_cost",
+    "params": [
+      {
+        "name": "s",
+        "type": "string"
+      },
+      {
+        "name": "t",
+        "type": "string"
+      },
+      {
+        "name": "add",
+        "type": "long"
+      },
+      {
+        "name": "cut",
+        "type": "long"
+      },
+      {
+        "name": "swap",
+        "type": "long"
+      }
+    ],
+    "returns": "long",
+    "tests": [
+      [
+        [
+          "KITEN",
+          "KITTEN",
+          1,
+          1,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          "CAT",
+          "CUT",
+          1,
+          1,
+          5
+        ],
+        2
+      ],
+      [
+        [
+          "CAT",
+          "CUT",
+          1,
+          1,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          "",
+          "ABC",
+          2,
+          3,
+          4
+        ],
+        6
+      ],
+      [
+        [
+          "ABC",
+          "",
+          2,
+          3,
+          4
+        ],
+        9
+      ],
+      [
+        [
+          "HORSE",
+          "ROS",
+          1,
+          1,
+          1
+        ],
+        3
+      ],
+      [
+        [
+          "SAME",
+          "SAME",
+          7,
+          7,
+          7
+        ],
+        0
+      ],
+      [
+        [
+          "PUNE",
+          "PUNJAB",
+          2,
+          1,
+          1
+        ],
+        5
+      ]
+    ],
+    "examples": [
+      {
+        "test": 0,
+        "why": "Add one T: cost 1."
+      },
+      {
+        "test": 1,
+        "why": "Swapping A for U costs 5. Removing A and adding U costs only 1 + 1 = 2."
+      },
+      {
+        "test": 3,
+        "why": "Add three letters at 2 each: 6."
+      }
+    ],
+    "hints": {
+      "idea": "This is edit distance, but each kind of change has its own price.",
+      "approach": "Make a table: cell (i, j) is the lowest cost to turn the first i letters of s into the first j letters of t.",
+      "outline": "Row 0 is j adds, column 0 is i cuts. On a match, copy up-left. Else take the smallest of: above plus cut, left plus add, up-left plus swap."
+    },
+    "tutorial": {
+      "steps": [
+        "Fill row 0 with j times add and column 0 with i times cut.",
+        "Walk the table row by row.",
+        "Letters match: the cell is the up-left cell.",
+        "No match: the smallest of above + cut, left + add, up-left + swap.",
+        "Give back the bottom-right cell."
+      ],
+      "why": "Every way to fix the word ends with one last change: a cut, an add or a swap (or a free match). The table tries all three and keeps the cheapest."
+    },
+    "solution": {
+      "python": "def fix_cost(s, t, add, cut, swap):\n    cell = [[0] * (len(t) + 1) for _ in range(len(s) + 1)]\n    for i in range(len(s) + 1):\n        cell[i][0] = i * cut\n    for j in range(len(t) + 1):\n        cell[0][j] = j * add\n    for i in range(1, len(s) + 1):\n        for j in range(1, len(t) + 1):\n            if s[i - 1] == t[j - 1]:\n                cell[i][j] = cell[i - 1][j - 1]\n            else:\n                cell[i][j] = min(cell[i - 1][j] + cut, cell[i][j - 1] + add, cell[i - 1][j - 1] + swap)\n    return cell[len(s)][len(t)]\n",
+      "javascript": "function fixCost(s, t, add, cut, swap) {\n  const cell = [];\n  for (let i = 0; i <= s.length; i++) cell.push(new Array(t.length + 1).fill(0));\n  for (let i = 0; i <= s.length; i++) cell[i][0] = i * cut;\n  for (let j = 0; j <= t.length; j++) cell[0][j] = j * add;\n  for (let i = 1; i <= s.length; i++) {\n    for (let j = 1; j <= t.length; j++) {\n      if (s[i - 1] === t[j - 1]) {\n        cell[i][j] = cell[i - 1][j - 1];\n      } else {\n        cell[i][j] = Math.min(cell[i - 1][j] + cut, cell[i][j - 1] + add, cell[i - 1][j - 1] + swap);\n      }\n    }\n  }\n  return cell[s.length][t.length];\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long fixCost(String s, String t, long add, long cut, long swap) {\n        long[][] cell = new long[s.length() + 1][t.length() + 1];\n        for (int i = 0; i <= s.length(); i++) cell[i][0] = i * cut;\n        for (int j = 0; j <= t.length(); j++) cell[0][j] = j * add;\n        for (int i = 1; i <= s.length(); i++) {\n            for (int j = 1; j <= t.length(); j++) {\n                if (s.charAt(i - 1) == t.charAt(j - 1)) {\n                    cell[i][j] = cell[i - 1][j - 1];\n                } else {\n                    cell[i][j] = Math.min(cell[i - 1][j] + cut, Math.min(cell[i][j - 1] + add, cell[i - 1][j - 1] + swap));\n                }\n            }\n        }\n        return cell[s.length()][t.length()];\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long fixCost(string s, string t, long long add, long long cut, long long swap) {\n        vector<vector<long long>> cell(s.size() + 1, vector<long long>(t.size() + 1, 0));\n        for (size_t i = 0; i <= s.size(); i++) cell[i][0] = i * cut;\n        for (size_t j = 0; j <= t.size(); j++) cell[0][j] = j * add;\n        for (size_t i = 1; i <= s.size(); i++) {\n            for (size_t j = 1; j <= t.size(); j++) {\n                if (s[i - 1] == t[j - 1]) {\n                    cell[i][j] = cell[i - 1][j - 1];\n                } else {\n                    cell[i][j] = min({cell[i - 1][j] + cut, cell[i][j - 1] + add, cell[i - 1][j - 1] + swap});\n                }\n            }\n        }\n        return cell[s.size()][t.size()];\n    }\n};\n"
+    },
+    "mistake": {
+      "text": "Using 1 for every change, as in the plain edit distance.",
+      "why": "The prices differ, so a swap can cost more than a cut and an add together."
+    }
+  }
+}

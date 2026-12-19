@@ -1,0 +1,1291 @@
+{
+  "lesson": "dsa-16-2",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "The numbers 4, 1, 2, 1, 2. XOR-ing them one by one gives 4, 5, 7, 6 and finally 4: the pairs cancel and the single 4 is left.",
+      "views": [
+        {
+          "kind": "array",
+          "name": "numbers",
+          "items": [
+            4,
+            1,
+            2,
+            1,
+            2
+          ],
+          "marks": {
+            "0": "ok"
+          }
+        }
+      ]
+    },
+    "example": "Every student in a class came with a partner except one. Instead of matching pairs by hand, XOR all the roll numbers: each pair cancels and the student without a partner is left.",
+    "name": "XOR tricks (single number)",
+    "definition": "XOR gives 0 for a number with itself and leaves a number unchanged with 0, in any order, so pairs cancel out.",
+    "usedIn": "Finding a missing or extra item, checksums and error checks, simple encryption and RAID disk recovery."
+  },
+  "questions": [
+    {
+      "id": "dsa-16-2-q1",
+      "display": "19.3.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Start from the number that changes nothing",
+      "prompt": "single(a) finds the one number without a partner (every other number comes exactly twice). acc starts at the first number, so that number cancels itself. Change the start.",
+      "type": "function",
+      "fn": "single",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              4,
+              1,
+              2,
+              1,
+              2
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              7
+            ]
+          ],
+          7
+        ],
+        [
+          [
+            [
+              2,
+              2,
+              1
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              5,
+              3,
+              5
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              10,
+              20,
+              10,
+              30,
+              20
+            ]
+          ],
+          30
+        ],
+        [
+          [
+            [
+              0,
+              9,
+              9
+            ]
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The 1s and the 2s cancel."
+        },
+        {
+          "test": 1,
+          "why": "Only one number."
+        },
+        {
+          "test": 2,
+          "why": "The 2s cancel, leaving 1."
+        }
+      ],
+      "hints": {
+        "idea": "x XOR 0 is x, so 0 is the safe start.",
+        "approach": "If acc starts at a[0] and the loop also XORs a[0], it goes in twice.",
+        "outline": "Change acc = a[0] to acc = 0."
+      },
+      "tutorial": {
+        "steps": [
+          "Start acc at 0.",
+          "XOR every number into acc.",
+          "Give back acc."
+        ],
+        "why": "Every pair cancels to 0, and 0 XOR the single number is that number."
+      },
+      "solution": {
+        "python": "def single(a):\n    acc = 0\n    for x in a:\n        acc = acc ^ x\n    return acc\n",
+        "javascript": "function single(a) {\n  let acc = 0;\n  for (const x of a) acc = acc ^ x;\n  return acc;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long single(long[] a) {\n        long acc = 0;\n        for (long x : a) acc = acc ^ x;\n        return acc;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long single(vector<long long> a) {\n        long long acc = 0;\n        for (long long x : a) acc = acc ^ x;\n        return acc;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def single(a):\n    acc = a[0]\n    for x in a:\n        acc = acc ^ x\n    return acc\n",
+        "javascript": "function single(a) {\n  let acc = a[0];\n  for (const x of a) acc = acc ^ x;\n  return acc;\n}\n"
+      },
+      "mistake": {
+        "text": "Starting at the first number.",
+        "why": "The loop XORs it again, so it cancels out and the answer is wrong."
+      }
+    },
+    {
+      "id": "dsa-16-2-q2",
+      "display": "19.3.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "XOR of a whole list",
+      "prompt": "xor_all(a) gives all the numbers of a XOR-ed together (0 for an empty list). Fill in the blank.",
+      "type": "function",
+      "fn": "xor_all",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              5
+            ]
+          ],
+          5
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              8,
+              4,
+              2,
+              1
+            ]
+          ],
+          15
+        ],
+        [
+          [
+            [
+              6,
+              6,
+              6
+            ]
+          ],
+          6
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1 XOR 2 is 3, and 3 XOR 3 is 0."
+        },
+        {
+          "test": 1,
+          "why": "Nothing to XOR: 0."
+        },
+        {
+          "test": 5,
+          "why": "Two 6s cancel; one is left."
+        }
+      ],
+      "hints": {
+        "idea": "XOR the next number into the running answer.",
+        "approach": "acc = acc XOR the number.",
+        "outline": "The blank is x."
+      },
+      "tutorial": {
+        "steps": [
+          "Start acc at 0.",
+          "For each x, acc = acc XOR x.",
+          "Give back acc."
+        ],
+        "why": "XOR, like adding, can be done one number at a time."
+      },
+      "solution": {
+        "python": "def xor_all(a):\n    acc = 0\n    for x in a:\n        acc = acc ^ x\n    return acc\n",
+        "javascript": "function xorAll(a) {\n  let acc = 0;\n  for (const x of a) {\n    acc = acc ^ x;\n  }\n  return acc;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long xorAll(long[] a) {\n        long acc = 0;\n        for (long x : a) acc = acc ^ x;\n        return acc;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long xorAll(vector<long long> a) {\n        long long acc = 0;\n        for (long long x : a) acc = acc ^ x;\n        return acc;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def xor_all(a):\n    acc = 0\n    for x in a:\n        acc = acc ^ ___\n    return acc\n",
+        "javascript": "function xorAll(a) {\n  let acc = 0;\n  for (const x of a) {\n    acc = acc ^ ___;\n  }\n  return acc;\n}\n"
+      },
+      "mistake": {
+        "text": "Starting acc at 1.",
+        "why": "XOR with 1 flips the last bit. Start at 0, which changes nothing."
+      }
+    },
+    {
+      "id": "dsa-16-2-q3",
+      "display": "19.3.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "The missing number",
+      "prompt": "a holds every number from 0 to n except one, in any order (n is the length of a). missing_number(a) finds the missing one using XOR.",
+      "type": "function",
+      "fn": "missing_number",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              3,
+              0,
+              1
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              0
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              1
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              9,
+              6,
+              4,
+              2,
+              3,
+              5,
+              7,
+              0,
+              1
+            ]
+          ],
+          8
+        ],
+        [
+          [
+            [
+              0,
+              1,
+              2,
+              3
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              2,
+              0
+            ]
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "0 to 3 without 2."
+        },
+        {
+          "test": 1,
+          "why": "0 to 1 without 1."
+        },
+        {
+          "test": 4,
+          "why": "The top number 4 is missing."
+        }
+      ],
+      "hints": {
+        "idea": "XOR every number from 0 to n together with every number in a.",
+        "approach": "Each number that is there appears twice and cancels; the missing one appears once.",
+        "outline": "acc = n; for i: acc = acc ^ i ^ a[i]."
+      },
+      "tutorial": {
+        "steps": [
+          "Start acc at n (the length of a).",
+          "For each i, XOR in i and a[i].",
+          "Give back acc."
+        ],
+        "why": "Together, the indexes 0 to n - 1 and the start value n cover 0 to n once, and a covers all but one of them."
+      },
+      "solution": {
+        "python": "def missing_number(a):\n    acc = len(a)\n    for i in range(len(a)):\n        acc = acc ^ i ^ a[i]\n    return acc\n",
+        "javascript": "function missingNumber(a) {\n  let acc = a.length;\n  for (let i = 0; i < a.length; i++) acc = acc ^ i ^ a[i];\n  return acc;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long missingNumber(long[] a) {\n        long acc = a.length;\n        for (int i = 0; i < a.length; i++) acc = acc ^ i ^ a[i];\n        return acc;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long missingNumber(vector<long long> a) {\n        long long acc = a.size();\n        for (size_t i = 0; i < a.size(); i++) acc = acc ^ (long long)i ^ a[i];\n        return acc;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Starting acc at 0.",
+        "why": "The indexes only go up to n - 1, so the number n is never XOR-ed in."
+      }
+    },
+    {
+      "id": "dsa-16-2-q4",
+      "display": "19.3.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "XOR from 1 to n",
+      "prompt": "xor_upto(n) gives 1 XOR 2 XOR ... XOR n (0 when n is 0). Use a loop.",
+      "type": "function",
+      "fn": "xor_upto",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            4
+          ],
+          4
+        ],
+        [
+          [
+            0
+          ],
+          0
+        ],
+        [
+          [
+            1
+          ],
+          1
+        ],
+        [
+          [
+            3
+          ],
+          0
+        ],
+        [
+          [
+            5
+          ],
+          1
+        ],
+        [
+          [
+            10
+          ],
+          11
+        ],
+        [
+          [
+            100
+          ],
+          100
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1 ^ 2 = 3, 3 ^ 3 = 0, 0 ^ 4 = 4."
+        },
+        {
+          "test": 3,
+          "why": "1 ^ 2 ^ 3 = 0."
+        },
+        {
+          "test": 5,
+          "why": "The loop gives 11."
+        }
+      ],
+      "hints": {
+        "idea": "Same as XOR of a list, but the numbers are 1 to n.",
+        "approach": "Loop k from 1 to n and XOR each into acc.",
+        "outline": "acc = 0; for k in range(1, n + 1): acc = acc ^ k."
+      },
+      "tutorial": {
+        "steps": [
+          "Start acc at 0.",
+          "For k from 1 to n, acc = acc XOR k.",
+          "Give back acc."
+        ],
+        "why": "A loop with one XOR per number."
+      },
+      "solution": {
+        "python": "def xor_upto(n):\n    acc = 0\n    for k in range(1, n + 1):\n        acc = acc ^ k\n    return acc\n",
+        "javascript": "function xorUpto(n) {\n  let acc = 0;\n  for (let k = 1; k <= n; k++) acc = acc ^ k;\n  return acc;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long xorUpto(long n) {\n        long acc = 0;\n        for (long k = 1; k <= n; k++) acc = acc ^ k;\n        return acc;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long xorUpto(long long n) {\n        long long acc = 0;\n        for (long long k = 1; k <= n; k++) acc = acc ^ k;\n        return acc;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Stopping the loop at n - 1.",
+        "why": "range(1, n) misses n. Use range(1, n + 1)."
+      }
+    },
+    {
+      "id": "dsa-16-2-q5",
+      "display": "19.3.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Find the one repeat",
+      "prompt": "a has length n and holds the numbers 1 to n - 1, each once, plus one of them a second time. find_repeat(a) finds that number with XOR.",
+      "type": "function",
+      "fn": "find_repeat",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              1,
+              3,
+              4,
+              2,
+              2
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              1,
+              1
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              3,
+              1,
+              3,
+              2
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              5,
+              4,
+              3,
+              2,
+              1,
+              4
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              2,
+              1,
+              2
+            ]
+          ],
+          2
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1 to 4, with 2 twice."
+        },
+        {
+          "test": 1,
+          "why": "Only 1, twice."
+        },
+        {
+          "test": 3,
+          "why": "1 to 5, with 4 twice."
+        }
+      ],
+      "hints": {
+        "idea": "XOR the list with 1 to n - 1.",
+        "approach": "Every number cancels with its partner from 1 to n - 1, except the repeat, which is now there three times.",
+        "outline": "acc = XOR of a; for k in 1..n - 1: acc = acc ^ k."
+      },
+      "tutorial": {
+        "steps": [
+          "XOR every number of a into acc.",
+          "Also XOR in every number from 1 to n - 1.",
+          "Give back acc."
+        ],
+        "why": "The repeat shows up three times (an odd count) and everything else twice, so only the repeat survives."
+      },
+      "solution": {
+        "python": "def find_repeat(a):\n    acc = 0\n    for x in a:\n        acc = acc ^ x\n    for k in range(1, len(a)):\n        acc = acc ^ k\n    return acc\n",
+        "javascript": "function findRepeat(a) {\n  let acc = 0;\n  for (const x of a) acc = acc ^ x;\n  for (let k = 1; k < a.length; k++) acc = acc ^ k;\n  return acc;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long findRepeat(long[] a) {\n        long acc = 0;\n        for (long x : a) acc = acc ^ x;\n        for (long k = 1; k < a.length; k++) acc = acc ^ k;\n        return acc;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long findRepeat(vector<long long> a) {\n        long long acc = 0;\n        for (long long x : a) acc = acc ^ x;\n        for (long long k = 1; k < (long long)a.size(); k++) acc = acc ^ k;\n        return acc;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "XOR-ing only the list.",
+        "why": "All the other numbers come once, so they do not cancel. Add 1 to n - 1 to give each a partner."
+      }
+    },
+    {
+      "id": "dsa-16-2-q6",
+      "display": "19.3.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "The extra letter",
+      "prompt": "t is the letters of s shuffled, plus one extra letter. extra_letter(s, t) finds that letter, using XOR on the letter codes.",
+      "type": "function",
+      "fn": "extra_letter",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        },
+        {
+          "name": "t",
+          "type": "string"
+        }
+      ],
+      "returns": "string",
+      "tests": [
+        [
+          [
+            "abcd",
+            "abcde"
+          ],
+          "e"
+        ],
+        [
+          [
+            "",
+            "y"
+          ],
+          "y"
+        ],
+        [
+          [
+            "ravi",
+            "virar"
+          ],
+          "r"
+        ],
+        [
+          [
+            "aa",
+            "aaa"
+          ],
+          "a"
+        ],
+        [
+          [
+            "pune",
+            "neupx"
+          ],
+          "x"
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "e is new."
+        },
+        {
+          "test": 1,
+          "why": "Only y."
+        },
+        {
+          "test": 2,
+          "why": "ravi has one r; virar has two."
+        }
+      ],
+      "hints": {
+        "idea": "Letters are stored as numbers (codes), so they can be XOR-ed.",
+        "approach": "XOR the code of every letter of s and of t. Each shared letter cancels.",
+        "outline": "acc = 0; for ch in s + t: acc ^= ord(ch); return chr(acc)."
+      },
+      "tutorial": {
+        "steps": [
+          "Start acc at 0.",
+          "XOR in the code of every letter of s and of t.",
+          "Turn acc back into a letter and give it back."
+        ],
+        "why": "Every letter of s also appears in t and cancels, leaving only the extra letter."
+      },
+      "solution": {
+        "python": "def extra_letter(s, t):\n    acc = 0\n    for ch in s:\n        acc = acc ^ ord(ch)\n    for ch in t:\n        acc = acc ^ ord(ch)\n    return chr(acc)\n",
+        "javascript": "function extraLetter(s, t) {\n  let acc = 0;\n  for (const ch of s) acc = acc ^ ch.charCodeAt(0);\n  for (const ch of t) acc = acc ^ ch.charCodeAt(0);\n  return String.fromCharCode(acc);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public String extraLetter(String s, String t) {\n        int acc = 0;\n        for (char ch : s.toCharArray()) acc ^= ch;\n        for (char ch : t.toCharArray()) acc ^= ch;\n        return String.valueOf((char) acc);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    string extraLetter(string s, string t) {\n        int acc = 0;\n        for (char ch : s) acc ^= ch;\n        for (char ch : t) acc ^= ch;\n        return string(1, (char) acc);\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "XOR-ing only t.",
+        "why": "The letters of t alone do not come in pairs. Add the letters of s so each shared letter cancels."
+      }
+    },
+    {
+      "id": "dsa-16-2-q7",
+      "display": "19.3.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "XOR of a range of numbers",
+      "prompt": "xor_range(l, r) gives l XOR (l + 1) XOR ... XOR r, for 1 <= l <= r up to 1,000,000,000. A loop is too slow: use the pattern of XOR from 1 to n.",
+      "type": "function",
+      "fn": "xor_range",
+      "params": [
+        {
+          "name": "l",
+          "type": "long"
+        },
+        {
+          "name": "r",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            3,
+            5
+          ],
+          2
+        ],
+        [
+          [
+            1,
+            1
+          ],
+          1
+        ],
+        [
+          [
+            1,
+            4
+          ],
+          4
+        ],
+        [
+          [
+            4,
+            4
+          ],
+          4
+        ],
+        [
+          [
+            2,
+            10
+          ],
+          10
+        ],
+        [
+          [
+            1,
+            1000000000
+          ],
+          1000000000
+        ],
+        [
+          [
+            123456,
+            987654321
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "3 ^ 4 ^ 5 = 2."
+        },
+        {
+          "test": 2,
+          "why": "1 ^ 2 ^ 3 ^ 4 = 4."
+        },
+        {
+          "test": 5,
+          "why": "The pattern for n = 1,000,000,000 (a multiple of 4) gives n."
+        }
+      ],
+      "hints": {
+        "idea": "XOR from 1 to n repeats every 4: n, 1, n + 1, 0 for n % 4 = 0, 1, 2, 3.",
+        "approach": "XOR of l to r = (XOR of 1 to r) XOR (XOR of 1 to l - 1), because the shared part cancels.",
+        "outline": "f(n) by n % 4; return f(r) ^ f(l - 1)."
+      },
+      "tutorial": {
+        "steps": [
+          "Write f(n): n % 4 is 0 gives n, 1 gives 1, 2 gives n + 1, 3 gives 0.",
+          "Work out f(r) and f(l - 1).",
+          "XOR them and give that back."
+        ],
+        "why": "Like a prefix sum: the numbers 1 to l - 1 appear in both and cancel. Only a few steps for any size."
+      },
+      "solution": {
+        "python": "def upto(n):\n    if n % 4 == 0:\n        return n\n    if n % 4 == 1:\n        return 1\n    if n % 4 == 2:\n        return n + 1\n    return 0\n\ndef xor_range(l, r):\n    return upto(r) ^ upto(l - 1)\n",
+        "javascript": "function upto(n) {\n  if (n % 4 === 0) return n;\n  if (n % 4 === 1) return 1;\n  if (n % 4 === 2) return n + 1;\n  return 0;\n}\n\nfunction xorRange(l, r) {\n  return upto(r) ^ upto(l - 1);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    long upto(long n) {\n        if (n % 4 == 0) return n;\n        if (n % 4 == 1) return 1;\n        if (n % 4 == 2) return n + 1;\n        return 0;\n    }\n\n    public long xorRange(long l, long r) {\n        return upto(r) ^ upto(l - 1);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long upto(long long n) {\n        if (n % 4 == 0) return n;\n        if (n % 4 == 1) return 1;\n        if (n % 4 == 2) return n + 1;\n        return 0;\n    }\n\n    long long xorRange(long long l, long long r) {\n        return upto(r) ^ upto(l - 1);\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Using f(l) instead of f(l - 1).",
+        "why": "That cancels l too, so l would be missing from the answer."
+      }
+    },
+    {
+      "id": "dsa-16-2-q8",
+      "display": "19.3.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Pairs with a given XOR",
+      "prompt": "count_xor_pairs(a, k) counts the pairs i < j with a[i] XOR a[j] equal to k. Do it in one pass with a dictionary.",
+      "type": "function",
+      "fn": "count_xor_pairs",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              5,
+              4,
+              10,
+              15,
+              7,
+              6
+            ],
+            5
+          ],
+          1
+        ],
+        [
+          [
+            [
+              3,
+              6,
+              8,
+              10,
+              15,
+              50
+            ],
+            5
+          ],
+          2
+        ],
+        [
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            0
+          ],
+          3
+        ],
+        [
+          [
+            [],
+            1
+          ],
+          0
+        ],
+        [
+          [
+            [
+              2,
+              3,
+              2,
+              3
+            ],
+            1
+          ],
+          4
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Only 10 XOR 15 is 5."
+        },
+        {
+          "test": 1,
+          "why": "3 ^ 6 = 5 and 10 ^ 15 = 5."
+        },
+        {
+          "test": 2,
+          "why": "Every pair of equal numbers XORs to 0."
+        }
+      ],
+      "hints": {
+        "idea": "If x XOR y is k, then y is x XOR k.",
+        "approach": "Walk the list. For each x, the partner it needs is x XOR k; count how many of those came before.",
+        "outline": "seen = {}; for x: count += seen.get(x ^ k, 0); seen[x] += 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Keep a dictionary of how many times each number has been seen.",
+          "For each x, add the count of x XOR k seen so far.",
+          "Then record x.",
+          "Give back the total."
+        ],
+        "why": "XOR undoes itself, so the needed partner is exactly x XOR k, like the needed number in Two Sum."
+      },
+      "solution": {
+        "python": "def count_xor_pairs(a, k):\n    seen = {}\n    count = 0\n    for x in a:\n        count = count + seen.get(x ^ k, 0)\n        seen[x] = seen.get(x, 0) + 1\n    return count\n",
+        "javascript": "function countXorPairs(a, k) {\n  const seen = new Map();\n  let count = 0;\n  for (const x of a) {\n    count = count + (seen.get(x ^ k) || 0);\n    seen.set(x, (seen.get(x) || 0) + 1);\n  }\n  return count;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long countXorPairs(long[] a, long k) {\n        Map<Long, Long> seen = new HashMap<>();\n        long count = 0;\n        for (long x : a) {\n            count += seen.getOrDefault(x ^ k, 0L);\n            seen.merge(x, 1L, Long::sum);\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long countXorPairs(vector<long long> a, long long k) {\n        unordered_map<long long, long long> seen;\n        long long count = 0;\n        for (long long x : a) {\n            if (seen.count(x ^ k)) count += seen[x ^ k];\n            seen[x]++;\n        }\n        return count;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Recording x before counting.",
+        "why": "With k = 0, x would pair with itself."
+      }
+    },
+    {
+      "id": "dsa-16-2-q9",
+      "display": "19.3.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Two numbers without a partner",
+      "prompt": "In a, exactly two different numbers appear once and every other number appears twice. two_singles(a) gives those two, smaller first, using XOR and one bit to split them.",
+      "type": "function",
+      "fn": "two_singles",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              1,
+              3,
+              2,
+              5
+            ]
+          ],
+          [
+            3,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              4,
+              7
+            ]
+          ],
+          [
+            4,
+            7
+          ]
+        ],
+        [
+          [
+            [
+              9,
+              0,
+              9,
+              6
+            ]
+          ],
+          [
+            0,
+            6
+          ]
+        ],
+        [
+          [
+            [
+              8,
+              1,
+              1,
+              8,
+              2,
+              4,
+              3,
+              3
+            ]
+          ],
+          [
+            2,
+            4
+          ]
+        ],
+        [
+          [
+            [
+              10,
+              20,
+              30,
+              10
+            ]
+          ],
+          [
+            20,
+            30
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "3 and 5 have no partner."
+        },
+        {
+          "test": 1,
+          "why": "Both once."
+        },
+        {
+          "test": 2,
+          "why": "0 and 6."
+        }
+      ],
+      "hints": {
+        "idea": "XOR of everything is x XOR y, which is not 0, so x and y differ in some bit.",
+        "approach": "Take the lowest 1 bit of that XOR. Split the numbers into those with that bit on and off: x and y land in different groups, and each pair stays together.",
+        "outline": "d = xor all; bit = d - (d & (d - 1)); XOR each group; sort the two."
+      },
+      "tutorial": {
+        "steps": [
+          "XOR all numbers to get d = x XOR y.",
+          "Find the lowest 1 bit of d.",
+          "XOR the numbers with that bit on into one answer, the rest into the other.",
+          "Give back the two, smaller first."
+        ],
+        "why": "Partners are equal, so they always fall into the same group and cancel there. Each group keeps one single."
+      },
+      "solution": {
+        "python": "def two_singles(a):\n    d = 0\n    for x in a:\n        d = d ^ x\n    bit = d - (d & (d - 1))\n    p = 0\n    q = 0\n    for x in a:\n        if x & bit:\n            p = p ^ x\n        else:\n            q = q ^ x\n    return [min(p, q), max(p, q)]\n",
+        "javascript": "function twoSingles(a) {\n  let d = 0;\n  for (const x of a) d = d ^ x;\n  const bit = d - (d & (d - 1));\n  let p = 0;\n  let q = 0;\n  for (const x of a) {\n    if (x & bit) p = p ^ x;\n    else q = q ^ x;\n  }\n  return [Math.min(p, q), Math.max(p, q)];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] twoSingles(long[] a) {\n        long d = 0;\n        for (long x : a) d ^= x;\n        long bit = d - (d & (d - 1));\n        long p = 0, q = 0;\n        for (long x : a) {\n            if ((x & bit) != 0) p ^= x;\n            else q ^= x;\n        }\n        return new long[]{Math.min(p, q), Math.max(p, q)};\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> twoSingles(vector<long long> a) {\n        long long d = 0;\n        for (long long x : a) d ^= x;\n        long long bit = d - (d & (d - 1));\n        long long p = 0, q = 0;\n        for (long long x : a) {\n            if (x & bit) p ^= x;\n            else q ^= x;\n        }\n        return {min(p, q), max(p, q)};\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Splitting by odd and even numbers.",
+        "why": "x and y may both be odd. Split by a bit where x and y really differ: a 1 bit of x XOR y."
+      }
+    },
+    {
+      "id": "dsa-16-2-q10",
+      "display": "19.3.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "One number among triples",
+      "prompt": "In a, every number appears three times except one, which appears once. All numbers are from 0 to 1,000,000,000. single_of_three(a) finds it by counting each bit.",
+      "type": "function",
+      "fn": "single_of_three",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              2,
+              2,
+              3,
+              2
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              99
+            ]
+          ],
+          99
+        ],
+        [
+          [
+            [
+              7
+            ]
+          ],
+          7
+        ],
+        [
+          [
+            [
+              5,
+              5,
+              5,
+              0
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              30,
+              12,
+              30,
+              12,
+              30,
+              12,
+              1000000000
+            ]
+          ],
+          1000000000
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The 2s come three times."
+        },
+        {
+          "test": 1,
+          "why": "The 0s and 1s come three times."
+        },
+        {
+          "test": 3,
+          "why": "The single number is 0."
+        }
+      ],
+      "hints": {
+        "idea": "XOR does not work: three copies leave one behind.",
+        "approach": "For each bit position, count how many numbers have it on. Triples add a multiple of 3, so count % 3 is the single number's bit.",
+        "outline": "for b in 0..30: c = count of (x >> b) & 1; if c % 3: answer |= 1 << b."
+      },
+      "tutorial": {
+        "steps": [
+          "Take each bit position b from 0 to 30.",
+          "Count the numbers whose bit b is on.",
+          "If the count is not a multiple of 3, turn bit b on in the answer.",
+          "Give back the answer."
+        ],
+        "why": "Each triple adds 0 or 3 to every count, so only the single number can make a count not divisible by 3."
+      },
+      "solution": {
+        "python": "def single_of_three(a):\n    answer = 0\n    for b in range(31):\n        count = 0\n        for x in a:\n            count = count + ((x >> b) & 1)\n        if count % 3 != 0:\n            answer = answer | (1 << b)\n    return answer\n",
+        "javascript": "function singleOfThree(a) {\n  let answer = 0;\n  for (let b = 0; b < 31; b++) {\n    let count = 0;\n    for (const x of a) count = count + ((x >> b) & 1);\n    if (count % 3 !== 0) answer = answer | (1 << b);\n  }\n  return answer;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long singleOfThree(long[] a) {\n        long answer = 0;\n        for (int b = 0; b < 31; b++) {\n            long count = 0;\n            for (long x : a) count += (x >> b) & 1;\n            if (count % 3 != 0) answer |= 1L << b;\n        }\n        return answer;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long singleOfThree(vector<long long> a) {\n        long long answer = 0;\n        for (int b = 0; b < 31; b++) {\n            long long count = 0;\n            for (long long x : a) count += (x >> b) & 1;\n            if (count % 3 != 0) answer |= 1LL << b;\n        }\n        return answer;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "XOR-ing everything as for pairs.",
+        "why": "Three copies XOR to the number itself, not 0, so the triples do not cancel."
+      }
+    },
+    {
+      "id": "dsa-16-2-q11",
+      "display": "Assignment 19.3",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Count stretches with a given XOR",
+      "prompt": "count_xor_subarrays(a, k) counts the stretches of one or more numbers next to each other whose XOR is k. Use a prefix XOR and a dictionary.",
+      "type": "function",
+      "fn": "count_xor_subarrays",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              4,
+              2,
+              2,
+              6,
+              4
+            ],
+            6
+          ],
+          4
+        ],
+        [
+          [
+            [
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            5
+          ],
+          2
+        ],
+        [
+          [
+            [],
+            3
+          ],
+          0
+        ],
+        [
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            0
+          ],
+          2
+        ],
+        [
+          [
+            [
+              3
+            ],
+            3
+          ],
+          1
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            0
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "4 2, 4 2 2 6 4, 2 2 6 and 6."
+        },
+        {
+          "test": 1,
+          "why": "5 alone, and 5 6 7 8 9."
+        },
+        {
+          "test": 3,
+          "why": "1 1 twice (first two and last two)."
+        }
+      ],
+      "hints": {
+        "idea": "Prefix XOR p: the XOR of a stretch from i to j is p[j] XOR p[i - 1].",
+        "approach": "For each new prefix p, a stretch ending here has XOR k when an earlier prefix equals p XOR k. Count those with a dictionary.",
+        "outline": "seen = {0: 1}; p = 0; for x: p ^= x; count += seen.get(p ^ k, 0); seen[p] += 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Start p at 0 and a dictionary with 0 seen once.",
+          "For each x, p = p XOR x.",
+          "Add how many earlier prefixes equal p XOR k.",
+          "Record p.",
+          "Give back the count."
+        ],
+        "why": "The same idea as subarray sum equals k, with XOR instead of adding and taking away."
+      },
+      "solution": {
+        "python": "def count_xor_subarrays(a, k):\n    seen = {0: 1}\n    p = 0\n    count = 0\n    for x in a:\n        p = p ^ x\n        count = count + seen.get(p ^ k, 0)\n        seen[p] = seen.get(p, 0) + 1\n    return count\n",
+        "javascript": "function countXorSubarrays(a, k) {\n  const seen = new Map([[0, 1]]);\n  let p = 0;\n  let count = 0;\n  for (const x of a) {\n    p = p ^ x;\n    count = count + (seen.get(p ^ k) || 0);\n    seen.set(p, (seen.get(p) || 0) + 1);\n  }\n  return count;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long countXorSubarrays(long[] a, long k) {\n        Map<Long, Long> seen = new HashMap<>();\n        seen.put(0L, 1L);\n        long p = 0, count = 0;\n        for (long x : a) {\n            p ^= x;\n            count += seen.getOrDefault(p ^ k, 0L);\n            seen.merge(p, 1L, Long::sum);\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long countXorSubarrays(vector<long long> a, long long k) {\n        unordered_map<long long, long long> seen;\n        seen[0] = 1;\n        long long p = 0, count = 0;\n        for (long long x : a) {\n            p ^= x;\n            if (seen.count(p ^ k)) count += seen[p ^ k];\n            seen[p]++;\n        }\n        return count;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Starting the dictionary empty.",
+        "why": "Stretches that start at the first number need the empty prefix 0, seen once."
+      }
+    }
+  ]
+}

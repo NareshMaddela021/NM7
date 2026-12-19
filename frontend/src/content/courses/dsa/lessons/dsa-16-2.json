@@ -6,7 +6,7 @@
   "title": "XOR single number",
   "minutes": 5,
   "topic": "dp-2d-bits-tries",
-  "goal": "Find the one number without a partner by XOR-ing everything: pairs cancel to 0 and the single one is left, in one pass with no extra memory.",
+  "goal": "Find the one number without a partner by XOR-ing every number together, because each pair cancels out.",
   "scene": "dsa",
   "level": "intermediate",
   "video": null,
@@ -14,18 +14,24 @@
     "main": {"algo":"xorSingle","input":{"a":[4,1,2,1,2]}},
     "trap": {"algo":"xorSingle","input":{"a":[4,1,2,1,2]},"variant":"startFirst"}
   },
-  "race": {"mine":"XOR everything","simple":"Compare every pair","unit":"steps","other":10},
   "code": {
     "plain": [
-      ["start","acc = 0"],
-      ["xor","For each number x: acc = acc XOR x (a pair cancels out)"],
-      ["ret","Give back acc: the number without a partner"]
+      ["start","Start acc at 0"],
+      ["xor","For each number x, set acc to acc XOR x (a pair cancels out)"],
+      ["ret","Give back acc, the number without a partner"]
     ],
     "python": [
       [null,"def single(a):"],
       ["start","    acc = 0"],
       ["xor","    for x in a: acc ^= x"],
       ["ret","    return acc"]
+    ],
+    "javascript": [
+      [null,"function single(a) {"],
+      ["start","  let acc = 0;"],
+      ["xor","  for (const x of a) acc ^= x;"],
+      ["ret","  return acc;"],
+      [null,"}"]
     ],
     "java": [
       [null,"int single(int[] a) {"],
@@ -40,30 +46,26 @@
       ["xor","    for (int x : a) acc ^= x;"],
       ["ret","    return acc;"],
       [null,"}"]
-    ],
-    "javascript": [
-      [null,"function single(a) {"],
-      ["start","  let acc = 0;"],
-      ["xor","  for (const x of a) acc ^= x;"],
-      ["ret","  return acc;"],
-      [null,"}"]
     ]
   },
+  "practice": ["dp-2d-bits-tries-m9","dp-2d-bits-tries-m10","dp-2d-bits-tries-e10"],
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
       "title": "Pairs that cancel",
       "trace": [0,0],
-      "text": "In 4, 1, 2, 1, 2 every number comes twice except one. XOR has three useful rules: x ^ x = 0, x ^ 0 = x, and the order does not matter. So XOR-ing the whole list cancels every pair.",
+      "text": "In 4, 1, 2, 1, 2 every number comes twice except one. XOR has three useful rules. A number XOR itself is 0. A number XOR 0 is the number itself. And the order does not matter. So XOR-ing every number makes each pair cancel, and only the number without a partner is left.",
       "frames": [
         {"line":"start","vars":[["acc",0]],"checks":0,"views":[{"kind":"array","name":"numbers","items":[4,1,2,1,2]},{"kind":"array","name":"acc = 0 in bits","items":[0,0,0,0]}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Bits pile up first",
       "trace": [1,3],
-      "text": "acc = 0 ^ 4 = 4 (0100), ^ 1 = 5 (0101), ^ 2 = 7 (0111). It looks like a mess, but every bit flips once for each number that has it.",
+      "text": "acc starts at 0. 0 XOR 4 is 4 (0100). 4 XOR 1 is 5 (0101). 5 XOR 2 is 7 (0111). It looks like a mess, but every bit flips once for each number that has it.",
       "frames": [
         {"line":"xor","vars":[["x",4],["bits","0000 ^ 0100"],["acc",4]],"checks":1,"views":[{"kind":"array","name":"numbers","items":[4,1,2,1,2],"scan":0},{"kind":"array","name":"acc = 4 in bits","items":[0,1,0,0],"marks":{"1":"ok"}}]},
         {"line":"xor","vars":[["x",1],["bits","0100 ^ 0001"],["acc",5]],"checks":2,"views":[{"kind":"array","name":"numbers","items":[4,1,2,1,2],"out":[[0,0]],"scan":1},{"kind":"array","name":"acc = 5 in bits","items":[0,1,0,1],"marks":{"1":"ok","3":"ok"}}]},
@@ -71,17 +73,18 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "What is left?",
       "trace": [4,4],
       "reveal": [5,6],
-      "text": "The second 1 arrives: 7 ^ 1 = 6, the 1 bit flips back off. The second 2 is next.",
+      "text": "The second 1 arrives: 7 XOR 1 is 6, and the 1 bit flips back off. The second 2 is next.",
       "guess": {
         "question": "What is acc after the last number?",
         "options": ["0","2","4"],
         "answer": 2,
-        "right": "Yes. 6 ^ 2 = 4: both pairs cancelled and 4 is the number without a partner.",
-        "wrong": "6 ^ 2 = 4. The 1s cancelled and the 2s cancelled, leaving 4.",
+        "right": "Yes. 6 XOR 2 is 4. Both pairs cancelled, and 4 is the number without a partner.",
+        "wrong": "6 XOR 2 is 4. The 1s cancelled and the 2s cancelled, leaving 4.",
         "verify": {"var":"answer"}
       },
       "frames": [
@@ -93,30 +96,32 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
-      "title": "One pass, no memory",
-      "trace": [6,6],
-      "race": {"n":1000000,"mine":1000000,"other":499999500000},
-      "text": "XOR needs one step per number and one variable: 1,000,000 steps. Comparing every pair takes about 500,000,000,000; a set or dictionary is fast but needs memory for half the list.",
-      "where": [
-        "Disk arrays (RAID) rebuilding a lost drive from XOR parity",
-        "Error checks on network packets and files",
-        "Toggling a flag on and off without an if"
-      ],
+      "title": "The same steps as code",
+      "trace": [0,6],
+      "text": "Look at the code panel. acc starts at 0. One loop XORs each number into acc. At the end acc is the number without a partner. Pick your language at the top of the panel.",
       "frames": [
+        {"line":"start","vars":[["acc",0]],"checks":0,"views":[{"kind":"array","name":"numbers","items":[4,1,2,1,2]},{"kind":"array","name":"acc = 0 in bits","items":[0,0,0,0]}]},
+        {"line":"xor","vars":[["x",4],["bits","0000 ^ 0100"],["acc",4]],"checks":1,"views":[{"kind":"array","name":"numbers","items":[4,1,2,1,2],"scan":0},{"kind":"array","name":"acc = 4 in bits","items":[0,1,0,0],"marks":{"1":"ok"}}]},
+        {"line":"xor","vars":[["x",1],["bits","0100 ^ 0001"],["acc",5]],"checks":2,"views":[{"kind":"array","name":"numbers","items":[4,1,2,1,2],"out":[[0,0]],"scan":1},{"kind":"array","name":"acc = 5 in bits","items":[0,1,0,1],"marks":{"1":"ok","3":"ok"}}]},
+        {"line":"xor","vars":[["x",2],["bits","0101 ^ 0010"],["acc",7]],"checks":3,"views":[{"kind":"array","name":"numbers","items":[4,1,2,1,2],"out":[[0,1]],"scan":2},{"kind":"array","name":"acc = 7 in bits","items":[0,1,1,1],"marks":{"1":"ok","2":"ok","3":"ok"}}]},
+        {"line":"xor","vars":[["x",1],["bits","0111 ^ 0001"],["acc",6]],"checks":4,"views":[{"kind":"array","name":"numbers","items":[4,1,2,1,2],"out":[[0,2]],"scan":3},{"kind":"array","name":"acc = 6 in bits","items":[0,1,1,0],"marks":{"1":"ok","2":"ok"}}]},
+        {"line":"xor","vars":[["x",2],["bits","0110 ^ 0010"],["acc",4]],"checks":5,"views":[{"kind":"array","name":"numbers","items":[4,1,2,1,2],"out":[[0,3]],"scan":4},{"kind":"array","name":"acc = 4 in bits","items":[0,1,0,0],"marks":{"1":"ok"}}]},
         {"line":"ret","vars":[["answer",4]],"checks":5,"views":[{"kind":"array","name":"numbers","items":[4,1,2,1,2]},{"kind":"array","name":"acc = 4 in bits","items":[0,1,0,0],"marks":{"1":"ok"}}]}
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
       "title": "Where students slip: starting from the first number",
       "run": "trap",
       "trace": [0,6],
-      "text": "Starting acc at the first number and then XOR-ing every number puts 4 in twice, so it cancels too: the answer is 0. Start from 0, the number that changes nothing under XOR.",
+      "text": "Here acc starts at the first number, and then the loop XORs every number, the first one too. So 4 goes in twice and cancels: the answer is 0. Start from 0, the number that changes nothing.",
       "bug": {
         "key": "start",
         "text": {
-          "plain": "acc = the first number",
+          "plain": "Start acc at the first number",
           "python": "    acc = a[0]",
           "java": "    int acc = a[0];",
           "cpp": "    int acc = a[0];",
@@ -132,45 +137,28 @@
         {"line":"xor","vars":[["x",2],["bits","0010 ^ 0010"],["acc",0]],"checks":5,"views":[{"kind":"array","name":"numbers","items":[4,1,2,1,2],"out":[[0,3]],"scan":4},{"kind":"array","name":"acc = 0 in bits","items":[0,0,0,0]}]},
         {"line":"ret","vars":[["answer",0]],"checks":5,"views":[{"kind":"array","name":"numbers","items":[4,1,2,1,2]},{"kind":"array","name":"acc = 0 in bits","items":[0,0,0,0]}]}
       ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "XOR, exclusive or",
+      "trace": [6,6],
+      "text": "Now the names. XOR is short for exclusive or: one or the other, not both. This trick is known as the single number problem. It needs one step per number and only one variable: 10,00,000 numbers take 10,00,000 steps. Comparing every pair would take about 50,000 crore steps. A set is also fast but needs memory for every number.",
+      "frames": [
+        {"line":"ret","vars":[["answer",4]],"checks":5,"views":[{"kind":"array","name":"numbers","items":[4,1,2,1,2]},{"kind":"array","name":"acc = 4 in bits","items":[0,1,0,0],"marks":{"1":"ok"}}]}
+      ]
     }
   ],
   "recap": [
-    "x ^ x = 0 and x ^ 0 = x, in any order.",
-    "XOR the whole list: pairs cancel, the single one is left.",
-    "O(n) time, one variable."
+    "x XOR x is 0 and x XOR 0 is x.",
+    "XOR every number: the pairs cancel and the single one is left.",
+    "One pass, no extra memory."
   ],
   "keyPoints": [
-    "XOR rules: x ^ x = 0, x ^ 0 = x, and order does not matter.",
-    "XOR of a list where everything is paired but one gives that one.",
-    "Start the running XOR at 0; starting at the first number counts it twice.",
-    "One pass and one variable: no set or dictionary needed."
+    "A number XOR itself is 0, and a number XOR 0 is itself.",
+    "The order of XOR does not matter, so pairs cancel wherever they are.",
+    "Start acc at 0, not at the first number.",
+    "One pass and one variable: O(n) time, O(1) memory."
   ],
-  "tryIt": {
-    "task": "Write single_number(nums): every number appears exactly twice except one; give back that one. The starter has a classic bug.",
-    "fn": "single_number",
-    "params": [{"name":"nums","type":"long[]"}],
-    "returns": "long",
-    "tests": [[[[4,1,2,1,2]],4],[[[7]],7],[[[2,2,9]],9]],
-    "hidden": [[[[0,5,0]],5],[[[10,3,10]],3],[[[1,1,2,2,3]],3],[[[100,200,100]],200],[[[6,8,6]],8]],
-    "starter": {
-      "python": "def single_number(nums):\n    acc = nums[0]\n    for x in nums:\n        acc ^= x\n    return acc\n",
-      "javascript": "function singleNumber(nums) {\n  let acc = nums[0];\n  for (const x of nums) acc ^= x;\n  return acc;\n}\n",
-      "java": "import java.util.*;\n\nclass Solution {\n    public long singleNumber(long[] nums) {\n        long acc = nums[0];\n        for (long x : nums) acc ^= x;\n        return acc;\n    }\n}\n",
-      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long singleNumber(vector<long long> nums) {\n        long long acc = nums[0];\n        for (long long x : nums) acc ^= x;\n        return acc;\n    }\n};\n"
-    },
-    "solution": {
-      "python": "def single_number(nums):\n    acc = 0\n    for x in nums:\n        acc ^= x\n    return acc\n",
-      "javascript": "function singleNumber(nums) {\n  let acc = 0;\n  for (const x of nums) acc ^= x;\n  return acc;\n}\n",
-      "java": "import java.util.*;\n\nclass Solution {\n    public long singleNumber(long[] nums) {\n        long acc = 0;\n        for (long x : nums) acc ^= x;\n        return acc;\n    }\n}\n",
-      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long singleNumber(vector<long long> nums) {\n        long long acc = 0;\n        for (long long x : nums) acc ^= x;\n        return acc;\n    }\n};\n"
-    },
-    "hints": [
-      {
-        "when": {"fails":[0,1,2,4,5,6,7]},
-        "text": "Starting at nums[0] and then XOR-ing every number puts nums[0] in twice, so it cancels. Start acc at 0."
-      }
-    ],
-    "hint": "Try [7] by hand: what is 7 ^ 7?"
-  },
-  "practice": ["dp-2d-bits-tries-m9","dp-2d-bits-tries-m10","dp-2d-bits-tries-e10"]
+  "race": {"other":10}
 }

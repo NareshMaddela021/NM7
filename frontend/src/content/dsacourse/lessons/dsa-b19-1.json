@@ -1,0 +1,1133 @@
+{
+  "lesson": "dsa-b19-1",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "Boxes for the remainders when 13 is divided by 2 again and again: 1, 0, 1, 1. Read from the back they give 1101.",
+      "views": [
+        {
+          "kind": "array",
+          "name": "remainders",
+          "items": [
+            1,
+            0,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    "example": "A light is on or off. A row of 4 lights can show 16 different patterns, so 4 lights can stand for the numbers 0 to 15. That is how a computer stores every number.",
+    "name": "Binary numbers (base 2)",
+    "definition": "A way to write numbers with only the digits 0 and 1, where each place is worth 2 times the place on its right.",
+    "usedIn": "Every computer and phone: numbers, text, photos and songs are all stored as bits."
+  },
+  "questions": [
+    {
+      "id": "dsa-b19-1-q1",
+      "display": "19.1.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Put each new digit in front",
+      "prompt": "to_binary(n) gives n written in binary as text. Each remainder is the next digit from the right, but the line adds it at the end. Change it to put the new digit in front.",
+      "type": "function",
+      "fn": "to_binary",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "string",
+      "tests": [
+        [
+          [
+            13
+          ],
+          "1101"
+        ],
+        [
+          [
+            6
+          ],
+          "110"
+        ],
+        [
+          [
+            1
+          ],
+          "1"
+        ],
+        [
+          [
+            0
+          ],
+          "0"
+        ],
+        [
+          [
+            8
+          ],
+          "1000"
+        ],
+        [
+          [
+            255
+          ],
+          "11111111"
+        ],
+        [
+          [
+            1000
+          ],
+          "1111101000"
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "13 is 8 + 4 + 1."
+        },
+        {
+          "test": 1,
+          "why": "6 is 4 + 2: no 1."
+        },
+        {
+          "test": 3,
+          "why": "Zero is written 0."
+        }
+      ],
+      "hints": {
+        "idea": "The first remainder is the ones digit, the last digit on the right.",
+        "approach": "Each new remainder belongs to the left of the digits found so far.",
+        "outline": "Change answer + digit into digit + answer."
+      },
+      "tutorial": {
+        "steps": [
+          "If n is 0, give back 0.",
+          "While n is more than 0, put the remainder of n divided by 2 in front of the answer.",
+          "Divide n by 2, keeping the whole part.",
+          "Give back the answer."
+        ],
+        "why": "The remainders come out from the right end first, so each one goes in front of the ones before it."
+      },
+      "solution": {
+        "python": "def to_binary(n):\n    if n == 0:\n        return '0'\n    answer = ''\n    while n > 0:\n        answer = str(n % 2) + answer\n        n = n // 2\n    return answer\n",
+        "javascript": "function toBinary(n) {\n  if (n === 0) return '0';\n  let answer = '';\n  while (n > 0) {\n    answer = String(n % 2) + answer;\n    n = Math.floor(n / 2);\n  }\n  return answer;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public String toBinary(long n) {\n        if (n == 0) return \"0\";\n        String answer = \"\";\n        while (n > 0) {\n            answer = (n % 2) + answer;\n            n = n / 2;\n        }\n        return answer;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    string toBinary(long long n) {\n        if (n == 0) return \"0\";\n        string answer = \"\";\n        while (n > 0) {\n            answer = to_string(n % 2) + answer;\n            n = n / 2;\n        }\n        return answer;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def to_binary(n):\n    if n == 0:\n        return '0'\n    answer = ''\n    while n > 0:\n        answer = answer + str(n % 2)\n        n = n // 2\n    return answer\n",
+        "javascript": "function toBinary(n) {\n  if (n === 0) return '0';\n  let answer = '';\n  while (n > 0) {\n    answer = answer + String(n % 2);\n    n = Math.floor(n / 2);\n  }\n  return answer;\n}\n"
+      },
+      "mistake": {
+        "text": "Adding each new digit at the end.",
+        "why": "Then the digits come out back to front: 6 gives 011 instead of 110."
+      }
+    },
+    {
+      "id": "dsa-b19-1-q2",
+      "display": "19.1.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Read binary back into a number",
+      "prompt": "from_binary(s) turns binary text like 1101 into its number. Walking left to right, each new digit doubles what we have so far and adds the digit. Fill in the blank.",
+      "type": "function",
+      "fn": "from_binary",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            "1101"
+          ],
+          13
+        ],
+        [
+          [
+            "0"
+          ],
+          0
+        ],
+        [
+          [
+            "1"
+          ],
+          1
+        ],
+        [
+          [
+            "100000"
+          ],
+          32
+        ],
+        [
+          [
+            "11111111"
+          ],
+          255
+        ],
+        [
+          [
+            "1010"
+          ],
+          10
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1, then 1 x 2 + 1 = 3, then 3 x 2 + 0 = 6, then 6 x 2 + 1 = 13."
+        },
+        {
+          "test": 3,
+          "why": "A 1 followed by five 0s is 2 x 2 x 2 x 2 x 2 = 32."
+        },
+        {
+          "test": 5,
+          "why": "8 + 2 = 10."
+        }
+      ],
+      "hints": {
+        "idea": "Moving one place to the left doubles a digit's worth.",
+        "approach": "Each time we read a new digit, everything before it moves one place left, so double it.",
+        "outline": "The blank is value * 2."
+      },
+      "tutorial": {
+        "steps": [
+          "Start value at 0.",
+          "For each digit from left to right: value = value * 2 + the digit.",
+          "Give back value."
+        ],
+        "why": "Doubling shifts all the earlier digits one place left, and the new digit lands in the ones place."
+      },
+      "solution": {
+        "python": "def from_binary(s):\n    value = 0\n    for ch in s:\n        value = value * 2 + int(ch)\n    return value\n",
+        "javascript": "function fromBinary(s) {\n  let value = 0;\n  for (const ch of s) {\n    value = value * 2 + Number(ch);\n  }\n  return value;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long fromBinary(String s) {\n        long value = 0;\n        for (char ch : s.toCharArray()) {\n            value = value * 2 + (ch - '0');\n        }\n        return value;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long fromBinary(string s) {\n        long long value = 0;\n        for (char ch : s) {\n            value = value * 2 + (ch - '0');\n        }\n        return value;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def from_binary(s):\n    value = 0\n    for ch in s:\n        value = ___ + int(ch)\n    return value\n",
+        "javascript": "function fromBinary(s) {\n  let value = 0;\n  for (const ch of s) {\n    value = ___ + Number(ch);\n  }\n  return value;\n}\n"
+      },
+      "mistake": {
+        "text": "Multiplying by 10 out of habit.",
+        "why": "That is the rule for decimal. In binary each place is worth 2 times the one on its right."
+      }
+    },
+    {
+      "id": "dsa-b19-1-q3",
+      "display": "19.1.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Count the 1 digits",
+      "prompt": "count_ones(n) gives how many digits 1 there are when n is written in binary. Use division by 2 and the remainder.",
+      "type": "function",
+      "fn": "count_ones",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            13
+          ],
+          3
+        ],
+        [
+          [
+            0
+          ],
+          0
+        ],
+        [
+          [
+            8
+          ],
+          1
+        ],
+        [
+          [
+            255
+          ],
+          8
+        ],
+        [
+          [
+            1000
+          ],
+          6
+        ],
+        [
+          [
+            7
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "13 is 1101: three 1s."
+        },
+        {
+          "test": 2,
+          "why": "8 is 1000: one 1."
+        },
+        {
+          "test": 3,
+          "why": "255 is 11111111: eight 1s."
+        }
+      ],
+      "hints": {
+        "idea": "Each remainder of n divided by 2 is one binary digit.",
+        "approach": "Add the remainder to a count, then divide n by 2, until n is 0.",
+        "outline": "count = 0; while n > 0: count = count + n % 2; n = n // 2."
+      },
+      "tutorial": {
+        "steps": [
+          "Start count at 0.",
+          "While n is more than 0, add the remainder of n divided by 2 to count.",
+          "Divide n by 2.",
+          "Give back count."
+        ],
+        "why": "The remainder is 1 exactly when the digit is 1, so adding the remainders counts the 1s."
+      },
+      "solution": {
+        "python": "def count_ones(n):\n    count = 0\n    while n > 0:\n        count = count + n % 2\n        n = n // 2\n    return count\n",
+        "javascript": "function countOnes(n) {\n  let count = 0;\n  while (n > 0) {\n    count = count + (n % 2);\n    n = Math.floor(n / 2);\n  }\n  return count;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long countOnes(long n) {\n        long count = 0;\n        while (n > 0) {\n            count = count + n % 2;\n            n = n / 2;\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long countOnes(long long n) {\n        long long count = 0;\n        while (n > 0) {\n            count = count + n % 2;\n            n = n / 2;\n        }\n        return count;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Counting all the digits instead of the 1s.",
+        "why": "Add the remainder, which is 0 or 1, not 1 every time."
+      }
+    },
+    {
+      "id": "dsa-b19-1-q4",
+      "display": "19.1.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Is it a power of two?",
+      "prompt": "is_power_of_two(n) is true when n is 1, 2, 4, 8, 16 and so on (exactly one digit 1 in binary), and false otherwise. n can be 0.",
+      "type": "function",
+      "fn": "is_power_of_two",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            1
+          ],
+          true
+        ],
+        [
+          [
+            0
+          ],
+          false
+        ],
+        [
+          [
+            64
+          ],
+          true
+        ],
+        [
+          [
+            96
+          ],
+          false
+        ],
+        [
+          [
+            1024
+          ],
+          true
+        ],
+        [
+          [
+            6
+          ],
+          false
+        ],
+        [
+          [
+            3
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1 is 2 to the power 0."
+        },
+        {
+          "test": 1,
+          "why": "0 has no 1 at all."
+        },
+        {
+          "test": 3,
+          "why": "96 is 64 + 32: two 1s."
+        }
+      ],
+      "hints": {
+        "idea": "A power of two keeps halving evenly all the way down to 1.",
+        "approach": "While n is even and not 0, halve it. Then check if it is 1.",
+        "outline": "if n == 0: return False; while n % 2 == 0: n = n // 2; return n == 1."
+      },
+      "tutorial": {
+        "steps": [
+          "0 is not a power of two.",
+          "While n is even, divide it by 2.",
+          "It was a power of two if what is left is 1."
+        ],
+        "why": "Halving removes one 0 from the right end. A power of two is a 1 followed by 0s, so only 1 is left."
+      },
+      "solution": {
+        "python": "def is_power_of_two(n):\n    if n == 0:\n        return False\n    while n % 2 == 0:\n        n = n // 2\n    return n == 1\n",
+        "javascript": "function isPowerOfTwo(n) {\n  if (n === 0) return false;\n  while (n % 2 === 0) n = n / 2;\n  return n === 1;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public boolean isPowerOfTwo(long n) {\n        if (n == 0) return false;\n        while (n % 2 == 0) n = n / 2;\n        return n == 1;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool isPowerOfTwo(long long n) {\n        if (n == 0) return false;\n        while (n % 2 == 0) n = n / 2;\n        return n == 1;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Forgetting the n = 0 case.",
+        "why": "0 is even, and halving 0 gives 0 again, so the loop never ends."
+      }
+    },
+    {
+      "id": "dsa-b19-1-q5",
+      "display": "19.1.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Add two binary numbers",
+      "prompt": "add_binary(a, b) adds two binary numbers given as text and gives the sum as binary text, the way we add on paper: from the right, with a carry.",
+      "type": "function",
+      "fn": "add_binary",
+      "params": [
+        {
+          "name": "a",
+          "type": "string"
+        },
+        {
+          "name": "b",
+          "type": "string"
+        }
+      ],
+      "returns": "string",
+      "tests": [
+        [
+          [
+            "11",
+            "1"
+          ],
+          "100"
+        ],
+        [
+          [
+            "1010",
+            "1011"
+          ],
+          "10101"
+        ],
+        [
+          [
+            "0",
+            "0"
+          ],
+          "0"
+        ],
+        [
+          [
+            "1",
+            "0"
+          ],
+          "1"
+        ],
+        [
+          [
+            "1111",
+            "1111"
+          ],
+          "11110"
+        ],
+        [
+          [
+            "100",
+            "11"
+          ],
+          "111"
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "3 + 1 = 4, which is 100."
+        },
+        {
+          "test": 1,
+          "why": "10 + 11 = 21, which is 10101."
+        },
+        {
+          "test": 4,
+          "why": "15 + 15 = 30, which is 11110."
+        }
+      ],
+      "hints": {
+        "idea": "Add column by column from the right. 1 + 1 is 2: write 0 and carry 1.",
+        "approach": "Walk two positions from the right ends. Each column total is digit + digit + carry: write total % 2, carry total // 2.",
+        "outline": "Keep going while either word has digits left or carry is 1, putting each digit in front of the answer."
+      },
+      "tutorial": {
+        "steps": [
+          "Start i and j at the last digits and carry at 0.",
+          "While i or j is in range, or carry is 1, add the digits there and the carry.",
+          "Put total % 2 in front of the answer and set carry to total // 2.",
+          "Move i and j one left.",
+          "Give back the answer."
+        ],
+        "why": "This is paper addition with base 2: each column can only hold 0 or 1, so 2 or 3 sends a carry left."
+      },
+      "solution": {
+        "python": "def add_binary(a, b):\n    i = len(a) - 1\n    j = len(b) - 1\n    carry = 0\n    answer = ''\n    while i >= 0 or j >= 0 or carry > 0:\n        total = carry\n        if i >= 0:\n            total = total + int(a[i])\n        if j >= 0:\n            total = total + int(b[j])\n        answer = str(total % 2) + answer\n        carry = total // 2\n        i = i - 1\n        j = j - 1\n    return answer\n",
+        "javascript": "function addBinary(a, b) {\n  let i = a.length - 1;\n  let j = b.length - 1;\n  let carry = 0;\n  let answer = '';\n  while (i >= 0 || j >= 0 || carry > 0) {\n    let total = carry;\n    if (i >= 0) total = total + Number(a[i]);\n    if (j >= 0) total = total + Number(b[j]);\n    answer = String(total % 2) + answer;\n    carry = Math.floor(total / 2);\n    i = i - 1;\n    j = j - 1;\n  }\n  return answer;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public String addBinary(String a, String b) {\n        int i = a.length() - 1, j = b.length() - 1, carry = 0;\n        StringBuilder answer = new StringBuilder();\n        while (i >= 0 || j >= 0 || carry > 0) {\n            int total = carry;\n            if (i >= 0) total += a.charAt(i) - '0';\n            if (j >= 0) total += b.charAt(j) - '0';\n            answer.append(total % 2);\n            carry = total / 2;\n            i--;\n            j--;\n        }\n        return answer.reverse().toString();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    string addBinary(string a, string b) {\n        int i = (int)a.size() - 1, j = (int)b.size() - 1, carry = 0;\n        string answer = \"\";\n        while (i >= 0 || j >= 0 || carry > 0) {\n            int total = carry;\n            if (i >= 0) total += a[i] - '0';\n            if (j >= 0) total += b[j] - '0';\n            answer = to_string(total % 2) + answer;\n            carry = total / 2;\n            i--;\n            j--;\n        }\n        return answer;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Stopping when both words run out while carry is still 1.",
+        "why": "11 + 1 would give 00 instead of 100. Keep going while carry is 1."
+      }
+    },
+    {
+      "id": "dsa-b19-1-q6",
+      "display": "19.1.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Write a number in any base",
+      "prompt": "to_base(n, b) writes n in base b, where b is from 2 to 9, as text. Base 2 is binary; base 8 uses digits 0 to 7. The same divide-and-remainder idea works for every base.",
+      "type": "function",
+      "fn": "to_base",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        },
+        {
+          "name": "b",
+          "type": "long"
+        }
+      ],
+      "returns": "string",
+      "tests": [
+        [
+          [
+            13,
+            2
+          ],
+          "1101"
+        ],
+        [
+          [
+            64,
+            8
+          ],
+          "100"
+        ],
+        [
+          [
+            0,
+            5
+          ],
+          "0"
+        ],
+        [
+          [
+            100,
+            3
+          ],
+          "10201"
+        ],
+        [
+          [
+            9,
+            9
+          ],
+          "10"
+        ],
+        [
+          [
+            2026,
+            7
+          ],
+          "5623"
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Binary, as before."
+        },
+        {
+          "test": 1,
+          "why": "64 is one 8 x 8, so 100 in base 8."
+        },
+        {
+          "test": 3,
+          "why": "100 = 81 + 2 x 9 + 1, so 1, 0, 2, 0, 1."
+        }
+      ],
+      "hints": {
+        "idea": "In base b, each remainder of n divided by b is one digit.",
+        "approach": "Divide by b instead of 2, and put each remainder in front of the answer.",
+        "outline": "if n == 0 give back 0; while n > 0: answer = str(n % b) + answer; n = n // b."
+      },
+      "tutorial": {
+        "steps": [
+          "If n is 0, give back 0.",
+          "While n is more than 0, put n % b in front of the answer.",
+          "Divide n by b.",
+          "Give back the answer."
+        ],
+        "why": "In base b each place is worth b times the place on its right, so dividing by b peels off one digit."
+      },
+      "solution": {
+        "python": "def to_base(n, b):\n    if n == 0:\n        return '0'\n    answer = ''\n    while n > 0:\n        answer = str(n % b) + answer\n        n = n // b\n    return answer\n",
+        "javascript": "function toBase(n, b) {\n  if (n === 0) return '0';\n  let answer = '';\n  while (n > 0) {\n    answer = String(n % b) + answer;\n    n = Math.floor(n / b);\n  }\n  return answer;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public String toBase(long n, long b) {\n        if (n == 0) return \"0\";\n        String answer = \"\";\n        while (n > 0) {\n            answer = (n % b) + answer;\n            n = n / b;\n        }\n        return answer;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    string toBase(long long n, long long b) {\n        if (n == 0) return \"0\";\n        string answer = \"\";\n        while (n > 0) {\n            answer = to_string(n % b) + answer;\n            n = n / b;\n        }\n        return answer;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Still dividing by 2.",
+        "why": "The base decides both the remainder and the division: use b in both places."
+      }
+    },
+    {
+      "id": "dsa-b19-1-q7",
+      "display": "19.1.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "A binary palindrome",
+      "prompt": "is_binary_palindrome(n) is true when n written in binary reads the same from both ends (with no extra 0s in front). For example 9 is 1001.",
+      "type": "function",
+      "fn": "is_binary_palindrome",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            9
+          ],
+          true
+        ],
+        [
+          [
+            10
+          ],
+          false
+        ],
+        [
+          [
+            1
+          ],
+          true
+        ],
+        [
+          [
+            0
+          ],
+          true
+        ],
+        [
+          [
+            21
+          ],
+          true
+        ],
+        [
+          [
+            6
+          ],
+          false
+        ],
+        [
+          [
+            27
+          ],
+          true
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "9 is 1001, the same both ways."
+        },
+        {
+          "test": 1,
+          "why": "10 is 1010, which reads 0101 backwards."
+        },
+        {
+          "test": 4,
+          "why": "21 is 10101."
+        }
+      ],
+      "hints": {
+        "idea": "First write n in binary, then compare the two ends.",
+        "approach": "Build the binary text by dividing by 2. Then walk two positions from the ends toward the middle.",
+        "outline": "Build digits; left = 0, right = len - 1; while left < right: if they differ, false; move both in."
+      },
+      "tutorial": {
+        "steps": [
+          "Write n in binary as text (0 gives 0).",
+          "Put left at the first digit and right at the last.",
+          "While left is before right, the digits must match; then move both inward.",
+          "If no pair differs, it is a palindrome."
+        ],
+        "why": "A palindrome is checked from both ends, exactly like for words."
+      },
+      "solution": {
+        "python": "def is_binary_palindrome(n):\n    digits = ''\n    if n == 0:\n        digits = '0'\n    while n > 0:\n        digits = str(n % 2) + digits\n        n = n // 2\n    left = 0\n    right = len(digits) - 1\n    while left < right:\n        if digits[left] != digits[right]:\n            return False\n        left = left + 1\n        right = right - 1\n    return True\n",
+        "javascript": "function isBinaryPalindrome(n) {\n  let digits = n === 0 ? '0' : '';\n  while (n > 0) {\n    digits = String(n % 2) + digits;\n    n = Math.floor(n / 2);\n  }\n  let left = 0;\n  let right = digits.length - 1;\n  while (left < right) {\n    if (digits[left] !== digits[right]) return false;\n    left++;\n    right--;\n  }\n  return true;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public boolean isBinaryPalindrome(long n) {\n        String digits = n == 0 ? \"0\" : \"\";\n        while (n > 0) {\n            digits = (n % 2) + digits;\n            n = n / 2;\n        }\n        int left = 0, right = digits.length() - 1;\n        while (left < right) {\n            if (digits.charAt(left) != digits.charAt(right)) return false;\n            left++;\n            right--;\n        }\n        return true;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool isBinaryPalindrome(long long n) {\n        string digits = n == 0 ? \"0\" : \"\";\n        while (n > 0) {\n            digits = to_string(n % 2) + digits;\n            n = n / 2;\n        }\n        int left = 0, right = (int)digits.size() - 1;\n        while (left < right) {\n            if (digits[left] != digits[right]) return false;\n            left++;\n            right--;\n        }\n        return true;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Comparing the number with itself in decimal.",
+        "why": "10 reads the same as 01 nowhere in decimal, but the question is about the binary digits."
+      }
+    },
+    {
+      "id": "dsa-b19-1-q8",
+      "display": "19.1.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Longest run of 1s",
+      "prompt": "longest_run(n) gives the length of the longest block of 1s next to each other when n is written in binary. 0 has none.",
+      "type": "function",
+      "fn": "longest_run",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            13
+          ],
+          2
+        ],
+        [
+          [
+            0
+          ],
+          0
+        ],
+        [
+          [
+            7
+          ],
+          3
+        ],
+        [
+          [
+            1775
+          ],
+          4
+        ],
+        [
+          [
+            5
+          ],
+          1
+        ],
+        [
+          [
+            1023
+          ],
+          10
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "13 is 1101: the block 11 has length 2."
+        },
+        {
+          "test": 2,
+          "why": "7 is 111."
+        },
+        {
+          "test": 3,
+          "why": "1775 is 11011101111: blocks of 2, 3 and 4 ones."
+        }
+      ],
+      "hints": {
+        "idea": "Look at the digits one by one, from the right.",
+        "approach": "Keep the length of the current block of 1s, and the best length so far.",
+        "outline": "For each remainder: if 1, run = run + 1 and best = max(best, run); else run = 0. Then halve n."
+      },
+      "tutorial": {
+        "steps": [
+          "Start run and best at 0.",
+          "While n is more than 0, look at the remainder of n divided by 2.",
+          "A 1 makes the run one longer and may beat best; a 0 resets the run to 0.",
+          "Divide n by 2.",
+          "Give back best."
+        ],
+        "why": "Reading from the right is fine: a block of 1s has the same length in either direction."
+      },
+      "solution": {
+        "python": "def longest_run(n):\n    run = 0\n    best = 0\n    while n > 0:\n        if n % 2 == 1:\n            run = run + 1\n            best = max(best, run)\n        else:\n            run = 0\n        n = n // 2\n    return best\n",
+        "javascript": "function longestRun(n) {\n  let run = 0;\n  let best = 0;\n  while (n > 0) {\n    if (n % 2 === 1) {\n      run = run + 1;\n      best = Math.max(best, run);\n    } else {\n      run = 0;\n    }\n    n = Math.floor(n / 2);\n  }\n  return best;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long longestRun(long n) {\n        long run = 0, best = 0;\n        while (n > 0) {\n            if (n % 2 == 1) {\n                run++;\n                best = Math.max(best, run);\n            } else {\n                run = 0;\n            }\n            n = n / 2;\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long longestRun(long long n) {\n        long long run = 0, best = 0;\n        while (n > 0) {\n            if (n % 2 == 1) {\n                run++;\n                best = max(best, run);\n            } else {\n                run = 0;\n            }\n            n = n / 2;\n        }\n        return best;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Not resetting the run on a 0.",
+        "why": "Then the code counts all the 1s, not the longest block."
+      }
+    },
+    {
+      "id": "dsa-b19-1-q9",
+      "display": "19.1.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "The next number with as many 1s",
+      "prompt": "next_same_ones(n) gives the smallest number bigger than n that has the same count of 1 digits in binary as n. n is at least 1.",
+      "type": "function",
+      "fn": "next_same_ones",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            6
+          ],
+          9
+        ],
+        [
+          [
+            1
+          ],
+          2
+        ],
+        [
+          [
+            7
+          ],
+          11
+        ],
+        [
+          [
+            12
+          ],
+          17
+        ],
+        [
+          [
+            5
+          ],
+          6
+        ],
+        [
+          [
+            23
+          ],
+          27
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "6 is 110 (two 1s). 7 is 111 and 8 is 1000, but 9 is 1001: two 1s."
+        },
+        {
+          "test": 1,
+          "why": "2 is 10: one 1."
+        },
+        {
+          "test": 2,
+          "why": "7 is 111. 11 is 1011, the next with three 1s."
+        }
+      ],
+      "hints": {
+        "idea": "Count the 1s of n, then try the numbers after n.",
+        "approach": "Write a small helper that counts the 1s. Try n + 1, n + 2 and so on until one has the same count.",
+        "outline": "target = ones(n); m = n + 1; while ones(m) != target: m = m + 1; return m."
+      },
+      "tutorial": {
+        "steps": [
+          "Count the 1s in n with a helper.",
+          "Start m at n + 1.",
+          "While m has a different count of 1s, add 1 to m.",
+          "Give back m."
+        ],
+        "why": "Trying in order means the first match is the smallest. It always ends: 2 times n has the same 1s as n."
+      },
+      "solution": {
+        "python": "def ones(n):\n    count = 0\n    while n > 0:\n        count = count + n % 2\n        n = n // 2\n    return count\n\ndef next_same_ones(n):\n    target = ones(n)\n    m = n + 1\n    while ones(m) != target:\n        m = m + 1\n    return m\n",
+        "javascript": "function ones(n) {\n  let count = 0;\n  while (n > 0) {\n    count = count + (n % 2);\n    n = Math.floor(n / 2);\n  }\n  return count;\n}\n\nfunction nextSameOnes(n) {\n  const target = ones(n);\n  let m = n + 1;\n  while (ones(m) !== target) m = m + 1;\n  return m;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    long ones(long n) {\n        long count = 0;\n        while (n > 0) {\n            count += n % 2;\n            n = n / 2;\n        }\n        return count;\n    }\n\n    public long nextSameOnes(long n) {\n        long target = ones(n);\n        long m = n + 1;\n        while (ones(m) != target) m++;\n        return m;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long ones(long long n) {\n        long long count = 0;\n        while (n > 0) {\n            count += n % 2;\n            n = n / 2;\n        }\n        return count;\n    }\n\n    long long nextSameOnes(long long n) {\n        long long target = ones(n);\n        long long m = n + 1;\n        while (ones(m) != target) m++;\n        return m;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Starting the search at n itself.",
+        "why": "n always matches itself. The answer must be bigger, so start at n + 1."
+      }
+    },
+    {
+      "id": "dsa-b19-1-q10",
+      "display": "19.1.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Sort by the number of 1s",
+      "prompt": "sort_by_ones(a) sorts the numbers by how many 1 digits each has in binary, fewest first. Numbers with the same count go from small to big.",
+      "type": "function",
+      "fn": "sort_by_ones",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              3,
+              8,
+              5,
+              1
+            ]
+          ],
+          [
+            1,
+            8,
+            3,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              7,
+              6,
+              5,
+              4,
+              3,
+              2,
+              1,
+              0
+            ]
+          ],
+          [
+            0,
+            1,
+            2,
+            4,
+            3,
+            5,
+            6,
+            7
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              10,
+              100,
+              1000
+            ]
+          ],
+          [
+            10,
+            100,
+            1000
+          ]
+        ],
+        [
+          [
+            [
+              15,
+              16
+            ]
+          ],
+          [
+            16,
+            15
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1 and 8 have one 1; 3 and 5 have two. Small first inside each group."
+        },
+        {
+          "test": 1,
+          "why": "0 has none; 1, 2, 4 have one; 3, 5, 6 have two; 7 has three."
+        },
+        {
+          "test": 3,
+          "why": "10 is 1010 (two), 100 is 1100100 (three), 1000 is 1111101000 (six)."
+        }
+      ],
+      "hints": {
+        "idea": "Sort by two things: the count of 1s first, then the number.",
+        "approach": "Make a list of pairs [count, number] and sort it. Pairs sort by their first item, and ties by the second.",
+        "outline": "pairs = [[ones(x), x] for each x]; sort pairs; give back the second item of each."
+      },
+      "tutorial": {
+        "steps": [
+          "Write a helper that counts the 1s.",
+          "Make a pair [ones(x), x] for each number.",
+          "Sort the pairs.",
+          "Give back the numbers in that order."
+        ],
+        "why": "Putting the count first makes it the main key, and the number itself breaks ties."
+      },
+      "solution": {
+        "python": "def ones(n):\n    count = 0\n    while n > 0:\n        count = count + n % 2\n        n = n // 2\n    return count\n\ndef sort_by_ones(a):\n    pairs = []\n    for x in a:\n        pairs.append([ones(x), x])\n    pairs.sort()\n    answer = []\n    for p in pairs:\n        answer.append(p[1])\n    return answer\n",
+        "javascript": "function ones(n) {\n  let count = 0;\n  while (n > 0) {\n    count = count + (n % 2);\n    n = Math.floor(n / 2);\n  }\n  return count;\n}\n\nfunction sortByOnes(a) {\n  const pairs = [];\n  for (const x of a) pairs.push([ones(x), x]);\n  pairs.sort((p, q) => p[0] - q[0] || p[1] - q[1]);\n  const answer = [];\n  for (const p of pairs) answer.push(p[1]);\n  return answer;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    long ones(long n) {\n        long count = 0;\n        while (n > 0) {\n            count += n % 2;\n            n = n / 2;\n        }\n        return count;\n    }\n\n    public long[] sortByOnes(long[] a) {\n        Long[] b = new Long[a.length];\n        for (int i = 0; i < a.length; i++) b[i] = a[i];\n        Arrays.sort(b, (p, q) -> ones(p) != ones(q) ? Long.compare(ones(p), ones(q)) : Long.compare(p, q));\n        long[] answer = new long[a.length];\n        for (int i = 0; i < a.length; i++) answer[i] = b[i];\n        return answer;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long ones(long long n) {\n        long long count = 0;\n        while (n > 0) {\n            count += n % 2;\n            n = n / 2;\n        }\n        return count;\n    }\n\n    vector<long long> sortByOnes(vector<long long> a) {\n        vector<pair<long long, long long>> pairs;\n        for (long long x : a) pairs.push_back({ones(x), x});\n        sort(pairs.begin(), pairs.end());\n        vector<long long> answer;\n        for (auto p : pairs) answer.push_back(p.second);\n        return answer;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Sorting only by the count of 1s.",
+        "why": "Then numbers with the same count may come in any order. Break ties by the number itself."
+      }
+    },
+    {
+      "id": "dsa-b19-1-q11",
+      "display": "Assignment 19.1",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Total 1s from 1 to n",
+      "prompt": "total_ones(n) gives the total count of 1 digits when every number from 1 to n is written in binary. n is from 0 to 100000.",
+      "type": "function",
+      "fn": "total_ones",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            3
+          ],
+          4
+        ],
+        [
+          [
+            0
+          ],
+          0
+        ],
+        [
+          [
+            1
+          ],
+          1
+        ],
+        [
+          [
+            7
+          ],
+          12
+        ],
+        [
+          [
+            10
+          ],
+          17
+        ],
+        [
+          [
+            100000
+          ],
+          815030
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1, 10 and 11 have 1 + 1 + 2 = 4 ones."
+        },
+        {
+          "test": 3,
+          "why": "1 to 7 are 1, 10, 11, 100, 101, 110, 111: 12 ones."
+        },
+        {
+          "test": 4,
+          "why": "Up to 7 is 12; 8, 9 and 10 add 1, 2 and 2."
+        }
+      ],
+      "hints": {
+        "idea": "Count the 1s of each number and add them up.",
+        "approach": "Use the count-the-1s loop inside a loop over 1 to n.",
+        "outline": "total = 0; for k in 1..n: total = total + ones(k)."
+      },
+      "tutorial": {
+        "steps": [
+          "Write a helper that counts the 1s of one number.",
+          "Loop k from 1 to n and add ones(k) to a total.",
+          "Give back the total."
+        ],
+        "why": "Each number has at most about 17 binary digits here, so the work is about 17 x n steps."
+      },
+      "solution": {
+        "python": "def ones(n):\n    count = 0\n    while n > 0:\n        count = count + n % 2\n        n = n // 2\n    return count\n\ndef total_ones(n):\n    total = 0\n    for k in range(1, n + 1):\n        total = total + ones(k)\n    return total\n",
+        "javascript": "function ones(n) {\n  let count = 0;\n  while (n > 0) {\n    count = count + (n % 2);\n    n = Math.floor(n / 2);\n  }\n  return count;\n}\n\nfunction totalOnes(n) {\n  let total = 0;\n  for (let k = 1; k <= n; k++) total = total + ones(k);\n  return total;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    long ones(long n) {\n        long count = 0;\n        while (n > 0) {\n            count += n % 2;\n            n = n / 2;\n        }\n        return count;\n    }\n\n    public long totalOnes(long n) {\n        long total = 0;\n        for (long k = 1; k <= n; k++) total += ones(k);\n        return total;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long ones(long long n) {\n        long long count = 0;\n        while (n > 0) {\n            count += n % 2;\n            n = n / 2;\n        }\n        return count;\n    }\n\n    long long totalOnes(long long n) {\n        long long total = 0;\n        for (long long k = 1; k <= n; k++) total += ones(k);\n        return total;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Starting the loop at 0 and stopping before n.",
+        "why": "range(1, n + 1) includes n; range(n) misses it."
+      }
+    }
+  ]
+}

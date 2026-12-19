@@ -1,0 +1,1360 @@
+{
+  "lesson": "dsa-16-3",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "A trie holding car, card, cat and do. c and a are shared by three words; r, d, t and o carry end marks.",
+      "views": [
+        {
+          "kind": "tree",
+          "nodes": [
+            {
+              "id": 0,
+              "v": "root",
+              "l": 1,
+              "r": 6
+            },
+            {
+              "id": 1,
+              "v": "c",
+              "l": 2,
+              "r": null
+            },
+            {
+              "id": 2,
+              "v": "a",
+              "l": 3,
+              "r": 5
+            },
+            {
+              "id": 3,
+              "v": "r",
+              "l": 4,
+              "r": null
+            },
+            {
+              "id": 4,
+              "v": "d",
+              "l": null,
+              "r": null
+            },
+            {
+              "id": 5,
+              "v": "t",
+              "l": null,
+              "r": null
+            },
+            {
+              "id": 6,
+              "v": "d",
+              "l": 7,
+              "r": null
+            },
+            {
+              "id": 7,
+              "v": "o",
+              "l": null,
+              "r": null
+            }
+          ],
+          "root": 0,
+          "marks": {
+            "3": "ok",
+            "4": "ok",
+            "5": "ok",
+            "7": "ok"
+          }
+        }
+      ]
+    },
+    "example": "You type ca on your phone and it offers car, card and cat at once. It does not check every word it knows: it walks c, then a, and looks below.",
+    "name": "Trie (prefix tree)",
+    "definition": "A tree that stores words letter by letter, one node per letter, with an end mark where a word finishes.",
+    "usedIn": "Autocomplete and search suggestions, spell checkers, phone contact search and word games."
+  },
+  "questions": [
+    {
+      "id": "dsa-16-3-q1",
+      "display": "19.4.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Check the end mark",
+      "prompt": "is_word(words, query) puts the words in a trie and says whether query is one of them. The last line says yes as soon as every letter is found. Change it to check the end mark.",
+      "type": "function",
+      "fn": "is_word",
+      "params": [
+        {
+          "name": "words",
+          "type": "string[]"
+        },
+        {
+          "name": "query",
+          "type": "string"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              "car",
+              "card",
+              "cat",
+              "do"
+            ],
+            "ca"
+          ],
+          false
+        ],
+        [
+          [
+            [
+              "car",
+              "card",
+              "cat",
+              "do"
+            ],
+            "card"
+          ],
+          true
+        ],
+        [
+          [
+            [
+              "car"
+            ],
+            "cars"
+          ],
+          false
+        ],
+        [
+          [
+            [
+              "a",
+              "an"
+            ],
+            "a"
+          ],
+          true
+        ],
+        [
+          [
+            [],
+            "x"
+          ],
+          false
+        ],
+        [
+          [
+            [
+              "pune",
+              "puri"
+            ],
+            "pu"
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "ca is only the start of words."
+        },
+        {
+          "test": 1,
+          "why": "card ends with an end mark."
+        },
+        {
+          "test": 2,
+          "why": "There is no s after car."
+        }
+      ],
+      "hints": {
+        "idea": "Finding every letter only proves some word starts this way.",
+        "approach": "The last node must also have its end mark.",
+        "outline": "Change return True to return node.end."
+      },
+      "tutorial": {
+        "steps": [
+          "Insert every word, marking the last node.",
+          "Walk the query letters; if a child is missing, give back false.",
+          "Give back the end mark of the last node."
+        ],
+        "why": "The end mark is the only thing that tells a whole word apart from its start."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self):\n        self.kids = {}\n        self.end = False\n\ndef insert(root, word):\n    node = root\n    for ch in word:\n        if ch not in node.kids:\n            node.kids[ch] = Node()\n        node = node.kids[ch]\n    node.end = True\n\ndef is_word(words, query):\n    root = Node()\n    for w in words:\n        insert(root, w)\n    node = root\n    for ch in query:\n        if ch not in node.kids:\n            return False\n        node = node.kids[ch]\n    return node.end\n",
+        "javascript": "function newNode() {\n  return { kids: new Map(), end: false };\n}\n\nfunction insert(root, word) {\n  let node = root;\n  for (const ch of word) {\n    if (!node.kids.has(ch)) node.kids.set(ch, newNode());\n    node = node.kids.get(ch);\n  }\n  node.end = true;\n}\n\nfunction isWord(words, query) {\n  const root = newNode();\n  for (const w of words) insert(root, w);\n  let node = root;\n  for (const ch of query) {\n    if (!node.kids.has(ch)) return false;\n    node = node.kids.get(ch);\n  }\n  return node.end;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static class Node {\n        Map<Character, Node> kids = new HashMap<>();\n        boolean end = false;\n        int count = 0;\n    }\n\n    void insert(Node root, String word) {\n        Node node = root;\n        for (char ch : word.toCharArray()) {\n            node.kids.putIfAbsent(ch, new Node());\n            node = node.kids.get(ch);\n        }\n        node.end = true;\n    }\n\n    Node walk(Node root, String text) {\n        Node node = root;\n        for (char ch : text.toCharArray()) {\n            node = node.kids.get(ch);\n            if (node == null) return null;\n        }\n        return node;\n    }\n\n    public boolean isWord(String[] words, String query) {\n        Node root = new Node();\n        for (String w : words) insert(root, w);\n        Node node = walk(root, query);\n        return node != null && node.end;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    struct Node {\n        map<char, Node*> kids;\n        bool end = false;\n        int count = 0;\n    };\n\n    void insert(Node* root, const string& word) {\n        Node* node = root;\n        for (char ch : word) {\n            if (!node->kids.count(ch)) node->kids[ch] = new Node();\n            node = node->kids[ch];\n        }\n        node->end = true;\n    }\n\n    Node* walk(Node* root, const string& text) {\n        Node* node = root;\n        for (char ch : text) {\n            if (!node->kids.count(ch)) return nullptr;\n            node = node->kids[ch];\n        }\n        return node;\n    }\n\n    bool isWord(vector<string> words, string query) {\n        Node* root = new Node();\n        for (auto& w : words) insert(root, w);\n        Node* node = walk(root, query);\n        return node != nullptr && node->end;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self):\n        self.kids = {}\n        self.end = False\n\ndef insert(root, word):\n    node = root\n    for ch in word:\n        if ch not in node.kids:\n            node.kids[ch] = Node()\n        node = node.kids[ch]\n    node.end = True\n\ndef is_word(words, query):\n    root = Node()\n    for w in words:\n        insert(root, w)\n    node = root\n    for ch in query:\n        if ch not in node.kids:\n            return False\n        node = node.kids[ch]\n    return True\n",
+        "javascript": "function newNode() {\n  return { kids: new Map(), end: false };\n}\n\nfunction insert(root, word) {\n  let node = root;\n  for (const ch of word) {\n    if (!node.kids.has(ch)) node.kids.set(ch, newNode());\n    node = node.kids.get(ch);\n  }\n  node.end = true;\n}\n\nfunction isWord(words, query) {\n  const root = newNode();\n  for (const w of words) insert(root, w);\n  let node = root;\n  for (const ch of query) {\n    if (!node.kids.has(ch)) return false;\n    node = node.kids.get(ch);\n  }\n  return true;\n}\n"
+      },
+      "mistake": {
+        "text": "Saying yes when the letters are found.",
+        "why": "Then every start of a word, like ca, counts as a word."
+      }
+    },
+    {
+      "id": "dsa-16-3-q2",
+      "display": "19.4.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Count the letter nodes",
+      "prompt": "count_nodes(words) puts the words in a trie and gives how many letter nodes it has (the root does not count). Fill in the blank that makes a new child.",
+      "type": "function",
+      "fn": "count_nodes",
+      "params": [
+        {
+          "name": "words",
+          "type": "string[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              "car",
+              "card",
+              "cat",
+              "do"
+            ]
+          ],
+          7
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              "a"
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              "ab",
+              "ab"
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              "abc",
+              "abd",
+              "b"
+            ]
+          ],
+          5
+        ],
+        [
+          [
+            [
+              "ravi",
+              "rani",
+              "raj"
+            ]
+          ],
+          7
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "c, a, r, d and t for the c words, then d and o: 7."
+        },
+        {
+          "test": 3,
+          "why": "The same word twice makes no new nodes."
+        },
+        {
+          "test": 4,
+          "why": "a, b, c, d under the first a, and b: 5."
+        }
+      ],
+      "hints": {
+        "idea": "A new child is a new empty node.",
+        "approach": "Each time a letter has no child, make one and add 1 to the count.",
+        "outline": "The blank is Node()."
+      },
+      "tutorial": {
+        "steps": [
+          "Start count at 0.",
+          "Insert each word; each time a child is missing, make it and add 1.",
+          "Give back count."
+        ],
+        "why": "Shared starts reuse nodes, so only truly new letters add to the count."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self):\n        self.kids = {}\n        self.end = False\n\ndef count_nodes(words):\n    root = Node()\n    count = 0\n    for w in words:\n        node = root\n        for ch in w:\n            if ch not in node.kids:\n                node.kids[ch] = Node()\n                count = count + 1\n            node = node.kids[ch]\n    return count\n",
+        "javascript": "function newNode() {\n  return { kids: new Map(), end: false };\n}\n\nfunction countNodes(words) {\n  const root = newNode();\n  let count = 0;\n  for (const w of words) {\n    let node = root;\n    for (const ch of w) {\n      if (!node.kids.has(ch)) {\n        node.kids.set(ch, newNode());\n        count = count + 1;\n      }\n      node = node.kids.get(ch);\n    }\n  }\n  return count;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static class Node {\n        Map<Character, Node> kids = new HashMap<>();\n        boolean end = false;\n        int count = 0;\n    }\n\n    public long countNodes(String[] words) {\n        Node root = new Node();\n        long count = 0;\n        for (String w : words) {\n            Node node = root;\n            for (char ch : w.toCharArray()) {\n                if (!node.kids.containsKey(ch)) {\n                    node.kids.put(ch, new Node());\n                    count++;\n                }\n                node = node.kids.get(ch);\n            }\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    struct Node {\n        map<char, Node*> kids;\n        bool end = false;\n        int count = 0;\n    };\n\n    long long countNodes(vector<string> words) {\n        Node* root = new Node();\n        long long count = 0;\n        for (auto& w : words) {\n            Node* node = root;\n            for (char ch : w) {\n                if (!node->kids.count(ch)) {\n                    node->kids[ch] = new Node();\n                    count++;\n                }\n                node = node->kids[ch];\n            }\n        }\n        return count;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self):\n        self.kids = {}\n        self.end = False\n\ndef count_nodes(words):\n    root = Node()\n    count = 0\n    for w in words:\n        node = root\n        for ch in w:\n            if ch not in node.kids:\n                node.kids[ch] = ___\n                count = count + 1\n            node = node.kids[ch]\n    return count\n",
+        "javascript": "function newNode() {\n  return { kids: new Map(), end: false };\n}\n\nfunction countNodes(words) {\n  const root = newNode();\n  let count = 0;\n  for (const w of words) {\n    let node = root;\n    for (const ch of w) {\n      if (!node.kids.has(ch)) {\n        node.kids.set(ch, ___);\n        count = count + 1;\n      }\n      node = node.kids.get(ch);\n    }\n  }\n  return count;\n}\n"
+      },
+      "mistake": {
+        "text": "Adding 1 for every letter of every word.",
+        "why": "That counts shared letters again. Only a newly made node adds 1."
+      }
+    },
+    {
+      "id": "dsa-16-3-q3",
+      "display": "19.4.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Does any word start this way?",
+      "prompt": "starts_with(words, prefix) puts the words in a trie and says whether at least one word starts with prefix. An empty prefix is true when there is at least one word.",
+      "type": "function",
+      "fn": "starts_with",
+      "params": [
+        {
+          "name": "words",
+          "type": "string[]"
+        },
+        {
+          "name": "prefix",
+          "type": "string"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              "car",
+              "card",
+              "cat",
+              "do"
+            ],
+            "ca"
+          ],
+          true
+        ],
+        [
+          [
+            [
+              "car",
+              "card",
+              "cat",
+              "do"
+            ],
+            "cu"
+          ],
+          false
+        ],
+        [
+          [
+            [
+              "apple"
+            ],
+            "apple"
+          ],
+          true
+        ],
+        [
+          [
+            [
+              "apple"
+            ],
+            "apples"
+          ],
+          false
+        ],
+        [
+          [
+            [
+              "a"
+            ],
+            ""
+          ],
+          true
+        ],
+        [
+          [
+            [],
+            ""
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "car, card and cat start with ca."
+        },
+        {
+          "test": 1,
+          "why": "No word has u after c."
+        },
+        {
+          "test": 3,
+          "why": "The prefix is longer than the word."
+        }
+      ],
+      "hints": {
+        "idea": "A prefix only needs the path, not the end mark.",
+        "approach": "Walk the letters of prefix. If a child is missing, false.",
+        "outline": "If the walk finishes, check that the node has a word at or below it (any word was inserted)."
+      },
+      "tutorial": {
+        "steps": [
+          "Insert the words.",
+          "Walk the prefix letters from the root.",
+          "A missing child means false.",
+          "If the walk finishes, it is true (for the empty prefix, true only if there are words)."
+        ],
+        "why": "Every node on a path was made by some word, so reaching the node proves a word starts this way."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self):\n        self.kids = {}\n        self.end = False\n\ndef insert(root, word):\n    node = root\n    for ch in word:\n        if ch not in node.kids:\n            node.kids[ch] = Node()\n        node = node.kids[ch]\n    node.end = True\n\ndef walk(root, text):\n    node = root\n    for ch in text:\n        if ch not in node.kids:\n            return None\n        node = node.kids[ch]\n    return node\n\ndef starts_with(words, prefix):\n    root = Node()\n    for w in words:\n        insert(root, w)\n    if len(words) == 0:\n        return False\n    return walk(root, prefix) is not None\n",
+        "javascript": "function newNode() {\n  return { kids: new Map(), end: false };\n}\n\nfunction insert(root, word) {\n  let node = root;\n  for (const ch of word) {\n    if (!node.kids.has(ch)) node.kids.set(ch, newNode());\n    node = node.kids.get(ch);\n  }\n  node.end = true;\n}\n\nfunction walk(root, text) {\n  let node = root;\n  for (const ch of text) {\n    if (!node.kids.has(ch)) return null;\n    node = node.kids.get(ch);\n  }\n  return node;\n}\n\nfunction startsWith(words, prefix) {\n  const root = newNode();\n  for (const w of words) insert(root, w);\n  if (words.length === 0) return false;\n  return walk(root, prefix) !== null;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static class Node {\n        Map<Character, Node> kids = new HashMap<>();\n        boolean end = false;\n        int count = 0;\n    }\n\n    void insert(Node root, String word) {\n        Node node = root;\n        for (char ch : word.toCharArray()) {\n            node.kids.putIfAbsent(ch, new Node());\n            node = node.kids.get(ch);\n        }\n        node.end = true;\n    }\n\n    Node walk(Node root, String text) {\n        Node node = root;\n        for (char ch : text.toCharArray()) {\n            node = node.kids.get(ch);\n            if (node == null) return null;\n        }\n        return node;\n    }\n\n    public boolean startsWith(String[] words, String prefix) {\n        Node root = new Node();\n        for (String w : words) insert(root, w);\n        if (words.length == 0) return false;\n        return walk(root, prefix) != null;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    struct Node {\n        map<char, Node*> kids;\n        bool end = false;\n        int count = 0;\n    };\n\n    void insert(Node* root, const string& word) {\n        Node* node = root;\n        for (char ch : word) {\n            if (!node->kids.count(ch)) node->kids[ch] = new Node();\n            node = node->kids[ch];\n        }\n        node->end = true;\n    }\n\n    Node* walk(Node* root, const string& text) {\n        Node* node = root;\n        for (char ch : text) {\n            if (!node->kids.count(ch)) return nullptr;\n            node = node->kids[ch];\n        }\n        return node;\n    }\n\n    bool startsWith(vector<string> words, string prefix) {\n        Node* root = new Node();\n        for (auto& w : words) insert(root, w);\n        if (words.empty()) return false;\n        return walk(root, prefix) != nullptr;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Checking the end mark for a prefix.",
+        "why": "ca is not a word, but car starts with it. A prefix only needs the path."
+      }
+    },
+    {
+      "id": "dsa-16-3-q4",
+      "display": "19.4.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "How many words start this way",
+      "prompt": "count_prefix(words, prefix) gives how many of the words start with prefix. Store at each node how many words pass through it.",
+      "type": "function",
+      "fn": "count_prefix",
+      "params": [
+        {
+          "name": "words",
+          "type": "string[]"
+        },
+        {
+          "name": "prefix",
+          "type": "string"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              "car",
+              "card",
+              "cat",
+              "do"
+            ],
+            "ca"
+          ],
+          3
+        ],
+        [
+          [
+            [
+              "car",
+              "card",
+              "cat",
+              "do"
+            ],
+            "car"
+          ],
+          2
+        ],
+        [
+          [
+            [
+              "car",
+              "card",
+              "cat",
+              "do"
+            ],
+            "x"
+          ],
+          0
+        ],
+        [
+          [
+            [
+              "ab",
+              "ab",
+              "a"
+            ],
+            "a"
+          ],
+          3
+        ],
+        [
+          [
+            [
+              "ravi"
+            ],
+            "ravi"
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "car, card and cat."
+        },
+        {
+          "test": 1,
+          "why": "car and card."
+        },
+        {
+          "test": 3,
+          "why": "Each copy of ab counts."
+        }
+      ],
+      "hints": {
+        "idea": "Count while inserting, not while searching.",
+        "approach": "Each node keeps a count: add 1 every time a word walks through it.",
+        "outline": "insert: node.count += 1 for each letter; search: walk the prefix and give back that node's count."
+      },
+      "tutorial": {
+        "steps": [
+          "Each node has a count starting at 0.",
+          "While inserting, add 1 to the count of every node the word walks into.",
+          "Walk the prefix; if a child is missing, give back 0.",
+          "Else give back the last node's count."
+        ],
+        "why": "A node's count is the number of words whose path goes through it, which is exactly the words with that prefix."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self):\n        self.kids = {}\n        self.count = 0\n\ndef count_prefix(words, prefix):\n    root = Node()\n    for w in words:\n        node = root\n        for ch in w:\n            if ch not in node.kids:\n                node.kids[ch] = Node()\n            node = node.kids[ch]\n            node.count = node.count + 1\n    node = root\n    for ch in prefix:\n        if ch not in node.kids:\n            return 0\n        node = node.kids[ch]\n    return node.count\n",
+        "javascript": "function countPrefix(words, prefix) {\n  const root = { kids: new Map(), count: 0 };\n  for (const w of words) {\n    let node = root;\n    for (const ch of w) {\n      if (!node.kids.has(ch)) node.kids.set(ch, { kids: new Map(), count: 0 });\n      node = node.kids.get(ch);\n      node.count = node.count + 1;\n    }\n  }\n  let node = root;\n  for (const ch of prefix) {\n    if (!node.kids.has(ch)) return 0;\n    node = node.kids.get(ch);\n  }\n  return node.count;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static class Node {\n        Map<Character, Node> kids = new HashMap<>();\n        boolean end = false;\n        int count = 0;\n    }\n\n    Node walk(Node root, String text) {\n        Node node = root;\n        for (char ch : text.toCharArray()) {\n            node = node.kids.get(ch);\n            if (node == null) return null;\n        }\n        return node;\n    }\n\n    public long countPrefix(String[] words, String prefix) {\n        Node root = new Node();\n        for (String w : words) {\n            Node node = root;\n            for (char ch : w.toCharArray()) {\n                node.kids.putIfAbsent(ch, new Node());\n                node = node.kids.get(ch);\n                node.count++;\n            }\n        }\n        Node node = walk(root, prefix);\n        return node == null ? 0 : node.count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    struct Node {\n        map<char, Node*> kids;\n        bool end = false;\n        int count = 0;\n    };\n\n    Node* walk(Node* root, const string& text) {\n        Node* node = root;\n        for (char ch : text) {\n            if (!node->kids.count(ch)) return nullptr;\n            node = node->kids[ch];\n        }\n        return node;\n    }\n\n    long long countPrefix(vector<string> words, string prefix) {\n        Node* root = new Node();\n        for (auto& w : words) {\n            Node* node = root;\n            for (char ch : w) {\n                if (!node->kids.count(ch)) node->kids[ch] = new Node();\n                node = node->kids[ch];\n                node->count++;\n            }\n        }\n        Node* node = walk(root, prefix);\n        return node == nullptr ? 0 : node->count;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Counting only the end marks below the node.",
+        "why": "That works but needs a walk over the whole branch. A count on each node answers in one walk of the prefix."
+      }
+    },
+    {
+      "id": "dsa-16-3-q5",
+      "display": "19.4.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Longest common start",
+      "prompt": "common_prefix(words) gives the longest start shared by all the words (empty text if none). Walk down the trie while there is exactly one child and no word ends.",
+      "type": "function",
+      "fn": "common_prefix",
+      "params": [
+        {
+          "name": "words",
+          "type": "string[]"
+        }
+      ],
+      "returns": "string",
+      "tests": [
+        [
+          [
+            [
+              "flower",
+              "flow",
+              "flight"
+            ]
+          ],
+          "fl"
+        ],
+        [
+          [
+            [
+              "dog",
+              "car"
+            ]
+          ],
+          ""
+        ],
+        [
+          [
+            [
+              "ravi"
+            ]
+          ],
+          "ravi"
+        ],
+        [
+          [
+            [
+              "inter",
+              "internet",
+              "interval"
+            ]
+          ],
+          "inter"
+        ],
+        [
+          [
+            [
+              "a",
+              ""
+            ]
+          ],
+          ""
+        ],
+        [
+          [
+            [
+              "same",
+              "same"
+            ]
+          ],
+          "same"
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "All start with fl."
+        },
+        {
+          "test": 1,
+          "why": "Different first letters."
+        },
+        {
+          "test": 3,
+          "why": "inter is a whole word, so the walk stops there."
+        }
+      ],
+      "hints": {
+        "idea": "In the trie, the shared start is the path with no branch.",
+        "approach": "From the root, keep walking while the node has exactly one child and is not the end of a word.",
+        "outline": "answer = ''; while len(node.kids) == 1 and not node.end: take that child, add its letter."
+      },
+      "tutorial": {
+        "steps": [
+          "Insert all words.",
+          "From the root, while the node has one child and no end mark, step into the child and add its letter.",
+          "Give back the letters collected."
+        ],
+        "why": "A branch means two words differ there, and an end mark means a word stops there: both end the shared start."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self):\n        self.kids = {}\n        self.end = False\n\ndef insert(root, word):\n    node = root\n    for ch in word:\n        if ch not in node.kids:\n            node.kids[ch] = Node()\n        node = node.kids[ch]\n    node.end = True\n\ndef common_prefix(words):\n    root = Node()\n    for w in words:\n        insert(root, w)\n    if len(words) == 0:\n        return ''\n    node = root\n    answer = ''\n    while len(node.kids) == 1 and not node.end:\n        for ch in node.kids:\n            answer = answer + ch\n            node = node.kids[ch]\n    return answer\n",
+        "javascript": "function newNode() {\n  return { kids: new Map(), end: false };\n}\n\nfunction insert(root, word) {\n  let node = root;\n  for (const ch of word) {\n    if (!node.kids.has(ch)) node.kids.set(ch, newNode());\n    node = node.kids.get(ch);\n  }\n  node.end = true;\n}\n\nfunction commonPrefix(words) {\n  const root = newNode();\n  for (const w of words) insert(root, w);\n  if (words.length === 0) return '';\n  let node = root;\n  let answer = '';\n  while (node.kids.size === 1 && !node.end) {\n    for (const [ch, kid] of node.kids) {\n      answer = answer + ch;\n      node = kid;\n    }\n  }\n  return answer;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static class Node {\n        Map<Character, Node> kids = new HashMap<>();\n        boolean end = false;\n        int count = 0;\n    }\n\n    void insert(Node root, String word) {\n        Node node = root;\n        for (char ch : word.toCharArray()) {\n            node.kids.putIfAbsent(ch, new Node());\n            node = node.kids.get(ch);\n        }\n        node.end = true;\n    }\n\n    public String commonPrefix(String[] words) {\n        Node root = new Node();\n        for (String w : words) insert(root, w);\n        if (words.length == 0) return \"\";\n        Node node = root;\n        StringBuilder answer = new StringBuilder();\n        while (node.kids.size() == 1 && !node.end) {\n            char ch = node.kids.keySet().iterator().next();\n            answer.append(ch);\n            node = node.kids.get(ch);\n        }\n        return answer.toString();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    struct Node {\n        map<char, Node*> kids;\n        bool end = false;\n        int count = 0;\n    };\n\n    void insert(Node* root, const string& word) {\n        Node* node = root;\n        for (char ch : word) {\n            if (!node->kids.count(ch)) node->kids[ch] = new Node();\n            node = node->kids[ch];\n        }\n        node->end = true;\n    }\n\n    string commonPrefix(vector<string> words) {\n        Node* root = new Node();\n        for (auto& w : words) insert(root, w);\n        if (words.empty()) return \"\";\n        Node* node = root;\n        string answer = \"\";\n        while (node->kids.size() == 1 && !node->end) {\n            auto kid = *node->kids.begin();\n            answer += kid.first;\n            node = kid.second;\n        }\n        return answer;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Ignoring the end mark.",
+        "why": "For inter and internet, the path goes on past r, but inter itself ends there."
+      }
+    },
+    {
+      "id": "dsa-16-3-q6",
+      "display": "19.4.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Many searches at once",
+      "prompt": "search_all(words, queries) puts the words in a trie once and gives, for each query, whether it is a word.",
+      "type": "function",
+      "fn": "search_all",
+      "params": [
+        {
+          "name": "words",
+          "type": "string[]"
+        },
+        {
+          "name": "queries",
+          "type": "string[]"
+        }
+      ],
+      "returns": "bool[]",
+      "tests": [
+        [
+          [
+            [
+              "car",
+              "card",
+              "cat"
+            ],
+            [
+              "car",
+              "ca",
+              "cart",
+              "cat"
+            ]
+          ],
+          [
+            true,
+            false,
+            false,
+            true
+          ]
+        ],
+        [
+          [
+            [],
+            [
+              "a"
+            ]
+          ],
+          [
+            false
+          ]
+        ],
+        [
+          [
+            [
+              "a"
+            ],
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              "hi",
+              "his"
+            ],
+            [
+              "his",
+              "hi",
+              "h"
+            ]
+          ],
+          [
+            true,
+            true,
+            false
+          ]
+        ],
+        [
+          [
+            [
+              "go"
+            ],
+            [
+              "go",
+              "go"
+            ]
+          ],
+          [
+            true,
+            true
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Only car and cat are words."
+        },
+        {
+          "test": 1,
+          "why": "An empty trie has no words."
+        },
+        {
+          "test": 3,
+          "why": "h is only a start."
+        }
+      ],
+      "hints": {
+        "idea": "Build the trie once and reuse it for every query.",
+        "approach": "For each query: walk the letters; a missing child means false; else use the end mark.",
+        "outline": "answers = [search(q) for each q]."
+      },
+      "tutorial": {
+        "steps": [
+          "Insert every word once.",
+          "For each query, walk its letters from the root.",
+          "Missing child: false. Else: the end mark.",
+          "Collect the answers in order."
+        ],
+        "why": "Building once costs the total letters of the words; each query then costs only its own length."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self):\n        self.kids = {}\n        self.end = False\n\ndef insert(root, word):\n    node = root\n    for ch in word:\n        if ch not in node.kids:\n            node.kids[ch] = Node()\n        node = node.kids[ch]\n    node.end = True\n\ndef walk(root, text):\n    node = root\n    for ch in text:\n        if ch not in node.kids:\n            return None\n        node = node.kids[ch]\n    return node\n\ndef search_all(words, queries):\n    root = Node()\n    for w in words:\n        insert(root, w)\n    answers = []\n    for q in queries:\n        node = walk(root, q)\n        answers.append(node is not None and node.end)\n    return answers\n",
+        "javascript": "function newNode() {\n  return { kids: new Map(), end: false };\n}\n\nfunction insert(root, word) {\n  let node = root;\n  for (const ch of word) {\n    if (!node.kids.has(ch)) node.kids.set(ch, newNode());\n    node = node.kids.get(ch);\n  }\n  node.end = true;\n}\n\nfunction walk(root, text) {\n  let node = root;\n  for (const ch of text) {\n    if (!node.kids.has(ch)) return null;\n    node = node.kids.get(ch);\n  }\n  return node;\n}\n\nfunction searchAll(words, queries) {\n  const root = newNode();\n  for (const w of words) insert(root, w);\n  const answers = [];\n  for (const q of queries) {\n    const node = walk(root, q);\n    answers.push(node !== null && node.end);\n  }\n  return answers;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static class Node {\n        Map<Character, Node> kids = new HashMap<>();\n        boolean end = false;\n        int count = 0;\n    }\n\n    void insert(Node root, String word) {\n        Node node = root;\n        for (char ch : word.toCharArray()) {\n            node.kids.putIfAbsent(ch, new Node());\n            node = node.kids.get(ch);\n        }\n        node.end = true;\n    }\n\n    Node walk(Node root, String text) {\n        Node node = root;\n        for (char ch : text.toCharArray()) {\n            node = node.kids.get(ch);\n            if (node == null) return null;\n        }\n        return node;\n    }\n\n    public boolean[] searchAll(String[] words, String[] queries) {\n        Node root = new Node();\n        for (String w : words) insert(root, w);\n        boolean[] answers = new boolean[queries.length];\n        for (int i = 0; i < queries.length; i++) {\n            Node node = walk(root, queries[i]);\n            answers[i] = node != null && node.end;\n        }\n        return answers;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    struct Node {\n        map<char, Node*> kids;\n        bool end = false;\n        int count = 0;\n    };\n\n    void insert(Node* root, const string& word) {\n        Node* node = root;\n        for (char ch : word) {\n            if (!node->kids.count(ch)) node->kids[ch] = new Node();\n            node = node->kids[ch];\n        }\n        node->end = true;\n    }\n\n    Node* walk(Node* root, const string& text) {\n        Node* node = root;\n        for (char ch : text) {\n            if (!node->kids.count(ch)) return nullptr;\n            node = node->kids[ch];\n        }\n        return node;\n    }\n\n    vector<bool> searchAll(vector<string> words, vector<string> queries) {\n        Node* root = new Node();\n        for (auto& w : words) insert(root, w);\n        vector<bool> answers;\n        for (auto& q : queries) {\n            Node* node = walk(root, q);\n            answers.push_back(node != nullptr && node->end);\n        }\n        return answers;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Building a new trie for every query.",
+        "why": "That repeats all the insert work. Build it once, then search many times."
+      }
+    },
+    {
+      "id": "dsa-16-3-q7",
+      "display": "19.4.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Autocomplete",
+      "prompt": "autocomplete(words, prefix) gives every word that starts with prefix, in alphabetical order, each once.",
+      "type": "function",
+      "fn": "autocomplete",
+      "params": [
+        {
+          "name": "words",
+          "type": "string[]"
+        },
+        {
+          "name": "prefix",
+          "type": "string"
+        }
+      ],
+      "returns": "string[]",
+      "tests": [
+        [
+          [
+            [
+              "car",
+              "card",
+              "cat",
+              "do"
+            ],
+            "ca"
+          ],
+          [
+            "car",
+            "card",
+            "cat"
+          ]
+        ],
+        [
+          [
+            [
+              "car",
+              "card",
+              "cat",
+              "do"
+            ],
+            "d"
+          ],
+          [
+            "do"
+          ]
+        ],
+        [
+          [
+            [
+              "car",
+              "do"
+            ],
+            "x"
+          ],
+          []
+        ],
+        [
+          [
+            [
+              "b",
+              "a",
+              "ab"
+            ],
+            ""
+          ],
+          [
+            "a",
+            "ab",
+            "b"
+          ]
+        ],
+        [
+          [
+            [
+              "go",
+              "go"
+            ],
+            "g"
+          ],
+          [
+            "go"
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Three words start with ca."
+        },
+        {
+          "test": 2,
+          "why": "Nothing starts with x."
+        },
+        {
+          "test": 3,
+          "why": "An empty prefix gives every word."
+        }
+      ],
+      "hints": {
+        "idea": "Walk to the prefix node, then visit everything below it.",
+        "approach": "Visit the children in alphabetical order (sort the letters) and collect each word that has an end mark.",
+        "outline": "node = walk(prefix); visit(node, prefix): if end, add text; for ch in sorted kids: visit(kid, text + ch)."
+      },
+      "tutorial": {
+        "steps": [
+          "Insert the words.",
+          "Walk the prefix; if a child is missing, give back an empty list.",
+          "From that node, visit the children in sorted order, building the text.",
+          "Add the text whenever a node has an end mark."
+        ],
+        "why": "Visiting letters in alphabetical order, and a word before its longer words, gives alphabetical order with no extra sort."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self):\n        self.kids = {}\n        self.end = False\n\ndef insert(root, word):\n    node = root\n    for ch in word:\n        if ch not in node.kids:\n            node.kids[ch] = Node()\n        node = node.kids[ch]\n    node.end = True\n\ndef walk(root, text):\n    node = root\n    for ch in text:\n        if ch not in node.kids:\n            return None\n        node = node.kids[ch]\n    return node\n\ndef collect(node, text, out):\n    if node.end:\n        out.append(text)\n    for ch in sorted(node.kids):\n        collect(node.kids[ch], text + ch, out)\n\ndef autocomplete(words, prefix):\n    root = Node()\n    for w in words:\n        insert(root, w)\n    node = walk(root, prefix)\n    out = []\n    if node is not None:\n        collect(node, prefix, out)\n    return out\n",
+        "javascript": "function newNode() {\n  return { kids: new Map(), end: false };\n}\n\nfunction insert(root, word) {\n  let node = root;\n  for (const ch of word) {\n    if (!node.kids.has(ch)) node.kids.set(ch, newNode());\n    node = node.kids.get(ch);\n  }\n  node.end = true;\n}\n\nfunction walk(root, text) {\n  let node = root;\n  for (const ch of text) {\n    if (!node.kids.has(ch)) return null;\n    node = node.kids.get(ch);\n  }\n  return node;\n}\n\nfunction collect(node, text, out) {\n  if (node.end) out.push(text);\n  for (const ch of [...node.kids.keys()].sort()) collect(node.kids.get(ch), text + ch, out);\n}\n\nfunction autocomplete(words, prefix) {\n  const root = newNode();\n  for (const w of words) insert(root, w);\n  const node = walk(root, prefix);\n  const out = [];\n  if (node !== null) collect(node, prefix, out);\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static class Node {\n        Map<Character, Node> kids = new TreeMap<>();\n        boolean end = false;\n        int count = 0;\n    }\n\n    void insert(Node root, String word) {\n        Node node = root;\n        for (char ch : word.toCharArray()) {\n            node.kids.putIfAbsent(ch, new Node());\n            node = node.kids.get(ch);\n        }\n        node.end = true;\n    }\n\n    Node walk(Node root, String text) {\n        Node node = root;\n        for (char ch : text.toCharArray()) {\n            node = node.kids.get(ch);\n            if (node == null) return null;\n        }\n        return node;\n    }\n\n    void collect(Node node, String text, List<String> out) {\n        if (node.end) out.add(text);\n        for (Map.Entry<Character, Node> e : node.kids.entrySet()) collect(e.getValue(), text + e.getKey(), out);\n    }\n\n    public String[] autocomplete(String[] words, String prefix) {\n        Node root = new Node();\n        for (String w : words) insert(root, w);\n        Node node = walk(root, prefix);\n        List<String> out = new ArrayList<>();\n        if (node != null) collect(node, prefix, out);\n        return out.toArray(new String[0]);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    struct Node {\n        map<char, Node*> kids;\n        bool end = false;\n        int count = 0;\n    };\n\n    void insert(Node* root, const string& word) {\n        Node* node = root;\n        for (char ch : word) {\n            if (!node->kids.count(ch)) node->kids[ch] = new Node();\n            node = node->kids[ch];\n        }\n        node->end = true;\n    }\n\n    Node* walk(Node* root, const string& text) {\n        Node* node = root;\n        for (char ch : text) {\n            if (!node->kids.count(ch)) return nullptr;\n            node = node->kids[ch];\n        }\n        return node;\n    }\n\n    void collect(Node* node, string text, vector<string>& out) {\n        if (node->end) out.push_back(text);\n        for (auto& kid : node->kids) collect(kid.second, text + kid.first, out);\n    }\n\n    vector<string> autocomplete(vector<string> words, string prefix) {\n        Node* root = new Node();\n        for (auto& w : words) insert(root, w);\n        Node* node = walk(root, prefix);\n        vector<string> out;\n        if (node != nullptr) collect(node, prefix, out);\n        return out;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Adding a word only at leaf nodes.",
+        "why": "car ends in the middle of card's path. Add a word wherever there is an end mark."
+      }
+    },
+    {
+      "id": "dsa-16-3-q8",
+      "display": "19.4.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Replace words by their roots",
+      "prompt": "replace_roots(roots, sentence) replaces each word of the sentence (words split by single spaces) with the shortest root it starts with, if any, and gives the new sentence.",
+      "type": "function",
+      "fn": "replace_roots",
+      "params": [
+        {
+          "name": "roots",
+          "type": "string[]"
+        },
+        {
+          "name": "sentence",
+          "type": "string"
+        }
+      ],
+      "returns": "string",
+      "tests": [
+        [
+          [
+            [
+              "cat",
+              "bat",
+              "rat"
+            ],
+            "the cattle was rattled by the battery"
+          ],
+          "the cat was rat by the bat"
+        ],
+        [
+          [
+            [
+              "a",
+              "aa"
+            ],
+            "aadsfasf absbs bbab"
+          ],
+          "a a bbab"
+        ],
+        [
+          [
+            [],
+            "no change here"
+          ],
+          "no change here"
+        ],
+        [
+          [
+            [
+              "play"
+            ],
+            "play player playground"
+          ],
+          "play play play"
+        ],
+        [
+          [
+            [
+              "in",
+              "inter"
+            ],
+            "internet"
+          ],
+          "in"
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "cattle starts with cat, rattled with rat, battery with bat."
+        },
+        {
+          "test": 1,
+          "why": "a is the shortest root."
+        },
+        {
+          "test": 3,
+          "why": "Every word starts with play."
+        }
+      ],
+      "hints": {
+        "idea": "Put the roots in a trie. For a word, walk its letters and stop at the first end mark.",
+        "approach": "If the walk hits an end mark, that is the shortest root. If a child is missing first, keep the word.",
+        "outline": "for each word: walk; on end mark, use the letters so far; on missing child, use the word."
+      },
+      "tutorial": {
+        "steps": [
+          "Insert every root.",
+          "Split the sentence into words.",
+          "For each word, walk the letters; at the first end mark, swap the word for the letters so far.",
+          "If the walk breaks or ends with no end mark, keep the word.",
+          "Join the words with spaces."
+        ],
+        "why": "Stopping at the first end mark gives the shortest root, in one walk per word."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self):\n        self.kids = {}\n        self.end = False\n\ndef insert(root, word):\n    node = root\n    for ch in word:\n        if ch not in node.kids:\n            node.kids[ch] = Node()\n        node = node.kids[ch]\n    node.end = True\n\ndef shortest_root(root, word):\n    node = root\n    text = ''\n    for ch in word:\n        if ch not in node.kids:\n            return word\n        node = node.kids[ch]\n        text = text + ch\n        if node.end:\n            return text\n    return word\n\ndef replace_roots(roots, sentence):\n    root = Node()\n    for r in roots:\n        insert(root, r)\n    out = []\n    for word in sentence.split(' '):\n        out.append(shortest_root(root, word))\n    return ' '.join(out)\n",
+        "javascript": "function newNode() {\n  return { kids: new Map(), end: false };\n}\n\nfunction insert(root, word) {\n  let node = root;\n  for (const ch of word) {\n    if (!node.kids.has(ch)) node.kids.set(ch, newNode());\n    node = node.kids.get(ch);\n  }\n  node.end = true;\n}\n\nfunction shortestRoot(root, word) {\n  let node = root;\n  let text = '';\n  for (const ch of word) {\n    if (!node.kids.has(ch)) return word;\n    node = node.kids.get(ch);\n    text = text + ch;\n    if (node.end) return text;\n  }\n  return word;\n}\n\nfunction replaceRoots(roots, sentence) {\n  const root = newNode();\n  for (const r of roots) insert(root, r);\n  const out = [];\n  for (const word of sentence.split(' ')) out.push(shortestRoot(root, word));\n  return out.join(' ');\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static class Node {\n        Map<Character, Node> kids = new HashMap<>();\n        boolean end = false;\n        int count = 0;\n    }\n\n    void insert(Node root, String word) {\n        Node node = root;\n        for (char ch : word.toCharArray()) {\n            node.kids.putIfAbsent(ch, new Node());\n            node = node.kids.get(ch);\n        }\n        node.end = true;\n    }\n\n    String shortestRoot(Node root, String word) {\n        Node node = root;\n        for (int i = 0; i < word.length(); i++) {\n            node = node.kids.get(word.charAt(i));\n            if (node == null) return word;\n            if (node.end) return word.substring(0, i + 1);\n        }\n        return word;\n    }\n\n    public String replaceRoots(String[] roots, String sentence) {\n        Node root = new Node();\n        for (String r : roots) insert(root, r);\n        List<String> out = new ArrayList<>();\n        for (String word : sentence.split(\" \")) out.add(shortestRoot(root, word));\n        return String.join(\" \", out);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    struct Node {\n        map<char, Node*> kids;\n        bool end = false;\n        int count = 0;\n    };\n\n    void insert(Node* root, const string& word) {\n        Node* node = root;\n        for (char ch : word) {\n            if (!node->kids.count(ch)) node->kids[ch] = new Node();\n            node = node->kids[ch];\n        }\n        node->end = true;\n    }\n\n    string shortestRoot(Node* root, const string& word) {\n        Node* node = root;\n        for (size_t i = 0; i < word.size(); i++) {\n            if (!node->kids.count(word[i])) return word;\n            node = node->kids[word[i]];\n            if (node->end) return word.substr(0, i + 1);\n        }\n        return word;\n    }\n\n    string replaceRoots(vector<string> roots, string sentence) {\n        Node* root = new Node();\n        for (auto& r : roots) insert(root, r);\n        stringstream in(sentence);\n        string word, out;\n        while (in >> word) {\n            if (!out.empty()) out += \" \";\n            out += shortestRoot(root, word);\n        }\n        return out;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Walking the whole word before checking end marks.",
+        "why": "That finds the longest root, not the shortest. Stop at the first end mark."
+      }
+    },
+    {
+      "id": "dsa-16-3-q9",
+      "display": "19.4.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Longest word built letter by letter",
+      "prompt": "longest_built(words) gives the longest word where every start of it (one letter, two letters and so on) is also in the list. If several have the same length, give the smallest in alphabetical order; if none, empty text.",
+      "type": "function",
+      "fn": "longest_built",
+      "params": [
+        {
+          "name": "words",
+          "type": "string[]"
+        }
+      ],
+      "returns": "string",
+      "tests": [
+        [
+          [
+            [
+              "w",
+              "wo",
+              "wor",
+              "worl",
+              "world"
+            ]
+          ],
+          "world"
+        ],
+        [
+          [
+            [
+              "a",
+              "banana",
+              "app",
+              "appl",
+              "ap",
+              "apply",
+              "apple"
+            ]
+          ],
+          "apple"
+        ],
+        [
+          [
+            [
+              "abc",
+              "bc"
+            ]
+          ],
+          ""
+        ],
+        [
+          [
+            [
+              "b",
+              "a"
+            ]
+          ],
+          "a"
+        ],
+        [
+          [
+            [
+              "k",
+              "ki",
+              "kir",
+              "kira",
+              "kiran",
+              "kirat",
+              "ka"
+            ]
+          ],
+          "kiran"
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Each start of world is a word."
+        },
+        {
+          "test": 1,
+          "why": "apple and apply both qualify; apple comes first."
+        },
+        {
+          "test": 2,
+          "why": "No one-letter word, so nothing can be built."
+        }
+      ],
+      "hints": {
+        "idea": "In the trie, a word is built letter by letter when every node on its path has an end mark.",
+        "approach": "Visit the trie but only step into children that have an end mark. Track the deepest word, children in alphabetical order.",
+        "outline": "visit(node, text): if longer than best, best = text; for ch in sorted kids: if kid.end: visit(kid, text + ch)."
+      },
+      "tutorial": {
+        "steps": [
+          "Insert all words.",
+          "From the root, visit only children that have an end mark, in alphabetical order.",
+          "Whenever the text is longer than the best, keep it.",
+          "Give back the best."
+        ],
+        "why": "Only paths made entirely of end marks are allowed. Visiting letters in alphabetical order and keeping only strictly longer words gives the smallest on ties."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self):\n        self.kids = {}\n        self.end = False\n\ndef insert(root, word):\n    node = root\n    for ch in word:\n        if ch not in node.kids:\n            node.kids[ch] = Node()\n        node = node.kids[ch]\n    node.end = True\n\ndef visit(node, text, best):\n    if len(text) > len(best[0]):\n        best[0] = text\n    for ch in sorted(node.kids):\n        kid = node.kids[ch]\n        if kid.end:\n            visit(kid, text + ch, best)\n\ndef longest_built(words):\n    root = Node()\n    for w in words:\n        insert(root, w)\n    best = ['']\n    visit(root, '', best)\n    return best[0]\n",
+        "javascript": "function newNode() {\n  return { kids: new Map(), end: false };\n}\n\nfunction insert(root, word) {\n  let node = root;\n  for (const ch of word) {\n    if (!node.kids.has(ch)) node.kids.set(ch, newNode());\n    node = node.kids.get(ch);\n  }\n  node.end = true;\n}\n\nfunction visit(node, text, best) {\n  if (text.length > best[0].length) best[0] = text;\n  for (const ch of [...node.kids.keys()].sort()) {\n    const kid = node.kids.get(ch);\n    if (kid.end) visit(kid, text + ch, best);\n  }\n}\n\nfunction longestBuilt(words) {\n  const root = newNode();\n  for (const w of words) insert(root, w);\n  const best = [''];\n  visit(root, '', best);\n  return best[0];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static class Node {\n        Map<Character, Node> kids = new TreeMap<>();\n        boolean end = false;\n        int count = 0;\n    }\n\n    void insert(Node root, String word) {\n        Node node = root;\n        for (char ch : word.toCharArray()) {\n            node.kids.putIfAbsent(ch, new Node());\n            node = node.kids.get(ch);\n        }\n        node.end = true;\n    }\n\n    String best = \"\";\n\n    void visit(Node node, String text) {\n        if (text.length() > best.length()) best = text;\n        for (Map.Entry<Character, Node> e : node.kids.entrySet()) {\n            if (e.getValue().end) visit(e.getValue(), text + e.getKey());\n        }\n    }\n\n    public String longestBuilt(String[] words) {\n        Node root = new Node();\n        for (String w : words) insert(root, w);\n        best = \"\";\n        visit(root, \"\");\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    struct Node {\n        map<char, Node*> kids;\n        bool end = false;\n        int count = 0;\n    };\n\n    void insert(Node* root, const string& word) {\n        Node* node = root;\n        for (char ch : word) {\n            if (!node->kids.count(ch)) node->kids[ch] = new Node();\n            node = node->kids[ch];\n        }\n        node->end = true;\n    }\n\n    void visit(Node* node, string text, string& best) {\n        if (text.size() > best.size()) best = text;\n        for (auto& kid : node->kids) {\n            if (kid.second->end) visit(kid.second, text + kid.first, best);\n        }\n    }\n\n    string longestBuilt(vector<string> words) {\n        Node* root = new Node();\n        for (auto& w : words) insert(root, w);\n        string best = \"\";\n        visit(root, \"\", best);\n        return best;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Checking only that the whole word is in the list.",
+        "why": "Every start must be a word too: apple needs a, ap, app and appl."
+      }
+    },
+    {
+      "id": "dsa-16-3-q10",
+      "display": "19.4.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Count different pieces of a word",
+      "prompt": "count_pieces(s) gives how many different non-empty pieces (stretches of letters next to each other) the text s has. s has at most 60 letters. Insert every ending of s into a trie and count the nodes.",
+      "type": "function",
+      "fn": "count_pieces",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            "aba"
+          ],
+          5
+        ],
+        [
+          [
+            "aaa"
+          ],
+          3
+        ],
+        [
+          [
+            "a"
+          ],
+          1
+        ],
+        [
+          [
+            "abc"
+          ],
+          6
+        ],
+        [
+          [
+            ""
+          ],
+          0
+        ],
+        [
+          [
+            "banana"
+          ],
+          15
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "a, b, ab, ba, aba."
+        },
+        {
+          "test": 1,
+          "why": "a, aa, aaa."
+        },
+        {
+          "test": 3,
+          "why": "a, b, c, ab, bc, abc."
+        }
+      ],
+      "hints": {
+        "idea": "Every piece is the start of some ending of s.",
+        "approach": "Insert each ending s[i:] into a trie. Each node is one different piece.",
+        "outline": "for i in range(len(s)): insert s[i:], counting new nodes."
+      },
+      "tutorial": {
+        "steps": [
+          "Make an empty trie and a count of 0.",
+          "For each i, insert the ending that starts at i.",
+          "Add 1 for each new node made.",
+          "Give back the count."
+        ],
+        "why": "Equal pieces walk the same path, so each different piece gets exactly one node."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self):\n        self.kids = {}\n        self.end = False\n\ndef count_pieces(s):\n    root = Node()\n    count = 0\n    for i in range(len(s)):\n        node = root\n        for ch in s[i:]:\n            if ch not in node.kids:\n                node.kids[ch] = Node()\n                count = count + 1\n            node = node.kids[ch]\n    return count\n",
+        "javascript": "function countPieces(s) {\n  const root = { kids: new Map() };\n  let count = 0;\n  for (let i = 0; i < s.length; i++) {\n    let node = root;\n    for (const ch of s.slice(i)) {\n      if (!node.kids.has(ch)) {\n        node.kids.set(ch, { kids: new Map() });\n        count = count + 1;\n      }\n      node = node.kids.get(ch);\n    }\n  }\n  return count;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static class Node {\n        Map<Character, Node> kids = new HashMap<>();\n        boolean end = false;\n        int count = 0;\n    }\n\n    public long countPieces(String s) {\n        Node root = new Node();\n        long count = 0;\n        for (int i = 0; i < s.length(); i++) {\n            Node node = root;\n            for (int j = i; j < s.length(); j++) {\n                char ch = s.charAt(j);\n                if (!node.kids.containsKey(ch)) {\n                    node.kids.put(ch, new Node());\n                    count++;\n                }\n                node = node.kids.get(ch);\n            }\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    struct Node {\n        map<char, Node*> kids;\n        bool end = false;\n        int count = 0;\n    };\n\n    long long countPieces(string s) {\n        Node* root = new Node();\n        long long count = 0;\n        for (size_t i = 0; i < s.size(); i++) {\n            Node* node = root;\n            for (size_t j = i; j < s.size(); j++) {\n                if (!node->kids.count(s[j])) {\n                    node->kids[s[j]] = new Node();\n                    count++;\n                }\n                node = node->kids[s[j]];\n            }\n        }\n        return count;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Counting every piece with its repeats.",
+        "why": "aaa has 6 pieces with repeats but only 3 different ones. The trie stores each different piece once."
+      }
+    },
+    {
+      "id": "dsa-16-3-q11",
+      "display": "Assignment 19.4",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Prefix scores",
+      "prompt": "For each word, its score is the sum, over each of its starts (1 letter, 2 letters and so on up to the whole word), of how many words in the list begin with that start. prefix_scores(words) gives the scores in order.",
+      "type": "function",
+      "fn": "prefix_scores",
+      "params": [
+        {
+          "name": "words",
+          "type": "string[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              "abc",
+              "ab",
+              "bc",
+              "b"
+            ]
+          ],
+          [
+            5,
+            4,
+            3,
+            2
+          ]
+        ],
+        [
+          [
+            [
+              "abcd"
+            ]
+          ],
+          [
+            4
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              "a",
+              "a"
+            ]
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        [
+          [
+            [
+              "ravi",
+              "ram",
+              "raj",
+              "sita"
+            ]
+          ],
+          [
+            8,
+            7,
+            7,
+            4
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "abc: a (2) + ab (2) + abc (1) = 5."
+        },
+        {
+          "test": 1,
+          "why": "Each of its 4 starts belongs only to itself."
+        },
+        {
+          "test": 4,
+          "why": "ravi: r (3) + ra (3) + rav (1) + ravi (1) = 8."
+        }
+      ],
+      "hints": {
+        "idea": "Store on each node how many words pass through it.",
+        "approach": "Insert all words with counts. Then for each word, walk its path and add the counts.",
+        "outline": "insert with node.count += 1; score = sum of counts along the word's path."
+      },
+      "tutorial": {
+        "steps": [
+          "Insert every word, adding 1 to the count of each node on its path.",
+          "For each word, walk its letters and add up the counts of the nodes.",
+          "Collect the scores in order."
+        ],
+        "why": "A node's count is how many words begin with that start, so adding the counts on the path adds them for every start."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self):\n        self.kids = {}\n        self.count = 0\n\ndef prefix_scores(words):\n    root = Node()\n    for w in words:\n        node = root\n        for ch in w:\n            if ch not in node.kids:\n                node.kids[ch] = Node()\n            node = node.kids[ch]\n            node.count = node.count + 1\n    scores = []\n    for w in words:\n        node = root\n        total = 0\n        for ch in w:\n            node = node.kids[ch]\n            total = total + node.count\n        scores.append(total)\n    return scores\n",
+        "javascript": "function prefixScores(words) {\n  const root = { kids: new Map(), count: 0 };\n  for (const w of words) {\n    let node = root;\n    for (const ch of w) {\n      if (!node.kids.has(ch)) node.kids.set(ch, { kids: new Map(), count: 0 });\n      node = node.kids.get(ch);\n      node.count = node.count + 1;\n    }\n  }\n  const scores = [];\n  for (const w of words) {\n    let node = root;\n    let total = 0;\n    for (const ch of w) {\n      node = node.kids.get(ch);\n      total = total + node.count;\n    }\n    scores.push(total);\n  }\n  return scores;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static class Node {\n        Map<Character, Node> kids = new HashMap<>();\n        boolean end = false;\n        int count = 0;\n    }\n\n    public long[] prefixScores(String[] words) {\n        Node root = new Node();\n        for (String w : words) {\n            Node node = root;\n            for (char ch : w.toCharArray()) {\n                node.kids.putIfAbsent(ch, new Node());\n                node = node.kids.get(ch);\n                node.count++;\n            }\n        }\n        long[] scores = new long[words.length];\n        for (int i = 0; i < words.length; i++) {\n            Node node = root;\n            for (char ch : words[i].toCharArray()) {\n                node = node.kids.get(ch);\n                scores[i] += node.count;\n            }\n        }\n        return scores;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    struct Node {\n        map<char, Node*> kids;\n        bool end = false;\n        int count = 0;\n    };\n\n    vector<long long> prefixScores(vector<string> words) {\n        Node* root = new Node();\n        for (auto& w : words) {\n            Node* node = root;\n            for (char ch : w) {\n                if (!node->kids.count(ch)) node->kids[ch] = new Node();\n                node = node->kids[ch];\n                node->count++;\n            }\n        }\n        vector<long long> scores;\n        for (auto& w : words) {\n            Node* node = root;\n            long long total = 0;\n            for (char ch : w) {\n                node = node->kids[ch];\n                total += node->count;\n            }\n            scores.push_back(total);\n        }\n        return scores;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Comparing every word with every other word.",
+        "why": "That works, but takes about n x n x length steps. The trie needs only the total number of letters, twice."
+      }
+    }
+  ]
+}
