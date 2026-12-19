@@ -12,7 +12,9 @@ export const TEACHES = [
   { id: 'print', lesson: 'dsa-b1-1', what: 'print', py: /\bprint\s*\(/, js: /\bconsole\.log\s*\(/ },
   { id: 'input', lesson: 'dsa-b1-2', what: 'input()', py: /\binput\s*\(/ },
   { id: 'intdiv', lesson: 'dsa-b1-3', what: '// and %', py: /\/\/|%/, js: /%|Math\.floor\s*\(/ },
-  { id: 'text', lesson: 'dsa-b1-4', what: 'text methods and len', py: /\.(upper|lower|strip|replace|split|startswith|endswith|find|count)\s*\(|\blen\s*\(|\bstr\s*\(|\bint\s*\(/, js: /\.(toUpperCase|toLowerCase|trim|replace|split|startsWith|endsWith|indexOf)\s*\(|\.length\b|\bString\s*\(|\bNumber\s*\(|\bparseInt\s*\(/ },
+  // int() and float() turn typed text into a number: 1.3 needs them to read numbers (input() always gives text)
+  { id: 'int', lesson: 'dsa-b1-3', what: 'int() and float()', py: /\b(int|float)\s*\(/ },
+  { id: 'text', lesson: 'dsa-b1-4', what: 'text methods and len', py: /\.(upper|lower|strip|replace|split|startswith|endswith|find|count)\s*\(|\blen\s*\(|\bstr\s*\(/, js: /\.(toUpperCase|toLowerCase|trim|replace|split|startsWith|endsWith|indexOf)\s*\(|\.length\b|\bString\s*\(|\bNumber\s*\(|\bparseInt\s*\(/ },
   { id: 'if', lesson: 'dsa-b1-5', what: 'if, elif and else', py: /\b(if|elif|else)\b|\b(and|or|not)\b|==|!=|<=|>=/, js: /\b(if|else)\b|===|!==|&&|\|\||\?/ },
   { id: 'for', lesson: 'dsa-b1-6', what: 'for and range', py: /\bfor\b|\brange\s*\(/, js: /\bfor\b/ },
   { id: 'while', lesson: 'dsa-b1-7', what: 'while', py: /\bwhile\b|\bbreak\b|\bcontinue\b/, js: /\bwhile\b|\bbreak\b|\bcontinue\b/ },

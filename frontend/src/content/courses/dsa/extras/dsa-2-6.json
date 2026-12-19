@@ -1,0 +1,89 @@
+{
+  "lesson": "dsa-2-6",
+  "cheatSheet": {
+    "keyPoints": [
+      "Make k counters set to 0, one per possible value.",
+      "For each item v, add 1 to count[v]: the value is the index.",
+      "Counting is O(n + k) time and O(k) memory.",
+      "It only works when values are small whole numbers (or can be turned into them).",
+      "After counting, any value can be asked about in one step."
+    ],
+    "syntax": [
+      {
+        "code": "def most_common(votes, k):\n    count = [0] * k\n    for v in votes:\n        count[v] = count[v] + 1\n    best = 0\n    for v in range(1, k):\n        if count[v] > count[best]:\n            best = v\n    return best",
+        "note": "Count, then find the biggest counter.",
+        "langs": {
+          "javascript": "function mostCommon(votes, k) {\n  const count = new Array(k).fill(0);\n  for (const v of votes) count[v] = count[v] + 1;\n  let best = 0;\n  for (let v = 1; v < k; v++) if (count[v] > count[best]) best = v;\n  return best;\n}",
+          "java": "int mostCommon(long[] votes, int k) {\n    long[] count = new long[k];\n    for (long v : votes) count[(int) v]++;\n    int best = 0;\n    for (int v = 1; v < k; v++) if (count[v] > count[best]) best = v;\n    return best;\n}",
+          "cpp": "int mostCommon(vector<long long> votes, int k) {\n    vector<long long> count(k, 0);\n    for (long long v : votes) count[v]++;\n    int best = 0;\n    for (int v = 1; v < k; v++) if (count[v] > count[best]) best = v;\n    return best;\n}"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Setting count[v] = 1 instead of adding 1.",
+        "fix": "Each vote must add to the old value."
+      },
+      {
+        "mistake": "Making too few counters.",
+        "fix": "Values go from 0 to k - 1, so you need k boxes."
+      },
+      {
+        "mistake": "Using counting for big or negative numbers.",
+        "fix": "The counters list would be huge or the index invalid. Chapter 5 uses a dictionary instead."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Votes are 0, 2, 2, 1, 2 with k = 3. What is count?",
+      "options": [
+        "[3, 1, 1]",
+        "[1, 1, 3]",
+        "[0, 2, 2]"
+      ],
+      "answer": 1,
+      "explain": "One vote for 0, one for 1, three for 2."
+    },
+    {
+      "q": "Why does count[v] = count[v] + 1 take one step?",
+      "options": [
+        "v is the index of its own counter",
+        "The list is sorted",
+        "Python is fast"
+      ],
+      "answer": 0,
+      "explain": "The value tells us exactly which box to change."
+    },
+    {
+      "q": "What is the time to count n votes with k choices and then scan the counters?",
+      "options": [
+        "O(n)",
+        "O(n times k)",
+        "O(n + k)"
+      ],
+      "answer": 2,
+      "explain": "One pass over the votes, one over the counters."
+    },
+    {
+      "q": "When is a counting array a bad idea?",
+      "options": [
+        "Values are up to 1,00,00,00,000",
+        "Values are 0 to 9",
+        "Values are roll numbers 0 to 60"
+      ],
+      "answer": 0,
+      "explain": "You would need a box for every possible value."
+    },
+    {
+      "q": "On a tie, the lesson keeps the smaller choice. Which comparison does that?",
+      "options": [
+        "count[v] >= count[best]",
+        "count[v] > count[best]",
+        "count[v] == count[best]"
+      ],
+      "answer": 1,
+      "explain": "Strictly bigger means a later choice must beat, not just equal, the best."
+    }
+  ]
+}

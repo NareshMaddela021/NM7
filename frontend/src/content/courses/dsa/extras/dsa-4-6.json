@@ -1,0 +1,98 @@
+{
+  "lesson": "dsa-4-6",
+  "cheatSheet": {
+    "keyPoints": [
+      "Keep a dictionary of where each letter was last seen.",
+      "On a repeat inside the window, move left to just past its last place.",
+      "left never moves back: use the bigger of left and the new place.",
+      "Window length is right - left + 1.",
+      "Each letter is handled once: O(n)."
+    ],
+    "syntax": [
+      {
+        "code": "def longest_unique(s):\n    last = {}\n    left = 0\n    best = 0\n    for right in range(len(s)):\n        c = s[right]\n        if c in last:\n            left = max(left, last[c] + 1)\n        last[c] = right\n        best = max(best, right - left + 1)\n    return best",
+        "note": "Longest substring with no repeated character.",
+        "langs": {
+          "javascript": "function longestUnique(s) {\n  const last = new Map();\n  let left = 0, best = 0;\n  for (let right = 0; right < s.length; right++) {\n    const c = s[right];\n    if (last.has(c)) left = Math.max(left, last.get(c) + 1);\n    last.set(c, right);\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}",
+          "java": "int longestUnique(String s) {\n    Map<Character, Integer> last = new HashMap<>();\n    int left = 0, best = 0;\n    for (int right = 0; right < s.length(); right++) {\n        char c = s.charAt(right);\n        if (last.containsKey(c)) left = Math.max(left, last.get(c) + 1);\n        last.put(c, right);\n        best = Math.max(best, right - left + 1);\n    }\n    return best;\n}",
+          "cpp": "int longestUnique(string s) {\n    unordered_map<char, int> last;\n    int left = 0, best = 0;\n    for (int right = 0; right < (int) s.size(); right++) {\n        char c = s[right];\n        if (last.count(c)) left = max(left, last[c] + 1);\n        last[c] = right;\n        best = max(best, right - left + 1);\n    }\n    return best;\n}"
+        }
+      },
+      {
+        "code": "print(longest_unique(\"abcabd\"))\nprint(longest_unique(\"abba\"))",
+        "note": "cabd, then ab or ba.",
+        "output": "4\n2",
+        "langs": {
+          "javascript": "console.log(longestUnique(\"abcabd\"));\nconsole.log(longestUnique(\"abba\"));"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Setting left = last[c] + 1 every time.",
+        "fix": "If that place is before left, left jumps back and old repeats come back in. Take the bigger of the two."
+      },
+      {
+        "mistake": "Storing the letter before updating left.",
+        "fix": "Look up the old place first, then store the new place."
+      },
+      {
+        "mistake": "Checking every substring for repeats.",
+        "fix": "That is about n times n substrings. The window handles each letter once."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "What is the longest part with no repeat in \"pwwkew\"?",
+      "options": [
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 1,
+      "explain": "wke has 3 different letters; pwwkew has no longer one."
+    },
+    {
+      "q": "left is 2 and the letter was last seen at index 0. Where does left go?",
+      "options": [
+        "1",
+        "It stays at 2",
+        "0"
+      ],
+      "answer": 1,
+      "explain": "The old place is before the window, so left does not move back."
+    },
+    {
+      "q": "Why does the dictionary store the last place of each letter?",
+      "options": [
+        "To know where to jump left to",
+        "To count letters",
+        "To sort the letters"
+      ],
+      "answer": 0,
+      "explain": "On a repeat, left jumps to just past the last place."
+    },
+    {
+      "q": "How many steps does the window take for a text of n letters?",
+      "options": [
+        "About n",
+        "About n times n",
+        "About 26"
+      ],
+      "answer": 0,
+      "explain": "Each letter is handled once and left only moves forward."
+    },
+    {
+      "q": "Longest part with no repeat in \"bbbb\"?",
+      "options": [
+        "0",
+        "4",
+        "2",
+        "1"
+      ],
+      "answer": 3,
+      "explain": "Any window with two b repeats, so only one letter at a time."
+    }
+  ]
+}

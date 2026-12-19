@@ -60,31 +60,34 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
       "title": "Boxes side by side",
       "trace": [0,0],
-      "text": "A list is kept in memory as boxes side by side, with no gaps. Every box has an address, like a house number. This list starts at address 1000, and each number takes 4 bytes, so the next box is at 1004.",
+      "text": "A list is kept in memory as boxes side by side, with no gaps. Every box has an address, like a house number on a street. This list starts at address 1000, and each number takes 4 bytes, so the next box is at 1004.",
       "frames": [
         {"line":"start","vars":[["base",1000],["size",4]],"checks":0,"views":[{"kind":"array","items":[31,46,12,58,27,64],"addr":{"base":1000,"size":4}}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Jump straight to a box",
       "trace": [1,2],
-      "text": "To read a[3], the computer does one sum: 1000 + 3 times 4 = 1012. It jumps straight to 1012 and reads 58. It never walks through boxes 0, 1 and 2.",
+      "text": "To read box 3, the computer does one sum: 1000 + 3 times 4 = 1012. It jumps straight to 1012 and reads 58. It never walks through boxes 0, 1 and 2.",
       "frames": [
         {"line":"calc","vars":[["k",3],["address",1012]],"checks":1,"views":[{"kind":"array","items":[31,46,12,58,27,64],"ptrs":{"k":3},"addr":{"base":1000,"size":4}}]},
         {"line":"read","vars":[["k",3],["address",1012],["a[k]",58]],"checks":1,"views":[{"kind":"array","items":[31,46,12,58,27,64],"ptrs":{"k":3},"found":3,"addr":{"base":1000,"size":4}}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "Work out an address",
       "run": "k5",
       "trace": [0,0],
       "reveal": [1,2],
-      "text": "Now we want a[5], the last box.",
+      "text": "Now we want box 5, the last box.",
       "guess": {
         "question": "What is the address of a[5]?",
         "options": ["1005","1020","1024"],
@@ -102,12 +105,13 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
-      "title": "Why reading by index is O(1)",
+      "title": "Why reading by index is fast",
       "run": "k5",
       "trace": [2,2],
       "race": {"n":1000000,"mine":1,"other":1000000},
-      "text": "Reading a[k] is one sum and one jump, whether the list has 6 boxes or 10,00,000. Walking from box 0 to box k would take up to n steps. That is why reading by index is O(1), and why lists are so useful.",
+      "text": "Look at the code panel. Reading box k is one sum and one jump, whether the list has 6 boxes or 10,00,000. Walking from box 0 to box k would take up to n steps. That is why reading by index is O(1).",
       "where": [
         "Reading the 5th student in a marks list",
         "Seat number to seat in a booking app",
@@ -118,15 +122,26 @@
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
       "title": "Where students slip: past the end",
       "run": "outside",
       "trace": [0,2],
-      "text": "a[6] would be at address 1024, but the list ends at box 5. Java and JavaScript code like this stops with an error, and C++ a[k] may quietly read rubbish from memory. Python is sneaky: a[-1] means the last box, so check k < 0 yourself. Valid indexes are 0 to n - 1.",
+      "text": "Box 6 would be at address 1024, but the list ends at box 5. Java and JavaScript stop with an error, and C++ may quietly read rubbish from memory. Python counts a negative index from the end, so check that k is not below 0 yourself. Valid indexes are 0 to n - 1.",
       "frames": [
         {"line":"start","vars":[["base",1000],["size",4]],"checks":0,"views":[{"kind":"array","items":[31,46,12,58,27,64],"addr":{"base":1000,"size":4}}]},
         {"line":"calc","vars":[["k",6],["address",1024]],"checks":1,"views":[{"kind":"array","items":[31,46,12,58,27,64],"ptrs":{"k":6},"addr":{"base":1000,"size":4}}]},
         {"line":"outside","vars":[["k",6],["address",1024],["a[k]","not in the list"]],"checks":1,"views":[{"kind":"array","items":[31,46,12,58,27,64],"ptrs":{"k":6},"addr":{"base":1000,"size":4}}]}
+      ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "Array, index and address",
+      "trace": [2,2],
+      "text": "Now the names. Boxes of the same size kept side by side in memory are called an array. A Python list works the same way. The box number is the index, and the place in memory is the address.",
+      "frames": [
+        {"line":"read","vars":[["k",3],["address",1012],["a[k]",58]],"checks":1,"views":[{"kind":"array","items":[31,46,12,58,27,64],"ptrs":{"k":3},"found":3,"addr":{"base":1000,"size":4}}]}
       ]
     }
   ],

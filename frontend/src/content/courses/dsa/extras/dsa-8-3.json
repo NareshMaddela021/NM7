@@ -1,0 +1,101 @@
+{
+  "lesson": "dsa-8-3",
+  "cheatSheet": {
+    "keyPoints": [
+      "Next greater element: for each number, the first bigger number to its right.",
+      "Keep the indexes still waiting for an answer on a stack.",
+      "A new number pops every smaller waiting number; it is their answer.",
+      "The waiting numbers only go down (a monotonic stack).",
+      "Each index is pushed and popped once: O(n). Use while, not if."
+    ],
+    "syntax": [
+      {
+        "code": "answer = [-1] * 3\nprint(answer)",
+        "note": "Start every answer as \"none\".",
+        "output": "[-1, -1, -1]",
+        "langs": {
+          "javascript": "const answer = new Array(3).fill(-1);",
+          "java": "long[] answer = new long[3];\nArrays.fill(answer, -1);",
+          "cpp": "vector<long long> answer(3, -1);"
+        }
+      },
+      {
+        "code": "nums = [2, 1, 5]\nanswer = [-1] * 3\nstack = []\nfor i in range(3):\n    while stack and nums[stack[-1]] < nums[i]:\n        answer[stack.pop()] = nums[i]\n    stack.append(i)\nprint(answer)",
+        "note": "The whole pattern: pop smaller ones, answer them, push i.",
+        "output": "[5, 5, -1]",
+        "langs": {
+          "javascript": "while (stack.length && nums[stack[stack.length - 1]] < nums[i]) answer[stack.pop()] = nums[i];\nstack.push(i);",
+          "java": "while (!stack.isEmpty() && nums[stack.peek()] < nums[i]) answer[stack.pop()] = nums[i];\nstack.push(i);",
+          "cpp": "while (!st.empty() && nums[st.back()] < nums[i]) { answer[st.back()] = nums[i]; st.pop_back(); }\nst.push_back(i);"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Using if instead of while when popping.",
+        "fix": "One new number can answer many waiting numbers. Keep popping while the top is smaller."
+      },
+      {
+        "mistake": "Pushing the number instead of its index when you need distances.",
+        "fix": "Push the index i. You can always read the number as nums[i]."
+      },
+      {
+        "mistake": "Mixing up < and > for next greater and next smaller.",
+        "fix": "Next greater pops smaller tops. Next smaller pops bigger tops."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "What is the next greater element of 3 in 3, 1, 4, 2?",
+      "options": [
+        "1",
+        "4",
+        "2",
+        "-1"
+      ],
+      "answer": 1,
+      "explain": "4 is the first number to the right of 3 that is bigger than it."
+    },
+    {
+      "q": "In the next greater stack, which way do the waiting numbers go from bottom to top?",
+      "options": [
+        "They go up",
+        "They go down",
+        "In any order"
+      ],
+      "answer": 1,
+      "explain": "A smaller number waits on top of a bigger one; anything bigger would have popped it."
+    },
+    {
+      "q": "Why is the stack method O(n) even with a loop inside a loop?",
+      "options": [
+        "Each index is pushed once and popped at most once",
+        "The inner loop runs only once",
+        "Python is fast"
+      ],
+      "answer": 0,
+      "explain": "All the pops together are at most n, so the total work is at most 2n."
+    },
+    {
+      "q": "What is the answer for the last number of a list?",
+      "options": [
+        "0",
+        "The first number",
+        "-1 (nothing to its right)"
+      ],
+      "answer": 2,
+      "explain": "Nothing is to its right, so no bigger number exists."
+    },
+    {
+      "q": "For 2, 7, 3, 9 what are all the next greater elements?",
+      "options": [
+        "7 9 9 -1",
+        "7 -1 9 -1",
+        "9 9 9 -1"
+      ],
+      "answer": 0,
+      "explain": "2 goes to 7, 7 goes to 9, 3 goes to 9, and 9 has nothing bigger."
+    }
+  ]
+}

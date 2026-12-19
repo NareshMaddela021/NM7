@@ -1,0 +1,1310 @@
+{
+  "lesson": "dsa-8-5",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "A deque holding 0, 1 and 2: items can join or leave at the front or at the back.",
+      "views": [
+        {
+          "kind": "queue",
+          "items": [
+            0,
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    "example": "A bus with two doors: passengers can get on or off at the front door or at the back door.",
+    "name": "Deque (double-ended queue)",
+    "definition": "A deque is a line where you can add or remove at both ends, each in one step.",
+    "usedIn": "Undo history with a limit, the window maximum, and turning lists round."
+  },
+  "questions": [
+    {
+      "id": "dsa-8-5-q1",
+      "display": "11.4.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Turn right",
+      "prompt": "Turn the list right by k places: each move takes the number at the back and puts it at the front. Give back the list. The code moves the wrong way. Change one line to fix it.",
+      "type": "function",
+      "fn": "rotate_right",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            2
+          ],
+          [
+            4,
+            5,
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            0
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            [],
+            3
+          ],
+          []
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            4
+          ],
+          [
+            3,
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            [
+              7,
+              8
+            ],
+            1
+          ],
+          [
+            8,
+            7
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "5 moves to the front, then 4."
+        },
+        {
+          "test": 1,
+          "why": "No moves."
+        },
+        {
+          "test": 2,
+          "why": "An empty list stays empty."
+        }
+      ],
+      "hints": {
+        "idea": "Turning right means the back number goes to the front.",
+        "approach": "pop takes from the back; appendleft puts at the front.",
+        "outline": "The move is dq.appendleft(dq.pop())."
+      },
+      "tutorial": {
+        "steps": [
+          "Make a deque from the list.",
+          "Repeat k % n times: take from the back, put at the front.",
+          "Give back the deque as a list."
+        ],
+        "why": "k % n moves are enough, because n moves bring the list back to where it started."
+      },
+      "solution": {
+        "python": "from collections import deque\n\n\ndef rotate_right(nums, k):\n    if not nums:\n        return []\n    dq = deque(nums)\n    for i in range(k % len(nums)):\n        dq.appendleft(dq.pop())\n    return list(dq)\n",
+        "javascript": "function rotateRight(nums, k) {\n  if (nums.length === 0) return [];\n  const dq = nums.slice();\n  for (let i = 0; i < k % nums.length; i++) {\n    dq.unshift(dq.pop());\n  }\n  return dq;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] rotateRight(long[] nums, long k) {\n        if (nums.length == 0) return new long[0];\n        ArrayDeque<Long> dq = new ArrayDeque<>();\n        for (long x : nums) dq.addLast(x);\n        for (long i = 0; i < k % nums.length; i++) dq.addFirst(dq.pollLast());\n        return dq.stream().mapToLong(Long::longValue).toArray();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> rotateRight(vector<long long> nums, long long k) {\n        if (nums.empty()) return {};\n        deque<long long> dq(nums.begin(), nums.end());\n        for (long long i = 0; i < k % (long long) nums.size(); i++) {\n            dq.push_front(dq.back());\n            dq.pop_back();\n        }\n        return vector<long long>(dq.begin(), dq.end());\n    }\n};\n"
+      },
+      "starter": {
+        "python": "from collections import deque\n\n\ndef rotate_right(nums, k):\n    if not nums:\n        return []\n    dq = deque(nums)\n    for i in range(k % len(nums)):\n        dq.append(dq.popleft())\n    return list(dq)\n",
+        "javascript": "function rotateRight(nums, k) {\n  if (nums.length === 0) return [];\n  const dq = nums.slice();\n  for (let i = 0; i < k % nums.length; i++) {\n    dq.push(dq.shift());\n  }\n  return dq;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-8-5-q2",
+      "display": "11.4.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Evens in front",
+      "prompt": "Read the numbers in order. An even number joins at the front of a deque; an odd number joins at the back. Give back the deque as a list. Fill the blank with the deque word that adds at the front.",
+      "type": "function",
+      "fn": "evens_front",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ]
+          ],
+          [
+            4,
+            2,
+            1,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              5,
+              7
+            ]
+          ],
+          [
+            5,
+            7
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              2,
+              4,
+              6
+            ]
+          ],
+          [
+            6,
+            4,
+            2
+          ]
+        ],
+        [
+          [
+            [
+              8,
+              1,
+              6
+            ]
+          ],
+          [
+            6,
+            8,
+            1
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "2 and then 4 go to the front; 1 and 3 go to the back."
+        },
+        {
+          "test": 1,
+          "why": "Only odd numbers: they keep their order at the back."
+        },
+        {
+          "test": 2,
+          "why": "Nothing to add."
+        }
+      ],
+      "hints": {
+        "idea": "append adds at the back.",
+        "approach": "Python names the front version with the word left.",
+        "outline": "The blank is appendleft."
+      },
+      "tutorial": {
+        "steps": [
+          "Make an empty deque.",
+          "Even x: add at the front. Odd x: add at the back.",
+          "Give back the list."
+        ],
+        "why": "A deque can add at either end in one step, so each number goes straight to its place."
+      },
+      "solution": {
+        "python": "from collections import deque\n\n\ndef evens_front(nums):\n    dq = deque()\n    for x in nums:\n        if x % 2 == 0:\n            dq.appendleft(x)\n        else:\n            dq.append(x)\n    return list(dq)\n",
+        "javascript": "function evensFront(nums) {\n  const dq = [];\n  for (const x of nums) {\n    if (x % 2 === 0) {\n      dq.unshift(x);\n    } else {\n      dq.push(x);\n    }\n  }\n  return dq;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] evensFront(long[] nums) {\n        ArrayDeque<Long> dq = new ArrayDeque<>();\n        for (long x : nums) {\n            if (x % 2 == 0) dq.addFirst(x);\n            else dq.addLast(x);\n        }\n        return dq.stream().mapToLong(Long::longValue).toArray();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> evensFront(vector<long long> nums) {\n        deque<long long> dq;\n        for (long long x : nums) {\n            if (x % 2 == 0) dq.push_front(x);\n            else dq.push_back(x);\n        }\n        return vector<long long>(dq.begin(), dq.end());\n    }\n};\n"
+      },
+      "starter": {
+        "python": "from collections import deque\n\n\ndef evens_front(nums):\n    dq = deque()\n    for x in nums:\n        if x % 2 == 0:\n            dq.___(x)\n        else:\n            dq.append(x)\n    return list(dq)\n",
+        "javascript": "function evensFront(nums) {\n  const dq = [];\n  for (const x of nums) {\n    if (x % 2 === 0) {\n      dq.___(x);\n    } else {\n      dq.push(x);\n    }\n  }\n  return dq;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-8-5-q3",
+      "display": "11.4.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Both doors",
+      "prompt": "Each operation is \"front x\", \"back x\" (add x at that end), \"pop_front\" or \"pop_back\". Give back the numbers the pops take, in order; a pop on an empty deque gives -1.",
+      "type": "function",
+      "fn": "deque_ops",
+      "params": [
+        {
+          "name": "ops",
+          "type": "string[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              "back 1",
+              "back 2",
+              "front 0",
+              "pop_back",
+              "pop_front"
+            ]
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        [
+          [
+            [
+              "pop_front"
+            ]
+          ],
+          [
+            -1
+          ]
+        ],
+        [
+          [
+            [
+              "front 5",
+              "pop_back",
+              "pop_back"
+            ]
+          ],
+          [
+            5,
+            -1
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              "back 3",
+              "front 4",
+              "back 9",
+              "pop_front",
+              "pop_front",
+              "pop_front"
+            ]
+          ],
+          [
+            4,
+            3,
+            9
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The deque is 0 1 2. pop_back takes 2, pop_front takes 0."
+        },
+        {
+          "test": 1,
+          "why": "Nothing to take."
+        },
+        {
+          "test": 2,
+          "why": "5 is the only number, then the deque is empty."
+        }
+      ],
+      "hints": {
+        "idea": "A deque has four moves: add or take, at the front or the back.",
+        "approach": "append / appendleft add; pop / popleft take.",
+        "outline": "Before taking, check the deque is not empty."
+      },
+      "tutorial": {
+        "steps": [
+          "Make an empty deque.",
+          "front x: appendleft. back x: append.",
+          "pop_front: popleft, or -1 if empty. pop_back: pop, or -1.",
+          "Give back the taken numbers."
+        ],
+        "why": "Every one of the four moves is one step on a deque."
+      },
+      "solution": {
+        "python": "from collections import deque\n\n\ndef deque_ops(ops):\n    dq = deque()\n    out = []\n    for op in ops:\n        parts = op.split()\n        if parts[0] == \"front\":\n            dq.appendleft(int(parts[1]))\n        elif parts[0] == \"back\":\n            dq.append(int(parts[1]))\n        elif not dq:\n            out.append(-1)\n        elif parts[0] == \"pop_front\":\n            out.append(dq.popleft())\n        else:\n            out.append(dq.pop())\n    return out\n",
+        "javascript": "function dequeOps(ops) {\n  const dq = [];\n  const out = [];\n  for (const op of ops) {\n    const parts = op.split(\" \");\n    if (parts[0] === \"front\") dq.unshift(Number(parts[1]));\n    else if (parts[0] === \"back\") dq.push(Number(parts[1]));\n    else if (dq.length === 0) out.push(-1);\n    else if (parts[0] === \"pop_front\") out.push(dq.shift());\n    else out.push(dq.pop());\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] dequeOps(String[] ops) {\n        ArrayDeque<Long> dq = new ArrayDeque<>();\n        List<Long> out = new ArrayList<>();\n        for (String op : ops) {\n            String[] parts = op.split(\" \");\n            if (parts[0].equals(\"front\")) dq.addFirst(Long.parseLong(parts[1]));\n            else if (parts[0].equals(\"back\")) dq.addLast(Long.parseLong(parts[1]));\n            else if (dq.isEmpty()) out.add(-1L);\n            else if (parts[0].equals(\"pop_front\")) out.add(dq.pollFirst());\n            else out.add(dq.pollLast());\n        }\n        return out.stream().mapToLong(Long::longValue).toArray();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> dequeOps(vector<string> ops) {\n        deque<long long> dq;\n        vector<long long> out;\n        for (const string& op : ops) {\n            if (op.rfind(\"front \", 0) == 0) dq.push_front(stoll(op.substr(6)));\n            else if (op.rfind(\"back \", 0) == 0) dq.push_back(stoll(op.substr(5)));\n            else if (dq.empty()) out.push_back(-1);\n            else if (op == \"pop_front\") { out.push_back(dq.front()); dq.pop_front(); }\n            else { out.push_back(dq.back()); dq.pop_back(); }\n        }\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-5-q4",
+      "display": "11.4.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Same from both ends",
+      "prompt": "Put the letters of the word s in a deque. While two or more letters are left, take one from each end and compare them. Give back true if every pair matched (the word is a palindrome).",
+      "type": "function",
+      "fn": "deque_palindrome",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            "madam"
+          ],
+          true
+        ],
+        [
+          [
+            "asha"
+          ],
+          false
+        ],
+        [
+          [
+            ""
+          ],
+          true
+        ],
+        [
+          [
+            "abba"
+          ],
+          true
+        ],
+        [
+          [
+            "ab"
+          ],
+          false
+        ],
+        [
+          [
+            "x"
+          ],
+          true
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "m with m, a with a, then d is alone."
+        },
+        {
+          "test": 1,
+          "why": "a and a match, but s and h do not."
+        },
+        {
+          "test": 2,
+          "why": "Nothing to compare."
+        }
+      ],
+      "hints": {
+        "idea": "A palindrome reads the same from both ends.",
+        "approach": "popleft gives the front letter, pop gives the back letter.",
+        "outline": "Stop as soon as one pair does not match."
+      },
+      "tutorial": {
+        "steps": [
+          "Make a deque from the word.",
+          "While its length is 2 or more: take both ends.",
+          "If they differ give back false.",
+          "After the loop give back true."
+        ],
+        "why": "Each step checks the outermost pair and removes it, so the deque shrinks from both ends to the middle."
+      },
+      "solution": {
+        "python": "from collections import deque\n\n\ndef deque_palindrome(s):\n    dq = deque(s)\n    while len(dq) >= 2:\n        if dq.popleft() != dq.pop():\n            return False\n    return True\n",
+        "javascript": "function dequePalindrome(s) {\n  const dq = s.split(\"\");\n  while (dq.length >= 2) {\n    if (dq.shift() !== dq.pop()) return false;\n  }\n  return true;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public boolean dequePalindrome(String s) {\n        ArrayDeque<Character> dq = new ArrayDeque<>();\n        for (char ch : s.toCharArray()) dq.addLast(ch);\n        while (dq.size() >= 2) {\n            if (!dq.pollFirst().equals(dq.pollLast())) return false;\n        }\n        return true;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool dequePalindrome(string s) {\n        deque<char> dq(s.begin(), s.end());\n        while (dq.size() >= 2) {\n            char a = dq.front(), b = dq.back();\n            dq.pop_front();\n            dq.pop_back();\n            if (a != b) return false;\n        }\n        return true;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-5-q5",
+      "display": "11.4.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Turn left",
+      "prompt": "Turn the list left by k places: each move takes the number at the front and puts it at the back. k can be bigger than the length. Give back the list.",
+      "type": "function",
+      "fn": "rotate_left",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            2
+          ],
+          [
+            3,
+            4,
+            5,
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            3
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            [],
+            5
+          ],
+          []
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            7
+          ],
+          [
+            2,
+            3,
+            1
+          ]
+        ],
+        [
+          [
+            [
+              9
+            ],
+            100
+          ],
+          [
+            9
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1 and then 2 go to the back."
+        },
+        {
+          "test": 1,
+          "why": "3 moves on 3 numbers is a full turn."
+        },
+        {
+          "test": 2,
+          "why": "An empty list stays empty."
+        }
+      ],
+      "hints": {
+        "idea": "Turning left is the opposite of 11.4.1.",
+        "approach": "Take with popleft, add with append.",
+        "outline": "Only k % n moves are needed."
+      },
+      "tutorial": {
+        "steps": [
+          "If the list is empty give back [].",
+          "Make a deque.",
+          "Repeat k % n times: append(popleft()).",
+          "Give back the list."
+        ],
+        "why": "After n moves every number is back where it began, so k % n moves give the same answer with less work."
+      },
+      "solution": {
+        "python": "from collections import deque\n\n\ndef rotate_left(nums, k):\n    if not nums:\n        return []\n    dq = deque(nums)\n    for i in range(k % len(nums)):\n        dq.append(dq.popleft())\n    return list(dq)\n",
+        "javascript": "function rotateLeft(nums, k) {\n  if (nums.length === 0) return [];\n  const dq = nums.slice();\n  for (let i = 0; i < k % nums.length; i++) dq.push(dq.shift());\n  return dq;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] rotateLeft(long[] nums, long k) {\n        if (nums.length == 0) return new long[0];\n        ArrayDeque<Long> dq = new ArrayDeque<>();\n        for (long x : nums) dq.addLast(x);\n        for (long i = 0; i < k % nums.length; i++) dq.addLast(dq.pollFirst());\n        return dq.stream().mapToLong(Long::longValue).toArray();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> rotateLeft(vector<long long> nums, long long k) {\n        if (nums.empty()) return {};\n        deque<long long> dq(nums.begin(), nums.end());\n        for (long long i = 0; i < k % (long long) nums.size(); i++) {\n            dq.push_back(dq.front());\n            dq.pop_front();\n        }\n        return vector<long long>(dq.begin(), dq.end());\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-5-q6",
+      "display": "11.4.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Deal the cards",
+      "prompt": "A pile of cards is given from top to bottom. Repeat until the pile is empty: put the top card on the table, then move the next top card to the bottom of the pile. Give back the cards in the order they are put on the table.",
+      "type": "function",
+      "fn": "deal_cards",
+      "params": [
+        {
+          "name": "cards",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ]
+          ],
+          [
+            1,
+            3,
+            2,
+            4
+          ]
+        ],
+        [
+          [
+            [
+              7
+            ]
+          ],
+          [
+            7
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          ],
+          [
+            1,
+            3,
+            5,
+            4,
+            2
+          ]
+        ],
+        [
+          [
+            [
+              5,
+              6
+            ]
+          ],
+          [
+            5,
+            6
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1 down, 2 under; 3 down, 4 under; 2 down; 4 down."
+        },
+        {
+          "test": 1,
+          "why": "One card."
+        },
+        {
+          "test": 2,
+          "why": "No cards."
+        }
+      ],
+      "hints": {
+        "idea": "The top of the pile is the front of a deque, the bottom is its back.",
+        "approach": "Each round: popleft to the table, then append(popleft()) if cards are left.",
+        "outline": "Stop when the deque is empty."
+      },
+      "tutorial": {
+        "steps": [
+          "Make a deque of the cards.",
+          "While it is not empty: popleft a card onto the table list.",
+          "If cards are left, move the front card to the back.",
+          "Give back the table list."
+        ],
+        "why": "Cards leave from the top and go round to the bottom, which needs both ends: a deque."
+      },
+      "solution": {
+        "python": "from collections import deque\n\n\ndef deal_cards(cards):\n    dq = deque(cards)\n    table = []\n    while dq:\n        table.append(dq.popleft())\n        if dq:\n            dq.append(dq.popleft())\n    return table\n",
+        "javascript": "function dealCards(cards) {\n  const dq = cards.slice();\n  const table = [];\n  while (dq.length > 0) {\n    table.push(dq.shift());\n    if (dq.length > 0) dq.push(dq.shift());\n  }\n  return table;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] dealCards(long[] cards) {\n        ArrayDeque<Long> dq = new ArrayDeque<>();\n        for (long c : cards) dq.addLast(c);\n        List<Long> table = new ArrayList<>();\n        while (!dq.isEmpty()) {\n            table.add(dq.pollFirst());\n            if (!dq.isEmpty()) dq.addLast(dq.pollFirst());\n        }\n        return table.stream().mapToLong(Long::longValue).toArray();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> dealCards(vector<long long> cards) {\n        deque<long long> dq(cards.begin(), cards.end());\n        vector<long long> table;\n        while (!dq.empty()) {\n            table.push_back(dq.front());\n            dq.pop_front();\n            if (!dq.empty()) {\n                dq.push_back(dq.front());\n                dq.pop_front();\n            }\n        }\n        return table;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-5-q7",
+      "display": "11.4.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Pick from the ends",
+      "prompt": "Numbers lie in a row. Asha and Ravi take turns, Asha first. On a turn, the player looks at both ends of the row and takes the bigger number (the left one if they are equal). Give back [Asha total, Ravi total].",
+      "type": "function",
+      "fn": "pick_ends",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              3,
+              9,
+              1,
+              2
+            ]
+          ],
+          [
+            5,
+            10
+          ]
+        ],
+        [
+          [
+            [
+              5
+            ]
+          ],
+          [
+            5,
+            0
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          ],
+          [
+            9,
+            6
+          ]
+        ],
+        [
+          [
+            [
+              4,
+              4
+            ]
+          ],
+          [
+            4,
+            4
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Asha takes 3 (3 > 2), Ravi takes 9, Asha takes 2, Ravi takes 1."
+        },
+        {
+          "test": 1,
+          "why": "Asha takes the only number."
+        },
+        {
+          "test": 2,
+          "why": "Nothing to take."
+        }
+      ],
+      "hints": {
+        "idea": "Each turn removes one end: a deque.",
+        "approach": "Compare dq[0] and dq[-1]; take the bigger with popleft or pop.",
+        "outline": "Switch the player after each turn: turn 0 is Asha, turn 1 is Ravi."
+      },
+      "tutorial": {
+        "steps": [
+          "Make a deque and totals = [0, 0], player = 0.",
+          "While numbers are left: if the front >= the back, popleft, else pop.",
+          "Add the number to totals[player]; player = 1 - player.",
+          "Give back totals."
+        ],
+        "why": "Both ends can be read and removed in one step, so the game takes O(n)."
+      },
+      "solution": {
+        "python": "from collections import deque\n\n\ndef pick_ends(nums):\n    dq = deque(nums)\n    totals = [0, 0]\n    player = 0\n    while dq:\n        if dq[0] >= dq[-1]:\n            x = dq.popleft()\n        else:\n            x = dq.pop()\n        totals[player] += x\n        player = 1 - player\n    return totals\n",
+        "javascript": "function pickEnds(nums) {\n  const dq = nums.slice();\n  const totals = [0, 0];\n  let player = 0;\n  while (dq.length > 0) {\n    const x = dq[0] >= dq[dq.length - 1] ? dq.shift() : dq.pop();\n    totals[player] += x;\n    player = 1 - player;\n  }\n  return totals;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] pickEnds(long[] nums) {\n        ArrayDeque<Long> dq = new ArrayDeque<>();\n        for (long x : nums) dq.addLast(x);\n        long[] totals = new long[2];\n        int player = 0;\n        while (!dq.isEmpty()) {\n            long x = dq.peekFirst() >= dq.peekLast() ? dq.pollFirst() : dq.pollLast();\n            totals[player] += x;\n            player = 1 - player;\n        }\n        return totals;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> pickEnds(vector<long long> nums) {\n        deque<long long> dq(nums.begin(), nums.end());\n        vector<long long> totals = {0, 0};\n        int player = 0;\n        while (!dq.empty()) {\n            long long x;\n            if (dq.front() >= dq.back()) { x = dq.front(); dq.pop_front(); }\n            else { x = dq.back(); dq.pop_back(); }\n            totals[player] += x;\n            player = 1 - player;\n        }\n        return totals;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-5-q8",
+      "display": "11.4.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Recently opened apps",
+      "prompt": "A phone shows the k apps opened most recently, oldest first. Apps are opened in the given order. Opening an app already in the list moves it to the newest end. If the list gets longer than k, the oldest app drops off. Give back the list at the end.",
+      "type": "function",
+      "fn": "recent_apps",
+      "params": [
+        {
+          "name": "opened",
+          "type": "string[]"
+        },
+        {
+          "name": "k",
+          "type": "long"
+        }
+      ],
+      "returns": "string[]",
+      "tests": [
+        [
+          [
+            [
+              "maps",
+              "mail",
+              "chat",
+              "maps"
+            ],
+            2
+          ],
+          [
+            "chat",
+            "maps"
+          ]
+        ],
+        [
+          [
+            [
+              "a",
+              "b",
+              "c"
+            ],
+            5
+          ],
+          [
+            "a",
+            "b",
+            "c"
+          ]
+        ],
+        [
+          [
+            [],
+            3
+          ],
+          []
+        ],
+        [
+          [
+            [
+              "x",
+              "x",
+              "x"
+            ],
+            2
+          ],
+          [
+            "x"
+          ]
+        ],
+        [
+          [
+            [
+              "a",
+              "b",
+              "a",
+              "c",
+              "b"
+            ],
+            3
+          ],
+          [
+            "a",
+            "c",
+            "b"
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "maps is opened again, so it moves to the end; mail drops off."
+        },
+        {
+          "test": 1,
+          "why": "Fewer than 5 apps: none drop."
+        },
+        {
+          "test": 2,
+          "why": "Nothing opened."
+        }
+      ],
+      "hints": {
+        "idea": "New apps join at the back; the oldest leave from the front.",
+        "approach": "If the app is already in the deque, remove it first, then append it.",
+        "outline": "If the length is more than k, popleft."
+      },
+      "tutorial": {
+        "steps": [
+          "Make an empty deque.",
+          "For each app: if it is in the deque, remove it.",
+          "Append the app.",
+          "If the length is more than k, popleft. Give back the list."
+        ],
+        "why": "The deque keeps the apps in the order they were last used, so the front is always the oldest."
+      },
+      "solution": {
+        "python": "from collections import deque\n\n\ndef recent_apps(opened, k):\n    dq = deque()\n    for app in opened:\n        if app in dq:\n            dq.remove(app)\n        dq.append(app)\n        if len(dq) > k:\n            dq.popleft()\n    return list(dq)\n",
+        "javascript": "function recentApps(opened, k) {\n  let dq = [];\n  for (const app of opened) {\n    dq = dq.filter((a) => a !== app);\n    dq.push(app);\n    if (dq.length > k) dq.shift();\n  }\n  return dq;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public String[] recentApps(String[] opened, long k) {\n        ArrayDeque<String> dq = new ArrayDeque<>();\n        for (String app : opened) {\n            dq.remove(app);\n            dq.addLast(app);\n            if (dq.size() > k) dq.pollFirst();\n        }\n        return dq.toArray(new String[0]);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<string> recentApps(vector<string> opened, long long k) {\n        deque<string> dq;\n        for (const string& app : opened) {\n            auto it = find(dq.begin(), dq.end(), app);\n            if (it != dq.end()) dq.erase(it);\n            dq.push_back(app);\n            if ((long long) dq.size() > k) dq.pop_front();\n        }\n        return vector<string>(dq.begin(), dq.end());\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-5-q9",
+      "display": "11.4.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Undo with a limit",
+      "prompt": "A notes app keeps at most k undo steps. Each operation is \"type w\" (add word w) or \"undo\" (remove the newest word that can still be undone). When more than k typed words are remembered, the oldest is forgotten and can never be undone. Give back the final text, words joined by one space.",
+      "type": "function",
+      "fn": "limited_undo",
+      "params": [
+        {
+          "name": "ops",
+          "type": "string[]"
+        },
+        {
+          "name": "k",
+          "type": "long"
+        }
+      ],
+      "returns": "string",
+      "tests": [
+        [
+          [
+            [
+              "type a",
+              "type b",
+              "type c",
+              "undo",
+              "undo",
+              "undo"
+            ],
+            2
+          ],
+          "a"
+        ],
+        [
+          [
+            [
+              "type hi",
+              "undo"
+            ],
+            1
+          ],
+          ""
+        ],
+        [
+          [
+            [
+              "undo"
+            ],
+            3
+          ],
+          ""
+        ],
+        [
+          [
+            [
+              "type x",
+              "type y",
+              "undo",
+              "type z"
+            ],
+            5
+          ],
+          "x z"
+        ],
+        [
+          [
+            [
+              "type a",
+              "type b",
+              "undo",
+              "undo"
+            ],
+            0
+          ],
+          "a b"
+        ],
+        [
+          [
+            [
+              "type p",
+              "type q",
+              "type r",
+              "undo",
+              "type s",
+              "undo",
+              "undo"
+            ],
+            2
+          ],
+          "p"
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Only b and c can be undone; a was forgotten, so the third undo does nothing."
+        },
+        {
+          "test": 1,
+          "why": "One step is kept, so hi is undone."
+        },
+        {
+          "test": 2,
+          "why": "Nothing to undo."
+        }
+      ],
+      "hints": {
+        "idea": "The text is a stack of words. The undo history is a deque: newest at the back, oldest at the front.",
+        "approach": "type: push the word and append it to the history; if the history is longer than k, popleft.",
+        "outline": "undo: only if the history is not empty: pop from the history and pop the newest word."
+      },
+      "tutorial": {
+        "steps": [
+          "Keep words (a list) and history (a deque).",
+          "type w: append w to both. If len(history) > k, popleft.",
+          "undo: if history is not empty, pop it and pop words.",
+          "Join the words and give them back."
+        ],
+        "why": "The deque drops the oldest steps from the front while undo takes the newest from the back, each in one step."
+      },
+      "solution": {
+        "python": "from collections import deque\n\n\ndef limited_undo(ops, k):\n    words = []\n    history = deque()\n    for op in ops:\n        parts = op.split()\n        if parts[0] == \"type\":\n            words.append(parts[1])\n            history.append(parts[1])\n            if len(history) > k:\n                history.popleft()\n        elif history:\n            history.pop()\n            words.pop()\n    return \" \".join(words)\n",
+        "javascript": "function limitedUndo(ops, k) {\n  const words = [];\n  const history = [];\n  for (const op of ops) {\n    const parts = op.split(\" \");\n    if (parts[0] === \"type\") {\n      words.push(parts[1]);\n      history.push(parts[1]);\n      if (history.length > k) history.shift();\n    } else if (history.length > 0) {\n      history.pop();\n      words.pop();\n    }\n  }\n  return words.join(\" \");\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public String limitedUndo(String[] ops, long k) {\n        List<String> words = new ArrayList<>();\n        ArrayDeque<String> history = new ArrayDeque<>();\n        for (String op : ops) {\n            String[] parts = op.split(\" \");\n            if (parts[0].equals(\"type\")) {\n                words.add(parts[1]);\n                history.addLast(parts[1]);\n                if (history.size() > k) history.pollFirst();\n            } else if (!history.isEmpty()) {\n                history.pollLast();\n                words.remove(words.size() - 1);\n            }\n        }\n        return String.join(\" \", words);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    string limitedUndo(vector<string> ops, long long k) {\n        vector<string> words;\n        deque<string> history;\n        for (const string& op : ops) {\n            if (op.rfind(\"type\", 0) == 0) {\n                words.push_back(op.substr(5));\n                history.push_back(op.substr(5));\n                if ((long long) history.size() > k) history.pop_front();\n            } else if (!history.empty()) {\n                history.pop_back();\n                words.pop_back();\n            }\n        }\n        string text;\n        for (size_t i = 0; i < words.size(); i++) {\n            if (i > 0) text += \" \";\n            text += words[i];\n        }\n        return text;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-5-q10",
+      "display": "11.4.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Turns until sorted",
+      "prompt": "nums holds different numbers. Give back the fewest right turns (back number to the front, as in 11.4.1) that make nums sorted from small to big, or -1 if no number of turns can.",
+      "type": "function",
+      "fn": "turns_to_sort",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              3,
+              4,
+              5,
+              1,
+              2
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              2,
+              1,
+              3
+            ]
+          ],
+          -1
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              5,
+              1,
+              2,
+              3,
+              4
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              2,
+              1
+            ]
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Two turns give 1 2 3 4 5."
+        },
+        {
+          "test": 1,
+          "why": "Already sorted."
+        },
+        {
+          "test": 2,
+          "why": "No turn of 2 1 3 is sorted."
+        }
+      ],
+      "hints": {
+        "idea": "There are only n different turns to try; after n turns the list is back.",
+        "approach": "Use a deque. Check if it is sorted, then turn once, up to n times.",
+        "outline": "Sorted means each number is smaller than the next one."
+      },
+      "tutorial": {
+        "steps": [
+          "Make a deque.",
+          "For t from 0 to n - 1: if the deque is sorted give back t.",
+          "Otherwise turn right once.",
+          "After n tries give back -1. An empty list needs 0 turns."
+        ],
+        "why": "Every possible turn is tried once, so the answer is found if it exists. Checking costs n each time, so O(n squared) in all."
+      },
+      "solution": {
+        "python": "from collections import deque\n\n\ndef turns_to_sort(nums):\n    if not nums:\n        return 0\n    dq = deque(nums)\n    for t in range(len(nums)):\n        ok = True\n        for i in range(len(dq) - 1):\n            if dq[i] > dq[i + 1]:\n                ok = False\n        if ok:\n            return t\n        dq.appendleft(dq.pop())\n    return -1\n",
+        "javascript": "function turnsToSort(nums) {\n  if (nums.length === 0) return 0;\n  const dq = nums.slice();\n  for (let t = 0; t < nums.length; t++) {\n    let ok = true;\n    for (let i = 0; i < dq.length - 1; i++) {\n      if (dq[i] > dq[i + 1]) ok = false;\n    }\n    if (ok) return t;\n    dq.unshift(dq.pop());\n  }\n  return -1;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long turnsToSort(long[] nums) {\n        if (nums.length == 0) return 0;\n        ArrayDeque<Long> dq = new ArrayDeque<>();\n        for (long x : nums) dq.addLast(x);\n        for (int t = 0; t < nums.length; t++) {\n            long[] a = dq.stream().mapToLong(Long::longValue).toArray();\n            boolean ok = true;\n            for (int i = 0; i + 1 < a.length; i++) if (a[i] > a[i + 1]) ok = false;\n            if (ok) return t;\n            dq.addFirst(dq.pollLast());\n        }\n        return -1;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long turnsToSort(vector<long long> nums) {\n        if (nums.empty()) return 0;\n        deque<long long> dq(nums.begin(), nums.end());\n        for (int t = 0; t < (int) nums.size(); t++) {\n            bool ok = true;\n            for (size_t i = 0; i + 1 < dq.size(); i++) if (dq[i] > dq[i + 1]) ok = false;\n            if (ok) return t;\n            dq.push_front(dq.back());\n            dq.pop_back();\n        }\n        return -1;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-5-q11",
+      "display": "Assignment 11.4",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Line up from both ends",
+      "prompt": "Students stand in a list. A teacher calls them out in this order: the first, then the last, then the second, then the second last, and so on, until everyone is called. Give back the order. Use a deque and take from the front and back in turn.",
+      "type": "function",
+      "fn": "both_ends_order",
+      "params": [
+        {
+          "name": "names",
+          "type": "string[]"
+        }
+      ],
+      "returns": "string[]",
+      "tests": [
+        [
+          [
+            [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
+          ],
+          [
+            "A",
+            "E",
+            "B",
+            "D",
+            "C"
+          ]
+        ],
+        [
+          [
+            [
+              "Asha"
+            ]
+          ],
+          [
+            "Asha"
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              "P",
+              "Q"
+            ]
+          ],
+          [
+            "P",
+            "Q"
+          ]
+        ],
+        [
+          [
+            [
+              "W",
+              "X",
+              "Y",
+              "Z"
+            ]
+          ],
+          [
+            "W",
+            "Z",
+            "X",
+            "Y"
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "First A, last E, then B, D, and C in the middle."
+        },
+        {
+          "test": 1,
+          "why": "Only one student."
+        },
+        {
+          "test": 2,
+          "why": "Nobody to call."
+        }
+      ],
+      "hints": {
+        "idea": "Take from the front, then the back, then the front again.",
+        "approach": "Use a flag that flips after each call.",
+        "outline": "popleft when the flag says front, pop otherwise."
+      },
+      "tutorial": {
+        "steps": [
+          "Make a deque and set front_turn = True.",
+          "While it is not empty: popleft if front_turn, else pop.",
+          "Add the name to the order and flip front_turn.",
+          "Give back the order."
+        ],
+        "why": "Both ends are taken in one step each, so the whole order takes O(n)."
+      },
+      "solution": {
+        "python": "from collections import deque\n\n\ndef both_ends_order(names):\n    dq = deque(names)\n    order = []\n    front_turn = True\n    while dq:\n        if front_turn:\n            order.append(dq.popleft())\n        else:\n            order.append(dq.pop())\n        front_turn = not front_turn\n    return order\n",
+        "javascript": "function bothEndsOrder(names) {\n  const dq = names.slice();\n  const order = [];\n  let frontTurn = true;\n  while (dq.length > 0) {\n    order.push(frontTurn ? dq.shift() : dq.pop());\n    frontTurn = !frontTurn;\n  }\n  return order;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public String[] bothEndsOrder(String[] names) {\n        ArrayDeque<String> dq = new ArrayDeque<>(Arrays.asList(names));\n        List<String> order = new ArrayList<>();\n        boolean frontTurn = true;\n        while (!dq.isEmpty()) {\n            order.add(frontTurn ? dq.pollFirst() : dq.pollLast());\n            frontTurn = !frontTurn;\n        }\n        return order.toArray(new String[0]);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<string> bothEndsOrder(vector<string> names) {\n        deque<string> dq(names.begin(), names.end());\n        vector<string> order;\n        bool frontTurn = true;\n        while (!dq.empty()) {\n            if (frontTurn) { order.push_back(dq.front()); dq.pop_front(); }\n            else { order.push_back(dq.back()); dq.pop_back(); }\n            frontTurn = !frontTurn;\n        }\n        return order;\n    }\n};\n"
+      }
+    }
+  ]
+}

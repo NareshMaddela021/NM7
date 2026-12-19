@@ -1,0 +1,1027 @@
+{
+  "lesson": "dsa-8-2",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "A stack holding the opening brackets that still wait for a partner: curly, square and round.",
+      "views": [
+        {
+          "kind": "stack",
+          "items": [
+            "{",
+            "[",
+            "("
+          ]
+        }
+      ]
+    },
+    "example": "When you write a maths formula like 2 x (3 + (4 - 1)), every bracket you open must be closed, and the inner one closes first.",
+    "name": "Balanced brackets (with a stack)",
+    "definition": "Text is balanced when every closing bracket matches the newest opening bracket that is still open.",
+    "usedIn": "Code editors, calculators, spreadsheets and programs that read web pages and data files."
+  },
+  "questions": [
+    {
+      "id": "dsa-8-2-q1",
+      "display": "11.2.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Only round brackets",
+      "prompt": "The text s has only round brackets ( and ). Give back true if every bracket closes in the right order. The code says true at the end even when some brackets never closed. Change one line to fix it.",
+      "type": "function",
+      "fn": "round_ok",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            "(())"
+          ],
+          true
+        ],
+        [
+          [
+            "(()"
+          ],
+          false
+        ],
+        [
+          [
+            "())"
+          ],
+          false
+        ],
+        [
+          [
+            ""
+          ],
+          true
+        ],
+        [
+          [
+            "()()"
+          ],
+          true
+        ],
+        [
+          [
+            "(("
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Each opening bracket has its partner."
+        },
+        {
+          "test": 1,
+          "why": "One opening bracket is still waiting at the end."
+        },
+        {
+          "test": 2,
+          "why": "The last closing bracket comes when nothing is open."
+        }
+      ],
+      "hints": {
+        "idea": "Valid means nothing is left waiting at the end.",
+        "approach": "Openers left on the stack never closed.",
+        "outline": "Give back whether the stack is empty: len(stack) == 0."
+      },
+      "tutorial": {
+        "steps": [
+          "Push every (.",
+          "On ), pop, or give back false if the stack is empty.",
+          "At the end give back true only when the stack is empty."
+        ],
+        "why": "An opener left on the stack has no partner, so the text cannot be valid."
+      },
+      "solution": {
+        "python": "def round_ok(s):\n    stack = []\n    for ch in s:\n        if ch == \"(\":\n            stack.append(ch)\n        elif not stack:\n            return False\n        else:\n            stack.pop()\n    return len(stack) == 0\n",
+        "javascript": "function roundOk(s) {\n  const stack = [];\n  for (const ch of s) {\n    if (ch === \"(\") stack.push(ch);\n    else if (stack.length === 0) return false;\n    else stack.pop();\n  }\n  return stack.length === 0;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public boolean roundOk(String s) {\n        List<Character> stack = new ArrayList<>();\n        for (char ch : s.toCharArray()) {\n            if (ch == '(') stack.add(ch);\n            else if (stack.isEmpty()) return false;\n            else stack.remove(stack.size() - 1);\n        }\n        return stack.isEmpty();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool roundOk(string s) {\n        vector<char> st;\n        for (char ch : s) {\n            if (ch == '(') st.push_back(ch);\n            else if (st.empty()) return false;\n            else st.pop_back();\n        }\n        return st.empty();\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def round_ok(s):\n    stack = []\n    for ch in s:\n        if ch == \"(\":\n            stack.append(ch)\n        elif not stack:\n            return False\n        else:\n            stack.pop()\n    return True\n",
+        "javascript": "function roundOk(s) {\n  const stack = [];\n  for (const ch of s) {\n    if (ch === \"(\") stack.push(ch);\n    else if (stack.length === 0) return false;\n    else stack.pop();\n  }\n  return true;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-8-2-q2",
+      "display": "11.2.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Three kinds of brackets",
+      "prompt": "The text s has only the brackets ( ) [ ] { }. Give back true if every bracket closes in the right order. The table pairs gives the opening partner of each closing bracket. Fill the blank: the partner of }.",
+      "type": "function",
+      "fn": "is_valid",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            "{[()]}"
+          ],
+          true
+        ],
+        [
+          [
+            "([)]"
+          ],
+          false
+        ],
+        [
+          [
+            "(()"
+          ],
+          false
+        ],
+        [
+          [
+            ""
+          ],
+          true
+        ],
+        [
+          [
+            "[]{}()"
+          ],
+          true
+        ],
+        [
+          [
+            "}"
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Every bracket closes the newest open one."
+        },
+        {
+          "test": 1,
+          "why": "The ) comes while [ is on top: wrong partner."
+        },
+        {
+          "test": 2,
+          "why": "One ( never closes."
+        }
+      ],
+      "hints": {
+        "idea": "Each closing bracket has one opening partner.",
+        "approach": "The partner of } is the curly opening bracket.",
+        "outline": "Write \"{\" in the blank, with the quote marks."
+      },
+      "tutorial": {
+        "steps": [
+          "Look at the table: ) goes with (, ] goes with [.",
+          "The last pair is } with {.",
+          "Fill in \"{\"."
+        ],
+        "why": "The table lets the code find the partner of any closing bracket in one step."
+      },
+      "solution": {
+        "python": "def is_valid(s):\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    stack = []\n    for ch in s:\n        if ch not in pairs:\n            stack.append(ch)\n        elif not stack or stack[-1] != pairs[ch]:\n            return False\n        else:\n            stack.pop()\n    return len(stack) == 0\n",
+        "javascript": "function isValid(s) {\n  const pairs = { \")\": \"(\", \"]\": \"[\", \"}\": \"{\" };\n  const stack = [];\n  for (const ch of s) {\n    if (!(ch in pairs)) stack.push(ch);\n    else if (stack.length === 0 || stack[stack.length - 1] !== pairs[ch]) return false;\n    else stack.pop();\n  }\n  return stack.length === 0;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public boolean isValid(String s) {\n        Map<Character, Character> pairs = Map.of(')', '(', ']', '[', '}', '{');\n        List<Character> stack = new ArrayList<>();\n        for (char ch : s.toCharArray()) {\n            if (!pairs.containsKey(ch)) stack.add(ch);\n            else if (stack.isEmpty() || stack.get(stack.size() - 1) != pairs.get(ch)) return false;\n            else stack.remove(stack.size() - 1);\n        }\n        return stack.isEmpty();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool isValid(string s) {\n        map<char, char> pairs = {{')', '('}, {']', '['}, {'}', '{'}};\n        vector<char> st;\n        for (char ch : s) {\n            if (!pairs.count(ch)) st.push_back(ch);\n            else if (st.empty() || st.back() != pairs[ch]) return false;\n            else st.pop_back();\n        }\n        return st.empty();\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def is_valid(s):\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": ___}\n    stack = []\n    for ch in s:\n        if ch not in pairs:\n            stack.append(ch)\n        elif not stack or stack[-1] != pairs[ch]:\n            return False\n        else:\n            stack.pop()\n    return len(stack) == 0\n",
+        "javascript": "function isValid(s) {\n  const pairs = { \")\": \"(\", \"]\": \"[\", \"}\": ___ };\n  const stack = [];\n  for (const ch of s) {\n    if (!(ch in pairs)) stack.push(ch);\n    else if (stack.length === 0 || stack[stack.length - 1] !== pairs[ch]) return false;\n    else stack.pop();\n  }\n  return stack.length === 0;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-8-2-q3",
+      "display": "11.2.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "How deep do they go?",
+      "prompt": "The text s has only round brackets and is always valid. Give back the deepest nesting: the most brackets open at the same time.",
+      "type": "function",
+      "fn": "max_depth",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            "(())"
+          ],
+          2
+        ],
+        [
+          [
+            "()()"
+          ],
+          1
+        ],
+        [
+          [
+            ""
+          ],
+          0
+        ],
+        [
+          [
+            "((()))()"
+          ],
+          3
+        ],
+        [
+          [
+            "(()(()))"
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Two brackets are open at the same time in the middle."
+        },
+        {
+          "test": 1,
+          "why": "Only one is ever open at a time."
+        },
+        {
+          "test": 2,
+          "why": "No brackets, depth 0."
+        }
+      ],
+      "hints": {
+        "idea": "The number of open brackets is the size of the stack.",
+        "approach": "Push on (, pop on ). After each push, look at the size.",
+        "outline": "Keep the biggest size you have seen."
+      },
+      "tutorial": {
+        "steps": [
+          "Start with an empty stack and best = 0.",
+          "On (, push and update best with the size of the stack.",
+          "On ), pop.",
+          "Give back best."
+        ],
+        "why": "The stack holds exactly the brackets open right now, so its biggest size is the deepest nesting."
+      },
+      "solution": {
+        "python": "def max_depth(s):\n    stack = []\n    best = 0\n    for ch in s:\n        if ch == \"(\":\n            stack.append(ch)\n            best = max(best, len(stack))\n        else:\n            stack.pop()\n    return best\n",
+        "javascript": "function maxDepth(s) {\n  const stack = [];\n  let best = 0;\n  for (const ch of s) {\n    if (ch === \"(\") {\n      stack.push(ch);\n      best = Math.max(best, stack.length);\n    } else stack.pop();\n  }\n  return best;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long maxDepth(String s) {\n        int open = 0;\n        long best = 0;\n        for (char ch : s.toCharArray()) {\n            if (ch == '(') {\n                open++;\n                best = Math.max(best, open);\n            } else open--;\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long maxDepth(string s) {\n        int open = 0;\n        long long best = 0;\n        for (char ch : s) {\n            if (ch == '(') {\n                open++;\n                best = max(best, (long long) open);\n            } else open--;\n        }\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-2-q4",
+      "display": "11.2.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Never closed",
+      "prompt": "The text s has only round brackets. A closing bracket with nothing open is ignored. Give back how many opening brackets are never closed.",
+      "type": "function",
+      "fn": "never_closed",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            "(()"
+          ],
+          1
+        ],
+        [
+          [
+            "()"
+          ],
+          0
+        ],
+        [
+          [
+            "((("
+          ],
+          3
+        ],
+        [
+          [
+            ""
+          ],
+          0
+        ],
+        [
+          [
+            "))(("
+          ],
+          2
+        ],
+        [
+          [
+            "(()))("
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The first ( is still waiting at the end."
+        },
+        {
+          "test": 1,
+          "why": "The pair closes."
+        },
+        {
+          "test": 2,
+          "why": "None of the three ever closes."
+        }
+      ],
+      "hints": {
+        "idea": "What is left on the stack at the end never closed.",
+        "approach": "Push on (. On ), pop only if the stack is not empty.",
+        "outline": "Give back the size of the stack at the end."
+      },
+      "tutorial": {
+        "steps": [
+          "Push every (.",
+          "On ), pop if something is open.",
+          "Give back the size of the stack."
+        ],
+        "why": "Every pop closes one opening bracket, so the ones still on the stack never closed."
+      },
+      "solution": {
+        "python": "def never_closed(s):\n    stack = []\n    for ch in s:\n        if ch == \"(\":\n            stack.append(ch)\n        elif stack:\n            stack.pop()\n    return len(stack)\n",
+        "javascript": "function neverClosed(s) {\n  const stack = [];\n  for (const ch of s) {\n    if (ch === \"(\") stack.push(ch);\n    else if (stack.length > 0) stack.pop();\n  }\n  return stack.length;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long neverClosed(String s) {\n        long open = 0;\n        for (char ch : s.toCharArray()) {\n            if (ch == '(') open++;\n            else if (open > 0) open--;\n        }\n        return open;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long neverClosed(string s) {\n        long long open = 0;\n        for (char ch : s) {\n            if (ch == '(') open++;\n            else if (open > 0) open--;\n        }\n        return open;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-2-q5",
+      "display": "11.2.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Brackets to add",
+      "prompt": "The text s has only round brackets. Give back the fewest brackets you must add (anywhere) to make it valid.",
+      "type": "function",
+      "fn": "brackets_to_add",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            "())"
+          ],
+          1
+        ],
+        [
+          [
+            "((("
+          ],
+          3
+        ],
+        [
+          [
+            "()"
+          ],
+          0
+        ],
+        [
+          [
+            "())("
+          ],
+          2
+        ],
+        [
+          [
+            ""
+          ],
+          0
+        ],
+        [
+          [
+            ")))((("
+          ],
+          6
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "One ) has no partner: add one (."
+        },
+        {
+          "test": 1,
+          "why": "Three ( need three )."
+        },
+        {
+          "test": 2,
+          "why": "Already valid."
+        }
+      ],
+      "hints": {
+        "idea": "Two kinds of trouble: a ) with nothing open, and a ( that never closes.",
+        "approach": "Count a ) with an empty stack as one to add. At the end, every ( left needs one ) too.",
+        "outline": "Answer = the lonely closing brackets + the size of the stack at the end."
+      },
+      "tutorial": {
+        "steps": [
+          "Keep a stack of open brackets and a count of lonely closing ones.",
+          "On (, push.",
+          "On ), pop if you can; otherwise add 1 to the lonely count.",
+          "Give back the lonely count plus the size of the stack."
+        ],
+        "why": "Each lonely ) needs one new ( and each ( left open needs one new ). Nothing else is broken."
+      },
+      "solution": {
+        "python": "def brackets_to_add(s):\n    stack = []\n    lonely = 0\n    for ch in s:\n        if ch == \"(\":\n            stack.append(ch)\n        elif stack:\n            stack.pop()\n        else:\n            lonely += 1\n    return lonely + len(stack)\n",
+        "javascript": "function bracketsToAdd(s) {\n  const stack = [];\n  let lonely = 0;\n  for (const ch of s) {\n    if (ch === \"(\") stack.push(ch);\n    else if (stack.length > 0) stack.pop();\n    else lonely += 1;\n  }\n  return lonely + stack.length;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long bracketsToAdd(String s) {\n        long open = 0, lonely = 0;\n        for (char ch : s.toCharArray()) {\n            if (ch == '(') open++;\n            else if (open > 0) open--;\n            else lonely++;\n        }\n        return lonely + open;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long bracketsToAdd(string s) {\n        long long open = 0, lonely = 0;\n        for (char ch : s) {\n            if (ch == '(') open++;\n            else if (open > 0) open--;\n            else lonely++;\n        }\n        return lonely + open;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-2-q6",
+      "display": "11.2.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Check a formula",
+      "prompt": "The text s is a formula with letters, digits, signs and brackets ( ) [ ] { }. Ignore everything that is not a bracket. Give back true if the brackets are balanced.",
+      "type": "function",
+      "fn": "formula_ok",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            "a*(b+c)"
+          ],
+          true
+        ],
+        [
+          [
+            "[2+3)*4"
+          ],
+          false
+        ],
+        [
+          [
+            "x+y"
+          ],
+          true
+        ],
+        [
+          [
+            "{a[(b)]}c"
+          ],
+          true
+        ],
+        [
+          [
+            "(a+b"
+          ],
+          false
+        ],
+        [
+          [
+            "a)(b"
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The round brackets match."
+        },
+        {
+          "test": 1,
+          "why": "The ) comes while [ is on top."
+        },
+        {
+          "test": 2,
+          "why": "No brackets at all: nothing can be wrong."
+        }
+      ],
+      "hints": {
+        "idea": "Letters and signs do not change the stack.",
+        "approach": "Only opening brackets are pushed, only closing ones are checked.",
+        "outline": "Use the same steps as 11.2.2, but skip any other character."
+      },
+      "tutorial": {
+        "steps": [
+          "Keep the table of partners.",
+          "An opening bracket: push it.",
+          "A closing bracket: it must match the top, then pop.",
+          "Anything else: skip it. At the end the stack must be empty."
+        ],
+        "why": "Other characters can never close a bracket, so they are skipped and the bracket check works as before."
+      },
+      "solution": {
+        "python": "def formula_ok(s):\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    stack = []\n    for ch in s:\n        if ch in \"([{\":\n            stack.append(ch)\n        elif ch in pairs:\n            if not stack or stack[-1] != pairs[ch]:\n                return False\n            stack.pop()\n    return len(stack) == 0\n",
+        "javascript": "function formulaOk(s) {\n  const pairs = { \")\": \"(\", \"]\": \"[\", \"}\": \"{\" };\n  const stack = [];\n  for (const ch of s) {\n    if (\"([{\".includes(ch)) stack.push(ch);\n    else if (ch in pairs) {\n      if (stack.length === 0 || stack[stack.length - 1] !== pairs[ch]) return false;\n      stack.pop();\n    }\n  }\n  return stack.length === 0;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public boolean formulaOk(String s) {\n        Map<Character, Character> pairs = Map.of(')', '(', ']', '[', '}', '{');\n        List<Character> stack = new ArrayList<>();\n        for (char ch : s.toCharArray()) {\n            if (ch == '(' || ch == '[' || ch == '{') stack.add(ch);\n            else if (pairs.containsKey(ch)) {\n                if (stack.isEmpty() || stack.get(stack.size() - 1) != pairs.get(ch)) return false;\n                stack.remove(stack.size() - 1);\n            }\n        }\n        return stack.isEmpty();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool formulaOk(string s) {\n        map<char, char> pairs = {{')', '('}, {']', '['}, {'}', '{'}};\n        vector<char> st;\n        for (char ch : s) {\n            if (ch == '(' || ch == '[' || ch == '{') st.push_back(ch);\n            else if (pairs.count(ch)) {\n                if (st.empty() || st.back() != pairs[ch]) return false;\n                st.pop_back();\n            }\n        }\n        return st.empty();\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-2-q7",
+      "display": "11.2.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Find the partner",
+      "prompt": "The text s has only round brackets and is valid. The letter at index i is an opening bracket. Give back the index of the closing bracket that is its partner.",
+      "type": "function",
+      "fn": "partner_of",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        },
+        {
+          "name": "i",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            "(())",
+            0
+          ],
+          3
+        ],
+        [
+          [
+            "(())",
+            1
+          ],
+          2
+        ],
+        [
+          [
+            "()()",
+            2
+          ],
+          3
+        ],
+        [
+          [
+            "((()))",
+            1
+          ],
+          4
+        ],
+        [
+          [
+            "(()())",
+            3
+          ],
+          4
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The outer ( at 0 closes at the end, index 3."
+        },
+        {
+          "test": 1,
+          "why": "The inner ( at 1 closes at 2."
+        },
+        {
+          "test": 2,
+          "why": "The second pair is at 2 and 3."
+        }
+      ],
+      "hints": {
+        "idea": "Push the index of each opening bracket, not the bracket.",
+        "approach": "When a ) comes, the index on the top is its partner.",
+        "outline": "When the popped index is i, give back the index of this )."
+      },
+      "tutorial": {
+        "steps": [
+          "Walk through s with the index k.",
+          "On (, push k.",
+          "On ), pop an index j. If j is i, give back k."
+        ],
+        "why": "The stack pairs each ) with the newest open (, and storing indexes tells us exactly which one it was."
+      },
+      "solution": {
+        "python": "def partner_of(s, i):\n    stack = []\n    for k in range(len(s)):\n        if s[k] == \"(\":\n            stack.append(k)\n        else:\n            j = stack.pop()\n            if j == i:\n                return k\n    return -1\n",
+        "javascript": "function partnerOf(s, i) {\n  const stack = [];\n  for (let k = 0; k < s.length; k++) {\n    if (s[k] === \"(\") stack.push(k);\n    else {\n      const j = stack.pop();\n      if (j === i) return k;\n    }\n  }\n  return -1;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long partnerOf(String s, long i) {\n        List<Integer> stack = new ArrayList<>();\n        for (int k = 0; k < s.length(); k++) {\n            if (s.charAt(k) == '(') stack.add(k);\n            else {\n                int j = stack.remove(stack.size() - 1);\n                if (j == i) return k;\n            }\n        }\n        return -1;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long partnerOf(string s, long long i) {\n        vector<int> st;\n        for (int k = 0; k < (int) s.size(); k++) {\n            if (s[k] == '(') st.push_back(k);\n            else {\n                int j = st.back();\n                st.pop_back();\n                if (j == i) return k;\n            }\n        }\n        return -1;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-2-q8",
+      "display": "11.2.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Where does it go wrong?",
+      "prompt": "The text s has only the brackets ( ) [ ] { }. Give back the index of the first closing bracket that has no right partner on the top. If no closing bracket is wrong but some opening brackets never close, give back the length of s. If s is valid, give back -1.",
+      "type": "function",
+      "fn": "first_error",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            "([)]"
+          ],
+          2
+        ],
+        [
+          [
+            "(()"
+          ],
+          3
+        ],
+        [
+          [
+            "{[]}"
+          ],
+          -1
+        ],
+        [
+          [
+            "]"
+          ],
+          0
+        ],
+        [
+          [
+            ""
+          ],
+          -1
+        ],
+        [
+          [
+            "()[]}"
+          ],
+          4
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "At index 2 the ) meets [ on the top."
+        },
+        {
+          "test": 1,
+          "why": "No wrong closer, but one ( is left: the answer is the length, 3."
+        },
+        {
+          "test": 2,
+          "why": "Every bracket matches."
+        }
+      ],
+      "hints": {
+        "idea": "Walk with the index, like in 11.2.7.",
+        "approach": "At a closing bracket, check the top. Wrong partner or empty stack: that index is the answer.",
+        "outline": "After the loop: stack not empty gives len(s), empty gives -1."
+      },
+      "tutorial": {
+        "steps": [
+          "Keep the partner table and a stack.",
+          "Walk with the index k.",
+          "Closing bracket with an empty stack or the wrong top: give back k.",
+          "After the loop: give back len(s) if the stack is not empty, else -1."
+        ],
+        "why": "The first wrong closing bracket is found the moment it is read, and openers left over only show up at the end."
+      },
+      "solution": {
+        "python": "def first_error(s):\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    stack = []\n    for k in range(len(s)):\n        ch = s[k]\n        if ch not in pairs:\n            stack.append(ch)\n        elif not stack or stack[-1] != pairs[ch]:\n            return k\n        else:\n            stack.pop()\n    if stack:\n        return len(s)\n    return -1\n",
+        "javascript": "function firstError(s) {\n  const pairs = { \")\": \"(\", \"]\": \"[\", \"}\": \"{\" };\n  const stack = [];\n  for (let k = 0; k < s.length; k++) {\n    const ch = s[k];\n    if (!(ch in pairs)) stack.push(ch);\n    else if (stack.length === 0 || stack[stack.length - 1] !== pairs[ch]) return k;\n    else stack.pop();\n  }\n  if (stack.length > 0) return s.length;\n  return -1;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long firstError(String s) {\n        Map<Character, Character> pairs = Map.of(')', '(', ']', '[', '}', '{');\n        List<Character> stack = new ArrayList<>();\n        for (int k = 0; k < s.length(); k++) {\n            char ch = s.charAt(k);\n            if (!pairs.containsKey(ch)) stack.add(ch);\n            else if (stack.isEmpty() || stack.get(stack.size() - 1) != pairs.get(ch)) return k;\n            else stack.remove(stack.size() - 1);\n        }\n        if (!stack.isEmpty()) return s.length();\n        return -1;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long firstError(string s) {\n        map<char, char> pairs = {{')', '('}, {']', '['}, {'}', '{'}};\n        vector<char> st;\n        for (int k = 0; k < (int) s.size(); k++) {\n            char ch = s[k];\n            if (!pairs.count(ch)) st.push_back(ch);\n            else if (st.empty() || st.back() != pairs[ch]) return k;\n            else st.pop_back();\n        }\n        if (!st.empty()) return (long long) s.size();\n        return -1;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-2-q9",
+      "display": "11.2.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Longest valid part",
+      "prompt": "The text s has only round brackets. Give back the length of the longest part of s, with letters side by side, that is valid on its own.",
+      "type": "function",
+      "fn": "longest_valid",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            "(()"
+          ],
+          2
+        ],
+        [
+          [
+            ")()())"
+          ],
+          4
+        ],
+        [
+          [
+            ""
+          ],
+          0
+        ],
+        [
+          [
+            "()(())"
+          ],
+          6
+        ],
+        [
+          [
+            "))(("
+          ],
+          0
+        ],
+        [
+          [
+            "()(()"
+          ],
+          2
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The part () at the end is valid."
+        },
+        {
+          "test": 1,
+          "why": "The middle ()() is valid, length 4."
+        },
+        {
+          "test": 2,
+          "why": "Empty text: 0."
+        }
+      ],
+      "hints": {
+        "idea": "Push indexes. Also keep the index just before the current valid part at the bottom of the stack.",
+        "approach": "Start the stack with -1. On (, push its index. On ), pop. If the stack is now empty, push this index as the new base; otherwise the valid part runs from the top + 1 to here.",
+        "outline": "Length = k - stack[-1]. Keep the biggest."
+      },
+      "tutorial": {
+        "steps": [
+          "stack = [-1], best = 0.",
+          "On ( at k: push k.",
+          "On ) at k: pop. If the stack is empty, push k (a new base). Otherwise best = max(best, k - top).",
+          "Give back best."
+        ],
+        "why": "The bottom of the stack always marks where the current valid part cannot reach past, so k minus the top is the length of the valid part ending at k."
+      },
+      "solution": {
+        "python": "def longest_valid(s):\n    stack = [-1]\n    best = 0\n    for k in range(len(s)):\n        if s[k] == \"(\":\n            stack.append(k)\n        else:\n            stack.pop()\n            if not stack:\n                stack.append(k)\n            else:\n                best = max(best, k - stack[-1])\n    return best\n",
+        "javascript": "function longestValid(s) {\n  const stack = [-1];\n  let best = 0;\n  for (let k = 0; k < s.length; k++) {\n    if (s[k] === \"(\") stack.push(k);\n    else {\n      stack.pop();\n      if (stack.length === 0) stack.push(k);\n      else best = Math.max(best, k - stack[stack.length - 1]);\n    }\n  }\n  return best;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long longestValid(String s) {\n        List<Integer> stack = new ArrayList<>();\n        stack.add(-1);\n        long best = 0;\n        for (int k = 0; k < s.length(); k++) {\n            if (s.charAt(k) == '(') stack.add(k);\n            else {\n                stack.remove(stack.size() - 1);\n                if (stack.isEmpty()) stack.add(k);\n                else best = Math.max(best, k - stack.get(stack.size() - 1));\n            }\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long longestValid(string s) {\n        vector<int> st = {-1};\n        long long best = 0;\n        for (int k = 0; k < (int) s.size(); k++) {\n            if (s[k] == '(') st.push_back(k);\n            else {\n                st.pop_back();\n                if (st.empty()) st.push_back(k);\n                else best = max(best, (long long) (k - st.back()));\n            }\n        }\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-2-q10",
+      "display": "11.2.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Unpack the code",
+      "prompt": "A short code like 3[ab]2[c] means: write ab 3 times, then c 2 times. Codes can be inside codes: 2[a3[b]] is abbbabbb. The number before [ can have more than one digit. Give back the unpacked text.",
+      "type": "function",
+      "fn": "unpack",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        }
+      ],
+      "returns": "string",
+      "tests": [
+        [
+          [
+            "3[ab]2[c]"
+          ],
+          "abababcc"
+        ],
+        [
+          [
+            "2[a3[b]]"
+          ],
+          "abbbabbb"
+        ],
+        [
+          [
+            "xy"
+          ],
+          "xy"
+        ],
+        [
+          [
+            "10[z]"
+          ],
+          "zzzzzzzzzz"
+        ],
+        [
+          [
+            "a2[b]c"
+          ],
+          "abbc"
+        ],
+        [
+          [
+            ""
+          ],
+          ""
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "ab three times, then c two times."
+        },
+        {
+          "test": 1,
+          "why": "Inside: a then bbb. That whole part two times."
+        },
+        {
+          "test": 2,
+          "why": "No codes: the text stays the same."
+        }
+      ],
+      "hints": {
+        "idea": "When [ opens, you must remember the text so far and the number, and start a new piece.",
+        "approach": "Push (text so far, number) on [. On ], pop them: text so far + number times the piece.",
+        "outline": "Build the number digit by digit: num = num * 10 + digit."
+      },
+      "tutorial": {
+        "steps": [
+          "Keep cur (the piece being built), num and a stack.",
+          "A digit: num = num * 10 + the digit.",
+          "[: push cur and num, then start cur = \"\" and num = 0.",
+          "]: pop (before, times); cur = before + cur repeated times.",
+          "A letter: add it to cur. At the end give back cur."
+        ],
+        "why": "The innermost ] closes the newest [, exactly like brackets, so the stack gives back the right text and number each time."
+      },
+      "solution": {
+        "python": "def unpack(s):\n    stack = []\n    cur = \"\"\n    num = 0\n    for ch in s:\n        if ch in \"0123456789\":\n            num = num * 10 + int(ch)\n        elif ch == \"[\":\n            stack.append([cur, num])\n            cur = \"\"\n            num = 0\n        elif ch == \"]\":\n            top = stack.pop()\n            cur = top[0] + cur * top[1]\n        else:\n            cur = cur + ch\n    return cur\n",
+        "javascript": "function unpack(s) {\n  const stack = [];\n  let cur = \"\";\n  let num = 0;\n  for (const ch of s) {\n    if (ch >= \"0\" && ch <= \"9\") num = num * 10 + Number(ch);\n    else if (ch === \"[\") {\n      stack.push([cur, num]);\n      cur = \"\";\n      num = 0;\n    } else if (ch === \"]\") {\n      const top = stack.pop();\n      cur = top[0] + cur.repeat(top[1]);\n    } else cur = cur + ch;\n  }\n  return cur;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public String unpack(String s) {\n        List<String> texts = new ArrayList<>();\n        List<Integer> nums = new ArrayList<>();\n        StringBuilder cur = new StringBuilder();\n        int num = 0;\n        for (char ch : s.toCharArray()) {\n            if (Character.isDigit(ch)) num = num * 10 + (ch - '0');\n            else if (ch == '[') {\n                texts.add(cur.toString());\n                nums.add(num);\n                cur = new StringBuilder();\n                num = 0;\n            } else if (ch == ']') {\n                String before = texts.remove(texts.size() - 1);\n                int times = nums.remove(nums.size() - 1);\n                cur = new StringBuilder(before + cur.toString().repeat(times));\n            } else cur.append(ch);\n        }\n        return cur.toString();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    string unpack(string s) {\n        vector<pair<string, int>> st;\n        string cur;\n        int num = 0;\n        for (char ch : s) {\n            if (isdigit(ch)) num = num * 10 + (ch - '0');\n            else if (ch == '[') {\n                st.push_back({cur, num});\n                cur = \"\";\n                num = 0;\n            } else if (ch == ']') {\n                auto [before, times] = st.back();\n                st.pop_back();\n                string piece;\n                for (int t = 0; t < times; t++) piece += cur;\n                cur = before + piece;\n            } else cur += ch;\n        }\n        return cur;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-2-q11",
+      "display": "Assignment 11.2",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Tags on a web page",
+      "prompt": "A web page is a list of tags. An opening tag looks like <b> and its closing tag like </b>. Give back true if every closing tag closes the newest open tag with the same name, and every tag is closed at the end.",
+      "type": "function",
+      "fn": "tags_ok",
+      "params": [
+        {
+          "name": "tags",
+          "type": "string[]"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              "<b>",
+              "<i>",
+              "</i>",
+              "</b>"
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              "<b>",
+              "<i>",
+              "</b>",
+              "</i>"
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            [
+              "<p>"
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            []
+          ],
+          true
+        ],
+        [
+          [
+            [
+              "</p>"
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            [
+              "<a>",
+              "</a>",
+              "<b>",
+              "</b>"
+            ]
+          ],
+          true
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "i closes inside b, then b closes."
+        },
+        {
+          "test": 1,
+          "why": "b tries to close while i is still the newest open tag."
+        },
+        {
+          "test": 2,
+          "why": "p never closes."
+        }
+      ],
+      "hints": {
+        "idea": "A tag name works like a bracket.",
+        "approach": "An opening tag: push its name. A closing tag starts with </.",
+        "outline": "For a closing tag the name must equal the top: pop it. At the end the stack must be empty."
+      },
+      "tutorial": {
+        "steps": [
+          "Keep a stack of open tag names.",
+          "For a tag that starts with </, take the name after the slash and before >.",
+          "It must equal the top of the stack: pop it, else give back false.",
+          "An opening tag: push its name. At the end, give back whether the stack is empty."
+        ],
+        "why": "Tags nest like brackets: the newest open tag must close first, which is exactly what the stack checks."
+      },
+      "solution": {
+        "python": "def tags_ok(tags):\n    stack = []\n    for tag in tags:\n        if tag.startswith(\"</\"):\n            name = tag[2:-1]\n            if not stack or stack[-1] != name:\n                return False\n            stack.pop()\n        else:\n            stack.append(tag[1:-1])\n    return len(stack) == 0\n",
+        "javascript": "function tagsOk(tags) {\n  const stack = [];\n  for (const tag of tags) {\n    if (tag.startsWith(\"</\")) {\n      const name = tag.slice(2, -1);\n      if (stack.length === 0 || stack[stack.length - 1] !== name) return false;\n      stack.pop();\n    } else stack.push(tag.slice(1, -1));\n  }\n  return stack.length === 0;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public boolean tagsOk(String[] tags) {\n        List<String> stack = new ArrayList<>();\n        for (String tag : tags) {\n            if (tag.startsWith(\"</\")) {\n                String name = tag.substring(2, tag.length() - 1);\n                if (stack.isEmpty() || !stack.get(stack.size() - 1).equals(name)) return false;\n                stack.remove(stack.size() - 1);\n            } else stack.add(tag.substring(1, tag.length() - 1));\n        }\n        return stack.isEmpty();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool tagsOk(vector<string> tags) {\n        vector<string> st;\n        for (const string& tag : tags) {\n            if (tag.rfind(\"</\", 0) == 0) {\n                string name = tag.substr(2, tag.size() - 3);\n                if (st.empty() || st.back() != name) return false;\n                st.pop_back();\n            } else st.push_back(tag.substr(1, tag.size() - 2));\n        }\n        return st.empty();\n    }\n};\n"
+      }
+    }
+  ]
+}

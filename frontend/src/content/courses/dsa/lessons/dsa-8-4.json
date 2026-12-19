@@ -6,7 +6,7 @@
   "title": "Queue",
   "minutes": 5,
   "topic": "stack-queue",
-  "goal": "Use a queue: join at the back, leave from the front, so the first one in is the first one served.",
+  "goal": "Use a line where people join at the back and are served from the front, so the first one in is the first one served.",
   "scene": "dsa",
   "level": "beginner",
   "video": null,
@@ -17,39 +17,60 @@
   "race": {"mine":"Queue","simple":"Walk the whole line each round","unit":"turns","other":9},
   "code": {
     "plain": [
-      ["start","Everyone joins the queue in order"],
-      [null,"While someone is waiting:"],
-      [null,"    The person at the front gets one turn"],
-      ["back","    Still needs more turns? Join the back of the queue again"],
+      ["start","Everyone joins the line in order. front marks the first person still waiting"],
+      [null,"While someone is waiting"],
+      [null,"    The person at the front gets one turn, and front moves on by one"],
+      ["back","    Still needs more turns? Join the back of the line again"],
       ["finish","    Done? They leave for good"],
       ["done","The order in which people finished"]
     ],
     "python": [
-      [null,"from collections import deque"],
-      [null,""],
       [null,"def finish_order(t):"],
-      ["start","    q, left, order = deque(range(len(t))), list(t), []"],
-      [null,"    while q:"],
-      [null,"        p = q.popleft()               # leave from the front"],
+      ["start","    queue = list(range(len(t)))      # everyone joins in order"],
+      [null,"    left = list(t)"],
+      [null,"    order = []"],
+      [null,"    front = 0                         # where the line starts now"],
+      [null,"    while front < len(queue):"],
+      [null,"        p = queue[front]              # the person at the front"],
+      [null,"        front += 1                    # leaves the front"],
       [null,"        left[p] -= 1"],
       [null,"        if left[p] > 0:"],
-      ["back","            q.append(p)               # join at the back"],
+      ["back","            queue.append(p)           # joins at the back"],
       [null,"        else:"],
       ["finish","            order.append(p)"],
       ["done","    return order"]
     ],
+    "javascript": [
+      [null,"function finishOrder(t) {"],
+      [null,"  const queue = [];"],
+      ["start","  for (let k = 0; k < t.length; k++) queue.push(k);   // everyone joins in order"],
+      [null,"  const left = t.slice();"],
+      [null,"  const order = [];"],
+      [null,"  let front = 0;                    // where the line starts now"],
+      [null,"  while (front < queue.length) {"],
+      [null,"    const p = queue[front];         // the person at the front"],
+      [null,"    front += 1;                     // leaves the front"],
+      [null,"    left[p] -= 1;"],
+      [null,"    if (left[p] > 0) {"],
+      ["back","      queue.push(p);                // joins at the back"],
+      [null,"    } else {"],
+      ["finish","      order.push(p);"],
+      [null,"    }"],
+      [null,"  }"],
+      ["done","  return order;"],
+      [null,"}"]
+    ],
     "java": [
       [null,"List<Integer> finishOrder(long[] t) {"],
-      [
-        "start",
-        "    ArrayDeque<Integer> q = new ArrayDeque<>(); long[] left = t.clone(); List<Integer> order = new ArrayList<>();"
-      ],
-      [null,"    for (int k = 0; k < t.length; k++) q.addLast(k);"],
-      [null,"    while (!q.isEmpty()) {"],
-      [null,"        int p = q.pollFirst();        // leave from the front"],
+      ["start","    ArrayDeque<Integer> queue = new ArrayDeque<>();"],
+      [null,"    for (int k = 0; k < t.length; k++) queue.add(k);   // everyone joins in order"],
+      [null,"    long[] left = t.clone();"],
+      [null,"    List<Integer> order = new ArrayList<>();"],
+      [null,"    while (!queue.isEmpty()) {"],
+      [null,"        int p = queue.poll();          // leaves the front"],
       [null,"        left[p]--;"],
       [null,"        if (left[p] > 0) {"],
-      ["back","            q.addLast(p);             // join at the back"],
+      ["back","            queue.add(p);              // joins at the back"],
       [null,"        } else {"],
       ["finish","            order.add(p);"],
       [null,"        }"],
@@ -59,68 +80,58 @@
     ],
     "cpp": [
       [null,"vector<int> finishOrder(vector<long long> t) {"],
-      ["start","    deque<int> q; vector<long long> left = t; vector<int> order;"],
-      [null,"    for (int k = 0; k < (int) t.size(); k++) q.push_back(k);"],
+      ["start","    queue<int> q;"],
+      [null,"    for (int k = 0; k < (int) t.size(); k++) q.push(k);   // everyone joins in order"],
+      [null,"    vector<long long> left = t;"],
+      [null,"    vector<int> order;"],
       [null,"    while (!q.empty()) {"],
-      [null,"        int p = q.front(); q.pop_front();   // leave from the front"],
+      [null,"        int p = q.front(); q.pop();    // leaves the front"],
       [null,"        left[p]--;"],
       [null,"        if (left[p] > 0) {"],
-      ["back","            q.push_back(p);                 // join at the back"],
+      ["back","            q.push(p);                 // joins at the back"],
       [null,"        } else {"],
       ["finish","            order.push_back(p);"],
       [null,"        }"],
       [null,"    }"],
       ["done","    return order;"],
       [null,"}"]
-    ],
-    "javascript": [
-      [null,"function finishOrder(t) {"],
-      ["start","  const q = t.map((_, k) => k), left = [...t], order = [];"],
-      [null,"  while (q.length) {"],
-      [null,"    const p = q.shift();          // leave from the front"],
-      [null,"    left[p]--;"],
-      [null,"    if (left[p] > 0) {"],
-      ["back","      q.push(p);                  // join at the back"],
-      [null,"    } else {"],
-      ["finish","      order.push(p);"],
-      [null,"    }"],
-      [null,"  }"],
-      ["done","  return order;"],
-      [null,"}"]
     ]
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
-      "title": "First come, first served",
+      "title": "A line at the counter",
       "trace": [0,0],
-      "text": "Three people wait at a ticket counter: person 0, 1 and 2. They need 2, 1 and 3 turns. A queue serves the person at the front, and newcomers join at the back, like a real line.",
+      "text": "Three people wait at a railway ticket counter: person 0, person 1 and person 2. They need 2, 1 and 3 turns at the counter. The person at the front is served. A newcomer joins at the back, like in a real line.",
       "frames": [
         {"line":"start","vars":[["queue",[0,1,2]]],"checks":0,"views":[{"kind":"queue","name":"queue (person)","items":[0,1,2]},{"kind":"array","name":"turns left","items":[2,1,3]}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Served, then back of the line",
       "trace": [1,2],
-      "text": "Person 0 gets one turn, still needs one more, and joins the back. Person 1 needs only one turn and leaves: finished first.",
+      "text": "Person 0 gets one turn. Person 0 still needs one more, so person 0 joins the back. Person 1 needs only one turn, gets it and leaves. Person 1 finishes first.",
       "frames": [
         {"line":"back","vars":[["served",0],["turns left",1],["queue",[1,2,0]]],"checks":1,"views":[{"kind":"queue","name":"queue (person)","items":[1,2,0],"in":"back"},{"kind":"array","name":"turns left","items":[1,1,3],"scan":0}]},
         {"line":"finish","vars":[["served",1],["turns left",0],["finished",[1]]],"checks":2,"views":[{"kind":"queue","name":"queue (person)","items":[2,0],"out":"front","popped":1},{"kind":"array","name":"turns left","items":[1,0,3],"scan":1,"marks":{"1":"ok"}}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "Who finishes next?",
       "trace": [3,3],
       "reveal": [4,4],
-      "text": "Person 2 gets a turn and goes to the back. The queue is now 0, 2.",
+      "text": "Person 2 gets a turn and goes to the back. The line is now person 0, then person 2.",
       "guess": {
         "question": "Who finishes second?",
         "options": ["0","1","2"],
         "answer": 0,
         "right": "Yes. Person 0 is at the front and needs just one more turn.",
-        "wrong": "The front of the queue is person 0, who needs one more turn, so person 0 finishes next.",
+        "wrong": "The front of the line is person 0, who needs one more turn. So person 0 finishes next.",
         "verify": {"var":"served"}
       },
       "frames": [
@@ -131,10 +142,11 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "The last one",
       "trace": [5,7],
-      "text": "Person 2 is alone and takes the last turns. The finishing order is 1, 0, 2, and only 6 turns were given: one per turn needed.",
+      "text": "Person 2 is alone now and takes the last turns. The finishing order is 1, 0, 2. Only 6 turns were given, one for each turn needed.",
       "frames": [
         {"line":"back","vars":[["served",2],["turns left",1],["queue",[2]]],"checks":5,"views":[{"kind":"queue","name":"queue (person)","items":[2],"in":"back"},{"kind":"array","name":"turns left","items":[0,0,1],"scan":2,"marks":{"0":"ok","1":"ok"}}]},
         {"line":"finish","vars":[["served",2],["turns left",0],["finished",[1,0,2]]],"checks":6,"views":[{"kind":"queue","name":"queue (person)","items":[],"out":"front","popped":2},{"kind":"array","name":"turns left","items":[0,0,0],"scan":2,"marks":{"0":"ok","1":"ok","2":"ok"}}]},
@@ -142,21 +154,23 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
       "title": "Only the people waiting",
       "trace": [7,7],
       "race": {"n":1000,"mine":500500,"other":1000000},
-      "text": "Joining at the back and leaving from the front take one step each with a deque (Python deque, Java ArrayDeque, C++ deque). The queue only holds people still waiting. Walking the whole line every round also visits people who are done. Avoid pop(0) on a plain list: it shifts everyone.",
+      "text": "Look at the code panel. The line is a list. A person joins by being added at the end. A number called front remembers where the line starts now, so serving someone just moves front on by one. Both take one step. Removing the first item of a list instead would move everybody else each time.",
       "where": [
-        "Printer and ticket counters",
-        "CPU time shared by programs (round robin)",
-        "Breadth-first search in trees and graphs"
+        "Ticket counters and printers",
+        "A computer sharing its time between programs",
+        "Visiting a tree level by level (13.3)"
       ],
       "frames": [
         {"line":"done","vars":[["order",[1,0,2]]],"checks":6,"views":[{"kind":"queue","name":"queue (person)","items":[]},{"kind":"array","name":"turns left","items":[0,0,0],"marks":{"0":"ok","1":"ok","2":"ok"}}]}
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
       "title": "Where students slip: back to the front",
       "run": "trap",
@@ -165,13 +179,13 @@
         "key": "back",
         "text": {
           "plain": "    Still needs more turns? Go back to the front",
-          "python": "            q.appendleft(p)",
-          "java": "            q.addFirst(p);",
-          "cpp": "            q.push_front(p);",
-          "javascript": "      q.unshift(p);"
+          "python": "            queue.insert(front, p)    # back to the front",
+          "java": "            queue.addFirst(p);",
+          "cpp": "            /* p goes back to the front */",
+          "javascript": "      queue.splice(front, 0, p);    // back to the front"
         }
       },
-      "text": "If a person goes back to the front, they are served again at once and keep all the turns until they finish. The order becomes 0, 1, 2: nobody else gets a turn while person 0 waits. That is a stack, not a queue. Join at the back.",
+      "text": "Here a person who needs more turns goes back to the front of the line. Then that person is served again at once and keeps every turn until done. The order becomes 0, 1, 2, and nobody else gets a turn while person 0 is served. That is not fair. Rejoin at the back.",
       "frames": [
         {"line":"start","vars":[["queue",[0,1,2]]],"checks":0,"views":[{"kind":"queue","name":"queue (person)","items":[0,1,2]},{"kind":"array","name":"turns left","items":[2,1,3]}]},
         {"line":"back","vars":[["served",0],["turns left",1],["queue",[0,1,2]]],"checks":1,"views":[{"kind":"queue","name":"queue (person)","items":[0,1,2],"in":"front"},{"kind":"array","name":"turns left","items":[1,1,3],"scan":0}]},
@@ -182,12 +196,26 @@
         {"line":"finish","vars":[["served",2],["turns left",0],["finished",[0,1,2]]],"checks":6,"views":[{"kind":"queue","name":"queue (person)","items":[],"out":"front","popped":2},{"kind":"array","name":"turns left","items":[0,0,0],"scan":2,"marks":{"0":"ok","1":"ok","2":"ok"}}]},
         {"line":"done","vars":[["order",[0,1,2]]],"checks":6,"views":[{"kind":"queue","name":"queue (person)","items":[]},{"kind":"array","name":"turns left","items":[0,0,0],"marks":{"0":"ok","1":"ok","2":"ok"}}]}
       ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "Queue, enqueue and dequeue",
+      "trace": [7,7],
+      "text": "Now the names. A line like this is called a queue. Joining at the back is called enqueue. Leaving from the front is called dequeue. The first one in is the first one out, so people call it FIFO: first in, first out.",
+      "frames": [
+        {"line":"done","vars":[["order",[1,0,2]]],"checks":6,"views":[{"kind":"queue","name":"queue (person)","items":[]},{"kind":"array","name":"turns left","items":[0,0,0],"marks":{"0":"ok","1":"ok","2":"ok"}}]}
+      ]
     }
   ],
-  "recap": ["Join at the back, leave from the front.","First in, first out.","Use a deque, not pop(0) on a list."],
+  "recap": [
+    "Join at the back, leave from the front.",
+    "First in, first out.",
+    "Move a front marker instead of removing the first item."
+  ],
   "keyPoints": [
     "A queue serves the front and adds newcomers at the back: first in, first out (FIFO).",
-    "Use a deque (Python deque, Java ArrayDeque, C++ deque) so both ends are O(1).",
+    "Keep the line in a list with a front marker, so joining and leaving take one step each.",
     "Someone who still needs service must rejoin at the back, not the front."
   ],
   "tryIt": {

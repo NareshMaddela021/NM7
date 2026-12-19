@@ -1,0 +1,1194 @@
+{
+  "lesson": "dsa-4-5",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "A row 2, 1, 5, 2, 3, 2 with a frame that grows on the right and shrinks from the left. Target 7: the shortest frame is 5, 2.",
+      "views": [
+        {
+          "kind": "array",
+          "name": "a",
+          "items": [
+            2,
+            1,
+            5,
+            2,
+            3,
+            2
+          ],
+          "win": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    "example": "You save some rupees each day and want the shortest run of days that saves at least 700 rupees. Add days on the right; while you already have enough, drop days from the left.",
+    "name": "Variable sliding window",
+    "definition": "A window whose size changes: grow it on the right one box at a time, and shrink it from the left while it breaks or meets a rule.",
+    "usedIn": "Shortest stretch of sales above a goal, longest streak within a budget, longest text with few repeats."
+  },
+  "questions": [
+    {
+      "id": "dsa-4-5-q1",
+      "display": "6.5.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Shortest window",
+      "prompt": "All numbers of a are positive. Give back the length of the shortest run of numbers in a row with a sum of at least target, or 0 if there is none. The code shrinks only once per step. Change one line.",
+      "type": "function",
+      "fn": "shortest_window",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "target",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              2,
+              1,
+              5,
+              2,
+              3,
+              2
+            ],
+            7
+          ],
+          2
+        ],
+        [
+          [
+            [
+              1,
+              1,
+              1,
+              7
+            ],
+            7
+          ],
+          1
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ],
+            10
+          ],
+          0
+        ],
+        [
+          [
+            [
+              4,
+              3
+            ],
+            4
+          ],
+          1
+        ],
+        [
+          [
+            [
+              1,
+              4,
+              4
+            ],
+            4
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "5 + 2 = 7 is 2 numbers; no single number reaches 7: 2."
+        },
+        {
+          "test": 1,
+          "why": "When 7 comes in, the window 1, 1, 1, 7 must shrink 3 times to just 7: 1."
+        },
+        {
+          "test": 2,
+          "why": "Everything adds to 3 only: 0."
+        }
+      ],
+      "hints": {
+        "idea": "One new number can make the window too big by a lot, so the left side may need to move many times.",
+        "approach": "Use while instead of if for shrinking.",
+        "outline": "Change if s >= target to while s >= target."
+      },
+      "tutorial": {
+        "steps": [
+          "Find the line that decides to shrink.",
+          "It is an if, so it shrinks at most once.",
+          "Make it a while."
+        ],
+        "why": "With if, the window 1, 1, 1, 7 shrinks only to 1, 1, 7 and the answer 1 is never seen."
+      },
+      "solution": {
+        "python": "def shortest_window(a, target):\n    left = 0\n    s = 0\n    best = 0\n    for right in range(len(a)):\n        s = s + a[right]\n        while s >= target:\n            if best == 0 or right - left + 1 < best:\n                best = right - left + 1\n            s = s - a[left]\n            left = left + 1\n    return best\n",
+        "javascript": "function shortestWindow(a, target) {\n  let left = 0;\n  let s = 0;\n  let best = 0;\n  for (let right = 0; right < a.length; right++) {\n    s = s + a[right];\n    while (s >= target) {\n      if (best === 0 || right - left + 1 < best) best = right - left + 1;\n      s = s - a[left];\n      left = left + 1;\n    }\n  }\n  return best;\n}\n",
+        "java": "class Solution {\n    public int shortestWindow(int[] a, int target) {\n        int left = 0, s = 0, best = 0;\n        for (int right = 0; right < a.length; right++) {\n            s = s + a[right];\n            while (s >= target) {\n                if (best == 0 || right - left + 1 < best) best = right - left + 1;\n                s = s - a[left];\n                left = left + 1;\n            }\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int shortestWindow(vector<int> a, int target) {\n        int left = 0, s = 0, best = 0;\n        for (int right = 0; right < (int) a.size(); right++) {\n            s = s + a[right];\n            while (s >= target) {\n                if (best == 0 || right - left + 1 < best) best = right - left + 1;\n                s = s - a[left];\n                left = left + 1;\n            }\n        }\n        return best;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def shortest_window(a, target):\n    left = 0\n    s = 0\n    best = 0\n    for right in range(len(a)):\n        s = s + a[right]\n        if s >= target:\n            if best == 0 or right - left + 1 < best:\n                best = right - left + 1\n            s = s - a[left]\n            left = left + 1\n    return best\n",
+        "javascript": "function shortestWindow(a, target) {\n  let left = 0;\n  let s = 0;\n  let best = 0;\n  for (let right = 0; right < a.length; right++) {\n    s = s + a[right];\n    if (s >= target) {\n      if (best === 0 || right - left + 1 < best) best = right - left + 1;\n      s = s - a[left];\n      left = left + 1;\n    }\n  }\n  return best;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-4-5-q2",
+      "display": "6.5.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Shrink from the left",
+      "prompt": "Same as before: the shortest run with a sum of at least target, or 0. Fill the blank with the index of the number that leaves when the window shrinks.",
+      "type": "function",
+      "fn": "shortest_reach",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "target",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              2,
+              3,
+              1,
+              2,
+              4,
+              3
+            ],
+            7
+          ],
+          2
+        ],
+        [
+          [
+            [
+              5,
+              1,
+              3
+            ],
+            5
+          ],
+          1
+        ],
+        [
+          [
+            [
+              1,
+              1
+            ],
+            3
+          ],
+          0
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            11
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "4 + 3 = 7: 2 numbers."
+        },
+        {
+          "test": 1,
+          "why": "5 alone reaches 5: 1."
+        },
+        {
+          "test": 2,
+          "why": "The total is 2: 0."
+        }
+      ],
+      "hints": {
+        "idea": "Shrinking drops the number at the left edge.",
+        "approach": "The left edge is the box at index left.",
+        "outline": "s = s - a[left]."
+      },
+      "tutorial": {
+        "steps": [
+          "Grow the window with a[right].",
+          "While the sum is enough, record the length, drop a[left] and move left."
+        ],
+        "why": "Always drop the number before moving left, or the wrong number leaves the sum."
+      },
+      "solution": {
+        "python": "def shortest_reach(a, target):\n    left = 0\n    s = 0\n    best = 0\n    for right in range(len(a)):\n        s = s + a[right]\n        while s >= target:\n            if best == 0 or right - left + 1 < best:\n                best = right - left + 1\n            s = s - a[left]\n            left = left + 1\n    return best\n",
+        "javascript": "function shortestReach(a, target) {\n  let left = 0;\n  let s = 0;\n  let best = 0;\n  for (let right = 0; right < a.length; right++) {\n    s = s + a[right];\n    while (s >= target) {\n      if (best === 0 || right - left + 1 < best) best = right - left + 1;\n      s = s - a[left];\n      left = left + 1;\n    }\n  }\n  return best;\n}\n",
+        "java": "class Solution {\n    public int shortestReach(int[] a, int target) {\n        int left = 0, s = 0, best = 0;\n        for (int right = 0; right < a.length; right++) {\n            s = s + a[right];\n            while (s >= target) {\n                if (best == 0 || right - left + 1 < best) best = right - left + 1;\n                s = s - a[left];\n                left = left + 1;\n            }\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int shortestReach(vector<int> a, int target) {\n        int left = 0, s = 0, best = 0;\n        for (int right = 0; right < (int) a.size(); right++) {\n            s = s + a[right];\n            while (s >= target) {\n                if (best == 0 || right - left + 1 < best) best = right - left + 1;\n                s = s - a[left];\n                left = left + 1;\n            }\n        }\n        return best;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def shortest_reach(a, target):\n    left = 0\n    s = 0\n    best = 0\n    for right in range(len(a)):\n        s = s + a[right]\n        while s >= target:\n            if best == 0 or right - left + 1 < best:\n                best = right - left + 1\n            s = s - a[___]\n            left = left + 1\n    return best\n",
+        "javascript": "function shortestReach(a, target) {\n  let left = 0;\n  let s = 0;\n  let best = 0;\n  for (let right = 0; right < a.length; right++) {\n    s = s + a[right];\n    while (s >= target) {\n      if (best === 0 || right - left + 1 < best) best = right - left + 1;\n      s = s - a[___];\n      left = left + 1;\n    }\n  }\n  return best;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-4-5-q3",
+      "display": "6.5.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Days to the goal",
+      "prompt": "a lists money saved each day (all positive). Give back how many days from the start it takes for the total to reach at least goal, or -1 if it never does.",
+      "type": "function",
+      "fn": "days_to_goal",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "goal",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              200,
+              300,
+              100,
+              400
+            ],
+            500
+          ],
+          2
+        ],
+        [
+          [
+            [
+              100,
+              100
+            ],
+            500
+          ],
+          -1
+        ],
+        [
+          [
+            [
+              600
+            ],
+            500
+          ],
+          1
+        ],
+        [
+          [
+            [
+              50,
+              50,
+              50
+            ],
+            150
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "200 + 300 = 500 after 2 days."
+        },
+        {
+          "test": 1,
+          "why": "Only 200 in all: -1."
+        },
+        {
+          "test": 2,
+          "why": "Day 1 already has 600: 1."
+        }
+      ],
+      "hints": {
+        "idea": "Grow a window from the start; the left side never moves here.",
+        "approach": "Add one day at a time and stop when the total is enough.",
+        "outline": "for i: total + a[i]; if total >= goal: give back i + 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Start the total at 0.",
+          "Add each day in order.",
+          "As soon as the total reaches goal, give back the number of days.",
+          "Give back -1 after the loop."
+        ],
+        "why": "This is the grow half of a variable window; the shrink half comes when the window may start later."
+      },
+      "solution": {
+        "python": "def days_to_goal(a, goal):\n    total = 0\n    for i in range(len(a)):\n        total = total + a[i]\n        if total >= goal:\n            return i + 1\n    return -1\n",
+        "javascript": "function daysToGoal(a, goal) {\n  let total = 0;\n  for (let i = 0; i < a.length; i++) {\n    total = total + a[i];\n    if (total >= goal) return i + 1;\n  }\n  return -1;\n}\n",
+        "java": "class Solution {\n    public int daysToGoal(int[] a, int goal) {\n        int total = 0;\n        for (int i = 0; i < a.length; i++) {\n            total = total + a[i];\n            if (total >= goal) return i + 1;\n        }\n        return -1;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int daysToGoal(vector<int> a, int goal) {\n        int total = 0;\n        for (int i = 0; i < (int) a.size(); i++) {\n            total = total + a[i];\n            if (total >= goal) return i + 1;\n        }\n        return -1;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-5-q4",
+      "display": "6.5.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Longest run of ones",
+      "prompt": "a holds only 0s and 1s. Give back the length of the longest run of 1s in a row.",
+      "type": "function",
+      "fn": "longest_ones",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              1,
+              1,
+              0,
+              1,
+              1,
+              1
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              0,
+              0
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              1
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              1,
+              0,
+              1,
+              0,
+              1
+            ]
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The run 1, 1, 1 at the end: 3."
+        },
+        {
+          "test": 1,
+          "why": "No 1s: 0."
+        },
+        {
+          "test": 2,
+          "why": "Nothing: 0."
+        }
+      ],
+      "hints": {
+        "idea": "A window of 1s grows on each 1 and starts again after a 0.",
+        "approach": "Keep the current run length and the best.",
+        "outline": "If x is 1, run + 1, else run = 0; best = max(best, run)."
+      },
+      "tutorial": {
+        "steps": [
+          "Start run and best at 0.",
+          "For each number, grow the run on 1, reset it on 0.",
+          "Keep the best run.",
+          "Give back best."
+        ],
+        "why": "A 0 breaks the rule all 1s, so the window jumps to start after it."
+      },
+      "solution": {
+        "python": "def longest_ones(a):\n    run = 0\n    best = 0\n    for x in a:\n        if x == 1:\n            run = run + 1\n        else:\n            run = 0\n        best = max(best, run)\n    return best\n",
+        "javascript": "function longestOnes(a) {\n  let run = 0;\n  let best = 0;\n  for (const x of a) {\n    if (x === 1) run = run + 1;\n    else run = 0;\n    best = Math.max(best, run);\n  }\n  return best;\n}\n",
+        "java": "class Solution {\n    public int longestOnes(int[] a) {\n        int run = 0, best = 0;\n        for (int x : a) {\n            if (x == 1) run = run + 1;\n            else run = 0;\n            best = Math.max(best, run);\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int longestOnes(vector<int> a) {\n        int run = 0, best = 0;\n        for (int x : a) {\n            if (x == 1) run = run + 1;\n            else run = 0;\n            best = max(best, run);\n        }\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-5-q5",
+      "display": "6.5.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Longest within budget",
+      "prompt": "All numbers of a are positive. Give back the length of the longest run of numbers in a row with a sum of at most budget.",
+      "type": "function",
+      "fn": "longest_within",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "budget",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              3,
+              1,
+              2,
+              1,
+              4
+            ],
+            5
+          ],
+          3
+        ],
+        [
+          [
+            [
+              6,
+              7
+            ],
+            5
+          ],
+          0
+        ],
+        [
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            10
+          ],
+          3
+        ],
+        [
+          [
+            [],
+            4
+          ],
+          0
+        ],
+        [
+          [
+            [
+              2,
+              2,
+              2,
+              2
+            ],
+            4
+          ],
+          2
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1 + 2 + 1 = 4 is 3 numbers: 3."
+        },
+        {
+          "test": 1,
+          "why": "Every number is above 5: 0."
+        },
+        {
+          "test": 2,
+          "why": "All 3 fit: 3."
+        }
+      ],
+      "hints": {
+        "idea": "Grow on the right; while the sum is over the budget, shrink from the left.",
+        "approach": "After shrinking, the window fits; check its length.",
+        "outline": "For each right: add; while s > budget: drop a[left]; best = max(best, right - left + 1)."
+      },
+      "tutorial": {
+        "steps": [
+          "Start left at 0 and the sum at 0.",
+          "Add a[right] to the window.",
+          "While the sum is over budget, drop a[left] and move left.",
+          "Keep the longest fitting window."
+        ],
+        "why": "Here the window shrinks while it breaks the rule, and we measure after shrinking; in the shortest window we measured while it met the rule."
+      },
+      "solution": {
+        "python": "def longest_within(a, budget):\n    left = 0\n    s = 0\n    best = 0\n    for right in range(len(a)):\n        s = s + a[right]\n        while s > budget:\n            s = s - a[left]\n            left = left + 1\n        best = max(best, right - left + 1)\n    return best\n",
+        "javascript": "function longestWithin(a, budget) {\n  let left = 0;\n  let s = 0;\n  let best = 0;\n  for (let right = 0; right < a.length; right++) {\n    s = s + a[right];\n    while (s > budget) {\n      s = s - a[left];\n      left = left + 1;\n    }\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\n",
+        "java": "class Solution {\n    public int longestWithin(int[] a, int budget) {\n        int left = 0, s = 0, best = 0;\n        for (int right = 0; right < a.length; right++) {\n            s = s + a[right];\n            while (s > budget) {\n                s = s - a[left];\n                left = left + 1;\n            }\n            best = Math.max(best, right - left + 1);\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int longestWithin(vector<int> a, int budget) {\n        int left = 0, s = 0, best = 0;\n        for (int right = 0; right < (int) a.size(); right++) {\n            s = s + a[right];\n            while (s > budget) {\n                s = s - a[left];\n                left = left + 1;\n            }\n            best = max(best, right - left + 1);\n        }\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-5-q6",
+      "display": "6.5.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Ones with one flip",
+      "prompt": "a holds only 0s and 1s. You may change at most one 0 into a 1. Give back the longest run of 1s you can make.",
+      "type": "function",
+      "fn": "ones_one_flip",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              1,
+              0,
+              1,
+              1,
+              0,
+              1
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              0
+            ]
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Flip the 0 at index 1: 1, 1, 1, 1 is 4."
+        },
+        {
+          "test": 1,
+          "why": "Flip one 0: 1."
+        },
+        {
+          "test": 2,
+          "why": "No 0 to flip: 3."
+        }
+      ],
+      "hints": {
+        "idea": "The window may hold at most one 0.",
+        "approach": "Count the 0s in the window; while there are 2, shrink from the left.",
+        "outline": "zeros + 1 on a 0 coming in; while zeros > 1: if a[left] is 0, zeros - 1; left + 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Grow the window and count its 0s.",
+          "While it has more than one 0, shrink from the left.",
+          "Keep the longest window.",
+          "Give back it."
+        ],
+        "why": "Any window with at most one 0 can be made all 1s with one flip, so the longest such window is the answer."
+      },
+      "solution": {
+        "python": "def ones_one_flip(a):\n    left = 0\n    zeros = 0\n    best = 0\n    for right in range(len(a)):\n        if a[right] == 0:\n            zeros = zeros + 1\n        while zeros > 1:\n            if a[left] == 0:\n                zeros = zeros - 1\n            left = left + 1\n        best = max(best, right - left + 1)\n    return best\n",
+        "javascript": "function onesOneFlip(a) {\n  let left = 0;\n  let zeros = 0;\n  let best = 0;\n  for (let right = 0; right < a.length; right++) {\n    if (a[right] === 0) zeros = zeros + 1;\n    while (zeros > 1) {\n      if (a[left] === 0) zeros = zeros - 1;\n      left = left + 1;\n    }\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\n",
+        "java": "class Solution {\n    public int onesOneFlip(int[] a) {\n        int left = 0, zeros = 0, best = 0;\n        for (int right = 0; right < a.length; right++) {\n            if (a[right] == 0) zeros = zeros + 1;\n            while (zeros > 1) {\n                if (a[left] == 0) zeros = zeros - 1;\n                left = left + 1;\n            }\n            best = Math.max(best, right - left + 1);\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int onesOneFlip(vector<int> a) {\n        int left = 0, zeros = 0, best = 0;\n        for (int right = 0; right < (int) a.size(); right++) {\n            if (a[right] == 0) zeros = zeros + 1;\n            while (zeros > 1) {\n                if (a[left] == 0) zeros = zeros - 1;\n                left = left + 1;\n            }\n            best = max(best, right - left + 1);\n        }\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-5-q7",
+      "display": "6.5.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Count small runs",
+      "prompt": "All numbers of a are positive. Give back how many runs of numbers in a row have a sum of at most limit.",
+      "type": "function",
+      "fn": "count_within",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "limit",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            3
+          ],
+          4
+        ],
+        [
+          [
+            [
+              5,
+              5
+            ],
+            4
+          ],
+          0
+        ],
+        [
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            5
+          ],
+          6
+        ],
+        [
+          [
+            [],
+            2
+          ],
+          0
+        ],
+        [
+          [
+            [
+              2,
+              1,
+              2
+            ],
+            3
+          ],
+          5
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "[1], [2], [3] and [1, 2] fit: 4."
+        },
+        {
+          "test": 1,
+          "why": "Nothing fits: 0."
+        },
+        {
+          "test": 2,
+          "why": "All 6 runs fit."
+        }
+      ],
+      "hints": {
+        "idea": "For each right end, every run from left to right fits once the window is shrunk.",
+        "approach": "That is right - left + 1 runs ending at right.",
+        "outline": "After shrinking, count = count + right - left + 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Grow the window with a[right] and shrink while the sum is over the limit.",
+          "Add right - left + 1 to the count.",
+          "Give back the count."
+        ],
+        "why": "Counting all runs ending at right in one step keeps this at about n steps, instead of checking every run."
+      },
+      "solution": {
+        "python": "def count_within(a, limit):\n    left = 0\n    s = 0\n    count = 0\n    for right in range(len(a)):\n        s = s + a[right]\n        while s > limit:\n            s = s - a[left]\n            left = left + 1\n        count = count + right - left + 1\n    return count\n",
+        "javascript": "function countWithin(a, limit) {\n  let left = 0;\n  let s = 0;\n  let count = 0;\n  for (let right = 0; right < a.length; right++) {\n    s = s + a[right];\n    while (s > limit) {\n      s = s - a[left];\n      left = left + 1;\n    }\n    count = count + right - left + 1;\n  }\n  return count;\n}\n",
+        "java": "class Solution {\n    public int countWithin(int[] a, int limit) {\n        int left = 0, s = 0, count = 0;\n        for (int right = 0; right < a.length; right++) {\n            s = s + a[right];\n            while (s > limit) {\n                s = s - a[left];\n                left = left + 1;\n            }\n            count = count + right - left + 1;\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int countWithin(vector<int> a, int limit) {\n        int left = 0, s = 0, count = 0;\n        for (int right = 0; right < (int) a.size(); right++) {\n            s = s + a[right];\n            while (s > limit) {\n                s = s - a[left];\n                left = left + 1;\n            }\n            count = count + right - left + 1;\n        }\n        return count;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-5-q8",
+      "display": "6.5.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Ones with k flips",
+      "prompt": "a holds only 0s and 1s. You may change at most k zeros into 1s (k is 0 or more). Give back the longest run of 1s you can make.",
+      "type": "function",
+      "fn": "ones_k_flips",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              1,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              0
+            ],
+            2
+          ],
+          7
+        ],
+        [
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            0
+          ],
+          1
+        ],
+        [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            3
+          ],
+          3
+        ],
+        [
+          [
+            [
+              1,
+              0,
+              1
+            ],
+            1
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Flip the two 0s in the middle: 1, 1, 1, 1, 1, 1, 1 is 7."
+        },
+        {
+          "test": 1,
+          "why": "No flips: the longest run is the single 1."
+        },
+        {
+          "test": 2,
+          "why": "Flip all three: 3."
+        }
+      ],
+      "hints": {
+        "idea": "The window may hold at most k zeros.",
+        "approach": "Count zeros in the window; shrink while there are more than k.",
+        "outline": "Same as one flip, with zeros > k instead of zeros > 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Grow and count the zeros.",
+          "While the window has more than k zeros, shrink from the left.",
+          "Keep the longest window."
+        ],
+        "why": "Changing the rule from one to k flips changes only the shrink condition."
+      },
+      "solution": {
+        "python": "def ones_k_flips(a, k):\n    left = 0\n    zeros = 0\n    best = 0\n    for right in range(len(a)):\n        if a[right] == 0:\n            zeros = zeros + 1\n        while zeros > k:\n            if a[left] == 0:\n                zeros = zeros - 1\n            left = left + 1\n        best = max(best, right - left + 1)\n    return best\n",
+        "javascript": "function onesKFlips(a, k) {\n  let left = 0;\n  let zeros = 0;\n  let best = 0;\n  for (let right = 0; right < a.length; right++) {\n    if (a[right] === 0) zeros = zeros + 1;\n    while (zeros > k) {\n      if (a[left] === 0) zeros = zeros - 1;\n      left = left + 1;\n    }\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\n",
+        "java": "class Solution {\n    public int onesKFlips(int[] a, int k) {\n        int left = 0, zeros = 0, best = 0;\n        for (int right = 0; right < a.length; right++) {\n            if (a[right] == 0) zeros = zeros + 1;\n            while (zeros > k) {\n                if (a[left] == 0) zeros = zeros - 1;\n                left = left + 1;\n            }\n            best = Math.max(best, right - left + 1);\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int onesKFlips(vector<int> a, int k) {\n        int left = 0, zeros = 0, best = 0;\n        for (int right = 0; right < (int) a.size(); right++) {\n            if (a[right] == 0) zeros = zeros + 1;\n            while (zeros > k) {\n                if (a[left] == 0) zeros = zeros - 1;\n                left = left + 1;\n            }\n            best = max(best, right - left + 1);\n        }\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-5-q9",
+      "display": "6.5.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Two kinds of fruit",
+      "prompt": "trees lists the fruit type on each tree in a row. Your basket holds only two types. Give back the most fruits you can pick from trees in a row (one fruit per tree) using at most 2 types.",
+      "type": "function",
+      "fn": "two_types",
+      "params": [
+        {
+          "name": "trees",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              1
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              0,
+              1,
+              2,
+              2
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              2,
+              2
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              3,
+              3,
+              3,
+              1,
+              2,
+              1,
+              1,
+              2,
+              3,
+              3,
+              4
+            ]
+          ],
+          5
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Only two types: all 3 trees."
+        },
+        {
+          "test": 1,
+          "why": "1, 2, 2: 3 trees."
+        },
+        {
+          "test": 2,
+          "why": "2, 3, 2, 2: 4 trees."
+        }
+      ],
+      "hints": {
+        "idea": "The window may hold at most 2 different types.",
+        "approach": "Keep counts of the types in the window in a dictionary.",
+        "outline": "While the dictionary has more than 2 keys, drop trees[left] (delete its key at 0) and move left."
+      },
+      "tutorial": {
+        "steps": [
+          "Grow the window and count the type that comes in.",
+          "While there are more than 2 types, shrink from the left.",
+          "Delete a type whose count drops to 0.",
+          "Keep the longest window."
+        ],
+        "why": "The number of keys in the counts dictionary is the number of different types in the window."
+      },
+      "solution": {
+        "python": "def two_types(trees):\n    count = {}\n    left = 0\n    best = 0\n    for right in range(len(trees)):\n        t = trees[right]\n        count[t] = count.get(t, 0) + 1\n        while len(count) > 2:\n            old = trees[left]\n            count[old] = count[old] - 1\n            if count[old] == 0:\n                del count[old]\n            left = left + 1\n        best = max(best, right - left + 1)\n    return best\n",
+        "javascript": "function twoTypes(trees) {\n  const count = new Map();\n  let left = 0;\n  let best = 0;\n  for (let right = 0; right < trees.length; right++) {\n    const t = trees[right];\n    count.set(t, (count.get(t) || 0) + 1);\n    while (count.size > 2) {\n      const old = trees[left];\n      count.set(old, count.get(old) - 1);\n      if (count.get(old) === 0) count.delete(old);\n      left = left + 1;\n    }\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\n",
+        "java": "class Solution {\n    public int twoTypes(int[] trees) {\n        Map<Integer, Integer> count = new HashMap<>();\n        int left = 0, best = 0;\n        for (int right = 0; right < trees.length; right++) {\n            count.put(trees[right], count.getOrDefault(trees[right], 0) + 1);\n            while (count.size() > 2) {\n                int old = trees[left];\n                count.put(old, count.get(old) - 1);\n                if (count.get(old) == 0) count.remove(old);\n                left = left + 1;\n            }\n            best = Math.max(best, right - left + 1);\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int twoTypes(vector<int> trees) {\n        unordered_map<int, int> count;\n        int left = 0, best = 0;\n        for (int right = 0; right < (int) trees.size(); right++) {\n            count[trees[right]] = count[trees[right]] + 1;\n            while (count.size() > 2) {\n                int old = trees[left];\n                count[old] = count[old] - 1;\n                if (count[old] == 0) count.erase(old);\n                left = left + 1;\n            }\n            best = max(best, right - left + 1);\n        }\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-5-q10",
+      "display": "6.5.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Same letter after changes",
+      "prompt": "s has capital letters only. You may change at most k letters (k is 0 or more). Give back the length of the longest run of one repeated letter you can make.",
+      "type": "function",
+      "fn": "longest_after_changes",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            "ABAB",
+            2
+          ],
+          4
+        ],
+        [
+          [
+            "AABABBA",
+            1
+          ],
+          4
+        ],
+        [
+          [
+            "AAAA",
+            0
+          ],
+          4
+        ],
+        [
+          [
+            "",
+            1
+          ],
+          0
+        ],
+        [
+          [
+            "ABCD",
+            0
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Change the two A to B (or B to A): 4."
+        },
+        {
+          "test": 1,
+          "why": "The part BABB needs one change to become BBBB: 4."
+        },
+        {
+          "test": 2,
+          "why": "Already all A: 4."
+        }
+      ],
+      "hints": {
+        "idea": "A window works if its length minus the count of its most common letter is at most k.",
+        "approach": "Keep 26 counts of the window and the biggest count seen.",
+        "outline": "Shrink while (right - left + 1) - top > k."
+      },
+      "tutorial": {
+        "steps": [
+          "Grow the window and count its letters.",
+          "Keep top, the biggest count of one letter in it.",
+          "While the window needs more than k changes, shrink from the left.",
+          "Keep the longest window."
+        ],
+        "why": "The letters to change are all the letters that are not the most common one, so the window fits when that number is at most k."
+      },
+      "solution": {
+        "python": "def longest_after_changes(s, k):\n    counts = [0] * 26\n    left = 0\n    top = 0\n    best = 0\n    for right in range(len(s)):\n        c = ord(s[right]) - ord(\"A\")\n        counts[c] += 1\n        top = max(top, counts[c])\n        while (right - left + 1) - top > k:\n            counts[ord(s[left]) - ord(\"A\")] -= 1\n            left = left + 1\n        best = max(best, right - left + 1)\n    return best\n",
+        "javascript": "function longestAfterChanges(s, k) {\n  const counts = [];\n  for (let i = 0; i < 26; i++) counts.push(0);\n  let left = 0;\n  let top = 0;\n  let best = 0;\n  for (let right = 0; right < s.length; right++) {\n    const c = s.charCodeAt(right) - 65;\n    counts[c] += 1;\n    top = Math.max(top, counts[c]);\n    while (right - left + 1 - top > k) {\n      counts[s.charCodeAt(left) - 65] -= 1;\n      left = left + 1;\n    }\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\n",
+        "java": "class Solution {\n    public int longestAfterChanges(String s, int k) {\n        int[] counts = new int[26];\n        int left = 0, top = 0, best = 0;\n        for (int right = 0; right < s.length(); right++) {\n            int c = s.charAt(right) - 'A';\n            counts[c] += 1;\n            top = Math.max(top, counts[c]);\n            while (right - left + 1 - top > k) {\n                counts[s.charAt(left) - 'A'] -= 1;\n                left = left + 1;\n            }\n            best = Math.max(best, right - left + 1);\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int longestAfterChanges(string s, int k) {\n        vector<int> counts(26, 0);\n        int left = 0, top = 0, best = 0;\n        for (int right = 0; right < (int) s.size(); right++) {\n            int c = s[right] - 'A';\n            counts[c] += 1;\n            top = max(top, counts[c]);\n            while (right - left + 1 - top > k) {\n                counts[s[left] - 'A'] -= 1;\n                left = left + 1;\n            }\n            best = max(best, right - left + 1);\n        }\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-5-q11",
+      "display": "Assignment 6.5",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Longest trip on a budget",
+      "prompt": "fares lists the bus fare for each stop in a row (all positive). You have budget rupees and must pay for stops in a row. Give back the most stops in a row you can pay for.",
+      "type": "function",
+      "fn": "most_stops",
+      "params": [
+        {
+          "name": "fares",
+          "type": "int[]"
+        },
+        {
+          "name": "budget",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              10,
+              20,
+              10,
+              5,
+              30
+            ],
+            40
+          ],
+          3
+        ],
+        [
+          [
+            [
+              50,
+              60
+            ],
+            40
+          ],
+          0
+        ],
+        [
+          [
+            [
+              5,
+              5,
+              5,
+              5
+            ],
+            20
+          ],
+          4
+        ],
+        [
+          [
+            [],
+            10
+          ],
+          0
+        ],
+        [
+          [
+            [
+              15,
+              10,
+              5,
+              20,
+              5
+            ],
+            30
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "20 + 10 + 5 = 35 covers 3 stops."
+        },
+        {
+          "test": 1,
+          "why": "Every fare is above 40: 0."
+        },
+        {
+          "test": 2,
+          "why": "All 4 stops cost exactly 20."
+        }
+      ],
+      "hints": {
+        "idea": "This is the longest run with a sum of at most budget.",
+        "approach": "Grow on the right; shrink while the cost is over budget.",
+        "outline": "best = max(best, right - left + 1) after shrinking."
+      },
+      "tutorial": {
+        "steps": [
+          "Grow the window with each fare.",
+          "While the total is over budget, drop fares from the left.",
+          "Keep the longest window.",
+          "Give back it."
+        ],
+        "why": "Fares are positive, so dropping a fare always lowers the total; that is what makes the shrink step correct."
+      },
+      "solution": {
+        "python": "def most_stops(fares, budget):\n    left = 0\n    s = 0\n    best = 0\n    for right in range(len(fares)):\n        s = s + fares[right]\n        while s > budget:\n            s = s - fares[left]\n            left = left + 1\n        best = max(best, right - left + 1)\n    return best\n",
+        "javascript": "function mostStops(fares, budget) {\n  let left = 0;\n  let s = 0;\n  let best = 0;\n  for (let right = 0; right < fares.length; right++) {\n    s = s + fares[right];\n    while (s > budget) {\n      s = s - fares[left];\n      left = left + 1;\n    }\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\n",
+        "java": "class Solution {\n    public int mostStops(int[] fares, int budget) {\n        int left = 0, s = 0, best = 0;\n        for (int right = 0; right < fares.length; right++) {\n            s = s + fares[right];\n            while (s > budget) {\n                s = s - fares[left];\n                left = left + 1;\n            }\n            best = Math.max(best, right - left + 1);\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int mostStops(vector<int> fares, int budget) {\n        int left = 0, s = 0, best = 0;\n        for (int right = 0; right < (int) fares.size(); right++) {\n            s = s + fares[right];\n            while (s > budget) {\n                s = s - fares[left];\n                left = left + 1;\n            }\n            best = max(best, right - left + 1);\n        }\n        return best;\n    }\n};\n"
+      }
+    }
+  ]
+}
