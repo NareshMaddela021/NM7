@@ -1,7 +1,8 @@
 // SQL course mode (PR CM1), screen a) Video: the video on the left with its controls (play, time, progress, speed and
 // full screen), Download cheat sheet and "In this video". On the right, the SQL playground (ModePlayground), with a
 // draggable bar between them (Left / Right move it, double-click resets; between VIDEO_SPLIT.min and .max per cent).
-// Layout buttons: Video + playground, Video only, Full screen. The course sidebar hides by itself here (CourseMode.jsx).
+// Layout buttons: Video + playground, Video only, Full screen. The course sidebar keeps the one shown or hidden choice
+// the student made (CourseMode.jsx); the button above the item hides it here as anywhere.
 // On a phone the video and the playground stack. A lesson's video is the one an admin uploaded (Admin -> Courses -> SQL
 // -> Lesson videos, laid over the lesson as lesson.video.src with its length by progress.js loadLessonData); the Start
 // here video is the one uploaded for start-video.
@@ -342,7 +343,7 @@ export default function VideoScreen({ item, lr, phone, vids, onMark }) {
           <Divider value={split} min={VIDEO_SPLIT.min} max={VIDEO_SPLIT.max} def={VIDEO_SPLIT.def} step={VIDEO_SPLIT.step} set={(n) => set({ split: n })} boxRef={row} label="Resize the video" testid="cm-vdivider" />
         )}
         {layout === 'split' && (
-          <ModePlayground setup={setup} starter={starter} docKey={item.key} t={t} tables={tables} empty={isStart ? 'Press Run to see your first result.' : ''} />
+          <ModePlayground setup={setup} starter={starter} docKey={item.key} lessonId={lessonId} t={t} tables={tables} empty={isStart ? 'Press Run to see your first result.' : ''} />
         )}
         {phone && <div className="cm-panel cm-vafter">{inThis}</div>}
       </div>
