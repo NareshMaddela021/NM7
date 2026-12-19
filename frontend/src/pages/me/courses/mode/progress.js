@@ -10,6 +10,13 @@
 //   Course exam          passed; locked until every chapter is complete (GET /api/me/course-exams, PR #593). Without
 //                        the server (the preview build) the lock is worked out here from the chapters' items.
 //   Start here           read or passed here (localStore.js)
+// Plan SQL-COURSE-FIX (A1): a lesson part is Done only from its own real completion, never from the lesson being
+// complete (a lesson finished on an older rule keeps its points, exam lock and certificate, but its parts show what was
+// really done). The server works the steps out from the real records (backend steps.py real_steps): MCQ practice at
+// full marks, Coding practice with every course practice question solved, the Assignment with its course question
+// passed, the Video with 90% real play time (POST .../steps/watch {watchedPct}). A lesson with no uploaded video yet:
+// its Video item is the lesson's points and playground, done once marked read (understand). The course coding
+// questions kept in this browser count only in the preview build (no server).
 // useLessonRecord records a lesson's steps (saveStep) and completes the lesson once all of them are done.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLessons, finishLesson } from '../../../../lib/lessons/store';
@@ -23,6 +30,7 @@ import { withOverrides } from '../../../../lib/lessons';
 import { localCourse, useLocalCourse } from './localStore';
 import { questionState } from './questionStore';
 import { COURSE_ID } from './sources';
+import { LIVE } from '../../../../services/http';
 
 const grandCache = { p: null };
 const examCache = { p: null };
@@ -54,8 +62,10 @@ export function useCourseProgress(items) {
   const [exam, setExam] = useState(null);
   const [extra, setExtra] = useState({}); // steps recorded on this visit: { lessonId: [steps] }, { grand: { n: true } }
   const [tick, setTick] = useState(0);
+  const [videos, setVideos] = useState({}); // { lessonId: url } of the lessons with an uploaded video
   useEffect(() => {
     let on = true;
+    loadVideoMap(COURSE_ID).then((v) => on && setVideos(v || {}));
     loadGrands().then((g) => on && setGrands(g));
     loadExamSummary().then((x) => on && setExam(x));
     return () => { on = false; };
@@ -71,15 +81,13 @@ export function useCourseProgress(items) {
   const markGrand = useCallback((n) => setExtra((e) => ({ ...e, grand: { ...(e.grand || {}), [n]: true } })), []);
   const isDone = useCallback((item) => {
     const steps = (id) => [...(lessons.steps?.[id] || []), ...(extra[id] || [])];
-    const lessonDone = (id) => !!lessons.done?.[id];
     switch (item.kind) {
       case 'start': return !!local.start[item.startId];
-      case 'topic': return !!local.intro[item.chapter] || (!!item.firstLesson && (lessonDone(item.firstLesson) || steps(item.firstLesson).includes('topic')));
+      case 'topic': return !!local.intro[item.chapter] || (!!item.firstLesson && steps(item.firstLesson).includes('topic'));
       case 'lesson': {
-        if (lessonDone(item.lessonId)) return true;
         const s = steps(item.lessonId);
-        if (item.part === 'watch') return s.includes('understand') || s.includes('watch');
-        const kinds = questionKinds.get(item.lessonId);
+        if (item.part === 'watch') return s.includes(videos[item.lessonId] ? 'watch' : 'understand');
+        const kinds = !LIVE && questionKinds.get(item.lessonId); // the preview build: no server marks them
         if (item.part === 'practise') return s.includes('practise') || (!!kinds && allSolved(kinds.practice, local));
         if (item.part === 'assignment') return s.includes('assignment') || (!!kinds && allSolved(kinds.assignment, local));
         return s.includes(item.part);
@@ -89,7 +97,7 @@ export function useCourseProgress(items) {
       case 'exam': return !!exam?.passed;
       default: return false;
     }
-  }, [lessons.steps, lessons.done, lessons.quizzes, local, extra, grands, exam, tick]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [lessons.steps, lessons.quizzes, local, extra, grands, exam, videos, tick]); // eslint-disable-line react-hooks/exhaustive-deps
   // the exam row: the server's lock (PR #593), or worked out from the chapters' items without one
   const chapters = useMemo(() => [...new Set(items.filter((i) => i.chapter).map((i) => i.chapter))], [items]);
   const examView = useMemo(() => {

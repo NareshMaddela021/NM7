@@ -5,8 +5,10 @@
 //   SQL in real life     the Start here reading (CM3 may give its words as item.sections; these stand in until then)
 //   Course syllabus      every chapter and lesson in the course order, with New / Moved badges, each chapter's
 //                        database and the exam rules (worked out from the order, so it follows CM3's order.json)
-// Mark as complete is in the bottom bar (CourseMode.jsx).
-import { useEffect, useState } from 'react';
+// Mark as complete is in the bottom bar (CourseMode.jsx). Plan SQL-COURSE-FIX (A2): it waits until the reading is
+// scrolled to its end (EndMark, a mark at the end of the card seen by an IntersectionObserver); a reading shorter than
+// the panel shows its end at once, and so does a browser without IntersectionObserver.
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStepT } from '../../../../lib/lessons/stepStrings';
 import { loadIntro } from '../../../../lib/lessons/extras/intros';
@@ -16,6 +18,21 @@ import { nextItem } from './items';
 import { markIntro } from './localStore';
 
 const BADGE = { new: 'New', moved: 'Moved' };
+
+/** The end of a reading: tells markGate(true) once it has been on screen (scrolled to, or the reading is short). */
+export function EndMark({ markGate }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!markGate) return undefined;
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver !== 'function') { markGate(true); return undefined; }
+    markGate(false);
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { markGate(true); io.disconnect(); } });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [markGate]);
+  return <div ref={ref} className="cm-endmark" aria-hidden="true" data-testid="cm-endmark" />;
+}
 const dbNames = (ids) => (ids || []).map((d) => DB_NAMES[d] || d).join(', ');
 
 /** The Start here reading, "SQL in real life" (the approved mock's words; CM3 may give its own as item.sections). */
@@ -40,7 +57,7 @@ export const REAL_LIFE = {
 
 const Badge = ({ b }) => (b ? <span className={`cm-badge cm-badge-${b}`}> {BADGE[b]}</span> : null);
 
-function RealLife({ item, order }) {
+function RealLife({ item, order, markGate }) {
   if (Array.isArray(item.sections) && item.sections.length) {
     return (
       <article className="cm-card cm-read" data-testid="cm-real-life">
@@ -51,6 +68,7 @@ function RealLife({ item, order }) {
             {(Array.isArray(s.text) ? s.text : [s.text]).filter(Boolean).map((x) => <p key={x}>{x}</p>)}
           </section>
         ))}
+        <EndMark markGate={markGate} />
       </article>
     );
   }
@@ -76,11 +94,12 @@ function RealLife({ item, order }) {
       <div className="cm-table-wrap"><table className="cm-tbl"><thead><tr><th scope="col">Database</th><th scope="col">Tables</th><th scope="col">Chapters</th></tr></thead>
         <tbody>{REAL_LIFE.dbs.map(([id, desc, tables]) => <tr key={id}><td><b>{DB_NAMES[id] || id}</b><div className="cm-mut cm-xs">{desc}</div></td><td>{tables}</td><td>{chaptersOf(id)}</td></tr>)}</tbody></table></div>
       <div className="cm-callout"><b>What you will learn in this course</b><br />{order.chapters.map((c) => `Chapter ${c.n}: ${c.title}`).join(' · ')}</div>
+      <EndMark markGate={markGate} />
     </article>
   );
 }
 
-function Syllabus({ order }) {
+function Syllabus({ order, markGate }) {
   const lessons = order.chapters.reduce((n, c) => n + c.lessons.length, 0);
   return (
     <article className="cm-card cm-read cm-syllabus" data-testid="cm-syllabus">
@@ -99,13 +118,14 @@ function Syllabus({ order }) {
         <h2>Course exam</h2>
         <p>A timed paper, pass mark 85%, 3 tries with a 24-hour wait. Opens only after every chapter is done. Pass it to get your certificate.</p>
       </section>
+      <EndMark markGate={markGate} />
     </article>
   );
 }
 
 /** A lesson's Cheat sheet as a reading card: the lesson's name, its key points, the syntax with a note under each,
  *  the lesson's sample tables and the common mistakes with what to do instead. */
-function Cheat({ lesson, sheet }) {
+function Cheat({ lesson, sheet, markGate }) {
   const tables = (lesson.tables || []).slice(0, 3);
   return (
     <article className="cm-card cm-read" data-testid="cm-cheat">
@@ -131,11 +151,12 @@ function Cheat({ lesson, sheet }) {
           {sheet.mistakes.map((m) => <div key={m.mistake}>{m.mistake} <b>Do this instead:</b> {m.fix}</div>)}
         </div>
       )}
+      <EndMark markGate={markGate} />
     </article>
   );
 }
 
-function Introduction({ item, items, order, course, lr }) {
+function Introduction({ item, items, order, course, lr, markGate }) {
   const t = useStepT();
   const navigate = useNavigate();
   const [intro, setIntro] = useState(undefined);
@@ -155,6 +176,7 @@ function Introduction({ item, items, order, course, lr }) {
       <article className="cm-card cm-read cm-read-wide" data-testid="cm-intro">
         <h1>{intro.name}</h1>
         <TopicIntroBody intro={intro} chapter={chapter} onStart={start} onPdf={download} pdf={pdf} quiz t={t} />
+        <EndMark markGate={markGate} />
       </article>
     );
   }
@@ -166,18 +188,19 @@ function Introduction({ item, items, order, course, lr }) {
         <ol className="cm-syl-lessons">{(ch?.lessons || []).map((l) => <li key={l.id}><span className="cm-syl-n">{l.display}</span><span>{l.title}</span>{l.badge && <span className={`cm-badge cm-badge-${l.badge}`}>{BADGE[l.badge]}</span>}</li>)}</ol>
         <p className="small muted">Database: {dbNames(ch?.db) || 'to be added'}. The chapter ends with a Grand assignment and a Chapter quiz.</p>
       </section>
+      <EndMark markGate={markGate} />
     </article>
   );
 }
 
 export default function ReadingScreen(props) {
-  const { item, order, lr } = props;
-  if (item.screen === 'syllabus') return <Syllabus order={order} />;
+  const { item, order, lr, markGate } = props;
+  if (item.screen === 'syllabus') return <Syllabus order={order} markGate={markGate} />;
   if (item.screen === 'intro') return <Introduction {...props} />;
-  if (item.kind === 'start') return <RealLife item={item} order={order} />;
+  if (item.kind === 'start') return <RealLife item={item} order={order} markGate={markGate} />;
   // a lesson's Cheat sheet
   if (lr?.data === undefined) return <div className="cm-wait" aria-busy="true" />;
   const sheet = lr.data?.extras?.cheatSheet;
   if (!lr.data?.lesson || !sheet) return <div className="cm-card cm-reading" role="status" data-testid="cm-soon">The cheat sheet for this lesson is coming soon.</div>;
-  return <Cheat lesson={lr.data.lesson} sheet={sheet} />;
+  return <Cheat lesson={lr.data.lesson} sheet={sheet} markGate={markGate} />;
 }

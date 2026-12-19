@@ -32,6 +32,19 @@ ever). Steps give no points of their own.
   GET  /api/me/lessons/notes                     {notes: [{lesson, course, text, updatedAt}]}, newest first
                                                  (listed on My progress)
 
+Plan SQL-COURSE-FIX (A1, E16): in the SQL course every part is done only from its own real completion, worked out on
+read by real_steps (the same rules the one-off scripts/recompute_course_parts.py applies to the stored records):
+MCQ practice (quiz) only with a full-marks attempt (best == the number of questions), Coding practice (practise)
+only with every course practice question solved and the Assignment only with its course question passed (both
+recorded by app/lessons/sqlcourse.py), the Video (watch) only with watch.pct >= WATCH_PCT (POST .../steps/watch
+{watchedPct}: the real play time the course player measured, not seeking; a lesson's watch step is there with a
+lesson file video or one uploaded from Admin, app/courses/videos.py). Cheat sheet and the readings stay as recorded
+(the course mode offers Mark as complete only after the reading is scrolled to the end). A lesson's own completion
+(lesson_progress: its 5 points, the streak, the exam lock and the certificate) is never changed here: a lesson
+finished on the old rule stays finished, only its parts show what was really done. The SQL course MCQ's right
+options and explanations reach the browser only in quiz.reveal: after a full-marks attempt or after REVEAL_AFTER
+attempts (the course mode's build leaves them out of the lesson files).
+
 Owner only. DPDP: lesson_steps (with the quiz attempts) and lesson_notes are in the retention schedule (3 years after
 the last change, the owner can choose 90 days to 5 years), erased with the account (app/me/erase.py) and in Download
 my data (app/hire/vetting/trust.py). Notes are never shown to anyone else, colleges included.
@@ -46,7 +59,7 @@ from fastapi import APIRouter
 from pydantic import Field
 
 from app.auth.deps import CustomerAuth
-from app.core.db import DB, LESSON_NOTES, LESSON_STEPS
+from app.core.db import COURSE_VIDEOS, DB, LESSON_NOTES, LESSON_STEPS
 from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import now
@@ -63,9 +76,11 @@ me = APIRouter(prefix="/api/me/lessons", tags=["job seekers"])
 STEPS = ("topic", "intro", "watch", "understand", "cheatsheet", "quiz", "practise", "assignment")
 NOTE_MAX = 4000
 ATTEMPTS_KEPT = 20  # PR L7: a lesson quiz keeps my last 20 attempts (score and right or wrong per question)
+WATCH_PCT = 90  # SQL course: a video counts as watched at 90% real play time (A2)
+REVEAL_AFTER = 3  # SQL course MCQ: the right options and explanations after a pass or this many attempts (E16)
 
 R.register(R.DataType("course_steps", "Courses: the lesson steps you did (quiz attempts and scores, assignment checks, "
-                      "SQL course coding question submissions)",
+                      "SQL course coding question submissions, how much of each SQL course video you watched)",
                       1095, 90, 1825, LESSON_STEPS, field="updated_at",
                       note="Deleted by the daily job 3 years after the last change, or with the account"))  # fmt: skip
 R.register(R.DataType("course_notes", "Courses: My notes on each lesson",
@@ -107,6 +122,60 @@ async def missing_steps(db, uid: str, lesson: str) -> list[str]:
     return [k for k in need if k not in done]
 
 
+def quiz_full(quiz: dict[str, Any] | None, total: int) -> bool:
+    """A full-marks attempt is on record (best is the highest score ever, kept since the quiz was first marked)."""
+    q = quiz or {}
+    full = any(int(a.get("right") or 0) >= total for a in q.get("attempts") or [])
+    return total > 0 and (int(q.get("best") or 0) >= total or full)
+
+
+def lesson_of(doc: dict[str, Any] | None) -> str:
+    return C.public_id((doc or {}).get("lesson") or "")
+
+
+def real_steps(doc: dict[str, Any] | None, lesson: str | None = None) -> dict[str, Any]:
+    """{step: when} of the steps that really count (Plan SQL-COURSE-FIX A1). Other courses: the record as it is. The
+    SQL course: a step written by an older rule without its own completion is left out (see the module notes)."""
+    d = doc or {}
+    steps = dict(d.get("steps") or {})
+    lesson = lesson or lesson_of(d)
+    if C.course_of(lesson) != "sql":
+        return steps
+    from app.lessons import sqlcourse as Q  # it imports this module
+
+    if "quiz" in steps and not quiz_full(d.get("quiz"), len(extras_of(lesson).get("quiz") or [])):
+        del steps["quiz"]
+    k = Q.lesson_keys(lesson)
+    if k:
+        qs = d.get("course_questions") or {}
+
+        def solved(ids: list[str]) -> bool:
+            return bool(ids) and all((qs.get(i) or {}).get("solved") for i in ids)
+
+        if "practise" in steps and not solved(k["practice"]):
+            del steps["practise"]
+        # a browser-checked extras Assignment (none in the SQL course since Plan SQLP) counts when it passed
+        own = bool((d.get("assignment") or {}).get("passed")) if extras_of(lesson).get("checks") else False
+        if "assignment" in steps and not own and not solved([k["assignment"]] if k["assignment"] else []):
+            del steps["assignment"]
+    if "watch" in steps and float((d.get("watch") or {}).get("pct") or 0) < WATCH_PCT:
+        del steps["watch"]
+    return steps
+
+
+def reveal(doc: dict[str, Any] | None, lesson: str) -> dict[str, Any] | None:
+    """The SQL course MCQ's right options and explanations, once they may be shown (a pass, or REVEAL_AFTER
+    attempts); None before, and for a lesson whose explanations the server does not have."""
+    x = extras_of(lesson)
+    why = x.get("quizWhy")
+    q = (doc or {}).get("quiz") or {}
+    if not why or not q:
+        return None
+    if not quiz_full(q, len(x["quiz"])) and int(q.get("tries") or 0) < REVEAL_AFTER:
+        return None
+    return {"key": list(x["quiz"]), "why": list(why)}
+
+
 def view(doc: dict[str, Any] | None) -> dict[str, Any]:
     d = doc or {}
     q, a = d.get("quiz") or {}, d.get("assignment") or {}
@@ -117,17 +186,29 @@ def view(doc: dict[str, Any] | None) -> dict[str, Any]:
     ]  # fmt: skip
     quiz = {"best": int(q.get("best") or 0), "tries": int(q.get("tries") or 0), "last": list(q.get("last") or []),
             "attempts": attempts}  # fmt: skip
+    shown = reveal(d, lesson_of(d)) if q else None
+    if shown:
+        quiz["reveal"] = shown
     work = {"passed": bool(a.get("passed")), "results": list(a.get("results") or []), "tries": int(a.get("tries") or 0)}
+    real = real_steps(d)
     return {
-        "steps": [k for k in STEPS if k in (d.get("steps") or {})],
+        "steps": [k for k in STEPS if k in real],
         "quiz": quiz if q else None,
         "assignment": work if a else None,
     }
 
 
+# what real_steps reads of each record, without the course question submissions (their SQL) and the quiz answers
+_SOLVED = {"$map": {"input": {"$objectToArray": {"$ifNull": ["$course_questions", {}]}}, "as": "q",
+                    "in": {"k": "$$q.k", "v": {"solved": {"$ifNull": ["$$q.v.solved", False]}}}}}  # fmt: skip
+SUMMARY = {"lesson": 1, "steps": 1, "quiz.best": 1, "quiz.tries": 1, "quiz.attempts.right": 1, "watch.pct": 1,
+           "assignment.passed": 1, "course_questions": {"$arrayToObject": _SOLVED}}  # fmt: skip
+
+
 async def steps_map(db, uid: str) -> dict[str, list[str]]:
-    """{lesson: [steps done]} for every lesson I have started (the course page's step dots)."""
-    rows = db[LESSON_STEPS].find({"user_id": uid}, {"lesson": 1, "steps": 1})
+    """{lesson: [steps done]} for every lesson I have started (the course page's step dots and the course mode's
+    Done marks: the real steps, A1)."""
+    rows = await db[LESSON_STEPS].aggregate([{"$match": {"user_id": uid}}, {"$project": SUMMARY}])
     return {C.public_id(d["lesson"]): view(d)["steps"] async for d in rows}
 
 
@@ -163,12 +244,20 @@ async def state(lesson: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
 class StepIn(CamelModel):
     answers: list[int] | None = Field(None, max_length=20)  # quiz
     results: list[bool] | None = Field(None, max_length=50)  # assignment
+    watched_pct: float | None = Field(None, ge=0, le=100)  # watch (SQL course): real play time, % of the video
+
+
+async def has_uploaded_video(db, lesson: str) -> bool:
+    """An admin uploaded this lesson's video (Admin -> Courses -> SQL -> Lesson videos, app/courses/videos.py)."""
+    course = C.course_of(lesson) or ""
+    return await db[COURSE_VIDEOS].find_one({"_id": f"{course}:{C.stored_id(lesson)}"}, {"_id": 1}) is not None
 
 
 @me.post("/{lesson}/steps/{step}")
 async def save_step(lesson: str, step: str, body: StepIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     course = await _live(db, lesson)
-    if step not in STEPS or step not in applicable(lesson):
+    has = step in applicable(lesson) or (step == "watch" and await has_uploaded_video(db, lesson))
+    if step not in STEPS or not has:
         raise ApiError(409, "no_step", "This lesson doesn't have that step yet.")
     uid, t = auth.user.id, now()
     _id = f"{uid}:{C.stored_id(lesson)}"  # PR L6-SQL: saved under the lesson's stored id (catalog.STORED)
@@ -204,6 +293,14 @@ async def save_step(lesson: str, step: str, body: StepIn, auth: CustomerAuth, db
         upd["$inc"] = {"assignment.tries": 1}
         if done:
             upd["$set"]["assignment.passed"] = True
+    elif step == "watch" and course == "sql":  # A1/A2: watched only with 90% real play time
+        pct = float(body.watched_pct or 0)
+        if pct < WATCH_PCT:
+            raise ApiError(422, "watch_first", f"Watch at least {WATCH_PCT}% of the video first.")
+        upd["$max"] = {"watch.pct": round(pct, 1)}
+    elif step == "practise" and course == "sql" and _course_questions(lesson):
+        # A1: a SQL course lesson's Coding practice is its course questions, recorded by sqlcourse.py when solved
+        raise ApiError(409, "marked_on_server", "Coding practice is done when you solve its questions in the course.")
     elif step == "practise":
         from app.lessons.router import solved_practice  # the old rule, in one place
 
@@ -217,6 +314,12 @@ async def save_step(lesson: str, step: str, body: StepIn, auth: CustomerAuth, db
     if marked:
         out["marked"] = marked
     return out
+
+
+def _course_questions(lesson: str) -> bool:
+    from app.lessons import sqlcourse as Q
+
+    return bool(Q.lesson_keys(lesson))
 
 
 class NoteIn(CamelModel):

@@ -13,6 +13,7 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { IcArrowLeft, IcArrowRight, IcPanelLeft } from '../../../../components/icons';
 import { courseById } from '../../../../lib/lessons';
+import { hasVideo } from '../../../../lib/lessons/player';
 import { lazyRetry } from '../../../../lib/chunks';
 import { useMedia } from '../../../../lib/useMedia';
 import { BASE, MARKABLE, buildItems, buildRows, firstOpen, itemOfLocation, nextItem, prevItem } from './items';
@@ -32,6 +33,9 @@ const ExamScreen = lazy(lazyRetry(() => import('./ExamScreen')));
 const SCREENS = { video: VideoScreen, reading: ReadingScreen, syllabus: ReadingScreen, intro: ReadingScreen, mcq: McqScreen, coding: CodingScreen, assignment: CodingScreen, grand: ChapterScreen, chquiz: ChapterScreen, exam: ExamScreen };
 
 export const PHONE = '(max-width: 899px)';
+/** A2: the screens whose Mark as complete waits until the screen says so (the readings: until scrolled to the end). */
+export const GATED = ['reading', 'syllabus', 'intro'];
+const WAIT_TEXT = { reading: 'Read to the end to mark it complete', syllabus: 'Read to the end to mark it complete', intro: 'Read to the end to mark it complete', video: 'Watch the video to mark it complete' };
 const SIDE_KEY = 'nm7-sqlcourse-side'; // the sidebar hidden (1) or shown, remembered in this browser
 const readSide = () => { try { return localStorage.getItem(SIDE_KEY) !== '1'; } catch { return true; } };
 const saveSide = (open) => { try { localStorage.setItem(SIDE_KEY, open ? '0' : '1'); } catch { /* not remembered */ } };
@@ -58,15 +62,17 @@ function Wait() {
 }
 
 /** The bar under every item: Previous, Mark as complete (what you watch or read; "Marked as complete" once done) and
- *  Next unit, as the approved mock draws it. */
-export function BottomBar({ prev, next, canMark, marked, onMark }) {
+ *  Next unit, as the approved mock draws it. Plan SQL-COURSE-FIX (A2): Mark as complete is offered (canMark) but waits
+ *  (ready false) until the screen says it may be used: a reading scrolled to its end, a video watched. */
+export function BottomBar({ prev, next, canMark, ready = true, waitText = '', marked, onMark }) {
   return (
     <div className="cm-bottom" data-testid="cm-bottom">
       {prev
         ? <Link className="cm-btn cm-prev" to={prev.path} data-testid="cm-prev"><IcArrowLeft size={15} /><span>Previous</span></Link>
         : <button type="button" className="cm-btn cm-prev" disabled data-testid="cm-prev-off"><IcArrowLeft size={15} /><span>Previous</span></button>}
       <div className="cm-bottom-right">
-        {canMark && <button type="button" className="cm-btn cm-btn-o cm-mark" onClick={onMark} data-testid="cm-mark">Mark as complete</button>}
+        {canMark && <button type="button" className="cm-btn cm-btn-o cm-mark" onClick={onMark} disabled={!ready} title={ready ? undefined : waitText} aria-describedby={ready ? undefined : 'cm-mark-wait'} data-testid="cm-mark">Mark as complete</button>}
+        {canMark && !ready && <span className="sr-only" id="cm-mark-wait">{waitText}</span>}
         {marked && <span className="cm-btn cm-marked" data-testid="cm-marked">Marked as complete</span>}
         {next && <Link className="cm-btn cm-btn-p cm-next" to={next.path} data-testid="cm-next" aria-label={`Next unit: ${next.title}`}><span>Next unit</span><IcArrowRight size={15} /></Link>}
       </div>
@@ -90,6 +96,11 @@ export default function CourseMode() {
   const [sideOpen, setSide, phone] = useSidebar(`${item?.key || ''}${loc?.q ? `:${loc.q}` : ''}`, autoHide);
   const lessonId = item?.lessonId || (item?.kind === 'topic' ? item.firstLesson : null);
   const lr = useLessonRecord(lessonId, progress);
+  // A2: each screen says when Mark as complete may be used (markGate(ready, body): body goes with the step, e.g. the
+  // Video's { watchedPct }). A reading waits for its end; a screen that never says so leaves it as it was.
+  const itemKey = item?.key || '';
+  const [gate, setGate] = useState({ key: '', ready: false, body: null });
+  const markGate = useCallback((ready, body = null) => setGate({ key: itemKey, ready: !!ready, body }), [itemKey]);
   useEffect(() => { if (item) document.title = `${item.lessonTitle && item.part !== 'watch' ? `${item.display} ${item.lessonTitle}: ${item.title}` : item.title} | SQL step by step`; }, [item]);
 
   if (!order) return <div className="cm cm-loading" data-testid="cm-loading"><p className="muted" role="status">Loading the course...</p></div>;
@@ -108,11 +119,15 @@ export default function CourseMode() {
   const done = item ? progress.isDone(item) : false;
   const markable = !!item && MARKABLE.includes(item.screen);
   const canMark = markable && !done;
+  const gated = GATED.includes(item?.screen) || (item?.part === 'watch' && hasVideo(lr.data?.lesson));
+  const markReady = gate.key === itemKey ? gate.ready : !gated;
   const mark = async () => {
-    if (!item) return;
+    if (!item || !markReady) return;
     if (item.kind === 'start') { markStart(item.startId); return; }
     if (item.kind === 'topic') { markIntro(item.chapter); await lr.markRead(['topic']); return; }
-    if (item.part === 'watch') { await lr.markRead(['intro', 'watch', 'understand']); progress.markLocal(item.lessonId, 'understand'); return; }
+    // A1: a lesson with a video is watched only with the play time the player measured ({ watchedPct } >= 90)
+    if (item.part === 'watch' && hasVideo(lr.data?.lesson)) { await lr.record('watch', gate.key === itemKey && gate.body ? gate.body : {}); return; }
+    if (item.part === 'watch') { await lr.markRead(['intro', 'understand']); progress.markLocal(item.lessonId, 'understand'); return; }
     if (item.part === 'cheatsheet') { await lr.record('cheatsheet'); progress.markLocal(item.lessonId, 'cheatsheet'); }
   };
   const Screen = item ? SCREENS[item.screen] : null;
@@ -148,11 +163,11 @@ export default function CourseMode() {
           )}
           {item && Screen && (
             <Suspense fallback={<Wait />}>
-              <Screen key={item.key} item={item} items={items} order={order} course={course} progress={progress} lr={lr} q={loc?.q || null} phone={phone} done={done} />
+              <Screen key={item.key} item={item} items={items} order={order} course={course} progress={progress} lr={lr} q={loc?.q || null} phone={phone} done={done} markGate={markGate} />
             </Suspense>
           )}
         </div>
-        {item && !workspace && <BottomBar prev={prev} next={next} canMark={canMark} marked={markable && done} onMark={mark} />}
+        {item && !workspace && <BottomBar prev={prev} next={next} canMark={canMark} ready={markReady} waitText={WAIT_TEXT[item.screen] || ''} marked={markable && done} onMark={mark} />}
       </section>
     </div>
   );
