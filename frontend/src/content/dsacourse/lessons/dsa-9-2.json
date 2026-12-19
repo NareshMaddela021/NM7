@@ -1,0 +1,1361 @@
+{
+  "lesson": "dsa-9-2",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "A dummy node in front of the list 3, 5, 8.",
+      "views": [
+        {
+          "kind": "list",
+          "nodes": [
+            {
+              "id": "d",
+              "v": "dummy",
+              "next": "n0"
+            },
+            {
+              "id": "n0",
+              "v": 3,
+              "next": "n1"
+            },
+            {
+              "id": "n1",
+              "v": 5,
+              "next": "n2"
+            },
+            {
+              "id": "n2",
+              "v": 8,
+              "next": null
+            }
+          ],
+          "head": "n0"
+        }
+      ]
+    },
+    "example": "A new coach is joined into the middle of a train: only two couplings change, and no other coach moves.",
+    "name": "Insert and delete (dummy node)",
+    "definition": "To insert or delete in a linked list, stop on the node before the spot and change one or two arrows.",
+    "usedIn": "Playlists, undo lists, recently used caches and memory managers."
+  },
+  "questions": [
+    {
+      "id": "dsa-9-2-q1",
+      "display": "12.3.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Add at the front",
+      "prompt": "The numbers are built into a linked list for you. Put a new node with x in front of the head and give back the list. The code loses the old list. Change one line.",
+      "type": "function",
+      "fn": "insert_front",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        },
+        {
+          "name": "x",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              3,
+              5,
+              8
+            ],
+            1
+          ],
+          [
+            1,
+            3,
+            5,
+            8
+          ]
+        ],
+        [
+          [
+            [],
+            7
+          ],
+          [
+            7
+          ]
+        ],
+        [
+          [
+            [
+              2
+            ],
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        [
+          [
+            [
+              4,
+              6
+            ],
+            0
+          ],
+          [
+            0,
+            4,
+            6
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1 becomes the new head."
+        },
+        {
+          "test": 1,
+          "why": "In an empty list the new node is the whole list."
+        },
+        {
+          "test": 2,
+          "why": "Values may repeat."
+        }
+      ],
+      "hints": {
+        "idea": "The new node must point to the old head.",
+        "approach": "Node(x, head) makes a node whose arrow points to head.",
+        "outline": "Then that new node is the head."
+      },
+      "tutorial": {
+        "steps": [
+          "head = build(values).",
+          "head = Node(x, head).",
+          "Give back to_list(head)."
+        ],
+        "why": "Node(x) alone has no arrow, so the old nodes are lost. Pointing it at the old head keeps them."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef insert_front(values, x):\n    head = build(values)\n    head = Node(x, head)\n    return to_list(head)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction insertFront(values, x) {\n  let head = build(values);\n  head = new Node(x, head);\n  return toList(head);\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] insertFront(long[] values, long x) {\n        Node head = build(values);\n        head = new Node(x, head);\n        return toList(head);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> insertFront(vector<long long> values, long long x) {\n        Node* head = build(values);\n        head = new Node(x, head);\n        return toList(head);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef insert_front(values, x):\n    head = build(values)\n    head = Node(x)\n    return to_list(head)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction insertFront(values, x) {\n  let head = build(values);\n  head = new Node(x);\n  return toList(head);\n}\n"
+      }
+    },
+    {
+      "id": "dsa-9-2-q2",
+      "display": "12.3.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Remove the head",
+      "prompt": "The numbers are built into a linked list for you. Remove the first node and give back the list. Fill the blank. The list is never empty.",
+      "type": "function",
+      "fn": "delete_front",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              3,
+              5,
+              8
+            ]
+          ],
+          [
+            5,
+            8
+          ]
+        ],
+        [
+          [
+            [
+              7
+            ]
+          ],
+          []
+        ],
+        [
+          [
+            [
+              1,
+              1
+            ]
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            [
+              9,
+              0,
+              2
+            ]
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "5 becomes the head."
+        },
+        {
+          "test": 1,
+          "why": "Removing the only node leaves an empty list."
+        },
+        {
+          "test": 2,
+          "why": "Only the first 1 goes."
+        }
+      ],
+      "hints": {
+        "idea": "The new head is the node after the old head.",
+        "approach": "Follow one arrow from the head.",
+        "outline": "head = head.next."
+      },
+      "tutorial": {
+        "steps": [
+          "head = build(values).",
+          "head = head.next.",
+          "Give back to_list(head)."
+        ],
+        "why": "Moving the head one arrow along leaves the old first node out of the list."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef delete_front(values):\n    head = build(values)\n    head = head.next\n    return to_list(head)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction deleteFront(values) {\n  let head = build(values);\n  head = head.next;\n  return toList(head);\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] deleteFront(long[] values) {\n        Node head = build(values);\n        head = head.next;\n        return toList(head);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> deleteFront(vector<long long> values) {\n        Node* head = build(values);\n        head = head->next;\n        return toList(head);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef delete_front(values):\n    head = build(values)\n    head = head.___\n    return to_list(head)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction deleteFront(values) {\n  let head = build(values);\n  head = head.___;\n  return toList(head);\n}\n"
+      }
+    },
+    {
+      "id": "dsa-9-2-q3",
+      "display": "12.3.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Add at the end",
+      "prompt": "The numbers are built into a linked list for you. Add a new node with x after the last node and give back the list.",
+      "type": "function",
+      "fn": "insert_end",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        },
+        {
+          "name": "x",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              3,
+              5,
+              8
+            ],
+            9
+          ],
+          [
+            3,
+            5,
+            8,
+            9
+          ]
+        ],
+        [
+          [
+            [],
+            4
+          ],
+          [
+            4
+          ]
+        ],
+        [
+          [
+            [
+              1
+            ],
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            [
+              6,
+              6
+            ],
+            6
+          ],
+          [
+            6,
+            6,
+            6
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "9 goes after 8."
+        },
+        {
+          "test": 1,
+          "why": "An empty list: the new node is the head."
+        },
+        {
+          "test": 2,
+          "why": "After the only node."
+        }
+      ],
+      "hints": {
+        "idea": "Walk to the last node: the one whose next is null.",
+        "approach": "An empty list has no last node; the new node is the head.",
+        "outline": "Set last.next = Node(x)."
+      },
+      "tutorial": {
+        "steps": [
+          "head = build(values). If head is null give back [x].",
+          "cur = head. While cur.next: cur = cur.next.",
+          "cur.next = Node(x).",
+          "Give back to_list(head)."
+        ],
+        "why": "Here we stop ON the last node, so the loop is while cur.next is not null. Adding there changes one arrow."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef insert_end(values, x):\n    head = build(values)\n    if head is None:\n        return [x]\n    cur = head\n    while cur.next:\n        cur = cur.next\n    cur.next = Node(x)\n    return to_list(head)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction insertEnd(values, x) {\n  const head = build(values);\n  if (head === null) return [x];\n  let cur = head;\n  while (cur.next) cur = cur.next;\n  cur.next = new Node(x);\n  return toList(head);\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] insertEnd(long[] values, long x) {\n        Node head = build(values);\n        if (head == null) return new long[]{x};\n        Node cur = head;\n        while (cur.next != null) cur = cur.next;\n        cur.next = new Node(x, null);\n        return toList(head);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> insertEnd(vector<long long> values, long long x) {\n        Node* head = build(values);\n        if (head == nullptr) return {x};\n        Node* cur = head;\n        while (cur->next != nullptr) cur = cur->next;\n        cur->next = new Node(x);\n        return toList(head);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef insert_end(values, x):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction insertEnd(values, x) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] insertEnd(long[] values, long x) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> insertEnd(vector<long long> values, long long x) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-9-2-q4",
+      "display": "12.3.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Delete at a position",
+      "prompt": "The numbers are built into a linked list for you. Remove the node at position pos (0 is the head) and give back the list. pos is always a real position.",
+      "type": "function",
+      "fn": "delete_at",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        },
+        {
+          "name": "pos",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              3,
+              5,
+              8
+            ],
+            2
+          ],
+          [
+            3,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              3,
+              5,
+              8
+            ],
+            0
+          ],
+          [
+            5,
+            8
+          ]
+        ],
+        [
+          [
+            [
+              3,
+              5,
+              8
+            ],
+            1
+          ],
+          [
+            3,
+            8
+          ]
+        ],
+        [
+          [
+            [
+              4
+            ],
+            0
+          ],
+          []
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "8 goes."
+        },
+        {
+          "test": 1,
+          "why": "The head goes: the dummy makes this work."
+        },
+        {
+          "test": 2,
+          "why": "5 goes, 3 now points to 8."
+        }
+      ],
+      "hints": {
+        "idea": "Use a dummy node in front of the head.",
+        "approach": "Walk prev pos steps from the dummy: it stops just before the node to remove.",
+        "outline": "prev.next = prev.next.next, then give back dummy.next."
+      },
+      "tutorial": {
+        "steps": [
+          "dummy = Node(0, build(values)), prev = dummy.",
+          "Repeat pos times: prev = prev.next.",
+          "prev.next = prev.next.next.",
+          "Give back to_list(dummy.next)."
+        ],
+        "why": "The dummy gives the head a node before it, so position 0 works like every other position."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef delete_at(values, pos):\n    dummy = Node(0, build(values))\n    prev = dummy\n    for i in range(pos):\n        prev = prev.next\n    prev.next = prev.next.next\n    return to_list(dummy.next)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction deleteAt(values, pos) {\n  const dummy = new Node(0, build(values));\n  let prev = dummy;\n  for (let i = 0; i < pos; i++) prev = prev.next;\n  prev.next = prev.next.next;\n  return toList(dummy.next);\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] deleteAt(long[] values, long pos) {\n        Node dummy = new Node(0, build(values));\n        Node prev = dummy;\n        for (long i = 0; i < pos; i++) prev = prev.next;\n        prev.next = prev.next.next;\n        return toList(dummy.next);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> deleteAt(vector<long long> values, long long pos) {\n        Node* dummy = new Node(0, build(values));\n        Node* prev = dummy;\n        for (long long i = 0; i < pos; i++) prev = prev->next;\n        prev->next = prev->next->next;\n        return toList(dummy->next);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef delete_at(values, pos):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction deleteAt(values, pos) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] deleteAt(long[] values, long pos) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> deleteAt(vector<long long> values, long long pos) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Starting at the head and walking pos - 1 steps.",
+        "why": "For pos 0 that removes the wrong node. Start from a dummy."
+      }
+    },
+    {
+      "id": "dsa-9-2-q5",
+      "display": "12.3.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Insert at a position",
+      "prompt": "The numbers are built into a linked list for you. Put a new node with x so that it ends up at position pos (0 is the front; pos can be the length, which means the end). Give back the list.",
+      "type": "function",
+      "fn": "insert_at",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        },
+        {
+          "name": "pos",
+          "type": "long"
+        },
+        {
+          "name": "x",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              3,
+              5,
+              8
+            ],
+            1,
+            4
+          ],
+          [
+            3,
+            4,
+            5,
+            8
+          ]
+        ],
+        [
+          [
+            [
+              3,
+              5,
+              8
+            ],
+            0,
+            1
+          ],
+          [
+            1,
+            3,
+            5,
+            8
+          ]
+        ],
+        [
+          [
+            [
+              3,
+              5,
+              8
+            ],
+            3,
+            9
+          ],
+          [
+            3,
+            5,
+            8,
+            9
+          ]
+        ],
+        [
+          [
+            [],
+            0,
+            2
+          ],
+          [
+            2
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "4 goes between 3 and 5."
+        },
+        {
+          "test": 1,
+          "why": "At the front."
+        },
+        {
+          "test": 2,
+          "why": "pos 3 is the end of a 3-node list."
+        }
+      ],
+      "hints": {
+        "idea": "Dummy node in front, prev walks pos steps.",
+        "approach": "Make the new node point to prev.next first.",
+        "outline": "Then prev.next = the new node."
+      },
+      "tutorial": {
+        "steps": [
+          "dummy = Node(0, build(values)), prev = dummy.",
+          "Repeat pos times: prev = prev.next.",
+          "prev.next = Node(x, prev.next).",
+          "Give back to_list(dummy.next)."
+        ],
+        "why": "Pointing the new node at prev.next first keeps the rest of the list. Doing it in the other order loses it."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef insert_at(values, pos, x):\n    dummy = Node(0, build(values))\n    prev = dummy\n    for i in range(pos):\n        prev = prev.next\n    prev.next = Node(x, prev.next)\n    return to_list(dummy.next)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction insertAt(values, pos, x) {\n  const dummy = new Node(0, build(values));\n  let prev = dummy;\n  for (let i = 0; i < pos; i++) prev = prev.next;\n  prev.next = new Node(x, prev.next);\n  return toList(dummy.next);\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] insertAt(long[] values, long pos, long x) {\n        Node dummy = new Node(0, build(values));\n        Node prev = dummy;\n        for (long i = 0; i < pos; i++) prev = prev.next;\n        prev.next = new Node(x, prev.next);\n        return toList(dummy.next);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> insertAt(vector<long long> values, long long pos, long long x) {\n        Node* dummy = new Node(0, build(values));\n        Node* prev = dummy;\n        for (long long i = 0; i < pos; i++) prev = prev->next;\n        prev->next = new Node(x, prev->next);\n        return toList(dummy->next);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef insert_at(values, pos, x):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction insertAt(values, pos, x) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] insertAt(long[] values, long pos, long x) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> insertAt(vector<long long> values, long long pos, long long x) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Setting prev.next = new node before the new node points on.",
+        "why": "The rest of the list is then lost."
+      }
+    },
+    {
+      "id": "dsa-9-2-q6",
+      "display": "12.3.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Remove every x",
+      "prompt": "The numbers are built into a linked list for you. Remove every node that holds x and give back the list.",
+      "type": "function",
+      "fn": "remove_value",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        },
+        {
+          "name": "x",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              6,
+              3,
+              6
+            ],
+            6
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              7,
+              7,
+              7
+            ],
+            7
+          ],
+          []
+        ],
+        [
+          [
+            [],
+            1
+          ],
+          []
+        ],
+        [
+          [
+            [
+              6,
+              1,
+              6
+            ],
+            6
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ],
+            5
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Both 6s go."
+        },
+        {
+          "test": 1,
+          "why": "Every node goes."
+        },
+        {
+          "test": 2,
+          "why": "An empty list."
+        }
+      ],
+      "hints": {
+        "idea": "Use a dummy node so the head can be removed too.",
+        "approach": "Look at prev.next. If it holds x, skip it; otherwise move prev on.",
+        "outline": "Do not move prev after a skip: the new prev.next may also hold x."
+      },
+      "tutorial": {
+        "steps": [
+          "dummy = Node(0, build(values)), prev = dummy.",
+          "While prev.next: if prev.next.val == x, prev.next = prev.next.next.",
+          "Else prev = prev.next.",
+          "Give back to_list(dummy.next)."
+        ],
+        "why": "After skipping a node, the next one is not checked yet, so prev stays where it is."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef remove_value(values, x):\n    dummy = Node(0, build(values))\n    prev = dummy\n    while prev.next:\n        if prev.next.val == x:\n            prev.next = prev.next.next\n        else:\n            prev = prev.next\n    return to_list(dummy.next)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction removeValue(values, x) {\n  const dummy = new Node(0, build(values));\n  let prev = dummy;\n  while (prev.next) {\n    if (prev.next.val === x) prev.next = prev.next.next;\n    else prev = prev.next;\n  }\n  return toList(dummy.next);\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] removeValue(long[] values, long x) {\n        Node dummy = new Node(0, build(values));\n        Node prev = dummy;\n        while (prev.next != null) {\n            if (prev.next.val == x) prev.next = prev.next.next;\n            else prev = prev.next;\n        }\n        return toList(dummy.next);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> removeValue(vector<long long> values, long long x) {\n        Node* dummy = new Node(0, build(values));\n        Node* prev = dummy;\n        while (prev->next != nullptr) {\n            if (prev->next->val == x) prev->next = prev->next->next;\n            else prev = prev->next;\n        }\n        return toList(dummy->next);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef remove_value(values, x):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction removeValue(values, x) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] removeValue(long[] values, long x) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> removeValue(vector<long long> values, long long x) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-9-2-q7",
+      "display": "12.3.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Insert in sorted order",
+      "prompt": "The numbers are built into a linked list for you, smallest first. Put a new node with x in the right place so the list stays sorted. Give back the list.",
+      "type": "function",
+      "fn": "insert_sorted",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        },
+        {
+          "name": "x",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              3,
+              7
+            ],
+            5
+          ],
+          [
+            1,
+            3,
+            5,
+            7
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              3,
+              7
+            ],
+            0
+          ],
+          [
+            0,
+            1,
+            3,
+            7
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              3,
+              7
+            ],
+            9
+          ],
+          [
+            1,
+            3,
+            7,
+            9
+          ]
+        ],
+        [
+          [
+            [],
+            4
+          ],
+          [
+            4
+          ]
+        ],
+        [
+          [
+            [
+              2,
+              2
+            ],
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "5 goes between 3 and 7."
+        },
+        {
+          "test": 1,
+          "why": "0 is the smallest: at the front."
+        },
+        {
+          "test": 2,
+          "why": "9 is the biggest: at the end."
+        }
+      ],
+      "hints": {
+        "idea": "Dummy node, prev = dummy.",
+        "approach": "Move prev on while prev.next holds a value smaller than x.",
+        "outline": "Then insert after prev."
+      },
+      "tutorial": {
+        "steps": [
+          "dummy = Node(0, build(values)), prev = dummy.",
+          "While prev.next and prev.next.val < x: prev = prev.next.",
+          "prev.next = Node(x, prev.next).",
+          "Give back to_list(dummy.next)."
+        ],
+        "why": "prev stops on the last node smaller than x (or the dummy), which is just before the right spot."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef insert_sorted(values, x):\n    dummy = Node(0, build(values))\n    prev = dummy\n    while prev.next and prev.next.val < x:\n        prev = prev.next\n    prev.next = Node(x, prev.next)\n    return to_list(dummy.next)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction insertSorted(values, x) {\n  const dummy = new Node(0, build(values));\n  let prev = dummy;\n  while (prev.next && prev.next.val < x) prev = prev.next;\n  prev.next = new Node(x, prev.next);\n  return toList(dummy.next);\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] insertSorted(long[] values, long x) {\n        Node dummy = new Node(0, build(values));\n        Node prev = dummy;\n        while (prev.next != null && prev.next.val < x) prev = prev.next;\n        prev.next = new Node(x, prev.next);\n        return toList(dummy.next);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> insertSorted(vector<long long> values, long long x) {\n        Node* dummy = new Node(0, build(values));\n        Node* prev = dummy;\n        while (prev->next != nullptr && prev->next->val < x) prev = prev->next;\n        prev->next = new Node(x, prev->next);\n        return toList(dummy->next);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef insert_sorted(values, x):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction insertSorted(values, x) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] insertSorted(long[] values, long x) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> insertSorted(vector<long long> values, long long x) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-9-2-q8",
+      "display": "12.3.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Remove repeats from a sorted list",
+      "prompt": "The numbers are built into a linked list for you, smallest first. Remove repeated values so each value appears once. Give back the list.",
+      "type": "function",
+      "fn": "remove_repeats",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              1,
+              2,
+              3,
+              3
+            ]
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              5,
+              5,
+              5
+            ]
+          ],
+          [
+            5
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "One 1 and one 3 go."
+        },
+        {
+          "test": 1,
+          "why": "Only one 5 stays."
+        },
+        {
+          "test": 2,
+          "why": "An empty list."
+        }
+      ],
+      "hints": {
+        "idea": "In a sorted list, repeats sit next to each other.",
+        "approach": "If cur.next holds the same value as cur, skip cur.next.",
+        "outline": "Otherwise move cur on."
+      },
+      "tutorial": {
+        "steps": [
+          "head = build(values), cur = head.",
+          "While cur and cur.next: if cur.next.val == cur.val, cur.next = cur.next.next.",
+          "Else cur = cur.next.",
+          "Give back to_list(head)."
+        ],
+        "why": "Each skip removes one repeat by changing one arrow. One walk: O(n)."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef remove_repeats(values):\n    head = build(values)\n    cur = head\n    while cur and cur.next:\n        if cur.next.val == cur.val:\n            cur.next = cur.next.next\n        else:\n            cur = cur.next\n    return to_list(head)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction removeRepeats(values) {\n  const head = build(values);\n  let cur = head;\n  while (cur && cur.next) {\n    if (cur.next.val === cur.val) cur.next = cur.next.next;\n    else cur = cur.next;\n  }\n  return toList(head);\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] removeRepeats(long[] values) {\n        Node head = build(values);\n        Node cur = head;\n        while (cur != null && cur.next != null) {\n            if (cur.next.val == cur.val) cur.next = cur.next.next;\n            else cur = cur.next;\n        }\n        return toList(head);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> removeRepeats(vector<long long> values) {\n        Node* head = build(values);\n        Node* cur = head;\n        while (cur != nullptr && cur->next != nullptr) {\n            if (cur->next->val == cur->val) cur->next = cur->next->next;\n            else cur = cur->next;\n        }\n        return toList(head);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef remove_repeats(values):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction removeRepeats(values) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] removeRepeats(long[] values) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> removeRepeats(vector<long long> values) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-9-2-q9",
+      "display": "12.3.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Remove the n-th from the end",
+      "prompt": "The numbers are built into a linked list for you. Remove the n-th node from the end (n = 1 is the last node) and give back the list. n is at least 1 and at most the length.",
+      "type": "function",
+      "fn": "remove_nth_from_end",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        },
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            2
+          ],
+          [
+            1,
+            2,
+            3,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              1
+            ],
+            1
+          ],
+          []
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ],
+            2
+          ],
+          [
+            2
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ],
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            [
+              4,
+              5,
+              6
+            ],
+            3
+          ],
+          [
+            5,
+            6
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The 2nd from the end is 4."
+        },
+        {
+          "test": 1,
+          "why": "Removing the only node."
+        },
+        {
+          "test": 2,
+          "why": "The 2nd from the end of 2 nodes is the head."
+        }
+      ],
+      "hints": {
+        "idea": "First count the length L.",
+        "approach": "The node to remove is at position L - n from the head.",
+        "outline": "Delete at that position with a dummy node, as in 12.3.4."
+      },
+      "tutorial": {
+        "steps": [
+          "Count the length L.",
+          "pos = L - n.",
+          "dummy = Node(0, head), prev = dummy, walk pos steps.",
+          "prev.next = prev.next.next.",
+          "Give back to_list(dummy.next)."
+        ],
+        "why": "Counting turns from the end into a position from the front. The dummy covers removing the head."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef remove_nth_from_end(values, n):\n    head = build(values)\n    length = 0\n    cur = head\n    while cur:\n        length += 1\n        cur = cur.next\n    dummy = Node(0, head)\n    prev = dummy\n    for i in range(length - n):\n        prev = prev.next\n    prev.next = prev.next.next\n    return to_list(dummy.next)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction removeNthFromEnd(values, n) {\n  const head = build(values);\n  let length = 0;\n  for (let cur = head; cur; cur = cur.next) length += 1;\n  const dummy = new Node(0, head);\n  let prev = dummy;\n  for (let i = 0; i < length - n; i++) prev = prev.next;\n  prev.next = prev.next.next;\n  return toList(dummy.next);\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] removeNthFromEnd(long[] values, long n) {\n        Node head = build(values);\n        long length = 0;\n        for (Node cur = head; cur != null; cur = cur.next) length++;\n        Node dummy = new Node(0, head);\n        Node prev = dummy;\n        for (long i = 0; i < length - n; i++) prev = prev.next;\n        prev.next = prev.next.next;\n        return toList(dummy.next);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> removeNthFromEnd(vector<long long> values, long long n) {\n        Node* head = build(values);\n        long long length = 0;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) length++;\n        Node* dummy = new Node(0, head);\n        Node* prev = dummy;\n        for (long long i = 0; i < length - n; i++) prev = prev->next;\n        prev->next = prev->next->next;\n        return toList(dummy->next);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef remove_nth_from_end(values, n):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction removeNthFromEnd(values, n) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] removeNthFromEnd(long[] values, long n) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> removeNthFromEnd(vector<long long> values, long long n) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-9-2-q10",
+      "display": "12.3.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Small ones first",
+      "prompt": "The numbers are built into a linked list for you. Move the nodes so all nodes with a value smaller than x come before the others. Keep the order inside each group. Give back the list.",
+      "type": "function",
+      "fn": "partition_list",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        },
+        {
+          "name": "x",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              4,
+              3,
+              2,
+              5,
+              2
+            ],
+            3
+          ],
+          [
+            1,
+            2,
+            2,
+            4,
+            3,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              2,
+              1
+            ],
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            [],
+            0
+          ],
+          []
+        ],
+        [
+          [
+            [
+              5,
+              6
+            ],
+            3
+          ],
+          [
+            5,
+            6
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ],
+            9
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1, 2, 2 are smaller than 3 and keep their order. Then 4, 3, 5."
+        },
+        {
+          "test": 1,
+          "why": "1 is smaller than 2."
+        },
+        {
+          "test": 2,
+          "why": "An empty list."
+        }
+      ],
+      "hints": {
+        "idea": "Build two new lists while you walk: small and big.",
+        "approach": "Give each its own dummy node and a tail pointer.",
+        "outline": "At the end join the small tail to the first big node and end the big list with null."
+      },
+      "tutorial": {
+        "steps": [
+          "small = Node(0), big = Node(0). st = small, bt = big.",
+          "Walk the list. Join each node to st or bt and move that tail on.",
+          "bt.next = null (end the big list).",
+          "st.next = big.next (join the lists).",
+          "Give back to_list(small.next)."
+        ],
+        "why": "Nodes are moved by changing arrows, never copied. Two dummies avoid special cases for empty groups."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef partition_list(values, x):\n    cur = build(values)\n    small = Node(0)\n    big = Node(0)\n    st = small\n    bt = big\n    while cur:\n        if cur.val < x:\n            st.next = cur\n            st = cur\n        else:\n            bt.next = cur\n            bt = cur\n        cur = cur.next\n    bt.next = None\n    st.next = big.next\n    return to_list(small.next)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction partitionList(values, x) {\n  let cur = build(values);\n  const small = new Node(0);\n  const big = new Node(0);\n  let st = small;\n  let bt = big;\n  while (cur) {\n    if (cur.val < x) {\n      st.next = cur;\n      st = cur;\n    } else {\n      bt.next = cur;\n      bt = cur;\n    }\n    cur = cur.next;\n  }\n  bt.next = null;\n  st.next = big.next;\n  return toList(small.next);\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] partitionList(long[] values, long x) {\n        Node cur = build(values);\n        Node small = new Node(0, null), big = new Node(0, null);\n        Node st = small, bt = big;\n        while (cur != null) {\n            if (cur.val < x) {\n                st.next = cur;\n                st = cur;\n            } else {\n                bt.next = cur;\n                bt = cur;\n            }\n            cur = cur.next;\n        }\n        bt.next = null;\n        st.next = big.next;\n        return toList(small.next);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> partitionList(vector<long long> values, long long x) {\n        Node* cur = build(values);\n        Node* small = new Node(0);\n        Node* big = new Node(0);\n        Node* st = small;\n        Node* bt = big;\n        while (cur != nullptr) {\n            if (cur->val < x) {\n                st->next = cur;\n                st = cur;\n            } else {\n                bt->next = cur;\n                bt = cur;\n            }\n            cur = cur->next;\n        }\n        bt->next = nullptr;\n        st->next = big->next;\n        return toList(small->next);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef partition_list(values, x):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction partitionList(values, x) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] partitionList(long[] values, long x) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> partitionList(vector<long long> values, long long x) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-9-2-q11",
+      "display": "Assignment 12.3",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Drop every second node",
+      "prompt": "The numbers are built into a linked list for you. Remove the nodes at positions 1, 3, 5 and so on (the 2nd, 4th, 6th node) and give back the list.",
+      "type": "function",
+      "fn": "drop_every_second",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          ],
+          [
+            1,
+            3,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              7
+            ]
+          ],
+          [
+            7
+          ]
+        ],
+        [
+          [
+            [
+              4,
+              4,
+              4,
+              4
+            ]
+          ],
+          [
+            4,
+            4
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "2 and 4 go."
+        },
+        {
+          "test": 1,
+          "why": "2 goes."
+        },
+        {
+          "test": 2,
+          "why": "An empty list."
+        }
+      ],
+      "hints": {
+        "idea": "Stand on a node you keep.",
+        "approach": "Skip the node after it: cur.next = cur.next.next.",
+        "outline": "Then move to the next kept node: cur = cur.next."
+      },
+      "tutorial": {
+        "steps": [
+          "head = build(values), cur = head.",
+          "While cur and cur.next: cur.next = cur.next.next, then cur = cur.next.",
+          "Give back to_list(head)."
+        ],
+        "why": "Each round keeps one node and skips one by changing a single arrow."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef drop_every_second(values):\n    head = build(values)\n    cur = head\n    while cur and cur.next:\n        cur.next = cur.next.next\n        cur = cur.next\n    return to_list(head)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction dropEverySecond(values) {\n  const head = build(values);\n  let cur = head;\n  while (cur && cur.next) {\n    cur.next = cur.next.next;\n    cur = cur.next;\n  }\n  return toList(head);\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] dropEverySecond(long[] values) {\n        Node head = build(values);\n        Node cur = head;\n        while (cur != null && cur.next != null) {\n            cur.next = cur.next.next;\n            cur = cur.next;\n        }\n        return toList(head);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> dropEverySecond(vector<long long> values) {\n        Node* head = build(values);\n        Node* cur = head;\n        while (cur != nullptr && cur->next != nullptr) {\n            cur->next = cur->next->next;\n            cur = cur->next;\n        }\n        return toList(head);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef drop_every_second(values):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction dropEverySecond(values) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] dropEverySecond(long[] values) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> dropEverySecond(vector<long long> values) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      }
+    }
+  ]
+}

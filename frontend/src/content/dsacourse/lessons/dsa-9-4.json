@@ -1,0 +1,1293 @@
+{
+  "lesson": "dsa-9-4",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "A list with a cycle: the last node, 9, points back to 4.",
+      "views": [
+        {
+          "kind": "list",
+          "nodes": [
+            {
+              "id": "n0",
+              "v": 3,
+              "next": "n1"
+            },
+            {
+              "id": "n1",
+              "v": 1,
+              "next": "n2"
+            },
+            {
+              "id": "n2",
+              "v": 4,
+              "next": "n3"
+            },
+            {
+              "id": "n3",
+              "v": 7,
+              "next": "n4"
+            },
+            {
+              "id": "n4",
+              "v": 5,
+              "next": "n5"
+            },
+            {
+              "id": "n5",
+              "v": 9,
+              "next": "n2"
+            }
+          ],
+          "head": "n0"
+        }
+      ]
+    },
+    "example": "Two friends run on a round track, one twice as fast. The fast one will come up behind the slow one and pass them. On a straight road they never meet again.",
+    "name": "Fast and slow pointers (Floyd cycle detection)",
+    "definition": "Two pointers walk the list, one node and two nodes per step. They find the middle in one walk, and they meet only if the list has a cycle.",
+    "usedIn": "Finding the middle, cycle checks, palindrome lists and number puzzles such as happy numbers."
+  },
+  "questions": [
+    {
+      "id": "dsa-9-4-q1",
+      "display": "12.5.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "The middle node",
+      "prompt": "The numbers are built into a linked list for you. Give back the value of the middle node, found with slow and fast pointers. With an even number of nodes, give the second of the two middle nodes. The code moves fast too slowly. Change one line. The list is never empty.",
+      "type": "function",
+      "fn": "middle_value",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              3,
+              1,
+              4,
+              7,
+              5
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              3,
+              1,
+              4,
+              7
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              9
+            ]
+          ],
+          9
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ]
+          ],
+          2
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "4 is the third of five."
+        },
+        {
+          "test": 1,
+          "why": "The two middle nodes are 1 and 4: give the second."
+        },
+        {
+          "test": 2,
+          "why": "One node."
+        }
+      ],
+      "hints": {
+        "idea": "Fast must move twice as fast as slow.",
+        "approach": "Fast moves two arrows each step.",
+        "outline": "fast = fast.next.next."
+      },
+      "tutorial": {
+        "steps": [
+          "slow = fast = the head.",
+          "While fast and fast.next: slow moves 1, fast moves 2.",
+          "Give back slow.val."
+        ],
+        "why": "If both move one node, slow walks to the end. Fast must move two so slow stops halfway."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef middle_value(values):\n    head = build(values)\n    slow = head\n    fast = head\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next.next\n    return slow.val\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction middleValue(values) {\n  const head = build(values);\n  let slow = head;\n  let fast = head;\n  while (fast && fast.next) {\n    slow = slow.next;\n    fast = fast.next.next;\n  }\n  return slow.val;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long middleValue(long[] values) {\n        Node slow = build(values), fast = slow;\n        while (fast != null && fast.next != null) {\n            slow = slow.next;\n            fast = fast.next.next;\n        }\n        return slow.val;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    long long middleValue(vector<long long> values) {\n        Node* slow = build(values);\n        Node* fast = slow;\n        while (fast != nullptr && fast->next != nullptr) {\n            slow = slow->next;\n            fast = fast->next->next;\n        }\n        return slow->val;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef middle_value(values):\n    head = build(values)\n    slow = head\n    fast = head\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next\n    return slow.val\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction middleValue(values) {\n  const head = build(values);\n  let slow = head;\n  let fast = head;\n  while (fast && fast.next) {\n    slow = slow.next;\n    fast = fast.next;\n  }\n  return slow.val;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-9-4-q2",
+      "display": "12.5.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Does it loop?",
+      "prompt": "The numbers are built into a linked list for you by build_cycle. If pos is not -1, the last node points back to the node at position pos, making a cycle. Give back true if there is a cycle. Fill the blank so fast can always move two nodes.",
+      "type": "function",
+      "fn": "has_cycle",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        },
+        {
+          "name": "pos",
+          "type": "long"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              3,
+              1,
+              4,
+              7,
+              5,
+              9
+            ],
+            2
+          ],
+          true
+        ],
+        [
+          [
+            [
+              3,
+              1,
+              4,
+              7
+            ],
+            -1
+          ],
+          false
+        ],
+        [
+          [
+            [
+              1
+            ],
+            0
+          ],
+          true
+        ],
+        [
+          [
+            [],
+            -1
+          ],
+          false
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ],
+            -1
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "9 points back to 4."
+        },
+        {
+          "test": 1,
+          "why": "No cycle: fast reaches null."
+        },
+        {
+          "test": 2,
+          "why": "One node pointing to itself is a cycle."
+        }
+      ],
+      "hints": {
+        "idea": "Fast moves fast.next.next, so two nodes must exist.",
+        "approach": "Check fast and the node after it before moving.",
+        "outline": "The blank is next."
+      },
+      "tutorial": {
+        "steps": [
+          "slow = fast = the head.",
+          "While fast and fast.next: move slow 1 and fast 2.",
+          "If slow is fast, give back true.",
+          "Give back false."
+        ],
+        "why": "Checking fast.next too stops the code from reading the arrow of null when the list has no cycle."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef build_cycle(values, pos):\n    head = build(values)\n    if pos < 0 or head is None:\n        return head\n    last = head\n    while last.next:\n        last = last.next\n    target = head\n    for i in range(pos):\n        target = target.next\n    last.next = target\n    return head\n\n\ndef has_cycle(values, pos):\n    head = build_cycle(values, pos)\n    slow = head\n    fast = head\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next.next\n        if slow is fast:\n            return True\n    return False\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction buildCycle(values, pos) {\n  const head = build(values);\n  if (pos < 0 || head === null) return head;\n  let last = head;\n  while (last.next) last = last.next;\n  let target = head;\n  for (let i = 0; i < pos; i++) target = target.next;\n  last.next = target;\n  return head;\n}\n\nfunction hasCycle(values, pos) {\n  const head = buildCycle(values, pos);\n  let slow = head;\n  let fast = head;\n  while (fast && fast.next) {\n    slow = slow.next;\n    fast = fast.next.next;\n    if (slow === fast) return true;\n  }\n  return false;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    Node buildCycle(long[] values, long pos) {\n        Node head = build(values);\n        if (pos < 0 || head == null) return head;\n        Node last = head;\n        while (last.next != null) last = last.next;\n        Node target = head;\n        for (long i = 0; i < pos; i++) target = target.next;\n        last.next = target;\n        return head;\n    }\n\n    public boolean hasCycle(long[] values, long pos) {\n        Node slow = buildCycle(values, pos), fast = slow;\n        while (fast != null && fast.next != null) {\n            slow = slow.next;\n            fast = fast.next.next;\n            if (slow == fast) return true;\n        }\n        return false;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    Node* buildCycle(const vector<long long>& values, long long pos) {\n        Node* head = build(values);\n        if (pos < 0 || head == nullptr) return head;\n        Node* last = head;\n        while (last->next != nullptr) last = last->next;\n        Node* target = head;\n        for (long long i = 0; i < pos; i++) target = target->next;\n        last->next = target;\n        return head;\n    }\n\n    bool hasCycle(vector<long long> values, long long pos) {\n        Node* slow = buildCycle(values, pos);\n        Node* fast = slow;\n        while (fast != nullptr && fast->next != nullptr) {\n            slow = slow->next;\n            fast = fast->next->next;\n            if (slow == fast) return true;\n        }\n        return false;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef build_cycle(values, pos):\n    head = build(values)\n    if pos < 0 or head is None:\n        return head\n    last = head\n    while last.next:\n        last = last.next\n    target = head\n    for i in range(pos):\n        target = target.next\n    last.next = target\n    return head\n\n\ndef has_cycle(values, pos):\n    head = build_cycle(values, pos)\n    slow = head\n    fast = head\n    while fast and fast.___:\n        slow = slow.next\n        fast = fast.next.next\n        if slow is fast:\n            return True\n    return False\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction buildCycle(values, pos) {\n  const head = build(values);\n  if (pos < 0 || head === null) return head;\n  let last = head;\n  while (last.next) last = last.next;\n  let target = head;\n  for (let i = 0; i < pos; i++) target = target.next;\n  last.next = target;\n  return head;\n}\n\nfunction hasCycle(values, pos) {\n  const head = buildCycle(values, pos);\n  let slow = head;\n  let fast = head;\n  while (fast && fast.___) {\n    slow = slow.next;\n    fast = fast.next.next;\n    if (slow === fast) return true;\n  }\n  return false;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-9-4-q3",
+      "display": "12.5.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "The first middle",
+      "prompt": "The numbers are built into a linked list for you. Give back the middle value, but with an even number of nodes give the FIRST of the two middle nodes. Use slow and fast pointers. The list is never empty.",
+      "type": "function",
+      "fn": "first_middle",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              3,
+              1,
+              4,
+              7
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              3,
+              1,
+              4,
+              7,
+              5
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              9
+            ]
+          ],
+          9
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ]
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The two middle nodes are 1 and 4: give the first."
+        },
+        {
+          "test": 1,
+          "why": "Odd length: the same middle as before."
+        },
+        {
+          "test": 2,
+          "why": "One node."
+        }
+      ],
+      "hints": {
+        "idea": "Stop fast one step earlier than in 12.5.1.",
+        "approach": "Move only while fast.next and fast.next.next are not null.",
+        "outline": "Then slow is on the first middle."
+      },
+      "tutorial": {
+        "steps": [
+          "slow = fast = the head.",
+          "While fast.next and fast.next.next: slow moves 1, fast moves 2.",
+          "Give back slow.val."
+        ],
+        "why": "Fast stops while there is still a node after it, so slow stays one node earlier on even lengths."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef first_middle(values):\n    head = build(values)\n    slow = head\n    fast = head\n    while fast.next and fast.next.next:\n        slow = slow.next\n        fast = fast.next.next\n    return slow.val\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction firstMiddle(values) {\n  const head = build(values);\n  let slow = head;\n  let fast = head;\n  while (fast.next && fast.next.next) {\n    slow = slow.next;\n    fast = fast.next.next;\n  }\n  return slow.val;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long firstMiddle(long[] values) {\n        Node slow = build(values), fast = slow;\n        while (fast.next != null && fast.next.next != null) {\n            slow = slow.next;\n            fast = fast.next.next;\n        }\n        return slow.val;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    long long firstMiddle(vector<long long> values) {\n        Node* slow = build(values);\n        Node* fast = slow;\n        while (fast->next != nullptr && fast->next->next != nullptr) {\n            slow = slow->next;\n            fast = fast->next->next;\n        }\n        return slow->val;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef first_middle(values):\n    # Write your code here\n    return 0\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction firstMiddle(values) {\n  // Write your code here\n  return 0;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long firstMiddle(long[] values) {\n        // Write your code here\n        return 0;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    long long firstMiddle(vector<long long> values) {\n        // Write your code here\n        return 0;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-9-4-q4",
+      "display": "12.5.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Loop check with a set",
+      "prompt": "The list is built for you by build_cycle as in 12.5.2. This time find out if there is a cycle the simple way: keep every node you visit in a set, and stop if you meet one again. Give back true or false.",
+      "type": "function",
+      "fn": "has_cycle_set",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        },
+        {
+          "name": "pos",
+          "type": "long"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              3,
+              1,
+              4,
+              7,
+              5,
+              9
+            ],
+            2
+          ],
+          true
+        ],
+        [
+          [
+            [
+              3,
+              1,
+              4,
+              7
+            ],
+            -1
+          ],
+          false
+        ],
+        [
+          [
+            [
+              5,
+              5,
+              5
+            ],
+            -1
+          ],
+          false
+        ],
+        [
+          [
+            [],
+            -1
+          ],
+          false
+        ],
+        [
+          [
+            [
+              2,
+              4
+            ],
+            0
+          ],
+          true
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "After 9 the walk comes back to 4, which is already in the set."
+        },
+        {
+          "test": 1,
+          "why": "The walk reaches null."
+        },
+        {
+          "test": 2,
+          "why": "Equal values are still different nodes."
+        }
+      ],
+      "hints": {
+        "idea": "Keep the nodes themselves in the set, not their values.",
+        "approach": "Before adding cur, check if it is already in the set.",
+        "outline": "If the walk reaches null, there is no cycle."
+      },
+      "tutorial": {
+        "steps": [
+          "seen = an empty set, cur = the head.",
+          "While cur: if cur is in seen give back true. Add cur, then cur = cur.next.",
+          "Give back false."
+        ],
+        "why": "Nodes with equal values are different boxes, so we must store the nodes. This needs O(n) extra memory; slow and fast need none."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef build_cycle(values, pos):\n    head = build(values)\n    if pos < 0 or head is None:\n        return head\n    last = head\n    while last.next:\n        last = last.next\n    target = head\n    for i in range(pos):\n        target = target.next\n    last.next = target\n    return head\n\n\ndef has_cycle_set(values, pos):\n    cur = build_cycle(values, pos)\n    seen = set()\n    while cur:\n        if cur in seen:\n            return True\n        seen.add(cur)\n        cur = cur.next\n    return False\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction buildCycle(values, pos) {\n  const head = build(values);\n  if (pos < 0 || head === null) return head;\n  let last = head;\n  while (last.next) last = last.next;\n  let target = head;\n  for (let i = 0; i < pos; i++) target = target.next;\n  last.next = target;\n  return head;\n}\n\nfunction hasCycleSet(values, pos) {\n  let cur = buildCycle(values, pos);\n  const seen = new Set();\n  while (cur) {\n    if (seen.has(cur)) return true;\n    seen.add(cur);\n    cur = cur.next;\n  }\n  return false;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    Node buildCycle(long[] values, long pos) {\n        Node head = build(values);\n        if (pos < 0 || head == null) return head;\n        Node last = head;\n        while (last.next != null) last = last.next;\n        Node target = head;\n        for (long i = 0; i < pos; i++) target = target.next;\n        last.next = target;\n        return head;\n    }\n\n    public boolean hasCycleSet(long[] values, long pos) {\n        Set<Node> seen = new HashSet<>();\n        for (Node cur = buildCycle(values, pos); cur != null; cur = cur.next) {\n            if (!seen.add(cur)) return true;\n        }\n        return false;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    Node* buildCycle(const vector<long long>& values, long long pos) {\n        Node* head = build(values);\n        if (pos < 0 || head == nullptr) return head;\n        Node* last = head;\n        while (last->next != nullptr) last = last->next;\n        Node* target = head;\n        for (long long i = 0; i < pos; i++) target = target->next;\n        last->next = target;\n        return head;\n    }\n\n    bool hasCycleSet(vector<long long> values, long long pos) {\n        set<Node*> seen;\n        for (Node* cur = buildCycle(values, pos); cur != nullptr; cur = cur->next) {\n            if (seen.count(cur)) return true;\n            seen.insert(cur);\n        }\n        return false;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef build_cycle(values, pos):\n    head = build(values)\n    if pos < 0 or head is None:\n        return head\n    last = head\n    while last.next:\n        last = last.next\n    target = head\n    for i in range(pos):\n        target = target.next\n    last.next = target\n    return head\n\n\ndef has_cycle_set(values, pos):\n    # Write your code here\n    return False\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction buildCycle(values, pos) {\n  const head = build(values);\n  if (pos < 0 || head === null) return head;\n  let last = head;\n  while (last.next) last = last.next;\n  let target = head;\n  for (let i = 0; i < pos; i++) target = target.next;\n  last.next = target;\n  return head;\n}\n\nfunction hasCycleSet(values, pos) {\n  // Write your code here\n  return false;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    Node buildCycle(long[] values, long pos) {\n        Node head = build(values);\n        if (pos < 0 || head == null) return head;\n        Node last = head;\n        while (last.next != null) last = last.next;\n        Node target = head;\n        for (long i = 0; i < pos; i++) target = target.next;\n        last.next = target;\n        return head;\n    }\n\n    public boolean hasCycleSet(long[] values, long pos) {\n        // Write your code here\n        return false;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    Node* buildCycle(const vector<long long>& values, long long pos) {\n        Node* head = build(values);\n        if (pos < 0 || head == nullptr) return head;\n        Node* last = head;\n        while (last->next != nullptr) last = last->next;\n        Node* target = head;\n        for (long long i = 0; i < pos; i++) target = target->next;\n        last->next = target;\n        return head;\n    }\n\n    bool hasCycleSet(vector<long long> values, long long pos) {\n        // Write your code here\n        return false;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Putting values in the set.",
+        "why": "Two different nodes can hold the same number, so a list with repeats looks like a cycle."
+      }
+    },
+    {
+      "id": "dsa-9-4-q5",
+      "display": "12.5.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "How long is the loop?",
+      "prompt": "The list is built for you by build_cycle. Give back how many nodes are in the cycle, or 0 if there is no cycle.",
+      "type": "function",
+      "fn": "cycle_length",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        },
+        {
+          "name": "pos",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              3,
+              1,
+              4,
+              7,
+              5,
+              9
+            ],
+            2
+          ],
+          4
+        ],
+        [
+          [
+            [
+              3,
+              1,
+              4,
+              7
+            ],
+            -1
+          ],
+          0
+        ],
+        [
+          [
+            [
+              1
+            ],
+            0
+          ],
+          1
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            0
+          ],
+          3
+        ],
+        [
+          [
+            [],
+            -1
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "4, 7, 5, 9 form the loop."
+        },
+        {
+          "test": 1,
+          "why": "No cycle."
+        },
+        {
+          "test": 2,
+          "why": "One node pointing to itself."
+        }
+      ],
+      "hints": {
+        "idea": "First find a meeting point with slow and fast.",
+        "approach": "The meeting point is on the loop.",
+        "outline": "From there, walk once round the loop, counting, until you are back."
+      },
+      "tutorial": {
+        "steps": [
+          "Move slow and fast until they meet. If fast reaches null, give back 0.",
+          "count = 1, cur = slow.next.",
+          "While cur is not slow: count += 1, cur = cur.next.",
+          "Give back count."
+        ],
+        "why": "Any node on the loop leads back to itself after exactly the loop length."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef build_cycle(values, pos):\n    head = build(values)\n    if pos < 0 or head is None:\n        return head\n    last = head\n    while last.next:\n        last = last.next\n    target = head\n    for i in range(pos):\n        target = target.next\n    last.next = target\n    return head\n\n\ndef cycle_length(values, pos):\n    head = build_cycle(values, pos)\n    slow = head\n    fast = head\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next.next\n        if slow is fast:\n            count = 1\n            cur = slow.next\n            while cur is not slow:\n                count += 1\n                cur = cur.next\n            return count\n    return 0\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction buildCycle(values, pos) {\n  const head = build(values);\n  if (pos < 0 || head === null) return head;\n  let last = head;\n  while (last.next) last = last.next;\n  let target = head;\n  for (let i = 0; i < pos; i++) target = target.next;\n  last.next = target;\n  return head;\n}\n\nfunction cycleLength(values, pos) {\n  const head = buildCycle(values, pos);\n  let slow = head;\n  let fast = head;\n  while (fast && fast.next) {\n    slow = slow.next;\n    fast = fast.next.next;\n    if (slow === fast) {\n      let count = 1;\n      let cur = slow.next;\n      while (cur !== slow) {\n        count += 1;\n        cur = cur.next;\n      }\n      return count;\n    }\n  }\n  return 0;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    Node buildCycle(long[] values, long pos) {\n        Node head = build(values);\n        if (pos < 0 || head == null) return head;\n        Node last = head;\n        while (last.next != null) last = last.next;\n        Node target = head;\n        for (long i = 0; i < pos; i++) target = target.next;\n        last.next = target;\n        return head;\n    }\n\n    public long cycleLength(long[] values, long pos) {\n        Node slow = buildCycle(values, pos), fast = slow;\n        while (fast != null && fast.next != null) {\n            slow = slow.next;\n            fast = fast.next.next;\n            if (slow == fast) {\n                long count = 1;\n                for (Node cur = slow.next; cur != slow; cur = cur.next) count++;\n                return count;\n            }\n        }\n        return 0;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    Node* buildCycle(const vector<long long>& values, long long pos) {\n        Node* head = build(values);\n        if (pos < 0 || head == nullptr) return head;\n        Node* last = head;\n        while (last->next != nullptr) last = last->next;\n        Node* target = head;\n        for (long long i = 0; i < pos; i++) target = target->next;\n        last->next = target;\n        return head;\n    }\n\n    long long cycleLength(vector<long long> values, long long pos) {\n        Node* slow = buildCycle(values, pos);\n        Node* fast = slow;\n        while (fast != nullptr && fast->next != nullptr) {\n            slow = slow->next;\n            fast = fast->next->next;\n            if (slow == fast) {\n                long long count = 1;\n                for (Node* cur = slow->next; cur != slow; cur = cur->next) count++;\n                return count;\n            }\n        }\n        return 0;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef build_cycle(values, pos):\n    head = build(values)\n    if pos < 0 or head is None:\n        return head\n    last = head\n    while last.next:\n        last = last.next\n    target = head\n    for i in range(pos):\n        target = target.next\n    last.next = target\n    return head\n\n\ndef cycle_length(values, pos):\n    # Write your code here\n    return 0\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction buildCycle(values, pos) {\n  const head = build(values);\n  if (pos < 0 || head === null) return head;\n  let last = head;\n  while (last.next) last = last.next;\n  let target = head;\n  for (let i = 0; i < pos; i++) target = target.next;\n  last.next = target;\n  return head;\n}\n\nfunction cycleLength(values, pos) {\n  // Write your code here\n  return 0;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    Node buildCycle(long[] values, long pos) {\n        Node head = build(values);\n        if (pos < 0 || head == null) return head;\n        Node last = head;\n        while (last.next != null) last = last.next;\n        Node target = head;\n        for (long i = 0; i < pos; i++) target = target.next;\n        last.next = target;\n        return head;\n    }\n\n    public long cycleLength(long[] values, long pos) {\n        // Write your code here\n        return 0;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    Node* buildCycle(const vector<long long>& values, long long pos) {\n        Node* head = build(values);\n        if (pos < 0 || head == nullptr) return head;\n        Node* last = head;\n        while (last->next != nullptr) last = last->next;\n        Node* target = head;\n        for (long long i = 0; i < pos; i++) target = target->next;\n        last->next = target;\n        return head;\n    }\n\n    long long cycleLength(vector<long long> values, long long pos) {\n        // Write your code here\n        return 0;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-9-4-q6",
+      "display": "12.5.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Where does the loop start?",
+      "prompt": "The list is built for you by build_cycle. Give back the value of the first node of the cycle (the node the last node points back to), or -1 if there is no cycle. Use this fact: after slow and fast meet, a pointer from the head and a pointer from the meeting point, both moving one node at a time, meet at the start of the cycle.",
+      "type": "function",
+      "fn": "cycle_start",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        },
+        {
+          "name": "pos",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              3,
+              1,
+              4,
+              7,
+              5,
+              9
+            ],
+            2
+          ],
+          4
+        ],
+        [
+          [
+            [
+              3,
+              1,
+              4,
+              7
+            ],
+            -1
+          ],
+          -1
+        ],
+        [
+          [
+            [
+              8
+            ],
+            0
+          ],
+          8
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            0
+          ],
+          1
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            3
+          ],
+          4
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "9 points back to 4."
+        },
+        {
+          "test": 1,
+          "why": "No cycle."
+        },
+        {
+          "test": 2,
+          "why": "The only node is the start."
+        }
+      ],
+      "hints": {
+        "idea": "First find where slow and fast meet, or give back -1.",
+        "approach": "Put one pointer at the head and keep one at the meeting point.",
+        "outline": "Move both one node at a time; where they meet is the start."
+      },
+      "tutorial": {
+        "steps": [
+          "Move slow and fast until they meet. If fast reaches null, give back -1.",
+          "a = head, b = slow.",
+          "While a is not b: a = a.next, b = b.next.",
+          "Give back a.val."
+        ],
+        "why": "The distance from the head to the start equals the distance from the meeting point forward to the start, going round the loop."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef build_cycle(values, pos):\n    head = build(values)\n    if pos < 0 or head is None:\n        return head\n    last = head\n    while last.next:\n        last = last.next\n    target = head\n    for i in range(pos):\n        target = target.next\n    last.next = target\n    return head\n\n\ndef cycle_start(values, pos):\n    head = build_cycle(values, pos)\n    slow = head\n    fast = head\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next.next\n        if slow is fast:\n            a = head\n            b = slow\n            while a is not b:\n                a = a.next\n                b = b.next\n            return a.val\n    return -1\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction buildCycle(values, pos) {\n  const head = build(values);\n  if (pos < 0 || head === null) return head;\n  let last = head;\n  while (last.next) last = last.next;\n  let target = head;\n  for (let i = 0; i < pos; i++) target = target.next;\n  last.next = target;\n  return head;\n}\n\nfunction cycleStart(values, pos) {\n  const head = buildCycle(values, pos);\n  let slow = head;\n  let fast = head;\n  while (fast && fast.next) {\n    slow = slow.next;\n    fast = fast.next.next;\n    if (slow === fast) {\n      let a = head;\n      let b = slow;\n      while (a !== b) {\n        a = a.next;\n        b = b.next;\n      }\n      return a.val;\n    }\n  }\n  return -1;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    Node buildCycle(long[] values, long pos) {\n        Node head = build(values);\n        if (pos < 0 || head == null) return head;\n        Node last = head;\n        while (last.next != null) last = last.next;\n        Node target = head;\n        for (long i = 0; i < pos; i++) target = target.next;\n        last.next = target;\n        return head;\n    }\n\n    public long cycleStart(long[] values, long pos) {\n        Node head = buildCycle(values, pos);\n        Node slow = head, fast = head;\n        while (fast != null && fast.next != null) {\n            slow = slow.next;\n            fast = fast.next.next;\n            if (slow == fast) {\n                Node a = head, b = slow;\n                while (a != b) {\n                    a = a.next;\n                    b = b.next;\n                }\n                return a.val;\n            }\n        }\n        return -1;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    Node* buildCycle(const vector<long long>& values, long long pos) {\n        Node* head = build(values);\n        if (pos < 0 || head == nullptr) return head;\n        Node* last = head;\n        while (last->next != nullptr) last = last->next;\n        Node* target = head;\n        for (long long i = 0; i < pos; i++) target = target->next;\n        last->next = target;\n        return head;\n    }\n\n    long long cycleStart(vector<long long> values, long long pos) {\n        Node* head = buildCycle(values, pos);\n        Node* slow = head;\n        Node* fast = head;\n        while (fast != nullptr && fast->next != nullptr) {\n            slow = slow->next;\n            fast = fast->next->next;\n            if (slow == fast) {\n                Node* a = head;\n                Node* b = slow;\n                while (a != b) {\n                    a = a->next;\n                    b = b->next;\n                }\n                return a->val;\n            }\n        }\n        return -1;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef build_cycle(values, pos):\n    head = build(values)\n    if pos < 0 or head is None:\n        return head\n    last = head\n    while last.next:\n        last = last.next\n    target = head\n    for i in range(pos):\n        target = target.next\n    last.next = target\n    return head\n\n\ndef cycle_start(values, pos):\n    # Write your code here\n    return 0\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction buildCycle(values, pos) {\n  const head = build(values);\n  if (pos < 0 || head === null) return head;\n  let last = head;\n  while (last.next) last = last.next;\n  let target = head;\n  for (let i = 0; i < pos; i++) target = target.next;\n  last.next = target;\n  return head;\n}\n\nfunction cycleStart(values, pos) {\n  // Write your code here\n  return 0;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    Node buildCycle(long[] values, long pos) {\n        Node head = build(values);\n        if (pos < 0 || head == null) return head;\n        Node last = head;\n        while (last.next != null) last = last.next;\n        Node target = head;\n        for (long i = 0; i < pos; i++) target = target.next;\n        last.next = target;\n        return head;\n    }\n\n    public long cycleStart(long[] values, long pos) {\n        // Write your code here\n        return 0;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    Node* buildCycle(const vector<long long>& values, long long pos) {\n        Node* head = build(values);\n        if (pos < 0 || head == nullptr) return head;\n        Node* last = head;\n        while (last->next != nullptr) last = last->next;\n        Node* target = head;\n        for (long long i = 0; i < pos; i++) target = target->next;\n        last->next = target;\n        return head;\n    }\n\n    long long cycleStart(vector<long long> values, long long pos) {\n        // Write your code here\n        return 0;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-9-4-q7",
+      "display": "12.5.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Delete the middle node",
+      "prompt": "The numbers are built into a linked list for you. Remove the middle node (with an even length, the second of the two middle nodes) and give back the list. A list of one node becomes empty.",
+      "type": "function",
+      "fn": "delete_middle",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              3,
+              1,
+              4,
+              7,
+              5
+            ]
+          ],
+          [
+            3,
+            1,
+            7,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              3,
+              1,
+              4,
+              7
+            ]
+          ],
+          [
+            3,
+            1,
+            7
+          ]
+        ],
+        [
+          [
+            [
+              9
+            ]
+          ],
+          []
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "4 is the middle."
+        },
+        {
+          "test": 1,
+          "why": "The second middle, 4, goes."
+        },
+        {
+          "test": 2,
+          "why": "The only node goes."
+        }
+      ],
+      "hints": {
+        "idea": "To remove a node you need the node before it.",
+        "approach": "Start slow on a dummy node in front of the head, and fast on the head.",
+        "outline": "When fast stops, slow is just before the middle: slow.next = slow.next.next."
+      },
+      "tutorial": {
+        "steps": [
+          "dummy = Node(0, head). slow = dummy, fast = head.",
+          "While fast and fast.next: slow moves 1, fast moves 2.",
+          "slow.next = slow.next.next.",
+          "Give back to_list(dummy.next)."
+        ],
+        "why": "Starting slow one node behind makes it stop just before the middle, where the arrow must change."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef delete_middle(values):\n    head = build(values)\n    if head is None:\n        return []\n    dummy = Node(0, head)\n    slow = dummy\n    fast = head\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next.next\n    slow.next = slow.next.next\n    return to_list(dummy.next)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction deleteMiddle(values) {\n  const head = build(values);\n  if (head === null) return [];\n  const dummy = new Node(0, head);\n  let slow = dummy;\n  let fast = head;\n  while (fast && fast.next) {\n    slow = slow.next;\n    fast = fast.next.next;\n  }\n  slow.next = slow.next.next;\n  return toList(dummy.next);\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] deleteMiddle(long[] values) {\n        Node head = build(values);\n        if (head == null) return new long[0];\n        Node dummy = new Node(0, head);\n        Node slow = dummy, fast = head;\n        while (fast != null && fast.next != null) {\n            slow = slow.next;\n            fast = fast.next.next;\n        }\n        slow.next = slow.next.next;\n        return toList(dummy.next);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> deleteMiddle(vector<long long> values) {\n        Node* head = build(values);\n        if (head == nullptr) return {};\n        Node* dummy = new Node(0, head);\n        Node* slow = dummy;\n        Node* fast = head;\n        while (fast != nullptr && fast->next != nullptr) {\n            slow = slow->next;\n            fast = fast->next->next;\n        }\n        slow->next = slow->next->next;\n        return toList(dummy->next);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef delete_middle(values):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction deleteMiddle(values) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] deleteMiddle(long[] values) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> deleteMiddle(vector<long long> values) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-9-4-q8",
+      "display": "12.5.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "k-th from the end in one walk",
+      "prompt": "The numbers are built into a linked list for you. Give back the value of the k-th node from the end (k = 1 is the last) in ONE walk, without counting the length first. If the list is too short, give back -1.",
+      "type": "function",
+      "fn": "kth_from_end_one_pass",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              6,
+              2,
+              9,
+              4
+            ],
+            1
+          ],
+          4
+        ],
+        [
+          [
+            [
+              6,
+              2,
+              9,
+              4
+            ],
+            4
+          ],
+          6
+        ],
+        [
+          [
+            [
+              6,
+              2
+            ],
+            3
+          ],
+          -1
+        ],
+        [
+          [
+            [
+              6,
+              2,
+              9,
+              4
+            ],
+            2
+          ],
+          9
+        ],
+        [
+          [
+            [],
+            1
+          ],
+          -1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The last node."
+        },
+        {
+          "test": 1,
+          "why": "The head is the 4th from the end."
+        },
+        {
+          "test": 2,
+          "why": "Only 2 nodes."
+        }
+      ],
+      "hints": {
+        "idea": "Use two pointers with a gap of k nodes between them.",
+        "approach": "Move the front pointer k nodes first. If it falls off on the way, give back -1.",
+        "outline": "Then move both one at a time until the front one is null: the back one is the answer."
+      },
+      "tutorial": {
+        "steps": [
+          "front = back = the head.",
+          "Move front k times; if front becomes null before a move, give back -1.",
+          "While front: front and back move one node.",
+          "Give back back.val."
+        ],
+        "why": "The gap stays k nodes, so when front falls off the end, back is k nodes from the end."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef kth_from_end_one_pass(values, k):\n    head = build(values)\n    front = head\n    back = head\n    for i in range(k):\n        if front is None:\n            return -1\n        front = front.next\n    while front:\n        front = front.next\n        back = back.next\n    return back.val if back else -1\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction kthFromEndOnePass(values, k) {\n  const head = build(values);\n  let front = head;\n  let back = head;\n  for (let i = 0; i < k; i++) {\n    if (front === null) return -1;\n    front = front.next;\n  }\n  while (front) {\n    front = front.next;\n    back = back.next;\n  }\n  return back ? back.val : -1;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long kthFromEndOnePass(long[] values, long k) {\n        Node front = build(values), back = front;\n        for (long i = 0; i < k; i++) {\n            if (front == null) return -1;\n            front = front.next;\n        }\n        while (front != null) {\n            front = front.next;\n            back = back.next;\n        }\n        return back != null ? back.val : -1;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    long long kthFromEndOnePass(vector<long long> values, long long k) {\n        Node* front = build(values);\n        Node* back = front;\n        for (long long i = 0; i < k; i++) {\n            if (front == nullptr) return -1;\n            front = front->next;\n        }\n        while (front != nullptr) {\n            front = front->next;\n            back = back->next;\n        }\n        return back != nullptr ? back->val : -1;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef kth_from_end_one_pass(values, k):\n    # Write your code here\n    return 0\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction kthFromEndOnePass(values, k) {\n  // Write your code here\n  return 0;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long kthFromEndOnePass(long[] values, long k) {\n        // Write your code here\n        return 0;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    long long kthFromEndOnePass(vector<long long> values, long long k) {\n        // Write your code here\n        return 0;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-9-4-q9",
+      "display": "12.5.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Palindrome with slow and fast",
+      "prompt": "The numbers are built into a linked list for you. Give back true if the values read the same from both ends. Use slow and fast pointers to find the start of the second half in one walk, reverse that half (12.4), and compare.",
+      "type": "function",
+      "fn": "palindrome_fast",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              2,
+              1
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              2,
+              1
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            []
+          ],
+          true
+        ],
+        [
+          [
+            [
+              7
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              1,
+              2
+            ]
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1, 2 and the reversed 1, 2 match."
+        },
+        {
+          "test": 1,
+          "why": "The middle 3 is not compared."
+        },
+        {
+          "test": 2,
+          "why": "1 and 2 differ."
+        }
+      ],
+      "hints": {
+        "idea": "When fast stops, slow is in the middle.",
+        "approach": "Reverse the list from slow on.",
+        "outline": "Compare from the head and from the reversed half while the reversed half has nodes."
+      },
+      "tutorial": {
+        "steps": [
+          "slow = fast = the head. Move them until fast stops.",
+          "Reverse from slow: prev, cur and next.",
+          "a = head, b = prev. While b: if values differ give back false, else move both.",
+          "Give back true."
+        ],
+        "why": "One walk finds the middle, one reverses half, one compares: O(n) time and O(1) memory."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef palindrome_fast(values):\n    head = build(values)\n    slow = head\n    fast = head\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next.next\n    prev = None\n    cur = slow\n    while cur:\n        nxt = cur.next\n        cur.next = prev\n        prev = cur\n        cur = nxt\n    a = head\n    b = prev\n    while b:\n        if a.val != b.val:\n            return False\n        a = a.next\n        b = b.next\n    return True\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction palindromeFast(values) {\n  const head = build(values);\n  let slow = head;\n  let fast = head;\n  while (fast && fast.next) {\n    slow = slow.next;\n    fast = fast.next.next;\n  }\n  let prev = null;\n  let cur = slow;\n  while (cur) {\n    const nxt = cur.next;\n    cur.next = prev;\n    prev = cur;\n    cur = nxt;\n  }\n  let a = head;\n  let b = prev;\n  while (b) {\n    if (a.val !== b.val) return false;\n    a = a.next;\n    b = b.next;\n  }\n  return true;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public boolean palindromeFast(long[] values) {\n        Node head = build(values);\n        Node slow = head, fast = head;\n        while (fast != null && fast.next != null) {\n            slow = slow.next;\n            fast = fast.next.next;\n        }\n        Node prev = null, cur = slow;\n        while (cur != null) {\n            Node nxt = cur.next;\n            cur.next = prev;\n            prev = cur;\n            cur = nxt;\n        }\n        Node a = head, b = prev;\n        while (b != null) {\n            if (a.val != b.val) return false;\n            a = a.next;\n            b = b.next;\n        }\n        return true;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    bool palindromeFast(vector<long long> values) {\n        Node* head = build(values);\n        Node* slow = head;\n        Node* fast = head;\n        while (fast != nullptr && fast->next != nullptr) {\n            slow = slow->next;\n            fast = fast->next->next;\n        }\n        Node* prev = nullptr;\n        Node* cur = slow;\n        while (cur != nullptr) {\n            Node* nxt = cur->next;\n            cur->next = prev;\n            prev = cur;\n            cur = nxt;\n        }\n        Node* a = head;\n        Node* b = prev;\n        while (b != nullptr) {\n            if (a->val != b->val) return false;\n            a = a->next;\n            b = b->next;\n        }\n        return true;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef palindrome_fast(values):\n    # Write your code here\n    return False\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction palindromeFast(values) {\n  // Write your code here\n  return false;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public boolean palindromeFast(long[] values) {\n        // Write your code here\n        return false;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    bool palindromeFast(vector<long long> values) {\n        // Write your code here\n        return false;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-9-4-q10",
+      "display": "12.5.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Where two lists join",
+      "prompt": "Two linked lists share their last nodes. Build the tail list once. List A is the nodes of a with the tail joined after them, and list B is the nodes of b with the SAME tail nodes joined after them. Give back the value of the first node that both lists share, or -1 if tail is empty. Compare nodes, not values.",
+      "type": "function",
+      "fn": "join_point",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        },
+        {
+          "name": "b",
+          "type": "long[]"
+        },
+        {
+          "name": "tail",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              4,
+              1
+            ],
+            [
+              5,
+              6,
+              1
+            ],
+            [
+              8,
+              4,
+              5
+            ]
+          ],
+          8
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ],
+            []
+          ],
+          -1
+        ],
+        [
+          [
+            [],
+            [
+              7
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              1,
+              9,
+              1
+            ],
+            [
+              3
+            ],
+            [
+              2,
+              4
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              3
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "A is 4, 1, 8, 4, 5 and B is 5, 6, 1, 8, 4, 5. The first shared node is 8, even though both lists also hold a 1 before it."
+        },
+        {
+          "test": 1,
+          "why": "Nothing is shared."
+        },
+        {
+          "test": 2,
+          "why": "A starts right at the shared part."
+        }
+      ],
+      "hints": {
+        "idea": "If the lists had the same length, two pointers moving together would land on the shared node at the same time.",
+        "approach": "Count both lengths and move the pointer of the longer list ahead by the difference.",
+        "outline": "Then move both one node at a time until they are on the same node."
+      },
+      "tutorial": {
+        "steps": [
+          "Build tail once and join it after a and after b.",
+          "Count la and lb. Move the longer one ahead by the difference.",
+          "While p is not q: p = p.next, q = q.next.",
+          "Give back p.val, or -1 if p is null."
+        ],
+        "why": "After the head start, both pointers are the same distance from the end, so they reach the shared node together. O(n + m) time, O(1) memory."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef join_point(a, b, tail):\n    shared = build(tail)\n    ha = build(a)\n    hb = build(b)\n    ha = join(ha, shared)\n    hb = join(hb, shared)\n    la = count(ha)\n    lb = count(hb)\n    p = ha\n    q = hb\n    for i in range(la - lb):\n        p = p.next\n    for i in range(lb - la):\n        q = q.next\n    while p is not q:\n        p = p.next\n        q = q.next\n    return p.val if p else -1\n\n\ndef join(head, shared):\n    if head is None:\n        return shared\n    cur = head\n    while cur.next:\n        cur = cur.next\n    cur.next = shared\n    return head\n\n\ndef count(head):\n    n = 0\n    while head:\n        n += 1\n        head = head.next\n    return n\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction join(head, shared) {\n  if (head === null) return shared;\n  let cur = head;\n  while (cur.next) cur = cur.next;\n  cur.next = shared;\n  return head;\n}\n\nfunction count(head) {\n  let n = 0;\n  for (let cur = head; cur; cur = cur.next) n += 1;\n  return n;\n}\n\nfunction joinPoint(a, b, tail) {\n  const shared = build(tail);\n  const ha = join(build(a), shared);\n  const hb = join(build(b), shared);\n  const la = count(ha);\n  const lb = count(hb);\n  let p = ha;\n  let q = hb;\n  for (let i = 0; i < la - lb; i++) p = p.next;\n  for (let i = 0; i < lb - la; i++) q = q.next;\n  while (p !== q) {\n    p = p.next;\n    q = q.next;\n  }\n  return p ? p.val : -1;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    Node join(Node head, Node shared) {\n        if (head == null) return shared;\n        Node cur = head;\n        while (cur.next != null) cur = cur.next;\n        cur.next = shared;\n        return head;\n    }\n\n    int count(Node head) {\n        int n = 0;\n        for (Node cur = head; cur != null; cur = cur.next) n++;\n        return n;\n    }\n\n    public long joinPoint(long[] a, long[] b, long[] tail) {\n        Node shared = build(tail);\n        Node ha = join(build(a), shared), hb = join(build(b), shared);\n        int la = count(ha), lb = count(hb);\n        Node p = ha, q = hb;\n        for (int i = 0; i < la - lb; i++) p = p.next;\n        for (int i = 0; i < lb - la; i++) q = q.next;\n        while (p != q) {\n            p = p.next;\n            q = q.next;\n        }\n        return p != null ? p.val : -1;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    Node* join(Node* head, Node* shared) {\n        if (head == nullptr) return shared;\n        Node* cur = head;\n        while (cur->next != nullptr) cur = cur->next;\n        cur->next = shared;\n        return head;\n    }\n\n    int count(Node* head) {\n        int n = 0;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) n++;\n        return n;\n    }\n\n    long long joinPoint(vector<long long> a, vector<long long> b, vector<long long> tail) {\n        Node* shared = build(tail);\n        Node* ha = join(build(a), shared);\n        Node* hb = join(build(b), shared);\n        int la = count(ha), lb = count(hb);\n        Node* p = ha;\n        Node* q = hb;\n        for (int i = 0; i < la - lb; i++) p = p->next;\n        for (int i = 0; i < lb - la; i++) q = q->next;\n        while (p != q) {\n            p = p->next;\n            q = q->next;\n        }\n        return p != nullptr ? p->val : -1;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef join_point(a, b, tail):\n    # Write your code here\n    return 0\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction joinPoint(a, b, tail) {\n  // Write your code here\n  return 0;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long joinPoint(long[] a, long[] b, long[] tail) {\n        // Write your code here\n        return 0;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    long long joinPoint(vector<long long> a, vector<long long> b, vector<long long> tail) {\n        // Write your code here\n        return 0;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-9-4-q11",
+      "display": "Assignment 12.5",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Happy number",
+      "prompt": "Start with a number n. Replace it by the sum of the squares of its digits, again and again. If this reaches 1, n is happy. If it goes round in a loop that never reaches 1, it is not. Give back true if n is happy. Use slow and fast: each step, slow does one replace and fast does two.",
+      "type": "function",
+      "fn": "is_happy",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            19
+          ],
+          true
+        ],
+        [
+          [
+            2
+          ],
+          false
+        ],
+        [
+          [
+            1
+          ],
+          true
+        ],
+        [
+          [
+            7
+          ],
+          true
+        ],
+        [
+          [
+            4
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "19, 82, 68, 100, 1: happy."
+        },
+        {
+          "test": 1,
+          "why": "2 goes 4, 16, 37, 58, 89, 145, 42, 20, 4 and loops."
+        },
+        {
+          "test": 2,
+          "why": "1 is already 1."
+        }
+      ],
+      "hints": {
+        "idea": "The numbers form a chain like a linked list: each number points to its next number.",
+        "approach": "Write a helper next_num(x) that adds the squares of the digits of x.",
+        "outline": "Move slow one step and fast two steps until they are equal. Then n is happy if they are equal to 1."
+      },
+      "tutorial": {
+        "steps": [
+          "slow = n, fast = next_num(n).",
+          "While fast is not 1 and slow is not fast: slow = next_num(slow), fast = next_num(next_num(fast)).",
+          "Give back fast == 1."
+        ],
+        "why": "The chain either reaches 1 (which leads to 1 again) or goes round a loop. Slow and fast notice the loop with O(1) memory."
+      },
+      "solution": {
+        "python": "def next_num(x):\n    total = 0\n    while x > 0:\n        d = x % 10\n        total += d * d\n        x = x // 10\n    return total\n\n\ndef is_happy(n):\n    slow = n\n    fast = next_num(n)\n    while fast != 1 and slow != fast:\n        slow = next_num(slow)\n        fast = next_num(next_num(fast))\n    return fast == 1\n",
+        "javascript": "function nextNum(x) {\n  let total = 0;\n  while (x > 0) {\n    const d = x % 10;\n    total += d * d;\n    x = Math.floor(x / 10);\n  }\n  return total;\n}\n\nfunction isHappy(n) {\n  let slow = n;\n  let fast = nextNum(n);\n  while (fast !== 1 && slow !== fast) {\n    slow = nextNum(slow);\n    fast = nextNum(nextNum(fast));\n  }\n  return fast === 1;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    long nextNum(long x) {\n        long total = 0;\n        while (x > 0) {\n            long d = x % 10;\n            total += d * d;\n            x /= 10;\n        }\n        return total;\n    }\n\n    public boolean isHappy(long n) {\n        long slow = n, fast = nextNum(n);\n        while (fast != 1 && slow != fast) {\n            slow = nextNum(slow);\n            fast = nextNum(nextNum(fast));\n        }\n        return fast == 1;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long nextNum(long long x) {\n        long long total = 0;\n        while (x > 0) {\n            long long d = x % 10;\n            total += d * d;\n            x /= 10;\n        }\n        return total;\n    }\n\n    bool isHappy(long long n) {\n        long long slow = n, fast = nextNum(n);\n        while (fast != 1 && slow != fast) {\n            slow = nextNum(slow);\n            fast = nextNum(nextNum(fast));\n        }\n        return fast == 1;\n    }\n};\n"
+      }
+    }
+  ]
+}
