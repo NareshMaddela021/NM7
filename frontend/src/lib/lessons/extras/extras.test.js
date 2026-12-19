@@ -41,6 +41,13 @@ describe('lesson extras files', () => {
     expect((await loadExtras('sql', 'sql-3-2')).lesson).toBe('sql-3-2');
     expect(await loadExtras('sql', 'sql-9-9')).toBeNull();
   });
+  it('a DSA lesson\'s extras load through the DSA loaders, a chunk of their own (the lesson page budget)', async () => {
+    expect((await loadExtras('dsa', 'dsa-b1-1')).lesson).toBe('dsa-b1-1');
+    expect(hasExtrasFile('dsa', 'dsa-b1-1')).toBe(true); // known once the DSA loaders have loaded
+    expect(await loadExtras('dsa', 'dsa-99-9')).toBeNull();
+    const { DSA_FILES } = await import('./dsaFiles.js'); // every DSA extras file, and only those
+    expect(Object.keys(DSA_FILES).sort()).toEqual(FILES.filter((f) => f.course === 'dsa').map((f) => f.path).sort());
+  });
 });
 
 describe.each(FILES.map((f) => [`${f.course}/${f.file}`, f]))('%s', (_, { file, x, lesson }) => {

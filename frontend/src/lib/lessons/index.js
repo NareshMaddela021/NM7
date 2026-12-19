@@ -12,10 +12,11 @@ import GIT_COURSE from '../../content/courses/git/course.json';
 import { sameResult } from '../sql/sqlcore';
 
 /* global __NM7_LESSON_FILES__ */
-// Which lesson files are in the app, as "course/lesson-id" (written in by vite.config.js). The lessons themselves load
-// through lib/lessons/load.js, which only the lesson page uses, so the course pages don't carry a loader per lesson.
+// Which lesson files are in the app, as "course/lesson-id", or "course/*" when every lesson the course plans has its
+// file (written in by vite.config.js). The lessons themselves load through lib/lessons/load.js, which only the lesson
+// page uses, so the course pages don't carry a loader per lesson. Asked only about a lesson the course plans.
 const LESSON_FILES = new Set(__NM7_LESSON_FILES__);
-export const hasLessonFile = (course, id) => LESSON_FILES.has(`${course}/${id}`);
+export const hasLessonFile = (course, id) => LESSON_FILES.has(`${course}/*`) || LESSON_FILES.has(`${course}/${id}`);
 const COURSE_FILES = { sql: SQL_COURSE, dsa: DSA_COURSE, excel: EXCEL_COURSE, web: WEB_COURSE, aptitude: APTITUDE_COURSE, ai: AI_COURSE, git: GIT_COURSE };
 
 export const POINTS_PER_LESSON = 5; // backend app/seek/points_rules.py LESSON
