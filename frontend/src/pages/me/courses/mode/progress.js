@@ -122,21 +122,25 @@ export function loadLessonData(lessonId) {
 }
 export const _resetLessonData = () => lessonCache.clear();
 
-/** One lesson on screen: { data: { lesson, extras } | undefined, state: { steps, quiz, assignment, note }, record(step,
- *  body, mark), markRead(steps), setNote }. Recording a step saves it for the account (lib/lessons/stepStore); once every
+/** One lesson on screen: { data: { lesson, extras } | undefined, state: { steps, quiz, assignment, note, watch },
+ *  record(step, body, mark), markRead(steps), setNote, watchLive, setWatchLive }. Recording a step saves it for the
+ *  account (lib/lessons/stepStore); once every
  *  step the lesson has is done, the lesson completes (POST /done, 5 points once), as on the lesson page. */
 export function useLessonRecord(lessonId, progress) {
   const [data, setData] = useState(undefined);
-  const [state, setState] = useState({ loading: true, steps: [], quiz: null, assignment: null, note: null });
+  const [state, setState] = useState({ loading: true, steps: [], quiz: null, assignment: null, note: null, watch: null });
   const finishing = useRef(false);
+  // the Video on screen: how much of it was really watched (VideoScreen's tracker; Mark as complete waits for 90 per
+  // cent): { key, has, watchedS, durationS, pct, complete() } | null
+  const [watchLive, setWatchLive] = useState(null);
   useEffect(() => {
     let on = true;
     setData(undefined);
-    setState({ loading: true, steps: [], quiz: null, assignment: null, note: null });
+    setState({ loading: true, steps: [], quiz: null, assignment: null, note: null, watch: null });
     finishing.current = false;
     if (!lessonId) return undefined;
     loadLessonData(lessonId).then((d) => on && setData(d));
-    loadLessonState(lessonId).then((r) => on && setState({ loading: false, steps: r?.steps || [], quiz: r?.quiz || null, assignment: r?.assignment || null, note: r?.note || null }), () => on && setState((s) => ({ ...s, loading: false })));
+    loadLessonState(lessonId).then((r) => on && setState({ loading: false, steps: r?.steps || [], quiz: r?.quiz || null, assignment: r?.assignment || null, note: r?.note || null, watch: r?.watch || null }), () => on && setState((s) => ({ ...s, loading: false })));
     return () => { on = false; };
   }, [lessonId]);
   const maybeFinish = useCallback(async (steps) => {
@@ -152,7 +156,7 @@ export function useLessonRecord(lessonId, progress) {
     try {
       const r = await saveStep(lessonId, step, body, mark);
       if (r?.steps) {
-        setState((s) => ({ ...s, steps: r.steps, quiz: r.quiz ?? s.quiz, assignment: r.assignment ?? s.assignment }));
+        setState((s) => ({ ...s, steps: r.steps, quiz: r.quiz ?? s.quiz, assignment: r.assignment ?? s.assignment, watch: r.watch ?? s.watch }));
         if (r.steps.includes(step)) progress?.markLocal?.(lessonId, step);
         maybeFinish(r.steps);
       }
@@ -169,7 +173,7 @@ export function useLessonRecord(lessonId, progress) {
     for (const k of steps.filter((s) => applicable.includes(s) && !state.steps.includes(s))) await record(k);
   }, [data, state.steps, record]);
   const setNote = (note) => setState((s) => ({ ...s, note }));
-  return { data, state, record, markRead, setNote };
+  return { data, state, record, markRead, setNote, watchLive, setWatchLive };
 }
 
 /** Is the lesson's course coding set known here (for the tests and the coding screen). */

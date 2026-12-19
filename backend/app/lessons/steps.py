@@ -9,13 +9,27 @@ count. A lesson is complete only when every step it has is done: POST /api/me/le
 (app/lessons/router.py) checks Practise (a practice problem solved, the old rule) and the Cheat sheet, Quiz and
 Assignment records here. Watch and Understand are recorded but cannot be checked by a server (like a video watched).
 
+Watch of an uploaded video (Plan SQL-COURSE-FIX A2; Admin -> Courses -> SQL -> Lesson videos, app/courses/videos.py):
+the lesson has the Watch step once an admin uploaded its video, and the course mode player sends how much of it the
+student really watched (seconds of normal play, seeks and jumps not counted), about every 15 s and on pause and end:
+  POST .../steps/watch {watchedS, durationS, complete}
+watched seconds only grow (the most sent is kept, never more than the video's length) and never faster than the
+clock allows since the last save (WATCH_RATE times the seconds passed plus WATCH_GRACE: playing at 2x is fine, a jump
+to the end is not; what was held back counts on a later save). The length is the uploaded file's (course_videos
+duration_s), else the one the player read. pct = watched / length, in whole per cent. The step is done (steps has
+"watch") when the student completes it (complete: true, from Mark as complete or the video ending) with pct of at
+least WATCH_DONE; a complete below that is only progress. A Watch recorded done stays done. The state carries
+watch: {watchedS, durationS, pct, done} (null before any) so a reload continues the count and the course progress can
+read it. A Watch with a video from lesson extras keeps the old rule ({} marks it done).
+
 Existing progress is kept: a lesson with a lesson_progress record stays complete whatever steps were added later (that
 is worked out on read; nothing is rewritten), and its 5 points are never given again (points.on_lesson, once per lesson
 ever). Steps give no points of their own.
 
   GET  /api/me/lessons/{lesson}/state            {steps: [done step names], applicable: [the steps it has],
                                                  quiz: {best, tries, last} | null, assignment: {passed, results,
-                                                 tries} | null, note: {text, updatedAt} | null}
+                                                 tries} | null, note: {text, updatedAt} | null, watch:
+                                                 {watchedS, durationS, pct, done} | null}
   POST /api/me/lessons/{lesson}/steps/{step}     record a step. watch, understand, cheatsheet: {}. quiz: {answers: [5
                                                  option indices]}, marked here against the key; done only at full
                                                  marks (PR L7; a quiz recorded done before stays done). Every attempt
@@ -62,10 +76,13 @@ me = APIRouter(prefix="/api/me/lessons", tags=["job seekers"])
 # recorded here, not checked by POST /done (reading cannot be checked by a server); the lesson page counts them.
 STEPS = ("topic", "intro", "watch", "understand", "cheatsheet", "quiz", "practise", "assignment")
 NOTE_MAX = 4000
+WATCH_DONE = 90  # per cent of an uploaded video really watched before its Watch step can be done
+WATCH_RATE = 2.1  # watched seconds may grow at most this much per second of clock between saves (2x speed and slack)
+WATCH_GRACE = 30.0  # plus this many seconds (the first save, timers that fire late)
 ATTEMPTS_KEPT = 20  # PR L7: a lesson quiz keeps my last 20 attempts (score and right or wrong per question)
 
 R.register(R.DataType("course_steps", "Courses: the lesson steps you did (quiz attempts and scores, assignment checks, "
-                      "SQL course coding question submissions)",
+                      "SQL course coding question submissions, how much of each lesson video you watched)",
                       1095, 90, 1825, LESSON_STEPS, field="updated_at",
                       note="Deleted by the daily job 3 years after the last change, or with the account"))  # fmt: skip
 R.register(R.DataType("course_notes", "Courses: My notes on each lesson",
@@ -107,6 +124,29 @@ async def missing_steps(db, uid: str, lesson: str) -> list[str]:
     return [k for k in need if k not in done]
 
 
+async def uploaded_video(db, lesson: str) -> dict[str, Any] | None:
+    """The lesson's video an admin uploaded (course_videos), or None."""
+    from app.courses.videos import video_of
+
+    course = C.course_of(lesson)
+    return await video_of(db, course, lesson) if course else None
+
+
+async def applicable_live(db, lesson: str) -> list[str]:
+    """applicable(), with Watch also for a lesson whose video an admin uploaded."""
+    have = applicable(lesson)
+    if "watch" not in have and await uploaded_video(db, lesson):
+        have = [k for k in STEPS if k in have or k == "watch"]
+    return have
+
+
+def watch_view(w: dict[str, Any] | None, done: bool) -> dict[str, Any] | None:
+    if not w:
+        return None
+    return {"watchedS": round(float(w.get("watched_s") or 0), 1), "durationS": w.get("duration_s"),
+            "pct": int(w.get("pct") or 0), "done": done}  # fmt: skip
+
+
 def view(doc: dict[str, Any] | None) -> dict[str, Any]:
     d = doc or {}
     q, a = d.get("quiz") or {}, d.get("assignment") or {}
@@ -122,6 +162,7 @@ def view(doc: dict[str, Any] | None) -> dict[str, Any]:
         "steps": [k for k in STEPS if k in (d.get("steps") or {})],
         "quiz": quiz if q else None,
         "assignment": work if a else None,
+        "watch": watch_view(d.get("watch"), "watch" in (d.get("steps") or {})),
     }
 
 
@@ -157,18 +198,42 @@ async def state(lesson: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     uid = auth.user.id
     doc = await db[LESSON_STEPS].find_one({"_id": f"{uid}:{C.stored_id(lesson)}"})
     note = await db[LESSON_NOTES].find_one({"_id": f"{uid}:{C.stored_id(lesson)}"})
-    return {**view(doc), "applicable": applicable(lesson), "note": note_view(note)}
+    return {**view(doc), "applicable": await applicable_live(db, lesson), "note": note_view(note)}
 
 
 class StepIn(CamelModel):
     answers: list[int] | None = Field(None, max_length=20)  # quiz
     results: list[bool] | None = Field(None, max_length=50)  # assignment
+    watched_s: float | None = Field(None, ge=0, le=6 * 3600)  # watch of an uploaded video: seconds really watched
+    duration_s: float | None = Field(None, gt=0, le=6 * 3600)  # the length the player read
+    complete: bool = False  # watch: Mark as complete, or the video ended
+
+
+def watch_update(was: dict[str, Any], body: StepIn, video: dict[str, Any], t) -> tuple[dict[str, Any], bool]:
+    """The new watch record ({watched_s, duration_s, pct, at}) and whether the Watch step is done now."""
+    length = video.get("duration_s") or was.get("duration_s") or body.duration_s
+    if not length:
+        raise ApiError(422, "no_length", "The video's length is not known yet. Play it once and try again.")
+    length = float(length)
+    before = float(was.get("watched_s") or 0)
+    sent = min(float(body.watched_s or 0), length)
+    at = was.get("at")
+    if at is not None and getattr(at, "tzinfo", None) is None and getattr(t, "tzinfo", None) is not None:
+        at = at.replace(tzinfo=t.tzinfo)  # Mongo gives back naive UTC times
+    passed = max(0.0, (t - at).total_seconds()) if at is not None else 0.0
+    allowed = before + passed * WATCH_RATE + WATCH_GRACE
+    watched = max(before, min(sent, allowed))
+    pct = min(100, int(watched * 100 / length))
+    return {"watched_s": round(watched, 1), "duration_s": round(length, 1), "pct": pct, "at": t}, (
+        body.complete and pct >= WATCH_DONE
+    )
 
 
 @me.post("/{lesson}/steps/{step}")
 async def save_step(lesson: str, step: str, body: StepIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
     course = await _live(db, lesson)
-    if step not in STEPS or step not in applicable(lesson):
+    have = await applicable_live(db, lesson) if step == "watch" else applicable(lesson)
+    if step not in STEPS or step not in have:
         raise ApiError(409, "no_step", "This lesson doesn't have that step yet.")
     uid, t = auth.user.id, now()
     _id = f"{uid}:{C.stored_id(lesson)}"  # PR L6-SQL: saved under the lesson's stored id (catalog.STORED)
@@ -178,7 +243,13 @@ async def save_step(lesson: str, step: str, body: StepIn, auth: CustomerAuth, db
     }
     done = True
     marked = None
-    if step == "quiz":
+    before = await db[LESSON_STEPS].find_one({"_id": _id}) or {}
+    video = await uploaded_video(db, lesson) if step == "watch" else None
+    if video:  # Plan SQL-COURSE-FIX A2: an uploaded video is done only once 90 per cent of it was really watched
+        if body.watched_s is None:
+            raise ApiError(422, "watched_needed", "Send how many seconds of the video were watched.")
+        upd["$set"]["watch"], done = watch_update(before.get("watch") or {}, body, video, t)
+    elif step == "quiz":
         key = extras_of(lesson)["quiz"]
         answers = body.answers or []
         if len(answers) != len(key):
@@ -209,11 +280,10 @@ async def save_step(lesson: str, step: str, body: StepIn, auth: CustomerAuth, db
 
         if not await solved_practice(db, uid, lesson):
             raise ApiError(409, "practice_first", "Solve one of this lesson's practice problems first.")
-    before = await db[LESSON_STEPS].find_one({"_id": _id}) or {}
     if done and step not in (before.get("steps") or {}):
         upd["$set"][f"steps.{step}"] = t  # the first time only: when it was done
     await db[LESSON_STEPS].update_one({"_id": _id}, upd, upsert=True)
-    out = {**view(await db[LESSON_STEPS].find_one({"_id": _id})), "applicable": applicable(lesson)}
+    out = {**view(await db[LESSON_STEPS].find_one({"_id": _id})), "applicable": have}
     if marked:
         out["marked"] = marked
     return out

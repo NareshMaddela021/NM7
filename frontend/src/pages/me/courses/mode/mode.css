@@ -139,8 +139,6 @@
 .cm-tab:disabled { opacity: .6; cursor: default; }
 .cm-ibtn { border: 1px solid var(--cm-line); background: #fff; border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 12.5px; cursor: pointer; color: #344054; white-space: nowrap; }
 .cm-ibtn[aria-pressed="true"] { background: var(--cm-accs); border-color: #cfc6fb; color: var(--cm-acc); }
-.cm-chip { border: 1px solid var(--cm-line); border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12px; background: #fff; color: var(--cm-ink); cursor: pointer; }
-.cm-chip[aria-pressed="true"] { background: var(--cm-accs); border-color: #cfc6fb; color: var(--cm-acc); }
 .cm-textbtn { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; }
 .cm-textbtn:disabled { cursor: default; }
 .cm-tbl { border-collapse: collapse; width: 100%; }
@@ -149,25 +147,34 @@
 
 /* ---------- a) video ---------- */
 .cm-vscreen { display: flex; flex-direction: column; height: 100%; min-height: 0; }
-.cm-vscreen[data-full], .cm-vscreen.cm-full { background: var(--cm-bg); padding: 12px; }
-.cm-vscreen.cm-full { position: fixed; inset: 0; z-index: 80; }
 .cm-vrow { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
 .cm-vscreen[data-layout="split"] .cm-vrow { grid-template-columns: minmax(0, var(--cm-vsplit, 60%)) 8px minmax(0, 1fr); }
 .cm-vrow > .pp-divider { width: 8px; min-width: 8px; background: none; cursor: col-resize; position: relative; border: 0; }
 .cm-vrow > .pp-divider::after { content: ""; position: absolute; left: 3px; top: calc(50% - 20px); height: 40px; width: 2px; border-radius: 2px; background: #c7cbe0; }
 .cm-vleft { padding: 14px; overflow: auto; display: block; }
-.cm-vscreen[data-layout="video"] .cm-player { width: min(100%, calc((100dvh - 300px) * 16 / 9)); margin: 0 auto; }
 .cm-layouts { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
 .cm-lay-label { font-size: 12px; }
 .cm-vhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
 .cm-vhead .cm-h2 { margin: 0; font-size: 18px; font-weight: 700; }
-.cm-player { position: relative; }
+/* B4: the player is no wider than the height there is allows at 16:9 (VideoScreen useFit sets max-width), centred */
+.cm-player { position: relative; margin: 0 auto; }
 .cm-video { position: relative; background: #000; border-radius: 12px; aspect-ratio: 16 / 9; display: grid; place-items: center; overflow: hidden; color: #fff; }
-.cm-video video { width: 100%; height: 100%; object-fit: contain; }
-.cm-video-soon { display: contents; }
-.cm-bigplay { width: 66px; height: 66px; border-radius: 50%; background: #fff; display: grid; place-items: center; }
-.cm-cap { position: absolute; bottom: 44px; left: 0; right: 0; text-align: center; color: #fff; font-size: 15px; padding: 0 12px; }
-.cm-cap > span { background: rgba(0, 0, 0, .6); padding: 4px 10px; border-radius: 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.cm-video video { width: 100%; height: 100%; object-fit: contain; display: block; }
+/* B3: full screen is the player: the video fills the screen, whole (contain), with its controls over it */
+.cm-player:fullscreen { width: 100vw; height: 100vh; max-width: none !important; margin: 0; background: #000; }
+.cm-player:-webkit-full-screen { width: 100vw; height: 100vh; max-width: none !important; margin: 0; background: #000; }
+.cm-player[data-pfull] { position: fixed; inset: 0; z-index: 90; width: 100vw; height: 100vh; height: 100dvh; max-width: none !important; margin: 0; background: #000; }
+.cm-player[data-full] .cm-video { aspect-ratio: auto; width: 100%; height: 100%; border-radius: 0; }
+/* B6: the title card until the video first plays (and on a lesson whose video is coming) */
+.cm-poster { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 18px 24px 52px; text-align: center; color: #fff; cursor: pointer;
+  background: radial-gradient(120% 90% at 85% 0%, rgba(124, 108, 240, .55), transparent 60%), linear-gradient(135deg, #1b1748 0%, #2e2580 55%, #5b4bdb 100%); }
+.cm-video[data-state="soon"] .cm-poster { cursor: default; padding-bottom: 24px; }
+.cm-poster-brand { position: absolute; top: 14px; left: 16px; font-size: 12px; letter-spacing: .04em; color: #cfc6fb; }
+.cm-poster-kicker { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #cfc6fb; }
+.cm-poster-title { font-size: clamp(16px, 2.6vw, 28px); line-height: 1.25; max-width: 30ch; overflow-wrap: anywhere; }
+.cm-poster-soon { font-size: 13px; color: #e4e0ff; max-width: 46ch; }
+.cm-bigplay { flex: none; margin-top: 8px; width: 60px; height: 60px; border-radius: 50%; border: 0; background: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 0 6px 20px rgba(0, 0, 0, .3); }
+.cm-bigplay:focus-visible { outline: 3px solid #cfc6fb; outline-offset: 3px; }
 .cm-controls { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: linear-gradient(transparent, rgba(0, 0, 0, .75)); color: #fff; }
 .cm-vb { flex: none; border: 0; background: rgba(255, 255, 255, .12); color: #fff; border-radius: 6px; padding: 4px 8px; cursor: pointer; font: inherit; font-size: 12px; line-height: 1.5; display: inline-flex; align-items: center; justify-content: center; min-height: 26px; }
 .cm-vb:hover:not(:disabled) { background: rgba(255, 255, 255, .25); }
@@ -179,12 +186,10 @@
 .cm-seek { position: absolute; inset: -8px 0; width: 100%; height: 20px; margin: 0; opacity: 0; cursor: pointer; }
 .cm-seek:disabled { cursor: default; }
 .cm-vbar { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; color: var(--cm-mut); font-size: 13px; gap: 10px; flex-wrap: wrap; }
-.cm-chips { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.cm-vlinks { display: inline-flex; gap: 4px; align-items: center; }
 .cm-inthis h3 { margin: 18px 0 8px; font-size: 15px; font-weight: 700; }
 .cm-inthis td { font-size: 13px; }
 .cm-pg { min-height: 0; }
-.cm-pg-body { padding: 12px; overflow: auto; }
+.cm-pg-h { margin: 0; font-size: 14px; color: var(--cm-acc); border-color: var(--cm-acc); font-weight: 600; cursor: default; }
 .cm-edwrap { padding: 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
 .cm-edh { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #344054; border: 1px solid var(--cm-line); border-bottom: 0; border-radius: 10px 10px 0 0; padding: 8px 12px; gap: 8px; }
 .cm-edwrap > .cm-edh + .cm-ed { margin-top: -8px; }
@@ -357,8 +362,11 @@
   .cm-vafter { border-top: 0; border-radius: 0 0 14px 14px; padding: 4px 16px 16px; }
   .cm-vbar { flex-direction: column; align-items: flex-start; }
   .cm-controls { gap: 6px; padding: 6px 8px; }
-  .cm-cap { font-size: 12px; line-height: 1.35; bottom: 42px; }
-  .cm-bigplay { width: 48px; height: 48px; transform: translateY(-30px); } /* the caption sits under the play button, above the controls */
+  .cm-poster { gap: 4px; padding: 12px 14px 40px; }
+  .cm-poster-brand { display: none; }
+  .cm-poster-kicker { font-size: 11px; }
+  .cm-poster-soon { font-size: 12px; }
+  .cm-bigplay { width: 44px; height: 44px; margin-top: 4px; }
   .cm-card { padding: 16px; }
   .cm-read h1 { font-size: 24px; }
   .cm-qt, .cm-qt thead, .cm-qt tbody, .cm-qt tr, .cm-qt td { display: block; }

@@ -219,6 +219,27 @@ async def test_public_map_is_cached_and_cleared_on_save_and_remove(admin_client,
     assert (await client.get("/api/public/course-videos/cooking")).json() == {}
 
 
+async def test_detail_map_carries_each_length_and_the_start_here_video(admin_client, client, r2, db):
+    owner = await admin_client("owner")
+    v = await upload(owner, r2, duration=312.44)
+    s = await upload(owner, r2, lesson="start-video", duration=241.0)
+    assert s["lessonId"] == "start-video" and s["key"].startswith("courses/sql/start-video/")
+    assert (await db[COURSE_VIDEOS].find_one({"_id": "sql:start-video"}))["duration_s"] == 241.0
+    r = await client.get("/api/public/course-videos/sql?detail=1")
+    assert r.status_code == 200 and r.json() == {
+        "sql-3-2": {"url": v["url"], "durationS": 312.4},
+        "start-video": {"url": s["url"], "durationS": 241.0},
+    }
+    # the first shape is unchanged for any reader of {lesson: url}
+    assert (await client.get("/api/public/course-videos/sql")).json() == {"sql-3-2": v["url"], "start-video": s["url"]}
+    assert set((await owner.get(BASE)).json()["videos"]) == {"sql-3-2", "start-video"}
+    # only the course's own Start here ids: another id is still refused
+    r = await owner.post(f"{BASE}/start-nothing/upload-url", json={"contentType": "video/mp4", "sizeBytes": MB})
+    assert r.status_code == 404
+    assert (await owner.delete(f"{BASE}/start-video")).status_code == 200
+    assert "start-video" not in (await client.get("/api/public/course-videos/sql?detail=1")).json()
+
+
 # ---------- storage not set up ----------
 
 

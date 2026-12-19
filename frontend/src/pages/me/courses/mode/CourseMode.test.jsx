@@ -275,25 +275,34 @@ describe('one item per screen and the bottom bar', () => {
 });
 
 describe('the screens', () => {
-  it('a) Video: the placeholder, controls, caption chips, Slides, Download notes, In this video, the playground tabs', async () => {
+  it('a) Video: the Video coming soon card, Download cheat sheet, In this video and the playground; nothing that does not work', async () => {
     await show('/me/courses/sql/sql-3-2?part=watch', 'cm-video-screen');
     await ready('cm-video-soon');
-    expect(q('cm-play').disabled).toBe(true);
-    expect(q('cm-time').textContent).toMatch(/0:00 \/ \d+:\d\d/);
-    for (const id of ['cm-seek', 'cm-cc', 'cm-speed', 'cm-video-full', 'cm-cc-te', 'cm-cc-en', 'cm-slides', 'cm-notes-pdf']) expect(q(id), id).toBeTruthy();
-    await click('cm-cc-te');
-    expect(q('cm-cc-te').getAttribute('aria-pressed')).toBe('true');
+    // B5 / B7: no video yet: no controls and no made-up length (no 0:00 / 6:00, no "6 mins")
+    expect(q('cm-video-soon').textContent).toContain('Video coming soon');
+    expect(q('cm-video-soon').textContent).toContain('Lesson 3.2');
+    for (const id of ['cm-play', 'cm-time', 'cm-seek', 'cm-video-full', 'cm-lay-full', 'cm-vlen']) expect(q(id), id).toBeNull();
+    expect(q('cm-video-screen').textContent).not.toMatch(/\d+ mins?|0:00/);
+    // C8: no Slides, CC, Telugu / English, Captions or a second speed button; Download cheat sheet (the lesson's PDF)
+    for (const id of ['cm-cc', 'cm-cc-te', 'cm-cc-en', 'cm-cc-chip', 'cm-speed-chip', 'cm-slides', 'cm-notes-pdf']) expect(q(id), id).toBeNull();
+    expect(q('cm-video-screen').textContent).not.toMatch(/Slides|Captions|Telugu|English|Download notes/);
+    expect(q('cm-sheet-pdf').textContent).toBe('Download cheat sheet');
     expect(q('cm-inthis').textContent).toContain('JOIN');
-    expect(q('cm-pg-tab-notes') && q('cm-pg-tab-discuss')).toBeTruthy();
-    await click('cm-pg-tab-discuss');
-    expect(q('cm-discuss')).toBeTruthy();
-    await click('cm-pg-tab-play');
+    // C9: the SQL playground only: no Notes or Discuss tabs, no "Try it while you watch."
+    for (const id of ['cm-pg-tab-notes', 'cm-pg-tab-discuss', 'cm-discuss', 'cm-notes-none']) expect(q(id), id).toBeNull();
+    expect(q('cm-pg').textContent).not.toMatch(/Notes|Discuss|Try it while you watch/);
     expect(q('cm-playground')).toBeTruthy();
-    // the Start here video: the playground starts with the first query
+    // a lesson without a video can still be marked complete
+    expect(q('cm-mark').disabled).toBe(false);
+    // the Start here video: no player until it is uploaded (B7); the playground starts with the first query
     await show('/me/courses/sql/start/what-is-sql', 'cm-video-screen');
     await ready('editor-stub');
+    expect(q('cm-player')).toBeNull();
+    expect(q('cm-video-soon')).toBeNull();
+    expect(q('cm-video-screen').textContent).not.toMatch(/coming soon|\d+ mins?/);
     expect(q('editor-stub').value).toBe('SELECT name, dept FROM students;');
     expect(q('cm-inthis').textContent).toContain('train tickets');
+    expect(q('cm-sheet-pdf')).toBeNull();
   });
   it('a) layout buttons: Video + playground, Video only, Full screen; the drag handle stops at its limits', async () => {
     await show('/me/courses/sql/sql-3-2?part=watch', 'cm-video-screen');
@@ -310,10 +319,7 @@ describe('the screens', () => {
     expect(q('cm-vdivider')).toBe(null);
     await click('cm-lay-split');
     expect(q('cm-pg')).toBeTruthy();
-    await click('cm-lay-full'); // no Fullscreen API here: the page's own full screen
-    expect(q('cm-video-screen').getAttribute('data-full')).toBe('true');
-    await click('cm-lay-full');
-    expect(q('cm-video-screen').getAttribute('data-full')).toBe(null);
+    expect(q('cm-lay-full')).toBeNull(); // Full screen only with a video (VideoScreen.test.jsx)
   });
   it('b) Cheat sheet, SQL in real life, the syllabus with badges and databases, the Introduction', async () => {
     await show('/me/courses/sql/sql-3-2?part=cheatsheet', 'cm-cheat');
@@ -551,9 +557,9 @@ describe('phones and links', () => {
     await click(q('cm-item-start:quick-check'));
     await ready('cm-mcq');
     expect(q('cm-sidebar').getAttribute('data-open')).toBe('false');
-    // the Video stacks: the three layout buttons, no drag handle; the playground under the video, then In this video
+    // the Video stacks: the layout buttons (Full screen with a video), no drag handle; the playground under the video, then In this video
     await show('/me/courses/sql/sql-3-2?part=watch', 'cm-video-screen');
-    expect(q('cm-lay-split') && q('cm-lay-video') && q('cm-lay-full')).toBeTruthy();
+    expect(q('cm-lay-split') && q('cm-lay-video')).toBeTruthy();
     expect(q('cm-vdivider')).toBe(null);
     await ready('cm-pg');
     expect(q('cm-pg').compareDocumentPosition(q('cm-inthis')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

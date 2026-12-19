@@ -2,7 +2,8 @@
 // dark navy course sidebar (CourseSidebar.jsx: Start here, Chapter 1..10, Course exam; items on a timeline). Above the
 // item, a slim title line with the button that hides or shows the sidebar (remembered in this browser; it hides by
 // itself on a Video, and on a phone it slides in over the page). Under every item, the bottom bar: Previous, Mark as
-// complete (only on what you watch or read: Video, Cheat sheet, the readings and the Introduction) and Next unit.
+// complete (only on what you watch or read: Video, Cheat sheet, the readings and the Introduction; on a Video with an
+// uploaded video only once 90 per cent of it was really watched, Plan SQL-COURSE-FIX A2) and Next unit.
 // The screens (each its own chunk, loaded when it opens): a) Video (VideoScreen), b) Cheat sheet and readings
 // (ReadingScreen), c) MCQ practice (McqScreen), d) Coding practice list and e) one coding question in the SQL practice
 // workspace (CodingScreen, Workspace; the Assignment opens in the same workspace), the chapter's Grand assignment and
@@ -17,6 +18,7 @@ import { lazyRetry } from '../../../../lib/chunks';
 import { useMedia } from '../../../../lib/useMedia';
 import { BASE, MARKABLE, buildItems, buildRows, firstOpen, itemOfLocation, nextItem, prevItem } from './items';
 import { COURSE_ID, loadOrder } from './sources';
+import { loadVideoMap } from '../../../../lib/lessons/videos';
 import { useCourseProgress, useLessonRecord } from './progress';
 import { markIntro, markStart } from './localStore';
 import CourseSidebar from './CourseSidebar';
@@ -59,14 +61,15 @@ function Wait() {
 
 /** The bar under every item: Previous, Mark as complete (what you watch or read; "Marked as complete" once done) and
  *  Next unit, as the approved mock draws it. */
-export function BottomBar({ prev, next, canMark, marked, onMark }) {
+export function BottomBar({ prev, next, canMark, marked, onMark, markWait = '' }) {
   return (
     <div className="cm-bottom" data-testid="cm-bottom">
       {prev
         ? <Link className="cm-btn cm-prev" to={prev.path} data-testid="cm-prev"><IcArrowLeft size={15} /><span>Previous</span></Link>
         : <button type="button" className="cm-btn cm-prev" disabled data-testid="cm-prev-off"><IcArrowLeft size={15} /><span>Previous</span></button>}
       <div className="cm-bottom-right">
-        {canMark && <button type="button" className="cm-btn cm-btn-o cm-mark" onClick={onMark} data-testid="cm-mark">Mark as complete</button>}
+        {canMark && <button type="button" className="cm-btn cm-btn-o cm-mark" onClick={onMark} disabled={!!markWait} title={markWait || undefined} aria-describedby={markWait ? 'cm-mark-wait' : undefined} data-testid="cm-mark">Mark as complete</button>}
+        {canMark && markWait && <span id="cm-mark-wait" className="sr-only">{markWait}</span>}
         {marked && <span className="cm-btn cm-marked" data-testid="cm-marked">Marked as complete</span>}
         {next && <Link className="cm-btn cm-btn-p cm-next" to={next.path} data-testid="cm-next" aria-label={`Next unit: ${next.title}`}><span>Next unit</span><IcArrowRight size={15} /></Link>}
       </div>
@@ -78,8 +81,9 @@ export default function CourseMode() {
   const course = courseById(COURSE_ID);
   const { pathname, search } = useLocation();
   const [order, setOrder] = useState(null);
-  useEffect(() => { let on = true; loadOrder().then((o) => on && setOrder(o)); return () => { on = false; }; }, []);
-  const items = useMemo(() => (order ? buildItems(order, course) : []), [order, course]);
+  const [vids, setVids] = useState({}); // B5: the uploaded videos with their real lengths
+  useEffect(() => { let on = true; loadOrder().then((o) => on && setOrder(o)); loadVideoMap(COURSE_ID).then((m) => on && setVids(m || {})); return () => { on = false; }; }, []);
+  const items = useMemo(() => (order ? buildItems(order, course, vids) : []), [order, course, vids]);
   const rows = useMemo(() => (order ? buildRows(order, items) : []), [order, items]);
   const progress = useCourseProgress(items);
   const loc = useMemo(() => (order ? itemOfLocation(pathname, search, items) : null), [order, pathname, search, items]);
@@ -108,11 +112,15 @@ export default function CourseMode() {
   const done = item ? progress.isDone(item) : false;
   const markable = !!item && MARKABLE.includes(item.screen);
   const canMark = markable && !done;
+  // A2: a Video with an uploaded video is marked only once 90 per cent of it was really watched (VideoScreen tracks it)
+  const watch = item?.screen === 'video' && lr.watchLive?.key === item.key ? lr.watchLive : null;
+  const markWait = item?.screen !== 'video' ? '' : !watch ? 'Loading the video' : watch.has && watch.pct < 90 ? 'Watch at least 90% of the video to mark it complete' : '';
   const mark = async () => {
-    if (!item) return;
+    if (!item || markWait) return;
+    if (watch?.has) await watch.complete?.();
     if (item.kind === 'start') { markStart(item.startId); return; }
     if (item.kind === 'topic') { markIntro(item.chapter); await lr.markRead(['topic']); return; }
-    if (item.part === 'watch') { await lr.markRead(['intro', 'watch', 'understand']); progress.markLocal(item.lessonId, 'understand'); return; }
+    if (item.part === 'watch') { await lr.markRead(watch?.has ? ['intro', 'understand'] : ['intro', 'watch', 'understand']); progress.markLocal(item.lessonId, 'understand'); return; }
     if (item.part === 'cheatsheet') { await lr.record('cheatsheet'); progress.markLocal(item.lessonId, 'cheatsheet'); }
   };
   const Screen = item ? SCREENS[item.screen] : null;
@@ -148,11 +156,11 @@ export default function CourseMode() {
           )}
           {item && Screen && (
             <Suspense fallback={<Wait />}>
-              <Screen key={item.key} item={item} items={items} order={order} course={course} progress={progress} lr={lr} q={loc?.q || null} phone={phone} done={done} />
+              <Screen key={item.key} item={item} items={items} order={order} course={course} progress={progress} lr={lr} q={loc?.q || null} phone={phone} done={done} onMark={canMark ? mark : null} vids={vids} />
             </Suspense>
           )}
         </div>
-        {item && !workspace && <BottomBar prev={prev} next={next} canMark={canMark} marked={markable && done} onMark={mark} />}
+        {item && !workspace && <BottomBar prev={prev} next={next} canMark={canMark} marked={markable && done} onMark={mark} markWait={canMark ? markWait : ''} />}
       </section>
     </div>
   );

@@ -217,3 +217,69 @@ def test_dpdp_retention_erase_and_export():
     assert "LESSON_STEPS" in erase and "LESSON_NOTES" in erase
     trust = (app / "hire" / "vetting" / "trust.py").read_text(encoding="utf-8")
     assert "courseLessonSteps" in trust and "courseNotes" in trust
+
+
+# ---------- Plan SQL-COURSE-FIX A2: Watch of an uploaded video, by the seconds really watched ----------
+
+
+async def test_watch_of_an_uploaded_video_counts_real_watching(monkeypatch):
+    from datetime import timedelta
+
+    from app.core.db import COURSE_VIDEOS
+
+    db = FakeDB()
+    clock = {"t": S.now()}
+    monkeypatch.setattr(S, "now", lambda: clock["t"])
+    # no video yet: sql-3-2 has no Watch step
+    assert "watch" not in (await S.state("sql-3-2", AUTH, db))["applicable"]
+    db[COURSE_VIDEOS].docs["sql:sql-3-2"] = {"_id": "sql:sql-3-2", "course": "sql", "lesson_id": "sql-3-2",
+                                             "url": "https://pub-fake.r2.dev/v.mp4", "duration_s": 300.0}  # fmt: skip
+    st = await S.state("sql-3-2", AUTH, db)
+    assert "watch" in st["applicable"] and st["watch"] is None
+    # the old {} no longer marks an uploaded video watched
+    with pytest.raises(ApiError) as e:
+        await S.save_step("sql-3-2", "watch", S.StepIn(), AUTH, db)
+    assert e.value.status == 422
+
+    async def send(watched, complete=False, after=0):
+        clock["t"] += timedelta(seconds=after)
+        return await S.save_step("sql-3-2", "watch", S.StepIn(watched_s=watched, complete=complete), AUTH, db)
+
+    r = await send(15)
+    assert r["watch"] == {"watchedS": 15.0, "durationS": 300.0, "pct": 5, "done": False} and "watch" not in r["steps"]
+    # a jump to the end: held back to what the clock allows since the last save (2.1 x 15 s + 30 s)
+    r = await send(300, complete=True, after=15)
+    assert r["watch"]["watchedS"] == pytest.approx(15 + 15 * S.WATCH_RATE + S.WATCH_GRACE, abs=0.1)
+    assert "watch" not in r["steps"] and r["watch"]["done"] is False
+    # watched seconds never go down; a reload reads them back
+    r = await send(10, after=1)
+    assert r["watch"]["watchedS"] > 70
+    assert (await S.state("sql-3-2", AUTH, db))["watch"]["pct"] == r["watch"]["pct"]
+    # real watching over time: 89 per cent and complete is only progress
+    r = await send(267, complete=True, after=240)
+    assert r["watch"]["pct"] == 89 and "watch" not in r["steps"]
+    # 90 per cent and no complete: progress, the button may show
+    r = await send(272, after=10)
+    assert r["watch"]["pct"] == 90 and "watch" not in r["steps"]
+    # the end (or Mark as complete): done, and it stays done
+    r = await send(300, complete=True, after=30)
+    assert r["watch"] == {"watchedS": 300.0, "durationS": 300.0, "pct": 100, "done": True} and "watch" in r["steps"]
+    r = await send(0, after=5)
+    assert "watch" in r["steps"] and r["watch"]["watchedS"] == 300.0
+    # another student's record is their own
+    assert (await S.state("sql-3-2", OTHER, db))["watch"] is None
+
+
+async def test_watch_length_comes_from_the_player_when_the_upload_had_none(monkeypatch):
+    from app.core.db import COURSE_VIDEOS
+
+    db = FakeDB()
+    db[COURSE_VIDEOS].docs["sql:sql-1-2"] = {"_id": "sql:sql-1-2", "course": "sql", "lesson_id": "sql-1-2",
+                                             "url": "https://pub-fake.r2.dev/w.mp4", "duration_s": None}  # fmt: skip
+    with pytest.raises(ApiError) as e:
+        await S.save_step("sql-1-2", "watch", S.StepIn(watched_s=5), AUTH, db)
+    assert e.value.code == "no_length"
+    r = await S.save_step("sql-1-2", "watch", S.StepIn(watched_s=5, duration_s=100), AUTH, db)
+    assert r["watch"]["durationS"] == 100.0 and r["watch"]["pct"] == 5
+    with pytest.raises(Exception):  # noqa: B017 - pydantic refuses a negative or endless length
+        S.StepIn(watched_s=-1)
