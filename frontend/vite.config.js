@@ -106,6 +106,15 @@ const LESSON_FILES = readdirSync(COURSES_DIR, { withFileTypes: true }).filter((d
   catch { return []; }
 }).sort();
 
+// What goes in the app: a course whose every planned lesson (course.json) has its file is written as "course/*" (DSA's
+// 109 and SQL's 64 names would otherwise ride on every course and lesson page); the others list their files.
+const LESSON_FILES_IN_APP = [...new Set(LESSON_FILES.map((key) => key.split('/')[0]))].flatMap((course) => {
+  const plan = (() => { try { return JSON.parse(readFileSync(resolve(COURSES_DIR, course, 'course.json'), 'utf8')); } catch { return null; } })();
+  const planned = (plan?.chapters || []).flatMap((ch) => (ch.lessons || []).map((l) => `${course}/${l.id}`));
+  const mine = LESSON_FILES.filter((key) => key.startsWith(`${course}/`));
+  return planned.length && planned.every((key) => mine.includes(key)) ? [`${course}/*`] : mine;
+}).sort();
+
 // nm7 Courses, the course page (PR L2): what each lesson has, without loading the lessons or their extras: "course/id" ->
 // { m: minutes (only when not the course's minutesPerLesson), v: 1 with a video, c: 1 cheat sheet, q: 1 quiz,
 // a: the assignment's engine }. Only lessons with something to say are listed, so it stays a few bytes per course
@@ -199,7 +208,7 @@ export const contentNotePlugin = () => ({
 export default defineConfig({
   plugins: [enStrings(), contentNotePlugin(), quizKeyPlugin(), dsaGrandPlugin(), react(), siteJsonLdPlugin(), robotsPlugin(), siteFonts(), ...(single ? [viteSingleFile()] : [afterBuild()])],
   base: single ? './' : '/',
-  define: { __NM7_LESSON_FILES__: JSON.stringify(LESSON_FILES), __NM7_LESSON_META__: JSON.stringify(LESSON_META) },
+  define: { __NM7_LESSON_FILES__: JSON.stringify(LESSON_FILES_IN_APP), __NM7_LESSON_META__: JSON.stringify(LESSON_META) },
   build: { outDir: single ? 'dist-preview' : 'dist' },
   // /playground: React's browser builds (react/umd, not in the package's exports) are served from nm7.si for the
   // React preview; the engines' web workers are ES modules (they load chunks), and their files start with "engine-"
