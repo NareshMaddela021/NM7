@@ -7,7 +7,7 @@
 //   left tabs    Description (number and title such as 3.2.1, level, Solved, the question, the Database box, exactly 3
 //                examples with Input, Output and Why, hints), Tutorial (the steps to solve, why, the full answer),
 //                Hints, Discuss (coming soon), My submissions
-//   editor bar   SQLite (MySQL and Pandas coming soon), Show tables, Format, Reset, Focus, Full screen
+//   editor bar   SQLite (the one database the course runs on: SCF-2 took out the disabled MySQL / Pandas), Show tables, Format, Reset, Focus, Full screen
 //   under it     Reset DB, Saved, Debug, Run, Submit
 // The question runs on a fresh copy of its database each time (CM2's file), checked 3 ways for a score out of 10
 // (courseCheck.js). A wrong Submit opens Compare. The SQL being written follows the student to other devices
@@ -34,7 +34,6 @@ import { useEdgeFade } from './edgeFade';
 
 const TABS = [['desc', 'Description'], ['tutorial', 'Tutorial'], ['hints', 'Hints'], ['discuss', 'Discuss'], ['subs', 'My submissions']];
 const RESULT_TABS = [['result', 'Result'], ['compare', 'Compare']];
-const DIALECTS = [{ id: 'sqlite', label: 'SQLite' }, { id: 'mysql', label: 'MySQL (coming soon)', disabled: true }, { id: 'pandas', label: 'Pandas (coming soon)', disabled: true }];
 const STATUS = { timeout: 'Your query took longer than 10 seconds and was stopped.', loadfail: 'SQLite did not load. Check your connection and try again.', stopped: 'Stopped.' };
 const VERDICT = { accepted: 'Accepted', wrong: 'Wrong answer', error: 'Error' };
 const PREF = 'nm7-sqlcourse-ws'; // { split } in this browser (the course's own, so Practice's layout never changes)
@@ -293,11 +292,7 @@ export default function Workspace({ question: q, list, item, listItem, phone, as
           <div className="cm-pqr" ref={right}>
             <section className="cm-panel cm-pqed" aria-label="Your answer" ref={answer}>
               <div className="cm-pqtools" role="toolbar" aria-label="Answer tools">
-                <label><span className="sr-only">Dialect</span>
-                  <select className="cm-pqsel" value="sqlite" onChange={() => {}} aria-label="Dialect" data-testid="cm-dialect">
-                    {DIALECTS.map((o) => <option key={o.id} value={o.id} disabled={o.disabled}>{o.label}</option>)}
-                  </select>
-                </label>
+                <span className="cm-pqsel cm-pqdb" title="The course runs your SQL on SQLite" data-testid="cm-dialect">SQLite</span>
                 <span className="cm-pqtools-r">
                   <button type="button" className="cm-ibtn" aria-pressed={tables} onClick={() => setTables(!tables)} data-testid="cm-showtables">{tables ? 'Hide tables' : 'Show tables'}</button>
                   <button type="button" className="cm-ibtn" onClick={format} data-testid="cm-format">Format</button>

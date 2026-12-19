@@ -19,11 +19,11 @@ vi.mock('../../lib/auth', async (orig) => ({ ...(await orig()), useAuth: () => (
 
 const { default: MeLayout, MeHead } = await import('./MeLayout');
 
-let root; let host; let phone;
+let root; let host; let phone; let narrow;
 beforeEach(() => {
-  phone = false;
+  phone = false; narrow = false;
   try { localStorage.clear(); } catch { /* none */ }
-  window.matchMedia = (m) => ({ matches: m.includes('max-width: 899px') && phone, media: m, addEventListener() {}, removeEventListener() {} });
+  window.matchMedia = (m) => ({ matches: (m.includes('max-width: 899px') && phone) || (m.includes('max-width: 1447px') && narrow), media: m, addEventListener() {}, removeEventListener() {} });
 });
 afterEach(() => { act(() => root.unmount()); host.remove(); document.body.innerHTML = ''; });
 async function mount(path = '/me/resumes') {
@@ -102,5 +102,26 @@ describe('the top bar menu button', () => {
     phone = false;
     await mount('/me/courses/sql/sql-3-2');
     expect(btn()).toBe(null); // a computer keeps the side menu
+  });
+
+  it('SCF-2: the SQL course mode in a narrow computer window folds the menu to icons by itself; opened there it stays open; the saved choice is kept', async () => {
+    narrow = true;
+    await mount('/me/courses/sql/sql-3-2');
+    expect(shell().getAttribute('data-collapsed')).toBe('true');
+    await click(host.querySelector('.app-collapse'));
+    expect(shell().hasAttribute('data-collapsed')).toBe(false);
+    expect(localStorage.getItem('nm7-me-side')).toBe(null); // the saved choice is not touched
+    act(() => root.unmount()); host.remove();
+    await mount('/me/resumes'); // other pages: the saved choice, narrow or not
+    expect(shell().hasAttribute('data-collapsed')).toBe(false);
+    act(() => root.unmount()); host.remove();
+    localStorage.setItem('nm7-me-side', '0');
+    narrow = false;
+    await mount('/me/courses/sql/sql-3-2'); // a wide window: the saved choice
+    expect(shell().hasAttribute('data-collapsed')).toBe(false);
+    // the same window width as the course menu's (lib/courseFit.js)
+    const { NARROW_QUERY } = await import('../../lib/courseFit');
+    const { readFileSync } = await import('node:fs');
+    expect(readFileSync(`${import.meta.dirname}/MeLayout.jsx`, 'utf8')).toContain(`useMedia('${NARROW_QUERY}')`);
   });
 });

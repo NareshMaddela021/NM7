@@ -84,7 +84,7 @@ export function buildItems(order, course, vids = {}) {
       for (const part of LESSON_PARTS) {
         items.push({
           ...base, key: `${l.id}:${part}`, kind: 'lesson', part, screen: SCREEN[part], lessonId: l.id, display: l.display, lessonTitle: l.title,
-          title: lessonItemTitle(part, l), badge: part === 'watch' ? l.badge : null,
+          title: lessonItemTitle(part, l),
           ...(part === 'watch' ? videoTime(vids, l.id, ITEM_MINUTES.watch) : { minutes: itemMinutes(part, l.id) }), icon: ICON[part], path: `${BASE}/${l.id}?part=${part}`,
         });
       }

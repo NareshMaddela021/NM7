@@ -18,7 +18,7 @@ vi.mock('../../../../lib/lessons/store', () => ({ useLessons: () => ({ done: {} 
 const quiet = [];
 vi.mock('../../../../lib/lessons/stepStore', async (real) => ({ ...(await real()), saveStep: vi.fn(async (...a) => { quiet.push(a); return {}; }) }));
 
-const { default: VideoScreen, watchStep, watchPct, WATCH_DONE } = await import('./VideoScreen');
+const { default: VideoScreen, fitPoster, watchStep, watchPct, WATCH_DONE } = await import('./VideoScreen');
 const { loadLessonData, _resetLessonData } = await import('./progress');
 const { buildItems, itemTime, timeText } = await import('./items');
 const { orderFromCatalog } = await import('./sources');
@@ -240,6 +240,79 @@ describe('course mode Video screen with an uploaded video', () => {
       HTMLElement.prototype.getBoundingClientRect = real;
       delete HTMLElement.prototype.clientHeight;
     }
+  });
+
+  it('SCF-2: Video + playground stacks below 1100 px of screen; side by side with the drag bar from 1100 px', async () => {
+    vids.map = { 'sql-3-2': { url: URL1, durationS: 300 } };
+    const real = HTMLElement.prototype.getBoundingClientRect;
+    let width = 944;
+    HTMLElement.prototype.getBoundingClientRect = function rect() { return { top: 0, height: 0, width: this.classList?.contains('cm-vscreen') ? width : 0, left: 0, right: 0, bottom: 0 }; };
+    try {
+      await show('sql-3-2');
+      expect(q('cm-video-screen').getAttribute('data-stack')).toBe('true');
+      expect(q('cm-vdivider')).toBeNull();
+      expect(host.querySelector('.cm-vrow').style.getPropertyValue('--cm-vsplit')).toBe('');
+      // the playground straight under the video, In this video after it
+      expect(q('cm-player').compareDocumentPosition(q('pg-stub')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(q('pg-stub').compareDocumentPosition(q('cm-inthis')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(q('cm-inthis').closest('.cm-vafter')).toBeTruthy();
+      act(() => root.unmount()); root = createRoot(host);
+      width = 1100;
+      await show('sql-3-2');
+      expect(q('cm-video-screen').hasAttribute('data-stack')).toBe(false);
+      expect(q('cm-vdivider')).toBeTruthy();
+      expect(host.querySelector('.cm-vrow').style.getPropertyValue('--cm-vsplit')).toBe('60%');
+      expect(q('cm-inthis').closest('.cm-vleft')).toBeTruthy();
+      act(() => root.unmount()); root = createRoot(host);
+      // Video only never stacks; a phone always does
+      localStorage.setItem('nm7-sqlcourse-video', JSON.stringify({ layout: 'video' }));
+      width = 700;
+      await show('sql-3-2');
+      expect(q('cm-video-screen').hasAttribute('data-stack')).toBe(false);
+      expect(q('pg-stub')).toBeNull();
+    } finally {
+      HTMLElement.prototype.getBoundingClientRect = real;
+    }
+    const { readFileSync } = await import('node:fs');
+    const css = readFileSync(`${import.meta.dirname}/mode.css`, 'utf8');
+    expect(css).toMatch(/\.cm-vscreen\[data-stack\] \.cm-vrow \{ grid-template-columns: minmax\(0, 1fr\); \}/);
+  });
+
+  it('SCF-2: the poster title is sized to the player: largest that fits on 3 lines, never cut; a tiny player gets the tight poster', () => {
+    // a fake layout: 37 characters, each 0.55 of the font size wide; the poster's padding, kicker and play button
+    const make = (w, h) => {
+      const box = document.createElement('div');
+      const el = document.createElement('strong');
+      box.appendChild(el);
+      const px = () => parseFloat(el.style.fontSize) || 22;
+      const tight = () => box.dataset.tight === 'true';
+      const titleW = () => Math.min(w - (tight() ? 24 : 48), 30 * 0.55 * px());
+      const lines = () => Math.ceil((37 * 0.55 * px()) / titleW());
+      const titleH = () => lines() * 1.25 * px();
+      const content = () => (tight() ? 10 + 38 + 14 + 2 + 2 + 38 : 36 + 52 + 20 + 6 + 6 + 68) + titleH();
+      Object.defineProperty(box, 'clientWidth', { get: () => w });
+      Object.defineProperty(box, 'clientHeight', { get: () => h });
+      Object.defineProperty(box, 'scrollHeight', { get: () => Math.max(h, Math.ceil(content())) });
+      Object.defineProperty(el, 'clientWidth', { get: () => Math.floor(titleW()) });
+      Object.defineProperty(el, 'scrollWidth', { get: () => Math.floor(titleW()) });
+      el.getBoundingClientRect = () => ({ height: titleH(), width: titleW(), top: 0, left: 0, right: 0, bottom: 0 });
+      return { box, el, lines, content };
+    };
+    const big = make(1065, 599);
+    expect(fitPoster(big.box, big.el)).toBe(40);
+    expect(big.box.dataset.tight).toBeUndefined();
+    const mid = make(589, 331);
+    expect(fitPoster(mid.box, mid.el)).toBeGreaterThanOrEqual(24);
+    expect(mid.lines()).toBeLessThanOrEqual(3);
+    expect(mid.content()).toBeLessThanOrEqual(331);
+    // the 1211 px window of the report before this fix: a 341 x 192 player; 28 px of title did not fit there
+    const small = make(341, 192);
+    const size = fitPoster(small.box, small.el);
+    expect(small.box.dataset.tight).toBe('true');
+    expect(small.lines()).toBeLessThanOrEqual(3);
+    expect(small.content()).toBeLessThanOrEqual(192);
+    expect(size).toBeGreaterThanOrEqual(13);
+    expect(fitPoster(make(0, 0).box, document.createElement('b'))).toBe(null); // not laid out yet: left alone
   });
 
   it('B7: the Start here video shows only once uploaded', async () => {
