@@ -99,12 +99,12 @@ async def test_finished_maps_is_batched_and_other_courses_keep_their_records(db)
     await parts(db, "u1", SQL[1])  # every part: finished
     await parts(db, "u1", SQL[2], watch={"pct": 10})  # no video for SQL[2]: the Video is the read, so finished
     await parts(db, "u2", SQL[1], watch={"pct": 50})  # a video uploaded and only half watched: not finished
-    await record(db, "u2", "dsa-2-2", tries=3)  # another course: its record counts
+    await record(db, "u2", "excel-1-1", tries=3)  # another course: its record counts
     await parts(db, "u2", "sql-8-4")  # a moved lesson, saved under its old id
     got = await F.finished_maps(db, ["u1", "u2", "u3"])
-    assert set(got["u1"]) == {SQL[1], SQL[2]} and set(got["u2"]) == {"dsa-2-2", "sql-8-4"} and got["u3"] == {}
+    assert set(got["u1"]) == {SQL[1], SQL[2]} and set(got["u2"]) == {"excel-1-1", "sql-8-4"} and got["u3"] == {}
     tries = await F.finished_maps(db, ["u2"], tries=True)
-    assert tries["u2"]["dsa-2-2"]["tries"] == 3 and tries["u2"]["sql-8-4"]["tries"] == 0
+    assert tries["u2"]["excel-1-1"]["tries"] == 3 and tries["u2"]["sql-8-4"]["tries"] == 0
 
 
 # ---------- Home, the Courses list and POST /done ----------
@@ -211,10 +211,10 @@ async def test_admin_completion_and_drop_off_count_strictly(db):
         await record(db, u, SQL[0], tries=2)
     await parts(db, "a1", SQL[0])
     await parts(db, "a2", SQL[0], quiz={"best": 2, "tries": 1})  # MCQ not passed
-    await record(db, "a3", "dsa-2-2", tries=1)
+    await record(db, "a3", "excel-1-1", tries=1)
     per, students = await A.counts(db)
     assert per[SQL[0]] == {"done": 1, "tries": 2.0}
-    assert students == {"sql": 1, "dsa": 1} and per["dsa-2-2"]["done"] == 1
+    assert students == {"sql": 1, "excel": 1} and per["excel-1-1"]["done"] == 1
 
 
 # ---------- the read-only count script ----------
@@ -263,7 +263,7 @@ async def test_the_count_script_is_read_only_and_counts_the_drop(db):
     for x in SQL[:25]:
         await record(db, "s3", x)
     await parts(db, "s4", SQL[6])
-    await record(db, "s5", "dsa-2-2")  # another course: not counted
+    await record(db, "s5", "excel-1-1")  # another course: not counted
     before = {c: await db[c].count_documents({}) for c in (LESSON_PROGRESS, LESSON_STEPS, POINTS_LEDGER)}
     r = await mod.count(ReadOnly(db))
     assert {c: await db[c].count_documents({}) for c in before} == before

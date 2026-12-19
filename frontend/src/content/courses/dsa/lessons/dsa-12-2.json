@@ -1,12 +1,12 @@
 {
   "id": "dsa-12-2",
   "course": "dsa",
-  "chapter": 12,
+  "chapter": 14,
   "n": 2,
   "title": "Push and pop",
   "minutes": 5,
   "topic": "heaps-priority-queue",
-  "goal": "Add to a heap by swapping up past bigger parents; take the top by moving the last box up and swapping it down with the smaller child.",
+  "goal": "Add a number to a heap by swapping it up past bigger parents, and take the top by moving the last box up and swapping it down with the smaller child.",
   "scene": "dsa",
   "level": "intermediate",
   "video": null,
@@ -18,14 +18,14 @@
   "code": {
     "plain": [
       ["start","Start with an empty heap list"],
-      [null,"Push x:"],
-      ["push","    Put x in the next free box at the end"],
+      [null,"To push x"],
+      ["push","    Put x in the next free box, at the end"],
       ["up","    Compare it with its parent"],
-      ["swapUp","    Parent bigger? Swap them and go on from the parent's box"],
-      [null,"Pop:"],
-      ["pop","    Take box 0; move the last box to box 0"],
+      ["swapUp","    Parent bigger? Swap them and go on from the parent box"],
+      [null,"To pop"],
+      ["pop","    Take box 0. Move the last box to box 0"],
       ["down","    Compare it with its SMALLER child"],
-      ["swapDown","    Child smaller? Swap them and go on from the child's box"],
+      ["swapDown","    Child smaller? Swap them and go on from the child box"],
       ["done","Every parent is at most its children again"]
     ],
     "python": [
@@ -110,20 +110,22 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
       "title": "Keep the rule after every change",
       "trace": [0,1],
-      "text": "A min-heap must keep its rule (every parent at most its children) after each push and pop. Push 5 into the empty heap: it goes into box 0, the only box.",
+      "text": "A min-heap must keep its rule after every change. The rule is: every parent is at most its children. We start with an empty heap. Push 5. It goes into box 0, the only box.",
       "frames": [
         {"line":"start","vars":[["size",0]],"checks":0,"views":[{"kind":"tree","nodes":[],"root":null},{"kind":"array","name":"heap as a list","items":[]}]},
         {"line":"push","vars":[["push",5],["at",0],["size",1]],"checks":0,"views":[{"kind":"tree","nodes":[{"id":"h0","v":5,"l":null,"r":null}],"root":"h0","cur":"h0"},{"kind":"array","name":"heap as a list","items":[5],"scan":0}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Push: swap up",
       "trace": [2,6],
-      "text": "Push 3: it goes into the next free box, 1. Its parent (box 0) holds 5, which is bigger, so they swap and 3 is the new top. Push 8: its parent is 3, smaller, so 8 stays where it is.",
+      "text": "Push 3. It goes into the next free box, box 1. Its parent, box 0, holds 5. 5 is bigger, so they swap. Now 3 is on top. Push 8. Its parent holds 3, which is smaller. So 8 stays where it is.",
       "frames": [
         {"line":"push","vars":[["push",3],["at",1],["size",2]],"checks":0,"views":[{"kind":"tree","nodes":[{"id":"h0","v":5,"l":"h1","r":null},{"id":"h1","v":3,"l":null,"r":null}],"root":"h0","cur":"h1"},{"kind":"array","name":"heap as a list","items":[5,3],"scan":1}]},
         {"line":"up","vars":[["i",1],["parent",0],["a[i]",3],["a[parent]",5]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"h0","v":5,"l":"h1","r":null},{"id":"h1","v":3,"l":null,"r":null}],"root":"h0","cur":"h1","marks":{"h0":"lit"}},{"kind":"array","name":"heap as a list","items":[5,3],"scan":1}]},
@@ -133,17 +135,18 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "How far does 1 climb?",
       "trace": [7,7],
       "reveal": [8,11],
-      "text": "Push 1: it lands in box 3, at the bottom. Its parent is box 1 (5), and above that is box 0 (3).",
+      "text": "Push 1. It lands in box 3, at the bottom. Its parent is box 1, which holds 5. Above that is box 0, which holds 3.",
       "guess": {
         "question": "Which box does 1 end up in?",
         "options": ["0","1","3"],
         "answer": 0,
-        "right": "Yes. 1 < 5, swap; 1 < 3, swap: it climbs all the way to box 0, the new top.",
-        "wrong": "It keeps swapping while its parent is bigger: 5, then 3. So 1 climbs to box 0.",
+        "right": "Yes. 1 < 5, so swap. 1 < 3, so swap again. It climbs all the way to box 0, the new top.",
+        "wrong": "It keeps swapping while its parent is bigger. First 5, then 3. So 1 climbs to box 0.",
         "verify": {"var":"i"}
       },
       "frames": [
@@ -157,10 +160,11 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Pop: last box to the top, then swap down",
       "trace": [12,15],
-      "text": "Pop takes 1 from box 0. The last box (5) moves to the top. Its children are 3 and 8; it swaps with the SMALLER one, 3. Now 5 has no children left, and the heap is 3, 5, 8.",
+      "text": "Pop takes 1 from box 0. The last box, 5, moves to the top. Its children are 3 and 8. It swaps with the SMALLER one, 3. Now 5 has no children left. The heap is 3, 5, 8.",
       "frames": [
         {"line":"pop","vars":[["pop",1],["top",5],["size",3]],"checks":4,"views":[{"kind":"tree","nodes":[{"id":"h0","v":5,"l":"h1","r":"h2"},{"id":"h1","v":3,"l":null,"r":null},{"id":"h2","v":8,"l":null,"r":null}],"root":"h0","cur":"h0"},{"kind":"array","name":"heap as a list","items":[5,3,8],"scan":0}]},
         {"line":"down","vars":[["i",0],["child",1],["a[i]",5],["a[child]",3]],"checks":5,"views":[{"kind":"tree","nodes":[{"id":"h0","v":5,"l":"h1","r":"h2"},{"id":"h1","v":3,"l":null,"r":null},{"id":"h2","v":8,"l":null,"r":null}],"root":"h0","cur":"h0","marks":{"h1":"lit"}},{"kind":"array","name":"heap as a list","items":[5,3,8],"scan":0}]},
@@ -169,26 +173,26 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
-      "title": "About 20 steps for a million",
-      "trace": [15,15],
-      "race": {"n":1000000,"mine":40000000,"other":500001500000},
-      "text": "A push or a pop only walks one path between the top and the bottom: the tree has about log2(n) levels, so about 20 for 1,000,000 numbers. A list kept sorted must shift up to n numbers for every push.",
-      "where": [
-        "Job schedulers: always run the most urgent job next",
-        "Merging many sorted lists, like search results",
-        "Event timers in games and simulations: the next event first"
-      ],
+      "title": "Read the code panel",
+      "trace": [2,6],
+      "text": "Look at the code panel. Push puts the new number at the end. Then it swaps the number up while its parent is bigger. Pop takes box 0 and moves the last box to the top. Then it swaps that number down while a child is smaller.",
       "frames": [
-        {"line":"done","vars":[["top",3],["size",3],["heap",[3,5,8]]],"checks":5,"views":[{"kind":"tree","nodes":[{"id":"h0","v":3,"l":"h1","r":"h2"},{"id":"h1","v":5,"l":null,"r":null},{"id":"h2","v":8,"l":null,"r":null}],"root":"h0"},{"kind":"array","name":"heap as a list","items":[3,5,8]}]}
+        {"line":"push","vars":[["push",3],["at",1],["size",2]],"checks":0,"views":[{"kind":"tree","nodes":[{"id":"h0","v":5,"l":"h1","r":null},{"id":"h1","v":3,"l":null,"r":null}],"root":"h0","cur":"h1"},{"kind":"array","name":"heap as a list","items":[5,3],"scan":1}]},
+        {"line":"up","vars":[["i",1],["parent",0],["a[i]",3],["a[parent]",5]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"h0","v":5,"l":"h1","r":null},{"id":"h1","v":3,"l":null,"r":null}],"root":"h0","cur":"h1","marks":{"h0":"lit"}},{"kind":"array","name":"heap as a list","items":[5,3],"scan":1}]},
+        {"line":"swapUp","vars":[["swap","3 up"],["i",0]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"h0","v":3,"l":"h1","r":null},{"id":"h1","v":5,"l":null,"r":null}],"root":"h0","cur":"h0"},{"kind":"array","name":"heap as a list","items":[3,5],"scan":0,"swap":[0,1]}]},
+        {"line":"push","vars":[["push",8],["at",2],["size",3]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"h0","v":3,"l":"h1","r":"h2"},{"id":"h1","v":5,"l":null,"r":null},{"id":"h2","v":8,"l":null,"r":null}],"root":"h0","cur":"h2"},{"kind":"array","name":"heap as a list","items":[3,5,8],"scan":2}]},
+        {"line":"up","vars":[["i",2],["parent",0],["a[i]",8],["a[parent]",3]],"checks":2,"views":[{"kind":"tree","nodes":[{"id":"h0","v":3,"l":"h1","r":"h2"},{"id":"h1","v":5,"l":null,"r":null},{"id":"h2","v":8,"l":null,"r":null}],"root":"h0","cur":"h2","marks":{"h0":"lit"}},{"kind":"array","name":"heap as a list","items":[3,5,8],"scan":2}]}
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
       "title": "Where students slip: the left child only",
       "run": "trap",
       "trace": [8,11],
-      "text": "After popping 1 from 1, 6, 2, 9, the last box (9) is on top with children 6 and 2. Swapping with the left child (6) puts 6 on top while 2 is smaller, so the heap is broken. Always swap with the smaller child.",
+      "text": "Pop the top from 1, 6, 2, 9. The last box, 9, goes on top. Its children are 6 and 2. If we swap with the left child, 6 goes on top. But 2 is smaller than 6, so the rule is broken. Always swap with the smaller child.",
       "bug": {
         "key": "down",
         "text": {
@@ -205,18 +209,34 @@
         {"line":"swapDown","vars":[["swap","9 down"],["i",1]],"checks":4,"views":[{"kind":"tree","nodes":[{"id":"h0","v":6,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":2,"l":null,"r":null}],"root":"h0","cur":"h1"},{"kind":"array","name":"heap as a list","items":[6,9,2],"scan":1,"swap":[0,1]}]},
         {"line":"done","vars":[["top",6],["size",3],["heap",[6,9,2]]],"checks":4,"views":[{"kind":"tree","nodes":[{"id":"h0","v":6,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":2,"l":null,"r":null}],"root":"h0"},{"kind":"array","name":"heap as a list","items":[6,9,2]}]}
       ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "The names: push, pop and log n",
+      "trace": [15,15],
+      "race": {"n":1000000,"mine":40000000,"other":500001500000},
+      "text": "Now the names. Adding to a heap is called push. Taking the top is called pop. Each one walks only one path between the top and the bottom. A heap of n numbers has about log n levels. For 1,000,000 numbers that is about 20. A list kept in sorted order may have to shift many numbers for every push.",
+      "where": [
+        "Job lists in a computer: always run the most urgent job next",
+        "Joining many sorted lists, like search results",
+        "Timers in games: the next event comes out first"
+      ],
+      "frames": [
+        {"line":"done","vars":[["top",3],["size",3],["heap",[3,5,8]]],"checks":5,"views":[{"kind":"tree","nodes":[{"id":"h0","v":3,"l":"h1","r":"h2"},{"id":"h1","v":5,"l":null,"r":null},{"id":"h2","v":8,"l":null,"r":null}],"root":"h0"},{"kind":"array","name":"heap as a list","items":[3,5,8]}]}
+      ]
     }
   ],
   "recap": [
-    "Push: add at the end, swap up while the parent is bigger.",
-    "Pop: take box 0, move the last box up, swap down with the smaller child.",
-    "Each takes about log2(n) steps."
+    "Push: add at the end, then swap up while the parent is bigger.",
+    "Pop: take box 0, move the last box to the top, then swap down with the smaller child.",
+    "Each one walks one path from top to bottom: about log n steps."
   ],
   "keyPoints": [
     "Push adds at the end and swaps up while the parent is bigger.",
     "Pop takes box 0, moves the last box to the top and swaps it down.",
     "Swap down with the SMALLER child, or the top can be wrong.",
-    "Push and pop each walk one path: about log2(n) steps."
+    "Push and pop each walk one path: about log n steps."
   ],
   "tryIt": {
     "task": "Write pop_min(heap): heap is a valid min-heap list. Remove the top and return the list after the pop: move the last box to box 0, then swap it down with its smaller child (on a tie, the left one) while that child is smaller. The starter has a classic bug.",

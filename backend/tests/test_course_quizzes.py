@@ -45,7 +45,10 @@ def test_every_chapter_has_a_quiz_and_the_key_matches_the_questions():
         # A course still being built (Git: G2 and G3 add chapters 5 to 10) lists "quiz": null for the chapters
         # whose lessons are not live yet; every course that is complete has a quiz in every chapter.
         complete = len(C.LESSONS[course]) == C.PLANNED[course]
-        listed = {ch["id"]: ch["quiz"] for ch in plan["chapters"] if ch["quiz"] or complete}
+        # PLAN DSA-BEGINNER: a DSA chapter names its quiz only once the quiz file is written
+        listed = {
+            ch["id"]: ch.get("quiz") for ch in plan["chapters"] if ch.get("quiz") or (complete and course != "dsa")
+        }
         assert listed == quizzes
         assert plan["certificate"]
         files = {p.stem for p in (CONTENT / course / "quizzes").glob("*.json")}
@@ -215,33 +218,21 @@ async def test_excel_quizzes_and_certificate_work_like_sql():
     assert got["card"]["route"] == "/me/courses/excel" and "Excel for data analysts" in got["action"]
 
 
-async def test_dsa_quizzes_and_certificate_work_like_sql():
-    """DSA, visually (D3): 16 chapter quizzes marked on the server from quiz_keys.json, 10 points once each, and the
-    certificate with its share card once all 83 lessons (D1, D2 and D3) are live, done, and every quiz is passed."""
-    from app.social.practice import card_record
-
-    assert C.QUIZZES["dsa"] == {f"dsa-ch{n}": f"dsa-q{n}" for n in range(1, 17)}
-    db = FakeDB()
-    r = await L.take_quiz("dsa-q15", L.QuizIn(answers=right_answers("dsa-q15")), AUTH, db)
-    assert r["passed"] is True and r["points"] == 10 and r["key"] == right_answers("dsa-q15")
-    assert db[COURSE_QUIZZES].docs[f"{UID}:dsa-q15"]["course"] == "dsa"
+async def test_dsa_quizzes_follow_the_new_chapters():
+    """PLAN DSA-BEGINNER: the DSA course has 20 new chapters, and chapter n's quiz is dsa-q<20+n>, listed once its
+    file is written (course.json chapter.quiz, copied to dsacourse_keys.json). The old quizzes dsa-q1 to dsa-q16 are
+    gone, so an old pass never counts for a new chapter."""
     plan = json.loads((CONTENT / "dsa" / "course.json").read_text(encoding="utf-8"))
-    every = tuple(lesson["id"] for ch in plan["chapters"] for lesson in ch["lessons"])
-    assert C.LESSONS["dsa"] == every  # all 83 lessons live, in course order: no stand-in needed
-    for lesson in every:
-        doc = {"_id": f"{UID}:{lesson}", "user_id": UID, "lesson": lesson, "done_at": AT}
-        await db[LESSON_PROGRESS].insert_one(doc)
-    quizzes = list(C.QUIZZES["dsa"].values())
-    for quiz in quizzes[:-1]:
-        await L.take_quiz(quiz, L.QuizIn(answers=right_answers(quiz)), AUTH, db)
-    assert await L.finished(db, UID, "dsa") is False
+    assert len(plan["chapters"]) == 20
+    want = {ch["id"]: ch["quiz"] for ch in plan["chapters"] if ch.get("quiz")}
+    assert C.QUIZZES["dsa"] == want
+    for n, ch in enumerate(plan["chapters"], start=1):
+        assert ch.get("quiz") in (None, f"dsa-q{20 + n}")
+    for n in range(1, 17):
+        assert C.quiz_course(f"dsa-q{n}") is None and C.quiz_key(f"dsa-q{n}") == []
+    db = FakeDB()
     with pytest.raises(ApiError):
-        await card_record(db, UID, "course", "dsa")
-    r = await L.take_quiz(quizzes[-1], L.QuizIn(answers=right_answers(quizzes[-1])), AUTH, db)
-    cert = r["certificates"]["dsa"]
-    assert cert["earned"] is True and cert["lessons"] == 83 and cert["quizzes"] == 16
-    got = await card_record(db, UID, "course", "dsa")
-    assert got["card"]["route"] == "/me/courses/dsa" and "DSA, visually" in got["action"]
+        await L.take_quiz("dsa-q15", L.QuizIn(answers=[0, 0, 0, 0, 0]), AUTH, db)
 
 
 async def test_web_quizzes_and_certificate():

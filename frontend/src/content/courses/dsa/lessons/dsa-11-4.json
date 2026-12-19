@@ -1,7 +1,7 @@
 {
   "id": "dsa-11-4",
   "course": "dsa",
-  "chapter": 11,
+  "chapter": 13,
   "n": 4,
   "title": "Height and diameter",
   "minutes": 5,
@@ -17,21 +17,25 @@
   "race": {"mine":"One walk, both answers","simple":"Height again at every node","unit":"steps","other":17},
   "code": {
     "plain": [
-      ["start","best = 0"],
-      ["call","height(node): an empty node has height 0"],
+      ["start","best = 0, the longest path seen so far"],
+      ["call","Visit a node. An empty spot has height 0"],
       [
         "combine",
-        "    hl = height(left), hr = height(right); best = max(best, hl + hr); give back 1 + max(hl, hr)"
+        "    Get the left height hl and the right height hr. best = the bigger of best and hl + hr. The height of this node is 1 + the bigger of hl and hr"
       ],
-      ["done","The diameter is best: the most edges on any path"]
+      ["done","After visiting the root, best is the diameter, the most edges on any path"]
     ],
     "python": [
-      ["start","best = 0"],
+      ["start","best = [0]                      # one box the calls can change"],
       ["call","def height(node):"],
-      [null,"    if node is None: return 0"],
-      [null,"    hl, hr = height(node.left), height(node.right)"],
-      ["combine","    best = max(best, hl + hr); return 1 + max(hl, hr)"],
-      ["done","height(root); print(best)"]
+      [null,"    if node is None:"],
+      [null,"        return 0"],
+      [null,"    hl = height(node.left)"],
+      [null,"    hr = height(node.right)"],
+      ["combine","    best[0] = max(best[0], hl + hr)   # the longest path through node"],
+      [null,"    return 1 + max(hl, hr)"],
+      ["done","height(root)"],
+      [null,"print(best[0])"]
     ],
     "java": [
       ["start","long best = 0;"],
@@ -63,19 +67,21 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
       "title": "Height and the longest path",
       "trace": [0,0],
-      "text": "Here height(node) counts the nodes on the longest way down from that node (an empty spot is 0). The diameter is the most edges on any path between two nodes. Both are worked out from the leaves up.",
+      "text": "Two questions about this tree. How tall is each part? Here the height of a node counts the nodes on the longest way down from it, and an empty spot has height 0. And what is the longest path between any two nodes, counted in edges? Both are worked out from the leaves up.",
       "frames": [
         {"line":"start","vars":[["root",1]],"checks":0,"views":[{"kind":"tree","nodes":[{"id":"t0","v":1,"l":"t1","r":null},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t3","v":3,"l":"t5","r":null},{"id":"t4","v":4,"l":null,"r":"t8"},{"id":"t5","v":5,"l":null,"r":null},{"id":"t8","v":6,"l":null,"r":null}],"root":"t0"},{"kind":"calls","frames":[]}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "From the bottom",
       "trace": [1,6],
-      "text": "The calls go down to 5, a leaf: both sides 0, height 1. Back at 3: left height 1, right 0, so height 2. The longest path through 3 has 1 + 0 = 1 edge.",
+      "text": "The visits go down to 5, a leaf. Both its sides are empty, height 0, so 5 has height 1. Back at 3: its left height is 1 and its right height is 0, so 3 has height 2. The longest path that bends at 3 has 1 + 0 = 1 edge.",
       "frames": [
         {"line":"call","vars":[["node",1],["depth",1]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"t0","v":1,"l":"t1","r":null},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t3","v":3,"l":"t5","r":null},{"id":"t4","v":4,"l":null,"r":"t8"},{"id":"t5","v":5,"l":null,"r":null},{"id":"t8","v":6,"l":null,"r":null}],"root":"t0","cur":"t0"},{"kind":"calls","frames":[{"call":"height(1)"}],"pushed":true}]},
         {"line":"call","vars":[["node",2],["depth",2]],"checks":2,"views":[{"kind":"tree","nodes":[{"id":"t0","v":1,"l":"t1","r":null},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t3","v":3,"l":"t5","r":null},{"id":"t4","v":4,"l":null,"r":"t8"},{"id":"t5","v":5,"l":null,"r":null},{"id":"t8","v":6,"l":null,"r":null}],"root":"t0","cur":"t1"},{"kind":"calls","frames":[{"call":"height(1)"},{"call":"height(2)"}],"pushed":true}]},
@@ -86,17 +92,18 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "The path through 2",
       "trace": [7,10],
       "reveal": [11,11],
-      "text": "On the right of 2, 6 has height 1 and 4 has height 2. Now 2 combines: left height 2 (from 3), right height 2 (from 4).",
+      "text": "On the right of 2, 6 has height 1 and 4 has height 2. Now 2 puts its two sides together: left height 2, from 3, and right height 2, from 4.",
       "guess": {
-        "question": "How many edges are on the longest path through 2?",
+        "question": "How many edges are on the longest path that bends at 2?",
         "options": ["4","3","5"],
         "answer": 0,
-        "right": "Yes. hl + hr = 2 + 2 = 4 edges: 5, 3, 2, 4, 6.",
-        "wrong": "A path through 2 goes down the left (2 edges) and down the right (2 edges): 4 in all.",
+        "right": "Yes. 2 edges down the left and 2 edges down the right: 4 edges, on the path 5, 3, 2, 4, 6.",
+        "wrong": "A path through 2 goes down the left side, 2 edges, and down the right side, 2 edges: 4 in all.",
         "verify": {"var":"diameter"}
       },
       "frames": [
@@ -110,21 +117,23 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Not through the root",
       "trace": [12,13],
-      "text": "At the root, 1, the right side is empty: 3 + 0 = 3, smaller than 4. So the diameter is 4, on a path that does not even pass through the root. That is why every node updates best.",
+      "text": "At the root, 1, the right side is empty: 3 + 0 = 3, which is less than 4. So the longest path has 4 edges and does not even pass through the root. That is why every node must check the path that bends at it.",
       "frames": [
         {"line":"combine","vars":[["node",1],["left h",3],["right h",0],["height",4],["diameter",4]],"checks":6,"views":[{"kind":"tree","nodes":[{"id":"t0","v":1,"l":"t1","r":null},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t3","v":3,"l":"t5","r":null},{"id":"t4","v":4,"l":null,"r":"t8"},{"id":"t5","v":5,"l":null,"r":null},{"id":"t8","v":6,"l":null,"r":null}],"root":"t0","cur":"t0","marks":{"t5":"ok","t3":"ok","t8":"ok","t4":"ok","t1":"ok","t0":"ok"}},{"kind":"calls","frames":[{"call":"height(1)","note":"= 4"}]}]},
         {"line":"done","vars":[["height",4],["diameter",4]],"checks":6,"views":[{"kind":"tree","nodes":[{"id":"t0","v":1,"l":"t1","r":null},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t3","v":3,"l":"t5","r":null},{"id":"t4","v":4,"l":null,"r":"t8"},{"id":"t5","v":5,"l":null,"r":null},{"id":"t8","v":6,"l":null,"r":null}],"root":"t0","marks":{"t5":"ok","t3":"ok","t8":"ok","t4":"ok","t1":"ok","t0":"ok"}},{"kind":"calls","frames":[]}]}
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
       "title": "One walk",
       "trace": [13,13],
       "race": {"n":1000000,"mine":1000000,"other":500000500000},
-      "text": "Each call gives back its height and updates best on the way, so one walk of n nodes finds both: O(n). Calling height() again from every node visits the nodes below it again and again: up to n times n / 2 steps for a tall, thin tree.",
+      "text": "Look at the code panel. Each visit gives back its height and also updates best, so one walk of n nodes finds both answers: O(n). Working out the height again from every node visits the nodes below it again and again: up to about n times n / 2 steps for a tall, thin tree.",
       "where": [
         "How deep folders go on a disk",
         "The longest chain in a family or network tree",
@@ -135,6 +144,7 @@
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
       "title": "Where students slip: only the root",
       "run": "trap",
@@ -142,24 +152,34 @@
       "bug": {
         "key": "combine",
         "text": {
-          "plain": "    give back 1 + max(hl, hr) (best is only set at the root)",
+          "plain": "    The height is 1 + the bigger of hl and hr (best is only set at the root)",
           "python": "    return 1 + max(hl, hr)   # best = hl + hr only at the root",
           "java": "    return 1 + Math.max(hl, hr);   // best = hl + hr only at the root",
           "cpp": "    return 1 + max(hl, hr);   // best = hl + hr only at the root",
           "javascript": "  return 1 + Math.max(hl, hr);   // best = hl + hr only at the root"
         }
       },
-      "text": "If only the root works out hl + hr, the answer here is 3 + 0 = 3. The real longest path, through 2, is 4. The longest path can bend at any node, so check hl + hr at every node.",
+      "text": "Here only the root adds up its two sides, so the answer is 3 + 0 = 3. The real longest path, through 2, has 4 edges. The longest path can bend at any node, so check hl + hr at every node.",
       "frames": [
         {"line":"combine","vars":[["node",2],["left h",2],["right h",2],["height",3],["diameter",0]],"checks":6,"views":[{"kind":"tree","nodes":[{"id":"t0","v":1,"l":"t1","r":null},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t3","v":3,"l":"t5","r":null},{"id":"t4","v":4,"l":null,"r":"t8"},{"id":"t5","v":5,"l":null,"r":null},{"id":"t8","v":6,"l":null,"r":null}],"root":"t0","cur":"t1","marks":{"t5":"ok","t3":"ok","t8":"ok","t4":"ok","t1":"ok"}},{"kind":"calls","frames":[{"call":"height(1)"},{"call":"height(2)","note":"= 3"}]}]},
         {"line":"combine","vars":[["node",1],["left h",3],["right h",0],["height",4],["diameter",3]],"checks":6,"views":[{"kind":"tree","nodes":[{"id":"t0","v":1,"l":"t1","r":null},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t3","v":3,"l":"t5","r":null},{"id":"t4","v":4,"l":null,"r":"t8"},{"id":"t5","v":5,"l":null,"r":null},{"id":"t8","v":6,"l":null,"r":null}],"root":"t0","cur":"t0","marks":{"t5":"ok","t3":"ok","t8":"ok","t4":"ok","t1":"ok","t0":"ok"}},{"kind":"calls","frames":[{"call":"height(1)","note":"= 4"}]}]},
         {"line":"done","vars":[["height",4],["diameter",3]],"checks":6,"views":[{"kind":"tree","nodes":[{"id":"t0","v":1,"l":"t1","r":null},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t3","v":3,"l":"t5","r":null},{"id":"t4","v":4,"l":null,"r":"t8"},{"id":"t5","v":5,"l":null,"r":null},{"id":"t8","v":6,"l":null,"r":null}],"root":"t0","marks":{"t5":"ok","t3":"ok","t8":"ok","t4":"ok","t1":"ok","t0":"ok"}},{"kind":"calls","frames":[]}]}
       ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "Height and diameter",
+      "trace": [13,13],
+      "text": "Now the names. The longest path between any two nodes is the diameter of the tree. Working out an answer for a node from the answers of its children is called bottom-up recursion. Note that some books count height in edges, as in 13.1, which is one less than the node count used here.",
+      "frames": [
+        {"line":"done","vars":[["height",4],["diameter",4]],"checks":6,"views":[{"kind":"tree","nodes":[{"id":"t0","v":1,"l":"t1","r":null},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t3","v":3,"l":"t5","r":null},{"id":"t4","v":4,"l":null,"r":"t8"},{"id":"t5","v":5,"l":null,"r":null},{"id":"t8","v":6,"l":null,"r":null}],"root":"t0","marks":{"t5":"ok","t3":"ok","t8":"ok","t4":"ok","t1":"ok","t0":"ok"}},{"kind":"calls","frames":[]}]}
+      ]
     }
   ],
   "recap": [
-    "height = 1 + max(left height, right height).",
-    "At every node, hl + hr is a path through it.",
+    "height = 1 + the bigger of the left and right heights.",
+    "At every node, hl + hr is the longest path bending there.",
     "One walk gives the height and the diameter."
   ],
   "keyPoints": [

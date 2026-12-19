@@ -46,9 +46,9 @@ describe('the lesson index (vite.config.js __NM7_LESSON_META__)', () => {
 const sql = courseById('sql');
 const l11 = sql.lessons.find((l) => l.id === 'sql-1-1');
 const l12 = sql.lessons.find((l) => l.id === 'sql-1-2');
-const dsa = courseById('dsa'); // no extras yet (every SQL lesson has them since PR L6-SQL extras)
-const d11 = dsa.lessons.find((l) => l.id === 'dsa-1-1');
+const dsa = courseById('dsa'); // the DSA course gains extras chapter by chapter
 const hasExtras = (course, l) => existsSync(join(root, course.id, 'extras', `${l.id}.json`));
+const d11 = dsa.lessons.find((l) => !hasExtras(dsa, l)); // a DSA lesson still without extras
 
 describe('step dots', () => {
   it('a lesson with extras has 5 dots (no video: Watch is not there), one without has Understand and Practise', () => {
@@ -120,7 +120,12 @@ describe('This course includes and total hours', () => {
   it('chapter cheat sheets are the live lessons with one, in order', () => {
     expect(chapterSheets(sql, sql.chapters[0]).map((l) => l.id)).toContain('sql-1-1');
     expect(chapterSheets(sql, sql.chapters[1]).map((l) => l.id)).toEqual(sql.chapters[1].lessons.filter((l) => l.live).map((l) => l.id));
-    expect(chapterSheets(dsa, dsa.chapters[0])).toEqual([]);
+    expect(chapterSheets(dsa, dsa.chapters[0]).map((l) => l.id)).toContain('dsa-b1-1'); // 1.1 print has the first DSA cheat sheet
+    for (const ch of dsa.chapters) {
+      expect(chapterSheets(dsa, ch).map((l) => l.id), ch.id).toEqual(ch.lessons.filter((l) => l.live && hasExtras(dsa, l)).map((l) => l.id));
+    }
+    const bare = dsa.chapters.find((ch) => ch.lessons.every((l) => !hasExtras(dsa, l)));
+    if (bare) expect(chapterSheets(dsa, bare)).toEqual([]);
   });
 });
 

@@ -1,0 +1,1508 @@
+{
+  "lesson": "dsa-12-3",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "A row of 8 numbers and a small heap of 3 that keeps the best three seen so far.",
+      "views": [
+        {
+          "kind": "array",
+          "name": "numbers",
+          "items": [
+            4,
+            9,
+            1,
+            7,
+            3,
+            8,
+            2,
+            6
+          ]
+        },
+        {
+          "kind": "tree",
+          "nodes": [],
+          "root": null
+        }
+      ]
+    },
+    "example": "A cricket selector keeps a short list of the 3 best batting scores. A new score gets in only if it beats the lowest score on the list.",
+    "name": "Top K with a heap",
+    "definition": "To find the k biggest, keep a min-heap of size k. A new number gets in only if it beats the top, the smallest kept.",
+    "usedIn": "Trending songs, leaderboards and search results."
+  },
+  "questions": [
+    {
+      "id": "dsa-12-3-q1",
+      "display": "14.3.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "The k biggest",
+      "prompt": "Give back the k biggest numbers, biggest first (k is at most the length). Repeats count one by one. The code keeps a min-heap of size k, but its compare is the wrong way round. Change that one line.",
+      "type": "function",
+      "fn": "top_k",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              4,
+              9,
+              1,
+              7,
+              3,
+              8,
+              2,
+              6
+            ],
+            3
+          ],
+          [
+            9,
+            8,
+            7
+          ]
+        ],
+        [
+          [
+            [
+              5,
+              5,
+              1
+            ],
+            2
+          ],
+          [
+            5,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            1
+          ],
+          [
+            3
+          ]
+        ],
+        [
+          [
+            [
+              3,
+              1,
+              2
+            ],
+            3
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        [
+          [
+            [
+              10,
+              4,
+              10,
+              7
+            ],
+            2
+          ],
+          [
+            10,
+            10
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The best three are 9, 8 and 7. Every other number fails to beat the top at its turn."
+        },
+        {
+          "test": 1,
+          "why": "Both 5s are kept. 1 does not beat the top, 5."
+        },
+        {
+          "test": 4,
+          "why": "10 and 10 are the two biggest."
+        }
+      ],
+      "hints": {
+        "idea": "The top of the heap is the smallest kept number.",
+        "approach": "A new number should get in only when it is BIGGER than the top.",
+        "outline": "Change the compare in the elif line."
+      },
+      "tutorial": {
+        "steps": [
+          "Fill the heap with the first k numbers.",
+          "For each later number, compare it with the top.",
+          "If it is bigger, it replaces the top.",
+          "At the end, sort the kept numbers biggest first."
+        ],
+        "why": "The top is the weakest of the best k. Only a number that beats it can belong in the top k."
+      },
+      "solution": {
+        "python": "import heapq\n\ndef top_k(nums, k):\n    keep = []\n    for x in nums:\n        if len(keep) < k:\n            heapq.heappush(keep, x)\n        elif x > keep[0]:\n            heapq.heapreplace(keep, x)\n    return sorted(keep, reverse=True)\n",
+        "javascript": "function heapPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (h[p] <= h[i]) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction heapPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && h[l] < h[c]) c = l;\n      if (r < h.length && h[r] < h[c]) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n\nfunction topK(nums, k) {\n  const keep = [];\n  for (const x of nums) {\n    if (keep.length < k) {\n      heapPush(keep, x);\n    } else if (x > keep[0]) {\n      heapPop(keep);\n      heapPush(keep, x);\n    }\n  }\n  const out = [];\n  while (keep.length > 0) out.push(heapPop(keep));\n  return out.reverse();\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] topK(long[] nums, int k) {\n        PriorityQueue<Long> keep = new PriorityQueue<>();\n        for (long x : nums) {\n            if (keep.size() < k) keep.add(x);\n            else if (x > keep.peek()) { keep.poll(); keep.add(x); }\n        }\n        long[] out = new long[keep.size()];\n        for (int i = out.length - 1; i >= 0; i--) out[i] = keep.poll();\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> topK(vector<long long> nums, int k) {\n        priority_queue<long long, vector<long long>, greater<long long>> keep;\n        for (long long x : nums) {\n            if ((int) keep.size() < k) keep.push(x);\n            else if (x > keep.top()) { keep.pop(); keep.push(x); }\n        }\n        vector<long long> out;\n        while (!keep.empty()) { out.push_back(keep.top()); keep.pop(); }\n        reverse(out.begin(), out.end());\n        return out;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "import heapq\n\ndef top_k(nums, k):\n    keep = []\n    for x in nums:\n        if len(keep) < k:\n            heapq.heappush(keep, x)\n        elif x < keep[0]:\n            heapq.heapreplace(keep, x)\n    return sorted(keep, reverse=True)\n",
+        "javascript": "function heapPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (h[p] <= h[i]) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction heapPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && h[l] < h[c]) c = l;\n      if (r < h.length && h[r] < h[c]) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n\nfunction topK(nums, k) {\n  const keep = [];\n  for (const x of nums) {\n    if (keep.length < k) {\n      heapPush(keep, x);\n    } else if (x < keep[0]) {\n      heapPop(keep);\n      heapPush(keep, x);\n    }\n  }\n  const out = [];\n  while (keep.length > 0) out.push(heapPop(keep));\n  return out.reverse();\n}\n"
+      }
+    },
+    {
+      "id": "dsa-12-3-q2",
+      "display": "14.3.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "The k-th biggest",
+      "prompt": "Give back the k-th biggest number (k = 1 is the biggest). The code keeps the k biggest in a min-heap. Fill the blank so it gives back the right box.",
+      "type": "function",
+      "fn": "kth_largest",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              3,
+              2,
+              1,
+              5,
+              6,
+              4
+            ],
+            2
+          ],
+          5
+        ],
+        [
+          [
+            [
+              7
+            ],
+            1
+          ],
+          7
+        ],
+        [
+          [
+            [
+              3,
+              2,
+              3,
+              1,
+              2,
+              4,
+              5,
+              5,
+              6
+            ],
+            4
+          ],
+          4
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            4
+          ],
+          1
+        ],
+        [
+          [
+            [
+              9,
+              9,
+              8
+            ],
+            1
+          ],
+          9
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The 2 biggest are 6 and 5. The smaller of them, 5, is the 2nd biggest."
+        },
+        {
+          "test": 2,
+          "why": "The 4 biggest are 6, 5, 5 and 4. The 4th biggest is 4."
+        },
+        {
+          "test": 3,
+          "why": "k is the whole list, so the k-th biggest is the smallest number, 1."
+        }
+      ],
+      "hints": {
+        "idea": "The heap holds the k biggest numbers.",
+        "approach": "The k-th biggest is the smallest of those k.",
+        "outline": "The smallest in a min-heap is in box 0."
+      },
+      "tutorial": {
+        "steps": [
+          "Keep a min-heap of the k biggest so far.",
+          "After the loop, the heap holds exactly the k biggest.",
+          "Its top is the smallest of them: the k-th biggest."
+        ],
+        "why": "Of the k biggest numbers, the smallest one has exactly k - 1 numbers above it, so it is the k-th biggest."
+      },
+      "solution": {
+        "python": "import heapq\n\ndef kth_largest(nums, k):\n    keep = []\n    for x in nums:\n        if len(keep) < k:\n            heapq.heappush(keep, x)\n        elif x > keep[0]:\n            heapq.heapreplace(keep, x)\n    return keep[0]\n",
+        "javascript": "function heapPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (h[p] <= h[i]) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction heapPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && h[l] < h[c]) c = l;\n      if (r < h.length && h[r] < h[c]) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n\nfunction kthLargest(nums, k) {\n  const keep = [];\n  for (const x of nums) {\n    if (keep.length < k) {\n      heapPush(keep, x);\n    } else if (x > keep[0]) {\n      heapPop(keep);\n      heapPush(keep, x);\n    }\n  }\n  return keep[0];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long kthLargest(long[] nums, int k) {\n        PriorityQueue<Long> keep = new PriorityQueue<>();\n        for (long x : nums) {\n            if (keep.size() < k) keep.add(x);\n            else if (x > keep.peek()) { keep.poll(); keep.add(x); }\n        }\n        return keep.peek();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long kthLargest(vector<long long> nums, int k) {\n        priority_queue<long long, vector<long long>, greater<long long>> keep;\n        for (long long x : nums) {\n            if ((int) keep.size() < k) keep.push(x);\n            else if (x > keep.top()) { keep.pop(); keep.push(x); }\n        }\n        return keep.top();\n    }\n};\n"
+      },
+      "starter": {
+        "python": "import heapq\n\ndef kth_largest(nums, k):\n    keep = []\n    for x in nums:\n        if len(keep) < k:\n            heapq.heappush(keep, x)\n        elif x > keep[0]:\n            heapq.heapreplace(keep, x)\n    return keep[___]\n",
+        "javascript": "function heapPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (h[p] <= h[i]) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction heapPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && h[l] < h[c]) c = l;\n      if (r < h.length && h[r] < h[c]) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n\nfunction kthLargest(nums, k) {\n  const keep = [];\n  for (const x of nums) {\n    if (keep.length < k) {\n      heapPush(keep, x);\n    } else if (x > keep[0]) {\n      heapPop(keep);\n      heapPush(keep, x);\n    }\n  }\n  return keep[___];\n}\n"
+      }
+    },
+    {
+      "id": "dsa-12-3-q3",
+      "display": "14.3.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Best three marks",
+      "prompt": "A student wrote at least 3 tests. Give back the total of the best 3 marks. Keep a min-heap of size 3 as you go.",
+      "type": "function",
+      "fn": "top3_sum",
+      "params": [
+        {
+          "name": "marks",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              45,
+              80,
+              62,
+              91,
+              70
+            ]
+          ],
+          241
+        ],
+        [
+          [
+            [
+              10,
+              20,
+              30
+            ]
+          ],
+          60
+        ],
+        [
+          [
+            [
+              50,
+              50,
+              50,
+              50
+            ]
+          ],
+          150
+        ],
+        [
+          [
+            [
+              99,
+              1,
+              2,
+              98,
+              3,
+              97
+            ]
+          ],
+          294
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The best three are 91, 80 and 70. 91 + 80 + 70 = 241."
+        },
+        {
+          "test": 1,
+          "why": "Only three marks, so all of them count: 60."
+        },
+        {
+          "test": 3,
+          "why": "The best three are 99, 98 and 97. Their total is 294."
+        }
+      ],
+      "hints": {
+        "idea": "This is top K with k = 3.",
+        "approach": "Keep a min-heap of at most 3 marks. A mark gets in only if it beats the top.",
+        "outline": "After the loop, add up the 3 marks in the heap."
+      },
+      "tutorial": {
+        "steps": [
+          "Keep a min-heap of at most 3 marks.",
+          "Push while it holds fewer than 3.",
+          "After that, replace the top when a mark beats it.",
+          "Give back the sum of the heap."
+        ],
+        "why": "The heap ends with exactly the best 3 marks, in any order. Adding them does not need any order."
+      },
+      "solution": {
+        "python": "import heapq\n\ndef top3_sum(marks):\n    keep = []\n    for x in marks:\n        if len(keep) < 3:\n            heapq.heappush(keep, x)\n        elif x > keep[0]:\n            heapq.heapreplace(keep, x)\n    return sum(keep)\n",
+        "javascript": "function heapPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (h[p] <= h[i]) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction heapPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && h[l] < h[c]) c = l;\n      if (r < h.length && h[r] < h[c]) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n\nfunction top3Sum(marks) {\n  const keep = [];\n  for (const x of marks) {\n    if (keep.length < 3) {\n      heapPush(keep, x);\n    } else if (x > keep[0]) {\n      heapPop(keep);\n      heapPush(keep, x);\n    }\n  }\n  return keep.reduce((a, b) => a + b, 0);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long top3Sum(long[] marks) {\n        PriorityQueue<Long> keep = new PriorityQueue<>();\n        for (long x : marks) {\n            if (keep.size() < 3) keep.add(x);\n            else if (x > keep.peek()) { keep.poll(); keep.add(x); }\n        }\n        long total = 0;\n        for (long x : keep) total += x;\n        return total;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long top3Sum(vector<long long> marks) {\n        priority_queue<long long, vector<long long>, greater<long long>> keep;\n        for (long long x : marks) {\n            if (keep.size() < 3) keep.push(x);\n            else if (x > keep.top()) { keep.pop(); keep.push(x); }\n        }\n        long long total = 0;\n        while (!keep.empty()) { total += keep.top(); keep.pop(); }\n        return total;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-12-3-q4",
+      "display": "14.3.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "The k-th smallest",
+      "prompt": "Give back the k-th smallest number (k = 1 is the smallest). Push all the numbers into a min-heap, pop k - 1 times, then read the top.",
+      "type": "function",
+      "fn": "kth_smallest",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              7,
+              10,
+              4,
+              3,
+              20,
+              15
+            ],
+            3
+          ],
+          7
+        ],
+        [
+          [
+            [
+              5
+            ],
+            1
+          ],
+          5
+        ],
+        [
+          [
+            [
+              2,
+              2,
+              1
+            ],
+            2
+          ],
+          2
+        ],
+        [
+          [
+            [
+              9,
+              8,
+              7,
+              6
+            ],
+            4
+          ],
+          9
+        ],
+        [
+          [
+            [
+              1,
+              5,
+              3
+            ],
+            1
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Pop 3 and 4. The top is now 7, the 3rd smallest."
+        },
+        {
+          "test": 2,
+          "why": "Pop 1. The top is now 2."
+        },
+        {
+          "test": 3,
+          "why": "Pop 6, 7 and 8. The top is 9, the 4th smallest."
+        }
+      ],
+      "hints": {
+        "idea": "Each pop removes the smallest number left.",
+        "approach": "After k - 1 pops, the smallest left is the k-th smallest.",
+        "outline": "Push all, pop k - 1 times, give back heap[0]."
+      },
+      "tutorial": {
+        "steps": [
+          "Push every number into a min-heap.",
+          "Pop k - 1 times.",
+          "Give back the top, heap[0]."
+        ],
+        "why": "The first k - 1 pops remove exactly the k - 1 smallest numbers, so the next smallest is the k-th."
+      },
+      "solution": {
+        "python": "import heapq\n\ndef kth_smallest(nums, k):\n    heap = []\n    for x in nums:\n        heapq.heappush(heap, x)\n    for _ in range(k - 1):\n        heapq.heappop(heap)\n    return heap[0]\n",
+        "javascript": "function heapPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (h[p] <= h[i]) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction heapPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && h[l] < h[c]) c = l;\n      if (r < h.length && h[r] < h[c]) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n\nfunction kthSmallest(nums, k) {\n  const heap = [];\n  for (const x of nums) heapPush(heap, x);\n  for (let j = 0; j < k - 1; j++) heapPop(heap);\n  return heap[0];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long kthSmallest(long[] nums, int k) {\n        PriorityQueue<Long> heap = new PriorityQueue<>();\n        for (long x : nums) heap.add(x);\n        for (int j = 0; j < k - 1; j++) heap.poll();\n        return heap.peek();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long kthSmallest(vector<long long> nums, int k) {\n        priority_queue<long long, vector<long long>, greater<long long>> heap(nums.begin(), nums.end());\n        for (int j = 0; j < k - 1; j++) heap.pop();\n        return heap.top();\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-12-3-q5",
+      "display": "14.3.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "The k smallest with a small heap",
+      "prompt": "Give back the k smallest numbers, smallest first (k is at most the length). Keep only k numbers as you go: a MAX-heap of size k, whose top is the number to beat.",
+      "type": "function",
+      "fn": "k_smallest_values",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              4,
+              9,
+              1,
+              7,
+              3,
+              8
+            ],
+            3
+          ],
+          [
+            1,
+            3,
+            4
+          ]
+        ],
+        [
+          [
+            [
+              5,
+              5,
+              1
+            ],
+            2
+          ],
+          [
+            1,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              2,
+              1
+            ],
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            [
+              10,
+              20,
+              30
+            ],
+            1
+          ],
+          [
+            10
+          ]
+        ],
+        [
+          [
+            [
+              6,
+              -1,
+              6,
+              -1,
+              0
+            ],
+            3
+          ],
+          [
+            -1,
+            -1,
+            0
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The three smallest are 1, 3 and 4."
+        },
+        {
+          "test": 1,
+          "why": "1 and one of the 5s are the two smallest."
+        },
+        {
+          "test": 4,
+          "why": "The three smallest are -1, -1 and 0."
+        }
+      ],
+      "hints": {
+        "idea": "For the k smallest, the number to beat is the BIGGEST of the kept ones.",
+        "approach": "In Python, a max-heap is a min-heap of negatives. Keep -x.",
+        "outline": "If the heap has fewer than k, push -x. Else if x < -heap[0], replace the top with -x. At the end, turn back and sort."
+      },
+      "tutorial": {
+        "steps": [
+          "Keep a max-heap of at most k numbers (negatives in Python).",
+          "Push while it holds fewer than k.",
+          "After that, a number smaller than the top replaces the top.",
+          "At the end, turn the numbers back and sort them, smallest first."
+        ],
+        "why": "This is top K turned round. The heap never holds more than k numbers, so the memory stays small."
+      },
+      "solution": {
+        "python": "import heapq\n\ndef k_smallest_values(nums, k):\n    keep = []\n    for x in nums:\n        if len(keep) < k:\n            heapq.heappush(keep, -x)\n        elif x < -keep[0]:\n            heapq.heapreplace(keep, -x)\n    out = []\n    for v in keep:\n        out.append(-v)\n    return sorted(out)\n",
+        "javascript": "function heapPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (h[p] <= h[i]) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction heapPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && h[l] < h[c]) c = l;\n      if (r < h.length && h[r] < h[c]) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n\nfunction kSmallestValues(nums, k) {\n  const keep = [];\n  for (const x of nums) {\n    if (keep.length < k) {\n      heapPush(keep, -x);\n    } else if (x < -keep[0]) {\n      heapPop(keep);\n      heapPush(keep, -x);\n    }\n  }\n  const out = [];\n  while (keep.length > 0) out.push(-heapPop(keep));\n  return out.reverse();\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] kSmallestValues(long[] nums, int k) {\n        PriorityQueue<Long> keep = new PriorityQueue<>(Collections.reverseOrder());\n        for (long x : nums) {\n            if (keep.size() < k) keep.add(x);\n            else if (x < keep.peek()) { keep.poll(); keep.add(x); }\n        }\n        long[] out = new long[keep.size()];\n        for (int i = out.length - 1; i >= 0; i--) out[i] = keep.poll();\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> kSmallestValues(vector<long long> nums, int k) {\n        priority_queue<long long> keep;\n        for (long long x : nums) {\n            if ((int) keep.size() < k) keep.push(x);\n            else if (x < keep.top()) { keep.pop(); keep.push(x); }\n        }\n        vector<long long> out;\n        while (!keep.empty()) { out.push_back(keep.top()); keep.pop(); }\n        reverse(out.begin(), out.end());\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-12-3-q6",
+      "display": "14.3.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Most common numbers",
+      "prompt": "Give back the k numbers that appear most often, most often first. If two numbers appear the same number of times, the smaller number comes first. k is at most the number of different numbers.",
+      "type": "function",
+      "fn": "top_k_frequent",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              1,
+              1,
+              2,
+              2,
+              3
+            ],
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            [
+              4
+            ],
+            1
+          ],
+          [
+            4
+          ]
+        ],
+        [
+          [
+            [
+              5,
+              3,
+              5,
+              3,
+              7
+            ],
+            2
+          ],
+          [
+            3,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              9,
+              8,
+              8,
+              9,
+              7,
+              9
+            ],
+            3
+          ],
+          [
+            9,
+            8,
+            7
+          ]
+        ],
+        [
+          [
+            [
+              2,
+              2,
+              1,
+              1,
+              3,
+              3
+            ],
+            1
+          ],
+          [
+            1
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1 appears 3 times and 2 appears 2 times. They are the two most common."
+        },
+        {
+          "test": 2,
+          "why": "5 and 3 both appear twice. On a tie the smaller comes first: 3, then 5."
+        },
+        {
+          "test": 3,
+          "why": "9 appears 3 times, 8 twice and 7 once."
+        }
+      ],
+      "hints": {
+        "idea": "First count each number with a dictionary.",
+        "approach": "Then pick the k best pairs of (count, number). A heap can do the picking.",
+        "outline": "Push (-count, number) for each number into a min-heap. Pop k times and keep the numbers."
+      },
+      "tutorial": {
+        "steps": [
+          "Count each number with a dictionary.",
+          "Push each pair (-count, number) into a min-heap.",
+          "The most common number has the smallest -count, so it comes out first.",
+          "On equal counts, the smaller number comes out first.",
+          "Pop k times and give back the numbers."
+        ],
+        "why": "A pair is compared by its first item, then its second. Using -count puts the biggest count first, and the number breaks ties from small to big."
+      },
+      "solution": {
+        "python": "import heapq\n\ndef top_k_frequent(nums, k):\n    count = {}\n    for x in nums:\n        count[x] = count.get(x, 0) + 1\n    heap = []\n    for x in count:\n        heapq.heappush(heap, (-count[x], x))\n    out = []\n    for _ in range(k):\n        out.append(heapq.heappop(heap)[1])\n    return out\n",
+        "javascript": "function less(a, b) {\n  for (let i = 0; i < a.length; i++) {\n    if (a[i] !== b[i]) return a[i] < b[i];\n  }\n  return false;\n}\n\nfunction pairPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (!less(h[i], h[p])) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction pairPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && less(h[l], h[c])) c = l;\n      if (r < h.length && less(h[r], h[c])) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n\nfunction topKFrequent(nums, k) {\n  const count = new Map();\n  for (const x of nums) count.set(x, (count.get(x) || 0) + 1);\n  const heap = [];\n  for (const [x, c] of count) pairPush(heap, [-c, x]);\n  const out = [];\n  for (let j = 0; j < k; j++) out.push(pairPop(heap)[1]);\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] topKFrequent(long[] nums, int k) {\n        Map<Long, Long> count = new HashMap<>();\n        for (long x : nums) count.merge(x, 1L, Long::sum);\n        PriorityQueue<long[]> heap = new PriorityQueue<>((a, b) -> a[0] != b[0] ? Long.compare(a[0], b[0]) : Long.compare(a[1], b[1]));\n        for (Map.Entry<Long, Long> e : count.entrySet()) heap.add(new long[]{-e.getValue(), e.getKey()});\n        long[] out = new long[k];\n        for (int j = 0; j < k; j++) out[j] = heap.poll()[1];\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> topKFrequent(vector<long long> nums, int k) {\n        map<long long, long long> count;\n        for (long long x : nums) count[x]++;\n        priority_queue<pair<long long, long long>, vector<pair<long long, long long>>, greater<pair<long long, long long>>> heap;\n        for (auto& [x, c] : count) heap.push({-c, x});\n        vector<long long> out;\n        for (int j = 0; j < k; j++) { out.push_back(heap.top().second); heap.pop(); }\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-12-3-q7",
+      "display": "14.3.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "The k-th biggest so far",
+      "prompt": "Numbers arrive one at a time. Once at least k have arrived, after each new number write down the k-th biggest so far. Give back what you wrote down.",
+      "type": "function",
+      "fn": "kth_largest_stream",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              4,
+              5,
+              8,
+              2,
+              3,
+              9
+            ],
+            3
+          ],
+          [
+            4,
+            4,
+            4,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            1
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              5,
+              5,
+              5,
+              5
+            ],
+            2
+          ],
+          [
+            5,
+            5,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              10,
+              1,
+              20,
+              2
+            ],
+            2
+          ],
+          [
+            1,
+            10,
+            10
+          ]
+        ],
+        [
+          [
+            [
+              7,
+              3
+            ],
+            2
+          ],
+          [
+            3
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "After 4, 5, 8 the 3rd biggest is 4. 2 does not get in: still 4. 3 does not: still 4. 9 pushes 4 out: now 5."
+        },
+        {
+          "test": 1,
+          "why": "With k = 1 it is the biggest so far: 1, 2, 3."
+        },
+        {
+          "test": 3,
+          "why": "After 10, 1 the 2nd biggest is 1. 20 pushes 1 out: 10. 2 does not beat 10: still 10."
+        }
+      ],
+      "hints": {
+        "idea": "Keep the k biggest so far in a min-heap, exactly like top K.",
+        "approach": "The k-th biggest so far is the top of that heap.",
+        "outline": "After handling each number, if the heap holds k numbers, write down heap[0]."
+      },
+      "tutorial": {
+        "steps": [
+          "Keep a min-heap of the k biggest so far.",
+          "For each number, push it while the heap holds fewer than k.",
+          "After that, replace the top when the number beats it.",
+          "Whenever the heap holds k numbers, add its top to the answer."
+        ],
+        "why": "The heap always holds the k biggest so far, so its top is always the k-th biggest. Each new number costs only about log k steps."
+      },
+      "solution": {
+        "python": "import heapq\n\ndef kth_largest_stream(nums, k):\n    keep = []\n    out = []\n    for x in nums:\n        if len(keep) < k:\n            heapq.heappush(keep, x)\n        elif x > keep[0]:\n            heapq.heapreplace(keep, x)\n        if len(keep) == k:\n            out.append(keep[0])\n    return out\n",
+        "javascript": "function heapPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (h[p] <= h[i]) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction heapPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && h[l] < h[c]) c = l;\n      if (r < h.length && h[r] < h[c]) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n\nfunction kthLargestStream(nums, k) {\n  const keep = [];\n  const out = [];\n  for (const x of nums) {\n    if (keep.length < k) {\n      heapPush(keep, x);\n    } else if (x > keep[0]) {\n      heapPop(keep);\n      heapPush(keep, x);\n    }\n    if (keep.length === k) out.push(keep[0]);\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] kthLargestStream(long[] nums, int k) {\n        PriorityQueue<Long> keep = new PriorityQueue<>();\n        List<Long> out = new ArrayList<>();\n        for (long x : nums) {\n            if (keep.size() < k) keep.add(x);\n            else if (x > keep.peek()) { keep.poll(); keep.add(x); }\n            if (keep.size() == k) out.add(keep.peek());\n        }\n        return toArray(out);\n    }\n\n    static long[] toArray(List<Long> a) {\n        long[] r = new long[a.size()];\n        for (int i = 0; i < r.length; i++) r[i] = a.get(i);\n        return r;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> kthLargestStream(vector<long long> nums, int k) {\n        priority_queue<long long, vector<long long>, greater<long long>> keep;\n        vector<long long> out;\n        for (long long x : nums) {\n            if ((int) keep.size() < k) keep.push(x);\n            else if (x > keep.top()) { keep.pop(); keep.push(x); }\n            if ((int) keep.size() == k) out.push_back(keep.top());\n        }\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-12-3-q8",
+      "display": "14.3.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Closest shops",
+      "prompt": "Each point [x, y] is a shop on a map, and you stand at [0, 0]. Give back the k closest shops, closest first. Compare by x times x + y times y. On a tie, the smaller x comes first, then the smaller y.",
+      "type": "function",
+      "fn": "k_closest_points",
+      "params": [
+        {
+          "name": "points",
+          "type": "long[][]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "long[][]",
+      "tests": [
+        [
+          [
+            [
+              [
+                1,
+                3
+              ],
+              [
+                -2,
+                2
+              ],
+              [
+                5,
+                1
+              ]
+            ],
+            1
+          ],
+          [
+            [
+              -2,
+              2
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              [
+                3,
+                3
+              ],
+              [
+                5,
+                -1
+              ],
+              [
+                -2,
+                4
+              ]
+            ],
+            2
+          ],
+          [
+            [
+              3,
+              3
+            ],
+            [
+              -2,
+              4
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            2
+          ],
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              [
+                4,
+                4
+              ]
+            ],
+            1
+          ],
+          [
+            [
+              4,
+              4
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              [
+                1,
+                1
+              ],
+              [
+                -1,
+                -1
+              ],
+              [
+                0,
+                2
+              ]
+            ],
+            3
+          ],
+          [
+            [
+              -1,
+              -1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "[1, 3] gives 1 + 9 = 10, [-2, 2] gives 4 + 4 = 8 and [5, 1] gives 26. The closest is [-2, 2]."
+        },
+        {
+          "test": 1,
+          "why": "[3, 3] gives 18, [5, -1] gives 26 and [-2, 4] gives 20. The two closest are [3, 3], then [-2, 4]."
+        },
+        {
+          "test": 2,
+          "why": "[0, 1] and [1, 0] both give 1. The smaller x comes first: [0, 1], then [1, 0]."
+        }
+      ],
+      "hints": {
+        "idea": "Turn each shop into a key: (distance, x, y), where distance is x times x + y times y.",
+        "approach": "Push every key into a min-heap. The closest comes out first, and ties are broken by x, then y.",
+        "outline": "Pop k times and give back [x, y] from each key."
+      },
+      "tutorial": {
+        "steps": [
+          "For each shop, work out d = x times x + y times y.",
+          "Push (d, x, y) into a min-heap.",
+          "Pop k times.",
+          "For each popped key, add [x, y] to the answer."
+        ],
+        "why": "We never need the real distance, only which is smaller. x times x + y times y keeps the same order and stays a whole number."
+      },
+      "solution": {
+        "python": "import heapq\n\ndef k_closest_points(points, k):\n    heap = []\n    for p in points:\n        x = p[0]\n        y = p[1]\n        heapq.heappush(heap, (x * x + y * y, x, y))\n    out = []\n    for _ in range(k):\n        d, x, y = heapq.heappop(heap)\n        out.append([x, y])\n    return out\n",
+        "javascript": "function less(a, b) {\n  for (let i = 0; i < a.length; i++) {\n    if (a[i] !== b[i]) return a[i] < b[i];\n  }\n  return false;\n}\n\nfunction pairPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (!less(h[i], h[p])) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction pairPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && less(h[l], h[c])) c = l;\n      if (r < h.length && less(h[r], h[c])) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n\nfunction kClosestPoints(points, k) {\n  const heap = [];\n  for (const [x, y] of points) pairPush(heap, [x * x + y * y, x, y]);\n  const out = [];\n  for (let j = 0; j < k; j++) {\n    const [d, x, y] = pairPop(heap);\n    out.push([x, y]);\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[][] kClosestPoints(long[][] points, int k) {\n        PriorityQueue<long[]> heap = new PriorityQueue<>((a, b) -> {\n            for (int i = 0; i < 3; i++) if (a[i] != b[i]) return Long.compare(a[i], b[i]);\n            return 0;\n        });\n        for (long[] p : points) heap.add(new long[]{p[0] * p[0] + p[1] * p[1], p[0], p[1]});\n        long[][] out = new long[k][];\n        for (int j = 0; j < k; j++) {\n            long[] t = heap.poll();\n            out[j] = new long[]{t[1], t[2]};\n        }\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<long long>> kClosestPoints(vector<vector<long long>> points, int k) {\n        priority_queue<vector<long long>, vector<vector<long long>>, greater<vector<long long>>> heap;\n        for (auto& p : points) heap.push({p[0] * p[0] + p[1] * p[1], p[0], p[1]});\n        vector<vector<long long>> out;\n        for (int j = 0; j < k; j++) {\n            auto t = heap.top(); heap.pop();\n            out.push_back({t[1], t[2]});\n        }\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-12-3-q9",
+      "display": "14.3.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Most used words",
+      "prompt": "Give back the k words that appear most often, most often first. If two words appear the same number of times, the one that comes first in dictionary order comes first. k is at most the number of different words.",
+      "type": "function",
+      "fn": "top_k_words",
+      "params": [
+        {
+          "name": "words",
+          "type": "string[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "string[]",
+      "tests": [
+        [
+          [
+            [
+              "i",
+              "love",
+              "code",
+              "i",
+              "love",
+              "chai"
+            ],
+            2
+          ],
+          [
+            "i",
+            "love"
+          ]
+        ],
+        [
+          [
+            [
+              "a"
+            ],
+            1
+          ],
+          [
+            "a"
+          ]
+        ],
+        [
+          [
+            [
+              "the",
+              "day",
+              "is",
+              "sunny",
+              "the",
+              "the",
+              "sunny",
+              "is",
+              "is"
+            ],
+            4
+          ],
+          [
+            "is",
+            "the",
+            "sunny",
+            "day"
+          ]
+        ],
+        [
+          [
+            [
+              "ravi",
+              "asha",
+              "ravi",
+              "asha"
+            ],
+            1
+          ],
+          [
+            "asha"
+          ]
+        ],
+        [
+          [
+            [
+              "b",
+              "a",
+              "c"
+            ],
+            3
+          ],
+          [
+            "a",
+            "b",
+            "c"
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "i and love appear twice each. On a tie, dictionary order puts i before love."
+        },
+        {
+          "test": 2,
+          "why": "the and is appear 3 times, sunny 2 times and day once. is comes before the in dictionary order."
+        },
+        {
+          "test": 3,
+          "why": "asha and ravi both appear twice. asha comes first in dictionary order."
+        }
+      ],
+      "hints": {
+        "idea": "Count the words with a dictionary first.",
+        "approach": "Then the best word has the biggest count, and on a tie the smallest word. A pair (-count, word) puts it first.",
+        "outline": "Push (-count, word) for every word into a min-heap. Pop k times."
+      },
+      "tutorial": {
+        "steps": [
+          "Count each word with a dictionary.",
+          "Push (-count, word) for each different word into a min-heap.",
+          "The pair with the biggest count comes out first.",
+          "Equal counts come out in dictionary order, because words compare that way.",
+          "Pop k times and give back the words."
+        ],
+        "why": "The heap does the picking in about log n steps per pop. The pair makes one compare handle both rules: count first, then the word."
+      },
+      "solution": {
+        "python": "import heapq\n\ndef top_k_words(words, k):\n    count = {}\n    for w in words:\n        count[w] = count.get(w, 0) + 1\n    heap = []\n    for w in count:\n        heapq.heappush(heap, (-count[w], w))\n    out = []\n    for _ in range(k):\n        out.append(heapq.heappop(heap)[1])\n    return out\n",
+        "javascript": "function less(a, b) {\n  for (let i = 0; i < a.length; i++) {\n    if (a[i] !== b[i]) return a[i] < b[i];\n  }\n  return false;\n}\n\nfunction pairPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (!less(h[i], h[p])) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction pairPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && less(h[l], h[c])) c = l;\n      if (r < h.length && less(h[r], h[c])) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n\nfunction topKWords(words, k) {\n  const count = new Map();\n  for (const w of words) count.set(w, (count.get(w) || 0) + 1);\n  const heap = [];\n  for (const [w, c] of count) pairPush(heap, [-c, w]);\n  const out = [];\n  for (let j = 0; j < k; j++) out.push(pairPop(heap)[1]);\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public String[] topKWords(String[] words, int k) {\n        Map<String, Integer> count = new HashMap<>();\n        for (String w : words) count.merge(w, 1, Integer::sum);\n        PriorityQueue<String> heap = new PriorityQueue<>((a, b) -> {\n            int ca = count.get(a), cb = count.get(b);\n            if (ca != cb) return cb - ca;\n            return a.compareTo(b);\n        });\n        heap.addAll(count.keySet());\n        String[] out = new String[k];\n        for (int j = 0; j < k; j++) out[j] = heap.poll();\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<string> topKWords(vector<string> words, int k) {\n        map<string, int> count;\n        for (auto& w : words) count[w]++;\n        priority_queue<pair<int, string>, vector<pair<int, string>>, greater<pair<int, string>>> heap;\n        for (auto& [w, c] : count) heap.push({-c, w});\n        vector<string> out;\n        for (int j = 0; j < k; j++) { out.push_back(heap.top().second); heap.pop(); }\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-12-3-q10",
+      "display": "14.3.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Join sorted lists",
+      "prompt": "Each list is sorted from small to big. Give back one sorted list with every number. Use a heap that holds the front number of each list.",
+      "type": "function",
+      "fn": "merge_sorted_lists",
+      "params": [
+        {
+          "name": "lists",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              [
+                1,
+                4,
+                5
+              ],
+              [
+                1,
+                3,
+                4
+              ],
+              [
+                2,
+                6
+              ]
+            ]
+          ],
+          [
+            1,
+            1,
+            2,
+            3,
+            4,
+            4,
+            5,
+            6
+          ]
+        ],
+        [
+          [
+            [
+              []
+            ]
+          ],
+          []
+        ],
+        [
+          [
+            [
+              [
+                5
+              ],
+              [
+                1,
+                2,
+                3
+              ]
+            ]
+          ],
+          [
+            1,
+            2,
+            3,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              [
+                1,
+                1
+              ],
+              [],
+              [
+                0,
+                9
+              ]
+            ]
+          ],
+          [
+            0,
+            1,
+            1,
+            9
+          ]
+        ],
+        [
+          [
+            [
+              [
+                2,
+                4,
+                6,
+                8
+              ]
+            ]
+          ],
+          [
+            2,
+            4,
+            6,
+            8
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The fronts are 1, 1 and 2. Take the smallest each time and put the next number of that list in. The result is 1, 1, 2, 3, 4, 4, 5, 6."
+        },
+        {
+          "test": 2,
+          "why": "The fronts are 5 and 1. 1, 2 and 3 come out first, then 5."
+        },
+        {
+          "test": 3,
+          "why": "The empty list adds nothing. The result is 0, 1, 1, 9."
+        }
+      ],
+      "hints": {
+        "idea": "The next number of the answer is always one of the front numbers.",
+        "approach": "Keep (number, list index, position) for each front in a min-heap.",
+        "outline": "Push the front of each list that is not empty. Pop the smallest, add it, and push the next number of the same list if there is one."
+      },
+      "tutorial": {
+        "steps": [
+          "For each list that is not empty, push (its first number, list index, 0).",
+          "While the heap is not empty, pop the smallest.",
+          "Add its number to the answer.",
+          "If that list has a next number, push it with position + 1.",
+          "Give back the answer."
+        ],
+        "why": "The heap holds at most one number per list, so each step costs about log k for k lists. That is much less than sorting everything again."
+      },
+      "solution": {
+        "python": "import heapq\n\ndef merge_sorted_lists(lists):\n    heap = []\n    for i in range(len(lists)):\n        if len(lists[i]) > 0:\n            heapq.heappush(heap, (lists[i][0], i, 0))\n    out = []\n    while len(heap) > 0:\n        value, i, j = heapq.heappop(heap)\n        out.append(value)\n        if j + 1 < len(lists[i]):\n            heapq.heappush(heap, (lists[i][j + 1], i, j + 1))\n    return out\n",
+        "javascript": "function less(a, b) {\n  for (let i = 0; i < a.length; i++) {\n    if (a[i] !== b[i]) return a[i] < b[i];\n  }\n  return false;\n}\n\nfunction pairPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (!less(h[i], h[p])) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction pairPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && less(h[l], h[c])) c = l;\n      if (r < h.length && less(h[r], h[c])) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n\nfunction mergeSortedLists(lists) {\n  const heap = [];\n  for (let i = 0; i < lists.length; i++) {\n    if (lists[i].length > 0) pairPush(heap, [lists[i][0], i, 0]);\n  }\n  const out = [];\n  while (heap.length > 0) {\n    const [value, i, j] = pairPop(heap);\n    out.push(value);\n    if (j + 1 < lists[i].length) pairPush(heap, [lists[i][j + 1], i, j + 1]);\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] mergeSortedLists(long[][] lists) {\n        PriorityQueue<long[]> heap = new PriorityQueue<>((a, b) -> {\n            for (int i = 0; i < 3; i++) if (a[i] != b[i]) return Long.compare(a[i], b[i]);\n            return 0;\n        });\n        int total = 0;\n        for (int i = 0; i < lists.length; i++) {\n            total += lists[i].length;\n            if (lists[i].length > 0) heap.add(new long[]{lists[i][0], i, 0});\n        }\n        long[] out = new long[total];\n        int n = 0;\n        while (!heap.isEmpty()) {\n            long[] t = heap.poll();\n            int i = (int) t[1], j = (int) t[2];\n            out[n++] = t[0];\n            if (j + 1 < lists[i].length) heap.add(new long[]{lists[i][j + 1], i, j + 1});\n        }\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> mergeSortedLists(vector<vector<long long>> lists) {\n        priority_queue<vector<long long>, vector<vector<long long>>, greater<vector<long long>>> heap;\n        for (int i = 0; i < (int) lists.size(); i++) {\n            if (!lists[i].empty()) heap.push({lists[i][0], i, 0});\n        }\n        vector<long long> out;\n        while (!heap.empty()) {\n            auto t = heap.top(); heap.pop();\n            int i = t[1], j = t[2];\n            out.push_back(t[0]);\n            if (j + 1 < (int) lists[i].size()) heap.push({lists[i][j + 1], i, j + 1});\n        }\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-12-3-q11",
+      "display": "Assignment 14.3",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "The k-th highest salary",
+      "prompt": "Give back the k-th highest DIFFERENT salary: equal salaries count once. If there are fewer than k different salaries, give back -1.",
+      "type": "function",
+      "fn": "kth_distinct_largest",
+      "params": [
+        {
+          "name": "salaries",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              30000,
+              50000,
+              50000,
+              40000
+            ],
+            2
+          ],
+          40000
+        ],
+        [
+          [
+            [
+              25000,
+              25000
+            ],
+            2
+          ],
+          -1
+        ],
+        [
+          [
+            [
+              10,
+              20,
+              30
+            ],
+            3
+          ],
+          10
+        ],
+        [
+          [
+            [
+              70,
+              70,
+              60,
+              50,
+              60
+            ],
+            1
+          ],
+          70
+        ],
+        [
+          [
+            [
+              5,
+              9,
+              1,
+              9,
+              5
+            ],
+            3
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The different salaries are 50000, 40000 and 30000. The 2nd highest is 40000."
+        },
+        {
+          "test": 1,
+          "why": "There is only one different salary, 25000. There is no 2nd, so the answer is -1."
+        },
+        {
+          "test": 4,
+          "why": "The different salaries are 9, 5 and 1. The 3rd highest is 1."
+        }
+      ],
+      "hints": {
+        "idea": "First remove the repeats. A set does that.",
+        "approach": "Then find the k-th biggest of the set with a min-heap of size k.",
+        "outline": "If the set has fewer than k numbers, give back -1. Else run top K on the set and give back heap[0]."
+      },
+      "tutorial": {
+        "steps": [
+          "Put the salaries into a set to remove repeats.",
+          "If the set has fewer than k salaries, give back -1.",
+          "Keep a min-heap of size k of the biggest.",
+          "Give back its top."
+        ],
+        "why": "The set makes equal salaries count once. The heap then finds the k-th biggest the same way as top K."
+      },
+      "solution": {
+        "python": "import heapq\n\ndef kth_distinct_largest(salaries, k):\n    different = set(salaries)\n    if len(different) < k:\n        return -1\n    keep = []\n    for x in different:\n        if len(keep) < k:\n            heapq.heappush(keep, x)\n        elif x > keep[0]:\n            heapq.heapreplace(keep, x)\n    return keep[0]\n",
+        "javascript": "function heapPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (h[p] <= h[i]) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction heapPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && h[l] < h[c]) c = l;\n      if (r < h.length && h[r] < h[c]) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n\nfunction kthDistinctLargest(salaries, k) {\n  const different = new Set(salaries);\n  if (different.size < k) return -1;\n  const keep = [];\n  for (const x of different) {\n    if (keep.length < k) {\n      heapPush(keep, x);\n    } else if (x > keep[0]) {\n      heapPop(keep);\n      heapPush(keep, x);\n    }\n  }\n  return keep[0];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long kthDistinctLargest(long[] salaries, int k) {\n        Set<Long> different = new HashSet<>();\n        for (long x : salaries) different.add(x);\n        if (different.size() < k) return -1;\n        PriorityQueue<Long> keep = new PriorityQueue<>();\n        for (long x : different) {\n            if (keep.size() < k) keep.add(x);\n            else if (x > keep.peek()) { keep.poll(); keep.add(x); }\n        }\n        return keep.peek();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long kthDistinctLargest(vector<long long> salaries, int k) {\n        set<long long> different(salaries.begin(), salaries.end());\n        if ((int) different.size() < k) return -1;\n        priority_queue<long long, vector<long long>, greater<long long>> keep;\n        for (long long x : different) {\n            if ((int) keep.size() < k) keep.push(x);\n            else if (x > keep.top()) { keep.pop(); keep.push(x); }\n        }\n        return keep.top();\n    }\n};\n"
+      }
+    }
+  ]
+}

@@ -21,8 +21,8 @@ The browser uploads the file straight to R2 with a short-lived signed PUT addres
                                                                  in course mode; without ?detail the old shape stays
 
 Besides the course's lessons, a course can have Start here videos (START): the SQL course's "What is SQL, where it is
-used and why" (start-video, the id in frontend content/sqlcourse/order.json). They upload, save, remove and appear in
-the map exactly like a lesson's video.
+used and why" (start-video, the id in frontend content/sqlcourse/order.json), and the DSA course's two (dsa-start-what,
+dsa-start-how). They upload, save, remove and appear in the map exactly like a lesson's video.
 
 Admin endpoints need an admin with two-step login and the "jobs" permission (like Admin -> Practice -> Courses); every
 change is audit logged. Without all five R2_* settings the write endpoints answer 503 video_storage_not_configured,
@@ -66,12 +66,15 @@ UPLOAD_RULES = [(60, timedelta(hours=1))]  # signed upload addresses per admin p
 NOT_CONFIGURED = "Video storage not set up. Add the five R2 settings (account id, key id, secret, bucket, public URL)."
 MAP = ShortCache(ttl=60, max_entries=32)  # course -> {lesson: {url, durationS}}; cleared on every save and remove
 # Start here videos a course has besides its lessons (the ids of frontend content/sqlcourse/order.json startHere)
-START: dict[str, tuple[str, ...]] = {"sql": ("start-video",)}
+# PLAN DSA-BEGINNER: the DSA course's Start here video and reading (content/dsacourse/order.json startHere)
+START: dict[str, tuple[str, ...]] = {"sql": ("start-video",), "dsa": ("dsa-start-what", "dsa-start-how")}
 
 
 def targets(course: str) -> set[str]:
-    """Every id of a course that can have a video: its live lessons and its Start here videos."""
-    return set(C.LESSONS.get(course, ())) | set(START.get(course, ()))
+    """Every id of a course that can have a video: its live lessons and its Start here videos. The DSA course: every
+    planned lesson, so a video can be uploaded before the lesson's content is in (PLAN DSA-BEGINNER)."""
+    planned = {x for ids in C.DSA_CHAPTERS.values() for x in ids} if course == "dsa" else set()
+    return set(C.LESSONS.get(course, ())) | planned | set(START.get(course, ()))
 
 
 # ---------- settings and the R2 client ----------

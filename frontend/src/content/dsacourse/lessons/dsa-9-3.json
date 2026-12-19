@@ -1,0 +1,1352 @@
+{
+  "lesson": "dsa-9-3",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "The list 1, 2, 3 with every arrow about to be turned round.",
+      "views": [
+        {
+          "kind": "list",
+          "nodes": [
+            {
+              "id": "n0",
+              "v": 1,
+              "next": "n1"
+            },
+            {
+              "id": "n1",
+              "v": 2,
+              "next": "n2"
+            },
+            {
+              "id": "n2",
+              "v": 3,
+              "next": null
+            }
+          ],
+          "head": "n0"
+        }
+      ]
+    },
+    "example": "A queue of people who each hold the shoulder of the person in front. To face the other way, each person turns and holds the one who was behind.",
+    "name": "Reverse a linked list (in place)",
+    "definition": "Turn every next arrow to point at the node before it, with three pointers: prev, cur and next.",
+    "usedIn": "Undo lists, adding numbers stored digit by digit, palindrome checks and many interview questions."
+  },
+  "questions": [
+    {
+      "id": "dsa-9-3-q1",
+      "display": "12.4.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Reverse the list",
+      "prompt": "The numbers are built into a linked list for you. Reverse it by turning the arrows and give back the list. The code loses the rest of the list. Change one line.",
+      "type": "function",
+      "fn": "reverse_list",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              5
+            ]
+          ],
+          [
+            5
+          ]
+        ],
+        [
+          [
+            [
+              4,
+              8,
+              1,
+              6
+            ]
+          ],
+          [
+            6,
+            1,
+            8,
+            4
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Every arrow is turned."
+        },
+        {
+          "test": 1,
+          "why": "An empty list stays empty."
+        },
+        {
+          "test": 2,
+          "why": "One node is its own reverse."
+        }
+      ],
+      "hints": {
+        "idea": "After the turn, cur.next is prev, not the old next node.",
+        "approach": "That is why the old next node was saved in nxt.",
+        "outline": "Step on with cur = nxt."
+      },
+      "tutorial": {
+        "steps": [
+          "prev = null, cur = head.",
+          "While cur: nxt = cur.next, cur.next = prev, prev = cur, cur = nxt.",
+          "Give back to_list(prev)."
+        ],
+        "why": "cur.next was just turned to prev, so cur = cur.next goes backwards. The saved nxt is the way forward."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef reverse_list(values):\n    prev = None\n    cur = build(values)\n    while cur:\n        nxt = cur.next\n        cur.next = prev\n        prev = cur\n        cur = nxt\n    return to_list(prev)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction reverseList(values) {\n  let prev = null;\n  let cur = build(values);\n  while (cur) {\n    const nxt = cur.next;\n    cur.next = prev;\n    prev = cur;\n    cur = nxt;\n  }\n  return toList(prev);\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] reverseList(long[] values) {\n        Node prev = null, cur = build(values);\n        while (cur != null) {\n            Node nxt = cur.next;\n            cur.next = prev;\n            prev = cur;\n            cur = nxt;\n        }\n        return toList(prev);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> reverseList(vector<long long> values) {\n        Node* prev = nullptr;\n        Node* cur = build(values);\n        while (cur != nullptr) {\n            Node* nxt = cur->next;\n            cur->next = prev;\n            prev = cur;\n            cur = nxt;\n        }\n        return toList(prev);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef reverse_list(values):\n    prev = None\n    cur = build(values)\n    while cur:\n        nxt = cur.next\n        cur.next = prev\n        prev = cur\n        cur = cur.next\n    return to_list(prev)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction reverseList(values) {\n  let prev = null;\n  let cur = build(values);\n  while (cur) {\n    const nxt = cur.next;\n    cur.next = prev;\n    prev = cur;\n    cur = cur.next;\n  }\n  return toList(prev);\n}\n"
+      }
+    },
+    {
+      "id": "dsa-9-3-q2",
+      "display": "12.4.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Which one is the new head?",
+      "prompt": "The numbers are built into a linked list for you. The code reverses it. Fill the blank with the pointer that is the new head at the end.",
+      "type": "function",
+      "fn": "reversed_values",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              9,
+              9
+            ]
+          ],
+          [
+            9,
+            9
+          ]
+        ],
+        [
+          [
+            [
+              2,
+              0,
+              7
+            ]
+          ],
+          [
+            7,
+            0,
+            2
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "3 is the new head."
+        },
+        {
+          "test": 1,
+          "why": "Nothing to turn."
+        },
+        {
+          "test": 2,
+          "why": "Same values both ways."
+        }
+      ],
+      "hints": {
+        "idea": "When the loop ends, cur is null.",
+        "approach": "The last node that was turned is the old last node.",
+        "outline": "prev is on it: it is the new head."
+      },
+      "tutorial": {
+        "steps": [
+          "Turn every arrow with prev, cur and nxt.",
+          "When cur is null, prev is the new head.",
+          "Give back to_list(prev)."
+        ],
+        "why": "cur has walked off the end, so it is null. prev is the last node turned, the new head."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef reversed_values(values):\n    prev = None\n    cur = build(values)\n    while cur:\n        nxt = cur.next\n        cur.next = prev\n        prev = cur\n        cur = nxt\n    return to_list(prev)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction reversedValues(values) {\n  let prev = null;\n  let cur = build(values);\n  while (cur) {\n    const nxt = cur.next;\n    cur.next = prev;\n    prev = cur;\n    cur = nxt;\n  }\n  return toList(prev);\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] reversedValues(long[] values) {\n        Node prev = null, cur = build(values);\n        while (cur != null) {\n            Node nxt = cur.next;\n            cur.next = prev;\n            prev = cur;\n            cur = nxt;\n        }\n        return toList(prev);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> reversedValues(vector<long long> values) {\n        Node* prev = nullptr;\n        Node* cur = build(values);\n        while (cur != nullptr) {\n            Node* nxt = cur->next;\n            cur->next = prev;\n            prev = cur;\n            cur = nxt;\n        }\n        return toList(prev);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef reversed_values(values):\n    prev = None\n    cur = build(values)\n    while cur:\n        nxt = cur.next\n        cur.next = prev\n        prev = cur\n        cur = nxt\n    return to_list(___)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction reversedValues(values) {\n  let prev = null;\n  let cur = build(values);\n  while (cur) {\n    const nxt = cur.next;\n    cur.next = prev;\n    prev = cur;\n    cur = nxt;\n  }\n  return toList(___);\n}\n"
+      }
+    },
+    {
+      "id": "dsa-9-3-q3",
+      "display": "12.4.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "A reversed copy",
+      "prompt": "The numbers are built into a linked list for you. Build a new list that is the reverse, without changing the old one: walk the old list and put each value in a new node at the front of the new list. Give back the new list.",
+      "type": "function",
+      "fn": "reversed_copy",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              6
+            ]
+          ],
+          [
+            6
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              1,
+              2
+            ]
+          ],
+          [
+            2,
+            1,
+            1
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "3 was added last, so it is at the front."
+        },
+        {
+          "test": 1,
+          "why": "Nothing to copy."
+        },
+        {
+          "test": 2,
+          "why": "One value."
+        }
+      ],
+      "hints": {
+        "idea": "Adding at the front of a list was 12.3.1.",
+        "approach": "The first value you add ends up at the back.",
+        "outline": "new_head = Node(cur.val, new_head) for every node."
+      },
+      "tutorial": {
+        "steps": [
+          "new_head = null, cur = the head.",
+          "While cur: new_head = Node(cur.val, new_head), cur = cur.next.",
+          "Give back to_list(new_head)."
+        ],
+        "why": "Adding at the front turns the order round. It uses n new nodes; turning arrows in place uses none."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef reversed_copy(values):\n    cur = build(values)\n    new_head = None\n    while cur:\n        new_head = Node(cur.val, new_head)\n        cur = cur.next\n    return to_list(new_head)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction reversedCopy(values) {\n  let cur = build(values);\n  let newHead = null;\n  while (cur) {\n    newHead = new Node(cur.val, newHead);\n    cur = cur.next;\n  }\n  return toList(newHead);\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] reversedCopy(long[] values) {\n        Node newHead = null;\n        for (Node cur = build(values); cur != null; cur = cur.next) newHead = new Node(cur.val, newHead);\n        return toList(newHead);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> reversedCopy(vector<long long> values) {\n        Node* newHead = nullptr;\n        for (Node* cur = build(values); cur != nullptr; cur = cur->next) newHead = new Node(cur->val, newHead);\n        return toList(newHead);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef reversed_copy(values):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction reversedCopy(values) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] reversedCopy(long[] values) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> reversedCopy(vector<long long> values) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-9-3-q4",
+      "display": "12.4.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Reverse with a stack",
+      "prompt": "The numbers are built into a linked list for you. Push every value onto a stack (11.1) while you walk, then pop them all off into the answer. Give back the answer.",
+      "type": "function",
+      "fn": "reverse_by_stack",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              8,
+              3
+            ]
+          ],
+          [
+            3,
+            8
+          ]
+        ],
+        [
+          [
+            [
+              5,
+              5,
+              1
+            ]
+          ],
+          [
+            1,
+            5,
+            5
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The last value pushed comes off first."
+        },
+        {
+          "test": 1,
+          "why": "An empty stack."
+        },
+        {
+          "test": 2,
+          "why": "Two values swap."
+        }
+      ],
+      "hints": {
+        "idea": "A stack gives back the newest item first.",
+        "approach": "Walk the list and push each value.",
+        "outline": "Pop until the stack is empty, adding each value to the answer."
+      },
+      "tutorial": {
+        "steps": [
+          "stack = [], cur = the head.",
+          "While cur: push cur.val, cur = cur.next.",
+          "While the stack is not empty: pop and append to out.",
+          "Give back out."
+        ],
+        "why": "Last in, first out turns the order round. It uses n extra boxes of memory."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef reverse_by_stack(values):\n    cur = build(values)\n    stack = []\n    while cur:\n        stack.append(cur.val)\n        cur = cur.next\n    out = []\n    while stack:\n        out.append(stack.pop())\n    return out\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction reverseByStack(values) {\n  let cur = build(values);\n  const stack = [];\n  while (cur) {\n    stack.push(cur.val);\n    cur = cur.next;\n  }\n  const out = [];\n  while (stack.length > 0) out.push(stack.pop());\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] reverseByStack(long[] values) {\n        Deque<Long> stack = new ArrayDeque<>();\n        for (Node cur = build(values); cur != null; cur = cur.next) stack.push(cur.val);\n        long[] out = new long[stack.size()];\n        int i = 0;\n        while (!stack.isEmpty()) out[i++] = stack.pop();\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> reverseByStack(vector<long long> values) {\n        vector<long long> stack;\n        for (Node* cur = build(values); cur != nullptr; cur = cur->next) stack.push_back(cur->val);\n        vector<long long> out;\n        while (!stack.empty()) {\n            out.push_back(stack.back());\n            stack.pop_back();\n        }\n        return out;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef reverse_by_stack(values):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction reverseByStack(values) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] reverseByStack(long[] values) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> reverseByStack(vector<long long> values) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-9-3-q5",
+      "display": "12.4.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Reverse the first k",
+      "prompt": "The numbers are built into a linked list for you. Reverse only the first k nodes and leave the rest as it is. If the list has fewer than k nodes, reverse it all. Give back the list.",
+      "type": "function",
+      "fn": "reverse_first_k",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            3
+          ],
+          [
+            3,
+            2,
+            1,
+            4,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ],
+            5
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            1
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            [],
+            2
+          ],
+          []
+        ],
+        [
+          [
+            [
+              7,
+              8,
+              9
+            ],
+            3
+          ],
+          [
+            9,
+            8,
+            7
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1, 2, 3 turn; 4, 5 stay."
+        },
+        {
+          "test": 1,
+          "why": "Fewer than k nodes: all are turned."
+        },
+        {
+          "test": 2,
+          "why": "Turning one node changes nothing."
+        }
+      ],
+      "hints": {
+        "idea": "Turn arrows as in 12.4.1, but only k times.",
+        "approach": "After the loop, cur is the first node not turned.",
+        "outline": "The old head is now the end of the turned part: point it at cur."
+      },
+      "tutorial": {
+        "steps": [
+          "head = build(values). prev = null, cur = head, count = 0.",
+          "While cur and count < k: turn the arrow as usual, count += 1.",
+          "If head is not null: head.next = cur (join the rest).",
+          "Give back to_list(prev)."
+        ],
+        "why": "The old head becomes the last turned node, so joining it to cur glues the untouched rest back on."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef reverse_first_k(values, k):\n    head = build(values)\n    prev = None\n    cur = head\n    count = 0\n    while cur and count < k:\n        nxt = cur.next\n        cur.next = prev\n        prev = cur\n        cur = nxt\n        count += 1\n    if head:\n        head.next = cur\n    return to_list(prev)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction reverseFirstK(values, k) {\n  const head = build(values);\n  let prev = null;\n  let cur = head;\n  let count = 0;\n  while (cur && count < k) {\n    const nxt = cur.next;\n    cur.next = prev;\n    prev = cur;\n    cur = nxt;\n    count += 1;\n  }\n  if (head) head.next = cur;\n  return toList(prev);\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] reverseFirstK(long[] values, long k) {\n        Node head = build(values);\n        Node prev = null, cur = head;\n        long count = 0;\n        while (cur != null && count < k) {\n            Node nxt = cur.next;\n            cur.next = prev;\n            prev = cur;\n            cur = nxt;\n            count++;\n        }\n        if (head != null) head.next = cur;\n        return toList(prev);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> reverseFirstK(vector<long long> values, long long k) {\n        Node* head = build(values);\n        Node* prev = nullptr;\n        Node* cur = head;\n        long long count = 0;\n        while (cur != nullptr && count < k) {\n            Node* nxt = cur->next;\n            cur->next = prev;\n            prev = cur;\n            cur = nxt;\n            count++;\n        }\n        if (head != nullptr) head->next = cur;\n        return toList(prev);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef reverse_first_k(values, k):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction reverseFirstK(values, k) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] reverseFirstK(long[] values, long k) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> reverseFirstK(vector<long long> values, long long k) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-9-3-q6",
+      "display": "12.4.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Reverse a middle part",
+      "prompt": "The numbers are built into a linked list for you. Reverse the nodes from position left to position right (both counted from 1, both included) and leave the rest. 1 <= left <= right <= length. Give back the list.",
+      "type": "function",
+      "fn": "reverse_between",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        },
+        {
+          "name": "left",
+          "type": "long"
+        },
+        {
+          "name": "right",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            2,
+            4
+          ],
+          [
+            1,
+            4,
+            3,
+            2,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              5
+            ],
+            1,
+            1
+          ],
+          [
+            5
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            1,
+            3
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            1,
+            2
+          ],
+          [
+            2,
+            1,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            3,
+            4
+          ],
+          [
+            1,
+            2,
+            4,
+            3
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "2, 3, 4 turn round."
+        },
+        {
+          "test": 1,
+          "why": "One node."
+        },
+        {
+          "test": 2,
+          "why": "The whole list."
+        }
+      ],
+      "hints": {
+        "idea": "Use a dummy node and walk before to the node just before position left.",
+        "approach": "Then reverse right - left + 1 nodes, as in 12.4.5.",
+        "outline": "Join both ends: before.next.next = cur and before.next = prev."
+      },
+      "tutorial": {
+        "steps": [
+          "dummy = Node(0, head), before = dummy. Walk before left - 1 steps.",
+          "prev = null, cur = before.next. Turn right - left + 1 arrows.",
+          "before.next is the first node of the part, now its end: point it at cur.",
+          "before.next = prev.",
+          "Give back to_list(dummy.next)."
+        ],
+        "why": "The dummy covers left = 1. The part keeps its two outside neighbours, so only two joins are needed."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef reverse_between(values, left, right):\n    dummy = Node(0, build(values))\n    before = dummy\n    for i in range(left - 1):\n        before = before.next\n    prev = None\n    cur = before.next\n    for i in range(right - left + 1):\n        nxt = cur.next\n        cur.next = prev\n        prev = cur\n        cur = nxt\n    before.next.next = cur\n    before.next = prev\n    return to_list(dummy.next)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction reverseBetween(values, left, right) {\n  const dummy = new Node(0, build(values));\n  let before = dummy;\n  for (let i = 0; i < left - 1; i++) before = before.next;\n  let prev = null;\n  let cur = before.next;\n  for (let i = 0; i < right - left + 1; i++) {\n    const nxt = cur.next;\n    cur.next = prev;\n    prev = cur;\n    cur = nxt;\n  }\n  before.next.next = cur;\n  before.next = prev;\n  return toList(dummy.next);\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] reverseBetween(long[] values, long left, long right) {\n        Node dummy = new Node(0, build(values));\n        Node before = dummy;\n        for (long i = 0; i < left - 1; i++) before = before.next;\n        Node prev = null, cur = before.next;\n        for (long i = 0; i < right - left + 1; i++) {\n            Node nxt = cur.next;\n            cur.next = prev;\n            prev = cur;\n            cur = nxt;\n        }\n        before.next.next = cur;\n        before.next = prev;\n        return toList(dummy.next);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> reverseBetween(vector<long long> values, long long left, long long right) {\n        Node* dummy = new Node(0, build(values));\n        Node* before = dummy;\n        for (long long i = 0; i < left - 1; i++) before = before->next;\n        Node* prev = nullptr;\n        Node* cur = before->next;\n        for (long long i = 0; i < right - left + 1; i++) {\n            Node* nxt = cur->next;\n            cur->next = prev;\n            prev = cur;\n            cur = nxt;\n        }\n        before->next->next = cur;\n        before->next = prev;\n        return toList(dummy->next);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef reverse_between(values, left, right):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction reverseBetween(values, left, right) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] reverseBetween(long[] values, long left, long right) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> reverseBetween(vector<long long> values, long long left, long long right) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-9-3-q7",
+      "display": "12.4.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Plus one",
+      "prompt": "A number is stored as a linked list of digits, the biggest digit first: 129 is 1, 2, 9. Add 1 to the number and give back its digits the same way. The list is never empty.",
+      "type": "function",
+      "fn": "plus_one",
+      "params": [
+        {
+          "name": "digits",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              9
+            ]
+          ],
+          [
+            1,
+            3,
+            0
+          ]
+        ],
+        [
+          [
+            [
+              9,
+              9
+            ]
+          ],
+          [
+            1,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            [
+              0
+            ]
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            [
+              4,
+              5
+            ]
+          ],
+          [
+            4,
+            6
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "129 + 1 = 130."
+        },
+        {
+          "test": 1,
+          "why": "99 + 1 = 100: a new digit at the front."
+        },
+        {
+          "test": 2,
+          "why": "0 + 1 = 1."
+        }
+      ],
+      "hints": {
+        "idea": "Adding starts at the ones digit, which is at the end.",
+        "approach": "Reverse the list, add 1 with a carry while walking, then reverse back.",
+        "outline": "If a carry is left at the end, add a node with 1."
+      },
+      "tutorial": {
+        "steps": [
+          "head = reverse(build(digits)).",
+          "carry = 1. Walk: s = cur.val + carry, cur.val = s % 10, carry = s // 10.",
+          "If carry is left, join Node(1) after the last node.",
+          "Give back to_list(reverse(head))."
+        ],
+        "why": "Reversing puts the ones digit first, so the carry moves the same way as the walk."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef reverse(head):\n    prev = None\n    cur = head\n    while cur:\n        nxt = cur.next\n        cur.next = prev\n        prev = cur\n        cur = nxt\n    return prev\n\ndef plus_one(digits):\n    head = reverse(build(digits))\n    carry = 1\n    cur = head\n    last = None\n    while cur:\n        s = cur.val + carry\n        cur.val = s % 10\n        carry = s // 10\n        last = cur\n        cur = cur.next\n    if carry:\n        last.next = Node(carry)\n    return to_list(reverse(head))\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction reverse(head) {\n  let prev = null;\n  let cur = head;\n  while (cur) {\n    const nxt = cur.next;\n    cur.next = prev;\n    prev = cur;\n    cur = nxt;\n  }\n  return prev;\n}\n\nfunction plusOne(digits) {\n  const head = reverse(build(digits));\n  let carry = 1;\n  let cur = head;\n  let last = null;\n  while (cur) {\n    const s = cur.val + carry;\n    cur.val = s % 10;\n    carry = Math.floor(s / 10);\n    last = cur;\n    cur = cur.next;\n  }\n  if (carry) last.next = new Node(carry);\n  return toList(reverse(head));\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    Node reverse(Node head) {\n        Node prev = null, cur = head;\n        while (cur != null) {\n            Node nxt = cur.next;\n            cur.next = prev;\n            prev = cur;\n            cur = nxt;\n        }\n        return prev;\n    }\n\n    public long[] plusOne(long[] digits) {\n        Node head = reverse(build(digits));\n        long carry = 1;\n        Node last = null;\n        for (Node cur = head; cur != null; cur = cur.next) {\n            long s = cur.val + carry;\n            cur.val = s % 10;\n            carry = s / 10;\n            last = cur;\n        }\n        if (carry > 0) last.next = new Node(carry, null);\n        return toList(reverse(head));\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    Node* reverse(Node* head) {\n        Node* prev = nullptr;\n        Node* cur = head;\n        while (cur != nullptr) {\n            Node* nxt = cur->next;\n            cur->next = prev;\n            prev = cur;\n            cur = nxt;\n        }\n        return prev;\n    }\n\n    vector<long long> plusOne(vector<long long> digits) {\n        Node* head = reverse(build(digits));\n        long long carry = 1;\n        Node* last = nullptr;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) {\n            long long s = cur->val + carry;\n            cur->val = s % 10;\n            carry = s / 10;\n            last = cur;\n        }\n        if (carry > 0) last->next = new Node(carry);\n        return toList(reverse(head));\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef plus_one(digits):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction plusOne(digits) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] plusOne(long[] digits) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> plusOne(vector<long long> digits) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-9-3-q8",
+      "display": "12.4.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Same both ways, without a copy",
+      "prompt": "The numbers are built into a linked list for you. Give back true if the values read the same from both ends. Do it by reversing the second half of the list and comparing it with the first half.",
+      "type": "function",
+      "fn": "is_palindrome",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              2,
+              1
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              2,
+              1
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            []
+          ],
+          true
+        ],
+        [
+          [
+            [
+              4
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              1
+            ]
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The second half 2, 1 reversed is 1, 2: the same as the first half."
+        },
+        {
+          "test": 1,
+          "why": "The middle node does not matter."
+        },
+        {
+          "test": 2,
+          "why": "1 and 2 differ."
+        }
+      ],
+      "hints": {
+        "idea": "Count the length n first.",
+        "approach": "Walk n // 2 + n % 2 nodes to reach the start of the second half, and reverse from there.",
+        "outline": "Compare the first half with the reversed half, node by node."
+      },
+      "tutorial": {
+        "steps": [
+          "Count n.",
+          "mid = the head, moved (n + 1) // 2 arrows.",
+          "second = reverse(mid).",
+          "Walk the head and second together; if values differ give back false.",
+          "Give back true."
+        ],
+        "why": "Reversing half the list in place lets us read it backwards with O(1) extra memory."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef reverse(head):\n    prev = None\n    cur = head\n    while cur:\n        nxt = cur.next\n        cur.next = prev\n        prev = cur\n        cur = nxt\n    return prev\n\ndef is_palindrome(values):\n    head = build(values)\n    n = 0\n    cur = head\n    while cur:\n        n += 1\n        cur = cur.next\n    mid = head\n    for i in range((n + 1) // 2):\n        mid = mid.next\n    second = reverse(mid)\n    first = head\n    while second:\n        if first.val != second.val:\n            return False\n        first = first.next\n        second = second.next\n    return True\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction reverse(head) {\n  let prev = null;\n  let cur = head;\n  while (cur) {\n    const nxt = cur.next;\n    cur.next = prev;\n    prev = cur;\n    cur = nxt;\n  }\n  return prev;\n}\n\nfunction isPalindrome(values) {\n  const head = build(values);\n  let n = 0;\n  for (let cur = head; cur; cur = cur.next) n += 1;\n  let mid = head;\n  for (let i = 0; i < Math.floor((n + 1) / 2); i++) mid = mid.next;\n  let second = reverse(mid);\n  let first = head;\n  while (second) {\n    if (first.val !== second.val) return false;\n    first = first.next;\n    second = second.next;\n  }\n  return true;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    Node reverse(Node head) {\n        Node prev = null, cur = head;\n        while (cur != null) {\n            Node nxt = cur.next;\n            cur.next = prev;\n            prev = cur;\n            cur = nxt;\n        }\n        return prev;\n    }\n\n    public boolean isPalindrome(long[] values) {\n        Node head = build(values);\n        int n = 0;\n        for (Node cur = head; cur != null; cur = cur.next) n++;\n        Node mid = head;\n        for (int i = 0; i < (n + 1) / 2; i++) mid = mid.next;\n        Node second = reverse(mid), first = head;\n        while (second != null) {\n            if (first.val != second.val) return false;\n            first = first.next;\n            second = second.next;\n        }\n        return true;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    Node* reverse(Node* head) {\n        Node* prev = nullptr;\n        Node* cur = head;\n        while (cur != nullptr) {\n            Node* nxt = cur->next;\n            cur->next = prev;\n            prev = cur;\n            cur = nxt;\n        }\n        return prev;\n    }\n\n    bool isPalindrome(vector<long long> values) {\n        Node* head = build(values);\n        int n = 0;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) n++;\n        Node* mid = head;\n        for (int i = 0; i < (n + 1) / 2; i++) mid = mid->next;\n        Node* second = reverse(mid);\n        Node* first = head;\n        while (second != nullptr) {\n            if (first->val != second->val) return false;\n            first = first->next;\n            second = second->next;\n        }\n        return true;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef is_palindrome(values):\n    # Write your code here\n    return False\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction isPalindrome(values) {\n  // Write your code here\n  return false;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public boolean isPalindrome(long[] values) {\n        // Write your code here\n        return false;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    bool isPalindrome(vector<long long> values) {\n        // Write your code here\n        return false;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-9-3-q9",
+      "display": "12.4.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Reverse in groups of k",
+      "prompt": "The numbers are built into a linked list for you. Reverse the nodes k at a time: the first k, then the next k, and so on. A last group with fewer than k nodes stays as it is. Give back the list.",
+      "type": "function",
+      "fn": "reverse_k_group",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            2
+          ],
+          [
+            2,
+            1,
+            4,
+            3,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            3
+          ],
+          [
+            3,
+            2,
+            1,
+            4,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            1
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            [],
+            2
+          ],
+          []
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            2
+          ],
+          [
+            2,
+            1,
+            4,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ],
+            3
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Pairs turn; 5 is alone and stays."
+        },
+        {
+          "test": 1,
+          "why": "1, 2, 3 turn; 4, 5 are fewer than 3 and stay."
+        },
+        {
+          "test": 2,
+          "why": "Groups of 1 change nothing."
+        }
+      ],
+      "hints": {
+        "idea": "Use a dummy node. before is the node just before the next group.",
+        "approach": "First check that k nodes are left after before. If not, stop.",
+        "outline": "Reverse those k nodes as in 12.4.6, join both ends, and move before to the end of the group, which is the old first node."
+      },
+      "tutorial": {
+        "steps": [
+          "dummy = Node(0, head), before = dummy.",
+          "Loop: check that k nodes follow before. If not, stop.",
+          "first = before.next. Turn k arrows with prev and cur.",
+          "first.next = cur, before.next = prev.",
+          "before = first. Repeat.",
+          "Give back to_list(dummy.next)."
+        ],
+        "why": "Each node is turned once and each group is checked once, so it is O(n) with O(1) extra memory."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef reverse_k_group(values, k):\n    dummy = Node(0, build(values))\n    before = dummy\n    while True:\n        check = before\n        for i in range(k):\n            check = check.next\n            if check is None:\n                return to_list(dummy.next)\n        first = before.next\n        prev = None\n        cur = first\n        for i in range(k):\n            nxt = cur.next\n            cur.next = prev\n            prev = cur\n            cur = nxt\n        first.next = cur\n        before.next = prev\n        before = first\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction reverseKGroup(values, k) {\n  const dummy = new Node(0, build(values));\n  let before = dummy;\n  while (true) {\n    let check = before;\n    for (let i = 0; i < k; i++) {\n      check = check.next;\n      if (check === null) return toList(dummy.next);\n    }\n    const first = before.next;\n    let prev = null;\n    let cur = first;\n    for (let i = 0; i < k; i++) {\n      const nxt = cur.next;\n      cur.next = prev;\n      prev = cur;\n      cur = nxt;\n    }\n    first.next = cur;\n    before.next = prev;\n    before = first;\n  }\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] reverseKGroup(long[] values, long k) {\n        Node dummy = new Node(0, build(values));\n        Node before = dummy;\n        while (true) {\n            Node check = before;\n            for (long i = 0; i < k; i++) {\n                check = check.next;\n                if (check == null) return toList(dummy.next);\n            }\n            Node first = before.next, prev = null, cur = first;\n            for (long i = 0; i < k; i++) {\n                Node nxt = cur.next;\n                cur.next = prev;\n                prev = cur;\n                cur = nxt;\n            }\n            first.next = cur;\n            before.next = prev;\n            before = first;\n        }\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> reverseKGroup(vector<long long> values, long long k) {\n        Node* dummy = new Node(0, build(values));\n        Node* before = dummy;\n        while (true) {\n            Node* check = before;\n            for (long long i = 0; i < k; i++) {\n                check = check->next;\n                if (check == nullptr) return toList(dummy->next);\n            }\n            Node* first = before->next;\n            Node* prev = nullptr;\n            Node* cur = first;\n            for (long long i = 0; i < k; i++) {\n                Node* nxt = cur->next;\n                cur->next = prev;\n                prev = cur;\n                cur = nxt;\n            }\n            first->next = cur;\n            before->next = prev;\n            before = first;\n        }\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef reverse_k_group(values, k):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction reverseKGroup(values, k) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] reverseKGroup(long[] values, long k) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> reverseKGroup(vector<long long> values, long long k) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-9-3-q10",
+      "display": "12.4.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "First, last, second, second last",
+      "prompt": "The numbers are built into a linked list for you. Reorder the nodes as first, last, second, second last, and so on. Give back the list.",
+      "type": "function",
+      "fn": "reorder_list",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ]
+          ],
+          [
+            1,
+            4,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          ],
+          [
+            1,
+            5,
+            2,
+            4,
+            3
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              7
+            ]
+          ],
+          [
+            7
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1, then 4, then 2, then 3."
+        },
+        {
+          "test": 1,
+          "why": "The middle node 3 ends up last."
+        },
+        {
+          "test": 2,
+          "why": "An empty list."
+        }
+      ],
+      "hints": {
+        "idea": "Split the list into a first half and a second half.",
+        "approach": "Reverse the second half: its first node is now the old last node.",
+        "outline": "Weave the two halves: one node from the first, one from the second, and so on."
+      },
+      "tutorial": {
+        "steps": [
+          "Count n. Walk to node (n + 1) // 2 - 1, the end of the first half, and cut after it.",
+          "second = reverse(the rest).",
+          "first = head. While second: join first, then second, and step both on.",
+          "Give back to_list(head)."
+        ],
+        "why": "Reversing the second half lets us take nodes from the end while walking forward. O(n) time, O(1) extra memory."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef reverse(head):\n    prev = None\n    cur = head\n    while cur:\n        nxt = cur.next\n        cur.next = prev\n        prev = cur\n        cur = nxt\n    return prev\n\ndef reorder_list(values):\n    head = build(values)\n    if head is None:\n        return []\n    n = 0\n    cur = head\n    while cur:\n        n += 1\n        cur = cur.next\n    end = head\n    for i in range((n + 1) // 2 - 1):\n        end = end.next\n    second = reverse(end.next)\n    end.next = None\n    first = head\n    while second:\n        a = first.next\n        b = second.next\n        first.next = second\n        second.next = a\n        first = a\n        second = b\n    return to_list(head)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction reverse(head) {\n  let prev = null;\n  let cur = head;\n  while (cur) {\n    const nxt = cur.next;\n    cur.next = prev;\n    prev = cur;\n    cur = nxt;\n  }\n  return prev;\n}\n\nfunction reorderList(values) {\n  const head = build(values);\n  if (head === null) return [];\n  let n = 0;\n  for (let cur = head; cur; cur = cur.next) n += 1;\n  let end = head;\n  for (let i = 0; i < Math.floor((n + 1) / 2) - 1; i++) end = end.next;\n  let second = reverse(end.next);\n  end.next = null;\n  let first = head;\n  while (second) {\n    const a = first.next;\n    const b = second.next;\n    first.next = second;\n    second.next = a;\n    first = a;\n    second = b;\n  }\n  return toList(head);\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    Node reverse(Node head) {\n        Node prev = null, cur = head;\n        while (cur != null) {\n            Node nxt = cur.next;\n            cur.next = prev;\n            prev = cur;\n            cur = nxt;\n        }\n        return prev;\n    }\n\n    public long[] reorderList(long[] values) {\n        Node head = build(values);\n        if (head == null) return new long[0];\n        int n = 0;\n        for (Node cur = head; cur != null; cur = cur.next) n++;\n        Node end = head;\n        for (int i = 0; i < (n + 1) / 2 - 1; i++) end = end.next;\n        Node second = reverse(end.next);\n        end.next = null;\n        Node first = head;\n        while (second != null) {\n            Node a = first.next, b = second.next;\n            first.next = second;\n            second.next = a;\n            first = a;\n            second = b;\n        }\n        return toList(head);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    Node* reverse(Node* head) {\n        Node* prev = nullptr;\n        Node* cur = head;\n        while (cur != nullptr) {\n            Node* nxt = cur->next;\n            cur->next = prev;\n            prev = cur;\n            cur = nxt;\n        }\n        return prev;\n    }\n\n    vector<long long> reorderList(vector<long long> values) {\n        Node* head = build(values);\n        if (head == nullptr) return {};\n        int n = 0;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) n++;\n        Node* end = head;\n        for (int i = 0; i < (n + 1) / 2 - 1; i++) end = end->next;\n        Node* second = reverse(end->next);\n        end->next = nullptr;\n        Node* first = head;\n        while (second != nullptr) {\n            Node* a = first->next;\n            Node* b = second->next;\n            first->next = second;\n            second->next = a;\n            first = a;\n            second = b;\n        }\n        return toList(head);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef reorder_list(values):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction reorderList(values) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] reorderList(long[] values) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> reorderList(vector<long long> values) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-9-3-q11",
+      "display": "Assignment 12.4",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Swap each pair",
+      "prompt": "The numbers are built into a linked list for you. Swap every two neighbouring nodes by changing arrows (not values): 1, 2, 3, 4 becomes 2, 1, 4, 3. A last single node stays. Give back the list.",
+      "type": "function",
+      "fn": "swap_pairs",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ]
+          ],
+          [
+            2,
+            1,
+            4,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          [
+            2,
+            1,
+            3
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              5
+            ]
+          ],
+          [
+            5
+          ]
+        ],
+        [
+          [
+            [
+              9,
+              8
+            ]
+          ],
+          [
+            8,
+            9
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Both pairs swap."
+        },
+        {
+          "test": 1,
+          "why": "3 has no partner and stays."
+        },
+        {
+          "test": 2,
+          "why": "An empty list."
+        }
+      ],
+      "hints": {
+        "idea": "Use a dummy node. before is the node just before the next pair.",
+        "approach": "Call the pair a and b. Three arrows change: before to b, b to a, a to what came after b.",
+        "outline": "Then before = a."
+      },
+      "tutorial": {
+        "steps": [
+          "dummy = Node(0, head), before = dummy.",
+          "While before.next and before.next.next: a = before.next, b = a.next.",
+          "a.next = b.next, b.next = a, before.next = b.",
+          "before = a.",
+          "Give back to_list(dummy.next)."
+        ],
+        "why": "Set a.next first, while b.next still leads to the rest of the list."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef swap_pairs(values):\n    dummy = Node(0, build(values))\n    before = dummy\n    while before.next and before.next.next:\n        a = before.next\n        b = a.next\n        a.next = b.next\n        b.next = a\n        before.next = b\n        before = a\n    return to_list(dummy.next)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction swapPairs(values) {\n  const dummy = new Node(0, build(values));\n  let before = dummy;\n  while (before.next && before.next.next) {\n    const a = before.next;\n    const b = a.next;\n    a.next = b.next;\n    b.next = a;\n    before.next = b;\n    before = a;\n  }\n  return toList(dummy.next);\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] swapPairs(long[] values) {\n        Node dummy = new Node(0, build(values));\n        Node before = dummy;\n        while (before.next != null && before.next.next != null) {\n            Node a = before.next, b = a.next;\n            a.next = b.next;\n            b.next = a;\n            before.next = b;\n            before = a;\n        }\n        return toList(dummy.next);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> swapPairs(vector<long long> values) {\n        Node* dummy = new Node(0, build(values));\n        Node* before = dummy;\n        while (before->next != nullptr && before->next->next != nullptr) {\n            Node* a = before->next;\n            Node* b = a->next;\n            a->next = b->next;\n            b->next = a;\n            before->next = b;\n            before = a;\n        }\n        return toList(dummy->next);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef swap_pairs(values):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction swapPairs(values) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] swapPairs(long[] values) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> swapPairs(vector<long long> values) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      }
+    }
+  ]
+}

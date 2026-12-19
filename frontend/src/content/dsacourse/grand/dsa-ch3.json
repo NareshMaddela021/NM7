@@ -1,0 +1,141 @@
+{
+  "chapter": "dsa-ch3",
+  "finished": true,
+  "problem": {
+    "id": "dsa-ch3-grand",
+    "display": "Grand assignment 3",
+    "kind": "grand",
+    "level": "Hard",
+    "title": "Class marks report",
+    "prompt": "marks holds the marks of a class (0 to 100, at least one student). Write report(marks) that gives back a list of five numbers: the total, the highest mark, the lowest mark, how many students are strictly above the average, and the most common mark (the smaller mark on a tie). Use one pass for the total, highest and lowest, and a list of 101 counters for the most common mark.",
+    "type": "function",
+    "fn": "report",
+    "params": [
+      {
+        "name": "marks",
+        "type": "long[]"
+      }
+    ],
+    "returns": "long[]",
+    "tests": [
+      [
+        [
+          [
+            72,
+            85,
+            90,
+            64,
+            85
+          ]
+        ],
+        [
+          396,
+          90,
+          64,
+          3,
+          85
+        ]
+      ],
+      [
+        [
+          [
+            40
+          ]
+        ],
+        [
+          40,
+          40,
+          40,
+          0,
+          40
+        ]
+      ],
+      [
+        [
+          [
+            50,
+            60,
+            50,
+            60
+          ]
+        ],
+        [
+          220,
+          60,
+          50,
+          2,
+          50
+        ]
+      ],
+      [
+        [
+          [
+            0,
+            100
+          ]
+        ],
+        [
+          100,
+          100,
+          0,
+          1,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            35,
+            35,
+            35,
+            90,
+            12,
+            90
+          ]
+        ],
+        [
+          297,
+          90,
+          12,
+          2,
+          35
+        ]
+      ]
+    ],
+    "examples": [
+      {
+        "test": 0,
+        "why": "Total 396, highest 90, lowest 64. The average is 79.2, so 85, 90 and 85 are above it: 3. 85 appears twice: the most common."
+      },
+      {
+        "test": 1,
+        "why": "One student: total 40, highest and lowest 40, nobody above the average, most common 40."
+      },
+      {
+        "test": 2,
+        "why": "Total 220, average 55: the two 60s are above it. 50 and 60 tie with 2 each, so the smaller, 50."
+      }
+    ],
+    "hints": {
+      "idea": "Break the report into parts you already know: running total (3.2), biggest and smallest (3.3), and counting (3.7).",
+      "approach": "One pass can update the total, the highest, the lowest and the counter for each mark. A second pass counts the marks above the average (compare m times n with the total). A walk over the 101 counters finds the most common mark.",
+      "outline": "Pass 1: total, high, low, count[m] + 1. Pass 2: above if m * n > total. Pass 3: common = index of the biggest counter, smaller on a tie."
+    },
+    "tutorial": {
+      "steps": [
+        "Set total to 0, and high and low to the first mark. Make 101 counters.",
+        "For each mark: add to total, update high and low, add 1 to its counter.",
+        "Walk the marks again and count those with m times n bigger than the total.",
+        "Walk the counters from 0 to 100 and keep the index of the biggest, changing only on strictly bigger.",
+        "Give back total, high, low, above and common."
+      ],
+      "why": "Three short passes: O(n + 101), which is O(n). Every idea of chapter 3 works together here: reading boxes, a running total, best so far, and counting."
+    },
+    "solution": {
+      "python": "def report(marks):\n    total = 0\n    high = marks[0]\n    low = marks[0]\n    count = [0] * 101\n    for m in marks:\n        total = total + m\n        if m > high:\n            high = m\n        if m < low:\n            low = m\n        count[m] = count[m] + 1\n    n = len(marks)\n    above = 0\n    for m in marks:\n        if m * n > total:\n            above = above + 1\n    common = 0\n    for v in range(1, 101):\n        if count[v] > count[common]:\n            common = v\n    return [total, high, low, above, common]\n",
+      "javascript": "function report(marks) {\n  let total = 0;\n  let high = marks[0];\n  let low = marks[0];\n  const count = [];\n  for (let i = 0; i <= 100; i++) {\n    count.push(0);\n  }\n  for (const m of marks) {\n    total = total + m;\n    if (m > high) {\n      high = m;\n    }\n    if (m < low) {\n      low = m;\n    }\n    count[m] = count[m] + 1;\n  }\n  const n = marks.length;\n  let above = 0;\n  for (const m of marks) {\n    if (m * n > total) {\n      above = above + 1;\n    }\n  }\n  let common = 0;\n  for (let v = 1; v <= 100; v++) {\n    if (count[v] > count[common]) {\n      common = v;\n    }\n  }\n  return [total, high, low, above, common];\n}\n",
+      "java": "class Solution {\n    public long[] report(long[] marks) {\n        long total = 0;\n        long high = marks[0];\n        long low = marks[0];\n        long[] count = new long[101];\n        for (long m : marks) {\n            total = total + m;\n            if (m > high) {\n                high = m;\n            }\n            if (m < low) {\n                low = m;\n            }\n            count[(int) m] = count[(int) m] + 1;\n        }\n        long n = marks.length;\n        long above = 0;\n        for (long m : marks) {\n            if (m * n > total) {\n                above = above + 1;\n            }\n        }\n        int common = 0;\n        for (int v = 1; v <= 100; v++) {\n            if (count[v] > count[common]) {\n                common = v;\n            }\n        }\n        return new long[] {total, high, low, above, common};\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> report(vector<long long> marks) {\n        long long total = 0;\n        long long high = marks[0];\n        long long low = marks[0];\n        vector<long long> count(101, 0);\n        for (long long m : marks) {\n            total = total + m;\n            if (m > high) {\n                high = m;\n            }\n            if (m < low) {\n                low = m;\n            }\n            count[m] = count[m] + 1;\n        }\n        long long n = marks.size();\n        long long above = 0;\n        for (long long m : marks) {\n            if (m * n > total) {\n                above = above + 1;\n            }\n        }\n        int common = 0;\n        for (int v = 1; v <= 100; v++) {\n            if (count[v] > count[common]) {\n                common = v;\n            }\n        }\n        return {total, high, low, above, common};\n    }\n};\n"
+    }
+  }
+}

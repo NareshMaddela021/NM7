@@ -1,12 +1,12 @@
 {
   "id": "dsa-13-7",
   "course": "dsa",
-  "chapter": 13,
-  "n": 7,
+  "chapter": 16,
+  "n": 6,
   "title": "Union-find",
   "minutes": 5,
   "topic": "shortest-paths-advanced-graphs",
-  "goal": "Keep track of groups as pairs get joined: each node points to a parent, and the root at the top names the group.",
+  "goal": "Keep track of groups as pairs are joined: each person points to a parent, and the root at the top names the group.",
   "scene": "dsa",
   "level": "advanced",
   "video": null,
@@ -17,13 +17,13 @@
   "race": {"mine":"Union-find","simple":"Relabel the whole group","unit":"steps","other":30},
   "code": {
     "plain": [
-      ["start","Every node is its own group: parent[x] = x"],
-      [null,"For each pair a, b:"],
-      ["pair","    Join the groups of a and b:"],
-      ["find","    find(x): follow parents up to the root (and point x straight at it)"],
-      ["same","    Same root? Already one group"],
-      ["join","    Else parent[root of a] = root of b"],
-      ["ret","Groups = the number of roots"]
+      ["start","Every node is its own group. Its parent is itself"],
+      [null,"Take each pair a, b in turn"],
+      ["pair","    Join the groups of a and b"],
+      ["find","    To find the root of x, follow parents up to the top. Point x straight at it"],
+      ["same","    Same root? They are already one group"],
+      ["join","    Else make the root of a point to the root of b"],
+      ["ret","The number of groups is the number of roots"]
     ],
     "python": [
       ["start","parent = list(range(n))"],
@@ -75,19 +75,21 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
       "title": "Groups as little trees",
       "trace": [0,0],
-      "text": "Six people, each in a group of their own: everyone is their own parent (a root, marked green). Pairs of friends will join groups. Each node points up to a parent; the root at the top names the group.",
+      "text": "Here are six people. Each one is in a group of their own. Each person points up to a parent. Right now everyone is their own parent, so everyone is a root, marked green. The root at the top names the group.",
       "frames": [
         {"line":"start","vars":[["groups",6]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":82},{"id":1,"x":25,"y":82},{"id":2,"x":42,"y":82},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":82},{"id":5,"x":92,"y":82}],"edges":[],"directed":true,"marks":{"0":"ok","1":"ok","2":"ok","3":"ok","4":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[0,1,2,3,4,5]}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Join two roots",
       "trace": [1,8],
-      "text": "Join 0 and 1: both are roots, so 0 now points to 1 and they are one group. Join 2 and 3 the same way. There are 4 groups now: {0, 1}, {2, 3}, {4}, {5}.",
+      "text": "Join 0 and 1. Both are roots, so 0 now points to 1, and they are one group. Join 2 and 3 the same way. There are 4 groups now.",
       "frames": [
         {"line":"pair","vars":[["join","0 and 1"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":82},{"id":1,"x":25,"y":82},{"id":2,"x":42,"y":82},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":82},{"id":5,"x":92,"y":82}],"edges":[],"directed":true,"marks":{"0":"ok","1":"ok","2":"ok","3":"ok","4":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[0,1,2,3,4,5],"ptrs":{"a":0,"b":1}}]},
         {"line":"find","vars":[["find",0],["root",0]],"checks":1,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":82},{"id":1,"x":25,"y":82},{"id":2,"x":42,"y":82},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":82},{"id":5,"x":92,"y":82}],"edges":[],"directed":true,"cur":0,"marks":{"0":"ok","1":"ok","2":"ok","3":"ok","4":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[0,1,2,3,4,5],"scan":0}]},
@@ -100,10 +102,11 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Join through the roots",
       "trace": [9,12],
-      "text": "Join 1 and 3: find the root of each (1 and 3), then point one root at the other. Now 0, 1, 2 and 3 all lead up to root 3: one group.",
+      "text": "Join 1 and 3. First find the root of each: 1 and 3. Then point one root at the other. Now 0, 1, 2 and 3 all lead up to root 3. They are one group.",
       "frames": [
         {"line":"pair","vars":[["join","1 and 3"]],"checks":4,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":60},{"id":1,"x":25,"y":82},{"id":2,"x":42,"y":60},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":82},{"id":5,"x":92,"y":82}],"edges":[[0,1],[2,3]],"directed":true,"marks":{"1":"ok","3":"ok","4":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[1,1,3,3,4,5],"ptrs":{"a":1,"b":3}}]},
         {"line":"find","vars":[["find",1],["root",1]],"checks":5,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":60},{"id":1,"x":25,"y":82},{"id":2,"x":42,"y":60},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":82},{"id":5,"x":92,"y":82}],"edges":[[0,1],[2,3]],"directed":true,"cur":1,"marks":{"1":"ok","3":"ok","4":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[1,1,3,3,4,5],"scan":1}]},
@@ -112,17 +115,18 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "How many groups?",
       "trace": [13,17],
       "reveal": [18,21],
-      "text": "Join 4 and 5. The last pair is 0 and 3: find(0) walks 0, 1, 3.",
+      "text": "Join 4 and 5. The last pair is 0 and 3. To find the root of 0, we walk 0, 1, 3.",
       "guess": {
         "question": "How many groups are there at the end?",
         "options": ["1","2","3"],
         "answer": 1,
-        "right": "Yes. 0 and 3 already share root 3, so nothing changes: {0, 1, 2, 3} and {4, 5}.",
-        "wrong": "find(0) and find(3) both give 3: the same group already. The groups are {0, 1, 2, 3} and {4, 5}.",
+        "right": "Yes. 0 and 3 already share root 3, so nothing changes. The groups are 0, 1, 2, 3 and 4, 5.",
+        "wrong": "The root of 0 is 3, and the root of 3 is 3. They are in the same group already. So there are 2 groups: 0, 1, 2, 3 and 4, 5.",
         "verify": {"var":"answer"}
       },
       "frames": [
@@ -140,26 +144,29 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
-      "title": "Short paths to the root",
-      "trace": [21,21],
-      "race": {"n":1000,"e":5000,"mine":20000,"other":5000000},
-      "text": "find also points every node it passes straight at the root, so paths stay very short: a few steps per pair, about 20,000 for 5,000 pairs. Relabelling every member of a group on each join costs up to n per pair: 5,000,000.",
-      "where": [
-        "Grouping friends or accounts that belong together",
-        "Cheapest road network (Kruskal's method)",
-        "Image tools: which pixels form one connected region"
-      ],
+      "title": "Read the code panel",
+      "trace": [1,8],
+      "text": "Look at the code panel. At the start, every parent is the node itself. The find part follows parents up to the root. The join part finds both roots. If they differ, one root points to the other. At the end we count the roots.",
       "frames": [
-        {"line":"ret","vars":[["answer",2]],"checks":12,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":60},{"id":1,"x":25,"y":60},{"id":2,"x":42,"y":60},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":60},{"id":5,"x":92,"y":82}],"edges":[[0,3],[1,3],[2,3],[4,5]],"directed":true,"marks":{"3":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[3,3,3,3,5,5]}]}
+        {"line":"pair","vars":[["join","0 and 1"]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":82},{"id":1,"x":25,"y":82},{"id":2,"x":42,"y":82},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":82},{"id":5,"x":92,"y":82}],"edges":[],"directed":true,"marks":{"0":"ok","1":"ok","2":"ok","3":"ok","4":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[0,1,2,3,4,5],"ptrs":{"a":0,"b":1}}]},
+        {"line":"find","vars":[["find",0],["root",0]],"checks":1,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":82},{"id":1,"x":25,"y":82},{"id":2,"x":42,"y":82},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":82},{"id":5,"x":92,"y":82}],"edges":[],"directed":true,"cur":0,"marks":{"0":"ok","1":"ok","2":"ok","3":"ok","4":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[0,1,2,3,4,5],"scan":0}]},
+        {"line":"find","vars":[["find",1],["root",1]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":82},{"id":1,"x":25,"y":82},{"id":2,"x":42,"y":82},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":82},{"id":5,"x":92,"y":82}],"edges":[],"directed":true,"cur":1,"marks":{"0":"ok","1":"ok","2":"ok","3":"ok","4":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[0,1,2,3,4,5],"scan":1}]},
+        {"line":"join","vars":[["parent of",0],["now",1],["groups",5]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":60},{"id":1,"x":25,"y":82},{"id":2,"x":42,"y":82},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":82},{"id":5,"x":92,"y":82}],"edges":[[0,1]],"directed":true,"cur":1,"marks":{"1":"ok","2":"ok","3":"ok","4":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[1,1,2,3,4,5],"scan":1}]},
+        {"line":"pair","vars":[["join","2 and 3"]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":60},{"id":1,"x":25,"y":82},{"id":2,"x":42,"y":82},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":82},{"id":5,"x":92,"y":82}],"edges":[[0,1]],"directed":true,"marks":{"1":"ok","2":"ok","3":"ok","4":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[1,1,2,3,4,5],"ptrs":{"a":2,"b":3}}]},
+        {"line":"find","vars":[["find",2],["root",2]],"checks":3,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":60},{"id":1,"x":25,"y":82},{"id":2,"x":42,"y":82},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":82},{"id":5,"x":92,"y":82}],"edges":[[0,1]],"directed":true,"cur":2,"marks":{"1":"ok","2":"ok","3":"ok","4":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[1,1,2,3,4,5],"scan":2}]},
+        {"line":"find","vars":[["find",3],["root",3]],"checks":4,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":60},{"id":1,"x":25,"y":82},{"id":2,"x":42,"y":82},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":82},{"id":5,"x":92,"y":82}],"edges":[[0,1]],"directed":true,"cur":3,"marks":{"1":"ok","2":"ok","3":"ok","4":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[1,1,2,3,4,5],"scan":3}]},
+        {"line":"join","vars":[["parent of",2],["now",3],["groups",4]],"checks":4,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":60},{"id":1,"x":25,"y":82},{"id":2,"x":42,"y":60},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":82},{"id":5,"x":92,"y":82}],"edges":[[0,1],[2,3]],"directed":true,"cur":3,"marks":{"1":"ok","3":"ok","4":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[1,1,3,3,4,5],"scan":3}]}
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
       "title": "Where students slip: joining the nodes, not the roots",
       "run": "trap",
       "trace": [0,5],
-      "text": "Setting parent[a] = b directly can cut a node away from its group. Join 0 and 1 (0 points to 1), then 0 and 2: 0 now points to 2, and 1 is left alone. That makes 2 groups, but all three are friends. Always join the ROOTS.",
+      "text": "Suppose we set the parent of a to b directly. Join 0 and 1, so 0 points to 1. Then join 0 and 2, so 0 now points to 2. 1 is left alone. That makes 2 groups, but all three are friends. Always join the ROOTS.",
       "bug": {
         "key": "join",
         "text": {
@@ -178,18 +185,34 @@
         {"line":"join","vars":[["parent of",0],["now",2],["groups",2]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":60},{"id":1,"x":50,"y":82},{"id":2,"x":92,"y":82}],"edges":[[0,2]],"directed":true,"cur":0,"marks":{"1":"ok","2":"ok"}},{"kind":"array","name":"parent","items":[2,1,2],"scan":0}]},
         {"line":"ret","vars":[["answer",2]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":60},{"id":1,"x":50,"y":82},{"id":2,"x":92,"y":82}],"edges":[[0,2]],"directed":true,"marks":{"1":"ok","2":"ok"}},{"kind":"array","name":"parent","items":[2,1,2]}]}
       ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "The name: union-find",
+      "trace": [21,21],
+      "race": {"n":1000,"e":5000,"mine":20000,"other":5000000},
+      "text": "Now the name. This is called union-find. Union means join, and find means find the root. Find also points every node it passes straight at the root, so paths stay very short. Each pair costs only a few steps. Relabelling every member of a group on each join could cost n steps per pair.",
+      "where": [
+        "Grouping friends or accounts that belong together",
+        "The cheapest road network that joins all towns",
+        "Image tools: which pixels form one region"
+      ],
+      "frames": [
+        {"line":"ret","vars":[["answer",2]],"checks":12,"views":[{"kind":"graph","nodes":[{"id":0,"x":8,"y":60},{"id":1,"x":25,"y":60},{"id":2,"x":42,"y":60},{"id":3,"x":58,"y":82},{"id":4,"x":75,"y":60},{"id":5,"x":92,"y":82}],"edges":[[0,3],[1,3],[2,3],[4,5]],"directed":true,"marks":{"3":"ok","5":"ok"}},{"kind":"array","name":"parent","items":[3,3,3,3,5,5]}]}
+      ]
     }
   ],
   "recap": [
-    "Each node points to a parent; the root names the group.",
+    "Each node points to a parent. The root names the group.",
     "To join, find both roots and point one at the other.",
     "Pointing nodes at the root on the way keeps finds fast."
   ],
   "keyPoints": [
     "Union-find keeps groups as trees of parent pointers.",
-    "find(x) follows parents to the root; same root means same group.",
+    "Find follows parents to the root. Same root means same group.",
     "Join the ROOTS of a and b, never a and b themselves.",
-    "Path shortening makes each operation nearly constant time."
+    "Shortening paths makes each step nearly constant time."
   ],
   "tryIt": {
     "task": "Write count_groups(n, pairs): people 0 to n - 1, each pair [a, b] are friends, and friends of friends are in the same group. Return the number of groups. Use union-find. The starter has a classic bug.",

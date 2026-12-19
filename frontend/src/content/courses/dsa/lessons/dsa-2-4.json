@@ -1,8 +1,8 @@
 {
   "id": "dsa-2-4",
   "course": "dsa",
-  "chapter": 2,
-  "n": 4,
+  "chapter": 3,
+  "n": 6,
   "title": "Insert and delete: shifting",
   "minutes": 5,
   "topic": "arrays",
@@ -18,7 +18,7 @@
   "code": {
     "plain": [
       ["start","Add one empty box at the end"],
-      ["loop","For i from the last box down to k + 1:"],
+      ["loop","For i from the last box down to k + 1"],
       ["shift","    Move the number in box i - 1 into box i"],
       ["put","Put x into box k"]
     ],
@@ -63,15 +63,17 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
       "title": "No gaps between boxes",
       "trace": [0,0],
-      "text": "A list keeps its boxes side by side with no gaps. To put 15 at index 1, every box from index 1 onwards must move one place right to make room. First, one empty box is added at the end.",
+      "text": "A list keeps its boxes side by side, with no gaps. To put 15 at index 1, every box from index 1 onwards must move one place right to make room. First, one empty box is added at the end.",
       "frames": [
         {"line":"start","vars":[["k",1],["x",15]],"checks":0,"views":[{"kind":"array","items":[10,20,30,40,50,null],"ptrs":{"k":1}}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Shift from the end",
       "trace": [1,2],
@@ -82,6 +84,7 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "How many moves?",
       "trace": [3,3],
@@ -104,11 +107,12 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
       "title": "Why the front is costly",
       "trace": [5,5],
       "race": {"n":1000000,"mine":1000000,"other":1},
-      "text": "Inserting near the front moves almost every box: up to n moves, O(n). Adding at the end moves nothing: O(1). Deleting is the same story the other way round: every box after the gap moves one place left.",
+      "text": "Look at the code panel. Inserting near the front moves almost every box: up to n moves. Adding at the end moves nothing: one step. Deleting is the same story the other way round: every box after the gap moves one place left.",
       "where": [
         "Why apps add new items at the end of a list",
         "Typing in the middle of a long message",
@@ -119,27 +123,38 @@
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
       "title": "Where students slip: shifting from the front",
       "run": "trap",
       "trace": [0,4],
+      "text": "Shifting from the front copies 20 into the next box, then copies that same 20 again, and again. 30 and 40 are overwritten and lost. Always move the boxes starting from the end.",
       "bug": {
         "key": "loop",
         "text": {
-          "plain": "For i from k + 1 up to the last box:",
+          "plain": "For i from k + 1 up to the last box",
           "python": "    for i in range(k + 1, len(a)):",
           "java": "    for (int i = k + 1; i < b.length; i++) {",
           "cpp": "    for (int i = k + 1; i < (int) a.size(); i++) {",
           "javascript": "  for (let i = k + 1; i < a.length; i++) {"
         }
       },
-      "text": "Shifting from the front copies 20 into the next box, then copies that same 20 again, and again. 30 and 40 are overwritten and lost. Always move the boxes starting from the end.",
       "frames": [
         {"line":"start","vars":[["k",1],["x",15]],"checks":0,"views":[{"kind":"array","items":[10,20,30,40,null],"ptrs":{"k":1}}]},
         {"line":"shift","vars":[["i",2],["a[i]",20],["moves",1]],"checks":1,"views":[{"kind":"array","items":[10,20,20,40,null],"ptrs":{"k":1,"i":2},"marks":{"2":"lit"}}]},
         {"line":"shift","vars":[["i",3],["a[i]",20],["moves",2]],"checks":2,"views":[{"kind":"array","items":[10,20,20,20,null],"ptrs":{"k":1,"i":3},"marks":{"3":"lit"}}]},
         {"line":"shift","vars":[["i",4],["a[i]",20],["moves",3]],"checks":3,"views":[{"kind":"array","items":[10,20,20,20,20],"ptrs":{"k":1,"i":4},"marks":{"4":"lit"}}]},
         {"line":"put","vars":[["k",1],["x",15],["moves",3]],"checks":3,"views":[{"kind":"array","items":[10,15,20,20,20],"ptrs":{"k":1},"found":1}]}
+      ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "Shifting: O(n) insert and delete",
+      "trace": [5,5],
+      "text": "Now the names. Moving boxes to make or close a gap is called shifting. Insert and delete in the middle of an array are O(n), while adding or removing at the end is O(1). A linked list, in chapter 12, avoids the shifting.",
+      "frames": [
+        {"line":"put","vars":[["k",1],["x",15],["moves",4]],"checks":4,"views":[{"kind":"array","items":[10,15,20,30,40,50],"ptrs":{"k":1},"found":1}]}
       ]
     }
   ],

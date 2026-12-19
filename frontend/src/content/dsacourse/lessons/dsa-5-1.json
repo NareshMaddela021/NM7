@@ -1,0 +1,1191 @@
+{
+  "lesson": "dsa-5-1",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "Daily sales 5, 3, 8, 2, 6 and under them the totals so far: 0, 5, 8, 16, 18, 24.",
+      "views": [
+        {
+          "kind": "array",
+          "name": "a",
+          "items": [
+            5,
+            3,
+            8,
+            2,
+            6
+          ]
+        },
+        {
+          "kind": "array",
+          "name": "pre",
+          "items": [
+            0,
+            5,
+            8,
+            16,
+            18,
+            24
+          ]
+        }
+      ]
+    },
+    "example": "A shop writes the total sales so far at the end of each day. To get today's total it adds today's sales to yesterday's total, never adding from day one again.",
+    "name": "Prefix sum (running total)",
+    "definition": "A list where each place holds the total of all numbers before it. Each new total is the last total plus one number.",
+    "usedIn": "Bank balances, scoreboards, total sales so far, and fast answers to many range questions."
+  },
+  "questions": [
+    {
+      "id": "dsa-5-1-q1",
+      "display": "7.1.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Totals so far",
+      "prompt": "Give back the list of running totals of a, starting with 0 (the total of no numbers). The code starts at the first number instead. Change one line.",
+      "type": "function",
+      "fn": "prefix_totals",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int[]",
+      "tests": [
+        [
+          [
+            [
+              5,
+              3,
+              8,
+              2,
+              6
+            ]
+          ],
+          [
+            0,
+            5,
+            8,
+            16,
+            18,
+            24
+          ]
+        ],
+        [
+          [
+            [
+              4
+            ]
+          ],
+          [
+            0,
+            4
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              10,
+              -2,
+              5
+            ]
+          ],
+          [
+            0,
+            10,
+            8,
+            13
+          ]
+        ],
+        [
+          [
+            [
+              0,
+              7
+            ]
+          ],
+          [
+            0,
+            0,
+            7
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "0, then 5, 8, 16, 18, 24."
+        },
+        {
+          "test": 1,
+          "why": "The total of no numbers, then 4."
+        },
+        {
+          "test": 2,
+          "why": "0, 1, 2, 3."
+        }
+      ],
+      "hints": {
+        "idea": "The first total is the total of no numbers.",
+        "approach": "Start the running total at 0, not at a[0].",
+        "outline": "Change total = a[0] to total = 0."
+      },
+      "tutorial": {
+        "steps": [
+          "Find where total starts.",
+          "Starting at a[0] adds the first number twice.",
+          "Start at 0."
+        ],
+        "why": "Starting at a[0] makes every total too big by the first number."
+      },
+      "solution": {
+        "python": "def prefix_totals(a):\n    total = 0\n    pre = [0]\n    for x in a:\n        total = total + x\n        pre.append(total)\n    return pre\n",
+        "javascript": "function prefixTotals(a) {\n  let total = 0;\n  const pre = [0];\n  for (const x of a) {\n    total = total + x;\n    pre.push(total);\n  }\n  return pre;\n}\n",
+        "java": "class Solution {\n    public int[] prefixTotals(int[] a) {\n        int[] pre = new int[a.length + 1];\n        for (int i = 0; i < a.length; i++) pre[i + 1] = pre[i] + a[i];\n        return pre;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> prefixTotals(vector<int> a) {\n        vector<int> pre(a.size() + 1, 0);\n        for (int i = 0; i < (int) a.size(); i++) pre[i + 1] = pre[i] + a[i];\n        return pre;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def prefix_totals(a):\n    total = a[0]\n    pre = [0]\n    for x in a:\n        total = total + x\n        pre.append(total)\n    return pre\n",
+        "javascript": "function prefixTotals(a) {\n  let total = a[0];\n  const pre = [0];\n  for (const x of a) {\n    total = total + x;\n    pre.push(total);\n  }\n  return pre;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-5-1-q2",
+      "display": "7.1.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Score after each over",
+      "prompt": "a lists the runs scored in each over. Give back the score after each over (one number per over). Fill the blank.",
+      "type": "function",
+      "fn": "scores",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int[]",
+      "tests": [
+        [
+          [
+            [
+              4,
+              6,
+              0,
+              10
+            ]
+          ],
+          [
+            4,
+            10,
+            10,
+            20
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              7
+            ]
+          ],
+          [
+            7
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ]
+          ],
+          [
+            1,
+            3,
+            6,
+            10
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "4, then 4 + 6 = 10, then 10, then 20."
+        },
+        {
+          "test": 1,
+          "why": "No overs, no scores."
+        },
+        {
+          "test": 2,
+          "why": "One over: 7."
+        }
+      ],
+      "hints": {
+        "idea": "Each score is the last score plus the runs of this over.",
+        "approach": "Keep a total and add x each time.",
+        "outline": "total = total + x, then add total to the list."
+      },
+      "tutorial": {
+        "steps": [
+          "Start total at 0 and an empty list.",
+          "For each over, add its runs to total.",
+          "Put total in the list.",
+          "Give back the list."
+        ],
+        "why": "This is the running total without the starting 0."
+      },
+      "solution": {
+        "python": "def scores(a):\n    total = 0\n    out = []\n    for x in a:\n        total = total + x\n        out.append(total)\n    return out\n",
+        "javascript": "function scores(a) {\n  let total = 0;\n  const out = [];\n  for (const x of a) {\n    total = total + x;\n    out.push(total);\n  }\n  return out;\n}\n",
+        "java": "class Solution {\n    public int[] scores(int[] a) {\n        int[] out = new int[a.length];\n        int total = 0;\n        for (int i = 0; i < a.length; i++) {\n            total = total + a[i];\n            out[i] = total;\n        }\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> scores(vector<int> a) {\n        vector<int> out;\n        int total = 0;\n        for (int x : a) {\n            total = total + x;\n            out.push_back(total);\n        }\n        return out;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def scores(a):\n    total = 0\n    out = []\n    for x in a:\n        total = total + ___\n        out.append(total)\n    return out\n",
+        "javascript": "function scores(a) {\n  let total = 0;\n  const out = [];\n  for (const x of a) {\n    total = total + ___;\n    out.push(total);\n  }\n  return out;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-5-1-q3",
+      "display": "7.1.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Total of the first k days",
+      "prompt": "Give back the total of the first k numbers of a (0 <= k <= length of a). Build the running totals and read one place.",
+      "type": "function",
+      "fn": "first_k_total",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              5,
+              3,
+              8,
+              2,
+              6
+            ],
+            3
+          ],
+          16
+        ],
+        [
+          [
+            [
+              5,
+              3,
+              8,
+              2,
+              6
+            ],
+            0
+          ],
+          0
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ],
+            2
+          ],
+          3
+        ],
+        [
+          [
+            [
+              9,
+              9,
+              9
+            ],
+            1
+          ],
+          9
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "5 + 3 + 8 = 16, which is pre[3]."
+        },
+        {
+          "test": 1,
+          "why": "No days: pre[0] = 0."
+        },
+        {
+          "test": 2,
+          "why": "Both days: 3."
+        }
+      ],
+      "hints": {
+        "idea": "pre[k] is the total of the first k numbers.",
+        "approach": "Build pre with a 0 in front.",
+        "outline": "Give back pre[k]."
+      },
+      "tutorial": {
+        "steps": [
+          "Build the running totals starting with 0.",
+          "pre[k] holds the total of the first k numbers.",
+          "Give back pre[k]."
+        ],
+        "why": "Once pre is built, the total of any first k numbers is one look-up."
+      },
+      "solution": {
+        "python": "def first_k_total(a, k):\n    total = 0\n    pre = [0]\n    for x in a:\n        total = total + x\n        pre.append(total)\n    return pre[k]\n",
+        "javascript": "function firstKTotal(a, k) {\n  let total = 0;\n  const pre = [0];\n  for (const x of a) {\n    total = total + x;\n    pre.push(total);\n  }\n  return pre[k];\n}\n",
+        "java": "class Solution {\n    public int firstKTotal(int[] a, int k) {\n        int[] pre = new int[a.length + 1];\n        for (int i = 0; i < a.length; i++) pre[i + 1] = pre[i] + a[i];\n        return pre[k];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int firstKTotal(vector<int> a, int k) {\n        vector<int> pre(a.size() + 1, 0);\n        for (int i = 0; i < (int) a.size(); i++) pre[i + 1] = pre[i] + a[i];\n        return pre[k];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-5-1-q4",
+      "display": "7.1.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Best so far",
+      "prompt": "Give back a list where place i holds the biggest number among a[0] to a[i].",
+      "type": "function",
+      "fn": "best_so_far",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int[]",
+      "tests": [
+        [
+          [
+            [
+              3,
+              1,
+              4,
+              1,
+              5
+            ]
+          ],
+          [
+            3,
+            3,
+            4,
+            4,
+            5
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              9,
+              2,
+              8
+            ]
+          ],
+          [
+            9,
+            9,
+            9
+          ]
+        ],
+        [
+          [
+            [
+              -5,
+              -2,
+              -7
+            ]
+          ],
+          [
+            -5,
+            -2,
+            -2
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "3, 3, 4, 4, 5."
+        },
+        {
+          "test": 1,
+          "why": "Nothing."
+        },
+        {
+          "test": 2,
+          "why": "9 stays the best: 9, 9, 9."
+        }
+      ],
+      "hints": {
+        "idea": "Like a running total, but keep the biggest instead of the sum.",
+        "approach": "best = max(best, x) each step.",
+        "outline": "Start best at a[0]; add best to the list after each number."
+      },
+      "tutorial": {
+        "steps": [
+          "Start with the first number as best.",
+          "For each number, keep the bigger of best and it.",
+          "Put best in the list each step."
+        ],
+        "why": "Any running value works the same way: new value from the old value and one number."
+      },
+      "solution": {
+        "python": "def best_so_far(a):\n    out = []\n    if len(a) == 0:\n        return out\n    best = a[0]\n    for x in a:\n        best = max(best, x)\n        out.append(best)\n    return out\n",
+        "javascript": "function bestSoFar(a) {\n  const out = [];\n  if (a.length === 0) return out;\n  let best = a[0];\n  for (const x of a) {\n    best = Math.max(best, x);\n    out.push(best);\n  }\n  return out;\n}\n",
+        "java": "class Solution {\n    public int[] bestSoFar(int[] a) {\n        int[] out = new int[a.length];\n        for (int i = 0; i < a.length; i++) {\n            out[i] = i == 0 ? a[0] : Math.max(out[i - 1], a[i]);\n        }\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> bestSoFar(vector<int> a) {\n        vector<int> out;\n        for (int i = 0; i < (int) a.size(); i++) {\n            out.push_back(i == 0 ? a[0] : max(out[i - 1], a[i]));\n        }\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-5-1-q5",
+      "display": "7.1.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Lowest balance",
+      "prompt": "An account starts at 0 rupees. a lists money added (positive) or taken out (negative) each day. Give back the lowest balance it ever has, counting the start.",
+      "type": "function",
+      "fn": "lowest_balance",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              100,
+              -300,
+              50,
+              -20
+            ]
+          ],
+          -200
+        ],
+        [
+          [
+            [
+              50,
+              20
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              -10,
+              -10,
+              30
+            ]
+          ],
+          -20
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Balances 0, 100, -200, -150, -170: lowest -200."
+        },
+        {
+          "test": 1,
+          "why": "It never goes below the start: 0."
+        },
+        {
+          "test": 2,
+          "why": "Only the start: 0."
+        }
+      ],
+      "hints": {
+        "idea": "The balance each day is a running total.",
+        "approach": "Track the running total and its smallest value.",
+        "outline": "low = min(low, total) after each day; start low at 0."
+      },
+      "tutorial": {
+        "steps": [
+          "Start total and low at 0.",
+          "Add each day to total.",
+          "Keep the smallest total.",
+          "Give back low."
+        ],
+        "why": "Counting the start as 0 matters: if every day adds money, the lowest is the start."
+      },
+      "solution": {
+        "python": "def lowest_balance(a):\n    total = 0\n    low = 0\n    for x in a:\n        total = total + x\n        low = min(low, total)\n    return low\n",
+        "javascript": "function lowestBalance(a) {\n  let total = 0;\n  let low = 0;\n  for (const x of a) {\n    total = total + x;\n    low = Math.min(low, total);\n  }\n  return low;\n}\n",
+        "java": "class Solution {\n    public int lowestBalance(int[] a) {\n        int total = 0, low = 0;\n        for (int x : a) {\n            total = total + x;\n            low = Math.min(low, total);\n        }\n        return low;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int lowestBalance(vector<int> a) {\n        int total = 0, low = 0;\n        for (int x : a) {\n            total = total + x;\n            low = min(low, total);\n        }\n        return low;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-5-1-q6",
+      "display": "7.1.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Balance point",
+      "prompt": "Give back the first index i where the sum of the numbers before i equals the sum of the numbers after i, or -1.",
+      "type": "function",
+      "fn": "balance_point",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              1,
+              7,
+              3,
+              6,
+              5,
+              6
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          -1
+        ],
+        [
+          [
+            [
+              2,
+              1,
+              -1
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            []
+          ],
+          -1
+        ],
+        [
+          [
+            [
+              5
+            ]
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Before index 3: 1 + 7 + 3 = 11. After: 5 + 6 = 11."
+        },
+        {
+          "test": 1,
+          "why": "No place balances: -1."
+        },
+        {
+          "test": 2,
+          "why": "Before index 0: nothing (0). After: 1 + -1 = 0."
+        }
+      ],
+      "hints": {
+        "idea": "right sum = whole total - left sum - a[i].",
+        "approach": "Find the whole total first, then walk with a running left sum.",
+        "outline": "If left == total - left - a[i]: give back i; left = left + a[i]."
+      },
+      "tutorial": {
+        "steps": [
+          "Find the total of all numbers.",
+          "Walk the indexes with a running left sum.",
+          "The right sum is total - left - a[i].",
+          "Give back i when they match, -1 at the end."
+        ],
+        "why": "One running total plus the grand total gives both sides at every place in one pass."
+      },
+      "solution": {
+        "python": "def balance_point(a):\n    total = 0\n    for x in a:\n        total = total + x\n    left = 0\n    for i in range(len(a)):\n        if left == total - left - a[i]:\n            return i\n        left = left + a[i]\n    return -1\n",
+        "javascript": "function balancePoint(a) {\n  let total = 0;\n  for (const x of a) total = total + x;\n  let left = 0;\n  for (let i = 0; i < a.length; i++) {\n    if (left === total - left - a[i]) return i;\n    left = left + a[i];\n  }\n  return -1;\n}\n",
+        "java": "class Solution {\n    public int balancePoint(int[] a) {\n        int total = 0;\n        for (int x : a) total = total + x;\n        int left = 0;\n        for (int i = 0; i < a.length; i++) {\n            if (left == total - left - a[i]) return i;\n            left = left + a[i];\n        }\n        return -1;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int balancePoint(vector<int> a) {\n        int total = 0;\n        for (int x : a) total = total + x;\n        int left = 0;\n        for (int i = 0; i < (int) a.size(); i++) {\n            if (left == total - left - a[i]) return i;\n            left = left + a[i];\n        }\n        return -1;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-5-1-q7",
+      "display": "7.1.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Above the average so far",
+      "prompt": "Count the days (from the second day on) whose number is bigger than the average of all the days before it.",
+      "type": "function",
+      "fn": "above_average",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              10,
+              20,
+              5,
+              30
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              5,
+              5,
+              5
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              1,
+              3,
+              1,
+              4
+            ]
+          ],
+          2
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "20 > 10, 5 < 15, 30 > 11.67: 2 days."
+        },
+        {
+          "test": 1,
+          "why": "Never bigger than 5: 0."
+        },
+        {
+          "test": 2,
+          "why": "No days: 0."
+        }
+      ],
+      "hints": {
+        "idea": "The average of the first i days is pre[i] / i.",
+        "approach": "x > total / i is the same as x * i > total, which avoids fractions.",
+        "outline": "For i from 1: if a[i] * i > total: count + 1; then total + a[i]."
+      },
+      "tutorial": {
+        "steps": [
+          "Keep a running total of the days before.",
+          "For each day after the first, compare its number times i with the total.",
+          "Count the days that are bigger.",
+          "Add the day to the total."
+        ],
+        "why": "Multiplying both sides by i keeps everything in whole numbers."
+      },
+      "solution": {
+        "python": "def above_average(a):\n    if len(a) == 0:\n        return 0\n    total = a[0]\n    count = 0\n    for i in range(1, len(a)):\n        if a[i] * i > total:\n            count = count + 1\n        total = total + a[i]\n    return count\n",
+        "javascript": "function aboveAverage(a) {\n  if (a.length === 0) return 0;\n  let total = a[0];\n  let count = 0;\n  for (let i = 1; i < a.length; i++) {\n    if (a[i] * i > total) count = count + 1;\n    total = total + a[i];\n  }\n  return count;\n}\n",
+        "java": "class Solution {\n    public int aboveAverage(int[] a) {\n        if (a.length == 0) return 0;\n        int total = a[0], count = 0;\n        for (int i = 1; i < a.length; i++) {\n            if (a[i] * i > total) count = count + 1;\n            total = total + a[i];\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int aboveAverage(vector<int> a) {\n        if (a.empty()) return 0;\n        int total = a[0], count = 0;\n        for (int i = 1; i < (int) a.size(); i++) {\n            if (a[i] * i > total) count = count + 1;\n            total = total + a[i];\n        }\n        return count;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-5-1-q8",
+      "display": "7.1.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Fair cuts",
+      "prompt": "Count the places where you can cut a into two non-empty parts (left and right) with equal sums.",
+      "type": "function",
+      "fn": "fair_cuts",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              0,
+              6
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              1,
+              1
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1, 2, 3 | 0, 6 and 1, 2, 3, 0 | 6 both give 6 and 6: 2."
+        },
+        {
+          "test": 1,
+          "why": "1 | 1: one cut."
+        },
+        {
+          "test": 2,
+          "why": "1 | 2 is not equal: 0."
+        }
+      ],
+      "hints": {
+        "idea": "After the first k numbers, left is pre[k] and right is total - pre[k].",
+        "approach": "Try every cut from k = 1 to n - 1.",
+        "outline": "Count k where left == total - left."
+      },
+      "tutorial": {
+        "steps": [
+          "Find the whole total.",
+          "Walk the cuts with a running left sum.",
+          "Count cuts where left equals total - left."
+        ],
+        "why": "Each cut is checked in one step, so all cuts take n steps."
+      },
+      "solution": {
+        "python": "def fair_cuts(a):\n    total = 0\n    for x in a:\n        total = total + x\n    left = 0\n    count = 0\n    for i in range(len(a) - 1):\n        left = left + a[i]\n        if left == total - left:\n            count = count + 1\n    return count\n",
+        "javascript": "function fairCuts(a) {\n  let total = 0;\n  for (const x of a) total = total + x;\n  let left = 0;\n  let count = 0;\n  for (let i = 0; i < a.length - 1; i++) {\n    left = left + a[i];\n    if (left === total - left) count = count + 1;\n  }\n  return count;\n}\n",
+        "java": "class Solution {\n    public int fairCuts(int[] a) {\n        int total = 0;\n        for (int x : a) total = total + x;\n        int left = 0, count = 0;\n        for (int i = 0; i < a.length - 1; i++) {\n            left = left + a[i];\n            if (left == total - left) count = count + 1;\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int fairCuts(vector<int> a) {\n        int total = 0;\n        for (int x : a) total = total + x;\n        int left = 0, count = 0;\n        for (int i = 0; i + 1 < (int) a.size(); i++) {\n            left = left + a[i];\n            if (left == total - left) count = count + 1;\n        }\n        return count;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-5-1-q9",
+      "display": "7.1.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Three equal parts",
+      "prompt": "Give back True if a can be cut into three non-empty parts, in order, with equal sums.",
+      "type": "function",
+      "fn": "three_parts",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              0,
+              2,
+              1,
+              -6,
+              6,
+              -7,
+              9,
+              1,
+              2,
+              0,
+              1
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              3,
+              3
+            ]
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "0 + 2 + 1 = 3, -6 + 6 - 7 + 9 + 1 = 3, 2 + 0 + 1 = 3: True."
+        },
+        {
+          "test": 1,
+          "why": "1 | 1 | 1: True."
+        },
+        {
+          "test": 2,
+          "why": "The total 6 splits into 2 each, but no first part adds to 2: False."
+        }
+      ],
+      "hints": {
+        "idea": "Each part must add to total / 3, so the total must divide by 3.",
+        "approach": "Walk with a running sum; each time it reaches one third, close a part and start again.",
+        "outline": "Count parts; True when you close 2 parts before the last number and the rest is the third."
+      },
+      "tutorial": {
+        "steps": [
+          "If total % 3 is not 0, give back False.",
+          "Walk all numbers except the last with a running sum.",
+          "When the sum reaches total / 3, count a part and reset the sum.",
+          "True if you counted at least 2 parts."
+        ],
+        "why": "Stopping before the last number makes sure the third part is not empty; the rest then adds to one third by itself."
+      },
+      "solution": {
+        "python": "def three_parts(a):\n    total = 0\n    for x in a:\n        total = total + x\n    if total % 3 != 0:\n        return False\n    part = total // 3\n    s = 0\n    found = 0\n    for i in range(len(a) - 1):\n        s = s + a[i]\n        if s == part and found < 2:\n            found = found + 1\n            s = 0\n    return found == 2\n",
+        "javascript": "function threeParts(a) {\n  let total = 0;\n  for (const x of a) total = total + x;\n  if (total % 3 !== 0) return false;\n  const part = total / 3;\n  let s = 0;\n  let found = 0;\n  for (let i = 0; i < a.length - 1; i++) {\n    s = s + a[i];\n    if (s === part && found < 2) {\n      found = found + 1;\n      s = 0;\n    }\n  }\n  return found === 2;\n}\n",
+        "java": "class Solution {\n    public boolean threeParts(int[] a) {\n        int total = 0;\n        for (int x : a) total = total + x;\n        if (total % 3 != 0) return false;\n        int part = total / 3, s = 0, found = 0;\n        for (int i = 0; i < a.length - 1; i++) {\n            s = s + a[i];\n            if (s == part && found < 2) {\n                found = found + 1;\n                s = 0;\n            }\n        }\n        return found == 2;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool threeParts(vector<int> a) {\n        int total = 0;\n        for (int x : a) total = total + x;\n        if (total % 3 != 0) return false;\n        int part = total / 3, s = 0, found = 0;\n        for (int i = 0; i + 1 < (int) a.size(); i++) {\n            s = s + a[i];\n            if (s == part && found < 2) {\n                found = found + 1;\n                s = 0;\n            }\n        }\n        return found == 2;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-5-1-q10",
+      "display": "7.1.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Product of the others",
+      "prompt": "Give back a list where place i holds the product of every number of a except a[i]. Do not divide.",
+      "type": "function",
+      "fn": "product_of_others",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ]
+          ],
+          [
+            24,
+            12,
+            8,
+            6
+          ]
+        ],
+        [
+          [
+            [
+              2,
+              0,
+              5
+            ]
+          ],
+          [
+            0,
+            10,
+            0
+          ]
+        ],
+        [
+          [
+            [
+              7,
+              3
+            ]
+          ],
+          [
+            3,
+            7
+          ]
+        ],
+        [
+          [
+            [
+              -1,
+              1,
+              0,
+              -3,
+              3
+            ]
+          ],
+          [
+            0,
+            0,
+            9,
+            0,
+            0
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "24, 12, 8, 6."
+        },
+        {
+          "test": 1,
+          "why": "Only the 0 place gets 2 * 5 = 10; the others hold 0."
+        },
+        {
+          "test": 2,
+          "why": "3 and 7."
+        }
+      ],
+      "hints": {
+        "idea": "Product of the others = product of the numbers before i times product of the numbers after i.",
+        "approach": "Build running products from the left, then walk from the right with a second running product.",
+        "outline": "out[i] = left[i]; then right = 1 and for i from the end: out[i] = out[i] * right; right = right * a[i]."
+      },
+      "tutorial": {
+        "steps": [
+          "Walk left to right: out[i] holds the product of the numbers before i.",
+          "Walk right to left with a running product of the numbers after i.",
+          "Multiply it into out[i].",
+          "Give back out."
+        ],
+        "why": "Running products work like running totals, with 1 as the start instead of 0. Not dividing also handles zeros."
+      },
+      "solution": {
+        "python": "def product_of_others(a):\n    n = len(a)\n    out = []\n    p = 1\n    for x in a:\n        out.append(p)\n        p = p * x\n    right = 1\n    i = n - 1\n    while i >= 0:\n        out[i] = out[i] * right\n        right = right * a[i]\n        i = i - 1\n    return out\n",
+        "javascript": "function productOfOthers(a) {\n  const n = a.length;\n  const out = [];\n  let p = 1;\n  for (const x of a) {\n    out.push(p);\n    p = p * x;\n  }\n  let right = 1;\n  for (let i = n - 1; i >= 0; i--) {\n    out[i] = out[i] * right;\n    right = right * a[i];\n  }\n  return out.map((v) => v + 0);\n}\n",
+        "java": "class Solution {\n    public int[] productOfOthers(int[] a) {\n        int n = a.length;\n        int[] out = new int[n];\n        int p = 1;\n        for (int i = 0; i < n; i++) {\n            out[i] = p;\n            p = p * a[i];\n        }\n        int right = 1;\n        for (int i = n - 1; i >= 0; i--) {\n            out[i] = out[i] * right;\n            right = right * a[i];\n        }\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> productOfOthers(vector<int> a) {\n        int n = a.size();\n        vector<int> out(n);\n        int p = 1;\n        for (int i = 0; i < n; i++) {\n            out[i] = p;\n            p = p * a[i];\n        }\n        int right = 1;\n        for (int i = n - 1; i >= 0; i--) {\n            out[i] = out[i] * right;\n            right = right * a[i];\n        }\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-5-1-q11",
+      "display": "Assignment 7.1",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "First day in the red",
+      "prompt": "An account starts with start rupees. a lists money added (positive) or spent (negative) each day. Give back the first day (counting from 1) when the balance goes below 0, or -1 if it never does.",
+      "type": "function",
+      "fn": "first_negative_day",
+      "params": [
+        {
+          "name": "start",
+          "type": "int"
+        },
+        {
+          "name": "a",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            100,
+            [
+              -50,
+              -30,
+              -40,
+              200
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            50,
+            [
+              10,
+              -20
+            ]
+          ],
+          -1
+        ],
+        [
+          [
+            0,
+            []
+          ],
+          -1
+        ],
+        [
+          [
+            0,
+            [
+              -1
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            20,
+            [
+              -20,
+              5,
+              -6
+            ]
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Balances 50, 20, -20: day 3."
+        },
+        {
+          "test": 1,
+          "why": "Balances 60, 40: never below 0."
+        },
+        {
+          "test": 2,
+          "why": "No days: -1."
+        }
+      ],
+      "hints": {
+        "idea": "The balance is a running total that starts at start.",
+        "approach": "Add each day and check the balance.",
+        "outline": "balance = balance + a[i]; if balance < 0: give back i + 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Start the balance at start.",
+          "Add each day in order.",
+          "Give back the day number as soon as the balance is below 0.",
+          "Give back -1 at the end."
+        ],
+        "why": "A running total does not have to start at 0; it starts at whatever the first value is, here the opening balance."
+      },
+      "solution": {
+        "python": "def first_negative_day(start, a):\n    balance = start\n    for i in range(len(a)):\n        balance = balance + a[i]\n        if balance < 0:\n            return i + 1\n    return -1\n",
+        "javascript": "function firstNegativeDay(start, a) {\n  let balance = start;\n  for (let i = 0; i < a.length; i++) {\n    balance = balance + a[i];\n    if (balance < 0) return i + 1;\n  }\n  return -1;\n}\n",
+        "java": "class Solution {\n    public int firstNegativeDay(int start, int[] a) {\n        int balance = start;\n        for (int i = 0; i < a.length; i++) {\n            balance = balance + a[i];\n            if (balance < 0) return i + 1;\n        }\n        return -1;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int firstNegativeDay(int start, vector<int> a) {\n        int balance = start;\n        for (int i = 0; i < (int) a.size(); i++) {\n            balance = balance + a[i];\n            if (balance < 0) return i + 1;\n        }\n        return -1;\n    }\n};\n"
+      }
+    }
+  ]
+}

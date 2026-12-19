@@ -1,8 +1,8 @@
 {
   "id": "dsa-6-2",
   "course": "dsa",
-  "chapter": 6,
-  "n": 2,
+  "chapter": 9,
+  "n": 3,
   "title": "Selection sort",
   "minutes": 5,
   "topic": "sorting",
@@ -14,15 +14,14 @@
     "main": {"algo":"selectionSort","input":{"a":[29,10,14,37,13]}},
     "trap": {"algo":"selectionSort","input":{"a":[2,1,3]},"variant":"minFromZero"}
   },
-  "race": {"mine":"Selection sort","simple":"Bubble sort","unit":"swaps","other":5},
   "code": {
     "plain": [
-      ["start","For each place i from the left:"],
-      ["pass","    min = i (the smallest so far)"],
-      [null,"    For every box j after i:"],
+      ["start","For each place i, from the left"],
+      ["pass","    min is i, the smallest so far"],
+      [null,"    For every box j after i"],
       ["compare","        Compare a[j] with a[min]"],
-      ["newMin","        a[j] smaller? min = j"],
-      ["swap","    Swap a[i] and a[min]: place i is done"],
+      ["newMin","        If a[j] is smaller, min becomes j"],
+      ["swap","    Swap a[i] and a[min], and place i is done"],
       ["done","The list is sorted"]
     ],
     "python": [
@@ -91,20 +90,22 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
       "title": "Pick the smallest",
       "trace": [0,1],
-      "text": "Selection sort fills the list from the left. For place 0 it looks for the smallest number in the whole list. min starts at box 0.",
+      "text": "We fill the list from the left. For place 0 we look for the smallest number in the whole list. A box called min remembers where the smallest so far is. It starts at box 0.",
       "frames": [
         {"line":"start","vars":[["n",5],["swaps",0]],"checks":0,"views":[{"kind":"array","items":[29,10,14,37,13]}]},
         {"line":"pass","vars":[["i",0],["min at",0],["a[min]",29],["swaps",0]],"checks":0,"views":[{"kind":"array","items":[29,10,14,37,13],"ptrs":{"i":0,"min":0},"marks":{"0":"lit"}}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Find it, then one swap",
       "trace": [2,7],
-      "text": "j walks over the rest. 10 is smaller than 29, so min moves to it. 14, 37 and 13 are not smaller than 10. Then one swap puts 10 in place 0, green for good.",
+      "text": "j walks over the rest. 10 is smaller than 29, so min moves to it. 14, 37 and 13 are not smaller than 10. Then one swap puts 10 in place 0. It turns green: done for good.",
       "frames": [
         {"line":"compare","vars":[["i",0],["j",1],["a[j]",10],["a[min]",29]],"checks":0,"views":[{"kind":"array","items":[29,10,14,37,13],"ptrs":{"i":0,"j":1,"min":0},"marks":{"0":"lit"}}]},
         {"line":"newMin","vars":[["i",0],["j",1],["min at",1],["a[min]",10]],"checks":0,"views":[{"kind":"array","items":[29,10,14,37,13],"ptrs":{"i":0,"j":1,"min":1},"marks":{"1":"lit"}}]},
@@ -115,6 +116,7 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "Which number goes to place 1?",
       "trace": [8,12],
@@ -141,10 +143,11 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Done in 3 swaps",
       "trace": [15,22],
-      "text": "Place 2 already has the smallest, 14, so no swap. Place 3 gets 29. Only 3 swaps in all: selection sort never swaps more than once per pass.",
+      "text": "Place 2 already has the smallest, 14, so no swap. Place 3 gets 29. Only 3 swaps in all: this way never swaps more than once in a pass.",
       "frames": [
         {"line":"pass","vars":[["i",2],["min at",2],["a[min]",14],["swaps",2]],"checks":2,"views":[{"kind":"array","items":[10,13,14,37,29],"ptrs":{"i":2,"min":2},"marks":{"0":"ok","1":"ok","2":"lit"}}]},
         {"line":"compare","vars":[["i",2],["j",3],["a[j]",37],["a[min]",14]],"checks":2,"views":[{"kind":"array","items":[10,13,14,37,29],"ptrs":{"i":2,"j":3,"min":2},"marks":{"0":"ok","1":"ok","2":"lit"}}]},
@@ -157,21 +160,39 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
-      "title": "Few swaps, many compares",
-      "trace": [22,22],
-      "race": {"n":1000,"mine":999,"other":499500},
-      "text": "It always compares about n times n / 2 pairs, even on a sorted list: O(n squared). But it swaps at most n - 1 times. For 1,000 numbers in reverse order that is 999 swaps against about 500,000 for bubble sort.",
-      "where": [
-        "When writing to memory is slow or costly",
-        "Picking just the k smallest numbers (stop after k passes)",
-        "Very small lists"
-      ],
+      "title": "The same steps in code",
+      "trace": [0,22],
+      "text": "Look at the code panel. The outer loop picks place i, and min starts at i. The inner loop walks over every box after i and moves min when it finds a smaller number. After the inner loop, one swap puts the smallest number in place i.",
       "frames": [
+        {"line":"start","vars":[["n",5],["swaps",0]],"checks":0,"views":[{"kind":"array","items":[29,10,14,37,13]}]},
+        {"line":"pass","vars":[["i",0],["min at",0],["a[min]",29],["swaps",0]],"checks":0,"views":[{"kind":"array","items":[29,10,14,37,13],"ptrs":{"i":0,"min":0},"marks":{"0":"lit"}}]},
+        {"line":"compare","vars":[["i",0],["j",1],["a[j]",10],["a[min]",29]],"checks":0,"views":[{"kind":"array","items":[29,10,14,37,13],"ptrs":{"i":0,"j":1,"min":0},"marks":{"0":"lit"}}]},
+        {"line":"newMin","vars":[["i",0],["j",1],["min at",1],["a[min]",10]],"checks":0,"views":[{"kind":"array","items":[29,10,14,37,13],"ptrs":{"i":0,"j":1,"min":1},"marks":{"1":"lit"}}]},
+        {"line":"compare","vars":[["i",0],["j",2],["a[j]",14],["a[min]",10]],"checks":0,"views":[{"kind":"array","items":[29,10,14,37,13],"ptrs":{"i":0,"j":2,"min":1},"marks":{"1":"lit"}}]},
+        {"line":"compare","vars":[["i",0],["j",3],["a[j]",37],["a[min]",10]],"checks":0,"views":[{"kind":"array","items":[29,10,14,37,13],"ptrs":{"i":0,"j":3,"min":1},"marks":{"1":"lit"}}]},
+        {"line":"compare","vars":[["i",0],["j",4],["a[j]",13],["a[min]",10]],"checks":0,"views":[{"kind":"array","items":[29,10,14,37,13],"ptrs":{"i":0,"j":4,"min":1},"marks":{"1":"lit"}}]},
+        {"line":"swap","vars":[["i",0],["min at",1],["a[i]",10],["swaps",1]],"checks":1,"views":[{"kind":"array","items":[10,29,14,37,13],"ptrs":{"i":0,"min":1},"swap":[0,1]}]},
+        {"line":"pass","vars":[["i",1],["min at",1],["a[min]",29],["swaps",1]],"checks":1,"views":[{"kind":"array","items":[10,29,14,37,13],"ptrs":{"i":1,"min":1},"marks":{"0":"ok","1":"lit"}}]},
+        {"line":"compare","vars":[["i",1],["j",2],["a[j]",14],["a[min]",29]],"checks":1,"views":[{"kind":"array","items":[10,29,14,37,13],"ptrs":{"i":1,"j":2,"min":1},"marks":{"0":"ok","1":"lit"}}]},
+        {"line":"newMin","vars":[["i",1],["j",2],["min at",2],["a[min]",14]],"checks":1,"views":[{"kind":"array","items":[10,29,14,37,13],"ptrs":{"i":1,"j":2,"min":2},"marks":{"0":"ok","2":"lit"}}]},
+        {"line":"compare","vars":[["i",1],["j",3],["a[j]",37],["a[min]",14]],"checks":1,"views":[{"kind":"array","items":[10,29,14,37,13],"ptrs":{"i":1,"j":3,"min":2},"marks":{"0":"ok","2":"lit"}}]},
+        {"line":"compare","vars":[["i",1],["j",4],["a[j]",13],["a[min]",14]],"checks":1,"views":[{"kind":"array","items":[10,29,14,37,13],"ptrs":{"i":1,"j":4,"min":2},"marks":{"0":"ok","2":"lit"}}]},
+        {"line":"newMin","vars":[["i",1],["j",4],["min at",4],["a[min]",13]],"checks":1,"views":[{"kind":"array","items":[10,29,14,37,13],"ptrs":{"i":1,"j":4,"min":4},"marks":{"0":"ok","4":"lit"}}]},
+        {"line":"swap","vars":[["i",1],["min at",4],["a[i]",13],["swaps",2]],"checks":2,"views":[{"kind":"array","items":[10,13,14,37,29],"ptrs":{"i":1,"min":4},"swap":[1,4],"marks":{"0":"ok"}}]},
+        {"line":"pass","vars":[["i",2],["min at",2],["a[min]",14],["swaps",2]],"checks":2,"views":[{"kind":"array","items":[10,13,14,37,29],"ptrs":{"i":2,"min":2},"marks":{"0":"ok","1":"ok","2":"lit"}}]},
+        {"line":"compare","vars":[["i",2],["j",3],["a[j]",37],["a[min]",14]],"checks":2,"views":[{"kind":"array","items":[10,13,14,37,29],"ptrs":{"i":2,"j":3,"min":2},"marks":{"0":"ok","1":"ok","2":"lit"}}]},
+        {"line":"compare","vars":[["i",2],["j",4],["a[j]",29],["a[min]",14]],"checks":2,"views":[{"kind":"array","items":[10,13,14,37,29],"ptrs":{"i":2,"j":4,"min":2},"marks":{"0":"ok","1":"ok","2":"lit"}}]},
+        {"line":"pass","vars":[["i",3],["min at",3],["a[min]",37],["swaps",2]],"checks":2,"views":[{"kind":"array","items":[10,13,14,37,29],"ptrs":{"i":3,"min":3},"marks":{"0":"ok","1":"ok","2":"ok","3":"lit"}}]},
+        {"line":"compare","vars":[["i",3],["j",4],["a[j]",29],["a[min]",37]],"checks":2,"views":[{"kind":"array","items":[10,13,14,37,29],"ptrs":{"i":3,"j":4,"min":3},"marks":{"0":"ok","1":"ok","2":"ok","3":"lit"}}]},
+        {"line":"newMin","vars":[["i",3],["j",4],["min at",4],["a[min]",29]],"checks":2,"views":[{"kind":"array","items":[10,13,14,37,29],"ptrs":{"i":3,"j":4,"min":4},"marks":{"0":"ok","1":"ok","2":"ok","4":"lit"}}]},
+        {"line":"swap","vars":[["i",3],["min at",4],["a[i]",29],["swaps",3]],"checks":3,"views":[{"kind":"array","items":[10,13,14,29,37],"ptrs":{"i":3,"min":4},"swap":[3,4],"marks":{"0":"ok","1":"ok","2":"ok"}}]},
         {"line":"done","vars":[["sorted",[10,13,14,29,37]],["swaps",3]],"checks":3,"views":[{"kind":"array","items":[10,13,14,29,37],"marks":{"0":"ok","1":"ok","2":"ok","3":"ok","4":"ok"}}]}
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
       "title": "Where students slip: min from box 0",
       "run": "trap",
@@ -186,7 +207,7 @@
           "javascript": "    let best = 0;"
         }
       },
-      "text": "If every pass starts with min at box 0 instead of box i, the sorted part is searched again. In pass 2, min stays on the 1 in box 0, and the swap moves it back. The list ends as 2 1 3. Start each search at i.",
+      "text": "If every pass starts min at box 0 instead of box i, the part that is already done is searched again. In pass 2, min stays on the 1 in box 0, and the swap moves it back. The list ends as 2 1 3. Start each search at box i.",
       "frames": [
         {"line":"start","vars":[["n",3],["swaps",0]],"checks":0,"views":[{"kind":"array","items":[2,1,3]}]},
         {"line":"pass","vars":[["i",0],["min at",0],["a[min]",2],["swaps",0]],"checks":0,"views":[{"kind":"array","items":[2,1,3],"ptrs":{"i":0,"min":0},"marks":{"0":"lit"}}]},
@@ -199,50 +220,34 @@
         {"line":"swap","vars":[["i",1],["min at",0],["a[i]",1],["swaps",2]],"checks":2,"views":[{"kind":"array","items":[2,1,3],"ptrs":{"i":1,"min":0},"swap":[1,0],"marks":{"0":"ok"}}]},
         {"line":"done","vars":[["sorted",[2,1,3]],["swaps",2]],"checks":2,"views":[{"kind":"array","items":[2,1,3],"marks":{"0":"ok","1":"ok","2":"ok"}}]}
       ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "Selection sort",
+      "trace": [22,22],
+      "race": {"n":1000,"mine":999,"other":499500},
+      "where": [
+        "When writing to memory is slow or costly",
+        "Picking just the k smallest numbers (stop after k passes)",
+        "Very small lists"
+      ],
+      "text": "Now the name. This is selection sort: each pass selects the smallest number left. It always compares about n times n / 2 pairs, even on a sorted list: O(n squared). But it swaps at most n - 1 times. For 1,000 numbers in reverse order that is 999 swaps, against about 500,000 for bubble sort.",
+      "frames": [
+        {"line":"done","vars":[["sorted",[10,13,14,29,37]],["swaps",3]],"checks":3,"views":[{"kind":"array","items":[10,13,14,29,37],"marks":{"0":"ok","1":"ok","2":"ok","3":"ok","4":"ok"}}]}
+      ]
     }
   ],
   "recap": [
-    "Find the smallest of the unsorted part.",
-    "Swap it into the next place on the left.",
-    "At most one swap per pass."
+    "Find the smallest number left and swap it into the next place.",
+    "Each pass fixes one place, with at most one swap.",
+    "It always does about n times n / 2 compares."
   ],
   "keyPoints": [
-    "Selection sort finds the smallest number left and swaps it into the next place.",
-    "Each pass searches only the unsorted part, starting at i.",
-    "About n times n / 2 compares always, but at most n - 1 swaps."
+    "Selection sort finds the smallest number left and swaps it into place i.",
+    "At most one swap per pass: n - 1 swaps in all.",
+    "Always about n times n / 2 compares, even on a sorted list: O(n squared).",
+    "Start each search for the smallest at box i, not box 0."
   ],
-  "tryIt": {
-    "task": "Write smallest_k(nums, k): do k passes of selection sort and give back the first k numbers, the k smallest in order. The starter has a classic bug.",
-    "fn": "smallest_k",
-    "params": [{"name":"nums","type":"long[]"},{"name":"k","type":"long"}],
-    "returns": "long[]",
-    "tests": [[[[29,10,14,37,13],2],[10,13]],[[[5,4,3,2,1],3],[1,2,3]],[[[7],1],[7]]],
-    "hidden": [
-      [[[3,1,2],3],[1,2,3]],
-      [[[2,1,3],2],[1,2]],
-      [[[4,4,1],2],[1,4]],
-      [[[1,2,3],0],[]],
-      [[[10,-1,5,-7],2],[-7,-1]]
-    ],
-    "starter": {
-      "python": "def smallest_k(nums, k):\n    n = len(nums)\n    for i in range(k):\n        best = 0\n        for j in range(i + 1, n):\n            if nums[j] < nums[best]:\n                best = j\n        nums[i], nums[best] = nums[best], nums[i]\n    return nums[:k]\n",
-      "javascript": "function smallestK(nums, k) {\n  const n = nums.length;\n  for (let i = 0; i < k; i++) {\n    let best = 0;\n    for (let j = i + 1; j < n; j++) {\n      if (nums[j] < nums[best]) best = j;\n    }\n    [nums[i], nums[best]] = [nums[best], nums[i]];\n  }\n  return nums.slice(0, k);\n}\n",
-      "java": "class Solution {\n    public long[] smallestK(long[] nums, long k) {\n        int n = nums.length;\n        for (int i = 0; i < k; i++) {\n            int best = 0;\n            for (int j = i + 1; j < n; j++) {\n                if (nums[j] < nums[best]) best = j;\n            }\n            long t = nums[i];\n            nums[i] = nums[best];\n            nums[best] = t;\n        }\n        return java.util.Arrays.copyOf(nums, (int) k);\n    }\n}\n",
-      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> smallestK(vector<long long> nums, long long k) {\n        int n = nums.size();\n        for (int i = 0; i < k; i++) {\n            int best = 0;\n            for (int j = i + 1; j < n; j++) {\n                if (nums[j] < nums[best]) best = j;\n            }\n            swap(nums[i], nums[best]);\n        }\n        return vector<long long>(nums.begin(), nums.begin() + k);\n    }\n};\n"
-    },
-    "solution": {
-      "python": "def smallest_k(nums, k):\n    n = len(nums)\n    for i in range(k):\n        best = i\n        for j in range(i + 1, n):\n            if nums[j] < nums[best]:\n                best = j\n        nums[i], nums[best] = nums[best], nums[i]\n    return nums[:k]\n",
-      "javascript": "function smallestK(nums, k) {\n  const n = nums.length;\n  for (let i = 0; i < k; i++) {\n    let best = i;\n    for (let j = i + 1; j < n; j++) {\n      if (nums[j] < nums[best]) best = j;\n    }\n    [nums[i], nums[best]] = [nums[best], nums[i]];\n  }\n  return nums.slice(0, k);\n}\n",
-      "java": "class Solution {\n    public long[] smallestK(long[] nums, long k) {\n        int n = nums.length;\n        for (int i = 0; i < k; i++) {\n            int best = i;\n            for (int j = i + 1; j < n; j++) {\n                if (nums[j] < nums[best]) best = j;\n            }\n            long t = nums[i];\n            nums[i] = nums[best];\n            nums[best] = t;\n        }\n        return java.util.Arrays.copyOf(nums, (int) k);\n    }\n}\n",
-      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> smallestK(vector<long long> nums, long long k) {\n        int n = nums.size();\n        for (int i = 0; i < k; i++) {\n            int best = i;\n            for (int j = i + 1; j < n; j++) {\n                if (nums[j] < nums[best]) best = j;\n            }\n            swap(nums[i], nums[best]);\n        }\n        return vector<long long>(nums.begin(), nums.begin() + k);\n    }\n};\n"
-    },
-    "hints": [
-      {
-        "when": {"code":"\\bbest\\s*=\\s*0\\s*;?\\s*$"},
-        "text": "Starting with best = 0 searches the part that is already sorted, so a small number gets swapped back out. Each pass should start with best = i."
-      }
-    ],
-    "hint": "Trace [2, 1, 3] with k = 2 by hand. What is in box 0 after the second pass?"
-  },
-  "practice": ["sorting-e2","sorting-e8","sorting-e11"]
+  "race": {"other":5}
 }

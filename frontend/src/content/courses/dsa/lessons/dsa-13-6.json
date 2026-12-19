@@ -1,12 +1,12 @@
 {
   "id": "dsa-13-6",
   "course": "dsa",
-  "chapter": 13,
-  "n": 6,
+  "chapter": 16,
+  "n": 7,
   "title": "Dijkstra",
   "minutes": 5,
   "topic": "shortest-paths-advanced-graphs",
-  "goal": "Find the cheapest route from one node to all others when roads have lengths: always finish the closest unfinished node next.",
+  "goal": "Find the cheapest route from one place to all others when roads have lengths: always finish the closest unfinished place next.",
   "scene": "dsa",
   "level": "advanced",
   "video": null,
@@ -44,13 +44,13 @@
   "race": {"mine":"Dijkstra with a heap","simple":"Relax every road n times","unit":"steps","other":30},
   "code": {
     "plain": [
-      ["start","dist[start] = 0, every other dist = infinity; heap = [(0, start)]"],
-      [null,"While the heap is not empty:"],
-      ["take","    Take the node u with the smallest distance: it is final now"],
-      ["stale","    (a node already final, or an old bigger distance: skip it)"],
-      [null,"    For each road u - v of length w:"],
-      ["relax","        dist[u] + w < dist[v]? Then dist[v] = dist[u] + w, push (dist[v], v)"],
-      ["done","Every dist is the cheapest route from start"]
+      ["start","The distance of the start is 0. Every other distance is infinity. Put the start in a heap"],
+      [null,"Repeat while the heap is not empty"],
+      ["take","    Take the node u with the smallest distance. It is final now"],
+      ["stale","    An old, bigger distance? Skip it"],
+      [null,"    Look at each road from u to v, of length w"],
+      ["relax","        The distance of u plus w is less than the distance of v? Save it and push v"],
+      ["done","Every distance is the cheapest route from the start"]
     ],
     "python": [
       [null,"def dijkstra(adj, start):"],
@@ -114,19 +114,21 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
       "title": "Roads with lengths",
       "trace": [0,0],
-      "text": "Now roads have lengths (the numbers on them), and we want the cheapest route from A to every node. The row shows each best distance so far: A is 0, the rest are infinity (no route yet). The heap holds (node, distance) pairs, smallest first.",
+      "text": "Now roads have lengths, the numbers on them. We want the cheapest route from A to every place. The row shows the best distance so far. A is 0. The rest are infinity, which means no route yet. A heap holds the places to finish, smallest distance on top.",
       "frames": [
         {"line":"start","vars":[["start","A"],["heap",["A:0"]]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"frontier":["A"]},{"kind":"dp","name":"distance","cells":[[0,"∞","∞","∞","∞"]],"cur":[0,0],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":["A:0"]}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Finish the closest, try its roads",
       "trace": [1,3],
-      "text": "Take A (0): it is final. Try its roads: B can be 0 + 4 = 4 and C can be 0 + 1 = 1. Both are better than infinity, so both go into the heap.",
+      "text": "Take A, at 0. It is final. Try its roads. B can be 0 + 4 = 4 and C can be 0 + 1 = 1. Both are better than infinity, so both go into the heap.",
       "frames": [
         {"line":"take","vars":[["take","A"],["distance",0]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"cur":"A","order":["A"]},{"kind":"dp","name":"distance","cells":[[0,"∞","∞","∞","∞"]],"cur":[0,0],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":[]}]},
         {"line":"relax","vars":[["road","A to B (4)"],["new",4],["dist B",4]],"checks":1,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"cur":"A","order":["A"],"frontier":["B"]},{"kind":"dp","name":"distance","cells":[[0,4,"∞","∞","∞"]],"cur":[0,1],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":["B:4"]}]},
@@ -134,10 +136,11 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "A cheaper way to B",
       "trace": [4,6],
-      "text": "C (1) is the closest, so it is final next. Through C, B costs 1 + 2 = 3, cheaper than 4: dist B becomes 3. D costs 1 + 5 = 6 for now.",
+      "text": "C, at 1, is the closest, so it is final next. Through C, B costs 1 + 2 = 3. That is cheaper than 4, so B becomes 3. D costs 1 + 5 = 6 for now.",
       "frames": [
         {"line":"take","vars":[["take","C"],["distance",1]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"cur":"C","order":["A","C"],"frontier":["B"]},{"kind":"dp","name":"distance","cells":[[0,4,1,"∞","∞"]],"cur":[0,2],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":["B:4"]}]},
         {"line":"relax","vars":[["road","C to B (2)"],["new",3],["dist B",3]],"checks":3,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"cur":"C","order":["A","C"],"frontier":["B"]},{"kind":"dp","name":"distance","cells":[[0,3,1,"∞","∞"]],"cur":[0,1],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":["B:3","B:4"]}]},
@@ -145,17 +148,18 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "The cheapest way to E",
       "trace": [7,9],
       "reveal": [10,13],
-      "text": "B (3) is final; through B, D costs 3 + 1 = 4, cheaper than 6. The old entry B:4 in the heap is stale and is skipped.",
+      "text": "B, at 3, is final. Through B, D costs 3 + 1 = 4, cheaper than 6. The old entry for B at 4 is still in the heap. It is out of date, so it is skipped.",
       "guess": {
         "question": "What is the cheapest route from A to E?",
         "options": ["7","8","9"],
         "answer": 0,
-        "right": "Yes. D is final at 4, and E = 4 + 3 = 7: A, C, B, D, E.",
-        "wrong": "D ends at 4 (A, C, B, D), and the road D - E is 3, so E is 7.",
+        "right": "Yes. D is final at 4, and E is 4 + 3 = 7. The route is A, C, B, D, E.",
+        "wrong": "D ends at 4, by A, C, B, D. The road from D to E is 3, so E is 7.",
         "verify": {"var":"distance"}
       },
       "frames": [
@@ -171,26 +175,24 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
-      "title": "Why the closest is final",
-      "trace": [14,14],
-      "race": {"n":1000,"e":5000,"mine":60000,"other":5000000},
-      "text": "Roads are never negative, so no route through a farther node can beat the closest one: it is safe to make it final. With a heap that is about (n + e) log n steps, 60,000 for 1,000 nodes and 5,000 roads; Bellman-Ford tries every road n times, 5,000,000.",
-      "where": [
-        "Maps and ride apps: the quickest route",
-        "Internet routers choosing paths for data (OSPF)",
-        "Games: units finding the cheapest path over the terrain"
-      ],
+      "title": "Read the code panel",
+      "trace": [1,3],
+      "text": "Look at the code panel. The heap gives the place with the smallest distance. An old entry is skipped. For each road out of the place, we add the road length. If that is cheaper than the saved distance, we save it and push the place.",
       "frames": [
-        {"line":"done","vars":[["answer",[0,3,1,4,7]]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"order":["A","C","B","D","E"]},{"kind":"dp","name":"distance","cells":[[0,3,1,4,7]],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":[]}]}
+        {"line":"take","vars":[["take","A"],["distance",0]],"checks":0,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"cur":"A","order":["A"]},{"kind":"dp","name":"distance","cells":[[0,"∞","∞","∞","∞"]],"cur":[0,0],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":[]}]},
+        {"line":"relax","vars":[["road","A to B (4)"],["new",4],["dist B",4]],"checks":1,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"cur":"A","order":["A"],"frontier":["B"]},{"kind":"dp","name":"distance","cells":[[0,4,"∞","∞","∞"]],"cur":[0,1],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":["B:4"]}]},
+        {"line":"relax","vars":[["road","A to C (1)"],["new",1],["dist C",1]],"checks":2,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"cur":"A","order":["A"],"frontier":["C","B"]},{"kind":"dp","name":"distance","cells":[[0,4,1,"∞","∞"]],"cur":[0,2],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":["C:1","B:4"]}]}
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
       "title": "Where students slip: keeping the first distance",
       "run": "trap",
       "trace": [4,12],
-      "text": "Treating it like BFS, a node keeps the first distance it gets. B stays at 4 although A, C, B costs 3, and E ends at 9 instead of 7. Always update when a new route is cheaper (relax), not only the first time.",
+      "text": "Suppose a place keeps the first distance it gets, like in BFS. Then B stays at 4, although A, C, B costs 3. E ends at 9 instead of 7. Always update when a new route is cheaper, not only the first time.",
       "bug": {
         "key": "relax",
         "text": {
@@ -212,18 +214,34 @@
         {"line":"take","vars":[["take","E"],["distance",9]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"cur":"E","order":["A","C","B","D","E"]},{"kind":"dp","name":"distance","cells":[[0,4,1,6,9]],"cur":[0,4],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":[]}]},
         {"line":"done","vars":[["answer",[0,4,1,6,9]]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"order":["A","C","B","D","E"]},{"kind":"dp","name":"distance","cells":[[0,4,1,6,9]],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":[]}]}
       ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "The name: Dijkstra's method",
+      "trace": [14,14],
+      "race": {"n":1000,"e":5000,"mine":60000,"other":5000000},
+      "text": "Now the name. This is Dijkstra's method, named after the person who found it. Road lengths are never negative, so no route through a farther place can beat the closest one. That is why the closest is final. With a heap it takes about (n + e) log n steps.",
+      "where": [
+        "Maps and ride apps: the quickest route",
+        "Internet routers choosing paths for data",
+        "Games: finding the cheapest path over the land"
+      ],
+      "frames": [
+        {"line":"done","vars":[["answer",[0,3,1,4,7]]],"checks":6,"views":[{"kind":"graph","nodes":[{"id":"A","x":10,"y":50},{"id":"B","x":45,"y":15},{"id":"C","x":45,"y":85},{"id":"D","x":72,"y":50},{"id":"E","x":92,"y":15}],"edges":[["A","B",4],["A","C",1],["C","B",2],["B","D",1],["C","D",5],["D","E",3]],"order":["A","C","B","D","E"]},{"kind":"dp","name":"distance","cells":[[0,3,1,4,7]],"colLabels":["A","B","C","D","E"]},{"kind":"array","name":"heap (node:distance), smallest first","items":[]}]}
+      ]
     }
   ],
   "recap": [
-    "Always finish the closest unfinished node next.",
-    "Relax: a cheaper route through u updates dist[v].",
-    "Roads must not be negative."
+    "Always finish the closest unfinished place next.",
+    "A cheaper route through u updates the distance of v.",
+    "Road lengths must not be negative."
   ],
   "keyPoints": [
-    "Dijkstra finds cheapest routes when road lengths are not negative.",
-    "Take the closest unfinished node from a min-heap: it is final.",
-    "Relax each road: keep the cheaper distance, not the first one.",
-    "Skip heap entries that are stale (bigger than the best known)."
+    "Dijkstra finds the cheapest routes when road lengths are not negative.",
+    "Take the closest unfinished place from a min-heap. It is final.",
+    "Keep the cheaper distance, not the first one found.",
+    "Skip heap entries that are older and bigger than the best known."
   ],
   "tryIt": {
     "task": "Write shortest(n, edges, s): nodes 0 to n - 1, each edge [a, b, w] is a two-way road of length w >= 0. Return the cheapest distance from s to every node, -1 for a node that cannot be reached. The starter has a classic bug.",

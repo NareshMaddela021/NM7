@@ -1,12 +1,12 @@
 {
   "id": "dsa-8-2",
   "course": "dsa",
-  "chapter": 8,
+  "chapter": 11,
   "n": 2,
   "title": "Valid brackets",
   "minutes": 5,
   "topic": "stack-queue",
-  "goal": "Check that every bracket closes in the right order with a stack of the opening brackets still waiting.",
+  "goal": "Check that every bracket closes in the right order, using a stack of the opening brackets that are still waiting.",
   "scene": "dsa",
   "level": "beginner",
   "video": null,
@@ -19,10 +19,10 @@
   "code": {
     "plain": [
       ["start","Start with an empty stack"],
-      [null,"For each bracket:"],
-      ["push","    Opening ( [ {: push it, it waits for its partner"],
-      ["bad","    Closing, but the top is not its partner (or the stack is empty): not valid"],
-      ["match","    Closing and the top is its partner: pop it"],
+      [null,"For each bracket"],
+      ["push","    An opening bracket: push it, it waits for its partner"],
+      ["bad","    A closing bracket, but the top is not its partner (or the stack is empty): not valid"],
+      ["match","    A closing bracket and the top is its partner: pop it"],
       ["yes","At the end: valid only if the stack is empty"]
     ],
     "python": [
@@ -85,19 +85,21 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
-      "title": "The latest one closes first",
+      "title": "Brackets inside brackets",
       "trace": [0,0],
-      "text": "In {[()]} every closing bracket must match the latest opening bracket that is still open. \"Latest first\" is exactly what a stack does.",
+      "text": "Look at these six brackets: curly, square, round, then their partners. Each closing bracket must close the newest bracket that is still open. The round one opened last, so it must close first.",
       "frames": [
         {"line":"start","vars":[["s","{[()]}"]],"checks":0,"views":[{"kind":"array","items":["{","[","(",")","]","}"]},{"kind":"stack","items":[]}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
-      "title": "Openers wait on the stack",
+      "title": "Opening brackets wait",
       "trace": [1,3],
-      "text": "Each opening bracket is pushed: { then [ then (. The newest one, (, is on top.",
+      "text": "We read from left to right. Each opening bracket goes on a pile and waits for its partner: curly, then square, then round. The round bracket is on the top.",
       "frames": [
         {"line":"push","vars":[["i",0],["char","{"],["stack","{"]],"checks":1,"views":[{"kind":"array","items":["{","[","(",")","]","}"],"ptrs":{"i":0},"scan":0},{"kind":"stack","items":["{"],"pushed":true}]},
         {"line":"push","vars":[["i",1],["char","["],["stack","{ ["]],"checks":2,"views":[{"kind":"array","items":["{","[","(",")","]","}"],"ptrs":{"i":1},"scan":1},{"kind":"stack","items":["{","["],"pushed":true}]},
@@ -105,17 +107,18 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
-      "title": "Which one is popped?",
+      "title": "Which one comes off?",
       "trace": [3,3],
       "reveal": [4,4],
-      "text": "The next letter is ), a closing bracket.",
+      "text": "The next letter is a closing round bracket.",
       "guess": {
-        "question": "The next letter is ). Which bracket is popped from the top?",
-        "options": ["(","[","{"],
+        "question": "The next letter is a closing round bracket. Which bracket comes off the top?",
+        "options": ["(","[",")"],
         "answer": 0,
-        "right": "Yes. ( is on top and it is the partner of ), so it is popped.",
-        "wrong": "Only the top can be popped, and the top is (. It matches ), so it comes off.",
+        "right": "Yes. The round bracket is on the top and it is the partner, so it comes off.",
+        "wrong": "Only the top can come off, and the top is the round bracket. It is the partner, so it comes off.",
         "verify": {"var":"popped"}
       },
       "frames": [
@@ -126,10 +129,11 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "All matched",
       "trace": [5,7],
-      "text": "] matches [ and } matches {. The stack is empty at the end, so {[()]} is valid.",
+      "text": "The square bracket closes the square one. The curly bracket closes the curly one. The pile is empty at the end, so every bracket found its partner. The text is valid.",
       "frames": [
         {"line":"match","vars":[["i",4],["char","]"],["popped","["],["stack","{"]],"checks":5,"views":[{"kind":"array","items":["{","[","(",")","]","}"],"ptrs":{"i":4},"scan":4,"marks":{"4":"ok"}},{"kind":"stack","items":["{"],"popped":"["}]},
         {"line":"match","vars":[["i",5],["char","}"],["popped","{"],["stack","empty"]],"checks":6,"views":[{"kind":"array","items":["{","[","(",")","]","}"],"ptrs":{"i":5},"scan":5,"marks":{"5":"ok"}},{"kind":"stack","items":[],"popped":"{"}]},
@@ -137,11 +141,12 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "A wrong partner",
       "run": "bad",
       "trace": [0,3],
-      "text": "In ([)] the ) arrives while [ is on top. They are not partners, so the answer is false at once, even though both brackets appear somewhere.",
+      "text": "Here a round closing bracket comes while the square one is on the top. They are not partners. So the answer is no at once, even though both partners appear somewhere.",
       "frames": [
         {"line":"start","vars":[["s","([)]"]],"checks":0,"views":[{"kind":"array","items":["(","[",")","]"]},{"kind":"stack","items":[]}]},
         {"line":"push","vars":[["i",0],["char","("],["stack","("]],"checks":1,"views":[{"kind":"array","items":["(","[",")","]"],"ptrs":{"i":0},"scan":0},{"kind":"stack","items":["("],"pushed":true}]},
@@ -150,21 +155,23 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
       "title": "One pass",
       "trace": [7,7],
       "race": {"n":1000000,"mine":1000000,"other":250000500000},
-      "text": "Each letter is read once and pushed or popped once: O(n). Deleting () pairs and starting again can read the text about n times n / 4 times for deeply nested brackets.",
+      "text": "Look at the code panel. A small table gives the partner of each closing bracket. Each letter is read once and goes on or comes off the pile once, so the work is O(n). Deleting matched pairs again and again would read the text many times.",
       "where": [
         "Code editors marking a missing bracket",
         "Checking formulas in a spreadsheet or a calculator",
-        "Reading HTML and JSON"
+        "Reading web pages and data files"
       ],
       "frames": [
         {"line":"yes","vars":[["left on stack",0],["answer",true]],"checks":6,"views":[{"kind":"array","items":["{","[","(",")","]","}"]},{"kind":"stack","items":[]}]}
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
       "title": "Where students slip: openers left over",
       "run": "trap",
@@ -179,7 +186,7 @@
           "javascript": "  return true;"
         }
       },
-      "text": "In (() the last ) matches, and no letter is wrong. But one ( is still on the stack: it never closed. Returning true at the end says \"valid\" here. Return true only if the stack is empty.",
+      "text": "Here two round brackets open and one closes. No closing bracket was wrong. But one opening bracket is still on the pile: it never closed. Saying valid here is wrong. The text is valid only if the pile is empty at the end.",
       "frames": [
         {"line":"start","vars":[["s","(()"]],"checks":0,"views":[{"kind":"array","items":["(","(",")"]},{"kind":"stack","items":[]}]},
         {"line":"push","vars":[["i",0],["char","("],["stack","("]],"checks":1,"views":[{"kind":"array","items":["(","(",")"],"ptrs":{"i":0},"scan":0},{"kind":"stack","items":["("],"pushed":true}]},
@@ -187,12 +194,26 @@
         {"line":"match","vars":[["i",2],["char",")"],["popped","("],["stack","("]],"checks":3,"views":[{"kind":"array","items":["(","(",")"],"ptrs":{"i":2},"scan":2,"marks":{"2":"ok"}},{"kind":"stack","items":["("],"popped":"("}]},
         {"line":"yes","vars":[["left on stack",1],["answer",true]],"checks":3,"views":[{"kind":"array","items":["(","(",")"]},{"kind":"stack","items":["("]}]}
       ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "Balanced brackets",
+      "trace": [7,7],
+      "text": "Now the name. Text where every bracket closes in the right order is called balanced, or valid. The pile we used is a stack: the newest opening bracket is always the first to close.",
+      "frames": [
+        {"line":"yes","vars":[["left on stack",0],["answer",true]],"checks":6,"views":[{"kind":"array","items":["{","[","(",")","]","}"]},{"kind":"stack","items":[]}]}
+      ]
     }
   ],
-  "recap": ["Push openers.","A closer must match the top, then pop.","Valid only if the stack is empty at the end."],
+  "recap": [
+    "Push every opening bracket.",
+    "A closing bracket must match the top, which is then popped.",
+    "Valid only if the stack is empty at the end."
+  ],
   "keyPoints": [
     "Push every opening bracket; a closing one must match the top, which is then popped.",
-    "A wrong partner or an empty stack on a closer means not valid.",
+    "A wrong partner, or an empty stack when a closing bracket comes, means not valid.",
     "At the end the stack must be empty, or some bracket never closed."
   ],
   "tryIt": {

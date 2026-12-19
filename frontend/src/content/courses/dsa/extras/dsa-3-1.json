@@ -1,0 +1,106 @@
+{
+  "lesson": "dsa-3-1",
+  "cheatSheet": {
+    "keyPoints": [
+      "A hash function turns a key into a bucket number, like key % m.",
+      "Putting and finding a key go to the same bucket, so only that bucket is checked.",
+      "Two keys in one bucket is a collision; the bucket simply keeps both.",
+      "With about as many buckets as keys, each bucket holds about 1 key: O(1) on average.",
+      "Python dict, JavaScript Map, Java HashMap and C++ unordered_map are hash tables."
+    ],
+    "syntax": [
+      {
+        "code": "m = 5\nprint(12 % m)\nprint(7 % m)",
+        "note": "12 and 7 both go to bucket 2: a collision.",
+        "output": "2\n2",
+        "langs": {
+          "javascript": "console.log(12 % 5);\nconsole.log(7 % 5);",
+          "java": "System.out.println(12 % 5);",
+          "cpp": "cout << 12 % 5;"
+        }
+      },
+      {
+        "code": "table = []\nfor b in range(m):\n    table.append([])\nfor key in [12, 7, 25]:\n    table[key % m].append(key)\nprint(table)",
+        "note": "Build the buckets and put keys in.",
+        "output": "[[25], [], [12, 7], [], []]",
+        "langs": {
+          "javascript": "const table = [];\nfor (let b = 0; b < m; b++) table.push([]);\nfor (const key of [12, 7, 25]) table[key % m].push(key);"
+        }
+      },
+      {
+        "code": "def contains(key):\n    for k in table[key % m]:\n        if k == key:\n            return True\n    return False",
+        "note": "To find a key, check only its own bucket.",
+        "langs": {
+          "javascript": "function contains(key) {\n  for (const k of table[key % m]) if (k === key) return true;\n  return false;\n}"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Thinking a dictionary scans every key to find one.",
+        "fix": "It goes straight to one bucket with the hash function and checks only the few keys there."
+      },
+      {
+        "mistake": "Thinking a collision loses a key.",
+        "fix": "Both keys stay in the same bucket; finding one just compares a few keys."
+      },
+      {
+        "mistake": "Using very few buckets for many keys.",
+        "fix": "Then buckets get long and finding slows down. Real hash tables add buckets as they fill up."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "With 5 buckets and the rule key % 5, which bucket does 23 go into?",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "answer": 1,
+      "explain": "23 divided by 5 is 4 with remainder 3."
+    },
+    {
+      "q": "12 and 17 go into the same bucket. What is this called?",
+      "options": [
+        "A collision",
+        "A copy",
+        "An error"
+      ],
+      "answer": 0,
+      "explain": "Two keys in one bucket is a collision."
+    },
+    {
+      "q": "To check whether 22 is stored, which bucket is looked at with key % 5?",
+      "options": [
+        "All of them",
+        "Only bucket 2",
+        "Only bucket 0"
+      ],
+      "answer": 1,
+      "explain": "22 % 5 is 2, so only bucket 2 is checked."
+    },
+    {
+      "q": "Why are dictionaries fast on average?",
+      "options": [
+        "They keep keys in order",
+        "Each key is found in one small bucket",
+        "They store only numbers"
+      ],
+      "answer": 1,
+      "explain": "The hash function jumps to one bucket, which holds about one key: O(1) on average."
+    },
+    {
+      "q": "What is the rule that turns a key into a bucket number called?",
+      "options": [
+        "A loop",
+        "A hash function",
+        "An index"
+      ],
+      "answer": 1,
+      "explain": "The hash function picks the bucket."
+    }
+  ]
+}

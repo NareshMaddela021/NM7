@@ -1,0 +1,1501 @@
+{
+  "lesson": "dsa-10-6",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "A 4 by 4 board with four queens, one in each row, none on the same column or slant line.",
+      "views": [
+        {
+          "kind": "grid",
+          "name": "board",
+          "cells": [
+            [
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "",
+              "",
+              "",
+              ""
+            ]
+          ],
+          "rowLabels": [
+            "row 0",
+            "row 1",
+            "row 2",
+            "row 3"
+          ],
+          "colLabels": [
+            "0",
+            "1",
+            "2",
+            "3"
+          ]
+        }
+      ]
+    },
+    "example": "Four friends must sit in a 4 by 4 hall so that no two share a row, a column or a slant line. Try a seat, and move back when you get stuck.",
+    "name": "N-Queens with backtracking",
+    "definition": "Place one queen per row. Skip squares that clash with a queen above. When a row has no safe square, back up and move the queen above.",
+    "usedIn": "Sudoku solvers, timetables without clashes, and puzzle solvers."
+  },
+  "questions": [
+    {
+      "id": "dsa-10-6-q1",
+      "display": "15.3.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Count the boards",
+      "prompt": "Give back how many ways there are to put n queens on an n by n board so that no two attack each other (n is 1 to 8). The slant check looks only one way. Change that one line so it checks both slant lines.",
+      "type": "function",
+      "fn": "count_queens",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            1
+          ],
+          1
+        ],
+        [
+          [
+            2
+          ],
+          0
+        ],
+        [
+          [
+            3
+          ],
+          0
+        ],
+        [
+          [
+            4
+          ],
+          2
+        ],
+        [
+          [
+            5
+          ],
+          10
+        ],
+        [
+          [
+            6
+          ],
+          4
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "One queen on a 1 by 1 board: 1 way."
+        },
+        {
+          "test": 2,
+          "why": "On a 3 by 3 board every try clashes, so there are 0 ways."
+        },
+        {
+          "test": 3,
+          "why": "The 4 by 4 board has 2 ways."
+        }
+      ],
+      "hints": {
+        "idea": "A slant line can lean left or right.",
+        "approach": "The column gap may be negative. Its size is what matters.",
+        "outline": "Use abs on the column gap: abs(cols[r] - col) == row - r."
+      },
+      "tutorial": {
+        "steps": [
+          "Fill one row at a time.",
+          "For each column, check every queen above.",
+          "Same column, or the size of the column gap equals the row gap: skip.",
+          "Else place it, count the ways for the next rows, and remove it."
+        ],
+        "why": "Two squares are on one slant line when they are as far apart across as they are down, whichever way they lean."
+      },
+      "solution": {
+        "python": "def count_queens(n):\n    cols = []\n    def safe(col):\n        row = len(cols)\n        for r in range(row):\n            if cols[r] == col:\n                return False\n            if abs(cols[r] - col) == row - r:\n                return False\n        return True\n    def go(row):\n        if row == n:\n            return 1\n        total = 0\n        for col in range(n):\n            if safe(col):\n                cols.append(col)\n                total += go(row + 1)\n                cols.pop()\n        return total\n    return go(0)\n",
+        "javascript": "function countQueens(n) {\n  const cols = [];\n  function safe(col) {\n    const row = cols.length;\n    for (let r = 0; r < row; r++) {\n      if (cols[r] === col) return false;\n      if (Math.abs(cols[r] - col) === row - r) return false;\n    }\n    return true;\n  }\n  function go(row) {\n    if (row === n) return 1;\n    let total = 0;\n    for (let col = 0; col < n; col++) {\n      if (safe(col)) {\n        cols.push(col);\n        total += go(row + 1);\n        cols.pop();\n      }\n    }\n    return total;\n  }\n  return go(0);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    List<Integer> cols = new ArrayList<>();\n\n    boolean safe(int col) {\n        int row = cols.size();\n        for (int r = 0; r < row; r++) {\n            if (cols.get(r) == col) return false;\n            if (Math.abs(cols.get(r) - col) == row - r) return false;\n        }\n        return true;\n    }\n\n    int go(int n, int row) {\n        if (row == n) return 1;\n        int total = 0;\n        for (int col = 0; col < n; col++) {\n            if (safe(col)) {\n                cols.add(col);\n                total += go(n, row + 1);\n                cols.remove(cols.size() - 1);\n            }\n        }\n        return total;\n    }\n\n    public int countQueens(int n) {\n        cols.clear();\n        return go(n, 0);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> cols;\n\n    bool safe(int col) {\n        int row = cols.size();\n        for (int r = 0; r < row; r++) {\n            if (cols[r] == col) return false;\n            if (abs(cols[r] - col) == row - r) return false;\n        }\n        return true;\n    }\n\n    int go(int n, int row) {\n        if (row == n) return 1;\n        int total = 0;\n        for (int col = 0; col < n; col++) {\n            if (safe(col)) {\n                cols.push_back(col);\n                total += go(n, row + 1);\n                cols.pop_back();\n            }\n        }\n        return total;\n    }\n\n    int countQueens(int n) {\n        cols.clear();\n        return go(n, 0);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def count_queens(n):\n    cols = []\n    def safe(col):\n        row = len(cols)\n        for r in range(row):\n            if cols[r] == col:\n                return False\n            if cols[r] - col == row - r:\n                return False\n        return True\n    def go(row):\n        if row == n:\n            return 1\n        total = 0\n        for col in range(n):\n            if safe(col):\n                cols.append(col)\n                total += go(row + 1)\n                cols.pop()\n        return total\n    return go(0)\n",
+        "javascript": "function countQueens(n) {\n  const cols = [];\n  function safe(col) {\n    const row = cols.length;\n    for (let r = 0; r < row; r++) {\n      if (cols[r] === col) return false;\n      if (cols[r] - col === row - r) return false;\n    }\n    return true;\n  }\n  function go(row) {\n    if (row === n) return 1;\n    let total = 0;\n    for (let col = 0; col < n; col++) {\n      if (safe(col)) {\n        cols.push(col);\n        total += go(row + 1);\n        cols.pop();\n      }\n    }\n    return total;\n  }\n  return go(0);\n}\n"
+      }
+    },
+    {
+      "id": "dsa-10-6-q2",
+      "display": "15.3.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Is this square safe?",
+      "prompt": "cols[r] is the column of the queen in row r. A new queen goes in the next row, at column col. Give back true when no queen above can attack it. Fill the blank in the slant check.",
+      "type": "function",
+      "fn": "is_safe",
+      "params": [
+        {
+          "name": "cols",
+          "type": "long[]"
+        },
+        {
+          "name": "col",
+          "type": "int"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              0
+            ],
+            1
+          ],
+          false
+        ],
+        [
+          [
+            [
+              0
+            ],
+            2
+          ],
+          true
+        ],
+        [
+          [
+            [
+              1,
+              3
+            ],
+            0
+          ],
+          true
+        ],
+        [
+          [
+            [
+              1,
+              3
+            ],
+            2
+          ],
+          false
+        ],
+        [
+          [
+            [],
+            0
+          ],
+          true
+        ],
+        [
+          [
+            [
+              0,
+              2
+            ],
+            1
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The new queen is at row 1, column 1. The queen at row 0, column 0 is 1 across and 1 down: same slant line. Not safe."
+        },
+        {
+          "test": 1,
+          "why": "Column 2 at row 1 is 2 across and 1 down from the queen at column 0. Safe."
+        },
+        {
+          "test": 3,
+          "why": "Row 2, column 2 is 1 across and 1 down from the queen at row 1, column 3. Not safe."
+        }
+      ],
+      "hints": {
+        "idea": "The new queen is in row len(cols).",
+        "approach": "For the queen in row r, the row gap is row - r.",
+        "outline": "The blank is the row of the queen above, r."
+      },
+      "tutorial": {
+        "steps": [
+          "The new row is the number of queens so far.",
+          "For each queen above, at row r, check its column.",
+          "Then check the slant: the column gap equals the row gap, row - r.",
+          "If nothing clashes, give back true."
+        ],
+        "why": "Rows are always different, because each row holds one queen. So only the column and the two slant lines need checks."
+      },
+      "solution": {
+        "python": "def is_safe(cols, col):\n    row = len(cols)\n    for r in range(row):\n        if cols[r] == col:\n            return False\n        if abs(cols[r] - col) == row - r:\n            return False\n    return True\n",
+        "javascript": "function isSafe(cols, col) {\n  const row = cols.length;\n  for (let r = 0; r < row; r++) {\n    if (cols[r] === col) return false;\n    if (Math.abs(cols[r] - col) === row - r) return false;\n  }\n  return true;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public boolean isSafe(long[] cols, int col) {\n        int row = cols.length;\n        for (int r = 0; r < row; r++) {\n            if (cols[r] == col) return false;\n            if (Math.abs(cols[r] - col) == row - r) return false;\n        }\n        return true;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool isSafe(vector<long long> cols, int col) {\n        int row = cols.size();\n        for (int r = 0; r < row; r++) {\n            if (cols[r] == col) return false;\n            if (abs(cols[r] - col) == row - r) return false;\n        }\n        return true;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def is_safe(cols, col):\n    row = len(cols)\n    for r in range(row):\n        if cols[r] == col:\n            return False\n        if abs(cols[r] - col) == row - ___:\n            return False\n    return True\n",
+        "javascript": "function isSafe(cols, col) {\n  const row = cols.length;\n  for (let r = 0; r < row; r++) {\n    if (cols[r] === col) return false;\n    if (Math.abs(cols[r] - col) === row - ___) return false;\n  }\n  return true;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-10-6-q3",
+      "display": "15.3.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "The first board",
+      "prompt": "Give back the first board the search finds, trying columns from left to right in each row, as the list of columns for rows 0 to n - 1. If there is no board, give back an empty list.",
+      "type": "function",
+      "fn": "first_solution",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            1
+          ],
+          [
+            0
+          ]
+        ],
+        [
+          [
+            2
+          ],
+          []
+        ],
+        [
+          [
+            4
+          ],
+          [
+            1,
+            3,
+            0,
+            2
+          ]
+        ],
+        [
+          [
+            5
+          ],
+          [
+            0,
+            2,
+            4,
+            1,
+            3
+          ]
+        ],
+        [
+          [
+            6
+          ],
+          [
+            1,
+            3,
+            5,
+            0,
+            2,
+            4
+          ]
+        ],
+        [
+          [
+            3
+          ],
+          []
+        ]
+      ],
+      "examples": [
+        {
+          "test": 2,
+          "why": "The first board found for 4 by 4 has queens at columns 1, 3, 0 and 2."
+        },
+        {
+          "test": 3,
+          "why": "For 5 by 5 the very first tries work: columns 0, 2, 4, 1 and 3."
+        },
+        {
+          "test": 5,
+          "why": "A 3 by 3 board has no answer, so the list is empty."
+        }
+      ],
+      "hints": {
+        "idea": "Use the counting search, but stop at the first full board.",
+        "approach": "Make go give back true when it finds a board, and stop the loop then.",
+        "outline": "If go(0) is true, give back a copy of cols. Else give back []."
+      },
+      "tutorial": {
+        "steps": [
+          "Search one row at a time, columns from left to right.",
+          "When row reaches n, give back true: a board is done.",
+          "If a deeper call gives back true, give back true at once, without removing the queen.",
+          "Else remove the queen and try the next column.",
+          "After go(0), cols holds the first board, or is empty."
+        ],
+        "why": "Stopping at the first success leaves the queens where they are, so cols is the answer."
+      },
+      "solution": {
+        "python": "def first_solution(n):\n    cols = []\n    def safe(col):\n        row = len(cols)\n        for r in range(row):\n            if cols[r] == col:\n                return False\n            if abs(cols[r] - col) == row - r:\n                return False\n        return True\n    def go(row):\n        if row == n:\n            return True\n        for col in range(n):\n            if safe(col):\n                cols.append(col)\n                if go(row + 1):\n                    return True\n                cols.pop()\n        return False\n    go(0)\n    return cols\n",
+        "javascript": "function firstSolution(n) {\n  const cols = [];\n  function safe(col) {\n    const row = cols.length;\n    for (let r = 0; r < row; r++) {\n      if (cols[r] === col) return false;\n      if (Math.abs(cols[r] - col) === row - r) return false;\n    }\n    return true;\n  }\n  function go(row) {\n    if (row === n) return true;\n    for (let col = 0; col < n; col++) {\n      if (safe(col)) {\n        cols.push(col);\n        if (go(row + 1)) return true;\n        cols.pop();\n      }\n    }\n    return false;\n  }\n  go(0);\n  return cols;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    List<Integer> cols = new ArrayList<>();\n\n    boolean safe(int col) {\n        int row = cols.size();\n        for (int r = 0; r < row; r++) {\n            if (cols.get(r) == col) return false;\n            if (Math.abs(cols.get(r) - col) == row - r) return false;\n        }\n        return true;\n    }\n\n    boolean go(int n, int row) {\n        if (row == n) return true;\n        for (int col = 0; col < n; col++) {\n            if (safe(col)) {\n                cols.add(col);\n                if (go(n, row + 1)) return true;\n                cols.remove(cols.size() - 1);\n            }\n        }\n        return false;\n    }\n\n    public long[] firstSolution(int n) {\n        cols.clear();\n        go(n, 0);\n        long[] r = new long[cols.size()];\n        for (int i = 0; i < r.length; i++) r[i] = cols.get(i);\n        return r;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> cols;\n\n    bool safe(int col) {\n        int row = cols.size();\n        for (int r = 0; r < row; r++) {\n            if (cols[r] == col) return false;\n            if (abs(cols[r] - col) == row - r) return false;\n        }\n        return true;\n    }\n\n    bool go(int n, int row) {\n        if (row == n) return true;\n        for (int col = 0; col < n; col++) {\n            if (safe(col)) {\n                cols.push_back(col);\n                if (go(n, row + 1)) return true;\n                cols.pop_back();\n            }\n        }\n        return false;\n    }\n\n    vector<long long> firstSolution(int n) {\n        cols.clear();\n        go(n, 0);\n        return vector<long long>(cols.begin(), cols.end());\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-10-6-q4",
+      "display": "15.3.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Draw the board",
+      "prompt": "cols[r] is the column of the queen in row r, and the board is n by n where n is the length of cols. Give back the rows as text: Q for the queen and a dot for an empty square.",
+      "type": "function",
+      "fn": "board_rows",
+      "params": [
+        {
+          "name": "cols",
+          "type": "long[]"
+        }
+      ],
+      "returns": "string[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              3,
+              0,
+              2
+            ]
+          ],
+          [
+            ".Q..",
+            "...Q",
+            "Q...",
+            "..Q."
+          ]
+        ],
+        [
+          [
+            [
+              0
+            ]
+          ],
+          [
+            "Q"
+          ]
+        ],
+        [
+          [
+            [
+              0,
+              2,
+              4,
+              1,
+              3
+            ]
+          ],
+          [
+            "Q....",
+            "..Q..",
+            "....Q",
+            ".Q...",
+            "...Q."
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              1,
+              0
+            ]
+          ],
+          [
+            ".Q",
+            "Q."
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Row 0 has its queen in column 1: \".Q..\". The other rows are \"...Q\", \"Q...\" and \"..Q.\"."
+        },
+        {
+          "test": 1,
+          "why": "A 1 by 1 board is just \"Q\"."
+        },
+        {
+          "test": 3,
+          "why": "No rows, so the answer is empty."
+        }
+      ],
+      "hints": {
+        "idea": "Each row is n squares, with one Q.",
+        "approach": "Build each row square by square.",
+        "outline": "For each r, for each c: add \"Q\" if c == cols[r], else \".\"."
+      },
+      "tutorial": {
+        "steps": [
+          "Let n be the length of cols.",
+          "For each row r, start with empty text.",
+          "For each column c, add Q if c is cols[r], else a dot.",
+          "Add the row text to the answer."
+        ],
+        "why": "Turning numbers into a picture makes it easy to check a board with your eyes."
+      },
+      "solution": {
+        "python": "def board_rows(cols):\n    n = len(cols)\n    out = []\n    for r in range(n):\n        line = \"\"\n        for c in range(n):\n            if c == cols[r]:\n                line += \"Q\"\n            else:\n                line += \".\"\n        out.append(line)\n    return out\n",
+        "javascript": "function boardRows(cols) {\n  const n = cols.length;\n  const out = [];\n  for (let r = 0; r < n; r++) {\n    let line = \"\";\n    for (let c = 0; c < n; c++) {\n      if (c === cols[r]) line += \"Q\";\n      else line += \".\";\n    }\n    out.push(line);\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public String[] boardRows(long[] cols) {\n        int n = cols.length;\n        String[] out = new String[n];\n        for (int r = 0; r < n; r++) {\n            StringBuilder line = new StringBuilder();\n            for (int c = 0; c < n; c++) line.append(c == cols[r] ? 'Q' : '.');\n            out[r] = line.toString();\n        }\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<string> boardRows(vector<long long> cols) {\n        int n = cols.size();\n        vector<string> out;\n        for (int r = 0; r < n; r++) {\n            string line;\n            for (int c = 0; c < n; c++) line += (c == cols[r] ? 'Q' : '.');\n            out.push_back(line);\n        }\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-10-6-q5",
+      "display": "15.3.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Every board",
+      "prompt": "Give back every board for n queens (n is 1 to 6), each as its list of columns, in the order the search finds them (columns tried from left to right).",
+      "type": "function",
+      "fn": "all_queen_boards",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "returns": "long[][]",
+      "tests": [
+        [
+          [
+            4
+          ],
+          [
+            [
+              1,
+              3,
+              0,
+              2
+            ],
+            [
+              2,
+              0,
+              3,
+              1
+            ]
+          ]
+        ],
+        [
+          [
+            1
+          ],
+          [
+            [
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            2
+          ],
+          []
+        ],
+        [
+          [
+            3
+          ],
+          []
+        ],
+        [
+          [
+            5
+          ],
+          [
+            [
+              0,
+              2,
+              4,
+              1,
+              3
+            ],
+            [
+              0,
+              3,
+              1,
+              4,
+              2
+            ],
+            [
+              1,
+              3,
+              0,
+              2,
+              4
+            ],
+            [
+              1,
+              4,
+              2,
+              0,
+              3
+            ],
+            [
+              2,
+              0,
+              3,
+              1,
+              4
+            ],
+            [
+              2,
+              4,
+              1,
+              3,
+              0
+            ],
+            [
+              3,
+              0,
+              2,
+              4,
+              1
+            ],
+            [
+              3,
+              1,
+              4,
+              2,
+              0
+            ],
+            [
+              4,
+              1,
+              3,
+              0,
+              2
+            ],
+            [
+              4,
+              2,
+              0,
+              3,
+              1
+            ]
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The two boards are [1, 3, 0, 2] and [2, 0, 3, 1]."
+        },
+        {
+          "test": 1,
+          "why": "One queen on one square: [[0]]."
+        },
+        {
+          "test": 2,
+          "why": "No board works for 2 by 2, so the list is empty."
+        }
+      ],
+      "hints": {
+        "idea": "Use the counting search, but write boards down instead of counting.",
+        "approach": "When row reaches n, write down a copy of cols.",
+        "outline": "Change return 1 into adding a copy of cols to the answer."
+      },
+      "tutorial": {
+        "steps": [
+          "Search one row at a time.",
+          "When row equals n, add a copy of cols to the answer.",
+          "Else try each safe column: add it, go deeper, remove it.",
+          "Give back the answer."
+        ],
+        "why": "It is the same search tree as counting. Writing down each full board instead of adding 1 lists them all."
+      },
+      "solution": {
+        "python": "def all_queen_boards(n):\n    out = []\n    cols = []\n    def safe(col):\n        row = len(cols)\n        for r in range(row):\n            if cols[r] == col:\n                return False\n            if abs(cols[r] - col) == row - r:\n                return False\n        return True\n    def go(row):\n        if row == n:\n            out.append(list(cols))\n            return\n        for col in range(n):\n            if safe(col):\n                cols.append(col)\n                go(row + 1)\n                cols.pop()\n    go(0)\n    return out\n",
+        "javascript": "function allQueenBoards(n) {\n  const out = [];\n  const cols = [];\n  function safe(col) {\n    const row = cols.length;\n    for (let r = 0; r < row; r++) {\n      if (cols[r] === col) return false;\n      if (Math.abs(cols[r] - col) === row - r) return false;\n    }\n    return true;\n  }\n  function go(row) {\n    if (row === n) {\n      out.push([...cols]);\n      return;\n    }\n    for (let col = 0; col < n; col++) {\n      if (safe(col)) {\n        cols.push(col);\n        go(row + 1);\n        cols.pop();\n      }\n    }\n  }\n  go(0);\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    List<Integer> cols = new ArrayList<>();\n\n    boolean safe(int col) {\n        int row = cols.size();\n        for (int r = 0; r < row; r++) {\n            if (cols.get(r) == col) return false;\n            if (Math.abs(cols.get(r) - col) == row - r) return false;\n        }\n        return true;\n    }\n\n    List<long[]> out = new ArrayList<>();\n\n    void go(int n, int row) {\n        if (row == n) {\n            long[] b = new long[n];\n            for (int i = 0; i < n; i++) b[i] = cols.get(i);\n            out.add(b);\n            return;\n        }\n        for (int col = 0; col < n; col++) {\n            if (safe(col)) {\n                cols.add(col);\n                go(n, row + 1);\n                cols.remove(cols.size() - 1);\n            }\n        }\n    }\n\n    public long[][] allQueenBoards(int n) {\n        out.clear();\n        cols.clear();\n        go(n, 0);\n        return out.toArray(new long[0][]);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> cols;\n\n    bool safe(int col) {\n        int row = cols.size();\n        for (int r = 0; r < row; r++) {\n            if (cols[r] == col) return false;\n            if (abs(cols[r] - col) == row - r) return false;\n        }\n        return true;\n    }\n\n    vector<vector<long long>> out;\n\n    void go(int n, int row) {\n        if (row == n) {\n            out.push_back(vector<long long>(cols.begin(), cols.end()));\n            return;\n        }\n        for (int col = 0; col < n; col++) {\n            if (safe(col)) {\n                cols.push_back(col);\n                go(n, row + 1);\n                cols.pop_back();\n            }\n        }\n    }\n\n    vector<vector<long long>> allQueenBoards(int n) {\n        out.clear();\n        cols.clear();\n        go(n, 0);\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-10-6-q6",
+      "display": "15.3.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Check a full board",
+      "prompt": "cols[r] is the column of the queen in row r on an n by n board, where n is the length of cols. Give back true when no two queens attack each other.",
+      "type": "function",
+      "fn": "valid_board",
+      "params": [
+        {
+          "name": "cols",
+          "type": "long[]"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              1,
+              3,
+              0,
+              2
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              0,
+              1
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            [
+              0,
+              2,
+              4,
+              1,
+              3
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              0,
+              0
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            [
+              2,
+              0,
+              3,
+              1
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              0
+            ]
+          ],
+          true
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "No two queens share a column, and no column gap equals its row gap. It is a good board."
+        },
+        {
+          "test": 1,
+          "why": "Rows 0 and 1, columns 0 and 1: 1 across and 1 down. They share a slant line."
+        },
+        {
+          "test": 3,
+          "why": "Both queens are in column 0, so they attack each other."
+        }
+      ],
+      "hints": {
+        "idea": "Check every pair of queens once.",
+        "approach": "Two queens clash if their columns are equal, or the column gap equals the row gap.",
+        "outline": "For each pair r1 < r2: if cols equal or abs(cols[r1] - cols[r2]) == r2 - r1, give back false."
+      },
+      "tutorial": {
+        "steps": [
+          "Loop over every row r1.",
+          "Loop over every row r2 below it.",
+          "If the columns match, or the column gap equals r2 - r1, give back false.",
+          "If no pair clashes, give back true."
+        ],
+        "why": "An attack is always between two queens, so checking every pair once covers everything."
+      },
+      "solution": {
+        "python": "def valid_board(cols):\n    n = len(cols)\n    for r1 in range(n):\n        for r2 in range(r1 + 1, n):\n            if cols[r1] == cols[r2]:\n                return False\n            if abs(cols[r1] - cols[r2]) == r2 - r1:\n                return False\n    return True\n",
+        "javascript": "function validBoard(cols) {\n  const n = cols.length;\n  for (let r1 = 0; r1 < n; r1++) {\n    for (let r2 = r1 + 1; r2 < n; r2++) {\n      if (cols[r1] === cols[r2]) return false;\n      if (Math.abs(cols[r1] - cols[r2]) === r2 - r1) return false;\n    }\n  }\n  return true;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public boolean validBoard(long[] cols) {\n        int n = cols.length;\n        for (int r1 = 0; r1 < n; r1++) {\n            for (int r2 = r1 + 1; r2 < n; r2++) {\n                if (cols[r1] == cols[r2]) return false;\n                if (Math.abs(cols[r1] - cols[r2]) == r2 - r1) return false;\n            }\n        }\n        return true;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool validBoard(vector<long long> cols) {\n        int n = cols.size();\n        for (int r1 = 0; r1 < n; r1++) {\n            for (int r2 = r1 + 1; r2 < n; r2++) {\n                if (cols[r1] == cols[r2]) return false;\n                if (llabs(cols[r1] - cols[r2]) == r2 - r1) return false;\n            }\n        }\n        return true;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-10-6-q7",
+      "display": "15.3.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Boards with a fixed first queen",
+      "prompt": "The queen in row 0 must be in column c. Count the boards for n queens (n is 1 to 8) that have it there.",
+      "type": "function",
+      "fn": "count_with_first",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "c",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            4,
+            0
+          ],
+          0
+        ],
+        [
+          [
+            4,
+            1
+          ],
+          1
+        ],
+        [
+          [
+            5,
+            0
+          ],
+          2
+        ],
+        [
+          [
+            6,
+            1
+          ],
+          1
+        ],
+        [
+          [
+            8,
+            0
+          ],
+          4
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "No 4 by 4 board has its first queen in column 0."
+        },
+        {
+          "test": 1,
+          "why": "One of the two 4 by 4 boards starts in column 1."
+        },
+        {
+          "test": 4,
+          "why": "With the first queen in column 0, an 8 by 8 board has 4 answers."
+        }
+      ],
+      "hints": {
+        "idea": "Place the first queen yourself, then search the rest.",
+        "approach": "Start with cols holding c, and search from row 1.",
+        "outline": "cols = [c]. Give back go(1)."
+      },
+      "tutorial": {
+        "steps": [
+          "Put c in cols: the queen of row 0 is placed.",
+          "Run the counting search from row 1.",
+          "Give back its count."
+        ],
+        "why": "Starting the search one row in skips every branch with a different first queen."
+      },
+      "solution": {
+        "python": "def count_with_first(n, c):\n    cols = [c]\n    def safe(col):\n        row = len(cols)\n        for r in range(row):\n            if cols[r] == col:\n                return False\n            if abs(cols[r] - col) == row - r:\n                return False\n        return True\n    def go(row):\n        if row == n:\n            return 1\n        total = 0\n        for col in range(n):\n            if safe(col):\n                cols.append(col)\n                total += go(row + 1)\n                cols.pop()\n        return total\n    return go(1)\n",
+        "javascript": "function countWithFirst(n, c) {\n  const cols = [c];\n  function safe(col) {\n    const row = cols.length;\n    for (let r = 0; r < row; r++) {\n      if (cols[r] === col) return false;\n      if (Math.abs(cols[r] - col) === row - r) return false;\n    }\n    return true;\n  }\n  function go(row) {\n    if (row === n) return 1;\n    let total = 0;\n    for (let col = 0; col < n; col++) {\n      if (safe(col)) {\n        cols.push(col);\n        total += go(row + 1);\n        cols.pop();\n      }\n    }\n    return total;\n  }\n  return go(1);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    List<Integer> cols = new ArrayList<>();\n\n    boolean safe(int col) {\n        int row = cols.size();\n        for (int r = 0; r < row; r++) {\n            if (cols.get(r) == col) return false;\n            if (Math.abs(cols.get(r) - col) == row - r) return false;\n        }\n        return true;\n    }\n\n    int go(int n, int row) {\n        if (row == n) return 1;\n        int total = 0;\n        for (int col = 0; col < n; col++) {\n            if (safe(col)) {\n                cols.add(col);\n                total += go(n, row + 1);\n                cols.remove(cols.size() - 1);\n            }\n        }\n        return total;\n    }\n\n    public int countWithFirst(int n, int c) {\n        cols.clear();\n        cols.add(c);\n        return go(n, 1);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> cols;\n\n    bool safe(int col) {\n        int row = cols.size();\n        for (int r = 0; r < row; r++) {\n            if (cols[r] == col) return false;\n            if (abs(cols[r] - col) == row - r) return false;\n        }\n        return true;\n    }\n\n    int go(int n, int row) {\n        if (row == n) return 1;\n        int total = 0;\n        for (int col = 0; col < n; col++) {\n            if (safe(col)) {\n                cols.push_back(col);\n                total += go(n, row + 1);\n                cols.pop_back();\n            }\n        }\n        return total;\n    }\n\n    int countWithFirst(int n, int c) {\n        cols.clear();\n        cols.push_back(c);\n        return go(n, 1);\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-10-6-q8",
+      "display": "15.3.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Boards with broken squares",
+      "prompt": "Some squares are broken: each item [r, c] of blocked is a square that cannot hold a queen. Count the boards for n queens (n is 1 to 8) that use no broken square.",
+      "type": "function",
+      "fn": "count_with_blocked",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "blocked",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            4,
+            []
+          ],
+          2
+        ],
+        [
+          [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ]
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            5,
+            [
+              [
+                2,
+                2
+              ]
+            ]
+          ],
+          8
+        ],
+        [
+          [
+            1,
+            [
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "One of the two boards uses row 0, column 1. Only the other one, [2, 0, 3, 1], is left."
+        },
+        {
+          "test": 2,
+          "why": "Both boards need row 0 to use column 1 or 2. Both are broken, so the count is 0."
+        },
+        {
+          "test": 4,
+          "why": "The only square is broken, so no board works."
+        }
+      ],
+      "hints": {
+        "idea": "Add one more test before placing a queen.",
+        "approach": "Keep the broken squares in a set of pairs, so the test is quick.",
+        "outline": "In the loop: skip col if (row, col) is in the broken set, or if it is not safe."
+      },
+      "tutorial": {
+        "steps": [
+          "Put each broken square into a set as a pair (r, c).",
+          "Run the counting search.",
+          "Before placing a queen at (row, col), skip it if the square is broken.",
+          "Else check safe as usual."
+        ],
+        "why": "A broken square is one more reason to skip a choice. The search stays the same, with one extra check."
+      },
+      "solution": {
+        "python": "def count_with_blocked(n, blocked):\n    broken = set()\n    for b in blocked:\n        broken.add((b[0], b[1]))\n    cols = []\n    def safe(col):\n        row = len(cols)\n        for r in range(row):\n            if cols[r] == col:\n                return False\n            if abs(cols[r] - col) == row - r:\n                return False\n        return True\n    def go(row):\n        if row == n:\n            return 1\n        total = 0\n        for col in range(n):\n            if (row, col) not in broken and safe(col):\n                cols.append(col)\n                total += go(row + 1)\n                cols.pop()\n        return total\n    return go(0)\n",
+        "javascript": "function countWithBlocked(n, blocked) {\n  const broken = new Set();\n  for (const [r, c] of blocked) broken.add(r + \",\" + c);\n  const cols = [];\n  function safe(col) {\n    const row = cols.length;\n    for (let r = 0; r < row; r++) {\n      if (cols[r] === col) return false;\n      if (Math.abs(cols[r] - col) === row - r) return false;\n    }\n    return true;\n  }\n  function go(row) {\n    if (row === n) return 1;\n    let total = 0;\n    for (let col = 0; col < n; col++) {\n      if (!broken.has(row + \",\" + col) && safe(col)) {\n        cols.push(col);\n        total += go(row + 1);\n        cols.pop();\n      }\n    }\n    return total;\n  }\n  return go(0);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    List<Integer> cols = new ArrayList<>();\n\n    boolean safe(int col) {\n        int row = cols.size();\n        for (int r = 0; r < row; r++) {\n            if (cols.get(r) == col) return false;\n            if (Math.abs(cols.get(r) - col) == row - r) return false;\n        }\n        return true;\n    }\n\n    boolean[][] broken;\n\n    int go(int n, int row) {\n        if (row == n) return 1;\n        int total = 0;\n        for (int col = 0; col < n; col++) {\n            if (!broken[row][col] && safe(col)) {\n                cols.add(col);\n                total += go(n, row + 1);\n                cols.remove(cols.size() - 1);\n            }\n        }\n        return total;\n    }\n\n    public int countWithBlocked(int n, long[][] blocked) {\n        cols.clear();\n        broken = new boolean[n][n];\n        for (long[] b : blocked) broken[(int) b[0]][(int) b[1]] = true;\n        return go(n, 0);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> cols;\n\n    bool safe(int col) {\n        int row = cols.size();\n        for (int r = 0; r < row; r++) {\n            if (cols[r] == col) return false;\n            if (abs(cols[r] - col) == row - r) return false;\n        }\n        return true;\n    }\n\n    set<pair<int, int>> broken;\n\n    int go(int n, int row) {\n        if (row == n) return 1;\n        int total = 0;\n        for (int col = 0; col < n; col++) {\n            if (!broken.count({row, col}) && safe(col)) {\n                cols.push_back(col);\n                total += go(n, row + 1);\n                cols.pop_back();\n            }\n        }\n        return total;\n    }\n\n    int countWithBlocked(int n, vector<vector<long long>> blocked) {\n        cols.clear();\n        broken.clear();\n        for (auto& b : blocked) broken.insert({(int) b[0], (int) b[1]});\n        return go(n, 0);\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-10-6-q9",
+      "display": "15.3.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Solve a 4 by 4 sudoku",
+      "prompt": "grid is a 4 by 4 sudoku, with 0 for an empty cell. Fill it so that every row, every column and every 2 by 2 corner box holds 1, 2, 3 and 4 once. Fill the empty cells from left to right, top to bottom, trying 1 to 4 in order, and give back the first full grid found.",
+      "type": "function",
+      "fn": "solve_mini_sudoku",
+      "params": [
+        {
+          "name": "grid",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long[][]",
+      "tests": [
+        [
+          [
+            [
+              [
+                1,
+                0,
+                0,
+                4
+              ],
+              [
+                0,
+                4,
+                1,
+                0
+              ],
+              [
+                2,
+                0,
+                0,
+                3
+              ],
+              [
+                0,
+                3,
+                2,
+                0
+              ]
+            ]
+          ],
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            [
+              3,
+              4,
+              1,
+              2
+            ],
+            [
+              2,
+              1,
+              4,
+              3
+            ],
+            [
+              4,
+              3,
+              2,
+              1
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ]
+          ],
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            [
+              3,
+              4,
+              1,
+              2
+            ],
+            [
+              2,
+              1,
+              4,
+              3
+            ],
+            [
+              4,
+              3,
+              2,
+              1
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              [
+                1,
+                2,
+                3,
+                4
+              ],
+              [
+                3,
+                4,
+                1,
+                2
+              ],
+              [
+                2,
+                1,
+                4,
+                3
+              ],
+              [
+                4,
+                3,
+                2,
+                1
+              ]
+            ]
+          ],
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            [
+              3,
+              4,
+              1,
+              2
+            ],
+            [
+              2,
+              1,
+              4,
+              3
+            ],
+            [
+              4,
+              3,
+              2,
+              1
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              [
+                0,
+                0,
+                3,
+                0
+              ],
+              [
+                0,
+                4,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                2
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ]
+          ],
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            [
+              3,
+              4,
+              2,
+              1
+            ],
+            [
+              4,
+              3,
+              1,
+              2
+            ],
+            [
+              2,
+              1,
+              4,
+              3
+            ]
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Row 0 needs 2 and 3. Column 1 already has 4 and 3, so (0, 1) is 2 and (0, 2) is 3. The rest follows the same way."
+        },
+        {
+          "test": 1,
+          "why": "An empty grid: trying 1 to 4 in order gives the first full grid found."
+        },
+        {
+          "test": 2,
+          "why": "The grid is already full, so it is given back as it is."
+        }
+      ],
+      "hints": {
+        "idea": "This is N-Queens with numbers: place a number, check, go on, and undo when stuck.",
+        "approach": "A number fits a cell when it is not in that row, that column or that 2 by 2 box.",
+        "outline": "go(k) fills cell k = row x 4 + col. If the cell is full, go(k + 1). Else try 1 to 4: if it fits, place it and if go(k + 1) works give back true, else set the cell back to 0."
+      },
+      "tutorial": {
+        "steps": [
+          "Number the cells 0 to 15, row by row.",
+          "go(k): if k is 16, the grid is full, give back true.",
+          "If cell k already has a number, give back go(k + 1).",
+          "Else try 1 to 4. A number fits if it is not in the row, the column or the 2 by 2 box.",
+          "Place a fitting number. If go(k + 1) is true, give back true. Else put 0 back.",
+          "If no number works, give back false: the cell before must change."
+        ],
+        "why": "Putting 0 back is the undo. When a cell has no fitting number, the search backs up to change an earlier cell, just as N-Queens moves a queen above."
+      },
+      "solution": {
+        "python": "def solve_mini_sudoku(grid):\n    def fits(r, c, v):\n        for k in range(4):\n            if grid[r][k] == v or grid[k][c] == v:\n                return False\n        br = r - r % 2\n        bc = c - c % 2\n        for i in range(br, br + 2):\n            for j in range(bc, bc + 2):\n                if grid[i][j] == v:\n                    return False\n        return True\n    def go(k):\n        if k == 16:\n            return True\n        r = k // 4\n        c = k % 4\n        if grid[r][c] != 0:\n            return go(k + 1)\n        for v in range(1, 5):\n            if fits(r, c, v):\n                grid[r][c] = v\n                if go(k + 1):\n                    return True\n                grid[r][c] = 0\n        return False\n    go(0)\n    return grid\n",
+        "javascript": "function solveMiniSudoku(grid) {\n  function fits(r, c, v) {\n    for (let k = 0; k < 4; k++) {\n      if (grid[r][k] === v || grid[k][c] === v) return false;\n    }\n    const br = r - (r % 2);\n    const bc = c - (c % 2);\n    for (let i = br; i < br + 2; i++) {\n      for (let j = bc; j < bc + 2; j++) {\n        if (grid[i][j] === v) return false;\n      }\n    }\n    return true;\n  }\n  function go(k) {\n    if (k === 16) return true;\n    const r = Math.floor(k / 4);\n    const c = k % 4;\n    if (grid[r][c] !== 0) return go(k + 1);\n    for (let v = 1; v <= 4; v++) {\n      if (fits(r, c, v)) {\n        grid[r][c] = v;\n        if (go(k + 1)) return true;\n        grid[r][c] = 0;\n      }\n    }\n    return false;\n  }\n  go(0);\n  return grid;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    long[][] g;\n\n    boolean fits(int r, int c, long v) {\n        for (int k = 0; k < 4; k++) if (g[r][k] == v || g[k][c] == v) return false;\n        int br = r - r % 2, bc = c - c % 2;\n        for (int i = br; i < br + 2; i++)\n            for (int j = bc; j < bc + 2; j++)\n                if (g[i][j] == v) return false;\n        return true;\n    }\n\n    boolean go(int k) {\n        if (k == 16) return true;\n        int r = k / 4, c = k % 4;\n        if (g[r][c] != 0) return go(k + 1);\n        for (long v = 1; v <= 4; v++) {\n            if (fits(r, c, v)) {\n                g[r][c] = v;\n                if (go(k + 1)) return true;\n                g[r][c] = 0;\n            }\n        }\n        return false;\n    }\n\n    public long[][] solveMiniSudoku(long[][] grid) {\n        g = grid;\n        go(0);\n        return g;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<long long>> g;\n\n    bool fits(int r, int c, long long v) {\n        for (int k = 0; k < 4; k++) if (g[r][k] == v || g[k][c] == v) return false;\n        int br = r - r % 2, bc = c - c % 2;\n        for (int i = br; i < br + 2; i++)\n            for (int j = bc; j < bc + 2; j++)\n                if (g[i][j] == v) return false;\n        return true;\n    }\n\n    bool go(int k) {\n        if (k == 16) return true;\n        int r = k / 4, c = k % 4;\n        if (g[r][c] != 0) return go(k + 1);\n        for (long long v = 1; v <= 4; v++) {\n            if (fits(r, c, v)) {\n                g[r][c] = v;\n                if (go(k + 1)) return true;\n                g[r][c] = 0;\n            }\n        }\n        return false;\n    }\n\n    vector<vector<long long>> solveMiniSudoku(vector<vector<long long>> grid) {\n        g = grid;\n        go(0);\n        return g;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-10-6-q10",
+      "display": "15.3.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Find a word in a letter grid",
+      "prompt": "grid is a block of letters, one text per row. Give back true when word can be spelled by moving up, down, left or right from letter to letter, using each square at most once.",
+      "type": "function",
+      "fn": "word_in_grid",
+      "params": [
+        {
+          "name": "grid",
+          "type": "string[]"
+        },
+        {
+          "name": "word",
+          "type": "string"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              "ABCE",
+              "SFCS",
+              "ADEE"
+            ],
+            "ABCCED"
+          ],
+          true
+        ],
+        [
+          [
+            [
+              "ABCE",
+              "SFCS",
+              "ADEE"
+            ],
+            "SEE"
+          ],
+          true
+        ],
+        [
+          [
+            [
+              "ABCE",
+              "SFCS",
+              "ADEE"
+            ],
+            "ABCB"
+          ],
+          false
+        ],
+        [
+          [
+            [
+              "A"
+            ],
+            "A"
+          ],
+          true
+        ],
+        [
+          [
+            [
+              "AB",
+              "CD"
+            ],
+            "ACDB"
+          ],
+          true
+        ],
+        [
+          [
+            [
+              "AB",
+              "CD"
+            ],
+            "ABDCA"
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "A, B and C along the top row, then down to C, down again to E, and left to D. It spells ABCCED."
+        },
+        {
+          "test": 2,
+          "why": "A, B, C works, but the next B would reuse the B square. Each square is used at most once, so the answer is false."
+        },
+        {
+          "test": 4,
+          "why": "A at the top left, down to C, right to D, up to B. It spells ACDB."
+        }
+      ],
+      "hints": {
+        "idea": "Try every square as a start, then walk letter by letter.",
+        "approach": "From a square, the next letter must be up, down, left or right. Mark a square used while it is on the path, and clear it after.",
+        "outline": "go(r, c, k): if k is the word length, true. If (r, c) is outside, used, or not word[k], false. Mark, try 4 moves with k + 1, clear."
+      },
+      "tutorial": {
+        "steps": [
+          "Keep a used mark for every square.",
+          "go(r, c, k) checks that square (r, c) can hold letter k of the word.",
+          "If k reached the end of the word, every letter matched: give back true.",
+          "If the square is outside the grid, used, or the wrong letter, give back false.",
+          "Mark it, try the 4 next squares with k + 1, then clear the mark.",
+          "Try go(r, c, 0) from every square."
+        ],
+        "why": "This combines the grid walk of islands with the choose, explore, undo of backtracking. Clearing the mark lets other paths use the square later."
+      },
+      "solution": {
+        "python": "def word_in_grid(grid, word):\n    rows = len(grid)\n    cols = len(grid[0])\n    used = []\n    for r in range(rows):\n        used.append([False] * cols)\n    def go(r, c, k):\n        if k == len(word):\n            return True\n        if r < 0 or r >= rows or c < 0 or c >= cols:\n            return False\n        if used[r][c] or grid[r][c] != word[k]:\n            return False\n        used[r][c] = True\n        found = go(r + 1, c, k + 1) or go(r - 1, c, k + 1) or go(r, c + 1, k + 1) or go(r, c - 1, k + 1)\n        used[r][c] = False\n        return found\n    for r in range(rows):\n        for c in range(cols):\n            if go(r, c, 0):\n                return True\n    return False\n",
+        "javascript": "function wordInGrid(grid, word) {\n  const rows = grid.length;\n  const cols = grid[0].length;\n  const used = [];\n  for (let r = 0; r < rows; r++) used.push(Array(cols).fill(false));\n  function go(r, c, k) {\n    if (k === word.length) return true;\n    if (r < 0 || r >= rows || c < 0 || c >= cols) return false;\n    if (used[r][c] || grid[r][c] !== word[k]) return false;\n    used[r][c] = true;\n    const found = go(r + 1, c, k + 1) || go(r - 1, c, k + 1) || go(r, c + 1, k + 1) || go(r, c - 1, k + 1);\n    used[r][c] = false;\n    return found;\n  }\n  for (let r = 0; r < rows; r++) {\n    for (let c = 0; c < cols; c++) {\n      if (go(r, c, 0)) return true;\n    }\n  }\n  return false;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    String[] g;\n    String w;\n    boolean[][] used;\n\n    boolean go(int r, int c, int k) {\n        if (k == w.length()) return true;\n        if (r < 0 || r >= g.length || c < 0 || c >= g[0].length()) return false;\n        if (used[r][c] || g[r].charAt(c) != w.charAt(k)) return false;\n        used[r][c] = true;\n        boolean found = go(r + 1, c, k + 1) || go(r - 1, c, k + 1) || go(r, c + 1, k + 1) || go(r, c - 1, k + 1);\n        used[r][c] = false;\n        return found;\n    }\n\n    public boolean wordInGrid(String[] grid, String word) {\n        g = grid;\n        w = word;\n        used = new boolean[grid.length][grid[0].length()];\n        for (int r = 0; r < grid.length; r++)\n            for (int c = 0; c < grid[0].length(); c++)\n                if (go(r, c, 0)) return true;\n        return false;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<string> g;\n    string w;\n    vector<vector<bool>> used;\n\n    bool go(int r, int c, int k) {\n        if (k == (int) w.size()) return true;\n        if (r < 0 || r >= (int) g.size() || c < 0 || c >= (int) g[0].size()) return false;\n        if (used[r][c] || g[r][c] != w[k]) return false;\n        used[r][c] = true;\n        bool found = go(r + 1, c, k + 1) || go(r - 1, c, k + 1) || go(r, c + 1, k + 1) || go(r, c - 1, k + 1);\n        used[r][c] = false;\n        return found;\n    }\n\n    bool wordInGrid(vector<string> grid, string word) {\n        g = grid;\n        w = word;\n        used.assign(grid.size(), vector<bool>(grid[0].size(), false));\n        for (int r = 0; r < (int) grid.size(); r++)\n            for (int c = 0; c < (int) grid[0].size(); c++)\n                if (go(r, c, 0)) return true;\n        return false;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-10-6-q11",
+      "display": "Assignment 15.3",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Safe squares in the next row",
+      "prompt": "cols[r] is the column of the queen in row r of an n by n board, and fewer than n queens are placed. Give back every column of the next row that no queen above can attack, smallest first.",
+      "type": "function",
+      "fn": "next_row_safe",
+      "params": [
+        {
+          "name": "cols",
+          "type": "long[]"
+        },
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [],
+            4
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              0
+            ],
+            4
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              3
+            ],
+            4
+          ],
+          [
+            0
+          ]
+        ],
+        [
+          [
+            [
+              0,
+              2
+            ],
+            4
+          ],
+          []
+        ],
+        [
+          [
+            [
+              2
+            ],
+            5
+          ],
+          [
+            0,
+            4
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "No queens yet, so every column of row 0 is safe: 0, 1, 2, 3."
+        },
+        {
+          "test": 1,
+          "why": "The queen at column 0 blocks column 0 and, one row down, column 1. Columns 2 and 3 are safe."
+        },
+        {
+          "test": 3,
+          "why": "Row 2: column 0 and 2 are taken, 1 and 3 are on slant lines. No column is safe."
+        }
+      ],
+      "hints": {
+        "idea": "The next row is row len(cols).",
+        "approach": "Check each column with the safe test of the lesson.",
+        "outline": "For each col from 0 to n - 1, if no queen above clashes, add col."
+      },
+      "tutorial": {
+        "steps": [
+          "Let row be the number of queens placed.",
+          "For each column from 0 to n - 1, check every queen above.",
+          "Skip the column if one has the same column or the same slant line.",
+          "Else add the column to the answer."
+        ],
+        "why": "These are exactly the choices the search tries in this row. An empty answer means the search must back up."
+      },
+      "solution": {
+        "python": "def next_row_safe(cols, n):\n    row = len(cols)\n    out = []\n    for col in range(n):\n        ok = True\n        for r in range(row):\n            if cols[r] == col or abs(cols[r] - col) == row - r:\n                ok = False\n        if ok:\n            out.append(col)\n    return out\n",
+        "javascript": "function nextRowSafe(cols, n) {\n  const row = cols.length;\n  const out = [];\n  for (let col = 0; col < n; col++) {\n    let ok = true;\n    for (let r = 0; r < row; r++) {\n      if (cols[r] === col || Math.abs(cols[r] - col) === row - r) ok = false;\n    }\n    if (ok) out.push(col);\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] nextRowSafe(long[] cols, int n) {\n        int row = cols.length;\n        List<Long> out = new ArrayList<>();\n        for (int col = 0; col < n; col++) {\n            boolean ok = true;\n            for (int r = 0; r < row; r++) {\n                if (cols[r] == col || Math.abs(cols[r] - col) == row - r) ok = false;\n            }\n            if (ok) out.add((long) col);\n        }\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> nextRowSafe(vector<long long> cols, int n) {\n        int row = cols.size();\n        vector<long long> out;\n        for (int col = 0; col < n; col++) {\n            bool ok = true;\n            for (int r = 0; r < row; r++) {\n                if (cols[r] == col || llabs(cols[r] - col) == row - r) ok = false;\n            }\n            if (ok) out.push_back(col);\n        }\n        return out;\n    }\n};\n"
+      }
+    }
+  ]
+}

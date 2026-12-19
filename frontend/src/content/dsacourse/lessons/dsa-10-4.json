@@ -1,0 +1,1437 @@
+{
+  "lesson": "dsa-10-4",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "The numbers 1, 2 and 3, and a path that grows one number at a time and shrinks again.",
+      "views": [
+        {
+          "kind": "array",
+          "items": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "kind": "array",
+          "name": "subsets",
+          "items": []
+        },
+        {
+          "kind": "calls",
+          "frames": []
+        }
+      ]
+    },
+    "example": "At a chai stall you can add ginger, cardamom or sugar, or none. Every mix of add-ons is one subset of the three.",
+    "name": "Subsets with backtracking",
+    "definition": "Backtracking builds answers step by step: choose an item, explore further, then undo the choice and try the next one.",
+    "usedIn": "Picking items for an exact bill, choosing a team, and trying every option in small puzzles."
+  },
+  "questions": [
+    {
+      "id": "dsa-10-4-q1",
+      "display": "15.1.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Every subset",
+      "prompt": "Give back every subset, in this order: write down the path, then for each next box i choose nums[i], go deeper from i + 1, and undo. For [1, 2] that is [], [1], [1, 2], [2]. One line starts the deeper call from the wrong box. Change it.",
+      "type": "function",
+      "fn": "all_subsets",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[][]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            [],
+            [
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2
+            ]
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          [
+            []
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          [
+            [],
+            [
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              5
+            ]
+          ],
+          [
+            [],
+            [
+              5
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              4,
+              6
+            ]
+          ],
+          [
+            [],
+            [
+              4
+            ],
+            [
+              4,
+              6
+            ],
+            [
+              6
+            ]
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Write down [], choose 1: [1], choose 2: [1, 2]. Undo both, then choose 2: [2]."
+        },
+        {
+          "test": 1,
+          "why": "With no numbers, the only subset is the empty one."
+        },
+        {
+          "test": 2,
+          "why": "The 8 subsets come out deep first: [], [1], [1, 2], [1, 2, 3], [1, 3], [2], [2, 3], [3]."
+        }
+      ],
+      "hints": {
+        "idea": "After choosing box i, the next choices must come after box i.",
+        "approach": "The deeper call must start at i + 1, not at start + 1.",
+        "outline": "Change the line that calls go inside the loop."
+      },
+      "tutorial": {
+        "steps": [
+          "Write down a copy of the path.",
+          "For each box i from start, add nums[i].",
+          "Call go(i + 1), so later choices come after i.",
+          "Take nums[i] back off."
+        ],
+        "why": "Starting each deeper call after the chosen box means each group of numbers is built once, in one order."
+      },
+      "solution": {
+        "python": "def all_subsets(nums):\n    out = []\n    path = []\n    def go(start):\n        out.append(list(path))\n        for i in range(start, len(nums)):\n            path.append(nums[i])\n            go(i + 1)\n            path.pop()\n    go(0)\n    return out\n",
+        "javascript": "function allSubsets(nums) {\n  const out = [];\n  const path = [];\n  function go(start) {\n    out.push([...path]);\n    for (let i = start; i < nums.length; i++) {\n      path.push(nums[i]);\n      go(i + 1);\n      path.pop();\n    }\n  }\n  go(0);\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    List<List<Long>> out = new ArrayList<>();\n    List<Long> path = new ArrayList<>();\n\n    void go(long[] nums, int start) {\n        out.add(new ArrayList<>(path));\n        for (int i = start; i < nums.length; i++) {\n            path.add(nums[i]);\n            go(nums, i + 1);\n            path.remove(path.size() - 1);\n        }\n    }\n\n    public long[][] allSubsets(long[] nums) {\n        out.clear();\n        go(nums, 0);\n        return toArray2(out);\n    }\n\n    static long[][] toArray2(List<List<Long>> a) {\n        long[][] r = new long[a.size()][];\n        for (int i = 0; i < r.length; i++) {\n            r[i] = new long[a.get(i).size()];\n            for (int j = 0; j < r[i].length; j++) r[i][j] = a.get(i).get(j);\n        }\n        return r;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<long long>> out;\n    vector<long long> path;\n\n    void go(vector<long long>& nums, int start) {\n        out.push_back(path);\n        for (int i = start; i < (int) nums.size(); i++) {\n            path.push_back(nums[i]);\n            go(nums, i + 1);\n            path.pop_back();\n        }\n    }\n\n    vector<vector<long long>> allSubsets(vector<long long> nums) {\n        out.clear();\n        go(nums, 0);\n        return out;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def all_subsets(nums):\n    out = []\n    path = []\n    def go(start):\n        out.append(list(path))\n        for i in range(start, len(nums)):\n            path.append(nums[i])\n            go(start + 1)\n            path.pop()\n    go(0)\n    return out\n",
+        "javascript": "function allSubsets(nums) {\n  const out = [];\n  const path = [];\n  function go(start) {\n    out.push([...path]);\n    for (let i = start; i < nums.length; i++) {\n      path.push(nums[i]);\n      go(start + 1);\n      path.pop();\n    }\n  }\n  go(0);\n  return out;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-10-4-q2",
+      "display": "15.1.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "How many subsets?",
+      "prompt": "Give back how many subsets n different items have. Each item is either in or out. Fill the blank.",
+      "type": "function",
+      "fn": "count_subsets",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            0
+          ],
+          1
+        ],
+        [
+          [
+            1
+          ],
+          2
+        ],
+        [
+          [
+            3
+          ],
+          8
+        ],
+        [
+          [
+            5
+          ],
+          32
+        ],
+        [
+          [
+            10
+          ],
+          1024
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "With no items there is one subset: the empty one."
+        },
+        {
+          "test": 2,
+          "why": "3 items: 2 x 2 x 2 = 8 subsets."
+        },
+        {
+          "test": 4,
+          "why": "10 items: 2 multiplied 10 times is 1024."
+        }
+      ],
+      "hints": {
+        "idea": "Each item gives 2 choices: in or out.",
+        "approach": "Every new item doubles the number of subsets.",
+        "outline": "Start at 1 and multiply by 2 once for each item."
+      },
+      "tutorial": {
+        "steps": [
+          "Start count at 1, for the empty set.",
+          "For each item, multiply count by 2.",
+          "Give back count."
+        ],
+        "why": "Each subset we had can take the new item or leave it, so the count doubles."
+      },
+      "solution": {
+        "python": "def count_subsets(n):\n    count = 1\n    for _ in range(n):\n        count = count * 2\n    return count\n",
+        "javascript": "function countSubsets(n) {\n  let count = 1;\n  for (let i = 0; i < n; i++) {\n    count = count * 2;\n  }\n  return count;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long countSubsets(int n) {\n        long count = 1;\n        for (int i = 0; i < n; i++) count = count * 2;\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long countSubsets(int n) {\n        long long count = 1;\n        for (int i = 0; i < n; i++) count = count * 2;\n        return count;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def count_subsets(n):\n    count = 1\n    for _ in range(n):\n        count = count * ___\n    return count\n",
+        "javascript": "function countSubsets(n) {\n  let count = 1;\n  for (let i = 0; i < n; i++) {\n    count = count * ___;\n  }\n  return count;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-10-4-q3",
+      "display": "15.1.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Sum of every subset",
+      "prompt": "Give back the sum of every subset, in the same order as the subsets lesson: write down the sum of the path, then choose, go deeper and undo.",
+      "type": "function",
+      "fn": "subset_sums",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            0,
+            1,
+            3,
+            2
+          ]
+        ],
+        [
+          [
+            [
+              5
+            ]
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          [
+            0,
+            1,
+            3,
+            6,
+            4,
+            2,
+            5,
+            3
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          [
+            0
+          ]
+        ],
+        [
+          [
+            [
+              10,
+              -10
+            ]
+          ],
+          [
+            0,
+            10,
+            0,
+            -10
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The subsets are [], [1], [1, 2], [2]. Their sums are 0, 1, 3, 2."
+        },
+        {
+          "test": 1,
+          "why": "The subsets are [] and [5]. Their sums are 0 and 5."
+        },
+        {
+          "test": 2,
+          "why": "The subsets in order are [], [1], [1, 2], [1, 2, 3], [1, 3], [2], [2, 3], [3]. Their sums are 0, 1, 3, 6, 4, 2, 5, 3."
+        }
+      ],
+      "hints": {
+        "idea": "We only need the sum of the path, not the path itself.",
+        "approach": "Pass the sum so far into each call instead of a path.",
+        "outline": "go(start, total): write down total. For each i from start, call go(i + 1, total + nums[i])."
+      },
+      "tutorial": {
+        "steps": [
+          "Write a helper go(start, total).",
+          "Write down total first.",
+          "For each box i from start, call go(i + 1, total + nums[i]).",
+          "Start with go(0, 0)."
+        ],
+        "why": "Passing total + nums[i] into the call is a choice that undoes itself: when the call returns, total is unchanged."
+      },
+      "solution": {
+        "python": "def subset_sums(nums):\n    out = []\n    def go(start, total):\n        out.append(total)\n        for i in range(start, len(nums)):\n            go(i + 1, total + nums[i])\n    go(0, 0)\n    return out\n",
+        "javascript": "function subsetSums(nums) {\n  const out = [];\n  function go(start, total) {\n    out.push(total);\n    for (let i = start; i < nums.length; i++) go(i + 1, total + nums[i]);\n  }\n  go(0, 0);\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    List<Long> out = new ArrayList<>();\n\n    void go(long[] nums, int start, long total) {\n        out.add(total);\n        for (int i = start; i < nums.length; i++) go(nums, i + 1, total + nums[i]);\n    }\n\n    public long[] subsetSums(long[] nums) {\n        out.clear();\n        go(nums, 0, 0);\n        long[] r = new long[out.size()];\n        for (int i = 0; i < r.length; i++) r[i] = out.get(i);\n        return r;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> out;\n\n    void go(vector<long long>& nums, int start, long long total) {\n        out.push_back(total);\n        for (int i = start; i < (int) nums.size(); i++) go(nums, i + 1, total + nums[i]);\n    }\n\n    vector<long long> subsetSums(vector<long long> nums) {\n        out.clear();\n        go(nums, 0, 0);\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-10-4-q4",
+      "display": "15.1.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Groups of exactly k",
+      "prompt": "Give back every subset with exactly k numbers, in backtracking order. Stop going deeper once the path holds k numbers.",
+      "type": "function",
+      "fn": "subsets_of_size",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "long[][]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            2
+          ],
+          [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            0
+          ],
+          [
+            []
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            3
+          ],
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              3,
+              4
+            ],
+            [
+              2,
+              3,
+              4
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              7,
+              8
+            ],
+            2
+          ],
+          [
+            [
+              7,
+              8
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ],
+            3
+          ],
+          []
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The pairs are [1, 2], [1, 3] and [2, 3]."
+        },
+        {
+          "test": 1,
+          "why": "Only the empty group has 0 numbers."
+        },
+        {
+          "test": 4,
+          "why": "There are only 2 numbers, so no group has 3. The answer is empty."
+        }
+      ],
+      "hints": {
+        "idea": "This is the subsets pattern with one change.",
+        "approach": "Write down the path only when it holds k numbers, and then stop going deeper.",
+        "outline": "At the top of go: if len(path) == k, write down a copy and return."
+      },
+      "tutorial": {
+        "steps": [
+          "Start the helper go(start).",
+          "If the path holds k numbers, write down a copy and return.",
+          "Else for each box i from start: add, go(i + 1), undo."
+        ],
+        "why": "Stopping at k numbers cuts every branch that would only grow too big. This is called pruning."
+      },
+      "solution": {
+        "python": "def subsets_of_size(nums, k):\n    out = []\n    path = []\n    def go(start):\n        if len(path) == k:\n            out.append(list(path))\n            return\n        for i in range(start, len(nums)):\n            path.append(nums[i])\n            go(i + 1)\n            path.pop()\n    go(0)\n    return out\n",
+        "javascript": "function subsetsOfSize(nums, k) {\n  const out = [];\n  const path = [];\n  function go(start) {\n    if (path.length === k) {\n      out.push([...path]);\n      return;\n    }\n    for (let i = start; i < nums.length; i++) {\n      path.push(nums[i]);\n      go(i + 1);\n      path.pop();\n    }\n  }\n  go(0);\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    List<List<Long>> out = new ArrayList<>();\n    List<Long> path = new ArrayList<>();\n\n    void go(long[] nums, int k, int start) {\n        if (path.size() == k) {\n            out.add(new ArrayList<>(path));\n            return;\n        }\n        for (int i = start; i < nums.length; i++) {\n            path.add(nums[i]);\n            go(nums, k, i + 1);\n            path.remove(path.size() - 1);\n        }\n    }\n\n    public long[][] subsetsOfSize(long[] nums, int k) {\n        out.clear();\n        go(nums, k, 0);\n        return toArray2(out);\n    }\n\n    static long[][] toArray2(List<List<Long>> a) {\n        long[][] r = new long[a.size()][];\n        for (int i = 0; i < r.length; i++) {\n            r[i] = new long[a.get(i).size()];\n            for (int j = 0; j < r[i].length; j++) r[i][j] = a.get(i).get(j);\n        }\n        return r;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<long long>> out;\n    vector<long long> path;\n\n    void go(vector<long long>& nums, int k, int start) {\n        if ((int) path.size() == k) {\n            out.push_back(path);\n            return;\n        }\n        for (int i = start; i < (int) nums.size(); i++) {\n            path.push_back(nums[i]);\n            go(nums, k, i + 1);\n            path.pop_back();\n        }\n    }\n\n    vector<vector<long long>> subsetsOfSize(vector<long long> nums, int k) {\n        out.clear();\n        go(nums, k, 0);\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-10-4-q5",
+      "display": "15.1.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Count groups with a sum",
+      "prompt": "Count the subsets whose numbers add up to target. The empty subset adds up to 0. Numbers in different boxes count as different, even if they are equal.",
+      "type": "function",
+      "fn": "count_sum",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        },
+        {
+          "name": "target",
+          "type": "long"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            3
+          ],
+          2
+        ],
+        [
+          [
+            [
+              2,
+              4,
+              6
+            ],
+            6
+          ],
+          2
+        ],
+        [
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            2
+          ],
+          3
+        ],
+        [
+          [
+            [
+              5
+            ],
+            0
+          ],
+          1
+        ],
+        [
+          [
+            [
+              3,
+              4
+            ],
+            10
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "[3] and [1, 2] both add up to 3, so the count is 2."
+        },
+        {
+          "test": 2,
+          "why": "Any two of the three 1s make 2. There are 3 ways to pick two boxes."
+        },
+        {
+          "test": 3,
+          "why": "Only the empty subset adds up to 0."
+        }
+      ],
+      "hints": {
+        "idea": "Visit every subset with its sum, as in the subset sums problem.",
+        "approach": "Count the subsets whose sum equals target.",
+        "outline": "go(start, total): if total == target, add 1. Then try each next box."
+      },
+      "tutorial": {
+        "steps": [
+          "Keep a count, starting at 0.",
+          "In go(start, total), if total equals target, add 1 to the count.",
+          "Then for each box i from start, call go(i + 1, total + nums[i]).",
+          "Give back the count."
+        ],
+        "why": "Every subset is visited exactly once, with its sum, so counting the matches is exact."
+      },
+      "solution": {
+        "python": "def count_sum(nums, target):\n    found = [0]\n    def go(start, total):\n        if total == target:\n            found[0] += 1\n        for i in range(start, len(nums)):\n            go(i + 1, total + nums[i])\n    go(0, 0)\n    return found[0]\n",
+        "javascript": "function countSum(nums, target) {\n  let found = 0;\n  function go(start, total) {\n    if (total === target) found += 1;\n    for (let i = start; i < nums.length; i++) go(i + 1, total + nums[i]);\n  }\n  go(0, 0);\n  return found;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    int found;\n\n    void go(long[] nums, long target, int start, long total) {\n        if (total == target) found++;\n        for (int i = start; i < nums.length; i++) go(nums, target, i + 1, total + nums[i]);\n    }\n\n    public int countSum(long[] nums, long target) {\n        found = 0;\n        go(nums, target, 0, 0);\n        return found;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int found;\n\n    void go(vector<long long>& nums, long long target, int start, long long total) {\n        if (total == target) found++;\n        for (int i = start; i < (int) nums.size(); i++) go(nums, target, i + 1, total + nums[i]);\n    }\n\n    int countSum(vector<long long> nums, long long target) {\n        found = 0;\n        go(nums, target, 0, 0);\n        return found;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-10-4-q6",
+      "display": "15.1.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Subsets without repeats",
+      "prompt": "nums is sorted and may have repeats. Give back every different subset once, in backtracking order. Skip a number when it equals the number just before it at the same level.",
+      "type": "function",
+      "fn": "unique_subsets",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[][]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              2
+            ]
+          ],
+          [
+            [],
+            [
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2,
+              2
+            ],
+            [
+              2
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              1
+            ]
+          ],
+          [
+            [],
+            [
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              3
+            ]
+          ],
+          [
+            [],
+            [
+              3
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          [
+            [],
+            [
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              2,
+              2,
+              2
+            ]
+          ],
+          [
+            [],
+            [
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              2,
+              2
+            ]
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "[], [1], [1, 2], [1, 2, 2], [2], [2, 2]. The second 2 is not used to start a new [1, 2] or [2]."
+        },
+        {
+          "test": 1,
+          "why": "[], [1], [1, 1]. Starting again with the second 1 would repeat [1]."
+        },
+        {
+          "test": 4,
+          "why": "[], [2], [2, 2], [2, 2, 2]: each size once."
+        }
+      ],
+      "hints": {
+        "idea": "Equal numbers sit next to each other, because the list is sorted.",
+        "approach": "In one call, try each different value only once as the next choice.",
+        "outline": "In the loop: if i > start and nums[i] == nums[i - 1], skip this i."
+      },
+      "tutorial": {
+        "steps": [
+          "Use the subsets pattern.",
+          "In the loop over i, skip i when i > start and nums[i] equals nums[i - 1].",
+          "The first copy of a value is still used, so deeper calls can take the next copy."
+        ],
+        "why": "Choosing the second 2 at the same level would build exactly the same groups as the first 2. Skipping it removes every repeat."
+      },
+      "solution": {
+        "python": "def unique_subsets(nums):\n    out = []\n    path = []\n    def go(start):\n        out.append(list(path))\n        for i in range(start, len(nums)):\n            if i > start and nums[i] == nums[i - 1]:\n                continue\n            path.append(nums[i])\n            go(i + 1)\n            path.pop()\n    go(0)\n    return out\n",
+        "javascript": "function uniqueSubsets(nums) {\n  const out = [];\n  const path = [];\n  function go(start) {\n    out.push([...path]);\n    for (let i = start; i < nums.length; i++) {\n      if (i > start && nums[i] === nums[i - 1]) continue;\n      path.push(nums[i]);\n      go(i + 1);\n      path.pop();\n    }\n  }\n  go(0);\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    List<List<Long>> out = new ArrayList<>();\n    List<Long> path = new ArrayList<>();\n\n    void go(long[] nums, int start) {\n        out.add(new ArrayList<>(path));\n        for (int i = start; i < nums.length; i++) {\n            if (i > start && nums[i] == nums[i - 1]) continue;\n            path.add(nums[i]);\n            go(nums, i + 1);\n            path.remove(path.size() - 1);\n        }\n    }\n\n    public long[][] uniqueSubsets(long[] nums) {\n        out.clear();\n        go(nums, 0);\n        return toArray2(out);\n    }\n\n    static long[][] toArray2(List<List<Long>> a) {\n        long[][] r = new long[a.size()][];\n        for (int i = 0; i < r.length; i++) {\n            r[i] = new long[a.get(i).size()];\n            for (int j = 0; j < r[i].length; j++) r[i][j] = a.get(i).get(j);\n        }\n        return r;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<long long>> out;\n    vector<long long> path;\n\n    void go(vector<long long>& nums, int start) {\n        out.push_back(path);\n        for (int i = start; i < (int) nums.size(); i++) {\n            if (i > start && nums[i] == nums[i - 1]) continue;\n            path.push_back(nums[i]);\n            go(nums, i + 1);\n            path.pop_back();\n        }\n    }\n\n    vector<vector<long long>> uniqueSubsets(vector<long long> nums) {\n        out.clear();\n        go(nums, 0);\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-10-4-q7",
+      "display": "15.1.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Spend the most within a budget",
+      "prompt": "prices are the prices of items in rupees. Buy any group of items, each at most once. Give back the biggest total that is at most budget. Buying nothing gives 0.",
+      "type": "function",
+      "fn": "best_under_budget",
+      "params": [
+        {
+          "name": "prices",
+          "type": "long[]"
+        },
+        {
+          "name": "budget",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              300,
+              200,
+              500
+            ],
+            600
+          ],
+          500
+        ],
+        [
+          [
+            [
+              100,
+              250,
+              400
+            ],
+            600
+          ],
+          500
+        ],
+        [
+          [
+            [
+              50
+            ],
+            40
+          ],
+          0
+        ],
+        [
+          [
+            [
+              10,
+              20,
+              30
+            ],
+            60
+          ],
+          60
+        ],
+        [
+          [
+            [
+              7,
+              3,
+              9,
+              4
+            ],
+            15
+          ],
+          14
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "300 + 200 = 500 fits. 500 + 200 = 700 and 300 + 500 = 800 are too much. 500 alone is also 500. The best is 500."
+        },
+        {
+          "test": 1,
+          "why": "100 + 400 = 500 fits. 250 + 400 = 650 is too much. The best is 500."
+        },
+        {
+          "test": 2,
+          "why": "The only item costs 50, more than 40. So we buy nothing: 0."
+        }
+      ],
+      "hints": {
+        "idea": "Try every group of items, like subsets.",
+        "approach": "Keep the best total that is at most the budget.",
+        "outline": "go(start, total): if total > budget, stop. Else update best. Then try each next item."
+      },
+      "tutorial": {
+        "steps": [
+          "Keep best, starting at 0.",
+          "In go(start, total), if total is over the budget, return at once.",
+          "Else, if total is bigger than best, save it.",
+          "Try each item i from start with go(i + 1, total + prices[i]).",
+          "Give back best."
+        ],
+        "why": "Prices are never negative, so once a total is over the budget, adding more can only make it worse. Stopping there cuts many branches."
+      },
+      "solution": {
+        "python": "def best_under_budget(prices, budget):\n    best = [0]\n    def go(start, total):\n        if total > budget:\n            return\n        if total > best[0]:\n            best[0] = total\n        for i in range(start, len(prices)):\n            go(i + 1, total + prices[i])\n    go(0, 0)\n    return best[0]\n",
+        "javascript": "function bestUnderBudget(prices, budget) {\n  let best = 0;\n  function go(start, total) {\n    if (total > budget) return;\n    if (total > best) best = total;\n    for (let i = start; i < prices.length; i++) go(i + 1, total + prices[i]);\n  }\n  go(0, 0);\n  return best;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    long best;\n\n    void go(long[] prices, long budget, int start, long total) {\n        if (total > budget) return;\n        if (total > best) best = total;\n        for (int i = start; i < prices.length; i++) go(prices, budget, i + 1, total + prices[i]);\n    }\n\n    public long bestUnderBudget(long[] prices, long budget) {\n        best = 0;\n        go(prices, budget, 0, 0);\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long best;\n\n    void go(vector<long long>& prices, long long budget, int start, long long total) {\n        if (total > budget) return;\n        if (total > best) best = total;\n        for (int i = start; i < (int) prices.size(); i++) go(prices, budget, i + 1, total + prices[i]);\n    }\n\n    long long bestUnderBudget(vector<long long> prices, long long budget) {\n        best = 0;\n        go(prices, budget, 0, 0);\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-10-4-q8",
+      "display": "15.1.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Groups of letters",
+      "prompt": "The letters of word are all different. Give back every group of its letters, keeping their order in the word, as text, in backtracking order. The empty group is the empty text.",
+      "type": "function",
+      "fn": "letter_subsets",
+      "params": [
+        {
+          "name": "word",
+          "type": "string"
+        }
+      ],
+      "returns": "string[]",
+      "tests": [
+        [
+          [
+            "ab"
+          ],
+          [
+            "",
+            "a",
+            "ab",
+            "b"
+          ]
+        ],
+        [
+          [
+            "abc"
+          ],
+          [
+            "",
+            "a",
+            "ab",
+            "abc",
+            "ac",
+            "b",
+            "bc",
+            "c"
+          ]
+        ],
+        [
+          [
+            ""
+          ],
+          [
+            ""
+          ]
+        ],
+        [
+          [
+            "x"
+          ],
+          [
+            "",
+            "x"
+          ]
+        ],
+        [
+          [
+            "xyz"
+          ],
+          [
+            "",
+            "x",
+            "xy",
+            "xyz",
+            "xz",
+            "y",
+            "yz",
+            "z"
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The groups are \"\", \"a\", \"ab\", \"b\"."
+        },
+        {
+          "test": 1,
+          "why": "Deep first: \"\", \"a\", \"ab\", \"abc\", \"ac\", \"b\", \"bc\", \"c\"."
+        },
+        {
+          "test": 3,
+          "why": "One letter gives the empty group and \"x\"."
+        }
+      ],
+      "hints": {
+        "idea": "Letters are like numbers in a list.",
+        "approach": "Use the subsets pattern, but build text instead of a list.",
+        "outline": "go(start, text): write down text. For each i from start, call go(i + 1, text + word[i])."
+      },
+      "tutorial": {
+        "steps": [
+          "Write a helper go(start, text).",
+          "Write down text.",
+          "For each i from start, call go(i + 1, text + word[i]).",
+          "Start with go(0, \"\")."
+        ],
+        "why": "Joining a letter onto the text for the deeper call leaves the text unchanged here, so no undo is needed."
+      },
+      "solution": {
+        "python": "def letter_subsets(word):\n    out = []\n    def go(start, text):\n        out.append(text)\n        for i in range(start, len(word)):\n            go(i + 1, text + word[i])\n    go(0, \"\")\n    return out\n",
+        "javascript": "function letterSubsets(word) {\n  const out = [];\n  function go(start, text) {\n    out.push(text);\n    for (let i = start; i < word.length; i++) go(i + 1, text + word[i]);\n  }\n  go(0, \"\");\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    List<String> out = new ArrayList<>();\n\n    void go(String word, int start, String text) {\n        out.add(text);\n        for (int i = start; i < word.length(); i++) go(word, i + 1, text + word.charAt(i));\n    }\n\n    public String[] letterSubsets(String word) {\n        out.clear();\n        go(word, 0, \"\");\n        return out.toArray(new String[0]);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<string> out;\n\n    void go(string& word, int start, string text) {\n        out.push_back(text);\n        for (int i = start; i < (int) word.size(); i++) go(word, i + 1, text + word[i]);\n    }\n\n    vector<string> letterSubsets(string word) {\n        out.clear();\n        go(word, 0, \"\");\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-10-4-q9",
+      "display": "15.1.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Make a total, numbers may repeat",
+      "prompt": "nums are different positive numbers, sorted. Give back every list of numbers from nums, in sorted order, that adds up to target. A number may be used many times. Give them in backtracking order.",
+      "type": "function",
+      "fn": "combination_sum",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        },
+        {
+          "name": "target",
+          "type": "long"
+        }
+      ],
+      "returns": "long[][]",
+      "tests": [
+        [
+          [
+            [
+              2,
+              3,
+              6,
+              7
+            ],
+            7
+          ],
+          [
+            [
+              2,
+              2,
+              3
+            ],
+            [
+              7
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              2,
+              3,
+              5
+            ],
+            8
+          ],
+          [
+            [
+              2,
+              2,
+              2,
+              2
+            ],
+            [
+              2,
+              3,
+              3
+            ],
+            [
+              3,
+              5
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              2
+            ],
+            1
+          ],
+          []
+        ],
+        [
+          [
+            [
+              1
+            ],
+            2
+          ],
+          [
+            [
+              1,
+              1
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              3,
+              4
+            ],
+            12
+          ],
+          [
+            [
+              3,
+              3,
+              3,
+              3
+            ],
+            [
+              4,
+              4,
+              4
+            ]
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "2 + 2 + 3 = 7 and 7 = 7. 6 needs 1 more, and there is no 1."
+        },
+        {
+          "test": 1,
+          "why": "2 + 2 + 2 + 2, 2 + 3 + 3 and 3 + 5 all make 8."
+        },
+        {
+          "test": 2,
+          "why": "No group of 2s makes 1, so the answer is empty."
+        }
+      ],
+      "hints": {
+        "idea": "It is the subsets pattern, but a number may be chosen again.",
+        "approach": "After choosing nums[i], go deeper from i, not i + 1, so it can repeat.",
+        "outline": "go(start, total): if total == target, write down. If total > target, stop. For i from start: add, go(i, total + nums[i]), undo."
+      },
+      "tutorial": {
+        "steps": [
+          "If the total equals target, write down a copy of the path.",
+          "If the total is over target, stop this branch.",
+          "For each i from start, add nums[i] to the path.",
+          "Call go(i, total + nums[i]): starting at i lets the number repeat.",
+          "Undo by taking it off the path."
+        ],
+        "why": "Starting the deeper call at i, not before, keeps each list in sorted order. So every group is built once."
+      },
+      "solution": {
+        "python": "def combination_sum(nums, target):\n    out = []\n    path = []\n    def go(start, total):\n        if total == target:\n            out.append(list(path))\n            return\n        if total > target:\n            return\n        for i in range(start, len(nums)):\n            path.append(nums[i])\n            go(i, total + nums[i])\n            path.pop()\n    go(0, 0)\n    return out\n",
+        "javascript": "function combinationSum(nums, target) {\n  const out = [];\n  const path = [];\n  function go(start, total) {\n    if (total === target) {\n      out.push([...path]);\n      return;\n    }\n    if (total > target) return;\n    for (let i = start; i < nums.length; i++) {\n      path.push(nums[i]);\n      go(i, total + nums[i]);\n      path.pop();\n    }\n  }\n  go(0, 0);\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    List<List<Long>> out = new ArrayList<>();\n    List<Long> path = new ArrayList<>();\n\n    void go(long[] nums, long target, int start, long total) {\n        if (total == target) {\n            out.add(new ArrayList<>(path));\n            return;\n        }\n        if (total > target) return;\n        for (int i = start; i < nums.length; i++) {\n            path.add(nums[i]);\n            go(nums, target, i, total + nums[i]);\n            path.remove(path.size() - 1);\n        }\n    }\n\n    public long[][] combinationSum(long[] nums, long target) {\n        out.clear();\n        go(nums, target, 0, 0);\n        return toArray2(out);\n    }\n\n    static long[][] toArray2(List<List<Long>> a) {\n        long[][] r = new long[a.size()][];\n        for (int i = 0; i < r.length; i++) {\n            r[i] = new long[a.get(i).size()];\n            for (int j = 0; j < r[i].length; j++) r[i][j] = a.get(i).get(j);\n        }\n        return r;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<long long>> out;\n    vector<long long> path;\n\n    void go(vector<long long>& nums, long long target, int start, long long total) {\n        if (total == target) {\n            out.push_back(path);\n            return;\n        }\n        if (total > target) return;\n        for (int i = start; i < (int) nums.size(); i++) {\n            path.push_back(nums[i]);\n            go(nums, target, i, total + nums[i]);\n            path.pop_back();\n        }\n    }\n\n    vector<vector<long long>> combinationSum(vector<long long> nums, long long target) {\n        out.clear();\n        go(nums, target, 0, 0);\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-10-4-q10",
+      "display": "15.1.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Split into two equal halves",
+      "prompt": "nums are positive numbers. Give back true when they can be split into two groups with the same sum, else false. Every number goes into exactly one group.",
+      "type": "function",
+      "fn": "can_split_equal",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              1,
+              5,
+              11,
+              5
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              5
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            [
+              2,
+              2
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              1
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            [
+              3,
+              1,
+              1,
+              2,
+              2,
+              1
+            ]
+          ],
+          true
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The total is 22. 11 alone makes 11, and 1 + 5 + 5 makes the other 11."
+        },
+        {
+          "test": 1,
+          "why": "The total is 11, an odd number, so two equal halves are not possible."
+        },
+        {
+          "test": 4,
+          "why": "The total is 10. 3 + 2 makes 5, and 1 + 1 + 2 + 1 makes the other 5."
+        }
+      ],
+      "hints": {
+        "idea": "If the total is odd, the answer is false at once.",
+        "approach": "Else we need one group that adds up to half the total. The rest makes the other half.",
+        "outline": "Search subsets with their sums. Stop a branch when it goes over half. Give back true as soon as one hits half."
+      },
+      "tutorial": {
+        "steps": [
+          "Add up all the numbers.",
+          "If the total is odd, give back false.",
+          "Set half to the total divided by 2.",
+          "Search the subsets with go(start, sum). If sum equals half, give back true. If sum is over half, stop.",
+          "If no branch hits half, give back false."
+        ],
+        "why": "One group adding up to half means the numbers left over add up to the other half. So one subset search answers the question."
+      },
+      "solution": {
+        "python": "def can_split_equal(nums):\n    total = sum(nums)\n    if total % 2 == 1:\n        return False\n    half = total // 2\n    def go(start, s):\n        if s == half:\n            return True\n        if s > half:\n            return False\n        for i in range(start, len(nums)):\n            if go(i + 1, s + nums[i]):\n                return True\n        return False\n    return go(0, 0)\n",
+        "javascript": "function canSplitEqual(nums) {\n  const total = nums.reduce((a, b) => a + b, 0);\n  if (total % 2 === 1) return false;\n  const half = total / 2;\n  function go(start, s) {\n    if (s === half) return true;\n    if (s > half) return false;\n    for (let i = start; i < nums.length; i++) {\n      if (go(i + 1, s + nums[i])) return true;\n    }\n    return false;\n  }\n  return go(0, 0);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    boolean go(long[] nums, long half, int start, long s) {\n        if (s == half) return true;\n        if (s > half) return false;\n        for (int i = start; i < nums.length; i++) {\n            if (go(nums, half, i + 1, s + nums[i])) return true;\n        }\n        return false;\n    }\n\n    public boolean canSplitEqual(long[] nums) {\n        long total = 0;\n        for (long x : nums) total += x;\n        if (total % 2 == 1) return false;\n        return go(nums, total / 2, 0, 0);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool go(vector<long long>& nums, long long half, int start, long long s) {\n        if (s == half) return true;\n        if (s > half) return false;\n        for (int i = start; i < (int) nums.size(); i++) {\n            if (go(nums, half, i + 1, s + nums[i])) return true;\n        }\n        return false;\n    }\n\n    bool canSplitEqual(vector<long long> nums) {\n        long long total = 0;\n        for (long long x : nums) total += x;\n        if (total % 2 == 1) return false;\n        return go(nums, total / 2, 0, 0);\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-10-4-q11",
+      "display": "Assignment 15.1",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Pick a team",
+      "prompt": "Give back every team of exactly k students, keeping the order of names. Write each team as its names joined by a comma and a space, like \"Asha, Ravi\". Give them in backtracking order. k is at least 1.",
+      "type": "function",
+      "fn": "team_picks",
+      "params": [
+        {
+          "name": "names",
+          "type": "string[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "string[]",
+      "tests": [
+        [
+          [
+            [
+              "Asha",
+              "Ravi",
+              "Priya"
+            ],
+            2
+          ],
+          [
+            "Asha, Ravi",
+            "Asha, Priya",
+            "Ravi, Priya"
+          ]
+        ],
+        [
+          [
+            [
+              "Asha"
+            ],
+            1
+          ],
+          [
+            "Asha"
+          ]
+        ],
+        [
+          [
+            [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            3
+          ],
+          [
+            "A, B, C",
+            "A, B, D",
+            "A, C, D",
+            "B, C, D"
+          ]
+        ],
+        [
+          [
+            [
+              "Ravi",
+              "Kiran"
+            ],
+            2
+          ],
+          [
+            "Ravi, Kiran"
+          ]
+        ],
+        [
+          [
+            [
+              "Asha",
+              "Ravi"
+            ],
+            3
+          ],
+          []
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The pairs are Asha with Ravi, Asha with Priya, and Ravi with Priya."
+        },
+        {
+          "test": 2,
+          "why": "Leaving out one of 4 students each time gives 4 teams: A, B, C then A, B, D then A, C, D then B, C, D."
+        },
+        {
+          "test": 4,
+          "why": "There are only 2 students, so no team of 3 is possible."
+        }
+      ],
+      "hints": {
+        "idea": "This is groups of exactly k, with names instead of numbers.",
+        "approach": "When the path holds k names, join them and write the text down.",
+        "outline": "go(start): if len(path) == k, write down \", \".join(path) and return. Else choose, go(i + 1), undo."
+      },
+      "tutorial": {
+        "steps": [
+          "Keep a path of names.",
+          "If it holds k names, join them with \", \" and write the text down. Then return.",
+          "Else for each i from start, add names[i], call go(i + 1), and take it off.",
+          "Give back the list of teams."
+        ],
+        "why": "The order of the names in each team follows the list, so each team is built once and written the same way every time."
+      },
+      "solution": {
+        "python": "def team_picks(names, k):\n    out = []\n    path = []\n    def go(start):\n        if len(path) == k:\n            out.append(\", \".join(path))\n            return\n        for i in range(start, len(names)):\n            path.append(names[i])\n            go(i + 1)\n            path.pop()\n    go(0)\n    return out\n",
+        "javascript": "function teamPicks(names, k) {\n  const out = [];\n  const path = [];\n  function go(start) {\n    if (path.length === k) {\n      out.push(path.join(\", \"));\n      return;\n    }\n    for (let i = start; i < names.length; i++) {\n      path.push(names[i]);\n      go(i + 1);\n      path.pop();\n    }\n  }\n  go(0);\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    List<String> out = new ArrayList<>();\n    List<String> path = new ArrayList<>();\n\n    void go(String[] names, int k, int start) {\n        if (path.size() == k) {\n            out.add(String.join(\", \", path));\n            return;\n        }\n        for (int i = start; i < names.length; i++) {\n            path.add(names[i]);\n            go(names, k, i + 1);\n            path.remove(path.size() - 1);\n        }\n    }\n\n    public String[] teamPicks(String[] names, int k) {\n        out.clear();\n        go(names, k, 0);\n        return out.toArray(new String[0]);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<string> out;\n    vector<string> path;\n\n    void go(vector<string>& names, int k, int start) {\n        if ((int) path.size() == k) {\n            string s;\n            for (int j = 0; j < k; j++) s += (j ? \", \" : \"\") + path[j];\n            out.push_back(s);\n            return;\n        }\n        for (int i = start; i < (int) names.size(); i++) {\n            path.push_back(names[i]);\n            go(names, k, i + 1);\n            path.pop_back();\n        }\n    }\n\n    vector<string> teamPicks(vector<string> names, int k) {\n        out.clear();\n        go(names, k, 0);\n        return out;\n    }\n};\n"
+      }
+    }
+  ]
+}

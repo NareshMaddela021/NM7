@@ -1,12 +1,12 @@
 {
   "id": "dsa-3-4",
   "course": "dsa",
-  "chapter": 3,
-  "n": 4,
+  "chapter": 5,
+  "n": 3,
   "title": "Sets for duplicates",
   "minutes": 5,
   "topic": "hashing",
-  "goal": "Use a set to spot the first number that appears again, checking each number once instead of against every earlier one.",
+  "goal": "Find the first number that appears again by keeping a collection of numbers seen so far and checking each number once.",
   "scene": "dsa",
   "level": "beginner",
   "video": null,
@@ -14,11 +14,10 @@
     "main": {"algo":"firstRepeat","input":{"a":[5,2,8,2,5]}},
     "trap": {"algo":"firstRepeat","input":{"a":[5,2,8,2,5]},"variant":"addFirst"}
   },
-  "race": {"mine":"One pass with a set","simple":"Compare with every earlier one","unit":"checks","other":5},
   "code": {
     "plain": [
       ["start","seen = an empty set"],
-      [null,"For each number x:"],
+      [null,"For each number x"],
       ["check","    Is x already in seen?"],
       ["found","        Yes: x is the first repeat"],
       ["add","    Add x to seen"],
@@ -72,19 +71,21 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
-      "title": "A set: keys only",
+      "title": "Numbers seen so far",
       "trace": [0,0],
-      "text": "A set is a hash map with keys only. It answers one question fast: is x in here? Task: find the first number that appears a second time as we read from left to right.",
+      "text": "Here are the numbers 5, 2, 8, 2, 5. We read them from left to right and want the first one that comes a second time. Next to the list we keep a bag of the numbers we have already seen. It starts empty.",
       "frames": [
         {"line":"start","vars":[["seen","empty"]],"checks":0,"views":[{"kind":"array","items":[5,2,8,2,5]},{"kind":"buckets","name":"seen","n":5,"buckets":[[],[],[],[],[]]}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Check, then add",
       "trace": [1,4],
-      "text": "5: not seen before, so add it to the set. 2: not seen either, so add it. Each check is one jump to a bucket.",
+      "text": "5 is not in the bag, so we add it. 2 is not in the bag either, so we add it too. Each check is one quick look in the bag.",
       "frames": [
         {"line":"check","vars":[["i",0],["a[i]",5],["seen before",false]],"checks":1,"views":[{"kind":"array","items":[5,2,8,2,5],"scan":0},{"kind":"buckets","name":"seen","n":5,"buckets":[[],[],[],[],[]],"probe":0}]},
         {"line":"add","vars":[["i",0],["a[i]",5]],"checks":1,"views":[{"kind":"array","items":[5,2,8,2,5],"scan":0},{"kind":"buckets","name":"seen","n":5,"buckets":[[[5]],[],[],[],[]],"probe":0,"hit":[0,0]}]},
@@ -93,17 +94,18 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
-      "title": "Which number repeats first?",
+      "title": "Which number comes back first?",
       "trace": [5,6],
       "reveal": [7,8],
       "text": "8 is new, so it is added. The next number is 2 again, and after that comes 5.",
       "guess": {
-        "question": "What does first_repeat give back?",
+        "question": "Which number is the first repeat?",
         "options": ["2","5","8"],
         "answer": 0,
-        "right": "Yes. 2 is already in the set when we reach index 3, so 2 is the first repeat, before the second 5.",
-        "wrong": "The second 2 (index 3) comes before the second 5 (index 4), and 2 is already in the set, so the answer is 2.",
+        "right": "Yes. 2 is already in the bag when we reach index 3, so 2 is the first repeat, before the second 5.",
+        "wrong": "The second 2 (index 3) comes before the second 5 (index 4), and 2 is already in the bag, so the answer is 2.",
         "verify": {"var":"answer"}
       },
       "frames": [
@@ -116,11 +118,44 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
-      "title": "One check per number",
+      "title": "The bag as code",
+      "trace": [0,8],
+      "text": "Look at the code panel. seen starts empty. For each number the code first asks: is it in seen? If yes, that number is the answer. If not, it adds the number to seen and goes on. If the loop ends, nothing repeats, so it gives back -1.",
+      "frames": [
+        {"line":"start","vars":[["seen","empty"]],"checks":0,"views":[{"kind":"array","items":[5,2,8,2,5]},{"kind":"buckets","name":"seen","n":5,"buckets":[[],[],[],[],[]]}]},
+        {"line":"check","vars":[["i",0],["a[i]",5],["seen before",false]],"checks":1,"views":[{"kind":"array","items":[5,2,8,2,5],"scan":0},{"kind":"buckets","name":"seen","n":5,"buckets":[[],[],[],[],[]],"probe":0}]},
+        {"line":"add","vars":[["i",0],["a[i]",5]],"checks":1,"views":[{"kind":"array","items":[5,2,8,2,5],"scan":0},{"kind":"buckets","name":"seen","n":5,"buckets":[[[5]],[],[],[],[]],"probe":0,"hit":[0,0]}]},
+        {"line":"check","vars":[["i",1],["a[i]",2],["seen before",false]],"checks":2,"views":[{"kind":"array","items":[5,2,8,2,5],"scan":1},{"kind":"buckets","name":"seen","n":5,"buckets":[[[5]],[],[],[],[]],"probe":2}]},
+        {"line":"add","vars":[["i",1],["a[i]",2]],"checks":2,"views":[{"kind":"array","items":[5,2,8,2,5],"scan":1},{"kind":"buckets","name":"seen","n":5,"buckets":[[[5]],[],[[2]],[],[]],"probe":2,"hit":[2,0]}]},
+        {"line":"check","vars":[["i",2],["a[i]",8],["seen before",false]],"checks":3,"views":[{"kind":"array","items":[5,2,8,2,5],"scan":2},{"kind":"buckets","name":"seen","n":5,"buckets":[[[5]],[],[[2]],[],[]],"probe":3}]},
+        {"line":"add","vars":[["i",2],["a[i]",8]],"checks":3,"views":[{"kind":"array","items":[5,2,8,2,5],"scan":2},{"kind":"buckets","name":"seen","n":5,"buckets":[[[5]],[],[[2]],[[8]],[]],"probe":3,"hit":[3,0]}]},
+        {"line":"check","vars":[["i",3],["a[i]",2],["seen before",true]],"checks":4,"views":[{"kind":"array","items":[5,2,8,2,5],"scan":3},{"kind":"buckets","name":"seen","n":5,"buckets":[[[5]],[],[[2]],[[8]],[]],"probe":2,"found":[2,0]}]},
+        {"line":"found","vars":[["answer",2]],"checks":4,"views":[{"kind":"array","items":[5,2,8,2,5],"found":3},{"kind":"buckets","name":"seen","n":5,"buckets":[[[5]],[],[[2]],[[8]],[]],"probe":2,"found":[2,0]}]}
+      ]
+    },
+    {
+      "stage": "code",
+      "label": "mistake",
+      "title": "Where students slip: add before you check",
+      "run": "trap",
+      "trace": [0,3],
+      "text": "If 5 is added to the bag before the check, the check finds 5 at once and says it repeats. Every number would look like a repeat of itself. Check first, then add.",
+      "frames": [
+        {"line":"start","vars":[["seen","empty"]],"checks":0,"views":[{"kind":"array","items":[5,2,8,2,5]},{"kind":"buckets","name":"seen","n":5,"buckets":[[],[],[],[],[]]}]},
+        {"line":"add","vars":[["i",0],["a[i]",5]],"checks":0,"views":[{"kind":"array","items":[5,2,8,2,5],"scan":0},{"kind":"buckets","name":"seen","n":5,"buckets":[[[5]],[],[],[],[]],"probe":0,"hit":[0,0]}]},
+        {"line":"check","vars":[["i",0],["a[i]",5],["seen before",true]],"checks":1,"views":[{"kind":"array","items":[5,2,8,2,5],"scan":0},{"kind":"buckets","name":"seen","n":5,"buckets":[[[5]],[],[],[],[]],"probe":0,"found":[0,0]}]},
+        {"line":"found","vars":[["answer",5]],"checks":1,"views":[{"kind":"array","items":[5,2,8,2,5],"found":0},{"kind":"buckets","name":"seen","n":5,"buckets":[[[5]],[],[],[],[]],"probe":0,"found":[0,0]}]}
+      ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "A set",
       "trace": [8,8],
       "race": {"n":1000000,"mine":1000000,"other":499999500000},
-      "text": "Each number needs one check and one add, both about 1 step. So n numbers take O(n) time, with O(n) memory for the set. Comparing each number with all the numbers before it would be about n times n / 2 checks.",
+      "text": "Now the name. A bag that holds each value once and answers is it in here in about one step is called a set. It is a dictionary with keys only. Each number needs one check and one add: O(n) time and O(n) memory. Comparing each number with all the numbers before it would be about n times n / 2 checks.",
       "where": [
         "Spotting a repeated UPI ID or roll number",
         "Removing repeats from a list",
@@ -129,57 +164,17 @@
       "frames": [
         {"line":"found","vars":[["answer",2]],"checks":4,"views":[{"kind":"array","items":[5,2,8,2,5],"found":3},{"kind":"buckets","name":"seen","n":5,"buckets":[[[5]],[],[[2]],[[8]],[]],"probe":2,"found":[2,0]}]}
       ]
-    },
-    {
-      "label": "mistake",
-      "title": "Where students slip: add before you check",
-      "run": "trap",
-      "trace": [0,3],
-      "text": "If 5 is added to the set before checking it, the check finds 5 at once and says: repeat! Every number would look like a repeat of itself. Check first, then add.",
-      "frames": [
-        {"line":"start","vars":[["seen","empty"]],"checks":0,"views":[{"kind":"array","items":[5,2,8,2,5]},{"kind":"buckets","name":"seen","n":5,"buckets":[[],[],[],[],[]]}]},
-        {"line":"add","vars":[["i",0],["a[i]",5]],"checks":0,"views":[{"kind":"array","items":[5,2,8,2,5],"scan":0},{"kind":"buckets","name":"seen","n":5,"buckets":[[[5]],[],[],[],[]],"probe":0,"hit":[0,0]}]},
-        {"line":"check","vars":[["i",0],["a[i]",5],["seen before",true]],"checks":1,"views":[{"kind":"array","items":[5,2,8,2,5],"scan":0},{"kind":"buckets","name":"seen","n":5,"buckets":[[[5]],[],[],[],[]],"probe":0,"found":[0,0]}]},
-        {"line":"found","vars":[["answer",5]],"checks":1,"views":[{"kind":"array","items":[5,2,8,2,5],"found":0},{"kind":"buckets","name":"seen","n":5,"buckets":[[[5]],[],[],[],[]],"probe":0,"found":[0,0]}]}
-      ]
     }
   ],
   "recap": [
-    "A set answers is x in here? in about one step.",
+    "A set holds each value once and answers is x in here in about one step.",
     "Check first, then add.",
     "Finding a repeat with a set is O(n) time and O(n) memory."
   ],
   "keyPoints": [
-    "A set is a hash map with keys only: is x in here? takes about one step.",
+    "A set holds each value once; is x in here takes about one step.",
     "Check if x is in the set first, then add it.",
     "Finding a repeat with a set takes one pass: O(n) time, O(n) memory."
   ],
-  "tryIt": {
-    "task": "Write first_repeat(nums): reading from left to right, the first number that appears for the second time, or -1 if no number repeats. The starter has a classic bug.",
-    "fn": "first_repeat",
-    "params": [{"name":"nums","type":"long[]"}],
-    "returns": "long",
-    "tests": [[[[5,2,8,2,5]],2],[[[1,2,3]],-1],[[[7,7]],7]],
-    "hidden": [[[[]],-1],[[[4]],-1],[[[3,1,3,1]],3],[[[1,2,1,2]],1],[[[9,8,7,8,9]],8]],
-    "starter": {
-      "python": "def first_repeat(nums):\n    seen = set()\n    for x in nums:\n        seen.add(x)\n        if x in seen:\n            return x\n    return -1\n",
-      "javascript": "function firstRepeat(nums) {\n  const seen = new Set();\n  for (const x of nums) {\n    seen.add(x);\n    if (seen.has(x)) return x;\n  }\n  return -1;\n}\n",
-      "java": "import java.util.*;\n\nclass Solution {\n    public long firstRepeat(long[] nums) {\n        Set<Long> seen = new HashSet<>();\n        for (long x : nums) {\n            seen.add(x);\n            if (seen.contains(x)) return x;\n        }\n        return -1;\n    }\n}\n",
-      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long firstRepeat(vector<long long> nums) {\n        unordered_set<long long> seen;\n        for (long long x : nums) {\n            seen.insert(x);\n            if (seen.count(x)) return x;\n        }\n        return -1;\n    }\n};\n"
-    },
-    "solution": {
-      "python": "def first_repeat(nums):\n    seen = set()\n    for x in nums:\n        if x in seen:\n            return x\n        seen.add(x)\n    return -1\n",
-      "javascript": "function firstRepeat(nums) {\n  const seen = new Set();\n  for (const x of nums) {\n    if (seen.has(x)) return x;\n    seen.add(x);\n  }\n  return -1;\n}\n",
-      "java": "import java.util.*;\n\nclass Solution {\n    public long firstRepeat(long[] nums) {\n        Set<Long> seen = new HashSet<>();\n        for (long x : nums) {\n            if (seen.contains(x)) return x;\n            seen.add(x);\n        }\n        return -1;\n    }\n}\n",
-      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long firstRepeat(vector<long long> nums) {\n        unordered_set<long long> seen;\n        for (long long x : nums) {\n            if (seen.count(x)) return x;\n            seen.insert(x);\n        }\n        return -1;\n    }\n};\n"
-    },
-    "hints": [
-      {
-        "when": {"fails":[0,1,4]},
-        "text": "You add x before checking, so x always finds itself. Check if x is in the set first, then add it."
-      }
-    ],
-    "hint": "Trace [1, 2, 3] by hand: no number repeats, so the answer is -1."
-  },
-  "practice": ["hashing-e1","hashing-e3","hashing-e17"]
+  "race": {"mine":"One pass with a set","simple":"Compare with every earlier one","unit":"checks","other":5}
 }

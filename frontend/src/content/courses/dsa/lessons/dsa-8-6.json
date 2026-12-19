@@ -1,12 +1,12 @@
 {
   "id": "dsa-8-6",
   "course": "dsa",
-  "chapter": 8,
+  "chapter": 11,
   "n": 6,
   "title": "Window maximum",
   "minutes": 5,
   "topic": "sliding-window",
-  "goal": "Find the biggest number in every window of k numbers in one pass, with a deque that keeps only numbers that can still be the maximum.",
+  "goal": "Find the biggest number in every window of k numbers in one pass, with a deque that keeps only numbers that can still be the biggest.",
   "scene": "dsa",
   "level": "advanced",
   "video": null,
@@ -17,8 +17,8 @@
   "race": {"mine":"Deque","simple":"Check all k in each window","unit":"steps","other":18},
   "code": {
     "plain": [
-      ["start","An empty deque of boxes; their numbers go down from front to back"],
-      [null,"For each box i:"],
+      ["start","An empty deque of boxes, their numbers go down from front to back"],
+      [null,"For each box i"],
       ["oldCheck","    Is the front box out of the window (front <= i - k)?"],
       ["dropOld","        Yes: remove it from the front"],
       [
@@ -95,19 +95,21 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
       "title": "The biggest in each window",
       "trace": [0,0],
-      "text": "Slide a window of 3 numbers along this list and write down the biggest number in each window. Checking all 3 every time is slow for big windows. A deque keeps only the numbers that can still win.",
+      "text": "A window of 3 boxes slides along this row, one box at a time. For each window we write down the biggest number. Looking at all 3 boxes every time is slow when the window is big.",
       "frames": [
         {"line":"start","vars":[["k",3]],"checks":0,"views":[{"kind":"array","items":[1,3,-1,-3,5,3,6,7]},{"kind":"queue","name":"deque (numbers)","items":[],"deque":true},{"kind":"array","name":"maximums","items":[]}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Small ones behind a big one go",
       "trace": [1,5],
-      "text": "3 arrives after 1. 1 is smaller and leaves the window earlier, so it can never be the max again: drop it from the back. Then -1 joins behind 3. The front, 3, is the max of the first window.",
+      "text": "3 arrives after 1. 1 is smaller and leaves the window earlier, so it can never be the biggest again. It is dropped from the back. Then -1 joins behind 3. The front, 3, is the biggest of the first window.",
       "frames": [
         {"line":"push","vars":[["i",0],["a[i]",1],["deque",[1]]],"checks":1,"views":[{"kind":"array","items":[1,3,-1,-3,5,3,6,7],"ptrs":{"i":0},"win":[0,0]},{"kind":"queue","name":"deque (numbers)","items":[1],"deque":true,"in":"back"},{"kind":"array","name":"maximums","items":[]}]},
         {"line":"dropSmall","vars":[["i",1],["a[i]",3],["dropped",1]],"checks":2,"views":[{"kind":"array","items":[1,3,-1,-3,5,3,6,7],"ptrs":{"i":1},"win":[0,1]},{"kind":"queue","name":"deque (numbers)","items":[],"deque":true,"out":"back","popped":1},{"kind":"array","name":"maximums","items":[]}]},
@@ -117,17 +119,18 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "What happens when 5 arrives?",
       "trace": [6,7],
       "reveal": [8,12],
-      "text": "-3 joins at the back: the deque holds 3, -1, -3 (going down). The max is still 3. Now i = 4 and 5 arrives.",
+      "text": "-3 joins at the back. The line holds 3, -1, -3, going down. The biggest is still 3. Now the window moves on and 5 arrives.",
       "guess": {
-        "question": "What is the max of the window -1 -3 5?",
+        "question": "What is the biggest number in the window -1, -3, 5?",
         "options": ["3","5","-1"],
         "answer": 1,
-        "right": "Yes. 3 left the window (dropped from the front), and 5 pushes out -3 and -1 from the back. 5 is alone at the front.",
-        "wrong": "3 is no longer in the window, so it leaves from the front. 5 is bigger than -3 and -1, so they leave from the back. The max is 5.",
+        "right": "Yes. 3 has left the window, so it leaves from the front. 5 pushes out -3 and -1 from the back. 5 is alone at the front.",
+        "wrong": "3 is no longer in the window, so it leaves from the front. 5 is bigger than -3 and -1, so they leave from the back. The biggest is 5.",
         "verify": {"var":"max"}
       },
       "frames": [
@@ -143,11 +146,12 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Slide to the end",
       "trace": [13,22],
       "speed": "fast",
-      "text": "3 waits behind 5. Then 6 and 7 each push out everything smaller. The maximums are 3 3 5 5 6 7.",
+      "text": "3 waits behind 5. Then 6 and 7 each push out everything smaller. The biggest numbers of the windows are 3 3 5 5 6 7.",
       "frames": [
         {"line":"push","vars":[["i",5],["a[i]",3],["deque",[5,3]]],"checks":10,"views":[{"kind":"array","items":[1,3,-1,-3,5,3,6,7],"ptrs":{"i":5},"win":[3,5]},{"kind":"queue","name":"deque (numbers)","items":[5,3],"deque":true,"in":"back"},{"kind":"array","name":"maximums","items":[3,3,5]}]},
         {"line":"record","vars":[["window","3 to 5"],["max",5]],"checks":10,"views":[{"kind":"array","items":[1,3,-1,-3,5,3,6,7],"ptrs":{"i":5},"win":[3,5],"marks":{"4":"ok"}},{"kind":"queue","name":"deque (numbers)","items":[5,3],"deque":true},{"kind":"array","name":"maximums","items":[3,3,5,5],"scan":3}]},
@@ -162,23 +166,25 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
       "title": "Each box in and out once",
       "trace": [22,22],
       "race": {"n":1000000,"k":1000,"mine":2000000,"other":999001000},
-      "text": "Every box joins the deque once and leaves at most once, so the whole pass is about 2n steps: O(n), for any k. Checking all k numbers in every window takes about n times k: a billion steps for 1,000,000 numbers and windows of 1,000.",
+      "text": "Look at the code panel. It keeps box numbers in a deque. Every box joins once and leaves at most once, so the whole pass is about 2n steps: O(n), for any window size k. Looking at all k boxes in every window takes about n times k steps: a billion for 1,000,000 numbers and windows of 1,000.",
       "where": [
-        "Highest price in the last k days on a stock chart",
+        "The highest price in the last k days on a stock chart",
         "Peak traffic in every 5-minute window",
-        "Busiest k-hour stretch for a delivery team"
+        "The busiest hours for a delivery team"
       ],
       "frames": [
         {"line":"done","vars":[["answer",[3,3,5,5,6,7]]],"checks":15,"views":[{"kind":"array","items":[1,3,-1,-3,5,3,6,7]},{"kind":"queue","name":"deque (numbers)","items":[7],"deque":true},{"kind":"array","name":"maximums","items":[3,3,5,5,6,7]}]}
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
-      "title": "Where students slip: off by one",
+      "title": "Where students slip: one box too late",
       "run": "trap",
       "trace": [0,6],
       "bug": {
@@ -191,7 +197,7 @@
           "javascript": "    if (dq.length && dq[0] < i - k) {"
         }
       },
-      "text": "The window for i is i - k + 1 to i, so box i - k has just left. With front < i - k, the 9 in box 0 stays one step too long and is reported as the max of the window 1 2. Remove the front when front <= i - k.",
+      "text": "The window that ends at box i starts at box i - k + 1, so box i - k has just left. Here the code only drops the front box when it is smaller than i - k. So the 9 in box 0 stays one step too long, and it is reported as the biggest of the window 1, 2. Drop the front box when it is i - k or less.",
       "frames": [
         {"line":"start","vars":[["k",2]],"checks":0,"views":[{"kind":"array","items":[9,1,2,3]},{"kind":"queue","name":"deque (numbers)","items":[],"deque":true},{"kind":"array","name":"maximums","items":[]}]},
         {"line":"push","vars":[["i",0],["a[i]",9],["deque",[9]]],"checks":1,"views":[{"kind":"array","items":[9,1,2,3],"ptrs":{"i":0},"win":[0,0]},{"kind":"queue","name":"deque (numbers)","items":[9],"deque":true,"in":"back"},{"kind":"array","name":"maximums","items":[]}]},
@@ -201,17 +207,27 @@
         {"line":"push","vars":[["i",2],["a[i]",2],["deque",[9,2]]],"checks":4,"views":[{"kind":"array","items":[9,1,2,3],"ptrs":{"i":2},"win":[1,2]},{"kind":"queue","name":"deque (numbers)","items":[9,2],"deque":true,"in":"back"},{"kind":"array","name":"maximums","items":[9]}]},
         {"line":"record","vars":[["window","1 to 2"],["max",9]],"checks":4,"views":[{"kind":"array","items":[9,1,2,3],"ptrs":{"i":2},"win":[1,2],"marks":{"0":"ok"}},{"kind":"queue","name":"deque (numbers)","items":[9,2],"deque":true},{"kind":"array","name":"maximums","items":[9,9],"scan":1}]}
       ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "Sliding window maximum",
+      "trace": [22,22],
+      "text": "Now the names. This job is called the sliding window maximum. The deque that keeps its numbers going down from front to back is called a monotonic deque. It is the monotonic stack idea from 11.5, with a second open end so old boxes can leave.",
+      "frames": [
+        {"line":"done","vars":[["answer",[3,3,5,5,6,7]]],"checks":15,"views":[{"kind":"array","items":[1,3,-1,-3,5,3,6,7]},{"kind":"queue","name":"deque (numbers)","items":[7],"deque":true},{"kind":"array","name":"maximums","items":[3,3,5,5,6,7]}]}
+      ]
     }
   ],
   "recap": [
-    "Keep box numbers going down in the deque.",
-    "Drop the front when it leaves; drop smaller ones from the back.",
-    "The front is the window max."
+    "The deque keeps boxes whose numbers go down from front to back.",
+    "New numbers remove smaller ones from the back; old boxes leave from the front.",
+    "The front is always the biggest. O(n)."
   ],
   "keyPoints": [
     "The deque keeps window boxes whose numbers go down from front to back.",
     "A new number removes every smaller one from the back; the front leaves when it falls out of the window.",
-    "The front is always the maximum. Each box joins and leaves once: O(n)."
+    "The front is always the biggest. Each box joins and leaves once: O(n)."
   ],
   "tryIt": {
     "task": "Write window_max(nums, k): give back the biggest number in every window of k numbers in a row, from left to right. The starter has a classic bug.",

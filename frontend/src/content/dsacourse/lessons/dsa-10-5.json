@@ -1,0 +1,1383 @@
+{
+  "lesson": "dsa-10-5",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "Three friends, 1, 2 and 3, and the six different orders they can stand in a line.",
+      "views": [
+        {
+          "kind": "array",
+          "items": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "kind": "array",
+          "name": "orders",
+          "items": []
+        },
+        {
+          "kind": "calls",
+          "frames": []
+        }
+      ]
+    },
+    "example": "Three friends stand in a queue for movie tickets. 1 2 3 and 3 2 1 are different queues. How many queues are possible?",
+    "name": "Permutations",
+    "definition": "A permutation is one order of all the items. Backtracking builds each order, marking items as used while they are on the path.",
+    "usedIn": "Seating plans, word games with letter tiles, and checking routes for a few stops."
+  },
+  "questions": [
+    {
+      "id": "dsa-10-5-q1",
+      "display": "15.2.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Every order",
+      "prompt": "The numbers are all different. Give back every order, trying the unused numbers from left to right at each place. For [1, 2] that is [1, 2], then [2, 1]. One line in the undo part is wrong. Change it.",
+      "type": "function",
+      "fn": "all_orders",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[][]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              1
+            ]
+          ],
+          [
+            [
+              1
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              3,
+              2
+            ],
+            [
+              2,
+              1,
+              3
+            ],
+            [
+              2,
+              3,
+              1
+            ],
+            [
+              3,
+              1,
+              2
+            ],
+            [
+              3,
+              2,
+              1
+            ]
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          [
+            []
+          ]
+        ],
+        [
+          [
+            [
+              7,
+              8
+            ]
+          ],
+          [
+            [
+              7,
+              8
+            ],
+            [
+              8,
+              7
+            ]
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "First 1 then 2. Undo both, then 2 then 1."
+        },
+        {
+          "test": 1,
+          "why": "One number has one order."
+        },
+        {
+          "test": 2,
+          "why": "The six orders are 1 2 3, 1 3 2, 2 1 3, 2 3 1, 3 1 2 and 3 2 1."
+        }
+      ],
+      "hints": {
+        "idea": "Look at the last line inside the loop.",
+        "approach": "The undo must clear the mark, so the number can be used again later.",
+        "outline": "Set used[i] back to False, not True."
+      },
+      "tutorial": {
+        "steps": [
+          "Mark nums[i] used and add it to the path.",
+          "Go deeper.",
+          "Take it off the path.",
+          "Clear its mark, so later orders can use it."
+        ],
+        "why": "An undo must put things back exactly as they were before the choice, both the path and the mark."
+      },
+      "solution": {
+        "python": "def all_orders(nums):\n    out = []\n    path = []\n    used = [False] * len(nums)\n    def go():\n        if len(path) == len(nums):\n            out.append(list(path))\n            return\n        for i in range(len(nums)):\n            if not used[i]:\n                used[i] = True\n                path.append(nums[i])\n                go()\n                path.pop()\n                used[i] = False\n    go()\n    return out\n",
+        "javascript": "function allOrders(nums) {\n  const out = [];\n  const path = [];\n  const used = Array(nums.length).fill(false);\n  function go() {\n    if (path.length === nums.length) {\n      out.push([...path]);\n      return;\n    }\n    for (let i = 0; i < nums.length; i++) {\n      if (!used[i]) {\n        used[i] = true;\n        path.push(nums[i]);\n        go();\n        path.pop();\n        used[i] = false;\n      }\n    }\n  }\n  go();\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    List<List<Long>> out = new ArrayList<>();\n    List<Long> path = new ArrayList<>();\n    boolean[] used;\n\n    void go(long[] nums) {\n        if (path.size() == nums.length) {\n            out.add(new ArrayList<>(path));\n            return;\n        }\n        for (int i = 0; i < nums.length; i++) {\n            if (!used[i]) {\n                used[i] = true;\n                path.add(nums[i]);\n                go(nums);\n                path.remove(path.size() - 1);\n                used[i] = false;\n            }\n        }\n    }\n\n    public long[][] allOrders(long[] nums) {\n        out.clear();\n        used = new boolean[nums.length];\n        go(nums);\n        return toArray2(out);\n    }\n\n    static long[][] toArray2(List<List<Long>> a) {\n        long[][] r = new long[a.size()][];\n        for (int i = 0; i < r.length; i++) {\n            r[i] = new long[a.get(i).size()];\n            for (int j = 0; j < r[i].length; j++) r[i][j] = a.get(i).get(j);\n        }\n        return r;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<long long>> out;\n    vector<long long> path;\n    vector<bool> used;\n\n    void go(vector<long long>& nums) {\n        if (path.size() == nums.size()) {\n            out.push_back(path);\n            return;\n        }\n        for (int i = 0; i < (int) nums.size(); i++) {\n            if (!used[i]) {\n                used[i] = true;\n                path.push_back(nums[i]);\n                go(nums);\n                path.pop_back();\n                used[i] = false;\n            }\n        }\n    }\n\n    vector<vector<long long>> allOrders(vector<long long> nums) {\n        out.clear();\n        used.assign(nums.size(), false);\n        go(nums);\n        return out;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def all_orders(nums):\n    out = []\n    path = []\n    used = [False] * len(nums)\n    def go():\n        if len(path) == len(nums):\n            out.append(list(path))\n            return\n        for i in range(len(nums)):\n            if not used[i]:\n                used[i] = True\n                path.append(nums[i])\n                go()\n                path.pop()\n                used[i] = True\n    go()\n    return out\n",
+        "javascript": "function allOrders(nums) {\n  const out = [];\n  const path = [];\n  const used = Array(nums.length).fill(false);\n  function go() {\n    if (path.length === nums.length) {\n      out.push([...path]);\n      return;\n    }\n    for (let i = 0; i < nums.length; i++) {\n      if (!used[i]) {\n        used[i] = true;\n        path.push(nums[i]);\n        go();\n        path.pop();\n        used[i] = true;\n      }\n    }\n  }\n  go();\n  return out;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-10-5-q2",
+      "display": "15.2.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "How many orders?",
+      "prompt": "Give back how many orders n different items have: n! = 1 x 2 x ... x n. 0! is 1. Fill the blank.",
+      "type": "function",
+      "fn": "count_orders",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            0
+          ],
+          1
+        ],
+        [
+          [
+            1
+          ],
+          1
+        ],
+        [
+          [
+            3
+          ],
+          6
+        ],
+        [
+          [
+            5
+          ],
+          120
+        ],
+        [
+          [
+            10
+          ],
+          3628800
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "There is exactly one way to order nothing, so 0! = 1."
+        },
+        {
+          "test": 2,
+          "why": "3! = 1 x 2 x 3 = 6."
+        },
+        {
+          "test": 4,
+          "why": "10! = 3628800. It grows very fast."
+        }
+      ],
+      "hints": {
+        "idea": "The first place has n choices, the next n - 1, and so on.",
+        "approach": "Multiply 1 x 2 x ... x n.",
+        "outline": "The loop goes i = 1 to n. Multiply result by i."
+      },
+      "tutorial": {
+        "steps": [
+          "Start result at 1.",
+          "For i from 1 to n, multiply result by i.",
+          "Give back result."
+        ],
+        "why": "Each place has one fewer choice than the place before it, so the counts multiply: n x (n - 1) x ... x 1."
+      },
+      "solution": {
+        "python": "def count_orders(n):\n    result = 1\n    for i in range(1, n + 1):\n        result = result * i\n    return result\n",
+        "javascript": "function countOrders(n) {\n  let result = 1;\n  for (let i = 1; i <= n; i++) {\n    result = result * i;\n  }\n  return result;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long countOrders(int n) {\n        long result = 1;\n        for (int i = 1; i <= n; i++) result = result * i;\n        return result;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long countOrders(int n) {\n        long long result = 1;\n        for (int i = 1; i <= n; i++) result = result * i;\n        return result;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def count_orders(n):\n    result = 1\n    for i in range(1, n + 1):\n        result = result * ___\n    return result\n",
+        "javascript": "function countOrders(n) {\n  let result = 1;\n  for (let i = 1; i <= n; i++) {\n    result = result * ___;\n  }\n  return result;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-10-5-q3",
+      "display": "15.2.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Every order of the letters",
+      "prompt": "The letters of word are all different. Give back every order of its letters as text, trying the unused letters from left to right at each place.",
+      "type": "function",
+      "fn": "word_orders",
+      "params": [
+        {
+          "name": "word",
+          "type": "string"
+        }
+      ],
+      "returns": "string[]",
+      "tests": [
+        [
+          [
+            "ab"
+          ],
+          [
+            "ab",
+            "ba"
+          ]
+        ],
+        [
+          [
+            "abc"
+          ],
+          [
+            "abc",
+            "acb",
+            "bac",
+            "bca",
+            "cab",
+            "cba"
+          ]
+        ],
+        [
+          [
+            "x"
+          ],
+          [
+            "x"
+          ]
+        ],
+        [
+          [
+            "cat"
+          ],
+          [
+            "cat",
+            "cta",
+            "act",
+            "atc",
+            "tca",
+            "tac"
+          ]
+        ],
+        [
+          [
+            ""
+          ],
+          [
+            ""
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "a then b, then b then a: \"ab\" and \"ba\"."
+        },
+        {
+          "test": 1,
+          "why": "abc, acb, bac, bca, cab, cba."
+        },
+        {
+          "test": 3,
+          "why": "cat, cta, act, atc, tca, tac."
+        }
+      ],
+      "hints": {
+        "idea": "This is the permutations pattern with letters.",
+        "approach": "Build the text as you go, and mark letters used.",
+        "outline": "go(text): if len(text) == len(word), write it down. Else for each unused i: mark, go(text + word[i]), clear."
+      },
+      "tutorial": {
+        "steps": [
+          "Keep a used mark for each letter.",
+          "go(text) writes text down when it has every letter.",
+          "Else it tries each unused letter: mark it, call go(text + letter), clear the mark.",
+          "Start with go(\"\")."
+        ],
+        "why": "The text for the deeper call is a new piece of text, so only the used mark needs an undo."
+      },
+      "solution": {
+        "python": "def word_orders(word):\n    out = []\n    used = [False] * len(word)\n    def go(text):\n        if len(text) == len(word):\n            out.append(text)\n            return\n        for i in range(len(word)):\n            if not used[i]:\n                used[i] = True\n                go(text + word[i])\n                used[i] = False\n    go(\"\")\n    return out\n",
+        "javascript": "function wordOrders(word) {\n  const out = [];\n  const used = Array(word.length).fill(false);\n  function go(text) {\n    if (text.length === word.length) {\n      out.push(text);\n      return;\n    }\n    for (let i = 0; i < word.length; i++) {\n      if (!used[i]) {\n        used[i] = true;\n        go(text + word[i]);\n        used[i] = false;\n      }\n    }\n  }\n  go(\"\");\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    List<String> out = new ArrayList<>();\n    boolean[] used;\n\n    void go(String word, String text) {\n        if (text.length() == word.length()) {\n            out.add(text);\n            return;\n        }\n        for (int i = 0; i < word.length(); i++) {\n            if (!used[i]) {\n                used[i] = true;\n                go(word, text + word.charAt(i));\n                used[i] = false;\n            }\n        }\n    }\n\n    public String[] wordOrders(String word) {\n        out.clear();\n        used = new boolean[word.length()];\n        go(word, \"\");\n        return out.toArray(new String[0]);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<string> out;\n    vector<bool> used;\n\n    void go(string& word, string text) {\n        if (text.size() == word.size()) {\n            out.push_back(text);\n            return;\n        }\n        for (int i = 0; i < (int) word.size(); i++) {\n            if (!used[i]) {\n                used[i] = true;\n                go(word, text + word[i]);\n                used[i] = false;\n            }\n        }\n    }\n\n    vector<string> wordOrders(string word) {\n        out.clear();\n        used.assign(word.size(), false);\n        go(word, \"\");\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-10-5-q4",
+      "display": "15.2.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "The n-th order",
+      "prompt": "The numbers are all different. Build the orders in backtracking order, trying unused numbers from left to right. Give back the n-th order (n = 1 is the first). n is at most the number of orders.",
+      "type": "function",
+      "fn": "nth_order",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        },
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            1
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            4
+          ],
+          [
+            2,
+            3,
+            1
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            6
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        [
+          [
+            [
+              5,
+              6
+            ],
+            2
+          ],
+          [
+            6,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              9
+            ],
+            1
+          ],
+          [
+            9
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The first order is the numbers as given: [1, 2, 3]."
+        },
+        {
+          "test": 1,
+          "why": "The orders are 1 2 3, 1 3 2, 2 1 3, 2 3 1, ... The 4th is [2, 3, 1]."
+        },
+        {
+          "test": 2,
+          "why": "The last of the 6 orders is [3, 2, 1]."
+        }
+      ],
+      "hints": {
+        "idea": "Build the orders as in the lesson, and count them.",
+        "approach": "Stop when you have written down n orders.",
+        "outline": "Build all the orders, then give back the one in box n - 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Build every order with the permutations pattern.",
+          "Keep them in a list, in the order they are found.",
+          "Give back the order in box n - 1, because boxes count from 0."
+        ],
+        "why": "The search always tries the numbers in the same order, so the list of orders is always the same."
+      },
+      "solution": {
+        "python": "def nth_order(nums, n):\n    out = []\n    path = []\n    used = [False] * len(nums)\n    def go():\n        if len(path) == len(nums):\n            out.append(list(path))\n            return\n        for i in range(len(nums)):\n            if not used[i]:\n                used[i] = True\n                path.append(nums[i])\n                go()\n                path.pop()\n                used[i] = False\n    go()\n    return out[n - 1]\n",
+        "javascript": "function nthOrder(nums, n) {\n  const out = [];\n  const path = [];\n  const used = Array(nums.length).fill(false);\n  function go() {\n    if (path.length === nums.length) {\n      out.push([...path]);\n      return;\n    }\n    for (let i = 0; i < nums.length; i++) {\n      if (!used[i]) {\n        used[i] = true;\n        path.push(nums[i]);\n        go();\n        path.pop();\n        used[i] = false;\n      }\n    }\n  }\n  go();\n  return out[n - 1];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    List<long[]> out = new ArrayList<>();\n    long[] path;\n    boolean[] used;\n\n    void go(long[] nums, int depth) {\n        if (depth == nums.length) {\n            out.add(path.clone());\n            return;\n        }\n        for (int i = 0; i < nums.length; i++) {\n            if (!used[i]) {\n                used[i] = true;\n                path[depth] = nums[i];\n                go(nums, depth + 1);\n                used[i] = false;\n            }\n        }\n    }\n\n    public long[] nthOrder(long[] nums, int n) {\n        out.clear();\n        path = new long[nums.length];\n        used = new boolean[nums.length];\n        go(nums, 0);\n        return out.get(n - 1);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<long long>> out;\n    vector<long long> path;\n    vector<bool> used;\n\n    void go(vector<long long>& nums) {\n        if (path.size() == nums.size()) {\n            out.push_back(path);\n            return;\n        }\n        for (int i = 0; i < (int) nums.size(); i++) {\n            if (!used[i]) {\n                used[i] = true;\n                path.push_back(nums[i]);\n                go(nums);\n                path.pop_back();\n                used[i] = false;\n            }\n        }\n    }\n\n    vector<long long> nthOrder(vector<long long> nums, int n) {\n        out.clear();\n        used.assign(nums.size(), false);\n        go(nums);\n        return out[n - 1];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-10-5-q5",
+      "display": "15.2.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Ordered picks of k",
+      "prompt": "The numbers are all different. Give back every order of exactly k of them, in backtracking order. [1, 2] and [2, 1] are different.",
+      "type": "function",
+      "fn": "arrangements",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "long[][]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            2
+          ],
+          [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              2
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ],
+            1
+          ],
+          [
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            0
+          ],
+          [
+            []
+          ]
+        ],
+        [
+          [
+            [
+              4,
+              5,
+              6
+            ],
+            3
+          ],
+          [
+            [
+              4,
+              5,
+              6
+            ],
+            [
+              4,
+              6,
+              5
+            ],
+            [
+              5,
+              4,
+              6
+            ],
+            [
+              5,
+              6,
+              4
+            ],
+            [
+              6,
+              4,
+              5
+            ],
+            [
+              6,
+              5,
+              4
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ],
+            3
+          ],
+          []
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Six picks: [1, 2], [1, 3], [2, 1], [2, 3], [3, 1], [3, 2]."
+        },
+        {
+          "test": 2,
+          "why": "Picking 0 numbers gives one empty pick."
+        },
+        {
+          "test": 4,
+          "why": "There are only 2 numbers, so no pick of 3 is possible."
+        }
+      ],
+      "hints": {
+        "idea": "This is permutations that stop early.",
+        "approach": "Write the path down when it holds k numbers, not all of them.",
+        "outline": "Change the stop test to len(path) == k."
+      },
+      "tutorial": {
+        "steps": [
+          "Use the permutations pattern.",
+          "Stop and write down a copy when the path holds k numbers.",
+          "Else try every unused number: mark, add, go deeper, take off, clear."
+        ],
+        "why": "Stopping at k numbers cuts the tree at depth k, so we get every ordered pick of k and nothing longer."
+      },
+      "solution": {
+        "python": "def arrangements(nums, k):\n    out = []\n    path = []\n    used = [False] * len(nums)\n    def go():\n        if len(path) == k:\n            out.append(list(path))\n            return\n        for i in range(len(nums)):\n            if not used[i]:\n                used[i] = True\n                path.append(nums[i])\n                go()\n                path.pop()\n                used[i] = False\n    go()\n    return out\n",
+        "javascript": "function arrangements(nums, k) {\n  const out = [];\n  const path = [];\n  const used = Array(nums.length).fill(false);\n  function go() {\n    if (path.length === k) {\n      out.push([...path]);\n      return;\n    }\n    for (let i = 0; i < nums.length; i++) {\n      if (!used[i]) {\n        used[i] = true;\n        path.push(nums[i]);\n        go();\n        path.pop();\n        used[i] = false;\n      }\n    }\n  }\n  go();\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    List<List<Long>> out = new ArrayList<>();\n    List<Long> path = new ArrayList<>();\n    boolean[] used;\n\n    void go(long[] nums, int k) {\n        if (path.size() == k) {\n            out.add(new ArrayList<>(path));\n            return;\n        }\n        for (int i = 0; i < nums.length; i++) {\n            if (!used[i]) {\n                used[i] = true;\n                path.add(nums[i]);\n                go(nums, k);\n                path.remove(path.size() - 1);\n                used[i] = false;\n            }\n        }\n    }\n\n    public long[][] arrangements(long[] nums, int k) {\n        out.clear();\n        used = new boolean[nums.length];\n        go(nums, k);\n        return toArray2(out);\n    }\n\n    static long[][] toArray2(List<List<Long>> a) {\n        long[][] r = new long[a.size()][];\n        for (int i = 0; i < r.length; i++) {\n            r[i] = new long[a.get(i).size()];\n            for (int j = 0; j < r[i].length; j++) r[i][j] = a.get(i).get(j);\n        }\n        return r;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<long long>> out;\n    vector<long long> path;\n    vector<bool> used;\n\n    void go(vector<long long>& nums, int k) {\n        if ((int) path.size() == k) {\n            out.push_back(path);\n            return;\n        }\n        for (int i = 0; i < (int) nums.size(); i++) {\n            if (!used[i]) {\n                used[i] = true;\n                path.push_back(nums[i]);\n                go(nums, k);\n                path.pop_back();\n                used[i] = false;\n            }\n        }\n    }\n\n    vector<vector<long long>> arrangements(vector<long long> nums, int k) {\n        out.clear();\n        used.assign(nums.size(), false);\n        go(nums, k);\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-10-5-q6",
+      "display": "15.2.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Orders without repeats",
+      "prompt": "nums is sorted and may have repeats. Give back every different order once, in backtracking order. Skip nums[i] when it equals nums[i - 1] and nums[i - 1] is not used right now.",
+      "type": "function",
+      "fn": "unique_orders",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[][]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              1,
+              2
+            ]
+          ],
+          [
+            [
+              1,
+              1,
+              2
+            ],
+            [
+              1,
+              2,
+              1
+            ],
+            [
+              2,
+              1,
+              1
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              2,
+              2
+            ]
+          ],
+          [
+            [
+              2,
+              2
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              3,
+              2
+            ],
+            [
+              2,
+              1,
+              3
+            ],
+            [
+              2,
+              3,
+              1
+            ],
+            [
+              3,
+              1,
+              2
+            ],
+            [
+              3,
+              2,
+              1
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          [
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              2
+            ]
+          ],
+          [
+            [
+              1,
+              2,
+              2
+            ],
+            [
+              2,
+              1,
+              2
+            ],
+            [
+              2,
+              2,
+              1
+            ]
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Only 3 different orders: [1, 1, 2], [1, 2, 1] and [2, 1, 1]."
+        },
+        {
+          "test": 1,
+          "why": "Both numbers are 2, so there is just one order."
+        },
+        {
+          "test": 4,
+          "why": "[1, 2, 2], [2, 1, 2] and [2, 2, 1]."
+        }
+      ],
+      "hints": {
+        "idea": "Equal numbers must always be used in the same order: the first copy before the second.",
+        "approach": "A copy may be used only if the copy before it is already used.",
+        "outline": "In the loop: if used[i], skip. If i > 0 and nums[i] == nums[i - 1] and not used[i - 1], skip."
+      },
+      "tutorial": {
+        "steps": [
+          "Use the permutations pattern on the sorted list.",
+          "Skip a number that is used.",
+          "Also skip nums[i] if it equals nums[i - 1] and nums[i - 1] is not used.",
+          "Then choose, go deeper and undo as usual."
+        ],
+        "why": "This rule makes equal copies go onto the path only from left to right. So two orders that differ only by swapping equal copies are never both built."
+      },
+      "solution": {
+        "python": "def unique_orders(nums):\n    out = []\n    path = []\n    used = [False] * len(nums)\n    def go():\n        if len(path) == len(nums):\n            out.append(list(path))\n            return\n        for i in range(len(nums)):\n            if used[i]:\n                continue\n            if i > 0 and nums[i] == nums[i - 1] and not used[i - 1]:\n                continue\n            used[i] = True\n            path.append(nums[i])\n            go()\n            path.pop()\n            used[i] = False\n    go()\n    return out\n",
+        "javascript": "function uniqueOrders(nums) {\n  const out = [];\n  const path = [];\n  const used = Array(nums.length).fill(false);\n  function go() {\n    if (path.length === nums.length) {\n      out.push([...path]);\n      return;\n    }\n    for (let i = 0; i < nums.length; i++) {\n      if (used[i]) continue;\n      if (i > 0 && nums[i] === nums[i - 1] && !used[i - 1]) continue;\n      used[i] = true;\n      path.push(nums[i]);\n      go();\n      path.pop();\n      used[i] = false;\n    }\n  }\n  go();\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    List<List<Long>> out = new ArrayList<>();\n    List<Long> path = new ArrayList<>();\n    boolean[] used;\n\n    void go(long[] nums) {\n        if (path.size() == nums.length) {\n            out.add(new ArrayList<>(path));\n            return;\n        }\n        for (int i = 0; i < nums.length; i++) {\n            if (used[i]) continue;\n            if (i > 0 && nums[i] == nums[i - 1] && !used[i - 1]) continue;\n            used[i] = true;\n            path.add(nums[i]);\n            go(nums);\n            path.remove(path.size() - 1);\n            used[i] = false;\n        }\n    }\n\n    public long[][] uniqueOrders(long[] nums) {\n        out.clear();\n        used = new boolean[nums.length];\n        go(nums);\n        return toArray2(out);\n    }\n\n    static long[][] toArray2(List<List<Long>> a) {\n        long[][] r = new long[a.size()][];\n        for (int i = 0; i < r.length; i++) {\n            r[i] = new long[a.get(i).size()];\n            for (int j = 0; j < r[i].length; j++) r[i][j] = a.get(i).get(j);\n        }\n        return r;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<long long>> out;\n    vector<long long> path;\n    vector<bool> used;\n\n    void go(vector<long long>& nums) {\n        if (path.size() == nums.size()) {\n            out.push_back(path);\n            return;\n        }\n        for (int i = 0; i < (int) nums.size(); i++) {\n            if (used[i]) continue;\n            if (i > 0 && nums[i] == nums[i - 1] && !used[i - 1]) continue;\n            used[i] = true;\n            path.push_back(nums[i]);\n            go(nums);\n            path.pop_back();\n            used[i] = false;\n        }\n    }\n\n    vector<vector<long long>> uniqueOrders(vector<long long> nums) {\n        out.clear();\n        used.assign(nums.size(), false);\n        go(nums);\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-10-5-q7",
+      "display": "15.2.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Friends who sit together",
+      "prompt": "The names are all different, and a and b are two of them. Count the orders of all the names in a row where a and b sit next to each other.",
+      "type": "function",
+      "fn": "count_together",
+      "params": [
+        {
+          "name": "names",
+          "type": "string[]"
+        },
+        {
+          "name": "a",
+          "type": "string"
+        },
+        {
+          "name": "b",
+          "type": "string"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              "Asha",
+              "Ravi",
+              "Priya"
+            ],
+            "Asha",
+            "Ravi"
+          ],
+          4
+        ],
+        [
+          [
+            [
+              "A",
+              "B"
+            ],
+            "A",
+            "B"
+          ],
+          2
+        ],
+        [
+          [
+            [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "A",
+            "D"
+          ],
+          12
+        ],
+        [
+          [
+            [
+              "A",
+              "B",
+              "C"
+            ],
+            "A",
+            "C"
+          ],
+          4
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Of the 6 orders, 4 have Asha and Ravi side by side, like Asha Ravi Priya and Priya Ravi Asha."
+        },
+        {
+          "test": 1,
+          "why": "Both orders, A B and B A, have them side by side."
+        },
+        {
+          "test": 2,
+          "why": "Treat A and D as one block: 3 blocks give 6 orders, and the block can be A D or D A. 6 x 2 = 12."
+        }
+      ],
+      "hints": {
+        "idea": "Build every order, then check each one.",
+        "approach": "In an order, a and b are together when their places differ by 1.",
+        "outline": "When the path is full, find the place of a and of b. If the gap is 1, add 1 to the count."
+      },
+      "tutorial": {
+        "steps": [
+          "Build every order of the names with the permutations pattern.",
+          "When the path holds all names, find where a and b are.",
+          "If their places differ by exactly 1, count this order.",
+          "Give back the count."
+        ],
+        "why": "Backtracking visits every order exactly once, so checking each full order gives the exact count."
+      },
+      "solution": {
+        "python": "def count_together(names, a, b):\n    found = [0]\n    path = []\n    used = [False] * len(names)\n    def go():\n        if len(path) == len(names):\n            if abs(path.index(a) - path.index(b)) == 1:\n                found[0] += 1\n            return\n        for i in range(len(names)):\n            if not used[i]:\n                used[i] = True\n                path.append(names[i])\n                go()\n                path.pop()\n                used[i] = False\n    go()\n    return found[0]\n",
+        "javascript": "function countTogether(names, a, b) {\n  let found = 0;\n  const path = [];\n  const used = Array(names.length).fill(false);\n  function go() {\n    if (path.length === names.length) {\n      if (Math.abs(path.indexOf(a) - path.indexOf(b)) === 1) found += 1;\n      return;\n    }\n    for (let i = 0; i < names.length; i++) {\n      if (!used[i]) {\n        used[i] = true;\n        path.push(names[i]);\n        go();\n        path.pop();\n        used[i] = false;\n      }\n    }\n  }\n  go();\n  return found;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    int found;\n    List<String> path = new ArrayList<>();\n    boolean[] used;\n\n    void go(String[] names, String a, String b) {\n        if (path.size() == names.length) {\n            if (Math.abs(path.indexOf(a) - path.indexOf(b)) == 1) found++;\n            return;\n        }\n        for (int i = 0; i < names.length; i++) {\n            if (!used[i]) {\n                used[i] = true;\n                path.add(names[i]);\n                go(names, a, b);\n                path.remove(path.size() - 1);\n                used[i] = false;\n            }\n        }\n    }\n\n    public int countTogether(String[] names, String a, String b) {\n        found = 0;\n        used = new boolean[names.length];\n        go(names, a, b);\n        return found;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int found;\n    vector<string> path;\n    vector<bool> used;\n\n    void go(vector<string>& names, string& a, string& b) {\n        if (path.size() == names.size()) {\n            int pa = find(path.begin(), path.end(), a) - path.begin();\n            int pb = find(path.begin(), path.end(), b) - path.begin();\n            if (abs(pa - pb) == 1) found++;\n            return;\n        }\n        for (int i = 0; i < (int) names.size(); i++) {\n            if (!used[i]) {\n                used[i] = true;\n                path.push_back(names[i]);\n                go(names, a, b);\n                path.pop_back();\n                used[i] = false;\n            }\n        }\n    }\n\n    int countTogether(vector<string> names, string a, string b) {\n        found = 0;\n        used.assign(names.size(), false);\n        go(names, a, b);\n        return found;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-10-5-q8",
+      "display": "15.2.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Biggest number from digits",
+      "prompt": "digits holds single digits, 0 to 9, and at least one of them is not 0. Use every digit once, in any order, to write a number. Give back the biggest number you can make. Try every order.",
+      "type": "function",
+      "fn": "biggest_number",
+      "params": [
+        {
+          "name": "digits",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              3,
+              1,
+              2
+            ]
+          ],
+          321
+        ],
+        [
+          [
+            [
+              5
+            ]
+          ],
+          5
+        ],
+        [
+          [
+            [
+              0,
+              9
+            ]
+          ],
+          90
+        ],
+        [
+          [
+            [
+              1,
+              0,
+              0
+            ]
+          ],
+          100
+        ],
+        [
+          [
+            [
+              4,
+              4,
+              1
+            ]
+          ],
+          441
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The orders give 312, 321, 132, 123, 231 and 213. The biggest is 321."
+        },
+        {
+          "test": 2,
+          "why": "09 is 9 and 90 is 90. The biggest is 90."
+        },
+        {
+          "test": 4,
+          "why": "The orders give 441, 414 and 144. The biggest is 441."
+        }
+      ],
+      "hints": {
+        "idea": "Build every order of the digits.",
+        "approach": "Turn an order into a number by going digit by digit: number = number x 10 + digit.",
+        "outline": "Pass the number so far into each call, and keep the biggest full number."
+      },
+      "tutorial": {
+        "steps": [
+          "Keep best, starting at -1.",
+          "go(count, number): if count equals the number of digits, keep the bigger of best and number.",
+          "Else for each unused digit: mark it, call go(count + 1, number x 10 + digit), clear the mark.",
+          "Start with go(0, 0) and give back best."
+        ],
+        "why": "Multiplying by 10 moves the digits one place left, so adding the next digit writes it at the end. Every order is tried, so the biggest is found."
+      },
+      "solution": {
+        "python": "def biggest_number(digits):\n    best = [-1]\n    used = [False] * len(digits)\n    def go(count, number):\n        if count == len(digits):\n            best[0] = max(best[0], number)\n            return\n        for i in range(len(digits)):\n            if not used[i]:\n                used[i] = True\n                go(count + 1, number * 10 + digits[i])\n                used[i] = False\n    go(0, 0)\n    return best[0]\n",
+        "javascript": "function biggestNumber(digits) {\n  let best = -1;\n  const used = Array(digits.length).fill(false);\n  function go(count, number) {\n    if (count === digits.length) {\n      best = Math.max(best, number);\n      return;\n    }\n    for (let i = 0; i < digits.length; i++) {\n      if (!used[i]) {\n        used[i] = true;\n        go(count + 1, number * 10 + digits[i]);\n        used[i] = false;\n      }\n    }\n  }\n  go(0, 0);\n  return best;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    long best;\n    boolean[] used;\n\n    void go(long[] digits, int count, long number) {\n        if (count == digits.length) {\n            best = Math.max(best, number);\n            return;\n        }\n        for (int i = 0; i < digits.length; i++) {\n            if (!used[i]) {\n                used[i] = true;\n                go(digits, count + 1, number * 10 + digits[i]);\n                used[i] = false;\n            }\n        }\n    }\n\n    public long biggestNumber(long[] digits) {\n        best = -1;\n        used = new boolean[digits.length];\n        go(digits, 0, 0);\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long best;\n    vector<bool> used;\n\n    void go(vector<long long>& digits, int count, long long number) {\n        if (count == (int) digits.size()) {\n            best = max(best, number);\n            return;\n        }\n        for (int i = 0; i < (int) digits.size(); i++) {\n            if (!used[i]) {\n                used[i] = true;\n                go(digits, count + 1, number * 10 + digits[i]);\n                used[i] = false;\n            }\n        }\n    }\n\n    long long biggestNumber(vector<long long> digits) {\n        best = -1;\n        used.assign(digits.size(), false);\n        go(digits, 0, 0);\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-10-5-q9",
+      "display": "15.2.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Count the friendly orders",
+      "prompt": "Put the numbers 1 to n in places 1 to n. An order is friendly when, at every place p, the number x there divides p or p divides x. Count the friendly orders. n is at most 10.",
+      "type": "function",
+      "fn": "count_beautiful",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            1
+          ],
+          1
+        ],
+        [
+          [
+            2
+          ],
+          2
+        ],
+        [
+          [
+            3
+          ],
+          3
+        ],
+        [
+          [
+            4
+          ],
+          8
+        ],
+        [
+          [
+            5
+          ],
+          10
+        ],
+        [
+          [
+            6
+          ],
+          36
+        ]
+      ],
+      "examples": [
+        {
+          "test": 1,
+          "why": "Both 1 2 and 2 1 are friendly: 1 divides everything, and 2 divides 2."
+        },
+        {
+          "test": 2,
+          "why": "1 2 3, 2 1 3 and 3 2 1 are friendly. In 1 3 2, place 2 holds 3: neither divides the other."
+        },
+        {
+          "test": 3,
+          "why": "There are 8 friendly orders of 1 to 4."
+        }
+      ],
+      "hints": {
+        "idea": "Fill the places from 1 to n, like permutations.",
+        "approach": "Before you place x at place p, check that x % p == 0 or p % x == 0. If not, skip x: this cuts the branch early.",
+        "outline": "go(p): if p > n, count 1. Else for each unused x that passes the check: mark, go(p + 1), clear."
+      },
+      "tutorial": {
+        "steps": [
+          "Keep a used mark for each number 1 to n.",
+          "go(p) fills place p.",
+          "If p is past n, every place is filled: add 1 to the count.",
+          "Else try each unused x where x divides p or p divides x.",
+          "Mark x, call go(p + 1), then clear the mark."
+        ],
+        "why": "Checking each number before placing it stops a bad order at its first bad place, so far fewer than n! orders are tried."
+      },
+      "solution": {
+        "python": "def count_beautiful(n):\n    used = [False] * (n + 1)\n    def go(p):\n        if p > n:\n            return 1\n        total = 0\n        for x in range(1, n + 1):\n            if not used[x] and (x % p == 0 or p % x == 0):\n                used[x] = True\n                total += go(p + 1)\n                used[x] = False\n        return total\n    return go(1)\n",
+        "javascript": "function countBeautiful(n) {\n  const used = Array(n + 1).fill(false);\n  function go(p) {\n    if (p > n) return 1;\n    let total = 0;\n    for (let x = 1; x <= n; x++) {\n      if (!used[x] && (x % p === 0 || p % x === 0)) {\n        used[x] = true;\n        total += go(p + 1);\n        used[x] = false;\n      }\n    }\n    return total;\n  }\n  return go(1);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    boolean[] used;\n\n    int go(int n, int p) {\n        if (p > n) return 1;\n        int total = 0;\n        for (int x = 1; x <= n; x++) {\n            if (!used[x] && (x % p == 0 || p % x == 0)) {\n                used[x] = true;\n                total += go(n, p + 1);\n                used[x] = false;\n            }\n        }\n        return total;\n    }\n\n    public int countBeautiful(int n) {\n        used = new boolean[n + 1];\n        return go(n, 1);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<bool> used;\n\n    int go(int n, int p) {\n        if (p > n) return 1;\n        int total = 0;\n        for (int x = 1; x <= n; x++) {\n            if (!used[x] && (x % p == 0 || p % x == 0)) {\n                used[x] = true;\n                total += go(n, p + 1);\n                used[x] = false;\n            }\n        }\n        return total;\n    }\n\n    int countBeautiful(int n) {\n        used.assign(n + 1, false);\n        return go(n, 1);\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-10-5-q10",
+      "display": "15.2.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Smallest number that divides",
+      "prompt": "digits holds digits from 1 to 9. Use every digit once to write a number. Give back the smallest such number that d divides with no remainder, or -1 if there is none.",
+      "type": "function",
+      "fn": "smallest_divisible",
+      "params": [
+        {
+          "name": "digits",
+          "type": "long[]"
+        },
+        {
+          "name": "d",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            4
+          ],
+          132
+        ],
+        [
+          [
+            [
+              1,
+              3
+            ],
+            2
+          ],
+          -1
+        ],
+        [
+          [
+            [
+              2,
+              5
+            ],
+            5
+          ],
+          25
+        ],
+        [
+          [
+            [
+              7
+            ],
+            7
+          ],
+          7
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            11
+          ],
+          1243
+        ],
+        [
+          [
+            [
+              9,
+              9,
+              1
+            ],
+            3
+          ],
+          -1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The numbers are 123, 132, 213, 231, 312 and 321. 132 and 312 divide by 4. The smaller is 132."
+        },
+        {
+          "test": 1,
+          "why": "13 and 31 are both odd, so neither divides by 2. The answer is -1."
+        },
+        {
+          "test": 4,
+          "why": "Of the 24 numbers, the smallest that 11 divides is 1243 = 11 x 113."
+        }
+      ],
+      "hints": {
+        "idea": "Build every number from the digits, as in the biggest number problem.",
+        "approach": "Keep the smallest number whose remainder by d is 0.",
+        "outline": "Start best at -1. At a full number, if number % d == 0 and (best == -1 or number < best), save it."
+      },
+      "tutorial": {
+        "steps": [
+          "Build every number with go(count, number), digit by digit.",
+          "At a full number, check number % d.",
+          "If it is 0 and smaller than the best so far, save it.",
+          "Give back the best, or -1 if none was saved."
+        ],
+        "why": "This combines the remainder sign from chapter 1 with backtracking over every order of the digits."
+      },
+      "solution": {
+        "python": "def smallest_divisible(digits, d):\n    best = [-1]\n    used = [False] * len(digits)\n    def go(count, number):\n        if count == len(digits):\n            if number % d == 0 and (best[0] == -1 or number < best[0]):\n                best[0] = number\n            return\n        for i in range(len(digits)):\n            if not used[i]:\n                used[i] = True\n                go(count + 1, number * 10 + digits[i])\n                used[i] = False\n    go(0, 0)\n    return best[0]\n",
+        "javascript": "function smallestDivisible(digits, d) {\n  let best = -1;\n  const used = Array(digits.length).fill(false);\n  function go(count, number) {\n    if (count === digits.length) {\n      if (number % d === 0 && (best === -1 || number < best)) best = number;\n      return;\n    }\n    for (let i = 0; i < digits.length; i++) {\n      if (!used[i]) {\n        used[i] = true;\n        go(count + 1, number * 10 + digits[i]);\n        used[i] = false;\n      }\n    }\n  }\n  go(0, 0);\n  return best;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    long best;\n    boolean[] used;\n\n    void go(long[] digits, long d, int count, long number) {\n        if (count == digits.length) {\n            if (number % d == 0 && (best == -1 || number < best)) best = number;\n            return;\n        }\n        for (int i = 0; i < digits.length; i++) {\n            if (!used[i]) {\n                used[i] = true;\n                go(digits, d, count + 1, number * 10 + digits[i]);\n                used[i] = false;\n            }\n        }\n    }\n\n    public long smallestDivisible(long[] digits, long d) {\n        best = -1;\n        used = new boolean[digits.length];\n        go(digits, d, 0, 0);\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long best;\n    vector<bool> used;\n\n    void go(vector<long long>& digits, long long d, int count, long long number) {\n        if (count == (int) digits.size()) {\n            if (number % d == 0 && (best == -1 || number < best)) best = number;\n            return;\n        }\n        for (int i = 0; i < (int) digits.size(); i++) {\n            if (!used[i]) {\n                used[i] = true;\n                go(digits, d, count + 1, number * 10 + digits[i]);\n                used[i] = false;\n            }\n        }\n    }\n\n    long long smallestDivisible(vector<long long> digits, long long d) {\n        best = -1;\n        used.assign(digits.size(), false);\n        go(digits, d, 0, 0);\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-10-5-q11",
+      "display": "Assignment 15.2",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Every delivery route",
+      "prompt": "A delivery boy must visit every stop once. Give back every order of the stops, each written as the stop names joined by \"-\", like \"Pune-Goa\". Try the unused stops from left to right at each place.",
+      "type": "function",
+      "fn": "route_orders",
+      "params": [
+        {
+          "name": "stops",
+          "type": "string[]"
+        }
+      ],
+      "returns": "string[]",
+      "tests": [
+        [
+          [
+            [
+              "Pune",
+              "Goa"
+            ]
+          ],
+          [
+            "Pune-Goa",
+            "Goa-Pune"
+          ]
+        ],
+        [
+          [
+            [
+              "A",
+              "B",
+              "C"
+            ]
+          ],
+          [
+            "A-B-C",
+            "A-C-B",
+            "B-A-C",
+            "B-C-A",
+            "C-A-B",
+            "C-B-A"
+          ]
+        ],
+        [
+          [
+            [
+              "Delhi"
+            ]
+          ],
+          [
+            "Delhi"
+          ]
+        ],
+        [
+          [
+            [
+              "Vizag",
+              "Guntur",
+              "Nellore"
+            ]
+          ],
+          [
+            "Vizag-Guntur-Nellore",
+            "Vizag-Nellore-Guntur",
+            "Guntur-Vizag-Nellore",
+            "Guntur-Nellore-Vizag",
+            "Nellore-Vizag-Guntur",
+            "Nellore-Guntur-Vizag"
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Two routes: Pune then Goa, or Goa then Pune."
+        },
+        {
+          "test": 1,
+          "why": "Six routes: A-B-C, A-C-B, B-A-C, B-C-A, C-A-B, C-B-A."
+        },
+        {
+          "test": 2,
+          "why": "One stop gives one route."
+        }
+      ],
+      "hints": {
+        "idea": "This is every order of a list, with names.",
+        "approach": "When the path holds every stop, join it with \"-\" and write it down.",
+        "outline": "Use the permutations pattern. At a full path, add \"-\".join(path)."
+      },
+      "tutorial": {
+        "steps": [
+          "Keep a path and a used mark per stop.",
+          "When the path holds every stop, join it with \"-\" and save the text.",
+          "Else try each unused stop: mark, add, go deeper, take off, clear.",
+          "Give back the routes."
+        ],
+        "why": "The permutations pattern lists every order once. Joining turns each order into the text the problem asks for."
+      },
+      "solution": {
+        "python": "def route_orders(stops):\n    out = []\n    path = []\n    used = [False] * len(stops)\n    def go():\n        if len(path) == len(stops):\n            out.append(\"-\".join(path))\n            return\n        for i in range(len(stops)):\n            if not used[i]:\n                used[i] = True\n                path.append(stops[i])\n                go()\n                path.pop()\n                used[i] = False\n    go()\n    return out\n",
+        "javascript": "function routeOrders(stops) {\n  const out = [];\n  const path = [];\n  const used = Array(stops.length).fill(false);\n  function go() {\n    if (path.length === stops.length) {\n      out.push(path.join(\"-\"));\n      return;\n    }\n    for (let i = 0; i < stops.length; i++) {\n      if (!used[i]) {\n        used[i] = true;\n        path.push(stops[i]);\n        go();\n        path.pop();\n        used[i] = false;\n      }\n    }\n  }\n  go();\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    List<String> out = new ArrayList<>();\n    List<String> path = new ArrayList<>();\n    boolean[] used;\n\n    void go(String[] stops) {\n        if (path.size() == stops.length) {\n            out.add(String.join(\"-\", path));\n            return;\n        }\n        for (int i = 0; i < stops.length; i++) {\n            if (!used[i]) {\n                used[i] = true;\n                path.add(stops[i]);\n                go(stops);\n                path.remove(path.size() - 1);\n                used[i] = false;\n            }\n        }\n    }\n\n    public String[] routeOrders(String[] stops) {\n        out.clear();\n        used = new boolean[stops.length];\n        go(stops);\n        return out.toArray(new String[0]);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<string> out;\n    vector<string> path;\n    vector<bool> used;\n\n    void go(vector<string>& stops) {\n        if (path.size() == stops.size()) {\n            string s;\n            for (size_t j = 0; j < path.size(); j++) s += (j ? \"-\" : \"\") + path[j];\n            out.push_back(s);\n            return;\n        }\n        for (int i = 0; i < (int) stops.size(); i++) {\n            if (!used[i]) {\n                used[i] = true;\n                path.push_back(stops[i]);\n                go(stops);\n                path.pop_back();\n                used[i] = false;\n            }\n        }\n    }\n\n    vector<string> routeOrders(vector<string> stops) {\n        out.clear();\n        used.assign(stops.size(), false);\n        go(stops);\n        return out;\n    }\n};\n"
+      }
+    }
+  ]
+}

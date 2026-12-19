@@ -1,0 +1,101 @@
+{
+  "chapter": "dsa-ch11",
+  "finished": true,
+  "problem": {
+    "id": "dsa-ch11-grand",
+    "display": "Grand assignment 11",
+    "kind": "grand",
+    "level": "Hard",
+    "title": "A pocket calculator",
+    "prompt": "s is a sum with whole numbers, +, -, round brackets and spaces, like 12 - (3 + (4 - 1)). A - may also stand just before a bracket. Work it out and give back the answer. Use a stack: when a bracket opens, remember the total so far and the sign in front of the bracket.",
+    "type": "function",
+    "fn": "calculate",
+    "params": [
+      {
+        "name": "s",
+        "type": "string"
+      }
+    ],
+    "returns": "long",
+    "tests": [
+      [
+        [
+          "12 - (3 + (4 - 1))"
+        ],
+        6
+      ],
+      [
+        [
+          "1 + 1"
+        ],
+        2
+      ],
+      [
+        [
+          "-(2 + 3)"
+        ],
+        -5
+      ],
+      [
+        [
+          "(1+(4+5+2)-3)+(6+8)"
+        ],
+        23
+      ],
+      [
+        [
+          "7"
+        ],
+        7
+      ],
+      [
+        [
+          "10 - (2 - (3 - 1))"
+        ],
+        10
+      ],
+      [
+        [
+          "100 - 20 - 30"
+        ],
+        50
+      ]
+    ],
+    "examples": [
+      {
+        "test": 0,
+        "why": "Inside: 4 - 1 = 3, then 3 + 3 = 6, then 12 - 6 = 6."
+      },
+      {
+        "test": 1,
+        "why": "A plain sum."
+      },
+      {
+        "test": 2,
+        "why": "The minus turns the whole bracket round: -5."
+      }
+    ],
+    "hints": {
+      "idea": "Without brackets: keep a total and the sign (+1 or -1) of the next number.",
+      "approach": "At (: push the total and the sign, then start a new total at 0 with sign +1. At ): finish the number, then total = old total + old sign times this total.",
+      "outline": "Build each number digit by digit, and add sign times the number when a non-digit comes."
+    },
+    "tutorial": {
+      "steps": [
+        "total = 0, sign = 1, num = 0, stack = [].",
+        "A digit: num = num * 10 + digit.",
+        "+ or -: total += sign * num, num = 0, sign = 1 or -1.",
+        "(: push total and sign; total = 0, sign = 1.",
+        "): total += sign * num, num = 0; pop the old sign and old total; total = old total + old sign * total.",
+        "At the end give back total + sign * num."
+      ],
+      "why": "A bracket closes the newest open bracket, so the stack hands back exactly the total and sign that were waiting outside it. Each character is read once: O(n)."
+    },
+    "solution": {
+      "python": "def calculate(s):\n    total = 0\n    sign = 1\n    num = 0\n    stack = []\n    for ch in s:\n        if ch in \"0123456789\":\n            num = num * 10 + int(ch)\n        elif ch == \"+\" or ch == \"-\":\n            total += sign * num\n            num = 0\n            if ch == \"+\":\n                sign = 1\n            else:\n                sign = -1\n        elif ch == \"(\":\n            stack.append(total)\n            stack.append(sign)\n            total = 0\n            sign = 1\n        elif ch == \")\":\n            total += sign * num\n            num = 0\n            old_sign = stack.pop()\n            old_total = stack.pop()\n            total = old_total + old_sign * total\n    return total + sign * num\n",
+      "javascript": "function calculate(s) {\n  let total = 0;\n  let sign = 1;\n  let num = 0;\n  const stack = [];\n  for (const ch of s) {\n    if (ch >= \"0\" && ch <= \"9\") num = num * 10 + Number(ch);\n    else if (ch === \"+\" || ch === \"-\") {\n      total += sign * num;\n      num = 0;\n      sign = ch === \"+\" ? 1 : -1;\n    } else if (ch === \"(\") {\n      stack.push(total);\n      stack.push(sign);\n      total = 0;\n      sign = 1;\n    } else if (ch === \")\") {\n      total += sign * num;\n      num = 0;\n      const oldSign = stack.pop();\n      const oldTotal = stack.pop();\n      total = oldTotal + oldSign * total;\n    }\n  }\n  return total + sign * num;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long calculate(String s) {\n        long total = 0, sign = 1, num = 0;\n        ArrayDeque<Long> stack = new ArrayDeque<>();\n        for (char ch : s.toCharArray()) {\n            if (Character.isDigit(ch)) num = num * 10 + (ch - '0');\n            else if (ch == '+' || ch == '-') {\n                total += sign * num;\n                num = 0;\n                sign = ch == '+' ? 1 : -1;\n            } else if (ch == '(') {\n                stack.push(total);\n                stack.push(sign);\n                total = 0;\n                sign = 1;\n            } else if (ch == ')') {\n                total += sign * num;\n                num = 0;\n                long oldSign = stack.pop();\n                long oldTotal = stack.pop();\n                total = oldTotal + oldSign * total;\n            }\n        }\n        return total + sign * num;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long calculate(string s) {\n        long long total = 0, sign = 1, num = 0;\n        vector<long long> st;\n        for (char ch : s) {\n            if (isdigit(ch)) num = num * 10 + (ch - '0');\n            else if (ch == '+' || ch == '-') {\n                total += sign * num;\n                num = 0;\n                sign = ch == '+' ? 1 : -1;\n            } else if (ch == '(') {\n                st.push_back(total);\n                st.push_back(sign);\n                total = 0;\n                sign = 1;\n            } else if (ch == ')') {\n                total += sign * num;\n                num = 0;\n                long long oldSign = st.back(); st.pop_back();\n                long long oldTotal = st.back(); st.pop_back();\n                total = oldTotal + oldSign * total;\n            }\n        }\n        return total + sign * num;\n    }\n};\n"
+    }
+  }
+}

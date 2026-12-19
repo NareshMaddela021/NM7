@@ -1,0 +1,104 @@
+{
+  "lesson": "dsa-5-2",
+  "cheatSheet": {
+    "keyPoints": [
+      "The sum from l to r is pre[r + 1] - pre[l].",
+      "Build pre once in O(n); each range question is then one subtraction, O(1).",
+      "pre[r] stops before index r, so use r + 1 to include the last box.",
+      "The same trick counts things in a range: build running counts instead of sums.",
+      "In a grid, add back the corner that is taken away twice."
+    ],
+    "syntax": [
+      {
+        "code": "pre = [0]\nfor x in a:\n    pre.append(pre[len(pre) - 1] + x)\nprint(pre[4] - pre[1])",
+        "note": "Sum of a[1] to a[3].",
+        "langs": {
+          "javascript": "const pre = [0];\nfor (const x of a) pre.push(pre[pre.length - 1] + x);\nconsole.log(pre[4] - pre[1]);",
+          "java": "int[] pre = new int[a.length + 1];\nfor (int i = 0; i < a.length; i++) pre[i + 1] = pre[i] + a[i];\nSystem.out.println(pre[4] - pre[1]);",
+          "cpp": "vector<int> pre(a.size() + 1, 0);\nfor (int i = 0; i < (int) a.size(); i++) pre[i + 1] = pre[i] + a[i];\ncout << pre[4] - pre[1];"
+        }
+      },
+      {
+        "code": "def range_sum(pre, l, r):\n    return pre[r + 1] - pre[l]",
+        "note": "One subtraction per question.",
+        "langs": {
+          "javascript": "function rangeSum(pre, l, r) {\n  return pre[r + 1] - pre[l];\n}"
+        }
+      },
+      {
+        "code": "cnt = [0]\nfor x in a:\n    cnt.append(cnt[len(cnt) - 1] + (1 if x % 2 == 0 else 0))",
+        "note": "Running counts answer how many even numbers are in a range.",
+        "langs": {
+          "javascript": "const cnt = [0];\nfor (const x of a) cnt.push(cnt[cnt.length - 1] + (x % 2 === 0 ? 1 : 0));"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Using pre[r] - pre[l].",
+        "fix": "That leaves out a[r]. Use pre[r + 1] - pre[l]."
+      },
+      {
+        "mistake": "Building pre again for every question.",
+        "fix": "Build it once; then each question is one subtraction."
+      },
+      {
+        "mistake": "Mixing up days counted from 1 and indexes from 0.",
+        "fix": "Day d is index d - 1, so days f to l is pre[l] - pre[f - 1]."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "pre = [0, 5, 8, 16, 18, 24]. What is the sum from index 1 to 3?",
+      "options": [
+        "11",
+        "13",
+        "18"
+      ],
+      "answer": 1,
+      "explain": "pre[4] - pre[1] = 18 - 5 = 13."
+    },
+    {
+      "q": "Which formula gives the sum from l to r?",
+      "options": [
+        "pre[r] - pre[l]",
+        "pre[r + 1] - pre[l]",
+        "pre[r + 1] - pre[l + 1]"
+      ],
+      "answer": 1,
+      "explain": "Everything up to r, minus everything before l."
+    },
+    {
+      "q": "n = 1,00,000 numbers and q = 1,00,000 questions. About how many steps with prefix sums?",
+      "options": [
+        "2,00,000",
+        "1,00,000 times 1,00,000",
+        "1,00,000"
+      ],
+      "answer": 0,
+      "explain": "n to build plus 1 per question: n + q."
+    },
+    {
+      "q": "Sum from index 2 to 2 with pre = [0, 5, 8, 16]?",
+      "options": [
+        "16",
+        "8",
+        "3"
+      ],
+      "answer": 1,
+      "explain": "pre[3] - pre[2] = 16 - 8 = 8, just a[2]."
+    },
+    {
+      "q": "What does pre[0] hold?",
+      "options": [
+        "The first number",
+        "0, the total of no numbers",
+        "The total of all numbers",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explain": "pre[0] is the total before any number, so the formula works for l = 0."
+    }
+  ]
+}

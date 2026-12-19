@@ -8,11 +8,16 @@
 import { describe, expect, it } from 'vitest';
 import { RECORDERS, bucketOf, record } from './recorders';
 import { D3_RECORDERS } from './recordersD3';
+import { BASICS_RECORDERS } from './recordersBasics';
+import { RECURSION_RECORDERS } from './recordersRecursion';
+import { STRINGS_RECORDERS } from './recordersStrings';
 
 const REF = [3, 8, 12, 15, 21, 26, 30, 37, 41, 45, 52, 58, 63, 70, 77];
 const VIEW_KINDS = ['array', 'buckets', 'stack', 'queue', 'list', 'tree', 'graph', 'grid', 'dp', 'calls'];
-// Chapters 12 to 16 have their own samples and scene checks in recordersD3.test.js.
-const OWN = Object.keys(RECORDERS).filter((k) => !(k in D3_RECORDERS));
+// Chapters 12 to 16 have their own samples and scene checks in recordersD3.test.js, and the new course's chapter 1
+// (Coding basics in Python) in recordersBasics.test.js, the new lessons of chapters 4 and 5 in recordersStrings.test.js,
+// and chapter 8 lessons 8.2 and 8.3 in recordersRecursion.test.js.
+const OWN = Object.keys(RECORDERS).filter((k) => ![D3_RECORDERS, BASICS_RECORDERS, STRINGS_RECORDERS, RECURSION_RECORDERS].some((r) => k in r));
 const vars = (f) => Object.fromEntries(f.vars);
 const view = (f, kind) => f.views.find((v) => v.kind === kind);
 
@@ -45,6 +50,7 @@ const SAMPLES = {
   stackOps: { ops: ['push 4', 'push 7', 'pop'] },
   queueOps: { ops: ['push_back 1', 'push_back 2', 'pop_front'] },
   listWalk: { values: [4, 7, 1], find: 1 },
+  listLength: { values: [4, 7, 1] },
   treeBfs: { values: [8, 3, 10, null, 6] },
   graphBfs: { nodes: [{ id: 'A', x: 0, y: 0 }, { id: 'B', x: 1, y: 0 }, { id: 'C', x: 0, y: 1 }, { id: 'D', x: 1, y: 1 }], edges: [['A', 'B'], ['A', 'C'], ['B', 'D']], start: 'A' },
   gridFlood: { grid: [[1, 1, 0], [0, 1, 0], [1, 0, 1]], start: [0, 0] },
