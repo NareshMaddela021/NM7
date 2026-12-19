@@ -1,0 +1,1094 @@
+{
+  "lesson": "dsa-4-2",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "A row of 7 boxes with two pointers: slow moves one box at a time, fast moves two. When fast reaches the end, slow is in the middle.",
+      "views": [
+        {
+          "kind": "array",
+          "name": "a",
+          "items": [
+            4,
+            8,
+            15,
+            16,
+            23,
+            42,
+            50
+          ],
+          "ptrs": {
+            "slow": 3,
+            "fast": 6
+          }
+        }
+      ]
+    },
+    "example": "Two friends run on a track, one twice as fast as the other. When the fast one finishes, the slow one is exactly halfway.",
+    "name": "Fast and slow pointers",
+    "definition": "Two pointers move through the same list at different speeds, usually one step and two steps, to find a middle or a loop.",
+    "usedIn": "Finding the middle of a list, spotting loops in a chain of links, and the happy number puzzle."
+  },
+  "questions": [
+    {
+      "id": "dsa-4-2-q1",
+      "display": "6.3.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Middle value",
+      "prompt": "Give back the middle value of a (for an even length, the second of the two middle values). a is never empty. The code moves fast only one step. Change one line.",
+      "type": "function",
+      "fn": "middle",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              4,
+              8,
+              15,
+              16,
+              23,
+              42,
+              50
+            ]
+          ],
+          16
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              9
+            ]
+          ],
+          9
+        ],
+        [
+          [
+            [
+              5,
+              6
+            ]
+          ],
+          6
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          2
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "7 values: slow stops at index 3, value 16."
+        },
+        {
+          "test": 1,
+          "why": "4 values: the middles are 2 and 3; the second is 3."
+        },
+        {
+          "test": 2,
+          "why": "One value is its own middle."
+        }
+      ],
+      "hints": {
+        "idea": "fast must move twice as fast as slow.",
+        "approach": "Each round, slow takes 1 step and fast takes 2.",
+        "outline": "Change fast = fast + 1 to fast = fast + 2."
+      },
+      "tutorial": {
+        "steps": [
+          "Find the line that moves fast.",
+          "It moves 1 step, the same as slow.",
+          "Make it 2 steps."
+        ],
+        "why": "When fast moves twice as fast, it covers the whole list while slow covers half of it."
+      },
+      "solution": {
+        "python": "def middle(a):\n    slow = 0\n    fast = 0\n    while fast + 1 < len(a):\n        slow = slow + 1\n        fast = fast + 2\n    return a[slow]\n",
+        "javascript": "function middle(a) {\n  let slow = 0;\n  let fast = 0;\n  while (fast + 1 < a.length) {\n    slow = slow + 1;\n    fast = fast + 2;\n  }\n  return a[slow];\n}\n",
+        "java": "class Solution {\n    public int middle(int[] a) {\n        int slow = 0, fast = 0;\n        while (fast + 1 < a.length) {\n            slow = slow + 1;\n            fast = fast + 2;\n        }\n        return a[slow];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int middle(vector<int> a) {\n        int slow = 0, fast = 0;\n        while (fast + 1 < (int) a.size()) {\n            slow = slow + 1;\n            fast = fast + 2;\n        }\n        return a[slow];\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def middle(a):\n    slow = 0\n    fast = 0\n    while fast + 1 < len(a):\n        slow = slow + 1\n        fast = fast + 1\n    return a[slow]\n",
+        "javascript": "function middle(a) {\n  let slow = 0;\n  let fast = 0;\n  while (fast + 1 < a.length) {\n    slow = slow + 1;\n    fast = fast + 1;\n  }\n  return a[slow];\n}\n"
+      }
+    },
+    {
+      "id": "dsa-4-2-q2",
+      "display": "6.3.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Middle index",
+      "prompt": "Give back the index of the middle of a list of n boxes (n is 1 or more; for an even n, the second middle). Fill the blank so slow takes one step.",
+      "type": "function",
+      "fn": "middle_index",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            7
+          ],
+          3
+        ],
+        [
+          [
+            4
+          ],
+          2
+        ],
+        [
+          [
+            1
+          ],
+          0
+        ],
+        [
+          [
+            2
+          ],
+          1
+        ],
+        [
+          [
+            10
+          ],
+          5
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Boxes 0 to 6: the middle is index 3."
+        },
+        {
+          "test": 1,
+          "why": "Boxes 0 to 3: the second middle is index 2."
+        },
+        {
+          "test": 2,
+          "why": "One box: index 0."
+        }
+      ],
+      "hints": {
+        "idea": "slow moves one box each round.",
+        "approach": "So slow grows by 1.",
+        "outline": "slow = slow + 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Run the same loop as for the middle value.",
+          "Give back slow instead of a[slow]."
+        ],
+        "why": "The answer is always n // 2, and the two pointers find it without knowing n in advance, which matters for linked lists later."
+      },
+      "solution": {
+        "python": "def middle_index(n):\n    slow = 0\n    fast = 0\n    while fast + 1 < n:\n        slow = slow + 1\n        fast = fast + 2\n    return slow\n",
+        "javascript": "function middleIndex(n) {\n  let slow = 0;\n  let fast = 0;\n  while (fast + 1 < n) {\n    slow = slow + 1;\n    fast = fast + 2;\n  }\n  return slow;\n}\n",
+        "java": "class Solution {\n    public int middleIndex(int n) {\n        int slow = 0, fast = 0;\n        while (fast + 1 < n) {\n            slow = slow + 1;\n            fast = fast + 2;\n        }\n        return slow;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int middleIndex(int n) {\n        int slow = 0, fast = 0;\n        while (fast + 1 < n) {\n            slow = slow + 1;\n            fast = fast + 2;\n        }\n        return slow;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def middle_index(n):\n    slow = 0\n    fast = 0\n    while fast + 1 < n:\n        slow = slow + ___\n        fast = fast + 2\n    return slow\n",
+        "javascript": "function middleIndex(n) {\n  let slow = 0;\n  let fast = 0;\n  while (fast + 1 < n) {\n    slow = slow + ___;\n    fast = fast + 2;\n  }\n  return slow;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-4-2-q3",
+      "display": "6.3.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Middle word",
+      "prompt": "Give back the middle word of words (the second middle for an even count). words is never empty. Use slow and fast.",
+      "type": "function",
+      "fn": "middle_word",
+      "params": [
+        {
+          "name": "words",
+          "type": "string[]"
+        }
+      ],
+      "returns": "string",
+      "tests": [
+        [
+          [
+            [
+              "Mon",
+              "Tue",
+              "Wed",
+              "Thu",
+              "Fri"
+            ]
+          ],
+          "Wed"
+        ],
+        [
+          [
+            [
+              "a",
+              "b",
+              "c",
+              "d"
+            ]
+          ],
+          "c"
+        ],
+        [
+          [
+            [
+              "Pune"
+            ]
+          ],
+          "Pune"
+        ],
+        [
+          [
+            [
+              "x",
+              "y"
+            ]
+          ],
+          "y"
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "5 words: Wed is in the middle."
+        },
+        {
+          "test": 1,
+          "why": "4 words: the second middle is c."
+        },
+        {
+          "test": 2,
+          "why": "One word."
+        }
+      ],
+      "hints": {
+        "idea": "Same walk as the middle value.",
+        "approach": "slow + 1 and fast + 2 each round.",
+        "outline": "Give back words[slow]."
+      },
+      "tutorial": {
+        "steps": [
+          "Start slow and fast at 0.",
+          "While fast + 1 is a valid index, move slow 1 and fast 2.",
+          "Give back words[slow]."
+        ],
+        "why": "The walk only uses positions, so it works the same for words, numbers or anything in a list."
+      },
+      "solution": {
+        "python": "def middle_word(words):\n    slow = 0\n    fast = 0\n    while fast + 1 < len(words):\n        slow = slow + 1\n        fast = fast + 2\n    return words[slow]\n",
+        "javascript": "function middleWord(words) {\n  let slow = 0;\n  let fast = 0;\n  while (fast + 1 < words.length) {\n    slow = slow + 1;\n    fast = fast + 2;\n  }\n  return words[slow];\n}\n",
+        "java": "class Solution {\n    public String middleWord(String[] words) {\n        int slow = 0, fast = 0;\n        while (fast + 1 < words.length) {\n            slow = slow + 1;\n            fast = fast + 2;\n        }\n        return words[slow];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    string middleWord(vector<string> words) {\n        int slow = 0, fast = 0;\n        while (fast + 1 < (int) words.size()) {\n            slow = slow + 1;\n            fast = fast + 2;\n        }\n        return words[slow];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-2-q4",
+      "display": "6.3.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Middle letter",
+      "prompt": "Give back the middle character of s (the second middle for an even length). s is never empty.",
+      "type": "function",
+      "fn": "middle_char",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        }
+      ],
+      "returns": "string",
+      "tests": [
+        [
+          [
+            "Ravi"
+          ],
+          "v"
+        ],
+        [
+          [
+            "madam"
+          ],
+          "d"
+        ],
+        [
+          [
+            "x"
+          ],
+          "x"
+        ],
+        [
+          [
+            "ab"
+          ],
+          "b"
+        ],
+        [
+          [
+            "Chennai"
+          ],
+          "n"
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "4 letters: the middles are a and v; the second is v."
+        },
+        {
+          "test": 1,
+          "why": "5 letters: d."
+        },
+        {
+          "test": 2,
+          "why": "One letter."
+        }
+      ],
+      "hints": {
+        "idea": "A string is a row of characters, so the walk is the same.",
+        "approach": "Use the length of s.",
+        "outline": "Give back s[slow]."
+      },
+      "tutorial": {
+        "steps": [
+          "Run slow and fast over the indexes of s.",
+          "Give back the character at slow."
+        ],
+        "why": "Strings and lists both have indexes, so every list walk works on text too."
+      },
+      "solution": {
+        "python": "def middle_char(s):\n    slow = 0\n    fast = 0\n    while fast + 1 < len(s):\n        slow = slow + 1\n        fast = fast + 2\n    return s[slow]\n",
+        "javascript": "function middleChar(s) {\n  let slow = 0;\n  let fast = 0;\n  while (fast + 1 < s.length) {\n    slow = slow + 1;\n    fast = fast + 2;\n  }\n  return s[slow];\n}\n",
+        "java": "class Solution {\n    public String middleChar(String s) {\n        int slow = 0, fast = 0;\n        while (fast + 1 < s.length()) {\n            slow = slow + 1;\n            fast = fast + 2;\n        }\n        return String.valueOf(s.charAt(slow));\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    string middleChar(string s) {\n        int slow = 0, fast = 0;\n        while (fast + 1 < (int) s.size()) {\n            slow = slow + 1;\n            fast = fast + 2;\n        }\n        return string(1, s[slow]);\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-2-q5",
+      "display": "6.3.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Equal halves",
+      "prompt": "a has an even length. Give back True if the sum of the first half equals the sum of the second half. Use slow to find where the second half starts.",
+      "type": "function",
+      "fn": "equal_halves",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              0
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              5,
+              1,
+              2,
+              2
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            []
+          ],
+          true
+        ],
+        [
+          [
+            [
+              7,
+              7
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              2,
+              1
+            ]
+          ],
+          true
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1 + 2 = 3 and 3 + 0 = 3: True."
+        },
+        {
+          "test": 1,
+          "why": "5 + 1 = 6 but 2 + 2 = 4: False."
+        },
+        {
+          "test": 2,
+          "why": "Both halves are empty: 0 = 0."
+        }
+      ],
+      "hints": {
+        "idea": "slow ends at the start of the second half.",
+        "approach": "Add the numbers before slow and the numbers from slow on.",
+        "outline": "Find slow, then compare sum(a[:slow]) with sum(a[slow:])."
+      },
+      "tutorial": {
+        "steps": [
+          "Walk slow and fast to find the middle.",
+          "Add up the first half and the second half.",
+          "Give back whether they are equal."
+        ],
+        "why": "For an even length, slow stops at the second middle, which is the first box of the second half."
+      },
+      "solution": {
+        "python": "def equal_halves(a):\n    slow = 0\n    fast = 0\n    while fast + 1 < len(a):\n        slow = slow + 1\n        fast = fast + 2\n    return sum(a[:slow]) == sum(a[slow:])\n",
+        "javascript": "function equalHalves(a) {\n  let slow = 0;\n  let fast = 0;\n  while (fast + 1 < a.length) {\n    slow = slow + 1;\n    fast = fast + 2;\n  }\n  let first = 0;\n  let second = 0;\n  for (let i = 0; i < a.length; i++) {\n    if (i < slow) first = first + a[i];\n    else second = second + a[i];\n  }\n  return first === second;\n}\n",
+        "java": "class Solution {\n    public boolean equalHalves(int[] a) {\n        int slow = 0, fast = 0;\n        while (fast + 1 < a.length) {\n            slow = slow + 1;\n            fast = fast + 2;\n        }\n        int first = 0, second = 0;\n        for (int i = 0; i < a.length; i++) {\n            if (i < slow) first = first + a[i];\n            else second = second + a[i];\n        }\n        return first == second;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool equalHalves(vector<int> a) {\n        int slow = 0, fast = 0;\n        while (fast + 1 < (int) a.size()) {\n            slow = slow + 1;\n            fast = fast + 2;\n        }\n        int first = 0, second = 0;\n        for (int i = 0; i < (int) a.size(); i++) {\n            if (i < slow) first = first + a[i];\n            else second = second + a[i];\n        }\n        return first == second;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-2-q6",
+      "display": "6.3.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Is there a loop?",
+      "prompt": "nxt describes a chain: from box i you go to box nxt[i], and -1 means the chain ends. Start at box 0 (nxt is never empty). Give back True if you go round in a loop forever. Use slow (1 move) and fast (2 moves).",
+      "type": "function",
+      "fn": "has_loop",
+      "params": [
+        {
+          "name": "nxt",
+          "type": "int[]"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              1
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              -1
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            [
+              0
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              -1
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            [
+              2,
+              0,
+              3,
+              4,
+              2
+            ]
+          ],
+          true
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "0, 1, 2, 3 and then back to 1, 2, 3 forever: True."
+        },
+        {
+          "test": 1,
+          "why": "0, 1, 2 and the chain ends: False."
+        },
+        {
+          "test": 2,
+          "why": "Box 0 points to itself: a loop of one box."
+        }
+      ],
+      "hints": {
+        "idea": "If there is a loop, fast keeps going round and catches slow from behind.",
+        "approach": "If there is no loop, fast reaches -1.",
+        "outline": "Move slow once and fast twice each round; if they meet, give back True; if fast hits -1, give back False."
+      },
+      "tutorial": {
+        "steps": [
+          "Start slow and fast at 0.",
+          "Each round, check fast can move twice; if not, give back False.",
+          "Move slow once and fast twice.",
+          "If they are on the same box, give back True."
+        ],
+        "why": "Inside a loop, fast gains one box on slow every round, so it must land on slow. This is Floyd's cycle check."
+      },
+      "solution": {
+        "python": "def has_loop(nxt):\n    slow = 0\n    fast = 0\n    while True:\n        if nxt[fast] == -1 or nxt[nxt[fast]] == -1:\n            return False\n        slow = nxt[slow]\n        fast = nxt[nxt[fast]]\n        if slow == fast:\n            return True\n",
+        "javascript": "function hasLoop(nxt) {\n  let slow = 0;\n  let fast = 0;\n  while (true) {\n    if (nxt[fast] === -1 || nxt[nxt[fast]] === -1) return false;\n    slow = nxt[slow];\n    fast = nxt[nxt[fast]];\n    if (slow === fast) return true;\n  }\n}\n",
+        "java": "class Solution {\n    public boolean hasLoop(int[] nxt) {\n        int slow = 0, fast = 0;\n        while (true) {\n            if (nxt[fast] == -1 || nxt[nxt[fast]] == -1) return false;\n            slow = nxt[slow];\n            fast = nxt[nxt[fast]];\n            if (slow == fast) return true;\n        }\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool hasLoop(vector<int> nxt) {\n        int slow = 0, fast = 0;\n        while (true) {\n            if (nxt[fast] == -1 || nxt[nxt[fast]] == -1) return false;\n            slow = nxt[slow];\n            fast = nxt[nxt[fast]];\n            if (slow == fast) return true;\n        }\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-2-q7",
+      "display": "6.3.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Chain length",
+      "prompt": "nxt describes a chain with no loop: from box i you go to nxt[i], and -1 ends it. Give back how many boxes you visit starting at box 0 (nxt is never empty).",
+      "type": "function",
+      "fn": "chain_length",
+      "params": [
+        {
+          "name": "nxt",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              -1
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              -1
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              2,
+              -1,
+              1
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              3,
+              0,
+              1,
+              -1
+            ]
+          ],
+          2
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "0, 1, 2 then the end: 3 boxes."
+        },
+        {
+          "test": 1,
+          "why": "Box 0 ends at once: 1 box."
+        },
+        {
+          "test": 2,
+          "why": "0, then 2, then 1, then the end: 3 boxes."
+        }
+      ],
+      "hints": {
+        "idea": "Follow the links one at a time and count.",
+        "approach": "Stop when the next link is -1.",
+        "outline": "cur = 0, count = 1; while nxt[cur] != -1: cur = nxt[cur], count + 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Start at box 0 with count 1.",
+          "While the next link is not -1, follow it and add 1.",
+          "Give back count."
+        ],
+        "why": "A chain may jump around the list (box 3 to 0 to 1), so you must follow the links, not just count the boxes."
+      },
+      "solution": {
+        "python": "def chain_length(nxt):\n    cur = 0\n    count = 1\n    while nxt[cur] != -1:\n        cur = nxt[cur]\n        count = count + 1\n    return count\n",
+        "javascript": "function chainLength(nxt) {\n  let cur = 0;\n  let count = 1;\n  while (nxt[cur] !== -1) {\n    cur = nxt[cur];\n    count = count + 1;\n  }\n  return count;\n}\n",
+        "java": "class Solution {\n    public int chainLength(int[] nxt) {\n        int cur = 0, count = 1;\n        while (nxt[cur] != -1) {\n            cur = nxt[cur];\n            count = count + 1;\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int chainLength(vector<int> nxt) {\n        int cur = 0, count = 1;\n        while (nxt[cur] != -1) {\n            cur = nxt[cur];\n            count = count + 1;\n        }\n        return count;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-2-q8",
+      "display": "6.3.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Happy number",
+      "prompt": "Replace n by the sum of the squares of its digits, again and again. n is happy if this reaches 1. If it never reaches 1, it goes round a loop. Give back True if n (1 or more) is happy. Use slow (1 step) and fast (2 steps).",
+      "type": "function",
+      "fn": "is_happy",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            19
+          ],
+          true
+        ],
+        [
+          [
+            2
+          ],
+          false
+        ],
+        [
+          [
+            1
+          ],
+          true
+        ],
+        [
+          [
+            7
+          ],
+          true
+        ],
+        [
+          [
+            4
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1 + 81 = 82, 64 + 4 = 68, 36 + 64 = 100, 1: happy."
+        },
+        {
+          "test": 1,
+          "why": "2 goes 4, 16, 37, 58, 89, 145, 42, 20, 4 and loops: not happy."
+        },
+        {
+          "test": 2,
+          "why": "1 is already 1."
+        }
+      ],
+      "hints": {
+        "idea": "The numbers form a chain, so fast and slow can find a loop.",
+        "approach": "Write a helper that gives the next number: the sum of squares of the digits.",
+        "outline": "slow = next(slow), fast = next(next(fast)) until they meet; happy if they meet at 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Write step(x): add up the square of each digit using % 10 and // 10.",
+          "Start slow = n and fast = step(n).",
+          "While fast is not 1 and slow is not fast, move slow once and fast twice.",
+          "Give back whether fast is 1."
+        ],
+        "why": "Once the chain reaches 1 it stays at 1 (1 squared is 1), so 1 is a loop too; checking where they meet tells the two cases apart."
+      },
+      "solution": {
+        "python": "def step(x):\n    total = 0\n    while x > 0:\n        d = x % 10\n        total = total + d * d\n        x = x // 10\n    return total\n\ndef is_happy(n):\n    slow = n\n    fast = step(n)\n    while fast != 1 and slow != fast:\n        slow = step(slow)\n        fast = step(step(fast))\n    return fast == 1\n",
+        "javascript": "function step(x) {\n  let total = 0;\n  while (x > 0) {\n    const d = x % 10;\n    total = total + d * d;\n    x = Math.floor(x / 10);\n  }\n  return total;\n}\n\nfunction isHappy(n) {\n  let slow = n;\n  let fast = step(n);\n  while (fast !== 1 && slow !== fast) {\n    slow = step(slow);\n    fast = step(step(fast));\n  }\n  return fast === 1;\n}\n",
+        "java": "class Solution {\n    int step(int x) {\n        int total = 0;\n        while (x > 0) {\n            int d = x % 10;\n            total = total + d * d;\n            x = x / 10;\n        }\n        return total;\n    }\n\n    public boolean isHappy(int n) {\n        int slow = n, fast = step(n);\n        while (fast != 1 && slow != fast) {\n            slow = step(slow);\n            fast = step(step(fast));\n        }\n        return fast == 1;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int step(int x) {\n        int total = 0;\n        while (x > 0) {\n            int d = x % 10;\n            total = total + d * d;\n            x = x / 10;\n        }\n        return total;\n    }\n\n    bool isHappy(int n) {\n        int slow = n, fast = step(n);\n        while (fast != 1 && slow != fast) {\n            slow = step(slow);\n            fast = step(step(fast));\n        }\n        return fast == 1;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-2-q9",
+      "display": "6.3.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Where does the loop start?",
+      "prompt": "nxt describes a chain from box 0 (from box i go to nxt[i]; -1 ends it). Give back the first box of the loop, or -1 if there is no loop.",
+      "type": "function",
+      "fn": "loop_start",
+      "params": [
+        {
+          "name": "nxt",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              1
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              -1
+            ]
+          ],
+          -1
+        ],
+        [
+          [
+            [
+              0
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              2
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              2,
+              3,
+              1,
+              -1
+            ]
+          ],
+          -1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "0, 1, 2, 3, then back to 1: the loop starts at box 1."
+        },
+        {
+          "test": 1,
+          "why": "The chain ends: -1."
+        },
+        {
+          "test": 2,
+          "why": "Box 0 points to itself: the loop starts at 0."
+        }
+      ],
+      "hints": {
+        "idea": "First find a meeting point with fast and slow, as in the loop check.",
+        "approach": "Then put one pointer back at box 0 and move both one step at a time.",
+        "outline": "Where they meet the second time is the start of the loop."
+      },
+      "tutorial": {
+        "steps": [
+          "Run slow and fast until they meet (or fast ends: give back -1).",
+          "Move slow back to box 0.",
+          "Move slow and fast one step each until they meet.",
+          "Give back that box."
+        ],
+        "why": "The distance from box 0 to the loop start equals the distance from the meeting point to the loop start (going round), which is why the second walk works."
+      },
+      "solution": {
+        "python": "def loop_start(nxt):\n    slow = 0\n    fast = 0\n    while True:\n        if nxt[fast] == -1 or nxt[nxt[fast]] == -1:\n            return -1\n        slow = nxt[slow]\n        fast = nxt[nxt[fast]]\n        if slow == fast:\n            break\n    slow = 0\n    while slow != fast:\n        slow = nxt[slow]\n        fast = nxt[fast]\n    return slow\n",
+        "javascript": "function loopStart(nxt) {\n  let slow = 0;\n  let fast = 0;\n  while (true) {\n    if (nxt[fast] === -1 || nxt[nxt[fast]] === -1) return -1;\n    slow = nxt[slow];\n    fast = nxt[nxt[fast]];\n    if (slow === fast) break;\n  }\n  slow = 0;\n  while (slow !== fast) {\n    slow = nxt[slow];\n    fast = nxt[fast];\n  }\n  return slow;\n}\n",
+        "java": "class Solution {\n    public int loopStart(int[] nxt) {\n        int slow = 0, fast = 0;\n        while (true) {\n            if (nxt[fast] == -1 || nxt[nxt[fast]] == -1) return -1;\n            slow = nxt[slow];\n            fast = nxt[nxt[fast]];\n            if (slow == fast) break;\n        }\n        slow = 0;\n        while (slow != fast) {\n            slow = nxt[slow];\n            fast = nxt[fast];\n        }\n        return slow;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int loopStart(vector<int> nxt) {\n        int slow = 0, fast = 0;\n        while (true) {\n            if (nxt[fast] == -1 || nxt[nxt[fast]] == -1) return -1;\n            slow = nxt[slow];\n            fast = nxt[nxt[fast]];\n            if (slow == fast) break;\n        }\n        slow = 0;\n        while (slow != fast) {\n            slow = nxt[slow];\n            fast = nxt[fast];\n        }\n        return slow;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-2-q10",
+      "display": "6.3.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Find the repeated number",
+      "prompt": "a has n + 1 numbers, each from 1 to n, and exactly one number repeats (maybe many times). Give back that number without changing a. Treat a as a chain: from box i go to box a[i].",
+      "type": "function",
+      "fn": "find_duplicate",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              1,
+              3,
+              4,
+              2,
+              2
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              3,
+              1,
+              3,
+              4,
+              2
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              1,
+              1
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              2,
+              2,
+              2
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              1,
+              4,
+              4,
+              2,
+              4
+            ]
+          ],
+          4
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The chain 0, 1, 3, 2, 4, 2 loops at 2: the repeat is 2."
+        },
+        {
+          "test": 1,
+          "why": "3 repeats: two boxes point to box 3, so the loop starts there."
+        },
+        {
+          "test": 2,
+          "why": "Only 1 is allowed, so it repeats."
+        }
+      ],
+      "hints": {
+        "idea": "Two boxes hold the repeated value, so two arrows point to the same box: that box starts a loop.",
+        "approach": "Use the loop-start method on the chain i, a[i], a[a[i]].",
+        "outline": "Meet with slow and fast, then restart slow at 0 and walk both one step at a time."
+      },
+      "tutorial": {
+        "steps": [
+          "Start slow and fast at box 0.",
+          "Move slow once and fast twice until they meet.",
+          "Move slow back to 0; move both once at a time until they meet.",
+          "Give back the meeting box."
+        ],
+        "why": "The numbers 1 to n can never point back to box 0, so the chain from 0 must enter a loop, and its start is the repeated number."
+      },
+      "solution": {
+        "python": "def find_duplicate(a):\n    slow = a[0]\n    fast = a[a[0]]\n    while slow != fast:\n        slow = a[slow]\n        fast = a[a[fast]]\n    slow = 0\n    while slow != fast:\n        slow = a[slow]\n        fast = a[fast]\n    return slow\n",
+        "javascript": "function findDuplicate(a) {\n  let slow = a[0];\n  let fast = a[a[0]];\n  while (slow !== fast) {\n    slow = a[slow];\n    fast = a[a[fast]];\n  }\n  slow = 0;\n  while (slow !== fast) {\n    slow = a[slow];\n    fast = a[fast];\n  }\n  return slow;\n}\n",
+        "java": "class Solution {\n    public int findDuplicate(int[] a) {\n        int slow = a[0], fast = a[a[0]];\n        while (slow != fast) {\n            slow = a[slow];\n            fast = a[a[fast]];\n        }\n        slow = 0;\n        while (slow != fast) {\n            slow = a[slow];\n            fast = a[fast];\n        }\n        return slow;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int findDuplicate(vector<int> a) {\n        int slow = a[0], fast = a[a[0]];\n        while (slow != fast) {\n            slow = a[slow];\n            fast = a[a[fast]];\n        }\n        slow = 0;\n        while (slow != fast) {\n            slow = a[slow];\n            fast = a[fast];\n        }\n        return slow;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-2-q11",
+      "display": "Assignment 6.3",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Loop length",
+      "prompt": "nxt describes a chain from box 0 (from box i go to nxt[i]; -1 ends it). Give back how many boxes are in the loop, or 0 if there is no loop.",
+      "type": "function",
+      "fn": "loop_length",
+      "params": [
+        {
+          "name": "nxt",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              1
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              1,
+              -1
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              0
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              2
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              1,
+              0,
+              -1
+            ]
+          ],
+          2
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The loop is 1, 2, 3: 3 boxes."
+        },
+        {
+          "test": 1,
+          "why": "The chain ends: 0."
+        },
+        {
+          "test": 2,
+          "why": "Box 0 points to itself: 1 box."
+        }
+      ],
+      "hints": {
+        "idea": "Find a meeting point with slow and fast first.",
+        "approach": "From the meeting point, walk round once and count until you come back.",
+        "outline": "If fast ends, give back 0. Else count = 1, cur = nxt[meet]; while cur != meet: count + 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Run slow and fast until they meet, or give back 0 if fast reaches -1.",
+          "Keep the meeting box.",
+          "Walk from it until you return, counting the boxes.",
+          "Give back the count."
+        ],
+        "why": "The meeting point is inside the loop, so walking from it comes back to it after exactly one round."
+      },
+      "solution": {
+        "python": "def loop_length(nxt):\n    slow = 0\n    fast = 0\n    while True:\n        if nxt[fast] == -1 or nxt[nxt[fast]] == -1:\n            return 0\n        slow = nxt[slow]\n        fast = nxt[nxt[fast]]\n        if slow == fast:\n            break\n    count = 1\n    cur = nxt[slow]\n    while cur != slow:\n        cur = nxt[cur]\n        count = count + 1\n    return count\n",
+        "javascript": "function loopLength(nxt) {\n  let slow = 0;\n  let fast = 0;\n  while (true) {\n    if (nxt[fast] === -1 || nxt[nxt[fast]] === -1) return 0;\n    slow = nxt[slow];\n    fast = nxt[nxt[fast]];\n    if (slow === fast) break;\n  }\n  let count = 1;\n  let cur = nxt[slow];\n  while (cur !== slow) {\n    cur = nxt[cur];\n    count = count + 1;\n  }\n  return count;\n}\n",
+        "java": "class Solution {\n    public int loopLength(int[] nxt) {\n        int slow = 0, fast = 0;\n        while (true) {\n            if (nxt[fast] == -1 || nxt[nxt[fast]] == -1) return 0;\n            slow = nxt[slow];\n            fast = nxt[nxt[fast]];\n            if (slow == fast) break;\n        }\n        int count = 1, cur = nxt[slow];\n        while (cur != slow) {\n            cur = nxt[cur];\n            count = count + 1;\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int loopLength(vector<int> nxt) {\n        int slow = 0, fast = 0;\n        while (true) {\n            if (nxt[fast] == -1 || nxt[nxt[fast]] == -1) return 0;\n            slow = nxt[slow];\n            fast = nxt[nxt[fast]];\n            if (slow == fast) break;\n        }\n        int count = 1, cur = nxt[slow];\n        while (cur != slow) {\n            cur = nxt[cur];\n            count = count + 1;\n        }\n        return count;\n    }\n};\n"
+      }
+    }
+  ]
+}

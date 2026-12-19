@@ -1,0 +1,101 @@
+{
+  "lesson": "dsa-8-6",
+  "cheatSheet": {
+    "keyPoints": [
+      "A window of k boxes slides along the row; we want the biggest number in each window.",
+      "Keep box indexes in a deque whose numbers go down from front to back.",
+      "Before adding box i: drop the front if it is i - k or less (it left the window).",
+      "Drop boxes from the back while their number is not bigger than the new one.",
+      "From i = k - 1 on, the front holds the biggest. O(n) for any k."
+    ],
+    "syntax": [
+      {
+        "code": "from collections import deque\nnums = [1, 3, -1, -3, 5]\nk = 3\ndq = deque()\nout = []\nfor i in range(len(nums)):\n    if dq and dq[0] <= i - k:\n        dq.popleft()\n    while dq and nums[dq[-1]] <= nums[i]:\n        dq.pop()\n    dq.append(i)\n    if i >= k - 1:\n        out.append(nums[dq[0]])\nprint(out)",
+        "note": "The whole pattern.",
+        "output": "[3, 3, 5]",
+        "langs": {
+          "javascript": "if (dq.length && dq[0] <= i - k) dq.shift();\nwhile (dq.length && nums[dq[dq.length - 1]] <= nums[i]) dq.pop();\ndq.push(i);\nif (i >= k - 1) out.push(nums[dq[0]]);",
+          "java": "if (!dq.isEmpty() && dq.peekFirst() <= i - k) dq.pollFirst();\nwhile (!dq.isEmpty() && nums[dq.peekLast()] <= nums[i]) dq.pollLast();\ndq.addLast(i);\nif (i >= k - 1) out.add(nums[dq.peekFirst()]);",
+          "cpp": "if (!dq.empty() && dq.front() <= i - k) dq.pop_front();\nwhile (!dq.empty() && nums[dq.back()] <= nums[i]) dq.pop_back();\ndq.push_back(i);\nif (i >= k - 1) out.push_back(nums[dq.front()]);"
+        }
+      },
+      {
+        "code": "nums = [1, 3, -1, -3, 5]\nk = 3\nprint(len(nums) - k + 1)",
+        "note": "How many windows there are.",
+        "output": "3",
+        "langs": {
+          "javascript": "nums.length - k + 1",
+          "java": "nums.length - k + 1",
+          "cpp": "nums.size() - k + 1"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Dropping the front only when it is smaller than i - k.",
+        "fix": "Box i - k is already outside the window. Drop the front when it is i - k or less."
+      },
+      {
+        "mistake": "Keeping numbers instead of indexes in the deque.",
+        "fix": "You need the index to know when a box has left the window."
+      },
+      {
+        "mistake": "Writing an answer before the first window is full.",
+        "fix": "Only from i = k - 1 on is there a whole window."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "What are the window maximums of 2, 1, 4, 3 with k = 2?",
+      "options": [
+        "2 4 4",
+        "2 1 4",
+        "4 4 4",
+        "2 4 3"
+      ],
+      "answer": 0,
+      "explain": "Windows 2 1, 1 4 and 4 3 have biggest numbers 2, 4 and 4."
+    },
+    {
+      "q": "The deque holds numbers going down from front to back. A new number 7 arrives and the back holds 5. What happens to 5?",
+      "options": [
+        "It stays",
+        "It is dropped: it can never be the biggest again",
+        "It moves to the front"
+      ],
+      "answer": 1,
+      "explain": "7 is bigger and stays in the windows longer than 5, so 5 can never win again."
+    },
+    {
+      "q": "With k = 3, at box i = 5, which box indexes are in the window?",
+      "options": [
+        "2, 3, 4",
+        "3, 4, 5",
+        "4, 5, 6"
+      ],
+      "answer": 1,
+      "explain": "The window ending at i holds i - k + 1 to i: 3, 4 and 5."
+    },
+    {
+      "q": "How much work is the deque method for n numbers?",
+      "options": [
+        "O(n times k)",
+        "O(n)",
+        "O(n squared)"
+      ],
+      "answer": 1,
+      "explain": "Each box joins the deque once and leaves at most once."
+    },
+    {
+      "q": "Where is the biggest number of the window in the deque?",
+      "options": [
+        "At the front",
+        "At the back",
+        "In the middle"
+      ],
+      "answer": 0,
+      "explain": "Numbers go down from front to back, so the front is the biggest."
+    }
+  ]
+}

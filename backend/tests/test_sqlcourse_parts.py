@@ -63,7 +63,7 @@ def test_leftover_steps_are_not_done_and_real_ones_are():
     some = solved(k["practice"][:-1])
     assert "practise" not in S.real_steps({"lesson": LESSON, "steps": {"practise": 1}, "course_questions": some})
     # other courses keep their records as they are
-    assert S.real_steps({"lesson": "dsa-2-2", "steps": {"practise": 1, "quiz": 1}}) == {"practise": 1, "quiz": 1}
+    assert S.real_steps({"lesson": "excel-1-1", "steps": {"practise": 1, "quiz": 1}}) == {"practise": 1, "quiz": 1}
 
 
 async def test_the_lesson_list_and_state_show_only_real_parts_and_the_old_record_does_not_finish_it():
@@ -145,7 +145,8 @@ async def test_mcq_answers_and_explanations_only_after_a_pass_or_3_attempts():
     x = json.loads((ROOT / "backend/app/lessons/lesson_extras.json").read_text(encoding="utf-8"))["lessons"]
     for lesson, v in x.items():
         if v.get("quiz"):
-            assert ("quizWhy" in v) == lesson.startswith("sql-"), lesson
+            # the course-mode courses (SQL, and DSA since PLAN DSA-BEGINNER) reveal them from the server
+            assert ("quizWhy" in v) == lesson.startswith(("sql-", "dsa-")), lesson
             assert "quizWhy" not in v or (len(v["quizWhy"]) == len(v["quiz"]) and all(v["quizWhy"])), lesson
 
 

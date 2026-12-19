@@ -1,12 +1,12 @@
 {
   "id": "dsa-3-1",
   "course": "dsa",
-  "chapter": 3,
-  "n": 1,
-  "title": "Hash map buckets",
+  "chapter": 5,
+  "n": 6,
+  "title": "How hashing works inside: buckets and collisions",
   "minutes": 5,
   "topic": "hashing",
-  "goal": "See how a hash map puts each key in a bucket with one sum, so finding a key checks one small bucket instead of the whole list.",
+  "goal": "See how a dictionary puts each key in a bucket with one sum, so finding a key checks one small bucket instead of the whole list.",
   "scene": "dsa",
   "level": "beginner",
   "video": null,
@@ -14,7 +14,6 @@
     "main": {"algo":"hashBuckets","input":{"keys":[12,7,25,31,18,9],"m":5,"find":18}},
     "missing": {"algo":"hashBuckets","input":{"keys":[12,7,25,31,18,9],"m":5,"find":22}}
   },
-  "race": {"mine":"Look in one bucket","simple":"Scan the whole list","unit":"checks","other":5},
   "code": {
     "plain": [
       ["start","Make m empty buckets"],
@@ -25,7 +24,9 @@
       ["missing","Not in its bucket: the key is not there"]
     ],
     "python": [
-      ["start","table = [[] for _ in range(m)]"],
+      ["start","table = []"],
+      [null,"for b in range(m):"],
+      [null,"    table.append([])"],
       [null,""],
       [null,"def put(key):"],
       ["put","    table[key % m].append(key)"],
@@ -91,19 +92,21 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
       "title": "Keys go into buckets",
       "trace": [0,0],
-      "text": "A hash map keeps its keys in buckets. A simple rule, called the hash, says which bucket a key goes in. Here the rule is key mod 5: the remainder when you divide by 5. So there are 5 buckets, numbered 0 to 4.",
+      "text": "Picture 5 buckets in a row, numbered 0 to 4. Each key goes into one bucket. A simple rule says which: the remainder when the key is divided by 5. So 12 goes into bucket 2, because 12 divided by 5 leaves 2.",
       "frames": [
         {"line":"start","vars":[["m",5]],"checks":0,"views":[{"kind":"array","name":"keys","items":[12,7,25,31,18,9]},{"kind":"buckets","n":5,"buckets":[[],[],[],[],[]]}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Put the keys in",
       "trace": [1,3],
-      "text": "12 mod 5 is 2, so 12 goes into bucket 2. 7 mod 5 is also 2, so 7 joins it. 25 mod 5 is 0. Putting a key in is one sum and one jump.",
+      "text": "12 leaves remainder 2, so it goes into bucket 2. 7 also leaves 2, so 7 joins it in bucket 2. 25 leaves 0, so it goes into bucket 0. Putting a key in is one sum and one jump.",
       "frames": [
         {"line":"put","vars":[["key",12],["bucket",2]],"checks":0,"views":[{"kind":"array","name":"keys","items":[12,7,25,31,18,9],"scan":0},{"kind":"buckets","n":5,"buckets":[[],[],[[12]],[],[]],"probe":2,"hit":[2,0]}]},
         {"line":"put","vars":[["key",7],["bucket",2]],"checks":0,"views":[{"kind":"array","name":"keys","items":[12,7,25,31,18,9],"scan":1},{"kind":"buckets","n":5,"buckets":[[],[],[[12],[7]],[],[]],"probe":2,"hit":[2,1]}]},
@@ -111,16 +114,17 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "Where do we look?",
       "trace": [4,6],
       "reveal": [7,8],
-      "text": "31 goes to bucket 1, 18 to bucket 3 and 9 to bucket 4. Now we want to know: is 18 in the map?",
+      "text": "31 goes to bucket 1, 18 to bucket 3 and 9 to bucket 4. Now we want to know: is 18 here?",
       "guess": {
         "question": "Which bucket do we look in to find 18?",
         "options": ["1","3","4"],
         "answer": 1,
-        "right": "Yes. 18 mod 5 is 3, so we look only in bucket 3, and 18 is there: 1 check.",
+        "right": "Yes. 18 divided by 5 leaves 3, so we look only in bucket 3, and 18 is there: 1 check.",
         "wrong": "18 divided by 5 is 3 with remainder 3, so 18 is always in bucket 3. We look only there.",
         "verify": {"var":"bucket"}
       },
@@ -135,75 +139,59 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
-      "title": "Why maps are fast",
-      "trace": [8,8],
-      "race": {"n":1000000,"m":1000000,"mine":1,"other":1000000},
-      "text": "Finding 18 took 1 check instead of a scan of the list. With about as many buckets as keys, each bucket holds about 1 key, so adding, finding and removing take about 1 step: O(1) on average. Python dict, Java HashMap, C++ unordered_map and JavaScript Map all work this way.",
-      "where": ["Phone contacts: name to number","Roll number to student record","Counting words, votes or UPI IDs"],
+      "title": "Buckets as code",
+      "trace": [0,8],
+      "text": "Look at the code panel. table is a list of m empty buckets. To put a key, the code works out its bucket with the remainder and adds the key there. To find a key, it goes to the same bucket and compares only the keys inside it.",
       "frames": [
+        {"line":"start","vars":[["m",5]],"checks":0,"views":[{"kind":"array","name":"keys","items":[12,7,25,31,18,9]},{"kind":"buckets","n":5,"buckets":[[],[],[],[],[]]}]},
+        {"line":"put","vars":[["key",12],["bucket",2]],"checks":0,"views":[{"kind":"array","name":"keys","items":[12,7,25,31,18,9],"scan":0},{"kind":"buckets","n":5,"buckets":[[],[],[[12]],[],[]],"probe":2,"hit":[2,0]}]},
+        {"line":"put","vars":[["key",7],["bucket",2]],"checks":0,"views":[{"kind":"array","name":"keys","items":[12,7,25,31,18,9],"scan":1},{"kind":"buckets","n":5,"buckets":[[],[],[[12],[7]],[],[]],"probe":2,"hit":[2,1]}]},
+        {"line":"put","vars":[["key",25],["bucket",0]],"checks":0,"views":[{"kind":"array","name":"keys","items":[12,7,25,31,18,9],"scan":2},{"kind":"buckets","n":5,"buckets":[[[25]],[],[[12],[7]],[],[]],"probe":0,"hit":[0,0]}]},
+        {"line":"put","vars":[["key",31],["bucket",1]],"checks":0,"views":[{"kind":"array","name":"keys","items":[12,7,25,31,18,9],"scan":3},{"kind":"buckets","n":5,"buckets":[[[25]],[[31]],[[12],[7]],[],[]],"probe":1,"hit":[1,0]}]},
+        {"line":"put","vars":[["key",18],["bucket",3]],"checks":0,"views":[{"kind":"array","name":"keys","items":[12,7,25,31,18,9],"scan":4},{"kind":"buckets","n":5,"buckets":[[[25]],[[31]],[[12],[7]],[[18]],[]],"probe":3,"hit":[3,0]}]},
+        {"line":"put","vars":[["key",9],["bucket",4]],"checks":0,"views":[{"kind":"array","name":"keys","items":[12,7,25,31,18,9],"scan":5},{"kind":"buckets","n":5,"buckets":[[[25]],[[31]],[[12],[7]],[[18]],[[9]]],"probe":4,"hit":[4,0]}]},
+        {"line":"look","vars":[["find",18],["bucket",3]],"checks":0,"views":[{"kind":"array","name":"keys","items":[12,7,25,31,18,9]},{"kind":"buckets","n":5,"buckets":[[[25]],[[31]],[[12],[7]],[[18]],[[9]]],"probe":3}]},
         {"line":"found","vars":[["find",18],["bucket",3],["checks",1]],"checks":1,"views":[{"kind":"array","name":"keys","items":[12,7,25,31,18,9]},{"kind":"buckets","n":5,"buckets":[[[25]],[[31]],[[12],[7]],[[18]],[[9]]],"probe":3,"found":[3,0]}]}
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
       "title": "Where students slip: a key that is not there",
       "run": "missing",
       "trace": [7,10],
-      "text": "22 mod 5 is 2, so only bucket 2 is checked: 12 and 7 are not 22, so 22 is not there. Reading a missing key needs care: Python counts[22] stops with KeyError, Java get gives null, and C++ counts[22] quietly adds it as 0. Use a default, like counts.get(w, 0) in Python.",
+      "text": "Now we look for 22. 22 leaves remainder 2, so only bucket 2 is checked: 12 and 7 are not 22, so 22 is not there. Reading a missing key without a check is an error in Python, and in C++ it quietly adds the key. Check first, or read with a default value.",
       "frames": [
         {"line":"look","vars":[["find",22],["bucket",2]],"checks":0,"views":[{"kind":"array","name":"keys","items":[12,7,25,31,18,9]},{"kind":"buckets","n":5,"buckets":[[[25]],[[31]],[[12],[7]],[[18]],[[9]]],"probe":2}]},
         {"line":"compare","vars":[["find",22],["bucket",2],["checks",1]],"checks":1,"views":[{"kind":"array","name":"keys","items":[12,7,25,31,18,9]},{"kind":"buckets","n":5,"buckets":[[[25]],[[31]],[[12],[7]],[[18]],[[9]]],"probe":2,"hit":[2,0]}]},
         {"line":"compare","vars":[["find",22],["bucket",2],["checks",2]],"checks":2,"views":[{"kind":"array","name":"keys","items":[12,7,25,31,18,9]},{"kind":"buckets","n":5,"buckets":[[[25]],[[31]],[[12],[7]],[[18]],[[9]]],"probe":2,"hit":[2,1]}]},
         {"line":"missing","vars":[["find",22],["answer","not there"]],"checks":2,"views":[{"kind":"array","name":"keys","items":[12,7,25,31,18,9]},{"kind":"buckets","n":5,"buckets":[[[25]],[[31]],[[12],[7]],[[18]],[[9]]],"probe":2}]}
       ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "Hash function, buckets and collisions",
+      "trace": [8,8],
+      "race": {"n":1000000,"m":1000000,"mine":1,"other":1000000},
+      "text": "Now the names. The rule that picks a bucket is the hash function, and the buckets together are a hash table. Two keys in one bucket, like 12 and 7, is a collision. With about as many buckets as keys, each bucket holds about 1 key, so adding and finding take about 1 step on average: O(1). Python dict, JavaScript Map, Java HashMap and C++ unordered_map all work this way.",
+      "where": ["Phone contacts: name to number","Roll number to student record","Counting words, votes or UPI IDs"],
+      "frames": [
+        {"line":"found","vars":[["find",18],["bucket",3],["checks",1]],"checks":1,"views":[{"kind":"array","name":"keys","items":[12,7,25,31,18,9]},{"kind":"buckets","n":5,"buckets":[[[25]],[[31]],[[12],[7]],[[18]],[[9]]],"probe":3,"found":[3,0]}]}
+      ]
     }
   ],
   "recap": [
-    "A hash map puts each key in bucket (hash of key), so it knows where to look.",
-    "Adding and finding take about 1 step on average: O(1).",
-    "Reading a key that is not there needs a default or a check."
+    "A hash function picks a bucket for each key.",
+    "Finding a key checks one small bucket: O(1) on average.",
+    "Two keys in one bucket is a collision."
   ],
   "keyPoints": [
-    "A hash map uses a rule, the hash, to pick a bucket for each key.",
-    "Finding a key checks only its own bucket, so it takes about 1 step on average.",
-    "Python dict, Java HashMap, C++ unordered_map and JavaScript Map are hash maps.",
-    "Reading a missing key: use a default such as get(key, 0), or check first."
+    "A hash function turns a key into a bucket number, like key mod m.",
+    "Finding a key only checks its own bucket: about 1 step on average, O(1).",
+    "Two keys in the same bucket is a collision; the bucket keeps both."
   ],
-  "tryIt": {
-    "task": "Write most_common_word(words): the word that appears most often. On a tie, give the one that appears first in words. words is not empty. Count with a hash map. The starter has a classic bug.",
-    "fn": "most_common_word",
-    "params": [{"name":"words","type":"string[]"}],
-    "returns": "string",
-    "tests": [[[["tea","coffee","tea"]],"tea"],[[["a","b","b","a"]],"a"],[[["dosa"]],"dosa"]],
-    "hidden": [
-      [[["x","y","z"]],"x"],
-      [[["idli","vada","vada","idli","vada"]],"vada"],
-      [[["b","a","a","b","c","c","c"]],"c"]
-    ],
-    "starter": {
-      "python": "def most_common_word(words):\n    counts = {}\n    for w in words:\n        counts[w] += 1\n    best = words[0]\n    for w in words:\n        if counts[w] > counts[best]:\n            best = w\n    return best\n",
-      "javascript": "function mostCommonWord(words) {\n  const counts = {};\n  for (const w of words) counts[w]++;\n  let best = words[0];\n  for (const w of words) {\n    if (counts[w] > counts[best]) best = w;\n  }\n  return best;\n}\n",
-      "java": "import java.util.*;\n\nclass Solution {\n    public String mostCommonWord(String[] words) {\n        Map<String, Integer> counts = new HashMap<>();\n        for (String w : words) counts.put(w, counts.get(w) + 1);\n        String best = words[0];\n        for (String w : words) {\n            if (counts.get(w) > counts.get(best)) best = w;\n        }\n        return best;\n    }\n}\n",
-      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    string mostCommonWord(vector<string> words) {\n        unordered_map<string, int> counts;\n        for (string& w : words) counts.at(w)++;\n        string best = words[0];\n        for (string& w : words) {\n            if (counts.at(w) > counts.at(best)) best = w;\n        }\n        return best;\n    }\n};\n"
-    },
-    "solution": {
-      "python": "def most_common_word(words):\n    counts = {}\n    for w in words:\n        counts[w] = counts.get(w, 0) + 1\n    best = words[0]\n    for w in words:\n        if counts[w] > counts[best]:\n            best = w\n    return best\n",
-      "javascript": "function mostCommonWord(words) {\n  const counts = new Map();\n  for (const w of words) counts.set(w, (counts.get(w) || 0) + 1);\n  let best = words[0];\n  for (const w of words) {\n    if (counts.get(w) > counts.get(best)) best = w;\n  }\n  return best;\n}\n",
-      "java": "import java.util.*;\n\nclass Solution {\n    public String mostCommonWord(String[] words) {\n        Map<String, Integer> counts = new HashMap<>();\n        for (String w : words) counts.put(w, counts.getOrDefault(w, 0) + 1);\n        String best = words[0];\n        for (String w : words) {\n            if (counts.get(w) > counts.get(best)) best = w;\n        }\n        return best;\n    }\n}\n",
-      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    string mostCommonWord(vector<string> words) {\n        unordered_map<string, int> counts;\n        for (string& w : words) counts[w]++;\n        string best = words[0];\n        for (string& w : words) {\n            if (counts[w] > counts[best]) best = w;\n        }\n        return best;\n    }\n};\n"
-    },
-    "hints": [
-      {
-        "when": {"error":true},
-        "text": "The first time a word is seen it is not in the map yet, so adding 1 to it fails. Start a missing word at 0: get(w, 0) + 1."
-      },
-      {
-        "when": {"fails":[4,5]},
-        "text": "A word that is not in the map yet has no count to add 1 to. Start a missing word at 0 before adding 1."
-      }
-    ],
-    "hint": "What is in counts the very first time a word is seen?"
-  },
-  "practice": ["hashing-e6","hashing-e2","hashing-e10"]
+  "race": {"mine":"Look in one bucket","simple":"Scan the whole list","unit":"checks","other":5}
 }

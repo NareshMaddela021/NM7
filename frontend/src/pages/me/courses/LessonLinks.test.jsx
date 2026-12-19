@@ -155,7 +155,7 @@ describe('DSA, visually: the same links on Coding practice, contests, Daily prac
   it('a Coding practice topic shows See how it works with its live DSA lessons', () => {
     const host = draw(<TopicLessons topic="graphs-bfs-dfs" course="dsa" />);
     expect($(host, 'cx-topic-lesson-dsa-13-2').getAttribute('href')).toBe('/me/courses/dsa/dsa-13-2');
-    expect($(host, 'cx-topic-lesson-dsa-13-2').querySelector('.cx-how-num').textContent).toBe('13.2');
+    expect($(host, 'cx-topic-lesson-dsa-13-2').querySelector('.cx-how-num').textContent).toBe('16.2'); // PLAN DSA-BEGINNER: BFS is 16.2
     expect($(host, 'cx-topic-lesson-dsa-13-2').querySelector('.cx-how-title').textContent).toBe('BFS');
     expect(draw(<TopicLessons topic="graphs-bfs-dfs" />).innerHTML).toBe(''); // not an SQL topic
   });
@@ -183,13 +183,13 @@ describe('DSA, visually: the same links on Coding practice, contests, Daily prac
     const today = draw(<TodayLesson lesson={{ course: 'dsa', id: 'dsa-15-4', done: false }} />);
     expect($(today, 'dp-lesson-go').getAttribute('href')).toBe('/me/courses/dsa/dsa-15-4');
     const home = draw(<ContinueCourseView done={{ 'dsa-1-1': 1 }} />);
-    expect($(home, 'home-course').textContent).toContain('DSA, visually: 1 of 83 lessons done.');
-    expect($(home, 'home-course-go').getAttribute('href')).toBe('/me/courses/dsa/dsa-1-2');
+    expect($(home, 'home-course').textContent).toContain('DSA, visually: 1 of 109 lessons done.');
+    expect($(home, 'home-course-go').getAttribute('href')).toBe('/me/courses/dsa/dsa-b1-1'); // the course starts at 1.1 print
     const dsaOnly = draw(<HomeCourseView done={{ 'dsa-1-1': 1 }} />); // Home: a DSA student gets Continue, not Start SQL
     expect($(dsaOnly, 'home-course-start')).toBeNull();
-    expect($(dsaOnly, 'home-course-go').getAttribute('href')).toBe('/me/courses/dsa/dsa-1-2');
+    expect($(dsaOnly, 'home-course-go').getAttribute('href')).toBe('/me/courses/dsa/dsa-b1-1');
     const tasks = draw(<CourseTasks step={{ id: 's9', title: 'Data structures and algorithms' }} />);
-    expect($(tasks, 'lp-course-task-dsa-ch12-16').textContent).toContain('Finish DSA course chapters 12 to 16');
+    expect($(tasks, 'lp-course-task-dsa-ch14-20').textContent).toContain('Finish DSA course chapters 14 to 20');
     for (const a of tasks.querySelectorAll('a')) expect(a.getAttribute('href').startsWith('/me/courses/dsa')).toBe(true);
   });
 });

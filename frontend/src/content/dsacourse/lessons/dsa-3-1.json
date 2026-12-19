@@ -1,0 +1,1252 @@
+{
+  "lesson": "dsa-3-1",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "Five buckets numbered 0 to 4. The keys 12, 7, 25, 31, 18 and 9 drop into bucket key % 5; 12 and 7 share bucket 2.",
+      "views": [
+        {
+          "kind": "buckets",
+          "n": 5,
+          "buckets": [
+            [
+              [
+                25
+              ]
+            ],
+            [
+              [
+                31
+              ]
+            ],
+            [
+              [
+                12
+              ],
+              [
+                7
+              ]
+            ],
+            [
+              [
+                18
+              ]
+            ],
+            [
+              [
+                9
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    "example": "A post office has one pigeonhole per PIN code ending. A letter for 500032 goes straight to hole 2. The postman checks only that hole, not every letter.",
+    "name": "Hashing: buckets and collisions",
+    "definition": "A hash function turns a key into a bucket number. Keys in the same bucket are a collision and are kept together in a short list.",
+    "usedIn": "Every dictionary and set inside Python, Java and JavaScript, database indexes, caches and password storage."
+  },
+  "questions": [
+    {
+      "id": "dsa-3-1-q1",
+      "display": "5.6.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Which bucket?",
+      "prompt": "Give back the bucket of key with m buckets: the remainder of key divided by m. key is 0 or more. The code divides instead. Change one line.",
+      "type": "function",
+      "fn": "bucket_of",
+      "params": [
+        {
+          "name": "key",
+          "type": "int"
+        },
+        {
+          "name": "m",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            12,
+            5
+          ],
+          2
+        ],
+        [
+          [
+            7,
+            5
+          ],
+          2
+        ],
+        [
+          [
+            25,
+            5
+          ],
+          0
+        ],
+        [
+          [
+            3,
+            10
+          ],
+          3
+        ],
+        [
+          [
+            100,
+            7
+          ],
+          2
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "12 = 2 x 5 + 2: bucket 2."
+        },
+        {
+          "test": 1,
+          "why": "7 = 1 x 5 + 2: bucket 2, the same as 12."
+        },
+        {
+          "test": 2,
+          "why": "25 = 5 x 5 + 0: bucket 0."
+        }
+      ],
+      "hints": {
+        "idea": "The bucket is the remainder, not the result of the division.",
+        "approach": "The remainder is %, and // is the whole-number division.",
+        "outline": "Give back key % m."
+      },
+      "tutorial": {
+        "steps": [
+          "Find the line that works out the bucket.",
+          "It uses // .",
+          "Use % instead."
+        ],
+        "why": "A remainder after dividing by m is always 0 to m - 1, exactly one of the bucket numbers."
+      },
+      "solution": {
+        "python": "def bucket_of(key, m):\n    return key % m\n",
+        "javascript": "function bucketOf(key, m) {\n  return key % m;\n}\n",
+        "java": "class Solution {\n    public int bucketOf(int key, int m) {\n        return key % m;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int bucketOf(int key, int m) {\n        return key % m;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def bucket_of(key, m):\n    return key // m\n",
+        "javascript": "function bucketOf(key, m) {\n  return Math.floor(key / m);\n}\n"
+      }
+    },
+    {
+      "id": "dsa-3-1-q2",
+      "display": "5.6.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Bucket of a word",
+      "prompt": "Text keys need a number first. Add up the codes (ord) of the characters of s, then give back that total % m. Fill the blank with what each character adds.",
+      "type": "function",
+      "fn": "text_bucket",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        },
+        {
+          "name": "m",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            "ab",
+            5
+          ],
+          0
+        ],
+        [
+          [
+            "Ravi",
+            7
+          ],
+          3
+        ],
+        [
+          [
+            "",
+            3
+          ],
+          0
+        ],
+        [
+          [
+            "ba",
+            5
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "ord of a is 97 and of b is 98: 195 % 5 = 0."
+        },
+        {
+          "test": 1,
+          "why": "R 82 + a 97 + v 118 + i 105 = 402, and 402 % 7 = 3."
+        },
+        {
+          "test": 2,
+          "why": "An empty word adds up to 0: bucket 0."
+        }
+      ],
+      "hints": {
+        "idea": "Every character has a code number, ord(c).",
+        "approach": "Add the codes into a total.",
+        "outline": "total = total + ord(c)."
+      },
+      "tutorial": {
+        "steps": [
+          "Start total at 0.",
+          "Add ord(c) for every character.",
+          "Give back total % m."
+        ],
+        "why": "ab and ba get the same total, so they always share a bucket: a collision that a better hash would avoid."
+      },
+      "solution": {
+        "python": "def text_bucket(s, m):\n    total = 0\n    for c in s:\n        total = total + ord(c)\n    return total % m\n",
+        "javascript": "function textBucket(s, m) {\n  let total = 0;\n  for (const c of s) {\n    total = total + c.charCodeAt(0);\n  }\n  return total % m;\n}\n",
+        "java": "class Solution {\n    public int textBucket(String s, int m) {\n        int total = 0;\n        for (char c : s.toCharArray()) total = total + c;\n        return total % m;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int textBucket(string s, int m) {\n        int total = 0;\n        for (char c : s) total = total + c;\n        return total % m;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def text_bucket(s, m):\n    total = 0\n    for c in s:\n        total = total + ___\n    return total % m\n",
+        "javascript": "function textBucket(s, m) {\n  let total = 0;\n  for (const c of s) {\n    total = total + ___;\n  }\n  return total % m;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-3-1-q3",
+      "display": "5.6.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Bucket sizes",
+      "prompt": "Put every key (0 or more) into bucket key % m. Give back a list of m numbers: how many keys each bucket holds.",
+      "type": "function",
+      "fn": "bucket_sizes",
+      "params": [
+        {
+          "name": "keys",
+          "type": "int[]"
+        },
+        {
+          "name": "m",
+          "type": "int"
+        }
+      ],
+      "returns": "int[]",
+      "tests": [
+        [
+          [
+            [
+              12,
+              7,
+              25,
+              31,
+              18,
+              9
+            ],
+            5
+          ],
+          [
+            1,
+            1,
+            2,
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            3
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            [],
+            2
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            [
+              4,
+              8,
+              12
+            ],
+            4
+          ],
+          [
+            3,
+            0,
+            0,
+            0
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "25 in 0, 31 in 1, 12 and 7 in 2, 18 in 3, 9 in 4: [1, 1, 2, 1, 1]."
+        },
+        {
+          "test": 1,
+          "why": "3 in 0, 1 in 1, 2 in 2: [1, 1, 1]."
+        },
+        {
+          "test": 2,
+          "why": "No keys: [0, 0]."
+        }
+      ],
+      "hints": {
+        "idea": "One counter per bucket.",
+        "approach": "A list of m zeros, where place b counts bucket b.",
+        "outline": "For each key, add 1 at place key % m."
+      },
+      "tutorial": {
+        "steps": [
+          "Make a list of m zeros.",
+          "For each key, work out its bucket.",
+          "Add 1 to that place.",
+          "Give back the list."
+        ],
+        "why": "Even spread means short buckets and fast lookups; one crowded bucket makes lookups slow."
+      },
+      "solution": {
+        "python": "def bucket_sizes(keys, m):\n    sizes = [0] * m\n    for k in keys:\n        sizes[k % m] += 1\n    return sizes\n",
+        "javascript": "function bucketSizes(keys, m) {\n  const sizes = [];\n  for (let i = 0; i < m; i++) sizes.push(0);\n  for (const k of keys) sizes[k % m] += 1;\n  return sizes;\n}\n",
+        "java": "class Solution {\n    public int[] bucketSizes(int[] keys, int m) {\n        int[] sizes = new int[m];\n        for (int k : keys) sizes[k % m] += 1;\n        return sizes;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> bucketSizes(vector<int> keys, int m) {\n        vector<int> sizes(m, 0);\n        for (int k : keys) sizes[k % m] += 1;\n        return sizes;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-3-1-q4",
+      "display": "5.6.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Fullest bucket",
+      "prompt": "Put every key (0 or more) into bucket key % m. Give back how many keys the fullest bucket holds.",
+      "type": "function",
+      "fn": "fullest_bucket",
+      "params": [
+        {
+          "name": "keys",
+          "type": "int[]"
+        },
+        {
+          "name": "m",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              12,
+              7,
+              25,
+              31,
+              18,
+              9
+            ],
+            5
+          ],
+          2
+        ],
+        [
+          [
+            [
+              10,
+              20,
+              30
+            ],
+            10
+          ],
+          3
+        ],
+        [
+          [
+            [],
+            4
+          ],
+          0
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            4
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Bucket 2 has 12 and 7: 2."
+        },
+        {
+          "test": 1,
+          "why": "All three end in 0, so bucket 0 has 3."
+        },
+        {
+          "test": 2,
+          "why": "No keys: 0."
+        }
+      ],
+      "hints": {
+        "idea": "Count the bucket sizes first.",
+        "approach": "Then take the biggest.",
+        "outline": "Give back max(sizes) after counting."
+      },
+      "tutorial": {
+        "steps": [
+          "Count keys per bucket in a list.",
+          "Give back the biggest count."
+        ],
+        "why": "The fullest bucket decides the worst lookup time: a lookup there compares with every key in it."
+      },
+      "solution": {
+        "python": "def fullest_bucket(keys, m):\n    sizes = [0] * m\n    for k in keys:\n        sizes[k % m] += 1\n    return max(sizes)\n",
+        "javascript": "function fullestBucket(keys, m) {\n  const sizes = [];\n  for (let i = 0; i < m; i++) sizes.push(0);\n  for (const k of keys) sizes[k % m] += 1;\n  return Math.max(...sizes);\n}\n",
+        "java": "class Solution {\n    public int fullestBucket(int[] keys, int m) {\n        int[] sizes = new int[m];\n        for (int k : keys) sizes[k % m] += 1;\n        int best = 0;\n        for (int s : sizes) best = Math.max(best, s);\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int fullestBucket(vector<int> keys, int m) {\n        vector<int> sizes(m, 0);\n        for (int k : keys) sizes[k % m] += 1;\n        return *max_element(sizes.begin(), sizes.end());\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-3-1-q5",
+      "display": "5.6.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Count the collisions",
+      "prompt": "Put the keys (0 or more) into bucket key % m one by one. Give back how many keys land in a bucket that already holds a key.",
+      "type": "function",
+      "fn": "collisions",
+      "params": [
+        {
+          "name": "keys",
+          "type": "int[]"
+        },
+        {
+          "name": "m",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              12,
+              7,
+              25,
+              31,
+              18,
+              9
+            ],
+            5
+          ],
+          1
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            5
+          ],
+          0
+        ],
+        [
+          [
+            [
+              5,
+              10,
+              15,
+              20
+            ],
+            5
+          ],
+          3
+        ],
+        [
+          [
+            [],
+            3
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Only 7 lands where 12 already is: 1."
+        },
+        {
+          "test": 1,
+          "why": "All in different buckets: 0."
+        },
+        {
+          "test": 2,
+          "why": "All four go to bucket 0; the last three collide: 3."
+        }
+      ],
+      "hints": {
+        "idea": "A collision happens when the bucket is not empty yet.",
+        "approach": "Keep bucket sizes and check before adding.",
+        "outline": "If sizes[b] > 0, add 1 to collisions; then sizes[b] += 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Make m zeros for the bucket sizes.",
+          "For each key, find its bucket b.",
+          "If the bucket already has keys, count a collision.",
+          "Add 1 to the bucket size."
+        ],
+        "why": "The number of collisions is the number of keys minus the number of buckets that got at least one key."
+      },
+      "solution": {
+        "python": "def collisions(keys, m):\n    sizes = [0] * m\n    hits = 0\n    for k in keys:\n        b = k % m\n        if sizes[b] > 0:\n            hits = hits + 1\n        sizes[b] += 1\n    return hits\n",
+        "javascript": "function collisions(keys, m) {\n  const sizes = [];\n  for (let i = 0; i < m; i++) sizes.push(0);\n  let hits = 0;\n  for (const k of keys) {\n    const b = k % m;\n    if (sizes[b] > 0) hits = hits + 1;\n    sizes[b] += 1;\n  }\n  return hits;\n}\n",
+        "java": "class Solution {\n    public int collisions(int[] keys, int m) {\n        int[] sizes = new int[m];\n        int hits = 0;\n        for (int k : keys) {\n            int b = k % m;\n            if (sizes[b] > 0) hits = hits + 1;\n            sizes[b] += 1;\n        }\n        return hits;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int collisions(vector<int> keys, int m) {\n        vector<int> sizes(m, 0);\n        int hits = 0;\n        for (int k : keys) {\n            int b = k % m;\n            if (sizes[b] > 0) hits = hits + 1;\n            sizes[b] += 1;\n        }\n        return hits;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-3-1-q6",
+      "display": "5.6.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Build the buckets",
+      "prompt": "Put the keys (0 or more) into m buckets by key % m, in order. Give back the buckets as a list of m lists, each holding its keys in the order they came.",
+      "type": "function",
+      "fn": "build_buckets",
+      "params": [
+        {
+          "name": "keys",
+          "type": "int[]"
+        },
+        {
+          "name": "m",
+          "type": "int"
+        }
+      ],
+      "returns": "int[][]",
+      "tests": [
+        [
+          [
+            [
+              12,
+              7,
+              25,
+              31,
+              18,
+              9
+            ],
+            5
+          ],
+          [
+            [
+              25
+            ],
+            [
+              31
+            ],
+            [
+              12,
+              7
+            ],
+            [
+              18
+            ],
+            [
+              9
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              3,
+              6,
+              9
+            ],
+            3
+          ],
+          [
+            [
+              3,
+              6,
+              9
+            ],
+            [],
+            []
+          ]
+        ],
+        [
+          [
+            [],
+            2
+          ],
+          [
+            [],
+            []
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              4
+            ],
+            3
+          ],
+          [
+            [],
+            [
+              1,
+              4
+            ],
+            []
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Bucket 2 holds 12 then 7; every other bucket holds one key."
+        },
+        {
+          "test": 1,
+          "why": "All three go to bucket 0: [[3, 6, 9], [], []]."
+        },
+        {
+          "test": 2,
+          "why": "No keys: two empty buckets."
+        }
+      ],
+      "hints": {
+        "idea": "Make m empty lists first.",
+        "approach": "Append each key to the list of its bucket.",
+        "outline": "buckets[k % m].append(k)."
+      },
+      "tutorial": {
+        "steps": [
+          "Make a list of m empty lists.",
+          "For each key, append it to buckets[k % m].",
+          "Give back the buckets."
+        ],
+        "why": "A bucket holding a short list of keys is exactly how many hash tables handle collisions inside."
+      },
+      "solution": {
+        "python": "def build_buckets(keys, m):\n    buckets = []\n    for b in range(m):\n        buckets.append([])\n    for k in keys:\n        buckets[k % m].append(k)\n    return buckets\n",
+        "javascript": "function buildBuckets(keys, m) {\n  const buckets = [];\n  for (let b = 0; b < m; b++) buckets.push([]);\n  for (const k of keys) buckets[k % m].push(k);\n  return buckets;\n}\n",
+        "java": "class Solution {\n    public int[][] buildBuckets(int[] keys, int m) {\n        int[] sizes = new int[m];\n        for (int k : keys) sizes[k % m] += 1;\n        int[][] buckets = new int[m][];\n        for (int b = 0; b < m; b++) buckets[b] = new int[sizes[b]];\n        int[] fill = new int[m];\n        for (int k : keys) {\n            int b = k % m;\n            buckets[b][fill[b]] = k;\n            fill[b] += 1;\n        }\n        return buckets;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<int>> buildBuckets(vector<int> keys, int m) {\n        vector<vector<int>> buckets(m);\n        for (int k : keys) buckets[k % m].push_back(k);\n        return buckets;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-3-1-q7",
+      "display": "5.6.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Checks to find a key",
+      "prompt": "The keys (0 or more) sit in buckets by key % m, in the order they came. To find a key you look only in its bucket, comparing from the first key there. Give back how many keys you compare with: up to and including the match, or the whole bucket if it is missing.",
+      "type": "function",
+      "fn": "lookup_checks",
+      "params": [
+        {
+          "name": "keys",
+          "type": "int[]"
+        },
+        {
+          "name": "m",
+          "type": "int"
+        },
+        {
+          "name": "find",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              12,
+              7,
+              25,
+              31,
+              18,
+              9
+            ],
+            5,
+            7
+          ],
+          2
+        ],
+        [
+          [
+            [
+              12,
+              7,
+              25,
+              31,
+              18,
+              9
+            ],
+            5,
+            18
+          ],
+          1
+        ],
+        [
+          [
+            [
+              12,
+              7,
+              25,
+              31,
+              18,
+              9
+            ],
+            5,
+            22
+          ],
+          2
+        ],
+        [
+          [
+            [],
+            5,
+            3
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "7 is in bucket 2 after 12: 2 checks."
+        },
+        {
+          "test": 1,
+          "why": "18 is alone in bucket 3: 1 check."
+        },
+        {
+          "test": 2,
+          "why": "22 would be in bucket 2; it compares with 12 and 7 and is not there: 2 checks."
+        }
+      ],
+      "hints": {
+        "idea": "Only the keys in the bucket of find are compared.",
+        "approach": "Walk the keys in order; only those with the same bucket count.",
+        "outline": "For k in keys with k % m == find % m: add 1; if k == find, stop."
+      },
+      "tutorial": {
+        "steps": [
+          "Work out the bucket of find.",
+          "Walk the keys in order, skipping other buckets.",
+          "Count each compare; stop at the match.",
+          "Give back the count."
+        ],
+        "why": "With a good spread each bucket is short, so a lookup is about one or two compares instead of a walk over all n keys."
+      },
+      "solution": {
+        "python": "def lookup_checks(keys, m, find):\n    b = find % m\n    checks = 0\n    for k in keys:\n        if k % m == b:\n            checks = checks + 1\n            if k == find:\n                break\n    return checks\n",
+        "javascript": "function lookupChecks(keys, m, find) {\n  const b = find % m;\n  let checks = 0;\n  for (const k of keys) {\n    if (k % m === b) {\n      checks = checks + 1;\n      if (k === find) break;\n    }\n  }\n  return checks;\n}\n",
+        "java": "class Solution {\n    public int lookupChecks(int[] keys, int m, int find) {\n        int b = find % m, checks = 0;\n        for (int k : keys) {\n            if (k % m == b) {\n                checks = checks + 1;\n                if (k == find) break;\n            }\n        }\n        return checks;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int lookupChecks(vector<int> keys, int m, int find) {\n        int b = find % m, checks = 0;\n        for (int k : keys) {\n            if (k % m == b) {\n                checks = checks + 1;\n                if (k == find) break;\n            }\n        }\n        return checks;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-3-1-q8",
+      "display": "5.6.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "No-collision size",
+      "prompt": "Give back the smallest m from choices for which no two keys share a bucket (key % m), or -1 if every choice has a collision. Keys are 0 or more.",
+      "type": "function",
+      "fn": "best_size",
+      "params": [
+        {
+          "name": "keys",
+          "type": "int[]"
+        },
+        {
+          "name": "choices",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              12,
+              7,
+              25
+            ],
+            [
+              5,
+              6,
+              7
+            ]
+          ],
+          7
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              10,
+              20
+            ],
+            [
+              10,
+              5
+            ]
+          ],
+          -1
+        ],
+        [
+          [
+            [
+              4
+            ],
+            [
+              9,
+              2
+            ]
+          ],
+          2
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "m = 5 puts 12 and 7 together. m = 6 gives 0, 1, 1: 7 and 25 collide. m = 7 gives 5, 0, 4: no collision. The answer is 7."
+        },
+        {
+          "test": 1,
+          "why": "m = 2 puts 1 and 3 together; m = 3 gives 1, 2, 0: 3."
+        },
+        {
+          "test": 2,
+          "why": "Both 10 and 5 put 10 and 20 in bucket 0: -1."
+        }
+      ],
+      "hints": {
+        "idea": "Try every choice; for each, check for a collision with a set of used buckets.",
+        "approach": "Keep the smallest choice that works.",
+        "outline": "For m in choices: if all buckets differ, best = min(best, m)."
+      },
+      "tutorial": {
+        "steps": [
+          "For each m in choices, walk the keys with a set of used buckets.",
+          "A bucket already used means a collision: this m fails.",
+          "Keep the smallest m that works.",
+          "Give back it, or -1."
+        ],
+        "why": "More buckets usually mean fewer collisions, but the numbers can still clash, which is why real hash tables use smarter hash functions."
+      },
+      "solution": {
+        "python": "def best_size(keys, choices):\n    best = -1\n    for m in choices:\n        used = set()\n        ok = True\n        for k in keys:\n            if k % m in used:\n                ok = False\n                break\n            used.add(k % m)\n        if ok and (best == -1 or m < best):\n            best = m\n    return best\n",
+        "javascript": "function bestSize(keys, choices) {\n  let best = -1;\n  for (const m of choices) {\n    const used = new Set();\n    let ok = true;\n    for (const k of keys) {\n      if (used.has(k % m)) {\n        ok = false;\n        break;\n      }\n      used.add(k % m);\n    }\n    if (ok && (best === -1 || m < best)) best = m;\n  }\n  return best;\n}\n",
+        "java": "class Solution {\n    public int bestSize(int[] keys, int[] choices) {\n        int best = -1;\n        for (int m : choices) {\n            Set<Integer> used = new HashSet<>();\n            boolean ok = true;\n            for (int k : keys) {\n                if (used.contains(k % m)) { ok = false; break; }\n                used.add(k % m);\n            }\n            if (ok && (best == -1 || m < best)) best = m;\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int bestSize(vector<int> keys, vector<int> choices) {\n        int best = -1;\n        for (int m : choices) {\n            unordered_set<int> used;\n            bool ok = true;\n            for (int k : keys) {\n                if (used.count(k % m)) { ok = false; break; }\n                used.insert(k % m);\n            }\n            if (ok && (best == -1 || m < best)) best = m;\n        }\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-3-1-q9",
+      "display": "5.6.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Next free box",
+      "prompt": "Another way to handle collisions: a table of m boxes, all empty (-1). Each key (0 or more) goes to box key % m; if that box is full, try the next box, and the next, going round to box 0 after the last. Give back the table after placing every key. There are never more keys than boxes.",
+      "type": "function",
+      "fn": "linear_probe",
+      "params": [
+        {
+          "name": "keys",
+          "type": "int[]"
+        },
+        {
+          "name": "m",
+          "type": "int"
+        }
+      ],
+      "returns": "int[]",
+      "tests": [
+        [
+          [
+            [
+              12,
+              7,
+              25,
+              31
+            ],
+            5
+          ],
+          [
+            25,
+            31,
+            12,
+            7,
+            -1
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              6,
+              11
+            ],
+            5
+          ],
+          [
+            -1,
+            1,
+            6,
+            11,
+            -1
+          ]
+        ],
+        [
+          [
+            [],
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            [
+              4,
+              9,
+              3
+            ],
+            5
+          ],
+          [
+            9,
+            -1,
+            -1,
+            3,
+            4
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "12 in box 2. 7 wants 2, takes 3. 25 in 0. 31 in 1: [25, 31, 12, 7, -1]."
+        },
+        {
+          "test": 1,
+          "why": "1 in 1, 6 goes to 2, 11 goes to 3: [-1, 1, 6, 11, -1]."
+        },
+        {
+          "test": 2,
+          "why": "No keys: three empty boxes."
+        }
+      ],
+      "hints": {
+        "idea": "Start at box key % m and step right until an empty box.",
+        "approach": "Going round means box (b + 1) % m.",
+        "outline": "b = k % m; while table[b] != -1: b = (b + 1) % m; table[b] = k."
+      },
+      "tutorial": {
+        "steps": [
+          "Make a table of m boxes, each -1.",
+          "For each key, start at its box.",
+          "While the box is full, move to the next box, going round.",
+          "Put the key in the first empty box."
+        ],
+        "why": "This is called linear probing. There are no lists in the boxes; a collision just pushes the key to the next free box."
+      },
+      "solution": {
+        "python": "def linear_probe(keys, m):\n    table = [-1] * m\n    for k in keys:\n        b = k % m\n        while table[b] != -1:\n            b = (b + 1) % m\n        table[b] = k\n    return table\n",
+        "javascript": "function linearProbe(keys, m) {\n  const table = [];\n  for (let i = 0; i < m; i++) table.push(-1);\n  for (const k of keys) {\n    let b = k % m;\n    while (table[b] !== -1) b = (b + 1) % m;\n    table[b] = k;\n  }\n  return table;\n}\n",
+        "java": "class Solution {\n    public int[] linearProbe(int[] keys, int m) {\n        int[] table = new int[m];\n        Arrays.fill(table, -1);\n        for (int k : keys) {\n            int b = k % m;\n            while (table[b] != -1) b = (b + 1) % m;\n            table[b] = k;\n        }\n        return table;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> linearProbe(vector<int> keys, int m) {\n        vector<int> table(m, -1);\n        for (int k : keys) {\n            int b = k % m;\n            while (table[b] != -1) b = (b + 1) % m;\n            table[b] = k;\n        }\n        return table;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-3-1-q10",
+      "display": "5.6.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Find with next free box",
+      "prompt": "Place the keys (0 or more) with the next-free-box rule from the last problem (m boxes, never more keys than boxes). Then look for find: start at box find % m and step right, going round. Give back how many boxes you look at until you find it or reach an empty box (count that empty box too). If every box is full and find is missing, give back m.",
+      "type": "function",
+      "fn": "probe_checks",
+      "params": [
+        {
+          "name": "keys",
+          "type": "int[]"
+        },
+        {
+          "name": "m",
+          "type": "int"
+        },
+        {
+          "name": "find",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              12,
+              7,
+              25,
+              31
+            ],
+            5,
+            7
+          ],
+          2
+        ],
+        [
+          [
+            [
+              12,
+              7,
+              25,
+              31
+            ],
+            5,
+            17
+          ],
+          3
+        ],
+        [
+          [
+            [
+              12,
+              7,
+              25,
+              31
+            ],
+            5,
+            25
+          ],
+          1
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            3,
+            9
+          ],
+          3
+        ],
+        [
+          [
+            [],
+            4,
+            2
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Box 2 holds 12, box 3 holds 7: 2 looks."
+        },
+        {
+          "test": 1,
+          "why": "17 starts at box 2: 12, 7, then box 4 is empty: 3 looks, not found."
+        },
+        {
+          "test": 2,
+          "why": "25 sits in its own box 0: 1 look."
+        }
+      ],
+      "hints": {
+        "idea": "First build the table as before.",
+        "approach": "Then walk from find % m, counting each box, and stop at find or at an empty box.",
+        "outline": "Stop after m looks at most, so a full table cannot loop forever."
+      },
+      "tutorial": {
+        "steps": [
+          "Build the table with next free box.",
+          "Start at box find % m with looks = 0.",
+          "Repeat up to m times: count the box; stop if it holds find or is empty; else move to the next box.",
+          "Give back looks."
+        ],
+        "why": "An empty box ends the search, because find would have been put there or earlier. That is why crowded tables get slow."
+      },
+      "solution": {
+        "python": "def probe_checks(keys, m, find):\n    table = [-1] * m\n    for k in keys:\n        b = k % m\n        while table[b] != -1:\n            b = (b + 1) % m\n        table[b] = k\n    b = find % m\n    looks = 0\n    while looks < m:\n        looks = looks + 1\n        if table[b] == find or table[b] == -1:\n            break\n        b = (b + 1) % m\n    return looks\n",
+        "javascript": "function probeChecks(keys, m, find) {\n  const table = [];\n  for (let i = 0; i < m; i++) table.push(-1);\n  for (const k of keys) {\n    let b = k % m;\n    while (table[b] !== -1) b = (b + 1) % m;\n    table[b] = k;\n  }\n  let b = find % m;\n  let looks = 0;\n  while (looks < m) {\n    looks = looks + 1;\n    if (table[b] === find || table[b] === -1) break;\n    b = (b + 1) % m;\n  }\n  return looks;\n}\n",
+        "java": "class Solution {\n    public int probeChecks(int[] keys, int m, int find) {\n        int[] table = new int[m];\n        Arrays.fill(table, -1);\n        for (int k : keys) {\n            int b = k % m;\n            while (table[b] != -1) b = (b + 1) % m;\n            table[b] = k;\n        }\n        int b = find % m, looks = 0;\n        while (looks < m) {\n            looks = looks + 1;\n            if (table[b] == find || table[b] == -1) break;\n            b = (b + 1) % m;\n        }\n        return looks;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int probeChecks(vector<int> keys, int m, int find) {\n        vector<int> table(m, -1);\n        for (int k : keys) {\n            int b = k % m;\n            while (table[b] != -1) b = (b + 1) % m;\n            table[b] = k;\n        }\n        int b = find % m, looks = 0;\n        while (looks < m) {\n            looks = looks + 1;\n            if (table[b] == find || table[b] == -1) break;\n            b = (b + 1) % m;\n        }\n        return looks;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-3-1-q11",
+      "display": "Assignment 5.6",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Double the buckets",
+      "prompt": "When buckets get crowded, a hash table doubles its number of buckets and puts every key in again. Give back the size of the fullest bucket after doubling: put every key (0 or more) into bucket key % (2 x m).",
+      "type": "function",
+      "fn": "fullest_after_double",
+      "params": [
+        {
+          "name": "keys",
+          "type": "int[]"
+        },
+        {
+          "name": "m",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              12,
+              7,
+              25,
+              31,
+              18,
+              9
+            ],
+            5
+          ],
+          1
+        ],
+        [
+          [
+            [
+              0,
+              4,
+              8,
+              12
+            ],
+            2
+          ],
+          4
+        ],
+        [
+          [
+            [],
+            3
+          ],
+          0
+        ],
+        [
+          [
+            [
+              1,
+              11,
+              21
+            ],
+            5
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "With 10 buckets the keys go to 2, 7, 5, 1, 8 and 9: no two share a bucket, so the fullest holds 1."
+        },
+        {
+          "test": 1,
+          "why": "With 4 buckets all four keys still land in 0: 4."
+        },
+        {
+          "test": 2,
+          "why": "No keys: 0."
+        }
+      ],
+      "hints": {
+        "idea": "Doubling just means using 2 x m buckets.",
+        "approach": "Count the keys per bucket with key % (2 * m).",
+        "outline": "Give back the biggest count, or 0 with no keys."
+      },
+      "tutorial": {
+        "steps": [
+          "Work out n = 2 x m.",
+          "Count keys per bucket with a list of n zeros.",
+          "Give back the biggest count."
+        ],
+        "why": "Doubling spreads keys out again and keeps buckets short, so lookups stay about one step on average."
+      },
+      "solution": {
+        "python": "def fullest_after_double(keys, m):\n    n = 2 * m\n    sizes = [0] * n\n    for k in keys:\n        sizes[k % n] += 1\n    return max(sizes)\n",
+        "javascript": "function fullestAfterDouble(keys, m) {\n  const n = 2 * m;\n  const sizes = [];\n  for (let i = 0; i < n; i++) sizes.push(0);\n  for (const k of keys) sizes[k % n] += 1;\n  return Math.max(...sizes);\n}\n",
+        "java": "class Solution {\n    public int fullestAfterDouble(int[] keys, int m) {\n        int n = 2 * m;\n        int[] sizes = new int[n];\n        for (int k : keys) sizes[k % n] += 1;\n        int best = 0;\n        for (int s : sizes) best = Math.max(best, s);\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int fullestAfterDouble(vector<int> keys, int m) {\n        int n = 2 * m;\n        vector<int> sizes(n, 0);\n        for (int k : keys) sizes[k % n] += 1;\n        return *max_element(sizes.begin(), sizes.end());\n    }\n};\n"
+      }
+    }
+  ]
+}

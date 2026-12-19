@@ -1,0 +1,107 @@
+{
+  "lesson": "dsa-9-2",
+  "cheatSheet": {
+    "keyPoints": [
+      "To change a linked list, stop on the node just before the spot.",
+      "Insert: point the new node at prev.next first, then point prev at the new node.",
+      "Delete: prev.next = prev.next.next skips one node.",
+      "A dummy node in front of the head means position 0 needs no special case. The list starts at dummy.next.",
+      "Changing arrows is O(1); walking to the spot is O(n)."
+    ],
+    "syntax": [
+      {
+        "code": "dummy = Node(0, head)\nprev = dummy\nfor i in range(pos):\n    prev = prev.next",
+        "note": "Walk prev to the node before position pos.",
+        "langs": {
+          "javascript": "const dummy = new Node(0, head);\nlet prev = dummy;\nfor (let i = 0; i < pos; i++) prev = prev.next;",
+          "java": "Node dummy = new Node(0, head);\nNode prev = dummy;\nfor (int i = 0; i < pos; i++) prev = prev.next;",
+          "cpp": "Node* dummy = new Node(0, head);\nNode* prev = dummy;\nfor (int i = 0; i < pos; i++) prev = prev->next;"
+        }
+      },
+      {
+        "code": "prev.next = Node(x, prev.next)",
+        "note": "Insert x after prev.",
+        "langs": {
+          "javascript": "prev.next = new Node(x, prev.next);",
+          "java": "prev.next = new Node(x, prev.next);",
+          "cpp": "prev->next = new Node(x, prev->next);"
+        }
+      },
+      {
+        "code": "prev.next = prev.next.next",
+        "note": "Delete the node after prev.",
+        "langs": {
+          "javascript": "prev.next = prev.next.next;",
+          "java": "prev.next = prev.next.next;",
+          "cpp": "prev->next = prev->next->next;"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Pointing prev at the new node before the new node points on.",
+        "fix": "The rest of the list is lost. Set new.next = prev.next first."
+      },
+      {
+        "mistake": "Forgetting the head when deleting at position 0.",
+        "fix": "Use a dummy node in front, then give back dummy.next."
+      },
+      {
+        "mistake": "Moving prev on right after a delete.",
+        "fix": "The new prev.next has not been checked yet. Move only when nothing was deleted."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "To delete the node at position 2, where must prev stop?",
+      "options": [
+        "On position 2",
+        "On position 1, the node before it",
+        "On the head always"
+      ],
+      "answer": 1,
+      "explain": "We change the arrow of the node just before the one we remove."
+    },
+    {
+      "q": "Which line removes the node after prev?",
+      "options": [
+        "prev = prev.next",
+        "prev.next = prev.next.next",
+        "prev.next = null"
+      ],
+      "answer": 1,
+      "explain": "prev now points past the next node, so it is out of the list."
+    },
+    {
+      "q": "Why do we put a dummy node in front of the head?",
+      "options": [
+        "So position 0 has a node before it too",
+        "To make the list longer",
+        "To sort the list"
+      ],
+      "answer": 0,
+      "explain": "With the dummy, the head is changed in the same way as any other position."
+    },
+    {
+      "q": "Once prev is in place, how many steps does an insert take?",
+      "options": [
+        "About n",
+        "One or two arrow changes: O(1)",
+        "About n times n"
+      ],
+      "answer": 1,
+      "explain": "Only arrows change; no node moves."
+    },
+    {
+      "q": "In which order do we set the arrows to insert a new node after prev?",
+      "options": [
+        "new.next = prev.next, then prev.next = new",
+        "prev.next = new, then new.next = prev.next",
+        "Any order works"
+      ],
+      "answer": 0,
+      "explain": "The other order makes new point to itself and loses the rest of the list."
+    }
+  ]
+}

@@ -28,23 +28,34 @@ import { loadLesson } from '../../../../lib/lessons/load';
 import { loadExtras } from '../../../../lib/lessons/extras';
 import { loadLessonIntros } from '../../../../lib/lessons/extras/intros';
 import { withOverrides } from '../../../../lib/lessons';
-import { localCourse, useLocalCourse } from './localStore';
+import { localCourse, storeOf } from './localStore';
 import { questionState } from './questionStore';
 import { COURSE_ID } from './sources';
 import { LIVE } from '../../../../services/http';
 
-const grandCache = { p: null };
-const examCache = { p: null };
-function loadGrands() {
-  if (!grandCache.p) grandCache.p = import('../../../../lib/lessons/exam').then((m) => m.loadGrandList(COURSE_ID)).then((r) => r?.chapters || {}, () => { grandCache.p = null; return {}; });
-  return grandCache.p;
+// PLAN DSA-BEGINNER: the course mode serves SQL and DSA; each loader and cache is per course (courseId, 'sql' when
+// left out). DSA also reads its Start here quick check (GET /api/me/dsacourse/start): passed, chapter 1 counts as done
+// (skipped by the check: app/lessons/finished.py decides the same on the server), and it can still be opened.
+const grandCache = new Map();
+const examCache = new Map();
+const startCache = new Map();
+function loadGrands(courseId = COURSE_ID) {
+  if (!grandCache.has(courseId)) grandCache.set(courseId, import('../../../../lib/lessons/exam').then((m) => m.loadGrandList(courseId)).then((r) => r?.chapters || {}, () => { grandCache.delete(courseId); return {}; }));
+  return grandCache.get(courseId);
 }
-function loadExamSummary() {
-  if (!examCache.p) examCache.p = import('../../../../lib/lessons/exam').then((m) => m.loadExams()).then((r) => r?.exams?.[COURSE_ID] || null, () => { examCache.p = null; return null; });
-  return examCache.p;
+function loadExamSummary(courseId = COURSE_ID) {
+  if (!examCache.has(courseId)) examCache.set(courseId, import('../../../../lib/lessons/exam').then((m) => m.loadExams()).then((r) => r?.exams?.[courseId] || null, () => { examCache.delete(courseId); return null; }));
+  return examCache.get(courseId);
 }
+function loadSkip(courseId) {
+  if (courseId !== 'dsa') return Promise.resolve(false);
+  if (!startCache.has(courseId)) startCache.set(courseId, import('../../../../lib/dsacourse/api').then((m) => m.loadStart()).then((r) => !!r?.check?.passed, () => { startCache.delete(courseId); return false; }));
+  return startCache.get(courseId);
+}
+/** DSA: the chapter the quick check skips. */
+export const SKIPPED_CHAPTER = 1;
 /** For tests: forget what was loaded. */
-export const _resetProgress = () => { grandCache.p = null; examCache.p = null; questionKinds.clear(); };
+export const _resetProgress = () => { grandCache.clear(); examCache.clear(); startCache.clear(); questionKinds.clear(); };
 
 /** Which course coding questions each lesson has, once loaded ({ practice: [ids], assignment: [ids] }). */
 const questionKinds = new Map();
@@ -56,9 +67,10 @@ export const rememberQuestions = (lessonId, list) => {
 const allSolved = (ids, local) => ids.length > 0 && ids.every((id) => questionState(local, id).solved);
 
 /** The course's progress: { loading, isDone(item), exam, reload, markLocal(lessonId, step), grandPassed(n) }. */
-export function useCourseProgress(items) {
+export function useCourseProgress(items, courseId = COURSE_ID) {
   const lessons = useLessons();
-  const local = useLocalCourse();
+  const local = storeOf(courseId).useLocalCourse();
+  const [skipServer, setSkip] = useState(false); // DSA: the quick check passed on the account
   const [grands, setGrands] = useState({});
   const [exam, setExam] = useState(null);
   const [extra, setExtra] = useState({}); // steps recorded on this visit: { lessonId: [steps] }, { grand: { n: true } }
@@ -66,24 +78,29 @@ export function useCourseProgress(items) {
   const [videos, setVideos] = useState({}); // { lessonId: url } of the lessons with an uploaded video
   useEffect(() => {
     let on = true;
-    loadVideoMap(COURSE_ID).then((v) => on && setVideos(v || {}));
-    loadGrands().then((g) => on && setGrands(g));
-    loadExamSummary().then((x) => on && setExam(x));
+    loadVideoMap(courseId).then((v) => on && setVideos(v || {}));
+    loadGrands(courseId).then((g) => on && setGrands(g));
+    loadExamSummary(courseId).then((x) => on && setExam(x));
+    loadSkip(courseId).then((x) => on && setSkip(!!x));
     return () => { on = false; };
-  }, []);
+  }, [courseId]);
   const { reload } = lessons;
   const reloadAll = useCallback(() => {
     reload?.();
-    grandCache.p = null; examCache.p = null;
-    loadGrands().then(setGrands);
-    loadExamSummary().then(setExam);
-  }, [reload]);
+    grandCache.delete(courseId); examCache.delete(courseId); startCache.delete(courseId);
+    loadGrands(courseId).then(setGrands);
+    loadExamSummary(courseId).then(setExam);
+    loadSkip(courseId).then((x) => setSkip(!!x));
+  }, [reload, courseId]);
+  // DSA: the quick check passed (on the account, or here in the preview build) skips chapter 1
+  const skip = courseId === 'dsa' && (skipServer || (!LIVE && (local.quiz['dsa-start-check'] || []).some((a) => a.passed === true)));
   const markLocal = useCallback((lessonId, step) => setExtra((e) => (e[lessonId]?.includes(step) ? e : { ...e, [lessonId]: [...(e[lessonId] || []), step] })), []);
   const markGrand = useCallback((n) => setExtra((e) => ({ ...e, grand: { ...(e.grand || {}), [n]: true } })), []);
   const isDone = useCallback((item) => {
     const steps = (id) => [...(lessons.steps?.[id] || []), ...(extra[id] || [])];
+    if (skip && item.chapter === SKIPPED_CHAPTER && item.kind !== 'start') return true;
     switch (item.kind) {
-      case 'start': return !!local.start[item.startId];
+      case 'start': return !!local.start[item.startId] || (skip && item.part === 'quiz');
       case 'topic': return !!local.intro[item.chapter] || (!!item.firstLesson && steps(item.firstLesson).includes('topic'));
       case 'lesson': {
         const s = steps(item.lessonId);
@@ -98,7 +115,7 @@ export function useCourseProgress(items) {
       case 'exam': return !!exam?.passed;
       default: return false;
     }
-  }, [lessons.steps, lessons.quizzes, local, extra, grands, exam, videos, tick]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [lessons.steps, lessons.quizzes, local, extra, grands, exam, videos, skip, tick]); // eslint-disable-line react-hooks/exhaustive-deps
   // the exam row: the server's lock (PR #593), or worked out from the chapters' items without one
   const chapters = useMemo(() => [...new Set(items.filter((i) => i.chapter).map((i) => i.chapter))], [items]);
   const examView = useMemo(() => {
@@ -109,7 +126,7 @@ export function useCourseProgress(items) {
     return { locked: complete < chapters.length, chapters_done: complete, chapters_total: chapters.length, passed: false, local: true };
   }, [exam, chapters, items, isDone]);
   return {
-    loading: !!lessons.loading, isDone, exam: examView, reload: reloadAll, markLocal, markGrand,
+    loading: !!lessons.loading, isDone, exam: examView, reload: reloadAll, markLocal, markGrand, skip, setSkip,
     lessonsDone: lessons.done || {}, refresh: () => setTick((n) => n + 1),
   };
 }
@@ -118,16 +135,24 @@ export function useCourseProgress(items) {
 
 const lessonCache = new Map();
 /** A lesson's file (with Admin's uploaded video) and extras (with its intros), cached for the visit: { lesson, extras } (lesson null: not there). */
-export function loadLessonData(lessonId) {
-  if (!lessonCache.has(lessonId)) {
-    lessonCache.set(lessonId, Promise.all([
-      loadLesson(COURSE_ID, lessonId).then(withOverrides, () => null),
-      loadExtras(COURSE_ID, lessonId).catch(() => null),
-      loadLessonIntros(COURSE_ID, lessonId).catch(() => ({})),
-      loadVideoMap(COURSE_ID), // AV: the lesson's video uploaded from Admin (replaces "Video coming soon")
-    ]).then(([lesson, x, ix, vids]) => ({ lesson: withVideo(lesson, vids) || null, extras: { ...(x || {}), lessonIntro: ix?.lessonIntro || null, topicIntro: ix?.topicIntro || null } }), () => ({ lesson: null, extras: {} })));
+/** DSA (PLAN DSA-BEGINNER): a lesson's course file (intro card and problems, lib/dsacourse/load.js) is its intro. */
+const courseFile = (courseId, lessonId) => (courseId === 'dsa' ? import('../../../../lib/dsacourse/load').then((m) => m.loadCourseFile(lessonId)).catch(() => null) : Promise.resolve(null));
+export function loadLessonData(lessonId, courseId = COURSE_ID) {
+  const k = `${courseId}:${lessonId}`;
+  if (!lessonCache.has(k)) {
+    lessonCache.set(k, Promise.all([
+      loadLesson(courseId, lessonId).then(withOverrides, () => null),
+      loadExtras(courseId, lessonId).catch(() => null),
+      loadLessonIntros(courseId, lessonId).catch(() => ({})),
+      loadVideoMap(courseId), // AV: the lesson's video uploaded from Admin (replaces "Video coming soon")
+      courseFile(courseId, lessonId),
+    ]).then(([lesson, x, ix, vids, file]) => ({
+      lesson: withVideo(lesson, vids) || null,
+      extras: { ...(x || {}), lessonIntro: ix?.lessonIntro || file?.intro || null, topicIntro: ix?.topicIntro || null },
+      ...(file ? { course: file } : {}),
+    }), () => ({ lesson: null, extras: {} })));
   }
-  return lessonCache.get(lessonId);
+  return lessonCache.get(k);
 }
 export const _resetLessonData = () => lessonCache.clear();
 
@@ -135,7 +160,7 @@ export const _resetLessonData = () => lessonCache.clear();
  *  record(step, body, mark), markRead(steps), setNote, watchLive, setWatchLive }. Recording a step saves it for the
  *  account (lib/lessons/stepStore); once every
  *  step the lesson has is done, the lesson completes (POST /done, 5 points once), as on the lesson page. */
-export function useLessonRecord(lessonId, progress) {
+export function useLessonRecord(lessonId, progress, courseId = COURSE_ID) {
   const [data, setData] = useState(undefined);
   const [state, setState] = useState({ loading: true, steps: [], quiz: null, assignment: null, note: null, watch: null });
   const finishing = useRef(false);
@@ -148,10 +173,10 @@ export function useLessonRecord(lessonId, progress) {
     setState({ loading: true, steps: [], quiz: null, assignment: null, note: null, watch: null });
     finishing.current = false;
     if (!lessonId) return undefined;
-    loadLessonData(lessonId).then((d) => on && setData(d));
+    loadLessonData(lessonId, courseId).then((d) => on && setData(d));
     loadLessonState(lessonId).then((r) => on && setState({ loading: false, steps: r?.steps || [], quiz: r?.quiz || null, assignment: r?.assignment || null, note: r?.note || null, watch: r?.watch || null }), () => on && setState((s) => ({ ...s, loading: false })));
     return () => { on = false; };
-  }, [lessonId]);
+  }, [lessonId, courseId]);
   const maybeFinish = useCallback(async (steps) => {
     if (!data?.lesson || finishing.current || progress?.lessonsDone?.[lessonId]) return;
     const applicable = applicableSteps(data.lesson, data.extras);

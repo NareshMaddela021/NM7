@@ -260,8 +260,22 @@ function CallsView({ v }) {
   );
 }
 
+/** The computer's screen (DSA course chapter 1): the lines shown so far, the newest lit, or an error in plain words. */
+function ConsoleView({ v }) {
+  return (
+    <figure className="dx-view dx-console" data-testid="dx-console">
+      <figcaption className="dx-name">{v.name || 'screen'}</figcaption>
+      <div className="dx-screen" role="img" aria-label={v.error || `screen: ${v.lines.join(', ') || 'empty'}`}>
+        {v.lines.map((l, k) => <div key={k} className="dx-sline" data-new={k === v.cur || undefined}>{l || ' '}</div>)}
+        {!v.lines.length && !v.error && <div className="dx-sline dx-hollow">empty</div>}
+        {v.error && <div className="dx-sline dx-serr">{v.error}</div>}
+      </div>
+    </figure>
+  );
+}
+
 const VIEWS = { array: ArrayView, buckets: BucketsView, stack: StackView, queue: QueueView, list: ListView, tree: TreeView, graph: GraphView, calls: CallsView,
-  grid: (p) => <TableView {...p} kind="grid" />, dp: (p) => <TableView {...p} kind="dp" /> };
+  grid: (p) => <TableView {...p} kind="grid" />, dp: (p) => <TableView {...p} kind="dp" />, console: ConsoleView };
 export const VIEW_KINDS = Object.keys(VIEWS);
 
 /** The stage: every view of the snapshot. */
@@ -295,7 +309,9 @@ const WRAP_KEY = 'nm7-dx-code-wrap';
 
 /** The code panel: the language in one compact list (Plain steps, Python, Java, C++, JavaScript), Wrap long lines,
  *  Expand code (a larger view that still lights the running line, Esc or Close shuts it), the running line lit. */
-export function CodePanel({ lesson, frame, step, lang, onLang, t }) {
+/** only (PLAN DSA-BEGINNER, the course mode): the languages offered, in order (no Plain steps there: the steps are the
+ *  video's words); with one language the list is hidden (chapter 1 is Python only). */
+export function CodePanel({ lesson, frame, step, lang, onLang, t, only = null }) {
   const lines = codeLines(lesson, lang, frame, step);
   const [wrap, setWrap] = useState(() => remembered(WRAP_KEY, false) === true);
   const [big, setBig] = useState(false);
@@ -309,12 +325,12 @@ export function CodePanel({ lesson, frame, step, lang, onLang, t }) {
     return () => { document.removeEventListener('keydown', esc); opener.current?.focus?.(); };
   }, [big]);
   const toggleWrap = () => { setWrap((w) => { remember(WRAP_KEY, !w); return !w; }); };
-  const langs = CODE_LANGS.filter((l) => lesson.code?.[l]);
+  const langs = (only || CODE_LANGS).filter((l) => lesson.code?.[l]);
   const name = (l) => (l === 'plain' ? t('dx.plain') : LANG_LABEL[l]);
   return (
     <section className="dx-code" aria-label={t('dx.code')} data-testid="dx-code">
       <div className="dx-code-bar">
-        <label className="dx-lang-pick">
+        <label className="dx-lang-pick" hidden={langs.length < 2 || undefined}>
           <span className="sr-only">{t('dx.codeIn')}</span>
           <select className="input" value={lang} onChange={(e) => onLang(e.target.value)} aria-label={t('dx.codeIn')} data-testid="dx-lang">
             {langs.map((l) => <option key={l} value={l}>{name(l)}</option>)}
@@ -404,7 +420,7 @@ export default function DsaScene({ lesson, frame, step, lang, onLang, t }) {
       <div className="dx-side">
         <CodePanel lesson={lesson} frame={frame} step={step} lang={lang} onLang={onLang} t={t} />
         <Tracker frame={frame} t={t} />
-        <RaceBar lesson={lesson} frame={frame} step={step} t={t} />
+        {lesson.race?.mine && <RaceBar lesson={lesson} frame={frame} step={step} t={t} />}
       </div>
     </div>
   );

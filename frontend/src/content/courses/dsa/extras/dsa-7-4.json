@@ -1,0 +1,92 @@
+{
+ "lesson": "dsa-7-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "In a rotated sorted list, one half around mid is always in order.",
+   "If nums[low] <= nums[mid], the left half is in order; else the right half is.",
+   "Check if the target lies inside the half that is in order; keep it or throw it away.",
+   "The smallest sits right after the break: if nums[mid] > nums[high], go right.",
+   "Still O(log n) without repeats."
+  ],
+  "syntax": [
+   {
+    "code": "def search_rotated(nums, target):\n    low = 0\n    high = len(nums) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[low] <= nums[mid]:\n            if nums[low] <= target and target < nums[mid]:\n                high = mid - 1\n            else:\n                low = mid + 1\n        else:\n            if nums[mid] < target and target <= nums[high]:\n                low = mid + 1\n            else:\n                high = mid - 1\n    return -1",
+    "note": "Search a turned list.",
+    "langs": {
+     "javascript": "function searchRotated(nums, target) {\n  let low = 0;\n  let high = nums.length - 1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] === target) {\n      return mid;\n    }\n    if (nums[low] <= nums[mid]) {\n      if (nums[low] <= target && target < nums[mid]) {\n        high = mid - 1;\n      } else {\n        low = mid + 1;\n      }\n    } else {\n      if (nums[mid] < target && target <= nums[high]) {\n        low = mid + 1;\n      } else {\n        high = mid - 1;\n      }\n    }\n  }\n  return -1;\n}"
+    }
+   },
+   {
+    "code": "def min_index(nums):\n    low = 0\n    high = len(nums) - 1\n    while low < high:\n        mid = (low + high) // 2\n        if nums[mid] > nums[high]:\n            low = mid + 1\n        else:\n            high = mid\n    return low",
+    "note": "Box of the smallest number.",
+    "langs": {
+     "javascript": "function minIndex(nums) {\n  let low = 0;\n  let high = nums.length - 1;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] > nums[high]) {\n      low = mid + 1;\n    } else {\n      high = mid;\n    }\n  }\n  return low;\n}",
+     "java": "int minIndex(long[] nums) {\nint low = 0, high = nums.length - 1;\nwhile (low < high) {\n    int mid = (low + high) / 2;\n    if (nums[mid] > nums[high]) {\n        low = mid + 1;\n    } else {\n        high = mid;\n    }\n}\nreturn low;\n}",
+     "cpp": "int minIndex(vector<long long>& nums) {\nint low = 0, high = (int) nums.size() - 1;\nwhile (low < high) {\n    int mid = (low + high) / 2;\n    if (nums[mid] > nums[high]) {\n        low = mid + 1;\n    } else {\n        high = mid;\n    }\n}\nreturn low;\n}"
+    }
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Testing nums[low] < nums[mid] for the left half.",
+    "fix": "When low and mid are the same box the half is in order. Use <=."
+   },
+   {
+    "mistake": "Range-checking the half that is not in order.",
+    "fix": "Only a half that is in order can be checked with its two ends."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In 22, 30, 2, 5, 9, 12, 15, 18 with mid at box 3, which half is in order?",
+   "options": [
+    "Right half, boxes 3 to 7",
+    "Left half, boxes 0 to 3",
+    "Neither"
+   ],
+   "answer": 0,
+   "explain": "22 is bigger than 5, so the break is on the left and 5 to 18 is in order."
+  },
+  {
+   "q": "The left half is in order and target is inside it. What next?",
+   "options": [
+    "low = mid + 1",
+    "high = mid - 1",
+    "Give back -1"
+   ],
+   "answer": 1,
+   "explain": "Keep the left half and throw away the right."
+  },
+  {
+   "q": "Where is the smallest number in 4, 5, 6, 7, 0, 1, 2?",
+   "options": [
+    "Box 4",
+    "Box 0",
+    "Box 6"
+   ],
+   "answer": 0,
+   "explain": "0 sits right after the break, in box 4."
+  },
+  {
+   "q": "How fast is the search on a rotated list with no repeats?",
+   "options": [
+    "O(1)",
+    "O(log n)",
+    "O(n)"
+   ],
+   "answer": 1,
+   "explain": "Each check still throws away half."
+  },
+  {
+   "q": "Why use nums[low] <= nums[mid] and not <?",
+   "options": [
+    "It is faster",
+    "Python needs it",
+    "When low and mid are the same box, that half is in order"
+   ],
+   "answer": 2,
+   "explain": "A half of one number is in order, and the two values are equal."
+  }
+ ]
+}

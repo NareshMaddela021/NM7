@@ -1,0 +1,1087 @@
+{
+ "lesson": "dsa-10-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A grid of boxes with numbers written in them: each box keeps the number of walks to it, worked out once."
+  },
+  "example": "You work out 17 times 23 once and write 391 in your notebook. Next time someone asks, you read it from the notebook instead of working it out again.",
+  "name": "Memoization",
+  "definition": "Store each answer the first time it is worked out and read it back after that, so no call is worked out twice.",
+  "usedIn": "Route counting, games, websites that cache slow results, and dynamic programming."
+ },
+ "questions": [
+  {
+   "id": "dsa-10-3-q1",
+   "display": "8.5.1",
+   "kind": "practice",
+   "level": "Easy",
+   "warmup": "change",
+   "title": "Fix the fast fib",
+   "prompt": "fib_memo(n) uses a memo to find Fibonacci numbers fast, for n up to 70. One line adds the wrong two answers, so the numbers come out wrong. Change that one line.",
+   "type": "function",
+   "fn": "fib_memo",
+   "params": [
+    {
+     "name": "n",
+     "type": "int"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      10
+     ],
+     55
+    ],
+    [
+     [
+      0
+     ],
+     0
+    ],
+    [
+     [
+      1
+     ],
+     1
+    ],
+    [
+     [
+      50
+     ],
+     12586269025
+    ],
+    [
+     [
+      70
+     ],
+     190392490709135
+    ],
+    [
+     [
+      5
+     ],
+     5
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Place 10 holds 55."
+    },
+    {
+     "test": 1,
+     "why": "Place 0 holds 0."
+    },
+    {
+     "test": 2,
+     "why": "Place 1 holds 1."
+    }
+   ],
+   "hints": {
+    "idea": "fib(n) is fib(n - 1) + fib(n - 2).",
+    "approach": "Look at the line that stores the answer in the memo.",
+    "outline": "It adds go(n - 1) twice. The second one should be go(n - 2)."
+   },
+   "tutorial": {
+    "steps": [
+     "Find the line memo[n] = ...",
+     "It should add the two places before n.",
+     "Change the second n - 1 to n - 2."
+    ],
+    "why": "With the memo each place is worked out once, so even fib(70) takes about 70 calls."
+   },
+   "solution": {
+    "python": "def go(n, memo):\n    if n < 2:\n        return n\n    if n in memo:\n        return memo[n]\n    memo[n] = go(n - 1, memo) + go(n - 2, memo)\n    return memo[n]\n\ndef fib_memo(n):\n    return go(n, {})\n\n",
+    "javascript": "function go(n, memo) {\n  if (n < 2) {\n    return n;\n  }\n  if (memo.has(n)) {\n    return memo.get(n);\n  }\n  memo.set(n, go(n - 1, memo) + go(n - 2, memo));\n  return memo.get(n);\n}\n\nfunction fibMemo(n) {\n  return go(n, new Map());\n}\n\n",
+    "java": "class Solution {\n    long go(int n, long[] memo) {\n        if (n < 2) {\n            return n;\n        }\n        if (memo[n] != 0) {\n            return memo[n];\n        }\n        memo[n] = go(n - 1, memo) + go(n - 2, memo);\n        return memo[n];\n    }\n\n    public long fibMemo(int n) {\n        return go(n, new long[n + 1]);\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          long long go(int n, vector<long long>& memo) {\n              if (n < 2) {\n                  return n;\n              }\n              if (memo[n] != 0) {\n                  return memo[n];\n              }\n              memo[n] = go(n - 1, memo) + go(n - 2, memo);\n              return memo[n];\n          }\n\n          long long fibMemo(int n) {\n              vector<long long> memo(n + 1, 0);\n              return go(n, memo);\n          }\n      };\n      \n"
+   },
+   "starter": {
+    "python": "def go(n, memo):\n    if n < 2:\n        return n\n    if n in memo:\n        return memo[n]\n    memo[n] = go(n - 1, memo) + go(n - 1, memo)\n    return memo[n]\n\ndef fib_memo(n):\n    return go(n, {})\n\n",
+    "javascript": "function go(n, memo) {\n  if (n < 2) {\n    return n;\n  }\n  if (memo.has(n)) {\n    return memo.get(n);\n  }\n  memo.set(n, go(n - 1, memo) + go(n - 1, memo));\n  return memo.get(n);\n}\n\nfunction fibMemo(n) {\n  return go(n, new Map());\n}\n\n"
+   }
+  },
+  {
+   "id": "dsa-10-3-q2",
+   "display": "8.5.2",
+   "kind": "practice",
+   "level": "Easy",
+   "warmup": "blank",
+   "title": "The memo key",
+   "prompt": "grid_paths(r, c) counts the walks across a grid of r rows and c columns, moving only right or down, as in the lesson. Fill the blank: the memo key must hold both the row and the column.",
+   "type": "function",
+   "fn": "grid_paths",
+   "params": [
+    {
+     "name": "r",
+     "type": "int"
+    },
+    {
+     "name": "c",
+     "type": "int"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      3,
+      4
+     ],
+     10
+    ],
+    [
+     [
+      1,
+      5
+     ],
+     1
+    ],
+    [
+     [
+      2,
+      2
+     ],
+     2
+    ],
+    [
+     [
+      16,
+      16
+     ],
+     155117520
+    ],
+    [
+     [
+      5,
+      1
+     ],
+     1
+    ],
+    [
+     [
+      10,
+      12
+     ],
+     167960
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The lesson grid: 10 walks."
+    },
+    {
+     "test": 1,
+     "why": "One row: one straight walk."
+    },
+    {
+     "test": 2,
+     "why": "Right then down, or down then right: 2."
+    }
+   ],
+   "hints": {
+    "idea": "The answer changes with r and with c.",
+    "approach": "So the key must hold both of them.",
+    "outline": "In Python the key is (r, c)."
+   },
+   "tutorial": {
+    "steps": [
+     "Both r and c change the answer.",
+     "A key with only r would mix up different boxes.",
+     "Fill the blank with (r, c) in Python and r + \",\" + c in JavaScript."
+    ],
+    "why": "A key that leaves out c makes boxes in the same row share one answer, which is the classic memo mistake."
+   },
+   "solution": {
+    "python": "def go(r, c, memo):\n    if r == 1 or c == 1:\n        return 1\n    key = (r, c)\n    if key in memo:\n        return memo[key]\n    memo[key] = go(r - 1, c, memo) + go(r, c - 1, memo)\n    return memo[key]\n\ndef grid_paths(r, c):\n    return go(r, c, {})\n\n",
+    "javascript": "function go(r, c, memo) {\n  if (r === 1 || c === 1) {\n    return 1;\n  }\n  const key = r + \",\" + c;\n  if (memo.has(key)) {\n    return memo.get(key);\n  }\n  memo.set(key, go(r - 1, c, memo) + go(r, c - 1, memo));\n  return memo.get(key);\n}\n\nfunction gridPaths(r, c) {\n  return go(r, c, new Map());\n}\n\n",
+    "java": "class Solution {\n    long go(int r, int c, long[][] memo) {\n        if (r == 1 || c == 1) {\n            return 1;\n        }\n        if (memo[r][c] != 0) {\n            return memo[r][c];\n        }\n        memo[r][c] = go(r - 1, c, memo) + go(r, c - 1, memo);\n        return memo[r][c];\n    }\n\n    public long gridPaths(int r, int c) {\n        return go(r, c, new long[r + 1][c + 1]);\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          long long go(int r, int c, vector<vector<long long>>& memo) {\n              if (r == 1 || c == 1) {\n                  return 1;\n              }\n              if (memo[r][c] != 0) {\n                  return memo[r][c];\n              }\n              memo[r][c] = go(r - 1, c, memo) + go(r, c - 1, memo);\n              return memo[r][c];\n          }\n\n          long long gridPaths(int r, int c) {\n              vector<vector<long long>> memo(r + 1, vector<long long>(c + 1, 0));\n              return go(r, c, memo);\n          }\n      };\n      \n"
+   },
+   "starter": {
+    "python": "def go(r, c, memo):\n    if r == 1 or c == 1:\n        return 1\n    key = ___\n    if key in memo:\n        return memo[key]\n    memo[key] = go(r - 1, c, memo) + go(r, c - 1, memo)\n    return memo[key]\n\ndef grid_paths(r, c):\n    return go(r, c, {})\n\n",
+    "javascript": "function go(r, c, memo) {\n  if (r === 1 || c === 1) {\n    return 1;\n  }\n  const key = ___;\n  if (memo.has(key)) {\n    return memo.get(key);\n  }\n  memo.set(key, go(r - 1, c, memo) + go(r, c - 1, memo));\n  return memo.get(key);\n}\n\nfunction gridPaths(r, c) {\n  return go(r, c, new Map());\n}\n\n"
+   }
+  },
+  {
+   "id": "dsa-10-3-q3",
+   "display": "8.5.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Stairs, fast",
+   "prompt": "Priya climbs n stairs, 1 or 2 stairs per move. Write stairs_memo(n): the number of ways, with a memo so that n up to 70 is fast.",
+   "type": "function",
+   "fn": "stairs_memo",
+   "params": [
+    {
+     "name": "n",
+     "type": "int"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      4
+     ],
+     5
+    ],
+    [
+     [
+      0
+     ],
+     1
+    ],
+    [
+     [
+      1
+     ],
+     1
+    ],
+    [
+     [
+      40
+     ],
+     165580141
+    ],
+    [
+     [
+      70
+     ],
+     308061521170129
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "5 ways, as in lesson 8.4."
+    },
+    {
+     "test": 1,
+     "why": "Already at the top: 1 way."
+    },
+    {
+     "test": 2,
+     "why": "One stair: 1 way."
+    }
+   ],
+   "hints": {
+    "idea": "Same rule as 8.4.6: ways(n) = ways(n - 1) + ways(n - 2).",
+    "approach": "Add a memo so each n is worked out once.",
+    "outline": "Check the memo first; store the answer before giving it back."
+   },
+   "tutorial": {
+    "steps": [
+     "Write go(n, memo). Base case: n <= 1 gives 1.",
+     "If n is in the memo, give back the stored answer.",
+     "Else store go(n - 1, memo) + go(n - 2, memo) under n and give it back. stairs_memo(n) calls go(n, {})."
+    ],
+    "why": "The rule is the same as before; the memo only stops repeated work, so the answer does not change but the time does."
+   },
+   "solution": {
+    "python": "def go(n, memo):\n    if n <= 1:\n        return 1\n    if n in memo:\n        return memo[n]\n    memo[n] = go(n - 1, memo) + go(n - 2, memo)\n    return memo[n]\n\ndef stairs_memo(n):\n    return go(n, {})\n\n",
+    "javascript": "function go(n, memo) {\n  if (n <= 1) {\n    return 1;\n  }\n  if (memo.has(n)) {\n    return memo.get(n);\n  }\n  memo.set(n, go(n - 1, memo) + go(n - 2, memo));\n  return memo.get(n);\n}\n\nfunction stairsMemo(n) {\n  return go(n, new Map());\n}\n\n",
+    "java": "class Solution {\n    long go(int n, long[] memo) {\n        if (n <= 1) {\n            return 1;\n        }\n        if (memo[n] != 0) {\n            return memo[n];\n        }\n        memo[n] = go(n - 1, memo) + go(n - 2, memo);\n        return memo[n];\n    }\n\n    public long stairsMemo(int n) {\n        return go(n, new long[n + 1]);\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          long long go(int n, vector<long long>& memo) {\n              if (n <= 1) {\n                  return 1;\n              }\n              if (memo[n] != 0) {\n                  return memo[n];\n              }\n              memo[n] = go(n - 1, memo) + go(n - 2, memo);\n              return memo[n];\n          }\n\n          long long stairsMemo(int n) {\n              vector<long long> memo(n + 1, 0);\n              return go(n, memo);\n          }\n      };\n      \n"
+   }
+  },
+  {
+   "id": "dsa-10-3-q4",
+   "display": "8.5.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Three before, fast",
+   "prompt": "trib(0) is 0, trib(1) and trib(2) are 1, and each later number adds the three before it. Write trib_memo(n) with a memo, for n up to 50.",
+   "type": "function",
+   "fn": "trib_memo",
+   "params": [
+    {
+     "name": "n",
+     "type": "int"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      6
+     ],
+     13
+    ],
+    [
+     [
+      0
+     ],
+     0
+    ],
+    [
+     [
+      2
+     ],
+     1
+    ],
+    [
+     [
+      30
+     ],
+     29249425
+    ],
+    [
+     [
+      50
+     ],
+     5742568741225
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "0, 1, 1, 2, 4, 7, 13: place 6 holds 13."
+    },
+    {
+     "test": 1,
+     "why": "trib(0) is 0."
+    },
+    {
+     "test": 2,
+     "why": "trib(2) is 1."
+    }
+   ],
+   "hints": {
+    "idea": "Same rule as 8.4.4, now with a memo.",
+    "approach": "Three calls, but each place is worked out only once.",
+    "outline": "Check the memo before the three calls, store after."
+   },
+   "tutorial": {
+    "steps": [
+     "Base cases: n == 0 gives 0, n <= 2 gives 1.",
+     "If n is in the memo, give it back.",
+     "Else store the sum of the three smaller calls under n and give it back."
+    ],
+    "why": "Without the memo, trib(50) would need billions of calls; with it, about 50."
+   },
+   "solution": {
+    "python": "def go(n, memo):\n    if n == 0:\n        return 0\n    if n <= 2:\n        return 1\n    if n in memo:\n        return memo[n]\n    memo[n] = go(n - 1, memo) + go(n - 2, memo) + go(n - 3, memo)\n    return memo[n]\n\ndef trib_memo(n):\n    return go(n, {})\n\n",
+    "javascript": "function go(n, memo) {\n  if (n === 0) {\n    return 0;\n  }\n  if (n <= 2) {\n    return 1;\n  }\n  if (memo.has(n)) {\n    return memo.get(n);\n  }\n  memo.set(n, go(n - 1, memo) + go(n - 2, memo) + go(n - 3, memo));\n  return memo.get(n);\n}\n\nfunction tribMemo(n) {\n  return go(n, new Map());\n}\n\n",
+    "java": "class Solution {\n    long go(int n, long[] memo) {\n        if (n == 0) {\n            return 0;\n        }\n        if (n <= 2) {\n            return 1;\n        }\n        if (memo[n] != 0) {\n            return memo[n];\n        }\n        memo[n] = go(n - 1, memo) + go(n - 2, memo) + go(n - 3, memo);\n        return memo[n];\n    }\n\n    public long tribMemo(int n) {\n        return go(n, new long[n + 1]);\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          long long go(int n, vector<long long>& memo) {\n              if (n == 0) {\n                  return 0;\n              }\n              if (n <= 2) {\n                  return 1;\n              }\n              if (memo[n] != 0) {\n                  return memo[n];\n              }\n              memo[n] = go(n - 1, memo) + go(n - 2, memo) + go(n - 3, memo);\n              return memo[n];\n          }\n\n          long long tribMemo(int n) {\n              vector<long long> memo(n + 1, 0);\n              return go(n, memo);\n          }\n      };\n      \n"
+   }
+  },
+  {
+   "id": "dsa-10-3-q5",
+   "display": "8.5.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Fewest moves to 1",
+   "prompt": "From n you may: take away 1, halve it if it is even, or divide it by 3 if 3 divides it. Write min_moves(n): the fewest moves to reach 1. n is from 1 to 500. Use a memo.",
+   "type": "function",
+   "fn": "min_moves",
+   "params": [
+    {
+     "name": "n",
+     "type": "int"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      10
+     ],
+     3
+    ],
+    [
+     [
+      1
+     ],
+     0
+    ],
+    [
+     [
+      6
+     ],
+     2
+    ],
+    [
+     [
+      7
+     ],
+     3
+    ],
+    [
+     [
+      100
+     ],
+     7
+    ],
+    [
+     [
+      500
+     ],
+     9
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "10, 9, 3, 1: 3 moves."
+    },
+    {
+     "test": 1,
+     "why": "Already 1: 0 moves."
+    },
+    {
+     "test": 2,
+     "why": "6, 2, 1 or 6, 3, 1: 2 moves."
+    }
+   ],
+   "hints": {
+    "idea": "Try every allowed move and keep the best.",
+    "approach": "The fewest moves from n is 1 + the fewest moves from where that move lands.",
+    "outline": "Store the best for each n in a memo."
+   },
+   "tutorial": {
+    "steps": [
+     "Base case: n == 1 gives 0. Then check the memo.",
+     "best = 1 + go(n - 1). If n % 2 == 0, try 1 + go(n // 2). If n % 3 == 0, try 1 + go(n // 3).",
+     "Keep the smallest, store it under n and give it back."
+    ],
+    "why": "Many different paths reach the same number, so the memo saves a lot of repeated work."
+   },
+   "solution": {
+    "python": "def go(n, memo):\n    if n == 1:\n        return 0\n    if n in memo:\n        return memo[n]\n    best = 1 + go(n - 1, memo)\n    if n % 2 == 0:\n        best = min(best, 1 + go(n // 2, memo))\n    if n % 3 == 0:\n        best = min(best, 1 + go(n // 3, memo))\n    memo[n] = best\n    return best\n\ndef min_moves(n):\n    return go(n, {})\n\n",
+    "javascript": "function go(n, memo) {\n  if (n === 1) {\n    return 0;\n  }\n  if (memo.has(n)) {\n    return memo.get(n);\n  }\n  let best = 1 + go(n - 1, memo);\n  if (n % 2 === 0) {\n    best = Math.min(best, 1 + go(n / 2, memo));\n  }\n  if (n % 3 === 0) {\n    best = Math.min(best, 1 + go(n / 3, memo));\n  }\n  memo.set(n, best);\n  return best;\n}\n\nfunction minMoves(n) {\n  return go(n, new Map());\n}\n\n",
+    "java": "class Solution {\n    int go(int n, int[] memo) {\n        if (n == 1) {\n            return 0;\n        }\n        if (memo[n] != 0) {\n            return memo[n];\n        }\n        int best = 1 + go(n - 1, memo);\n        if (n % 2 == 0) {\n            best = Math.min(best, 1 + go(n / 2, memo));\n        }\n        if (n % 3 == 0) {\n            best = Math.min(best, 1 + go(n / 3, memo));\n        }\n        memo[n] = best;\n        return best;\n    }\n\n    public int minMoves(int n) {\n        return go(n, new int[n + 1]);\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          int go(int n, vector<int>& memo) {\n              if (n == 1) {\n                  return 0;\n              }\n              if (memo[n] != 0) {\n                  return memo[n];\n              }\n              int best = 1 + go(n - 1, memo);\n              if (n % 2 == 0) {\n                  best = min(best, 1 + go(n / 2, memo));\n              }\n              if (n % 3 == 0) {\n                  best = min(best, 1 + go(n / 3, memo));\n              }\n              memo[n] = best;\n              return best;\n          }\n\n          int minMoves(int n) {\n              vector<int> memo(n + 1, 0);\n              return go(n, memo);\n          }\n      };\n      \n"
+   },
+   "mistake": {
+    "text": "Always halving when n is even.",
+    "why": "For 10, halving gives 10, 5, 4, 2, 1: 4 moves, but 10, 9, 3, 1 takes 3. Try every move."
+   }
+  },
+  {
+   "id": "dsa-10-3-q6",
+   "display": "8.5.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Up to k stairs at a time",
+   "prompt": "Ravi climbs n stairs and may climb 1, 2, ... up to k stairs in one move. Write jump_ways(n, k): the number of ways to reach exactly the top. n is at most 40, k from 1 to 10. Use a memo.",
+   "type": "function",
+   "fn": "jump_ways",
+   "params": [
+    {
+     "name": "n",
+     "type": "int"
+    },
+    {
+     "name": "k",
+     "type": "int"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      4,
+      2
+     ],
+     5
+    ],
+    [
+     [
+      3,
+      1
+     ],
+     1
+    ],
+    [
+     [
+      4,
+      3
+     ],
+     7
+    ],
+    [
+     [
+      0,
+      5
+     ],
+     1
+    ],
+    [
+     [
+      10,
+      10
+     ],
+     512
+    ],
+    [
+     [
+      40,
+      3
+     ],
+     23837527729
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Same as the stairs problem: 5 ways."
+    },
+    {
+     "test": 1,
+     "why": "Only 1 stair at a time: 1 way."
+    },
+    {
+     "test": 2,
+     "why": "7 ways, as in 8.4.9."
+    }
+   ],
+   "hints": {
+    "idea": "The last move was 1, 2, ... or k stairs.",
+    "approach": "ways(n) is the sum of ways(n - j) for j from 1 to k, where n - j is not below 0.",
+    "outline": "k never changes, so the memo key can be just n."
+   },
+   "tutorial": {
+    "steps": [
+     "Base case: n == 0 gives 1. Check the memo.",
+     "Add go(n - j) for each j from 1 to k with j <= n.",
+     "Store the total under n and give it back."
+    ],
+    "why": "Only n changes between calls, so n alone is a safe key here."
+   },
+   "solution": {
+    "python": "def go(n, k, memo):\n    if n == 0:\n        return 1\n    if n in memo:\n        return memo[n]\n    total = 0\n    for j in range(1, k + 1):\n        if j <= n:\n            total += go(n - j, k, memo)\n    memo[n] = total\n    return total\n\ndef jump_ways(n, k):\n    return go(n, k, {})\n\n",
+    "javascript": "function go(n, k, memo) {\n  if (n === 0) {\n    return 1;\n  }\n  if (memo.has(n)) {\n    return memo.get(n);\n  }\n  let total = 0;\n  for (let j = 1; j <= k; j++) {\n    if (j <= n) {\n      total += go(n - j, k, memo);\n    }\n  }\n  memo.set(n, total);\n  return total;\n}\n\nfunction jumpWays(n, k) {\n  return go(n, k, new Map());\n}\n\n",
+    "java": "class Solution {\n    long go(int n, int k, long[] memo) {\n        if (n == 0) {\n            return 1;\n        }\n        if (memo[n] != 0) {\n            return memo[n];\n        }\n        long total = 0;\n        for (int j = 1; j <= k; j++) {\n            if (j <= n) {\n                total += go(n - j, k, memo);\n            }\n        }\n        memo[n] = total;\n        return total;\n    }\n\n    public long jumpWays(int n, int k) {\n        return go(n, k, new long[n + 1]);\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          long long go(int n, int k, vector<long long>& memo) {\n              if (n == 0) {\n                  return 1;\n              }\n              if (memo[n] != 0) {\n                  return memo[n];\n              }\n              long long total = 0;\n              for (int j = 1; j <= k; j++) {\n                  if (j <= n) {\n                      total += go(n - j, k, memo);\n                  }\n              }\n              memo[n] = total;\n              return total;\n          }\n\n          long long jumpWays(int n, int k) {\n              vector<long long> memo(n + 1, 0);\n              return go(n, k, memo);\n          }\n      };\n      \n"
+   }
+  },
+  {
+   "id": "dsa-10-3-q7",
+   "display": "8.5.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "No two 1s together",
+   "prompt": "Count the strings of n binary digits (0s and 1s) that never have two 1s next to each other. Write no_two_ones(n) with a memo. n is at most 60.",
+   "type": "function",
+   "fn": "no_two_ones",
+   "params": [
+    {
+     "name": "n",
+     "type": "int"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      3
+     ],
+     5
+    ],
+    [
+     [
+      0
+     ],
+     1
+    ],
+    [
+     [
+      1
+     ],
+     2
+    ],
+    [
+     [
+      2
+     ],
+     3
+    ],
+    [
+     [
+      10
+     ],
+     144
+    ],
+    [
+     [
+      60
+     ],
+     4052739537881
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "000, 001, 010, 100, 101: 5 strings."
+    },
+    {
+     "test": 1,
+     "why": "One empty string."
+    },
+    {
+     "test": 2,
+     "why": "0 and 1: 2 strings."
+    }
+   ],
+   "hints": {
+    "idea": "Look at the first digit.",
+    "approach": "If it is 0, the rest is any good string of n - 1 digits. If it is 1, the next must be 0, then any good string of n - 2 digits.",
+    "outline": "count(n) = count(n - 1) + count(n - 2), with count(0) = 1 and count(1) = 2."
+   },
+   "tutorial": {
+    "steps": [
+     "Base cases: n == 0 gives 1, n == 1 gives 2.",
+     "Check the memo.",
+     "Store go(n - 1) + go(n - 2) under n and give it back."
+    ],
+    "why": "Splitting by the first digit gives two smaller problems of the same kind; the memo keeps it fast for n = 60."
+   },
+   "solution": {
+    "python": "def go(n, memo):\n    if n == 0:\n        return 1\n    if n == 1:\n        return 2\n    if n in memo:\n        return memo[n]\n    memo[n] = go(n - 1, memo) + go(n - 2, memo)\n    return memo[n]\n\ndef no_two_ones(n):\n    return go(n, {})\n\n",
+    "javascript": "function go(n, memo) {\n  if (n === 0) {\n    return 1;\n  }\n  if (n === 1) {\n    return 2;\n  }\n  if (memo.has(n)) {\n    return memo.get(n);\n  }\n  memo.set(n, go(n - 1, memo) + go(n - 2, memo));\n  return memo.get(n);\n}\n\nfunction noTwoOnes(n) {\n  return go(n, new Map());\n}\n\n",
+    "java": "class Solution {\n    long go(int n, long[] memo) {\n        if (n == 0) {\n            return 1;\n        }\n        if (n == 1) {\n            return 2;\n        }\n        if (memo[n] != 0) {\n            return memo[n];\n        }\n        memo[n] = go(n - 1, memo) + go(n - 2, memo);\n        return memo[n];\n    }\n\n    public long noTwoOnes(int n) {\n        return go(n, new long[n + 1]);\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          long long go(int n, vector<long long>& memo) {\n              if (n == 0) {\n                  return 1;\n              }\n              if (n == 1) {\n                  return 2;\n              }\n              if (memo[n] != 0) {\n                  return memo[n];\n              }\n              memo[n] = go(n - 1, memo) + go(n - 2, memo);\n              return memo[n];\n          }\n\n          long long noTwoOnes(int n) {\n              vector<long long> memo(n + 1, 0);\n              return go(n, memo);\n          }\n      };\n      \n"
+   }
+  },
+  {
+   "id": "dsa-10-3-q8",
+   "display": "8.5.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Secret code",
+   "prompt": "Letters are sent as numbers: A is 1, B is 2, ..., Z is 26. A message of digits like 226 can be read as 2 2 6, 22 6 or 2 26. Write decode_ways(s): in how many ways can the digits be read? A part never starts with 0. Use a memo on the position.",
+   "type": "function",
+   "fn": "decode_ways",
+   "params": [
+    {
+     "name": "s",
+     "type": "string"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      "226"
+     ],
+     3
+    ],
+    [
+     [
+      "0"
+     ],
+     0
+    ],
+    [
+     [
+      "12"
+     ],
+     2
+    ],
+    [
+     [
+      "10"
+     ],
+     1
+    ],
+    [
+     [
+      "11106"
+     ],
+     2
+    ],
+    [
+     [
+      "111111111111111111111111111111"
+     ],
+     1346269
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "2 2 6, 22 6 and 2 26: 3 ways."
+    },
+    {
+     "test": 1,
+     "why": "No letter is 0: 0 ways."
+    },
+    {
+     "test": 2,
+     "why": "1 2 or 12: 2 ways."
+    }
+   ],
+   "hints": {
+    "idea": "From position i, take one digit or two digits as the next letter.",
+    "approach": "One digit works if it is not 0. Two digits work if they make 10 to 26.",
+    "outline": "ways(i) = ways(i + 1) if one works, + ways(i + 2) if two works; ways(len(s)) = 1."
+   },
+   "tutorial": {
+    "steps": [
+     "Base case: i == len(s) gives 1. If s[i] is 0 give 0. Check the memo.",
+     "total = go(i + 1). If i + 1 < len(s) and 10 <= int(s[i:i + 2]) <= 26, add go(i + 2).",
+     "Store total under i and give it back."
+    ],
+    "why": "Each position is worked out once, so even 30 digits take about 30 calls instead of over a million."
+   },
+   "solution": {
+    "python": "def go(s, i, memo):\n    if i == len(s):\n        return 1\n    if s[i] == \"0\":\n        return 0\n    if i in memo:\n        return memo[i]\n    total = go(s, i + 1, memo)\n    if i + 1 < len(s) and 10 <= int(s[i:i + 2]) <= 26:\n        total += go(s, i + 2, memo)\n    memo[i] = total\n    return total\n\ndef decode_ways(s):\n    return go(s, 0, {})\n\n",
+    "javascript": "function go(s, i, memo) {\n  if (i === s.length) {\n    return 1;\n  }\n  if (s[i] === \"0\") {\n    return 0;\n  }\n  if (memo.has(i)) {\n    return memo.get(i);\n  }\n  let total = go(s, i + 1, memo);\n  if (i + 1 < s.length) {\n    const two = Number(s.slice(i, i + 2));\n    if (two >= 10 && two <= 26) {\n      total += go(s, i + 2, memo);\n    }\n  }\n  memo.set(i, total);\n  return total;\n}\n\nfunction decodeWays(s) {\n  return go(s, 0, new Map());\n}\n\n",
+    "java": "class Solution {\n    long go(String s, int i, long[] memo) {\n        if (i == s.length()) {\n            return 1;\n        }\n        if (s.charAt(i) == '0') {\n            return 0;\n        }\n        if (memo[i] != -1) {\n            return memo[i];\n        }\n        long total = go(s, i + 1, memo);\n        if (i + 1 < s.length()) {\n            int two = Integer.parseInt(s.substring(i, i + 2));\n            if (two >= 10 && two <= 26) {\n                total += go(s, i + 2, memo);\n            }\n        }\n        memo[i] = total;\n        return total;\n    }\n\n    public long decodeWays(String s) {\n        long[] memo = new long[s.length()];\n        java.util.Arrays.fill(memo, -1);\n        return go(s, 0, memo);\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          long long go(string& s, int i, vector<long long>& memo) {\n              if (i == (int) s.size()) {\n                  return 1;\n              }\n              if (s[i] == '0') {\n                  return 0;\n              }\n              if (memo[i] != -1) {\n                  return memo[i];\n              }\n              long long total = go(s, i + 1, memo);\n              if (i + 1 < (int) s.size()) {\n                  int two = stoi(s.substr(i, 2));\n                  if (two >= 10 && two <= 26) {\n                      total += go(s, i + 2, memo);\n                  }\n              }\n              memo[i] = total;\n              return total;\n          }\n\n          long long decodeWays(string s) {\n              vector<long long> memo(s.size(), -1);\n              return go(s, 0, memo);\n          }\n      };\n      \n"
+   }
+  },
+  {
+   "id": "dsa-10-3-q9",
+   "display": "8.5.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Cheapest way up",
+   "prompt": "Each stair has a cost: cost[i] rupees to step on stair i. You start on stair 0 or stair 1, and each move goes up 1 or 2 stairs. The top is just past the last stair. Write min_cost(cost): the least total cost to reach the top. Use a memo. The list has at least 2 stairs.",
+   "type": "function",
+   "fn": "min_cost",
+   "params": [
+    {
+     "name": "cost",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      [
+       10,
+       15,
+       20
+      ]
+     ],
+     15
+    ],
+    [
+     [
+      [
+       1,
+       2
+      ]
+     ],
+     1
+    ],
+    [
+     [
+      [
+       1,
+       100,
+       1,
+       1,
+       1,
+       100,
+       1,
+       1,
+       100,
+       1
+      ]
+     ],
+     6
+    ],
+    [
+     [
+      [
+       5,
+       5,
+       5,
+       5
+      ]
+     ],
+     10
+    ],
+    [
+     [
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     0
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Start on stair 1, pay 15, jump 2 to the top."
+    },
+    {
+     "test": 1,
+     "why": "Start on stair 0, pay 1, jump 2 to the top."
+    },
+    {
+     "test": 2,
+     "why": "Step only on the 1-rupee stairs: six of them, 6 rupees."
+    }
+   ],
+   "hints": {
+    "idea": "Let go(i) be the cheapest way from stair i to the top.",
+    "approach": "From stair i you pay cost[i], then move to i + 1 or i + 2.",
+    "outline": "go(i) = cost[i] + the smaller of go(i + 1) and go(i + 2); go(i) is 0 once i >= len(cost)."
+   },
+   "tutorial": {
+    "steps": [
+     "Base case: i >= len(cost) gives 0: you are at the top.",
+     "Check the memo. Else best = cost[i] + min(go(i + 1), go(i + 2)).",
+     "Store it. The answer is the smaller of go(0) and go(1)."
+    ],
+    "why": "Each stair is worked out once; without the memo the two calls per stair would make a Fibonacci-sized tree."
+   },
+   "solution": {
+    "python": "def go(cost, i, memo):\n    if i >= len(cost):\n        return 0\n    if i in memo:\n        return memo[i]\n    memo[i] = cost[i] + min(go(cost, i + 1, memo), go(cost, i + 2, memo))\n    return memo[i]\n\ndef min_cost(cost):\n    memo = {}\n    return min(go(cost, 0, memo), go(cost, 1, memo))\n\n",
+    "javascript": "function go(cost, i, memo) {\n  if (i >= cost.length) {\n    return 0;\n  }\n  if (memo.has(i)) {\n    return memo.get(i);\n  }\n  memo.set(i, cost[i] + Math.min(go(cost, i + 1, memo), go(cost, i + 2, memo)));\n  return memo.get(i);\n}\n\nfunction minCost(cost) {\n  const memo = new Map();\n  return Math.min(go(cost, 0, memo), go(cost, 1, memo));\n}\n\n",
+    "java": "class Solution {\n    long go(long[] cost, int i, long[] memo) {\n        if (i >= cost.length) {\n            return 0;\n        }\n        if (memo[i] != -1) {\n            return memo[i];\n        }\n        memo[i] = cost[i] + Math.min(go(cost, i + 1, memo), go(cost, i + 2, memo));\n        return memo[i];\n    }\n\n    public long minCost(long[] cost) {\n        long[] memo = new long[cost.length];\n        java.util.Arrays.fill(memo, -1);\n        return Math.min(go(cost, 0, memo), go(cost, 1, memo));\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          long long go(vector<long long>& cost, int i, vector<long long>& memo) {\n              if (i >= (int) cost.size()) {\n                  return 0;\n              }\n              if (memo[i] != -1) {\n                  return memo[i];\n              }\n              memo[i] = cost[i] + min(go(cost, i + 1, memo), go(cost, i + 2, memo));\n              return memo[i];\n          }\n\n          long long minCost(vector<long long> cost) {\n              vector<long long> memo(cost.size(), -1);\n              return min(go(cost, 0, memo), go(cost, 1, memo));\n          }\n      };\n      \n"
+   },
+   "mistake": {
+    "text": "Using 0 in the memo to mean not worked out yet.",
+    "why": "A stair whose best cost really is 0 would then be worked out again and again. Check with in, or start the memo with -1."
+   }
+  },
+  {
+   "id": "dsa-10-3-q10",
+   "display": "8.5.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Best path down a triangle",
+   "prompt": "A triangle of numbers has 1 number in row 0, 2 in row 1, and so on. Start at the top and move down one row at a time, to the number just below or just below and to the right. Write max_path(tri): the biggest total you can collect. Use a memo on (row, position).",
+   "type": "function",
+   "fn": "max_path",
+   "params": [
+    {
+     "name": "tri",
+     "type": "long[][]"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      [
+       [
+        3
+       ],
+       [
+        7,
+        4
+       ],
+       [
+        2,
+        4,
+        6
+       ],
+       [
+        8,
+        5,
+        9,
+        3
+       ]
+      ]
+     ],
+     23
+    ],
+    [
+     [
+      [
+       [
+        5
+       ]
+      ]
+     ],
+     5
+    ],
+    [
+     [
+      [
+       [
+        1
+       ],
+       [
+        2,
+        3
+       ]
+      ]
+     ],
+     4
+    ],
+    [
+     [
+      [
+       [
+        -1
+       ],
+       [
+        2,
+        -3
+       ],
+       [
+        1,
+        -1,
+        4
+       ]
+      ]
+     ],
+     2
+    ],
+    [
+     [
+      [
+       [
+        1
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        1,
+        1,
+        9
+       ]
+      ]
+     ],
+     12
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "3 + 7 + 4 + 9 = 23."
+    },
+    {
+     "test": 1,
+     "why": "One number: 5."
+    },
+    {
+     "test": 2,
+     "why": "1 + 3 = 4."
+    }
+   ],
+   "hints": {
+    "idea": "Let go(r, i) be the best total from row r, position i, down to the bottom.",
+    "approach": "It is tri[r][i] plus the better of go(r + 1, i) and go(r + 1, i + 1).",
+    "outline": "The bottom row has no rows below: go is just tri[r][i]."
+   },
+   "tutorial": {
+    "steps": [
+     "Base case: the last row gives back tri[r][i].",
+     "Check the memo with key (r, i).",
+     "Store tri[r][i] + max(go(r + 1, i), go(r + 1, i + 1)) and give it back. Start at go(0, 0)."
+    ],
+    "why": "Two paths can reach the same number, so the memo stops the same lower triangle being worked out many times."
+   },
+   "solution": {
+    "python": "def go(tri, r, i, memo):\n    if r == len(tri) - 1:\n        return tri[r][i]\n    if (r, i) in memo:\n        return memo[(r, i)]\n    best = tri[r][i] + max(go(tri, r + 1, i, memo), go(tri, r + 1, i + 1, memo))\n    memo[(r, i)] = best\n    return best\n\ndef max_path(tri):\n    return go(tri, 0, 0, {})\n\n",
+    "javascript": "function go(tri, r, i, memo) {\n  if (r === tri.length - 1) {\n    return tri[r][i];\n  }\n  const key = r + \",\" + i;\n  if (memo.has(key)) {\n    return memo.get(key);\n  }\n  const best = tri[r][i] + Math.max(go(tri, r + 1, i, memo), go(tri, r + 1, i + 1, memo));\n  memo.set(key, best);\n  return best;\n}\n\nfunction maxPath(tri) {\n  return go(tri, 0, 0, new Map());\n}\n\n",
+    "java": "import java.util.*;\n\nclass Solution {\n    long go(long[][] tri, int r, int i, Map<String, Long> memo) {\n        if (r == tri.length - 1) {\n            return tri[r][i];\n        }\n        String key = r + \",\" + i;\n        if (memo.containsKey(key)) {\n            return memo.get(key);\n        }\n        long best = tri[r][i] + Math.max(go(tri, r + 1, i, memo), go(tri, r + 1, i + 1, memo));\n        memo.put(key, best);\n        return best;\n    }\n\n    public long maxPath(long[][] tri) {\n        return go(tri, 0, 0, new HashMap<>());\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          long long go(vector<vector<long long>>& tri, int r, int i, map<pair<int, int>, long long>& memo) {\n              if (r == (int) tri.size() - 1) {\n                  return tri[r][i];\n              }\n              if (memo.count({r, i})) {\n                  return memo[{r, i}];\n              }\n              long long best = tri[r][i] + max(go(tri, r + 1, i, memo), go(tri, r + 1, i + 1, memo));\n              memo[{r, i}] = best;\n              return best;\n          }\n\n          long long maxPath(vector<vector<long long>> tri) {\n              map<pair<int, int>, long long> memo;\n              return go(tri, 0, 0, memo);\n          }\n      };\n      \n"
+   }
+  },
+  {
+   "id": "dsa-10-3-q11",
+   "display": "Assignment 8.5",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Ways to score runs",
+   "prompt": "In this game every shot scores 1, 2, 4 or 6 runs. Write score_ways(n): in how many different orders of shots can a batter score exactly n runs? For 3 runs: 1+1+1, 1+2 and 2+1. n is at most 50. Use a memo.",
+   "type": "function",
+   "fn": "score_ways",
+   "params": [
+    {
+     "name": "n",
+     "type": "int"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      3
+     ],
+     3
+    ],
+    [
+     [
+      0
+     ],
+     1
+    ],
+    [
+     [
+      4
+     ],
+     6
+    ],
+    [
+     [
+      6
+     ],
+     19
+    ],
+    [
+     [
+      50
+     ],
+     2397618590612
+    ],
+    [
+     [
+      1
+     ],
+     1
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1+1+1, 1+2, 2+1: 3 orders."
+    },
+    {
+     "test": 1,
+     "why": "No shots at all: 1 way."
+    },
+    {
+     "test": 2,
+     "why": "1+1+1+1, 1+1+2, 1+2+1, 2+1+1, 2+2 and 4: 6 ways."
+    }
+   ],
+   "hints": {
+    "idea": "The last shot scored 1, 2, 4 or 6 runs.",
+    "approach": "ways(n) = ways(n - 1) + ways(n - 2) + ways(n - 4) + ways(n - 6), leaving out any shot bigger than n.",
+    "outline": "ways(0) = 1. Store each answer in the memo."
+   },
+   "tutorial": {
+    "steps": [
+     "Base case: n == 0 gives 1. Check the memo.",
+     "For each shot in [1, 2, 4, 6] with shot <= n, add go(n - shot).",
+     "Store the total under n and give it back."
+    ],
+    "why": "It is the stairs problem with steps of 1, 2, 4 and 6; the memo makes n = 50 take about 50 calls."
+   },
+   "solution": {
+    "python": "def go(n, memo):\n    if n == 0:\n        return 1\n    if n in memo:\n        return memo[n]\n    total = 0\n    for shot in [1, 2, 4, 6]:\n        if shot <= n:\n            total += go(n - shot, memo)\n    memo[n] = total\n    return total\n\ndef score_ways(n):\n    return go(n, {})\n\n",
+    "javascript": "function go(n, memo) {\n  if (n === 0) {\n    return 1;\n  }\n  if (memo.has(n)) {\n    return memo.get(n);\n  }\n  let total = 0;\n  for (const shot of [1, 2, 4, 6]) {\n    if (shot <= n) {\n      total += go(n - shot, memo);\n    }\n  }\n  memo.set(n, total);\n  return total;\n}\n\nfunction scoreWays(n) {\n  return go(n, new Map());\n}\n\n",
+    "java": "class Solution {\n    long go(int n, long[] memo) {\n        if (n == 0) {\n            return 1;\n        }\n        if (memo[n] != 0) {\n            return memo[n];\n        }\n        long total = 0;\n        for (int shot : new int[]{1, 2, 4, 6}) {\n            if (shot <= n) {\n                total += go(n - shot, memo);\n            }\n        }\n        memo[n] = total;\n        return total;\n    }\n\n    public long scoreWays(int n) {\n        return go(n, new long[n + 1]);\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          long long go(int n, vector<long long>& memo) {\n              if (n == 0) {\n                  return 1;\n              }\n              if (memo[n] != 0) {\n                  return memo[n];\n              }\n              long long total = 0;\n              for (int shot : {1, 2, 4, 6}) {\n                  if (shot <= n) {\n                      total += go(n - shot, memo);\n                  }\n              }\n              memo[n] = total;\n              return total;\n          }\n\n          long long scoreWays(int n) {\n              vector<long long> memo(n + 1, 0);\n              return go(n, memo);\n          }\n      };\n      \n"
+   }
+  }
+ ]
+}

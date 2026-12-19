@@ -1,0 +1,1397 @@
+{
+ "lesson": "dsa-7-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A sorted list with five 5s. One search leans left to the first 5, another leans right to the last 5.",
+   "views": [
+    {
+     "kind": "array",
+     "items": [
+      1,
+      3,
+      5,
+      5,
+      5,
+      5,
+      5,
+      8,
+      9
+     ],
+     "ptrs": {
+      "first": 2,
+      "last": 6
+     }
+    }
+   ]
+  },
+  "example": "In a sorted list of marks, how many students scored exactly 75? Find the first 75 and the last 75; the count is the gap between them plus 1.",
+  "name": "First and last position",
+  "definition": "Binary search that saves each match and keeps going left (for the first copy) or right (for the last copy).",
+  "usedIn": "Counting copies of a value in sorted data, date ranges in sorted logs, and price bands in sorted product lists."
+ },
+ "questions": [
+  {
+   "id": "dsa-7-2-q1",
+   "display": "10.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "warmup": "change",
+   "title": "Keep looking left",
+   "prompt": "first_pos(nums, target) should give back the box of the first copy of target in the sorted list, or -1. Right now, after a match it looks right instead of left. Change one line.",
+   "type": "function",
+   "fn": "first_pos",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "target",
+     "type": "long"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       1,
+       3,
+       5,
+       5,
+       5,
+       5,
+       5,
+       8,
+       9
+      ],
+      5
+     ],
+     2
+    ],
+    [
+     [
+      [],
+      4
+     ],
+     -1
+    ],
+    [
+     [
+      [
+       2,
+       4,
+       6
+      ],
+      5
+     ],
+     -1
+    ],
+    [
+     [
+      [
+       7,
+       7,
+       7
+      ],
+      7
+     ],
+     0
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       3,
+       4
+      ],
+      3
+     ],
+     2
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      1
+     ],
+     0
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The first 5 is in box 2."
+    },
+    {
+     "test": 1,
+     "why": "Empty: -1."
+    },
+    {
+     "test": 2,
+     "why": "5 is not there: -1."
+    }
+   ],
+   "hints": {
+    "idea": "After a match, the first copy is at mid or to its left.",
+    "approach": "So throw away the right side.",
+    "outline": "On a match, high = mid - 1."
+   },
+   "tutorial": {
+    "steps": [
+     "Find the line right after answer = mid.",
+     "It moves low, which goes right.",
+     "Make it high = mid - 1."
+    ],
+    "why": "Saving the match in answer means nothing is lost when the search keeps going left."
+   },
+   "solution": {
+    "python": "def first_pos(nums, target):\n    low = 0\n    high = len(nums) - 1\n    answer = -1\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] == target:\n            answer = mid\n            high = mid - 1\n        elif nums[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return answer\n",
+    "javascript": "function firstPos(nums, target) {\n  let low = 0;\n  let high = nums.length - 1;\n  let answer = -1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] === target) {\n      answer = mid;\n      high = mid - 1;\n    } else if (nums[mid] < target) {\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return answer;\n}\n",
+    "java": "class Solution {\n    public int firstPos(long[] nums, long target) {\n        int low = 0, high = nums.length - 1, answer = -1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) {\n                answer = mid;\n                high = mid - 1;\n            } else if (nums[mid] < target) {\n                low = mid + 1;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return answer;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int firstPos(vector<long long> nums, long long target) {\n        int low = 0, high = (int) nums.size() - 1, answer = -1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) {\n                answer = mid;\n                high = mid - 1;\n            } else if (nums[mid] < target) {\n                low = mid + 1;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return answer;\n    }\n};\n"
+   },
+   "starter": {
+    "python": "def first_pos(nums, target):\n    low = 0\n    high = len(nums) - 1\n    answer = -1\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] == target:\n            answer = mid\n            low = mid + 1\n        elif nums[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return answer\n",
+    "javascript": "function firstPos(nums, target) {\n  let low = 0;\n  let high = nums.length - 1;\n  let answer = -1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] === target) {\n      answer = mid;\n      low = mid + 1;\n    } else if (nums[mid] < target) {\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return answer;\n}\n"
+   }
+  },
+  {
+   "id": "dsa-7-2-q2",
+   "display": "10.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "warmup": "blank",
+   "title": "Save the match",
+   "prompt": "last_pos(nums, target) gives back the box of the last copy of target, or -1. Fill the blank: on a match, what should be saved in answer?",
+   "type": "function",
+   "fn": "last_pos",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "target",
+     "type": "long"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       1,
+       3,
+       5,
+       5,
+       5,
+       5,
+       5,
+       8,
+       9
+      ],
+      5
+     ],
+     6
+    ],
+    [
+     [
+      [],
+      4
+     ],
+     -1
+    ],
+    [
+     [
+      [
+       2,
+       4,
+       6
+      ],
+      5
+     ],
+     -1
+    ],
+    [
+     [
+      [
+       7,
+       7,
+       7
+      ],
+      7
+     ],
+     2
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       3,
+       4
+      ],
+      3
+     ],
+     3
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      1
+     ],
+     0
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The last 5 is in box 6."
+    },
+    {
+     "test": 1,
+     "why": "Empty: -1."
+    },
+    {
+     "test": 2,
+     "why": "5 is not there: -1."
+    }
+   ],
+   "hints": {
+    "idea": "answer remembers the best box found so far.",
+    "approach": "On a match, the box just found is mid.",
+    "outline": "The blank is mid."
+   },
+   "tutorial": {
+    "steps": [
+     "On a match, save the box.",
+     "Then keep looking right.",
+     "Write mid."
+    ],
+    "why": "Each later match is further right, so the last value saved is the last copy."
+   },
+   "solution": {
+    "python": "def last_pos(nums, target):\n    low = 0\n    high = len(nums) - 1\n    answer = -1\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] == target:\n            answer = mid\n            low = mid + 1\n        elif nums[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return answer\n",
+    "javascript": "function lastPos(nums, target) {\n  let low = 0;\n  let high = nums.length - 1;\n  let answer = -1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] === target) {\n      answer = mid;\n      low = mid + 1;\n    } else if (nums[mid] < target) {\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return answer;\n}\n",
+    "java": "class Solution {\n    public int lastPos(long[] nums, long target) {\n        int low = 0, high = nums.length - 1, answer = -1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) {\n                answer = mid;\n                low = mid + 1;\n            } else if (nums[mid] < target) {\n                low = mid + 1;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return answer;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int lastPos(vector<long long> nums, long long target) {\n        int low = 0, high = (int) nums.size() - 1, answer = -1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) {\n                answer = mid;\n                low = mid + 1;\n            } else if (nums[mid] < target) {\n                low = mid + 1;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return answer;\n    }\n};\n"
+   },
+   "starter": {
+    "python": "def last_pos(nums, target):\n    low = 0\n    high = len(nums) - 1\n    answer = -1\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] == target:\n            answer = ___\n            low = mid + 1\n        elif nums[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return answer\n",
+    "javascript": "function lastPos(nums, target) {\n  let low = 0;\n  let high = nums.length - 1;\n  let answer = -1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] === target) {\n      answer = ___;\n      low = mid + 1;\n    } else if (nums[mid] < target) {\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return answer;\n}\n"
+   }
+  },
+  {
+   "id": "dsa-7-2-q3",
+   "display": "10.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "First and last",
+   "prompt": "Write first_last(nums, target): a list [first box, last box] of target in the sorted list, or [-1, -1] if it is not there. Use two binary searches.",
+   "type": "function",
+   "fn": "first_last",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "target",
+     "type": "long"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      [
+       1,
+       3,
+       5,
+       5,
+       5,
+       5,
+       5,
+       8,
+       9
+      ],
+      5
+     ],
+     [
+      2,
+      6
+     ]
+    ],
+    [
+     [
+      [],
+      4
+     ],
+     [
+      -1,
+      -1
+     ]
+    ],
+    [
+     [
+      [
+       2,
+       4,
+       6
+      ],
+      5
+     ],
+     [
+      -1,
+      -1
+     ]
+    ],
+    [
+     [
+      [
+       7,
+       7,
+       7
+      ],
+      7
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       3,
+       4
+      ],
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "5 is in boxes 2 to 6: [2, 6]."
+    },
+    {
+     "test": 1,
+     "why": "Empty: [-1, -1]."
+    },
+    {
+     "test": 2,
+     "why": "5 is not there: [-1, -1]."
+    }
+   ],
+   "hints": {
+    "idea": "One search leans left after a match, the other leans right.",
+    "approach": "Write them as two helpers, first and last.",
+    "outline": "Give back both results in a list."
+   },
+   "tutorial": {
+    "steps": [
+     "first: on a match save mid and set high = mid - 1.",
+     "last: on a match save mid and set low = mid + 1.",
+     "Give back [first(nums, target), last(nums, target)]."
+    ],
+    "why": "Two searches cost about 2 log n checks: still tiny next to scanning."
+   },
+   "solution": {
+    "python": "def first(nums, target):\n    low = 0\n    high = len(nums) - 1\n    answer = -1\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] == target:\n            answer = mid\n            high = mid - 1\n        elif nums[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return answer\n\ndef last(nums, target):\n    low = 0\n    high = len(nums) - 1\n    answer = -1\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] == target:\n            answer = mid\n            low = mid + 1\n        elif nums[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return answer\n\ndef first_last(nums, target):\n    return [first(nums, target), last(nums, target)]\n",
+    "javascript": "function first(nums, target) {\n  let low = 0;\n  let high = nums.length - 1;\n  let answer = -1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] === target) {\n      answer = mid;\n      high = mid - 1;\n    } else if (nums[mid] < target) {\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return answer;\n}\n\nfunction last(nums, target) {\n  let low = 0;\n  let high = nums.length - 1;\n  let answer = -1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] === target) {\n      answer = mid;\n      low = mid + 1;\n    } else if (nums[mid] < target) {\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return answer;\n}\n\nfunction firstLast(nums, target) {\n  return [first(nums, target), last(nums, target)];\n}\n",
+    "java": "class Solution {\n    int first(long[] nums, long target) {\n    int low = 0, high = nums.length - 1, answer = -1;\n    while (low <= high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] == target) {\n            answer = mid;\n            high = mid - 1;\n        } else if (nums[mid] < target) {\n            low = mid + 1;\n        } else {\n            high = mid - 1;\n        }\n    }\n    return answer;\n    }\n\n    int last(long[] nums, long target) {\n    int low = 0, high = nums.length - 1, answer = -1;\n    while (low <= high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] == target) {\n            answer = mid;\n            low = mid + 1;\n        } else if (nums[mid] < target) {\n            low = mid + 1;\n        } else {\n            high = mid - 1;\n        }\n    }\n    return answer;\n    }\n\n    public long[] firstLast(long[] nums, long target) {\n        return new long[] {first(nums, target), last(nums, target)};\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int first(vector<long long>& nums, long long target) {\n    int low = 0, high = (int) nums.size() - 1, answer = -1;\n    while (low <= high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] == target) {\n            answer = mid;\n            high = mid - 1;\n        } else if (nums[mid] < target) {\n            low = mid + 1;\n        } else {\n            high = mid - 1;\n        }\n    }\n    return answer;\n    }\n\n    int last(vector<long long>& nums, long long target) {\n    int low = 0, high = (int) nums.size() - 1, answer = -1;\n    while (low <= high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] == target) {\n            answer = mid;\n            low = mid + 1;\n        } else if (nums[mid] < target) {\n            low = mid + 1;\n        } else {\n            high = mid - 1;\n        }\n    }\n    return answer;\n    }\n\n    vector<long long> firstLast(vector<long long> nums, long long target) {\n        return {first(nums, target), last(nums, target)};\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-2-q4",
+   "display": "10.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "How many copies?",
+   "prompt": "Write count_of(nums, target): how many times target appears in the sorted list. Use first and last position.",
+   "type": "function",
+   "fn": "count_of",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "target",
+     "type": "long"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       1,
+       3,
+       5,
+       5,
+       5,
+       5,
+       5,
+       8,
+       9
+      ],
+      5
+     ],
+     5
+    ],
+    [
+     [
+      [],
+      4
+     ],
+     0
+    ],
+    [
+     [
+      [
+       2,
+       4,
+       6
+      ],
+      5
+     ],
+     0
+    ],
+    [
+     [
+      [
+       7,
+       7,
+       7
+      ],
+      7
+     ],
+     3
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       3,
+       4
+      ],
+      3
+     ],
+     2
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      1
+     ],
+     1
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Boxes 2 to 6: 6 - 2 + 1 = 5."
+    },
+    {
+     "test": 1,
+     "why": "Empty: 0."
+    },
+    {
+     "test": 2,
+     "why": "Not there: 0."
+    }
+   ],
+   "hints": {
+    "idea": "Find the first and last box.",
+    "approach": "If the first is -1, the count is 0.",
+    "outline": "Otherwise it is last - first + 1."
+   },
+   "tutorial": {
+    "steps": [
+     "f = first(nums, target).",
+     "If f == -1 give back 0.",
+     "Give back last(nums, target) - f + 1."
+    ],
+    "why": "Counting by scanning is O(n); two binary searches are O(log n), however many copies there are."
+   },
+   "solution": {
+    "python": "def first(nums, target):\n    low = 0\n    high = len(nums) - 1\n    answer = -1\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] == target:\n            answer = mid\n            high = mid - 1\n        elif nums[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return answer\n\ndef last(nums, target):\n    low = 0\n    high = len(nums) - 1\n    answer = -1\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] == target:\n            answer = mid\n            low = mid + 1\n        elif nums[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return answer\n\ndef count_of(nums, target):\n    f = first(nums, target)\n    if f == -1:\n        return 0\n    return last(nums, target) - f + 1\n",
+    "javascript": "function first(nums, target) {\n  let low = 0;\n  let high = nums.length - 1;\n  let answer = -1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] === target) {\n      answer = mid;\n      high = mid - 1;\n    } else if (nums[mid] < target) {\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return answer;\n}\n\nfunction last(nums, target) {\n  let low = 0;\n  let high = nums.length - 1;\n  let answer = -1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] === target) {\n      answer = mid;\n      low = mid + 1;\n    } else if (nums[mid] < target) {\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return answer;\n}\n\nfunction countOf(nums, target) {\n  const f = first(nums, target);\n  if (f === -1) {\n    return 0;\n  }\n  return last(nums, target) - f + 1;\n}\n",
+    "java": "class Solution {\n    int first(long[] nums, long target) {\n    int low = 0, high = nums.length - 1, answer = -1;\n    while (low <= high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] == target) {\n            answer = mid;\n            high = mid - 1;\n        } else if (nums[mid] < target) {\n            low = mid + 1;\n        } else {\n            high = mid - 1;\n        }\n    }\n    return answer;\n    }\n\n    int last(long[] nums, long target) {\n    int low = 0, high = nums.length - 1, answer = -1;\n    while (low <= high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] == target) {\n            answer = mid;\n            low = mid + 1;\n        } else if (nums[mid] < target) {\n            low = mid + 1;\n        } else {\n            high = mid - 1;\n        }\n    }\n    return answer;\n    }\n\n    public int countOf(long[] nums, long target) {\n        int f = first(nums, target);\n        if (f == -1) {\n            return 0;\n        }\n        return last(nums, target) - f + 1;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int first(vector<long long>& nums, long long target) {\n    int low = 0, high = (int) nums.size() - 1, answer = -1;\n    while (low <= high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] == target) {\n            answer = mid;\n            high = mid - 1;\n        } else if (nums[mid] < target) {\n            low = mid + 1;\n        } else {\n            high = mid - 1;\n        }\n    }\n    return answer;\n    }\n\n    int last(vector<long long>& nums, long long target) {\n    int low = 0, high = (int) nums.size() - 1, answer = -1;\n    while (low <= high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] == target) {\n            answer = mid;\n            low = mid + 1;\n        } else if (nums[mid] < target) {\n            low = mid + 1;\n        } else {\n            high = mid - 1;\n        }\n    }\n    return answer;\n    }\n\n    int countOf(vector<long long> nums, long long target) {\n        int f = first(nums, target);\n        if (f == -1) {\n            return 0;\n        }\n        return last(nums, target) - f + 1;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-2-q5",
+   "display": "10.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "How many are bigger?",
+   "prompt": "Write count_bigger(nums, x): how many numbers in the sorted list are bigger than x. Use binary search to find the first box whose number is bigger than x.",
+   "type": "function",
+   "fn": "count_bigger",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "x",
+     "type": "long"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       10,
+       20,
+       20,
+       30,
+       40
+      ],
+      20
+     ],
+     2
+    ],
+    [
+     [
+      [],
+      5
+     ],
+     0
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ],
+      3
+     ],
+     0
+    ],
+    [
+     [
+      [
+       5,
+       6,
+       7
+      ],
+      0
+     ],
+     3
+    ],
+    [
+     [
+      [
+       2,
+       2,
+       2,
+       2
+      ],
+      2
+     ],
+     0
+    ],
+    [
+     [
+      [
+       1,
+       4,
+       9,
+       16,
+       25
+      ],
+      10
+     ],
+     2
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "30 and 40 are bigger: 2."
+    },
+    {
+     "test": 1,
+     "why": "Empty: 0."
+    },
+    {
+     "test": 2,
+     "why": "Nothing is bigger than 3: 0."
+    }
+   ],
+   "hints": {
+    "idea": "Find the first box whose number is bigger than x.",
+    "approach": "Every box from there to the end is bigger.",
+    "outline": "The count is len(nums) minus that box."
+   },
+   "tutorial": {
+    "steps": [
+     "low, high, answer = 0, len(nums) - 1, len(nums).",
+     "If nums[mid] > x: answer = mid, high = mid - 1. Else low = mid + 1.",
+     "Give back len(nums) - answer."
+    ],
+    "why": "The same save-and-keep-going idea finds the first box that passes any yes or no test on a sorted list."
+   },
+   "solution": {
+    "python": "def count_bigger(nums, x):\n    low = 0\n    high = len(nums) - 1\n    answer = len(nums)\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] > x:\n            answer = mid\n            high = mid - 1\n        else:\n            low = mid + 1\n    return len(nums) - answer\n\n",
+    "javascript": "function countBigger(nums, x) {\n  let low = 0;\n  let high = nums.length - 1;\n  let answer = nums.length;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] > x) {\n      answer = mid;\n      high = mid - 1;\n    } else {\n      low = mid + 1;\n    }\n  }\n  return nums.length - answer;\n}\n\n",
+    "java": "class Solution {\n    public int countBigger(long[] nums, long x) {\n        int low = 0, high = nums.length - 1, answer = nums.length;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] > x) {\n                answer = mid;\n                high = mid - 1;\n            } else {\n                low = mid + 1;\n            }\n        }\n        return nums.length - answer;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int countBigger(vector<long long> nums, long long x) {\n        int n = nums.size();\n        int low = 0, high = n - 1, answer = n;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] > x) {\n                answer = mid;\n                high = mid - 1;\n            } else {\n                low = mid + 1;\n            }\n        }\n        return n - answer;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-2-q6",
+   "display": "10.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "First pass",
+   "prompt": "passed lists students by marks, smallest first, as False (failed) or True (passed): all False values come before all True values. Write first_pass(passed): the box of the first True, or -1 if no one passed.",
+   "type": "function",
+   "fn": "first_pass",
+   "params": [
+    {
+     "name": "passed",
+     "type": "bool[]"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       false,
+       false,
+       false,
+       true,
+       true
+      ]
+     ],
+     3
+    ],
+    [
+     [
+      []
+     ],
+     -1
+    ],
+    [
+     [
+      [
+       false,
+       false
+      ]
+     ],
+     -1
+    ],
+    [
+     [
+      [
+       true,
+       true,
+       true
+      ]
+     ],
+     0
+    ],
+    [
+     [
+      [
+       false,
+       true
+      ]
+     ],
+     1
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Box 3 is the first True."
+    },
+    {
+     "test": 1,
+     "why": "No students: -1."
+    },
+    {
+     "test": 2,
+     "why": "No one passed: -1."
+    }
+   ],
+   "hints": {
+    "idea": "The list is sorted: False before True.",
+    "approach": "On a True, save mid and look left for an earlier True.",
+    "outline": "On a False, the first True is to the right."
+   },
+   "tutorial": {
+    "steps": [
+     "answer = -1, low, high = 0, len(passed) - 1.",
+     "If passed[mid]: answer = mid, high = mid - 1. Else low = mid + 1.",
+     "Give back answer."
+    ],
+    "why": "Any yes or no test that flips once along a list can be searched this way: find the first yes."
+   },
+   "solution": {
+    "python": "def first_pass(passed):\n    low = 0\n    high = len(passed) - 1\n    answer = -1\n    while low <= high:\n        mid = (low + high) // 2\n        if passed[mid]:\n            answer = mid\n            high = mid - 1\n        else:\n            low = mid + 1\n    return answer\n\n",
+    "javascript": "function firstPass(passed) {\n  let low = 0;\n  let high = passed.length - 1;\n  let answer = -1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (passed[mid]) {\n      answer = mid;\n      high = mid - 1;\n    } else {\n      low = mid + 1;\n    }\n  }\n  return answer;\n}\n\n",
+    "java": "class Solution {\n    public int firstPass(boolean[] passed) {\n        int low = 0, high = passed.length - 1, answer = -1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (passed[mid]) {\n                answer = mid;\n                high = mid - 1;\n            } else {\n                low = mid + 1;\n            }\n        }\n        return answer;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int firstPass(vector<bool> passed) {\n        int low = 0, high = (int) passed.size() - 1, answer = -1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (passed[mid]) {\n                answer = mid;\n                high = mid - 1;\n            } else {\n                low = mid + 1;\n            }\n        }\n        return answer;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-2-q7",
+   "display": "10.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Last one below",
+   "prompt": "Write last_below(nums, x): the box of the last number that is smaller than x in the sorted list, or -1 if none is smaller.",
+   "type": "function",
+   "fn": "last_below",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "x",
+     "type": "long"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       10,
+       20,
+       20,
+       30,
+       40
+      ],
+      30
+     ],
+     2
+    ],
+    [
+     [
+      [],
+      5
+     ],
+     -1
+    ],
+    [
+     [
+      [
+       5,
+       6,
+       7
+      ],
+      5
+     ],
+     -1
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ],
+      100
+     ],
+     2
+    ],
+    [
+     [
+      [
+       3,
+       3,
+       3,
+       8
+      ],
+      4
+     ],
+     2
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "20 in box 2 is the last one below 30."
+    },
+    {
+     "test": 1,
+     "why": "Empty: -1."
+    },
+    {
+     "test": 2,
+     "why": "Nothing is below 5: -1."
+    }
+   ],
+   "hints": {
+    "idea": "On a number smaller than x, save mid and look right for a later one.",
+    "approach": "Otherwise look left.",
+    "outline": "Give back the saved box."
+   },
+   "tutorial": {
+    "steps": [
+     "answer = -1.",
+     "If nums[mid] < x: answer = mid, low = mid + 1. Else high = mid - 1.",
+     "Give back answer."
+    ],
+    "why": "Leaning right after a yes finds the last yes, just as leaning left finds the first."
+   },
+   "solution": {
+    "python": "def last_below(nums, x):\n    low = 0\n    high = len(nums) - 1\n    answer = -1\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] < x:\n            answer = mid\n            low = mid + 1\n        else:\n            high = mid - 1\n    return answer\n\n",
+    "javascript": "function lastBelow(nums, x) {\n  let low = 0;\n  let high = nums.length - 1;\n  let answer = -1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] < x) {\n      answer = mid;\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return answer;\n}\n\n",
+    "java": "class Solution {\n    public int lastBelow(long[] nums, long x) {\n        int low = 0, high = nums.length - 1, answer = -1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] < x) {\n                answer = mid;\n                low = mid + 1;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return answer;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int lastBelow(vector<long long> nums, long long x) {\n        int low = 0, high = (int) nums.size() - 1, answer = -1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] < x) {\n                answer = mid;\n                low = mid + 1;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return answer;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-2-q8",
+   "display": "10.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Marks in a band",
+   "prompt": "Write count_between(nums, lo, hi): how many numbers in the sorted list are from lo to hi, both included (lo <= hi). Use two binary searches.",
+   "type": "function",
+   "fn": "count_between",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "lo",
+     "type": "long"
+    },
+    {
+     "name": "hi",
+     "type": "long"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       35,
+       42,
+       55,
+       60,
+       60,
+       71,
+       88
+      ],
+      50,
+      70
+     ],
+     3
+    ],
+    [
+     [
+      [],
+      1,
+      5
+     ],
+     0
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ],
+      4,
+      9
+     ],
+     0
+    ],
+    [
+     [
+      [
+       5,
+       5,
+       5
+      ],
+      5,
+      5
+     ],
+     3
+    ],
+    [
+     [
+      [
+       10,
+       20,
+       30,
+       40
+      ],
+      0,
+      100
+     ],
+     4
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "55, 60 and 60: 3."
+    },
+    {
+     "test": 1,
+     "why": "Empty: 0."
+    },
+    {
+     "test": 2,
+     "why": "Nothing from 4 to 9: 0."
+    }
+   ],
+   "hints": {
+    "idea": "Find the first box with a number >= lo.",
+    "approach": "Find the last box with a number <= hi.",
+    "outline": "The count is last - first + 1, or 0 if that is below 0."
+   },
+   "tutorial": {
+    "steps": [
+     "first: on nums[mid] >= lo save mid and go left; give back len(nums) if none.",
+     "last: on nums[mid] <= hi save mid and go right; give back -1 if none.",
+     "Give back max(0, last - first + 1)."
+    ],
+    "why": "Two searches answer a range question in O(log n), no matter how many numbers are inside the range."
+   },
+   "solution": {
+    "python": "def first_at_least(nums, lo):\n    low = 0\n    high = len(nums) - 1\n    answer = len(nums)\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] >= lo:\n            answer = mid\n            high = mid - 1\n        else:\n            low = mid + 1\n    return answer\n\ndef last_at_most(nums, hi):\n    low = 0\n    high = len(nums) - 1\n    answer = -1\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] <= hi:\n            answer = mid\n            low = mid + 1\n        else:\n            high = mid - 1\n    return answer\n\ndef count_between(nums, lo, hi):\n    return max(0, last_at_most(nums, hi) - first_at_least(nums, lo) + 1)\n\n",
+    "javascript": "function firstAtLeast(nums, lo) {\n  let low = 0;\n  let high = nums.length - 1;\n  let answer = nums.length;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] >= lo) {\n      answer = mid;\n      high = mid - 1;\n    } else {\n      low = mid + 1;\n    }\n  }\n  return answer;\n}\n\nfunction lastAtMost(nums, hi) {\n  let low = 0;\n  let high = nums.length - 1;\n  let answer = -1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] <= hi) {\n      answer = mid;\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return answer;\n}\n\nfunction countBetween(nums, lo, hi) {\n  return Math.max(0, lastAtMost(nums, hi) - firstAtLeast(nums, lo) + 1);\n}\n\n",
+    "java": "class Solution {\n    int firstAtLeast(long[] nums, long lo) {\n        int low = 0, high = nums.length - 1, answer = nums.length;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] >= lo) {\n                answer = mid;\n                high = mid - 1;\n            } else {\n                low = mid + 1;\n            }\n        }\n        return answer;\n    }\n\n    int lastAtMost(long[] nums, long hi) {\n        int low = 0, high = nums.length - 1, answer = -1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] <= hi) {\n                answer = mid;\n                low = mid + 1;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return answer;\n    }\n\n    public int countBetween(long[] nums, long lo, long hi) {\n        return Math.max(0, lastAtMost(nums, hi) - firstAtLeast(nums, lo) + 1);\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int firstAtLeast(vector<long long>& nums, long long lo) {\n        int low = 0, high = (int) nums.size() - 1, answer = nums.size();\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] >= lo) {\n                answer = mid;\n                high = mid - 1;\n            } else {\n                low = mid + 1;\n            }\n        }\n        return answer;\n    }\n\n    int lastAtMost(vector<long long>& nums, long long hi) {\n        int low = 0, high = (int) nums.size() - 1, answer = -1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] <= hi) {\n                answer = mid;\n                low = mid + 1;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return answer;\n    }\n\n    int countBetween(vector<long long> nums, long long lo, long long hi) {\n        return max(0, lastAtMost(nums, hi) - firstAtLeast(nums, lo) + 1);\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-2-q9",
+   "display": "10.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "More than half?",
+   "prompt": "Write is_majority(nums, x): True if x appears more than half the time in the sorted list. Use the first position of x: if x fills more than half, the box first + len(nums) // 2 must still hold x.",
+   "type": "function",
+   "fn": "is_majority",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "x",
+     "type": "long"
+    }
+   ],
+   "returns": "bool",
+   "tests": [
+    [
+     [
+      [
+       2,
+       4,
+       5,
+       5,
+       5,
+       5,
+       5,
+       6,
+       6
+      ],
+      5
+     ],
+     true
+    ],
+    [
+     [
+      [
+       10,
+       100,
+       101,
+       101
+      ],
+      101
+     ],
+     false
+    ],
+    [
+     [
+      [],
+      1
+     ],
+     false
+    ],
+    [
+     [
+      [
+       3
+      ],
+      3
+     ],
+     true
+    ],
+    [
+     [
+      [
+       1,
+       1,
+       2,
+       2
+      ],
+      1
+     ],
+     false
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       2,
+       2
+      ],
+      2
+     ],
+     true
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "5 fills boxes 2 to 6: 5 of 9, more than half."
+    },
+    {
+     "test": 1,
+     "why": "101 is 2 of 4: exactly half, not more."
+    },
+    {
+     "test": 2,
+     "why": "Empty: False."
+    }
+   ],
+   "hints": {
+    "idea": "Find f, the first box of x.",
+    "approach": "If x appears more than n // 2 times, box f + n // 2 is still inside the run of x.",
+    "outline": "Check that box is inside the list and holds x."
+   },
+   "tutorial": {
+    "steps": [
+     "f = first position of x; if -1 give back False.",
+     "k = f + len(nums) // 2.",
+     "Give back k < len(nums) and nums[k] == x."
+    ],
+    "why": "One binary search plus one look gives the answer in O(log n), with no counting."
+   },
+   "solution": {
+    "python": "def first(nums, target):\n    low = 0\n    high = len(nums) - 1\n    answer = -1\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] == target:\n            answer = mid\n            high = mid - 1\n        elif nums[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return answer\n\ndef is_majority(nums, x):\n    f = first(nums, x)\n    if f == -1:\n        return False\n    k = f + len(nums) // 2\n    return k < len(nums) and nums[k] == x\n",
+    "javascript": "function first(nums, target) {\n  let low = 0;\n  let high = nums.length - 1;\n  let answer = -1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] === target) {\n      answer = mid;\n      high = mid - 1;\n    } else if (nums[mid] < target) {\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return answer;\n}\n\nfunction isMajority(nums, x) {\n  const f = first(nums, x);\n  if (f === -1) {\n    return false;\n  }\n  const k = f + Math.floor(nums.length / 2);\n  return k < nums.length && nums[k] === x;\n}\n",
+    "java": "class Solution {\n    int first(long[] nums, long target) {\n    int low = 0, high = nums.length - 1, answer = -1;\n    while (low <= high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] == target) {\n            answer = mid;\n            high = mid - 1;\n        } else if (nums[mid] < target) {\n            low = mid + 1;\n        } else {\n            high = mid - 1;\n        }\n    }\n    return answer;\n    }\n\n    public boolean isMajority(long[] nums, long x) {\n        int f = first(nums, x);\n        if (f == -1) {\n            return false;\n        }\n        int k = f + nums.length / 2;\n        return k < nums.length && nums[k] == x;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int first(vector<long long>& nums, long long target) {\n    int low = 0, high = (int) nums.size() - 1, answer = -1;\n    while (low <= high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] == target) {\n            answer = mid;\n            high = mid - 1;\n        } else if (nums[mid] < target) {\n            low = mid + 1;\n        } else {\n            high = mid - 1;\n        }\n    }\n    return answer;\n    }\n\n    bool isMajority(vector<long long> nums, long long x) {\n        int f = first(nums, x);\n        if (f == -1) {\n            return false;\n        }\n        int k = f + (int) nums.size() / 2;\n        return k < (int) nums.size() && nums[k] == x;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-2-q10",
+   "display": "10.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Words with one first letter",
+   "prompt": "words is in dictionary order and all words are in small letters. Write letter_range(words, ch): [first box, last box] of the words that start with the letter ch, or [-1, -1] if none do.",
+   "type": "function",
+   "fn": "letter_range",
+   "params": [
+    {
+     "name": "words",
+     "type": "string[]"
+    },
+    {
+     "name": "ch",
+     "type": "string"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      [
+       "apple",
+       "banana",
+       "berry",
+       "blue",
+       "cherry"
+      ],
+      "b"
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    [
+     [
+      [],
+      "a"
+     ],
+     [
+      -1,
+      -1
+     ]
+    ],
+    [
+     [
+      [
+       "ant",
+       "cat"
+      ],
+      "b"
+     ],
+     [
+      -1,
+      -1
+     ]
+    ],
+    [
+     [
+      [
+       "dog",
+       "duck"
+      ],
+      "d"
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    [
+     [
+      [
+       "agra",
+       "bhopal",
+       "chennai",
+       "delhi",
+       "goa",
+       "gurgaon",
+       "pune"
+      ],
+      "g"
+     ],
+     [
+      4,
+      5
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "banana, berry and blue start with b: [1, 3]."
+    },
+    {
+     "test": 1,
+     "why": "No words: [-1, -1]."
+    },
+    {
+     "test": 2,
+     "why": "No word starts with b: [-1, -1]."
+    }
+   ],
+   "hints": {
+    "idea": "Compare only the first letter of words[mid] with ch.",
+    "approach": "Search for the first such word, leaning left, and the last, leaning right.",
+    "outline": "The first letters are in order too, because the words are."
+   },
+   "tutorial": {
+    "steps": [
+     "Write find(words, ch, go_left) that compares words[mid][0] with ch.",
+     "On a match save mid and lean left or right.",
+     "Give back [find(..., True), find(..., False)]."
+    ],
+    "why": "Sorted words are also sorted by first letter, so first-and-last search works on the first letter alone."
+   },
+   "solution": {
+    "python": "def find(words, ch, go_left):\n    low = 0\n    high = len(words) - 1\n    answer = -1\n    while low <= high:\n        mid = (low + high) // 2\n        c = words[mid][0]\n        if c == ch:\n            answer = mid\n            if go_left:\n                high = mid - 1\n            else:\n                low = mid + 1\n        elif c < ch:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return answer\n\ndef letter_range(words, ch):\n    return [find(words, ch, True), find(words, ch, False)]\n\n",
+    "javascript": "function find(words, ch, goLeft) {\n  let low = 0;\n  let high = words.length - 1;\n  let answer = -1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    const c = words[mid][0];\n    if (c === ch) {\n      answer = mid;\n      if (goLeft) {\n        high = mid - 1;\n      } else {\n        low = mid + 1;\n      }\n    } else if (c < ch) {\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return answer;\n}\n\nfunction letterRange(words, ch) {\n  return [find(words, ch, true), find(words, ch, false)];\n}\n\n",
+    "java": "class Solution {\n    int find(String[] words, char ch, boolean goLeft) {\n        int low = 0, high = words.length - 1, answer = -1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            char c = words[mid].charAt(0);\n            if (c == ch) {\n                answer = mid;\n                if (goLeft) {\n                    high = mid - 1;\n                } else {\n                    low = mid + 1;\n                }\n            } else if (c < ch) {\n                low = mid + 1;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return answer;\n    }\n\n    public long[] letterRange(String[] words, String ch) {\n        return new long[] {find(words, ch.charAt(0), true), find(words, ch.charAt(0), false)};\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int find(vector<string>& words, char ch, bool goLeft) {\n        int low = 0, high = (int) words.size() - 1, answer = -1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            char c = words[mid][0];\n            if (c == ch) {\n                answer = mid;\n                if (goLeft) {\n                    high = mid - 1;\n                } else {\n                    low = mid + 1;\n                }\n            } else if (c < ch) {\n                low = mid + 1;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return answer;\n    }\n\n    vector<long long> letterRange(vector<string> words, string ch) {\n        return {find(words, ch[0], true), find(words, ch[0], false)};\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-2-q11",
+   "display": "Assignment 10.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Answer many questions",
+   "prompt": "nums is sorted. For each number in queries, count how many times it appears in nums. Write counts(nums, queries): the list of those counts. Use first and last position for each query.",
+   "type": "function",
+   "fn": "counts",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "queries",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      [
+       60,
+       70,
+       70,
+       75,
+       75,
+       75,
+       90
+      ],
+      [
+       75,
+       70,
+       80
+      ]
+     ],
+     [
+      3,
+      2,
+      0
+     ]
+    ],
+    [
+     [
+      [],
+      [
+       1,
+       2
+      ]
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    [
+     [
+      [
+       5,
+       5
+      ],
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       3,
+       2,
+       1,
+       0
+      ]
+     ],
+     [
+      1,
+      1,
+      1,
+      0
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "75 three times, 70 twice, 80 never: [3, 2, 0]."
+    },
+    {
+     "test": 1,
+     "why": "Empty list: [0, 0]."
+    },
+    {
+     "test": 2,
+     "why": "No queries: []."
+    }
+   ],
+   "hints": {
+    "idea": "Each query is a count of copies.",
+    "approach": "Use first and last for each one.",
+    "outline": "Collect the counts in a list."
+   },
+   "tutorial": {
+    "steps": [
+     "Write first and last as helpers.",
+     "For each q: f = first(nums, q); count is 0 if f == -1, else last - f + 1.",
+     "Append the count, then give back the list."
+    ],
+    "why": "With q queries this costs about q times 2 log n, far less than scanning the list for every query."
+   },
+   "solution": {
+    "python": "def first(nums, target):\n    low = 0\n    high = len(nums) - 1\n    answer = -1\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] == target:\n            answer = mid\n            high = mid - 1\n        elif nums[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return answer\n\ndef last(nums, target):\n    low = 0\n    high = len(nums) - 1\n    answer = -1\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] == target:\n            answer = mid\n            low = mid + 1\n        elif nums[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return answer\n\ndef counts(nums, queries):\n    out = []\n    for q in queries:\n        f = first(nums, q)\n        if f == -1:\n            out.append(0)\n        else:\n            out.append(last(nums, q) - f + 1)\n    return out\n",
+    "javascript": "function first(nums, target) {\n  let low = 0;\n  let high = nums.length - 1;\n  let answer = -1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] === target) {\n      answer = mid;\n      high = mid - 1;\n    } else if (nums[mid] < target) {\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return answer;\n}\n\nfunction last(nums, target) {\n  let low = 0;\n  let high = nums.length - 1;\n  let answer = -1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] === target) {\n      answer = mid;\n      low = mid + 1;\n    } else if (nums[mid] < target) {\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return answer;\n}\n\nfunction counts(nums, queries) {\n  const out = [];\n  for (const q of queries) {\n    const f = first(nums, q);\n    if (f === -1) {\n      out.push(0);\n    } else {\n      out.push(last(nums, q) - f + 1);\n    }\n  }\n  return out;\n}\n",
+    "java": "class Solution {\n    int first(long[] nums, long target) {\n    int low = 0, high = nums.length - 1, answer = -1;\n    while (low <= high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] == target) {\n            answer = mid;\n            high = mid - 1;\n        } else if (nums[mid] < target) {\n            low = mid + 1;\n        } else {\n            high = mid - 1;\n        }\n    }\n    return answer;\n    }\n\n    int last(long[] nums, long target) {\n    int low = 0, high = nums.length - 1, answer = -1;\n    while (low <= high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] == target) {\n            answer = mid;\n            low = mid + 1;\n        } else if (nums[mid] < target) {\n            low = mid + 1;\n        } else {\n            high = mid - 1;\n        }\n    }\n    return answer;\n    }\n\n    public long[] counts(long[] nums, long[] queries) {\n        long[] out = new long[queries.length];\n        for (int i = 0; i < queries.length; i++) {\n            int f = first(nums, queries[i]);\n            out[i] = f == -1 ? 0 : last(nums, queries[i]) - f + 1;\n        }\n        return out;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int first(vector<long long>& nums, long long target) {\n    int low = 0, high = (int) nums.size() - 1, answer = -1;\n    while (low <= high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] == target) {\n            answer = mid;\n            high = mid - 1;\n        } else if (nums[mid] < target) {\n            low = mid + 1;\n        } else {\n            high = mid - 1;\n        }\n    }\n    return answer;\n    }\n\n    int last(vector<long long>& nums, long long target) {\n    int low = 0, high = (int) nums.size() - 1, answer = -1;\n    while (low <= high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] == target) {\n            answer = mid;\n            low = mid + 1;\n        } else if (nums[mid] < target) {\n            low = mid + 1;\n        } else {\n            high = mid - 1;\n        }\n    }\n    return answer;\n    }\n\n    vector<long long> counts(vector<long long> nums, vector<long long> queries) {\n        vector<long long> out;\n        for (long long q : queries) {\n            int f = first(nums, q);\n            out.push_back(f == -1 ? 0 : last(nums, q) - f + 1);\n        }\n        return out;\n    }\n};\n"
+   }
+  }
+ ]
+}

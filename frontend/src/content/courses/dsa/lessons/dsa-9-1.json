@@ -1,12 +1,12 @@
 {
   "id": "dsa-9-1",
   "course": "dsa",
-  "chapter": 9,
+  "chapter": 12,
   "n": 1,
   "title": "Nodes and arrows",
   "minutes": 5,
   "topic": "linked-list",
-  "goal": "See a linked list as boxes joined by arrows, and walk it from the head with cur = cur.next until cur is null.",
+  "goal": "See a linked list as boxes joined by arrows, and walk it from the first box by following the arrows until there are none.",
   "scene": "dsa",
   "level": "beginner",
   "video": null,
@@ -19,12 +19,17 @@
   "code": {
     "plain": [
       ["start","cur = head (the first box)"],
-      ["loop","While cur is not null:"],
+      ["loop","While cur is not null"],
       ["check","    Is cur's value the one we want? If not, cur = cur.next"],
       ["found","    Yes: found it"],
       ["notfound","cur is null: we walked off the end, it is not there"]
     ],
     "python": [
+      [null,"class Node:                     # what one box looks like"],
+      [null,"    def __init__(self, val, next=None):"],
+      [null,"        self.val = val          # the number in the box"],
+      [null,"        self.next = next        # the arrow to the next box"],
+      [null,""],
       [null,"def find(head, x):"],
       ["start","    cur = head"],
       ["loop","    while cur:"],
@@ -35,6 +40,12 @@
       ["notfound","    return None"]
     ],
     "java": [
+      [null,"class Node {                    // what one box looks like"],
+      [null,"    long val;                   // the number in the box"],
+      [null,"    Node next;                  // the arrow to the next box"],
+      [null,"    Node(long val, Node next) { this.val = val; this.next = next; }"],
+      [null,"}"],
+      [null,""],
       [null,"Node find(Node head, long x) {"],
       ["start","    Node cur = head;"],
       ["loop","    while (cur != null) {"],
@@ -48,6 +59,11 @@
       [null,"}"]
     ],
     "cpp": [
+      [null,"struct Node {                   // what one box looks like"],
+      [null,"    long long val;              // the number in the box"],
+      [null,"    Node* next;                 // the arrow to the next box"],
+      [null,"};"],
+      [null,""],
       [null,"Node* find(Node* head, long long x) {"],
       ["start","    Node* cur = head;"],
       ["loop","    while (cur != nullptr) {"],
@@ -61,6 +77,13 @@
       [null,"}"]
     ],
     "javascript": [
+      [null,"class Node {                    // what one box looks like"],
+      [null,"  constructor(val, next = null) {"],
+      [null,"    this.val = val;             // the number in the box"],
+      [null,"    this.next = next;           // the arrow to the next box"],
+      [null,"  }"],
+      [null,"}"],
+      [null,""],
       [null,"function find(head, x) {"],
       ["start","  let cur = head;"],
       ["loop","  while (cur) {"],
@@ -76,19 +99,21 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
-      "title": "Boxes joined by arrows",
+      "title": "Coaches of a train",
       "trace": [0,0],
-      "text": "A linked list is like the coaches of a train. Each box (a node) holds a value and an arrow, next, to the following box. We only know where the first box is: the head. The last arrow points to null, meaning nothing.",
+      "text": "Think of the coaches of a train. Each coach holds a number and is joined to the next coach by a link, drawn as an arrow. We only know where the first coach is. The arrow of the last coach points to nothing.",
       "frames": [
         {"line":"start","vars":[["find",2]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":4,"next":"n1"},{"id":"n1","v":7,"next":"n2"},{"id":"n2","v":2,"next":"n3"},{"id":"n3","v":9,"next":null}],"head":"n0","ptrs":{"head":"n0","cur":"n0"}}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Follow the arrows",
       "trace": [1,3],
-      "text": "To find 2 we start at the head and follow the arrows with cur = cur.next: 4, 7, then 2. Found after 3 checks. There is no jumping to box number 2 like in an array.",
+      "text": "To find 2 we start at the first box and follow the arrows: 4, then 7, then 2. It is found after 3 checks. We cannot jump straight to the third box as in a Python list. We must walk.",
       "frames": [
         {"line":"check","vars":[["cur.val",4],["find",2]],"checks":1,"views":[{"kind":"list","nodes":[{"id":"n0","v":4,"next":"n1"},{"id":"n1","v":7,"next":"n2"},{"id":"n2","v":2,"next":"n3"},{"id":"n3","v":9,"next":null}],"head":"n0","ptrs":{"head":"n0","cur":"n0"},"marks":{"n0":"lit"}}]},
         {"line":"check","vars":[["cur.val",7],["find",2]],"checks":2,"views":[{"kind":"list","nodes":[{"id":"n0","v":4,"next":"n1"},{"id":"n1","v":7,"next":"n2"},{"id":"n2","v":2,"next":"n3"},{"id":"n3","v":9,"next":null}],"head":"n0","ptrs":{"head":"n0","cur":"n1"},"marks":{"n1":"lit"}}]},
@@ -96,18 +121,19 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "Walking off the end",
       "run": "miss",
       "trace": [4,4],
       "reveal": [5,5],
-      "text": "Now we look for 5, which is not in the list. cur has reached 9, the last box, and 9 is not 5.",
+      "text": "Now we look for 5, which is not in the row. We are on 9, the last box, and 9 is not 5. Nothing is written as null.",
       "guess": {
-        "question": "cur = cur.next. What is cur now?",
+        "question": "We follow the arrow from 9. Where do we land?",
         "options": ["null","4","9"],
         "answer": 0,
-        "right": "Yes. The last arrow points to null, so cur becomes null and the loop stops: 5 is not there.",
-        "wrong": "The arrow from the last box points to null, not back to the head. cur becomes null and the loop stops.",
+        "right": "Yes. The last arrow points to nothing, null, so the walk stops: 5 is not there.",
+        "wrong": "The arrow from the last box points to nothing, null, not back to the start. The walk stops there.",
         "verify": {"var":"cur"}
       },
       "frames": [
@@ -118,37 +144,39 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
-      "title": "Walking takes n steps",
+      "title": "A box in code",
       "run": "miss",
       "trace": [5,5],
       "race": {"n":1000000,"mine":1000000,"other":1000000},
-      "text": "Finding a value means checking box after box: up to n checks, O(n), the same as a linear search in an array. But an array can jump to box k at once, while a list must walk k arrows. What a list does well is adding and removing boxes: the next lesson.",
+      "text": "Look at the code panel. The top part describes one box once: it has a number, val, and an arrow, next. We can then make as many boxes as we like. The walk keeps a pointer cur on one box and moves it along the arrow until cur is null. Finding a number takes up to n checks, O(n), like searching a list.",
       "where": [
-        "The playlist \"next song\" button",
-        "Browser history (back and forward)",
-        "Hash tables keep clashing keys in small linked lists"
+        "The next song button of a playlist",
+        "Back and forward in a browser",
+        "Hash tables keep clashing keys in small chains"
       ],
       "frames": [
         {"line":"notfound","vars":[["cur","null"]],"checks":4,"views":[{"kind":"list","nodes":[{"id":"n0","v":4,"next":"n1"},{"id":"n1","v":7,"next":"n2"},{"id":"n2","v":2,"next":"n3"},{"id":"n3","v":9,"next":null}],"head":"n0","ptrs":{"head":"n0"}}]}
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
-      "title": "Where students slip: while cur.next",
+      "title": "Where students slip: stopping one box early",
       "run": "trap",
       "trace": [0,4],
       "bug": {
         "key": "loop",
         "text": {
-          "plain": "While cur.next is not null:",
+          "plain": "While cur.next is not null",
           "python": "    while cur.next:",
           "java": "    while (cur.next != null) {",
           "cpp": "    while (cur->next != nullptr) {",
           "javascript": "  while (cur.next) {"
         }
       },
-      "text": "With while cur.next, the loop stops when cur is on the last box, before checking it. Here 9 is in the list but is never compared, so the answer is \"not there\". Loop while cur itself is not null.",
+      "text": "Here the walk goes on only while the box has a next arrow. So it stops when cur is on the last box, before checking it. 9 is in the row but is never compared, and the answer is not there. Walk while cur itself is not null.",
       "frames": [
         {"line":"start","vars":[["find",9]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":4,"next":"n1"},{"id":"n1","v":7,"next":"n2"},{"id":"n2","v":2,"next":"n3"},{"id":"n3","v":9,"next":null}],"head":"n0","ptrs":{"head":"n0","cur":"n0"}}]},
         {"line":"check","vars":[["cur.val",4],["find",9]],"checks":1,"views":[{"kind":"list","nodes":[{"id":"n0","v":4,"next":"n1"},{"id":"n1","v":7,"next":"n2"},{"id":"n2","v":2,"next":"n3"},{"id":"n3","v":9,"next":null}],"head":"n0","ptrs":{"head":"n0","cur":"n0"},"marks":{"n0":"lit"}}]},
@@ -156,16 +184,26 @@
         {"line":"check","vars":[["cur.val",2],["find",9]],"checks":3,"views":[{"kind":"list","nodes":[{"id":"n0","v":4,"next":"n1"},{"id":"n1","v":7,"next":"n2"},{"id":"n2","v":2,"next":"n3"},{"id":"n3","v":9,"next":null}],"head":"n0","ptrs":{"head":"n0","cur":"n2"},"marks":{"n2":"lit"}}]},
         {"line":"notfound","vars":[["cur.val",9],["cur.next","null"]],"checks":3,"views":[{"kind":"list","nodes":[{"id":"n0","v":4,"next":"n1"},{"id":"n1","v":7,"next":"n2"},{"id":"n2","v":2,"next":"n3"},{"id":"n3","v":9,"next":null}],"head":"n0","ptrs":{"head":"n0","cur":"n3"}}]}
       ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "Linked list, node and head",
+      "trace": [3,3],
+      "text": "Now the names. Boxes joined by arrows are called a linked list. Each box is a node. The first node is the head. The arrow is called next, and the next of the last node is null. In code, the description of a node is called a class.",
+      "frames": [
+        {"line":"found","vars":[["cur.val",2],["find",2]],"checks":3,"views":[{"kind":"list","nodes":[{"id":"n0","v":4,"next":"n1"},{"id":"n1","v":7,"next":"n2"},{"id":"n2","v":2,"next":"n3"},{"id":"n3","v":9,"next":null}],"head":"n0","ptrs":{"head":"n0","cur":"n2"},"marks":{"n2":"ok"}}]}
+      ]
     }
   ],
   "recap": [
-    "Each node holds a value and a next arrow.",
-    "Walk with cur = cur.next.",
-    "Stop when cur is null, not when cur.next is."
+    "A linked list is nodes joined by next arrows.",
+    "We only know the head and must walk.",
+    "Walk while cur is not null."
   ],
   "keyPoints": [
     "A linked list is nodes joined by next arrows; we only know the head.",
-    "Walk it with cur = cur.next; reaching box k takes k steps, O(n) to search.",
+    "Walk it with cur moving along next; reaching node k takes k steps, O(n) to search.",
     "Loop while cur is not null, so the last node is checked too."
   ],
   "tryIt": {

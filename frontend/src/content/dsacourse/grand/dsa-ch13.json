@@ -1,0 +1,165 @@
+{
+  "chapter": "dsa-ch13",
+  "finished": true,
+  "problem": {
+    "id": "dsa-ch13-grand",
+    "display": "Grand assignment 13",
+    "kind": "grand",
+    "level": "Hard",
+    "title": "Trim a BST",
+    "prompt": "The numbers (all different) are added one by one into a BST for you, with insert. Remove every node whose value is below lo or above hi, keeping the BST rule, and give back the level order (13.3) of what is left. Do not build a new tree: reuse the nodes.",
+    "type": "function",
+    "fn": "trim_bst",
+    "params": [
+      {
+        "name": "values",
+        "type": "long[]"
+      },
+      {
+        "name": "lo",
+        "type": "long"
+      },
+      {
+        "name": "hi",
+        "type": "long"
+      }
+    ],
+    "returns": "long[]",
+    "tests": [
+      [
+        [
+          [
+            8,
+            3,
+            10,
+            1,
+            6,
+            14,
+            4,
+            7,
+            13
+          ],
+          4,
+          10
+        ],
+        [
+          8,
+          6,
+          10,
+          4,
+          7
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            0,
+            2
+          ],
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        [
+          [
+            3,
+            0,
+            4,
+            2,
+            1
+          ],
+          1,
+          3
+        ],
+        [
+          3,
+          2,
+          1
+        ]
+      ],
+      [
+        [
+          [],
+          1,
+          5
+        ],
+        []
+      ],
+      [
+        [
+          [
+            5,
+            3,
+            8
+          ],
+          9,
+          12
+        ],
+        []
+      ],
+      [
+        [
+          [
+            5,
+            3,
+            8
+          ],
+          0,
+          100
+        ],
+        [
+          5,
+          3,
+          8
+        ]
+      ]
+    ],
+    "examples": [
+      {
+        "test": 0,
+        "why": "1 and 3 go (3 is replaced by its right part, 6 with 4 and 7). 13 and 14 go."
+      },
+      {
+        "test": 1,
+        "why": "0 is below 1."
+      },
+      {
+        "test": 2,
+        "why": "The root 3 stays, 0 goes and its right part 2, 1 moves up."
+      }
+    ],
+    "hints": {
+      "idea": "Think recursively: trim(node) gives back the root of the trimmed part.",
+      "approach": "If node.val < lo, the node and its whole left part are too small: give back trim(node.right). If node.val > hi, give back trim(node.left).",
+      "outline": "Otherwise keep the node: node.left = trim(node.left), node.right = trim(node.right), give back node."
+    },
+    "tutorial": {
+      "steps": [
+        "trim(node): if None give back None.",
+        "If node.val < lo give back trim(node.right).",
+        "If node.val > hi give back trim(node.left).",
+        "node.left = trim(node.left), node.right = trim(node.right). Give back node.",
+        "root = trim(root), then do a BFS and give back the values."
+      ],
+      "why": "The BST rule tells us that a node below lo has its whole left part below lo too, so that part can be dropped in one go. Each node is visited at most once: O(n)."
+    },
+    "solution": {
+      "python": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef insert(node, x):\n    if node is None:\n        return Node(x)\n    if x < node.val:\n        node.left = insert(node.left, x)\n    else:\n        node.right = insert(node.right, x)\n    return node\n\n\ndef trim(node, lo, hi):\n    if node is None:\n        return None\n    if node.val < lo:\n        return trim(node.right, lo, hi)\n    if node.val > hi:\n        return trim(node.left, lo, hi)\n    node.left = trim(node.left, lo, hi)\n    node.right = trim(node.right, lo, hi)\n    return node\n\n\ndef trim_bst(values, lo, hi):\n    root = None\n    for v in values:\n        root = insert(root, v)\n    root = trim(root, lo, hi)\n    out = []\n    queue = []\n    if root:\n        queue.append(root)\n    front = 0\n    while front < len(queue):\n        node = queue[front]\n        front += 1\n        out.append(node.val)\n        if node.left:\n            queue.append(node.left)\n        if node.right:\n            queue.append(node.right)\n    return out\n",
+      "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction insert(node, x) {\n  if (node === null) return new Node(x);\n  if (x < node.val) node.left = insert(node.left, x);\n  else node.right = insert(node.right, x);\n  return node;\n}\n\nfunction trim(node, lo, hi) {\n  if (node === null) return null;\n  if (node.val < lo) return trim(node.right, lo, hi);\n  if (node.val > hi) return trim(node.left, lo, hi);\n  node.left = trim(node.left, lo, hi);\n  node.right = trim(node.right, lo, hi);\n  return node;\n}\n\nfunction trimBst(values, lo, hi) {\n  let root = null;\n  for (const v of values) root = insert(root, v);\n  root = trim(root, lo, hi);\n  const out = [];\n  const queue = root ? [root] : [];\n  for (let front = 0; front < queue.length; front++) {\n    const node = queue[front];\n    out.push(node.val);\n    if (node.left) queue.push(node.left);\n    if (node.right) queue.push(node.right);\n  }\n  return out;\n}\n",
+      "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node insert(Node node, long x) {\n        if (node == null) return new Node(x);\n        if (x < node.val) node.left = insert(node.left, x);\n        else node.right = insert(node.right, x);\n        return node;\n    }\n\n    Node trim(Node node, long lo, long hi) {\n        if (node == null) return null;\n        if (node.val < lo) return trim(node.right, lo, hi);\n        if (node.val > hi) return trim(node.left, lo, hi);\n        node.left = trim(node.left, lo, hi);\n        node.right = trim(node.right, lo, hi);\n        return node;\n    }\n\n    public long[] trimBst(long[] values, long lo, long hi) {\n        Node root = null;\n        for (long v : values) root = insert(root, v);\n        root = trim(root, lo, hi);\n        List<Long> out = new ArrayList<>();\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        if (root != null) queue.add(root);\n        while (!queue.isEmpty()) {\n            Node node = queue.poll();\n            out.add(node.val);\n            if (node.left != null) queue.add(node.left);\n            if (node.right != null) queue.add(node.right);\n        }\n        return out.stream().mapToLong(Long::longValue).toArray();\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* insert(Node* node, long long x) {\n        if (node == nullptr) return new Node(x);\n        if (x < node->val) node->left = insert(node->left, x);\n        else node->right = insert(node->right, x);\n        return node;\n    }\n\n    Node* trim(Node* node, long long lo, long long hi) {\n        if (!node) return nullptr;\n        if (node->val < lo) return trim(node->right, lo, hi);\n        if (node->val > hi) return trim(node->left, lo, hi);\n        node->left = trim(node->left, lo, hi);\n        node->right = trim(node->right, lo, hi);\n        return node;\n    }\n\n    vector<long long> trimBst(vector<long long> values, long long lo, long long hi) {\n        Node* root = nullptr;\n        for (long long v : values) root = insert(root, v);\n        root = trim(root, lo, hi);\n        vector<long long> out;\n        queue<Node*> q;\n        if (root) q.push(root);\n        while (!q.empty()) {\n            Node* node = q.front();\n            q.pop();\n            out.push_back(node->val);\n            if (node->left) q.push(node->left);\n            if (node->right) q.push(node->right);\n        }\n        return out;\n    }\n};\n"
+    },
+    "starter": {
+      "python": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef insert(node, x):\n    if node is None:\n        return Node(x)\n    if x < node.val:\n        node.left = insert(node.left, x)\n    else:\n        node.right = insert(node.right, x)\n    return node\n\n\ndef trim_bst(values, lo, hi):\n    # Write your code here\n    return []\n",
+      "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction insert(node, x) {\n  if (node === null) return new Node(x);\n  if (x < node.val) node.left = insert(node.left, x);\n  else node.right = insert(node.right, x);\n  return node;\n}\n\nfunction trimBst(values, lo, hi) {\n  // Write your code here\n  return [];\n}\n",
+      "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node insert(Node node, long x) {\n        if (node == null) return new Node(x);\n        if (x < node.val) node.left = insert(node.left, x);\n        else node.right = insert(node.right, x);\n        return node;\n    }\n\n    public long[] trimBst(long[] values, long lo, long hi) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* insert(Node* node, long long x) {\n        if (node == nullptr) return new Node(x);\n        if (x < node->val) node->left = insert(node->left, x);\n        else node->right = insert(node->right, x);\n        return node;\n    }\n\n    vector<long long> trimBst(vector<long long> values, long long lo, long long hi) {\n        // Write your code here\n        return {};\n    }\n};\n"
+    }
+  }
+}

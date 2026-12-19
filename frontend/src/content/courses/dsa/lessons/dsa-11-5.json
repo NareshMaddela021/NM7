@@ -1,7 +1,7 @@
 {
   "id": "dsa-11-5",
   "course": "dsa",
-  "chapter": 11,
+  "chapter": 13,
   "n": 5,
   "title": "BST search and insert",
   "minutes": 5,
@@ -94,19 +94,21 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
       "title": "Smaller left, bigger right",
       "trace": [0,0],
-      "text": "In a binary search tree (BST), everything on the left of a node is smaller and everything on the right is bigger. We build one by inserting 8, 3, 10, 1, 6, 14 in that order.",
+      "text": "We will keep numbers in a tree with one rule: everything on the left of a node is smaller than it, and everything on the right is bigger. We build such a tree by adding 8, 3, 10, 1, 6 and 14, in that order.",
       "frames": [
         {"line":"start","vars":[["insert",[8,3,10,1,6,14]],["find",6]],"checks":0,"views":[{"kind":"tree","nodes":[],"root":null}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Walk down to an empty spot",
       "trace": [1,8],
-      "text": "8 becomes the root. 3 < 8 goes left. 10 > 8 goes right. 1 < 8 goes left, then 1 < 3 goes left again, and is linked under 3.",
+      "text": "8 becomes the root. 3 is smaller than 8, so it goes left. 10 is bigger than 8, so it goes right. 1 is smaller than 8, go left, and smaller than 3, go left again. The spot there is empty, so 1 is put there, below 3.",
       "frames": [
         {"line":"place","vars":[["insert",8],["placed","as the root"]],"checks":0,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":null,"r":null}],"root":"t0","cur":"t0"}]},
         {"line":"cmp","vars":[["insert",3],["at",8],["go","left"]],"checks":0,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":null,"r":null}],"root":"t0","cur":"t0"}]},
@@ -119,17 +121,18 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "Where does 6 go?",
       "trace": [9,10],
       "reveal": [11,11],
-      "text": "6 < 8: go left to 3. 6 > 3: go right. The right of 3 is empty.",
+      "text": "6 is smaller than 8, so go left to 3. 6 is bigger than 3, so go right. The right of 3 is empty.",
       "guess": {
         "question": "Where is 6 placed?",
         "options": ["right of 3","left of 10","right of 1"],
         "answer": 0,
         "right": "Yes. 6 is smaller than 8 and bigger than 3, so it goes on the right of 3.",
-        "wrong": "Follow the rule from the root: 6 < 8 goes left to 3, and 6 > 3 goes right. So 6 is the right child of 3.",
+        "wrong": "Follow the rule from the root: 6 is smaller than 8, so go left to 3, and bigger than 3, so go right. 6 is the right child of 3.",
         "verify": {"var":"placed"}
       },
       "frames": [
@@ -141,10 +144,11 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Search the same way",
       "trace": [12,17],
-      "text": "14 goes right of 10. Now search for 6: 6 < 8 go left, 6 > 3 go right, found. Just 3 checks, and we never looked at 10 or 14.",
+      "text": "14 goes right of 10. Now we search for 6 with the same rule: smaller than 8, go left. Bigger than 3, go right. Found. Just 3 checks, and we never looked at 10 or 14.",
       "frames": [
         {"line":"cmp","vars":[["insert",14],["at",8],["go","right"]],"checks":0,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":6,"l":null,"r":null}],"root":"t0","cur":"t0"}]},
         {"line":"cmp","vars":[["insert",14],["at",10],["go","right"]],"checks":0,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":6,"l":null,"r":null}],"root":"t0","cur":"t2"}]},
@@ -155,13 +159,14 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
       "title": "One path down",
       "trace": [17,17],
       "race": {"n":1000000,"mine":20,"other":1000000},
-      "text": "Search and insert follow one path, so they take as many steps as the tree is tall. A well balanced tree of 1,000,000 numbers is about 20 levels tall: O(log n). But inserting numbers already in sorted order makes a long chain, and then it is O(n), like a list.",
+      "text": "Look at the code panel. Search and insert follow one path from the root, so they take as many steps as the tree is tall. A well balanced tree of 1,000,000 numbers is about 20 levels tall: O(log n), like binary search (chapter 10). But adding numbers that are already sorted makes one long chain, and then it is O(n), like a list.",
       "where": [
-        "Sorted sets and maps in Java (TreeMap) and C++ (std::map)",
+        "Sorted sets and maps in Java (TreeMap) and C++ (map)",
         "Database indexes",
         "Finding the nearest price within a budget"
       ],
@@ -170,6 +175,7 @@
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
       "title": "Where students slip: never linking the node",
       "run": "trap",
@@ -185,7 +191,7 @@
           "javascript": "  if (x < node.val) insert(node.left, x); else insert(node.right, x);   // result thrown away"
         }
       },
-      "text": "insert() makes the new node and gives it back, but if the parent does not store it in node.left or node.right, it is lost. Here only the root, 8, is ever in the tree, so the search for 6 fails. Write node.left = insert(node.left, x).",
+      "text": "The insert step makes the new node and gives it back to its parent. If the parent does not store it as its left or right child, the node is lost. Here only the root, 8, is ever in the tree, so the search for 6 fails. Always store what comes back as the left or right child.",
       "frames": [
         {"line":"place","vars":[["insert",8],["placed","as the root"]],"checks":0,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":null,"r":null}],"root":"t0","cur":"t0"}]},
         {"line":"cmp","vars":[["insert",3],["at",8],["go","left"]],"checks":0,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":null,"r":null}],"root":"t0","cur":"t0"}]},
@@ -201,17 +207,27 @@
         {"line":"look","vars":[["find",6],["at",8],["go","left"]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":null,"r":null}],"root":"t0","cur":"t0"}]},
         {"line":"missing","vars":[["find",6],["answer",false]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":null,"r":null}],"root":"t0"}]}
       ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "Binary search tree",
+      "trace": [17,17],
+      "text": "Now the names. A binary tree with smaller values on the left and bigger values on the right of every node is a binary search tree, BST. Adding a value is insert and looking for one is search. A BST with equal heights on both sides of every node, give or take one, is called balanced.",
+      "frames": [
+        {"line":"found","vars":[["find",6],["at",6],["answer",true]],"checks":3,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":"t5"},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":6,"l":null,"r":null},{"id":"t5","v":14,"l":null,"r":null}],"root":"t0","cur":"t4","marks":{"t4":"ok"}}]}
+      ]
     }
   ],
   "recap": [
     "Smaller left, bigger right.",
-    "Insert and search follow one path.",
-    "Link the new node: node.left = insert(...)."
+    "Insert and search follow one path down.",
+    "Store the new node as the left or right child."
   ],
   "keyPoints": [
     "In a BST, everything on the left is smaller and everything on the right is bigger.",
     "Search and insert go down one path: O(height), about log n if balanced.",
-    "Store what insert gives back (node.left = ...), or the new node is lost."
+    "Store what insert gives back as the left or right child, or the new node is lost."
   ],
   "tryIt": {
     "task": "Write bst_contains(values, queries): insert the values in order into a BST (the values are all different), then for each query give back true if it is in the tree. The starter has a classic bug.",

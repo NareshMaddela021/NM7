@@ -1,0 +1,1072 @@
+{
+  "lesson": "dsa-3-3",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "The words care and race side by side. Both have one c, one a, one r and one e, just in a different order.",
+      "views": [
+        {
+          "kind": "array",
+          "name": "s",
+          "items": [
+            "c",
+            "a",
+            "r",
+            "e"
+          ]
+        },
+        {
+          "kind": "array",
+          "name": "t",
+          "items": [
+            "r",
+            "a",
+            "c",
+            "e"
+          ]
+        }
+      ]
+    },
+    "example": "Scrabble tiles: the tiles for listen can be moved around to spell silent. Same tiles, different order.",
+    "name": "Anagram",
+    "definition": "Two words are anagrams when they use exactly the same letters, each the same number of times, in any order.",
+    "usedIn": "Word games and puzzles, grouping similar words in search, and a very common coding test question."
+  },
+  "questions": [
+    {
+      "id": "dsa-3-3-q1",
+      "display": "5.5.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Anagram check",
+      "prompt": "Give back True if s and t are anagrams. The code adds 1 for the letters of t too, so it never finds a problem. Change one line so the letters of t take 1 away.",
+      "type": "function",
+      "fn": "is_anagram",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        },
+        {
+          "name": "t",
+          "type": "string"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            "care",
+            "race"
+          ],
+          true
+        ],
+        [
+          [
+            "aab",
+            "abb"
+          ],
+          false
+        ],
+        [
+          [
+            "listen",
+            "silent"
+          ],
+          true
+        ],
+        [
+          [
+            "ab",
+            "abc"
+          ],
+          false
+        ],
+        [
+          [
+            "",
+            ""
+          ],
+          true
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "c, a, r, e once each in both: True."
+        },
+        {
+          "test": 1,
+          "why": "aab has two a; abb has two b. The count of b goes below 0: False."
+        },
+        {
+          "test": 2,
+          "why": "Same letters, same counts: True."
+        }
+      ],
+      "hints": {
+        "idea": "Count the letters of s up, then the letters of t down.",
+        "approach": "Every count should come back to 0.",
+        "outline": "In the second loop use - 1 instead of + 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Look at the line inside the loop over t.",
+          "It adds 1.",
+          "Make it take 1 away."
+        ],
+        "why": "Adding for s and taking away for t leaves every count at 0 only when both words use the same letters the same number of times."
+      },
+      "solution": {
+        "python": "def is_anagram(s, t):\n    if len(s) != len(t):\n        return False\n    count = {}\n    for c in s:\n        count[c] = count.get(c, 0) + 1\n    for c in t:\n        count[c] = count.get(c, 0) - 1\n        if count[c] < 0:\n            return False\n    return True\n",
+        "javascript": "function isAnagram(s, t) {\n  if (s.length !== t.length) return false;\n  const count = new Map();\n  for (const c of s) count.set(c, (count.get(c) || 0) + 1);\n  for (const c of t) {\n    count.set(c, (count.get(c) || 0) - 1);\n    if (count.get(c) < 0) return false;\n  }\n  return true;\n}\n",
+        "java": "class Solution {\n    public boolean isAnagram(String s, String t) {\n        if (s.length() != t.length()) return false;\n        Map<Character, Integer> count = new HashMap<>();\n        for (char c : s.toCharArray()) count.put(c, count.getOrDefault(c, 0) + 1);\n        for (char c : t.toCharArray()) {\n            count.put(c, count.getOrDefault(c, 0) - 1);\n            if (count.get(c) < 0) return false;\n        }\n        return true;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool isAnagram(string s, string t) {\n        if (s.size() != t.size()) return false;\n        unordered_map<char, int> count;\n        for (char c : s) count[c] = count[c] + 1;\n        for (char c : t) {\n            count[c] = count[c] - 1;\n            if (count[c] < 0) return false;\n        }\n        return true;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def is_anagram(s, t):\n    if len(s) != len(t):\n        return False\n    count = {}\n    for c in s:\n        count[c] = count.get(c, 0) + 1\n    for c in t:\n        count[c] = count.get(c, 0) + 1\n        if count[c] < 0:\n            return False\n    return True\n",
+        "javascript": "function isAnagram(s, t) {\n  if (s.length !== t.length) return false;\n  const count = new Map();\n  for (const c of s) count.set(c, (count.get(c) || 0) + 1);\n  for (const c of t) {\n    count.set(c, (count.get(c) || 0) + 1);\n    if (count.get(c) < 0) return false;\n  }\n  return true;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-3-3-q2",
+      "display": "5.5.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Anagram with 26 boxes",
+      "prompt": "Small letters only. Count with a list of 26 numbers instead of a dictionary. Fill the blank: the place of a letter is its code minus the code of a.",
+      "type": "function",
+      "fn": "is_anagram_list",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        },
+        {
+          "name": "t",
+          "type": "string"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            "care",
+            "race"
+          ],
+          true
+        ],
+        [
+          [
+            "abc",
+            "abd"
+          ],
+          false
+        ],
+        [
+          [
+            "a",
+            "a"
+          ],
+          true
+        ],
+        [
+          [
+            "ab",
+            "a"
+          ],
+          false
+        ],
+        [
+          [
+            "night",
+            "thing"
+          ],
+          true
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Every box comes back to 0: True."
+        },
+        {
+          "test": 1,
+          "why": "c has count 1 but d has -1: False."
+        },
+        {
+          "test": 2,
+          "why": "One a in each: True."
+        }
+      ],
+      "hints": {
+        "idea": "Box 0 is for a, box 1 for b, up to box 25 for z.",
+        "approach": "The box of c is ord(c) - ord(\"a\").",
+        "outline": "Fill the blank with ord(\"a\") (in JavaScript, 97, the code of a)."
+      },
+      "tutorial": {
+        "steps": [
+          "Make 26 zeros.",
+          "Add 1 in the box of each letter of s and take 1 from the box of each letter of t.",
+          "If every box is 0, they are anagrams."
+        ],
+        "why": "For small letters, a list of 26 boxes works like a dictionary from letter to count."
+      },
+      "solution": {
+        "python": "def is_anagram_list(s, t):\n    counts = [0] * 26\n    for c in s:\n        counts[ord(c) - ord(\"a\")] += 1\n    for c in t:\n        counts[ord(c) - ord(\"a\")] -= 1\n    for n in counts:\n        if n != 0:\n            return False\n    return True\n",
+        "javascript": "function isAnagramList(s, t) {\n  const counts = [];\n  for (let i = 0; i < 26; i++) counts.push(0);\n  for (const c of s) counts[c.charCodeAt(0) - 97] += 1;\n  for (const c of t) counts[c.charCodeAt(0) - 97] -= 1;\n  for (const n of counts) {\n    if (n !== 0) return false;\n  }\n  return true;\n}\n",
+        "java": "class Solution {\n    public boolean isAnagramList(String s, String t) {\n        int[] counts = new int[26];\n        for (char c : s.toCharArray()) counts[c - 'a'] += 1;\n        for (char c : t.toCharArray()) counts[c - 'a'] -= 1;\n        for (int n : counts) if (n != 0) return false;\n        return true;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool isAnagramList(string s, string t) {\n        vector<int> counts(26, 0);\n        for (char c : s) counts[c - 'a'] += 1;\n        for (char c : t) counts[c - 'a'] -= 1;\n        for (int n : counts) if (n != 0) return false;\n        return true;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def is_anagram_list(s, t):\n    counts = [0] * 26\n    for c in s:\n        counts[ord(c) - ___] += 1\n    for c in t:\n        counts[ord(c) - ord(\"a\")] -= 1\n    for n in counts:\n        if n != 0:\n            return False\n    return True\n",
+        "javascript": "function isAnagramList(s, t) {\n  const counts = [];\n  for (let i = 0; i < 26; i++) counts.push(0);\n  for (const c of s) counts[c.charCodeAt(0) - ___] += 1;\n  for (const c of t) counts[c.charCodeAt(0) - 97] -= 1;\n  for (const n of counts) {\n    if (n !== 0) return false;\n  }\n  return true;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-3-3-q3",
+      "display": "5.5.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Anagram, any case",
+      "prompt": "Give back True if s and t are anagrams when capital and small letters count as the same.",
+      "type": "function",
+      "fn": "anagram_any_case",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        },
+        {
+          "name": "t",
+          "type": "string"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            "Listen",
+            "Silent"
+          ],
+          true
+        ],
+        [
+          [
+            "Dusty",
+            "study"
+          ],
+          true
+        ],
+        [
+          [
+            "abc",
+            "ABD"
+          ],
+          false
+        ],
+        [
+          [
+            "A",
+            "a"
+          ],
+          true
+        ],
+        [
+          [
+            "Ab",
+            "Aa"
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "listen and silent: True."
+        },
+        {
+          "test": 1,
+          "why": "dusty and study: True."
+        },
+        {
+          "test": 2,
+          "why": "abc and abd differ: False."
+        }
+      ],
+      "hints": {
+        "idea": "Make both words small first.",
+        "approach": "Then run the counting check.",
+        "outline": "Count s.lower() up and t.lower() down."
+      },
+      "tutorial": {
+        "steps": [
+          "Make small copies of s and t.",
+          "Check the lengths.",
+          "Count up for s and down for t.",
+          "Any count below 0 means False."
+        ],
+        "why": "Making both small first means L and l count as the same letter."
+      },
+      "solution": {
+        "python": "def anagram_any_case(s, t):\n    s = s.lower()\n    t = t.lower()\n\n    if len(s) != len(t):\n        return False\n    count = {}\n    for c in s:\n        count[c] = count.get(c, 0) + 1\n    for c in t:\n        count[c] = count.get(c, 0) - 1\n        if count[c] < 0:\n            return False\n    return True\n",
+        "javascript": "function anagramAnyCase(s, t) {\n  s = s.toLowerCase();\n  t = t.toLowerCase();\n\n  if (s.length !== t.length) return false;\n  const count = new Map();\n  for (const c of s) count.set(c, (count.get(c) || 0) + 1);\n  for (const c of t) {\n    count.set(c, (count.get(c) || 0) - 1);\n    if (count.get(c) < 0) return false;\n  }\n  return true;\n}\n",
+        "java": "class Solution {\n    public boolean anagramAnyCase(String s, String t) {\n        s = s.toLowerCase();\n        t = t.toLowerCase();\n\n        if (s.length() != t.length()) return false;\n        Map<Character, Integer> count = new HashMap<>();\n        for (char c : s.toCharArray()) count.put(c, count.getOrDefault(c, 0) + 1);\n        for (char c : t.toCharArray()) {\n            count.put(c, count.getOrDefault(c, 0) - 1);\n            if (count.get(c) < 0) return false;\n        }\n        return true;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool anagramAnyCase(string s, string t) {\n        for (char& c : s) c = tolower(c);\n        for (char& c : t) c = tolower(c);\n\n        if (s.size() != t.size()) return false;\n        unordered_map<char, int> count;\n        for (char c : s) count[c] = count[c] + 1;\n        for (char c : t) {\n            count[c] = count[c] - 1;\n            if (count[c] < 0) return false;\n        }\n        return true;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-3-3-q4",
+      "display": "5.5.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Anagram, no spaces",
+      "prompt": "Give back True if s and t are anagrams after removing spaces. dormitory and dirty room are anagrams.",
+      "type": "function",
+      "fn": "anagram_no_spaces",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        },
+        {
+          "name": "t",
+          "type": "string"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            "dormitory",
+            "dirty room"
+          ],
+          true
+        ],
+        [
+          [
+            "a gentleman",
+            "elegant man"
+          ],
+          true
+        ],
+        [
+          [
+            "ab c",
+            "cbd"
+          ],
+          false
+        ],
+        [
+          [
+            "  ",
+            ""
+          ],
+          true
+        ],
+        [
+          [
+            "abc",
+            "a b"
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Without spaces, dirtyroom has the same letters as dormitory: True."
+        },
+        {
+          "test": 1,
+          "why": "agentleman and elegantman: True."
+        },
+        {
+          "test": 2,
+          "why": "abc and cbd differ: False."
+        }
+      ],
+      "hints": {
+        "idea": "Skip spaces while counting.",
+        "approach": "Count up for s and down for t, ignoring spaces, then every count must be 0.",
+        "outline": "Use one dictionary; at the end check that every value is 0."
+      },
+      "tutorial": {
+        "steps": [
+          "Count up every non-space character of s.",
+          "Count down every non-space character of t.",
+          "Check every count is 0."
+        ],
+        "why": "The lengths may differ because of spaces, so here we check the counts at the end instead of the lengths at the start."
+      },
+      "solution": {
+        "python": "def anagram_no_spaces(s, t):\n    count = {}\n    for c in s:\n        if c != \" \":\n            count[c] = count.get(c, 0) + 1\n    for c in t:\n        if c != \" \":\n            count[c] = count.get(c, 0) - 1\n    for n in count.values():\n        if n != 0:\n            return False\n    return True\n",
+        "javascript": "function anagramNoSpaces(s, t) {\n  const count = new Map();\n  for (const c of s) if (c !== \" \") count.set(c, (count.get(c) || 0) + 1);\n  for (const c of t) if (c !== \" \") count.set(c, (count.get(c) || 0) - 1);\n  for (const n of count.values()) {\n    if (n !== 0) return false;\n  }\n  return true;\n}\n",
+        "java": "class Solution {\n    public boolean anagramNoSpaces(String s, String t) {\n        Map<Character, Integer> count = new HashMap<>();\n        for (char c : s.toCharArray()) if (c != ' ') count.put(c, count.getOrDefault(c, 0) + 1);\n        for (char c : t.toCharArray()) if (c != ' ') count.put(c, count.getOrDefault(c, 0) - 1);\n        for (int n : count.values()) if (n != 0) return false;\n        return true;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool anagramNoSpaces(string s, string t) {\n        unordered_map<char, int> count;\n        for (char c : s) if (c != ' ') count[c] = count[c] + 1;\n        for (char c : t) if (c != ' ') count[c] = count[c] - 1;\n        for (auto& p : count) if (p.second != 0) return false;\n        return true;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-3-3-q5",
+      "display": "5.5.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "How many anagrams?",
+      "prompt": "Give back how many words in words are anagrams of w.",
+      "type": "function",
+      "fn": "count_anagrams",
+      "params": [
+        {
+          "name": "words",
+          "type": "string[]"
+        },
+        {
+          "name": "w",
+          "type": "string"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              "race",
+              "acre",
+              "care",
+              "cart"
+            ],
+            "care"
+          ],
+          3
+        ],
+        [
+          [
+            [
+              "abc",
+              "cab",
+              "bca"
+            ],
+            "xyz"
+          ],
+          0
+        ],
+        [
+          [
+            [],
+            "a"
+          ],
+          0
+        ],
+        [
+          [
+            [
+              "ab",
+              "ba",
+              "ab"
+            ],
+            "ab"
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "race, acre and care use c, a, r, e: 3. cart has a t."
+        },
+        {
+          "test": 1,
+          "why": "None uses x, y, z: 0."
+        },
+        {
+          "test": 2,
+          "why": "No words: 0."
+        }
+      ],
+      "hints": {
+        "idea": "Write the anagram check as a helper, then use it on every word.",
+        "approach": "A helper is a small function you call from the main one.",
+        "outline": "For each word, if is_anagram(word, w), add 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Write the counting check in a helper function.",
+          "Loop over the words.",
+          "Add 1 for each anagram of w.",
+          "Give back the count."
+        ],
+        "why": "Putting the check in its own function keeps the main loop short and lets you reuse the check."
+      },
+      "solution": {
+        "python": "def is_anagram(s, t):\n    if len(s) != len(t):\n        return False\n    count = {}\n    for c in s:\n        count[c] = count.get(c, 0) + 1\n    for c in t:\n        count[c] = count.get(c, 0) - 1\n        if count[c] < 0:\n            return False\n    return True\n\ndef count_anagrams(words, w):\n    count = 0\n    for word in words:\n        if is_anagram(word, w):\n            count = count + 1\n    return count\n",
+        "javascript": "function isAnagram(s, t) {\n  if (s.length !== t.length) return false;\n  const count = new Map();\n  for (const c of s) count.set(c, (count.get(c) || 0) + 1);\n  for (const c of t) {\n    count.set(c, (count.get(c) || 0) - 1);\n    if (count.get(c) < 0) return false;\n  }\n  return true;\n}\n\nfunction countAnagrams(words, w) {\n  let count = 0;\n  for (const word of words) {\n    if (isAnagram(word, w)) count = count + 1;\n  }\n  return count;\n}\n",
+        "java": "class Solution {\n    boolean isAnagram(String s, String t) {\n        if (s.length() != t.length()) return false;\n        Map<Character, Integer> count = new HashMap<>();\n        for (char c : s.toCharArray()) count.put(c, count.getOrDefault(c, 0) + 1);\n        for (char c : t.toCharArray()) {\n            count.put(c, count.getOrDefault(c, 0) - 1);\n            if (count.get(c) < 0) return false;\n        }\n        return true;\n    }\n\n    public int countAnagrams(String[] words, String w) {\n        int count = 0;\n        for (String word : words) if (isAnagram(word, w)) count = count + 1;\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool isAnagram(string s, string t) {\n        if (s.size() != t.size()) return false;\n        unordered_map<char, int> count;\n        for (char c : s) count[c] = count[c] + 1;\n        for (char c : t) {\n            count[c] = count[c] - 1;\n            if (count[c] < 0) return false;\n        }\n        return true;\n    }\n\n    int countAnagrams(vector<string> words, string w) {\n        int count = 0;\n        for (string word : words) if (isAnagram(word, w)) count = count + 1;\n        return count;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-3-3-q6",
+      "display": "5.5.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Letters to change",
+      "prompt": "s and t have the same length. Give back the smallest number of characters of t you must change to make t an anagram of s.",
+      "type": "function",
+      "fn": "letters_to_change",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        },
+        {
+          "name": "t",
+          "type": "string"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            "abc",
+            "abd"
+          ],
+          1
+        ],
+        [
+          [
+            "anagram",
+            "mangaar"
+          ],
+          0
+        ],
+        [
+          [
+            "aab",
+            "bbb"
+          ],
+          2
+        ],
+        [
+          [
+            "xyz",
+            "xyz"
+          ],
+          0
+        ],
+        [
+          [
+            "",
+            ""
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "t has d where it needs c: 1 change."
+        },
+        {
+          "test": 1,
+          "why": "Same letters already: 0."
+        },
+        {
+          "test": 2,
+          "why": "bbb has two extra b; change them to a: 2."
+        }
+      ],
+      "hints": {
+        "idea": "Count s up and t down. A letter t has too many of must change.",
+        "approach": "Every count below 0 means that many extra letters in t.",
+        "outline": "Add up the negative counts (as positive numbers)."
+      },
+      "tutorial": {
+        "steps": [
+          "Count up for s and down for t in one dictionary.",
+          "Walk the counts.",
+          "For each count below 0, add minus that count.",
+          "Give back the total."
+        ],
+        "why": "Each extra letter in t can be changed into a letter t is short of, so the number of extras is the number of changes."
+      },
+      "solution": {
+        "python": "def letters_to_change(s, t):\n    count = {}\n    for c in s:\n        count[c] = count.get(c, 0) + 1\n    for c in t:\n        count[c] = count.get(c, 0) - 1\n    changes = 0\n    for n in count.values():\n        if n < 0:\n            changes = changes - n\n    return changes\n",
+        "javascript": "function lettersToChange(s, t) {\n  const count = new Map();\n  for (const c of s) count.set(c, (count.get(c) || 0) + 1);\n  for (const c of t) count.set(c, (count.get(c) || 0) - 1);\n  let changes = 0;\n  for (const n of count.values()) {\n    if (n < 0) changes = changes - n;\n  }\n  return changes;\n}\n",
+        "java": "class Solution {\n    public int lettersToChange(String s, String t) {\n        Map<Character, Integer> count = new HashMap<>();\n        for (char c : s.toCharArray()) count.put(c, count.getOrDefault(c, 0) + 1);\n        for (char c : t.toCharArray()) count.put(c, count.getOrDefault(c, 0) - 1);\n        int changes = 0;\n        for (int n : count.values()) if (n < 0) changes = changes - n;\n        return changes;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int lettersToChange(string s, string t) {\n        unordered_map<char, int> count;\n        for (char c : s) count[c] = count[c] + 1;\n        for (char c : t) count[c] = count[c] - 1;\n        int changes = 0;\n        for (auto& p : count) if (p.second < 0) changes = changes - p.second;\n        return changes;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-3-3-q7",
+      "display": "5.5.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Letters to remove",
+      "prompt": "Give back how many characters you must delete in total, from s and t together, so that what is left of them are anagrams.",
+      "type": "function",
+      "fn": "letters_to_remove",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        },
+        {
+          "name": "t",
+          "type": "string"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            "cde",
+            "abc"
+          ],
+          4
+        ],
+        [
+          [
+            "aab",
+            "ab"
+          ],
+          1
+        ],
+        [
+          [
+            "abc",
+            "abc"
+          ],
+          0
+        ],
+        [
+          [
+            "",
+            "xy"
+          ],
+          2
+        ],
+        [
+          [
+            "hello",
+            "billion"
+          ],
+          6
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Remove d, e from s and a, b from t; c is left in both: 4."
+        },
+        {
+          "test": 1,
+          "why": "Remove one a from s: 1."
+        },
+        {
+          "test": 2,
+          "why": "Already anagrams: 0."
+        }
+      ],
+      "hints": {
+        "idea": "After counting s up and t down, a count of 2 or -2 means 2 extra letters on one side.",
+        "approach": "Every extra letter must be deleted.",
+        "outline": "Give back the sum of the size of every count (minus sign dropped)."
+      },
+      "tutorial": {
+        "steps": [
+          "Count up for s and down for t.",
+          "For each count, add its size without the sign.",
+          "Give back the total."
+        ],
+        "why": "A positive count is extra in s and a negative one is extra in t; both kinds must be deleted, so their sizes add up."
+      },
+      "solution": {
+        "python": "def letters_to_remove(s, t):\n    count = {}\n    for c in s:\n        count[c] = count.get(c, 0) + 1\n    for c in t:\n        count[c] = count.get(c, 0) - 1\n    total = 0\n    for n in count.values():\n        total = total + abs(n)\n    return total\n",
+        "javascript": "function lettersToRemove(s, t) {\n  const count = new Map();\n  for (const c of s) count.set(c, (count.get(c) || 0) + 1);\n  for (const c of t) count.set(c, (count.get(c) || 0) - 1);\n  let total = 0;\n  for (const n of count.values()) total = total + Math.abs(n);\n  return total;\n}\n",
+        "java": "class Solution {\n    public int lettersToRemove(String s, String t) {\n        Map<Character, Integer> count = new HashMap<>();\n        for (char c : s.toCharArray()) count.put(c, count.getOrDefault(c, 0) + 1);\n        for (char c : t.toCharArray()) count.put(c, count.getOrDefault(c, 0) - 1);\n        int total = 0;\n        for (int n : count.values()) total = total + Math.abs(n);\n        return total;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int lettersToRemove(string s, string t) {\n        unordered_map<char, int> count;\n        for (char c : s) count[c] = count[c] + 1;\n        for (char c : t) count[c] = count[c] - 1;\n        int total = 0;\n        for (auto& p : count) total = total + abs(p.second);\n        return total;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-3-3-q8",
+      "display": "5.5.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Any anagram pair?",
+      "prompt": "words are small-letter words. Give back True if two words at different places are anagrams of each other.",
+      "type": "function",
+      "fn": "has_anagram_pair",
+      "params": [
+        {
+          "name": "words",
+          "type": "string[]"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              "tea",
+              "cat",
+              "eat"
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              "abc",
+              "def",
+              "ghi"
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            [
+              "a"
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            [
+              "ab",
+              "ba"
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            []
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "tea and eat are anagrams: True."
+        },
+        {
+          "test": 1,
+          "why": "No two share letters: False."
+        },
+        {
+          "test": 2,
+          "why": "One word cannot make a pair: False."
+        }
+      ],
+      "hints": {
+        "idea": "Give every word a signature that is the same for all its anagrams.",
+        "approach": "The 26 letter counts joined into text work as a signature: tea and eat both give 1,0,0,0,1 and so on.",
+        "outline": "Keep a set of signatures; if a signature is already in it, give back True."
+      },
+      "tutorial": {
+        "steps": [
+          "Write signature(w): count the 26 letters and join the counts with commas.",
+          "Walk the words with a set of signatures seen.",
+          "A signature seen before means an anagram pair.",
+          "Give back False if none."
+        ],
+        "why": "Anagrams have the same letter counts, so their signatures are equal, and a set finds equal signatures in about one step each."
+      },
+      "solution": {
+        "python": "def signature(w):\n    counts = [0] * 26\n    for c in w:\n        counts[ord(c) - ord(\"a\")] += 1\n    parts = []\n    for n in counts:\n        parts.append(str(n))\n    return \",\".join(parts)\n\ndef has_anagram_pair(words):\n    seen = set()\n    for w in words:\n        key = signature(w)\n        if key in seen:\n            return True\n        seen.add(key)\n    return False\n",
+        "javascript": "function signature(w) {\n  const counts = [];\n  for (let i = 0; i < 26; i++) counts.push(0);\n  for (const c of w) counts[c.charCodeAt(0) - 97] += 1;\n  return counts.join(\",\");\n}\n\nfunction hasAnagramPair(words) {\n  const seen = new Set();\n  for (const w of words) {\n    const key = signature(w);\n    if (seen.has(key)) return true;\n    seen.add(key);\n  }\n  return false;\n}\n",
+        "java": "class Solution {\n    String signature(String w) {\n        int[] counts = new int[26];\n        for (char c : w.toCharArray()) counts[c - 'a'] += 1;\n        StringBuilder b = new StringBuilder();\n        for (int n : counts) b.append(n).append(',');\n        return b.toString();\n    }\n\n    public boolean hasAnagramPair(String[] words) {\n        Set<String> seen = new HashSet<>();\n        for (String w : words) {\n            String key = signature(w);\n            if (seen.contains(key)) return true;\n            seen.add(key);\n        }\n        return false;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    string signature(string w) {\n        vector<int> counts(26, 0);\n        for (char c : w) counts[c - 'a'] += 1;\n        string b = \"\";\n        for (int n : counts) b = b + to_string(n) + \",\";\n        return b;\n    }\n\n    bool hasAnagramPair(vector<string> words) {\n        unordered_set<string> seen;\n        for (string w : words) {\n            string key = signature(w);\n            if (seen.count(key)) return true;\n            seen.insert(key);\n        }\n        return false;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-3-3-q9",
+      "display": "5.5.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Find hidden anagrams",
+      "prompt": "Give back the list of every index i where the part of s starting at i, with the same length as p, is an anagram of p. Small letters only.",
+      "type": "function",
+      "fn": "find_anagrams",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        },
+        {
+          "name": "p",
+          "type": "string"
+        }
+      ],
+      "returns": "int[]",
+      "tests": [
+        [
+          [
+            "cbaebabacd",
+            "abc"
+          ],
+          [
+            0,
+            6
+          ]
+        ],
+        [
+          [
+            "abab",
+            "ab"
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            "aaa",
+            "b"
+          ],
+          []
+        ],
+        [
+          [
+            "ab",
+            "abc"
+          ],
+          []
+        ],
+        [
+          [
+            "xyzzyx",
+            "zyx"
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "cba at index 0 and bac at index 6 use a, b, c: [0, 6]."
+        },
+        {
+          "test": 1,
+          "why": "ab at 0, ba at 1, ab at 2: [0, 1, 2]."
+        },
+        {
+          "test": 2,
+          "why": "No b anywhere: an empty list."
+        }
+      ],
+      "hints": {
+        "idea": "Every start i gives one part of s of length len(p).",
+        "approach": "Compare the signature of that part with the signature of p.",
+        "outline": "For i from 0 to len(s) - len(p): if signature(s[i:i + len(p)]) == signature(p), append i."
+      },
+      "tutorial": {
+        "steps": [
+          "Work out the signature of p once.",
+          "Loop i over every start where a part of length len(p) fits.",
+          "Slice that part and compare its signature.",
+          "Collect the matching starts."
+        ],
+        "why": "Each part is checked on its own, so this takes about n times m steps. In chapter 6 a sliding window does it in about n steps."
+      },
+      "solution": {
+        "python": "def signature(w):\n    counts = [0] * 26\n    for c in w:\n        counts[ord(c) - ord(\"a\")] += 1\n    parts = []\n    for n in counts:\n        parts.append(str(n))\n    return \",\".join(parts)\n\ndef find_anagrams(s, p):\n    m = len(p)\n    want = signature(p)\n    out = []\n    for i in range(len(s) - m + 1):\n        if signature(s[i:i + m]) == want:\n            out.append(i)\n    return out\n",
+        "javascript": "function signature(w) {\n  const counts = [];\n  for (let i = 0; i < 26; i++) counts.push(0);\n  for (const c of w) counts[c.charCodeAt(0) - 97] += 1;\n  return counts.join(\",\");\n}\n\nfunction findAnagrams(s, p) {\n  const m = p.length;\n  const want = signature(p);\n  const out = [];\n  for (let i = 0; i + m <= s.length; i++) {\n    if (signature(s.slice(i, i + m)) === want) out.push(i);\n  }\n  return out;\n}\n",
+        "java": "class Solution {\n    String signature(String w) {\n        int[] counts = new int[26];\n        for (char c : w.toCharArray()) counts[c - 'a'] += 1;\n        StringBuilder b = new StringBuilder();\n        for (int n : counts) b.append(n).append(',');\n        return b.toString();\n    }\n\n    public int[] findAnagrams(String s, String p) {\n        int m = p.length();\n        String want = signature(p);\n        List<Integer> out = new ArrayList<>();\n        for (int i = 0; i + m <= s.length(); i++) {\n            if (signature(s.substring(i, i + m)).equals(want)) out.add(i);\n        }\n        int[] r = new int[out.size()];\n        for (int i = 0; i < r.length; i++) r[i] = out.get(i);\n        return r;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    string signature(string w) {\n        vector<int> counts(26, 0);\n        for (char c : w) counts[c - 'a'] += 1;\n        string b = \"\";\n        for (int n : counts) b = b + to_string(n) + \",\";\n        return b;\n    }\n\n    vector<int> findAnagrams(string s, string p) {\n        int m = p.size();\n        string want = signature(p);\n        vector<int> out;\n        for (int i = 0; i + m <= (int) s.size(); i++) {\n            if (signature(s.substr(i, m)) == want) out.push_back(i);\n        }\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-3-3-q10",
+      "display": "5.5.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Anagram groups",
+      "prompt": "words are small-letter words. Words that are anagrams of each other form one group. Give back how many groups there are.",
+      "type": "function",
+      "fn": "count_groups",
+      "params": [
+        {
+          "name": "words",
+          "type": "string[]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              "eat",
+              "tea",
+              "tan",
+              "ate",
+              "nat",
+              "bat"
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              "a"
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              "ab",
+              "ba",
+              "abc"
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              "xy",
+              "yx",
+              "xy"
+            ]
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "eat, tea, ate is one group; tan, nat another; bat alone: 3."
+        },
+        {
+          "test": 1,
+          "why": "One word, one group."
+        },
+        {
+          "test": 2,
+          "why": "No words: 0."
+        }
+      ],
+      "hints": {
+        "idea": "Words in one group share one signature.",
+        "approach": "Count the different signatures.",
+        "outline": "Put signature(w) of every word into a set; give back its size."
+      },
+      "tutorial": {
+        "steps": [
+          "Write the signature helper.",
+          "Add the signature of every word to a set.",
+          "Give back the size of the set."
+        ],
+        "why": "Different signatures mean different groups, so the number of different signatures is the number of groups."
+      },
+      "solution": {
+        "python": "def signature(w):\n    counts = [0] * 26\n    for c in w:\n        counts[ord(c) - ord(\"a\")] += 1\n    parts = []\n    for n in counts:\n        parts.append(str(n))\n    return \",\".join(parts)\n\ndef count_groups(words):\n    keys = set()\n    for w in words:\n        keys.add(signature(w))\n    return len(keys)\n",
+        "javascript": "function signature(w) {\n  const counts = [];\n  for (let i = 0; i < 26; i++) counts.push(0);\n  for (const c of w) counts[c.charCodeAt(0) - 97] += 1;\n  return counts.join(\",\");\n}\n\nfunction countGroups(words) {\n  const keys = new Set();\n  for (const w of words) keys.add(signature(w));\n  return keys.size;\n}\n",
+        "java": "class Solution {\n    String signature(String w) {\n        int[] counts = new int[26];\n        for (char c : w.toCharArray()) counts[c - 'a'] += 1;\n        StringBuilder b = new StringBuilder();\n        for (int n : counts) b.append(n).append(',');\n        return b.toString();\n    }\n\n    public int countGroups(String[] words) {\n        Set<String> keys = new HashSet<>();\n        for (String w : words) keys.add(signature(w));\n        return keys.size();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    string signature(string w) {\n        vector<int> counts(26, 0);\n        for (char c : w) counts[c - 'a'] += 1;\n        string b = \"\";\n        for (int n : counts) b = b + to_string(n) + \",\";\n        return b;\n    }\n\n    int countGroups(vector<string> words) {\n        unordered_set<string> keys;\n        for (string w : words) keys.insert(signature(w));\n        return keys.size();\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-3-3-q11",
+      "display": "Assignment 5.5",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Palindrome by moving letters",
+      "prompt": "Give back True if the characters of s can be moved around to make a palindrome. That works when at most one character appears an odd number of times.",
+      "type": "function",
+      "fn": "can_make_palindrome",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            "carerac"
+          ],
+          true
+        ],
+        [
+          [
+            "aabb"
+          ],
+          true
+        ],
+        [
+          [
+            "abc"
+          ],
+          false
+        ],
+        [
+          [
+            ""
+          ],
+          true
+        ],
+        [
+          [
+            "aaab"
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "c, a, r twice each and e once: only e is odd, so racecar can be made."
+        },
+        {
+          "test": 1,
+          "why": "Every count is even: abba."
+        },
+        {
+          "test": 2,
+          "why": "a, b and c each appear once: three odd counts, False."
+        }
+      ],
+      "hints": {
+        "idea": "In a palindrome, letters pair up from the two ends; only the middle one may be alone.",
+        "approach": "Count every character and count how many counts are odd.",
+        "outline": "Give back odd <= 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Count every character in a dictionary.",
+          "Count how many of the counts are odd.",
+          "Give back whether that number is 0 or 1."
+        ],
+        "why": "A palindrome is like an anagram of itself turned round, so only the counts matter, not the order."
+      },
+      "solution": {
+        "python": "def can_make_palindrome(s):\n    count = {}\n    for c in s:\n        count[c] = count.get(c, 0) + 1\n    odd = 0\n    for n in count.values():\n        if n % 2 == 1:\n            odd = odd + 1\n    return odd <= 1\n",
+        "javascript": "function canMakePalindrome(s) {\n  const count = new Map();\n  for (const c of s) count.set(c, (count.get(c) || 0) + 1);\n  let odd = 0;\n  for (const n of count.values()) {\n    if (n % 2 === 1) odd = odd + 1;\n  }\n  return odd <= 1;\n}\n",
+        "java": "class Solution {\n    public boolean canMakePalindrome(String s) {\n        Map<Character, Integer> count = new HashMap<>();\n        for (char c : s.toCharArray()) count.put(c, count.getOrDefault(c, 0) + 1);\n        int odd = 0;\n        for (int n : count.values()) if (n % 2 == 1) odd = odd + 1;\n        return odd <= 1;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool canMakePalindrome(string s) {\n        unordered_map<char, int> count;\n        for (char c : s) count[c] = count[c] + 1;\n        int odd = 0;\n        for (auto& p : count) if (p.second % 2 == 1) odd = odd + 1;\n        return odd <= 1;\n    }\n};\n"
+      }
+    }
+  ]
+}

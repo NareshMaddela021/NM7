@@ -1,7 +1,7 @@
 {
   "id": "dsa-11-6",
   "course": "dsa",
-  "chapter": 11,
+  "chapter": 13,
   "n": 6,
   "title": "Validate a BST",
   "minutes": 5,
@@ -18,11 +18,11 @@
   "race": {"mine":"Low and high limits","simple":"Compare every pair","unit":"checks","other":8},
   "code": {
     "plain": [
-      ["start","check(root) with no low limit and no high limit"],
-      ["check","check(node, low, high): the node's value must be bigger than low and smaller than high"],
-      ["bad","    Outside the limits: not a BST"],
-      [null,"    Left child: check(left, low, node's value). Right child: check(right, node's value, high)"],
-      ["yes","Every node is inside its limits: it is a BST"],
+      ["start","Start at the root with no low limit and no high limit"],
+      ["check","At each node, its value must be bigger than low and smaller than high"],
+      ["bad","    Outside the limits, it is not a BST"],
+      [null,"    Go left with high = the node value. Go right with low = the node value"],
+      ["yes","Every node is inside its limits, so it is a BST"],
       ["no","One node outside its limits is enough to say no"]
     ],
     "python": [
@@ -74,19 +74,21 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
       "title": "The whole side, not just the child",
       "trace": [0,0],
-      "text": "A BST needs every node on the left of 8 to be smaller than 8, all the way down, not just its child. So each node gets limits from everyone above it: a low limit and a high limit.",
+      "text": "Is this tree really a BST? Every node on the left of 8 must be smaller than 8, all the way down, not just its child. So each node gets two limits from the nodes above it: a low limit and a high limit.",
       "frames": [
         {"line":"start","vars":[["root",8]],"checks":0,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":"t6"},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":6,"l":null,"r":null},{"id":"t6","v":14,"l":null,"r":null}],"root":"t0"}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Limits passed down",
       "trace": [1,3],
-      "text": "8 has no limits. Going left, 3 must be smaller than 8. Going left again, 1 must be smaller than 3 (and so smaller than 8 too).",
+      "text": "8 has no limits. Going left, 3 must be smaller than 8. Going left again, 1 must be smaller than 3, and so smaller than 8 too.",
       "frames": [
         {"line":"check","vars":[["node",8],["low",null],["high",null],["ok",true]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":"t6"},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":6,"l":null,"r":null},{"id":"t6","v":14,"l":null,"r":null}],"root":"t0","cur":"t0","marks":{"t0":"ok"}}]},
         {"line":"check","vars":[["node",3],["low",null],["high",8],["ok",true]],"checks":2,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":"t6"},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":6,"l":null,"r":null},{"id":"t6","v":14,"l":null,"r":null}],"root":"t0","cur":"t1","marks":{"t0":"ok","t1":"ok"}}]},
@@ -94,6 +96,7 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "The limits for 6",
       "trace": [3,3],
@@ -103,7 +106,7 @@
         "question": "6 must be bigger than 3. What must it also be smaller than?",
         "options": ["8","10","nothing"],
         "answer": 0,
-        "right": "Yes. 6 is on the left side of 8, so its high limit is 8. 3 < 6 < 8: it fits.",
+        "right": "Yes. 6 is on the left side of 8, so its high limit is 8. 6 is between 3 and 8, so it fits.",
         "wrong": "Going right from 3 sets the low limit to 3, but the high limit 8 is passed down from the root. So 6 must be smaller than 8.",
         "verify": {"var":"high"}
       },
@@ -115,11 +118,12 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "A node in the wrong place",
       "run": "bad",
       "trace": [0,5],
-      "text": "Here 9 is the right child of 3, so it is bigger than 3, which looks fine. But 9 is on the left side of 8 and must be smaller than 8. It breaks its limits: not a BST.",
+      "text": "In this tree 9 is the right child of 3. It is bigger than 3, which looks fine. But 9 is on the left side of 8, so it must be smaller than 8. It breaks its limits, so this is not a BST.",
       "frames": [
         {"line":"start","vars":[["root",8]],"checks":0,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":9,"l":null,"r":null}],"root":"t0"}]},
         {"line":"check","vars":[["node",8],["low",null],["high",null],["ok",true]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":9,"l":null,"r":null}],"root":"t0","cur":"t0","marks":{"t0":"ok"}}]},
@@ -130,21 +134,19 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
       "title": "Each node once",
       "trace": [7,7],
       "race": {"n":1000000,"mine":1000000,"other":499999500000},
-      "text": "Passing limits down checks each node once: O(n). Comparing every node with every node above it, or every pair, takes up to n times n / 2 checks. Another way: an in-order walk of a BST must be strictly increasing.",
-      "where": [
-        "Checking a database index after a crash",
-        "Testing your own BST code",
-        "Interview favourites: is this a valid search tree?"
-      ],
+      "text": "Look at the code panel. Passing the limits down checks each node once: O(n). Comparing every node with every node above it takes up to n times n / 2 checks. Another way: the in-order of a BST (13.5) must go strictly up.",
+      "where": ["Checking a database index after a crash","Testing your own BST code","A favourite interview question"],
       "frames": [
         {"line":"yes","vars":[["answer",true]],"checks":6,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":"t6"},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":6,"l":null,"r":null},{"id":"t6","v":14,"l":null,"r":null}],"root":"t0","marks":{"t0":"ok","t1":"ok","t3":"ok","t4":"ok","t2":"ok","t6":"ok"}}]}
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
       "title": "Where students slip: only checking the parent",
       "run": "trap",
@@ -152,14 +154,14 @@
       "bug": {
         "key": "check",
         "text": {
-          "plain": "check(node): left child smaller than node, right child bigger (and nothing else)",
+          "plain": "Each node: left child smaller than the node, right child bigger (and nothing else)",
           "python": "    if (node.left and node.left.val >= node.val) or (node.right and node.right.val <= node.val):",
           "java": "    if ((node.left != null && node.left.val >= node.val) || (node.right != null && node.right.val <= node.val)) {",
           "cpp": "    if ((node->left && node->left->val >= node->val) || (node->right && node->right->val <= node->val)) {",
           "javascript": "  if ((node.left && node.left.val >= node.val) || (node.right && node.right.val <= node.val)) {"
         }
       },
-      "text": "Comparing each node only with its own children says yes here: 9 is bigger than its parent 3. But 9 sits on the left of 8, so the tree is not a BST: searching for 9 from the root would go right and never find it. Pass the limits down.",
+      "text": "Comparing each node only with its own children says yes here: 9 is bigger than its parent 3. But 9 sits on the left of 8, so the tree is not a BST. A search for 9 from the root would go right and never find it. Pass the limits down.",
       "frames": [
         {"line":"start","vars":[["root",8]],"checks":0,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":9,"l":null,"r":null}],"root":"t0"}]},
         {"line":"check","vars":[["node",8],["left child",3],["right child",10],["ok",true]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":9,"l":null,"r":null}],"root":"t0","cur":"t0","marks":{"t0":"ok"}}]},
@@ -169,16 +171,26 @@
         {"line":"check","vars":[["node",10],["left child",null],["right child",null],["ok",true]],"checks":5,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":9,"l":null,"r":null}],"root":"t0","cur":"t2","marks":{"t0":"ok","t1":"ok","t3":"ok","t4":"ok","t2":"ok"}}]},
         {"line":"yes","vars":[["answer",true]],"checks":5,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":9,"l":null,"r":null}],"root":"t0","marks":{"t0":"ok","t1":"ok","t3":"ok","t4":"ok","t2":"ok"}}]}
       ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "Validating a BST",
+      "trace": [7,7],
+      "text": "Now the names. Checking that a tree follows the BST rule everywhere is called validating the BST. The low and high limits are often called bounds. Going left, the node value becomes the upper bound. Going right, it becomes the lower bound.",
+      "frames": [
+        {"line":"yes","vars":[["answer",true]],"checks":6,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":"t6"},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":6,"l":null,"r":null},{"id":"t6","v":14,"l":null,"r":null}],"root":"t0","marks":{"t0":"ok","t1":"ok","t3":"ok","t4":"ok","t2":"ok","t6":"ok"}}]}
+      ]
     }
   ],
   "recap": [
     "Each node has a low and a high limit.",
-    "Going left sets high; going right sets low.",
+    "Going left sets the high limit. Going right sets the low limit.",
     "Checking only the parent is not enough."
   ],
   "keyPoints": [
     "Every node must fit between a low and a high limit set by the nodes above it.",
-    "Going left, the node's value becomes the high limit; going right, the low limit.",
+    "Going left, the node value becomes the high limit. Going right, it becomes the low limit.",
     "Comparing a node only with its children misses nodes deeper down."
   ],
   "tryIt": {

@@ -1,0 +1,105 @@
+{
+ "lesson": "dsa-10-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "A recursive function calls itself on a smaller problem.",
+   "Each call waits on the call stack until the smaller call gives back its answer.",
+   "The newest call is on top of the stack and finishes first.",
+   "The base case answers at once and stops the calls.",
+   "n calls deep means O(n) memory for the waiting calls."
+  ],
+  "syntax": [
+   {
+    "code": "def fact(n):\n    if n == 0:\n        return 1\n    return n * fact(n - 1)",
+    "note": "The base case first, then one smaller call.",
+    "langs": {
+     "javascript": "function fact(n) {\n  if (n === 0) return 1;\n  return n * fact(n - 1);\n}",
+     "java": "long fact(int n) {\n    if (n == 0) return 1;\n    return n * fact(n - 1);\n}",
+     "cpp": "long long fact(int n) {\n    if (n == 0) return 1;\n    return n * fact(n - 1);\n}"
+    }
+   },
+   {
+    "code": "print(fact(3))",
+    "note": "fact(3) waits for fact(2), fact(1) and fact(0).",
+    "output": "6",
+    "langs": {
+     "javascript": "console.log(fact(3));"
+    }
+   },
+   {
+    "code": "def sum_digits(n):\n    if n == 0:\n        return 0\n    return n % 10 + sum_digits(n // 10)",
+    "note": "Each call removes one digit.",
+    "langs": {
+     "javascript": "function sumDigits(n) {\n  if (n === 0) return 0;\n  return n % 10 + sumDigits(Math.floor(n / 10));\n}"
+    }
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "A base case that the calls never reach, like n == 1 when n can be 0.",
+    "fix": "Check that every input gets smaller and lands exactly on the base case."
+   },
+   {
+    "mistake": "Forgetting return in front of the smaller call.",
+    "fix": "Write return n * fact(n - 1), so the answer is handed back up the stack."
+   },
+   {
+    "mistake": "Recursion that is thousands of calls deep in Python.",
+    "fix": "Python stops at about 1,000 waiting calls. Use a loop for very deep work."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "fact(3) calls fact(2). What does fact(3) do while fact(2) works?",
+   "options": [
+    "It finishes first",
+    "It waits on the call stack",
+    "It is thrown away"
+   ],
+   "answer": 1,
+   "explain": "A call that asked a smaller call for help waits on the stack until the answer comes back."
+  },
+  {
+   "q": "Which call finishes first when we ask for fact(3)?",
+   "options": [
+    "fact(3)",
+    "fact(2)",
+    "fact(0)",
+    "They all finish together"
+   ],
+   "answer": 2,
+   "explain": "fact(0) is on top of the stack. It answers at once, and then the others finish from the top down."
+  },
+  {
+   "q": "What is the base case of fact?",
+   "options": [
+    "n == 0, which gives back 1",
+    "n times fact(n - 1)",
+    "The last line that prints the answer"
+   ],
+   "answer": 0,
+   "explain": "The base case is the small case answered at once, with no more calls."
+  },
+  {
+   "q": "What happens if the base case is never reached?",
+   "options": [
+    "The function gives back 0",
+    "The calls pile up until the program crashes",
+    "Python skips the function"
+   ],
+   "answer": 1,
+   "explain": "Each call adds a waiting call to the stack. With no stop, the stack runs out of room."
+  },
+  {
+   "q": "How many calls wait on the stack at the deepest point of fact(4)?",
+   "options": [
+    "4",
+    "5",
+    "1"
+   ],
+   "answer": 1,
+   "explain": "fact(4), fact(3), fact(2), fact(1) and fact(0): 5 calls, which is n + 1."
+  }
+ ]
+}
