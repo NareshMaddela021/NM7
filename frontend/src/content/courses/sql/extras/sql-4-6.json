@@ -11,11 +11,93 @@
     "syntax": [
       {
         "code": "SELECT c.name, COUNT(DISTINCT a.account_id) AS accounts\nFROM customers c\nJOIN accounts a ON a.customer_id = c.customer_id\nJOIN loans l ON l.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name;",
-        "note": "Count each account once."
+        "note": "Count each account once.",
+        "result": {
+          "columns": [
+            "name",
+            "accounts"
+          ],
+          "rows": [
+            [
+              "Ramesh Choudhary",
+              2
+            ],
+            [
+              "Sunita Agarwal",
+              2
+            ],
+            [
+              "Mahesh Pandey",
+              1
+            ],
+            [
+              "Priyanka Joshi",
+              1
+            ],
+            [
+              "Venkatesh Subramanian",
+              2
+            ],
+            [
+              "Kavitha Raman",
+              2
+            ],
+            [
+              "Nitin Saxena",
+              1
+            ]
+          ],
+          "total": 7
+        }
       },
       {
         "code": "WITH bal AS (SELECT customer_id, SUM(balance) AS balance FROM accounts GROUP BY customer_id),\nowed AS (SELECT customer_id, SUM(amount) AS borrowed FROM loans GROUP BY customer_id)\nSELECT c.name, b.balance, o.borrowed\nFROM customers c\nJOIN bal b ON b.customer_id = c.customer_id\nJOIN owed o ON o.customer_id = c.customer_id;",
-        "note": "Add up each list first."
+        "note": "Add up each list first.",
+        "result": {
+          "columns": [
+            "name",
+            "balance",
+            "borrowed"
+          ],
+          "rows": [
+            [
+              "Ramesh Choudhary",
+              745000,
+              4200000
+            ],
+            [
+              "Sunita Agarwal",
+              392000,
+              800000
+            ],
+            [
+              "Mahesh Pandey",
+              56000,
+              200000
+            ],
+            [
+              "Priyanka Joshi",
+              134000,
+              300000
+            ],
+            [
+              "Venkatesh Subramanian",
+              98000,
+              4200000
+            ],
+            [
+              "Kavitha Raman",
+              476000,
+              650000
+            ],
+            [
+              "Nitin Saxena",
+              12000,
+              900000
+            ]
+          ],
+          "total": 7
+        }
       }
     ],
     "mistakes": [

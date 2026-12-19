@@ -6,7 +6,7 @@
 // table with its row count, GROUP BY buckets) and "arch" (the app on a phone, the server, the database).
 // Tables stack on phones (courses.css); the lines are measured from the rows where they are drawn, so they follow.
 import { useLayoutEffect, useRef, useState } from 'react';
-import { visibleRows } from '../../../lib/lessons/engine';
+import { cellText, realColumns, visibleRows } from '../../../lib/lessons/engine';
 import { scaleOf } from './sceneScale';
 
 const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -25,11 +25,11 @@ function flyFrom(el, src, ms = 560) {
     { duration: ms, easing: 'cubic-bezier(.2,.8,.2,1)' });
 }
 
-const Cell = ({ v, fx }) => (
-  <span role="cell" className={`cx-cell${fx ? ` cx-${fx}` : ''}`}>{v === null || v === undefined ? <span className="cx-null">NULL</span> : String(v)}</span>
+const Cell = ({ v, fx, real }) => (
+  <span role="cell" className={`cx-cell${fx ? ` cx-${fx}` : ''}`}>{v === null || v === undefined ? <span className="cx-null">NULL</span> : cellText(v, real)}</span>
 );
 
-function Row({ row, cols, fx, root, k }) {
+function Row({ row, cols, real, fx, root, k }) {
   const ref = useRef(null);
   const anim = fx[row.id];
   useLayoutEffect(() => {
@@ -37,12 +37,13 @@ function Row({ row, cols, fx, root, k }) {
   }, [anim, row.from, root]);
   return (
     <div role="row" ref={ref} data-row={row.id} data-st={row.st || undefined} className={`cx-row${anim ? ` cx-${anim}` : ''}`} style={{ '--i': k }}>
-      {cols.map((c, j) => <Cell key={c + j} v={row.cells[j]} fx={fx[`${row.id}:${j}`]} />)}
+      {cols.map((c, j) => <Cell key={c + j} v={row.cells[j]} real={real[j]} fx={fx[`${row.id}:${j}`]} />)}
     </div>
   );
 }
 
 function Grid({ title, columns, rows, fx, root, count, countFx, label, kind }) {
+  const real = realColumns(columns, rows.map((r) => r.cells)); // 9.0, not 9, in a REAL column (engine.js cellText)
   return (
     <div className={`cx-table cx-${kind}`} role="table" aria-label={label}>
       <div className="cx-thead">
@@ -51,7 +52,7 @@ function Grid({ title, columns, rows, fx, root, count, countFx, label, kind }) {
       </div>
       <div className="cx-tgrid" style={{ '--cols': columns.length }}>
         <div role="row" className="cx-row cx-head">{columns.map((c, j) => <span role="columnheader" className="cx-cell" key={c + j}>{c}</span>)}</div>
-        {rows.map((r, k) => <Row key={r.id} row={r} cols={columns} fx={fx} root={root} k={k} />)}
+        {rows.map((r, k) => <Row key={r.id} row={r} cols={columns} real={real} fx={fx} root={root} k={k} />)}
       </div>
     </div>
   );

@@ -9,6 +9,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { IcKey, IcLink, IcRefresh } from '../../../../components/icons';
 import { DB_TITLES, loadMeta, loadSql } from '../../../../lib/sqlcourse/db';
 import { runSql } from '../../../../lib/sql/run';
+import { cellText, realColumns } from '../../../../lib/lessons/engine';
 import '../../../../styles/sqlcourse-db.css';
 
 const MAX_ROWS = 100;
@@ -23,6 +24,7 @@ export function keyText(col) {
 
 function Rows({ data }) {
   const rows = data.rows.slice(0, MAX_ROWS);
+  const real = realColumns(data.columns, rows);
   return (
     <div className="sdb-rows stack g4">
       <div className="sdb-scroll" tabIndex={0} role="region" aria-label={`Rows of ${data.name}`}>
@@ -30,7 +32,7 @@ function Rows({ data }) {
           <thead><tr>{data.columns.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
           <tbody>
             {rows.map((r, i) => (
-              <tr key={i}>{r.map((v, j) => <td key={j} className={v == null ? 'sdb-null' : undefined}>{v == null ? 'NULL' : String(v)}</td>)}</tr>
+              <tr key={i}>{r.map((v, j) => <td key={j} className={v == null ? 'sdb-null' : undefined}>{cellText(v, real[j])}</td>)}</tr>
             ))}
           </tbody>
         </table>

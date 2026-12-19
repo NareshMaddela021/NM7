@@ -169,8 +169,13 @@ Each problem has exactly 3 examples. You choose the rows; a script writes the re
   `content/courses/sql/intros/<lesson>.json` (`picture.tables`). Cheat sheet and quiz:
   `content/courses/sql/extras/<lesson>.json` (format: `content/courses/EXTRAS.md`; no `assignment`).
 - A slice table has the real table name, real column names and types, and real rows (see section 1).
-- Cheat sheet syntax examples run on the lesson's database. The quiz has exactly 5 questions with 4 options each, one
-  right answer, spread over the 4 places; each explanation says why in one or two sentences.
+- Cheat sheet syntax examples run on the lesson's database, one after another (a CREATE INDEX changes what the next
+  one sees). Each one that gives rows shows them under it: `node scripts/sqlcourse-cheats.mjs <lesson>` writes that
+  `result`; never type it by hand. Numbers show by one rule everywhere in the course (`lib/lessons/engine.js`
+  cellText): in a REAL column (cgpa, interest_rate, rating, or any column with a decimal value) a whole number shows
+  as 9.0, not 9.
+- The quiz has exactly 5 questions with 4 options each, one right answer, spread over the 4 places; each explanation
+  says why in one or two sentences.
 
 ## 7. Checks
 
@@ -179,8 +184,11 @@ Run these before you push (from `frontend/`, after `npm ci` or with `node_module
 ```
 node scripts/sqlcourse-examples.mjs sql-3-2      # write the examples of a lesson you changed
 node scripts/sqlcourse-examples.mjs --check      # every finished lesson's examples are in step
+node scripts/sqlcourse-cheats.mjs sql-3-2        # write the results under a lesson's cheat sheet queries
+node scripts/sqlcourse-cheats.mjs --check        # every cheat sheet result is in step
+node scripts/sqlcourse-minutes.mjs               # the course times (content/sqlcourse/minutes.json) after a change
 npx vitest run src/lib/sqlcourse src/lib/lessons src/pages/me/courses
-npx eslint src/lib/sqlcourse scripts/sqlcourse-examples.mjs
+npx eslint src/lib/sqlcourse scripts/sqlcourse-examples.mjs scripts/sqlcourse-cheats.mjs scripts/sqlcourse-minutes.mjs
 ```
 
 and from `backend/`:
@@ -204,6 +212,8 @@ backend tests):
   column named in its lesson steps, intro card, cheat sheet, quiz and problems exists in its database (names in
   backticks, `table.column`, names with an underscore and the tables after FROM and JOIN); every slice row is a real
   row;
+- every lesson's cheat sheet: each query that gives rows has `result`, exactly the rows (same order, same columns)
+  SQLite gives on the lesson's database after the queries above it; a query that gives none has no `result`;
 - the server: `sqlcourse_keys.json` and `sqlcourse_db/` match the frontend files; each lesson has exactly one
   assignment, last.
 
@@ -515,7 +525,7 @@ A food delivery app: restaurants, their menu items, delivery riders and every de
 ```
 1 | Nawab Biryani House | Biryani | Hyderabad | Ameerpet | 4.4
 2 | Udupi Tiffins | South Indian | Hyderabad | Kukatpally | 4.2
-3 | Punjab Dhaba | North Indian | Hyderabad | Madhapur | 4
+3 | Punjab Dhaba | North Indian | Hyderabad | Madhapur | 4.0
 4 | Dragon Wok | Chinese | Hyderabad | Gachibowli | 3.8
 5 | Andhra Ruchulu | Andhra | Hyderabad | Ameerpet | 4.5
 6 | Pizza Corner | Italian | Bengaluru | Koramangala | 3.9

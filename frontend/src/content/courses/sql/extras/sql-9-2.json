@@ -15,15 +15,66 @@
       },
       {
         "code": "EXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 9 AND ordered_on >= '2025-01-01';",
-        "note": "SEARCH ... (customer_id=? AND ordered_on>?)."
+        "note": "SEARCH ... (customer_id=? AND ordered_on>?).",
+        "result": {
+          "columns": [
+            "id",
+            "parent",
+            "notused",
+            "detail"
+          ],
+          "rows": [
+            [
+              3,
+              0,
+              51,
+              "SEARCH orders USING INDEX idx_orders_cust_date (customer_id=? AND ordered_on>?)"
+            ]
+          ],
+          "total": 1
+        }
       },
       {
         "code": "EXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE ordered_on >= '2025-01-01';",
-        "note": "Skips the first column: SCAN orders."
+        "note": "Skips the first column: SCAN orders.",
+        "result": {
+          "columns": [
+            "id",
+            "parent",
+            "notused",
+            "detail"
+          ],
+          "rows": [
+            [
+              2,
+              0,
+              216,
+              "SCAN orders"
+            ]
+          ],
+          "total": 1
+        }
       },
       {
         "code": "EXPLAIN QUERY PLAN\nSELECT ordered_on FROM orders\nWHERE customer_id = 9\nORDER BY ordered_on;",
-        "note": "COVERING INDEX, and no extra sort."
+        "note": "COVERING INDEX, and no extra sort.",
+        "result": {
+          "columns": [
+            "id",
+            "parent",
+            "notused",
+            "detail"
+          ],
+          "rows": [
+            [
+              3,
+              0,
+              54,
+              "SEARCH orders USING COVERING INDEX idx_orders_cust_date (customer_id=?)"
+            ]
+          ],
+          "total": 1
+        }
       }
     ],
     "mistakes": [

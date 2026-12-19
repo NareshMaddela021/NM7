@@ -12,6 +12,8 @@ import { useStepT } from '../../../../lib/lessons/stepStrings';
 import { loadIntro } from '../../../../lib/lessons/extras/intros';
 import { TopicIntroBody, useTopicPdf } from '../Intros';
 import { DB_NAMES } from './sources';
+import { cellText, realColumns } from '../../../../lib/lessons/engine';
+import LESSON_DB from '../../../../content/sqlcourse/db/lessons.json';
 import { nextItem } from './items';
 import { markIntro } from './localStore';
 
@@ -103,24 +105,46 @@ function Syllabus({ order }) {
   );
 }
 
-/** A lesson's Cheat sheet as a reading card: the lesson's name, its key points, the syntax with a note under each,
- *  the lesson's sample tables and the common mistakes with what to do instead. */
+/** A small table of rows by the course's number rule (9.0 in a REAL column, NULL for no value). */
+function Rows({ columns, rows, label }) {
+  const real = realColumns(columns, rows);
+  return (
+    <table className="cm-tbl" aria-label={label}><thead><tr>{columns.map((n, j) => <th key={`${n}${j}`} scope="col">{n}</th>)}</tr></thead>
+      <tbody>{rows.map((r, k) => <tr key={k}>{r.map((v, j) => <td key={j}>{cellText(v, real[j])}</td>)}</tr>)}</tbody></table>
+  );
+}
+
+/** What a cheat sheet query returns on the lesson's database (written by scripts/sqlcourse-cheats.mjs, checked by
+ *  lib/sqlcourse/content.test.js): every row, in the order SQLite gives them. */
+function QueryResult({ result, db }) {
+  const n = result.total;
+  const head = `Result on the ${db ? `${db} database` : 'lesson database'}: ${n} ${n === 1 ? 'row' : 'rows'}`;
+  return (
+    <div className="cm-cheat-res" data-testid="cm-cheat-result">
+      <div className="cm-mut cm-small">{head}{n > result.rows.length ? ` (the first ${result.rows.length} shown)` : ''}</div>
+      {result.rows.length > 0 && <div className="cm-read-table" tabIndex={0} role="region" aria-label={head}><Rows columns={result.columns} rows={result.rows} label={head} /></div>}
+    </div>
+  );
+}
+
+/** A lesson's Cheat sheet as a reading card: the lesson's name, its key points, the syntax with a note and the rows it
+ *  returns under each, a few sample rows of the lesson's tables and the common mistakes with what to do instead. */
 function Cheat({ lesson, sheet }) {
   const tables = (lesson.tables || []).slice(0, 3);
+  const db = DB_NAMES[LESSON_DB[lesson.id]] || '';
   return (
     <article className="cm-card cm-read" data-testid="cm-cheat">
       <h1>{lesson.title}</h1>
       {(sheet.keyPoints || []).length > 0 && <ul className="cm-read-list">{sheet.keyPoints.map((x) => <li key={x}>{x}</li>)}</ul>}
       {(sheet.syntax || []).map((x) => (
-        <div key={x.code}><pre>{x.code}</pre>{x.note && <p className="cm-mut cm-small">{x.note}</p>}</div>
+        <div key={x.code}><pre>{x.code}</pre>{x.note && <p className="cm-mut cm-small">{x.note}</p>}{x.result && <QueryResult result={x.result} db={db} />}</div>
       ))}
       {tables.length > 0 && (
-        <div className="cm-read-tables">
+        <div className="cm-read-tables" data-testid="cm-cheat-samples">
           {tables.map((tb) => (
             <div key={tb.name} className="cm-read-table">
-              <div className="cm-mut cm-mono">{tb.name}</div>
-              <table className="cm-tbl"><thead><tr>{tb.columns.map(([n]) => <th key={n}>{n}</th>)}</tr></thead>
-                <tbody>{tb.rows.slice(0, 6).map((r, k) => <tr key={k}>{r.map((v, j) => <td key={j}>{v === null ? 'NULL' : String(v)}</td>)}</tr>)}</tbody></table>
+              <div className="cm-mut cm-mono">{tb.name}: sample rows</div>
+              <Rows columns={tb.columns.map(([n]) => n)} rows={tb.rows.slice(0, 6)} label={`Sample rows of ${tb.name}`} />
             </div>
           ))}
         </div>

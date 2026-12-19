@@ -6,6 +6,9 @@ import { SQL_CHECK_TYPES } from './sqlChecks';
 export const QUIZ_SIZE = 5;
 const text = (v) => typeof v === 'string' && v.trim().length > 0;
 const list = (v) => Array.isArray(v) && v.length > 0;
+/** A cheat sheet query's result: { columns, rows (each as wide as columns), total (at least the rows kept) }. */
+const resultOk = (r) => list(r?.columns) && r.columns.every((c) => typeof c === 'string') && Array.isArray(r.rows)
+  && r.rows.every((row) => Array.isArray(row) && row.length === r.columns.length) && Number.isInteger(r.total) && r.total >= r.rows.length;
 
 export function validateExtras(x, lessonId) {
   const bad = [];
@@ -16,7 +19,7 @@ export function validateExtras(x, lessonId) {
   const c = x.cheatSheet;
   if (c !== undefined) {
     if (!list(c.keyPoints) || !c.keyPoints.every(text)) bad.push('cheatSheet.keyPoints: 1 or more lines');
-    if (!list(c.syntax) || !c.syntax.every((s) => text(s?.code) && (s.note === undefined || text(s.note)))) bad.push('cheatSheet.syntax: [{ code, note }]');
+    if (!list(c.syntax) || !c.syntax.every((s) => text(s?.code) && (s.note === undefined || text(s.note)) && (s.result === undefined || resultOk(s.result)))) bad.push('cheatSheet.syntax: [{ code, note, result }]');
     if (!list(c.mistakes) || !c.mistakes.every((m) => text(m?.mistake) && text(m?.fix))) bad.push('cheatSheet.mistakes: [{ mistake, fix }]');
   }
   const q = x.quiz;
