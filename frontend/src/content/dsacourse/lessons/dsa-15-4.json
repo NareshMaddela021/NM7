@@ -1,0 +1,1380 @@
+{
+  "lesson": "dsa-15-4",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "Coins of 1, 3 and 4 rupees and a row of boxes for the amounts 0 to 6. The boxes hold 0, 1, 2, 1, 1, 2, 2: the fewest coins for each amount.",
+      "views": [
+        {
+          "kind": "dp",
+          "name": "fewest coins",
+          "cells": [
+            [
+              0,
+              1,
+              2,
+              1,
+              1,
+              2,
+              2
+            ]
+          ],
+          "colLabels": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ]
+        }
+      ]
+    },
+    "example": "A canteen has only 1, 3 and 4 rupee coins. To give 6 rupees change with the fewest coins, the cashier should give 3 + 3, not 4 + 1 + 1.",
+    "name": "Coin change (DP over amounts)",
+    "definition": "For each amount from 1 up, try every coin as the last coin and keep the fewest coins: best[x] = the smallest best[x - c] + 1.",
+    "usedIn": "Cash counters and ATMs, making a total from pack sizes, and finding the fewest steps to reach a target."
+  },
+  "questions": [
+    {
+      "id": "dsa-15-4-q1",
+      "display": "18.4.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Start the table right",
+      "prompt": "fewest_coins(coins, amount) gives the fewest coins that make amount, or -1 if it cannot be made. Every box except box 0 must start bigger than any real answer (amount + 1 is enough). One line starts every box at 0. Change that one line.",
+      "type": "function",
+      "fn": "fewest_coins",
+      "params": [
+        {
+          "name": "coins",
+          "type": "long[]"
+        },
+        {
+          "name": "amount",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              1,
+              3,
+              4
+            ],
+            6
+          ],
+          2
+        ],
+        [
+          [
+            [
+              2
+            ],
+            3
+          ],
+          -1
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              5
+            ],
+            11
+          ],
+          3
+        ],
+        [
+          [
+            [
+              1
+            ],
+            0
+          ],
+          0
+        ],
+        [
+          [
+            [
+              5,
+              10
+            ],
+            30
+          ],
+          3
+        ],
+        [
+          [
+            [
+              2,
+              5,
+              10,
+              1
+            ],
+            27
+          ],
+          4
+        ],
+        [
+          [
+            [
+              3,
+              7
+            ],
+            5
+          ],
+          -1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "3 + 3: two coins."
+        },
+        {
+          "test": 1,
+          "why": "Only 2-rupee coins can never make 3."
+        },
+        {
+          "test": 2,
+          "why": "5 + 5 + 1: three coins."
+        }
+      ],
+      "hints": {
+        "idea": "If every box starts at 0, the smaller of 0 and anything is 0.",
+        "approach": "Box 0 is 0. The others must start at a value no answer can reach.",
+        "outline": "Start the others at big = amount + 1, so -1 can be given back when a box stays big."
+      },
+      "tutorial": {
+        "steps": [
+          "Box 0 is 0; every other box is big.",
+          "For each amount, try each coin that fits as the last coin.",
+          "Keep the smaller of the box and best[x - c] + 1.",
+          "A box still big cannot be made: give back -1."
+        ],
+        "why": "amount + 1 coins is more than any real answer (even all 1-rupee coins use only amount coins)."
+      },
+      "solution": {
+        "python": "def fewest_coins(coins, amount):\n    big = amount + 1\n    best = [0] + [big] * amount\n    for x in range(1, amount + 1):\n        for c in coins:\n            if c <= x:\n                best[x] = min(best[x], best[x - c] + 1)\n    return best[amount] if best[amount] < big else -1\n",
+        "javascript": "function fewestCoins(coins, amount) {\n  const big = amount + 1;\n  const best = new Array(amount + 1).fill(big);\n  best[0] = 0;\n  for (let x = 1; x <= amount; x++) {\n    for (const c of coins) {\n      if (c <= x) best[x] = Math.min(best[x], best[x - c] + 1);\n    }\n  }\n  return best[amount] < big ? best[amount] : -1;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long fewestCoins(long[] coins, long amount) {\n        int n = (int) amount;\n        long big = amount + 1;\n        long[] best = new long[n + 1];\n        Arrays.fill(best, big);\n        best[0] = 0;\n        for (int x = 1; x <= n; x++) {\n            for (long c : coins) {\n                if (c <= x) best[x] = Math.min(best[x], best[x - (int) c] + 1);\n            }\n        }\n        return best[n] < big ? best[n] : -1;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long fewestCoins(vector<long long> coins, long long amount) {\n        long long big = amount + 1;\n        vector<long long> best(amount + 1, big);\n        best[0] = 0;\n        for (int x = 1; x <= amount; x++) {\n            for (long long c : coins) {\n                if (c <= x) best[x] = min(best[x], best[x - c] + 1);\n            }\n        }\n        return best[amount] < big ? best[amount] : -1;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def fewest_coins(coins, amount):\n    big = amount + 1\n    best = [0] * (amount + 1)\n    for x in range(1, amount + 1):\n        for c in coins:\n            if c <= x:\n                best[x] = min(best[x], best[x - c] + 1)\n    return best[amount] if best[amount] < big else -1\n",
+        "javascript": "function fewestCoins(coins, amount) {\n  const big = amount + 1;\n  const best = new Array(amount + 1).fill(0);\n  best[0] = 0;\n  for (let x = 1; x <= amount; x++) {\n    for (const c of coins) {\n      if (c <= x) best[x] = Math.min(best[x], best[x - c] + 1);\n    }\n  }\n  return best[amount] < big ? best[amount] : -1;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long fewestCoins(long[] coins, long amount) {\n        int n = (int) amount;\n        long big = amount + 1;\n        long[] best = new long[n + 1];\n        Arrays.fill(best, 0);\n        best[0] = 0;\n        for (int x = 1; x <= n; x++) {\n            for (long c : coins) {\n                if (c <= x) best[x] = Math.min(best[x], best[x - (int) c] + 1);\n            }\n        }\n        return best[n] < big ? best[n] : -1;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long fewestCoins(vector<long long> coins, long long amount) {\n        long long big = amount + 1;\n        vector<long long> best(amount + 1, 0);\n        best[0] = 0;\n        for (int x = 1; x <= amount; x++) {\n            for (long long c : coins) {\n                if (c <= x) best[x] = min(best[x], best[x - c] + 1);\n            }\n        }\n        return best[amount] < big ? best[amount] : -1;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Starting every box at 0.",
+        "why": "Then every amount looks free and the answer is 0 coins."
+      }
+    },
+    {
+      "id": "dsa-15-4-q2",
+      "display": "18.4.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Fewest notes",
+      "prompt": "A shop has notes of some values (like 10, 20, 50). Give back the fewest notes that make the amount, or -1. Fill the blank (___): using coin c last needs one more than the fewest for x - c.",
+      "type": "function",
+      "fn": "fewest_notes",
+      "params": [
+        {
+          "name": "notes",
+          "type": "long[]"
+        },
+        {
+          "name": "amount",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              10,
+              20,
+              50
+            ],
+            90
+          ],
+          3
+        ],
+        [
+          [
+            [
+              10,
+              20,
+              50
+            ],
+            15
+          ],
+          -1
+        ],
+        [
+          [
+            [
+              1,
+              5,
+              6,
+              9
+            ],
+            11
+          ],
+          2
+        ],
+        [
+          [
+            [
+              7
+            ],
+            0
+          ],
+          0
+        ],
+        [
+          [
+            [
+              2,
+              3
+            ],
+            7
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "50 + 20 + 20: three notes."
+        },
+        {
+          "test": 1,
+          "why": "Every note is a multiple of 10, so 15 cannot be made."
+        },
+        {
+          "test": 2,
+          "why": "5 + 6: two notes. Taking 9 first needs 9 + 1 + 1, three."
+        }
+      ],
+      "hints": {
+        "idea": "Using note c last leaves x - c to be made.",
+        "approach": "The fewest for x - c is already in its box.",
+        "outline": "The blank is best[x - c] + 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Box 0 = 0, others start big.",
+          "For each amount and each note that fits, try best[x - c] + 1.",
+          "Keep the smallest; give back -1 if it stays big."
+        ],
+        "why": "The plus 1 counts the last note itself."
+      },
+      "solution": {
+        "python": "def fewest_notes(notes, amount):\n    big = amount + 1\n    best = [0] + [big] * amount\n    for x in range(1, amount + 1):\n        for c in notes:\n            if c <= x:\n                best[x] = min(best[x], best[x - c] + 1)\n    return best[amount] if best[amount] < big else -1\n",
+        "javascript": "function fewestNotes(notes, amount) {\n  const big = amount + 1;\n  const best = new Array(amount + 1).fill(big);\n  best[0] = 0;\n  for (let x = 1; x <= amount; x++) {\n    for (const c of notes) {\n      if (c <= x) best[x] = Math.min(best[x], best[x - c] + 1);\n    }\n  }\n  return best[amount] < big ? best[amount] : -1;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long fewestNotes(long[] notes, long amount) {\n        int n = (int) amount;\n        long big = amount + 1;\n        long[] best = new long[n + 1];\n        Arrays.fill(best, big);\n        best[0] = 0;\n        for (int x = 1; x <= n; x++) {\n            for (long c : notes) {\n                if (c <= x) best[x] = Math.min(best[x], best[x - (int) c] + 1);\n            }\n        }\n        return best[n] < big ? best[n] : -1;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long fewestNotes(vector<long long> notes, long long amount) {\n        long long big = amount + 1;\n        vector<long long> best(amount + 1, big);\n        best[0] = 0;\n        for (int x = 1; x <= amount; x++) {\n            for (long long c : notes) {\n                if (c <= x) best[x] = min(best[x], best[x - c] + 1);\n            }\n        }\n        return best[amount] < big ? best[amount] : -1;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def fewest_notes(notes, amount):\n    big = amount + 1\n    best = [0] + [big] * amount\n    for x in range(1, amount + 1):\n        for c in notes:\n            if c <= x:\n                best[x] = min(best[x], ___)\n    return best[amount] if best[amount] < big else -1\n",
+        "javascript": "function fewestNotes(notes, amount) {\n  const big = amount + 1;\n  const best = new Array(amount + 1).fill(big);\n  best[0] = 0;\n  for (let x = 1; x <= amount; x++) {\n    for (const c of notes) {\n      if (c <= x) best[x] = Math.min(best[x], ___);\n    }\n  }\n  return best[amount] < big ? best[amount] : -1;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long fewestNotes(long[] notes, long amount) {\n        int n = (int) amount;\n        long big = amount + 1;\n        long[] best = new long[n + 1];\n        Arrays.fill(best, big);\n        best[0] = 0;\n        for (int x = 1; x <= n; x++) {\n            for (long c : notes) {\n                if (c <= x) best[x] = Math.min(best[x], ___);\n            }\n        }\n        return best[n] < big ? best[n] : -1;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long fewestNotes(vector<long long> notes, long long amount) {\n        long long big = amount + 1;\n        vector<long long> best(amount + 1, big);\n        best[0] = 0;\n        for (int x = 1; x <= amount; x++) {\n            for (long long c : notes) {\n                if (c <= x) best[x] = min(best[x], ___);\n            }\n        }\n        return best[amount] < big ? best[amount] : -1;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-4-q3",
+      "display": "18.4.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Can it be made?",
+      "prompt": "Give back true if the amount can be made from the coins (each coin can be used many times), else false.",
+      "type": "function",
+      "fn": "can_make",
+      "params": [
+        {
+          "name": "coins",
+          "type": "long[]"
+        },
+        {
+          "name": "amount",
+          "type": "long"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              4,
+              6
+            ],
+            10
+          ],
+          true
+        ],
+        [
+          [
+            [
+              4,
+              6
+            ],
+            7
+          ],
+          false
+        ],
+        [
+          [
+            [
+              5
+            ],
+            0
+          ],
+          true
+        ],
+        [
+          [
+            [
+              3,
+              5
+            ],
+            7
+          ],
+          false
+        ],
+        [
+          [
+            [
+              3,
+              5
+            ],
+            8
+          ],
+          true
+        ],
+        [
+          [
+            [
+              7,
+              3
+            ],
+            11
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "4 + 6."
+        },
+        {
+          "test": 1,
+          "why": "Sums of 4s and 6s are always even."
+        },
+        {
+          "test": 2,
+          "why": "Zero needs no coins: true."
+        }
+      ],
+      "hints": {
+        "idea": "A box can hold true or false instead of a count.",
+        "approach": "Box x is true if some coin c fits and box x - c is true.",
+        "outline": "Box 0 is true. Fill boxes 1 to amount, then give back the last box."
+      },
+      "tutorial": {
+        "steps": [
+          "Box 0 = true, others false.",
+          "For each amount, for each coin that fits, if box x - c is true make box x true.",
+          "Give back box amount."
+        ],
+        "why": "The same table answers a yes or no question; we only change what a box holds."
+      },
+      "solution": {
+        "python": "def can_make(coins, amount):\n    ok = [False] * (amount + 1)\n    ok[0] = True\n    for x in range(1, amount + 1):\n        for c in coins:\n            if c <= x and ok[x - c]:\n                ok[x] = True\n    return ok[amount]\n",
+        "javascript": "function canMake(coins, amount) {\n  const ok = new Array(amount + 1).fill(false);\n  ok[0] = true;\n  for (let x = 1; x <= amount; x++) {\n    for (const c of coins) {\n      if (c <= x && ok[x - c]) ok[x] = true;\n    }\n  }\n  return ok[amount];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public boolean canMake(long[] coins, long amount) {\n        boolean[] ok = new boolean[(int) amount + 1];\n        ok[0] = true;\n        for (int x = 1; x <= amount; x++) {\n            for (long c : coins) {\n                if (c <= x && ok[x - (int) c]) ok[x] = true;\n            }\n        }\n        return ok[(int) amount];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool canMake(vector<long long> coins, long long amount) {\n        vector<bool> ok(amount + 1, false);\n        ok[0] = true;\n        for (int x = 1; x <= amount; x++) {\n            for (long long c : coins) {\n                if (c <= x && ok[x - c]) ok[x] = true;\n            }\n        }\n        return ok[amount];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-4-q4",
+      "display": "18.4.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "The whole coin table",
+      "prompt": "Give back a list for the amounts 0 to amount: the fewest coins for each one, or -1 where it cannot be made.",
+      "type": "function",
+      "fn": "coin_table",
+      "params": [
+        {
+          "name": "coins",
+          "type": "long[]"
+        },
+        {
+          "name": "amount",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              3,
+              4
+            ],
+            6
+          ],
+          [
+            0,
+            1,
+            2,
+            1,
+            1,
+            2,
+            2
+          ]
+        ],
+        [
+          [
+            [
+              2
+            ],
+            5
+          ],
+          [
+            0,
+            -1,
+            1,
+            -1,
+            2,
+            -1
+          ]
+        ],
+        [
+          [
+            [
+              5
+            ],
+            0
+          ],
+          [
+            0
+          ]
+        ],
+        [
+          [
+            [
+              3,
+              5
+            ],
+            6
+          ],
+          [
+            0,
+            -1,
+            -1,
+            1,
+            -1,
+            1,
+            2
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The boxes from the lesson."
+        },
+        {
+          "test": 1,
+          "why": "Only even amounts can be made with 2s."
+        },
+        {
+          "test": 2,
+          "why": "Just amount 0."
+        }
+      ],
+      "hints": {
+        "idea": "Fill the usual table, then turn the big boxes into -1.",
+        "approach": "The table is the answer.",
+        "outline": "After filling, replace every box that is still big with -1."
+      },
+      "tutorial": {
+        "steps": [
+          "Fill the fewest-coins table as in the lesson.",
+          "Go over every box and change big to -1.",
+          "Give back the whole list."
+        ],
+        "why": "Seeing every box shows which amounts the coins can never make."
+      },
+      "solution": {
+        "python": "def coin_table(coins, amount):\n    big = amount + 1\n    best = [0] + [big] * amount\n    for x in range(1, amount + 1):\n        for c in coins:\n            if c <= x:\n                best[x] = min(best[x], best[x - c] + 1)\n    return [b if b < big else -1 for b in best]\n",
+        "javascript": "function coinTable(coins, amount) {\n  const big = amount + 1;\n  const best = new Array(amount + 1).fill(big);\n  best[0] = 0;\n  for (let x = 1; x <= amount; x++) {\n    for (const c of coins) {\n      if (c <= x) best[x] = Math.min(best[x], best[x - c] + 1);\n    }\n  }\n  return best.map((b) => (b < big ? b : -1));\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] coinTable(long[] coins, long amount) {\n        int n = (int) amount;\n        long big = amount + 1;\n        long[] best = new long[n + 1];\n        Arrays.fill(best, big);\n        best[0] = 0;\n        for (int x = 1; x <= n; x++) {\n            for (long c : coins) {\n                if (c <= x) best[x] = Math.min(best[x], best[x - (int) c] + 1);\n            }\n        }\n        for (int x = 0; x <= n; x++) if (best[x] == big) best[x] = -1;\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> coinTable(vector<long long> coins, long long amount) {\n        long long big = amount + 1;\n        vector<long long> best(amount + 1, big);\n        best[0] = 0;\n        for (int x = 1; x <= amount; x++) {\n            for (long long c : coins) {\n                if (c <= x) best[x] = min(best[x], best[x - c] + 1);\n            }\n        }\n        for (auto& b : best) if (b == big) b = -1;\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-4-q5",
+      "display": "18.4.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Count the ways (order does not matter)",
+      "prompt": "In how many ways can the amount be made from the coins, if 1 + 2 and 2 + 1 count as the same way? Each coin can be used many times.",
+      "type": "function",
+      "fn": "count_ways",
+      "params": [
+        {
+          "name": "coins",
+          "type": "long[]"
+        },
+        {
+          "name": "amount",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              5
+            ],
+            5
+          ],
+          4
+        ],
+        [
+          [
+            [
+              2
+            ],
+            3
+          ],
+          0
+        ],
+        [
+          [
+            [
+              10
+            ],
+            10
+          ],
+          1
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ],
+            0
+          ],
+          1
+        ],
+        [
+          [
+            [
+              2,
+              5,
+              3,
+              6
+            ],
+            10
+          ],
+          5
+        ],
+        [
+          [
+            [
+              1,
+              5,
+              10,
+              20
+            ],
+            50
+          ],
+          56
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "5, 2+2+1, 2+1+1+1, 1+1+1+1+1."
+        },
+        {
+          "test": 1,
+          "why": "No way with only 2s."
+        },
+        {
+          "test": 2,
+          "why": "One 10."
+        }
+      ],
+      "hints": {
+        "idea": "To count each group once, decide the coins one kind at a time.",
+        "approach": "Put the coin loop outside and the amount loop inside.",
+        "outline": "ways[0] = 1. For each coin c, for x from c to amount: ways[x] += ways[x - c]."
+      },
+      "tutorial": {
+        "steps": [
+          "ways[0] = 1, the rest 0.",
+          "Take the coins one kind at a time (outer loop).",
+          "For each amount from c up, add ways[x - c].",
+          "Give back ways[amount]."
+        ],
+        "why": "With coins outside, a way is built in coin order (all 1s, then 2s, then 5s), so each group is counted once."
+      },
+      "solution": {
+        "python": "def count_ways(coins, amount):\n    ways = [0] * (amount + 1)\n    ways[0] = 1\n    for c in coins:\n        for x in range(c, amount + 1):\n            ways[x] += ways[x - c]\n    return ways[amount]\n",
+        "javascript": "function countWays(coins, amount) {\n  const ways = new Array(amount + 1).fill(0);\n  ways[0] = 1;\n  for (const c of coins) {\n    for (let x = c; x <= amount; x++) ways[x] += ways[x - c];\n  }\n  return ways[amount];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long countWays(long[] coins, long amount) {\n        long[] ways = new long[(int) amount + 1];\n        ways[0] = 1;\n        for (long c : coins) {\n            for (int x = (int) c; x <= amount; x++) ways[x] += ways[x - (int) c];\n        }\n        return ways[(int) amount];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long countWays(vector<long long> coins, long long amount) {\n        vector<long long> ways(amount + 1, 0);\n        ways[0] = 1;\n        for (long long c : coins) {\n            for (long long x = c; x <= amount; x++) ways[x] += ways[x - c];\n        }\n        return ways[amount];\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Putting the amount loop outside.",
+        "why": "Then 1 + 2 and 2 + 1 are both counted, which is the next problem, not this one."
+      }
+    },
+    {
+      "id": "dsa-15-4-q6",
+      "display": "18.4.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Count the orders",
+      "prompt": "Now the order matters: 1 + 2 and 2 + 1 are different. Count the orders of coins that make the amount.",
+      "type": "function",
+      "fn": "count_orders",
+      "params": [
+        {
+          "name": "coins",
+          "type": "long[]"
+        },
+        {
+          "name": "amount",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2
+            ],
+            3
+          ],
+          3
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              5
+            ],
+            5
+          ],
+          9
+        ],
+        [
+          [
+            [
+              3
+            ],
+            2
+          ],
+          0
+        ],
+        [
+          [
+            [
+              4
+            ],
+            0
+          ],
+          1
+        ],
+        [
+          [
+            [
+              1,
+              3,
+              4
+            ],
+            6
+          ],
+          9
+        ],
+        [
+          [
+            [
+              2,
+              3
+            ],
+            10
+          ],
+          7
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1+1+1, 1+2, 2+1."
+        },
+        {
+          "test": 1,
+          "why": "Like the stairs with moves 1, 2 and 5: 9 orders."
+        },
+        {
+          "test": 2,
+          "why": "A 3 is too big."
+        }
+      ],
+      "hints": {
+        "idea": "This is the stairs problem with coins as moves.",
+        "approach": "Put the amount loop outside and the coin loop inside.",
+        "outline": "ways[x] = the sum of ways[x - c] for every coin c with c <= x."
+      },
+      "tutorial": {
+        "steps": [
+          "ways[0] = 1.",
+          "For each amount x (outer loop), add ways[x - c] for each coin that fits.",
+          "Give back ways[amount]."
+        ],
+        "why": "With amounts outside, every coin can be the last one for every amount, so every order is counted."
+      },
+      "solution": {
+        "python": "def count_orders(coins, amount):\n    ways = [0] * (amount + 1)\n    ways[0] = 1\n    for x in range(1, amount + 1):\n        for c in coins:\n            if c <= x:\n                ways[x] += ways[x - c]\n    return ways[amount]\n",
+        "javascript": "function countOrders(coins, amount) {\n  const ways = new Array(amount + 1).fill(0);\n  ways[0] = 1;\n  for (let x = 1; x <= amount; x++) {\n    for (const c of coins) if (c <= x) ways[x] += ways[x - c];\n  }\n  return ways[amount];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long countOrders(long[] coins, long amount) {\n        long[] ways = new long[(int) amount + 1];\n        ways[0] = 1;\n        for (int x = 1; x <= amount; x++) {\n            for (long c : coins) if (c <= x) ways[x] += ways[x - (int) c];\n        }\n        return ways[(int) amount];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long countOrders(vector<long long> coins, long long amount) {\n        vector<long long> ways(amount + 1, 0);\n        ways[0] = 1;\n        for (int x = 1; x <= amount; x++) {\n            for (long long c : coins) if (c <= x) ways[x] += ways[x - c];\n        }\n        return ways[amount];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-4-q7",
+      "display": "18.4.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Which coins?",
+      "prompt": "Give back the coins of one fewest-coins way, largest first. To choose: at amount x, use the largest coin c with best[x - c] + 1 equal to best[x], then go on with x - c. If the amount cannot be made, give back an empty list.",
+      "type": "function",
+      "fn": "coins_used",
+      "params": [
+        {
+          "name": "coins",
+          "type": "long[]"
+        },
+        {
+          "name": "amount",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              3,
+              4
+            ],
+            6
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              5
+            ],
+            11
+          ],
+          [
+            5,
+            5,
+            1
+          ]
+        ],
+        [
+          [
+            [
+              2
+            ],
+            3
+          ],
+          []
+        ],
+        [
+          [
+            [
+              1,
+              5,
+              6,
+              9
+            ],
+            11
+          ],
+          [
+            6,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              4
+            ],
+            0
+          ],
+          []
+        ],
+        [
+          [
+            [
+              1,
+              7,
+              10
+            ],
+            14
+          ],
+          [
+            7,
+            7
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Two coins is the fewest, and 3 + 3 is the way."
+        },
+        {
+          "test": 1,
+          "why": "5 + 5 + 1."
+        },
+        {
+          "test": 2,
+          "why": "3 cannot be made with 2s."
+        }
+      ],
+      "hints": {
+        "idea": "First fill the fewest-coins table, then walk back from the amount.",
+        "approach": "At amount x, a coin c fits the plan if best[x - c] + 1 equals best[x].",
+        "outline": "Try the coins from largest to smallest, take the first that fits, and move to x - c until x is 0."
+      },
+      "tutorial": {
+        "steps": [
+          "Fill the table as in the lesson.",
+          "If the amount cannot be made, give back an empty list.",
+          "Sort the coins from largest to smallest.",
+          "From x = amount, take the first coin that keeps the count right, add it to the list, and go on with x - c."
+        ],
+        "why": "The table tells, for every amount, how many coins are left to use, so it can guide the walk back."
+      },
+      "solution": {
+        "python": "def coins_used(coins, amount):\n    big = amount + 1\n    best = [0] + [big] * amount\n    for x in range(1, amount + 1):\n        for c in coins:\n            if c <= x:\n                best[x] = min(best[x], best[x - c] + 1)\n    if best[amount] >= big:\n        return []\n    order = sorted(coins, reverse=True)\n    used = []\n    x = amount\n    while x > 0:\n        for c in order:\n            if c <= x and best[x - c] + 1 == best[x]:\n                used.append(c)\n                x -= c\n                break\n    return used\n",
+        "javascript": "function coinsUsed(coins, amount) {\n  const big = amount + 1;\n  const best = new Array(amount + 1).fill(big);\n  best[0] = 0;\n  for (let x = 1; x <= amount; x++) {\n    for (const c of coins) if (c <= x) best[x] = Math.min(best[x], best[x - c] + 1);\n  }\n  if (best[amount] >= big) return [];\n  const order = [...coins].sort((p, q) => q - p);\n  const used = [];\n  let x = amount;\n  while (x > 0) {\n    for (const c of order) {\n      if (c <= x && best[x - c] + 1 === best[x]) {\n        used.push(c);\n        x -= c;\n        break;\n      }\n    }\n  }\n  return used;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] coinsUsed(long[] coins, long amount) {\n        int n = (int) amount;\n        long big = amount + 1;\n        long[] best = new long[n + 1];\n        Arrays.fill(best, big);\n        best[0] = 0;\n        for (int x = 1; x <= n; x++) {\n            for (long c : coins) if (c <= x) best[x] = Math.min(best[x], best[x - (int) c] + 1);\n        }\n        if (best[n] >= big) return new long[0];\n        long[] order = coins.clone();\n        Arrays.sort(order);\n        List<Long> used = new ArrayList<>();\n        int x = n;\n        while (x > 0) {\n            for (int k = order.length - 1; k >= 0; k--) {\n                int c = (int) order[k];\n                if (c <= x && best[x - c] + 1 == best[x]) {\n                    used.add((long) c);\n                    x -= c;\n                    break;\n                }\n            }\n        }\n        long[] out = new long[used.size()];\n        for (int k = 0; k < out.length; k++) out[k] = used.get(k);\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> coinsUsed(vector<long long> coins, long long amount) {\n        long long big = amount + 1;\n        vector<long long> best(amount + 1, big), used;\n        best[0] = 0;\n        for (int x = 1; x <= amount; x++) {\n            for (long long c : coins) if (c <= x) best[x] = min(best[x], best[x - c] + 1);\n        }\n        if (best[amount] >= big) return used;\n        sort(coins.rbegin(), coins.rend());\n        long long x = amount;\n        while (x > 0) {\n            for (long long c : coins) {\n                if (c <= x && best[x - c] + 1 == best[x]) {\n                    used.push_back(c);\n                    x -= c;\n                    break;\n                }\n            }\n        }\n        return used;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-4-q8",
+      "display": "18.4.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Fewest square numbers",
+      "prompt": "Square numbers are 1, 4, 9, 16 and so on. Give back the fewest square numbers that add up to n (n is 1 or more). Each square can be used many times.",
+      "type": "function",
+      "fn": "fewest_squares",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            12
+          ],
+          3
+        ],
+        [
+          [
+            13
+          ],
+          2
+        ],
+        [
+          [
+            1
+          ],
+          1
+        ],
+        [
+          [
+            7
+          ],
+          4
+        ],
+        [
+          [
+            16
+          ],
+          1
+        ],
+        [
+          [
+            43
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "4 + 4 + 4."
+        },
+        {
+          "test": 1,
+          "why": "4 + 9."
+        },
+        {
+          "test": 2,
+          "why": "1 itself is a square."
+        }
+      ],
+      "hints": {
+        "idea": "The squares are the coins.",
+        "approach": "Coins are 1, 4, 9 ... up to n.",
+        "outline": "best[0] = 0, best[x] = the smallest best[x - s] + 1 over squares s <= x."
+      },
+      "tutorial": {
+        "steps": [
+          "best[0] = 0; the others start big.",
+          "For each x, try every square s = k times k with s <= x.",
+          "Give back best[n]."
+        ],
+        "why": "Any problem that builds a total from fixed pieces, using a piece many times, is coin change in disguise."
+      },
+      "solution": {
+        "python": "def fewest_squares(n):\n    best = [0] + [n + 1] * n\n    for x in range(1, n + 1):\n        k = 1\n        while k * k <= x:\n            best[x] = min(best[x], best[x - k * k] + 1)\n            k += 1\n    return best[n]\n",
+        "javascript": "function fewestSquares(n) {\n  const best = new Array(n + 1).fill(n + 1);\n  best[0] = 0;\n  for (let x = 1; x <= n; x++) {\n    for (let k = 1; k * k <= x; k++) best[x] = Math.min(best[x], best[x - k * k] + 1);\n  }\n  return best[n];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long fewestSquares(long n) {\n        long[] best = new long[(int) n + 1];\n        Arrays.fill(best, n + 1);\n        best[0] = 0;\n        for (int x = 1; x <= n; x++) {\n            for (int k = 1; k * k <= x; k++) best[x] = Math.min(best[x], best[x - k * k] + 1);\n        }\n        return best[(int) n];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long fewestSquares(long long n) {\n        vector<long long> best(n + 1, n + 1);\n        best[0] = 0;\n        for (int x = 1; x <= n; x++) {\n            for (int k = 1; k * k <= x; k++) best[x] = min(best[x], best[x - k * k] + 1);\n        }\n        return best[n];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-4-q9",
+      "display": "18.4.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Each coin once",
+      "prompt": "You have a bag of coins, and each coin in the bag can be used at most once (the bag may hold two coins of the same value). Count the groups of coins that add up to the target. Coins at different places in the bag are different coins.",
+      "type": "function",
+      "fn": "count_subsets",
+      "params": [
+        {
+          "name": "coins",
+          "type": "long[]"
+        },
+        {
+          "name": "target",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            3
+          ],
+          2
+        ],
+        [
+          [
+            [
+              2,
+              2,
+              2
+            ],
+            4
+          ],
+          3
+        ],
+        [
+          [
+            [
+              5
+            ],
+            3
+          ],
+          0
+        ],
+        [
+          [
+            [
+              1,
+              1
+            ],
+            0
+          ],
+          1
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            10
+          ],
+          3
+        ],
+        [
+          [
+            [
+              3,
+              34,
+              4,
+              12,
+              5,
+              2
+            ],
+            9
+          ],
+          2
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "{3} and {1, 2}."
+        },
+        {
+          "test": 1,
+          "why": "Any two of the three 2s: 3 groups."
+        },
+        {
+          "test": 2,
+          "why": "5 is too big."
+        }
+      ],
+      "hints": {
+        "idea": "Like count_ways, but each coin may be used only once.",
+        "approach": "Go over the coins one by one; for each coin, update the amounts from high to low.",
+        "outline": "ways[0] = 1. For each coin c, for x from target down to c: ways[x] += ways[x - c]."
+      },
+      "tutorial": {
+        "steps": [
+          "ways[0] = 1.",
+          "Take the coins one at a time.",
+          "For each coin, walk the amounts from the target down to c and add ways[x - c].",
+          "Give back ways[target]."
+        ],
+        "why": "Going from high to low means ways[x - c] still holds the count before this coin, so the coin is used at most once."
+      },
+      "solution": {
+        "python": "def count_subsets(coins, target):\n    ways = [0] * (target + 1)\n    ways[0] = 1\n    for c in coins:\n        for x in range(target, c - 1, -1):\n            ways[x] += ways[x - c]\n    return ways[target]\n",
+        "javascript": "function countSubsets(coins, target) {\n  const ways = new Array(target + 1).fill(0);\n  ways[0] = 1;\n  for (const c of coins) {\n    for (let x = target; x >= c; x--) ways[x] += ways[x - c];\n  }\n  return ways[target];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long countSubsets(long[] coins, long target) {\n        long[] ways = new long[(int) target + 1];\n        ways[0] = 1;\n        for (long c : coins) {\n            for (int x = (int) target; x >= c; x--) ways[x] += ways[x - (int) c];\n        }\n        return ways[(int) target];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long countSubsets(vector<long long> coins, long long target) {\n        vector<long long> ways(target + 1, 0);\n        ways[0] = 1;\n        for (long long c : coins) {\n            for (long long x = target; x >= c; x--) ways[x] += ways[x - c];\n        }\n        return ways[target];\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Walking the amounts from low to high.",
+        "why": "Then a coin can be added again on top of itself, as if it were used many times."
+      }
+    },
+    {
+      "id": "dsa-15-4-q10",
+      "display": "18.4.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Cheapest bus passes",
+      "prompt": "Asha travels on the days in days (sorted, from 1 to 365). A 1-day pass costs costs[0], a 7-day pass costs[1] and a 30-day pass costs[2]. A pass bought on day d covers d and the days after it (7 days for the 7-day pass). Give back the least money to cover every travel day.",
+      "type": "function",
+      "fn": "min_pass_cost",
+      "params": [
+        {
+          "name": "days",
+          "type": "long[]"
+        },
+        {
+          "name": "costs",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              1,
+              4,
+              6,
+              7,
+              8,
+              20
+            ],
+            [
+              2,
+              7,
+              15
+            ]
+          ],
+          11
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              30,
+              31
+            ],
+            [
+              2,
+              7,
+              15
+            ]
+          ],
+          17
+        ],
+        [
+          [
+            [
+              5
+            ],
+            [
+              3,
+              10,
+              20
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              5,
+              6,
+              30
+            ]
+          ],
+          6
+        ],
+        [
+          [
+            [],
+            [
+              2,
+              7,
+              15
+            ]
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Day 1 pass (2), a 7-day pass on day 4 (7), day 20 pass (2): 11."
+        },
+        {
+          "test": 1,
+          "why": "A 30-day pass on day 1 (15) and a day pass for day 31 (2): 17."
+        },
+        {
+          "test": 2,
+          "why": "One day pass."
+        }
+      ],
+      "hints": {
+        "idea": "Box d = the least cost to cover every travel day up to day d.",
+        "approach": "If day d is not a travel day, box d = box d - 1. If it is, the last pass bought covers it: 1, 7 or 30 days.",
+        "outline": "box d = the smallest of box d - 1 + costs[0], box d - 7 + costs[1], box d - 30 + costs[2] (boxes below 0 count as 0)."
+      },
+      "tutorial": {
+        "steps": [
+          "Put the travel days in a set; make boxes for days 0 to the last travel day.",
+          "A day with no travel copies the box before.",
+          "A travel day tries the three passes as the last pass bought.",
+          "Give back the last box."
+        ],
+        "why": "Days are the amounts and passes are the coins, except each coin covers a block of days."
+      },
+      "solution": {
+        "python": "def min_pass_cost(days, costs):\n    if not days:\n        return 0\n    travel = set(days)\n    last = days[-1]\n    best = [0] * (last + 1)\n    for d in range(1, last + 1):\n        if d not in travel:\n            best[d] = best[d - 1]\n            continue\n        one = best[d - 1] + costs[0]\n        week = best[max(0, d - 7)] + costs[1]\n        month = best[max(0, d - 30)] + costs[2]\n        best[d] = min(one, week, month)\n    return best[last]\n",
+        "javascript": "function minPassCost(days, costs) {\n  if (days.length === 0) return 0;\n  const travel = new Set(days);\n  const last = days[days.length - 1];\n  const best = new Array(last + 1).fill(0);\n  for (let d = 1; d <= last; d++) {\n    if (!travel.has(d)) {\n      best[d] = best[d - 1];\n      continue;\n    }\n    const one = best[d - 1] + costs[0];\n    const week = best[Math.max(0, d - 7)] + costs[1];\n    const month = best[Math.max(0, d - 30)] + costs[2];\n    best[d] = Math.min(one, week, month);\n  }\n  return best[last];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long minPassCost(long[] days, long[] costs) {\n        if (days.length == 0) return 0;\n        Set<Long> travel = new HashSet<>();\n        for (long d : days) travel.add(d);\n        int last = (int) days[days.length - 1];\n        long[] best = new long[last + 1];\n        for (int d = 1; d <= last; d++) {\n            if (!travel.contains((long) d)) {\n                best[d] = best[d - 1];\n                continue;\n            }\n            long one = best[d - 1] + costs[0];\n            long week = best[Math.max(0, d - 7)] + costs[1];\n            long month = best[Math.max(0, d - 30)] + costs[2];\n            best[d] = Math.min(one, Math.min(week, month));\n        }\n        return best[last];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long minPassCost(vector<long long> days, vector<long long> costs) {\n        if (days.empty()) return 0;\n        set<long long> travel(days.begin(), days.end());\n        int last = days.back();\n        vector<long long> best(last + 1, 0);\n        for (int d = 1; d <= last; d++) {\n            if (!travel.count(d)) {\n                best[d] = best[d - 1];\n                continue;\n            }\n            long long one = best[d - 1] + costs[0];\n            long long week = best[max(0, d - 7)] + costs[1];\n            long long month = best[max(0, d - 30)] + costs[2];\n            best[d] = min({one, week, month});\n        }\n        return best[last];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-4-q11",
+      "display": "Assignment 18.4",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Cut the rod",
+      "prompt": "A carpenter sells pieces of a rod. prices[i] is the price of a piece of length i + 1. Give back the most money from cutting a rod of length n into pieces (no cut at all is also allowed if prices has length n). Any piece length can be used many times.",
+      "type": "function",
+      "fn": "rod_cutting",
+      "params": [
+        {
+          "name": "prices",
+          "type": "long[]"
+        },
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              1,
+              5,
+              8,
+              9,
+              10,
+              17,
+              17,
+              20
+            ],
+            8
+          ],
+          22
+        ],
+        [
+          [
+            [
+              3,
+              5,
+              8,
+              9,
+              10,
+              17,
+              17,
+              20
+            ],
+            8
+          ],
+          24
+        ],
+        [
+          [
+            [
+              2
+            ],
+            3
+          ],
+          6
+        ],
+        [
+          [
+            [
+              1,
+              5
+            ],
+            0
+          ],
+          0
+        ],
+        [
+          [
+            [
+              2,
+              5,
+              7,
+              8
+            ],
+            5
+          ],
+          12
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Lengths 2 and 6: 5 + 17 = 22."
+        },
+        {
+          "test": 1,
+          "why": "Eight pieces of length 1: 8 times 3 = 24."
+        },
+        {
+          "test": 2,
+          "why": "Three pieces of length 1: 2 + 2 + 2."
+        }
+      ],
+      "hints": {
+        "idea": "This is coin change, but you keep the largest value instead of the fewest coins.",
+        "approach": "Box x = the most money from a rod of length x. The last piece has some length L from 1 to x.",
+        "outline": "best[0] = 0, best[x] = the largest prices[L - 1] + best[x - L] over L from 1 to the smaller of x and the number of prices."
+      },
+      "tutorial": {
+        "steps": [
+          "best[0] = 0.",
+          "For each length x, try every last piece length L that fits.",
+          "Keep the largest price of L + best[x - L].",
+          "Give back best[n]."
+        ],
+        "why": "Fixed pieces that can repeat, and a total to reach: the coin change table, keeping a maximum."
+      },
+      "solution": {
+        "python": "def rod_cutting(prices, n):\n    best = [0] * (n + 1)\n    for x in range(1, n + 1):\n        for length in range(1, min(x, len(prices)) + 1):\n            best[x] = max(best[x], prices[length - 1] + best[x - length])\n    return best[n]\n",
+        "javascript": "function rodCutting(prices, n) {\n  const best = new Array(n + 1).fill(0);\n  for (let x = 1; x <= n; x++) {\n    for (let len = 1; len <= Math.min(x, prices.length); len++) {\n      best[x] = Math.max(best[x], prices[len - 1] + best[x - len]);\n    }\n  }\n  return best[n];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long rodCutting(long[] prices, long n) {\n        long[] best = new long[(int) n + 1];\n        for (int x = 1; x <= n; x++) {\n            for (int len = 1; len <= Math.min(x, prices.length); len++) {\n                best[x] = Math.max(best[x], prices[len - 1] + best[x - len]);\n            }\n        }\n        return best[(int) n];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long rodCutting(vector<long long> prices, long long n) {\n        vector<long long> best(n + 1, 0);\n        for (int x = 1; x <= n; x++) {\n            for (int len = 1; len <= min<long long>(x, prices.size()); len++) {\n                best[x] = max(best[x], prices[len - 1] + best[x - len]);\n            }\n        }\n        return best[n];\n    }\n};\n"
+      }
+    }
+  ]
+}

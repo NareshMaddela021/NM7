@@ -1,0 +1,1200 @@
+{
+  "lesson": "dsa-16-1",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "44 written as bits: 0 0 1 0 1 1 0 0. Each step turns off the lowest 1 bit, so 44 becomes 40, then 32, then 0: three 1 bits.",
+      "views": [
+        {
+          "kind": "array",
+          "name": "bits of 44",
+          "items": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "example": "A form has 8 yes or no boxes. Instead of 8 separate answers, store one number from 0 to 255 whose 8 bits are the 8 answers. One step can then check or change any box.",
+    "name": "Bit manipulation",
+    "definition": "Using AND, OR, XOR and shifts to read, change and count the bits of a number, every bit at once.",
+    "usedIn": "Permissions and settings flags, graphics, compression, network addresses and fast tricks in coding tests."
+  },
+  "questions": [
+    {
+      "id": "dsa-16-1-q1",
+      "display": "19.2.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Turn off one 1 bit at a time",
+      "prompt": "count_bits(n) counts the 1 bits of n. The loop shifts n right, which counts every bit position. Change that line so each loop turns off the lowest 1 bit instead.",
+      "type": "function",
+      "fn": "count_bits",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            44
+          ],
+          3
+        ],
+        [
+          [
+            0
+          ],
+          0
+        ],
+        [
+          [
+            1
+          ],
+          1
+        ],
+        [
+          [
+            255
+          ],
+          8
+        ],
+        [
+          [
+            1024
+          ],
+          1
+        ],
+        [
+          [
+            1000000
+          ],
+          7
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "44 is 101100: three 1s."
+        },
+        {
+          "test": 1,
+          "why": "No 1 bits."
+        },
+        {
+          "test": 4,
+          "why": "1024 is a 1 and ten 0s."
+        }
+      ],
+      "hints": {
+        "idea": "n AND (n - 1) is n with its lowest 1 bit turned off.",
+        "approach": "Each loop should remove exactly one 1 bit, so the loop runs once per 1.",
+        "outline": "Change the shift line to n = n & (n - 1)."
+      },
+      "tutorial": {
+        "steps": [
+          "Start count at 0.",
+          "While n is not 0: n = n AND (n - 1), and add 1 to count.",
+          "Give back count."
+        ],
+        "why": "Every loop removes one 1 bit and adds one to count, so count ends as the number of 1s."
+      },
+      "solution": {
+        "python": "def count_bits(n):\n    count = 0\n    while n > 0:\n        n = n & (n - 1)\n        count = count + 1\n    return count\n",
+        "javascript": "function countBits(n) {\n  let count = 0;\n  while (n > 0) {\n    n = n & (n - 1);\n    count = count + 1;\n  }\n  return count;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long countBits(long n) {\n        long count = 0;\n        while (n > 0) {\n            n = n & (n - 1);\n            count++;\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long countBits(long long n) {\n        long long count = 0;\n        while (n > 0) {\n            n = n & (n - 1);\n            count++;\n        }\n        return count;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def count_bits(n):\n    count = 0\n    while n > 0:\n        n = n >> 1\n        count = count + 1\n    return count\n",
+        "javascript": "function countBits(n) {\n  let count = 0;\n  while (n > 0) {\n    n = n >> 1;\n    count = count + 1;\n  }\n  return count;\n}\n"
+      },
+      "mistake": {
+        "text": "Shifting right and counting every loop.",
+        "why": "That counts how many bit positions n uses, not how many of them are 1."
+      }
+    },
+    {
+      "id": "dsa-16-1-q2",
+      "display": "19.2.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Odd or even with one bit",
+      "prompt": "is_odd(n) is true when n is odd. The last bit of an odd number is 1. Fill in the blank so the line keeps only the last bit.",
+      "type": "function",
+      "fn": "is_odd",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            7
+          ],
+          true
+        ],
+        [
+          [
+            10
+          ],
+          false
+        ],
+        [
+          [
+            0
+          ],
+          false
+        ],
+        [
+          [
+            1
+          ],
+          true
+        ],
+        [
+          [
+            1001
+          ],
+          true
+        ],
+        [
+          [
+            4096
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "7 is 111: last bit 1."
+        },
+        {
+          "test": 1,
+          "why": "10 is 1010: last bit 0."
+        },
+        {
+          "test": 2,
+          "why": "0 is even."
+        }
+      ],
+      "hints": {
+        "idea": "AND with a number keeps only the bits that are on in both.",
+        "approach": "Which number has only the last bit on?",
+        "outline": "The blank is 1: n AND 1 is the last bit."
+      },
+      "tutorial": {
+        "steps": [
+          "n AND 1 keeps only the last bit.",
+          "Odd numbers end in 1, even numbers in 0.",
+          "Give back whether it equals 1."
+        ],
+        "why": "The last bit is the ones place, the only odd place value, so it decides odd or even."
+      },
+      "solution": {
+        "python": "def is_odd(n):\n    return (n & 1) == 1\n",
+        "javascript": "function isOdd(n) {\n  return (n & 1) === 1;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public boolean isOdd(long n) {\n        return (n & 1) == 1;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool isOdd(long long n) {\n        return (n & 1) == 1;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def is_odd(n):\n    return (n & ___) == 1\n",
+        "javascript": "function isOdd(n) {\n  return (n & ___) === 1;\n}\n"
+      },
+      "mistake": {
+        "text": "Writing n & 1 == 1 without brackets in Python.",
+        "why": "Python works out 1 == 1 first. Put brackets around n & 1."
+      }
+    },
+    {
+      "id": "dsa-16-1-q3",
+      "display": "19.2.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Power of two in one step",
+      "prompt": "is_power_of_two(n) is true when n is 1, 2, 4, 8 and so on. Use n AND (n - 1): a power of two has exactly one 1 bit.",
+      "type": "function",
+      "fn": "is_power_of_two",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            64
+          ],
+          true
+        ],
+        [
+          [
+            0
+          ],
+          false
+        ],
+        [
+          [
+            1
+          ],
+          true
+        ],
+        [
+          [
+            96
+          ],
+          false
+        ],
+        [
+          [
+            1073741824
+          ],
+          true
+        ],
+        [
+          [
+            12
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "64 is 1000000."
+        },
+        {
+          "test": 1,
+          "why": "0 has no 1 bit at all."
+        },
+        {
+          "test": 3,
+          "why": "96 is 1100000: two 1 bits."
+        }
+      ],
+      "hints": {
+        "idea": "Turning off the lowest 1 bit of a power of two leaves 0.",
+        "approach": "Check n AND (n - 1) is 0, but 0 itself must give false.",
+        "outline": "return n > 0 and (n & (n - 1)) == 0."
+      },
+      "tutorial": {
+        "steps": [
+          "If n is 0 or less, give back false.",
+          "Work out n AND (n - 1).",
+          "It is a power of two exactly when that is 0."
+        ],
+        "why": "A power of two has one 1 bit. Removing it leaves 0; any other number still has a 1 left."
+      },
+      "solution": {
+        "python": "def is_power_of_two(n):\n    return n > 0 and (n & (n - 1)) == 0\n",
+        "javascript": "function isPowerOfTwo(n) {\n  return n > 0 && (n & (n - 1)) === 0;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public boolean isPowerOfTwo(long n) {\n        return n > 0 && (n & (n - 1)) == 0;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool isPowerOfTwo(long long n) {\n        return n > 0 && (n & (n - 1)) == 0;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Forgetting n > 0.",
+        "why": "0 AND anything is 0, so 0 would wrongly count as a power of two."
+      }
+    },
+    {
+      "id": "dsa-16-1-q4",
+      "display": "19.2.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Read one bit",
+      "prompt": "get_bit(n, k) gives bit number k of n (0 or 1). Bit 0 is the last bit on the right.",
+      "type": "function",
+      "fn": "get_bit",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        },
+        {
+          "name": "k",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            13,
+            0
+          ],
+          1
+        ],
+        [
+          [
+            13,
+            1
+          ],
+          0
+        ],
+        [
+          [
+            13,
+            2
+          ],
+          1
+        ],
+        [
+          [
+            13,
+            3
+          ],
+          1
+        ],
+        [
+          [
+            13,
+            7
+          ],
+          0
+        ],
+        [
+          [
+            1024,
+            10
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "13 is 1101: the last bit is 1."
+        },
+        {
+          "test": 1,
+          "why": "The next bit is 0."
+        },
+        {
+          "test": 4,
+          "why": "13 has no bit 7, so it is 0."
+        }
+      ],
+      "hints": {
+        "idea": "Slide bit k down to the last place, then keep only the last bit.",
+        "approach": "Shift n right by k places, then AND with 1.",
+        "outline": "return (n >> k) & 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Shift n right by k places.",
+          "AND the result with 1.",
+          "Give back that bit."
+        ],
+        "why": "Shifting right by k drops the k bits below, so bit k becomes the last bit."
+      },
+      "solution": {
+        "python": "def get_bit(n, k):\n    return (n >> k) & 1\n",
+        "javascript": "function getBit(n, k) {\n  return (n >> k) & 1;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long getBit(long n, long k) {\n        return (n >> k) & 1;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long getBit(long long n, long long k) {\n        return (n >> k) & 1;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Shifting left instead of right.",
+        "why": "n << k moves bits up, away from the last place. Use >> to bring bit k down."
+      }
+    },
+    {
+      "id": "dsa-16-1-q5",
+      "display": "19.2.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Flip one bit",
+      "prompt": "toggle_bit(n, k) flips bit number k of n: a 1 becomes 0 and a 0 becomes 1. Bit 0 is the last bit on the right.",
+      "type": "function",
+      "fn": "toggle_bit",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        },
+        {
+          "name": "k",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            13,
+            1
+          ],
+          15
+        ],
+        [
+          [
+            13,
+            0
+          ],
+          12
+        ],
+        [
+          [
+            0,
+            4
+          ],
+          16
+        ],
+        [
+          [
+            15,
+            3
+          ],
+          7
+        ],
+        [
+          [
+            1,
+            0
+          ],
+          0
+        ],
+        [
+          [
+            100,
+            2
+          ],
+          96
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1101 becomes 1111."
+        },
+        {
+          "test": 1,
+          "why": "1101 becomes 1100."
+        },
+        {
+          "test": 3,
+          "why": "1111 becomes 0111."
+        }
+      ],
+      "hints": {
+        "idea": "XOR with 1 flips a bit; XOR with 0 leaves it.",
+        "approach": "Make a number with only bit k on: 1 shifted left by k.",
+        "outline": "return n ^ (1 << k)."
+      },
+      "tutorial": {
+        "steps": [
+          "Make a mask: 1 shifted left by k places.",
+          "XOR n with the mask.",
+          "Give back the result."
+        ],
+        "why": "The mask has a single 1 at bit k, so only that bit flips."
+      },
+      "solution": {
+        "python": "def toggle_bit(n, k):\n    return n ^ (1 << k)\n",
+        "javascript": "function toggleBit(n, k) {\n  return n ^ (1 << k);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long toggleBit(long n, long k) {\n        return n ^ (1L << k);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long toggleBit(long long n, long long k) {\n        return n ^ (1LL << k);\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Using OR instead of XOR.",
+        "why": "OR can only turn a bit on. To flip it both ways, use XOR."
+      }
+    },
+    {
+      "id": "dsa-16-1-q6",
+      "display": "19.2.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "How many bits differ",
+      "prompt": "hamming(a, b) gives how many bit positions differ between a and b.",
+      "type": "function",
+      "fn": "hamming",
+      "params": [
+        {
+          "name": "a",
+          "type": "long"
+        },
+        {
+          "name": "b",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            1,
+            4
+          ],
+          2
+        ],
+        [
+          [
+            3,
+            1
+          ],
+          1
+        ],
+        [
+          [
+            0,
+            0
+          ],
+          0
+        ],
+        [
+          [
+            255,
+            0
+          ],
+          8
+        ],
+        [
+          [
+            10,
+            5
+          ],
+          4
+        ],
+        [
+          [
+            1000,
+            1000
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "001 and 100 differ in two places."
+        },
+        {
+          "test": 1,
+          "why": "11 and 01 differ in one place."
+        },
+        {
+          "test": 4,
+          "why": "1010 and 0101 differ everywhere."
+        }
+      ],
+      "hints": {
+        "idea": "XOR is 1 exactly where the bits differ.",
+        "approach": "Work out a XOR b, then count its 1 bits.",
+        "outline": "x = a ^ b; count with x = x & (x - 1)."
+      },
+      "tutorial": {
+        "steps": [
+          "x = a XOR b.",
+          "Count the 1 bits of x by turning off the lowest one each time.",
+          "Give back the count."
+        ],
+        "why": "Each 1 in a XOR b marks one position where a and b differ."
+      },
+      "solution": {
+        "python": "def hamming(a, b):\n    x = a ^ b\n    count = 0\n    while x > 0:\n        x = x & (x - 1)\n        count = count + 1\n    return count\n",
+        "javascript": "function hamming(a, b) {\n  let x = a ^ b;\n  let count = 0;\n  while (x > 0) {\n    x = x & (x - 1);\n    count = count + 1;\n  }\n  return count;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long hamming(long a, long b) {\n        long x = a ^ b, count = 0;\n        while (x > 0) {\n            x = x & (x - 1);\n            count++;\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long hamming(long long a, long long b) {\n        long long x = a ^ b, count = 0;\n        while (x > 0) {\n            x = x & (x - 1);\n            count++;\n        }\n        return count;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Counting the 1s of a and b and taking the difference.",
+        "why": "1 and 4 both have one 1 bit, but they differ in two places."
+      }
+    },
+    {
+      "id": "dsa-16-1-q7",
+      "display": "19.2.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Bit counts for 0 to n",
+      "prompt": "count_bits_list(n) gives a list with the number of 1 bits of every number from 0 to n. Reuse earlier answers: i has the bits of i >> 1 plus its own last bit.",
+      "type": "function",
+      "fn": "count_bits_list",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            5
+          ],
+          [
+            0,
+            1,
+            1,
+            2,
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            0
+          ]
+        ],
+        [
+          [
+            2
+          ],
+          [
+            0,
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            8
+          ],
+          [
+            0,
+            1,
+            1,
+            2,
+            1,
+            2,
+            2,
+            3,
+            1
+          ]
+        ],
+        [
+          [
+            16
+          ],
+          [
+            0,
+            1,
+            1,
+            2,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2,
+            3,
+            2,
+            3,
+            3,
+            4,
+            1
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "0, 1, 10, 11, 100, 101."
+        },
+        {
+          "test": 1,
+          "why": "Only 0, which has no 1 bits."
+        },
+        {
+          "test": 3,
+          "why": "7 is 111 and 8 is 1000."
+        }
+      ],
+      "hints": {
+        "idea": "i >> 1 is i without its last bit, and it is smaller, so its count is ready.",
+        "approach": "bits[i] = bits[i >> 1] + (i & 1).",
+        "outline": "bits = [0]; for i in 1..n: append bits[i >> 1] + (i & 1)."
+      },
+      "tutorial": {
+        "steps": [
+          "Start the list with 0 for the number 0.",
+          "For i from 1 to n, add bits[i >> 1] + (i AND 1).",
+          "Give back the list."
+        ],
+        "why": "Dropping the last bit gives a smaller number already in the list, plus 1 if the dropped bit was 1. This is DP on bits."
+      },
+      "solution": {
+        "python": "def count_bits_list(n):\n    bits = [0]\n    for i in range(1, n + 1):\n        bits.append(bits[i >> 1] + (i & 1))\n    return bits\n",
+        "javascript": "function countBitsList(n) {\n  const bits = [0];\n  for (let i = 1; i <= n; i++) bits.push(bits[i >> 1] + (i & 1));\n  return bits;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] countBitsList(long n) {\n        long[] bits = new long[(int) n + 1];\n        for (int i = 1; i <= n; i++) bits[i] = bits[i >> 1] + (i & 1);\n        return bits;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> countBitsList(long long n) {\n        vector<long long> bits(n + 1, 0);\n        for (long long i = 1; i <= n; i++) bits[i] = bits[i >> 1] + (i & 1);\n        return bits;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Using bits[i - 1] + 1.",
+        "why": "Adding 1 can change many bits at once: 7 is 111 but 8 is 1000."
+      }
+    },
+    {
+      "id": "dsa-16-1-q8",
+      "display": "19.2.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "The lowest 1 bit",
+      "prompt": "lowest_bit(n) gives the value of the lowest 1 bit of n, for n at least 1. For 12 (1100) it is 4.",
+      "type": "function",
+      "fn": "lowest_bit",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            12
+          ],
+          4
+        ],
+        [
+          [
+            1
+          ],
+          1
+        ],
+        [
+          [
+            7
+          ],
+          1
+        ],
+        [
+          [
+            40
+          ],
+          8
+        ],
+        [
+          [
+            1024
+          ],
+          1024
+        ],
+        [
+          [
+            96
+          ],
+          32
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1100: the lowest 1 is worth 4."
+        },
+        {
+          "test": 2,
+          "why": "111: the lowest 1 is worth 1."
+        },
+        {
+          "test": 3,
+          "why": "101000: worth 8."
+        }
+      ],
+      "hints": {
+        "idea": "n AND (n - 1) removes the lowest 1 bit. What did it remove?",
+        "approach": "The difference between n and n AND (n - 1) is exactly that bit.",
+        "outline": "return n - (n & (n - 1))."
+      },
+      "tutorial": {
+        "steps": [
+          "Work out n AND (n - 1), which is n without its lowest 1.",
+          "Take it away from n.",
+          "What is left is the lowest 1 bit."
+        ],
+        "why": "Only one bit differs between n and n AND (n - 1), so the difference is that bit's value."
+      },
+      "solution": {
+        "python": "def lowest_bit(n):\n    return n - (n & (n - 1))\n",
+        "javascript": "function lowestBit(n) {\n  return n - (n & (n - 1));\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long lowestBit(long n) {\n        return n - (n & (n - 1));\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long lowestBit(long long n) {\n        return n - (n & (n - 1));\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Giving back the position instead of the value.",
+        "why": "For 12 the lowest 1 is at position 2, but its value is 4."
+      }
+    },
+    {
+      "id": "dsa-16-1-q9",
+      "display": "19.2.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Every subset sum with masks",
+      "prompt": "subset_sums(a) gives the sum of every subset of a (up to 10 numbers), sorted from small to big. Use the numbers 0 to 2 to the power n - 1 as masks: bit i on means a[i] is in the subset.",
+      "type": "function",
+      "fn": "subset_sums",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          [
+            0
+          ]
+        ],
+        [
+          [
+            [
+              5
+            ]
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              4
+            ]
+          ],
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        ],
+        [
+          [
+            [
+              3,
+              3
+            ]
+          ],
+          [
+            0,
+            3,
+            3,
+            6
+          ]
+        ],
+        [
+          [
+            [
+              2,
+              5,
+              9
+            ]
+          ],
+          [
+            0,
+            2,
+            5,
+            7,
+            9,
+            11,
+            14,
+            16
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Masks 00, 01, 10, 11 give 0, 1, 2 and 1 + 2."
+        },
+        {
+          "test": 1,
+          "why": "Only the empty subset."
+        },
+        {
+          "test": 4,
+          "why": "The two 3s are different items, so 3 appears twice."
+        }
+      ],
+      "hints": {
+        "idea": "Each subset matches one mask: a number whose bits say in or out.",
+        "approach": "Loop mask from 0 to (1 << n) - 1. For each i, if bit i of mask is on, add a[i].",
+        "outline": "for mask: total = sum of a[i] where (mask >> i) & 1; collect totals; sort."
+      },
+      "tutorial": {
+        "steps": [
+          "Take each mask from 0 to 2 to the power n - 1.",
+          "Add a[i] for every i whose bit is on in mask.",
+          "Put the total in the list.",
+          "Sort the list and give it back."
+        ],
+        "why": "n numbers have 2 to the power n subsets, and the masks count through all of them exactly once."
+      },
+      "solution": {
+        "python": "def subset_sums(a):\n    n = len(a)\n    sums = []\n    for mask in range(1 << n):\n        total = 0\n        for i in range(n):\n            if (mask >> i) & 1:\n                total = total + a[i]\n        sums.append(total)\n    sums.sort()\n    return sums\n",
+        "javascript": "function subsetSums(a) {\n  const n = a.length;\n  const sums = [];\n  for (let mask = 0; mask < (1 << n); mask++) {\n    let total = 0;\n    for (let i = 0; i < n; i++) {\n      if ((mask >> i) & 1) total = total + a[i];\n    }\n    sums.push(total);\n  }\n  sums.sort((x, y) => x - y);\n  return sums;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] subsetSums(long[] a) {\n        int n = a.length;\n        long[] sums = new long[1 << n];\n        for (int mask = 0; mask < (1 << n); mask++) {\n            long total = 0;\n            for (int i = 0; i < n; i++) if (((mask >> i) & 1) == 1) total += a[i];\n            sums[mask] = total;\n        }\n        Arrays.sort(sums);\n        return sums;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> subsetSums(vector<long long> a) {\n        int n = a.size();\n        vector<long long> sums;\n        for (int mask = 0; mask < (1 << n); mask++) {\n            long long total = 0;\n            for (int i = 0; i < n; i++) if ((mask >> i) & 1) total += a[i];\n            sums.push_back(total);\n        }\n        sort(sums.begin(), sums.end());\n        return sums;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Looping mask up to 2 to the power n, included.",
+        "why": "That mask has a bit past the last item. The masks are 0 to 2 to the power n - 1."
+      }
+    },
+    {
+      "id": "dsa-16-1-q10",
+      "display": "19.2.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Fewest flips to make a OR b",
+      "prompt": "min_flips(a, b, c) gives the fewest single-bit flips in a and b so that a OR b equals c.",
+      "type": "function",
+      "fn": "min_flips",
+      "params": [
+        {
+          "name": "a",
+          "type": "long"
+        },
+        {
+          "name": "b",
+          "type": "long"
+        },
+        {
+          "name": "c",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            2,
+            6,
+            5
+          ],
+          3
+        ],
+        [
+          [
+            4,
+            2,
+            7
+          ],
+          1
+        ],
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          0
+        ],
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          0
+        ],
+        [
+          [
+            7,
+            7,
+            0
+          ],
+          6
+        ],
+        [
+          [
+            8,
+            3,
+            5
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "010 OR 110 must become 101: flip 3 bits."
+        },
+        {
+          "test": 1,
+          "why": "100 OR 010 is 110; one flip gives 111."
+        },
+        {
+          "test": 4,
+          "why": "Every 1 bit of both must be turned off."
+        }
+      ],
+      "hints": {
+        "idea": "Look at one bit position at a time.",
+        "approach": "If the c bit is 1, we need at least one 1: one flip if both are 0. If the c bit is 0, every 1 in a and b must flip.",
+        "outline": "while a or b or c: take the last bits; add the flips; shift all three right."
+      },
+      "tutorial": {
+        "steps": [
+          "Look at the last bits of a, b and c.",
+          "c bit 1: add 1 if a and b bits are both 0.",
+          "c bit 0: add the a bit plus the b bit.",
+          "Shift a, b and c right by 1 and repeat until all are 0."
+        ],
+        "why": "OR works bit by bit, so each position can be fixed on its own with the fewest flips there."
+      },
+      "solution": {
+        "python": "def min_flips(a, b, c):\n    flips = 0\n    while a > 0 or b > 0 or c > 0:\n        x = a & 1\n        y = b & 1\n        z = c & 1\n        if z == 1:\n            if x == 0 and y == 0:\n                flips = flips + 1\n        else:\n            flips = flips + x + y\n        a = a >> 1\n        b = b >> 1\n        c = c >> 1\n    return flips\n",
+        "javascript": "function minFlips(a, b, c) {\n  let flips = 0;\n  while (a > 0 || b > 0 || c > 0) {\n    const x = a & 1;\n    const y = b & 1;\n    const z = c & 1;\n    if (z === 1) {\n      if (x === 0 && y === 0) flips = flips + 1;\n    } else {\n      flips = flips + x + y;\n    }\n    a = a >> 1;\n    b = b >> 1;\n    c = c >> 1;\n  }\n  return flips;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long minFlips(long a, long b, long c) {\n        long flips = 0;\n        while (a > 0 || b > 0 || c > 0) {\n            long x = a & 1, y = b & 1, z = c & 1;\n            if (z == 1) {\n                if (x == 0 && y == 0) flips++;\n            } else {\n                flips += x + y;\n            }\n            a >>= 1;\n            b >>= 1;\n            c >>= 1;\n        }\n        return flips;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long minFlips(long long a, long long b, long long c) {\n        long long flips = 0;\n        while (a > 0 || b > 0 || c > 0) {\n            long long x = a & 1, y = b & 1, z = c & 1;\n            if (z == 1) {\n                if (x == 0 && y == 0) flips++;\n            } else {\n                flips += x + y;\n            }\n            a >>= 1;\n            b >>= 1;\n            c >>= 1;\n        }\n        return flips;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Counting one flip when the c bit is 0 and both a and b are 1.",
+        "why": "Both 1s must be turned off for the OR to be 0, so that is 2 flips."
+      }
+    },
+    {
+      "id": "dsa-16-1-q11",
+      "display": "Assignment 19.2",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Reverse the last w bits",
+      "prompt": "reverse_bits(n, w) treats n as a row of exactly w bits (n is below 2 to the power w) and gives the number you get by reading those w bits backwards.",
+      "type": "function",
+      "fn": "reverse_bits",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        },
+        {
+          "name": "w",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            1,
+            4
+          ],
+          8
+        ],
+        [
+          [
+            6,
+            3
+          ],
+          3
+        ],
+        [
+          [
+            0,
+            5
+          ],
+          0
+        ],
+        [
+          [
+            13,
+            4
+          ],
+          11
+        ],
+        [
+          [
+            255,
+            8
+          ],
+          255
+        ],
+        [
+          [
+            1,
+            1
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "0001 backwards is 1000."
+        },
+        {
+          "test": 1,
+          "why": "110 backwards is 011."
+        },
+        {
+          "test": 3,
+          "why": "1101 backwards is 1011."
+        }
+      ],
+      "hints": {
+        "idea": "Take bits off the end of n and push them onto the end of the answer.",
+        "approach": "w times: answer = (answer << 1) OR (n AND 1), then n = n >> 1.",
+        "outline": "answer = 0; repeat w times: answer = (answer << 1) | (n & 1); n >>= 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Start answer at 0.",
+          "Repeat w times: shift answer left by 1 and put the last bit of n into it.",
+          "Shift n right by 1.",
+          "Give back answer."
+        ],
+        "why": "The last bit of n becomes the first bit of the answer, like moving cards from one pile to another."
+      },
+      "solution": {
+        "python": "def reverse_bits(n, w):\n    answer = 0\n    for _ in range(w):\n        answer = (answer << 1) | (n & 1)\n        n = n >> 1\n    return answer\n",
+        "javascript": "function reverseBits(n, w) {\n  let answer = 0;\n  for (let k = 0; k < w; k++) {\n    answer = (answer << 1) | (n & 1);\n    n = n >> 1;\n  }\n  return answer;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long reverseBits(long n, long w) {\n        long answer = 0;\n        for (long k = 0; k < w; k++) {\n            answer = (answer << 1) | (n & 1);\n            n >>= 1;\n        }\n        return answer;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long reverseBits(long long n, long long w) {\n        long long answer = 0;\n        for (long long k = 0; k < w; k++) {\n            answer = (answer << 1) | (n & 1);\n            n >>= 1;\n        }\n        return answer;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Stopping when n becomes 0.",
+        "why": "The 0 bits at the top of n still count: 1 in 4 bits is 0001, which reverses to 1000."
+      }
+    }
+  ]
+}

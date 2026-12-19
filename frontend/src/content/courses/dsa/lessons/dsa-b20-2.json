@@ -1,0 +1,224 @@
+{
+  "id": "dsa-b20-2",
+  "course": "dsa",
+  "chapter": 20,
+  "n": 2,
+  "title": "Spot the pattern",
+  "minutes": 5,
+  "topic": "arrays",
+  "goal": "Read the clues in a question (sorted, a pair, a stretch next to each other, seen before, the next bigger, how many ways) and match them to the pattern that solves it.",
+  "scene": "dsa",
+  "level": "intermediate",
+  "video": null,
+  "runs": {
+    "main": {"algo":"pairSum","input":{"a":[2,4,7,9,11,15],"target":16}},
+    "trap": {"algo":"pairSum","input":{"a":[2,4,7,9,11,15],"target":14},"variant":"lte"}
+  },
+  "code": {
+    "plain": [
+      ["start","Put left on the first box and right on the last box"],
+      ["loop","Repeat while left is before right"],
+      ["sum","Add the numbers at left and right"],
+      ["found","If the sum is the target, give back left and right"],
+      ["moveLeft","If the sum is too small, move left one box to the right"],
+      ["moveRight","If the sum is too big, move right one box to the left"],
+      ["ret","If no pair is found, give back -1 and -1"]
+    ],
+    "python": [
+      [null,"def pair_sum(a, target):"],
+      ["start","    left, right = 0, len(a) - 1"],
+      ["loop","    while left < right:"],
+      ["sum","        s = a[left] + a[right]"],
+      [null,"        if s == target:"],
+      ["found","            return [left, right]"],
+      [null,"        if s < target:"],
+      ["moveLeft","            left += 1"],
+      [null,"        else:"],
+      ["moveRight","            right -= 1"],
+      ["ret","    return [-1, -1]"]
+    ],
+    "javascript": [
+      [null,"function pairSum(a, target) {"],
+      ["start","  let left = 0, right = a.length - 1;"],
+      ["loop","  while (left < right) {"],
+      ["sum","    const s = a[left] + a[right];"],
+      [null,"    if (s === target) {"],
+      ["found","      return [left, right];"],
+      [null,"    }"],
+      [null,"    if (s < target) {"],
+      ["moveLeft","      left++;"],
+      [null,"    } else {"],
+      ["moveRight","      right--;"],
+      [null,"    }"],
+      [null,"  }"],
+      ["ret","  return [-1, -1];"],
+      [null,"}"]
+    ],
+    "java": [
+      [null,"long[] pairSum(long[] a, long target) {"],
+      ["start","    int left = 0, right = a.length - 1;"],
+      ["loop","    while (left < right) {"],
+      ["sum","        long s = a[left] + a[right];"],
+      [null,"        if (s == target) {"],
+      ["found","            return new long[]{left, right};"],
+      [null,"        }"],
+      [null,"        if (s < target) {"],
+      ["moveLeft","            left++;"],
+      [null,"        } else {"],
+      ["moveRight","            right--;"],
+      [null,"        }"],
+      [null,"    }"],
+      ["ret","    return new long[]{-1, -1};"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"vector<long long> pairSum(vector<long long> a, long long target) {"],
+      ["start","    int left = 0, right = (int) a.size() - 1;"],
+      ["loop","    while (left < right) {"],
+      ["sum","        long long s = a[left] + a[right];"],
+      [null,"        if (s == target) {"],
+      ["found","            return {left, right};"],
+      [null,"        }"],
+      [null,"        if (s < target) {"],
+      ["moveLeft","            left++;"],
+      [null,"        } else {"],
+      ["moveRight","            right--;"],
+      [null,"        }"],
+      [null,"    }"],
+      ["ret","    return {-1, -1};"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "stage": "picture",
+      "label": "concept",
+      "title": "Clues point to a pattern",
+      "trace": [0,0],
+      "text": "Most test questions hide a pattern you already know. A sorted list and a pair means two pointers. A stretch of items next to each other means a sliding window. Seen before or how many times means a dictionary or a set. Sorted and find means binary search. The next bigger means a stack. How many ways or the best total means DP. Here is a question: prices 2, 4, 7, 9, 11 and 15 are sorted. Which two add to 16? The clues are sorted and a pair.",
+      "frames": [
+        {"line":"start","vars":[["left",0],["right",5],["target",16]],"checks":0,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":0,"right":5}}]}
+      ]
+    },
+    {
+      "stage": "animation",
+      "label": "result",
+      "title": "Two pointers from both ends",
+      "trace": [1,4],
+      "text": "left starts at 2 and right at 15. 2 + 15 = 17 is too big, so right moves in to 11. 2 + 11 = 13 is too small, so left moves in to 4.",
+      "frames": [
+        {"line":"sum","vars":[["left",0],["right",5],["sum",17],["target",16]],"checks":1,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":0,"right":5},"marks":{"0":"lit","5":"lit"}}]},
+        {"line":"moveRight","vars":[["left",0],["right",4],["sum",17]],"checks":1,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":0,"right":4},"out":[[5,5]]}]},
+        {"line":"sum","vars":[["left",0],["right",4],["sum",13],["target",16]],"checks":2,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":0,"right":4},"out":[[5,5]],"marks":{"0":"lit","4":"lit"}}]},
+        {"line":"moveLeft","vars":[["left",1],["right",4],["sum",13]],"checks":2,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":1,"right":4},"out":[[5,5],[0,0]]}]}
+      ]
+    },
+    {
+      "stage": "animation",
+      "label": "result",
+      "title": "Each move throws away a box",
+      "trace": [5,6],
+      "text": "4 + 11 = 15 is still too small, so left moves to 7. Each move throws away one box that can never be part of the answer.",
+      "frames": [
+        {"line":"sum","vars":[["left",1],["right",4],["sum",15],["target",16]],"checks":3,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":1,"right":4},"out":[[5,5],[0,0]],"marks":{"1":"lit","4":"lit"}}]},
+        {"line":"moveLeft","vars":[["left",2],["right",4],["sum",15]],"checks":3,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":2,"right":4},"out":[[5,5],[0,0],[1,1]]}]}
+      ]
+    },
+    {
+      "stage": "animation",
+      "label": "guess",
+      "title": "Close in",
+      "trace": [7,8],
+      "reveal": [9,9],
+      "text": "7 + 11 = 18 is too big, so right moves to 9.",
+      "guess": {
+        "question": "How many sums does the two-pointer walk check in total?",
+        "options": ["5","10","15"],
+        "answer": 0,
+        "right": "Yes. 7 + 9 = 16 is the 5th sum. Trying every pair could take 15.",
+        "wrong": "Count the sums: 17, 13, 15, 18 and then 16. That is 5.",
+        "verify": {"checks":true}
+      },
+      "frames": [
+        {"line":"sum","vars":[["left",2],["right",4],["sum",18],["target",16]],"checks":4,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":2,"right":4},"out":[[5,5],[0,0],[1,1]],"marks":{"2":"lit","4":"lit"}}]},
+        {"line":"moveRight","vars":[["left",2],["right",3],["sum",18]],"checks":4,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":2,"right":3},"out":[[5,5],[0,0],[1,1],[4,4]]}]}
+      ],
+      "revealFrames": [
+        {"line":"found","vars":[["left",2],["right",3],["sum",16],["target",16]],"checks":5,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":2,"right":3},"out":[[5,5],[0,0],[1,1],[4,4]],"marks":{"2":"ok","3":"ok"}}]}
+      ]
+    },
+    {
+      "stage": "code",
+      "label": "concept",
+      "title": "The same steps as code",
+      "trace": [0,9],
+      "text": "Look at the code panel. left and right start at the two ends. Each turn adds the two numbers and either stops or moves one pointer inward. Spotting the pattern gave us this short code at once. Pick your language at the top of the panel.",
+      "frames": [
+        {"line":"start","vars":[["left",0],["right",5],["target",16]],"checks":0,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":0,"right":5}}]},
+        {"line":"sum","vars":[["left",0],["right",5],["sum",17],["target",16]],"checks":1,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":0,"right":5},"marks":{"0":"lit","5":"lit"}}]},
+        {"line":"moveRight","vars":[["left",0],["right",4],["sum",17]],"checks":1,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":0,"right":4},"out":[[5,5]]}]},
+        {"line":"sum","vars":[["left",0],["right",4],["sum",13],["target",16]],"checks":2,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":0,"right":4},"out":[[5,5]],"marks":{"0":"lit","4":"lit"}}]},
+        {"line":"moveLeft","vars":[["left",1],["right",4],["sum",13]],"checks":2,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":1,"right":4},"out":[[5,5],[0,0]]}]},
+        {"line":"sum","vars":[["left",1],["right",4],["sum",15],["target",16]],"checks":3,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":1,"right":4},"out":[[5,5],[0,0]],"marks":{"1":"lit","4":"lit"}}]},
+        {"line":"moveLeft","vars":[["left",2],["right",4],["sum",15]],"checks":3,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":2,"right":4},"out":[[5,5],[0,0],[1,1]]}]},
+        {"line":"sum","vars":[["left",2],["right",4],["sum",18],["target",16]],"checks":4,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":2,"right":4},"out":[[5,5],[0,0],[1,1]],"marks":{"2":"lit","4":"lit"}}]},
+        {"line":"moveRight","vars":[["left",2],["right",3],["sum",18]],"checks":4,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":2,"right":3},"out":[[5,5],[0,0],[1,1],[4,4]]}]},
+        {"line":"found","vars":[["left",2],["right",3],["sum",16],["target",16]],"checks":5,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":2,"right":3},"out":[[5,5],[0,0],[1,1],[4,4]],"marks":{"2":"ok","3":"ok"}}]}
+      ]
+    },
+    {
+      "stage": "code",
+      "label": "mistake",
+      "title": "Where students slip: the pointers meet",
+      "run": "trap",
+      "trace": [0,11],
+      "text": "Here the loop keeps going while left is not after right, so it also runs when they meet. With target 14, left and right meet on 7, and 7 + 7 = 14 uses the same box twice. A pair needs two different boxes: stop when left reaches right.",
+      "bug": {
+        "key": "loop",
+        "text": {
+          "plain": "Repeat while left is not after right",
+          "python": "    while left <= right:",
+          "java": "    while (left <= right) {",
+          "cpp": "    while (left <= right) {",
+          "javascript": "  while (left <= right) {"
+        }
+      },
+      "frames": [
+        {"line":"start","vars":[["left",0],["right",5],["target",14]],"checks":0,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":0,"right":5}}]},
+        {"line":"sum","vars":[["left",0],["right",5],["sum",17],["target",14]],"checks":1,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":0,"right":5},"marks":{"0":"lit","5":"lit"}}]},
+        {"line":"moveRight","vars":[["left",0],["right",4],["sum",17]],"checks":1,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":0,"right":4},"out":[[5,5]]}]},
+        {"line":"sum","vars":[["left",0],["right",4],["sum",13],["target",14]],"checks":2,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":0,"right":4},"out":[[5,5]],"marks":{"0":"lit","4":"lit"}}]},
+        {"line":"moveLeft","vars":[["left",1],["right",4],["sum",13]],"checks":2,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":1,"right":4},"out":[[5,5],[0,0]]}]},
+        {"line":"sum","vars":[["left",1],["right",4],["sum",15],["target",14]],"checks":3,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":1,"right":4},"out":[[5,5],[0,0]],"marks":{"1":"lit","4":"lit"}}]},
+        {"line":"moveRight","vars":[["left",1],["right",3],["sum",15]],"checks":3,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":1,"right":3},"out":[[5,5],[0,0],[4,4]]}]},
+        {"line":"sum","vars":[["left",1],["right",3],["sum",13],["target",14]],"checks":4,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":1,"right":3},"out":[[5,5],[0,0],[4,4]],"marks":{"1":"lit","3":"lit"}}]},
+        {"line":"moveLeft","vars":[["left",2],["right",3],["sum",13]],"checks":4,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":2,"right":3},"out":[[5,5],[0,0],[4,4],[1,1]]}]},
+        {"line":"sum","vars":[["left",2],["right",3],["sum",16],["target",14]],"checks":5,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":2,"right":3},"out":[[5,5],[0,0],[4,4],[1,1]],"marks":{"2":"lit","3":"lit"}}]},
+        {"line":"moveRight","vars":[["left",2],["right",2],["sum",16]],"checks":5,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":2,"right":2},"out":[[5,5],[0,0],[4,4],[1,1],[3,3]]}]},
+        {"line":"found","vars":[["left",2],["right",2],["sum",14],["target",14]],"checks":6,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":2,"right":2},"out":[[5,5],[0,0],[4,4],[1,1],[3,3]],"marks":{"2":"ok"}}]}
+      ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "Pattern recognition",
+      "trace": [9,9],
+      "text": "Now the names. Matching the clues of a question to a known method is called pattern recognition. It is the main skill that company tests check. Here sorted plus a pair gave two pointers: 5 checks instead of 15. For 1,00,000 prices that is 1,00,000 checks instead of about 500 crore.",
+      "frames": [
+        {"line":"found","vars":[["left",2],["right",3],["sum",16],["target",16]],"checks":5,"views":[{"kind":"array","items":[2,4,7,9,11,15],"ptrs":{"left":2,"right":3},"out":[[5,5],[0,0],[1,1],[4,4]],"marks":{"2":"ok","3":"ok"}}]}
+      ]
+    }
+  ],
+  "recap": [
+    "Clues in the question point to the pattern.",
+    "Sorted and a pair: two pointers from both ends.",
+    "A known pattern turns slow code into fast code."
+  ],
+  "keyPoints": [
+    "Read the question for clues: sorted, a pair, next to each other, seen before, next bigger, how many ways.",
+    "Sorted plus a pair: two pointers. Next to each other: sliding window.",
+    "Seen before or counting: a dictionary or a set. Next bigger: a stack.",
+    "How many ways or best total from smaller answers: DP."
+  ],
+  "race": {"other":10}
+}

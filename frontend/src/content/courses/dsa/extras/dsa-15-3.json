@@ -1,0 +1,108 @@
+{
+  "lesson": "dsa-15-3",
+  "cheatSheet": {
+    "keyPoints": [
+      "Say what one box means: the most money from the first i houses.",
+      "Each house is a choice: skip it (the box before) or take it (its money + the box two back).",
+      "Keep the larger of the two choices.",
+      "When the next choice depends on the last one, keep two or three boxes per item.",
+      "One pass, one box per house: O(n) time."
+    ],
+    "syntax": [
+      {
+        "code": "best[i] = max(best[i - 1], a[i - 1] + best[i - 2])",
+        "note": "Skip or take: box i of the first i houses.",
+        "langs": {
+          "javascript": "best[i] = Math.max(best[i - 1], a[i - 1] + best[i - 2]);",
+          "java": "best[i] = Math.max(best[i - 1], a[i - 1] + best[i - 2]);",
+          "cpp": "best[i] = max(best[i - 1], a[i - 1] + best[i - 2]);"
+        }
+      },
+      {
+        "code": "prev2, prev1 = 0, 0\nfor x in a:\n    prev2, prev1 = prev1, max(prev1, prev2 + x)\nprint(prev1)",
+        "note": "The same with only two numbers instead of a whole table.",
+        "langs": {
+          "javascript": "let prev2 = 0, prev1 = 0;\nfor (const x of a) { const now = Math.max(prev1, prev2 + x); prev2 = prev1; prev1 = now; }\nconsole.log(prev1);",
+          "java": "long prev2 = 0, prev1 = 0;\nfor (long x : a) { long now = Math.max(prev1, prev2 + x); prev2 = prev1; prev1 = now; }\nSystem.out.println(prev1);",
+          "cpp": "long long prev2 = 0, prev1 = 0;\nfor (long long x : a) { long long now = max(prev1, prev2 + x); prev2 = prev1; prev1 = now; }\ncout << prev1;"
+        }
+      },
+      {
+        "code": "answer = max(rob(a[:-1]), rob(a[1:]))",
+        "note": "Houses in a circle: leave out the first or the last house.",
+        "langs": {
+          "javascript": "const answer = Math.max(rob(a.slice(0, -1)), rob(a.slice(1)));",
+          "java": "long answer = Math.max(rob(Arrays.copyOfRange(a, 0, n - 1)), rob(Arrays.copyOfRange(a, 1, n)));",
+          "cpp": "long long answer = max(rob(vector<long long>(a.begin(), a.end() - 1)), rob(vector<long long>(a.begin() + 1, a.end())));"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Taking a house for its own money only.",
+        "fix": "Take means this house plus the best from two houses back."
+      },
+      {
+        "mistake": "Reading a box below 0, like best[-1], for the first houses.",
+        "fix": "Count a missing box as 0, or add an extra box 0 for no houses."
+      },
+      {
+        "mistake": "Treating a circle of houses like a straight street.",
+        "fix": "Solve twice, without the first house and without the last, and keep the larger."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Houses hold 2, 7, 9, 3, 1 and no two neighbours can both be picked. What is the most money?",
+      "options": [
+        "11",
+        "12",
+        "13",
+        "19"
+      ],
+      "answer": 1,
+      "explain": "Houses 0, 2 and 4: 2 + 9 + 1 = 12."
+    },
+    {
+      "q": "What does taking house i add to its own money?",
+      "options": [
+        "The box before it",
+        "The box two houses back",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explain": "House i - 1 cannot be picked, so the best you keep is the box for two houses back."
+    },
+    {
+      "q": "Houses 5, 1, 1, 5 stand in a straight row. What is the most money?",
+      "options": [
+        "6",
+        "10",
+        "11"
+      ],
+      "answer": 1,
+      "explain": "Houses 0 and 3 are not neighbours: 5 + 5 = 10."
+    },
+    {
+      "q": "The same houses 5, 1, 1, 5 stand in a circle. What is the most money now?",
+      "options": [
+        "6",
+        "10",
+        "5"
+      ],
+      "answer": 0,
+      "explain": "Houses 0 and 3 are neighbours in a circle. The best is 5 + 1 = 6."
+    },
+    {
+      "q": "How many steps does the table take for n houses?",
+      "options": [
+        "About 2 to the power n",
+        "About n",
+        "About n squared"
+      ],
+      "answer": 1,
+      "explain": "One box per house, and each box looks at two earlier boxes."
+    }
+  ]
+}

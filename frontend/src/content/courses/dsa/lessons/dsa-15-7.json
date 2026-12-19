@@ -15,26 +15,19 @@
     "knap": {"algo":"knapsack","input":{"w":[1,3,4],"v":[15,20,30],"cap":4}},
     "trap": {"algo":"lcs","input":{"s":"TOO","t":"TO"},"variant":"upPlus"}
   },
-  "race": {"mine":"Fill the table","simple":"Try every choice","unit":"steps","other":160},
   "code": {
     "plain": [
       [
         "start",
-        "LCS: a table with a row per letter of s and a column per letter of t, row 0 and column 0 are 0"
+        "LCS: a table with a row per letter of the first word and a column per letter of the second, row 0 and column 0 are 0"
       ],
-      [null,"For each pair of letters (i, j):"],
-      ["match","  Same letter? cell = the cell up-left + 1"],
-      ["skip","  Else cell = the larger of the cell above and the cell to the left"],
-      ["ret","LCS length = the bottom-right cell"],
-      [null,""],
-      ["kstart","Knapsack: a row per item, a column per bag size 0 to capacity"],
-      [null,"For each item and each bag size:"],
-      ["kleave","  Leave it: best = the cell above"],
-      [
-        "ktake",
-        "  Lighter than the bag and worth more? take it: value + the cell above, weight columns to the left"
-      ],
-      ["kret","Best value = the bottom-right cell"]
+      ["match","Same letter? cell = the cell up-left + 1"],
+      ["skip","Different letters? cell = the larger of the cell above and the cell to the left"],
+      ["ret","The LCS length is the bottom-right cell"],
+      ["kstart","Knapsack: a row per item and a column per bag size, 0 up to the capacity"],
+      ["kleave","Leave the item: best = the cell above"],
+      ["ktake","If it fits and is worth more, take it: its value + the cell above, its weight to the left"],
+      ["kret","The best value is the bottom-right cell"]
     ],
     "python": [
       [null,"def lcs(s, t):"],
@@ -55,6 +48,30 @@
         "            if w[i - 1] <= c: best[i][c] = max(best[i][c], v[i - 1] + best[i - 1][c - w[i - 1]])"
       ],
       ["kret","    return best[len(w)][cap]"]
+    ],
+    "javascript": [
+      [null,"function lcs(s, t) {"],
+      ["start","  const cell = Array.from({ length: s.length + 1 }, () => new Array(t.length + 1).fill(0));"],
+      [null,"  for (let i = 1; i <= s.length; i++)"],
+      [null,"    for (let j = 1; j <= t.length; j++) {"],
+      ["match","      if (s[i - 1] === t[j - 1]) cell[i][j] = cell[i - 1][j - 1] + 1;"],
+      ["skip","      else cell[i][j] = Math.max(cell[i - 1][j], cell[i][j - 1]);"],
+      [null,"    }"],
+      ["ret","  return cell[s.length][t.length];"],
+      [null,"}"],
+      [null,""],
+      [null,"function knapsack(w, v, cap) {"],
+      ["kstart","  const best = Array.from({ length: w.length + 1 }, () => new Array(cap + 1).fill(0));"],
+      [null,"  for (let i = 1; i <= w.length; i++)"],
+      [null,"    for (let c = 0; c <= cap; c++) {"],
+      ["kleave","      best[i][c] = best[i - 1][c];"],
+      [
+        "ktake",
+        "      if (w[i - 1] <= c) best[i][c] = Math.max(best[i][c], v[i - 1] + best[i - 1][c - w[i - 1]]);"
+      ],
+      [null,"    }"],
+      ["kret","  return best[w.length][cap];"],
+      [null,"}"]
     ],
     "java": [
       [null,"int lcs(String s, String t) {"],
@@ -103,47 +120,26 @@
       [null,"        }"],
       ["kret","    return best[w.size()][cap];"],
       [null,"}"]
-    ],
-    "javascript": [
-      [null,"function lcs(s, t) {"],
-      ["start","  const cell = Array.from({ length: s.length + 1 }, () => new Array(t.length + 1).fill(0));"],
-      [null,"  for (let i = 1; i <= s.length; i++)"],
-      [null,"    for (let j = 1; j <= t.length; j++) {"],
-      ["match","      if (s[i - 1] === t[j - 1]) cell[i][j] = cell[i - 1][j - 1] + 1;"],
-      ["skip","      else cell[i][j] = Math.max(cell[i - 1][j], cell[i][j - 1]);"],
-      [null,"    }"],
-      ["ret","  return cell[s.length][t.length];"],
-      [null,"}"],
-      [null,""],
-      [null,"function knapsack(w, v, cap) {"],
-      ["kstart","  const best = Array.from({ length: w.length + 1 }, () => new Array(cap + 1).fill(0));"],
-      [null,"  for (let i = 1; i <= w.length; i++)"],
-      [null,"    for (let c = 0; c <= cap; c++) {"],
-      ["kleave","      best[i][c] = best[i - 1][c];"],
-      [
-        "ktake",
-        "      if (w[i - 1] <= c) best[i][c] = Math.max(best[i][c], v[i - 1] + best[i - 1][c - w[i - 1]]);"
-      ],
-      [null,"    }"],
-      ["kret","  return best[w.length][cap];"],
-      [null,"}"]
     ]
   },
+  "practice": ["dp-2d-bits-tries-e3","dp-2d-bits-tries-m1","dp-2d-bits-tries-m5"],
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
       "title": "Two words, one table",
       "trace": [0,0],
-      "text": "The longest common subsequence (LCS) of STONE and TONES: letters in the same order in both, gaps allowed. Cell [i][j] is the LCS of the first i letters of STONE and the first j letters of TONES. Row 0 and column 0 are empty words: 0.",
+      "text": "Take the words STONE and TONES. We want the longest list of letters found in both words in the same order, with gaps allowed. Here is a table: one row per letter of STONE and one column per letter of TONES. Cell [i][j] will hold the answer for the first i letters of STONE and the first j letters of TONES. Row 0 and column 0 are empty words, so they are 0.",
       "frames": [
         {"line":"start","vars":[["s","STONE"],["t","TONES"]],"checks":0,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,null,null,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null]],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Match: up-left plus 1",
       "trace": [1,12],
-      "text": "S only matches the last S: 1. Then T meets T: a match, so the cell is the cell up-left (without both letters) + 1. O meets O: up-left was 1, so 2. When the letters differ, the cell copies the larger of above and left.",
+      "text": "S matches only the last S of TONES: 1. Then T meets T. A match, so the cell is the cell up-left (both words without these letters) + 1. O meets O: the cell up-left was 1, so 2. When the letters differ, the cell copies the larger of the cell above and the cell to the left.",
       "frames": [
         {"line":"skip","vars":[["s[i]","S"],["t[j]","T"],["cell",0]],"checks":1,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,0,null,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null]],"cur":[1,1],"from":[[0,1],[1,0]],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]},
         {"line":"skip","vars":[["s[i]","S"],["t[j]","O"],["cell",0]],"checks":2,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,0,0,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null],[0,null,null,null,null,null]],"cur":[1,2],"from":[[0,2],[1,1]],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]},
@@ -160,13 +156,14 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "Fill to the corner",
       "trace": [13,23],
       "reveal": [24,26],
-      "text": "N matches N for 3 (T, O, N). The last row is E: E meets T, O and N with no match, keeping 1, 2 and 3. Next, E meets E.",
+      "text": "N matches N, giving 3 (T, O, N). The last row is E. E meets T, O and N with no match, keeping 1, 2 and 3. Next, E meets E.",
       "guess": {
-        "question": "What is the LCS length of STONE and TONES?",
+        "question": "What is the longest common subsequence length of STONE and TONES?",
         "options": ["3","4","5"],
         "answer": 1,
         "right": "Yes. E meets E: up-left 3 + 1 = 4, the letters T, O, N, E.",
@@ -193,11 +190,12 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "concept",
-      "title": "Same table idea: a bag",
+      "title": "The same table idea: a bag",
       "run": "knap",
       "trace": [0,5],
-      "text": "Knapsack: items weigh 1, 3 and 4 kg and are worth 15, 20 and 30; the bag holds 4 kg. Each item is taken once or not at all. Row i, column c: the best value from the first i items in a bag of size c. The 1 kg item fits every bag of 1 kg or more: 15.",
+      "text": "Now a bag. Items weigh 1, 3 and 4 kg and are worth 15, 20 and 30 rupees. The bag holds 4 kg. Each item is taken once or not at all. Row i, column c holds the best value from the first i items in a bag of size c. The 1 kg item fits every bag of 1 kg or more: 15.",
       "frames": [
         {"line":"kstart","vars":[["items",3],["capacity",4]],"checks":0,"views":[{"kind":"dp","name":"best value","cells":[[0,0,0,0,0],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowLabels":["none","1kg 15","3kg 20","4kg 30"],"colLabels":["0","1","2","3","4"]}]},
         {"line":"kleave","vars":[["capacity",0],["leave",0],["take","too heavy"],["best",0]],"checks":1,"views":[{"kind":"dp","name":"best value","cells":[[0,0,0,0,0],[0,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"cur":[1,0],"from":[[0,0]],"rowLabels":["none","1kg 15","3kg 20","4kg 30"],"colLabels":["0","1","2","3","4"]}]},
@@ -208,11 +206,12 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Leave it or take it",
       "run": "knap",
       "trace": [6,16],
-      "text": "Each cell: leave the item (the cell above) or take it (its value + the cell above, its weight to the left). The 3 kg item in the 4 kg bag: 20 + 15 = 35. The 4 kg item alone is worth only 30, so leaving it keeps 35. Best: 35.",
+      "text": "Each cell chooses. Leave the item: the cell above. Take it: its value + the cell above, its weight to the left. The 3 kg item in the 4 kg bag gives 20 + 15 = 35. The 4 kg item alone is worth only 30, so leaving it keeps 35. The best is 35.",
       "frames": [
         {"line":"kleave","vars":[["capacity",0],["leave",0],["take","too heavy"],["best",0]],"checks":6,"views":[{"kind":"dp","name":"best value","cells":[[0,0,0,0,0],[0,15,15,15,15],[0,null,null,null,null],[null,null,null,null,null]],"cur":[2,0],"from":[[1,0]],"rowLabels":["none","1kg 15","3kg 20","4kg 30"],"colLabels":["0","1","2","3","4"]}]},
         {"line":"kleave","vars":[["capacity",1],["leave",15],["take","too heavy"],["best",15]],"checks":7,"views":[{"kind":"dp","name":"best value","cells":[[0,0,0,0,0],[0,15,15,15,15],[0,15,null,null,null],[null,null,null,null,null]],"cur":[2,1],"from":[[1,1]],"rowLabels":["none","1kg 15","3kg 20","4kg 30"],"colLabels":["0","1","2","3","4"]}]},
@@ -228,30 +227,26 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
-      "title": "Rows times columns",
+      "title": "The same steps as code",
       "trace": [26,26],
-      "race": {"n":1000,"mine":1000000,"other":1.0715086071862673e+304},
-      "text": "Two words of 1,000 letters fill 1,000,000 cells. Trying every subsequence of one word against the other is about 10 to the power 304 steps. Knapsack is the same: items times bag sizes, instead of 2 to the n picks.",
-      "where": [
-        "File compare and version control (which lines changed)",
-        "DNA and protein matching in biology labs",
-        "Packing a bag, budget or delivery van for the most value"
-      ],
+      "text": "Look at the code panel. Both tables use two loops, one for rows and one for columns. In the word table, a match takes the cell up-left + 1, and no match takes the larger of above and left. In the bag table, each cell takes the better of leaving and taking the item.",
       "frames": [
         {"line":"ret","vars":[["answer",4]],"checks":25,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,0,0,0,0,1],[0,1,1,1,1,1],[0,1,2,2,2,2],[0,1,2,3,3,3],[0,1,2,3,4,4]],"cur":[5,5],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]}
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
-      "title": "Where students slip: matching from above",
+      "title": "Where students slip: a match from above",
       "run": "trap",
       "trace": [0,7],
-      "text": "On a match the cell must come from up-left, without BOTH letters. Taking the cell above + 1 lets one letter of TO be used twice: the two Os of TOO both match the one O of TO, and the answer says 3, longer than TO itself.",
+      "text": "On a match the cell must come from up-left, without both letters. Taking the cell above + 1 lets one letter be used twice. With TOO and TO, both Os of TOO match the one O of TO, and the answer says 3, longer than TO itself.",
       "bug": {
         "key": "match",
         "text": {
-          "plain": "  Same letter? cell = the cell above + 1",
+          "plain": "Same letter? cell = the cell above + 1",
           "python": "            if s[i - 1] == t[j - 1]: cell[i][j] = cell[i - 1][j] + 1",
           "java": "            if (s.charAt(i - 1) == t.charAt(j - 1)) cell[i][j] = cell[i - 1][j] + 1;",
           "cpp": "            if (s[i - 1] == t[j - 1]) cell[i][j] = cell[i - 1][j] + 1;",
@@ -268,45 +263,28 @@
         {"line":"match","vars":[["s[i]","O"],["t[j]","O"],["cell",3]],"checks":6,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0],[0,1,1],[0,1,2],[0,1,3]],"cur":[3,2],"from":[[2,2]],"rowLabels":["","T","O","O"],"colLabels":["","T","O"]}]},
         {"line":"ret","vars":[["answer",3]],"checks":6,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0],[0,1,1],[0,1,2],[0,1,3]],"cur":[3,2],"rowLabels":["","T","O","O"],"colLabels":["","T","O"]}]}
       ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "LCS and 0/1 knapsack",
+      "trace": [26,26],
+      "text": "Now the names. The word table finds the longest common subsequence, or LCS. The bag table solves the 0/1 knapsack problem: each item is taken 0 times or 1 time. Both are 2D DP: rows times columns steps. Two words of 1,000 letters fill 1,000,000 cells, instead of about 10 to the power 304 tries.",
+      "frames": [
+        {"line":"ret","vars":[["answer",4]],"checks":25,"views":[{"kind":"dp","name":"common length","cells":[[0,0,0,0,0,0],[0,0,0,0,0,1],[0,1,1,1,1,1],[0,1,2,2,2,2],[0,1,2,3,3,3],[0,1,2,3,4,4]],"cur":[5,5],"rowLabels":["","S","T","O","N","E"],"colLabels":["","T","O","N","E","S"]}]}
+      ]
     }
   ],
   "recap": [
-    "LCS: match = up-left + 1, else the larger of above and left.",
+    "LCS: a match is up-left + 1, else the larger of above and left.",
     "Knapsack: leave it (above) or take it (value + above, weight to the left).",
     "2D DP: a cell per pair, rows times columns steps."
   ],
   "keyPoints": [
-    "2D DP: a table cell for each pair (a prefix of each word, or items and bag size).",
-    "LCS: same letters take the up-left cell + 1; different letters take the larger of above and left.",
+    "2D DP: one table cell for each pair (part of each word, or items and bag size).",
+    "LCS: same letters take up-left + 1; different letters take the larger of above and left.",
     "Knapsack: each cell is the better of leaving the item or taking it once.",
     "Rows times columns steps, instead of trying every choice."
   ],
-  "tryIt": {
-    "task": "Write lcs_length(a, b): the length of the longest common subsequence of two words (same order in both, gaps allowed). The starter has a classic bug.",
-    "fn": "lcs_length",
-    "params": [{"name":"a","type":"string"},{"name":"b","type":"string"}],
-    "returns": "long",
-    "tests": [[["STONE","TONES"],4],[["TOO","TO"],2],[["abc","def"],0]],
-    "hidden": [[["","abc"],0],[["abc","abc"],3],[["aab","ab"],2],[["abcde","ace"],3],[["banana","atana"],4]],
-    "starter": {
-      "python": "def lcs_length(a, b):\n    cell = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]\n    for i in range(1, len(a) + 1):\n        for j in range(1, len(b) + 1):\n            if a[i - 1] == b[j - 1]:\n                cell[i][j] = cell[i - 1][j] + 1\n            else:\n                cell[i][j] = max(cell[i - 1][j], cell[i][j - 1])\n    return cell[len(a)][len(b)]\n",
-      "javascript": "function lcsLength(a, b) {\n  const cell = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));\n  for (let i = 1; i <= a.length; i++) {\n    for (let j = 1; j <= b.length; j++) {\n      if (a[i - 1] === b[j - 1]) cell[i][j] = cell[i - 1][j] + 1;\n      else cell[i][j] = Math.max(cell[i - 1][j], cell[i][j - 1]);\n    }\n  }\n  return cell[a.length][b.length];\n}\n",
-      "java": "import java.util.*;\n\nclass Solution {\n    public long lcsLength(String a, String b) {\n        long[][] cell = new long[a.length() + 1][b.length() + 1];\n        for (int i = 1; i <= a.length(); i++) {\n            for (int j = 1; j <= b.length(); j++) {\n                if (a.charAt(i - 1) == b.charAt(j - 1)) cell[i][j] = cell[i - 1][j] + 1;\n                else cell[i][j] = Math.max(cell[i - 1][j], cell[i][j - 1]);\n            }\n        }\n        return cell[a.length()][b.length()];\n    }\n}\n",
-      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long lcsLength(string a, string b) {\n        vector<vector<long long>> cell(a.size() + 1, vector<long long>(b.size() + 1, 0));\n        for (size_t i = 1; i <= a.size(); i++) {\n            for (size_t j = 1; j <= b.size(); j++) {\n                if (a[i - 1] == b[j - 1]) cell[i][j] = cell[i - 1][j] + 1;\n                else cell[i][j] = max(cell[i - 1][j], cell[i][j - 1]);\n            }\n        }\n        return cell[a.size()][b.size()];\n    }\n};\n"
-    },
-    "solution": {
-      "python": "def lcs_length(a, b):\n    cell = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]\n    for i in range(1, len(a) + 1):\n        for j in range(1, len(b) + 1):\n            if a[i - 1] == b[j - 1]:\n                cell[i][j] = cell[i - 1][j - 1] + 1\n            else:\n                cell[i][j] = max(cell[i - 1][j], cell[i][j - 1])\n    return cell[len(a)][len(b)]\n",
-      "javascript": "function lcsLength(a, b) {\n  const cell = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));\n  for (let i = 1; i <= a.length; i++) {\n    for (let j = 1; j <= b.length; j++) {\n      if (a[i - 1] === b[j - 1]) cell[i][j] = cell[i - 1][j - 1] + 1;\n      else cell[i][j] = Math.max(cell[i - 1][j], cell[i][j - 1]);\n    }\n  }\n  return cell[a.length][b.length];\n}\n",
-      "java": "import java.util.*;\n\nclass Solution {\n    public long lcsLength(String a, String b) {\n        long[][] cell = new long[a.length() + 1][b.length() + 1];\n        for (int i = 1; i <= a.length(); i++) {\n            for (int j = 1; j <= b.length(); j++) {\n                if (a.charAt(i - 1) == b.charAt(j - 1)) cell[i][j] = cell[i - 1][j - 1] + 1;\n                else cell[i][j] = Math.max(cell[i - 1][j], cell[i][j - 1]);\n            }\n        }\n        return cell[a.length()][b.length()];\n    }\n}\n",
-      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long lcsLength(string a, string b) {\n        vector<vector<long long>> cell(a.size() + 1, vector<long long>(b.size() + 1, 0));\n        for (size_t i = 1; i <= a.size(); i++) {\n            for (size_t j = 1; j <= b.size(); j++) {\n                if (a[i - 1] == b[j - 1]) cell[i][j] = cell[i - 1][j - 1] + 1;\n                else cell[i][j] = max(cell[i - 1][j], cell[i][j - 1]);\n            }\n        }\n        return cell[a.size()][b.size()];\n    }\n};\n"
-    },
-    "hints": [
-      {
-        "when": {"fails":[1,5]},
-        "text": "On a match, use the cell up-left, cell[i - 1][j - 1], so neither letter is used twice. The cell above still contains letter b[j - 1]."
-      }
-    ],
-    "hint": "Trace \"TOO\" and \"TO\" by hand: the answer cannot be longer than \"TO\"."
-  },
-  "practice": ["dp-2d-bits-tries-e3","dp-2d-bits-tries-m1","dp-2d-bits-tries-m5"]
+  "race": {"other":160}
 }

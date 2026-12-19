@@ -64,7 +64,8 @@ describe('the DSA course', () => {
 
   it('has a file for every reused lesson (82 kept from before) and only planned lessons', () => {
     const planned = new Set(COURSE.chapters.flatMap((ch) => ch.lessons.map((l) => l.id)));
-    // A reused lesson keeps its file whether it is still in the old format (tryIt) or already moved to the new one.
+    // every reused slot keeps its old lesson's file, whether it is still in the old format (tryIt) or moved to the new
+    // one (its practice in content/dsacourse/lessons/<id>.json)
     const reused = lessonsInOrder().filter((l) => l.reuses).map((l) => l.id);
     expect(reused).toHaveLength(82);
     const files = new Set(LESSONS.map((x) => x.file));

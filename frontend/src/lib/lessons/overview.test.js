@@ -48,13 +48,16 @@ const l11 = sql.lessons.find((l) => l.id === 'sql-1-1');
 const l12 = sql.lessons.find((l) => l.id === 'sql-1-2');
 const dsa = courseById('dsa'); // the DSA course gains extras chapter by chapter
 const hasExtras = (course, l) => existsSync(join(root, course.id, 'extras', `${l.id}.json`));
-const d11 = dsa.lessons.find((l) => !hasExtras(dsa, l)); // a DSA lesson still without extras
+// a DSA lesson still without extras; once every DSA chapter has them, a lesson of another course without extras
+const bareCourse = [dsa, ...['excel', 'web', 'aptitude', 'ai', 'git'].map(courseById)].find((c) => c.lessons.some((l) => l.live && !hasExtras(c, l)));
+const d11 = bareCourse.lessons.find((l) => l.live && !hasExtras(bareCourse, l));
 
 describe('step dots', () => {
   it('a lesson with extras has 5 dots (no video: Watch is not there), one without has Understand and Practise', () => {
     expect(lessonDots(sql, l11).map((d) => d.has)).toEqual([false, true, true, true, true, true]);
-    expect(hasExtras(dsa, d11)).toBe(false);
-    expect(lessonDots(dsa, d11).filter((d) => d.has).map((d) => d.step)).toEqual(['understand', 'practise']);
+    expect(hasExtras(bareCourse, d11)).toBe(false);
+    if (bareCourse !== dsa) expect(dsa.lessons.every((l) => l.live && hasExtras(dsa, l))).toBe(true);
+    expect(lessonDots(bareCourse, d11).filter((d) => d.has).map((d) => d.step)).toEqual(['understand', 'practise']);
   });
   it('a dot is done from the saved steps, and only for a step the lesson has', () => {
     const dots = lessonDots(sql, l11, ['understand', 'quiz', 'watch']);

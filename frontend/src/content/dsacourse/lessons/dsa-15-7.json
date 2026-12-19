@@ -1,0 +1,1295 @@
+{
+  "lesson": "dsa-15-7",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "A table with the letters of STONE down the side and TONES across the top. The bottom-right cell holds 4: the letters T, O, N, E.",
+      "views": [
+        {
+          "kind": "dp",
+          "name": "common letters",
+          "cells": [
+            [
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              2,
+              2,
+              2,
+              2
+            ],
+            [
+              1,
+              2,
+              3,
+              3,
+              3
+            ],
+            [
+              1,
+              2,
+              3,
+              4,
+              4
+            ]
+          ],
+          "rowLabels": [
+            "S",
+            "T",
+            "O",
+            "N",
+            "E"
+          ],
+          "colLabels": [
+            "T",
+            "O",
+            "N",
+            "E",
+            "S"
+          ]
+        }
+      ]
+    },
+    "example": "Two friends write their plans for the day. How many plan items do both lists share in the same order? And with a 4 kg bag, which snacks give the most taste for the trip?",
+    "name": "LCS and 0/1 knapsack (2D DP)",
+    "definition": "A table with one cell for each pair (a part of each word, or some items and a bag size), each cell built from cells above and to the left.",
+    "usedIn": "File compare and version control, DNA matching, spell checkers, and packing a bag or a budget for the most value."
+  },
+  "questions": [
+    {
+      "id": "dsa-15-7-q1",
+      "display": "18.7.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "A match comes from up-left",
+      "prompt": "lcs(s, t) gives the length of the longest common subsequence of two words. On a match, the line uses the cell above + 1, which lets one letter be used twice. Change it to use the cell up-left + 1.",
+      "type": "function",
+      "fn": "lcs",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        },
+        {
+          "name": "t",
+          "type": "string"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            "STONE",
+            "TONES"
+          ],
+          4
+        ],
+        [
+          [
+            "TOO",
+            "TO"
+          ],
+          2
+        ],
+        [
+          [
+            "ABC",
+            "XYZ"
+          ],
+          0
+        ],
+        [
+          [
+            "",
+            "ABC"
+          ],
+          0
+        ],
+        [
+          [
+            "AGGTAB",
+            "GXTXAYB"
+          ],
+          4
+        ],
+        [
+          [
+            "RAMA",
+            "AMAR"
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "T, O, N, E."
+        },
+        {
+          "test": 1,
+          "why": "T and one O: the second O of TOO has nothing left to match."
+        },
+        {
+          "test": 2,
+          "why": "No letter in common."
+        }
+      ],
+      "hints": {
+        "idea": "A match uses one letter from each word.",
+        "approach": "So the cell must come from the cell without both letters: up-left.",
+        "outline": "Change cell[i - 1][j] + 1 to cell[i - 1][j - 1] + 1 on the match line."
+      },
+      "tutorial": {
+        "steps": [
+          "Row 0 and column 0 are 0.",
+          "On a match: up-left + 1.",
+          "Else: the larger of above and left.",
+          "Give back the bottom-right cell."
+        ],
+        "why": "Going up-left removes the matched letter from both words, so neither can be used again."
+      },
+      "solution": {
+        "python": "def lcs(s, t):\n    cell = [[0] * (len(t) + 1) for _ in range(len(s) + 1)]\n    for i in range(1, len(s) + 1):\n        for j in range(1, len(t) + 1):\n            if s[i - 1] == t[j - 1]:\n                cell[i][j] = cell[i - 1][j - 1] + 1\n            else:\n                cell[i][j] = max(cell[i - 1][j], cell[i][j - 1])\n    return cell[len(s)][len(t)]\n",
+        "javascript": "function lcs(s, t) {\n  const cell = [];\n  for (let i = 0; i <= s.length; i++) cell.push(new Array(t.length + 1).fill(0));\n  for (let i = 1; i <= s.length; i++) {\n    for (let j = 1; j <= t.length; j++) {\n      if (s[i - 1] === t[j - 1]) {\n        cell[i][j] = cell[i - 1][j - 1] + 1;\n      } else {\n        cell[i][j] = Math.max(cell[i - 1][j], cell[i][j - 1]);\n      }\n    }\n  }\n  return cell[s.length][t.length];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long lcs(String s, String t) {\n        long[][] cell = new long[s.length() + 1][t.length() + 1];\n        for (int i = 1; i <= s.length(); i++) {\n            for (int j = 1; j <= t.length(); j++) {\n                if (s.charAt(i - 1) == t.charAt(j - 1)) {\n                    cell[i][j] = cell[i - 1][j - 1] + 1;\n                } else {\n                    cell[i][j] = Math.max(cell[i - 1][j], cell[i][j - 1]);\n                }\n            }\n        }\n        return cell[s.length()][t.length()];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long lcs(string s, string t) {\n        vector<vector<long long>> cell(s.size() + 1, vector<long long>(t.size() + 1, 0));\n        for (size_t i = 1; i <= s.size(); i++) {\n            for (size_t j = 1; j <= t.size(); j++) {\n                if (s[i - 1] == t[j - 1]) {\n                    cell[i][j] = cell[i - 1][j - 1] + 1;\n                } else {\n                    cell[i][j] = max(cell[i - 1][j], cell[i][j - 1]);\n                }\n            }\n        }\n        return cell[s.size()][t.size()];\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def lcs(s, t):\n    cell = [[0] * (len(t) + 1) for _ in range(len(s) + 1)]\n    for i in range(1, len(s) + 1):\n        for j in range(1, len(t) + 1):\n            if s[i - 1] == t[j - 1]:\n                cell[i][j] = cell[i - 1][j] + 1\n            else:\n                cell[i][j] = max(cell[i - 1][j], cell[i][j - 1])\n    return cell[len(s)][len(t)]\n",
+        "javascript": "function lcs(s, t) {\n  const cell = [];\n  for (let i = 0; i <= s.length; i++) cell.push(new Array(t.length + 1).fill(0));\n  for (let i = 1; i <= s.length; i++) {\n    for (let j = 1; j <= t.length; j++) {\n      if (s[i - 1] === t[j - 1]) {\n        cell[i][j] = cell[i - 1][j] + 1;\n      } else {\n        cell[i][j] = Math.max(cell[i - 1][j], cell[i][j - 1]);\n      }\n    }\n  }\n  return cell[s.length][t.length];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long lcs(String s, String t) {\n        long[][] cell = new long[s.length() + 1][t.length() + 1];\n        for (int i = 1; i <= s.length(); i++) {\n            for (int j = 1; j <= t.length(); j++) {\n                if (s.charAt(i - 1) == t.charAt(j - 1)) {\n                    cell[i][j] = cell[i - 1][j] + 1;\n                } else {\n                    cell[i][j] = Math.max(cell[i - 1][j], cell[i][j - 1]);\n                }\n            }\n        }\n        return cell[s.length()][t.length()];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long lcs(string s, string t) {\n        vector<vector<long long>> cell(s.size() + 1, vector<long long>(t.size() + 1, 0));\n        for (size_t i = 1; i <= s.size(); i++) {\n            for (size_t j = 1; j <= t.size(); j++) {\n                if (s[i - 1] == t[j - 1]) {\n                    cell[i][j] = cell[i - 1][j] + 1;\n                } else {\n                    cell[i][j] = max(cell[i - 1][j], cell[i][j - 1]);\n                }\n            }\n        }\n        return cell[s.size()][t.size()];\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Using the cell above + 1 on a match.",
+        "why": "TOO and TO would give 3, longer than TO itself."
+      }
+    },
+    {
+      "id": "dsa-15-7-q2",
+      "display": "18.7.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Pack the bag",
+      "prompt": "knapsack(w, v, cap) gives the best value that fits in a bag of capacity cap. Item i weighs w[i] and is worth v[i], and each item is taken at most once. Fill the blank (___) with the take choice: the item's value plus the best of the earlier items with its weight taken out of the bag.",
+      "type": "function",
+      "fn": "knapsack",
+      "params": [
+        {
+          "name": "w",
+          "type": "long[]"
+        },
+        {
+          "name": "v",
+          "type": "long[]"
+        },
+        {
+          "name": "cap",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              1,
+              3,
+              4
+            ],
+            [
+              15,
+              20,
+              30
+            ],
+            4
+          ],
+          35
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              10,
+              15,
+              40
+            ],
+            6
+          ],
+          65
+        ],
+        [
+          [
+            [
+              5
+            ],
+            [
+              10
+            ],
+            4
+          ],
+          0
+        ],
+        [
+          [
+            [],
+            [],
+            10
+          ],
+          0
+        ],
+        [
+          [
+            [
+              2,
+              3,
+              4,
+              5
+            ],
+            [
+              3,
+              4,
+              5,
+              6
+            ],
+            5
+          ],
+          7
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The 1 kg and 3 kg items: 15 + 20 = 35."
+        },
+        {
+          "test": 1,
+          "why": "All three items fit: 65."
+        },
+        {
+          "test": 2,
+          "why": "The only item is too heavy."
+        }
+      ],
+      "hints": {
+        "idea": "Taking item i uses w[i - 1] of the bag.",
+        "approach": "What is left is the best from the earlier items in a bag of c - w[i - 1].",
+        "outline": "The blank is v[i - 1] + best[i - 1][c - w[i - 1]]."
+      },
+      "tutorial": {
+        "steps": [
+          "Row 0 (no items) is all 0.",
+          "Leave the item: the cell above.",
+          "If it fits, take it: its value + the cell above, its weight to the left. Keep the larger.",
+          "Give back the bottom-right cell."
+        ],
+        "why": "Reading the row above (not this row) makes sure the item is taken at most once."
+      },
+      "solution": {
+        "python": "def knapsack(w, v, cap):\n    n = len(w)\n    best = [[0] * (cap + 1) for _ in range(n + 1)]\n    for i in range(1, n + 1):\n        for c in range(cap + 1):\n            best[i][c] = best[i - 1][c]\n            if w[i - 1] <= c:\n                best[i][c] = max(best[i][c], v[i - 1] + best[i - 1][c - w[i - 1]])\n    return best[n][cap]\n",
+        "javascript": "function knapsack(w, v, cap) {\n  const n = w.length;\n  const best = [];\n  for (let i = 0; i <= n; i++) best.push(new Array(cap + 1).fill(0));\n  for (let i = 1; i <= n; i++) {\n    for (let c = 0; c <= cap; c++) {\n      best[i][c] = best[i - 1][c];\n      if (w[i - 1] <= c) {\n        best[i][c] = Math.max(best[i][c], v[i - 1] + best[i - 1][c - w[i - 1]]);\n      }\n    }\n  }\n  return best[n][cap];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long knapsack(long[] w, long[] v, long cap) {\n        int n = w.length, m = (int) cap;\n        long[][] best = new long[n + 1][m + 1];\n        for (int i = 1; i <= n; i++) {\n            for (int c = 0; c <= m; c++) {\n                best[i][c] = best[i - 1][c];\n                if (w[i - 1] <= c) {\n                    best[i][c] = Math.max(best[i][c], v[i - 1] + best[i - 1][c - (int) w[i - 1]]);\n                }\n            }\n        }\n        return best[n][m];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long knapsack(vector<long long> w, vector<long long> v, long long cap) {\n        int n = w.size();\n        vector<vector<long long>> best(n + 1, vector<long long>(cap + 1, 0));\n        for (int i = 1; i <= n; i++) {\n            for (int c = 0; c <= cap; c++) {\n                best[i][c] = best[i - 1][c];\n                if (w[i - 1] <= c) {\n                    best[i][c] = max(best[i][c], v[i - 1] + best[i - 1][c - w[i - 1]]);\n                }\n            }\n        }\n        return best[n][cap];\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def knapsack(w, v, cap):\n    n = len(w)\n    best = [[0] * (cap + 1) for _ in range(n + 1)]\n    for i in range(1, n + 1):\n        for c in range(cap + 1):\n            best[i][c] = best[i - 1][c]\n            if w[i - 1] <= c:\n                best[i][c] = max(best[i][c], ___)\n    return best[n][cap]\n",
+        "javascript": "function knapsack(w, v, cap) {\n  const n = w.length;\n  const best = [];\n  for (let i = 0; i <= n; i++) best.push(new Array(cap + 1).fill(0));\n  for (let i = 1; i <= n; i++) {\n    for (let c = 0; c <= cap; c++) {\n      best[i][c] = best[i - 1][c];\n      if (w[i - 1] <= c) {\n        best[i][c] = Math.max(best[i][c], ___);\n      }\n    }\n  }\n  return best[n][cap];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long knapsack(long[] w, long[] v, long cap) {\n        int n = w.length, m = (int) cap;\n        long[][] best = new long[n + 1][m + 1];\n        for (int i = 1; i <= n; i++) {\n            for (int c = 0; c <= m; c++) {\n                best[i][c] = best[i - 1][c];\n                if (w[i - 1] <= c) {\n                    best[i][c] = Math.max(best[i][c], ___);\n                }\n            }\n        }\n        return best[n][m];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long knapsack(vector<long long> w, vector<long long> v, long long cap) {\n        int n = w.size();\n        vector<vector<long long>> best(n + 1, vector<long long>(cap + 1, 0));\n        for (int i = 1; i <= n; i++) {\n            for (int c = 0; c <= cap; c++) {\n                best[i][c] = best[i - 1][c];\n                if (w[i - 1] <= c) {\n                    best[i][c] = max(best[i][c], ___);\n                }\n            }\n        }\n        return best[n][cap];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-7-q3",
+      "display": "18.7.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Delete to match",
+      "prompt": "You may delete letters from either word. Give back the fewest deletions that make the two words the same.",
+      "type": "function",
+      "fn": "min_deletions",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        },
+        {
+          "name": "t",
+          "type": "string"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            "sea",
+            "eat"
+          ],
+          2
+        ],
+        [
+          [
+            "abc",
+            "abc"
+          ],
+          0
+        ],
+        [
+          [
+            "abc",
+            ""
+          ],
+          3
+        ],
+        [
+          [
+            "leetcode",
+            "etco"
+          ],
+          4
+        ],
+        [
+          [
+            "kitten",
+            "sitting"
+          ],
+          5
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Delete s from sea and t from eat: both become ea."
+        },
+        {
+          "test": 1,
+          "why": "Already the same."
+        },
+        {
+          "test": 2,
+          "why": "Delete all three letters."
+        }
+      ],
+      "hints": {
+        "idea": "The letters you keep form a common subsequence.",
+        "approach": "To delete the fewest, keep the longest common subsequence.",
+        "outline": "Answer = len(s) + len(t) - 2 times the LCS length."
+      },
+      "tutorial": {
+        "steps": [
+          "Work out the LCS length with the table.",
+          "Every other letter of both words must be deleted.",
+          "Give back len(s) + len(t) - 2 times the LCS."
+        ],
+        "why": "Many word problems become easy once you see the LCS inside them."
+      },
+      "solution": {
+        "python": "def lcs(s, t):\n    cell = [[0] * (len(t) + 1) for _ in range(len(s) + 1)]\n    for i in range(1, len(s) + 1):\n        for j in range(1, len(t) + 1):\n            if s[i - 1] == t[j - 1]:\n                cell[i][j] = cell[i - 1][j - 1] + 1\n            else:\n                cell[i][j] = max(cell[i - 1][j], cell[i][j - 1])\n    return cell[len(s)][len(t)]\n\n\ndef min_deletions(s, t):\n    return len(s) + len(t) - 2 * lcs(s, t)\n",
+        "javascript": "function lcs(s, t) {\n  const cell = [];\n  for (let i = 0; i <= s.length; i++) cell.push(new Array(t.length + 1).fill(0));\n  for (let i = 1; i <= s.length; i++) {\n    for (let j = 1; j <= t.length; j++) {\n      if (s[i - 1] === t[j - 1]) {\n        cell[i][j] = cell[i - 1][j - 1] + 1;\n      } else {\n        cell[i][j] = Math.max(cell[i - 1][j], cell[i][j - 1]);\n      }\n    }\n  }\n  return cell[s.length][t.length];\n}\n\nfunction minDeletions(s, t) {\n  return s.length + t.length - 2 * lcs(s, t);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long lcs(String s, String t) {\n        long[][] cell = new long[s.length() + 1][t.length() + 1];\n        for (int i = 1; i <= s.length(); i++) {\n            for (int j = 1; j <= t.length(); j++) {\n                if (s.charAt(i - 1) == t.charAt(j - 1)) {\n                    cell[i][j] = cell[i - 1][j - 1] + 1;\n                } else {\n                    cell[i][j] = Math.max(cell[i - 1][j], cell[i][j - 1]);\n                }\n            }\n        }\n        return cell[s.length()][t.length()];\n    }\n\n    public long minDeletions(String s, String t) {\n        return s.length() + t.length() - 2 * lcs(s, t);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long lcs(string s, string t) {\n        vector<vector<long long>> cell(s.size() + 1, vector<long long>(t.size() + 1, 0));\n        for (size_t i = 1; i <= s.size(); i++) {\n            for (size_t j = 1; j <= t.size(); j++) {\n                if (s[i - 1] == t[j - 1]) {\n                    cell[i][j] = cell[i - 1][j - 1] + 1;\n                } else {\n                    cell[i][j] = max(cell[i - 1][j], cell[i][j - 1]);\n                }\n            }\n        }\n        return cell[s.size()][t.size()];\n    }\n\n    long long minDeletions(string s, string t) {\n        return (long long) s.size() + t.size() - 2 * lcs(s, t);\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-7-q4",
+      "display": "18.7.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Hit the target exactly",
+      "prompt": "Give back true if some group of the numbers (each used at most once) adds up exactly to target, else false. Numbers are 1 or more.",
+      "type": "function",
+      "fn": "subset_sum",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        },
+        {
+          "name": "target",
+          "type": "long"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              3,
+              34,
+              4,
+              12,
+              5,
+              2
+            ],
+            9
+          ],
+          true
+        ],
+        [
+          [
+            [
+              3,
+              34,
+              4,
+              12,
+              5,
+              2
+            ],
+            30
+          ],
+          false
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ],
+            0
+          ],
+          true
+        ],
+        [
+          [
+            [
+              7
+            ],
+            3
+          ],
+          false
+        ],
+        [
+          [
+            [
+              2,
+              4,
+              6
+            ],
+            5
+          ],
+          false
+        ],
+        [
+          [
+            [
+              5,
+              5,
+              10
+            ],
+            20
+          ],
+          true
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "4 + 5 = 9."
+        },
+        {
+          "test": 1,
+          "why": "No group adds to 30."
+        },
+        {
+          "test": 2,
+          "why": "The empty group adds to 0."
+        }
+      ],
+      "hints": {
+        "idea": "A one-row table of true or false: can[x] means some group adds to x.",
+        "approach": "Each number is used once, so update the sums from high to low.",
+        "outline": "can[0] = true. For each number a, for x from target down to a: if can[x - a] then can[x] = true."
+      },
+      "tutorial": {
+        "steps": [
+          "can[0] = true, the rest false.",
+          "For each number, walk x from target down to the number.",
+          "Mark can[x] true when can[x - number] is true.",
+          "Give back can[target]."
+        ],
+        "why": "This is the knapsack table where the value is just whether a sum can be made."
+      },
+      "solution": {
+        "python": "def subset_sum(nums, target):\n    can = [False] * (target + 1)\n    can[0] = True\n    for a in nums:\n        for x in range(target, a - 1, -1):\n            if can[x - a]:\n                can[x] = True\n    return can[target]\n",
+        "javascript": "function subsetSum(nums, target) {\n  const can = new Array(target + 1).fill(false);\n  can[0] = true;\n  for (const a of nums) {\n    for (let x = target; x >= a; x--) {\n      if (can[x - a]) can[x] = true;\n    }\n  }\n  return can[target];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public boolean subsetSum(long[] nums, long target) {\n        boolean[] can = new boolean[(int) target + 1];\n        can[0] = true;\n        for (long a : nums) {\n            for (int x = (int) target; x >= a; x--) {\n                if (can[x - (int) a]) can[x] = true;\n            }\n        }\n        return can[(int) target];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool subsetSum(vector<long long> nums, long long target) {\n        vector<bool> can(target + 1, false);\n        can[0] = true;\n        for (long long a : nums) {\n            for (long long x = target; x >= a; x--) {\n                if (can[x - a]) can[x] = true;\n            }\n        }\n        return can[target];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-7-q5",
+      "display": "18.7.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Longest palindrome inside",
+      "prompt": "A palindrome reads the same both ways. Give back the length of the longest palindromic subsequence of s (letters kept in order, gaps allowed).",
+      "type": "function",
+      "fn": "longest_palindrome_subseq",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            "bbbab"
+          ],
+          4
+        ],
+        [
+          [
+            "cbbd"
+          ],
+          2
+        ],
+        [
+          [
+            "a"
+          ],
+          1
+        ],
+        [
+          [
+            ""
+          ],
+          0
+        ],
+        [
+          [
+            "character"
+          ],
+          5
+        ],
+        [
+          [
+            "abcde"
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "bbbb."
+        },
+        {
+          "test": 1,
+          "why": "bb."
+        },
+        {
+          "test": 2,
+          "why": "One letter is a palindrome."
+        }
+      ],
+      "hints": {
+        "idea": "A palindrome inside s is also inside s read backwards.",
+        "approach": "So it is a common subsequence of s and its reverse.",
+        "outline": "Give back lcs(s, reversed s)."
+      },
+      "tutorial": {
+        "steps": [
+          "Reverse s.",
+          "Fill the LCS table of s and the reverse.",
+          "Give back the bottom-right cell."
+        ],
+        "why": "Reusing LCS on a cleverly chosen second word solves a new problem."
+      },
+      "solution": {
+        "python": "def lcs(s, t):\n    cell = [[0] * (len(t) + 1) for _ in range(len(s) + 1)]\n    for i in range(1, len(s) + 1):\n        for j in range(1, len(t) + 1):\n            if s[i - 1] == t[j - 1]:\n                cell[i][j] = cell[i - 1][j - 1] + 1\n            else:\n                cell[i][j] = max(cell[i - 1][j], cell[i][j - 1])\n    return cell[len(s)][len(t)]\n\n\ndef longest_palindrome_subseq(s):\n    return lcs(s, s[::-1])\n",
+        "javascript": "function lcs(s, t) {\n  const cell = [];\n  for (let i = 0; i <= s.length; i++) cell.push(new Array(t.length + 1).fill(0));\n  for (let i = 1; i <= s.length; i++) {\n    for (let j = 1; j <= t.length; j++) {\n      if (s[i - 1] === t[j - 1]) {\n        cell[i][j] = cell[i - 1][j - 1] + 1;\n      } else {\n        cell[i][j] = Math.max(cell[i - 1][j], cell[i][j - 1]);\n      }\n    }\n  }\n  return cell[s.length][t.length];\n}\n\nfunction longestPalindromeSubseq(s) {\n  return lcs(s, s.split('').reverse().join(''));\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long lcs(String s, String t) {\n        long[][] cell = new long[s.length() + 1][t.length() + 1];\n        for (int i = 1; i <= s.length(); i++) {\n            for (int j = 1; j <= t.length(); j++) {\n                if (s.charAt(i - 1) == t.charAt(j - 1)) {\n                    cell[i][j] = cell[i - 1][j - 1] + 1;\n                } else {\n                    cell[i][j] = Math.max(cell[i - 1][j], cell[i][j - 1]);\n                }\n            }\n        }\n        return cell[s.length()][t.length()];\n    }\n\n    public long longestPalindromeSubseq(String s) {\n        return lcs(s, new StringBuilder(s).reverse().toString());\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long lcs(string s, string t) {\n        vector<vector<long long>> cell(s.size() + 1, vector<long long>(t.size() + 1, 0));\n        for (size_t i = 1; i <= s.size(); i++) {\n            for (size_t j = 1; j <= t.size(); j++) {\n                if (s[i - 1] == t[j - 1]) {\n                    cell[i][j] = cell[i - 1][j - 1] + 1;\n                } else {\n                    cell[i][j] = max(cell[i - 1][j], cell[i][j - 1]);\n                }\n            }\n        }\n        return cell[s.size()][t.size()];\n    }\n\n    long long longestPalindromeSubseq(string s) {\n        return lcs(s, string(s.rbegin(), s.rend()));\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-7-q6",
+      "display": "18.7.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Edit distance",
+      "prompt": "Change word s into word t. One step inserts a letter, deletes a letter, or replaces a letter. Give back the fewest steps.",
+      "type": "function",
+      "fn": "edit_distance",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        },
+        {
+          "name": "t",
+          "type": "string"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            "horse",
+            "ros"
+          ],
+          3
+        ],
+        [
+          [
+            "kitten",
+            "sitting"
+          ],
+          3
+        ],
+        [
+          [
+            "",
+            "abc"
+          ],
+          3
+        ],
+        [
+          [
+            "same",
+            "same"
+          ],
+          0
+        ],
+        [
+          [
+            "intention",
+            "execution"
+          ],
+          5
+        ],
+        [
+          [
+            "ab",
+            "ba"
+          ],
+          2
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "horse, rorse (replace), rose (delete), ros (delete)."
+        },
+        {
+          "test": 1,
+          "why": "Replace k with s, e with i, add g."
+        },
+        {
+          "test": 2,
+          "why": "Insert three letters."
+        }
+      ],
+      "hints": {
+        "idea": "cell[i][j] = the fewest steps to turn the first i letters of s into the first j letters of t.",
+        "approach": "Row 0: j inserts. Column 0: i deletes. Same letters: up-left with no step.",
+        "outline": "Different letters: 1 + the smallest of up-left (replace), above (delete) and left (insert)."
+      },
+      "tutorial": {
+        "steps": [
+          "Fill row 0 with 0, 1, 2 ... and column 0 the same.",
+          "Same letters: copy up-left.",
+          "Different letters: 1 + the smallest of the three neighbours.",
+          "Give back the bottom-right cell."
+        ],
+        "why": "Each of the three steps matches one neighbour cell, so the table tries them all."
+      },
+      "solution": {
+        "python": "def edit_distance(s, t):\n    m, n = len(s), len(t)\n    cell = [[0] * (n + 1) for _ in range(m + 1)]\n    for i in range(m + 1):\n        cell[i][0] = i\n    for j in range(n + 1):\n        cell[0][j] = j\n    for i in range(1, m + 1):\n        for j in range(1, n + 1):\n            if s[i - 1] == t[j - 1]:\n                cell[i][j] = cell[i - 1][j - 1]\n            else:\n                cell[i][j] = 1 + min(cell[i - 1][j - 1], cell[i - 1][j], cell[i][j - 1])\n    return cell[m][n]\n",
+        "javascript": "function editDistance(s, t) {\n  const m = s.length;\n  const n = t.length;\n  const cell = [];\n  for (let i = 0; i <= m; i++) cell.push(new Array(n + 1).fill(0));\n  for (let i = 0; i <= m; i++) cell[i][0] = i;\n  for (let j = 0; j <= n; j++) cell[0][j] = j;\n  for (let i = 1; i <= m; i++) {\n    for (let j = 1; j <= n; j++) {\n      if (s[i - 1] === t[j - 1]) cell[i][j] = cell[i - 1][j - 1];\n      else cell[i][j] = 1 + Math.min(cell[i - 1][j - 1], cell[i - 1][j], cell[i][j - 1]);\n    }\n  }\n  return cell[m][n];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long editDistance(String s, String t) {\n        int m = s.length(), n = t.length();\n        long[][] cell = new long[m + 1][n + 1];\n        for (int i = 0; i <= m; i++) cell[i][0] = i;\n        for (int j = 0; j <= n; j++) cell[0][j] = j;\n        for (int i = 1; i <= m; i++) {\n            for (int j = 1; j <= n; j++) {\n                if (s.charAt(i - 1) == t.charAt(j - 1)) cell[i][j] = cell[i - 1][j - 1];\n                else cell[i][j] = 1 + Math.min(cell[i - 1][j - 1], Math.min(cell[i - 1][j], cell[i][j - 1]));\n            }\n        }\n        return cell[m][n];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long editDistance(string s, string t) {\n        int m = s.size(), n = t.size();\n        vector<vector<long long>> cell(m + 1, vector<long long>(n + 1, 0));\n        for (int i = 0; i <= m; i++) cell[i][0] = i;\n        for (int j = 0; j <= n; j++) cell[0][j] = j;\n        for (int i = 1; i <= m; i++) {\n            for (int j = 1; j <= n; j++) {\n                if (s[i - 1] == t[j - 1]) cell[i][j] = cell[i - 1][j - 1];\n                else cell[i][j] = 1 + min({cell[i - 1][j - 1], cell[i - 1][j], cell[i][j - 1]});\n            }\n        }\n        return cell[m][n];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-7-q7",
+      "display": "18.7.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Split into two equal halves",
+      "prompt": "Can the numbers be split into two groups with the same sum? Every number goes into exactly one group. Give back true or false.",
+      "type": "function",
+      "fn": "equal_split",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              1,
+              5,
+              11,
+              5
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              5
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            [
+              2,
+              2
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              7
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            [
+              3,
+              3,
+              3,
+              4,
+              5
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1 + 5 + 5 = 11."
+        },
+        {
+          "test": 1,
+          "why": "The total is 11, an odd number."
+        },
+        {
+          "test": 2,
+          "why": "2 and 2."
+        }
+      ],
+      "hints": {
+        "idea": "If the total is odd, it cannot be split.",
+        "approach": "Otherwise one group must add up to half the total.",
+        "outline": "Run subset sum with target = total / 2."
+      },
+      "tutorial": {
+        "steps": [
+          "Add up all the numbers.",
+          "If the total is odd, give back false.",
+          "Else run the subset sum table for half the total."
+        ],
+        "why": "A new question becomes subset sum once you see what one group must add up to."
+      },
+      "solution": {
+        "python": "def equal_split(nums):\n    total = sum(nums)\n    if total % 2 == 1:\n        return False\n    target = total // 2\n    can = [False] * (target + 1)\n    can[0] = True\n    for a in nums:\n        for x in range(target, a - 1, -1):\n            if can[x - a]:\n                can[x] = True\n    return can[target]\n",
+        "javascript": "function equalSplit(nums) {\n  const total = nums.reduce((p, q) => p + q, 0);\n  if (total % 2 === 1) return false;\n  const target = total / 2;\n  const can = new Array(target + 1).fill(false);\n  can[0] = true;\n  for (const a of nums) {\n    for (let x = target; x >= a; x--) {\n      if (can[x - a]) can[x] = true;\n    }\n  }\n  return can[target];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public boolean equalSplit(long[] nums) {\n        long total = 0;\n        for (long a : nums) total += a;\n        if (total % 2 == 1) return false;\n        int target = (int) (total / 2);\n        boolean[] can = new boolean[target + 1];\n        can[0] = true;\n        for (long a : nums) {\n            for (int x = target; x >= a; x--) {\n                if (can[x - (int) a]) can[x] = true;\n            }\n        }\n        return can[target];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool equalSplit(vector<long long> nums) {\n        long long total = 0;\n        for (long long a : nums) total += a;\n        if (total % 2 == 1) return false;\n        long long target = total / 2;\n        vector<bool> can(target + 1, false);\n        can[0] = true;\n        for (long long a : nums) {\n            for (long long x = target; x >= a; x--) {\n                if (can[x - a]) can[x] = true;\n            }\n        }\n        return can[target];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-7-q8",
+      "display": "18.7.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Show the common letters",
+      "prompt": "Give back one longest common subsequence of s and t as text. Walk back from the bottom-right cell: on a match take the letter and go up-left; otherwise go up if the cell above is at least the cell to the left, else go left.",
+      "type": "function",
+      "fn": "lcs_text",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        },
+        {
+          "name": "t",
+          "type": "string"
+        }
+      ],
+      "returns": "string",
+      "tests": [
+        [
+          [
+            "STONE",
+            "TONES"
+          ],
+          "TONE"
+        ],
+        [
+          [
+            "ABC",
+            "XYZ"
+          ],
+          ""
+        ],
+        [
+          [
+            "AGGTAB",
+            "GXTXAYB"
+          ],
+          "GTAB"
+        ],
+        [
+          [
+            "ABCBDAB",
+            "BDCABA"
+          ],
+          "BCBA"
+        ],
+        [
+          [
+            "",
+            "A"
+          ],
+          ""
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "T, O, N, E."
+        },
+        {
+          "test": 1,
+          "why": "Nothing in common: empty text."
+        },
+        {
+          "test": 2,
+          "why": "G, T, A, B."
+        }
+      ],
+      "hints": {
+        "idea": "Fill the LCS table first.",
+        "approach": "Then start at the bottom-right cell and walk back to row 0 or column 0.",
+        "outline": "Collect matched letters while walking, then reverse them."
+      },
+      "tutorial": {
+        "steps": [
+          "Fill the LCS table.",
+          "From (len s, len t), on a match take the letter and move up-left.",
+          "Else move up when above >= left, else move left.",
+          "Reverse the letters you took."
+        ],
+        "why": "The table remembers where each number came from, so walking back rebuilds the letters."
+      },
+      "solution": {
+        "python": "def lcs_text(s, t):\n    m, n = len(s), len(t)\n    cell = [[0] * (n + 1) for _ in range(m + 1)]\n    for i in range(1, m + 1):\n        for j in range(1, n + 1):\n            if s[i - 1] == t[j - 1]:\n                cell[i][j] = cell[i - 1][j - 1] + 1\n            else:\n                cell[i][j] = max(cell[i - 1][j], cell[i][j - 1])\n    letters = []\n    i, j = m, n\n    while i > 0 and j > 0:\n        if s[i - 1] == t[j - 1]:\n            letters.append(s[i - 1])\n            i -= 1\n            j -= 1\n        elif cell[i - 1][j] >= cell[i][j - 1]:\n            i -= 1\n        else:\n            j -= 1\n    letters.reverse()\n    return \"\".join(letters)\n",
+        "javascript": "function lcsText(s, t) {\n  const m = s.length;\n  const n = t.length;\n  const cell = [];\n  for (let i = 0; i <= m; i++) cell.push(new Array(n + 1).fill(0));\n  for (let i = 1; i <= m; i++) {\n    for (let j = 1; j <= n; j++) {\n      if (s[i - 1] === t[j - 1]) cell[i][j] = cell[i - 1][j - 1] + 1;\n      else cell[i][j] = Math.max(cell[i - 1][j], cell[i][j - 1]);\n    }\n  }\n  const letters = [];\n  let i = m;\n  let j = n;\n  while (i > 0 && j > 0) {\n    if (s[i - 1] === t[j - 1]) {\n      letters.push(s[i - 1]);\n      i -= 1;\n      j -= 1;\n    } else if (cell[i - 1][j] >= cell[i][j - 1]) {\n      i -= 1;\n    } else {\n      j -= 1;\n    }\n  }\n  return letters.reverse().join('');\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public String lcsText(String s, String t) {\n        int m = s.length(), n = t.length();\n        int[][] cell = new int[m + 1][n + 1];\n        for (int i = 1; i <= m; i++) {\n            for (int j = 1; j <= n; j++) {\n                if (s.charAt(i - 1) == t.charAt(j - 1)) cell[i][j] = cell[i - 1][j - 1] + 1;\n                else cell[i][j] = Math.max(cell[i - 1][j], cell[i][j - 1]);\n            }\n        }\n        StringBuilder letters = new StringBuilder();\n        int i = m, j = n;\n        while (i > 0 && j > 0) {\n            if (s.charAt(i - 1) == t.charAt(j - 1)) {\n                letters.append(s.charAt(i - 1));\n                i--;\n                j--;\n            } else if (cell[i - 1][j] >= cell[i][j - 1]) {\n                i--;\n            } else {\n                j--;\n            }\n        }\n        return letters.reverse().toString();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    string lcsText(string s, string t) {\n        int m = s.size(), n = t.size();\n        vector<vector<int>> cell(m + 1, vector<int>(n + 1, 0));\n        for (int i = 1; i <= m; i++) {\n            for (int j = 1; j <= n; j++) {\n                if (s[i - 1] == t[j - 1]) cell[i][j] = cell[i - 1][j - 1] + 1;\n                else cell[i][j] = max(cell[i - 1][j], cell[i][j - 1]);\n            }\n        }\n        string letters;\n        int i = m, j = n;\n        while (i > 0 && j > 0) {\n            if (s[i - 1] == t[j - 1]) {\n                letters += s[i - 1];\n                i--;\n                j--;\n            } else if (cell[i - 1][j] >= cell[i][j - 1]) {\n                i--;\n            } else {\n                j--;\n            }\n        }\n        reverse(letters.begin(), letters.end());\n        return letters;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-7-q9",
+      "display": "18.7.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Closest split",
+      "prompt": "Split the numbers into two groups (every number in exactly one group). Give back the smallest possible difference between the two group sums.",
+      "type": "function",
+      "fn": "min_split_difference",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              1,
+              6,
+              11,
+              5
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              9
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              5
+            ]
+          ],
+          5
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              3,
+              1,
+              4,
+              2,
+              2
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              10,
+              20,
+              15,
+              5,
+              25
+            ]
+          ],
+          5
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1 + 5 + 6 = 12 and 11: difference 1."
+        },
+        {
+          "test": 1,
+          "why": "1 + 2 + 3 = 6 and 9: difference 3."
+        },
+        {
+          "test": 2,
+          "why": "One group holds 5, the other is empty."
+        }
+      ],
+      "hints": {
+        "idea": "If one group sums to x, the other sums to total - x, a difference of total - 2x.",
+        "approach": "Find every sum a group can make with the subset sum table.",
+        "outline": "Take the largest reachable x that is at most total / 2; the answer is total - 2x."
+      },
+      "tutorial": {
+        "steps": [
+          "Add up the total.",
+          "Fill can[x] for x up to total / 2 with the subset sum table.",
+          "Find the largest x with can[x] true.",
+          "Give back total - 2x."
+        ],
+        "why": "The best split puts one group as close to half the total as possible, and subset sum tells which sums are possible."
+      },
+      "solution": {
+        "python": "def min_split_difference(nums):\n    total = sum(nums)\n    half = total // 2\n    can = [False] * (half + 1)\n    can[0] = True\n    for a in nums:\n        for x in range(half, a - 1, -1):\n            if can[x - a]:\n                can[x] = True\n    x = half\n    while not can[x]:\n        x -= 1\n    return total - 2 * x\n",
+        "javascript": "function minSplitDifference(nums) {\n  const total = nums.reduce((p, q) => p + q, 0);\n  const half = Math.floor(total / 2);\n  const can = new Array(half + 1).fill(false);\n  can[0] = true;\n  for (const a of nums) {\n    for (let x = half; x >= a; x--) {\n      if (can[x - a]) can[x] = true;\n    }\n  }\n  let x = half;\n  while (!can[x]) x -= 1;\n  return total - 2 * x;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long minSplitDifference(long[] nums) {\n        long total = 0;\n        for (long a : nums) total += a;\n        int half = (int) (total / 2);\n        boolean[] can = new boolean[half + 1];\n        can[0] = true;\n        for (long a : nums) {\n            for (int x = half; x >= a; x--) {\n                if (can[x - (int) a]) can[x] = true;\n            }\n        }\n        int x = half;\n        while (!can[x]) x--;\n        return total - 2L * x;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long minSplitDifference(vector<long long> nums) {\n        long long total = 0;\n        for (long long a : nums) total += a;\n        long long half = total / 2;\n        vector<bool> can(half + 1, false);\n        can[0] = true;\n        for (long long a : nums) {\n            for (long long x = half; x >= a; x--) {\n                if (can[x - a]) can[x] = true;\n            }\n        }\n        long long x = half;\n        while (!can[x]) x--;\n        return total - 2 * x;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-7-q10",
+      "display": "18.7.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Plus or minus",
+      "prompt": "Put a plus or a minus sign in front of every number. Count the ways to make the total equal target.",
+      "type": "function",
+      "fn": "target_signs",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        },
+        {
+          "name": "target",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            3
+          ],
+          5
+        ],
+        [
+          [
+            [
+              1
+            ],
+            1
+          ],
+          1
+        ],
+        [
+          [
+            [
+              1
+            ],
+            2
+          ],
+          0
+        ],
+        [
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            1
+          ],
+          4
+        ],
+        [
+          [
+            [
+              2,
+              3,
+              5
+            ],
+            0
+          ],
+          2
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            -6
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "One minus and four plus signs: 5 ways."
+        },
+        {
+          "test": 1,
+          "why": "Just +1."
+        },
+        {
+          "test": 2,
+          "why": "A single 1 cannot make 2."
+        }
+      ],
+      "hints": {
+        "idea": "The plus numbers form a group P, the minus numbers the rest.",
+        "approach": "P - (total - P) = target, so P = (total + target) / 2.",
+        "outline": "If total + target is odd or negative, there is no way. Else count the groups that add up to P (each number once)."
+      },
+      "tutorial": {
+        "steps": [
+          "Add up the total.",
+          "If total + target is odd, or target is outside -total to total, give back 0.",
+          "P = (total + target) / 2.",
+          "Count the groups adding to P with the each-coin-once table (walk sums from high to low)."
+        ],
+        "why": "A little algebra turns signs into choosing a group, which the knapsack table counts."
+      },
+      "solution": {
+        "python": "def target_signs(nums, target):\n    total = sum(nums)\n    if abs(target) > total or (total + target) % 2 == 1:\n        return 0\n    goal = (total + target) // 2\n    ways = [0] * (goal + 1)\n    ways[0] = 1\n    for a in nums:\n        for x in range(goal, a - 1, -1):\n            ways[x] += ways[x - a]\n    return ways[goal]\n",
+        "javascript": "function targetSigns(nums, target) {\n  const total = nums.reduce((p, q) => p + q, 0);\n  if (Math.abs(target) > total || (total + target) % 2 !== 0) return 0;\n  const goal = (total + target) / 2;\n  const ways = new Array(goal + 1).fill(0);\n  ways[0] = 1;\n  for (const a of nums) {\n    for (let x = goal; x >= a; x--) ways[x] += ways[x - a];\n  }\n  return ways[goal];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long targetSigns(long[] nums, long target) {\n        long total = 0;\n        for (long a : nums) total += a;\n        if (Math.abs(target) > total || (total + target) % 2 != 0) return 0;\n        int goal = (int) ((total + target) / 2);\n        long[] ways = new long[goal + 1];\n        ways[0] = 1;\n        for (long a : nums) {\n            for (int x = goal; x >= a; x--) ways[x] += ways[x - (int) a];\n        }\n        return ways[goal];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long targetSigns(vector<long long> nums, long long target) {\n        long long total = 0;\n        for (long long a : nums) total += a;\n        if (llabs(target) > total || (total + target) % 2 != 0) return 0;\n        long long goal = (total + target) / 2;\n        vector<long long> ways(goal + 1, 0);\n        ways[0] = 1;\n        for (long long a : nums) {\n            for (long long x = goal; x >= a; x--) ways[x] += ways[x - a];\n        }\n        return ways[goal];\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Walking the sums from low to high.",
+        "why": "Then a number can be used twice in the same group, and the count is too big."
+      }
+    },
+    {
+      "id": "dsa-15-7-q11",
+      "display": "Assignment 18.7",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Weekend trip budget",
+      "prompt": "A class plans a trip with budget rupees. Place i costs cost[i] and gives fun[i] points; each place is visited at most once. Give back the most fun points within the budget.",
+      "type": "function",
+      "fn": "trip_fun",
+      "params": [
+        {
+          "name": "cost",
+          "type": "long[]"
+        },
+        {
+          "name": "fun",
+          "type": "long[]"
+        },
+        {
+          "name": "budget",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              300,
+              200,
+              400,
+              100
+            ],
+            [
+              50,
+              40,
+              70,
+              20
+            ],
+            500
+          ],
+          90
+        ],
+        [
+          [
+            [
+              100,
+              100
+            ],
+            [
+              10,
+              20
+            ],
+            100
+          ],
+          20
+        ],
+        [
+          [
+            [
+              600
+            ],
+            [
+              99
+            ],
+            500
+          ],
+          0
+        ],
+        [
+          [
+            [],
+            [],
+            100
+          ],
+          0
+        ],
+        [
+          [
+            [
+              100,
+              200,
+              300
+            ],
+            [
+              60,
+              100,
+              120
+            ],
+            500
+          ],
+          220
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The 200 and 300 places: 40 + 50 = 90. (400 + 100 gives 70 + 20 = 90 too.)"
+        },
+        {
+          "test": 1,
+          "why": "Only one place fits: take the 20."
+        },
+        {
+          "test": 2,
+          "why": "Too expensive."
+        }
+      ],
+      "hints": {
+        "idea": "Costs are weights, fun is value, the budget is the bag.",
+        "approach": "This is 0/1 knapsack.",
+        "outline": "Fill best[c] for budgets 0 to budget, going from high to low for each place."
+      },
+      "tutorial": {
+        "steps": [
+          "Make a row best[0..budget] of 0s.",
+          "For each place, for c from budget down to its cost, best[c] = the larger of best[c] and fun + best[c - cost].",
+          "Give back best[budget]."
+        ],
+        "why": "Walking the budgets from high to low makes each place count once, with only one row of boxes."
+      },
+      "solution": {
+        "python": "def trip_fun(cost, fun, budget):\n    best = [0] * (budget + 1)\n    for i in range(len(cost)):\n        for c in range(budget, cost[i] - 1, -1):\n            best[c] = max(best[c], fun[i] + best[c - cost[i]])\n    return best[budget]\n",
+        "javascript": "function tripFun(cost, fun, budget) {\n  const best = new Array(budget + 1).fill(0);\n  for (let i = 0; i < cost.length; i++) {\n    for (let c = budget; c >= cost[i]; c--) {\n      best[c] = Math.max(best[c], fun[i] + best[c - cost[i]]);\n    }\n  }\n  return best[budget];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long tripFun(long[] cost, long[] fun, long budget) {\n        long[] best = new long[(int) budget + 1];\n        for (int i = 0; i < cost.length; i++) {\n            for (int c = (int) budget; c >= cost[i]; c--) {\n                best[c] = Math.max(best[c], fun[i] + best[c - (int) cost[i]]);\n            }\n        }\n        return best[(int) budget];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long tripFun(vector<long long> cost, vector<long long> fun, long long budget) {\n        vector<long long> best(budget + 1, 0);\n        for (size_t i = 0; i < cost.size(); i++) {\n            for (long long c = budget; c >= cost[i]; c--) {\n                best[c] = max(best[c], fun[i] + best[c - cost[i]]);\n            }\n        }\n        return best[budget];\n    }\n};\n"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1390 @@
+{
+  "lesson": "dsa-15-5",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "The numbers 3, 1, 8, 2, 5, 9, 4 with a box under each: 1, 1, 2, 2, 3, 4, 3. Each box is the longest rising run ending at that number.",
+      "views": [
+        {
+          "kind": "dp",
+          "name": "longest run ending here",
+          "cells": [
+            [
+              1,
+              1,
+              2,
+              2,
+              3,
+              4,
+              3
+            ]
+          ],
+          "colLabels": [
+            "3",
+            "1",
+            "8",
+            "2",
+            "5",
+            "9",
+            "4"
+          ]
+        }
+      ]
+    },
+    "example": "Priya looks at her test marks over the year: 52, 48, 61, 55, 70, 83, 66. She wants the longest list of tests, in order, where every mark beats the one before.",
+    "name": "Longest increasing subsequence (LIS)",
+    "definition": "The longest group of numbers, kept in their order but with gaps allowed, where each number is bigger than the one before.",
+    "usedIn": "Growth streaks in sales and marks, stacking boxes or envelopes by size, and ordering tasks by two values."
+  },
+  "questions": [
+    {
+      "id": "dsa-15-5-q1",
+      "display": "18.6.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "The largest box, not the last",
+      "prompt": "lis(a) gives the length of the longest rising subsequence. Box i holds the longest rising run that ends at number i. The last line gives back the last box. Change it to give back the largest box.",
+      "type": "function",
+      "fn": "lis",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              3,
+              1,
+              8,
+              2,
+              5,
+              9,
+              4
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              5,
+              4,
+              3
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              10,
+              9,
+              2,
+              5,
+              3,
+              7,
+              101,
+              18
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              2,
+              2,
+              2
+            ]
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1, 2, 5, 9: length 4."
+        },
+        {
+          "test": 1,
+          "why": "Every number is smaller than the one before: 1."
+        },
+        {
+          "test": 2,
+          "why": "No numbers: 0."
+        }
+      ],
+      "hints": {
+        "idea": "The best run can end at any number.",
+        "approach": "The answer is the largest of all the boxes.",
+        "outline": "Change the return line to the largest box."
+      },
+      "tutorial": {
+        "steps": [
+          "Each box starts at 1.",
+          "Each number looks back at every smaller earlier number.",
+          "Give back the largest box."
+        ],
+        "why": "The last number may not be part of the best run at all."
+      },
+      "solution": {
+        "python": "def lis(a):\n    if not a:\n        return 0\n    length = [1] * len(a)\n    for i in range(len(a)):\n        for j in range(i):\n            if a[j] < a[i]:\n                length[i] = max(length[i], length[j] + 1)\n    return max(length)\n",
+        "javascript": "function lis(a) {\n  if (a.length === 0) return 0;\n  const len = new Array(a.length).fill(1);\n  for (let i = 0; i < a.length; i++) {\n    for (let j = 0; j < i; j++) {\n      if (a[j] < a[i]) len[i] = Math.max(len[i], len[j] + 1);\n    }\n  }\n  return Math.max(...len);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long lis(long[] a) {\n        if (a.length == 0) return 0;\n        long[] len = new long[a.length];\n        long best = 0;\n        for (int i = 0; i < a.length; i++) {\n            len[i] = 1;\n            for (int j = 0; j < i; j++) {\n                if (a[j] < a[i]) len[i] = Math.max(len[i], len[j] + 1);\n            }\n        }\n        for (long v : len) best = Math.max(best, v);\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long lis(vector<long long> a) {\n        if (a.empty()) return 0;\n        vector<long long> len(a.size(), 1);\n        for (size_t i = 0; i < a.size(); i++) {\n            for (size_t j = 0; j < i; j++) {\n                if (a[j] < a[i]) len[i] = max(len[i], len[j] + 1);\n            }\n        }\n        return *max_element(len.begin(), len.end());\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def lis(a):\n    if not a:\n        return 0\n    length = [1] * len(a)\n    for i in range(len(a)):\n        for j in range(i):\n            if a[j] < a[i]:\n                length[i] = max(length[i], length[j] + 1)\n    return length[-1]\n",
+        "javascript": "function lis(a) {\n  if (a.length === 0) return 0;\n  const len = new Array(a.length).fill(1);\n  for (let i = 0; i < a.length; i++) {\n    for (let j = 0; j < i; j++) {\n      if (a[j] < a[i]) len[i] = Math.max(len[i], len[j] + 1);\n    }\n  }\n  return len[len.length - 1];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long lis(long[] a) {\n        if (a.length == 0) return 0;\n        long[] len = new long[a.length];\n        long best = 0;\n        for (int i = 0; i < a.length; i++) {\n            len[i] = 1;\n            for (int j = 0; j < i; j++) {\n                if (a[j] < a[i]) len[i] = Math.max(len[i], len[j] + 1);\n            }\n        }\n        best = len[a.length - 1];\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long lis(vector<long long> a) {\n        if (a.empty()) return 0;\n        vector<long long> len(a.size(), 1);\n        for (size_t i = 0; i < a.size(); i++) {\n            for (size_t j = 0; j < i; j++) {\n                if (a[j] < a[i]) len[i] = max(len[i], len[j] + 1);\n            }\n        }\n        return len.back();\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Giving back the last box.",
+        "why": "For 3, 1, 8, 2, 5, 9, 4 the last box is 3, but the best run (1, 2, 5, 9) ends at 9."
+      }
+    },
+    {
+      "id": "dsa-15-5-q2",
+      "display": "18.6.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Grow the run",
+      "prompt": "Fill the blank (___) in lis_table(a): when an earlier number a[j] is smaller, number i can extend the run that ends at j. Give back the whole table of boxes.",
+      "type": "function",
+      "fn": "lis_table",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              3,
+              1,
+              8,
+              2,
+              5,
+              9,
+              4
+            ]
+          ],
+          [
+            1,
+            1,
+            2,
+            2,
+            3,
+            4,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              4,
+              3,
+              2
+            ]
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              5,
+              2,
+              6
+            ]
+          ],
+          [
+            1,
+            2,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              7
+            ]
+          ],
+          [
+            1
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The boxes from the lesson."
+        },
+        {
+          "test": 1,
+          "why": "Nothing can extend anything."
+        },
+        {
+          "test": 2,
+          "why": "6 extends 5 (or 2), whose runs have length 2."
+        }
+      ],
+      "hints": {
+        "idea": "Extending the run that ends at j adds one number.",
+        "approach": "The new length is the box for j plus 1.",
+        "outline": "The blank is length[j] + 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Each box starts at 1.",
+          "For each earlier smaller number j, try length[j] + 1.",
+          "Keep the larger and give back the table."
+        ],
+        "why": "The plus 1 counts number i itself, added to the end of the run."
+      },
+      "solution": {
+        "python": "def lis_table(a):\n    length = [1] * len(a)\n    for i in range(len(a)):\n        for j in range(i):\n            if a[j] < a[i]:\n                length[i] = max(length[i], length[j] + 1)\n    return length\n",
+        "javascript": "function lisTable(a) {\n  const len = new Array(a.length).fill(1);\n  for (let i = 0; i < a.length; i++) {\n    for (let j = 0; j < i; j++) {\n      if (a[j] < a[i]) len[i] = Math.max(len[i], len[j] + 1);\n    }\n  }\n  return len;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] lisTable(long[] a) {\n        long[] len = new long[a.length];\n        for (int i = 0; i < a.length; i++) {\n            len[i] = 1;\n            for (int j = 0; j < i; j++) {\n                if (a[j] < a[i]) len[i] = Math.max(len[i], len[j] + 1);\n            }\n        }\n        return len;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> lisTable(vector<long long> a) {\n        vector<long long> len(a.size(), 1);\n        for (size_t i = 0; i < a.size(); i++) {\n            for (size_t j = 0; j < i; j++) {\n                if (a[j] < a[i]) len[i] = max(len[i], len[j] + 1);\n            }\n        }\n        return len;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def lis_table(a):\n    length = [1] * len(a)\n    for i in range(len(a)):\n        for j in range(i):\n            if a[j] < a[i]:\n                length[i] = max(length[i], ___)\n    return length\n",
+        "javascript": "function lisTable(a) {\n  const len = new Array(a.length).fill(1);\n  for (let i = 0; i < a.length; i++) {\n    for (let j = 0; j < i; j++) {\n      if (a[j] < a[i]) len[i] = Math.max(len[i], ___);\n    }\n  }\n  return len;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] lisTable(long[] a) {\n        long[] len = new long[a.length];\n        for (int i = 0; i < a.length; i++) {\n            len[i] = 1;\n            for (int j = 0; j < i; j++) {\n                if (a[j] < a[i]) len[i] = Math.max(len[i], ___);\n            }\n        }\n        return len;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> lisTable(vector<long long> a) {\n        vector<long long> len(a.size(), 1);\n        for (size_t i = 0; i < a.size(); i++) {\n            for (size_t j = 0; j < i; j++) {\n                if (a[j] < a[i]) len[i] = max(len[i], ___);\n            }\n        }\n        return len;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-5-q3",
+      "display": "18.6.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Equal is fine",
+      "prompt": "Give back the length of the longest subsequence that never goes down: each number is bigger than or equal to the one before.",
+      "type": "function",
+      "fn": "longest_non_decreasing",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              2,
+              2,
+              2
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              3,
+              1,
+              2,
+              2,
+              5
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              5,
+              4
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              1,
+              3,
+              2,
+              3,
+              1,
+              3
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              7,
+              7,
+              1,
+              7
+            ]
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Equal numbers are allowed: all three."
+        },
+        {
+          "test": 1,
+          "why": "1, 2, 2, 5."
+        },
+        {
+          "test": 2,
+          "why": "No numbers."
+        }
+      ],
+      "hints": {
+        "idea": "Only the comparison changes.",
+        "approach": "Number i can extend the run at j when a[j] <= a[i].",
+        "outline": "Use <= instead of < in the LIS table."
+      },
+      "tutorial": {
+        "steps": [
+          "Each box starts at 1.",
+          "Extend when the earlier number is smaller or equal.",
+          "Give back the largest box (0 for an empty list)."
+        ],
+        "why": "A tiny change to the rule changes which runs count."
+      },
+      "solution": {
+        "python": "def longest_non_decreasing(a):\n    if not a:\n        return 0\n    length = [1] * len(a)\n    for i in range(len(a)):\n        for j in range(i):\n            if a[j] <= a[i]:\n                length[i] = max(length[i], length[j] + 1)\n    return max(length)\n",
+        "javascript": "function longestNonDecreasing(a) {\n  if (a.length === 0) return 0;\n  const len = new Array(a.length).fill(1);\n  for (let i = 0; i < a.length; i++) {\n    for (let j = 0; j < i; j++) {\n      if (a[j] <= a[i]) len[i] = Math.max(len[i], len[j] + 1);\n    }\n  }\n  return Math.max(...len);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long longestNonDecreasing(long[] a) {\n        long best = 0;\n        long[] len = new long[a.length];\n        for (int i = 0; i < a.length; i++) {\n            len[i] = 1;\n            for (int j = 0; j < i; j++) {\n                if (a[j] <= a[i]) len[i] = Math.max(len[i], len[j] + 1);\n            }\n            best = Math.max(best, len[i]);\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long longestNonDecreasing(vector<long long> a) {\n        long long best = 0;\n        vector<long long> len(a.size(), 1);\n        for (size_t i = 0; i < a.size(); i++) {\n            for (size_t j = 0; j < i; j++) {\n                if (a[j] <= a[i]) len[i] = max(len[i], len[j] + 1);\n            }\n            best = max(best, len[i]);\n        }\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-5-q4",
+      "display": "18.6.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Going down",
+      "prompt": "Give back the length of the longest subsequence where each number is smaller than the one before.",
+      "type": "function",
+      "fn": "longest_decreasing",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              9,
+              4,
+              7,
+              2,
+              5,
+              1
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              5,
+              5,
+              4
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              10,
+              9,
+              8,
+              7
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              3,
+              10,
+              2,
+              1,
+              20
+            ]
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "9, 7, 5, 1 (or 9, 4, 2, 1)."
+        },
+        {
+          "test": 1,
+          "why": "Always going up: 1."
+        },
+        {
+          "test": 2,
+          "why": "No numbers."
+        }
+      ],
+      "hints": {
+        "idea": "Flip the comparison.",
+        "approach": "Number i extends the run at j when a[j] > a[i].",
+        "outline": "Same table, with > instead of <."
+      },
+      "tutorial": {
+        "steps": [
+          "Each box starts at 1.",
+          "Extend from every earlier bigger number.",
+          "Give back the largest box."
+        ],
+        "why": "Rising and falling runs use the same table with the comparison turned around."
+      },
+      "solution": {
+        "python": "def longest_decreasing(a):\n    if not a:\n        return 0\n    length = [1] * len(a)\n    for i in range(len(a)):\n        for j in range(i):\n            if a[j] > a[i]:\n                length[i] = max(length[i], length[j] + 1)\n    return max(length)\n",
+        "javascript": "function longestDecreasing(a) {\n  if (a.length === 0) return 0;\n  const len = new Array(a.length).fill(1);\n  for (let i = 0; i < a.length; i++) {\n    for (let j = 0; j < i; j++) {\n      if (a[j] > a[i]) len[i] = Math.max(len[i], len[j] + 1);\n    }\n  }\n  return Math.max(...len);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long longestDecreasing(long[] a) {\n        long best = 0;\n        long[] len = new long[a.length];\n        for (int i = 0; i < a.length; i++) {\n            len[i] = 1;\n            for (int j = 0; j < i; j++) {\n                if (a[j] > a[i]) len[i] = Math.max(len[i], len[j] + 1);\n            }\n            best = Math.max(best, len[i]);\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long longestDecreasing(vector<long long> a) {\n        long long best = 0;\n        vector<long long> len(a.size(), 1);\n        for (size_t i = 0; i < a.size(); i++) {\n            for (size_t j = 0; j < i; j++) {\n                if (a[j] > a[i]) len[i] = max(len[i], len[j] + 1);\n            }\n            best = max(best, len[i]);\n        }\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-5-q5",
+      "display": "18.6.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Heaviest rising run",
+      "prompt": "Instead of the longest, find the rising subsequence with the largest sum. Give back that sum. All numbers are positive.",
+      "type": "function",
+      "fn": "max_sum_rising",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              1,
+              101,
+              2,
+              3,
+              100,
+              4,
+              5
+            ]
+          ],
+          106
+        ],
+        [
+          [
+            [
+              3,
+              4,
+              5,
+              10
+            ]
+          ],
+          22
+        ],
+        [
+          [
+            [
+              10,
+              5,
+              4,
+              3
+            ]
+          ],
+          10
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              4,
+              1,
+              2,
+              3
+            ]
+          ],
+          6
+        ],
+        [
+          [
+            [
+              5
+            ]
+          ],
+          5
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1, 2, 3, 100: 106. The longest run 1, 2, 3, 4, 5 only sums to 15."
+        },
+        {
+          "test": 1,
+          "why": "All of them rise: 22."
+        },
+        {
+          "test": 2,
+          "why": "Only one number at a time: the 10."
+        }
+      ],
+      "hints": {
+        "idea": "A box now holds the largest sum of a rising run ending at number i.",
+        "approach": "It starts at a[i] alone.",
+        "outline": "For each earlier smaller a[j], try total[j] + a[i]; keep the largest. The answer is the largest box."
+      },
+      "tutorial": {
+        "steps": [
+          "Each box starts at its own number.",
+          "Extend from earlier smaller numbers by adding a[i] to their box.",
+          "Give back the largest box (0 for an empty list)."
+        ],
+        "why": "The same table can track a sum instead of a length."
+      },
+      "solution": {
+        "python": "def max_sum_rising(a):\n    if not a:\n        return 0\n    total = list(a)\n    for i in range(len(a)):\n        for j in range(i):\n            if a[j] < a[i]:\n                total[i] = max(total[i], total[j] + a[i])\n    return max(total)\n",
+        "javascript": "function maxSumRising(a) {\n  if (a.length === 0) return 0;\n  const total = [...a];\n  for (let i = 0; i < a.length; i++) {\n    for (let j = 0; j < i; j++) {\n      if (a[j] < a[i]) total[i] = Math.max(total[i], total[j] + a[i]);\n    }\n  }\n  return Math.max(...total);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long maxSumRising(long[] a) {\n        long best = 0;\n        long[] total = a.clone();\n        for (int i = 0; i < a.length; i++) {\n            for (int j = 0; j < i; j++) {\n                if (a[j] < a[i]) total[i] = Math.max(total[i], total[j] + a[i]);\n            }\n            best = Math.max(best, total[i]);\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long maxSumRising(vector<long long> a) {\n        long long best = 0;\n        vector<long long> total = a;\n        for (size_t i = 0; i < a.size(); i++) {\n            for (size_t j = 0; j < i; j++) {\n                if (a[j] < a[i]) total[i] = max(total[i], total[j] + a[i]);\n            }\n            best = max(best, total[i]);\n        }\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-5-q6",
+      "display": "18.6.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Show the run",
+      "prompt": "Give back one longest rising subsequence itself. Choose like this: it ends at the first number whose box is the largest, and each number comes after the first earlier smaller number whose box is exactly one less.",
+      "type": "function",
+      "fn": "lis_items",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              3,
+              1,
+              8,
+              2,
+              5,
+              9,
+              4
+            ]
+          ],
+          [
+            1,
+            2,
+            5,
+            9
+          ]
+        ],
+        [
+          [
+            [
+              5,
+              4,
+              3
+            ]
+          ],
+          [
+            5
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              10,
+              9,
+              2,
+              5,
+              3,
+              7,
+              101,
+              18
+            ]
+          ],
+          [
+            2,
+            5,
+            7,
+            101
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "9 has the largest box (4). Walking back: 5, then 2, then 1. So 1, 2, 5, 9."
+        },
+        {
+          "test": 1,
+          "why": "All boxes are 1; the first is 5."
+        },
+        {
+          "test": 2,
+          "why": "Nothing to show."
+        }
+      ],
+      "hints": {
+        "idea": "Fill the length table, then walk back from the end of the best run.",
+        "approach": "Find the first index with the largest box. Then look for the first earlier j with a smaller number and box one less.",
+        "outline": "Collect the numbers while walking back, then reverse them."
+      },
+      "tutorial": {
+        "steps": [
+          "Fill the LIS table.",
+          "Start at the first index with the largest box.",
+          "Repeatedly move to the first earlier j with a[j] < a[i] and box[j] = box[i] - 1.",
+          "Reverse the collected numbers."
+        ],
+        "why": "The table says how long the run is from every number, so it can guide the walk back."
+      },
+      "solution": {
+        "python": "def lis_items(a):\n    if not a:\n        return []\n    length = [1] * len(a)\n    for i in range(len(a)):\n        for j in range(i):\n            if a[j] < a[i]:\n                length[i] = max(length[i], length[j] + 1)\n    i = length.index(max(length))\n    run = [a[i]]\n    while length[i] > 1:\n        for j in range(i):\n            if a[j] < a[i] and length[j] == length[i] - 1:\n                i = j\n                break\n        run.append(a[i])\n    run.reverse()\n    return run\n",
+        "javascript": "function lisItems(a) {\n  if (a.length === 0) return [];\n  const len = new Array(a.length).fill(1);\n  for (let i = 0; i < a.length; i++) {\n    for (let j = 0; j < i; j++) {\n      if (a[j] < a[i]) len[i] = Math.max(len[i], len[j] + 1);\n    }\n  }\n  let i = len.indexOf(Math.max(...len));\n  const run = [a[i]];\n  while (len[i] > 1) {\n    for (let j = 0; j < i; j++) {\n      if (a[j] < a[i] && len[j] === len[i] - 1) {\n        i = j;\n        break;\n      }\n    }\n    run.push(a[i]);\n  }\n  return run.reverse();\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] lisItems(long[] a) {\n        int n = a.length;\n        if (n == 0) return new long[0];\n        long[] len = new long[n];\n        int at = 0;\n        for (int i = 0; i < n; i++) {\n            len[i] = 1;\n            for (int j = 0; j < i; j++) {\n                if (a[j] < a[i]) len[i] = Math.max(len[i], len[j] + 1);\n            }\n            if (len[i] > len[at]) at = i;\n        }\n        long[] run = new long[(int) len[at]];\n        int i = at;\n        run[run.length - 1] = a[i];\n        for (int k = run.length - 2; k >= 0; k--) {\n            for (int j = 0; j < i; j++) {\n                if (a[j] < a[i] && len[j] == len[i] - 1) {\n                    i = j;\n                    break;\n                }\n            }\n            run[k] = a[i];\n        }\n        return run;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> lisItems(vector<long long> a) {\n        int n = a.size();\n        if (n == 0) return {};\n        vector<long long> len(n, 1);\n        int at = 0;\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < i; j++) {\n                if (a[j] < a[i]) len[i] = max(len[i], len[j] + 1);\n            }\n            if (len[i] > len[at]) at = i;\n        }\n        vector<long long> run;\n        int i = at;\n        run.push_back(a[i]);\n        while (len[i] > 1) {\n            for (int j = 0; j < i; j++) {\n                if (a[j] < a[i] && len[j] == len[i] - 1) {\n                    i = j;\n                    break;\n                }\n            }\n            run.push_back(a[i]);\n        }\n        reverse(run.begin(), run.end());\n        return run;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-5-q7",
+      "display": "18.6.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Up, then down",
+      "prompt": "A mountain run rises and then falls (either part may be empty). Give back the length of the longest subsequence that first strictly rises and then strictly falls.",
+      "type": "function",
+      "fn": "longest_mountain",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              1,
+              11,
+              2,
+              10,
+              4,
+              5,
+              2,
+              1
+            ]
+          ],
+          6
+        ],
+        [
+          [
+            [
+              12,
+              11,
+              40,
+              5,
+              3,
+              1
+            ]
+          ],
+          5
+        ],
+        [
+          [
+            [
+              80,
+              60,
+              30,
+              40,
+              20,
+              10
+            ]
+          ],
+          5
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              5
+            ]
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1, 2, 10, 4, 2, 1."
+        },
+        {
+          "test": 1,
+          "why": "12, 11, 5, 3, 1 or 12, 40, 5, 3, 1."
+        },
+        {
+          "test": 2,
+          "why": "80, 60, 30, 20, 10."
+        }
+      ],
+      "hints": {
+        "idea": "Join a rising run that ends at i with a falling run that starts at i.",
+        "approach": "up[i] is the LIS table from the left. down[i] is the same table built from the right.",
+        "outline": "The answer is the largest up[i] + down[i] - 1 (number i is in both)."
+      },
+      "tutorial": {
+        "steps": [
+          "Fill up[i]: longest rising run ending at i.",
+          "Fill down[i]: longest falling run starting at i, going from the right.",
+          "Give back the largest up[i] + down[i] - 1 (0 for an empty list)."
+        ],
+        "why": "Two simple tables, one from each side, answer a harder question together."
+      },
+      "solution": {
+        "python": "def longest_mountain(a):\n    n = len(a)\n    if n == 0:\n        return 0\n    up = [1] * n\n    for i in range(n):\n        for j in range(i):\n            if a[j] < a[i]:\n                up[i] = max(up[i], up[j] + 1)\n    down = [1] * n\n    for i in range(n - 1, -1, -1):\n        for j in range(i + 1, n):\n            if a[j] < a[i]:\n                down[i] = max(down[i], down[j] + 1)\n    return max(up[i] + down[i] - 1 for i in range(n))\n",
+        "javascript": "function longestMountain(a) {\n  const n = a.length;\n  if (n === 0) return 0;\n  const up = new Array(n).fill(1);\n  for (let i = 0; i < n; i++) {\n    for (let j = 0; j < i; j++) if (a[j] < a[i]) up[i] = Math.max(up[i], up[j] + 1);\n  }\n  const down = new Array(n).fill(1);\n  for (let i = n - 1; i >= 0; i--) {\n    for (let j = i + 1; j < n; j++) if (a[j] < a[i]) down[i] = Math.max(down[i], down[j] + 1);\n  }\n  let best = 0;\n  for (let i = 0; i < n; i++) best = Math.max(best, up[i] + down[i] - 1);\n  return best;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long longestMountain(long[] a) {\n        int n = a.length;\n        if (n == 0) return 0;\n        long[] up = new long[n], down = new long[n];\n        for (int i = 0; i < n; i++) {\n            up[i] = 1;\n            for (int j = 0; j < i; j++) if (a[j] < a[i]) up[i] = Math.max(up[i], up[j] + 1);\n        }\n        for (int i = n - 1; i >= 0; i--) {\n            down[i] = 1;\n            for (int j = i + 1; j < n; j++) if (a[j] < a[i]) down[i] = Math.max(down[i], down[j] + 1);\n        }\n        long best = 0;\n        for (int i = 0; i < n; i++) best = Math.max(best, up[i] + down[i] - 1);\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long longestMountain(vector<long long> a) {\n        int n = a.size();\n        if (n == 0) return 0;\n        vector<long long> up(n, 1), down(n, 1);\n        for (int i = 0; i < n; i++)\n            for (int j = 0; j < i; j++) if (a[j] < a[i]) up[i] = max(up[i], up[j] + 1);\n        for (int i = n - 1; i >= 0; i--)\n            for (int j = i + 1; j < n; j++) if (a[j] < a[i]) down[i] = max(down[i], down[j] + 1);\n        long long best = 0;\n        for (int i = 0; i < n; i++) best = max(best, up[i] + down[i] - 1);\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-5-q8",
+      "display": "18.6.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Count the longest runs",
+      "prompt": "Give back how many different longest rising subsequences there are (two are different if they use different positions).",
+      "type": "function",
+      "fn": "count_lis",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              1,
+              3,
+              5,
+              4,
+              7
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              2,
+              2,
+              2,
+              2
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              3,
+              1,
+              8,
+              2,
+              5,
+              9,
+              4
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              4,
+              3,
+              5,
+              4,
+              7,
+              2
+            ]
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1, 3, 5, 7 and 1, 3, 4, 7."
+        },
+        {
+          "test": 1,
+          "why": "Each single 2 is a longest run: 4 of them."
+        },
+        {
+          "test": 2,
+          "why": "No numbers: 0."
+        }
+      ],
+      "hints": {
+        "idea": "Keep two boxes per number: the longest length ending there, and how many runs have that length.",
+        "approach": "When a[j] < a[i]: if len[j] + 1 beats len[i], copy count[j]; if it ties, add count[j].",
+        "outline": "At the end, add the counts of every number whose length is the largest."
+      },
+      "tutorial": {
+        "steps": [
+          "len[i] = 1 and count[i] = 1 to start.",
+          "For each earlier smaller j, update len and count as in the hint.",
+          "Find the largest len.",
+          "Add up count[i] for every i with that len."
+        ],
+        "why": "A second table that counts alongside the first answers \"how many best ways\", a common follow-up question."
+      },
+      "solution": {
+        "python": "def count_lis(a):\n    n = len(a)\n    if n == 0:\n        return 0\n    length = [1] * n\n    count = [1] * n\n    for i in range(n):\n        for j in range(i):\n            if a[j] < a[i]:\n                if length[j] + 1 > length[i]:\n                    length[i] = length[j] + 1\n                    count[i] = count[j]\n                elif length[j] + 1 == length[i]:\n                    count[i] += count[j]\n    top = max(length)\n    return sum(count[i] for i in range(n) if length[i] == top)\n",
+        "javascript": "function countLis(a) {\n  const n = a.length;\n  if (n === 0) return 0;\n  const len = new Array(n).fill(1);\n  const count = new Array(n).fill(1);\n  for (let i = 0; i < n; i++) {\n    for (let j = 0; j < i; j++) {\n      if (a[j] < a[i]) {\n        if (len[j] + 1 > len[i]) {\n          len[i] = len[j] + 1;\n          count[i] = count[j];\n        } else if (len[j] + 1 === len[i]) {\n          count[i] += count[j];\n        }\n      }\n    }\n  }\n  const top = Math.max(...len);\n  let total = 0;\n  for (let i = 0; i < n; i++) if (len[i] === top) total += count[i];\n  return total;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long countLis(long[] a) {\n        int n = a.length;\n        if (n == 0) return 0;\n        long[] len = new long[n], count = new long[n];\n        long top = 0;\n        for (int i = 0; i < n; i++) {\n            len[i] = 1;\n            count[i] = 1;\n            for (int j = 0; j < i; j++) {\n                if (a[j] < a[i]) {\n                    if (len[j] + 1 > len[i]) {\n                        len[i] = len[j] + 1;\n                        count[i] = count[j];\n                    } else if (len[j] + 1 == len[i]) {\n                        count[i] += count[j];\n                    }\n                }\n            }\n            top = Math.max(top, len[i]);\n        }\n        long total = 0;\n        for (int i = 0; i < n; i++) if (len[i] == top) total += count[i];\n        return total;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long countLis(vector<long long> a) {\n        int n = a.size();\n        if (n == 0) return 0;\n        vector<long long> len(n, 1), count(n, 1);\n        long long top = 0;\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < i; j++) {\n                if (a[j] < a[i]) {\n                    if (len[j] + 1 > len[i]) {\n                        len[i] = len[j] + 1;\n                        count[i] = count[j];\n                    } else if (len[j] + 1 == len[i]) {\n                        count[i] += count[j];\n                    }\n                }\n            }\n            top = max(top, len[i]);\n        }\n        long long total = 0;\n        for (int i = 0; i < n; i++) if (len[i] == top) total += count[i];\n        return total;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-5-q9",
+      "display": "18.6.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Boxes inside boxes",
+      "prompt": "Gift boxes have widths w and heights h (box i is w[i] by h[i]). A box fits inside another only if it is smaller in both width and height. Boxes cannot be turned. Give back the largest number of boxes you can put one inside the next.",
+      "type": "function",
+      "fn": "nest_boxes",
+      "params": [
+        {
+          "name": "w",
+          "type": "long[]"
+        },
+        {
+          "name": "h",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              5,
+              6,
+              6,
+              2
+            ],
+            [
+              4,
+              4,
+              7,
+              3
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [],
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              4,
+              5,
+              6,
+              7
+            ],
+            [
+              5,
+              6,
+              7,
+              8
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              2,
+              3,
+              1
+            ],
+            [
+              9,
+              4,
+              5
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              3,
+              3,
+              4
+            ],
+            [
+              5,
+              6,
+              7
+            ]
+          ],
+          2
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "2 by 3 inside 5 by 4 inside 6 by 7."
+        },
+        {
+          "test": 1,
+          "why": "Equal boxes never fit inside each other."
+        },
+        {
+          "test": 2,
+          "why": "No boxes."
+        }
+      ],
+      "hints": {
+        "idea": "Sort the boxes by width first; then only the heights decide, like LIS.",
+        "approach": "After sorting, box j can go inside box i when both its width and height are smaller.",
+        "outline": "Sort the pairs, then run the LIS table with the rule w[j] < w[i] and h[j] < h[i]."
+      },
+      "tutorial": {
+        "steps": [
+          "Make a list of (width, height) pairs and sort it.",
+          "Each box starts at 1.",
+          "Box i extends box j when j is smaller in both.",
+          "Give back the largest box (0 if there are none)."
+        ],
+        "why": "Sorting turns a two-value puzzle into the LIS table we know."
+      },
+      "solution": {
+        "python": "def nest_boxes(w, h):\n    boxes = sorted(zip(w, h))\n    n = len(boxes)\n    if n == 0:\n        return 0\n    length = [1] * n\n    for i in range(n):\n        for j in range(i):\n            if boxes[j][0] < boxes[i][0] and boxes[j][1] < boxes[i][1]:\n                length[i] = max(length[i], length[j] + 1)\n    return max(length)\n",
+        "javascript": "function nestBoxes(w, h) {\n  const boxes = w.map((x, k) => [x, h[k]]).sort((p, q) => p[0] - q[0] || p[1] - q[1]);\n  const n = boxes.length;\n  if (n === 0) return 0;\n  const len = new Array(n).fill(1);\n  for (let i = 0; i < n; i++) {\n    for (let j = 0; j < i; j++) {\n      if (boxes[j][0] < boxes[i][0] && boxes[j][1] < boxes[i][1]) len[i] = Math.max(len[i], len[j] + 1);\n    }\n  }\n  return Math.max(...len);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long nestBoxes(long[] w, long[] h) {\n        int n = w.length;\n        if (n == 0) return 0;\n        long[][] boxes = new long[n][];\n        for (int k = 0; k < n; k++) boxes[k] = new long[]{w[k], h[k]};\n        Arrays.sort(boxes, (p, q) -> p[0] != q[0] ? Long.compare(p[0], q[0]) : Long.compare(p[1], q[1]));\n        long[] len = new long[n];\n        long best = 0;\n        for (int i = 0; i < n; i++) {\n            len[i] = 1;\n            for (int j = 0; j < i; j++) {\n                if (boxes[j][0] < boxes[i][0] && boxes[j][1] < boxes[i][1]) len[i] = Math.max(len[i], len[j] + 1);\n            }\n            best = Math.max(best, len[i]);\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long nestBoxes(vector<long long> w, vector<long long> h) {\n        int n = w.size();\n        if (n == 0) return 0;\n        vector<pair<long long, long long>> boxes;\n        for (int k = 0; k < n; k++) boxes.push_back({w[k], h[k]});\n        sort(boxes.begin(), boxes.end());\n        vector<long long> len(n, 1);\n        long long best = 0;\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < i; j++) {\n                if (boxes[j].first < boxes[i].first && boxes[j].second < boxes[i].second) len[i] = max(len[i], len[j] + 1);\n            }\n            best = max(best, len[i]);\n        }\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-5-q10",
+      "display": "18.6.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "LIS the fast way",
+      "prompt": "Give back the LIS length again, but for lists of up to 100,000 numbers, so n squared steps are too slow. Keep a list tails where tails[k] is the smallest possible last number of a rising run of length k + 1, and use binary search on it.",
+      "type": "function",
+      "fn": "lis_fast",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              3,
+              1,
+              8,
+              2,
+              5,
+              9,
+              4
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              10,
+              9,
+              2,
+              5,
+              3,
+              7,
+              101,
+              18
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              7,
+              7,
+              7
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              0,
+              1,
+              0,
+              3,
+              2,
+              3
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              5,
+              1,
+              6,
+              2,
+              7,
+              3,
+              8
+            ]
+          ],
+          4
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The lesson list: 4."
+        },
+        {
+          "test": 1,
+          "why": "2, 3, 7, 18 (or 101): 4."
+        },
+        {
+          "test": 2,
+          "why": "No numbers."
+        }
+      ],
+      "hints": {
+        "idea": "A run with a smaller last number is easier to extend later.",
+        "approach": "For each number x, find the first place in tails that is >= x. Replace it with x, or add x at the end if there is none.",
+        "outline": "Use binary search (bisect_left in Python) to find that place. The answer is the length of tails."
+      },
+      "tutorial": {
+        "steps": [
+          "Start with an empty tails list.",
+          "For each number, binary search for the first tail >= the number.",
+          "Replace that tail, or append the number when it is bigger than all tails.",
+          "Give back the length of tails."
+        ],
+        "why": "tails stays sorted, so each number costs O(log n): O(n log n) in all, which handles 100,000 numbers easily."
+      },
+      "solution": {
+        "python": "from bisect import bisect_left\n\ndef lis_fast(a):\n    tails = []\n    for x in a:\n        k = bisect_left(tails, x)\n        if k == len(tails):\n            tails.append(x)\n        else:\n            tails[k] = x\n    return len(tails)\n",
+        "javascript": "function lisFast(a) {\n  const tails = [];\n  for (const x of a) {\n    let low = 0;\n    let high = tails.length;\n    while (low < high) {\n      const mid = Math.floor((low + high) / 2);\n      if (tails[mid] < x) low = mid + 1;\n      else high = mid;\n    }\n    if (low === tails.length) tails.push(x);\n    else tails[low] = x;\n  }\n  return tails.length;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long lisFast(long[] a) {\n        long[] tails = new long[a.length];\n        int size = 0;\n        for (long x : a) {\n            int low = 0, high = size;\n            while (low < high) {\n                int mid = (low + high) / 2;\n                if (tails[mid] < x) low = mid + 1;\n                else high = mid;\n            }\n            tails[low] = x;\n            if (low == size) size++;\n        }\n        return size;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long lisFast(vector<long long> a) {\n        vector<long long> tails;\n        for (long long x : a) {\n            auto it = lower_bound(tails.begin(), tails.end(), x);\n            if (it == tails.end()) tails.push_back(x);\n            else *it = x;\n        }\n        return tails.size();\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-5-q11",
+      "display": "Assignment 18.6",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Big improvements only",
+      "prompt": "Ravi wants the longest list of his test marks, in order, where each mark is at least d more than the mark before it in the list. Give back its length.",
+      "type": "function",
+      "fn": "improving_marks",
+      "params": [
+        {
+          "name": "marks",
+          "type": "long[]"
+        },
+        {
+          "name": "d",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              50,
+              52,
+              60,
+              58,
+              70,
+              71
+            ],
+            5
+          ],
+          3
+        ],
+        [
+          [
+            [
+              40,
+              45,
+              50
+            ],
+            5
+          ],
+          3
+        ],
+        [
+          [
+            [
+              90,
+              80,
+              70
+            ],
+            1
+          ],
+          1
+        ],
+        [
+          [
+            [],
+            3
+          ],
+          0
+        ],
+        [
+          [
+            [
+              10,
+              20,
+              15,
+              30,
+              25,
+              40
+            ],
+            10
+          ],
+          4
+        ],
+        [
+          [
+            [
+              5,
+              5,
+              5
+            ],
+            0
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "50, 60, 70: each step is at least 5."
+        },
+        {
+          "test": 1,
+          "why": "Each mark is exactly 5 more: all three."
+        },
+        {
+          "test": 2,
+          "why": "The marks only fall."
+        }
+      ],
+      "hints": {
+        "idea": "This is the LIS table with a new rule for \"can follow\".",
+        "approach": "Mark i can follow mark j when marks[i] - marks[j] >= d.",
+        "outline": "Fill the boxes with that rule and give back the largest."
+      },
+      "tutorial": {
+        "steps": [
+          "Each box starts at 1.",
+          "For each earlier j with marks[i] - marks[j] >= d, try box j + 1.",
+          "Give back the largest box (0 for no marks)."
+        ],
+        "why": "Only the rule for which earlier number can come before changes; the table stays the same."
+      },
+      "solution": {
+        "python": "def improving_marks(marks, d):\n    n = len(marks)\n    if n == 0:\n        return 0\n    length = [1] * n\n    for i in range(n):\n        for j in range(i):\n            if marks[i] - marks[j] >= d:\n                length[i] = max(length[i], length[j] + 1)\n    return max(length)\n",
+        "javascript": "function improvingMarks(marks, d) {\n  const n = marks.length;\n  if (n === 0) return 0;\n  const len = new Array(n).fill(1);\n  for (let i = 0; i < n; i++) {\n    for (let j = 0; j < i; j++) {\n      if (marks[i] - marks[j] >= d) len[i] = Math.max(len[i], len[j] + 1);\n    }\n  }\n  return Math.max(...len);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long improvingMarks(long[] marks, long d) {\n        int n = marks.length;\n        long best = 0;\n        long[] len = new long[n];\n        for (int i = 0; i < n; i++) {\n            len[i] = 1;\n            for (int j = 0; j < i; j++) {\n                if (marks[i] - marks[j] >= d) len[i] = Math.max(len[i], len[j] + 1);\n            }\n            best = Math.max(best, len[i]);\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long improvingMarks(vector<long long> marks, long long d) {\n        int n = marks.size();\n        long long best = 0;\n        vector<long long> len(n, 1);\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < i; j++) {\n                if (marks[i] - marks[j] >= d) len[i] = max(len[i], len[j] + 1);\n            }\n            best = max(best, len[i]);\n        }\n        return best;\n    }\n};\n"
+      }
+    }
+  ]
+}

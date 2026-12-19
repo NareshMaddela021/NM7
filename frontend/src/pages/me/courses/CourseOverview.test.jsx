@@ -131,11 +131,18 @@ describe('Download all cheat sheets', () => {
     expect(pdf.saveFile.mock.calls[1][1]).toBe('nm7-sql-chapter-3-cheat-sheets.pdf');
   });
 
-  it('a chapter without cheat sheets yet says Coming soon (a DSA chapter not written yet)', async () => {
+  it('a chapter without cheat sheets yet says Coming soon (a DSA chapter not written yet); a written one has its PDF', async () => {
     const hasSheet = (id) => existsSync(join(process.cwd(), `src/content/courses/dsa/extras/${id}.json`));
-    const bare = courseById('dsa').chapters.find((ch) => /^dsa-ch\d+$/.test(ch.id) && ch.lessons.every((l) => !hasSheet(l.id)));
-    const n = Number(bare.id.slice('dsa-ch'.length));
+    const chapters = courseById('dsa').chapters.filter((ch) => /^dsa-ch\d+$/.test(ch.id));
+    const bare = chapters.find((ch) => ch.lessons.every((l) => !hasSheet(l.id)));
     await show('dsa');
+    for (const ch of chapters.filter((c) => c.lessons.every((l) => hasSheet(l.id)))) {
+      const k = Number(ch.id.slice('dsa-ch'.length));
+      expect(q(`co-pdf-${k}`), ch.id).not.toBeNull();
+      expect(q(`co-sheet-${k}`).dataset.soon, ch.id).not.toBe('yes');
+    }
+    if (!bare) return; // every chapter is written
+    const n = Number(bare.id.slice('dsa-ch'.length));
     expect(q(`co-sheet-${n}`).textContent).toContain('Coming soon');
     expect(q(`co-pdf-${n}`)).toBeNull();
     expect(q(`co-sheet-${n}`).dataset.soon).toBe('yes');
