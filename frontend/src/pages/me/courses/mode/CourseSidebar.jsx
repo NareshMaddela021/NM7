@@ -15,8 +15,8 @@ import { countOf, itemTime, timeText } from './items';
 
 const ICONS = { video: IcVideo, read: IcBookOpen, pen: IcPen, code: IcCode, lock: IcLock };
 export const ROWS_KEY = 'nm7-sqlcourse-rows'; // { rowId: true (open) | false (closed) }: the student's own choices
-const readRows = () => { try { const v = JSON.parse(localStorage.getItem(ROWS_KEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; } };
-const saveRows = (v) => { try { localStorage.setItem(ROWS_KEY, JSON.stringify(v)); } catch { /* not remembered */ } };
+const readRows = (key) => { try { const v = JSON.parse(localStorage.getItem(key) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; } };
+const saveRows = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* not remembered */ } };
 
 /** Scrolls the list so the item on screen is in sight (centred), only when it is not already fully in sight. */
 export function scrollToCurrent(list, el) {
@@ -48,17 +48,18 @@ function ItemRow({ item, done, now, locked, onPick }) {
   );
 }
 
-export default function CourseSidebar({ title, rows, items, isDone, exam, current, open, phone, onClose }) {
+/** rowsKey and startLabel: the course's own (PLAN DSA-BEGINNER: courseConfig.js), SQL's when left out. */
+export default function CourseSidebar({ title, rows, items, isDone, exam, current, open, phone, onClose, rowsKey = ROWS_KEY, startLabel = 'Start here · What is SQL?' }) {
   const here = items.find((i) => i.key === current)?.group || null;
   // the student's choices per row; a row never chosen is open when it holds the item on screen
   const arrive = (c, id) => { if (!id || c[id] !== false) return c; const { [id]: _closed, ...rest } = c; return rest; };
-  const [chosen, setChosen] = useState(() => arrive(readRows(), here));
+  const [chosen, setChosen] = useState(() => arrive(readRows(rowsKey), here));
   const [hereWas, setHereWas] = useState(here);
   if (hereWas !== here) { // arriving in another row opens it; moving inside a row changes nothing
     setHereWas(here);
     setChosen((c) => arrive(c, here));
   }
-  useEffect(() => { saveRows(chosen); }, [chosen]);
+  useEffect(() => { saveRows(rowsKey, chosen); }, [rowsKey, chosen]);
   const isOpenRow = (id) => (id in chosen ? !!chosen[id] : id === here);
   const nav = useRef(null);
   useEffect(() => { // in sight when the menu opens and when the item on screen changes
@@ -100,7 +101,7 @@ export default function CourseSidebar({ title, rows, items, isDone, exam, curren
               ? (exam?.passed ? <span className="cm-row-ok">Completed</span> : examLocked ? <span className="cm-row-lock" data-testid="cm-exam-locked">Locked</span> : <span>Open</span>)
               : isStart ? <span data-testid="cm-row-status-start">{complete ? <span className="cm-row-ok">Completed</span> : 'Begin with this'}</span>
                 : complete ? <span className="cm-row-ok" data-testid={`cm-row-status-${r.id}`}>Completed</span> : <span data-testid={`cm-row-status-${r.id}`}>{c.done}/{c.total} done</span>;
-            const label = isStart ? 'Start here · What is SQL?' : r.n ? `Chapter ${r.n} · ${r.title}` : r.title;
+            const label = isStart ? startLabel : r.n ? `Chapter ${r.n} · ${r.title}` : r.title;
             return (
               <li key={r.id} className="cm-row" data-open={isOpen || undefined} data-complete={complete || undefined} data-current={here === r.id || undefined}>
                 <button type="button" className="cm-topic" aria-expanded={isOpen} onClick={() => toggle(r.id)} data-testid={`cm-row-${r.id}`}>

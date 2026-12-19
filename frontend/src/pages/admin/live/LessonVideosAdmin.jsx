@@ -16,13 +16,22 @@ import { useToast } from '../../../components/ui';
 import { PageHead } from '../AdminUI';
 import { Loading, day, http, useApi } from './common';
 import { courseById } from '../../../lib/lessons';
+import { START_HERE as DSA_START_HERE, lessonsInOrder as dsaLessons } from '../../../lib/dsacourse/order';
 import '../../../styles/me-kit.css';
 import '../../../styles/admin-jobs.css';
 
 export const TYPES = ['video/mp4', 'video/webm'];
 /** B7: the SQL course's Start here video (its id in content/sqlcourse/order.json; backend videos.START). */
 export const START_ROW = { id: 'start-video', title: 'What is SQL, where it is used and why', start: true };
-const label = (l) => (l.start ? 'Start here' : `${l.chapter}.${l.n}`);
+const label = (l) => (l.start ? 'Start here' : l.display || `${l.chapter}.${l.n}`);
+/** PLAN DSA-BEGINNER: the DSA course's rows: its two Start here items with a video slot (the quick check has none)
+ *  and every planned lesson in course order (written or not: a video can be uploaded before the lesson's content). */
+export function dsaRows() {
+  return [
+    ...DSA_START_HERE.filter((s) => s.kind !== 'quiz').map((s) => ({ id: s.id, title: s.title, start: true })),
+    ...dsaLessons().map((l) => ({ id: l.id, title: l.title, display: l.display })),
+  ];
+}
 export const MAX_BYTES = 500 * 1024 * 1024;
 const CORS_HINT = 'The upload was blocked before it reached storage. The bucket’s CORS rule must allow PUT from https://nm7.si (and https://www.nm7.si).';
 
@@ -74,7 +83,7 @@ export function putFile(url, file, headers, onProgress) {
   });
 }
 
-function Row({ l, v, canUpload, busy, setBusy, onChanged }) {
+function Row({ course = 'sql', l, v, canUpload, busy, setBusy, onChanged }) {
   const toast = useToast();
   const pick = useRef(null);
   const [pct, setPct] = useState(null);
@@ -88,7 +97,7 @@ function Row({ l, v, canUpload, busy, setBusy, onChanged }) {
     setErr(''); setBusy(l.id); setPct(0);
     try {
       const durationS = await readDuration(file);
-      const base = `/api/admin/course-videos/sql/${encodeURIComponent(l.id)}`;
+      const base = `/api/admin/course-videos/${course}/${encodeURIComponent(l.id)}`;
       const up = await http(`${base}/upload-url`, { method: 'POST', body: { contentType: file.type, sizeBytes: file.size } });
       await putFile(up.uploadUrl, file, up.headers, setPct);
       await http(base, { method: 'PUT', body: { key: up.key, sizeBytes: file.size, durationS } });
@@ -105,7 +114,7 @@ function Row({ l, v, canUpload, busy, setBusy, onChanged }) {
     if (!window.confirm(`Remove the video of ${label(l)} ${l.title}? ${l.start ? 'Students will not see a video there until a new one is uploaded.' : 'Students will see "Video coming soon" again.'}`)) return;
     setErr(''); setBusy(l.id);
     try {
-      await http(`/api/admin/course-videos/sql/${encodeURIComponent(l.id)}`, { method: 'DELETE' });
+      await http(`/api/admin/course-videos/${course}/${encodeURIComponent(l.id)}`, { method: 'DELETE' });
       toast('Video removed');
       onChanged();
     } catch (e) { setErr(e.message || 'Could not remove it. Please try again.'); } finally { setBusy(null); }
@@ -144,15 +153,16 @@ function Row({ l, v, canUpload, busy, setBusy, onChanged }) {
   );
 }
 
-/** /admin/practice-courses/sql/videos */
-export function LiveLessonVideos() {
-  const st = useApi('/api/admin/course-videos/sql');
+/** /admin/practice-courses/sql/videos and (PLAN DSA-BEGINNER) /admin/practice-courses/dsa/videos */
+export function LiveLessonVideos({ course = 'sql' }) {
+  const st = useApi(`/api/admin/course-videos/${course}`);
   const [busy, setBusy] = useState(null);
-  const lessons = [START_ROW, ...(courseById('sql')?.lessons || [])];
+  const lessons = course === 'dsa' ? dsaRows() : [START_ROW, ...(courseById('sql')?.lessons || [])];
+  const starts = lessons.filter((l) => l.start).length;
   return (
     <div className="adx stack g16" style={{ minWidth: 0 }}>
       <Link className="btn btn-ghost btn-sm" style={{ alignSelf: 'flex-start' }} to="/admin/practice-courses">All courses</Link>
-      <PageHead title="SQL lesson videos" sub="Upload each lesson’s video (MP4 or WebM, up to 500 MB). Students see it in place of “Video coming soon”." />
+      <PageHead title={`${course === 'dsa' ? 'DSA' : 'SQL'} lesson videos`} sub="Upload each lesson’s video (MP4 or WebM, up to 500 MB). Students see it in place of “Video coming soon”." />
       <Loading st={st}>{(d) => {
         const n = Object.keys(d.videos || {}).length;
         return (
@@ -163,9 +173,9 @@ export function LiveLessonVideos() {
                 <span className="small muted">Add R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET and R2_PUBLIC_BASE_URL in Render, then reload this page.</span>
               </div>
             )}
-            <span className="small muted" data-testid="av-count">{n} of {lessons.length} videos uploaded (the Start here video and {lessons.length - 1} lessons).</span>
+            <span className="small muted" data-testid="av-count">{n} of {lessons.length} videos uploaded ({starts === 1 ? 'the Start here video' : `${starts} Start here videos`} and {lessons.length - starts} lessons).</span>
             <ol className="stack g8" style={{ listStyle: 'none', padding: 0, margin: 0 }} data-testid="av-list">
-              {lessons.map((l) => <Row key={l.id} l={l} v={d.videos?.[l.id] || null} canUpload={!!d.configured} busy={busy} setBusy={setBusy} onChanged={st.reload} />)}
+              {lessons.map((l) => <Row key={l.id} course={course} l={l} v={d.videos?.[l.id] || null} canUpload={!!d.configured} busy={busy} setBusy={setBusy} onChanged={st.reload} />)}
             </ol>
           </div>
         );

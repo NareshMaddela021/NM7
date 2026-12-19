@@ -19,6 +19,7 @@ import { EXAM, TOPIC, VIDEO_PLAN, videoMinutes } from '../../../../lib/sqlcourse
 import { videoOf } from '../../../../lib/lessons/videos';
 
 export const BASE = '/me/courses/sql';
+const SQL_BASE = BASE;
 export const LESSON_PARTS = ['watch', 'cheatsheet', 'quiz', 'practise', 'assignment'];
 /** How long each item takes, in minutes, worked out from the content in one place (lib/sqlcourse/minutes.js says how;
  *  content/sqlcourse/minutes.json holds each lesson's and chapter's figures): the video's own length once uploaded
@@ -67,7 +68,12 @@ function videoTime(vids, id, guess) {
 
 /** The course's items, flat and in order, from the order (sources.js loadOrder), the catalog (chapter ids and
  *  quizzes by chapter number) and the uploaded videos (`vids`, { id: { url, durationS } }: each video item's length). */
-export function buildItems(order, course, vids = {}) {
+/** cfg (PLAN DSA-BEGINNER, courseConfig.js): the course's address (base), whether its chapters open with an
+ *  Introduction (topics; SQL yes, DSA no) and its chapter id prefix. Left out: the SQL course. */
+export function buildItems(order, course, vids = {}, cfg = {}) {
+  const BASE = cfg.base || SQL_BASE;
+  const topics = cfg.topics !== false;
+  const prefix = cfg.id || 'sql';
   const items = [];
   for (const s of order?.startHere || []) {
     const screen = START_SCREEN[s.kind] || 'reading';
@@ -76,10 +82,10 @@ export function buildItems(order, course, vids = {}) {
   }
   for (const ch of order?.chapters || []) {
     const cat = course?.chapters.find((c) => c.n === ch.n) || null;
-    const chId = cat?.id || `sql-ch${ch.n}`;
+    const chId = cat?.id || `${prefix}-ch${ch.n}`;
     const group = `ch:${ch.n}`;
     const base = { group, chapter: ch.n, chapterId: chId };
-    items.push({ ...base, key: `topic:${ch.n}`, kind: 'topic', part: 'topic', screen: SCREEN.topic, title: `Introduction: ${ch.title}`, minutes: ITEM_MINUTES.topic, icon: ICON.topic, path: `${BASE}/topic/${chId}`, firstLesson: ch.lessons[0]?.id || null });
+    if (topics) items.push({ ...base, key: `topic:${ch.n}`, kind: 'topic', part: 'topic', screen: SCREEN.topic, title: `Introduction: ${ch.title}`, minutes: ITEM_MINUTES.topic, icon: ICON.topic, path: `${BASE}/topic/${chId}`, firstLesson: ch.lessons[0]?.id || null });
     for (const l of ch.lessons) {
       for (const part of LESSON_PARTS) {
         items.push({
@@ -106,8 +112,11 @@ export function buildRows(order, items) {
 
 /** The item an address opens: { key, q } (q: a coding question in the workspace), { lesson } (a lesson with no part
  *  named: its first item not done), { root: true } (the course's own address: the next item to do) or null. */
-export function itemOfLocation(pathname, search = '', items = []) {
+export function itemOfLocation(pathname, search = '', items = [], base = SQL_BASE, redirects = {}) {
+  const BASE = base;
   const rest = String(pathname || '').replace(/\/+$/, '').slice(BASE.length).split('/').filter(Boolean);
+  // a lesson id folded into another (order.json redirects, PLAN DSA-BEGINNER): its address opens the lesson it joined
+  if (rest[0] && redirects[rest[0]]) rest[0] = redirects[rest[0]];
   const qs = new URLSearchParams(search || '');
   const byPath = (path) => items.find((i) => i.path === path)?.key || null;
   if (!rest.length) return { root: true };
@@ -177,4 +186,5 @@ export function questionSlug(question) {
 /** The question an address's q= names: by its number, or by its internal id (links made before numbers were used). */
 export const questionOf = (list, q) => (q ? (list || []).find((x) => questionSlug(x) === q) || (list || []).find((x) => x.id === q) || null : null);
 /** A coding question's workspace address (a question object; an id string still works for old callers). */
-export const questionPath = (item, question) => `${BASE}/${item.lessonId}?part=${item.part}&q=${encodeURIComponent(typeof question === 'string' ? question : questionSlug(question))}`;
+const baseOf = (item) => (item.path ? String(item.path).split('?')[0].replace(/\/[^/]+$/, '') : BASE);
+export const questionPath = (item, question) => `${baseOf(item)}/${item.lessonId}?part=${item.part}&q=${encodeURIComponent(typeof question === 'string' ? question : questionSlug(question))}`;

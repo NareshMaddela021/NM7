@@ -100,7 +100,7 @@ describe('student practice page', () => {
     expect(hard[0]).toBe('SQL 3.3 LEFT JOIN3.2 runs · 5 students');
     expect(hard[1]).toContain('sql-9-9');
     expect(hard[2]).toBe('Excel 9.1 What a pivot does2.5 runs · 4 students'); // E3: Excel lessons too
-    expect(hard[3]).toBe('DSA 13.6 Dijkstra2.4 runs · 4 students'); // DSA, visually lessons too
+    expect(hard[3]).toBe('DSA 16.7 Dijkstra2.4 runs · 4 students'); // DSA, visually lessons too
     expect(hard[4]).toBe('Web 8.3 XSS2 runs · 3 students'); // How the web works and APIs lessons too (W3)
     expect(host.textContent).not.toMatch(/@|resume link|Applications/);
     expect($('sp-table').textContent).toContain('SQL: Joins (90%)');
