@@ -133,7 +133,9 @@ for (const key of LESSON_FILES) {
 // and explanations are left out of its lesson extras files: the server marks the answers and sends the key and the
 // explanations only after a pass or after 3 attempts (backend app/lessons/steps.py reveal). The preview build (no
 // API) and the tests keep the files whole, and are marked in the browser.
-export const SERVER_KEYED_EXTRAS = /\/content\/courses\/sql\/extras\/[^/]+\.json$/;
+// PLAN DSA-BEGINNER: the DSA course too (its lessons' MCQ, and the Start here quick check, whose answers the server
+// sends only after a pass: app/lessons/dsacourse.py).
+export const SERVER_KEYED_EXTRAS = /\/content\/(courses\/(sql|dsa)\/extras|dsacourse\/start)\/[^/]+\.json$/;
 export function withoutQuizKey(code) {
   const x = JSON.parse(code);
   if (!Array.isArray(x?.quiz)) return code;
@@ -153,8 +155,49 @@ export const quizKeyPlugin = () => {
   };
 };
 
+// PLAN DSA-BEGINNER: a DSA chapter's grand assignment runs in the browser (Python or JavaScript, against its tests), so
+// its file is loaded there (lib/dsacourse/load.js); every build takes its answer out first (the reference solutions
+// and the tutorial that walks to them), as the SQL grand assignments never reach the browser at all. The tests and the
+// preview keep the whole file (lib/dsacourse/solutions.test.js runs the solutions).
+export const DSA_GRAND = /\/content\/dsacourse\/grand\/[^/]+\.json$/;
+export function withoutGrandAnswer(code) {
+  const x = JSON.parse(code);
+  if (!x?.problem) return code;
+  const { solution: _s, tutorial: _t, ...problem } = x.problem;
+  return JSON.stringify({ ...x, problem });
+}
+export const dsaGrandPlugin = () => ({
+  name: 'nm7-dsa-grand-answer',
+  apply: 'build',
+  enforce: 'pre',
+  transform(code, id) { return DSA_GRAND.test(id.split('?')[0]) ? { code: withoutGrandAnswer(code), map: null } : null; },
+});
+
+// The content files' `_note` (a few lines for the people who write them) never needs to reach a student: every build
+// leaves it out of the JSON under src/content, so the course pages carry only what they show (the notes stay in the
+// files, the tests and the validators read them as before).
+export const CONTENT_JSON = /\/src\/content\/.+\.json$/;
+export function withoutNote(code) {
+  if (!code.includes('"_note"')) return null;
+  let x;
+  try { x = JSON.parse(code); } catch { return null; }
+  if (!x || typeof x !== 'object' || Array.isArray(x) || !('_note' in x)) return null;
+  const { _note: _n, ...rest } = x;
+  return JSON.stringify(rest);
+}
+export const contentNotePlugin = () => ({
+  name: 'nm7-content-note',
+  apply: 'build',
+  enforce: 'pre',
+  transform(code, id) {
+    if (id.includes('?') || !CONTENT_JSON.test(id)) return null;
+    const out = withoutNote(code);
+    return out === null ? null : { code: out, map: null };
+  },
+});
+
 export default defineConfig({
-  plugins: [enStrings(), quizKeyPlugin(), react(), siteJsonLdPlugin(), robotsPlugin(), siteFonts(), ...(single ? [viteSingleFile()] : [afterBuild()])],
+  plugins: [enStrings(), contentNotePlugin(), quizKeyPlugin(), dsaGrandPlugin(), react(), siteJsonLdPlugin(), robotsPlugin(), siteFonts(), ...(single ? [viteSingleFile()] : [afterBuild()])],
   base: single ? './' : '/',
   define: { __NM7_LESSON_FILES__: JSON.stringify(LESSON_FILES), __NM7_LESSON_META__: JSON.stringify(LESSON_META) },
   build: { outDir: single ? 'dist-preview' : 'dist' },

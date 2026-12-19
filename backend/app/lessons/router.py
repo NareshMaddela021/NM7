@@ -229,6 +229,11 @@ async def solved_practice(db, uid: str, lesson: str) -> bool:
 
         if await Q.practice_done(db, uid, lesson):
             return True
+    if course == "dsa":
+        from app.lessons import dsacourse as D  # PLAN DSA-BEGINNER: a finished lesson's own course problems
+
+        if await D.practice_done(db, uid, lesson):
+            return True
     if course == "excel":
         return bool(await X.solved_ids(db, uid, C.PRACTICE.get(lesson, ())))
     if course == "git":

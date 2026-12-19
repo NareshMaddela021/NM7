@@ -491,12 +491,12 @@ function Lesson({ lesson, extras, course, fsHost }) {
   const aptSolved = useAptSolved(lesson.scene === 'apt' || lesson.scene === 'ai' ? lesson.practice : null); // Aptitude, AI basics: Placement aptitude answers
   const [solvedNow, setSolvedNow] = useState([]); // PR L7: problems solved inside the lesson on this visit
   const solvedList = [...((lesson.course === 'git' ? gitTasks.solved : lesson.course === 'excel' ? excel.solved : lesson.scene === 'web' ? api.solved : lesson.scene === 'apt' || lesson.scene === 'ai' ? aptSolved : coding.solved) || []), ...solvedNow];
-  const solvedHere = lesson.practice.filter((id) => solvedList.includes(id));
+  const solvedHere = (lesson.practice || []).filter((id) => solvedList.includes(id)); // a DSA course lesson keeps its problems in course mode
   const [grandPassed, setGrandPassed] = useState(false); // PR L7: the chapter's grand assignment passed on this page
   const onPracticeSolved = useCallback((id) => setSolvedNow((l) => (l.includes(id) ? l : [...l, id])), []);
   const wasDone = !!progress.done[lesson.id]; // complete before (also before the 6 steps): stays complete
   const applicable = applicableSteps(lesson, extras);
-  const done0 = stepsDone({ lesson, p, saved: saved.steps, marks, tried, solvedHere: solvedHere.length, practiceTotal: lesson.practice.length, local });
+  const done0 = stepsDone({ lesson, p, saved: saved.steps, marks, tried, solvedHere: solvedHere.length, practiceTotal: (lesson.practice || []).length, local });
   // a lesson completed under the old rule had Step through and Practise (and its video) done
   const done = wasDone ? { ...done0, watch: true, understand: true, practise: true } : done0;
   const allDone = lessonComplete(applicable, done);

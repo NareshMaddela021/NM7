@@ -129,11 +129,11 @@ describe('Download all cheat sheets', () => {
     expect(pdf.saveFile.mock.calls[1][1]).toBe('nm7-sql-chapter-3-cheat-sheets.pdf');
   });
 
-  it('a chapter without cheat sheets yet says Coming soon (DSA has none yet)', async () => {
+  it('a chapter without cheat sheets yet says Coming soon (DSA chapter 2 has none yet)', async () => {
     await show('dsa');
-    expect(q('co-sheet-1').textContent).toContain('Coming soon');
-    expect(q('co-pdf-1')).toBeNull();
-    expect(q('co-sheet-1').dataset.soon).toBe('yes');
+    expect(q('co-sheet-2').textContent).toContain('Coming soon');
+    expect(q('co-pdf-2')).toBeNull();
+    expect(q('co-sheet-2').dataset.soon).toBe('yes');
   });
 
   it('says so when the PDF cannot be made', async () => {

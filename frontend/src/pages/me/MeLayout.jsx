@@ -153,7 +153,7 @@ export const courseOrder = (groups, hereGroup) => {
   const rest = groups.filter((_, k) => k !== at);
   return [...rest.slice(0, head), groups[at], ...rest.slice(head)];
 };
-export const isCourseMode = (pathname) => /^\/me\/courses\/sql(\/|$)/.test(String(pathname || ''));
+export const isCourseMode = (pathname) => /^\/me\/courses\/(sql|dsa)(\/|$)/.test(String(pathname || '')); // PLAN DSA-BEGINNER: and DSA
 /** The course mode's top bar links: Home and Code playground. */
 function CourseTopLinks() {
   return (

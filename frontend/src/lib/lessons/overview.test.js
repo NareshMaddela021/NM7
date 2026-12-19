@@ -120,7 +120,8 @@ describe('This course includes and total hours', () => {
   it('chapter cheat sheets are the live lessons with one, in order', () => {
     expect(chapterSheets(sql, sql.chapters[0]).map((l) => l.id)).toContain('sql-1-1');
     expect(chapterSheets(sql, sql.chapters[1]).map((l) => l.id)).toEqual(sql.chapters[1].lessons.filter((l) => l.live).map((l) => l.id));
-    expect(chapterSheets(dsa, dsa.chapters[0])).toEqual([]);
+    expect(chapterSheets(dsa, dsa.chapters[0]).map((l) => l.id)).toEqual(['dsa-b1-1']); // 1.1 print has the first DSA cheat sheet
+    expect(chapterSheets(dsa, dsa.chapters[1])).toEqual([]);
   });
 });
 

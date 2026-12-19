@@ -72,30 +72,30 @@ beforeEach(() => {
 afterEach(() => { act(() => root.unmount()); host.remove(); });
 
 describe('the DSA course page', () => {
-  it('lists the 16 chapters: every chapter open, every chapter quiz open', async () => {
+  it('lists the 20 chapters (PLAN DSA-BEGINNER): every chapter open', async () => {
     progress.done = { 'dsa-2-3': { at: 'x' } };
     await show('/me/courses/dsa', '[data-testid="cx-ch-1"]');
-    expect(host.querySelectorAll('.cx-chapter')).toHaveLength(16);
-    expect(q('cx-ch-2-count').textContent).toBe('1 of 6');
-    expect(q('cx-continue').getAttribute('href')).toBe('/me/courses/dsa/dsa-1-1');
+    expect(host.querySelectorAll('.cx-chapter')).toHaveLength(20);
+    expect(q('cx-ch-3-count').textContent).toBe('1 of 7'); // dsa-2-3 is now 3.5 Reverse in place
+    expect(q('cx-continue').getAttribute('href')).toBe('/me/courses/dsa/dsa-b1-1');
     expect(q('cx-lesson-dsa-5-3').getAttribute('href')).toBe('/me/courses/dsa/dsa-5-3');
     expect(q('cx-lesson-dsa-11-7').getAttribute('href')).toBe('/me/courses/dsa/dsa-11-7'); // D2: chapters 6 to 11
     expect(q('cx-lesson-dsa-12-1').getAttribute('href')).toBe('/me/courses/dsa/dsa-12-1'); // D3: chapters 12 to 16
-    expect(q('cx-quiz-1').tagName).toBe('BUTTON'); // the 16 chapter quizzes: D3
+    expect(q('cx-quiz-1').tagName).toBe('SPAN'); // a chapter quiz opens once its file is written
   });
 });
 
 describe('a DSA lesson on the lesson page', () => {
-  it('the same layout: crumbs, step bar, x of 83 lessons, key points', async () => {
+  it('the same layout: crumbs, step bar, x of 109 lessons, key points', async () => {
     progress.done = { 'dsa-1-2': { at: 'x' } };
     await show('/me/courses/dsa/dsa-1-1');
     expect(host.querySelector('h1').textContent).toBe('What an algorithm is');
-    expect([...q('cx-crumbs').querySelectorAll('li')].map((li) => li.textContent)).toEqual(['Courses', 'DSA, visually', 'Chapter 1', 'Lesson 1 of 5']);
+    expect([...q('cx-crumbs').querySelectorAll('li')].map((li) => li.textContent)).toEqual(['Courses', 'DSA, visually', 'Chapter 2', 'Lesson 1 of 5']);
     await ready('[data-testid="ls-playlist"] [aria-current="step"]');
     expect(q('cx-part-understand').textContent).toBe('Step-through5 min');
     expect(q('cx-part-practise').textContent).toBe('Coding practice15 min');
     expect(q('cx-part-watch')).toBeNull(); // no video: no Video row
-    expect(q('cx-course-done').textContent).toBe('1 of 83 lessons');
+    expect(q('cx-course-done').textContent).toBe('1 of 109 lessons');
     expect([...q('cx-keypoints').querySelectorAll('li')].map((li) => li.textContent)).toEqual(lesson.keyPoints);
     expect(q('cx-scene').dataset.scene).toBe('dsa');
   });

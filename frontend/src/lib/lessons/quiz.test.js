@@ -40,7 +40,9 @@ describe('chapter quizzes', () => {
         expect(item.options.length).toBeLessThanOrEqual(4);
       }
     }
-    for (const ch of DSA.chapters) {
+    // DSA (PLAN DSA-BEGINNER): a chapter names its quiz (dsa-q<20+n>) when its file arrives
+    for (const ch of DSA.chapters.filter((c) => c.quiz)) {
+      expect(ch.quiz).toBe(`dsa-q${20 + Number(ch.id.replace('dsa-ch', ''))}`);
       expect(hasQuiz('dsa', ch.quiz), ch.id).toBe(true);
       const q = await loadQuiz('dsa', ch.quiz);
       expect(q).toMatchObject({ id: ch.quiz, course: 'dsa' });
@@ -63,7 +65,7 @@ describe('chapter quizzes', () => {
       for (const item of q.questions) expect(item.options.length).toBeGreaterThanOrEqual(2);
     }
     expect(Object.keys(FILES).filter((p) => p.includes('/sql/'))).toHaveLength(10);
-    expect(Object.keys(FILES).filter((p) => p.includes('/dsa/'))).toHaveLength(16);
+    expect(Object.keys(FILES).filter((p) => p.includes('/dsa/'))).toHaveLength(DSA.chapters.filter((c) => c.quiz).length);
     expect(Object.keys(FILES).filter((p) => p.includes('/web/'))).toHaveLength(10);
     expect(Object.keys(FILES).filter((p) => p.includes('/aptitude/'))).toHaveLength(11);
     // one quiz file per chapter that names a quiz, in every course (courses without quizzes yet add none)
@@ -102,7 +104,8 @@ describe('chapter quizzes', () => {
     expect(quizProgress(COURSE, { 'sql-q1': { passed: true }, 'sql-q2': { passed: false } })).toEqual({ done: 1, total: 10 });
     expect(quizProgress(COURSE, undefined)).toEqual({ done: 0, total: 10 });
     expect(hasQuiz('sql', 'sql-q99')).toBe(false);
-    expect(quizProgress(DSA, { 'dsa-q16': { passed: true } })).toEqual({ done: 1, total: 16 });
+    const dsaQuizzes = DSA.chapters.filter((c) => c.quiz).length;
+    expect(quizProgress(DSA, { 'dsa-q16': { passed: true } })).toEqual({ done: 0, total: dsaQuizzes }); // old quiz ids never count
     expect(quizProgress(WEB, { 'web-q0': { passed: true }, 'web-q9': { passed: true } })).toEqual({ done: 2, total: 10 });
     expect(quizProgress(APT, { 'aptitude-q0': { passed: true }, 'aptitude-q10': { passed: false } })).toEqual({ done: 1, total: 11 });
   });
