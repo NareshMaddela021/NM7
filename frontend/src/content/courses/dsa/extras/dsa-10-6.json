@@ -1,0 +1,109 @@
+{
+  "lesson": "dsa-10-6",
+  "cheatSheet": {
+    "keyPoints": [
+      "Put one queen in each row, from the top row down.",
+      "cols[r] is the column of the queen in row r.",
+      "A square clashes when a queen above has the same column, or the column gap equals the row gap.",
+      "When no column in a row is safe, back up: remove the queen above and try its next column.",
+      "Giving up on a branch as early as possible is what makes backtracking fast."
+    ],
+    "syntax": [
+      {
+        "code": "if cols[r] == col:\n    return False\nif abs(cols[r] - col) == row - r:\n    return False",
+        "note": "Same column, or same slant line.",
+        "langs": {
+          "javascript": "if (cols[r] === col) return false;\nif (Math.abs(cols[r] - col) === row - r) return false;",
+          "java": "if (cols.get(r) == col) return false;\nif (Math.abs(cols.get(r) - col) == row - r) return false;",
+          "cpp": "if (cols[r] == col) return false;\nif (abs(cols[r] - col) == row - r) return false;"
+        }
+      },
+      {
+        "code": "for col in range(n):\n    if safe(col):\n        cols.append(col)\n        total += go(row + 1)\n        cols.pop()",
+        "note": "Try each column, go to the next row, then remove the queen.",
+        "langs": {
+          "javascript": "for (let col = 0; col < n; col++) {\n  if (safe(col)) {\n    cols.push(col);\n    total += go(row + 1);\n    cols.pop();\n  }\n}",
+          "java": "for (int col = 0; col < n; col++) {\n    if (safe(col)) {\n        cols.add(col);\n        total += go(n, row + 1);\n        cols.remove(cols.size() - 1);\n    }\n}",
+          "cpp": "for (int col = 0; col < n; col++) {\n    if (safe(col)) {\n        cols.push_back(col);\n        total += go(n, row + 1);\n        cols.pop_back();\n    }\n}"
+        }
+      },
+      {
+        "code": "abs(-3)",
+        "note": "abs gives the size of a number without its sign.",
+        "output": "3",
+        "langs": {
+          "javascript": "Math.abs(-3)",
+          "java": "Math.abs(-3)",
+          "cpp": "abs(-3)"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Checking only columns.",
+        "fix": "Check both slant lines too: the column gap equals the row gap."
+      },
+      {
+        "mistake": "Checking only one slant line, with no abs.",
+        "fix": "A slant can lean left or right. Use the size of the column gap."
+      },
+      {
+        "mistake": "Forgetting to remove the queen after the deeper call.",
+        "fix": "Pop the queen, or the next column is tried with an extra queen on the board."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "How many solutions does the 4 by 4 board have?",
+      "options": [
+        "1",
+        "2",
+        "4",
+        "0"
+      ],
+      "answer": 1,
+      "explain": "There are exactly 2: columns 1, 3, 0, 2 and its mirror 2, 0, 3, 1."
+    },
+    {
+      "q": "A queen is at row 0, column 1. Is row 2, column 3 safe from it?",
+      "options": [
+        "Yes",
+        "No, it is on the same slant line",
+        "No, it is in the same column"
+      ],
+      "answer": 1,
+      "explain": "The column gap is 3 - 1 = 2 and the row gap is 2 - 0 = 2. Equal gaps mean the same slant line."
+    },
+    {
+      "q": "What do we do when no column in a row is safe?",
+      "options": [
+        "Start again from row 0",
+        "Back up and move the queen in the row above",
+        "Put the queen anyway"
+      ],
+      "answer": 1,
+      "explain": "Backtracking undoes the last choice and tries its next option."
+    },
+    {
+      "q": "Why do we put exactly one queen in each row?",
+      "options": [
+        "Two queens in a row would attack each other",
+        "It looks neat",
+        "The board has n rows only by chance"
+      ],
+      "answer": 0,
+      "explain": "Queens attack along rows, so each row can hold at most one. With n queens and n rows, each row holds exactly one."
+    },
+    {
+      "q": "Why is backtracking much faster than trying every board?",
+      "options": [
+        "It uses a heap",
+        "It stops a branch as soon as a queen clashes",
+        "It only tries one board"
+      ],
+      "answer": 1,
+      "explain": "Most boards share a bad start. Stopping at the first clash skips all of them at once."
+    }
+  ]
+}

@@ -1,0 +1,1353 @@
+{
+  "lesson": "dsa-12-2",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "A small heap with a new number at the bottom swapping up past a bigger parent.",
+      "views": [
+        {
+          "kind": "tree",
+          "nodes": [],
+          "root": null
+        },
+        {
+          "kind": "array",
+          "name": "heap as a list",
+          "items": []
+        }
+      ]
+    },
+    "example": "A new patient arrives at a hospital. If the case is more urgent than the one above it, it moves up the list, step by step.",
+    "name": "Heap push and pop",
+    "definition": "Push adds at the end and swaps up past bigger parents. Pop takes the top, moves the last box up and swaps it down.",
+    "usedIn": "Job lists in computers, timers in games, and route finders."
+  },
+  "questions": [
+    {
+      "id": "dsa-12-2-q1",
+      "display": "14.2.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Push one number",
+      "prompt": "heap is a min-heap. Push x and give back the list: add x at the end, then swap it up while its parent is bigger. The code finds the parent with the wrong rule. Change that one line.",
+      "type": "function",
+      "fn": "push_one",
+      "params": [
+        {
+          "name": "heap",
+          "type": "long[]"
+        },
+        {
+          "name": "x",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              5,
+              7
+            ],
+            1
+          ],
+          [
+            1,
+            7,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              5,
+              3
+            ],
+            2
+          ],
+          [
+            1,
+            2,
+            3,
+            5
+          ]
+        ],
+        [
+          [
+            [],
+            4
+          ],
+          [
+            4
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            0
+          ],
+          [
+            0,
+            1,
+            3,
+            2
+          ]
+        ],
+        [
+          [
+            [
+              2,
+              4,
+              6,
+              8,
+              10
+            ],
+            1
+          ],
+          [
+            1,
+            4,
+            2,
+            8,
+            10,
+            6
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1 goes into box 2. Its parent is box 0, which holds 5. Swap. The list is [1, 7, 5]."
+        },
+        {
+          "test": 1,
+          "why": "2 goes into box 3. Its parent is box 1, which holds 5. Swap. Then its parent is box 0, which holds 1. Stop."
+        },
+        {
+          "test": 4,
+          "why": "1 goes into box 5. It swaps with 6 in box 2, then with 2 in box 0."
+        }
+      ],
+      "hints": {
+        "idea": "The swap-up loop is right. Only the parent box is wrong.",
+        "approach": "Boxes are counted from 0, so the parent of box i is (i - 1) / 2, rounded down.",
+        "outline": "Change the line that sets p."
+      },
+      "tutorial": {
+        "steps": [
+          "Add x at the end. Its box is the last one.",
+          "Find the parent box (i - 1) / 2.",
+          "If the parent is at most x, stop.",
+          "Else swap them and move i up to the parent box. Repeat."
+        ],
+        "why": "Only the path from the new box to the top can break the rule, so fixing that path is enough."
+      },
+      "solution": {
+        "python": "def push_one(heap, x):\n    heap.append(x)\n    i = len(heap) - 1\n    while i > 0:\n        p = (i - 1) // 2\n        if heap[p] <= heap[i]:\n            break\n        heap[p], heap[i] = heap[i], heap[p]\n        i = p\n    return heap\n",
+        "javascript": "function pushOne(heap, x) {\n  heap.push(x);\n  let i = heap.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (heap[p] <= heap[i]) break;\n    [heap[p], heap[i]] = [heap[i], heap[p]];\n    i = p;\n  }\n  return heap;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] pushOne(long[] heap, long x) {\n        long[] h = Arrays.copyOf(heap, heap.length + 1);\n        int i = heap.length;\n        h[i] = x;\n        while (i > 0) {\n            int p = (i - 1) / 2;\n            if (h[p] <= h[i]) break;\n            long t = h[p]; h[p] = h[i]; h[i] = t;\n            i = p;\n        }\n        return h;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> pushOne(vector<long long> heap, long long x) {\n        heap.push_back(x);\n        int i = heap.size() - 1;\n        while (i > 0) {\n            int p = (i - 1) / 2;\n            if (heap[p] <= heap[i]) break;\n            swap(heap[p], heap[i]);\n            i = p;\n        }\n        return heap;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def push_one(heap, x):\n    heap.append(x)\n    i = len(heap) - 1\n    while i > 0:\n        p = i // 2\n        if heap[p] <= heap[i]:\n            break\n        heap[p], heap[i] = heap[i], heap[p]\n        i = p\n    return heap\n",
+        "javascript": "function pushOne(heap, x) {\n  heap.push(x);\n  let i = heap.length - 1;\n  while (i > 0) {\n    const p = Math.floor(i / 2);\n    if (heap[p] <= heap[i]) break;\n    [heap[p], heap[i]] = [heap[i], heap[p]];\n    i = p;\n  }\n  return heap;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-12-2-q2",
+      "display": "14.2.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Pick the smaller child",
+      "prompt": "Box i has at least one child. Give back the box number of its smaller child. If both children hold the same number, or there is only a left child, give back the left child. Fill the blank.",
+      "type": "function",
+      "fn": "smaller_child",
+      "params": [
+        {
+          "name": "heap",
+          "type": "long[]"
+        },
+        {
+          "name": "i",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              1,
+              6,
+              2,
+              9
+            ],
+            0
+          ],
+          2
+        ],
+        [
+          [
+            [
+              1,
+              3,
+              8
+            ],
+            0
+          ],
+          1
+        ],
+        [
+          [
+            [
+              1,
+              6,
+              2,
+              9
+            ],
+            1
+          ],
+          3
+        ],
+        [
+          [
+            [
+              4,
+              5,
+              5
+            ],
+            0
+          ],
+          1
+        ],
+        [
+          [
+            [
+              0,
+              7,
+              3,
+              8,
+              9,
+              1
+            ],
+            2
+          ],
+          5
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The children of box 0 are box 1 (6) and box 2 (2). 2 is smaller, so the answer is box 2."
+        },
+        {
+          "test": 2,
+          "why": "Box 1 has only a left child, box 3. So the answer is 3."
+        },
+        {
+          "test": 3,
+          "why": "Both children hold 5. On a tie we keep the left child, box 1."
+        }
+      ],
+      "hints": {
+        "idea": "There are two child boxes, l = 2i + 1 and r = 2i + 2.",
+        "approach": "Pick r only when it exists and holds a smaller number than l.",
+        "outline": "The blank is the box we compare the right child with."
+      },
+      "tutorial": {
+        "steps": [
+          "Work out l = 2i + 1 and r = 2i + 2.",
+          "If r is inside the list and heap[r] < heap[l], give back r.",
+          "Else give back l."
+        ],
+        "why": "Pop swaps down with the smaller child. This helper is the choice it makes at each step."
+      },
+      "solution": {
+        "python": "def smaller_child(heap, i):\n    l = 2 * i + 1\n    r = 2 * i + 2\n    if r < len(heap) and heap[r] < heap[l]:\n        return r\n    return l\n",
+        "javascript": "function smallerChild(heap, i) {\n  const l = 2 * i + 1;\n  const r = 2 * i + 2;\n  if (r < heap.length && heap[r] < heap[l]) return r;\n  return l;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public int smallerChild(long[] heap, int i) {\n        int l = 2 * i + 1, r = 2 * i + 2;\n        if (r < heap.length && heap[r] < heap[l]) return r;\n        return l;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int smallerChild(vector<long long> heap, int i) {\n        int l = 2 * i + 1, r = 2 * i + 2;\n        if (r < (int) heap.size() && heap[r] < heap[l]) return r;\n        return l;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def smaller_child(heap, i):\n    l = 2 * i + 1\n    r = 2 * i + 2\n    if r < len(heap) and heap[r] < heap[___]:\n        return r\n    return l\n",
+        "javascript": "function smallerChild(heap, i) {\n  const l = 2 * i + 1;\n  const r = 2 * i + 2;\n  if (r < heap.length && heap[r] < heap[___]) return r;\n  return l;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-12-2-q3",
+      "display": "14.2.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Build a heap by pushing",
+      "prompt": "Start with an empty min-heap. Push the numbers one by one, in the order given. Give back the heap list at the end. In Python you may use heapq.heappush.",
+      "type": "function",
+      "fn": "push_all",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              5,
+              3,
+              8,
+              1
+            ]
+          ],
+          [
+            1,
+            3,
+            8,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              3,
+              2,
+              1
+            ]
+          ],
+          [
+            1,
+            3,
+            2
+          ]
+        ],
+        [
+          [
+            [
+              7
+            ]
+          ],
+          [
+            7
+          ]
+        ],
+        [
+          [
+            [
+              4,
+              4,
+              1,
+              4
+            ]
+          ],
+          [
+            1,
+            4,
+            4,
+            4
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "5, then 3 swaps above 5, then 8 stays. 1 lands under 5, swaps with 5, then with 3. The list is [1, 3, 8, 5]."
+        },
+        {
+          "test": 1,
+          "why": "Each new number is bigger than its parent, so nothing moves."
+        },
+        {
+          "test": 2,
+          "why": "2 swaps above 3. 1 goes into box 2, under 2, and swaps to the top. The list is [1, 3, 2]."
+        }
+      ],
+      "hints": {
+        "idea": "Push each number with the swap-up steps.",
+        "approach": "heapq.heappush does the swap up for you in Python.",
+        "outline": "heap = []. For each x, push x. Give back heap."
+      },
+      "tutorial": {
+        "steps": [
+          "Start with an empty list.",
+          "For each number, push it: add it at the end and swap it up.",
+          "Give back the list."
+        ],
+        "why": "After every push the heap rule holds again, so the final list is a min-heap."
+      },
+      "solution": {
+        "python": "import heapq\n\ndef push_all(nums):\n    heap = []\n    for x in nums:\n        heapq.heappush(heap, x)\n    return heap\n",
+        "javascript": "function heapPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (h[p] <= h[i]) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction heapPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && h[l] < h[c]) c = l;\n      if (r < h.length && h[r] < h[c]) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n\nfunction pushAll(nums) {\n  const heap = [];\n  for (const x of nums) heapPush(heap, x);\n  return heap;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] pushAll(long[] nums) {\n        long[] h = new long[nums.length];\n        for (int n = 0; n < nums.length; n++) {\n            int i = n;\n            h[i] = nums[n];\n            while (i > 0) {\n                int p = (i - 1) / 2;\n                if (h[p] <= h[i]) break;\n                long t = h[p]; h[p] = h[i]; h[i] = t;\n                i = p;\n            }\n        }\n        return h;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> pushAll(vector<long long> nums) {\n        vector<long long> h;\n        for (long long x : nums) {\n            h.push_back(x);\n            int i = h.size() - 1;\n            while (i > 0) {\n                int p = (i - 1) / 2;\n                if (h[p] <= h[i]) break;\n                swap(h[p], h[i]);\n                i = p;\n            }\n        }\n        return h;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-12-2-q4",
+      "display": "14.2.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Pop the top",
+      "prompt": "heap is a min-heap with at least one number. Remove the top and give back the list: move the last box to box 0, then swap it down with its smaller child while that child is smaller. On a tie, use the left child.",
+      "type": "function",
+      "fn": "pop_min",
+      "params": [
+        {
+          "name": "heap",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              3,
+              2,
+              6,
+              5
+            ]
+          ],
+          [
+            2,
+            3,
+            5,
+            6
+          ]
+        ],
+        [
+          [
+            [
+              1
+            ]
+          ],
+          []
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            2
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              6,
+              2,
+              9
+            ]
+          ],
+          [
+            2,
+            6,
+            9
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              4,
+              4,
+              5,
+              6
+            ]
+          ],
+          [
+            4,
+            5,
+            4,
+            6
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The last box, 5, goes to the top. Its children are 3 and 2. 2 is smaller, so swap. The list is [2, 3, 5, 6]."
+        },
+        {
+          "test": 3,
+          "why": "9 goes to the top. Its children are 6 and 2. Swap with 2. The list is [2, 6, 9]."
+        },
+        {
+          "test": 4,
+          "why": "6 goes to the top. Its children are 4 and 4: take the left one. Then 6 swaps with 5. The list is [4, 5, 4, 6]."
+        }
+      ],
+      "hints": {
+        "idea": "Take the last number off the end and put it in box 0.",
+        "approach": "Then swap down: find the smaller child, and swap while it is smaller.",
+        "outline": "Loop while box i has a left child. Pick c, the smaller child. If heap[i] <= heap[c], stop. Else swap and set i = c."
+      },
+      "tutorial": {
+        "steps": [
+          "Take the last number off the end.",
+          "If the list is now empty, give it back.",
+          "Put the last number in box 0.",
+          "While box i has a child, find the smaller child c.",
+          "If heap[c] < heap[i], swap them and move to c. Else stop."
+        ],
+        "why": "Moving the last box up keeps the tree shape. Swapping down with the smaller child fixes the order on the one path that changed."
+      },
+      "solution": {
+        "python": "def pop_min(heap):\n    last = heap.pop()\n    if len(heap) == 0:\n        return heap\n    heap[0] = last\n    i = 0\n    while 2 * i + 1 < len(heap):\n        c = 2 * i + 1\n        if c + 1 < len(heap) and heap[c + 1] < heap[c]:\n            c = c + 1\n        if heap[i] <= heap[c]:\n            break\n        heap[i], heap[c] = heap[c], heap[i]\n        i = c\n    return heap\n",
+        "javascript": "function popMin(heap) {\n  const last = heap.pop();\n  if (heap.length === 0) return heap;\n  heap[0] = last;\n  let i = 0;\n  while (2 * i + 1 < heap.length) {\n    let c = 2 * i + 1;\n    if (c + 1 < heap.length && heap[c + 1] < heap[c]) c = c + 1;\n    if (heap[i] <= heap[c]) break;\n    [heap[i], heap[c]] = [heap[c], heap[i]];\n    i = c;\n  }\n  return heap;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] popMin(long[] heap) {\n        int n = heap.length - 1;\n        long[] h = Arrays.copyOf(heap, n);\n        if (n == 0) return h;\n        h[0] = heap[n];\n        int i = 0;\n        while (2 * i + 1 < n) {\n            int c = 2 * i + 1;\n            if (c + 1 < n && h[c + 1] < h[c]) c++;\n            if (h[i] <= h[c]) break;\n            long t = h[i]; h[i] = h[c]; h[c] = t;\n            i = c;\n        }\n        return h;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> popMin(vector<long long> heap) {\n        long long last = heap.back();\n        heap.pop_back();\n        if (heap.empty()) return heap;\n        heap[0] = last;\n        int i = 0, n = heap.size();\n        while (2 * i + 1 < n) {\n            int c = 2 * i + 1;\n            if (c + 1 < n && heap[c + 1] < heap[c]) c++;\n            if (heap[i] <= heap[c]) break;\n            swap(heap[i], heap[c]);\n            i = c;\n        }\n        return heap;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Always swapping with the left child.",
+        "why": "If the right child is smaller, it must go up, or a bigger number sits above a smaller one."
+      }
+    },
+    {
+      "id": "dsa-12-2-q5",
+      "display": "14.2.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Sort with a heap",
+      "prompt": "Give back the numbers from smallest to biggest: push them all into a min-heap, then pop them all out.",
+      "type": "function",
+      "fn": "heap_sort",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              5,
+              2,
+              9,
+              1
+            ]
+          ],
+          [
+            1,
+            2,
+            5,
+            9
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              3,
+              3,
+              1
+            ]
+          ],
+          [
+            1,
+            3,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              10,
+              -2,
+              7,
+              0,
+              -5
+            ]
+          ],
+          [
+            -5,
+            -2,
+            0,
+            7,
+            10
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Pops come out smallest first: 1, 2, 5, 9."
+        },
+        {
+          "test": 2,
+          "why": "Equal numbers come out one after the other: 1, 3, 3."
+        },
+        {
+          "test": 3,
+          "why": "Negative numbers are smaller than 0, so they come out first: -5, -2, 0, 7, 10."
+        }
+      ],
+      "hints": {
+        "idea": "A pop always gives the smallest number left.",
+        "approach": "Push everything first. Then pop until the heap is empty.",
+        "outline": "heap = []. Push each x. Then while heap is not empty, append heappop(heap) to the answer."
+      },
+      "tutorial": {
+        "steps": [
+          "Push every number into an empty heap.",
+          "Make an empty answer list.",
+          "While the heap is not empty, pop and add the number to the answer.",
+          "Give back the answer."
+        ],
+        "why": "Each pop takes the smallest of what is left, so the pops come out in sorted order. Each push and pop costs about log n, so all of it is O(n log n)."
+      },
+      "solution": {
+        "python": "import heapq\n\ndef heap_sort(nums):\n    heap = []\n    for x in nums:\n        heapq.heappush(heap, x)\n    out = []\n    while len(heap) > 0:\n        out.append(heapq.heappop(heap))\n    return out\n",
+        "javascript": "function heapPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (h[p] <= h[i]) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction heapPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && h[l] < h[c]) c = l;\n      if (r < h.length && h[r] < h[c]) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n\nfunction heapSort(nums) {\n  const heap = [];\n  for (const x of nums) heapPush(heap, x);\n  const out = [];\n  while (heap.length > 0) out.push(heapPop(heap));\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] heapSort(long[] nums) {\n        PriorityQueue<Long> heap = new PriorityQueue<>();\n        for (long x : nums) heap.add(x);\n        long[] out = new long[nums.length];\n        for (int i = 0; i < out.length; i++) out[i] = heap.poll();\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> heapSort(vector<long long> nums) {\n        priority_queue<long long, vector<long long>, greater<long long>> heap;\n        for (long long x : nums) heap.push(x);\n        vector<long long> out;\n        while (!heap.empty()) { out.push_back(heap.top()); heap.pop(); }\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-12-2-q6",
+      "display": "14.2.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "The k smallest numbers",
+      "prompt": "Give back the k smallest numbers, smallest first (k is at most the length). Push all the numbers into a min-heap and pop k times.",
+      "type": "function",
+      "fn": "k_smallest",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              7,
+              2,
+              9,
+              4,
+              1
+            ],
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            [
+              5,
+              5,
+              5
+            ],
+            2
+          ],
+          [
+            5,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              3,
+              1,
+              2
+            ],
+            3
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              8,
+              6,
+              4
+            ],
+            1
+          ],
+          [
+            4
+          ]
+        ],
+        [
+          [
+            [
+              10,
+              1,
+              10,
+              1
+            ],
+            3
+          ],
+          [
+            1,
+            1,
+            10
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The first two pops give 1 and then 2."
+        },
+        {
+          "test": 1,
+          "why": "Repeats count one by one: 5 and 5."
+        },
+        {
+          "test": 4,
+          "why": "Pops give 1, 1 and then 10."
+        }
+      ],
+      "hints": {
+        "idea": "Each pop gives the smallest number left.",
+        "approach": "Push all, then pop only k times.",
+        "outline": "Push every x. Then repeat k times: append heappop(heap)."
+      },
+      "tutorial": {
+        "steps": [
+          "Push every number into an empty heap.",
+          "Pop k times, adding each number to the answer.",
+          "Give back the answer."
+        ],
+        "why": "Popping stops after k numbers, so we never pay for sorting the rest."
+      },
+      "solution": {
+        "python": "import heapq\n\ndef k_smallest(nums, k):\n    heap = []\n    for x in nums:\n        heapq.heappush(heap, x)\n    out = []\n    for _ in range(k):\n        out.append(heapq.heappop(heap))\n    return out\n",
+        "javascript": "function heapPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (h[p] <= h[i]) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction heapPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && h[l] < h[c]) c = l;\n      if (r < h.length && h[r] < h[c]) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n\nfunction kSmallest(nums, k) {\n  const heap = [];\n  for (const x of nums) heapPush(heap, x);\n  const out = [];\n  for (let j = 0; j < k; j++) out.push(heapPop(heap));\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] kSmallest(long[] nums, int k) {\n        PriorityQueue<Long> heap = new PriorityQueue<>();\n        for (long x : nums) heap.add(x);\n        long[] out = new long[k];\n        for (int j = 0; j < k; j++) out[j] = heap.poll();\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> kSmallest(vector<long long> nums, int k) {\n        priority_queue<long long, vector<long long>, greater<long long>> heap;\n        for (long long x : nums) heap.push(x);\n        vector<long long> out;\n        for (int j = 0; j < k; j++) { out.push_back(heap.top()); heap.pop(); }\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-12-2-q7",
+      "display": "14.2.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Push into a max-heap",
+      "prompt": "heap is a max-heap: every parent is at least its children. Push x and give back the list: add x at the end, then swap it up while its parent is SMALLER.",
+      "type": "function",
+      "fn": "max_heap_push",
+      "params": [
+        {
+          "name": "heap",
+          "type": "long[]"
+        },
+        {
+          "name": "x",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              9,
+              5,
+              8
+            ],
+            7
+          ],
+          [
+            9,
+            7,
+            8,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              9,
+              5,
+              8
+            ],
+            10
+          ],
+          [
+            10,
+            9,
+            8,
+            5
+          ]
+        ],
+        [
+          [
+            [],
+            3
+          ],
+          [
+            3
+          ]
+        ],
+        [
+          [
+            [
+              9,
+              5,
+              8,
+              1
+            ],
+            6
+          ],
+          [
+            9,
+            6,
+            8,
+            1,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              4,
+              4
+            ],
+            4
+          ],
+          [
+            4,
+            4,
+            4
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "7 goes into box 3. Its parent, box 1, holds 5. 5 < 7, so swap. Then the parent is 9. Stop. The list is [9, 7, 8, 5]."
+        },
+        {
+          "test": 1,
+          "why": "10 climbs past 5 and then past 9, to the top. The list is [10, 9, 8, 5]."
+        },
+        {
+          "test": 4,
+          "why": "4 goes into box 2. Its parent holds 4, which is not smaller. Nothing moves."
+        }
+      ],
+      "hints": {
+        "idea": "This is push with the compare turned round.",
+        "approach": "Swap while the parent is smaller than the new number.",
+        "outline": "Copy push: change the stop test to heap[p] >= heap[i]."
+      },
+      "tutorial": {
+        "steps": [
+          "Add x at the end.",
+          "Find the parent (i - 1) / 2.",
+          "If the parent is at least x, stop.",
+          "Else swap and move up. Repeat."
+        ],
+        "why": "In a max-heap the biggest is on top, so a big new number climbs until it meets a parent at least as big."
+      },
+      "solution": {
+        "python": "def max_heap_push(heap, x):\n    heap.append(x)\n    i = len(heap) - 1\n    while i > 0:\n        p = (i - 1) // 2\n        if heap[p] >= heap[i]:\n            break\n        heap[p], heap[i] = heap[i], heap[p]\n        i = p\n    return heap\n",
+        "javascript": "function maxHeapPush(heap, x) {\n  heap.push(x);\n  let i = heap.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (heap[p] >= heap[i]) break;\n    [heap[p], heap[i]] = [heap[i], heap[p]];\n    i = p;\n  }\n  return heap;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] maxHeapPush(long[] heap, long x) {\n        long[] h = Arrays.copyOf(heap, heap.length + 1);\n        int i = heap.length;\n        h[i] = x;\n        while (i > 0) {\n            int p = (i - 1) / 2;\n            if (h[p] >= h[i]) break;\n            long t = h[p]; h[p] = h[i]; h[i] = t;\n            i = p;\n        }\n        return h;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> maxHeapPush(vector<long long> heap, long long x) {\n        heap.push_back(x);\n        int i = heap.size() - 1;\n        while (i > 0) {\n            int p = (i - 1) / 2;\n            if (heap[p] >= heap[i]) break;\n            swap(heap[p], heap[i]);\n            i = p;\n        }\n        return heap;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-12-2-q8",
+      "display": "14.2.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Smash the stones",
+      "prompt": "Each turn, take the two heaviest stones and smash them. If they weigh the same, both are gone. Else the lighter one is gone and the heavier one becomes the difference. Give back the weight of the last stone, or 0 if none is left.",
+      "type": "function",
+      "fn": "last_stone",
+      "params": [
+        {
+          "name": "stones",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              2,
+              7,
+              4,
+              1,
+              8,
+              1
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              1
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              3,
+              3
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              10,
+              4
+            ]
+          ],
+          6
+        ],
+        [
+          [
+            [
+              5,
+              5,
+              5
+            ]
+          ],
+          5
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "8 and 7 give 1. 4 and 2 give 2. 2 and 1 give 1. 1 and 1 are both gone. The last stone weighs 1."
+        },
+        {
+          "test": 2,
+          "why": "Both stones weigh 3, so both are gone. 0 is left."
+        },
+        {
+          "test": 3,
+          "why": "10 and 4 give 6. One stone is left, weighing 6."
+        }
+      ],
+      "hints": {
+        "idea": "We need the two biggest again and again. That is a max-heap.",
+        "approach": "In Python, push -w so the heaviest comes out first.",
+        "outline": "While 2 or more stones: pop a and b. If a > b, push a - b. At the end give back the one left, or 0."
+      },
+      "tutorial": {
+        "steps": [
+          "Push every stone as a negative number.",
+          "While at least two are left, pop the two heaviest.",
+          "If they differ, push the difference back.",
+          "If one stone is left, give back its weight. Else give back 0."
+        ],
+        "why": "The heap gives the two heaviest in about log n steps each time, instead of sorting again after every smash."
+      },
+      "solution": {
+        "python": "import heapq\n\ndef last_stone(stones):\n    heap = []\n    for w in stones:\n        heapq.heappush(heap, -w)\n    while len(heap) > 1:\n        a = -heapq.heappop(heap)\n        b = -heapq.heappop(heap)\n        if a > b:\n            heapq.heappush(heap, -(a - b))\n    if len(heap) == 1:\n        return -heap[0]\n    return 0\n",
+        "javascript": "function heapPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (h[p] <= h[i]) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction heapPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && h[l] < h[c]) c = l;\n      if (r < h.length && h[r] < h[c]) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n\nfunction lastStone(stones) {\n  const heap = [];\n  for (const w of stones) heapPush(heap, -w);\n  while (heap.length > 1) {\n    const a = -heapPop(heap);\n    const b = -heapPop(heap);\n    if (a > b) heapPush(heap, -(a - b));\n  }\n  if (heap.length === 1) return -heap[0];\n  return 0;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long lastStone(long[] stones) {\n        PriorityQueue<Long> heap = new PriorityQueue<>(Collections.reverseOrder());\n        for (long w : stones) heap.add(w);\n        while (heap.size() > 1) {\n            long a = heap.poll(), b = heap.poll();\n            if (a > b) heap.add(a - b);\n        }\n        return heap.isEmpty() ? 0 : heap.peek();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long lastStone(vector<long long> stones) {\n        priority_queue<long long> heap(stones.begin(), stones.end());\n        while (heap.size() > 1) {\n            long long a = heap.top(); heap.pop();\n            long long b = heap.top(); heap.pop();\n            if (a > b) heap.push(a - b);\n        }\n        return heap.empty() ? 0 : heap.top();\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-12-2-q9",
+      "display": "14.2.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Join the ropes cheaply",
+      "prompt": "Joining two ropes of lengths a and b costs a + b, and makes one rope of length a + b. Join all the ropes into one. Give back the smallest total cost. One rope costs 0.",
+      "type": "function",
+      "fn": "rope_cost",
+      "params": [
+        {
+          "name": "ropes",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              4,
+              3,
+              2,
+              6
+            ]
+          ],
+          29
+        ],
+        [
+          [
+            [
+              5
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          ],
+          33
+        ],
+        [
+          [
+            [
+              10,
+              10
+            ]
+          ],
+          20
+        ],
+        [
+          [
+            [
+              8,
+              4,
+              6,
+              12
+            ]
+          ],
+          58
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Join 2 and 3 (cost 5). Join 4 and 5 (cost 9). Join 6 and 9 (cost 15). Total 5 + 9 + 15 = 29."
+        },
+        {
+          "test": 1,
+          "why": "One rope needs no joins, so the cost is 0."
+        },
+        {
+          "test": 2,
+          "why": "1 + 2 = 3, 3 + 3 = 6, 4 + 5 = 9, 6 + 9 = 15. Total 3 + 6 + 9 + 15 = 33."
+        }
+      ],
+      "hints": {
+        "idea": "Short ropes should be joined first, because the result is joined again later.",
+        "approach": "Always join the two shortest ropes. A min-heap gives them quickly.",
+        "outline": "Push all. While 2 or more: pop a and b, add a + b to the cost, push a + b. Give back the cost."
+      },
+      "tutorial": {
+        "steps": [
+          "Push every rope into a min-heap.",
+          "While at least two ropes are left, pop the two shortest.",
+          "Add their sum to the total cost.",
+          "Push the joined rope back.",
+          "Give back the total cost."
+        ],
+        "why": "A rope joined early is paid for again in every later join. Joining the two shortest each time keeps those repeated costs small. The heap finds the two shortest fast."
+      },
+      "solution": {
+        "python": "import heapq\n\ndef rope_cost(ropes):\n    heap = []\n    for r in ropes:\n        heapq.heappush(heap, r)\n    cost = 0\n    while len(heap) > 1:\n        a = heapq.heappop(heap)\n        b = heapq.heappop(heap)\n        cost += a + b\n        heapq.heappush(heap, a + b)\n    return cost\n",
+        "javascript": "function heapPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (h[p] <= h[i]) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction heapPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && h[l] < h[c]) c = l;\n      if (r < h.length && h[r] < h[c]) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n\nfunction ropeCost(ropes) {\n  const heap = [];\n  for (const r of ropes) heapPush(heap, r);\n  let cost = 0;\n  while (heap.length > 1) {\n    const a = heapPop(heap);\n    const b = heapPop(heap);\n    cost += a + b;\n    heapPush(heap, a + b);\n  }\n  return cost;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long ropeCost(long[] ropes) {\n        PriorityQueue<Long> heap = new PriorityQueue<>();\n        for (long r : ropes) heap.add(r);\n        long cost = 0;\n        while (heap.size() > 1) {\n            long a = heap.poll(), b = heap.poll();\n            cost += a + b;\n            heap.add(a + b);\n        }\n        return cost;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long ropeCost(vector<long long> ropes) {\n        priority_queue<long long, vector<long long>, greater<long long>> heap(ropes.begin(), ropes.end());\n        long long cost = 0;\n        while (heap.size() > 1) {\n            long long a = heap.top(); heap.pop();\n            long long b = heap.top(); heap.pop();\n            cost += a + b;\n            heap.push(a + b);\n        }\n        return cost;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-12-2-q10",
+      "display": "14.2.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Run heap commands",
+      "prompt": "Each command is text: \"push 5\" pushes 5 into a min-heap, and \"pop\" takes out the smallest. Give back the popped numbers in order. A pop on an empty heap gives -1.",
+      "type": "function",
+      "fn": "run_commands",
+      "params": [
+        {
+          "name": "cmds",
+          "type": "string[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              "push 5",
+              "push 2",
+              "pop",
+              "push 8",
+              "pop"
+            ]
+          ],
+          [
+            2,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              "pop"
+            ]
+          ],
+          [
+            -1
+          ]
+        ],
+        [
+          [
+            [
+              "push 3",
+              "push 1",
+              "push 2",
+              "pop",
+              "pop",
+              "pop",
+              "pop"
+            ]
+          ],
+          [
+            1,
+            2,
+            3,
+            -1
+          ]
+        ],
+        [
+          [
+            [
+              "push 10"
+            ]
+          ],
+          []
+        ],
+        [
+          [
+            [
+              "push 4",
+              "push 4",
+              "pop",
+              "pop"
+            ]
+          ],
+          [
+            4,
+            4
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "After 5 and 2, the pop gives 2. Then 8 joins 5, and the pop gives 5."
+        },
+        {
+          "test": 1,
+          "why": "The heap is empty, so the pop gives -1."
+        },
+        {
+          "test": 2,
+          "why": "Pops give 1, 2 and 3. The fourth pop finds the heap empty, so it gives -1."
+        }
+      ],
+      "hints": {
+        "idea": "Split each command into its words.",
+        "approach": "If the first word is push, turn the second word into a number and push it. Else pop.",
+        "outline": "For each command: parts = cmd.split(). On push, heappush. On pop, append heappop(heap) or -1."
+      },
+      "tutorial": {
+        "steps": [
+          "Start with an empty heap and an empty answer.",
+          "Split each command at the space.",
+          "For push, push int of the second word.",
+          "For pop, add the popped number, or -1 if the heap is empty.",
+          "Give back the answer."
+        ],
+        "why": "Text splitting from chapter 1 turns each command into a word and a number. The heap does the rest."
+      },
+      "solution": {
+        "python": "import heapq\n\ndef run_commands(cmds):\n    heap = []\n    out = []\n    for cmd in cmds:\n        parts = cmd.split()\n        if parts[0] == \"push\":\n            heapq.heappush(heap, int(parts[1]))\n        elif len(heap) > 0:\n            out.append(heapq.heappop(heap))\n        else:\n            out.append(-1)\n    return out\n",
+        "javascript": "function heapPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (h[p] <= h[i]) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction heapPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && h[l] < h[c]) c = l;\n      if (r < h.length && h[r] < h[c]) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n\nfunction runCommands(cmds) {\n  const heap = [];\n  const out = [];\n  for (const cmd of cmds) {\n    const parts = cmd.split(\" \");\n    if (parts[0] === \"push\") heapPush(heap, Number(parts[1]));\n    else if (heap.length > 0) out.push(heapPop(heap));\n    else out.push(-1);\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] runCommands(String[] cmds) {\n        PriorityQueue<Long> heap = new PriorityQueue<>();\n        List<Long> out = new ArrayList<>();\n        for (String cmd : cmds) {\n            String[] parts = cmd.split(\" \");\n            if (parts[0].equals(\"push\")) heap.add(Long.parseLong(parts[1]));\n            else if (!heap.isEmpty()) out.add(heap.poll());\n            else out.add(-1L);\n        }\n        return toArray(out);\n    }\n\n    static long[] toArray(List<Long> a) {\n        long[] r = new long[a.size()];\n        for (int i = 0; i < r.length; i++) r[i] = a.get(i);\n        return r;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> runCommands(vector<string> cmds) {\n        priority_queue<long long, vector<long long>, greater<long long>> heap;\n        vector<long long> out;\n        for (string cmd : cmds) {\n            if (cmd.substr(0, 4) == \"push\") heap.push(stoll(cmd.substr(5)));\n            else if (!heap.empty()) { out.push_back(heap.top()); heap.pop(); }\n            else out.push_back(-1);\n        }\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-12-2-q11",
+      "display": "Assignment 14.2",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Cheapest k items",
+      "prompt": "nums are prices in rupees. Give back the total of the k cheapest prices (k is at most the length). Use a min-heap: push all, then pop k times.",
+      "type": "function",
+      "fn": "smallest_k_sum",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              120,
+              40,
+              75,
+              30
+            ],
+            2
+          ],
+          70
+        ],
+        [
+          [
+            [
+              50
+            ],
+            1
+          ],
+          50
+        ],
+        [
+          [
+            [
+              10,
+              10,
+              10
+            ],
+            3
+          ],
+          30
+        ],
+        [
+          [
+            [
+              99,
+              5,
+              60,
+              5,
+              80
+            ],
+            3
+          ],
+          70
+        ],
+        [
+          [
+            [
+              7,
+              3
+            ],
+            1
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The two cheapest are 30 and 40. 30 + 40 = 70."
+        },
+        {
+          "test": 2,
+          "why": "All three are taken: 10 + 10 + 10 = 30."
+        },
+        {
+          "test": 3,
+          "why": "The three cheapest are 5, 5 and 60. 5 + 5 + 60 = 70."
+        }
+      ],
+      "hints": {
+        "idea": "Each pop gives the cheapest price left.",
+        "approach": "Push every price. Pop k times and add them up.",
+        "outline": "total = 0. Push all. Repeat k times: total += heappop(heap)."
+      },
+      "tutorial": {
+        "steps": [
+          "Push every price into a min-heap.",
+          "Set the total to 0.",
+          "Pop k times and add each price to the total.",
+          "Give back the total."
+        ],
+        "why": "The heap hands out prices from the cheapest up, so the first k pops are the k cheapest."
+      },
+      "solution": {
+        "python": "import heapq\n\ndef smallest_k_sum(nums, k):\n    heap = []\n    for x in nums:\n        heapq.heappush(heap, x)\n    total = 0\n    for _ in range(k):\n        total += heapq.heappop(heap)\n    return total\n",
+        "javascript": "function heapPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (h[p] <= h[i]) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction heapPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && h[l] < h[c]) c = l;\n      if (r < h.length && h[r] < h[c]) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n\nfunction smallestKSum(nums, k) {\n  const heap = [];\n  for (const x of nums) heapPush(heap, x);\n  let total = 0;\n  for (let j = 0; j < k; j++) total += heapPop(heap);\n  return total;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long smallestKSum(long[] nums, int k) {\n        PriorityQueue<Long> heap = new PriorityQueue<>();\n        for (long x : nums) heap.add(x);\n        long total = 0;\n        for (int j = 0; j < k; j++) total += heap.poll();\n        return total;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long smallestKSum(vector<long long> nums, int k) {\n        priority_queue<long long, vector<long long>, greater<long long>> heap(nums.begin(), nums.end());\n        long long total = 0;\n        for (int j = 0; j < k; j++) { total += heap.top(); heap.pop(); }\n        return total;\n    }\n};\n"
+      }
+    }
+  ]
+}

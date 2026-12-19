@@ -1,0 +1,99 @@
+{
+  "lesson": "dsa-10-5",
+  "cheatSheet": {
+    "keyPoints": [
+      "At each place, try every item that is not used yet.",
+      "Mark an item used when you add it, and clear the mark when you undo.",
+      "When the path holds every item, write down a copy.",
+      "n items have n! orders: n x (n - 1) x ... x 1.",
+      "With repeats, skip an item equal to the one before it when that one is not used."
+    ],
+    "syntax": [
+      {
+        "code": "def go():\n    if len(path) == len(nums):\n        out.append(list(path))\n        return\n    for i in range(len(nums)):\n        if not used[i]:\n            used[i] = True\n            path.append(nums[i])\n            go()\n            path.pop()\n            used[i] = False",
+        "note": "The permutations pattern.",
+        "langs": {
+          "javascript": "function go() {\n  if (path.length === nums.length) { out.push([...path]); return; }\n  for (let i = 0; i < nums.length; i++) {\n    if (!used[i]) {\n      used[i] = true; path.push(nums[i]);\n      go();\n      path.pop(); used[i] = false;\n    }\n  }\n}",
+          "java": "void go() {\n    if (path.size() == nums.length) { out.add(new ArrayList<>(path)); return; }\n    for (int i = 0; i < nums.length; i++) {\n        if (!used[i]) {\n            used[i] = true; path.add(nums[i]);\n            go();\n            path.remove(path.size() - 1); used[i] = false;\n        }\n    }\n}",
+          "cpp": "void go() {\n    if (path.size() == nums.size()) { out.push_back(path); return; }\n    for (int i = 0; i < (int) nums.size(); i++) {\n        if (!used[i]) {\n            used[i] = true; path.push_back(nums[i]);\n            go();\n            path.pop_back(); used[i] = false;\n        }\n    }\n}"
+        }
+      },
+      {
+        "code": "used = [False] * len(nums)",
+        "note": "One mark per item, all clear at the start.",
+        "langs": {
+          "javascript": "const used = Array(nums.length).fill(false);",
+          "java": "boolean[] used = new boolean[nums.length];",
+          "cpp": "vector<bool> used(nums.size(), false);"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Taking the item off the path but leaving it marked used.",
+        "fix": "Undo both: take it off the path AND clear its mark."
+      },
+      {
+        "mistake": "Starting the loop at a start box, as in subsets.",
+        "fix": "In permutations every place may hold any unused item, so the loop always starts at 0."
+      },
+      {
+        "mistake": "Trying 12 or more items.",
+        "fix": "12! is about 479 million orders. Backtracking over all orders only works for small n."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "How many orders do 4 different items have?",
+      "options": [
+        "16",
+        "24",
+        "12",
+        "4"
+      ],
+      "answer": 1,
+      "explain": "4! = 4 x 3 x 2 x 1 = 24."
+    },
+    {
+      "q": "What does the used list do?",
+      "options": [
+        "It stores the answers",
+        "It remembers which items are already on the path",
+        "It sorts the items"
+      ],
+      "answer": 1,
+      "explain": "An item that is used is on the path already, so it must not be chosen again in this order."
+    },
+    {
+      "q": "For [1, 2, 3], which order comes right after 1 2 3?",
+      "options": [
+        "2 1 3",
+        "1 3 2",
+        "3 2 1"
+      ],
+      "answer": 1,
+      "explain": "Undo 3 and 2. With 1 in the first place, the next try for the second place is 3, then 2."
+    },
+    {
+      "q": "What goes wrong if the mark is never cleared on undo?",
+      "options": [
+        "Orders repeat",
+        "Only the first order is ever built",
+        "It runs for ever"
+      ],
+      "answer": 1,
+      "explain": "Every item stays marked used after the first order, so nothing else can be chosen."
+    },
+    {
+      "q": "Why does the loop in permutations start at 0 every time?",
+      "options": [
+        "Any unused item may go in the next place",
+        "To keep the list sorted",
+        "It does not matter"
+      ],
+      "answer": 0,
+      "explain": "Order matters here, so 2 may come before 1. Only the used marks stop repeats."
+    }
+  ]
+}
