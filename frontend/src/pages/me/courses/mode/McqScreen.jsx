@@ -99,13 +99,14 @@ function Attempts({ list, questions, done, reveal }) {
 /** The practice itself: instructions, Start practice, the questions, Submit answers, right or wrong per question,
  *  Try again. onSubmit(answers) marks them: -> { right, total, results } (null when it could not be marked). reveal:
  *  { key, why } once the answers may be shown (E16), else null. */
-export function McqPractice({ questions, attempts, onSubmit, done, reveal = null }) {
+export function McqPractice({ questions, attempts, onSubmit, done, reveal = null, need: needIn = 0 }) {
   const [stage, setStage] = useState('intro'); // intro | answering | marked
   const [answers, setAnswers] = useState([]);
   const [marked, setMarked] = useState(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const total = questions.length;
+  const need = needIn || total; // right answers to pass (all, except the DSA quick check's pass mark)
   const shown = reveal ? withKey(questions, reveal) : null;
   const start = () => { setAnswers([]); setMarked(null); setFailed(false); setStage('answering'); };
   const submit = async () => {
@@ -117,7 +118,7 @@ export function McqPractice({ questions, attempts, onSubmit, done, reveal = null
     setMarked({ ...m, answers: full });
     setStage('marked');
   };
-  const allRight = marked && marked.right === marked.total;
+  const allRight = marked && marked.right >= Math.min(need, marked.total);
   return (
     <div className="cm-mcq" data-testid="cm-mcq">
       <div className="cm-mcq-main">
@@ -127,7 +128,7 @@ export function McqPractice({ questions, attempts, onSubmit, done, reveal = null
             <li><b>Number of questions:</b> <span data-testid="cm-mcq-count">{total}</span></li>
             <li><b>Type:</b> multiple choice</li>
             <li><b>Marking:</b> each correct answer gets +1. No negative marks.</li>
-            <li>You must answer <b>all {total} correctly</b> to complete this practice.</li>
+            <li>{need >= total ? <>You must answer <b>all {total} correctly</b> to complete this practice.</> : <>Answer <b>at least {need} of {total} correctly</b> to pass.</>}</li>
           </ol>
           {done && stage === 'intro' && <p className="cm-ok cm-center" data-testid="cm-mcq-done">Completed. You can practise again any time.</p>}
           {stage === 'intro' && <div className="cm-center"><button type="button" className="cm-btn cm-btn-p" onClick={start} data-testid="cm-mcq-start">Start practice<IcArrowRight size={15} /></button></div>}
@@ -167,7 +168,7 @@ export function McqPractice({ questions, attempts, onSubmit, done, reveal = null
               })}
             </ol>
             <div className="cm-mcq-actions" aria-live="polite">
-              {stage === 'marked' && <span className={allRight ? 'cm-ok' : 'cm-no'} data-testid="cm-mcq-result">{marked.right} of {marked.total} correct. {allRight ? 'This practice is complete.' : 'Answer all correctly to complete it.'}</span>}
+              {stage === 'marked' && <span className={allRight ? 'cm-ok' : 'cm-no'} data-testid="cm-mcq-result">{marked.right} of {marked.total} correct. {allRight ? (need >= total ? 'This practice is complete.' : 'You passed.') : need >= total ? 'Answer all correctly to complete it.' : `Get at least ${need} right to pass.`}</span>}
               {stage === 'marked' && !allRight && !shown && <span className="cm-mut small cm-mcq-later" data-testid="cm-mcq-later">{LATER}</span>}
               {failed && <span className="cm-no" role="alert" data-testid="cm-mcq-failed">Your answers could not be sent. Please try again.</span>}
               {stage === 'answering'

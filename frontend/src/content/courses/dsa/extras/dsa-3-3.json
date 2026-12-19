@@ -1,0 +1,105 @@
+{
+  "lesson": "dsa-3-3",
+  "cheatSheet": {
+    "keyPoints": [
+      "Anagrams use the same letters the same number of times.",
+      "Different lengths mean not anagrams at once.",
+      "Count letters up for one word and down for the other; going below 0 means no.",
+      "Comparing only which letters appear is not enough: counts matter.",
+      "Counting takes O(n) time."
+    ],
+    "syntax": [
+      {
+        "code": "def is_anagram(s, t):\n    if len(s) != len(t):\n        return False\n    count = {}\n    for c in s:\n        count[c] = count.get(c, 0) + 1\n    for c in t:\n        if count.get(c, 0) == 0:\n            return False\n        count[c] = count[c] - 1\n    return True",
+        "note": "Count up, then count down.",
+        "langs": {
+          "javascript": "function isAnagram(s, t) {\n  if (s.length !== t.length) return false;\n  const count = new Map();\n  for (const c of s) count.set(c, (count.get(c) || 0) + 1);\n  for (const c of t) {\n    if (!count.get(c)) return false;\n    count.set(c, count.get(c) - 1);\n  }\n  return true;\n}"
+        }
+      },
+      {
+        "code": "print(is_anagram(\"care\", \"race\"))\nprint(is_anagram(\"aab\", \"abb\"))",
+        "note": "Same letters same counts, then same letters different counts.",
+        "output": "True\nFalse",
+        "langs": {
+          "javascript": "console.log(isAnagram(\"care\", \"race\"));\nconsole.log(isAnagram(\"aab\", \"abb\"));"
+        }
+      },
+      {
+        "code": "counts = [0] * 26\nfor c in \"listen\":\n    counts[ord(c) - ord(\"a\")] += 1",
+        "note": "For small letters only, a list of 26 counts works like the dictionary.",
+        "langs": {
+          "javascript": "const counts = new Array(26).fill(0);\nfor (const c of \"listen\") counts[c.charCodeAt(0) - 97] += 1;",
+          "java": "int[] counts = new int[26];\nfor (char c : \"listen\".toCharArray()) counts[c - 'a'] += 1;",
+          "cpp": "vector<int> counts(26, 0);\nfor (char c : string(\"listen\")) counts[c - 'a'] += 1;"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Checking only that both words use the same set of letters.",
+        "fix": "aab and abb use the same letters but not the same counts. Count how many times."
+      },
+      {
+        "mistake": "Forgetting that capital and small letters differ.",
+        "fix": "Change both words to small letters first when case should not matter."
+      },
+      {
+        "mistake": "Skipping the length check.",
+        "fix": "Words of different lengths can never be anagrams, and the check saves time."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Which pair are anagrams?",
+      "options": [
+        "note and tone",
+        "note and notes",
+        "note and nose"
+      ],
+      "answer": 0,
+      "explain": "note and tone use n, o, t, e once each."
+    },
+    {
+      "q": "Are \"aab\" and \"abb\" anagrams?",
+      "options": [
+        "Yes",
+        "No",
+        "Only if we ignore case"
+      ],
+      "answer": 1,
+      "explain": "aab has two a and one b; abb has one a and two b."
+    },
+    {
+      "q": "s has 5 letters and t has 6. What is the answer at once?",
+      "options": [
+        "They are anagrams",
+        "They are not anagrams",
+        "We must count to know"
+      ],
+      "answer": 1,
+      "explain": "Anagrams must have the same length."
+    },
+    {
+      "q": "While counting t down, a letter's count is already 0. What does that mean?",
+      "options": [
+        "t has an extra copy of that letter, so not anagrams",
+        "They are anagrams",
+        "Nothing"
+      ],
+      "answer": 0,
+      "explain": "t uses that letter more times than s does."
+    },
+    {
+      "q": "Checking two words of n letters with counts takes about how many steps?",
+      "options": [
+        "n times n",
+        "2n",
+        "1",
+        "n / 2"
+      ],
+      "answer": 1,
+      "explain": "Each letter is counted once up and once down: about 2n, which is O(n)."
+    }
+  ]
+}

@@ -15,6 +15,7 @@ from app.core.errors import ApiError
 from app.core.time import IST
 from app.lessons import catalog as C
 from app.lessons import router as L
+from app.lessons import steps as S
 from app.seek import points
 from app.seek import points_rules as P
 from app.trust import retention as R
@@ -26,6 +27,8 @@ DAY = "2026-12-08"
 AUTH = SimpleNamespace(user=SimpleNamespace(id=UID))
 ROOT = Path(__file__).resolve().parents[2]
 CONTENT = ROOT / "frontend" / "src" / "content" / "courses"
+# PLAN DSA-BEGINNER: kept DSA lessons move to course questions chapter by chapter; these are still on the old rule
+OLD_DSA = [x for x in C.LESSONS["dsa"] if C.PRACTICE.get(x) and not S._course_questions(x)]
 
 
 def ist(day: str, hh: int = 10) -> datetime:
@@ -44,12 +47,18 @@ def test_the_live_lessons_are_the_lesson_files():
 
 
 def test_the_practice_problems_are_the_lesson_files():
+    old_way = set()
     for course, ids in C.LESSONS.items():
         for lid in ids:
             lesson = json.loads((CONTENT / course / "lessons" / f"{lid}.json").read_text(encoding="utf-8"))
+            if "practice" not in lesson:
+                # PLAN DSA-BEGINNER: a new DSA lesson's problems are its course questions (app/lessons/dsacourse.py)
+                assert course == "dsa" and lid not in C.PRACTICE, lid
+                continue
+            old_way.add(lid)
             assert C.PRACTICE[lid] == tuple(lesson["practice"]), lid
             assert len(set(C.PRACTICE[lid])) == 3, lid
-    assert set(C.PRACTICE) == {x for ids in C.LESSONS.values() for x in ids}
+    assert set(C.PRACTICE) == old_way
 
 
 def solve(db, pid: str, solved: bool = True) -> None:
@@ -86,18 +95,26 @@ async def test_lesson_points_stay_inside_the_300_cap():
 
 
 async def test_finish_needs_one_practice_problem_solved():
-    """Other courses: one of the lesson's 3 practice problems solved (the old rule)."""
+    """PLAN DSA-BEGINNER: the DSA course uses the strict rule; a lesson kept from before (no course problems yet) still
+    needs one of its 3 practice problems solved for its Practise part, and its step-through read."""
     db = FakeDB()
+    OLD, OTHER = OLD_DSA[0], OLD_DSA[1]
     with pytest.raises(ApiError) as e:
-        await L.finish("dsa-2-2", L.DoneIn(), AUTH, db)
-    assert e.value.status == 409 and e.value.code == "practice_first"
-    solve(db, C.PRACTICE["dsa-2-2"][0], solved=False)  # tried, not solved
-    solve(db, C.PRACTICE["dsa-2-3"][2])  # another lesson's problem
+        await L.finish(OLD, L.DoneIn(), AUTH, db)
+    assert e.value.status == 409 and e.value.code == "steps_first"
+    assert e.value.extra["missing"] == ["understand", "practise"]
+    await S.save_step(OLD, "understand", S.StepIn(), AUTH, db)
+    solve(db, C.PRACTICE[OLD][0], solved=False)  # tried, not solved
+    solve(db, C.PRACTICE[OTHER][2])  # another lesson's problem
+    with pytest.raises(ApiError) as e:
+        await S.save_step(OLD, "practise", S.StepIn(), AUTH, db)
+    assert e.value.code == "practice_first"
     with pytest.raises(ApiError):
-        await L.finish("dsa-2-2", L.DoneIn(), AUTH, db)
-    assert f"{UID}:dsa-2-2" not in db[LESSON_PROGRESS].docs and not db[POINTS_LEDGER].docs
-    solve(db, C.PRACTICE["dsa-2-2"][2])  # any one of the three is enough
-    r = await L.finish("dsa-2-2", L.DoneIn(), AUTH, db)
+        await L.finish(OLD, L.DoneIn(), AUTH, db)
+    assert f"{UID}:{OLD}" not in db[LESSON_PROGRESS].docs and not db[POINTS_LEDGER].docs
+    solve(db, C.PRACTICE[OLD][2])  # any one of the three is enough
+    await S.save_step(OLD, "practise", S.StepIn(), AUTH, db)
+    r = await L.finish(OLD, L.DoneIn(), AUTH, db)
     assert r["first"] is True and r["points"] == 5
 
 
@@ -146,39 +163,40 @@ def test_dsa_practice_problems_are_coding_practice_problems_of_the_lesson_topic(
     bank = ROOT / "frontend" / "src" / "content" / "coding" / "problems"
     for lid in C.LESSONS["dsa"]:
         lesson = json.loads((CONTENT / "dsa" / "lessons" / f"{lid}.json").read_text(encoding="utf-8"))
+        if lid not in C.PRACTICE:  # a new DSA course lesson (its own course questions)
+            continue
         ids = {p["id"] for p in json.loads((bank / f"{lesson['topic']}.json").read_text(encoding="utf-8"))}
         assert set(C.PRACTICE[lid]) <= ids, lid
 
 
-async def test_dsa_lesson_needs_a_coding_practice_solve_and_counts_x_of_83():
+async def test_dsa_lesson_needs_a_coding_practice_solve_and_counts_x_of_109():
     db = FakeDB()
-    assert C.course_of("dsa-1-1") == "dsa"
+    old, other = OLD_DSA[0], OLD_DSA[1]
+    assert C.course_of(old) == "dsa"
     with pytest.raises(ApiError) as e:
-        await L.finish("dsa-1-1", L.DoneIn(), AUTH, db)
-    assert e.value.status == 409 and e.value.code == "practice_first"
-    solve(db, C.PRACTICE["dsa-2-1"][0])  # arrays-e15: another lesson's problem
-    solve(db, C.PRACTICE["dsa-1-1"][1], solved=False)  # tried, not solved
+        await L.finish(old, L.DoneIn(), AUTH, db)
+    assert e.value.status == 409 and e.value.code == "steps_first"
+    await S.save_step(old, "understand", S.StepIn(), AUTH, db)
+    solve(db, C.PRACTICE[other][0])  # another lesson's problem
+    solve(db, C.PRACTICE[old][1], solved=False)  # tried, not solved
     with pytest.raises(ApiError):
-        await L.finish("dsa-1-1", L.DoneIn(), AUTH, db)
-    solve(db, C.PRACTICE["dsa-1-1"][0])  # arrays-e7, solved on Coding practice
-    r = await L.finish("dsa-1-1", L.DoneIn(tries=1), AUTH, db)
+        await S.save_step(old, "practise", S.StepIn(), AUTH, db)
+    solve(db, C.PRACTICE[old][0])  # solved on Coding practice
+    await S.save_step(old, "practise", S.StepIn(), AUTH, db)
+    r = await L.finish(old, L.DoneIn(tries=1), AUTH, db)
     assert r["first"] is True and r["points"] == 5
-    assert len(C.LESSONS["dsa"]) == 83  # D1, D2 and D3: the whole course is live
-    assert r["courses"]["dsa"] == {"done": 1, "live": 83, "total": 83, "finished": False}
+    # PLAN DSA-BEGINNER: 109 planned lessons; the 82 kept from before and the new ones written so far are live
+    live = len(C.LESSONS["dsa"])
+    assert C.PLANNED["dsa"] == 109 and 83 <= live <= 109
+    assert r["courses"]["dsa"] == {"done": 1, "live": live, "total": 109, "finished": False}
     assert r["courses"]["sql"]["done"] == 0
-    assert db[LESSON_PROGRESS].docs[f"{UID}:dsa-1-1"]["course"] == "dsa"
+    assert db[LESSON_PROGRESS].docs[f"{UID}:{old}"]["course"] == "dsa"
     with pytest.raises(ApiError) as e:
-        await L.finish("dsa-17-1", L.DoneIn(), AUTH, db)  # no such lesson
+        await L.finish("dsa-21-1", L.DoneIn(), AUTH, db)  # no such lesson
     assert e.value.status == 404
     every_lesson = {x: ist(DAY) for x in C.LESSONS["dsa"]}
-    # every lesson done but no quiz passed: not earned yet
-    assert C.certificate("dsa", every_lesson, {})["earned"] is False
-    every = {q: ist(DAY) for q in C.QUIZZES["dsa"].values()}
-    assert len(every) == 16
-    # all 83 lessons and all 16 quizzes: earned; one quiz short: not earned
-    assert C.certificate("dsa", every_lesson, every)["earned"] is True
-    one_short = dict(list(every.items())[1:])
-    assert C.certificate("dsa", every_lesson, one_short)["earned"] is False
+    # every live lesson done: not earned while the course is still being written (the course exam earns it)
+    assert C.certificate("dsa", every_lesson, {})["earned"] is (live == 109 and not C.QUIZZES["dsa"])
 
 
 def test_dpdp_retention_erase_and_export():

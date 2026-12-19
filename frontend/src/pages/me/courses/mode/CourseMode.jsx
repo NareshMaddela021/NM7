@@ -18,11 +18,11 @@ import { courseById } from '../../../../lib/lessons';
 import { lazyRetry } from '../../../../lib/chunks';
 import { useMedia } from '../../../../lib/useMedia';
 import { NARROW_QUERY, menuOpen, readSessionChoice, saveSessionChoice } from '../../../../lib/courseFit';
-import { BASE, MARKABLE, buildItems, buildRows, firstOpen, itemOfLocation, nextItem, prevItem } from './items';
-import { COURSE_ID, loadOrder } from './sources';
+import { MARKABLE, buildItems, buildRows, firstOpen, itemOfLocation, nextItem, prevItem } from './items';
+import { modeOf } from './courseConfig';
 import { loadVideoMap } from '../../../../lib/lessons/videos';
 import { useCourseProgress, useLessonRecord } from './progress';
-import { markIntro, markStart } from './localStore';
+import { storeOf } from './localStore';
 import CourseSidebar from './CourseSidebar';
 import '../../../../styles/courses.css';
 import './mode.css';
@@ -34,26 +34,35 @@ const CodingScreen = lazy(lazyRetry(() => import('./CodingScreen')));
 const ChapterScreen = lazy(lazyRetry(() => import('./ChapterScreen')));
 const ExamScreen = lazy(lazyRetry(() => import('./ExamScreen')));
 const SCREENS = { video: VideoScreen, reading: ReadingScreen, syllabus: ReadingScreen, intro: ReadingScreen, mcq: McqScreen, coding: CodingScreen, assignment: CodingScreen, grand: ChapterScreen, chquiz: ChapterScreen, exam: ExamScreen };
+// PLAN DSA-BEGINNER: the DSA course's own screens (./dsa: no database, the code panel's language switch, Python and
+// JavaScript run here); the Course exam is the same screen
+const DsaVideo = lazy(lazyRetry(() => import('./dsa/DsaVideoScreen')));
+const DsaReading = lazy(lazyRetry(() => import('./dsa/DsaReadingScreen')));
+const DsaMcq = lazy(lazyRetry(() => import('./dsa/DsaMcqScreen')));
+const DsaCoding = lazy(lazyRetry(() => import('./dsa/DsaCodingScreen')));
+const DsaChapter = lazy(lazyRetry(() => import('./dsa/DsaChapterScreen')));
+const DSA_SCREENS = { video: DsaVideo, reading: DsaReading, syllabus: DsaReading, intro: DsaReading, mcq: DsaMcq, coding: DsaCoding, assignment: DsaCoding, grand: DsaChapter, chquiz: DsaChapter, exam: ExamScreen };
+const SCREENS_OF = { sql: SCREENS, dsa: DSA_SCREENS };
 
 export const PHONE = '(max-width: 899px)';
 /** A2: the screens whose Mark as complete waits until the screen says so (the readings: until scrolled to the end). */
 export const GATED = ['reading', 'syllabus', 'intro'];
 const WAIT_TEXT = 'Read to the end to mark it complete';
-const SIDE_KEY = 'nm7-sqlcourse-side'; // the sidebar hidden (1) or shown, remembered in this browser
-const readSide = () => { try { return localStorage.getItem(SIDE_KEY) !== '1'; } catch { return true; } };
-const saveSide = (open) => { try { localStorage.setItem(SIDE_KEY, open ? '0' : '1'); } catch { /* not remembered */ } };
-const NARROW_KEY = 'nm7-sqlcourse-side-narrow'; // SCF-2: shown (1) or hidden (0) in a narrow window, this session
+// the sidebar hidden (1) or shown, remembered in this browser (cfg.sideKey: nm7-sqlcourse-side for SQL); SCF-2: shown
+// (1) or hidden (0) in a narrow window, this session (cfg.narrowKey)
+const readSide = (key) => { try { return localStorage.getItem(key) !== '1'; } catch { return true; } };
+const saveSide = (key, open) => { try { localStorage.setItem(key, open ? '0' : '1'); } catch { /* not remembered */ } };
 
 /** The sidebar shown or not: the saved choice on a computer (a Video keeps it too: picking a lesson never hides the
  *  menu and Next unit never brings it back), hidden by itself in the workspace (until the button shows it for that
  *  question), closed at first on a phone. SCF-2: on a narrow computer window (lib/courseFit.js) it is hidden by
  *  itself so the item gets the width; the button there shows it again for this browser session, and the saved choice
  *  is kept for wider windows. */
-function useSidebar(itemKey, autoHide) {
+function useSidebar(itemKey, autoHide, cfg) {
   const phone = useMedia(PHONE);
   const narrow = useMedia(NARROW_QUERY) && !phone;
-  const [saved, setSaved] = useState(readSide);
-  const [narrowOpen, setNarrowOpen] = useState(() => readSessionChoice(NARROW_KEY));
+  const [saved, setSaved] = useState(() => readSide(cfg.sideKey));
+  const [narrowOpen, setNarrowOpen] = useState(() => readSessionChoice(cfg.narrowKey));
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [shownOn, setShownOn] = useState(null); // the Video item where the button showed it again
   useEffect(() => { setPhoneOpen(false); }, [itemKey]);
@@ -61,9 +70,9 @@ function useSidebar(itemKey, autoHide) {
   const set = useCallback((v) => {
     if (phone) { setPhoneOpen(v); return; }
     if (autoHide) { setShownOn(v ? itemKey : null); return; }
-    if (narrow) { setNarrowOpen(v); saveSessionChoice(NARROW_KEY, v); return; }
-    setSaved(v); saveSide(v);
-  }, [phone, narrow, autoHide, itemKey]);
+    if (narrow) { setNarrowOpen(v); saveSessionChoice(cfg.narrowKey, v); return; }
+    setSaved(v); saveSide(cfg.sideKey, v);
+  }, [phone, narrow, autoHide, itemKey, cfg]);
   return [open, set, phone];
 }
 
@@ -90,27 +99,32 @@ export function BottomBar({ prev, next, canMark, marked, onMark, markWait = '' }
   );
 }
 
-export default function CourseMode() {
+/** courseId: 'sql' (PR CM1) or 'dsa' (PLAN DSA-BEGINNER); what differs between them is in courseConfig.js. */
+export default function CourseMode({ courseId = 'sql' }) {
+  const cfg = modeOf(courseId);
+  const COURSE_ID = cfg.id;
+  const BASE = cfg.base;
   const course = courseById(COURSE_ID);
   const { pathname, search } = useLocation();
   const [order, setOrder] = useState(null);
   const [vids, setVids] = useState({}); // B5: the uploaded videos with their real lengths
-  useEffect(() => { let on = true; loadOrder().then((o) => on && setOrder(o)); loadVideoMap(COURSE_ID).then((m) => on && setVids(m || {})); return () => { on = false; }; }, []);
-  const items = useMemo(() => (order ? buildItems(order, course, vids) : []), [order, course, vids]);
+  useEffect(() => { let on = true; cfg.loadOrder().then((o) => on && setOrder(o)); loadVideoMap(COURSE_ID).then((m) => on && setVids(m || {})); return () => { on = false; }; }, [cfg, COURSE_ID]);
+  const items = useMemo(() => (order ? buildItems(order, course, vids, cfg) : []), [order, course, vids, cfg]);
   const rows = useMemo(() => (order ? buildRows(order, items) : []), [order, items]);
-  const progress = useCourseProgress(items);
-  const loc = useMemo(() => (order ? itemOfLocation(pathname, search, items) : null), [order, pathname, search, items]);
+  const progress = useCourseProgress(items, COURSE_ID);
+  const loc = useMemo(() => (order ? itemOfLocation(pathname, search, items, BASE, order.redirects || {}) : null), [order, pathname, search, items, BASE]);
   const item = loc?.key ? items.find((i) => i.key === loc.key) || null : null;
   // the sidebar steps aside by itself only on an open question in the workspace (the button brings it back)
   const autoHide = (item?.screen === 'coding' || item?.screen === 'assignment') && !!loc?.q;
-  const [sideOpen, setSide, phone] = useSidebar(`${item?.key || ''}${loc?.q ? `:${loc.q}` : ''}`, autoHide);
+  const [sideOpen, setSide, phone] = useSidebar(`${item?.key || ''}${loc?.q ? `:${loc.q}` : ''}`, autoHide, cfg);
   const lessonId = item?.lessonId || (item?.kind === 'topic' ? item.firstLesson : null);
-  const lr = useLessonRecord(lessonId, progress);
+  const lr = useLessonRecord(lessonId, progress, COURSE_ID);
+  const { markStart, markIntro } = storeOf(COURSE_ID);
   // A2: a reading says when Mark as complete may be used (markGate(ready), once scrolled to its end)
   const itemKey = item?.key || '';
   const [gate, setGate] = useState({ key: '', ready: false });
   const markGate = useCallback((ready) => setGate({ key: itemKey, ready: !!ready }), [itemKey]);
-  useEffect(() => { if (item) document.title = `${item.lessonTitle && item.part !== 'watch' ? `${item.display} ${item.lessonTitle}: ${item.title}` : item.title} | SQL step by step`; }, [item]);
+  useEffect(() => { if (item) document.title = `${item.lessonTitle && item.part !== 'watch' ? `${item.display} ${item.lessonTitle}: ${item.title}` : item.title} | ${cfg.brand}`; }, [item, cfg]);
 
   if (!order) return <div className="cm cm-loading" data-testid="cm-loading"><p className="muted" role="status">Loading the course...</p></div>;
   // the course's own address: the next item to do (once progress is known); a lesson's: its first item not done
@@ -144,16 +158,16 @@ export default function CourseMode() {
     if (item.part === 'watch') { await lr.markRead(['intro', 'understand']); progress.markLocal(item.lessonId, 'understand'); return; }
     if (item.part === 'cheatsheet') { await lr.record('cheatsheet'); progress.markLocal(item.lessonId, 'cheatsheet'); }
   };
-  const Screen = item ? SCREENS[item.screen] : null;
+  const Screen = item ? (SCREENS_OF[COURSE_ID] || SCREENS)[item.screen] : null;
   const ch = item?.chapter ? order.chapters.find((c) => c.n === item.chapter) : null;
   const exam = item?.kind === 'exam';
-  const kicker = item ? (item.kind === 'start' ? 'Start here' : `Chapter ${ch?.n} · ${ch?.title || ''}`) : 'SQL, step by step';
+  const kicker = item ? (item.kind === 'start' ? 'Start here' : `Chapter ${ch?.n} · ${ch?.title || ''}`) : cfg.brand;
   // one coding question (or the assignment) open in the workspace: the workspace's own top bar replaces the title line
   // and the bottom bar, as in the mock
   const workspace = !!item && !!loc?.q && (item.screen === 'coding' || item.screen === 'assignment');
   return (
     <div className="cm" data-side={sideOpen ? 'open' : 'closed'} data-phone={phone || undefined} data-screen={workspace ? 'workspace' : item?.screen || 'none'} data-testid="course-mode">
-      <CourseSidebar title={course?.title || 'SQL, step by step'} rows={rows} items={items} isDone={progress.isDone} exam={progress.exam} current={item?.key}
+      <CourseSidebar title={course?.title || cfg.brand} rowsKey={cfg.rowsKey} startLabel={cfg.startLabel} rows={rows} items={items} isDone={progress.isDone} exam={progress.exam} current={item?.key}
         open={sideOpen} phone={phone} onClose={() => setSide(false)} />
       <section className="cm-main" aria-labelledby="cm-h">
         <header className="cm-crumb" hidden={workspace || undefined}>

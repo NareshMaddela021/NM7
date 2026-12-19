@@ -1,0 +1,1122 @@
+{
+  "lesson": "dsa-b2-4",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "Five boxes: the first box is compared with every box after it, then the second, and so on.",
+      "views": [
+        {
+          "kind": "array",
+          "items": [
+            3,
+            1,
+            4,
+            1,
+            5
+          ],
+          "ptrs": {
+            "i": 0,
+            "j": 3
+          }
+        }
+      ]
+    },
+    "example": "In a class of 60, checking whether two students share a birthday by asking every pair takes 1770 questions. A class of 120 takes 7140: double the class, about four times the work.",
+    "name": "O(n squared)",
+    "definition": "A loop inside a loop over the same n items does about n times n steps, so doubling n makes the work about four times bigger.",
+    "usedIn": "Checking all pairs: duplicates, pair sums, closest pair. It is fine for small n and too slow for big n."
+  },
+  "questions": [
+    {
+      "id": "dsa-b2-4-q1",
+      "display": "2.4.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Do not compare a box with itself",
+      "prompt": "has_repeat(a) should say True when two different boxes hold the same value. Right now it also compares each box with itself, so it always says True. Change one line to fix it.",
+      "type": "function",
+      "fn": "has_repeat",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              3,
+              1,
+              4,
+              1
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            []
+          ],
+          false
+        ],
+        [
+          [
+            [
+              7,
+              7
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              5
+            ]
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1 appears in box 1 and box 3: True."
+        },
+        {
+          "test": 1,
+          "why": "All different: False."
+        },
+        {
+          "test": 2,
+          "why": "Empty list: False."
+        }
+      ],
+      "hints": {
+        "idea": "When j equals i, the box is compared with itself and always matches.",
+        "approach": "Start j one place after i.",
+        "outline": "Python: range(i + 1, len(a)). JavaScript: let j = i + 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Find the inner loop line.",
+          "Make j start at i + 1.",
+          "Check with one box: the answer must be False."
+        ],
+        "why": "Starting j at i + 1 also checks each pair only once: about n times n divided by 2 checks, still O(n squared)."
+      },
+      "solution": {
+        "python": "def has_repeat(a):\n    for i in range(len(a)):\n        for j in range(i + 1, len(a)):\n            if a[i] == a[j]:\n                return True\n    return False\n",
+        "javascript": "function hasRepeat(a) {\n  for (let i = 0; i < a.length; i++) {\n    for (let j = i + 1; j < a.length; j++) {\n      if (a[i] === a[j]) {\n        return true;\n      }\n    }\n  }\n  return false;\n}\n",
+        "java": "class Solution {\n    public boolean hasRepeat(long[] a) {\n        for (int i = 0; i < a.length; i++) {\n            for (int j = i + 1; j < a.length; j++) {\n                if (a[i] == a[j]) {\n                    return true;\n                }\n            }\n        }\n        return false;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool hasRepeat(vector<long long> a) {\n        for (int i = 0; i < (int) a.size(); i++) {\n            for (int j = i + 1; j < (int) a.size(); j++) {\n                if (a[i] == a[j]) {\n                    return true;\n                }\n            }\n        }\n        return false;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def has_repeat(a):\n    for i in range(len(a)):\n        for j in range(0, len(a)):\n            if a[i] == a[j]:\n                return True\n    return False\n",
+        "javascript": "function hasRepeat(a) {\n  for (let i = 0; i < a.length; i++) {\n    for (let j = 0; j < a.length; j++) {\n      if (a[i] === a[j]) {\n        return true;\n      }\n    }\n  }\n  return false;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-b2-4-q2",
+      "display": "2.4.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Count every pair",
+      "prompt": "Fill the blank (___) so count_pairs(n) counts every pair of n boxes with two loops: the inner loop starts one place after i.",
+      "type": "function",
+      "fn": "count_pairs",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            4
+          ],
+          6
+        ],
+        [
+          [
+            1
+          ],
+          0
+        ],
+        [
+          [
+            0
+          ],
+          0
+        ],
+        [
+          [
+            10
+          ],
+          45
+        ],
+        [
+          [
+            100
+          ],
+          4950
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "4 boxes: 3 + 2 + 1 = 6 pairs."
+        },
+        {
+          "test": 1,
+          "why": "One box: 0 pairs."
+        },
+        {
+          "test": 2,
+          "why": "No boxes: 0 pairs."
+        }
+      ],
+      "hints": {
+        "idea": "The inner loop starts one after i.",
+        "approach": "That start is i + 1.",
+        "outline": "Replace ___ with i + 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Find the blank in the inner loop.",
+          "Write where j starts.",
+          "Check n = 4: the answer is 6."
+        ],
+        "why": "The count is n times (n - 1) divided by 2. For 100 boxes that is 4950 checks: the work grows like n times n."
+      },
+      "solution": {
+        "python": "def count_pairs(n):\n    count = 0\n    for i in range(n):\n        for j in range(i + 1, n):\n            count = count + 1\n    return count\n",
+        "javascript": "function countPairs(n) {\n  let count = 0;\n  for (let i = 0; i < n; i++) {\n    for (let j = i + 1; j < n; j++) {\n      count = count + 1;\n    }\n  }\n  return count;\n}\n",
+        "java": "class Solution {\n    public long countPairs(int n) {\n        long count = 0;\n        for (int i = 0; i < n; i++) {\n            for (int j = i + 1; j < n; j++) {\n                count = count + 1;\n            }\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long countPairs(int n) {\n        long long count = 0;\n        for (int i = 0; i < n; i++) {\n            for (int j = i + 1; j < n; j++) {\n                count = count + 1;\n            }\n        }\n        return count;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def count_pairs(n):\n    count = 0\n    for i in range(n):\n        for j in range(___, n):\n            count = count + 1\n    return count\n",
+        "javascript": "function countPairs(n) {\n  let count = 0;\n  for (let i = 0; i < n; i++) {\n    for (let j = ___; j < n; j++) {\n      count = count + 1;\n    }\n  }\n  return count;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-b2-4-q3",
+      "display": "2.4.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Equal pairs",
+      "prompt": "Write equal_pairs(a) that counts the pairs of different boxes that hold the same value.",
+      "type": "function",
+      "fn": "equal_pairs",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              1,
+              1
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              5,
+              5
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              2,
+              2,
+              2,
+              2
+            ]
+          ],
+          6
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The three 1s make 3 pairs."
+        },
+        {
+          "test": 1,
+          "why": "All different: 0."
+        },
+        {
+          "test": 2,
+          "why": "Empty: 0."
+        }
+      ],
+      "hints": {
+        "idea": "Look at every pair once.",
+        "approach": "Two loops, j from i + 1; count when the values match.",
+        "outline": "for i: for j from i + 1: if a[i] == a[j]: count = count + 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Set count to 0.",
+          "Loop over every pair i, j with j after i.",
+          "Add 1 when a[i] equals a[j].",
+          "Give back count."
+        ],
+        "why": "Every pair is checked once: O(n squared)."
+      },
+      "solution": {
+        "python": "def equal_pairs(a):\n    count = 0\n    for i in range(len(a)):\n        for j in range(i + 1, len(a)):\n            if a[i] == a[j]:\n                count = count + 1\n    return count\n",
+        "javascript": "function equalPairs(a) {\n  let count = 0;\n  for (let i = 0; i < a.length; i++) {\n    for (let j = i + 1; j < a.length; j++) {\n      if (a[i] === a[j]) {\n        count = count + 1;\n      }\n    }\n  }\n  return count;\n}\n",
+        "java": "class Solution {\n    public int equalPairs(long[] a) {\n        int count = 0;\n        for (int i = 0; i < a.length; i++) {\n            for (int j = i + 1; j < a.length; j++) {\n                if (a[i] == a[j]) {\n                    count = count + 1;\n                }\n            }\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int equalPairs(vector<long long> a) {\n        int count = 0;\n        for (int i = 0; i < (int) a.size(); i++) {\n            for (int j = i + 1; j < (int) a.size(); j++) {\n                if (a[i] == a[j]) {\n                    count = count + 1;\n                }\n            }\n        }\n        return count;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-b2-4-q4",
+      "display": "2.4.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "The times table total",
+      "prompt": "Write table_total(n) that adds i times j for every i from 1 to n and every j from 1 to n.",
+      "type": "function",
+      "fn": "table_total",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            2
+          ],
+          9
+        ],
+        [
+          [
+            1
+          ],
+          1
+        ],
+        [
+          [
+            3
+          ],
+          36
+        ],
+        [
+          [
+            0
+          ],
+          0
+        ],
+        [
+          [
+            10
+          ],
+          3025
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1 + 2 + 2 + 4 = 9."
+        },
+        {
+          "test": 1,
+          "why": "Only 1 times 1: 1."
+        },
+        {
+          "test": 2,
+          "why": "The 3 by 3 table adds up to 36."
+        }
+      ],
+      "hints": {
+        "idea": "Every cell of an n by n times table.",
+        "approach": "A loop for the row inside a loop for the column.",
+        "outline": "for i in 1..n: for j in 1..n: total = total + i * j."
+      },
+      "tutorial": {
+        "steps": [
+          "Set total to 0.",
+          "Loop i from 1 to n, and inside it j from 1 to n.",
+          "Add i * j.",
+          "Give back total."
+        ],
+        "why": "n rows times n columns: n times n adds, O(n squared)."
+      },
+      "solution": {
+        "python": "def table_total(n):\n    total = 0\n    for i in range(1, n + 1):\n        for j in range(1, n + 1):\n            total = total + i * j\n    return total\n",
+        "javascript": "function tableTotal(n) {\n  let total = 0;\n  for (let i = 1; i <= n; i++) {\n    for (let j = 1; j <= n; j++) {\n      total = total + i * j;\n    }\n  }\n  return total;\n}\n",
+        "java": "class Solution {\n    public long tableTotal(int n) {\n        long total = 0;\n        for (long i = 1; i <= n; i++) {\n            for (long j = 1; j <= n; j++) {\n                total = total + i * j;\n            }\n        }\n        return total;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long tableTotal(int n) {\n        long long total = 0;\n        for (long long i = 1; i <= n; i++) {\n            for (long long j = 1; j <= n; j++) {\n                total = total + i * j;\n            }\n        }\n        return total;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-b2-4-q5",
+      "display": "2.4.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "A pair that adds to the target",
+      "prompt": "Write has_pair_sum(a, target) that gives back True when two different boxes add up to target.",
+      "type": "function",
+      "fn": "has_pair_sum",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        },
+        {
+          "name": "target",
+          "type": "long"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              2,
+              7,
+              11,
+              15
+            ],
+            9
+          ],
+          true
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            7
+          ],
+          false
+        ],
+        [
+          [
+            [
+              5,
+              5
+            ],
+            10
+          ],
+          true
+        ],
+        [
+          [
+            [
+              5
+            ],
+            10
+          ],
+          false
+        ],
+        [
+          [
+            [
+              3,
+              -1,
+              4
+            ],
+            3
+          ],
+          true
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "2 + 7 = 9: True."
+        },
+        {
+          "test": 1,
+          "why": "No pair makes 7: False."
+        },
+        {
+          "test": 2,
+          "why": "The two 5s make 10: True."
+        }
+      ],
+      "hints": {
+        "idea": "Try every pair of different boxes.",
+        "approach": "Stop early when a pair works.",
+        "outline": "for i: for j from i + 1: if a[i] + a[j] == target: return True. At the end return False."
+      },
+      "tutorial": {
+        "steps": [
+          "Loop over every pair i, j with j after i.",
+          "Give back True when they add to target.",
+          "After both loops, give back False."
+        ],
+        "why": "This is O(n squared). Chapter 5 solves the same problem in one pass with a dictionary."
+      },
+      "solution": {
+        "python": "def has_pair_sum(a, target):\n    for i in range(len(a)):\n        for j in range(i + 1, len(a)):\n            if a[i] + a[j] == target:\n                return True\n    return False\n",
+        "javascript": "function hasPairSum(a, target) {\n  for (let i = 0; i < a.length; i++) {\n    for (let j = i + 1; j < a.length; j++) {\n      if (a[i] + a[j] === target) {\n        return true;\n      }\n    }\n  }\n  return false;\n}\n",
+        "java": "class Solution {\n    public boolean hasPairSum(long[] a, long target) {\n        for (int i = 0; i < a.length; i++) {\n            for (int j = i + 1; j < a.length; j++) {\n                if (a[i] + a[j] == target) {\n                    return true;\n                }\n            }\n        }\n        return false;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool hasPairSum(vector<long long> a, long long target) {\n        for (int i = 0; i < (int) a.size(); i++) {\n            for (int j = i + 1; j < (int) a.size(); j++) {\n                if (a[i] + a[j] == target) {\n                    return true;\n                }\n            }\n        }\n        return false;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-b2-4-q6",
+      "display": "2.4.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Biggest pair product",
+      "prompt": "Write max_pair_product(a) for a list of 2 or more numbers (they can be negative): the biggest a[i] times a[j] over two different boxes.",
+      "type": "function",
+      "fn": "max_pair_product",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              3,
+              5,
+              2
+            ]
+          ],
+          15
+        ],
+        [
+          [
+            [
+              -10,
+              -3,
+              5,
+              6
+            ]
+          ],
+          30
+        ],
+        [
+          [
+            [
+              1,
+              1
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              -1,
+              0,
+              2
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              4,
+              -2
+            ]
+          ],
+          -8
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "5 times 3 = 15."
+        },
+        {
+          "test": 1,
+          "why": "-10 times -3 and 5 times 6 both give 30."
+        },
+        {
+          "test": 2,
+          "why": "Only one pair: 1."
+        }
+      ],
+      "hints": {
+        "idea": "Try every pair and keep the best product.",
+        "approach": "The first pair you see becomes the best so far; two negatives multiply to a positive.",
+        "outline": "first = True; for each pair: p = a[i] * a[j]; if first or p > best: best = p; first = False."
+      },
+      "tutorial": {
+        "steps": [
+          "Mark that no pair is seen yet.",
+          "Loop over every pair i, j with j after i.",
+          "Keep the product when it is the first, or bigger than best.",
+          "Give back best."
+        ],
+        "why": "Checking all pairs is O(n squared). Starting best at 0 would be wrong when every product is negative, so we take the first pair."
+      },
+      "solution": {
+        "python": "def max_pair_product(a):\n    best = 0\n    first = True\n    for i in range(len(a)):\n        for j in range(i + 1, len(a)):\n            p = a[i] * a[j]\n            if first or p > best:\n                best = p\n                first = False\n    return best\n",
+        "javascript": "function maxPairProduct(a) {\n  let best = 0;\n  let first = true;\n  for (let i = 0; i < a.length; i++) {\n    for (let j = i + 1; j < a.length; j++) {\n      const p = a[i] * a[j];\n      if (first || p > best) {\n        best = p;\n        first = false;\n      }\n    }\n  }\n  return best;\n}\n",
+        "java": "class Solution {\n    public long maxPairProduct(long[] a) {\n        long best = 0;\n        boolean first = true;\n        for (int i = 0; i < a.length; i++) {\n            for (int j = i + 1; j < a.length; j++) {\n                long p = a[i] * a[j];\n                if (first || p > best) {\n                    best = p;\n                    first = false;\n                }\n            }\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long maxPairProduct(vector<long long> a) {\n        long long best = 0;\n        bool first = true;\n        for (int i = 0; i < (int) a.size(); i++) {\n            for (int j = i + 1; j < (int) a.size(); j++) {\n                long long p = a[i] * a[j];\n                if (first || p > best) {\n                    best = p;\n                    first = false;\n                }\n            }\n        }\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-b2-4-q7",
+      "display": "2.4.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Out of order pairs",
+      "prompt": "A pair i < j is out of order when a[i] > a[j]. Write out_of_order(a) that counts those pairs.",
+      "type": "function",
+      "fn": "out_of_order",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              3,
+              1,
+              2
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              3,
+              2,
+              1
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              2,
+              2,
+              1
+            ]
+          ],
+          2
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "3 before 1 and 3 before 2: 2."
+        },
+        {
+          "test": 1,
+          "why": "Already in order: 0."
+        },
+        {
+          "test": 2,
+          "why": "All 3 pairs are out of order."
+        }
+      ],
+      "hints": {
+        "idea": "Each pair with the bigger number first counts.",
+        "approach": "Two loops, j after i; check a[i] > a[j].",
+        "outline": "for i: for j from i + 1: if a[i] > a[j]: count = count + 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Set count to 0.",
+          "Loop over every pair i, j with j after i.",
+          "Add 1 when a[i] is bigger than a[j].",
+          "Give back count."
+        ],
+        "why": "This count tells how far a list is from sorted. Chapter 9 shows that bubble sort makes exactly this many swaps."
+      },
+      "solution": {
+        "python": "def out_of_order(a):\n    count = 0\n    for i in range(len(a)):\n        for j in range(i + 1, len(a)):\n            if a[i] > a[j]:\n                count = count + 1\n    return count\n",
+        "javascript": "function outOfOrder(a) {\n  let count = 0;\n  for (let i = 0; i < a.length; i++) {\n    for (let j = i + 1; j < a.length; j++) {\n      if (a[i] > a[j]) {\n        count = count + 1;\n      }\n    }\n  }\n  return count;\n}\n",
+        "java": "class Solution {\n    public int outOfOrder(long[] a) {\n        int count = 0;\n        for (int i = 0; i < a.length; i++) {\n            for (int j = i + 1; j < a.length; j++) {\n                if (a[i] > a[j]) {\n                    count = count + 1;\n                }\n            }\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int outOfOrder(vector<long long> a) {\n        int count = 0;\n        for (int i = 0; i < (int) a.size(); i++) {\n            for (int j = i + 1; j < (int) a.size(); j++) {\n                if (a[i] > a[j]) {\n                    count = count + 1;\n                }\n            }\n        }\n        return count;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-b2-4-q8",
+      "display": "2.4.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Closest two numbers",
+      "prompt": "Write closest_gap(a) for a list of 2 or more numbers: the smallest difference (bigger minus smaller) between two different boxes.",
+      "type": "function",
+      "fn": "closest_gap",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              10,
+              4,
+              7,
+              20
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              1,
+              100
+            ]
+          ],
+          99
+        ],
+        [
+          [
+            [
+              5,
+              5,
+              9
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              -3,
+              3,
+              0
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              8,
+              1,
+              12,
+              2
+            ]
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "7 and 10 (or 4 and 7) are 3 apart."
+        },
+        {
+          "test": 1,
+          "why": "Only one pair: 99."
+        },
+        {
+          "test": 2,
+          "why": "The two 5s: 0."
+        }
+      ],
+      "hints": {
+        "idea": "Check every pair and keep the smallest gap.",
+        "approach": "The gap is a[i] - a[j], turned positive if it is below 0. A gap is never negative, so -1 can mean none yet.",
+        "outline": "best = -1; for each pair: d = gap; if best == -1 or d < best: best = d."
+      },
+      "tutorial": {
+        "steps": [
+          "Set best to -1 (no pair yet).",
+          "For every pair, work out the gap and make it positive.",
+          "Keep it when it is the first or smaller than best.",
+          "Give back best."
+        ],
+        "why": "All pairs: O(n squared). After sorting (chapter 9), the closest pair is always side by side, so one pass is enough."
+      },
+      "solution": {
+        "python": "def closest_gap(a):\n    best = -1\n    for i in range(len(a)):\n        for j in range(i + 1, len(a)):\n            d = a[i] - a[j]\n            if d < 0:\n                d = -d\n            if best == -1 or d < best:\n                best = d\n    return best\n",
+        "javascript": "function closestGap(a) {\n  let best = -1;\n  for (let i = 0; i < a.length; i++) {\n    for (let j = i + 1; j < a.length; j++) {\n      let d = a[i] - a[j];\n      if (d < 0) {\n        d = -d;\n      }\n      if (best === -1 || d < best) {\n        best = d;\n      }\n    }\n  }\n  return best;\n}\n",
+        "java": "class Solution {\n    public long closestGap(long[] a) {\n        long best = -1;\n        for (int i = 0; i < a.length; i++) {\n            for (int j = i + 1; j < a.length; j++) {\n                long d = a[i] - a[j];\n                if (d < 0) {\n                    d = -d;\n                }\n                if (best == -1 || d < best) {\n                    best = d;\n                }\n            }\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long closestGap(vector<long long> a) {\n        long long best = -1;\n        for (int i = 0; i < (int) a.size(); i++) {\n            for (int j = i + 1; j < (int) a.size(); j++) {\n                long long d = a[i] - a[j];\n                if (d < 0) {\n                    d = -d;\n                }\n                if (best == -1 || d < best) {\n                    best = d;\n                }\n            }\n        }\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-b2-4-q9",
+      "display": "2.4.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Triplets that make zero",
+      "prompt": "Write zero_triplets(a) that counts groups of three different boxes i < j < k whose values add up to 0.",
+      "type": "function",
+      "fn": "zero_triplets",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              -1,
+              0,
+              1,
+              2,
+              -1
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          4
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Boxes 0, 1, 2 (-1, 0, 1), boxes 1, 2, 4 (0, 1, -1) and boxes 0, 3, 4 (-1, 2, -1): 3."
+        },
+        {
+          "test": 1,
+          "why": "All positive: 0."
+        },
+        {
+          "test": 2,
+          "why": "One group of three zeros: 1."
+        }
+      ],
+      "hints": {
+        "idea": "Three boxes means three loops.",
+        "approach": "j starts after i, and k starts after j, so each group is counted once.",
+        "outline": "for i: for j from i + 1: for k from j + 1: if the sum is 0: count = count + 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Set count to 0.",
+          "Loop i, then j after i, then k after j.",
+          "Add 1 when the three values add to 0.",
+          "Give back count."
+        ],
+        "why": "Three loops inside each other: O(n cubed). Each extra nested loop multiplies the work by n again."
+      },
+      "solution": {
+        "python": "def zero_triplets(a):\n    count = 0\n    n = len(a)\n    for i in range(n):\n        for j in range(i + 1, n):\n            for k in range(j + 1, n):\n                if a[i] + a[j] + a[k] == 0:\n                    count = count + 1\n    return count\n",
+        "javascript": "function zeroTriplets(a) {\n  let count = 0;\n  const n = a.length;\n  for (let i = 0; i < n; i++) {\n    for (let j = i + 1; j < n; j++) {\n      for (let k = j + 1; k < n; k++) {\n        if (a[i] + a[j] + a[k] === 0) {\n          count = count + 1;\n        }\n      }\n    }\n  }\n  return count;\n}\n",
+        "java": "class Solution {\n    public int zeroTriplets(long[] a) {\n        int count = 0;\n        int n = a.length;\n        for (int i = 0; i < n; i++) {\n            for (int j = i + 1; j < n; j++) {\n                for (int k = j + 1; k < n; k++) {\n                    if (a[i] + a[j] + a[k] == 0) {\n                        count = count + 1;\n                    }\n                }\n            }\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int zeroTriplets(vector<long long> a) {\n        int count = 0;\n        int n = a.size();\n        for (int i = 0; i < n; i++) {\n            for (int j = i + 1; j < n; j++) {\n                for (int k = j + 1; k < n; k++) {\n                    if (a[i] + a[j] + a[k] == 0) {\n                        count = count + 1;\n                    }\n                }\n            }\n        }\n        return count;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-b2-4-q10",
+      "display": "2.4.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Stretches with sum k",
+      "prompt": "A stretch is one or more boxes side by side. Write count_stretches(a, k) that counts the stretches whose items add up to k. Use a running total for each start so it is O(n squared), not O(n cubed).",
+      "type": "function",
+      "fn": "count_stretches",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "long"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            2
+          ],
+          2
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            3
+          ],
+          2
+        ],
+        [
+          [
+            [
+              3,
+              -3,
+              3
+            ],
+            3
+          ],
+          3
+        ],
+        [
+          [
+            [],
+            0
+          ],
+          0
+        ],
+        [
+          [
+            [
+              0,
+              0
+            ],
+            0
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Boxes 0 to 1 and 1 to 2: 2."
+        },
+        {
+          "test": 1,
+          "why": "The stretch 1, 2 and the stretch 3: 2."
+        },
+        {
+          "test": 2,
+          "why": "Box 0, box 2, and all three boxes: 3."
+        }
+      ],
+      "hints": {
+        "idea": "A stretch has a start i and an end j.",
+        "approach": "For each start, grow the end one box at a time and keep a running total, instead of adding the stretch again from scratch.",
+        "outline": "for i: s = 0; for j from i: s = s + a[j]; if s == k: count = count + 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Set count to 0.",
+          "For each start i, set s to 0.",
+          "Move the end j from i to the end, adding a[j] to s.",
+          "Count every time s equals k."
+        ],
+        "why": "Adding each stretch from scratch is O(n cubed); the running total makes it O(n squared). Chapter 7 gets it to O(n)."
+      },
+      "solution": {
+        "python": "def count_stretches(a, k):\n    count = 0\n    for i in range(len(a)):\n        s = 0\n        for j in range(i, len(a)):\n            s = s + a[j]\n            if s == k:\n                count = count + 1\n    return count\n",
+        "javascript": "function countStretches(a, k) {\n  let count = 0;\n  for (let i = 0; i < a.length; i++) {\n    let s = 0;\n    for (let j = i; j < a.length; j++) {\n      s = s + a[j];\n      if (s === k) {\n        count = count + 1;\n      }\n    }\n  }\n  return count;\n}\n",
+        "java": "class Solution {\n    public int countStretches(long[] a, long k) {\n        int count = 0;\n        for (int i = 0; i < a.length; i++) {\n            long s = 0;\n            for (int j = i; j < a.length; j++) {\n                s = s + a[j];\n                if (s == k) {\n                    count = count + 1;\n                }\n            }\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int countStretches(vector<long long> a, long long k) {\n        int count = 0;\n        for (int i = 0; i < (int) a.size(); i++) {\n            long long s = 0;\n            for (int j = i; j < (int) a.size(); j++) {\n                s = s + a[j];\n                if (s == k) {\n                    count = count + 1;\n                }\n            }\n        }\n        return count;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-b2-4-q11",
+      "display": "Assignment 2.4",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Same birthday",
+      "prompt": "birthdays holds the day of the year (1 to 365) each student was born. Write shared_birthday(birthdays) that gives back True when two different students share a birthday.",
+      "type": "function",
+      "fn": "shared_birthday",
+      "params": [
+        {
+          "name": "birthdays",
+          "type": "long[]"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              45,
+              120,
+              300,
+              120
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              365
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            []
+          ],
+          false
+        ],
+        [
+          [
+            [
+              100,
+              100
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              7
+            ]
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Two students were born on day 120: True."
+        },
+        {
+          "test": 1,
+          "why": "All different: False."
+        },
+        {
+          "test": 2,
+          "why": "No students: False."
+        }
+      ],
+      "hints": {
+        "idea": "Compare every pair of students.",
+        "approach": "Two loops, j after i.",
+        "outline": "for i: for j from i + 1: if equal: return True. At the end return False."
+      },
+      "tutorial": {
+        "steps": [
+          "Loop over every pair of students.",
+          "Give back True at the first match.",
+          "After both loops, give back False."
+        ],
+        "why": "O(n squared) pair checks. A list of 365 counters (chapter 3) does it in one pass."
+      },
+      "solution": {
+        "python": "def shared_birthday(birthdays):\n    for i in range(len(birthdays)):\n        for j in range(i + 1, len(birthdays)):\n            if birthdays[i] == birthdays[j]:\n                return True\n    return False\n",
+        "javascript": "function sharedBirthday(birthdays) {\n  for (let i = 0; i < birthdays.length; i++) {\n    for (let j = i + 1; j < birthdays.length; j++) {\n      if (birthdays[i] === birthdays[j]) {\n        return true;\n      }\n    }\n  }\n  return false;\n}\n",
+        "java": "class Solution {\n    public boolean sharedBirthday(long[] birthdays) {\n        for (int i = 0; i < birthdays.length; i++) {\n            for (int j = i + 1; j < birthdays.length; j++) {\n                if (birthdays[i] == birthdays[j]) {\n                    return true;\n                }\n            }\n        }\n        return false;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool sharedBirthday(vector<long long> birthdays) {\n        for (int i = 0; i < (int) birthdays.size(); i++) {\n            for (int j = i + 1; j < (int) birthdays.size(); j++) {\n                if (birthdays[i] == birthdays[j]) {\n                    return true;\n                }\n            }\n        }\n        return false;\n    }\n};\n"
+      }
+    }
+  ]
+}
