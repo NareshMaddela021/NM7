@@ -186,9 +186,15 @@ async def test_a_lesson_with_extras_completes_only_when_its_steps_are_done():
     assert "sql-3-2" in mine["done"] and mine["courses"]["sql"]["done"] == 1
 
 
-async def test_a_lesson_without_extras_keeps_the_old_rule():
+async def test_a_dsa_lesson_without_extras_needs_its_read_and_a_practice_solve():
+    """PLAN DSA-BEGINNER: the DSA course is strict like SQL; a lesson kept from before has Understand and Practise."""
     db = FakeDB()
     solve(db, C.PRACTICE["dsa-2-2"][0])
+    with pytest.raises(ApiError) as e:
+        await L.finish("dsa-2-2", L.DoneIn(), AUTH, db)
+    assert e.value.code == "steps_first" and e.value.extra["missing"] == ["understand", "practise"]
+    await S.save_step("dsa-2-2", "understand", S.StepIn(), AUTH, db)
+    await S.save_step("dsa-2-2", "practise", S.StepIn(), AUTH, db)
     assert (await L.finish("dsa-2-2", L.DoneIn(), AUTH, db))["points"] == 5
 
 
@@ -218,12 +224,12 @@ async def test_existing_progress_is_kept_and_never_paid_twice():
 async def test_other_courses_keep_their_records():
     """A lesson of another course finished before its extras arrived stays finished (the old rule) and gives 0 again."""
     db = FakeDB()
-    db[LESSON_PROGRESS].docs[f"{UID}:dsa-2-2"] = {"_id": f"{UID}:dsa-2-2", "user_id": UID, "course": "dsa",
-                                                  "lesson": "dsa-2-2", "done_at": None, "tries": 0}  # fmt: skip
-    db[POINTS_LEDGER].docs[f"{UID}:lesson:dsa-2-2"] = {"_id": f"{UID}:lesson:dsa-2-2", "user_id": UID, "points": 5}
-    r = await L.finish("dsa-2-2", L.DoneIn(), AUTH, db)
+    db[LESSON_PROGRESS].docs[f"{UID}:excel-1-1"] = {"_id": f"{UID}:excel-1-1", "user_id": UID, "course": "excel",
+                                                    "lesson": "excel-1-1", "done_at": None, "tries": 0}  # fmt: skip
+    db[POINTS_LEDGER].docs[f"{UID}:lesson:excel-1-1"] = {"_id": f"{UID}:lesson:excel-1-1", "user_id": UID, "points": 5}
+    r = await L.finish("excel-1-1", L.DoneIn(), AUTH, db)
     assert r["first"] is False and r["points"] == 0
-    assert "dsa-2-2" in (await L.mine(AUTH, db))["done"]
+    assert "excel-1-1" in (await L.mine(AUTH, db))["done"]
 
 
 async def test_state_and_notes_are_the_owners():

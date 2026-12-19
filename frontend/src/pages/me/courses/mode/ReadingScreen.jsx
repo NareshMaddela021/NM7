@@ -8,7 +8,7 @@
 // Mark as complete is in the bottom bar (CourseMode.jsx). Plan SQL-COURSE-FIX (A2): it waits until the reading is
 // scrolled to its end (EndMark, a mark at the end of the card seen by an IntersectionObserver); a reading shorter than
 // the panel shows its end at once, and so does a browser without IntersectionObserver.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStepT } from '../../../../lib/lessons/stepStrings';
 import { loadIntro } from '../../../../lib/lessons/extras/intros';
@@ -18,21 +18,10 @@ import { cellText, realColumns } from '../../../../lib/lessons/engine';
 import LESSON_DB from '../../../../content/sqlcourse/db/lessons.json';
 import { nextItem } from './items';
 import { markIntro } from './localStore';
+import { EndMark } from './EndMark';
 
-/** The end of a reading: tells markGate(true) once it has been on screen (scrolled to, or the reading is short). */
-export function EndMark({ markGate }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!markGate) return undefined;
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver !== 'function') { markGate(true); return undefined; }
-    markGate(false);
-    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { markGate(true); io.disconnect(); } });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [markGate]);
-  return <div ref={ref} className="cm-endmark" aria-hidden="true" data-testid="cm-endmark" />;
-}
+/** The end of a reading (EndMark.jsx, shared with the DSA readings). */
+export { EndMark };
 const dbNames = (ids) => (ids || []).map((d) => DB_NAMES[d] || d).join(', ');
 
 /** The Start here reading, "SQL in real life" (the approved mock's words; CM3 may give its own as item.sections). */

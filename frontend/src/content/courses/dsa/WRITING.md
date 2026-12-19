@@ -36,6 +36,15 @@ progress stays with it. A new lesson has an id `dsa-b<chapter>-<k>` (like `dsa-b
 which old lesson a slot keeps (internal only). `redirects` sends a folded old id to its new lesson (`dsa-3-5`, the
 old Collisions lesson, is now part of 5.6 `dsa-3-1`). Students only ever see the display number (5.6) and the title.
 
+`course.json` lists every planned lesson by id and title in the order of `order.json` (a test keeps both the same);
+a lesson is live when its steps file exists. Ids never change: a reused lesson keeps its old id (`dsa-3-2`), a new one
+has a new id (`dsa-b1-1`). Chapter n's quiz is `dsa-q<20+n>`, an id no old quiz had, so an old quiz pass never counts
+for a new chapter. Keep notes out of `course.json` (it is in every course page's download); write them here.
+
+`links.json` gives every planned lesson its Coding practice topic (`content/coding/topics.json`; a live lesson's own
+`topic` must match, `lib/lessons/links.test.js`) and `review` maps a Coding practice problem to the lesson that lists it
+as a Practise problem.
+
 ## 2. Languages
 
 - Chapter 1 is Python only. Its code panel has Plain steps and Python, and there is no language switch.
@@ -134,7 +143,18 @@ and say why.
 - **Quick check** (Start here): about 8 short Python questions; passing it (`pass` right answers or more) marks
   chapter 1 as done by the check. Students can still open chapter 1.
 
-## 8. Adding or finishing a lesson
+## 8. How students see it (course mode)
+
+The course runs at `/me/courses/dsa/...` in the same course mode as SQL (`pages/me/courses/mode`, the DSA screens in
+`mode/dsa`). Per lesson, in this order: **Video** (the uploaded video from Admin -> Courses -> DSA -> Lesson videos;
+until then the step-through of your steps with the code panel), **Cheat sheet** (with PDF download), **MCQ practice**
+(all 5 right), **Coding practice** (all 10 passed), **Assignment**. Then per chapter the **Grand assignment** and
+the **Chapter quiz**; the **Course exam** opens after every chapter. A part shows "coming soon" until its file exists.
+The code panel and the workspace have the language switch Python | JavaScript | Java | C++ (one choice, remembered;
+hidden in chapter 1). Python and JavaScript run in the browser; Java and C++ show the code and say they will run on the
+code runner later. Never write "New" or "Moved" anywhere a student can see; `reuses` in `order.json` is internal.
+
+## 9. Adding or finishing a lesson
 
 1. Find its slot in `order.json` (id, display, title). Do not change ids or the order without the plan owner.
 2. Write or update the steps file; run `node scripts/dsa-steps.mjs`.

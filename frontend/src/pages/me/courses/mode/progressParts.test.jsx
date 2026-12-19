@@ -129,6 +129,12 @@ describe('E16: the MCQ reveals answers only after a pass or 3 attempts', () => {
       expect(JSON.stringify(out.quiz)).not.toMatch(/"(answer|explain)"/);
       expect(out.cheatSheet).toEqual(was.cheatSheet);
     }
-    expect(SERVER_KEYED_EXTRAS.test('/x/src/content/courses/dsa/extras/dsa-1-1.json')).toBe(false);
+    // PLAN DSA-BEGINNER: the DSA course's MCQ and its quick check are marked on the server too; other courses are not
+    expect(SERVER_KEYED_EXTRAS.test('/x/src/content/courses/dsa/extras/dsa-b1-1.json')).toBe(true);
+    expect(SERVER_KEYED_EXTRAS.test('/x/src/content/dsacourse/start/dsa-start-check.json')).toBe(true);
+    expect(SERVER_KEYED_EXTRAS.test('/x/src/content/courses/excel/extras/excel-1-1.json')).toBe(false);
+    const check = JSON.parse(withoutQuizKey(readFileSync(join(dir, '../../../dsacourse/start/dsa-start-check.json'), 'utf8')));
+    expect(JSON.stringify(check.quiz)).not.toMatch(/"(answer|explain)"/);
+    expect(check.pass).toBe(7);
   });
 });

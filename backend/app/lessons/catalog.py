@@ -214,7 +214,6 @@ PRACTICE.update(
         "dsa-3-2": ("hashing-e8", "hashing-e4", "hashing-m11"),
         "dsa-3-3": ("hashing-e9", "hashing-e11", "hashing-m1"),
         "dsa-3-4": ("hashing-e1", "hashing-e3", "hashing-e17"),
-        "dsa-3-5": ("hashing-e12", "hashing-e15", "hashing-m10"),
         "dsa-4-1": ("two-pointers-e1", "two-pointers-e18", "two-pointers-m16"),
         "dsa-4-2": ("two-pointers-e12", "two-pointers-e2", "two-pointers-m19"),
         "dsa-4-3": ("two-pointers-e4", "two-pointers-e10", "two-pointers-m4"),
@@ -857,5 +856,27 @@ PRACTICE.update(
         "dsa-16-3": ("dp-2d-bits-tries-e11", "dp-2d-bits-tries-e12", "dp-2d-bits-tries-e14"),
     }
 )  # fmt: skip
-QUIZZES["dsa"] = {f"dsa-ch{n}": f"dsa-q{n}" for n in range(1, 17)}
 # ---- end D3 ----
+
+# ---- PLAN DSA-BEGINNER (DSA-0): the DSA course in course mode, a beginner course of 20 chapters and 109 lessons
+# (Start here, then chapter 1 Coding basics in Python ... chapter 20 placement prep). The order, the live lessons and
+# the chapter quizzes come from dsacourse_keys.json (written by scripts/dsacourse_keys.py from the frontend's
+# content/dsacourse/order.json and course.json; tests/test_dsacourse.py keeps it in step). Lesson ids never change:
+# the 82 lessons kept from before keep their ids (dsa-2-2 is now 3.3), new lessons are dsa-b<chapter>-<k>; a lesson's
+# chapter comes from DSA_CHAPTERS (chapter_id), never from the digits in its id. The old chapter quizzes (dsa-q1 to
+# dsa-q16) are gone; chapter n's quiz is dsa-q<20+n>, added with its file. The D1 to D3 PRACTICE lists above stay for
+# the old lesson page's Practise of the 82 kept lessons.
+
+
+@lru_cache(maxsize=1)
+def dsa_keys() -> dict[str, Any]:
+    return json.loads(Path(__file__).with_name("dsacourse_keys.json").read_text(encoding="utf-8"))
+
+
+DSA_CHAPTERS: dict[str, tuple[str, ...]] = {ch: tuple(ids) for ch, ids in dsa_keys()["chapters"].items()}
+DSA_START: tuple[str, ...] = tuple(dsa_keys()["start"])
+PLANNED["dsa"] = sum(len(ids) for ids in DSA_CHAPTERS.values())
+LESSONS["dsa"] = tuple(dsa_keys()["live"])
+CHAPTER_OF["dsa"] = {x: ch for ch, ids in DSA_CHAPTERS.items() for x in ids}
+QUIZZES["dsa"] = dict(dsa_keys()["quizzes"])
+# ---- end DSA-BEGINNER ----

@@ -1,0 +1,104 @@
+"""DSA course mode (PLAN DSA-BEGINNER): writes the server's copy of the DSA course's order and problem ids.
+
+  app/lessons/dsacourse_keys.json   from the frontend (do not edit by hand):
+    start       the Start here item ids (frontend content/dsacourse/order.json)
+    chapters    {chapter id: [lesson ids in course order]} (order.json), and titles {chapter id: title}
+    live        the lessons whose step file is in the app (content/courses/dsa/lessons/<id>.json), in course order
+    redirects   {old lesson id: the lesson it was folded into}
+    lessons     {lesson: {practice: [10 ids], assignment: id}} of every finished lesson
+                (content/dsacourse/lessons/<id>.json with "finished": true)
+    questions   {question id: {lesson, kind, level}}
+    grand       {chapter id: problem id} of every finished grand assignment (content/dsacourse/grand/<chapter>.json)
+    quizzes     {chapter id: chapter quiz id} for the chapters whose course.json names one
+    quickCheck  {key: [right option per question], why: [explanations], pass: right answers needed}
+                (content/dsacourse/start/dsa-start-check.json; a live build takes the answers out of the browser's copy)
+
+The server records course question passes against these ids (app/lessons/dsacourse.py), works out the course order,
+strict completion and the exam lock from them (catalog.py, finished.py, exams.py). tests/test_dsacourse.py fails when
+the file is out of date.
+
+    cd backend && uv run python scripts/dsacourse_keys.py
+"""
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+CONTENT = ROOT / "frontend" / "src" / "content"
+ORDER = CONTENT / "dsacourse" / "order.json"
+COURSE = CONTENT / "courses" / "dsa" / "course.json"
+STEPS = CONTENT / "courses" / "dsa" / "lessons"
+LESSONS = CONTENT / "dsacourse" / "lessons"
+GRAND = CONTENT / "dsacourse" / "grand"
+CHECK = CONTENT / "dsacourse" / "start" / "dsa-start-check.json"
+OUT = ROOT / "backend" / "app" / "lessons" / "dsacourse_keys.json"
+NOTE = (
+    "DSA course mode (PLAN DSA-BEGINNER): written by backend/scripts/dsacourse_keys.py from the frontend course "
+    "content (do not edit by hand)."
+)
+
+
+def read(p: Path) -> dict:
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+def build() -> dict:
+    order = read(ORDER)
+    course = read(COURSE)
+    chapters = {c["id"]: [x["id"] for x in c["lessons"]] for c in order["chapters"]}
+    ids = [x for ls in chapters.values() for x in ls]
+    have = {f.stem for f in STEPS.glob("*.json")}
+    lessons: dict[str, dict] = {}
+    questions: dict[str, dict] = {}
+    for f in sorted(LESSONS.glob("*.json")):
+        x = read(f)
+        if x["lesson"] not in ids:
+            raise SystemExit(f"{f.relative_to(ROOT)}: {x['lesson']} is not in order.json")
+        if not x.get("finished"):
+            continue
+        qs = x["questions"]
+        practice = [q["id"] for q in qs if q["kind"] == "practice"]
+        assignment = [q["id"] for q in qs if q["kind"] == "assignment"]
+        if len(practice) != 10 or len(assignment) != 1 or qs[-1]["kind"] != "assignment":
+            raise SystemExit(f"{f.relative_to(ROOT)}: needs 10 practice problems, then exactly one assignment")
+        lessons[x["lesson"]] = {"practice": practice, "assignment": assignment[0]}
+        for q in qs:
+            questions[q["id"]] = {"lesson": x["lesson"], "kind": q["kind"], "level": q["level"]}
+    grand: dict[str, str] = {}
+    for f in sorted(GRAND.glob("*.json"), key=lambda p: int(p.stem.rsplit("ch", 1)[-1])):
+        x = read(f)
+        if x.get("finished"):
+            grand[x["chapter"]] = x["problem"]["id"]
+    check = read(CHECK)
+    return {
+        "_note": NOTE,
+        "start": [x["id"] for x in order["startHere"]],
+        "chapters": chapters,
+        "titles": {c["id"]: c["title"] for c in order["chapters"]},
+        "live": [x for x in ids if x in have],
+        "redirects": order.get("redirects") or {},
+        "lessons": lessons,
+        "questions": questions,
+        "grand": grand,
+        "quizzes": {c["id"]: c["quiz"] for c in course["chapters"] if c.get("quiz")},
+        "quickCheck": {
+            "key": [q["answer"] for q in check["quiz"]],
+            "why": [q["explain"] for q in check["quiz"]],
+            "pass": check["pass"],
+        },
+    }
+
+
+def text() -> str:
+    return json.dumps(build(), indent=1, ensure_ascii=False) + "\n"
+
+
+def main() -> int:
+    OUT.write_text(text(), encoding="utf-8")
+    print(f"wrote {OUT.relative_to(ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
