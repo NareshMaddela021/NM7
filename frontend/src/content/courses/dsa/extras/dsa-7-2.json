@@ -1,0 +1,92 @@
+{
+ "lesson": "dsa-7-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "With repeats, a match is only a candidate: save it in answer and keep searching.",
+   "For the first copy, go left after a match; for the last copy, go right.",
+   "Count of copies = last - first + 1.",
+   "Two searches: about 2 log n checks."
+  ],
+  "syntax": [
+   {
+    "code": "def first(nums, target):\n    low = 0\n    high = len(nums) - 1\n    answer = -1\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] == target:\n            answer = mid\n            high = mid - 1\n        elif nums[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return answer",
+    "note": "Save the match, then keep looking left.",
+    "langs": {
+     "javascript": "function first(nums, target) {\n  let low = 0;\n  let high = nums.length - 1;\n  let answer = -1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] === target) {\n      answer = mid;\n      high = mid - 1;\n    } else if (nums[mid] < target) {\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return answer;\n}",
+     "java": "int first(long[] nums, long target) {\nint low = 0, high = nums.length - 1, answer = -1;\nwhile (low <= high) {\n    int mid = (low + high) / 2;\n    if (nums[mid] == target) {\n        answer = mid;\n        high = mid - 1;\n    } else if (nums[mid] < target) {\n        low = mid + 1;\n    } else {\n        high = mid - 1;\n    }\n}\nreturn answer;\n}",
+     "cpp": "int first(vector<long long>& nums, long long target) {\nint low = 0, high = (int) nums.size() - 1, answer = -1;\nwhile (low <= high) {\n    int mid = (low + high) / 2;\n    if (nums[mid] == target) {\n        answer = mid;\n        high = mid - 1;\n    } else if (nums[mid] < target) {\n        low = mid + 1;\n    } else {\n        high = mid - 1;\n    }\n}\nreturn answer;\n}"
+    }
+   },
+   {
+    "code": "print(first([1, 3, 5, 5, 5, 5, 5, 8, 9], 5), last([1, 3, 5, 5, 5, 5, 5, 8, 9], 5))",
+    "note": "First and last copy of 5.",
+    "output": "2 6",
+    "langs": {
+     "javascript": "console.log(first([1, 3, 5, 5, 5, 5, 5, 8, 9], 5), last([1, 3, 5, 5, 5, 5, 5, 8, 9], 5));"
+    }
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Giving back mid at the first match.",
+    "fix": "That may be a middle copy. Save it in answer and keep searching."
+   },
+   {
+    "mistake": "Moving the wrong way after a match.",
+    "fix": "For the first copy set high = mid - 1; for the last copy set low = mid + 1."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In 1, 3, 5, 5, 5, 5, 5, 8, 9, where is the first 5?",
+   "options": [
+    "Box 2",
+    "Box 4",
+    "Box 6"
+   ],
+   "answer": 0,
+   "explain": "The 5s run from box 2 to box 6."
+  },
+  {
+   "q": "A search for the first copy finds a match at mid. What next?",
+   "options": [
+    "Give back mid",
+    "Save mid, then high = mid - 1",
+    "Save mid, then low = mid + 1"
+   ],
+   "answer": 1,
+   "explain": "A copy might sit further left, so keep looking left."
+  },
+  {
+   "q": "first is 2 and last is 6. How many copies?",
+   "options": [
+    "4",
+    "5",
+    "6"
+   ],
+   "answer": 1,
+   "explain": "last - first + 1 = 6 - 2 + 1 = 5."
+  },
+  {
+   "q": "What does the search give back when the target is not in the list?",
+   "options": [
+    "0",
+    "The middle box",
+    "-1"
+   ],
+   "answer": 2,
+   "explain": "answer starts at -1 and no match ever changes it."
+  },
+  {
+   "q": "Why not just scan left from the match to find the first copy?",
+   "options": [
+    "It gives the wrong box",
+    "With many copies it can take O(n) steps",
+    "It needs extra memory"
+   ],
+   "answer": 1,
+   "explain": "If most of the list is copies, walking left is slow; halving stays O(log n)."
+  }
+ ]
+}

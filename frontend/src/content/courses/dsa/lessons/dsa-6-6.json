@@ -107,6 +107,23 @@
       ]
     },
     {
+      "stage": "animation",
+      "label": "result",
+      "title": "A sorted list: the worst case for quick sort",
+      "run": "trap",
+      "trace": [0,6],
+      "text": "On a list that is already sorted, quick sort with the last number as pivot needs 21 compares, as bad as every pair: each pivot is the biggest, so one side is always empty. Insertion and bubble sort need only 6. Know your data, or use the built-in sort.",
+      "frames": [
+        {"line":"start","vars":[["n",7]],"checks":0,"views":[{"kind":"array","name":"list","items":[1,2,3,4,5,6,7]},{"kind":"grid","name":"compares and moves","cells":[[null,null],[null,null],[null,null],[null,null],[null,null]],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
+        {"line":"run","vars":[["sort","Bubble"],["compares",6],["moves",0]],"checks":0,"views":[{"kind":"array","name":"list","items":[1,2,3,4,5,6,7]},{"kind":"grid","name":"compares and moves","cells":[[6,0],[null,null],[null,null],[null,null],[null,null]],"cur":[0,0],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
+        {"line":"run","vars":[["sort","Selection"],["compares",21],["moves",0]],"checks":0,"views":[{"kind":"array","name":"list","items":[1,2,3,4,5,6,7]},{"kind":"grid","name":"compares and moves","cells":[[6,0],[21,0],[null,null],[null,null],[null,null]],"cur":[1,0],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
+        {"line":"run","vars":[["sort","Insertion"],["compares",6],["moves",0]],"checks":0,"views":[{"kind":"array","name":"list","items":[1,2,3,4,5,6,7]},{"kind":"grid","name":"compares and moves","cells":[[6,0],[21,0],[6,0],[null,null],[null,null]],"cur":[2,0],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
+        {"line":"run","vars":[["sort","Merge"],["compares",11],["moves",20]],"checks":0,"views":[{"kind":"array","name":"list","items":[1,2,3,4,5,6,7]},{"kind":"grid","name":"compares and moves","cells":[[6,0],[21,0],[6,0],[11,20],[null,null]],"cur":[3,0],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
+        {"line":"run","vars":[["sort","Quick"],["compares",21],["moves",27]],"checks":0,"views":[{"kind":"array","name":"list","items":[1,2,3,4,5,6,7]},{"kind":"grid","name":"compares and moves","cells":[[6,0],[21,0],[6,0],[11,20],[21,27]],"cur":[4,0],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
+        {"line":"done","vars":[["fewest compares","Bubble"],["compares",6]],"checks":6,"views":[{"kind":"array","name":"sorted","items":[1,2,3,4,5,6,7]},{"kind":"grid","name":"compares and moves","cells":[[6,0],[21,0],[6,0],[11,20],[21,27]],"marks":{"0,0":"ok"},"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]}
+      ]
+    },
+    {
       "stage": "code",
       "label": "concept",
       "title": "One line in real code",
@@ -125,33 +142,36 @@
     {
       "stage": "code",
       "label": "mistake",
-      "title": "Where students slip: quick sort on a sorted list",
-      "run": "trap",
-      "trace": [0,6],
-      "text": "On a list that is already sorted, quick sort with the last number as pivot needs 21 compares, as bad as every pair: each pivot is the biggest, so one side is always empty. Insertion and bubble sort need only 6. Know your data, or use the built-in sort.",
+      "title": "Where students slip: the sort line",
+      "trace": [6,6],
+      "bug": {
+        "key": "run",
+        "text": {
+          "plain": "Sort the list in place and save what it gives back, with no rule for comparing",
+          "python": "a = nums.sort()                   # sorts nums, but a is None",
+          "javascript": "const a = nums.slice().sort();                  // no compare: 10 comes before 9",
+          "java": "long[] a = nums; Arrays.sort(a);           // a is nums itself, not a copy",
+          "cpp": "vector<long long>& a = nums; sort(a.begin(), a.end());   // a is nums itself, not a copy"
+        }
+      },
+      "text": "Two slips are common. Some built-in sorts compare items as text unless you give them a rule, so 10 comes before 9. And sorting the list in place changes the list itself and gives back nothing, so the old order is lost and a saved answer can be empty. Ask for a sorted copy, with a compare rule where your language needs one.",
       "frames": [
-        {"line":"start","vars":[["n",7]],"checks":0,"views":[{"kind":"array","name":"list","items":[1,2,3,4,5,6,7]},{"kind":"grid","name":"compares and moves","cells":[[null,null],[null,null],[null,null],[null,null],[null,null]],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
-        {"line":"run","vars":[["sort","Bubble"],["compares",6],["moves",0]],"checks":0,"views":[{"kind":"array","name":"list","items":[1,2,3,4,5,6,7]},{"kind":"grid","name":"compares and moves","cells":[[6,0],[null,null],[null,null],[null,null],[null,null]],"cur":[0,0],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
-        {"line":"run","vars":[["sort","Selection"],["compares",21],["moves",0]],"checks":0,"views":[{"kind":"array","name":"list","items":[1,2,3,4,5,6,7]},{"kind":"grid","name":"compares and moves","cells":[[6,0],[21,0],[null,null],[null,null],[null,null]],"cur":[1,0],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
-        {"line":"run","vars":[["sort","Insertion"],["compares",6],["moves",0]],"checks":0,"views":[{"kind":"array","name":"list","items":[1,2,3,4,5,6,7]},{"kind":"grid","name":"compares and moves","cells":[[6,0],[21,0],[6,0],[null,null],[null,null]],"cur":[2,0],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
-        {"line":"run","vars":[["sort","Merge"],["compares",11],["moves",20]],"checks":0,"views":[{"kind":"array","name":"list","items":[1,2,3,4,5,6,7]},{"kind":"grid","name":"compares and moves","cells":[[6,0],[21,0],[6,0],[11,20],[null,null]],"cur":[3,0],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
-        {"line":"run","vars":[["sort","Quick"],["compares",21],["moves",27]],"checks":0,"views":[{"kind":"array","name":"list","items":[1,2,3,4,5,6,7]},{"kind":"grid","name":"compares and moves","cells":[[6,0],[21,0],[6,0],[11,20],[21,27]],"cur":[4,0],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
-        {"line":"done","vars":[["fewest compares","Bubble"],["compares",6]],"checks":6,"views":[{"kind":"array","name":"sorted","items":[1,2,3,4,5,6,7]},{"kind":"grid","name":"compares and moves","cells":[[6,0],[21,0],[6,0],[11,20],[21,27]],"marks":{"0,0":"ok"},"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]}
+        {"line":"done","vars":[["fewest compares","Insertion"],["compares",10]],"checks":10,"views":[{"kind":"array","name":"sorted","items":[2,3,4,5,7,8,9]},{"kind":"grid","name":"compares and moves","cells":[[15,4],[21,4],[10,4],[11,20],[11,9]],"marks":{"2,0":"ok"},"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]}
       ]
     },
     {
       "stage": "name",
       "label": "concept",
       "title": "The built-in sort",
-      "trace": [0,6],
+      "trace": [6,6],
+      "race": {"n":1000000,"mine":20000000,"other":499999500000},
+      "where": [
+        "Python sort: merge sort plus insertion sort for small pieces",
+        "Java Arrays.sort and C++ std::sort: quick sort variants",
+        "Merit lists, price lists and leaderboards"
+      ],
       "text": "Now the name. The sort a language gives you is its built-in sort: Python sorted and sort, Java Arrays.sort, C++ sort, and JavaScript sort with a compare function. For 1,000,000 numbers merge or quick sort needs about 20 million compares, and the O(n squared) sorts about 500 billion. That is why every language ships an n log n sort. Use it, unless a task asks you to write one.",
       "frames": [
-        {"line":"start","vars":[["n",7]],"checks":0,"views":[{"kind":"array","name":"list","items":[2,4,5,3,8,9,7]},{"kind":"grid","name":"compares and moves","cells":[[null,null],[null,null],[null,null],[null,null],[null,null]],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
-        {"line":"run","vars":[["sort","Bubble"],["compares",15],["moves",4]],"checks":0,"views":[{"kind":"array","name":"list","items":[2,4,5,3,8,9,7]},{"kind":"grid","name":"compares and moves","cells":[[15,4],[null,null],[null,null],[null,null],[null,null]],"cur":[0,0],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
-        {"line":"run","vars":[["sort","Selection"],["compares",21],["moves",4]],"checks":0,"views":[{"kind":"array","name":"list","items":[2,4,5,3,8,9,7]},{"kind":"grid","name":"compares and moves","cells":[[15,4],[21,4],[null,null],[null,null],[null,null]],"cur":[1,0],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
-        {"line":"run","vars":[["sort","Insertion"],["compares",10],["moves",4]],"checks":0,"views":[{"kind":"array","name":"list","items":[2,4,5,3,8,9,7]},{"kind":"grid","name":"compares and moves","cells":[[15,4],[21,4],[10,4],[null,null],[null,null]],"cur":[2,0],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
-        {"line":"run","vars":[["sort","Merge"],["compares",11],["moves",20]],"checks":0,"views":[{"kind":"array","name":"list","items":[2,4,5,3,8,9,7]},{"kind":"grid","name":"compares and moves","cells":[[15,4],[21,4],[10,4],[11,20],[null,null]],"cur":[3,0],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
-        {"line":"run","vars":[["sort","Quick"],["compares",11],["moves",9]],"checks":0,"views":[{"kind":"array","name":"list","items":[2,4,5,3,8,9,7]},{"kind":"grid","name":"compares and moves","cells":[[15,4],[21,4],[10,4],[11,20],[11,9]],"cur":[4,0],"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]},
         {"line":"done","vars":[["fewest compares","Insertion"],["compares",10]],"checks":10,"views":[{"kind":"array","name":"sorted","items":[2,3,4,5,7,8,9]},{"kind":"grid","name":"compares and moves","cells":[[15,4],[21,4],[10,4],[11,20],[11,9]],"marks":{"2,0":"ok"},"rowLabels":["Bubble","Selection","Insertion","Merge","Quick"],"colLabels":["compares","moves"]}]}
       ]
     }
