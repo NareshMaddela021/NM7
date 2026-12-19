@@ -1,0 +1,174 @@
+{
+  "id": "dsa-b5-2",
+  "course": "dsa",
+  "chapter": 5,
+  "n": 2,
+  "title": "Counting with a dictionary",
+  "minutes": 5,
+  "topic": "hashing",
+  "goal": "Count how many times each letter appears in one pass, with a dictionary from letter to count.",
+  "scene": "dsa",
+  "level": "beginner",
+  "video": null,
+  "runs": {
+    "main": {"algo":"dictCount","input":{"s":"banana"}},
+    "trap": {"algo":"dictCount","input":{"s":"banana"},"variant":"noStart"}
+  },
+  "code": {
+    "plain": [
+      [null,"To count the letters of s"],
+      ["start","counts = empty"],
+      [null,"For each letter c of s"],
+      ["error","    Is c already a key in counts?"],
+      ["add","        Yes, add 1 to its count"],
+      ["new","        No, start its count at 1"],
+      ["done","Give back counts"]
+    ],
+    "python": [
+      [null,"def count_letters(s):"],
+      ["start","    counts = {}"],
+      [null,"    for c in s:"],
+      ["error","        if c in counts:"],
+      ["add","            counts[c] = counts[c] + 1"],
+      [null,"        else:"],
+      ["new","            counts[c] = 1"],
+      ["done","    return counts"]
+    ],
+    "javascript": [
+      [null,"function countLetters(s) {"],
+      ["start","  const counts = new Map();"],
+      [null,"  for (const c of s) {"],
+      ["error","    if (counts.has(c)) {"],
+      ["add","      counts.set(c, counts.get(c) + 1);"],
+      [null,"    } else {"],
+      ["new","      counts.set(c, 1);"],
+      [null,"    }"],
+      [null,"  }"],
+      ["done","  return counts;"],
+      [null,"}"]
+    ],
+    "java": [
+      [null,"Map<Character, Integer> countLetters(String s) {"],
+      ["start","    Map<Character, Integer> counts = new HashMap<>();"],
+      [null,"    for (char c : s.toCharArray()) {"],
+      ["error","        if (counts.containsKey(c)) {"],
+      ["add","            counts.put(c, counts.get(c) + 1);"],
+      [null,"        } else {"],
+      ["new","            counts.put(c, 1);"],
+      [null,"        }"],
+      [null,"    }"],
+      ["done","    return counts;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"unordered_map<char, int> countLetters(string s) {"],
+      ["start","    unordered_map<char, int> counts;"],
+      [null,"    for (char c : s) {"],
+      ["error","        if (counts.count(c)) {"],
+      ["add","            counts[c] = counts[c] + 1;"],
+      [null,"        } else {"],
+      ["new","            counts[c] = 1;"],
+      [null,"        }"],
+      [null,"    }"],
+      ["done","    return counts;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "stage": "picture",
+      "label": "concept",
+      "title": "A tally for every letter",
+      "trace": [0,0],
+      "text": "Here is the word banana. We want to know how many times each letter appears. Picture two rows: letters on top and a tally below each one. Both rows start empty.",
+      "frames": [
+        {"line":"start","vars":[["different letters",0]],"checks":0,"views":[{"kind":"array","name":"s","items":["b","a","n","a","n","a"]},{"kind":"array","name":"keys","items":[]},{"kind":"array","name":"counts","items":[]}]}
+      ]
+    },
+    {
+      "stage": "animation",
+      "label": "result",
+      "title": "A new letter starts at 1",
+      "trace": [1,3],
+      "text": "b is new, so b goes on top with a count of 1. a is new too: a with 1. n is new: n with 1.",
+      "frames": [
+        {"line":"new","vars":[["i",0],["s[i]","b"],["count of b",1]],"checks":1,"views":[{"kind":"array","name":"s","items":["b","a","n","a","n","a"],"ptrs":{"i":0},"scan":0},{"kind":"array","name":"keys","items":["b"],"found":0},{"kind":"array","name":"counts","items":[1],"found":0}]},
+        {"line":"new","vars":[["i",1],["s[i]","a"],["count of a",1]],"checks":2,"views":[{"kind":"array","name":"s","items":["b","a","n","a","n","a"],"ptrs":{"i":1},"scan":1},{"kind":"array","name":"keys","items":["b","a"],"found":1},{"kind":"array","name":"counts","items":[1,1],"found":1}]},
+        {"line":"new","vars":[["i",2],["s[i]","n"],["count of n",1]],"checks":3,"views":[{"kind":"array","name":"s","items":["b","a","n","a","n","a"],"ptrs":{"i":2},"scan":2},{"kind":"array","name":"keys","items":["b","a","n"],"found":2},{"kind":"array","name":"counts","items":[1,1,1],"found":2}]}
+      ]
+    },
+    {
+      "stage": "animation",
+      "label": "guess",
+      "title": "A letter we have seen",
+      "trace": [4,5],
+      "reveal": [6,6],
+      "text": "The next letter is a again. a is already on top, so its count goes up by 1, to 2. Then n goes up to 2. One letter is left: a.",
+      "guess": {
+        "question": "What is the count of a at the end?",
+        "options": ["2","3","6"],
+        "answer": 1,
+        "right": "Yes. banana has three a, so the count of a ends at 3.",
+        "wrong": "a appears at index 1, 3 and 5: three times, so its count is 3.",
+        "verify": {"var":"count of a"}
+      },
+      "frames": [
+        {"line":"add","vars":[["i",3],["s[i]","a"],["count of a",2]],"checks":4,"views":[{"kind":"array","name":"s","items":["b","a","n","a","n","a"],"ptrs":{"i":3},"scan":3},{"kind":"array","name":"keys","items":["b","a","n"],"found":1},{"kind":"array","name":"counts","items":[1,2,1],"found":1}]},
+        {"line":"add","vars":[["i",4],["s[i]","n"],["count of n",2]],"checks":5,"views":[{"kind":"array","name":"s","items":["b","a","n","a","n","a"],"ptrs":{"i":4},"scan":4},{"kind":"array","name":"keys","items":["b","a","n"],"found":2},{"kind":"array","name":"counts","items":[1,2,2],"found":2}]}
+      ],
+      "revealFrames": [
+        {"line":"add","vars":[["i",5],["s[i]","a"],["count of a",3]],"checks":6,"views":[{"kind":"array","name":"s","items":["b","a","n","a","n","a"],"ptrs":{"i":5},"scan":5},{"kind":"array","name":"keys","items":["b","a","n"],"found":1},{"kind":"array","name":"counts","items":[1,3,2],"found":1}]}
+      ]
+    },
+    {
+      "stage": "code",
+      "label": "concept",
+      "title": "Counting as code",
+      "trace": [0,7],
+      "text": "Look at the code panel. counts starts empty. For each letter, the code asks: is it already a key? If yes, it adds 1 to its count. If not, it stores the letter with a count of 1. One look per letter.",
+      "frames": [
+        {"line":"start","vars":[["different letters",0]],"checks":0,"views":[{"kind":"array","name":"s","items":["b","a","n","a","n","a"]},{"kind":"array","name":"keys","items":[]},{"kind":"array","name":"counts","items":[]}]},
+        {"line":"new","vars":[["i",0],["s[i]","b"],["count of b",1]],"checks":1,"views":[{"kind":"array","name":"s","items":["b","a","n","a","n","a"],"ptrs":{"i":0},"scan":0},{"kind":"array","name":"keys","items":["b"],"found":0},{"kind":"array","name":"counts","items":[1],"found":0}]},
+        {"line":"new","vars":[["i",1],["s[i]","a"],["count of a",1]],"checks":2,"views":[{"kind":"array","name":"s","items":["b","a","n","a","n","a"],"ptrs":{"i":1},"scan":1},{"kind":"array","name":"keys","items":["b","a"],"found":1},{"kind":"array","name":"counts","items":[1,1],"found":1}]},
+        {"line":"new","vars":[["i",2],["s[i]","n"],["count of n",1]],"checks":3,"views":[{"kind":"array","name":"s","items":["b","a","n","a","n","a"],"ptrs":{"i":2},"scan":2},{"kind":"array","name":"keys","items":["b","a","n"],"found":2},{"kind":"array","name":"counts","items":[1,1,1],"found":2}]},
+        {"line":"add","vars":[["i",3],["s[i]","a"],["count of a",2]],"checks":4,"views":[{"kind":"array","name":"s","items":["b","a","n","a","n","a"],"ptrs":{"i":3},"scan":3},{"kind":"array","name":"keys","items":["b","a","n"],"found":1},{"kind":"array","name":"counts","items":[1,2,1],"found":1}]},
+        {"line":"add","vars":[["i",4],["s[i]","n"],["count of n",2]],"checks":5,"views":[{"kind":"array","name":"s","items":["b","a","n","a","n","a"],"ptrs":{"i":4},"scan":4},{"kind":"array","name":"keys","items":["b","a","n"],"found":2},{"kind":"array","name":"counts","items":[1,2,2],"found":2}]},
+        {"line":"add","vars":[["i",5],["s[i]","a"],["count of a",3]],"checks":6,"views":[{"kind":"array","name":"s","items":["b","a","n","a","n","a"],"ptrs":{"i":5},"scan":5},{"kind":"array","name":"keys","items":["b","a","n"],"found":1},{"kind":"array","name":"counts","items":[1,3,2],"found":1}]},
+        {"line":"done","vars":[["different letters",3]],"checks":6,"views":[{"kind":"array","name":"s","items":["b","a","n","a","n","a"]},{"kind":"array","name":"keys","items":["b","a","n"]},{"kind":"array","name":"counts","items":[1,3,2]}]}
+      ]
+    },
+    {
+      "stage": "code",
+      "label": "mistake",
+      "title": "Where students slip: no starting count",
+      "run": "trap",
+      "trace": [0,1],
+      "text": "Here the code always adds 1 to the old count, with no check. The first letter, b, has no count yet, so there is nothing to add to and the program stops with an error. Start a new letter at 1, or read with a default of 0.",
+      "frames": [
+        {"line":"start","vars":[["different letters",0]],"checks":0,"views":[{"kind":"array","name":"s","items":["b","a","n","a","n","a"]},{"kind":"array","name":"keys","items":[]},{"kind":"array","name":"counts","items":[]}]},
+        {"line":"error","vars":[["i",0],["s[i]","b"],["count of b","error: no count yet"]],"checks":1,"views":[{"kind":"array","name":"s","items":["b","a","n","a","n","a"],"ptrs":{"i":0},"scan":0},{"kind":"array","name":"keys","items":[]},{"kind":"array","name":"counts","items":[]}]}
+      ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "A frequency count",
+      "trace": [7,7],
+      "text": "Now the names. How many times something appears is its frequency, and this dictionary is a frequency count. It takes one pass over the text: O(n) time. Comparing every letter with every other letter would be about n times n checks.",
+      "frames": [
+        {"line":"done","vars":[["different letters",3]],"checks":6,"views":[{"kind":"array","name":"s","items":["b","a","n","a","n","a"]},{"kind":"array","name":"keys","items":["b","a","n"]},{"kind":"array","name":"counts","items":[1,3,2]}]}
+      ]
+    }
+  ],
+  "recap": [
+    "A new key starts at count 1; a key seen before goes up by 1.",
+    "One pass counts everything: O(n).",
+    "Reading with a default of 0 avoids the error for a new key."
+  ],
+  "keyPoints": [
+    "Count with a dictionary: a new key starts at 1, a key seen before goes up by 1.",
+    "One pass over n items counts them all: O(n).",
+    "Reading with a default of 0 handles a key that is not there yet."
+  ],
+  "race": {"other":36}
+}

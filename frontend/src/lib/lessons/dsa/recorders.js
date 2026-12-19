@@ -443,7 +443,7 @@ function anagram({ s, t, m = 5 }, variant) {
   const buckets = Array.from({ length: m }, () => []);
   const entry = (c) => { const b = bucketOf(c, m); let j = buckets[b].findIndex((e) => e[0] === c); if (j < 0) { buckets[b].push(variant === 'setCompare' ? [c] : [c, 0]); j = buckets[b].length - 1; } return [b, j]; };
   const views = (o = {}) => [arrayView(sa, { name: 's', scan: o.si }), arrayView(ta, { name: 't', scan: o.ti, marks: o.tm }), bucketsView(buckets, { name: variant === 'setCompare' ? 'letters' : 'counts', probe: o.probe, hit: o.hit })];
-  r.snap('start', [['len(s)', sa.length], ['len(t)', ta.length]], ...views());
+  r.snap('start', [['length of s', sa.length], ['length of t', ta.length]], ...views());
   const end = (ok, line) => { r.snap(line, [['answer', ok]], ...views()); return { trace: r.trace, other: sa.length * ta.length }; };
   if (variant === 'setCompare') {
     sa.forEach((c, i) => { const h = entry(c); r.checks += 1; r.snap('add', [['s[i]', c]], ...views({ si: i, probe: h[0], hit: h })); });

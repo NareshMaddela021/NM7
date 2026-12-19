@@ -40,9 +40,12 @@ describe('chapter 4 and 5 recorders', () => {
     }
   });
 
-  it('charWalk stops at the first match by index, or says -1', () => {
+  it('charWalk stops at the first match by index, or says -1; going one past the last index is an error', () => {
     expect(vars(run('charWalk').at(-1)).answer).toBe(3);
     expect(vars(run('charWalk', { s: 'Pune', find: 'z' }).at(-1)).answer).toBe(-1);
+    const past = run('charWalk', { s: 'Pune', find: 'z' }, 'pastEnd').at(-1);
+    expect(past.line).toBe('error');
+    expect(vars(past).i).toBe(4);
   });
 
   it('reverseString builds the word backwards; stopping at index 1 loses the first letter', () => {

@@ -28,13 +28,18 @@ const arrayView = (items, o = {}) => clean({ kind: 'array', name: o.name, items:
 const text = (s) => need(typeof s === 'string' && s.length >= 1 && s.length <= 14, 'needs a word of 1 to 14 letters');
 
 /** 4.1 Characters and index: walk the letters of s by index, from 0, looking for the letter `find`. Stops at the first
- *  match ("found"), else "notfound" after the last index (length - 1). checks = letters looked at. */
-function charWalk({ s, find }) {
+ *  match ("found"), else "notfound" after the last index (length - 1). checks = letters looked at.
+ *  "pastEnd": the walk goes on to index length, one past the last letter, where there is no box ("error"). */
+function charWalk({ s, find }, variant) {
   text(s);
   const ch = [...s];
   const r = recorder();
   r.snap('start', [['length', ch.length], ['last index', ch.length - 1]], arrayView(ch, { name: 's' }));
-  for (let i = 0; i < ch.length; i += 1) {
+  for (let i = 0; i < ch.length + (variant === 'pastEnd' ? 1 : 0); i += 1) {
+    if (i === ch.length) {
+      r.snap('error', [['i', i], ['s[i]', 'error: no box here']], arrayView(ch, { name: 's' }));
+      return { trace: r.trace, other: ch.length };
+    }
     r.checks += 1;
     r.snap('look', [['i', i], ['s[i]', ch[i]]], arrayView(ch, { name: 's', ptrs: { i }, scan: i }));
     if (ch[i] === find) {
@@ -89,7 +94,7 @@ function countVowels({ s }, variant) {
   return { trace: r.trace, other: ch.length };
 }
 
-/** 4.4 Join: build one text from a list of words with a separator between them (never after the last word).
+/** 4.4 Join: build one text from a list of words: add each word, then a separator if it is not the last word.
  *  "sepAfterEach": the separator is added after every word, so the text ends with an extra one. checks = pieces. */
 function joinWords({ words, sep }, variant) {
   need(Array.isArray(words) && words.length >= 1 && words.length <= 6 && words.every((w) => typeof w === 'string'), 'joinWords needs 1 to 6 words');
@@ -98,15 +103,10 @@ function joinWords({ words, sep }, variant) {
   const r = recorder();
   r.snap('start', [['result', '']], arrayView(words, { name: 'words' }), arrayView(pieces, { name: 'pieces' }));
   words.forEach((w, i) => {
-    if (i > 0 && variant !== 'sepAfterEach') {
-      pieces.push(sep);
-      r.checks += 1;
-      r.snap('sep', [['i', i], ['result', pieces.join('')]], arrayView(words, { name: 'words', ptrs: { i } }), arrayView(pieces, { name: 'pieces', found: pieces.length - 1 }));
-    }
     pieces.push(w);
     r.checks += 1;
     r.snap('add', [['i', i], ['words[i]', w], ['result', pieces.join('')]], arrayView(words, { name: 'words', ptrs: { i }, scan: i }), arrayView(pieces, { name: 'pieces', found: pieces.length - 1 }));
-    if (variant === 'sepAfterEach') {
+    if (i < words.length - 1 || variant === 'sepAfterEach') {
       pieces.push(sep);
       r.checks += 1;
       r.snap('sep', [['i', i], ['result', pieces.join('')]], arrayView(words, { name: 'words', ptrs: { i } }), arrayView(pieces, { name: 'pieces', found: pieces.length - 1 }));
@@ -181,7 +181,7 @@ function dictCount({ s }, variant) {
 
 /** name -> { run, cost, keys, variants } (the same shape as recorders.js RECORDERS). */
 export const STRINGS_RECORDERS = {
-  charWalk: { run: charWalk, cost: ({ n }) => ({ mine: n, other: n }), keys: ['start', 'look', 'found', 'notfound'], variants: [] },
+  charWalk: { run: charWalk, cost: ({ n }) => ({ mine: n, other: n }), keys: ['start', 'look', 'found', 'notfound', 'error'], variants: ['pastEnd'] },
   reverseString: { run: reverseString, cost: ({ n }) => ({ mine: n, other: n }), keys: ['start', 'take', 'done'], variants: ['stopAtOne'] },
   countVowels: { run: countVowels, cost: ({ n }) => ({ mine: n, other: 5 * n }), keys: ['start', 'vowel', 'skip', 'done'], variants: ['smallOnly'] },
   joinWords: { run: joinWords, cost: ({ n }) => ({ mine: n, other: (n * (n + 1)) / 2 }), keys: ['start', 'add', 'sep', 'done'], variants: ['sepAfterEach'] },
