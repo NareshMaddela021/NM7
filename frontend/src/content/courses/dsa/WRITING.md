@@ -123,7 +123,7 @@ quiz answers are taken out of what students download (the server marks them).
 
 Code (solutions, starters, cheat sheet lines, the Python and JavaScript in the code panel) and code in words (text in
 backticks) may use only ideas taught in that lesson or earlier. `lib/dsacourse/rule2.js` `TEACHES` lists them: print
-1.1, input 1.2, `//` and `%` 1.3, text methods and len 1.4, if 1.5, for 1.6, while 1.7, lists 1.8, def 1.9, sum 3.2,
+1.1, input 1.2, `//`, `%`, int and float 1.3, text methods and len 1.4, if 1.5, for 1.6, while 1.7, lists 1.8, def 1.9, sum 3.2,
 max and min 3.3, slices 4.2, ord 4.3, join 4.4, dictionaries 5.1, sets 5.3, recursion 8.1, memo helpers 8.5, built-in
 sort 9.7, bisect 10.4, deque 11.4, classes 12.1, heapq 14.2, bit operators 19.2. Plain English is always fine ("you
 will meet dictionaries in chapter 5"). If a lesson truly needs to change this list, change `TEACHES` in the same PR

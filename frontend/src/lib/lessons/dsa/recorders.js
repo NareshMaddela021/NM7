@@ -28,6 +28,8 @@
 
 import { D3_RECORDERS } from './recordersD3.js';
 import { BASICS_RECORDERS } from './recordersBasics.js';
+import { RECURSION_RECORDERS } from './recordersRecursion.js';
+import { STRINGS_RECORDERS } from './recordersStrings.js';
 
 const LIMIT = 400; // no run records more than this (a buggy variant that loops forever is cut off: see binarySearch)
 
@@ -442,7 +444,7 @@ function anagram({ s, t, m = 5 }, variant) {
   const buckets = Array.from({ length: m }, () => []);
   const entry = (c) => { const b = bucketOf(c, m); let j = buckets[b].findIndex((e) => e[0] === c); if (j < 0) { buckets[b].push(variant === 'setCompare' ? [c] : [c, 0]); j = buckets[b].length - 1; } return [b, j]; };
   const views = (o = {}) => [arrayView(sa, { name: 's', scan: o.si }), arrayView(ta, { name: 't', scan: o.ti, marks: o.tm }), bucketsView(buckets, { name: variant === 'setCompare' ? 'letters' : 'counts', probe: o.probe, hit: o.hit })];
-  r.snap('start', [['len(s)', sa.length], ['len(t)', ta.length]], ...views());
+  r.snap('start', [['length of s', sa.length], ['length of t', ta.length]], ...views());
   const end = (ok, line) => { r.snap(line, [['answer', ok]], ...views()); return { trace: r.trace, other: sa.length * ta.length }; };
   if (variant === 'setCompare') {
     sa.forEach((c, i) => { const h = entry(c); r.checks += 1; r.snap('add', [['s[i]', c]], ...views({ si: i, probe: h[0], hit: h })); });
@@ -2149,6 +2151,8 @@ const pairsN = ({ n }) => (n * (n - 1)) / 2;
 export const RECORDERS = {
   ...D3_RECORDERS, // chapters 12 to 16 (recordersD3.js)
   ...BASICS_RECORDERS, // PLAN DSA-BEGINNER chapter 1, Coding basics in Python (recordersBasics.js)
+  ...RECURSION_RECORDERS, // PLAN DSA-BEGINNER chapter 8, the new recursion lessons 8.2 and 8.3 (recordersRecursion.js)
+  ...STRINGS_RECORDERS, // PLAN DSA-BEGINNER new lessons of chapters 4 and 5 (recordersStrings.js)
   linearSearch: { run: linearSearch, cost: ({ n }) => ({ mine: n, other: n }), keys: ['start', 'check', 'found', 'notfound'], variants: ['noStop'] },
   binarySearch: { run: binarySearch, cost: ({ n }) => ({ mine: log2floor(n) + 1, other: n }), keys: ['start', 'mid', 'found', 'right', 'left', 'notfound', 'stuck'], variants: ['ltBug', 'highMid'] },
   halving: { run: halving, cost: ({ n }) => ({ mine: log2ceil(n), other: n }), keys: ['start', 'mid', 'right', 'left', 'done'], variants: ['toZero'] },

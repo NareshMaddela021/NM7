@@ -1,0 +1,230 @@
+{
+  "id": "dsa-b8-3",
+  "course": "dsa",
+  "chapter": 8,
+  "n": 3,
+  "title": "Factorial and sum of a list",
+  "minutes": 5,
+  "topic": "recursion-backtracking",
+  "goal": "Add up a list and multiply up to n with recursion: answer the smallest case, then do one step and hand the rest to a smaller call.",
+  "scene": "dsa",
+  "level": "beginner",
+  "video": null,
+  "runs": {
+    "main": {"algo":"sumCalls","input":{"a":[4,2,7]}},
+    "trap": {"algo":"sumCalls","input":{"a":[4,2,7]},"variant":"sameList"}
+  },
+  "code": {
+    "plain": [
+      ["start","We want the sum of the list 4, 2, 7, starting at position 0"],
+      ["call","Each call adds up the list from its position to the end"],
+      ["base","If the position is past the end, nothing is left, so the sum is 0"],
+      ["return","Else the sum is the number at the position plus the sum from the next position"],
+      ["done","The first call gives back the sum of the whole list"],
+      ["overflow","If the next call does not move on, the calls never stop"],
+      [null,"The factorial has the same shape: if n is 0 give back 1, else n times the factorial of n - 1"]
+    ],
+    "python": [
+      [null,"def total(nums, i):"],
+      ["call","    # adds up nums from position i to the end"],
+      [null,"    if i == len(nums):"],
+      ["base","        return 0                        # base case: nothing left"],
+      ["return","    return nums[i] + total(nums, i + 1)  # this number + the rest"],
+      ["start","nums = [4, 2, 7]"],
+      ["done","print(total(nums, 0))                  # 13"],
+      ["overflow","# total(nums, i) again: RecursionError"],
+      [null,""],
+      [null,"def fact(n):"],
+      [null,"    if n == 0:"],
+      [null,"        return 1                        # base case"],
+      [null,"    return n * fact(n - 1)"]
+    ],
+    "javascript": [
+      [null,"function total(nums, i) {"],
+      ["call","  // adds up nums from position i to the end"],
+      [null,"  if (i === nums.length) {"],
+      ["base","    return 0;                         // base case: nothing left"],
+      [null,"  }"],
+      ["return","  return nums[i] + total(nums, i + 1);  // this number + the rest"],
+      [null,"}"],
+      ["start","const nums = [4, 2, 7];"],
+      ["done","console.log(total(nums, 0));          // 13"],
+      ["overflow","// total(nums, i) again: RangeError"],
+      [null,""],
+      [null,"function fact(n) {"],
+      [null,"  if (n === 0) {"],
+      [null,"    return 1;                         // base case"],
+      [null,"  }"],
+      [null,"  return n * fact(n - 1);"],
+      [null,"}"]
+    ],
+    "java": [
+      [null,"long total(long[] nums, int i) {"],
+      ["call","    // adds up nums from position i to the end"],
+      [null,"    if (i == nums.length) {"],
+      ["base","        return 0;                       // base case: nothing left"],
+      [null,"    }"],
+      ["return","    return nums[i] + total(nums, i + 1);  // this number + the rest"],
+      [null,"}"],
+      ["start","long[] nums = {4, 2, 7};"],
+      ["done","System.out.println(total(nums, 0)); // 13"],
+      ["overflow","// total(nums, i) again: StackOverflowError"],
+      [null,""],
+      [null,"long fact(long n) {"],
+      [null,"    if (n == 0) {"],
+      [null,"        return 1;                       // base case"],
+      [null,"    }"],
+      [null,"    return n * fact(n - 1);"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"long long total(vector<long long>& nums, int i) {"],
+      ["call","    // adds up nums from position i to the end"],
+      [null,"    if (i == (int) nums.size()) {"],
+      ["base","        return 0;                       // base case: nothing left"],
+      [null,"    }"],
+      ["return","    return nums[i] + total(nums, i + 1);  // this number + the rest"],
+      [null,"}"],
+      ["start","vector<long long> nums = {4, 2, 7};"],
+      ["done","cout << total(nums, 0) << endl;     // 13"],
+      ["overflow","// total(nums, i) again: the program crashes (stack overflow)"],
+      [null,""],
+      [null,"long long fact(long long n) {"],
+      [null,"    if (n == 0) {"],
+      [null,"        return 1;                       // base case"],
+      [null,"    }"],
+      [null,"    return n * fact(n - 1);"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "stage": "picture",
+      "label": "concept",
+      "title": "Split off the first number",
+      "trace": [0,0],
+      "text": "In lesson 8.1 the factorial job worked like this: fact of 3 is 3 times fact of 2. A list can be split in the same way. The sum of 4, 2, 7 is 4 plus the sum of 2, 7. And 2, 7 is a smaller list of the same kind.",
+      "frames": [
+        {"line":"start","vars":[["numbers",3]],"checks":0,"views":[{"kind":"array","name":"list","items":[4,2,7],"ptrs":{"first":0},"win":[0,2]},{"kind":"calls","frames":[]}]}
+      ]
+    },
+    {
+      "stage": "animation",
+      "label": "result",
+      "title": "Smaller and smaller lists",
+      "trace": [1,4],
+      "text": "The first call holds 4, 2, 7. It keeps 4 and hands 2, 7 to a new call, and waits. That call keeps 2 and hands over 7. The next one keeps 7 and hands over nothing at all. The grey boxes are numbers already kept by a waiting call.",
+      "frames": [
+        {"line":"call","vars":[["call","sum of 4 2 7"],["waiting calls",1]],"checks":1,"views":[{"kind":"array","name":"list","items":[4,2,7],"ptrs":{"first":0},"win":[0,2]},{"kind":"calls","frames":[{"call":"sum of 4 2 7"}],"pushed":true}]},
+        {"line":"call","vars":[["call","sum of 2 7"],["waiting calls",2]],"checks":2,"views":[{"kind":"array","name":"list","items":[4,2,7],"ptrs":{"first":1},"out":[[0,0]],"win":[1,2]},{"kind":"calls","frames":[{"call":"sum of 4 2 7"},{"call":"sum of 2 7"}],"pushed":true}]},
+        {"line":"call","vars":[["call","sum of 7"],["waiting calls",3]],"checks":3,"views":[{"kind":"array","name":"list","items":[4,2,7],"ptrs":{"first":2},"out":[[0,1]],"win":[2,2]},{"kind":"calls","frames":[{"call":"sum of 4 2 7"},{"call":"sum of 2 7"},{"call":"sum of 7"}],"pushed":true}]},
+        {"line":"call","vars":[["call","sum of nothing"],["waiting calls",4]],"checks":4,"views":[{"kind":"array","name":"list","items":[4,2,7],"out":[[0,2]]},{"kind":"calls","frames":[{"call":"sum of 4 2 7"},{"call":"sum of 2 7"},{"call":"sum of 7"},{"call":"sum of nothing"}],"pushed":true}]}
+      ]
+    },
+    {
+      "stage": "animation",
+      "label": "guess",
+      "title": "The empty list",
+      "trace": [4,4],
+      "reveal": [5,5],
+      "text": "The last call has an empty list. There is nothing left to add.",
+      "guess": {
+        "question": "What is the sum of an empty list?",
+        "options": ["0","1","7"],
+        "answer": 0,
+        "verify": {"var":"return"},
+        "right": "Yes. Adding nothing gives 0. This call answers at once, with no more calls.",
+        "wrong": "With no numbers there is nothing to add, so the sum is 0. Do not mix it up with the factorial of 0, which is 1."
+      },
+      "frames": [
+        {"line":"call","vars":[["call","sum of nothing"],["waiting calls",4]],"checks":4,"views":[{"kind":"array","name":"list","items":[4,2,7],"out":[[0,2]]},{"kind":"calls","frames":[{"call":"sum of 4 2 7"},{"call":"sum of 2 7"},{"call":"sum of 7"},{"call":"sum of nothing"}],"pushed":true}]}
+      ],
+      "revealFrames": [
+        {"line":"base","vars":[["call","sum of nothing"],["return",0]],"checks":4,"views":[{"kind":"array","name":"list","items":[4,2,7],"out":[[0,2]]},{"kind":"calls","frames":[{"call":"sum of 4 2 7"},{"call":"sum of 2 7"},{"call":"sum of 7"},{"call":"sum of nothing","note":"= 0"}]}]}
+      ]
+    },
+    {
+      "stage": "animation",
+      "label": "result",
+      "title": "Add on the way back",
+      "trace": [6,9],
+      "text": "Now the answers come back from the top of the pile. 7 + 0 = 7. Then 2 + 7 = 9. Then 4 + 9 = 13. The first call gives back 13, the sum of the whole list.",
+      "frames": [
+        {"line":"return","vars":[["call","sum of 7"],["first",7],["rest",0],["return",7]],"checks":4,"views":[{"kind":"array","name":"list","items":[4,2,7],"ptrs":{"first":2},"out":[[0,1]],"win":[2,2]},{"kind":"calls","frames":[{"call":"sum of 4 2 7"},{"call":"sum of 2 7"},{"call":"sum of 7","note":"= 7 + 0 = 7"}]}]},
+        {"line":"return","vars":[["call","sum of 2 7"],["first",2],["rest",7],["return",9]],"checks":4,"views":[{"kind":"array","name":"list","items":[4,2,7],"ptrs":{"first":1},"out":[[0,0]],"win":[1,2]},{"kind":"calls","frames":[{"call":"sum of 4 2 7"},{"call":"sum of 2 7","note":"= 2 + 7 = 9"}]}]},
+        {"line":"return","vars":[["call","sum of 4 2 7"],["first",4],["rest",9],["return",13]],"checks":4,"views":[{"kind":"array","name":"list","items":[4,2,7],"ptrs":{"first":0},"win":[0,2]},{"kind":"calls","frames":[{"call":"sum of 4 2 7","note":"= 4 + 9 = 13"}]}]},
+        {"line":"done","vars":[["answer",13],["calls",4]],"checks":4,"views":[{"kind":"array","name":"list","items":[4,2,7],"ptrs":{"first":0},"win":[0,2]},{"kind":"calls","frames":[],"popped":"sum of 4 2 7 = 13"}]}
+      ]
+    },
+    {
+      "stage": "code",
+      "label": "concept",
+      "title": "Two small functions",
+      "trace": [0,9],
+      "text": "Look at the code panel. The sum function gets the list and a position. If the position is past the end, it gives back 0. Else it gives back the number at that position plus the sum from the next position. The factorial function under it has the same shape: the stop check first, then one smaller call.",
+      "frames": [
+        {"line":"start","vars":[["numbers",3]],"checks":0,"views":[{"kind":"array","name":"list","items":[4,2,7],"ptrs":{"first":0},"win":[0,2]},{"kind":"calls","frames":[]}]},
+        {"line":"call","vars":[["call","sum of 4 2 7"],["waiting calls",1]],"checks":1,"views":[{"kind":"array","name":"list","items":[4,2,7],"ptrs":{"first":0},"win":[0,2]},{"kind":"calls","frames":[{"call":"sum of 4 2 7"}],"pushed":true}]},
+        {"line":"call","vars":[["call","sum of 2 7"],["waiting calls",2]],"checks":2,"views":[{"kind":"array","name":"list","items":[4,2,7],"ptrs":{"first":1},"out":[[0,0]],"win":[1,2]},{"kind":"calls","frames":[{"call":"sum of 4 2 7"},{"call":"sum of 2 7"}],"pushed":true}]},
+        {"line":"call","vars":[["call","sum of 7"],["waiting calls",3]],"checks":3,"views":[{"kind":"array","name":"list","items":[4,2,7],"ptrs":{"first":2},"out":[[0,1]],"win":[2,2]},{"kind":"calls","frames":[{"call":"sum of 4 2 7"},{"call":"sum of 2 7"},{"call":"sum of 7"}],"pushed":true}]},
+        {"line":"call","vars":[["call","sum of nothing"],["waiting calls",4]],"checks":4,"views":[{"kind":"array","name":"list","items":[4,2,7],"out":[[0,2]]},{"kind":"calls","frames":[{"call":"sum of 4 2 7"},{"call":"sum of 2 7"},{"call":"sum of 7"},{"call":"sum of nothing"}],"pushed":true}]},
+        {"line":"base","vars":[["call","sum of nothing"],["return",0]],"checks":4,"views":[{"kind":"array","name":"list","items":[4,2,7],"out":[[0,2]]},{"kind":"calls","frames":[{"call":"sum of 4 2 7"},{"call":"sum of 2 7"},{"call":"sum of 7"},{"call":"sum of nothing","note":"= 0"}]}]},
+        {"line":"return","vars":[["call","sum of 7"],["first",7],["rest",0],["return",7]],"checks":4,"views":[{"kind":"array","name":"list","items":[4,2,7],"ptrs":{"first":2},"out":[[0,1]],"win":[2,2]},{"kind":"calls","frames":[{"call":"sum of 4 2 7"},{"call":"sum of 2 7"},{"call":"sum of 7","note":"= 7 + 0 = 7"}]}]},
+        {"line":"return","vars":[["call","sum of 2 7"],["first",2],["rest",7],["return",9]],"checks":4,"views":[{"kind":"array","name":"list","items":[4,2,7],"ptrs":{"first":1},"out":[[0,0]],"win":[1,2]},{"kind":"calls","frames":[{"call":"sum of 4 2 7"},{"call":"sum of 2 7","note":"= 2 + 7 = 9"}]}]},
+        {"line":"return","vars":[["call","sum of 4 2 7"],["first",4],["rest",9],["return",13]],"checks":4,"views":[{"kind":"array","name":"list","items":[4,2,7],"ptrs":{"first":0},"win":[0,2]},{"kind":"calls","frames":[{"call":"sum of 4 2 7","note":"= 4 + 9 = 13"}]}]},
+        {"line":"done","vars":[["answer",13],["calls",4]],"checks":4,"views":[{"kind":"array","name":"list","items":[4,2,7],"ptrs":{"first":0},"win":[0,2]},{"kind":"calls","frames":[],"popped":"sum of 4 2 7 = 13"}]}
+      ]
+    },
+    {
+      "stage": "code",
+      "label": "mistake",
+      "title": "Where students slip: the list never gets smaller",
+      "run": "trap",
+      "trace": [0,8],
+      "bug": {
+        "key": "return",
+        "text": {
+          "plain": "Give back the number at the position plus the sum from the same position",
+          "python": "    return nums[i] + total(nums, i)",
+          "javascript": "  return nums[i] + total(nums, i);",
+          "java": "    return nums[i] + total(nums, i);",
+          "cpp": "    return nums[i] + total(nums, i);"
+        }
+      },
+      "text": "Here the call passes the same position again instead of the next one. So every call gets the whole list 4, 2, 7 again. The problem never gets smaller, the base case is never reached, and the pile overflows.",
+      "frames": [
+        {"line":"start","vars":[["numbers",3]],"checks":0,"views":[{"kind":"array","name":"list","items":[4,2,7],"ptrs":{"first":0},"win":[0,2]},{"kind":"calls","frames":[]}]},
+        {"line":"call","vars":[["call","sum of 4 2 7"],["waiting calls",1]],"checks":1,"views":[{"kind":"array","name":"list","items":[4,2,7],"ptrs":{"first":0},"win":[0,2]},{"kind":"calls","frames":[{"call":"sum of 4 2 7"}],"pushed":true}]},
+        {"line":"call","vars":[["call","sum of 4 2 7"],["waiting calls",2]],"checks":2,"views":[{"kind":"array","name":"list","items":[4,2,7],"ptrs":{"first":0},"win":[0,2]},{"kind":"calls","frames":[{"call":"sum of 4 2 7"},{"call":"sum of 4 2 7"}],"pushed":true}]},
+        {"line":"call","vars":[["call","sum of 4 2 7"],["waiting calls",3]],"checks":3,"views":[{"kind":"array","name":"list","items":[4,2,7],"ptrs":{"first":0},"win":[0,2]},{"kind":"calls","frames":[{"call":"sum of 4 2 7"},{"call":"sum of 4 2 7"},{"call":"sum of 4 2 7"}],"pushed":true}]},
+        {"line":"call","vars":[["call","sum of 4 2 7"],["waiting calls",4]],"checks":4,"views":[{"kind":"array","name":"list","items":[4,2,7],"ptrs":{"first":0},"win":[0,2]},{"kind":"calls","frames":[{"call":"sum of 4 2 7"},{"call":"sum of 4 2 7"},{"call":"sum of 4 2 7"},{"call":"sum of 4 2 7"}],"pushed":true}]},
+        {"line":"call","vars":[["call","sum of 4 2 7"],["waiting calls",5]],"checks":5,"views":[{"kind":"array","name":"list","items":[4,2,7],"ptrs":{"first":0},"win":[0,2]},{"kind":"calls","frames":[{"call":"sum of 4 2 7"},{"call":"sum of 4 2 7"},{"call":"sum of 4 2 7"},{"call":"sum of 4 2 7"},{"call":"sum of 4 2 7"}],"pushed":true}]},
+        {"line":"call","vars":[["call","sum of 4 2 7"],["waiting calls",6]],"checks":6,"views":[{"kind":"array","name":"list","items":[4,2,7],"ptrs":{"first":0},"win":[0,2]},{"kind":"calls","frames":[{"call":"sum of 4 2 7"},{"call":"sum of 4 2 7"},{"call":"sum of 4 2 7"},{"call":"sum of 4 2 7"},{"call":"sum of 4 2 7"},{"call":"sum of 4 2 7"}],"pushed":true}]},
+        {"line":"call","vars":[["call","sum of 4 2 7"],["waiting calls",7]],"checks":7,"views":[{"kind":"array","name":"list","items":[4,2,7],"ptrs":{"first":0},"win":[0,2]},{"kind":"calls","frames":[{"call":"sum of 4 2 7"},{"call":"sum of 4 2 7"},{"call":"sum of 4 2 7"},{"call":"sum of 4 2 7"},{"call":"sum of 4 2 7"},{"call":"sum of 4 2 7"},{"call":"sum of 4 2 7"}],"pushed":true}]},
+        {"line":"overflow","vars":[["call","sum of 4 2 7"],["waiting calls",8],["error","stack overflow"]],"checks":8,"views":[{"kind":"array","name":"list","items":[4,2,7],"ptrs":{"first":0},"win":[0,2]},{"kind":"calls","frames":[{"call":"sum of 4 2 7"},{"call":"sum of 4 2 7"},{"call":"sum of 4 2 7"},{"call":"sum of 4 2 7"},{"call":"sum of 4 2 7"},{"call":"sum of 4 2 7"},{"call":"sum of 4 2 7"},{"call":"sum of 4 2 7"}],"pushed":true}]}
+      ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "Factorial and the sum of a list",
+      "trace": [9,9],
+      "text": "Now the names. 1 times 2 times 3 and so on up to n is called the factorial of n, written n! in maths. The factorial of 0 is 1, and the sum of an empty list is 0. Both use the same pattern: answer the smallest case, then do one step and hand the rest to a smaller call. Each makes about n calls: O(n) time, and O(n) memory for the waiting calls.",
+      "frames": [
+        {"line":"done","vars":[["answer",13],["calls",4]],"checks":4,"views":[{"kind":"array","name":"list","items":[4,2,7],"ptrs":{"first":0},"win":[0,2]},{"kind":"calls","frames":[],"popped":"sum of 4 2 7 = 13"}]}
+      ]
+    }
+  ],
+  "recap": [
+    "The sum of a list is its first number plus the sum of the rest. An empty list adds up to 0.",
+    "The factorial of n is n times the factorial of n - 1. The factorial of 0 is 1.",
+    "Each call must hand a smaller problem to the next call."
+  ],
+  "keyPoints": [
+    "Sum of a list: the first number plus the sum of the rest; an empty list gives 0.",
+    "Factorial: n! = n times (n - 1)!, and 0! = 1.",
+    "Pattern: answer the smallest case, then do one step and hand the rest on.",
+    "Both make about n calls: O(n) time and O(n) memory for the waiting calls."
+  ],
+  "race": {"other":3}
+}

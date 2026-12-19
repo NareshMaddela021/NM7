@@ -1,0 +1,1274 @@
+{
+  "lesson": "dsa-4-3",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "A sorted row 2, 2, 3, 5, 5, 5, 8. A write pointer keeps the first copy of each number at the front: 2, 3, 5, 8.",
+      "views": [
+        {
+          "kind": "array",
+          "name": "a",
+          "items": [
+            2,
+            3,
+            5,
+            8,
+            5,
+            5,
+            8
+          ],
+          "ptrs": {
+            "k": 4
+          }
+        }
+      ]
+    },
+    "example": "A teacher reads a sorted attendance list where some roll numbers were written twice. She copies each roll number once onto the top of a fresh page, skipping repeats.",
+    "name": "Read and write pointers",
+    "definition": "One pointer reads every box; a second pointer marks where the next kept value is written. Values are kept in place, with no new list.",
+    "usedIn": "Cleaning sorted data, removing values in place, squeezing repeated characters, and memory-saving code."
+  },
+  "questions": [
+    {
+      "id": "dsa-4-3-q1",
+      "display": "6.2.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Remove duplicates",
+      "prompt": "a is sorted. Keep one copy of each number at the front of a and give back how many numbers are kept. The code gives the wrong answer for an empty list. Change one line.",
+      "type": "function",
+      "fn": "remove_duplicates",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              2,
+              2,
+              3,
+              5,
+              5,
+              5,
+              8
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              4,
+              9
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              0,
+              0,
+              1,
+              1,
+              2
+            ]
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "2, 3, 5 and 8 are kept: 4."
+        },
+        {
+          "test": 1,
+          "why": "Only 1 is kept: 1."
+        },
+        {
+          "test": 2,
+          "why": "An empty list keeps nothing: 0."
+        }
+      ],
+      "hints": {
+        "idea": "Think about the list with no numbers.",
+        "approach": "It has nothing to keep.",
+        "outline": "The first line should give back 0 for an empty list."
+      },
+      "tutorial": {
+        "steps": [
+          "Look at the first line.",
+          "For an empty list it gives back 1.",
+          "Make it give back 0."
+        ],
+        "why": "The rest of the code assumes the first number is kept (k starts at 1), which is only true when there is a first number."
+      },
+      "solution": {
+        "python": "def remove_duplicates(a):\n    if len(a) == 0:\n        return 0\n    k = 1\n    for i in range(1, len(a)):\n        if a[i] != a[k - 1]:\n            a[k] = a[i]\n            k = k + 1\n    return k\n",
+        "javascript": "function removeDuplicates(a) {\n  if (a.length === 0) return 0;\n  let k = 1;\n  for (let i = 1; i < a.length; i++) {\n    if (a[i] !== a[k - 1]) {\n      a[k] = a[i];\n      k = k + 1;\n    }\n  }\n  return k;\n}\n",
+        "java": "class Solution {\n    public int removeDuplicates(int[] a) {\n        if (a.length == 0) return 0;\n        int k = 1;\n        for (int i = 1; i < a.length; i++) {\n            if (a[i] != a[k - 1]) {\n                a[k] = a[i];\n                k = k + 1;\n            }\n        }\n        return k;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int removeDuplicates(vector<int> a) {\n        if (a.empty()) return 0;\n        int k = 1;\n        for (int i = 1; i < (int) a.size(); i++) {\n            if (a[i] != a[k - 1]) {\n                a[k] = a[i];\n                k = k + 1;\n            }\n        }\n        return k;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def remove_duplicates(a):\n    if len(a) == 0:\n        return 1\n    k = 1\n    for i in range(1, len(a)):\n        if a[i] != a[k - 1]:\n            a[k] = a[i]\n            k = k + 1\n    return k\n",
+        "javascript": "function removeDuplicates(a) {\n  if (a.length === 0) return 1;\n  let k = 1;\n  for (let i = 1; i < a.length; i++) {\n    if (a[i] !== a[k - 1]) {\n      a[k] = a[i];\n      k = k + 1;\n    }\n  }\n  return k;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-4-3-q2",
+      "display": "6.2.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "The kept numbers",
+      "prompt": "a is sorted. Remove the repeats in place as before, then give back the kept part of a as a list. Fill the blank with where the kept part ends.",
+      "type": "function",
+      "fn": "kept_part",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int[]",
+      "tests": [
+        [
+          [
+            [
+              2,
+              2,
+              3,
+              5,
+              5,
+              5,
+              8
+            ]
+          ],
+          [
+            2,
+            3,
+            5,
+            8
+          ]
+        ],
+        [
+          [
+            [
+              7,
+              7
+            ]
+          ],
+          [
+            7
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The front of a becomes 2, 3, 5, 8."
+        },
+        {
+          "test": 1,
+          "why": "Only 7."
+        },
+        {
+          "test": 2,
+          "why": "Nothing."
+        }
+      ],
+      "hints": {
+        "idea": "k counts the kept numbers, and they sit at indexes 0 to k - 1.",
+        "approach": "A slice up to k gives exactly them.",
+        "outline": "return a[:k]."
+      },
+      "tutorial": {
+        "steps": [
+          "Run the read and write pointers.",
+          "Slice a from 0 up to k."
+        ],
+        "why": "Everything after index k - 1 is old leftovers and is not part of the answer."
+      },
+      "solution": {
+        "python": "def kept_part(a):\n    k = 0\n    for i in range(len(a)):\n        if k == 0 or a[i] != a[k - 1]:\n            a[k] = a[i]\n            k = k + 1\n    return a[:k]\n",
+        "javascript": "function keptPart(a) {\n  let k = 0;\n  for (let i = 0; i < a.length; i++) {\n    if (k === 0 || a[i] !== a[k - 1]) {\n      a[k] = a[i];\n      k = k + 1;\n    }\n  }\n  return a.slice(0, k);\n}\n",
+        "java": "class Solution {\n    public int[] keptPart(int[] a) {\n        int k = 0;\n        for (int i = 0; i < a.length; i++) {\n            if (k == 0 || a[i] != a[k - 1]) {\n                a[k] = a[i];\n                k = k + 1;\n            }\n        }\n        return Arrays.copyOf(a, k);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> keptPart(vector<int> a) {\n        int k = 0;\n        for (int i = 0; i < (int) a.size(); i++) {\n            if (k == 0 || a[i] != a[k - 1]) {\n                a[k] = a[i];\n                k = k + 1;\n            }\n        }\n        return vector<int>(a.begin(), a.begin() + k);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def kept_part(a):\n    k = 0\n    for i in range(len(a)):\n        if k == 0 or a[i] != a[k - 1]:\n            a[k] = a[i]\n            k = k + 1\n    return a[:___]\n",
+        "javascript": "function keptPart(a) {\n  let k = 0;\n  for (let i = 0; i < a.length; i++) {\n    if (k === 0 || a[i] !== a[k - 1]) {\n      a[k] = a[i];\n      k = k + 1;\n    }\n  }\n  return a.slice(0, ___);\n}\n"
+      }
+    },
+    {
+      "id": "dsa-4-3-q3",
+      "display": "6.2.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Count different, sorted",
+      "prompt": "a is sorted. Give back how many different numbers it has, without changing a.",
+      "type": "function",
+      "fn": "count_different",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              2,
+              2,
+              3,
+              5,
+              5,
+              8
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              4,
+              4,
+              4
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ]
+          ],
+          4
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "2, 3, 5 and 8: 4."
+        },
+        {
+          "test": 1,
+          "why": "Only 4: 1."
+        },
+        {
+          "test": 2,
+          "why": "Nothing: 0."
+        }
+      ],
+      "hints": {
+        "idea": "In a sorted list, a new number starts wherever a[i] differs from a[i - 1].",
+        "approach": "Count the first number, then each change.",
+        "outline": "count = 1 if a is not empty; for i from 1: if a[i] != a[i - 1], count + 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Give back 0 for an empty list.",
+          "Start count at 1 for the first number.",
+          "Add 1 at every change between neighbours."
+        ],
+        "why": "Sorting puts equal numbers next to each other, so comparing neighbours finds every new number."
+      },
+      "solution": {
+        "python": "def count_different(a):\n    if len(a) == 0:\n        return 0\n    count = 1\n    for i in range(1, len(a)):\n        if a[i] != a[i - 1]:\n            count = count + 1\n    return count\n",
+        "javascript": "function countDifferent(a) {\n  if (a.length === 0) return 0;\n  let count = 1;\n  for (let i = 1; i < a.length; i++) {\n    if (a[i] !== a[i - 1]) count = count + 1;\n  }\n  return count;\n}\n",
+        "java": "class Solution {\n    public int countDifferent(int[] a) {\n        if (a.length == 0) return 0;\n        int count = 1;\n        for (int i = 1; i < a.length; i++) if (a[i] != a[i - 1]) count = count + 1;\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int countDifferent(vector<int> a) {\n        if (a.empty()) return 0;\n        int count = 1;\n        for (int i = 1; i < (int) a.size(); i++) if (a[i] != a[i - 1]) count = count + 1;\n        return count;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-3-q4",
+      "display": "6.2.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Remove a value",
+      "prompt": "Remove every copy of v from a in place, keeping the order of the rest. Give back the kept part as a list.",
+      "type": "function",
+      "fn": "remove_value",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "v",
+          "type": "int"
+        }
+      ],
+      "returns": "int[]",
+      "tests": [
+        [
+          [
+            [
+              3,
+              2,
+              2,
+              3,
+              4
+            ],
+            3
+          ],
+          [
+            2,
+            2,
+            4
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            1
+          ],
+          []
+        ],
+        [
+          [
+            [],
+            5
+          ],
+          []
+        ],
+        [
+          [
+            [
+              5,
+              6,
+              7
+            ],
+            9
+          ],
+          [
+            5,
+            6,
+            7
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Without the 3s: [2, 2, 4]."
+        },
+        {
+          "test": 1,
+          "why": "Every number is removed: an empty list."
+        },
+        {
+          "test": 2,
+          "why": "Nothing to remove from: an empty list."
+        }
+      ],
+      "hints": {
+        "idea": "The read pointer i visits every box; the write pointer k marks the next free place.",
+        "approach": "Copy a[i] to a[k] only when it is not v.",
+        "outline": "if a[i] != v: a[k] = a[i]; k = k + 1. Give back a[:k]."
+      },
+      "tutorial": {
+        "steps": [
+          "Start k at 0.",
+          "For each i, if a[i] is not v, write it at k and move k.",
+          "Give back a[:k]."
+        ],
+        "why": "The write pointer never passes the read pointer, so no value is overwritten before it is read."
+      },
+      "solution": {
+        "python": "def remove_value(a, v):\n    k = 0\n    for i in range(len(a)):\n        if a[i] != v:\n            a[k] = a[i]\n            k = k + 1\n    return a[:k]\n",
+        "javascript": "function removeValue(a, v) {\n  let k = 0;\n  for (let i = 0; i < a.length; i++) {\n    if (a[i] !== v) {\n      a[k] = a[i];\n      k = k + 1;\n    }\n  }\n  return a.slice(0, k);\n}\n",
+        "java": "class Solution {\n    public int[] removeValue(int[] a, int v) {\n        int k = 0;\n        for (int i = 0; i < a.length; i++) {\n            if (a[i] != v) {\n                a[k] = a[i];\n                k = k + 1;\n            }\n        }\n        return Arrays.copyOf(a, k);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> removeValue(vector<int> a, int v) {\n        int k = 0;\n        for (int i = 0; i < (int) a.size(); i++) {\n            if (a[i] != v) {\n                a[k] = a[i];\n                k = k + 1;\n            }\n        }\n        return vector<int>(a.begin(), a.begin() + k);\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-3-q5",
+      "display": "6.2.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Zeros to the end",
+      "prompt": "Move every 0 in a to the end, keeping the order of the other numbers. Change a in place and give back a.",
+      "type": "function",
+      "fn": "zeros_to_end",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int[]",
+      "tests": [
+        [
+          [
+            [
+              0,
+              1,
+              0,
+              3,
+              12
+            ]
+          ],
+          [
+            1,
+            3,
+            12,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            [
+              0,
+              0,
+              1
+            ]
+          ],
+          [
+            1,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              4,
+              5
+            ]
+          ],
+          [
+            4,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              0
+            ]
+          ],
+          [
+            0
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1, 3, 12 keep their order, then the two zeros: [1, 3, 12, 0, 0]."
+        },
+        {
+          "test": 1,
+          "why": "1 first, then the zeros: [1, 0, 0]."
+        },
+        {
+          "test": 2,
+          "why": "Nothing to move."
+        }
+      ],
+      "hints": {
+        "idea": "First write the non-zero numbers to the front with a write pointer.",
+        "approach": "Then fill every place after k with 0.",
+        "outline": "Loop once to copy non-zeros, then set a[j] = 0 for j from k to the end."
+      },
+      "tutorial": {
+        "steps": [
+          "Copy every non-zero number to place k and move k.",
+          "Fill the places from k to the end with 0.",
+          "Give back a."
+        ],
+        "why": "It is the remove-a-value walk with v = 0, plus filling the freed places at the end."
+      },
+      "solution": {
+        "python": "def zeros_to_end(a):\n    k = 0\n    for i in range(len(a)):\n        if a[i] != 0:\n            a[k] = a[i]\n            k = k + 1\n    for j in range(k, len(a)):\n        a[j] = 0\n    return a\n",
+        "javascript": "function zerosToEnd(a) {\n  let k = 0;\n  for (let i = 0; i < a.length; i++) {\n    if (a[i] !== 0) {\n      a[k] = a[i];\n      k = k + 1;\n    }\n  }\n  for (let j = k; j < a.length; j++) a[j] = 0;\n  return a;\n}\n",
+        "java": "class Solution {\n    public int[] zerosToEnd(int[] a) {\n        int k = 0;\n        for (int i = 0; i < a.length; i++) {\n            if (a[i] != 0) {\n                a[k] = a[i];\n                k = k + 1;\n            }\n        }\n        for (int j = k; j < a.length; j++) a[j] = 0;\n        return a;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> zerosToEnd(vector<int> a) {\n        int k = 0;\n        for (int i = 0; i < (int) a.size(); i++) {\n            if (a[i] != 0) {\n                a[k] = a[i];\n                k = k + 1;\n            }\n        }\n        for (int j = k; j < (int) a.size(); j++) a[j] = 0;\n        return a;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-3-q6",
+      "display": "6.2.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "At most two copies",
+      "prompt": "a is sorted. Keep at most two copies of each number, in place, and give back the kept part as a list.",
+      "type": "function",
+      "fn": "at_most_two",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              1,
+              1,
+              2,
+              2,
+              3
+            ]
+          ],
+          [
+            1,
+            1,
+            2,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              5,
+              6,
+              7
+            ]
+          ],
+          [
+            5,
+            6,
+            7
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              1,
+              2,
+              2,
+              2,
+              2,
+              3,
+              3,
+              3
+            ]
+          ],
+          [
+            1,
+            1,
+            2,
+            2,
+            3,
+            3
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The third 1 is dropped: [1, 1, 2, 2, 3]."
+        },
+        {
+          "test": 1,
+          "why": "Two 0s are kept: [0, 0]."
+        },
+        {
+          "test": 2,
+          "why": "Nothing."
+        }
+      ],
+      "hints": {
+        "idea": "Compare a[i] with the kept number two places back, a[k - 2].",
+        "approach": "If they are equal, there are already two copies: skip.",
+        "outline": "Keep a[i] when k < 2 or a[i] != a[k - 2]."
+      },
+      "tutorial": {
+        "steps": [
+          "Start k at 0.",
+          "For each i, keep a[i] if k < 2 or a[i] differs from a[k - 2].",
+          "Give back a[:k]."
+        ],
+        "why": "In a sorted list, if a[k - 2] equals a[i] then a[k - 1] does too, so two copies are already kept."
+      },
+      "solution": {
+        "python": "def at_most_two(a):\n    k = 0\n    for i in range(len(a)):\n        if k < 2 or a[i] != a[k - 2]:\n            a[k] = a[i]\n            k = k + 1\n    return a[:k]\n",
+        "javascript": "function atMostTwo(a) {\n  let k = 0;\n  for (let i = 0; i < a.length; i++) {\n    if (k < 2 || a[i] !== a[k - 2]) {\n      a[k] = a[i];\n      k = k + 1;\n    }\n  }\n  return a.slice(0, k);\n}\n",
+        "java": "class Solution {\n    public int[] atMostTwo(int[] a) {\n        int k = 0;\n        for (int i = 0; i < a.length; i++) {\n            if (k < 2 || a[i] != a[k - 2]) {\n                a[k] = a[i];\n                k = k + 1;\n            }\n        }\n        return Arrays.copyOf(a, k);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> atMostTwo(vector<int> a) {\n        int k = 0;\n        for (int i = 0; i < (int) a.size(); i++) {\n            if (k < 2 || a[i] != a[k - 2]) {\n                a[k] = a[i];\n                k = k + 1;\n            }\n        }\n        return vector<int>(a.begin(), a.begin() + k);\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-3-q7",
+      "display": "6.2.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Squeeze repeats",
+      "prompt": "Give back s with every run of the same character squeezed to one character. aaabccdd becomes abcd.",
+      "type": "function",
+      "fn": "squeeze",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        }
+      ],
+      "returns": "string",
+      "tests": [
+        [
+          [
+            "aaabccdd"
+          ],
+          "abcd"
+        ],
+        [
+          [
+            "abc"
+          ],
+          "abc"
+        ],
+        [
+          [
+            ""
+          ],
+          ""
+        ],
+        [
+          [
+            "zzzz"
+          ],
+          "z"
+        ],
+        [
+          [
+            "aabbaa"
+          ],
+          "aba"
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "aaa becomes a, b stays, cc becomes c, dd becomes d: abcd."
+        },
+        {
+          "test": 1,
+          "why": "No runs: abc."
+        },
+        {
+          "test": 2,
+          "why": "Nothing: an empty string."
+        }
+      ],
+      "hints": {
+        "idea": "A string cannot change in place, so keep the kept characters in a list.",
+        "approach": "Keep a character when it differs from the last kept one.",
+        "outline": "Keep c when kept is empty or kept[len(kept) - 1] != c. At the end, join kept with nothing between."
+      },
+      "tutorial": {
+        "steps": [
+          "Start with an empty list of kept characters.",
+          "For each character, keep it if the list is empty or the last kept character is different.",
+          "Join the kept characters."
+        ],
+        "why": "This is remove duplicates on text; the list plays the part of the write pointer."
+      },
+      "solution": {
+        "python": "def squeeze(s):\n    kept = []\n    for c in s:\n        if len(kept) == 0 or kept[len(kept) - 1] != c:\n            kept.append(c)\n    return \"\".join(kept)\n",
+        "javascript": "function squeeze(s) {\n  const kept = [];\n  for (const c of s) {\n    if (kept.length === 0 || kept[kept.length - 1] !== c) kept.push(c);\n  }\n  return kept.join(\"\");\n}\n",
+        "java": "class Solution {\n    public String squeeze(String s) {\n        StringBuilder kept = new StringBuilder();\n        for (char c : s.toCharArray()) {\n            if (kept.length() == 0 || kept.charAt(kept.length() - 1) != c) kept.append(c);\n        }\n        return kept.toString();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    string squeeze(string s) {\n        string kept = \"\";\n        for (char c : s) {\n            if (kept.empty() || kept.back() != c) kept = kept + c;\n        }\n        return kept;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-3-q8",
+      "display": "6.2.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Repeats out, any order",
+      "prompt": "a is not sorted. Remove the repeats in place, keeping the first copy of each number in order, and give back the kept part.",
+      "type": "function",
+      "fn": "dedupe_unsorted",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int[]",
+      "tests": [
+        [
+          [
+            [
+              4,
+              1,
+              4,
+              2,
+              1
+            ]
+          ],
+          [
+            4,
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            [
+              3,
+              3,
+              3
+            ]
+          ],
+          [
+            3
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              5,
+              1,
+              5,
+              1,
+              5
+            ]
+          ],
+          [
+            5,
+            1
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "4, 1, 2 are kept the first time; the later 4 and 1 go."
+        },
+        {
+          "test": 1,
+          "why": "Only 3."
+        },
+        {
+          "test": 2,
+          "why": "Nothing."
+        }
+      ],
+      "hints": {
+        "idea": "Neighbours do not help when the list is not sorted.",
+        "approach": "Remember the kept numbers in a set.",
+        "outline": "Keep a[i] when it is not in the set; add it to the set and write it at k."
+      },
+      "tutorial": {
+        "steps": [
+          "Start k at 0 and an empty set.",
+          "For each i, if a[i] is new, add it to the set and write it at k.",
+          "Give back a[:k]."
+        ],
+        "why": "The set answers have I kept this already in about one step, so the walk stays about n steps."
+      },
+      "solution": {
+        "python": "def dedupe_unsorted(a):\n    seen = set()\n    k = 0\n    for i in range(len(a)):\n        if a[i] not in seen:\n            seen.add(a[i])\n            a[k] = a[i]\n            k = k + 1\n    return a[:k]\n",
+        "javascript": "function dedupeUnsorted(a) {\n  const seen = new Set();\n  let k = 0;\n  for (let i = 0; i < a.length; i++) {\n    if (!seen.has(a[i])) {\n      seen.add(a[i]);\n      a[k] = a[i];\n      k = k + 1;\n    }\n  }\n  return a.slice(0, k);\n}\n",
+        "java": "class Solution {\n    public int[] dedupeUnsorted(int[] a) {\n        Set<Integer> seen = new HashSet<>();\n        int k = 0;\n        for (int i = 0; i < a.length; i++) {\n            if (!seen.contains(a[i])) {\n                seen.add(a[i]);\n                a[k] = a[i];\n                k = k + 1;\n            }\n        }\n        return Arrays.copyOf(a, k);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> dedupeUnsorted(vector<int> a) {\n        unordered_set<int> seen;\n        int k = 0;\n        for (int i = 0; i < (int) a.size(); i++) {\n            if (!seen.count(a[i])) {\n                seen.insert(a[i]);\n                a[k] = a[i];\n                k = k + 1;\n            }\n        }\n        return vector<int>(a.begin(), a.begin() + k);\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-3-q9",
+      "display": "6.2.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Merge without repeats",
+      "prompt": "a and b are sorted. Give back one sorted list with every number that is in a or b, each only once.",
+      "type": "function",
+      "fn": "merge_unique",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "b",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              3,
+              5
+            ],
+            [
+              2,
+              3,
+              6
+            ]
+          ],
+          [
+            1,
+            2,
+            3,
+            5,
+            6
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              1,
+              2
+            ],
+            [
+              2,
+              2,
+              3
+            ]
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            [],
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              4,
+              5
+            ],
+            []
+          ],
+          [
+            4,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              9
+            ],
+            [
+              2,
+              3,
+              4
+            ]
+          ],
+          [
+            1,
+            2,
+            3,
+            4,
+            9
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1, 2, 3, 5, 6: the 3 in both lists appears once."
+        },
+        {
+          "test": 1,
+          "why": "1, 2, 3: repeats inside a list go too."
+        },
+        {
+          "test": 2,
+          "why": "Nothing."
+        }
+      ],
+      "hints": {
+        "idea": "Walk both lists with i and j; always take the smaller front number.",
+        "approach": "Before adding, check it differs from the last number added.",
+        "outline": "Take the smaller of a[i] and b[j]; when one list ends, take from the other."
+      },
+      "tutorial": {
+        "steps": [
+          "Start i and j at 0 and an empty answer.",
+          "Pick x, the smaller front number, and move that pointer.",
+          "Add x if the answer is empty or its last number differs from x.",
+          "Give back the answer."
+        ],
+        "why": "Taking the smaller front number each time keeps the answer sorted, and checking the last added number drops repeats."
+      },
+      "solution": {
+        "python": "def merge_unique(a, b):\n    out = []\n    i = 0\n    j = 0\n    while i < len(a) or j < len(b):\n        if j == len(b) or (i < len(a) and a[i] <= b[j]):\n            x = a[i]\n            i = i + 1\n        else:\n            x = b[j]\n            j = j + 1\n        if len(out) == 0 or out[len(out) - 1] != x:\n            out.append(x)\n    return out\n",
+        "javascript": "function mergeUnique(a, b) {\n  const out = [];\n  let i = 0;\n  let j = 0;\n  while (i < a.length || j < b.length) {\n    let x;\n    if (j === b.length || (i < a.length && a[i] <= b[j])) {\n      x = a[i];\n      i = i + 1;\n    } else {\n      x = b[j];\n      j = j + 1;\n    }\n    if (out.length === 0 || out[out.length - 1] !== x) out.push(x);\n  }\n  return out;\n}\n",
+        "java": "class Solution {\n    public int[] mergeUnique(int[] a, int[] b) {\n        List<Integer> out = new ArrayList<>();\n        int i = 0, j = 0;\n        while (i < a.length || j < b.length) {\n            int x;\n            if (j == b.length || (i < a.length && a[i] <= b[j])) x = a[i++];\n            else x = b[j++];\n            if (out.isEmpty() || out.get(out.size() - 1) != x) out.add(x);\n        }\n        int[] r = new int[out.size()];\n        for (int k = 0; k < r.length; k++) r[k] = out.get(k);\n        return r;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> mergeUnique(vector<int> a, vector<int> b) {\n        vector<int> out;\n        int i = 0, j = 0;\n        while (i < (int) a.size() || j < (int) b.size()) {\n            int x;\n            if (j == (int) b.size() || (i < (int) a.size() && a[i] <= b[j])) x = a[i++];\n            else x = b[j++];\n            if (out.empty() || out.back() != x) out.push_back(x);\n        }\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-3-q10",
+      "display": "6.2.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Common numbers",
+      "prompt": "a and b are sorted. Give back a sorted list of the numbers in both lists, each only once.",
+      "type": "function",
+      "fn": "common_sorted",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "b",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              2,
+              3,
+              5
+            ],
+            [
+              2,
+              2,
+              5,
+              7
+            ]
+          ],
+          [
+            2,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          []
+        ],
+        [
+          [
+            [],
+            [
+              1
+            ]
+          ],
+          []
+        ],
+        [
+          [
+            [
+              4,
+              4,
+              4
+            ],
+            [
+              4
+            ]
+          ],
+          [
+            4
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              3,
+              5,
+              7
+            ],
+            [
+              1,
+              3,
+              5,
+              7
+            ]
+          ],
+          [
+            1,
+            3,
+            5,
+            7
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "2 and 5 are in both: [2, 5]."
+        },
+        {
+          "test": 1,
+          "why": "Nothing in common."
+        },
+        {
+          "test": 2,
+          "why": "An empty list has nothing in common."
+        }
+      ],
+      "hints": {
+        "idea": "Walk both lists; move the pointer with the smaller number.",
+        "approach": "When both numbers are equal, it is common: add it once and move both.",
+        "outline": "If a[i] == b[j]: add if new, i + 1, j + 1; elif a[i] < b[j]: i + 1; else j + 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Start i and j at 0.",
+          "If the front numbers are equal, add it (if it is not the last added) and move both.",
+          "Else move the pointer with the smaller number.",
+          "Give back the list."
+        ],
+        "why": "The smaller front number cannot appear in the other list later (it only holds bigger numbers from there), so it is safe to skip."
+      },
+      "solution": {
+        "python": "def common_sorted(a, b):\n    out = []\n    i = 0\n    j = 0\n    while i < len(a) and j < len(b):\n        if a[i] == b[j]:\n            if len(out) == 0 or out[len(out) - 1] != a[i]:\n                out.append(a[i])\n            i = i + 1\n            j = j + 1\n        elif a[i] < b[j]:\n            i = i + 1\n        else:\n            j = j + 1\n    return out\n",
+        "javascript": "function commonSorted(a, b) {\n  const out = [];\n  let i = 0;\n  let j = 0;\n  while (i < a.length && j < b.length) {\n    if (a[i] === b[j]) {\n      if (out.length === 0 || out[out.length - 1] !== a[i]) out.push(a[i]);\n      i = i + 1;\n      j = j + 1;\n    } else if (a[i] < b[j]) i = i + 1;\n    else j = j + 1;\n  }\n  return out;\n}\n",
+        "java": "class Solution {\n    public int[] commonSorted(int[] a, int[] b) {\n        List<Integer> out = new ArrayList<>();\n        int i = 0, j = 0;\n        while (i < a.length && j < b.length) {\n            if (a[i] == b[j]) {\n                if (out.isEmpty() || out.get(out.size() - 1) != a[i]) out.add(a[i]);\n                i = i + 1;\n                j = j + 1;\n            } else if (a[i] < b[j]) i = i + 1;\n            else j = j + 1;\n        }\n        int[] r = new int[out.size()];\n        for (int k = 0; k < r.length; k++) r[k] = out.get(k);\n        return r;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> commonSorted(vector<int> a, vector<int> b) {\n        vector<int> out;\n        int i = 0, j = 0;\n        while (i < (int) a.size() && j < (int) b.size()) {\n            if (a[i] == b[j]) {\n                if (out.empty() || out.back() != a[i]) out.push_back(a[i]);\n                i = i + 1;\n                j = j + 1;\n            } else if (a[i] < b[j]) i = i + 1;\n            else j = j + 1;\n        }\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-3-q11",
+      "display": "Assignment 6.2",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Where each number starts",
+      "prompt": "a is sorted. Give back the list of indexes where a new number starts: the index of the first copy of each number.",
+      "type": "function",
+      "fn": "first_positions",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int[]",
+      "tests": [
+        [
+          [
+            [
+              2,
+              2,
+              3,
+              5,
+              5,
+              5,
+              8
+            ]
+          ],
+          [
+            0,
+            2,
+            3,
+            6
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          [
+            0
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              4,
+              6,
+              9
+            ]
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            [
+              0,
+              0,
+              1,
+              1
+            ]
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "2 starts at 0, 3 at 2, 5 at 3, 8 at 6."
+        },
+        {
+          "test": 1,
+          "why": "Only 1, starting at 0."
+        },
+        {
+          "test": 2,
+          "why": "Nothing."
+        }
+      ],
+      "hints": {
+        "idea": "Index 0 always starts a number.",
+        "approach": "After that, a new number starts where a[i] differs from a[i - 1].",
+        "outline": "Add 0 if a is not empty; for i from 1: if a[i] != a[i - 1], add i."
+      },
+      "tutorial": {
+        "steps": [
+          "Start an empty list.",
+          "Add 0 if a has numbers.",
+          "Add every i from 1 where a[i] differs from a[i - 1].",
+          "Give back the list."
+        ],
+        "why": "These are exactly the indexes the read pointer copies from when removing duplicates."
+      },
+      "solution": {
+        "python": "def first_positions(a):\n    out = []\n    for i in range(len(a)):\n        if i == 0 or a[i] != a[i - 1]:\n            out.append(i)\n    return out\n",
+        "javascript": "function firstPositions(a) {\n  const out = [];\n  for (let i = 0; i < a.length; i++) {\n    if (i === 0 || a[i] !== a[i - 1]) out.push(i);\n  }\n  return out;\n}\n",
+        "java": "class Solution {\n    public int[] firstPositions(int[] a) {\n        List<Integer> out = new ArrayList<>();\n        for (int i = 0; i < a.length; i++) if (i == 0 || a[i] != a[i - 1]) out.add(i);\n        int[] r = new int[out.size()];\n        for (int k = 0; k < r.length; k++) r[k] = out.get(k);\n        return r;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> firstPositions(vector<int> a) {\n        vector<int> out;\n        for (int i = 0; i < (int) a.size(); i++) if (i == 0 || a[i] != a[i - 1]) out.push_back(i);\n        return out;\n    }\n};\n"
+      }
+    }
+  ]
+}

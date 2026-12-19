@@ -6,7 +6,7 @@
   "title": "Running total",
   "minutes": 5,
   "topic": "prefix-sums",
-  "goal": "Build running totals (prefix sums) in one pass: each total is the last total plus one number.",
+  "goal": "Build running totals in one pass: each total is the last total plus one number.",
   "scene": "dsa",
   "level": "beginner",
   "video": null,
@@ -14,7 +14,6 @@
     "main": {"algo":"prefixBuild","input":{"a":[5,3,8,2,6]}},
     "trap": {"algo":"prefixBuild","input":{"a":[5,3,8,2,6]},"variant":"startFirst"}
   },
-  "race": {"mine":"Add to the last total","simple":"Add from the start each time","unit":"steps","other":15},
   "code": {
     "plain": [
       ["start","pre = [0]: the total of no numbers"],
@@ -58,32 +57,35 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
       "title": "Totals as you go",
       "trace": [0,0],
-      "text": "A running total, also called a prefix sum, adds the numbers up as you go. pre[i] is the total of the first i numbers. pre[0] is 0: the total of no numbers at all.",
+      "text": "A shop sells 5, 3, 8, 2 and 6 items on five days. Under the days we keep a second row: the total sold so far. It starts with 0, the total before any day.",
       "frames": [
         {"line":"start","vars":[["pre[0]",0]],"checks":0,"views":[{"kind":"array","name":"a","items":[5,3,8,2,6]},{"kind":"array","name":"pre","items":[0]}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Last total plus one number",
       "trace": [1,2],
-      "text": "pre[1] = 0 + 5 = 5. pre[2] = 5 + 3 = 8. Each new total is the last total plus one number: just one step, never adding from the start again.",
+      "text": "After day 1 the total is 0 + 5 = 5. After day 2 it is 5 + 3 = 8. Each new total is the last total plus one number: one step, never adding from the start again.",
       "frames": [
         {"line":"add","vars":[["i",0],["a[i]",5],["pre[0]",0],["pre[1]",5]],"checks":1,"views":[{"kind":"array","name":"a","items":[5,3,8,2,6],"ptrs":{"i":0},"win":[0,0]},{"kind":"array","name":"pre","items":[0,5],"scan":1,"marks":{"0":"lit"}}]},
         {"line":"add","vars":[["i",1],["a[i]",3],["pre[1]",5],["pre[2]",8]],"checks":2,"views":[{"kind":"array","name":"a","items":[5,3,8,2,6],"ptrs":{"i":1},"win":[0,1]},{"kind":"array","name":"pre","items":[0,5,8],"scan":2,"marks":{"1":"lit"}}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "The grand total",
       "trace": [3,4],
       "reveal": [5,6],
-      "text": "pre[3] = 8 + 8 = 16 and pre[4] = 16 + 2 = 18. One number, 6, is left.",
+      "text": "Then 8 + 8 = 16 and 16 + 2 = 18. One number, 6, is left.",
       "guess": {
-        "question": "What is pre[5], the total of all 5 numbers?",
+        "question": "What is the total of all 5 days?",
         "options": ["18","24","26"],
         "answer": 1,
         "right": "Yes. 18 + 6 = 24, the total of 5, 3, 8, 2 and 6.",
@@ -100,25 +102,28 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
-      "title": "Build once, use many times",
-      "trace": [6,6],
-      "race": {"n":1000000,"mine":1000000,"other":500000500000},
-      "text": "Building all the totals takes n steps: O(n). Adding from the start again for every place would take 1 + 2 + ... + n, about n times n / 2. Once built, the totals answer range questions in one step: that is the next lesson.",
-      "where": [
-        "Score after each over of a cricket match",
-        "Wallet balance after each payment",
-        "Distance covered after each day of a trek"
-      ],
+      "title": "Totals as code",
+      "trace": [0,6],
+      "text": "Look at the code panel. pre starts with 0. For each number, the code adds the last total plus that number to the end of pre. Place i of pre is the total of the first i numbers.",
       "frames": [
+        {"line":"start","vars":[["pre[0]",0]],"checks":0,"views":[{"kind":"array","name":"a","items":[5,3,8,2,6]},{"kind":"array","name":"pre","items":[0]}]},
+        {"line":"add","vars":[["i",0],["a[i]",5],["pre[0]",0],["pre[1]",5]],"checks":1,"views":[{"kind":"array","name":"a","items":[5,3,8,2,6],"ptrs":{"i":0},"win":[0,0]},{"kind":"array","name":"pre","items":[0,5],"scan":1,"marks":{"0":"lit"}}]},
+        {"line":"add","vars":[["i",1],["a[i]",3],["pre[1]",5],["pre[2]",8]],"checks":2,"views":[{"kind":"array","name":"a","items":[5,3,8,2,6],"ptrs":{"i":1},"win":[0,1]},{"kind":"array","name":"pre","items":[0,5,8],"scan":2,"marks":{"1":"lit"}}]},
+        {"line":"add","vars":[["i",2],["a[i]",8],["pre[2]",8],["pre[3]",16]],"checks":3,"views":[{"kind":"array","name":"a","items":[5,3,8,2,6],"ptrs":{"i":2},"win":[0,2]},{"kind":"array","name":"pre","items":[0,5,8,16],"scan":3,"marks":{"2":"lit"}}]},
+        {"line":"add","vars":[["i",3],["a[i]",2],["pre[3]",16],["pre[4]",18]],"checks":4,"views":[{"kind":"array","name":"a","items":[5,3,8,2,6],"ptrs":{"i":3},"win":[0,3]},{"kind":"array","name":"pre","items":[0,5,8,16,18],"scan":4,"marks":{"3":"lit"}}]},
+        {"line":"add","vars":[["i",4],["a[i]",6],["pre[4]",18],["pre[5]",24]],"checks":5,"views":[{"kind":"array","name":"a","items":[5,3,8,2,6],"ptrs":{"i":4},"win":[0,4]},{"kind":"array","name":"pre","items":[0,5,8,16,18,24],"scan":5,"marks":{"4":"lit"}}]},
         {"line":"done","vars":[["total",24]],"checks":5,"views":[{"kind":"array","name":"a","items":[5,3,8,2,6]},{"kind":"array","name":"pre","items":[0,5,8,16,18,24]}]}
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
-      "title": "Where students slip: starting at a[0]",
+      "title": "Where students slip: starting at the first number",
       "run": "trap",
       "trace": [0,6],
+      "text": "If the totals start at the first number, 5, instead of 0, the loop adds 5 again. Every total is 5 too big: the last one is 29, not 24. Start from 0, the total of no numbers.",
       "bug": {
         "key": "start",
         "text": {
@@ -129,7 +134,6 @@
           "javascript": "  const pre = [a[0]];"
         }
       },
-      "text": "If the total starts at a[0] instead of 0, the loop adds 5 again. Every total is 5 too big: the last one is 29, not 24. Start from 0, the total of no numbers.",
       "frames": [
         {"line":"start","vars":[["pre[0]",5]],"checks":0,"views":[{"kind":"array","name":"a","items":[5,3,8,2,6]},{"kind":"array","name":"pre","items":[5]}]},
         {"line":"add","vars":[["i",0],["a[i]",5],["pre[0]",5],["pre[1]",10]],"checks":1,"views":[{"kind":"array","name":"a","items":[5,3,8,2,6],"ptrs":{"i":0},"win":[0,0]},{"kind":"array","name":"pre","items":[5,10],"scan":1,"marks":{"0":"lit"}}]},
@@ -139,44 +143,33 @@
         {"line":"add","vars":[["i",4],["a[i]",6],["pre[4]",23],["pre[5]",29]],"checks":5,"views":[{"kind":"array","name":"a","items":[5,3,8,2,6],"ptrs":{"i":4},"win":[0,4]},{"kind":"array","name":"pre","items":[5,10,13,21,23,29],"scan":5,"marks":{"4":"lit"}}]},
         {"line":"done","vars":[["total",29]],"checks":5,"views":[{"kind":"array","name":"a","items":[5,3,8,2,6]},{"kind":"array","name":"pre","items":[5,10,13,21,23,29]}]}
       ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "Prefix sums",
+      "trace": [6,6],
+      "race": {"n":1000000,"mine":1000000,"other":500000500000},
+      "text": "Now the name. A row of running totals is called a prefix sum, because each total covers a prefix, the start of the list. Building it takes n steps: O(n). Adding from the start again for every place would take about n times n / 2. Once built, it answers range questions in one step: that is the next lesson.",
+      "where": [
+        "Score after each over of a cricket match",
+        "Wallet balance after each payment",
+        "Distance covered after each day of a trek"
+      ],
+      "frames": [
+        {"line":"done","vars":[["total",24]],"checks":5,"views":[{"kind":"array","name":"a","items":[5,3,8,2,6]},{"kind":"array","name":"pre","items":[0,5,8,16,18,24]}]}
+      ]
     }
   ],
   "recap": [
-    "pre[i] is the total of the first i numbers, and pre[0] = 0.",
-    "Each total is the last total plus one number: O(n) to build.",
-    "Start from 0, or every total is off."
+    "pre starts with 0, the total of no numbers.",
+    "Each total is the last total plus one number.",
+    "Building all totals is O(n)."
   ],
   "keyPoints": [
-    "A running total, or prefix sum, pre[i], is the total of the first i numbers.",
-    "Build it in one pass: each total is the last total plus one number, O(n).",
-    "Start from 0, the total of no numbers; starting at a[0] counts it twice."
+    "A prefix sum keeps the running total: place i is the total of the first i numbers.",
+    "Start with 0, then each total is the last total plus one number.",
+    "Building the totals takes one pass: O(n)."
   ],
-  "tryIt": {
-    "task": "Write running_totals(nums): a list where item i is nums[0] + ... + nums[i]. Build it in one pass. The starter has a classic bug.",
-    "fn": "running_totals",
-    "params": [{"name":"nums","type":"long[]"}],
-    "returns": "long[]",
-    "tests": [[[[5,3,8,2,6]],[5,8,16,18,24]],[[[1,1,1]],[1,2,3]],[[[4]],[4]]],
-    "hidden": [[[[]],[]],[[[-2,5,-1]],[-2,3,2]],[[[0,0,7]],[0,0,7]],[[[10,20]],[10,30]]],
-    "starter": {
-      "python": "def running_totals(nums):\n    out = []\n    total = nums[0]\n    for x in nums:\n        total += x\n        out.append(total)\n    return out\n",
-      "javascript": "function runningTotals(nums) {\n  const out = [];\n  let total = nums[0];\n  for (const x of nums) {\n    total += x;\n    out.push(total);\n  }\n  return out;\n}\n",
-      "java": "class Solution {\n    public long[] runningTotals(long[] nums) {\n        long[] out = new long[nums.length];\n        long total = nums[0];\n        for (int i = 0; i < nums.length; i++) {\n            total += nums[i];\n            out[i] = total;\n        }\n        return out;\n    }\n}\n",
-      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> runningTotals(vector<long long> nums) {\n        vector<long long> out;\n        long long total = nums.at(0);\n        for (long long x : nums) {\n            total += x;\n            out.push_back(total);\n        }\n        return out;\n    }\n};\n"
-    },
-    "solution": {
-      "python": "def running_totals(nums):\n    out = []\n    total = 0\n    for x in nums:\n        total += x\n        out.append(total)\n    return out\n",
-      "javascript": "function runningTotals(nums) {\n  const out = [];\n  let total = 0;\n  for (const x of nums) {\n    total += x;\n    out.push(total);\n  }\n  return out;\n}\n",
-      "java": "class Solution {\n    public long[] runningTotals(long[] nums) {\n        long[] out = new long[nums.length];\n        long total = 0;\n        for (int i = 0; i < nums.length; i++) {\n            total += nums[i];\n            out[i] = total;\n        }\n        return out;\n    }\n}\n",
-      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> runningTotals(vector<long long> nums) {\n        vector<long long> out;\n        long long total = 0;\n        for (long long x : nums) {\n            total += x;\n            out.push_back(total);\n        }\n        return out;\n    }\n};\n"
-    },
-    "hints": [
-      {
-        "when": {"code":"total\\s*=\\s*nums(\\[0\\]|\\.at\\(0\\))"},
-        "text": "total starts at the first number, and then the loop adds it again. Start total at 0."
-      }
-    ],
-    "hint": "For [4] the answer is [4]. What does your code give?"
-  },
-  "practice": ["prefix-sums-e1","prefix-sums-e4","prefix-sums-e6"]
+  "race": {"mine":"Add to the last total","simple":"Add from the start each time","unit":"steps","other":15}
 }

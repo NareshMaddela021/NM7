@@ -1,0 +1,111 @@
+{
+  "lesson": "dsa-b5-2",
+  "cheatSheet": {
+    "keyPoints": [
+      "Count with a dictionary from item to count.",
+      "A new item starts at 1; an item seen before goes up by 1.",
+      "counts.get(c, 0) + 1 does both in one line.",
+      "One pass counts everything: O(n) time.",
+      "Loop over the dictionary afterwards to find the biggest count or the items seen once."
+    ],
+    "syntax": [
+      {
+        "code": "counts = {}\nfor c in \"banana\":\n    if c in counts:\n        counts[c] = counts[c] + 1\n    else:\n        counts[c] = 1\nprint(counts)",
+        "note": "Count each letter with a check.",
+        "output": "{'b': 1, 'a': 3, 'n': 2}",
+        "langs": {
+          "javascript": "const counts = new Map();\nfor (const c of \"banana\") counts.set(c, counts.has(c) ? counts.get(c) + 1 : 1);",
+          "java": "Map<Character, Integer> counts = new HashMap<>();\nfor (char c : \"banana\".toCharArray()) counts.put(c, counts.containsKey(c) ? counts.get(c) + 1 : 1);",
+          "cpp": "unordered_map<char, int> counts;\nfor (char c : string(\"banana\")) counts[c] = counts[c] + 1;"
+        }
+      },
+      {
+        "code": "counts = {}\nfor c in \"banana\":\n    counts[c] = counts.get(c, 0) + 1",
+        "note": "The same count in one line with a default of 0.",
+        "langs": {
+          "javascript": "for (const c of \"banana\") counts.set(c, (counts.get(c) || 0) + 1);",
+          "java": "for (char c : \"banana\".toCharArray()) counts.put(c, counts.getOrDefault(c, 0) + 1);",
+          "cpp": "for (char c : string(\"banana\")) counts[c]++;"
+        }
+      },
+      {
+        "code": "best = \"\"\nfor c in counts:\n    if best == \"\" or counts[c] > counts[best]:\n        best = c\nprint(best)",
+        "note": "Find the item with the biggest count.",
+        "output": "a",
+        "langs": {
+          "javascript": "let best = \"\";\nfor (const [c, n] of counts) if (best === \"\" || n > counts.get(best)) best = c;",
+          "java": "char best = 0;\nfor (char c : counts.keySet()) if (best == 0 || counts.get(c) > counts.get(best)) best = c;",
+          "cpp": "char best = 0;\nfor (auto& p : counts) if (best == 0 || p.second > counts[best]) best = p.first;"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Writing counts[c] = counts[c] + 1 for every letter.",
+        "fix": "The first time a letter comes, it has no count yet, so this is an error. Start at 1, or use counts.get(c, 0) + 1."
+      },
+      {
+        "mistake": "Starting a new letter at 0.",
+        "fix": "The letter has just been seen once, so its count starts at 1."
+      },
+      {
+        "mistake": "Counting with nested loops.",
+        "fix": "Comparing every item with every other is about n times n steps; one pass with a dictionary is n."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "After counting \"apple\", what is the count of p?",
+      "options": [
+        "1",
+        "2",
+        "3"
+      ],
+      "answer": 1,
+      "explain": "apple has two p, at index 1 and 2."
+    },
+    {
+      "q": "What does counts.get(\"z\", 0) + 1 give when z is not counted yet?",
+      "options": [
+        "0",
+        "1",
+        "An error"
+      ],
+      "answer": 1,
+      "explain": "get gives the default 0, and 0 + 1 = 1."
+    },
+    {
+      "q": "How many keys does the count of \"banana\" have?",
+      "options": [
+        "6",
+        "3",
+        "2",
+        "1"
+      ],
+      "answer": 1,
+      "explain": "The different letters are b, a and n: 3 keys."
+    },
+    {
+      "q": "Counting the letters of a text with n letters takes about how many steps?",
+      "options": [
+        "n",
+        "n times n",
+        "26"
+      ],
+      "answer": 0,
+      "explain": "One look and one update per letter: O(n)."
+    },
+    {
+      "q": "Which letter has the biggest count in \"mississippi\"?",
+      "options": [
+        "m",
+        "s",
+        "p",
+        "i and s are tied"
+      ],
+      "answer": 3,
+      "explain": "i appears 4 times and s appears 4 times, so they are tied."
+    }
+  ]
+}

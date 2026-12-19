@@ -6,7 +6,7 @@
   "title": "Two Sum",
   "minutes": 5,
   "topic": "hashing",
-  "goal": "Find two numbers that add up to a target in one pass, asking a hash map: have I already seen the number I need?",
+  "goal": "Find two numbers that add up to a target in one pass, asking a dictionary: have I already seen the number I need?",
   "scene": "dsa",
   "level": "beginner",
   "video": null,
@@ -14,11 +14,10 @@
     "main": {"algo":"twoSum","input":{"a":[4,7,1,9,6],"target":15}},
     "trap": {"algo":"twoSum","input":{"a":[3,4,2],"target":6},"variant":"insertFirst"}
   },
-  "race": {"mine":"One pass with a map","simple":"Every pair","unit":"checks","other":10},
   "code": {
     "plain": [
       ["start","seen = an empty map (number to its index)"],
-      [null,"For each number a[i]:"],
+      [null,"For each number a[i]"],
       ["need","    need = target - a[i]"],
       ["found","    Is need in seen? Give back [seen[need], i]"],
       ["store","    Store a[i] in seen with index i"],
@@ -76,19 +75,21 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
       "title": "What do I need?",
       "trace": [0,0],
-      "text": "Find two numbers that add up to 15 and give back their indexes. Checking every pair is slow. Better idea: for each number, work out the number it needs, and ask a hash map if we have already seen it.",
+      "text": "Here are the numbers 4, 7, 1, 9, 6. We want two of them that add up to 15, and their box numbers. Checking every pair is slow. Better: for each number, work out the partner it needs, and check whether we have already seen that partner.",
       "frames": [
         {"line":"start","vars":[["target",15]],"checks":0,"views":[{"kind":"array","items":[4,7,1,9,6]},{"kind":"buckets","name":"seen","n":5,"buckets":[[],[],[],[],[]]}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Look, then store",
       "trace": [1,4],
-      "text": "4 needs 15 - 4 = 11. Not seen yet, so store 4 with its index 0. 7 needs 8. Not seen either, so store 7 with index 1.",
+      "text": "4 needs 15 - 4 = 11. We have not seen 11, so we store 4 with its index 0. 7 needs 8. Not seen either, so we store 7 with index 1.",
       "frames": [
         {"line":"need","vars":[["i",0],["a[i]",4],["need",11]],"checks":1,"views":[{"kind":"array","items":[4,7,1,9,6],"scan":0},{"kind":"buckets","name":"seen","n":5,"buckets":[[],[],[],[],[]],"probe":1}]},
         {"line":"store","vars":[["i",0],["a[i]",4]],"checks":1,"views":[{"kind":"array","items":[4,7,1,9,6],"scan":0},{"kind":"buckets","name":"seen","n":5,"buckets":[[],[],[],[],[[4,0]]],"probe":4,"hit":[4,0]}]},
@@ -97,17 +98,18 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "What comes back?",
       "trace": [5,9],
       "reveal": [10,10],
       "text": "1 needs 14 and 9 needs 6: neither is seen, so both are stored. Now 6, at index 4, needs 9.",
       "guess": {
-        "question": "What does two_sum give back?",
+        "question": "Which two indexes come back?",
         "options": ["[3, 4]","[4, 3]","[-1, -1]"],
         "answer": 0,
         "right": "Yes. 9 was stored with index 3, so the pair is index 3 and index 4: 9 + 6 = 15.",
-        "wrong": "9 is in the map with index 3, and we are at index 4, so the answer is [3, 4] (the earlier index first).",
+        "wrong": "9 is stored with index 3, and we are at index 4, so the answer is [3, 4], the earlier index first.",
         "verify": {"var":"answer"}
       },
       "frames": [
@@ -122,25 +124,32 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
-      "title": "One pass instead of every pair",
-      "trace": [10,10],
-      "race": {"n":1000000,"mine":1000000,"other":499999500000},
-      "text": "Each number gets one map look-up and one store, about 1 step each. So n numbers take about n steps: O(n) time, with O(n) memory for the map. Checking every pair would be about n times n / 2 checks.",
-      "where": [
-        "Two payments that add up to a bill",
-        "Two items that use a gift card exactly",
-        "A classic first question in coding interviews"
-      ],
+      "title": "The idea as code",
+      "trace": [0,10],
+      "text": "Look at the code panel. seen is a dictionary from a number to its index. For each number the code works out need, the target minus the number. If need is a key in seen, the pair is found. If not, it stores the number with its index and goes on.",
       "frames": [
+        {"line":"start","vars":[["target",15]],"checks":0,"views":[{"kind":"array","items":[4,7,1,9,6]},{"kind":"buckets","name":"seen","n":5,"buckets":[[],[],[],[],[]]}]},
+        {"line":"need","vars":[["i",0],["a[i]",4],["need",11]],"checks":1,"views":[{"kind":"array","items":[4,7,1,9,6],"scan":0},{"kind":"buckets","name":"seen","n":5,"buckets":[[],[],[],[],[]],"probe":1}]},
+        {"line":"store","vars":[["i",0],["a[i]",4]],"checks":1,"views":[{"kind":"array","items":[4,7,1,9,6],"scan":0},{"kind":"buckets","name":"seen","n":5,"buckets":[[],[],[],[],[[4,0]]],"probe":4,"hit":[4,0]}]},
+        {"line":"need","vars":[["i",1],["a[i]",7],["need",8]],"checks":2,"views":[{"kind":"array","items":[4,7,1,9,6],"scan":1},{"kind":"buckets","name":"seen","n":5,"buckets":[[],[],[],[],[[4,0]]],"probe":3}]},
+        {"line":"store","vars":[["i",1],["a[i]",7]],"checks":2,"views":[{"kind":"array","items":[4,7,1,9,6],"scan":1},{"kind":"buckets","name":"seen","n":5,"buckets":[[],[],[[7,1]],[],[[4,0]]],"probe":2,"hit":[2,0]}]},
+        {"line":"need","vars":[["i",2],["a[i]",1],["need",14]],"checks":3,"views":[{"kind":"array","items":[4,7,1,9,6],"scan":2},{"kind":"buckets","name":"seen","n":5,"buckets":[[],[],[[7,1]],[],[[4,0]]],"probe":4}]},
+        {"line":"store","vars":[["i",2],["a[i]",1]],"checks":3,"views":[{"kind":"array","items":[4,7,1,9,6],"scan":2},{"kind":"buckets","name":"seen","n":5,"buckets":[[],[[1,2]],[[7,1]],[],[[4,0]]],"probe":1,"hit":[1,0]}]},
+        {"line":"need","vars":[["i",3],["a[i]",9],["need",6]],"checks":4,"views":[{"kind":"array","items":[4,7,1,9,6],"scan":3},{"kind":"buckets","name":"seen","n":5,"buckets":[[],[[1,2]],[[7,1]],[],[[4,0]]],"probe":1}]},
+        {"line":"store","vars":[["i",3],["a[i]",9]],"checks":4,"views":[{"kind":"array","items":[4,7,1,9,6],"scan":3},{"kind":"buckets","name":"seen","n":5,"buckets":[[],[[1,2]],[[7,1]],[],[[4,0],[9,3]]],"probe":4,"hit":[4,1]}]},
+        {"line":"need","vars":[["i",4],["a[i]",6],["need",9]],"checks":5,"views":[{"kind":"array","items":[4,7,1,9,6],"scan":4},{"kind":"buckets","name":"seen","n":5,"buckets":[[],[[1,2]],[[7,1]],[],[[4,0],[9,3]]],"probe":4}]},
         {"line":"found","vars":[["i",4],["need",9],["answer",[3,4]]],"checks":5,"views":[{"kind":"array","items":[4,7,1,9,6],"marks":{"3":"ok","4":"ok"}},{"kind":"buckets","name":"seen","n":5,"buckets":[[],[[1,2]],[[7,1]],[],[[4,0],[9,3]]],"probe":4,"found":[4,1]}]}
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
       "title": "Where students slip: store before looking",
       "run": "trap",
       "trace": [0,3],
+      "text": "Here the target is 6 and the first number is 3. If 3 is stored before the look-up, 3 finds itself: it needs 3, and 3 is already stored. The answer [0, 0] uses the same box twice. Look first, then store.",
       "bug": {
         "key": "need",
         "text": {
@@ -151,51 +160,39 @@
           "javascript": "    seen.set(a[i], i); const need = target - a[i];"
         }
       },
-      "text": "Here the target is 6 and the first number is 3. If 3 is stored before the look-up, 3 finds itself: it needs 3, and 3 is already in the map. The answer [0, 0] uses the same box twice. Look first, then store.",
       "frames": [
         {"line":"start","vars":[["target",6]],"checks":0,"views":[{"kind":"array","items":[3,4,2]},{"kind":"buckets","name":"seen","n":5,"buckets":[[],[],[],[],[]]}]},
         {"line":"store","vars":[["i",0],["a[i]",3]],"checks":0,"views":[{"kind":"array","items":[3,4,2],"scan":0},{"kind":"buckets","name":"seen","n":5,"buckets":[[],[],[],[[3,0]],[]],"probe":3,"hit":[3,0]}]},
         {"line":"need","vars":[["i",0],["a[i]",3],["need",3]],"checks":1,"views":[{"kind":"array","items":[3,4,2],"scan":0},{"kind":"buckets","name":"seen","n":5,"buckets":[[],[],[],[[3,0]],[]],"probe":3}]},
         {"line":"found","vars":[["i",0],["need",3],["answer",[0,0]]],"checks":1,"views":[{"kind":"array","items":[3,4,2],"marks":{"0":"ok"}},{"kind":"buckets","name":"seen","n":5,"buckets":[[],[],[],[[3,0]],[]],"probe":3,"found":[3,0]}]}
       ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "Two Sum",
+      "trace": [10,10],
+      "race": {"n":1000000,"mine":1000000,"other":499999500000},
+      "text": "Now the name. This problem is called Two Sum, a classic first question in coding tests. Each number gets one look-up and one store, about 1 step each, so n numbers take O(n) time and O(n) memory. Checking every pair would be about n times n / 2 checks.",
+      "where": [
+        "Two payments that add up to a bill",
+        "Two items that use a gift card exactly",
+        "A classic first question in coding interviews"
+      ],
+      "frames": [
+        {"line":"found","vars":[["i",4],["need",9],["answer",[3,4]]],"checks":5,"views":[{"kind":"array","items":[4,7,1,9,6],"marks":{"3":"ok","4":"ok"}},{"kind":"buckets","name":"seen","n":5,"buckets":[[],[[1,2]],[[7,1]],[],[[4,0],[9,3]]],"probe":4,"found":[4,1]}]}
+      ]
     }
   ],
   "recap": [
-    "For each number, ask the map for target - number.",
+    "For each number, look for target minus the number.",
     "Look first, then store, so a number never pairs with itself.",
     "One pass: O(n) time and O(n) memory."
   ],
   "keyPoints": [
-    "For each number, the number it needs is target minus it.",
-    "A hash map answers have I seen it? in about one step, so Two Sum takes one pass: O(n).",
-    "Look in the map first, then store the number, or a number can pair with itself."
+    "For each number, the partner it needs is the target minus it.",
+    "A dictionary answers have I seen it in about one step, so Two Sum takes one pass: O(n).",
+    "Look in the dictionary first, then store the number, or a number can pair with itself."
   ],
-  "tryIt": {
-    "task": "Write two_sum(nums, target): give back [i, j] with i < j and nums[i] + nums[j] == target, using the first j where this works, or [-1, -1]. Use a hash map. The starter has a classic bug.",
-    "fn": "two_sum",
-    "params": [{"name":"nums","type":"long[]"},{"name":"target","type":"long"}],
-    "returns": "long[]",
-    "tests": [[[[4,7,1,9,6],15],[3,4]],[[[3,4,2],6],[1,2]],[[[1,2],5],[-1,-1]]],
-    "hidden": [[[[],3],[-1,-1]],[[[3,3],6],[0,1]],[[[5],10],[-1,-1]],[[[2,8,5,5],10],[0,1]],[[[-1,4,7],3],[0,1]]],
-    "starter": {
-      "python": "def two_sum(nums, target):\n    seen = {}\n    for i in range(len(nums)):\n        seen[nums[i]] = i\n        need = target - nums[i]\n        if need in seen:\n            return [seen[need], i]\n    return [-1, -1]\n",
-      "javascript": "function twoSum(nums, target) {\n  const seen = new Map();\n  for (let i = 0; i < nums.length; i++) {\n    seen.set(nums[i], i);\n    const need = target - nums[i];\n    if (seen.has(need)) return [seen.get(need), i];\n  }\n  return [-1, -1];\n}\n",
-      "java": "import java.util.*;\n\nclass Solution {\n    public long[] twoSum(long[] nums, long target) {\n        Map<Long, Integer> seen = new HashMap<>();\n        for (int i = 0; i < nums.length; i++) {\n            seen.put(nums[i], i);\n            long need = target - nums[i];\n            if (seen.containsKey(need)) return new long[]{seen.get(need), i};\n        }\n        return new long[]{-1, -1};\n    }\n}\n",
-      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> twoSum(vector<long long> nums, long long target) {\n        unordered_map<long long, int> seen;\n        for (int i = 0; i < (int) nums.size(); i++) {\n            seen[nums[i]] = i;\n            long long need = target - nums[i];\n            if (seen.count(need)) return {seen[need], i};\n        }\n        return {-1, -1};\n    }\n};\n"
-    },
-    "solution": {
-      "python": "def two_sum(nums, target):\n    seen = {}\n    for i in range(len(nums)):\n        need = target - nums[i]\n        if need in seen:\n            return [seen[need], i]\n        seen[nums[i]] = i\n    return [-1, -1]\n",
-      "javascript": "function twoSum(nums, target) {\n  const seen = new Map();\n  for (let i = 0; i < nums.length; i++) {\n    const need = target - nums[i];\n    if (seen.has(need)) return [seen.get(need), i];\n    seen.set(nums[i], i);\n  }\n  return [-1, -1];\n}\n",
-      "java": "import java.util.*;\n\nclass Solution {\n    public long[] twoSum(long[] nums, long target) {\n        Map<Long, Integer> seen = new HashMap<>();\n        for (int i = 0; i < nums.length; i++) {\n            long need = target - nums[i];\n            if (seen.containsKey(need)) return new long[]{seen.get(need), i};\n            seen.put(nums[i], i);\n        }\n        return new long[]{-1, -1};\n    }\n}\n",
-      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> twoSum(vector<long long> nums, long long target) {\n        unordered_map<long long, int> seen;\n        for (int i = 0; i < (int) nums.size(); i++) {\n            long long need = target - nums[i];\n            if (seen.count(need)) return {seen[need], i};\n            seen[nums[i]] = i;\n        }\n        return {-1, -1};\n    }\n};\n"
-    },
-    "hints": [
-      {
-        "when": {"fails":[1,4]},
-        "text": "A number is stored before you look, so it finds itself (like 3 + 3 = 6 with one 3). Look for need first, then store the number."
-      }
-    ],
-    "hint": "Trace [3, 4, 2] with target 6 by hand. What is in seen when you look for the first time?"
-  },
-  "practice": ["hashing-e8","hashing-e4","hashing-m11"]
+  "race": {"mine":"One pass with a map","simple":"Every pair","unit":"checks","other":10}
 }

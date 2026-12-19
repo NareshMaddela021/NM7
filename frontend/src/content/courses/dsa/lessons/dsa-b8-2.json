@@ -1,0 +1,225 @@
+{
+  "id": "dsa-b8-2",
+  "course": "dsa",
+  "chapter": 8,
+  "n": 2,
+  "title": "Base case",
+  "minutes": 5,
+  "topic": "recursion-backtracking",
+  "goal": "Every recursive function needs a stop: the smallest case answered at once, and a smaller call that moves towards it.",
+  "scene": "dsa",
+  "level": "beginner",
+  "video": null,
+  "runs": {"main":{"algo":"countDown","input":{"n":3}},"trap":{"algo":"countDown","input":{"n":2},"variant":"noBase"}},
+  "code": {
+    "plain": [
+      ["start","Ask for a countdown from 3"],
+      ["call","A countdown from n goes on top of the pile"],
+      ["base","If n is 0, show Go and stop with no more calls"],
+      ["show","Else show n, then ask for a countdown from n - 1"],
+      ["back","When the smaller countdown is done, this one is done too"],
+      ["done","Every call is finished and the pile is empty"],
+      ["overflow","With no stop, the count goes below 0 and the pile overflows"]
+    ],
+    "python": [
+      [null,"def countdown(n):"],
+      ["call","    # this call goes on the call stack"],
+      [null,"    if n == 0:"],
+      ["base","        print(\"Go\")          # base case: no more calls"],
+      [null,"    else:"],
+      ["show","        print(n)"],
+      [null,"        countdown(n - 1)     # a smaller problem"],
+      ["back","    # this call is done and comes off the stack"],
+      ["start","countdown(3)"],
+      ["done","# the screen shows 3, 2, 1, Go"],
+      ["overflow","# with no base case: RecursionError"]
+    ],
+    "javascript": [
+      [null,"function countdown(n) {"],
+      ["call","  // this call goes on the call stack"],
+      [null,"  if (n === 0) {"],
+      ["base","    console.log(\"Go\");       // base case: no more calls"],
+      [null,"  } else {"],
+      ["show","    console.log(n);"],
+      [null,"    countdown(n - 1);        // a smaller problem"],
+      [null,"  }"],
+      ["back","  // this call is done and comes off the stack"],
+      [null,"}"],
+      ["start","countdown(3);"],
+      ["done","// the screen shows 3, 2, 1, Go"],
+      ["overflow","// with no base case: RangeError"]
+    ],
+    "java": [
+      [null,"void countdown(int n) {"],
+      ["call","    // this call goes on the call stack"],
+      [null,"    if (n == 0) {"],
+      ["base","        System.out.println(\"Go\");   // base case: no more calls"],
+      [null,"    } else {"],
+      ["show","        System.out.println(n);"],
+      [null,"        countdown(n - 1);           // a smaller problem"],
+      [null,"    }"],
+      ["back","    // this call is done and comes off the stack"],
+      [null,"}"],
+      ["start","countdown(3);"],
+      ["done","// the screen shows 3, 2, 1, Go"],
+      ["overflow","// with no base case: StackOverflowError"]
+    ],
+    "cpp": [
+      [null,"void countdown(int n) {"],
+      ["call","    // this call goes on the call stack"],
+      [null,"    if (n == 0) {"],
+      ["base","        cout << \"Go\" << endl;       // base case: no more calls"],
+      [null,"    } else {"],
+      ["show","        cout << n << endl;"],
+      [null,"        countdown(n - 1);           // a smaller problem"],
+      [null,"    }"],
+      ["back","    // this call is done and comes off the stack"],
+      [null,"}"],
+      ["start","countdown(3);"],
+      ["done","// the screen shows 3, 2, 1, Go"],
+      ["overflow","// with no base case: the program crashes (stack overflow)"]
+    ]
+  },
+  "steps": [
+    {
+      "stage": "picture",
+      "label": "concept",
+      "title": "Counting down to a launch",
+      "trace": [0,0],
+      "text": "Before a rocket launch, someone counts 3, 2, 1 and then says Go. We can plan this as a job that uses itself. To count down from 3, show 3, then count down from 2. The screen is empty now.",
+      "frames": [
+        {"line":"start","vars":[["n",3]],"checks":0,"views":[{"kind":"calls","frames":[]},{"kind":"console","name":"screen","lines":[]}]}
+      ]
+    },
+    {
+      "stage": "animation",
+      "label": "result",
+      "title": "Each call shows one number",
+      "trace": [1,6],
+      "text": "The countdown from 3 shows 3 and asks for a countdown from 2. That one shows 2 and asks for a countdown from 1, which shows 1. Each call waits on the pile while the smaller one works. Now 3 calls are waiting.",
+      "frames": [
+        {"line":"call","vars":[["call","countdown(3)"],["waiting calls",1]],"checks":1,"views":[{"kind":"calls","frames":[{"call":"countdown(3)"}],"pushed":true},{"kind":"console","name":"screen","lines":[]}]},
+        {"line":"show","vars":[["call","countdown(3)"],["waiting calls",1],["shown",3]],"checks":1,"views":[{"kind":"calls","frames":[{"call":"countdown(3)","note":"shows 3"}]},{"kind":"console","name":"screen","lines":["3"],"cur":0}]},
+        {"line":"call","vars":[["call","countdown(2)"],["waiting calls",2]],"checks":2,"views":[{"kind":"calls","frames":[{"call":"countdown(3)","note":"shows 3"},{"call":"countdown(2)"}],"pushed":true},{"kind":"console","name":"screen","lines":["3"]}]},
+        {"line":"show","vars":[["call","countdown(2)"],["waiting calls",2],["shown",2]],"checks":2,"views":[{"kind":"calls","frames":[{"call":"countdown(3)","note":"shows 3"},{"call":"countdown(2)","note":"shows 2"}]},{"kind":"console","name":"screen","lines":["3","2"],"cur":1}]},
+        {"line":"call","vars":[["call","countdown(1)"],["waiting calls",3]],"checks":3,"views":[{"kind":"calls","frames":[{"call":"countdown(3)","note":"shows 3"},{"call":"countdown(2)","note":"shows 2"},{"call":"countdown(1)"}],"pushed":true},{"kind":"console","name":"screen","lines":["3","2"]}]},
+        {"line":"show","vars":[["call","countdown(1)"],["waiting calls",3],["shown",1]],"checks":3,"views":[{"kind":"calls","frames":[{"call":"countdown(3)","note":"shows 3"},{"call":"countdown(2)","note":"shows 2"},{"call":"countdown(1)","note":"shows 1"}]},{"kind":"console","name":"screen","lines":["3","2","1"],"cur":2}]}
+      ]
+    },
+    {
+      "stage": "animation",
+      "label": "guess",
+      "title": "What happens at 0?",
+      "trace": [7,7],
+      "reveal": [8,8],
+      "text": "Now the countdown from 0 starts. This is the smallest job. It must not count down any more.",
+      "guess": {
+        "question": "How many calls are waiting on the pile when Go is shown?",
+        "options": ["3","4","5"],
+        "answer": 1,
+        "verify": {"var":"waiting calls"},
+        "right": "Yes. The calls from 3, 2, 1 and 0 are all on the pile. The call from 0 shows Go and makes no new call.",
+        "wrong": "Count the plates: one call each for 3, 2, 1 and 0. That is 4, and the call from 0 shows Go without calling again."
+      },
+      "frames": [
+        {"line":"call","vars":[["call","countdown(0)"],["waiting calls",4]],"checks":4,"views":[{"kind":"calls","frames":[{"call":"countdown(3)","note":"shows 3"},{"call":"countdown(2)","note":"shows 2"},{"call":"countdown(1)","note":"shows 1"},{"call":"countdown(0)"}],"pushed":true},{"kind":"console","name":"screen","lines":["3","2","1"]}]}
+      ],
+      "revealFrames": [
+        {"line":"base","vars":[["call","countdown(0)"],["waiting calls",4],["shown","Go"]],"checks":4,"views":[{"kind":"calls","frames":[{"call":"countdown(3)","note":"shows 3"},{"call":"countdown(2)","note":"shows 2"},{"call":"countdown(1)","note":"shows 1"},{"call":"countdown(0)","note":"shows Go, stops"}]},{"kind":"console","name":"screen","lines":["3","2","1","Go"],"cur":3}]}
+      ]
+    },
+    {
+      "stage": "animation",
+      "label": "result",
+      "title": "The calls finish from the top",
+      "trace": [9,13],
+      "text": "The call from 0 is done, so it comes off the pile. Then the call from 1 is done, then 2, then 3. The pile is empty. The screen shows 3, 2, 1 and Go.",
+      "frames": [
+        {"line":"back","vars":[["call","countdown(0)"],["waiting calls",3]],"checks":4,"views":[{"kind":"calls","frames":[{"call":"countdown(3)","note":"shows 3"},{"call":"countdown(2)","note":"shows 2"},{"call":"countdown(1)","note":"shows 1"}],"popped":"countdown(0)"},{"kind":"console","name":"screen","lines":["3","2","1","Go"]}]},
+        {"line":"back","vars":[["call","countdown(1)"],["waiting calls",2]],"checks":4,"views":[{"kind":"calls","frames":[{"call":"countdown(3)","note":"shows 3"},{"call":"countdown(2)","note":"shows 2"}],"popped":"countdown(1)"},{"kind":"console","name":"screen","lines":["3","2","1","Go"]}]},
+        {"line":"back","vars":[["call","countdown(2)"],["waiting calls",1]],"checks":4,"views":[{"kind":"calls","frames":[{"call":"countdown(3)","note":"shows 3"}],"popped":"countdown(2)"},{"kind":"console","name":"screen","lines":["3","2","1","Go"]}]},
+        {"line":"back","vars":[["call","countdown(3)"],["waiting calls",0]],"checks":4,"views":[{"kind":"calls","frames":[],"popped":"countdown(3)"},{"kind":"console","name":"screen","lines":["3","2","1","Go"]}]},
+        {"line":"done","vars":[["calls",4],["lines on screen",4]],"checks":4,"views":[{"kind":"calls","frames":[]},{"kind":"console","name":"screen","lines":["3","2","1","Go"]}]}
+      ]
+    },
+    {
+      "stage": "code",
+      "label": "concept",
+      "title": "The stop check comes first",
+      "trace": [0,13],
+      "text": "Look at the code panel. The first thing the function does is the stop check: is n 0? If yes, it shows Go and makes no call. Only when the answer is no does it show n and call itself with n - 1. Each call is one smaller, so the stop is always reached.",
+      "frames": [
+        {"line":"start","vars":[["n",3]],"checks":0,"views":[{"kind":"calls","frames":[]},{"kind":"console","name":"screen","lines":[]}]},
+        {"line":"call","vars":[["call","countdown(3)"],["waiting calls",1]],"checks":1,"views":[{"kind":"calls","frames":[{"call":"countdown(3)"}],"pushed":true},{"kind":"console","name":"screen","lines":[]}]},
+        {"line":"show","vars":[["call","countdown(3)"],["waiting calls",1],["shown",3]],"checks":1,"views":[{"kind":"calls","frames":[{"call":"countdown(3)","note":"shows 3"}]},{"kind":"console","name":"screen","lines":["3"],"cur":0}]},
+        {"line":"call","vars":[["call","countdown(2)"],["waiting calls",2]],"checks":2,"views":[{"kind":"calls","frames":[{"call":"countdown(3)","note":"shows 3"},{"call":"countdown(2)"}],"pushed":true},{"kind":"console","name":"screen","lines":["3"]}]},
+        {"line":"show","vars":[["call","countdown(2)"],["waiting calls",2],["shown",2]],"checks":2,"views":[{"kind":"calls","frames":[{"call":"countdown(3)","note":"shows 3"},{"call":"countdown(2)","note":"shows 2"}]},{"kind":"console","name":"screen","lines":["3","2"],"cur":1}]},
+        {"line":"call","vars":[["call","countdown(1)"],["waiting calls",3]],"checks":3,"views":[{"kind":"calls","frames":[{"call":"countdown(3)","note":"shows 3"},{"call":"countdown(2)","note":"shows 2"},{"call":"countdown(1)"}],"pushed":true},{"kind":"console","name":"screen","lines":["3","2"]}]},
+        {"line":"show","vars":[["call","countdown(1)"],["waiting calls",3],["shown",1]],"checks":3,"views":[{"kind":"calls","frames":[{"call":"countdown(3)","note":"shows 3"},{"call":"countdown(2)","note":"shows 2"},{"call":"countdown(1)","note":"shows 1"}]},{"kind":"console","name":"screen","lines":["3","2","1"],"cur":2}]},
+        {"line":"call","vars":[["call","countdown(0)"],["waiting calls",4]],"checks":4,"views":[{"kind":"calls","frames":[{"call":"countdown(3)","note":"shows 3"},{"call":"countdown(2)","note":"shows 2"},{"call":"countdown(1)","note":"shows 1"},{"call":"countdown(0)"}],"pushed":true},{"kind":"console","name":"screen","lines":["3","2","1"]}]},
+        {"line":"base","vars":[["call","countdown(0)"],["waiting calls",4],["shown","Go"]],"checks":4,"views":[{"kind":"calls","frames":[{"call":"countdown(3)","note":"shows 3"},{"call":"countdown(2)","note":"shows 2"},{"call":"countdown(1)","note":"shows 1"},{"call":"countdown(0)","note":"shows Go, stops"}]},{"kind":"console","name":"screen","lines":["3","2","1","Go"],"cur":3}]},
+        {"line":"back","vars":[["call","countdown(0)"],["waiting calls",3]],"checks":4,"views":[{"kind":"calls","frames":[{"call":"countdown(3)","note":"shows 3"},{"call":"countdown(2)","note":"shows 2"},{"call":"countdown(1)","note":"shows 1"}],"popped":"countdown(0)"},{"kind":"console","name":"screen","lines":["3","2","1","Go"]}]},
+        {"line":"back","vars":[["call","countdown(1)"],["waiting calls",2]],"checks":4,"views":[{"kind":"calls","frames":[{"call":"countdown(3)","note":"shows 3"},{"call":"countdown(2)","note":"shows 2"}],"popped":"countdown(1)"},{"kind":"console","name":"screen","lines":["3","2","1","Go"]}]},
+        {"line":"back","vars":[["call","countdown(2)"],["waiting calls",1]],"checks":4,"views":[{"kind":"calls","frames":[{"call":"countdown(3)","note":"shows 3"}],"popped":"countdown(2)"},{"kind":"console","name":"screen","lines":["3","2","1","Go"]}]},
+        {"line":"back","vars":[["call","countdown(3)"],["waiting calls",0]],"checks":4,"views":[{"kind":"calls","frames":[],"popped":"countdown(3)"},{"kind":"console","name":"screen","lines":["3","2","1","Go"]}]},
+        {"line":"done","vars":[["calls",4],["lines on screen",4]],"checks":4,"views":[{"kind":"calls","frames":[]},{"kind":"console","name":"screen","lines":["3","2","1","Go"]}]}
+      ]
+    },
+    {
+      "stage": "code",
+      "label": "mistake",
+      "title": "Where students slip: no stop check",
+      "run": "trap",
+      "trace": [0,13],
+      "bug": {
+        "key": "base",
+        "text": {
+          "plain": "Always show n and count down from n - 1, with no stop check",
+          "python": "    print(n); countdown(n - 1)   # no base case",
+          "javascript": "  console.log(n); countdown(n - 1);   // no base case",
+          "java": "    System.out.println(n); countdown(n - 1);   // no base case",
+          "cpp": "    cout << n << endl; countdown(n - 1);   // no base case"
+        }
+      },
+      "text": "Here the stop check is missing. The count goes 2, 1, 0, and then -1, -2, -3. Nothing ever tells it to stop. The pile grows until there is no room left, and the computer stops the program with an error.",
+      "frames": [
+        {"line":"start","vars":[["n",2]],"checks":0,"views":[{"kind":"calls","frames":[]},{"kind":"console","name":"screen","lines":[]}]},
+        {"line":"call","vars":[["call","countdown(2)"],["waiting calls",1]],"checks":1,"views":[{"kind":"calls","frames":[{"call":"countdown(2)"}],"pushed":true},{"kind":"console","name":"screen","lines":[]}]},
+        {"line":"show","vars":[["call","countdown(2)"],["waiting calls",1],["shown",2]],"checks":1,"views":[{"kind":"calls","frames":[{"call":"countdown(2)","note":"shows 2"}]},{"kind":"console","name":"screen","lines":["2"],"cur":0}]},
+        {"line":"call","vars":[["call","countdown(1)"],["waiting calls",2]],"checks":2,"views":[{"kind":"calls","frames":[{"call":"countdown(2)","note":"shows 2"},{"call":"countdown(1)"}],"pushed":true},{"kind":"console","name":"screen","lines":["2"]}]},
+        {"line":"show","vars":[["call","countdown(1)"],["waiting calls",2],["shown",1]],"checks":2,"views":[{"kind":"calls","frames":[{"call":"countdown(2)","note":"shows 2"},{"call":"countdown(1)","note":"shows 1"}]},{"kind":"console","name":"screen","lines":["2","1"],"cur":1}]},
+        {"line":"call","vars":[["call","countdown(0)"],["waiting calls",3]],"checks":3,"views":[{"kind":"calls","frames":[{"call":"countdown(2)","note":"shows 2"},{"call":"countdown(1)","note":"shows 1"},{"call":"countdown(0)"}],"pushed":true},{"kind":"console","name":"screen","lines":["2","1"]}]},
+        {"line":"show","vars":[["call","countdown(0)"],["waiting calls",3],["shown",0]],"checks":3,"views":[{"kind":"calls","frames":[{"call":"countdown(2)","note":"shows 2"},{"call":"countdown(1)","note":"shows 1"},{"call":"countdown(0)","note":"shows 0"}]},{"kind":"console","name":"screen","lines":["2","1","0"],"cur":2}]},
+        {"line":"call","vars":[["call","countdown(-1)"],["waiting calls",4]],"checks":4,"views":[{"kind":"calls","frames":[{"call":"countdown(2)","note":"shows 2"},{"call":"countdown(1)","note":"shows 1"},{"call":"countdown(0)","note":"shows 0"},{"call":"countdown(-1)"}],"pushed":true},{"kind":"console","name":"screen","lines":["2","1","0"]}]},
+        {"line":"show","vars":[["call","countdown(-1)"],["waiting calls",4],["shown",-1]],"checks":4,"views":[{"kind":"calls","frames":[{"call":"countdown(2)","note":"shows 2"},{"call":"countdown(1)","note":"shows 1"},{"call":"countdown(0)","note":"shows 0"},{"call":"countdown(-1)","note":"shows -1"}]},{"kind":"console","name":"screen","lines":["2","1","0","-1"],"cur":3}]},
+        {"line":"call","vars":[["call","countdown(-2)"],["waiting calls",5]],"checks":5,"views":[{"kind":"calls","frames":[{"call":"countdown(2)","note":"shows 2"},{"call":"countdown(1)","note":"shows 1"},{"call":"countdown(0)","note":"shows 0"},{"call":"countdown(-1)","note":"shows -1"},{"call":"countdown(-2)"}],"pushed":true},{"kind":"console","name":"screen","lines":["2","1","0","-1"]}]},
+        {"line":"show","vars":[["call","countdown(-2)"],["waiting calls",5],["shown",-2]],"checks":5,"views":[{"kind":"calls","frames":[{"call":"countdown(2)","note":"shows 2"},{"call":"countdown(1)","note":"shows 1"},{"call":"countdown(0)","note":"shows 0"},{"call":"countdown(-1)","note":"shows -1"},{"call":"countdown(-2)","note":"shows -2"}]},{"kind":"console","name":"screen","lines":["2","1","0","-1","-2"],"cur":4}]},
+        {"line":"call","vars":[["call","countdown(-3)"],["waiting calls",6]],"checks":6,"views":[{"kind":"calls","frames":[{"call":"countdown(2)","note":"shows 2"},{"call":"countdown(1)","note":"shows 1"},{"call":"countdown(0)","note":"shows 0"},{"call":"countdown(-1)","note":"shows -1"},{"call":"countdown(-2)","note":"shows -2"},{"call":"countdown(-3)"}],"pushed":true},{"kind":"console","name":"screen","lines":["2","1","0","-1","-2"]}]},
+        {"line":"show","vars":[["call","countdown(-3)"],["waiting calls",6],["shown",-3]],"checks":6,"views":[{"kind":"calls","frames":[{"call":"countdown(2)","note":"shows 2"},{"call":"countdown(1)","note":"shows 1"},{"call":"countdown(0)","note":"shows 0"},{"call":"countdown(-1)","note":"shows -1"},{"call":"countdown(-2)","note":"shows -2"},{"call":"countdown(-3)","note":"shows -3"}]},{"kind":"console","name":"screen","lines":["2","1","0","-1","-2","-3"],"cur":5}]},
+        {"line":"overflow","vars":[["call","countdown(-4)"],["waiting calls",7],["error","stack overflow"]],"checks":7,"views":[{"kind":"calls","frames":[{"call":"countdown(2)","note":"shows 2"},{"call":"countdown(1)","note":"shows 1"},{"call":"countdown(0)","note":"shows 0"},{"call":"countdown(-1)","note":"shows -1"},{"call":"countdown(-2)","note":"shows -2"},{"call":"countdown(-3)","note":"shows -3"},{"call":"countdown(-4)"}],"pushed":true},{"kind":"console","name":"screen","lines":["2","1","0","-1","-2","-3"],"error":"Error: too many calls waiting. The computer stops the program."}]}
+      ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "The base case",
+      "trace": [8,8],
+      "text": "Now the names. The small case that is answered at once, with no more calls, is called the base case. The part that calls itself on a smaller problem is called the recursive case. Every recursive function needs both: a base case, and a recursive case that moves closer to it.",
+      "frames": [
+        {"line":"base","vars":[["call","countdown(0)"],["waiting calls",4],["shown","Go"]],"checks":4,"views":[{"kind":"calls","frames":[{"call":"countdown(3)","note":"shows 3"},{"call":"countdown(2)","note":"shows 2"},{"call":"countdown(1)","note":"shows 1"},{"call":"countdown(0)","note":"shows Go, stops"}]},{"kind":"console","name":"screen","lines":["3","2","1","Go"],"cur":3}]}
+      ]
+    }
+  ],
+  "recap": [
+    "The base case is the smallest problem. It is answered at once, with no more calls.",
+    "The recursive case calls the function again on a smaller problem.",
+    "Every call must move closer to the base case, or the calls never stop."
+  ],
+  "keyPoints": [
+    "The base case is the smallest problem: answer it at once, with no more calls.",
+    "The recursive case calls the function again on a smaller problem.",
+    "Every call must move closer to the base case, or the calls never stop.",
+    "Check the base case first, before the function calls itself."
+  ],
+  "race": {"other":4}
+}
