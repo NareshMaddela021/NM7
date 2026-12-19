@@ -6,6 +6,7 @@ done; a lesson finished before stays finished and its 5 points are never given t
 owner only); the DPDP lines (retention, erase, Download my data). Fake people only."""
 
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -14,6 +15,7 @@ import pytest
 from app.core.db import CODING_PROGRESS, COLLECTIONS, LESSON_NOTES, LESSON_PROGRESS, LESSON_STEPS, POINTS_LEDGER
 from app.core.errors import ApiError
 from app.lessons import catalog as C
+from app.lessons import finished as F
 from app.lessons import router as L
 from app.lessons import sqlcourse as Q
 from app.lessons import steps as S
@@ -24,6 +26,7 @@ UID = "u-fake-steps"
 AUTH = SimpleNamespace(user=SimpleNamespace(id=UID))
 OTHER = SimpleNamespace(user=SimpleNamespace(id="u-fake-other"))
 ROOT = Path(__file__).resolve().parents[2]
+T1 = datetime(2027, 3, 1, 5, 0, tzinfo=UTC)
 
 
 def solve(db, pid: str, uid: str = UID) -> None:
@@ -143,19 +146,34 @@ async def test_practise_needs_a_solved_problem():
     assert (await S.save_step("dsa-2-2", "practise", S.StepIn(), AUTH, db))["steps"] == ["practise"]
 
 
+async def record_course_practice(db, lesson: str) -> None:
+    """What app/lessons/sqlcourse.py records once every course practice question of the lesson is solved."""
+    solved = {f"course_questions.{q}.solved": True for q in Q.lesson_keys(lesson)["practice"]}
+    await db[LESSON_STEPS].update_one(
+        {"_id": f"{UID}:{C.stored_id(lesson)}"},
+        {"$set": {"steps.practise": 1, **solved},
+         "$setOnInsert": {"user_id": UID, "course": "sql", "lesson": C.stored_id(lesson)}},
+        upsert=True,
+    )  # fmt: skip
+
+
 async def test_a_lesson_with_extras_completes_only_when_its_steps_are_done():
+    """SCF-3: a SQL lesson completes only when every part is really done; a Practice > SQL solve no longer counts."""
     db = FakeDB()
     solve(db, C.PRACTICE["sql-3-2"][0])
     with pytest.raises(ApiError) as e:
         await L.finish("sql-3-2", L.DoneIn(), AUTH, db)
-    assert e.value.code == "steps_first" and e.value.extra["missing"] == ["cheatsheet", "quiz", "assignment"]
+    assert e.value.code == "steps_first"
+    assert e.value.extra["missing"] == ["understand", "cheatsheet", "quiz", "practise", "assignment"]
     await S.save_step("sql-3-2", "cheatsheet", S.StepIn(), AUTH, db)
+    await S.save_step("sql-3-2", "understand", S.StepIn(), AUTH, db)
     wrong = [(a + 1) % 4 for a in S.extras_of("sql-3-2")["quiz"]]
     await S.save_step("sql-3-2", "quiz", S.StepIn(answers=wrong), AUTH, db)
     with pytest.raises(ApiError) as e:
         await L.finish("sql-3-2", L.DoneIn(), AUTH, db)
-    assert e.value.extra["missing"] == ["quiz", "assignment"]  # PR L7: a quiz below full marks is not done
+    assert e.value.extra["missing"] == ["quiz", "practise", "assignment"]  # PR L7: a quiz below full marks is not done
     await S.save_step("sql-3-2", "quiz", S.StepIn(answers=S.extras_of("sql-3-2")["quiz"]), AUTH, db)
+    await record_course_practice(db, "sql-3-2")
     with pytest.raises(ApiError) as e:
         await L.finish("sql-3-2", L.DoneIn(), AUTH, db)
     assert e.value.extra["missing"] == ["assignment"]
@@ -164,7 +182,8 @@ async def test_a_lesson_with_extras_completes_only_when_its_steps_are_done():
     assert r["first"] is True and r["points"] == 5
     assert (await L.finish("sql-3-2", L.DoneIn(), AUTH, db))["points"] == 0  # 5 points once
     mine = await L.mine(AUTH, db)
-    assert set(mine["steps"]["sql-3-2"]) == {"cheatsheet", "quiz", "assignment"}
+    assert set(mine["steps"]["sql-3-2"]) == {"understand", "cheatsheet", "quiz", "practise", "assignment"}
+    assert "sql-3-2" in mine["done"] and mine["courses"]["sql"]["done"] == 1
 
 
 async def test_a_lesson_without_extras_keeps_the_old_rule():
@@ -174,17 +193,37 @@ async def test_a_lesson_without_extras_keeps_the_old_rule():
 
 
 async def test_existing_progress_is_kept_and_never_paid_twice():
-    """A lesson finished before its extras arrived stays finished (nothing is rewritten) and gives 0 again."""
+    """SCF-3: a SQL lesson finished on an older rule keeps its record and its 5 points (nothing is rewritten or taken
+    back), but counts as finished only once every part is really done, and then its points are not given again."""
     db = FakeDB()
     db[LESSON_PROGRESS].docs[f"{UID}:sql-1-1"] = {"_id": f"{UID}:sql-1-1", "user_id": UID, "course": "sql",
                                                   "lesson": "sql-1-1", "done_at": None, "tries": 0}  # fmt: skip
     db[POINTS_LEDGER].docs[f"{UID}:lesson:sql-1-1"] = {"_id": f"{UID}:lesson:sql-1-1", "user_id": UID, "points": 5}
     before = json.dumps(db[LESSON_PROGRESS].docs, default=str)
-    r = await L.finish("sql-1-1", L.DoneIn(), AUTH, db)  # no steps done: still fine, it was complete
-    assert r["first"] is False and r["points"] == 0
-    assert "sql-1-1" in (await L.mine(AUTH, db))["done"]
-    assert json.loads(before)[f"{UID}:sql-1-1"]["tries"] == db[LESSON_PROGRESS].docs[f"{UID}:sql-1-1"]["tries"]
+    with pytest.raises(ApiError) as e:
+        await L.finish("sql-1-1", L.DoneIn(), AUTH, db)  # no parts done: not finished any more
+    assert e.value.code == "steps_first"
+    mine = await L.mine(AUTH, db)
+    assert "sql-1-1" not in mine["done"] and mine["courses"]["sql"]["done"] == 0
+    assert json.dumps(db[LESSON_PROGRESS].docs, default=str) == before  # the record is kept as it was
+    assert db[POINTS_LEDGER].docs[f"{UID}:lesson:sql-1-1"]["points"] == 5  # the points stay
     assert not db[LESSON_STEPS].docs  # nothing written for it
+    db[LESSON_STEPS].docs[f"{UID}:sql-1-1"] = F.all_parts_record(UID, "sql-1-1", T1)
+    r = await L.finish("sql-1-1", L.DoneIn(), AUTH, db)
+    assert r["first"] is False and r["points"] == 0  # paid once, never twice
+    assert len([k for k in db[POINTS_LEDGER].docs if k.endswith(":lesson:sql-1-1")]) == 1
+    assert "sql-1-1" in (await L.mine(AUTH, db))["done"]
+
+
+async def test_other_courses_keep_their_records():
+    """A lesson of another course finished before its extras arrived stays finished (the old rule) and gives 0 again."""
+    db = FakeDB()
+    db[LESSON_PROGRESS].docs[f"{UID}:dsa-2-2"] = {"_id": f"{UID}:dsa-2-2", "user_id": UID, "course": "dsa",
+                                                  "lesson": "dsa-2-2", "done_at": None, "tries": 0}  # fmt: skip
+    db[POINTS_LEDGER].docs[f"{UID}:lesson:dsa-2-2"] = {"_id": f"{UID}:lesson:dsa-2-2", "user_id": UID, "points": 5}
+    r = await L.finish("dsa-2-2", L.DoneIn(), AUTH, db)
+    assert r["first"] is False and r["points"] == 0
+    assert "dsa-2-2" in (await L.mine(AUTH, db))["done"]
 
 
 async def test_state_and_notes_are_the_owners():

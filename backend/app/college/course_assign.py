@@ -42,7 +42,8 @@ Collections:
 Activity log: course_assign_create, course_assign_update, course_assign_delete.
 DPDP: college_course_students is in the retention schedule (180 days after the deadline, 30 days to 2 years), in
 "Download my data" (with progress worked out then) and erased with the account. Progress is never stored: it is
-worked out from lesson_progress, lesson_steps and the course exam on read.
+worked out from lesson_steps (the SQL course's strict rule, app/lessons/finished.py), lesson_progress (the other
+courses) and the course exam on read.
 """
 
 from datetime import date, datetime
@@ -63,7 +64,6 @@ from app.core.db import (
     COURSE_ASSIGN_STUDENTS,
     COURSE_ASSIGNS,
     DB,
-    LESSON_PROGRESS,
     LESSON_STEPS,
     MEMBERSHIPS,
     ORG_GROUPS,
@@ -151,11 +151,10 @@ def catalog(lessons: dict[str, list[str]]) -> list[dict[str, Any]]:
 
 
 async def done_lessons(db, uids: list[str]) -> dict[str, set[str]]:
-    out: dict[str, set[str]] = {}
-    for part in _chunks(uids):
-        async for d in db[LESSON_PROGRESS].find({"user_id": {"$in": part}}, {"user_id": 1, "lesson": 1}):
-            out.setdefault(d["user_id"], set()).add(d["lesson"])
-    return out
+    """{uid: lessons finished} (SCF-3: the SQL course's strict rule, app/lessons/finished.py; batched per chunk)."""
+    from app.lessons import finished as F
+
+    return {u: ls for u, ls in (await F.finished_sets(db, uids)).items() if ls}
 
 
 async def step_records(db, uids: list[str]) -> dict[str, list[dict[str, Any]]]:

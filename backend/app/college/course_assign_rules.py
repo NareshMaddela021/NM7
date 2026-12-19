@@ -1,7 +1,8 @@
 """nm7 Courses for colleges (PR L4): pure rules, no database. app/college/course_assign.py loads the records and calls
 these; the tests run them with made-up data.
 
-Course progress: a lesson counts once it is complete (a lesson_progress record: the 6-step rule of L1, or finished
+Course progress: a lesson counts once it is finished (app/lessons/finished.py: in the SQL course every part really
+done, SCF-3; other courses a lesson_progress record: the 6-step rule of L1, or finished
 before the 6 steps; lessons the Admin hid do not count). Total = the course's live lessons.
 
 Assigning a course (owners and coordinators): to a group (or every group the viewer may see), a batch and a

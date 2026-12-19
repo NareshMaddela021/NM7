@@ -36,7 +36,6 @@ from app.core.db import (
     DB,
     INTERVIEW_REVIEWS,
     JOB_PROFILES,
-    LESSON_PROGRESS,
     LINKEDIN,
     MOCK_ATTEMPTS,
     ORGANIZATIONS,
@@ -119,10 +118,9 @@ async def context(db, uid: str) -> dict[str, Any]:
     from app.lessons import overrides as O
 
     ctx = content()
-    from app.lessons.catalog import public_id
+    from app.lessons import finished as F  # SCF-3: the SQL course's strict rule, the others their records
 
-    rows = db[LESSON_PROGRESS].find({"user_id": uid}, {"lesson": 1})
-    ctx["lessons_done"] = {public_id(d["lesson"]) async for d in rows}
+    ctx["lessons_done"] = set(await F.finished_map(db, uid))
     ctx["lessons_hidden"] = await O.hidden_ids(db)
     q = {"user_id": uid, "$or": [{"solved": True}, {"solved_at": {"$ne": None}}]}
     ctx["solved"] = {d["pid"] async for d in db[CODING_PROGRESS].find(q, {"pid": 1}) if d.get("pid")}
@@ -170,10 +168,10 @@ async def activity(db, plans: list[dict[str, Any]]) -> dict[str, dict[str, Any]]
         inn = {"$in": part}
         wanted = list({r for u in part for r in refs.get(u, set())})
         if wanted:
-            async for d in db[LESSON_PROGRESS].find(
-                {"user_id": inn, "lesson": {"$in": wanted}}, {"user_id": 1, "lesson": 1}
-            ):
-                out[d["user_id"]]["lessons"].add(d["lesson"])
+            from app.lessons import finished as F  # SCF-3: the SQL course's strict rule, the others their records
+
+            for u, ls in (await F.finished_sets(db, [u for u in part if refs.get(u)])).items():
+                out[u]["lessons"] |= ls & refs[u]
             q = {"user_id": inn, "pid": {"$in": wanted}, "$or": [{"solved": True}, {"solved_at": {"$ne": None}}]}
             async for d in db[CODING_PROGRESS].find(q, {"user_id": 1, "pid": 1}):
                 out[d["user_id"]]["solved"].add(d["pid"])

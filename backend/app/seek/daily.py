@@ -20,14 +20,14 @@ the account (app/me/erase.py) and in "Download my data". Owner-only: every read 
 """
 
 import logging
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from fastapi import APIRouter
 from pymongo.errors import DuplicateKeyError
 
 from app.auth.deps import CustomerAuth
-from app.core.db import APTITUDE_ANSWERS, CODING_PROGRESS, DAILY_PROGRESS, DAILY_SETS, DB, LESSON_PROGRESS
+from app.core.db import APTITUDE_ANSWERS, CODING_PROGRESS, DAILY_PROGRESS, DAILY_SETS, DB
 from app.core.time import now
 from app.seek import daily_rules as D
 from app.seek import points
@@ -105,23 +105,29 @@ async def items_for(db, uid: str, day: str, items: list[dict[str, str]], t: date
     return D.personal(items, await _new_coder(db, uid, day), basics_item)
 
 
+def _naive(v: datetime) -> datetime:
+    """A time in UTC without its zone (Mongo gives back naive UTC times), so stored and worked-out times compare."""
+    return v.astimezone(UTC).replace(tzinfo=None) if v.tzinfo else v
+
+
 async def today_lesson(db, uid: str, day: str) -> dict[str, Any] | None:
     """Today's lesson, for a student in a course (at least one lesson finished, nm7 Courses): the first live lesson of
     their course, in course order and not hidden by an admin, that was not finished before this IST day began, so it
     stays the same all day (like the personal basics item); done once it is finished. None when they are not in a
     course or every live lesson was finished before today. Reads only the person's own lesson records."""
     from app.lessons import catalog as C
+    from app.lessons import finished as F  # SCF-3: the SQL course's strict rule, the others their records
     from app.lessons import overrides as O
 
-    mine = [d async for d in db[LESSON_PROGRESS].find({"user_id": uid}, {"lesson": 1, "course": 1})]
+    mine = await F.finished_map(db, uid)
     if not mine:
         return None
     start, _ = D.day_range(day)
-    rows = db[LESSON_PROGRESS].find({"user_id": uid, "done_at": {"$lt": start}}, {"lesson": 1})
-    before = {C.public_id(d["lesson"]) async for d in rows}
-    done = {C.public_id(d["lesson"]) for d in mine}
+    before = {k for k, at in mine.items() if isinstance(at, datetime) and _naive(at) < _naive(start)}
+    done = set(mine)
     hidden = await O.hidden_ids(db)
-    for course in dict.fromkeys(d.get("course") or C.course_of(C.public_id(d["lesson"])) for d in mine):
+    order = sorted(mine, key=lambda k: _naive(mine[k]) if isinstance(mine[k], datetime) else datetime.min)
+    for course in dict.fromkeys(C.course_of(k) for k in order):
         for lid in C.LESSONS.get(course or "", ()):
             if lid not in before and lid not in hidden:
                 return {"course": course, "id": lid, "done": lid in done}

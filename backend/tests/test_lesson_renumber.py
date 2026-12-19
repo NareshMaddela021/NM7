@@ -22,6 +22,7 @@ from app.core.db import (
 )
 from app.lessons import catalog as C
 from app.lessons import exams as EX
+from app.lessons import finished as F
 from app.lessons import overrides as O
 from app.lessons import router as L
 from app.lessons import steps as S
@@ -69,12 +70,14 @@ def test_the_frontend_has_the_same_map():
 async def test_progress_moves_with_the_lesson_and_points_are_never_given_twice():
     db = FakeDB()
     old_done(db, "sql-8-3")  # Foreign keys, finished before: now lesson 8.4
+    assert (await L.mine(AUTH, db))["done"] == {}  # SCF-3: a record alone, with no parts really done, is not finished
+    # its parts, every one done, saved under its old id (what the server wrote)
+    db[LESSON_STEPS].docs[f"{UID}:sql-8-3"] = {**F.all_parts_record(UID, "sql-8-4", OLD), "_id": f"{UID}:sql-8-3"}
     mine = await L.mine(AUTH, db)
     assert "sql-8-4" in mine["done"] and "sql-8-3" not in mine["done"]  # the new 8.3 starts empty
     assert mine["courses"]["sql"]["done"] == 1 and mine["courses"]["sql"]["total"] == 64
-    solve(db, C.PRACTICE["sql-8-4"][0])
     r = await L.finish("sql-8-4", L.DoneIn(), AUTH, db)
-    assert r["first"] is False and r["points"] == 0  # grandfathered: no new steps asked, no points again
+    assert r["first"] is False and r["points"] == 0  # its record was there: no points again
     assert set(db[LESSON_PROGRESS].docs) == {f"{UID}:sql-8-3"}  # nothing new written, nothing rewritten
     solve(db, C.PRACTICE["sql-8-3"][0])
     await do_checked_steps(db, AUTH, "sql-8-3")  # its Cheat sheet, Quiz and Assignment, when it has them
@@ -187,13 +190,13 @@ async def test_the_certificate_checks_both_the_exam_and_the_lesson_8_3_go_live(m
     last = db[LESSON_PROGRESS].docs[f"{UID}:sql-9-1"]
     last["done_at"] = exam_live + timedelta(hours=1)  # done after the exam went live, before 8.3 did
     passed = dict.fromkeys(C.QUIZZES["sql"].values(), OLD)
-    assert C.certificate("sql", await L.done_map(db, UID), passed, await L.added_times(db))["earned"] is True
+    assert C.certificate("sql", await L.recorded_map(db, UID), passed, await L.added_times(db))["earned"] is True
     assert (await L.certificates_of(db, UID))["sql"]["earned"] is False  # the exam is needed
 
     last["done_at"] = LIVE + timedelta(hours=1)  # done after 8.3 went live too: 8.3 is needed as well
-    assert C.certificate("sql", await L.done_map(db, UID), passed, await L.added_times(db))["earned"] is False
+    assert C.certificate("sql", await L.recorded_map(db, UID), passed, await L.added_times(db))["earned"] is False
     old_done(db, C.stored_id("sql-8-3"), LIVE + timedelta(hours=2))  # 8.3 itself, done after both go-lives
-    assert C.certificate("sql", await L.done_map(db, UID), passed, await L.added_times(db))["earned"] is True
+    assert C.certificate("sql", await L.recorded_map(db, UID), passed, await L.added_times(db))["earned"] is True
     assert (await L.certificates_of(db, UID))["sql"]["earned"] is False  # every lesson, but after the exam: no
 
     code = "NMC-FAKE-0001"

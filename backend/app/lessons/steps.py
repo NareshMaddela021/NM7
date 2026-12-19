@@ -53,11 +53,11 @@ only with every course practice question solved and the Assignment only with its
 recorded by app/lessons/sqlcourse.py), the Video (watch) only with watch.pct >= WATCH_DONE (the Watch of an uploaded
 video above: real play time, not seeking; a lesson without an uploaded video has no Watch step and the course mode
 counts its Video item from Understand, the step-through read). Cheat sheet and the readings stay as recorded
-(the course mode offers Mark as complete only after the reading is scrolled to the end). A lesson's own completion
-(lesson_progress: its 5 points, the streak, the exam lock and the certificate) is never changed here: a lesson
-finished on the old rule stays finished, only its parts show what was really done. The SQL course MCQ's right
-options and explanations reach the browser only in quiz.reveal: after a full-marks attempt or after REVEAL_AFTER
-attempts (the course mode's build leaves them out of the lesson files).
+(the course mode offers Mark as complete only after the reading is scrolled to the end). SCF-3: a SQL course lesson
+counts as finished on every page only when all its parts are done by these rules (app/lessons/finished.py); its
+lesson_progress record is never changed (its 5 points, the streak, the old-way certificate stay). The SQL course
+MCQ's right options and explanations reach the browser only in quiz.reveal: after a full-marks attempt or after
+REVEAL_AFTER attempts (the course mode's build leaves them out of the lesson files).
 
 Owner only. DPDP: lesson_steps (with the quiz attempts) and lesson_notes are in the retention schedule (3 years after
 the last change, the owner can choose 90 days to 5 years), erased with the account (app/me/erase.py) and in Download

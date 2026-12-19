@@ -72,7 +72,6 @@ from app.core.db import (
     COURSE_QUIZZES,
     DB,
     GRAND_ASSIGNMENTS,
-    LESSON_PROGRESS,
     SETTINGS,
     USERS,
 )
@@ -230,12 +229,14 @@ def chapter_items(
 
 
 async def chapter_progress(db, uid: str, course: str) -> dict[str, Any]:
-    """{chapters_done, chapters_total, complete, next}: a chapter is complete when every lesson is complete (the lesson
-    rule: lesson_progress, written only once every step is done), its grand assignment passed and its chapter quiz
+    """{chapters_done, chapters_total, complete, next}: a chapter is complete when every lesson is finished (SCF-3,
+    app/lessons/finished.py: the SQL course's strict rule, every part really done), its grand assignment passed and its chapter quiz
     passed. next: the first unfinished item in course order ({kind: lesson | grand | quiz, id, chapter, path, title};
     title is null for a lesson or quiz: the page names it from course.json), or None."""
     hidden = await O.hidden_ids(db)
-    lessons = {C.public_id(d["lesson"]) async for d in db[LESSON_PROGRESS].find({"user_id": uid})}
+    from app.lessons import finished as F  # SCF-3: the SQL course's strict rule, the others their records
+
+    lessons = set(await F.finished_map(db, uid))
     quizzes = {d["quiz"] async for d in db[COURSE_QUIZZES].find({"user_id": uid}) if d.get("passed")}
     grands = {d["chapter"] async for d in db[GRAND_ASSIGNMENTS].find({"user_id": uid}) if d.get("passed")}
     have = {"lesson": lessons, "quiz": quizzes, "grand": grands}
