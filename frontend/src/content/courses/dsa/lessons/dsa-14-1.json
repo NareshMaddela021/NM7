@@ -6,7 +6,7 @@
   "title": "Activity selection",
   "minutes": 5,
   "topic": "greedy",
-  "goal": "Fit the most meetings in one room: sort by finishing time and always take the next one that starts after the last one ends.",
+  "goal": "Fit the most meetings in one room: sort by finishing time, and always take the next meeting that starts after the last one ends.",
   "scene": "dsa",
   "level": "intermediate",
   "video": null,
@@ -24,11 +24,11 @@
   "race": {"mine":"Sort by end, one pass","simple":"Check against all taken","unit":"checks","other":21},
   "code": {
     "plain": [
-      ["sort","Sort the activities by END time"],
+      ["sort","Sort the meetings by END time"],
       [null,"last end = minus infinity, taken = 0"],
-      [null,"For each activity (start, end), in that order:"],
-      ["take","    start >= last end? Take it: taken + 1, last end = end"],
-      ["skip","    Else it clashes: skip it"],
+      [null,"Look at each meeting (start, end), in that order"],
+      ["take","    start >= last end? Take it. Add 1 to taken. last end = end"],
+      ["skip","    Else it clashes. Skip it"],
       ["ret","Give back taken"]
     ],
     "python": [
@@ -76,19 +76,21 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
       "title": "One room, many requests",
       "trace": [0,0],
-      "text": "11 meeting requests, each start-end, and one room. Fit as many as possible. A greedy algorithm makes the choice that looks best right now and never goes back. The right greedy choice here: the meeting that FINISHES first, so the room is free again soonest.",
+      "text": "There are 11 meeting requests, each with a start and an end time, and one room. We want to fit as many meetings as we can. The idea: pick the meeting that FINISHES first, so the room is free again soonest.",
       "frames": [
         {"line":"sort","vars":[["activities",11]],"checks":0,"views":[{"kind":"array","name":"sorted by end","items":["1-4","3-5","0-6","5-7","3-9","5-9","6-10","8-11","8-12","2-14","12-16"]}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Take the earliest finish",
       "trace": [1,3],
-      "text": "Sorted by end time, 1-4 ends first: take it. 3-5 and 0-6 start before 4, so they clash: skip them.",
+      "text": "We sort the meetings by end time. 1-4 ends first, so take it. 3-5 and 0-6 start before 4. They clash, so skip them.",
       "frames": [
         {"line":"take","vars":[["next","1-4"],["last end",4],["taken",1]],"checks":1,"views":[{"kind":"array","name":"sorted by end","items":["1-4","3-5","0-6","5-7","3-9","5-9","6-10","8-11","8-12","2-14","12-16"],"scan":0,"marks":{"0":"ok"}}]},
         {"line":"skip","vars":[["next","3-5"],["last end",4],["taken",1]],"checks":2,"views":[{"kind":"array","name":"sorted by end","items":["1-4","3-5","0-6","5-7","3-9","5-9","6-10","8-11","8-12","2-14","12-16"],"scan":1,"marks":{"0":"ok","1":"dim"}}]},
@@ -96,10 +98,11 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Next free slot",
       "trace": [4,7],
-      "text": "5-7 starts at 5, after 4: take it, the room is busy until 7. 3-9, 5-9 and 6-10 all start before 7: skip.",
+      "text": "5-7 starts at 5, after 4. Take it. The room is busy until 7. 3-9, 5-9 and 6-10 all start before 7, so skip them.",
       "frames": [
         {"line":"take","vars":[["next","5-7"],["last end",7],["taken",2]],"checks":4,"views":[{"kind":"array","name":"sorted by end","items":["1-4","3-5","0-6","5-7","3-9","5-9","6-10","8-11","8-12","2-14","12-16"],"scan":3,"marks":{"0":"ok","1":"dim","2":"dim","3":"ok"}}]},
         {"line":"skip","vars":[["next","3-9"],["last end",7],["taken",2]],"checks":5,"views":[{"kind":"array","name":"sorted by end","items":["1-4","3-5","0-6","5-7","3-9","5-9","6-10","8-11","8-12","2-14","12-16"],"scan":4,"marks":{"0":"ok","1":"dim","2":"dim","3":"ok","4":"dim"}}]},
@@ -108,17 +111,18 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "How many fit?",
       "trace": [8,10],
       "reveal": [11,12],
-      "text": "8-11 starts after 7: take it. 8-12 and 2-14 clash with it. One request is left: 12-16.",
+      "text": "8-11 starts after 7, so take it. 8-12 and 2-14 clash with it. One request is left: 12-16.",
       "guess": {
         "question": "How many meetings fit in the room?",
         "options": ["3","4","5"],
         "answer": 1,
-        "right": "Yes. 12-16 starts after 11, so it fits: 1-4, 5-7, 8-11, 12-16.",
-        "wrong": "12-16 starts at 12, after 8-11 ends, so it is the 4th: 1-4, 5-7, 8-11, 12-16.",
+        "right": "Yes. 12-16 starts after 11, so it fits. The meetings are 1-4, 5-7, 8-11 and 12-16.",
+        "wrong": "12-16 starts at 12, after 8-11 ends. So it is the 4th: 1-4, 5-7, 8-11 and 12-16.",
         "verify": {"var":"answer"}
       },
       "frames": [
@@ -132,26 +136,24 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
-      "title": "Why earliest end is safe",
-      "trace": [12,12],
-      "race": {"n":1000000,"mine":21000000,"other":500000500000},
-      "text": "Any best plan can swap its first meeting for the one ending earliest without losing a meeting, so taking it is never wrong; then repeat. The cost is the sort plus one pass, about 21 million steps for 1,000,000 requests; checking each one against all taken ones is about n squared.",
-      "where": [
-        "Booking rooms, courts or machines",
-        "Scheduling ads or shows in time slots",
-        "Picking non-clashing exam or interview slots"
-      ],
+      "title": "Read the code panel",
+      "trace": [1,3],
+      "text": "Look at the code panel. First it sorts the meetings by end time. Then it goes through them once. A meeting that starts at or after the last end is taken, and the last end moves to its end. Any other meeting is skipped.",
       "frames": [
-        {"line":"ret","vars":[["answer",4],["taken",["1-4","5-7","8-11","12-16"]]],"checks":11,"views":[{"kind":"array","name":"sorted by end","items":["1-4","3-5","0-6","5-7","3-9","5-9","6-10","8-11","8-12","2-14","12-16"],"marks":{"0":"ok","1":"dim","2":"dim","3":"ok","4":"dim","5":"dim","6":"dim","7":"ok","8":"dim","9":"dim","10":"ok"}}]}
+        {"line":"take","vars":[["next","1-4"],["last end",4],["taken",1]],"checks":1,"views":[{"kind":"array","name":"sorted by end","items":["1-4","3-5","0-6","5-7","3-9","5-9","6-10","8-11","8-12","2-14","12-16"],"scan":0,"marks":{"0":"ok"}}]},
+        {"line":"skip","vars":[["next","3-5"],["last end",4],["taken",1]],"checks":2,"views":[{"kind":"array","name":"sorted by end","items":["1-4","3-5","0-6","5-7","3-9","5-9","6-10","8-11","8-12","2-14","12-16"],"scan":1,"marks":{"0":"ok","1":"dim"}}]},
+        {"line":"skip","vars":[["next","0-6"],["last end",4],["taken",1]],"checks":3,"views":[{"kind":"array","name":"sorted by end","items":["1-4","3-5","0-6","5-7","3-9","5-9","6-10","8-11","8-12","2-14","12-16"],"scan":2,"marks":{"0":"ok","1":"dim","2":"dim"}}]}
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
       "title": "Where students slip: sorting by start",
       "run": "trap",
       "trace": [0,12],
-      "text": "Sorting by START time takes 0-6 first because it starts earliest, but it is long and blocks 1-4, 3-5 and 5-7. That gives only 3 meetings. Starting early is not the point: finishing early is.",
+      "text": "Suppose we sort by START time. Then 0-6 is taken first, because it starts earliest. But it is long, and it blocks 1-4, 3-5 and 5-7. We get only 3 meetings. Starting early is not the point. Finishing early is.",
       "bug": {
         "key": "sort",
         "text": {
@@ -177,15 +179,31 @@
         {"line":"take","vars":[["next","12-16"],["last end",16],["taken",3]],"checks":11,"views":[{"kind":"array","name":"sorted by start","items":["0-6","1-4","2-14","3-5","3-9","5-7","5-9","6-10","8-11","8-12","12-16"],"scan":10,"marks":{"0":"ok","1":"dim","2":"dim","3":"dim","4":"dim","5":"dim","6":"dim","7":"ok","8":"dim","9":"dim","10":"ok"}}]},
         {"line":"ret","vars":[["answer",3],["taken",["0-6","6-10","12-16"]]],"checks":11,"views":[{"kind":"array","name":"sorted by start","items":["0-6","1-4","2-14","3-5","3-9","5-7","5-9","6-10","8-11","8-12","12-16"],"marks":{"0":"ok","1":"dim","2":"dim","3":"dim","4":"dim","5":"dim","6":"dim","7":"ok","8":"dim","9":"dim","10":"ok"}}]}
       ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "The names: greedy and activity selection",
+      "trace": [12,12],
+      "race": {"n":1000000,"mine":21000000,"other":500000500000},
+      "text": "Now the names. A method that takes the best-looking choice now and never goes back is called greedy. This problem is called activity selection. Taking the earliest end is safe: any best plan can swap its first meeting for it without losing a meeting. The cost is one sort plus one pass.",
+      "where": [
+        "Booking rooms, courts or machines",
+        "Planning ads or shows in time slots",
+        "Picking exam or interview slots that do not clash"
+      ],
+      "frames": [
+        {"line":"ret","vars":[["answer",4],["taken",["1-4","5-7","8-11","12-16"]]],"checks":11,"views":[{"kind":"array","name":"sorted by end","items":["1-4","3-5","0-6","5-7","3-9","5-9","6-10","8-11","8-12","2-14","12-16"],"marks":{"0":"ok","1":"dim","2":"dim","3":"ok","4":"dim","5":"dim","6":"dim","7":"ok","8":"dim","9":"dim","10":"ok"}}]}
+      ]
     }
   ],
   "recap": [
-    "Greedy: take the best-looking choice now, never go back.",
-    "For most meetings, take the one that ends earliest.",
+    "Greedy: take the choice that looks best now, and never go back.",
+    "For the most meetings, take the one that ends first.",
     "Sort by end, then one pass: O(n log n)."
   ],
   "keyPoints": [
-    "A greedy algorithm makes the best-looking choice now and never undoes it.",
+    "A greedy method makes the best-looking choice now and never undoes it.",
     "Most meetings in one room: always take the one that ENDS first.",
     "A meeting fits when its start is at least the last end.",
     "Sorting by start time can fill the room with one long meeting."
