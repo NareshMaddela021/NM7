@@ -11,6 +11,7 @@
 //   output = the result's column names, then its rows, in the order the solution returns them ("(no rows)" when empty).
 // frontend/scripts/sqlcourse-examples.mjs writes them; content.test.js fails when a file is out of step.
 import { runAll } from '../sql/sqlcore.js';
+import { cellText, realColumns } from '../lessons/engine.js';
 
 const SEP = ' | ';
 
@@ -21,8 +22,9 @@ export function pkOf(meta, table) {
   return t.columns.find((c) => c.pk)?.name || t.columns[0].name;
 }
 
-/** One cell as the examples show it: NULL for no value, numbers as SQLite gives them, text as it is. */
-export const cellText = (v) => (v == null ? 'NULL' : String(v));
+/** One cell as the examples show it: NULL for no value, text as it is, numbers by the course's rule (lib/lessons/engine.js: a whole
+ *  number in a REAL column as 9.0). real: whether its column is REAL. */
+export { cellText };
 
 const lit = (v) => (typeof v === 'number' ? String(v) : `'${String(v).replace(/'/g, "''")}'`);
 const words = (sql) => new Set((String(sql).toLowerCase().match(/[a-z_][a-z0-9_]*/g) || []));
@@ -59,7 +61,8 @@ export function keepOnly(meta, rows) {
 
 /** A result ({ columns, rows }) as text: the column names, then one line per row. */
 export function tableText(columns, rows) {
-  return [columns.join(SEP), ...(rows.length ? rows.map((r) => r.map(cellText).join(SEP)) : ['(no rows)'])].join('\n');
+  const real = realColumns(columns, rows);
+  return [columns.join(SEP), ...(rows.length ? rows.map((r) => r.map((v, j) => cellText(v, real[j])).join(SEP)) : ['(no rows)'])].join('\n');
 }
 
 /** Runs `sql` on a fresh in-memory database built by `setup`. SQL is sql.js's init result. */

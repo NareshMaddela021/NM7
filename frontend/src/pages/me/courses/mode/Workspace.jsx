@@ -22,7 +22,8 @@ import { formatSql, isBlankSql } from '../../../../lib/sql/formatSql';
 import PracticeEditor from '../../practice/problem/PracticeEditor';
 import Divider, { clampTo } from '../../practice/problem/Divider';
 import { useFullscreen } from '../../practice/problem/EditorTools';
-import { CompareView, DataTable, SQL_SPLIT } from '../../practice/sqlResults';
+import { CompareView, SQL_SPLIT } from '../../practice/sqlResults';
+import ResultGrid from './ResultGrid';
 import { CHECK_NAMES, checkResult, judgedOf } from './courseCheck';
 import { loadDatabase, loadDatabaseBox, loadShowTables } from './sources';
 import { questionPath } from './items';
@@ -120,8 +121,8 @@ function ResultBody({ res }) {
       <Checks check={check} />
       {run.got.error
         ? <pre className="px-note bad" role="alert" data-testid="cm-error">{run.got.error}</pre>
-        : <div className="stack g4"><span className="small muted">Your output</span><DataTable {...run.got} label="Your output" testid="cm-got" /></div>}
-      {!run.expected.error && <div className="stack g4"><span className="small muted">Expected</span><DataTable {...run.expected} label="Expected output" testid="cm-expected" /></div>}
+        : <div className="stack g4"><span className="small muted">Your output</span><ResultGrid {...run.got} label="Your output" testid="cm-got" /></div>}
+      {!run.expected.error && <div className="stack g4"><span className="small muted">Expected</span><ResultGrid {...run.expected} label="Expected output" testid="cm-expected" /></div>}
     </div>
   );
 }

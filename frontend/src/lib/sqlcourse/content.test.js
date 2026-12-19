@@ -18,6 +18,11 @@ import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { sameCell } from '../sql/sqlcore';
 import { cellText, makeExample, pkOf, shownColumns } from './examples';
+import { REAL_COLUMNS, cellText as courseCell, realColumns } from '../lessons/engine';
+import { CHEAT_ROWS, cheatResults, hasParam } from './cheats';
+import { buildMinutes } from './minutes';
+import MINUTES from '../../content/sqlcourse/minutes.json';
+import COURSE from '../../content/courses/sql/course.json';
 import { nameProblems, proseNames, spellingProblems, sqlNames, textsOf } from './contentCheck';
 import CHAPTERS from '../../content/sqlcourse/db/chapters.json';
 import LESSON_DB from '../../content/sqlcourse/db/lessons.json';
@@ -35,6 +40,8 @@ const COURSE_TEXT = import.meta.glob(['../../content/courses/sql/**/*.json', '..
 const LESSONS = import.meta.glob('../../content/courses/sql/lessons/*.json', { eager: true, import: 'default' });
 const INTROS = import.meta.glob('../../content/courses/sql/intros/*.json', { eager: true, import: 'default' });
 const EXTRAS = import.meta.glob('../../content/courses/sql/extras/*.json', { eager: true, import: 'default' });
+const GRANDS = import.meta.glob('../../content/courses/sql/grand/*.json', { eager: true, import: 'default' });
+const CHQUIZZES = import.meta.glob('../../content/courses/sql/quizzes/*.json', { eager: true, import: 'default' });
 const byName = (files) => Object.fromEntries(Object.entries(files).map(([p, f]) => [p.split('/').pop().replace(/\.json$/, ''), f]));
 const QFILES = byName(QUESTIONS);
 const LESSON_FILES = byName(LESSONS);
@@ -114,7 +121,8 @@ describe.each(DB_IDS)('the %s database', (id) => {
     try {
       for (const [, table, cols, body] of blocks) {
         const r = all(db, `SELECT ${cols} FROM ${table} ORDER BY rowid`);
-        expect(body.split('\n'), `WRITING.md ${id}.${table}`).toEqual(r.values.map((row) => row.map(cellText).join(' | ')));
+        const real = realColumns(r.columns, r.values);
+        expect(body.split('\n'), `WRITING.md ${id}.${table}`).toEqual(r.values.map((row) => row.map((v, j) => cellText(v, real[j])).join(' | ')));
       }
     } finally { db.close(); }
   });
@@ -129,6 +137,79 @@ describe('the columns an example shows', () => {
     const sql = "CREATE TABLE hyd AS SELECT employee_id, name FROM employees WHERE city = 'Hyderabad';\nSELECT * FROM hyd;";
     expect(shownColumns(m, 'employees', sql)).toEqual(['employee_id', 'name', 'city']);
     expect(shownColumns(m, 'employees', 'SELECT name, salary * 12 FROM employees')).not.toContain('email');
+  });
+});
+
+describe('the course number rule (lib/lessons/engine.js cellText)', () => {
+  it('knows every REAL column of the 7 databases, and no other column has one of those names', () => {
+    const real = new Set();
+    const other = new Set();
+    for (const id of DB_IDS) for (const t of METAS[id].tables) for (const c of t.columns) (c.type === 'REAL' ? real : other).add(c.name);
+    expect([...real].sort()).toEqual([...REAL_COLUMNS].sort());
+    expect(REAL_COLUMNS.filter((c) => other.has(c))).toEqual([]);
+  });
+
+  it('shows a whole number in a REAL column as SQLite prints it (9.0), the rest as it is', () => {
+    const db = open('college');
+    try {
+      const r = all(db, "SELECT name, cgpa, year FROM students WHERE cgpa IN (9.0, 9.4) ORDER BY cgpa DESC");
+      const real = realColumns(r.columns, r.values);
+      expect(real).toEqual([false, true, false]);
+      expect(r.values.map((row) => row.map((v, j) => courseCell(v, real[j])))).toEqual([['Lakshmi Devi', '9.4', '3'], ['Anjali Nair', '9.0', '3']]);
+      // SQLite itself keeps the decimal: what the course shows is what SQLite prints
+      expect(all(db, "SELECT CAST(cgpa AS TEXT) FROM students WHERE name = 'Anjali Nair'").values[0][0]).toBe('9.0');
+    } finally { db.close(); }
+  });
+});
+
+// Every cheat sheet query's result: the rows SQLite gives on the lesson's database, in order (lib/sqlcourse/cheats.js).
+describe.each(ORDERED.map((l) => [l.id, l]))('the cheat sheet of %s', (id, l) => {
+  it('shows under each query exactly the rows it returns on the lesson database', () => {
+    const sheet = EXTRAS_FILES[id]?.cheatSheet;
+    expect(sheet?.syntax?.length, `${id}: a cheat sheet`).toBeGreaterThan(0);
+    const want = cheatResults(SQL, SQLS[LESSON_DB[id]], sheet.syntax);
+    sheet.syntax.forEach((s, k) => {
+      const where = `${id} (${l.display}) cheat sheet query ${k + 1}: run node scripts/sqlcourse-cheats.mjs ${id}`;
+      if (!want[k]) { expect(s.result, where).toBeUndefined(); return; }
+      expect(s.result, where).toEqual(want[k]);
+      expect(s.result.total, where).toBeLessThanOrEqual(CHEAT_ROWS); // every row is shown
+    });
+  });
+});
+
+describe('the cheat sheet results', () => {
+  it('1.5 The top three: the three highest cgpas, highest first (not every student)', () => {
+    const top = EXTRAS_FILES['sql-1-4'].cheatSheet.syntax.find((s) => s.note === 'The top three.');
+    expect(top.result.columns).toEqual(['name', 'cgpa']);
+    expect(top.result.total).toBe(3);
+    const db = open('college');
+    try {
+      expect(top.result.rows).toEqual(all(db, 'SELECT name, cgpa FROM students ORDER BY cgpa DESC').values.slice(0, 3));
+    } finally { db.close(); }
+    const cg = top.result.rows.map((r) => r[1]);
+    expect(cg).toEqual([...cg].sort((a, b) => b - a));
+  });
+
+  it('gives no result to a query with a ? an app would fill in, or to a fragment', () => {
+    expect(hasParam('SELECT name FROM students WHERE name = ?;')).toBe(true);
+    expect(hasParam("SELECT 'who?' FROM students; -- why?")).toBe(false);
+    const sheet = EXTRAS_FILES['sql-10-1'].cheatSheet.syntax;
+    expect(sheet.find((s) => s.code.includes('= ?')).result).toBeUndefined();
+    expect(EXTRAS_FILES['sql-1-1'].cheatSheet.syntax.find((s) => s.code.includes('...')).result).toBeUndefined();
+  });
+
+  it('most queries show their rows (at least 120 of them)', () => {
+    const n = ORDERED.reduce((a, l) => a + (EXTRAS_FILES[l.id]?.cheatSheet?.syntax || []).filter((s) => s.result).length, 0);
+    expect(n).toBeGreaterThanOrEqual(120);
+  });
+});
+
+describe('the course times (lib/sqlcourse/minutes.js)', () => {
+  it('content/sqlcourse/minutes.json is what the content gives (run node scripts/sqlcourse-minutes.mjs)', () => {
+    const files = { extras: EXTRAS_FILES, questions: QFILES, grand: byName(GRANDS), quiz: byName(CHQUIZZES) };
+    expect(MINUTES).toEqual(buildMinutes(ORDER, COURSE, (kind, id) => files[kind][id] || null));
+    expect(Object.keys(MINUTES.lessons).sort()).toEqual(ORDERED.map((l) => l.id).sort());
+    expect(Object.keys(MINUTES.chapters).map(Number).sort((a, b) => a - b)).toEqual(ORDER.chapters.map((c) => c.n));
   });
 });
 
@@ -228,7 +309,8 @@ function lessonTexts(name, file) {
   const intro = INTRO_FILES[name];
   if (intro) texts.push(...textsOf({ ...intro, picture: intro.picture && { ...intro.picture, tables: undefined } }, 'intro'));
   const ex = EXTRAS_FILES[name];
-  if (ex) texts.push(...textsOf({ cheatSheet: ex.cheatSheet, quiz: ex.quiz }, 'extras'));
+  // a cheat sheet query's result is data (the rows SQLite gives), not text
+  if (ex) texts.push(...textsOf({ cheatSheet: { ...ex.cheatSheet, syntax: ex.cheatSheet.syntax?.map(({ result: _result, ...x }) => x) }, quiz: ex.quiz }, 'extras'));
   texts.push(...textsOf(file.questions.map((q) => ({ ...q, examples: q.examples.map((e) => ({ why: e.why })) })), 'problems'));
   return texts;
 }

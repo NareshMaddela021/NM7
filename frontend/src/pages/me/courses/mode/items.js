@@ -14,12 +14,26 @@
 //   /me/courses/sql/grand/<chapter id>         a chapter's Grand assignment
 //   /me/courses/sql/quiz/<chapter id>          a chapter's Chapter quiz
 //   /me/courses/sql/exam                       the Course exam
+import MINUTES from '../../../../content/sqlcourse/minutes.json';
+import { EXAM, TOPIC, VIDEO_PLAN, videoMinutes } from '../../../../lib/sqlcourse/minutes';
 import { videoOf } from '../../../../lib/lessons/videos';
 
 export const BASE = '/me/courses/sql';
 export const LESSON_PARTS = ['watch', 'cheatsheet', 'quiz', 'practise', 'assignment'];
-/** About how long each item takes, in minutes (the approved course mode mock's numbers). */
-export const ITEM_MINUTES = { topic: 3, watch: 6, cheatsheet: 10, quiz: 15, practise: 45, assignment: 30, grand: 60, chquiz: 20, exam: 75 };
+/** How long each item takes, in minutes, worked out from the content in one place (lib/sqlcourse/minutes.js says how;
+ *  content/sqlcourse/minutes.json holds each lesson's and chapter's figures): the video's own length once uploaded
+ *  (nothing before: 0 and no time shown; VIDEO_PLAN only for an uploaded video whose length is not known), the cheat sheet by its words, MCQ practice by its questions, coding practice and the
+ *  assignment by each problem's level, the grand assignment by its checks, the chapter quiz by its questions, the
+ *  course exam its time limit. ITEM_MINUTES is the fallback for a lesson or chapter minutes.json does not list yet. */
+export const ITEM_MINUTES = { topic: TOPIC, watch: VIDEO_PLAN, cheatsheet: 2, quiz: 4, practise: 38, assignment: 8, grand: 20, chquiz: 5, exam: EXAM };
+/** One item's minutes. part: a lesson part or 'grand' / 'chquiz'; id: the lesson id or the chapter number; vids: the
+ *  uploaded videos map ({ id: { url, durationS } }, lib/lessons/videos.js): a Video is its uploaded length, 0 without
+ *  one. */
+export function itemMinutes(part, id, vids = {}) {
+  if (part === 'watch') return videoTime(vids, id, ITEM_MINUTES.watch).minutes;
+  const known = part === 'grand' || part === 'chquiz' ? MINUTES.chapters?.[id] : MINUTES.lessons?.[id];
+  return Number.isFinite(known?.[part]) ? known[part] : ITEM_MINUTES[part];
+}
 /** Each part's short name (the title line and the workspace). */
 export const PART_NAME = { topic: 'Introduction', watch: 'Video', cheatsheet: 'Cheat Sheet', quiz: 'MCQ Practice', practise: 'Coding Practice', assignment: 'Assignment', grand: 'Grand Assignment', chquiz: 'Chapter Quiz', exam: 'Course Exam' };
 /** Each item's name in the sidebar, as the mock words it: "3.2 INNER JOIN", "INNER JOIN | Cheat Sheet", "MCQ Practice",
@@ -42,12 +56,13 @@ export const MARKABLE = ['video', 'reading', 'syllabus', 'intro'];
 /** Parts a link may still name from the old lesson page: they open the lesson's Video. */
 const PART_ALIAS = { intro: 'watch', understand: 'watch', topic: 'watch', try: 'practise', practice: 'practise' };
 
-/** A video item's real length (Plan SQL-COURSE-FIX B5), from the uploaded videos map (lib/lessons/videos.js): { video:
- *  true when one is uploaded, durationS: the file's length or null, minutes: that length for the totals (a guess only
- *  for an uploaded video whose length is not known; 0 without a video: nothing to watch) }. */
+/** A video item's real length (Plan SQL-COURSE-FIX B5, 15), from the uploaded videos map (lib/lessons/videos.js, GET
+ *  /api/public/course-videos/sql?detail=1): { video: true when one is uploaded, durationS: the file's length or null,
+ *  minutes: that length rounded to the minute for the totals (lib/sqlcourse/minutes.js videoMinutes; `guess` only for
+ *  an uploaded video whose length is not known; 0 without a video: nothing to watch, and no time shown) }. */
 function videoTime(vids, id, guess) {
   const v = videoOf(vids, id);
-  return { video: !!v, durationS: v?.durationS ?? null, minutes: v ? (v.durationS ? v.durationS / 60 : guess) : 0 };
+  return { video: !!v, durationS: v?.durationS ?? null, minutes: v ? (v.durationS ? videoMinutes(v.durationS) : guess) : 0 };
 }
 
 /** The course's items, flat and in order, from the order (sources.js loadOrder), the catalog (chapter ids and
@@ -70,12 +85,12 @@ export function buildItems(order, course, vids = {}) {
         items.push({
           ...base, key: `${l.id}:${part}`, kind: 'lesson', part, screen: SCREEN[part], lessonId: l.id, display: l.display, lessonTitle: l.title,
           title: lessonItemTitle(part, l), badge: part === 'watch' ? l.badge : null,
-          minutes: ITEM_MINUTES[part], ...(part === 'watch' ? videoTime(vids, l.id, ITEM_MINUTES.watch) : {}), icon: ICON[part], path: `${BASE}/${l.id}?part=${part}`,
+          ...(part === 'watch' ? videoTime(vids, l.id, ITEM_MINUTES.watch) : { minutes: itemMinutes(part, l.id) }), icon: ICON[part], path: `${BASE}/${l.id}?part=${part}`,
         });
       }
     }
-    items.push({ ...base, key: `grand:${ch.n}`, kind: 'grand', part: 'grand', screen: SCREEN.grand, title: `Grand Assignment ${ch.n}`, minutes: ITEM_MINUTES.grand, icon: ICON.grand, path: `${BASE}/grand/${chId}` });
-    items.push({ ...base, key: `chquiz:${ch.n}`, kind: 'chquiz', part: 'chquiz', screen: SCREEN.chquiz, quizId: cat?.quiz || null, title: `Chapter ${ch.n} Quiz`, minutes: ITEM_MINUTES.chquiz, icon: ICON.chquiz, path: `${BASE}/quiz/${chId}` });
+    items.push({ ...base, key: `grand:${ch.n}`, kind: 'grand', part: 'grand', screen: SCREEN.grand, title: `Grand Assignment ${ch.n}`, minutes: itemMinutes('grand', ch.n), icon: ICON.grand, path: `${BASE}/grand/${chId}` });
+    items.push({ ...base, key: `chquiz:${ch.n}`, kind: 'chquiz', part: 'chquiz', screen: SCREEN.chquiz, quizId: cat?.quiz || null, title: `Chapter ${ch.n} Quiz`, minutes: itemMinutes('chquiz', ch.n), icon: ICON.chquiz, path: `${BASE}/quiz/${chId}` });
   }
   items.push({ key: 'exam', group: 'exam', kind: 'exam', part: 'exam', screen: SCREEN.exam, title: PART_NAME.exam, minutes: ITEM_MINUTES.exam, icon: ICON.exam, path: `${BASE}/exam` });
   return items;

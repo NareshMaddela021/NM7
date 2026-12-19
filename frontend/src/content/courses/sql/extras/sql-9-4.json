@@ -11,11 +11,51 @@
     "syntax": [
       {
         "code": "EXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE order_id = 7;",
-        "note": "SEARCH orders USING INTEGER PRIMARY KEY (rowid=?)."
+        "note": "SEARCH orders USING INTEGER PRIMARY KEY (rowid=?).",
+        "result": {
+          "columns": [
+            "id",
+            "parent",
+            "notused",
+            "detail"
+          ],
+          "rows": [
+            [
+              2,
+              0,
+              33,
+              "SEARCH orders USING INTEGER PRIMARY KEY (rowid=?)"
+            ]
+          ],
+          "total": 1
+        }
       },
       {
         "code": "EXPLAIN QUERY PLAN\nSELECT name, price FROM products ORDER BY price;",
-        "note": "SCAN products, then USE TEMP B-TREE FOR ORDER BY."
+        "note": "SCAN products, then USE TEMP B-TREE FOR ORDER BY.",
+        "result": {
+          "columns": [
+            "id",
+            "parent",
+            "notused",
+            "detail"
+          ],
+          "rows": [
+            [
+              3,
+              0,
+              216,
+              "SCAN products"
+            ],
+            [
+              10,
+              0,
+              0,
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          ],
+          "total": 2
+        }
       },
       {
         "code": "CREATE INDEX idx_products_price ON products (price);",
@@ -23,7 +63,30 @@
       },
       {
         "code": "EXPLAIN QUERY PLAN\nSELECT c.name, o.order_id\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id;",
-        "note": "One line per table of the join."
+        "note": "One line per table of the join.",
+        "result": {
+          "columns": [
+            "id",
+            "parent",
+            "notused",
+            "detail"
+          ],
+          "rows": [
+            [
+              3,
+              0,
+              216,
+              "SCAN o"
+            ],
+            [
+              5,
+              0,
+              45,
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+            ]
+          ],
+          "total": 2
+        }
       }
     ],
     "mistakes": [

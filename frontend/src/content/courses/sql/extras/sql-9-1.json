@@ -11,7 +11,24 @@
     "syntax": [
       {
         "code": "EXPLAIN QUERY PLAN\nSELECT name FROM customers\nWHERE city = 'Hyderabad';",
-        "note": "SCAN customers: no index yet."
+        "note": "SCAN customers: no index yet.",
+        "result": {
+          "columns": [
+            "id",
+            "parent",
+            "notused",
+            "detail"
+          ],
+          "rows": [
+            [
+              2,
+              0,
+              216,
+              "SCAN customers"
+            ]
+          ],
+          "total": 1
+        }
       },
       {
         "code": "CREATE INDEX idx_customers_city ON customers (city);",
@@ -19,7 +36,24 @@
       },
       {
         "code": "EXPLAIN QUERY PLAN\nSELECT name FROM customers\nWHERE city = 'Hyderabad';",
-        "note": "Now: SEARCH customers USING INDEX idx_customers_city (city=?)."
+        "note": "Now: SEARCH customers USING INDEX idx_customers_city (city=?).",
+        "result": {
+          "columns": [
+            "id",
+            "parent",
+            "notused",
+            "detail"
+          ],
+          "rows": [
+            [
+              3,
+              0,
+              62,
+              "SEARCH customers USING INDEX idx_customers_city (city=?)"
+            ]
+          ],
+          "total": 1
+        }
       },
       {
         "code": "CREATE INDEX idx_customers_upper_city ON customers (UPPER(city));",

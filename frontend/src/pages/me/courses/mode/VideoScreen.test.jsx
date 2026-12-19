@@ -20,7 +20,7 @@ vi.mock('../../../../lib/lessons/stepStore', async (real) => ({ ...(await real()
 
 const { default: VideoScreen, watchStep, watchPct, WATCH_DONE } = await import('./VideoScreen');
 const { loadLessonData, _resetLessonData } = await import('./progress');
-const { buildItems, itemTime } = await import('./items');
+const { buildItems, itemTime, timeText } = await import('./items');
 const { orderFromCatalog } = await import('./sources');
 const URL1 = 'https://pub-fake.r2.dev/courses/sql/sql-3-2/1797584017000.mp4';
 const START_URL = 'https://pub-fake.r2.dev/courses/sql/start-video/1797584017001.mp4';
@@ -275,12 +275,12 @@ describe('the watching rules and the course menu lengths', () => {
     const items = buildItems(order, undefined, { 'sql-3-2': { url: URL1, durationS: 312.4 }, 'start-video': { url: START_URL, durationS: 241 }, 'sql-1-1': URL1 });
     const by = (k) => items.find((i) => i.key === k);
     expect(itemTime(by('sql-3-2:watch'))).toBe('5:12');
-    expect(by('sql-3-2:watch').minutes).toBeCloseTo(312.4 / 60);
+    expect(by('sql-3-2:watch').minutes).toBe(5); // the totals count it rounded to the minute (lib/sqlcourse/minutes.js)
     expect(itemTime(by('start:start-video'))).toBe('4:01');
     expect(itemTime(by('sql-3-3:watch'))).toBe(''); // no video: no time
     expect(by('sql-3-3:watch').minutes).toBe(0);
     expect(itemTime(by('sql-1-1:watch'))).toBe(''); // uploaded, length not known: no guess shown
-    expect(itemTime(by('sql-3-2:cheatsheet'))).toBe('10 mins');
+    expect(itemTime(by('sql-3-2:cheatsheet'))).toBe(timeText(by('sql-3-2:cheatsheet').minutes));
     expect(itemTime(by('start:start-reading'))).toBe('5 mins');
   });
 });

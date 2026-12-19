@@ -11,7 +11,7 @@
 //   - with prefers-reduced-motion nothing is expanded: the step's end state is shown (the same steps, no movement).
 // An unknown action, table, row or column throws, so a typo in a lesson fails its test (lessons.test.js).
 
-export { LABELS, LABEL_ALIASES, labelOf, withLabels } from './labels';
+export { LABELS, LABEL_ALIASES, labelOf, withLabels } from './labels.js';
 export const SCENES = ['tables', 'arch'];
 /** Row marks: lit (picked or found), scan (the row being matched), match (green), miss (no match), dim, out (crossed
  *  out by a filter), gone (slid away), stale (old data on screen), fresh (just reloaded). */
@@ -38,6 +38,27 @@ export function sqlValue(v) {
   if (typeof v === 'number') return Number.isFinite(v) ? String(v) : 'NULL';
   return `'${String(v).replace(/'/g, "''")}'`;
 }
+
+/* ---------- how a value shows in a result table ---------- */
+
+// The SQL course's one rule for numbers in every result table (cheat sheets, coding question examples, lesson step
+// tables, Try it, the course editor's result pane and Show tables), so a column never reads 9.4 on one row and 9 on
+// the next. SQLite keeps 9.0 in a REAL column, but sql.js hands it to JavaScript as the number 9 and drops the ".0".
+// So a column counts as REAL when it is one of the course databases' REAL columns (REAL_COLUMNS; content.test.js keeps
+// the list equal to the databases' meta) or when any of its values has decimals. In a REAL column a whole number
+// shows with one decimal place, as SQLite prints it (9.0); every other value shows as it is (9.4, 120.75, 'CSE'); a
+// cell with no value shows NULL. Display only: checks compare the values themselves (lib/sql/sqlcore.js sameCell).
+// It lives here because the lesson page already loads this file: a module of its own would be one more chunk.
+
+/** The REAL columns of the 7 SQL course databases. */
+export const REAL_COLUMNS = ['cgpa', 'interest_rate', 'rating'];
+
+/** For each column, whether it holds decimals. columns: names (a "s.cgpa" header counts as cgpa); rows: arrays. */
+export const realColumns = (columns, rows) => columns.map((c, j) => REAL_COLUMNS.includes(String(c).toLowerCase().split('.').pop())
+  || rows.some((r) => typeof r?.[j] === 'number' && !Number.isInteger(r[j])));
+
+/** One cell as text: NULL, a whole number in a REAL column with ".0", else the value as it is. */
+export const cellText = (v, real) => (v == null ? 'NULL' : real && Number.isInteger(v) ? v.toFixed(1) : String(v));
 
 /** CREATE TABLE and INSERT statements for the lesson's tables (Try it and the tests run on exactly this). */
 export function setupSql(lesson) {

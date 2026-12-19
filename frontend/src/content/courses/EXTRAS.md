@@ -62,7 +62,9 @@ Each of `cheatSheet`, `quiz` and `assignment` may be left out until it is writte
 - `lesson` is the file's own lesson id, and the lesson file exists.
 - **Cheat sheet**: at least 1 key point, 1 syntax line (`code`, optional `note`) and 1 Common mistake (`mistake`,
   `fix`). It fits on one page: keep it to about 5 key points, 4 syntax lines and 3 mistakes. The PDF download is
-  made in the browser from these same words.
+  made in the browser from these same words. SQL course only: a syntax line may carry `result` (`columns`, `rows`,
+  `total`), the exact rows SQLite gives for that query on the lesson's database; never type it by hand,
+  `node scripts/sqlcourse-cheats.mjs <lesson>` writes it (lib/sqlcourse/cheats.js) and content.test.js checks it.
 - **Quiz**: exactly 5 questions. Each has 2 to 5 different options and **exactly one right answer**: `answer` is one
   whole-number index (0 is the first option), never a list. `explain` is shown right after the answer, right or
   wrong. Mix up where the right answer sits.
