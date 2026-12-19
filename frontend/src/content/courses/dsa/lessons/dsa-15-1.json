@@ -6,19 +6,21 @@
   "title": "Why DP: from memo to table",
   "minutes": 5,
   "topic": "dynamic-programming-1d",
-  "goal": "See plain recursion ask the same question again and again, then write each answer in a memo so every question is worked out once.",
+  "goal": "See plain recursion ask the same question again and again, then write each answer in a notebook (a memo) so every question is worked out only once.",
   "scene": "dsa",
   "level": "intermediate",
   "video": null,
   "runs": {"main":{"algo":"fibMemo","input":{"n":5}},"trap":{"algo":"fibMemo","input":{"n":5},"variant":"noMemo"}},
-  "race": {"mine":"With a memo","simple":"Plain recursion","unit":"calls","other":15},
   "code": {
     "plain": [
-      ["start","memo = an empty notebook"],
-      ["call","To work out fib(n):"],
-      ["hit","  Already in the memo? Give back the saved answer, no work"],
-      ["store","  Else work it out (n < 2: it is n; else fib(n - 1) + fib(n - 2)) and save it in memo[n]"],
-      ["ret","Answer: fib(5), and count the calls"]
+      ["start","Make an empty notebook called memo"],
+      ["call","To find Fibonacci number n, first look in the notebook"],
+      ["hit","Already written there? Give back the saved answer, with no work"],
+      [
+        "store",
+        "Else work it out (below 2 it is n itself, else add the two numbers before it) and write it in the notebook"
+      ],
+      ["ret","Show the answer for 5 and count the calls"]
     ],
     "python": [
       ["start","memo = {}"],
@@ -27,6 +29,15 @@
       ["store","    memo[n] = n if n < 2 else fib(n - 1) + fib(n - 2)"],
       [null,"    return memo[n]"],
       ["ret","print(fib(5))"]
+    ],
+    "javascript": [
+      ["start","const memo = new Map();"],
+      ["call","function fib(n) {"],
+      ["hit","  if (memo.has(n)) return memo.get(n);"],
+      ["store","  memo.set(n, n < 2 ? n : fib(n - 1) + fib(n - 2));"],
+      [null,"  return memo.get(n);"],
+      [null,"}"],
+      ["ret","console.log(fib(5));"]
     ],
     "java": [
       ["start","Map<Integer, Long> memo = new HashMap<>();"],
@@ -45,32 +56,25 @@
       [null,"    return memo[n];"],
       [null,"}"],
       ["ret","cout << fib(5);"]
-    ],
-    "javascript": [
-      ["start","const memo = new Map();"],
-      ["call","function fib(n) {"],
-      ["hit","  if (memo.has(n)) return memo.get(n);"],
-      ["store","  memo.set(n, n < 2 ? n : fib(n - 1) + fib(n - 2));"],
-      [null,"  return memo.get(n);"],
-      [null,"}"],
-      ["ret","console.log(fib(5));"]
     ]
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
       "title": "The same question, again and again",
       "trace": [0,0],
-      "text": "fib(n) = fib(n - 1) + fib(n - 2), with fib(0) = 0 and fib(1) = 1. Plain recursion asks for fib(3) twice, fib(2) three times and so on. Dynamic programming (DP) means: work out each small answer once, save it, and reuse it.",
+      "text": "The Fibonacci row is 0, 1, 1, 2, 3, 5. Each number is the sum of the two numbers before it. To find number 5 we need number 4 and number 3. To find number 4 we need number 3 again. The same small question comes back many times. Next to the calls there is an empty notebook with one box per number.",
       "frames": [
         {"line":"start","vars":[["n",5]],"checks":0,"views":[{"kind":"calls","frames":[]},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"colLabels":["0","1","2","3","4","5"]}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Down to the bottom",
       "trace": [1,6],
-      "text": "fib(5) calls fib(4), which calls fib(3), then fib(2), then fib(1). fib(1) is a base case: it is 1. It goes into the memo, box 1.",
+      "text": "The question for 5 asks for 4. That asks for 3, then 2, then 1. Number 1 is a starting number: it is 1. We write 1 in box 1 of the notebook.",
       "frames": [
         {"line":"call","vars":[["call","fib(5)"],["calls",1]],"checks":1,"views":[{"kind":"calls","frames":[{"call":"fib(5)"}],"pushed":true},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"colLabels":["0","1","2","3","4","5"]}]},
         {"line":"call","vars":[["call","fib(4)"],["calls",2]],"checks":2,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"}],"pushed":true},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"colLabels":["0","1","2","3","4","5"]}]},
@@ -81,10 +85,11 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
-      "title": "The memo pays off",
+      "title": "The notebook pays off",
       "trace": [7,12],
-      "text": "fib(0) = 0 is saved, so fib(2) = 1 + 0 = 1 is saved. Then fib(3) needs fib(1) again: it is already in the memo, so the answer is read, not worked out. fib(3) = 2.",
+      "text": "Number 0 is 0, so box 2 gets 1 + 0 = 1. Then number 3 needs number 1 again. It is already in the notebook, so we just read it. No new work. Box 3 gets 2.",
       "frames": [
         {"line":"call","vars":[["call","fib(0)"],["calls",6]],"checks":6,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"},{"call":"fib(3)"},{"call":"fib(2)"},{"call":"fib(0)"}],"pushed":true},{"kind":"dp","name":"memo","cells":[[null,1,null,null,null,null]],"colLabels":["0","1","2","3","4","5"]}]},
         {"line":"store","vars":[["call","fib(0)"],["return",0],["calls",6]],"checks":6,"views":[{"kind":"calls","frames":[{"call":"fib(5)"},{"call":"fib(4)"},{"call":"fib(3)"},{"call":"fib(2)"},{"call":"fib(0)","note":"= 0"}]},{"kind":"dp","name":"memo","cells":[[0,1,null,null,null,null]],"cur":[0,0],"colLabels":["0","1","2","3","4","5"]}]},
@@ -95,17 +100,18 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "Count the calls",
       "trace": [13,15],
       "reveal": [16,19],
-      "text": "fib(4) needs fib(2) again: read from the memo. fib(4) = 3. Now fib(5) asks for fib(3).",
+      "text": "Number 4 needs number 2 again: read from the notebook. Box 4 gets 3. Now the question for 5 asks for number 3.",
       "guess": {
-        "question": "How many calls does fib(5) make in total with the memo?",
+        "question": "With the notebook, how many calls does the question for 5 make in total?",
         "options": ["5","9","15"],
         "answer": 1,
-        "right": "Yes. Each fib(k) is worked out once and read at most once more: 9 calls.",
-        "wrong": "Each fib(k) is worked out once; the repeats are memo reads. That is 9 calls in all.",
+        "right": "Yes. Each number is worked out once and read at most once more: 9 calls.",
+        "wrong": "Each number is worked out once. The repeats are only quick reads. That is 9 calls in all.",
         "verify": {"var":"calls"}
       },
       "frames": [
@@ -121,30 +127,26 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
-      "title": "Why it matters",
+      "title": "The same steps as code",
       "trace": [19,19],
-      "race": {"n":1000,"mine":1999,"other":1.4066073542284553e+209},
-      "text": "With the memo, fib(1000) takes 1,999 calls. Plain recursion doubles its work for each step up: about 10 to the power 209 calls, more than the atoms in the universe. Same answer, saved work.",
-      "where": [
-        "Route planners reusing the best way to each stop",
-        "Spell checkers and file compare tools (edit distance)",
-        "Apps caching the result of a slow calculation"
-      ],
+      "text": "Look at the code panel. The first line makes the empty notebook. Each call first looks in the notebook. Only when the answer is not there does it work it out and write it down. Pick your language at the top of the panel.",
       "frames": [
         {"line":"ret","vars":[["answer",5],["calls",9]],"checks":9,"views":[{"kind":"calls","frames":[]},{"kind":"dp","name":"memo","cells":[[0,1,1,2,3,5]],"colLabels":["0","1","2","3","4","5"]}]}
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
-      "title": "Where students slip: never reading the memo",
+      "title": "Where students slip: never reading the notebook",
       "run": "trap",
       "trace": [0,31],
-      "text": "Without the memo check every call works its answer out again: fib(3) twice, fib(2) three times, fib(1) five times. 15 calls instead of 9 for fib(5), and the gap doubles with every step up.",
+      "text": "If a call never looks in the notebook, it works every answer out again. Number 3 is worked out twice, number 2 three times, number 1 five times. That is 15 calls instead of 9 for the number 5, and the gap doubles with every step up.",
       "bug": {
         "key": "hit",
         "text": {
-          "plain": "  (no memo check: always work it out again)",
+          "plain": "No look in the notebook: always work it out again",
           "python": "    # (no memo check)",
           "java": "    // (no memo check)",
           "cpp": "    // (no memo check)",
@@ -185,45 +187,28 @@
         {"line":"store","vars":[["call","fib(5)"],["return",5],["calls",15]],"checks":15,"views":[{"kind":"calls","frames":[{"call":"fib(5)","note":"= 5"}]},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"cur":[0,5],"colLabels":["0","1","2","3","4","5"]}]},
         {"line":"ret","vars":[["answer",5],["calls",15]],"checks":15,"views":[{"kind":"calls","frames":[]},{"kind":"dp","name":"memo","cells":[[null,null,null,null,null,null]],"colLabels":["0","1","2","3","4","5"]}]}
       ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "Dynamic programming",
+      "trace": [19,19],
+      "text": "Now the names. The notebook is called a memo. Working out each small answer once, saving it and reusing it is called dynamic programming, or DP. We can also fill the boxes in order from box 0 upward, with no recursion at all. That is called a table, or bottom-up DP. With DP, number 1000 needs about 2,000 calls. Without it, more calls than there are atoms in the universe.",
+      "frames": [
+        {"line":"ret","vars":[["answer",5],["calls",9]],"checks":9,"views":[{"kind":"calls","frames":[]},{"kind":"dp","name":"memo","cells":[[0,1,1,2,3,5]],"colLabels":["0","1","2","3","4","5"]}]}
+      ]
     }
   ],
   "recap": [
     "DP: work out each small answer once and save it.",
     "A memo turns repeated calls into quick reads.",
-    "fib with a memo: about 2n calls instead of about 2 to the n."
+    "With a memo, about 2n calls instead of about 2 to the power n."
   ],
   "keyPoints": [
-    "Dynamic programming saves each small answer and reuses it instead of working it out again.",
-    "A memo (notebook) checked at the start of each call stops the repeats.",
-    "Plain recursion for fib grows like 2 to the n; with a memo it is about 2n calls.",
-    "Get the base cases right: fib(0) is 0 and fib(1) is 1."
+    "Dynamic programming saves each small answer and reuses it.",
+    "A memo checked at the start of each call stops the repeats.",
+    "A table fills the boxes from the smallest up, with no recursion.",
+    "Get the starting boxes right: 0 and 1 for Fibonacci."
   ],
-  "tryIt": {
-    "task": "Write fib(n) for 0 <= n <= 70 with a memo: fib(0) = 0, fib(1) = 1, fib(n) = fib(n - 1) + fib(n - 2). The starter has a classic bug.",
-    "fn": "fib",
-    "params": [{"name":"n","type":"long"}],
-    "returns": "long",
-    "tests": [[[5],5],[[1],1],[[10],55]],
-    "hidden": [[[0],0],[[2],1],[[30],832040],[[50],12586269025],[[70],190392490709135]],
-    "starter": {
-      "python": "def fib(n):\n    memo = {}\n\n    def go(k):\n        if k < 2:\n            return 1\n        if k not in memo:\n            memo[k] = go(k - 1) + go(k - 2)\n        return memo[k]\n\n    return go(n)\n",
-      "javascript": "function fib(n) {\n  const memo = new Map();\n  const go = (k) => {\n    if (k < 2) return 1;\n    if (!memo.has(k)) memo.set(k, go(k - 1) + go(k - 2));\n    return memo.get(k);\n  };\n  return go(n);\n}\n",
-      "java": "import java.util.*;\n\nclass Solution {\n    private long[] memo;\n\n    public long fib(long n) {\n        memo = new long[(int) n + 1];\n        Arrays.fill(memo, -1);\n        return go((int) n);\n    }\n\n    private long go(int k) {\n        if (k < 2) return 1;\n        if (memo[k] < 0) memo[k] = go(k - 1) + go(k - 2);\n        return memo[k];\n    }\n}\n",
-      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    vector<long long> memo;\n\n    long long go(int k) {\n        if (k < 2) return 1;\n        if (memo[k] < 0) memo[k] = go(k - 1) + go(k - 2);\n        return memo[k];\n    }\n\npublic:\n    long long fib(long long n) {\n        memo.assign(n + 1, -1);\n        return go((int) n);\n    }\n};\n"
-    },
-    "solution": {
-      "python": "def fib(n):\n    memo = {}\n\n    def go(k):\n        if k < 2:\n            return k\n        if k not in memo:\n            memo[k] = go(k - 1) + go(k - 2)\n        return memo[k]\n\n    return go(n)\n",
-      "javascript": "function fib(n) {\n  const memo = new Map();\n  const go = (k) => {\n    if (k < 2) return k;\n    if (!memo.has(k)) memo.set(k, go(k - 1) + go(k - 2));\n    return memo.get(k);\n  };\n  return go(n);\n}\n",
-      "java": "import java.util.*;\n\nclass Solution {\n    private long[] memo;\n\n    public long fib(long n) {\n        memo = new long[(int) n + 1];\n        Arrays.fill(memo, -1);\n        return go((int) n);\n    }\n\n    private long go(int k) {\n        if (k < 2) return k;\n        if (memo[k] < 0) memo[k] = go(k - 1) + go(k - 2);\n        return memo[k];\n    }\n}\n",
-      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    vector<long long> memo;\n\n    long long go(int k) {\n        if (k < 2) return k;\n        if (memo[k] < 0) memo[k] = go(k - 1) + go(k - 2);\n        return memo[k];\n    }\n\npublic:\n    long long fib(long long n) {\n        memo.assign(n + 1, -1);\n        return go((int) n);\n    }\n};\n"
-    },
-    "hints": [
-      {
-        "when": {"fails":[0,2,3,4,5,6,7]},
-        "text": "Check the base cases: fib(0) is 0, not 1. Returning 1 for both shifts every answer up by one place. Return k when k < 2."
-      }
-    ],
-    "hint": "Work out fib(0), fib(1) and fib(2) by hand and compare with your code."
-  },
-  "practice": ["dynamic-programming-1d-e4","dynamic-programming-1d-e6","dynamic-programming-1d-e19"]
+  "race": {"other":15}
 }

@@ -1,0 +1,108 @@
+{
+  "lesson": "dsa-15-2",
+  "cheatSheet": {
+    "keyPoints": [
+      "Ask where the last move came from: ways of n = ways of n - 1 + ways of n - 2.",
+      "Set the base cases first: box 0 = 1 (stand still) and box 1 = 1.",
+      "Fill the table from the bottom; every box it needs is already there.",
+      "The loop must reach box n, not stop at n - 1.",
+      "Change the moves and you change only which boxes you add."
+    ],
+    "syntax": [
+      {
+        "code": "ways = [1, 1]\nfor i in range(2, n + 1):\n    ways.append(ways[i - 1] + ways[i - 2])\nprint(ways[n])",
+        "note": "Ways to climb n stairs with 1 or 2 stairs per move.",
+        "langs": {
+          "javascript": "const ways = [1, 1];\nfor (let i = 2; i <= n; i++) ways.push(ways[i - 1] + ways[i - 2]);\nconsole.log(ways[n]);",
+          "java": "long[] ways = new long[n + 2];\nways[0] = 1; ways[1] = 1;\nfor (int i = 2; i <= n; i++) ways[i] = ways[i - 1] + ways[i - 2];\nSystem.out.println(ways[n]);",
+          "cpp": "vector<long long> ways(n + 2);\nways[0] = 1; ways[1] = 1;\nfor (int i = 2; i <= n; i++) ways[i] = ways[i - 1] + ways[i - 2];\ncout << ways[n];"
+        }
+      },
+      {
+        "code": "for i in range(1, n + 1):\n    for s in steps:\n        if s <= i:\n            ways[i] += ways[i - s]",
+        "note": "Any set of move sizes: add the box for each move that fits.",
+        "langs": {
+          "javascript": "for (let i = 1; i <= n; i++)\n  for (const s of steps) if (s <= i) ways[i] += ways[i - s];",
+          "java": "for (int i = 1; i <= n; i++)\n    for (int s : steps) if (s <= i) ways[i] += ways[i - s];",
+          "cpp": "for (int i = 1; i <= n; i++)\n    for (int s : steps) if (s <= i) ways[i] += ways[i - s];"
+        }
+      },
+      {
+        "code": "best[i] = cost[i] + min(best[i - 1], best[i - 2])",
+        "note": "For the cheapest climb, take the smaller box instead of adding.",
+        "langs": {
+          "javascript": "best[i] = cost[i] + Math.min(best[i - 1], best[i - 2]);",
+          "java": "best[i] = cost[i] + Math.min(best[i - 1], best[i - 2]);",
+          "cpp": "best[i] = cost[i] + min(best[i - 1], best[i - 2]);"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "The loop stops at n - 1, so the answer is for one stair less.",
+        "fix": "Make the loop include n: range(2, n + 1), or i <= n."
+      },
+      {
+        "mistake": "Starting box 0 at 0.",
+        "fix": "Standing still at the bottom is one way, so box 0 is 1."
+      },
+      {
+        "mistake": "Adding the ways when the question asks for the smallest cost.",
+        "fix": "For a cost, keep the smaller of the boxes you could come from, plus this stair's fee."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Each move climbs 1 or 2 stairs. How many ways are there to climb 5 stairs?",
+      "options": [
+        "5",
+        "8",
+        "10",
+        "13"
+      ],
+      "answer": 1,
+      "explain": "The boxes are 1, 1, 2, 3, 5, 8 for stairs 0 to 5."
+    },
+    {
+      "q": "Why is box 0 equal to 1?",
+      "options": [
+        "Because there is one way to stand at the bottom: do nothing",
+        "Because every box starts at 1",
+        "Because 0 stairs need 1 move"
+      ],
+      "answer": 0,
+      "explain": "Standing still is one way. It makes box 2 = box 1 + box 0 = 2, which is right."
+    },
+    {
+      "q": "Moves can be 1 or 3 stairs. Which rule fills box i?",
+      "options": [
+        "box i - 1 + box i - 2",
+        "box i - 1 + box i - 3",
+        "box i - 3 only"
+      ],
+      "answer": 1,
+      "explain": "The last move came from 1 stair below or 3 stairs below."
+    },
+    {
+      "q": "A loop fills boxes 2 to n - 1 and gives back the last box. What goes wrong?",
+      "options": [
+        "Nothing",
+        "It gives the ways for n - 1 stairs",
+        "It gives the ways for n + 1 stairs"
+      ],
+      "answer": 1,
+      "explain": "The last box filled is n - 1, so the answer is one stair short."
+    },
+    {
+      "q": "For n stairs, about how many steps does the table take?",
+      "options": [
+        "About 2 to the power n",
+        "About n squared",
+        "About n"
+      ],
+      "answer": 2,
+      "explain": "One addition per box, and there are n + 1 boxes."
+    }
+  ]
+}

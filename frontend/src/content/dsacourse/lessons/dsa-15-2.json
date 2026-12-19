@@ -1,0 +1,1164 @@
+{
+  "lesson": "dsa-15-2",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "A staircase of 6 stairs with a box under each stair. The boxes hold 1, 1, 2, 3, 5, 8, 13: the ways to reach each stair.",
+      "views": [
+        {
+          "kind": "dp",
+          "name": "ways",
+          "cells": [
+            [
+              1,
+              1,
+              2,
+              3,
+              5,
+              8,
+              13
+            ]
+          ],
+          "colLabels": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ]
+        }
+      ]
+    },
+    "example": "Ravi climbs the stairs at the railway station, one or two stairs at a time. He wonders how many different ways he could do it.",
+    "name": "Climbing stairs (bottom-up DP)",
+    "definition": "Count the ways to reach the top by adding the ways to reach the one or two stairs just below it, filling a table from the bottom.",
+    "usedIn": "Counting ways to tile a path, to decode a message, to score runs, and planning moves in board games."
+  },
+  "questions": [
+    {
+      "id": "dsa-15-2-q1",
+      "display": "18.2.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Reach the top stair",
+      "prompt": "climb_stairs(n) counts the ways to climb n stairs taking 1 or 2 stairs per move. The loop stops one stair too early. Change that one line so the table reaches stair n.",
+      "type": "function",
+      "fn": "climb_stairs",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            6
+          ],
+          13
+        ],
+        [
+          [
+            2
+          ],
+          2
+        ],
+        [
+          [
+            3
+          ],
+          3
+        ],
+        [
+          [
+            0
+          ],
+          1
+        ],
+        [
+          [
+            1
+          ],
+          1
+        ],
+        [
+          [
+            30
+          ],
+          1346269
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The lesson filled the boxes 1, 1, 2, 3, 5, 8, 13."
+        },
+        {
+          "test": 1,
+          "why": "1 + 1 or 2: two ways."
+        },
+        {
+          "test": 2,
+          "why": "1+1+1, 1+2 and 2+1: three ways."
+        }
+      ],
+      "hints": {
+        "idea": "The answer is box n, so the loop must fill box n.",
+        "approach": "Look at where the loop stops.",
+        "outline": "A loop over range(2, n) stops at n - 1. Make it go up to n."
+      },
+      "tutorial": {
+        "steps": [
+          "Boxes 0 and 1 are 1.",
+          "Fill every box from 2 up to and including n.",
+          "Give back box n."
+        ],
+        "why": "If the loop stops at n - 1, the last box is the answer for n - 1 stairs."
+      },
+      "solution": {
+        "python": "def climb_stairs(n):\n    ways = [1, 1]\n    for i in range(2, n + 1):\n        ways.append(ways[i - 1] + ways[i - 2])\n    return ways[n]\n",
+        "javascript": "function climbStairs(n) {\n  const ways = [1, 1];\n  for (let i = 2; i <= n; i++) {\n    ways.push(ways[i - 1] + ways[i - 2]);\n  }\n  return ways[n];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long climbStairs(long n) {\n        long[] ways = new long[(int) Math.max(2, n + 1)];\n        ways[0] = 1; ways[1] = 1;\n        for (int i = 2; i <= n; i++) {\n            ways[i] = ways[i - 1] + ways[i - 2];\n        }\n        return ways[(int) n];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long climbStairs(long long n) {\n        vector<long long> ways(max(2LL, n + 1));\n        ways[0] = 1; ways[1] = 1;\n        for (int i = 2; i <= n; i++) {\n            ways[i] = ways[i - 1] + ways[i - 2];\n        }\n        return ways[n];\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def climb_stairs(n):\n    ways = [1, 1]\n    for i in range(2, n):\n        ways.append(ways[i - 1] + ways[i - 2])\n    return ways[n]\n",
+        "javascript": "function climbStairs(n) {\n  const ways = [1, 1];\n  for (let i = 2; i < n; i++) {\n    ways.push(ways[i - 1] + ways[i - 2]);\n  }\n  return ways[n];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long climbStairs(long n) {\n        long[] ways = new long[(int) Math.max(2, n + 1)];\n        ways[0] = 1; ways[1] = 1;\n        for (int i = 2; i < n; i++) {\n            ways[i] = ways[i - 1] + ways[i - 2];\n        }\n        return ways[(int) n];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long climbStairs(long long n) {\n        vector<long long> ways(max(2LL, n + 1));\n        ways[0] = 1; ways[1] = 1;\n        for (int i = 2; i < n; i++) {\n            ways[i] = ways[i - 1] + ways[i - 2];\n        }\n        return ways[n];\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Stopping the loop at n - 1.",
+        "why": "Then the last box filled is for n - 1 stairs, and box n may not even exist."
+      }
+    },
+    {
+      "id": "dsa-15-2-q2",
+      "display": "18.2.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "One or three stairs",
+      "prompt": "Now each move climbs 1 stair or 3 stairs. Fill the blank (___) so each box adds the ways from 1 stair below and from 3 stairs below.",
+      "type": "function",
+      "fn": "climb_one_three",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            4
+          ],
+          3
+        ],
+        [
+          [
+            0
+          ],
+          1
+        ],
+        [
+          [
+            3
+          ],
+          2
+        ],
+        [
+          [
+            2
+          ],
+          1
+        ],
+        [
+          [
+            6
+          ],
+          6
+        ],
+        [
+          [
+            10
+          ],
+          28
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1+1+1+1, 1+3 and 3+1: three ways."
+        },
+        {
+          "test": 1,
+          "why": "Standing still is one way."
+        },
+        {
+          "test": 2,
+          "why": "1+1+1 or 3: two ways."
+        }
+      ],
+      "hints": {
+        "idea": "The last move was 1 stair or 3 stairs.",
+        "approach": "So box i = box i - 1 + box i - 3.",
+        "outline": "The blank is the box 3 stairs below: ways[i - 3]."
+      },
+      "tutorial": {
+        "steps": [
+          "Boxes 0, 1 and 2 are 1 (only 1-stair moves fit).",
+          "From 3 up, add the box 1 below and the box 3 below.",
+          "Give back box n."
+        ],
+        "why": "Ask where the last move came from; the allowed moves decide which boxes to add."
+      },
+      "solution": {
+        "python": "def climb_one_three(n):\n    ways = [1, 1, 1]\n    for i in range(3, n + 1):\n        ways.append(ways[i - 1] + ways[i - 3])\n    return ways[n]\n",
+        "javascript": "function climbOneThree(n) {\n  const ways = [1, 1, 1];\n  for (let i = 3; i <= n; i++) {\n    ways.push(ways[i - 1] + ways[i - 3]);\n  }\n  return ways[n];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long climbOneThree(long n) {\n        long[] ways = new long[(int) Math.max(3, n + 1)];\n        ways[0] = 1; ways[1] = 1; ways[2] = 1;\n        for (int i = 3; i <= n; i++) {\n            ways[i] = ways[i - 1] + ways[i - 3];\n        }\n        return ways[(int) n];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long climbOneThree(long long n) {\n        vector<long long> ways(max(3LL, n + 1));\n        ways[0] = 1; ways[1] = 1; ways[2] = 1;\n        for (int i = 3; i <= n; i++) {\n            ways[i] = ways[i - 1] + ways[i - 3];\n        }\n        return ways[n];\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def climb_one_three(n):\n    ways = [1, 1, 1]\n    for i in range(3, n + 1):\n        ways.append(ways[i - 1] + ___)\n    return ways[n]\n",
+        "javascript": "function climbOneThree(n) {\n  const ways = [1, 1, 1];\n  for (let i = 3; i <= n; i++) {\n    ways.push(ways[i - 1] + ___);\n  }\n  return ways[n];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long climbOneThree(long n) {\n        long[] ways = new long[(int) Math.max(3, n + 1)];\n        ways[0] = 1; ways[1] = 1; ways[2] = 1;\n        for (int i = 3; i <= n; i++) {\n            ways[i] = ways[i - 1] + ___;\n        }\n        return ways[(int) n];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long climbOneThree(long long n) {\n        vector<long long> ways(max(3LL, n + 1));\n        ways[0] = 1; ways[1] = 1; ways[2] = 1;\n        for (int i = 3; i <= n; i++) {\n            ways[i] = ways[i - 1] + ___;\n        }\n        return ways[n];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-2-q3",
+      "display": "18.2.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "The whole table",
+      "prompt": "Give back the whole table for climbing n stairs with 1 or 2 stairs per move: a list of n + 1 numbers, the ways to reach stair 0, stair 1, up to stair n.",
+      "type": "function",
+      "fn": "climb_table",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            4
+          ],
+          [
+            1,
+            1,
+            2,
+            3,
+            5
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            6
+          ],
+          [
+            1,
+            1,
+            2,
+            3,
+            5,
+            8,
+            13
+          ]
+        ],
+        [
+          [
+            2
+          ],
+          [
+            1,
+            1,
+            2
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Boxes for stairs 0 to 4."
+        },
+        {
+          "test": 1,
+          "why": "Only stair 0: one way, stand still."
+        },
+        {
+          "test": 2,
+          "why": "Stairs 0 and 1, one way each."
+        }
+      ],
+      "hints": {
+        "idea": "The table you fill is the answer.",
+        "approach": "Build the boxes 1, 1, then keep adding the two before.",
+        "outline": "Fill up to box n, then give back the first n + 1 boxes."
+      },
+      "tutorial": {
+        "steps": [
+          "Start with 1 and 1.",
+          "Add boxes until there are n + 1 of them.",
+          "Give back exactly n + 1 boxes (for n = 0, just one)."
+        ],
+        "why": "Seeing the whole table helps you check each box by hand."
+      },
+      "solution": {
+        "python": "def climb_table(n):\n    ways = [1, 1]\n    while len(ways) < n + 1:\n        ways.append(ways[-1] + ways[-2])\n    return ways[:n + 1]\n",
+        "javascript": "function climbTable(n) {\n  const ways = [1, 1];\n  while (ways.length < n + 1) {\n    ways.push(ways[ways.length - 1] + ways[ways.length - 2]);\n  }\n  return ways.slice(0, n + 1);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] climbTable(long n) {\n        long[] ways = new long[(int) n + 1];\n        for (int i = 0; i <= n; i++) {\n            ways[i] = i < 2 ? 1 : ways[i - 1] + ways[i - 2];\n        }\n        return ways;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> climbTable(long long n) {\n        vector<long long> ways(n + 1);\n        for (int i = 0; i <= n; i++) {\n            ways[i] = i < 2 ? 1 : ways[i - 1] + ways[i - 2];\n        }\n        return ways;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-2-q4",
+      "display": "18.2.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "One, two or three",
+      "prompt": "Each move climbs 1, 2 or 3 stairs. Give back the number of ways to climb n stairs.",
+      "type": "function",
+      "fn": "climb_three",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            3
+          ],
+          4
+        ],
+        [
+          [
+            0
+          ],
+          1
+        ],
+        [
+          [
+            4
+          ],
+          7
+        ],
+        [
+          [
+            1
+          ],
+          1
+        ],
+        [
+          [
+            2
+          ],
+          2
+        ],
+        [
+          [
+            10
+          ],
+          274
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1+1+1, 1+2, 2+1 and 3: four ways."
+        },
+        {
+          "test": 1,
+          "why": "Stand still: one way."
+        },
+        {
+          "test": 2,
+          "why": "Box 4 = box 3 + box 2 + box 1 = 4 + 2 + 1 = 7."
+        }
+      ],
+      "hints": {
+        "idea": "Three kinds of last move means three boxes to add.",
+        "approach": "Box i = box i - 1 + box i - 2 + box i - 3, skipping boxes below 0.",
+        "outline": "Start with boxes 1, 1, 2 for stairs 0, 1, 2, then fill from 3."
+      },
+      "tutorial": {
+        "steps": [
+          "Boxes 0, 1 and 2 are 1, 1 and 2.",
+          "From stair 3 on, add the three boxes below.",
+          "Give back box n."
+        ],
+        "why": "The table grows by one box per stair, so n stairs take about n steps."
+      },
+      "solution": {
+        "python": "def climb_three(n):\n    ways = [1, 1, 2]\n    for i in range(3, n + 1):\n        ways.append(ways[i - 1] + ways[i - 2] + ways[i - 3])\n    return ways[n]\n",
+        "javascript": "function climbThree(n) {\n  const ways = [1, 1, 2];\n  for (let i = 3; i <= n; i++) {\n    ways.push(ways[i - 1] + ways[i - 2] + ways[i - 3]);\n  }\n  return ways[n];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long climbThree(long n) {\n        long[] ways = new long[(int) Math.max(3, n + 1)];\n        ways[0] = 1; ways[1] = 1; ways[2] = 2;\n        for (int i = 3; i <= n; i++) {\n            ways[i] = ways[i - 1] + ways[i - 2] + ways[i - 3];\n        }\n        return ways[(int) n];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long climbThree(long long n) {\n        vector<long long> ways(max(3LL, n + 1));\n        ways[0] = 1; ways[1] = 1; ways[2] = 2;\n        for (int i = 3; i <= n; i++) {\n            ways[i] = ways[i - 1] + ways[i - 2] + ways[i - 3];\n        }\n        return ways[n];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-2-q5",
+      "display": "18.2.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Cheapest climb",
+      "prompt": "Stair i has a fee cost[i] that you pay when you step on it. You may start on stair 0 or stair 1, and each move climbs 1 or 2 stairs. The top is just past the last stair. Give back the smallest total fee to reach the top. The list has at least 2 stairs.",
+      "type": "function",
+      "fn": "min_cost_climb",
+      "params": [
+        {
+          "name": "cost",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              10,
+              15,
+              20
+            ]
+          ],
+          15
+        ],
+        [
+          [
+            [
+              1,
+              100,
+              1,
+              1,
+              1,
+              100,
+              1,
+              1,
+              100,
+              1
+            ]
+          ],
+          6
+        ],
+        [
+          [
+            [
+              5,
+              5
+            ]
+          ],
+          5
+        ],
+        [
+          [
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              3,
+              2,
+              4,
+              1
+            ]
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Start on stair 1, pay 15, then jump 2 to the top."
+        },
+        {
+          "test": 1,
+          "why": "Step only on the 1s: six of them."
+        },
+        {
+          "test": 2,
+          "why": "Start on either stair, pay 5, jump to the top."
+        }
+      ],
+      "hints": {
+        "idea": "Now a box holds a smallest cost, not a count.",
+        "approach": "best[i] = cost[i] + the smaller of best[i - 1] and best[i - 2].",
+        "outline": "best[0] = cost[0], best[1] = cost[1]. The top can be reached from the last or the second last stair, so the answer is the smaller of those two boxes."
+      },
+      "tutorial": {
+        "steps": [
+          "Set best[0] and best[1] to their own fees.",
+          "For each next stair, add its fee to the cheaper of the two boxes below.",
+          "Give back the smaller of the last two boxes."
+        ],
+        "why": "The same table idea works for a smallest cost: replace add-the-ways with take-the-smaller."
+      },
+      "solution": {
+        "python": "def min_cost_climb(cost):\n    best = [cost[0], cost[1]]\n    for i in range(2, len(cost)):\n        best.append(cost[i] + min(best[i - 1], best[i - 2]))\n    return min(best[-1], best[-2])\n",
+        "javascript": "function minCostClimb(cost) {\n  const best = [cost[0], cost[1]];\n  for (let i = 2; i < cost.length; i++) {\n    best.push(cost[i] + Math.min(best[i - 1], best[i - 2]));\n  }\n  return Math.min(best[best.length - 1], best[best.length - 2]);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long minCostClimb(long[] cost) {\n        int n = cost.length;\n        long[] best = new long[n];\n        best[0] = cost[0]; best[1] = cost[1];\n        for (int i = 2; i < n; i++) {\n            best[i] = cost[i] + Math.min(best[i - 1], best[i - 2]);\n        }\n        return Math.min(best[n - 1], best[n - 2]);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long minCostClimb(vector<long long> cost) {\n        int n = cost.size();\n        vector<long long> best(n);\n        best[0] = cost[0]; best[1] = cost[1];\n        for (int i = 2; i < n; i++) {\n            best[i] = cost[i] + min(best[i - 1], best[i - 2]);\n        }\n        return min(best[n - 1], best[n - 2]);\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-2-q6",
+      "display": "18.2.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Broken stairs",
+      "prompt": "Some stairs are broken and you must never step on them. Give back the ways to reach stair n with moves of 1 or 2 stairs. broken lists the broken stairs (never stair 0). If stair n itself is broken, the answer is 0.",
+      "type": "function",
+      "fn": "climb_broken",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        },
+        {
+          "name": "broken",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            5,
+            [
+              2
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            4,
+            []
+          ],
+          5
+        ],
+        [
+          [
+            6,
+            [
+              3,
+              4
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            5,
+            [
+              5
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            7,
+            [
+              1,
+              4
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            1,
+            []
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Stair 2 is out: 1, 3, 4, 5 with moves 1+2+1+1 or 1+2+2. Two ways."
+        },
+        {
+          "test": 1,
+          "why": "Nothing is broken: the usual 5 ways."
+        },
+        {
+          "test": 2,
+          "why": "Two broken stairs in a row cannot be jumped over with 1 or 2."
+        }
+      ],
+      "hints": {
+        "idea": "A broken stair has 0 ways to stand on it.",
+        "approach": "Fill the table as usual, but set a broken box to 0.",
+        "outline": "Box 0 = 1. For each i from 1, if i is broken the box is 0, else box i - 1 + box i - 2 (box -1 counts as 0)."
+      },
+      "tutorial": {
+        "steps": [
+          "Put the broken stairs in a set for quick checks.",
+          "Box 0 = 1.",
+          "For each stair, 0 if broken, else add the two boxes below.",
+          "Give back box n."
+        ],
+        "why": "A 0 in the table blocks every way that passes through that stair."
+      },
+      "solution": {
+        "python": "def climb_broken(n, broken):\n    bad = set(broken)\n    ways = [1]\n    for i in range(1, n + 1):\n        if i in bad:\n            ways.append(0)\n        else:\n            two = ways[i - 2] if i >= 2 else 0\n            ways.append(ways[i - 1] + two)\n    return ways[n]\n",
+        "javascript": "function climbBroken(n, broken) {\n  const bad = new Set(broken);\n  const ways = [1];\n  for (let i = 1; i <= n; i++) {\n    if (bad.has(i)) {\n      ways.push(0);\n    } else {\n      const two = i >= 2 ? ways[i - 2] : 0;\n      ways.push(ways[i - 1] + two);\n    }\n  }\n  return ways[n];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long climbBroken(long n, long[] broken) {\n        Set<Long> bad = new HashSet<>();\n        for (long b : broken) bad.add(b);\n        long[] ways = new long[(int) n + 1];\n        ways[0] = 1;\n        for (int i = 1; i <= n; i++) {\n            if (bad.contains((long) i)) continue;\n            ways[i] = ways[i - 1] + (i >= 2 ? ways[i - 2] : 0);\n        }\n        return ways[(int) n];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long climbBroken(long long n, vector<long long> broken) {\n        set<long long> bad(broken.begin(), broken.end());\n        vector<long long> ways(n + 1, 0);\n        ways[0] = 1;\n        for (int i = 1; i <= n; i++) {\n            if (bad.count(i)) continue;\n            ways[i] = ways[i - 1] + (i >= 2 ? ways[i - 2] : 0);\n        }\n        return ways[n];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-2-q7",
+      "display": "18.2.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Any step sizes",
+      "prompt": "Each move climbs one of the sizes in steps (for example [1, 3, 5]). Give back the number of ways to climb exactly n stairs. The order of the moves matters.",
+      "type": "function",
+      "fn": "climb_sizes",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        },
+        {
+          "name": "steps",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            5,
+            [
+              1,
+              3,
+              5
+            ]
+          ],
+          5
+        ],
+        [
+          [
+            4,
+            [
+              2
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            3,
+            [
+              2
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            4,
+            [
+              1,
+              2
+            ]
+          ],
+          5
+        ],
+        [
+          [
+            10,
+            [
+              2,
+              5
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            0,
+            [
+              3
+            ]
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "11111, 113, 131, 311 and 5: five ways."
+        },
+        {
+          "test": 1,
+          "why": "Only 2 + 2."
+        },
+        {
+          "test": 2,
+          "why": "Moves of 2 can never make 3."
+        }
+      ],
+      "hints": {
+        "idea": "The last move was one of the sizes.",
+        "approach": "Box i = the sum of box i - s for every size s with s <= i.",
+        "outline": "Box 0 = 1. Two loops: over the stairs, and inside, over the sizes."
+      },
+      "tutorial": {
+        "steps": [
+          "Box 0 = 1, the rest start at 0.",
+          "For each stair i, for each size s that fits, add box i - s.",
+          "Give back box n."
+        ],
+        "why": "This is the stairs rule for any set of moves, and the same table as counting the orders of coins."
+      },
+      "solution": {
+        "python": "def climb_sizes(n, steps):\n    ways = [0] * (n + 1)\n    ways[0] = 1\n    for i in range(1, n + 1):\n        for s in steps:\n            if s <= i:\n                ways[i] += ways[i - s]\n    return ways[n]\n",
+        "javascript": "function climbSizes(n, steps) {\n  const ways = new Array(n + 1).fill(0);\n  ways[0] = 1;\n  for (let i = 1; i <= n; i++) {\n    for (const s of steps) {\n      if (s <= i) ways[i] += ways[i - s];\n    }\n  }\n  return ways[n];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long climbSizes(long n, long[] steps) {\n        long[] ways = new long[(int) n + 1];\n        ways[0] = 1;\n        for (int i = 1; i <= n; i++) {\n            for (long s : steps) {\n                if (s <= i) ways[i] += ways[i - (int) s];\n            }\n        }\n        return ways[(int) n];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long climbSizes(long long n, vector<long long> steps) {\n        vector<long long> ways(n + 1, 0);\n        ways[0] = 1;\n        for (int i = 1; i <= n; i++) {\n            for (long long s : steps) {\n                if (s <= i) ways[i] += ways[i - s];\n            }\n        }\n        return ways[n];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-2-q8",
+      "display": "18.2.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Frog on stones",
+      "prompt": "A frog stands on stone 0 and wants to reach the last stone. Stone i has height h[i]. It jumps 1 or 2 stones forward. A jump from stone i to stone j costs the height difference, made positive. Give back the smallest total cost.",
+      "type": "function",
+      "fn": "frog_jump",
+      "params": [
+        {
+          "name": "h",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              10,
+              30,
+              40,
+              20
+            ]
+          ],
+          30
+        ],
+        [
+          [
+            [
+              10,
+              10
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              30,
+              10,
+              60,
+              10,
+              60,
+              50
+            ]
+          ],
+          40
+        ],
+        [
+          [
+            [
+              5
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              1,
+              5,
+              2
+            ]
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "10 to 30 costs 20, then 30 to 20 (two stones) costs 10: 30."
+        },
+        {
+          "test": 1,
+          "why": "Same height: free."
+        },
+        {
+          "test": 2,
+          "why": "Jump 30, 60, 60 then to 50: 30 + 0 + 10 = 40."
+        }
+      ],
+      "hints": {
+        "idea": "Box i = the cheapest cost to stand on stone i.",
+        "approach": "The frog came from stone i - 1 or stone i - 2.",
+        "outline": "best[0] = 0. best[i] = the smaller of best[i - 1] + the difference to i - 1, and best[i - 2] + the difference to i - 2."
+      },
+      "tutorial": {
+        "steps": [
+          "best[0] = 0.",
+          "For stone 1, only one way in: from stone 0.",
+          "From stone 2 on, take the cheaper of the two ways in.",
+          "Give back the last box."
+        ],
+        "why": "Like the stairs, but each move has its own cost, so we keep the smaller instead of adding."
+      },
+      "solution": {
+        "python": "def frog_jump(h):\n    best = [0] * len(h)\n    for i in range(1, len(h)):\n        best[i] = best[i - 1] + abs(h[i] - h[i - 1])\n        if i >= 2:\n            best[i] = min(best[i], best[i - 2] + abs(h[i] - h[i - 2]))\n    return best[-1]\n",
+        "javascript": "function frogJump(h) {\n  const best = new Array(h.length).fill(0);\n  for (let i = 1; i < h.length; i++) {\n    best[i] = best[i - 1] + Math.abs(h[i] - h[i - 1]);\n    if (i >= 2) best[i] = Math.min(best[i], best[i - 2] + Math.abs(h[i] - h[i - 2]));\n  }\n  return best[h.length - 1];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long frogJump(long[] h) {\n        long[] best = new long[h.length];\n        for (int i = 1; i < h.length; i++) {\n            best[i] = best[i - 1] + Math.abs(h[i] - h[i - 1]);\n            if (i >= 2) best[i] = Math.min(best[i], best[i - 2] + Math.abs(h[i] - h[i - 2]));\n        }\n        return best[h.length - 1];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long frogJump(vector<long long> h) {\n        vector<long long> best(h.size(), 0);\n        for (size_t i = 1; i < h.size(); i++) {\n            best[i] = best[i - 1] + llabs(h[i] - h[i - 1]);\n            if (i >= 2) best[i] = min(best[i], best[i - 2] + llabs(h[i] - h[i - 2]));\n        }\n        return best.back();\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-2-q9",
+      "display": "18.2.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "No two big moves in a row",
+      "prompt": "Climb n stairs with moves of 1 or 2 stairs, but two 2-stair moves may never come one right after the other. Give back the number of ways.",
+      "type": "function",
+      "fn": "climb_no_double",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            4
+          ],
+          4
+        ],
+        [
+          [
+            0
+          ],
+          1
+        ],
+        [
+          [
+            2
+          ],
+          2
+        ],
+        [
+          [
+            3
+          ],
+          3
+        ],
+        [
+          [
+            5
+          ],
+          6
+        ],
+        [
+          [
+            10
+          ],
+          41
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1111, 112, 121, 211. The way 22 is not allowed."
+        },
+        {
+          "test": 1,
+          "why": "Stand still: one way."
+        },
+        {
+          "test": 2,
+          "why": "11 or 2: two ways."
+        }
+      ],
+      "hints": {
+        "idea": "One box per stair is not enough: you also need to know how the last move was made.",
+        "approach": "Keep two boxes per stair: one ends with a 1-stair move (or is the start), one ends with a 2-stair move.",
+        "outline": "one[i] = one[i - 1] + two[i - 1]. two[i] = one[i - 2] (a 2 move may only follow a 1 move or the start). Answer: one[n] + two[n]."
+      },
+      "tutorial": {
+        "steps": [
+          "one[0] = 1 (the start), two[0] = 0.",
+          "For each stair, a 1 move can follow anything.",
+          "A 2 move can only follow a 1 move or the start, two stairs below.",
+          "Give back one[n] + two[n]."
+        ],
+        "why": "When a rule depends on the last move, add that to the state: one table per kind of last move."
+      },
+      "solution": {
+        "python": "def climb_no_double(n):\n    one = [1] + [0] * n\n    two = [0] * (n + 1)\n    for i in range(1, n + 1):\n        one[i] = one[i - 1] + two[i - 1]\n        if i >= 2:\n            two[i] = one[i - 2]\n    return one[n] + two[n]\n",
+        "javascript": "function climbNoDouble(n) {\n  const one = new Array(n + 1).fill(0);\n  const two = new Array(n + 1).fill(0);\n  one[0] = 1;\n  for (let i = 1; i <= n; i++) {\n    one[i] = one[i - 1] + two[i - 1];\n    if (i >= 2) two[i] = one[i - 2];\n  }\n  return one[n] + two[n];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long climbNoDouble(long n) {\n        long[] one = new long[(int) n + 1];\n        long[] two = new long[(int) n + 1];\n        one[0] = 1;\n        for (int i = 1; i <= n; i++) {\n            one[i] = one[i - 1] + two[i - 1];\n            if (i >= 2) two[i] = one[i - 2];\n        }\n        return one[(int) n] + two[(int) n];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long climbNoDouble(long long n) {\n        vector<long long> one(n + 1, 0), two(n + 1, 0);\n        one[0] = 1;\n        for (int i = 1; i <= n; i++) {\n            one[i] = one[i - 1] + two[i - 1];\n            if (i >= 2) two[i] = one[i - 2];\n        }\n        return one[n] + two[n];\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Letting a 2 move follow any stair two below.",
+        "why": "That counts 22 again. A 2 move may only come after a 1 move or the start, so it reads one[i - 2], not the whole box."
+      }
+    },
+    {
+      "id": "dsa-15-2-q10",
+      "display": "18.2.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Frog with long jumps",
+      "prompt": "The frog from the stones problem can now jump 1 up to k stones forward. A jump from stone i to stone j costs the height difference, made positive. Give back the smallest total cost from stone 0 to the last stone.",
+      "type": "function",
+      "fn": "frog_k",
+      "params": [
+        {
+          "name": "h",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              10,
+              30,
+              40,
+              50,
+              20
+            ],
+            3
+          ],
+          30
+        ],
+        [
+          [
+            [
+              10,
+              20,
+              10
+            ],
+            1
+          ],
+          20
+        ],
+        [
+          [
+            [
+              10,
+              20,
+              10
+            ],
+            2
+          ],
+          0
+        ],
+        [
+          [
+            [
+              7
+            ],
+            4
+          ],
+          0
+        ],
+        [
+          [
+            [
+              40,
+              10,
+              20,
+              70,
+              80,
+              10,
+              20,
+              70,
+              80,
+              60
+            ],
+            4
+          ],
+          40
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Jump from 10 to 30 (cost 20), then three stones on to 20 (cost 10): 30."
+        },
+        {
+          "test": 1,
+          "why": "Only 1-stone jumps: 10 + 10 = 20."
+        },
+        {
+          "test": 2,
+          "why": "Jump straight from 10 to 10: free."
+        }
+      ],
+      "hints": {
+        "idea": "Same as the frog with 1 or 2 jumps, but look back up to k stones.",
+        "approach": "best[i] = the smallest best[j] + the difference, over j from i - k to i - 1 (not below 0).",
+        "outline": "Two loops: over the stones, and inside, over the stones you could have come from."
+      },
+      "tutorial": {
+        "steps": [
+          "best[0] = 0.",
+          "For each stone i, try every earlier stone j within k stones.",
+          "Keep the cheapest best[j] + the height difference.",
+          "Give back the last box."
+        ],
+        "why": "This takes n times k steps: each stone looks back at most k stones."
+      },
+      "solution": {
+        "python": "def frog_k(h, k):\n    n = len(h)\n    best = [0] * n\n    for i in range(1, n):\n        best[i] = best[i - 1] + abs(h[i] - h[i - 1])\n        for j in range(max(0, i - k), i):\n            best[i] = min(best[i], best[j] + abs(h[i] - h[j]))\n    return best[n - 1]\n",
+        "javascript": "function frogK(h, k) {\n  const n = h.length;\n  const best = new Array(n).fill(0);\n  for (let i = 1; i < n; i++) {\n    best[i] = best[i - 1] + Math.abs(h[i] - h[i - 1]);\n    for (let j = Math.max(0, i - k); j < i; j++) {\n      best[i] = Math.min(best[i], best[j] + Math.abs(h[i] - h[j]));\n    }\n  }\n  return best[n - 1];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long frogK(long[] h, long k) {\n        int n = h.length;\n        long[] best = new long[n];\n        for (int i = 1; i < n; i++) {\n            best[i] = best[i - 1] + Math.abs(h[i] - h[i - 1]);\n            for (int j = (int) Math.max(0, i - k); j < i; j++) {\n                best[i] = Math.min(best[i], best[j] + Math.abs(h[i] - h[j]));\n            }\n        }\n        return best[n - 1];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long frogK(vector<long long> h, long long k) {\n        int n = h.size();\n        vector<long long> best(n, 0);\n        for (int i = 1; i < n; i++) {\n            best[i] = best[i - 1] + llabs(h[i] - h[i - 1]);\n            for (int j = max(0LL, i - k); j < i; j++) {\n                best[i] = min(best[i], best[j] + llabs(h[i] - h[j]));\n            }\n        }\n        return best[n - 1];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-2-q11",
+      "display": "Assignment 18.2",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Ways to score runs",
+      "prompt": "A batter scores with shots of 1, 2, 4 or 6 runs. In how many orders of shots can the batter score exactly n runs? (1 then 2 is different from 2 then 1.)",
+      "type": "function",
+      "fn": "score_ways",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            4
+          ],
+          6
+        ],
+        [
+          [
+            0
+          ],
+          1
+        ],
+        [
+          [
+            2
+          ],
+          2
+        ],
+        [
+          [
+            3
+          ],
+          3
+        ],
+        [
+          [
+            6
+          ],
+          19
+        ],
+        [
+          [
+            20
+          ],
+          63802
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1111, 112, 121, 211, 22 and 4: six orders."
+        },
+        {
+          "test": 1,
+          "why": "No shots at all: one way."
+        },
+        {
+          "test": 2,
+          "why": "1+1 or 2."
+        }
+      ],
+      "hints": {
+        "idea": "This is climbing stairs with moves of 1, 2, 4 and 6.",
+        "approach": "Box r = the ways to score r runs. The last shot was 1, 2, 4 or 6.",
+        "outline": "Box 0 = 1. Box r = the sum of box r - s for every shot s with s <= r."
+      },
+      "tutorial": {
+        "steps": [
+          "Box 0 = 1.",
+          "For each total r, add box r - s for each shot s that fits.",
+          "Give back box n."
+        ],
+        "why": "Runs are stairs and shots are moves: the same table counts both."
+      },
+      "solution": {
+        "python": "def score_ways(n):\n    ways = [0] * (n + 1)\n    ways[0] = 1\n    for r in range(1, n + 1):\n        for s in [1, 2, 4, 6]:\n            if s <= r:\n                ways[r] += ways[r - s]\n    return ways[n]\n",
+        "javascript": "function scoreWays(n) {\n  const ways = new Array(n + 1).fill(0);\n  ways[0] = 1;\n  for (let r = 1; r <= n; r++) {\n    for (const s of [1, 2, 4, 6]) {\n      if (s <= r) ways[r] += ways[r - s];\n    }\n  }\n  return ways[n];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long scoreWays(long n) {\n        long[] ways = new long[(int) n + 1];\n        ways[0] = 1;\n        int[] shots = {1, 2, 4, 6};\n        for (int r = 1; r <= n; r++) {\n            for (int s : shots) {\n                if (s <= r) ways[r] += ways[r - s];\n            }\n        }\n        return ways[(int) n];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long scoreWays(long long n) {\n        vector<long long> ways(n + 1, 0);\n        ways[0] = 1;\n        for (int r = 1; r <= n; r++) {\n            for (int s : {1, 2, 4, 6}) {\n                if (s <= r) ways[r] += ways[r - s];\n            }\n        }\n        return ways[n];\n    }\n};\n"
+      }
+    }
+  ]
+}

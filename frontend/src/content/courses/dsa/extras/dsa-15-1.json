@@ -1,0 +1,109 @@
+{
+  "lesson": "dsa-15-1",
+  "cheatSheet": {
+    "keyPoints": [
+      "Plain recursion can ask the same small question many times.",
+      "A memo saves each answer the first time; later calls just read it.",
+      "A table fills the answers from the smallest up, with no recursion.",
+      "Get the base cases right: Fibonacci box 0 is 0 and box 1 is 1.",
+      "With a memo or a table, Fibonacci of n needs about n steps instead of about 2 to the power n."
+    ],
+    "syntax": [
+      {
+        "code": "memo = {}\ndef fib(n):\n    if n < 2:\n        return n\n    if n not in memo:\n        memo[n] = fib(n - 1) + fib(n - 2)\n    return memo[n]",
+        "note": "Top-down: recursion plus a memo (a dictionary).",
+        "langs": {
+          "javascript": "const memo = new Map();\nfunction fib(n) {\n  if (n < 2) return n;\n  if (!memo.has(n)) memo.set(n, fib(n - 1) + fib(n - 2));\n  return memo.get(n);\n}",
+          "java": "Map<Integer, Long> memo = new HashMap<>();\nlong fib(int n) {\n    if (n < 2) return n;\n    if (!memo.containsKey(n)) memo.put(n, fib(n - 1) + fib(n - 2));\n    return memo.get(n);\n}",
+          "cpp": "map<int, long long> memo;\nlong long fib(int n) {\n    if (n < 2) return n;\n    if (!memo.count(n)) memo[n] = fib(n - 1) + fib(n - 2);\n    return memo[n];\n}"
+        }
+      },
+      {
+        "code": "table = [0, 1]\nfor i in range(2, n + 1):\n    table.append(table[i - 1] + table[i - 2])\nprint(table[n])",
+        "note": "Bottom-up: fill a table from the smallest box to box n.",
+        "langs": {
+          "javascript": "const table = [0, 1];\nfor (let i = 2; i <= n; i++) table.push(table[i - 1] + table[i - 2]);\nconsole.log(table[n]);",
+          "java": "long[] table = new long[n + 2];\ntable[1] = 1;\nfor (int i = 2; i <= n; i++) table[i] = table[i - 1] + table[i - 2];\nSystem.out.println(table[n]);",
+          "cpp": "vector<long long> table(n + 2, 0);\ntable[1] = 1;\nfor (int i = 2; i <= n; i++) table[i] = table[i - 1] + table[i - 2];\ncout << table[n];"
+        }
+      },
+      {
+        "code": "memo[(n, k)] = answer",
+        "note": "When the question has two numbers, the memo key is the pair.",
+        "langs": {
+          "javascript": "memo.set(n + \",\" + k, answer);",
+          "java": "memo.put(n + \",\" + k, answer);",
+          "cpp": "memo[{n, k}] = answer;"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Never reading the memo: saving answers but always working them out again.",
+        "fix": "Check the memo first, at the start of every call, and give back the saved answer when it is there."
+      },
+      {
+        "mistake": "Wrong base cases, like box 0 = 1.",
+        "fix": "Write the first boxes by hand from the rule and compare them with your table."
+      },
+      {
+        "mistake": "A memo made outside the function and never cleared between different questions.",
+        "fix": "Make a fresh memo inside the function for each question."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Why is plain recursion for Fibonacci slow?",
+      "options": [
+        "It uses too much memory for one number",
+        "It works out the same small answers again and again",
+        "Adding two numbers is slow",
+        "It never stops"
+      ],
+      "answer": 1,
+      "explain": "The call for 5 asks for 3 twice and for 2 three times. The repeats double with every step up."
+    },
+    {
+      "q": "What does a memo do?",
+      "options": [
+        "Saves each answer the first time, so later calls just read it",
+        "Sorts the answers",
+        "Stops the recursion after 10 calls"
+      ],
+      "answer": 0,
+      "explain": "A memo is a notebook of answers already worked out. Reading it costs one step."
+    },
+    {
+      "q": "With a memo, about how many calls does Fibonacci of n make?",
+      "options": [
+        "About n squared",
+        "About 2 to the power n",
+        "About 2 times n"
+      ],
+      "answer": 2,
+      "explain": "Each number is worked out once and read at most once more: for 5 that is 9 calls."
+    },
+    {
+      "q": "A table version fills boxes 0, 1, 2 and so on. Why does it never need recursion?",
+      "options": [
+        "Because every box needs only boxes that are already filled",
+        "Because tables are faster than dictionaries",
+        "Because it skips the base cases"
+      ],
+      "answer": 0,
+      "explain": "Box i uses boxes i - 1 and i - 2, which come earlier, so they are always ready."
+    },
+    {
+      "q": "What is wrong if a Fibonacci table starts with 1, 1 instead of 0, 1?",
+      "options": [
+        "Nothing, the answers are the same",
+        "Every answer is one place ahead: box 5 says 8",
+        "The loop never stops",
+        "Only box 0 is wrong"
+      ],
+      "answer": 1,
+      "explain": "The whole row shifts: 1, 1, 2, 3, 5, 8 instead of 0, 1, 1, 2, 3, 5."
+    }
+  ]
+}

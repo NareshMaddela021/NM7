@@ -26,7 +26,7 @@ import { CODE_LANGS, showValue } from './play';
 import { RECORDERS } from './recorders';
 import { fillLesson, lessonText, linesUsed } from './steps';
 import { TRY_LANGS, dsaHint } from './tryit';
-import { lessonLangs } from '../../dsacourse/order';
+import { lessonLangs, lessonsInOrder } from '../../dsacourse/order';
 
 const FILES = import.meta.glob('../../../content/courses/dsa/lessons/*.json', { eager: true, import: 'default' });
 const LESSONS = Object.entries(FILES).map(([path, lesson]) => ({ path, file: path.split('/').pop().replace(/\.json$/, ''), lesson }));
@@ -64,7 +64,13 @@ describe('the DSA course', () => {
 
   it('has a file for every reused lesson (82 kept from before) and only planned lessons', () => {
     const planned = new Set(COURSE.chapters.flatMap((ch) => ch.lessons.map((l) => l.id)));
-    expect(LESSONS.filter((x) => x.lesson.tryIt)).toHaveLength(82);
+    // every reused slot keeps its old lesson's file, whether it is still in the old format (tryIt) or moved to the new
+    // one (its practice in content/dsacourse/lessons/<id>.json)
+    const reused = lessonsInOrder().filter((l) => l.reuses).map((l) => l.id);
+    expect(reused).toHaveLength(82);
+    const files = new Set(LESSONS.map((x) => x.file));
+    for (const id of reused) expect(files.has(id), id).toBe(true);
+    for (const x of LESSONS.filter((y) => y.lesson.tryIt)) expect(reused, x.file).toContain(x.file);
     for (const x of LESSONS) expect(planned.has(x.file), x.file).toBe(true);
   });
 });
