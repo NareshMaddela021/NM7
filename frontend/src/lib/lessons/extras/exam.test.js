@@ -70,7 +70,10 @@ describe.each(BANK_FILES)('exam bank %s', (_, course, x) => {
   });
   it('every practical question: each check passes on the solution, the starter fails one', () => {
     const prac = x.questions.filter((q) => q.type === 'practical');
-    expect(prac.length).toBeGreaterThan(0);
+    // a bank whose papers take practical questions has some; a multiple-choice-only bank (DSA: practical 0 in every
+    // mix rule, WRITING.md) has none
+    const takesPractical = x.settings.mix.some((r) => (r.practical ?? 0) > 0);
+    expect(prac.length > 0).toBe(takesPractical);
     for (const q of prac) verifyTask(q);
   });
 });

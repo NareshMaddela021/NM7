@@ -32,6 +32,7 @@ const { default: CoursePage } = await import('./CoursePage');
 const { default: LessonPage } = await import('./LessonPage');
 const { default: lesson11 } = await import('../../../content/courses/sql/lessons/sql-1-1.json');
 const { default: lesson33 } = await import('../../../content/courses/sql/lessons/sql-3-3.json');
+const { default: dsaCourse } = await import('../../../content/courses/dsa/course.json');
 const store = await import('../../../lib/lessons/store');
 
 let host; let root;
@@ -120,8 +121,10 @@ describe('Course page', () => {
   });
   it('DSA: every chapter has its quiz, the certificate row, and Programming basics suggested (never forced) with no coding solves', async () => {
     await show('/me/courses/dsa');
-    expect(q('cx-quiz-20')).toBeTruthy();
-    expect(q('cx-quiz-20').tagName).toBe('SPAN'); // PLAN DSA-BEGINNER: a chapter quiz opens once its file is written
+    // PLAN DSA-BEGINNER: a chapter quiz opens once its file is written ("quiz" in course.json), else it says Coming soon
+    for (const ch of dsaCourse.chapters) {
+      expect(q(`cx-quiz-${Number(ch.id.replace('dsa-ch', ''))}`).tagName, ch.id).toBe(ch.quiz ? 'BUTTON' : 'SPAN');
+    }
     expect(q('cx-cert')).toBeTruthy();
     expect(q('cx-basics-first').textContent).toContain('Programming basics');
     expect(q('cx-basics-go')).toBeNull(); // PR L7: a note only, no course page sends students to Practice
