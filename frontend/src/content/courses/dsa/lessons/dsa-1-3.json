@@ -6,165 +6,194 @@
   "title": "O(1) and O(n)",
   "minutes": 5,
   "topic": "arrays",
-  "goal": "Tell apart work that stays the same, work that grows with n, and work that grows with n times n, by comparing every pair.",
+  "goal": "Tell apart work that stays the same for any input size, O(1), from work that grows with it, O(n).",
   "scene": "dsa",
   "level": "beginner",
   "video": null,
   "runs": {
-    "main": {"algo":"allPairs","input":{"a":[4,9,2,7,9]}},
-    "trap": {"algo":"allPairs","input":{"a":[4,9,2,7,9]},"variant":"fromI"}
+    "main": {"algo":"indexAddress","input":{"a":[72,85,90,64,58,77],"base":1000,"size":4,"k":4}},
+    "all": {"algo":"sumList","input":{"a":[72,85,90,64,58,77]}}
   },
-  "race": {"mine":"Every pair","simple":"One pass","unit":"checks","other":5},
+  "race": {"mine":"Jump to one box","simple":"Walk through every box","unit":"steps","other":5},
   "code": {
     "plain": [
-      ["start","n = number of boxes"],
-      [null,"For each box i:"],
-      ["loopj","    For each box j after i:"],
-      ["compare","        Is a[i] the same as a[j]?"],
-      ["found","            Yes: there is a repeat"],
-      ["none","No pair matched: no repeat"]
+      [null,"Job 1: give back the mark in box k"],
+      ["calc","    Work out where box k is, with one sum"],
+      ["read","    Jump there and give back the mark"],
+      [null,""],
+      [null,"Job 2: add up every mark"],
+      ["start","    total = 0"],
+      ["add","    For each box, add its mark to total"],
+      ["avg","    That is n adds for n boxes"],
+      ["done","    Give back total"]
     ],
     "python": [
-      [null,"def has_repeat(a):"],
-      ["start","    n = len(a)"],
-      [null,"    for i in range(n):"],
-      ["loopj","        for j in range(i + 1, n):"],
-      ["compare","            if a[i] == a[j]:"],
-      ["found","                return True"],
-      ["none","    return False"]
+      [null,"def mark_of(marks, k):"],
+      ["calc","    # one sum finds box k: start + k times size"],
+      ["read","    return marks[k]"],
+      [null,""],
+      [null,"def total_marks(marks):"],
+      ["start","    total = 0"],
+      [null,"    for m in marks:"],
+      ["add","        total = total + m"],
+      ["avg","    # the loop ran once per box"],
+      ["done","    return total"]
     ],
     "java": [
-      [null,"boolean hasRepeat(long[] a) {"],
-      ["start","    int n = a.length;"],
-      [null,"    for (int i = 0; i < n; i++) {"],
-      ["loopj","        for (int j = i + 1; j < n; j++) {"],
-      ["compare","            if (a[i] == a[j]) {"],
-      ["found","                return true;"],
-      [null,"            }"],
-      [null,"        }"],
+      [null,"long markOf(long[] marks, int k) {"],
+      ["calc","    // one sum finds box k: start + k times size"],
+      ["read","    return marks[k];"],
+      [null,"}"],
+      [null,""],
+      [null,"long totalMarks(long[] marks) {"],
+      ["start","    long total = 0;"],
+      [null,"    for (long m : marks) {"],
+      ["add","        total = total + m;"],
       [null,"    }"],
-      ["none","    return false;"],
+      ["avg","    // the loop ran once per box"],
+      ["done","    return total;"],
       [null,"}"]
     ],
     "cpp": [
-      [null,"bool hasRepeat(vector<long long> a) {"],
-      ["start","    int n = a.size();"],
-      [null,"    for (int i = 0; i < n; i++) {"],
-      ["loopj","        for (int j = i + 1; j < n; j++) {"],
-      ["compare","            if (a[i] == a[j]) {"],
-      ["found","                return true;"],
-      [null,"            }"],
-      [null,"        }"],
+      [null,"long long markOf(vector<long long> marks, int k) {"],
+      ["calc","    // one sum finds box k: start + k times size"],
+      ["read","    return marks[k];"],
+      [null,"}"],
+      [null,""],
+      [null,"long long totalMarks(vector<long long> marks) {"],
+      ["start","    long long total = 0;"],
+      [null,"    for (long long m : marks) {"],
+      ["add","        total = total + m;"],
       [null,"    }"],
-      ["none","    return false;"],
+      ["avg","    // the loop ran once per box"],
+      ["done","    return total;"],
       [null,"}"]
     ],
     "javascript": [
-      [null,"function hasRepeat(a) {"],
-      ["start","  const n = a.length;"],
-      [null,"  for (let i = 0; i < n; i++) {"],
-      ["loopj","    for (let j = i + 1; j < n; j++) {"],
-      ["compare","      if (a[i] === a[j]) {"],
-      ["found","        return true;"],
-      [null,"      }"],
-      [null,"    }"],
+      [null,"function markOf(marks, k) {"],
+      ["calc","  // one sum finds box k: start + k times size"],
+      ["read","  return marks[k];"],
+      [null,"}"],
+      [null,""],
+      [null,"function totalMarks(marks) {"],
+      ["start","  let total = 0;"],
+      [null,"  for (const m of marks) {"],
+      ["add","    total = total + m;"],
       [null,"  }"],
-      ["none","  return false;"],
+      ["avg","  // the loop ran once per box"],
+      ["done","  return total;"],
       [null,"}"]
     ]
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
-      "title": "Three ways work can grow",
+      "title": "Two jobs on the same list",
+      "run": "all",
       "trace": [0,0],
-      "text": "Reading one box by its index takes 1 step, however long the list is: that is O(1). Going through the list once takes n steps: O(n). Today we ask: does this list have a repeat? The plain way compares every pair of boxes.",
+      "text": "Here are the marks of 6 students, in boxes side by side. Two jobs. Job 1: give the mark of the student in box 4. Job 2: add up all the marks. When the class grows from 6 to 600 students, which job grows?",
       "frames": [
-        {"line":"start","vars":[["n",5],["checks",0]],"checks":0,"views":[{"kind":"array","items":[4,9,2,7,9]},{"kind":"grid","name":"pairs checked","cells":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowLabels":["4","9","2","7","9"],"colLabels":["4","9","2","7","9"]}]}
+        {"line":"start","vars":[["total",0],["count",0]],"checks":0,"views":[{"kind":"array","items":[72,85,90,64,58,77]}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
-      "title": "Compare every pair",
-      "trace": [1,4],
-      "speed": "fast",
-      "text": "i points at 4, and j visits every box after it: 9, 2, 7, 9. No match. Each comparison fills one cell of the table below the boxes.",
+      "title": "Job 1: one jump",
+      "trace": [1,2],
+      "text": "To read box 4, the computer works out where box 4 is with one sum, jumps straight there and reads 58. That is one step. With 6 boxes or 6,00,000 boxes, it is still one step.",
       "frames": [
-        {"line":"compare","vars":[["i",0],["j",1],["a[i]",4],["a[j]",9],["checks",1]],"checks":1,"views":[{"kind":"array","items":[4,9,2,7,9],"ptrs":{"i":0,"j":1}},{"kind":"grid","name":"pairs checked","cells":[[null,1,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"cur":[0,1],"rowLabels":["4","9","2","7","9"],"colLabels":["4","9","2","7","9"]}]},
-        {"line":"compare","vars":[["i",0],["j",2],["a[i]",4],["a[j]",2],["checks",2]],"checks":2,"views":[{"kind":"array","items":[4,9,2,7,9],"ptrs":{"i":0,"j":2}},{"kind":"grid","name":"pairs checked","cells":[[null,1,2,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"cur":[0,2],"rowLabels":["4","9","2","7","9"],"colLabels":["4","9","2","7","9"]}]},
-        {"line":"compare","vars":[["i",0],["j",3],["a[i]",4],["a[j]",7],["checks",3]],"checks":3,"views":[{"kind":"array","items":[4,9,2,7,9],"ptrs":{"i":0,"j":3}},{"kind":"grid","name":"pairs checked","cells":[[null,1,2,3,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"cur":[0,3],"rowLabels":["4","9","2","7","9"],"colLabels":["4","9","2","7","9"]}]},
-        {"line":"compare","vars":[["i",0],["j",4],["a[i]",4],["a[j]",9],["checks",4]],"checks":4,"views":[{"kind":"array","items":[4,9,2,7,9],"ptrs":{"i":0,"j":4}},{"kind":"grid","name":"pairs checked","cells":[[null,1,2,3,4],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"cur":[0,4],"rowLabels":["4","9","2","7","9"],"colLabels":["4","9","2","7","9"]}]}
+        {"line":"calc","vars":[["k",4],["address",1016]],"checks":1,"views":[{"kind":"array","items":[72,85,90,64,58,77],"ptrs":{"k":4},"addr":{"base":1000,"size":4}}]},
+        {"line":"read","vars":[["k",4],["address",1016],["a[k]",58]],"checks":1,"views":[{"kind":"array","items":[72,85,90,64,58,77],"ptrs":{"k":4},"found":4,"addr":{"base":1000,"size":4}}]}
       ]
     },
     {
+      "stage": "animation",
+      "label": "result",
+      "title": "Job 2: one step per box",
+      "run": "all",
+      "trace": [1,3],
+      "text": "To add up the marks we must visit every box once. 72, then 85, then 90. Each box is one more add.",
+      "frames": [
+        {"line":"add","vars":[["i",0],["a[i]",72],["total",72],["count",1]],"checks":1,"views":[{"kind":"array","items":[72,85,90,64,58,77],"ptrs":{"i":0},"win":[0,0]}]},
+        {"line":"add","vars":[["i",1],["a[i]",85],["total",157],["count",2]],"checks":2,"views":[{"kind":"array","items":[72,85,90,64,58,77],"ptrs":{"i":1},"win":[0,1]}]},
+        {"line":"add","vars":[["i",2],["a[i]",90],["total",247],["count",3]],"checks":3,"views":[{"kind":"array","items":[72,85,90,64,58,77],"ptrs":{"i":2},"win":[0,2]}]}
+      ]
+    },
+    {
+      "stage": "animation",
       "label": "guess",
-      "title": "When is the repeat found?",
-      "trace": [5,6],
-      "reveal": [7,7],
-      "text": "Now i points at 9 (index 1). It has been compared with 2 and 7. One box is left for this i.",
+      "title": "How many adds?",
+      "run": "all",
+      "trace": [3,3],
+      "reveal": [4,6],
+      "text": "Three marks are added. Three boxes are still waiting.",
       "guess": {
-        "question": "On which check is the repeat found?",
-        "options": ["5","7","10"],
+        "question": "How many adds does Job 2 need for these 6 boxes?",
+        "options": ["1","6","36"],
         "answer": 1,
-        "right": "Yes. The 9 at index 1 matches the 9 at index 4 on check 7.",
-        "wrong": "Count the cells: 4 checks for i = 0, then 2 more for i = 1. The next one, check 7, finds the two 9s.",
+        "right": "Yes. One add per box: 6 boxes, 6 adds. 600 boxes would need 600.",
+        "wrong": "Every box is visited once, so 6 boxes need 6 adds.",
         "verify": {"checks":true}
       },
       "frames": [
-        {"line":"compare","vars":[["i",1],["j",2],["a[i]",9],["a[j]",2],["checks",5]],"checks":5,"views":[{"kind":"array","items":[4,9,2,7,9],"ptrs":{"i":1,"j":2}},{"kind":"grid","name":"pairs checked","cells":[[null,1,2,3,4],[null,null,5,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"cur":[1,2],"rowLabels":["4","9","2","7","9"],"colLabels":["4","9","2","7","9"]}]},
-        {"line":"compare","vars":[["i",1],["j",3],["a[i]",9],["a[j]",7],["checks",6]],"checks":6,"views":[{"kind":"array","items":[4,9,2,7,9],"ptrs":{"i":1,"j":3}},{"kind":"grid","name":"pairs checked","cells":[[null,1,2,3,4],[null,null,5,6,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"cur":[1,3],"rowLabels":["4","9","2","7","9"],"colLabels":["4","9","2","7","9"]}]}
+        {"line":"add","vars":[["i",2],["a[i]",90],["total",247],["count",3]],"checks":3,"views":[{"kind":"array","items":[72,85,90,64,58,77],"ptrs":{"i":2},"win":[0,2]}]}
       ],
       "revealFrames": [
-        {"line":"found","vars":[["i",1],["j",4],["a[i]",9],["a[j]",9],["checks",7]],"checks":7,"views":[{"kind":"array","items":[4,9,2,7,9],"ptrs":{"i":1,"j":4},"marks":{"1":"ok","4":"ok"}},{"kind":"grid","name":"pairs checked","cells":[[null,1,2,3,4],[null,null,5,6,7],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"cur":[1,4],"marks":{"1,4":"ok"},"rowLabels":["4","9","2","7","9"],"colLabels":["4","9","2","7","9"]}]}
+        {"line":"add","vars":[["i",3],["a[i]",64],["total",311],["count",4]],"checks":4,"views":[{"kind":"array","items":[72,85,90,64,58,77],"ptrs":{"i":3},"win":[0,3]}]},
+        {"line":"add","vars":[["i",4],["a[i]",58],["total",369],["count",5]],"checks":5,"views":[{"kind":"array","items":[72,85,90,64,58,77],"ptrs":{"i":4},"win":[0,4]}]},
+        {"line":"add","vars":[["i",5],["a[i]",77],["total",446],["count",6]],"checks":6,"views":[{"kind":"array","items":[72,85,90,64,58,77],"ptrs":{"i":5},"win":[0,5]}]}
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
-      "title": "Why every pair is slow",
-      "trace": [7,7],
-      "race": {"n":1000,"mine":499500,"other":1000},
-      "text": "With n boxes there are about n times n divided by 2 pairs. For 1,000 boxes that is 4,99,500 checks, while one pass is 1,000. When work grows like n times n we call it O(n squared): double the list and the work becomes 4 times as much.",
+      "title": "Grows or stays the same",
+      "trace": [2,2],
+      "race": {"n":1000000,"mine":1,"other":1000000},
+      "text": "Look at the code panel. Job 1 has no loop: the same work for any number of boxes. Job 2 has a loop that runs once per box. For 10,00,000 boxes, Job 1 is still 1 step, and Job 2 is 10,00,000 steps.",
       "where": [
-        "Small lists, where n squared is still quick",
-        "Checking every pair of exam slots for a clash",
-        "The first idea for many problems before we find a faster one"
+        "Reading the 5th student in a marks list (one step)",
+        "Adding up a month of UPI payments (one step per payment)",
+        "Showing the first item of a cart against showing every item"
       ],
       "frames": [
-        {"line":"found","vars":[["i",1],["j",4],["a[i]",9],["a[j]",9],["checks",7]],"checks":7,"views":[{"kind":"array","items":[4,9,2,7,9],"ptrs":{"i":1,"j":4},"marks":{"1":"ok","4":"ok"}},{"kind":"grid","name":"pairs checked","cells":[[null,1,2,3,4],[null,null,5,6,7],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"cur":[1,4],"marks":{"1,4":"ok"},"rowLabels":["4","9","2","7","9"],"colLabels":["4","9","2","7","9"]}]}
+        {"line":"read","vars":[["k",4],["address",1016],["a[k]",58]],"checks":1,"views":[{"kind":"array","items":[72,85,90,64,58,77],"ptrs":{"k":4},"found":4,"addr":{"base":1000,"size":4}}]}
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
-      "title": "Where students slip: j starts at i",
-      "run": "trap",
-      "trace": [0,1],
-      "bug": {
-        "key": "loopj",
-        "text": {
-          "plain": "    For each box j from i onwards:",
-          "python": "        for j in range(i, n):",
-          "java": "        for (int j = i; j < n; j++) {",
-          "cpp": "        for (int j = i; j < n; j++) {",
-          "javascript": "    for (let j = i; j < n; j++) {"
-        }
-      },
-      "text": "If j starts at i instead of i + 1, the very first check compares 4 with itself and says: repeat! A box is always equal to itself. Start j one place after i.",
+      "title": "Where students slip: short code is not always fast",
+      "run": "all",
+      "trace": [8,8],
+      "text": "A line like is this number in the list looks like one step. But the computer checks the boxes one by one, so it is n steps. Short code can hide a loop. Always ask: how many boxes does this line look at?",
       "frames": [
-        {"line":"start","vars":[["n",5],["checks",0]],"checks":0,"views":[{"kind":"array","items":[4,9,2,7,9]},{"kind":"grid","name":"pairs checked","cells":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowLabels":["4","9","2","7","9"],"colLabels":["4","9","2","7","9"]}]},
-        {"line":"found","vars":[["i",0],["j",0],["a[i]",4],["a[j]",4],["checks",1]],"checks":1,"views":[{"kind":"array","items":[4,9,2,7,9],"ptrs":{"i":0,"j":0},"marks":{"0":"ok"}},{"kind":"grid","name":"pairs checked","cells":[[1,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"cur":[0,0],"marks":{"0,0":"ok"},"rowLabels":["4","9","2","7","9"],"colLabels":["4","9","2","7","9"]}]}
+        {"line":"done","vars":[["total",446],["average",74.33]],"checks":6,"views":[{"kind":"array","items":[72,85,90,64,58,77]}]}
+      ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "O(1) and O(n)",
+      "trace": [2,2],
+      "text": "Now the names. Work that stays the same for any n is called O(1), or constant time. Work that grows in step with n is called O(n), or linear time. This way of writing how work grows is called big O.",
+      "frames": [
+        {"line":"read","vars":[["k",4],["address",1016],["a[k]",58]],"checks":1,"views":[{"kind":"array","items":[72,85,90,64,58,77],"ptrs":{"k":4},"found":4,"addr":{"base":1000,"size":4}}]}
       ]
     }
   ],
   "recap": [
-    "O(1): the same work for any n. O(n): one pass. O(n squared): every pair.",
-    "Comparing every pair of n boxes takes about n times n divided by 2 checks.",
-    "In pair loops, j starts at i + 1."
+    "Reading one box by its index is O(1): one step for any n.",
+    "Visiting every box once is O(n): n steps.",
+    "Big O describes how the work grows as n grows."
   ],
   "keyPoints": [
-    "O(1) means the work stays the same however big the input is, like reading a[k].",
-    "O(n) means one pass: double n and the work doubles.",
-    "O(n squared) means every pair: double n and the work becomes 4 times as much.",
-    "In a pair loop start j at i + 1, or a box gets compared with itself."
+    "O(1): the same work for any n, like reading box k.",
+    "O(n): the work grows in step with n, like adding every box once.",
+    "A loop that visits every box once is O(n).",
+    "Short code can hide a loop: ask how many boxes a line looks at."
   ],
   "tryIt": {
     "task": "Write count_equal_pairs(nums): how many pairs of positions i < j hold equal numbers. Compare every pair. The starter has a classic bug.",

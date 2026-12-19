@@ -147,8 +147,9 @@ async def test_the_exam_lock_asks_every_planned_lesson_and_grand_assignment(db):
     assert grands == list(C.DSA_CHAPTERS)
     p = await EX.chapter_progress(db, "d4", "dsa")
     assert p["complete"] is False and p["chapters_total"] == 20 and p["next"]["id"] == "dsa-b1-1"
-    with pytest.raises(ApiError) as e:  # no grand assignment written yet for chapter 2
-        await D.grand_result("dsa-ch2", D.ResultIn(lang="python", passed=True), auth("d4"), db)
+    unwritten = next(ch for ch in C.DSA_CHAPTERS if not D.grand_of(ch))  # a chapter whose grand assignment is not written yet
+    with pytest.raises(ApiError) as e:
+        await D.grand_result(unwritten, D.ResultIn(lang="python", passed=True), auth("d4"), db)
     assert e.value.status == 404
     assert not await db[GRAND_ASSIGNMENTS].find_one({"user_id": "d4"})
 

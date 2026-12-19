@@ -83,19 +83,21 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
       "title": "A list of counters",
       "trace": [0,0],
-      "text": "7 students voted for one of 4 options, numbered 0 to 3. We keep a second list, count, with one counter per option. count[v] is the number of votes for v.",
+      "text": "7 students voted for one of 4 options, numbered 0 to 3. We keep a second list, count, with one counter per option, all starting at 0. The counter in box v holds the votes for option v.",
       "frames": [
         {"line":"start","vars":[["k",4]],"checks":0,"views":[{"kind":"array","name":"votes","items":[2,0,3,2,1,2,3]},{"kind":"array","name":"count","items":[0,0,0,0]}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "One jump per vote",
       "trace": [1,3],
-      "text": "Vote 2: count[2] becomes 1. Vote 0: count[0] becomes 1. Vote 3: count[3] becomes 1. Because the vote is also the index, each vote jumps straight to its counter.",
+      "text": "Vote 2: counter 2 becomes 1. Vote 0: counter 0 becomes 1. Vote 3: counter 3 becomes 1. The vote is also the index, so each vote jumps straight to its counter.",
       "frames": [
         {"line":"count","vars":[["i",0],["a[i]",2],["count[2]",1]],"checks":1,"views":[{"kind":"array","name":"votes","items":[2,0,3,2,1,2,3],"ptrs":{"i":0},"scan":0},{"kind":"array","name":"count","items":[0,0,1,0],"scan":2}]},
         {"line":"count","vars":[["i",1],["a[i]",0],["count[0]",1]],"checks":2,"views":[{"kind":"array","name":"votes","items":[2,0,3,2,1,2,3],"ptrs":{"i":1},"scan":1},{"kind":"array","name":"count","items":[1,0,1,0],"scan":0}]},
@@ -103,6 +105,7 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "Who wins?",
       "trace": [4,6],
@@ -127,21 +130,24 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
       "title": "Count once, not once per option",
       "trace": [8,8],
       "race": {"n":1000000,"k":100,"mine":1000100,"other":100000000},
-      "text": "One pass over the votes and one look at each counter: n + k steps. Counting each option separately reads all n votes once per option: n times k. With 10,00,000 votes and 100 options that is 10,00,100 steps against 10,00,00,000.",
+      "text": "Look at the code panel. One pass over the votes and one look at each counter: n + k steps. Counting each option separately reads all n votes once per option: n times k steps. With 10,00,000 votes and 100 options that is 10,00,100 steps against 10,00,00,000.",
       "where": ["Counting votes in a class election","The most common marks in an exam","Letter counts in word games"],
       "frames": [
         {"line":"best","vars":[["winner",2],["votes",3]],"checks":7,"views":[{"kind":"array","name":"votes","items":[2,0,3,2,1,2,3]},{"kind":"array","name":"count","items":[1,1,3,2],"found":2}]}
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
       "title": "Where students slip: who wins a tie?",
       "run": "tie",
       "trace": [0,5],
+      "text": "Here options 1 and 3 both get 2 votes. With bigger than, the first one, 1, keeps the win. With bigger than or equal, a later option with the same count takes over, and the answer becomes 3. Always read which one the problem wants on a tie.",
       "bug": {
         "key": "tie",
         "text": {
@@ -152,7 +158,6 @@
           "javascript": "    if (count[v] >= count[best]) {"
         }
       },
-      "text": "Here options 1 and 3 both get 2 votes. With > the first one, 1, keeps the win. With >= a later option with the same count takes over, and the answer becomes 3. Always read which one the problem wants on a tie.",
       "frames": [
         {"line":"start","vars":[["k",4]],"checks":0,"views":[{"kind":"array","name":"votes","items":[1,3,3,1]},{"kind":"array","name":"count","items":[0,0,0,0]}]},
         {"line":"count","vars":[["i",0],["a[i]",1],["count[1]",1]],"checks":1,"views":[{"kind":"array","name":"votes","items":[1,3,3,1],"ptrs":{"i":0},"scan":0},{"kind":"array","name":"count","items":[0,1,0,0],"scan":1}]},
@@ -160,6 +165,16 @@
         {"line":"count","vars":[["i",2],["a[i]",3],["count[3]",2]],"checks":3,"views":[{"kind":"array","name":"votes","items":[1,3,3,1],"ptrs":{"i":2},"scan":2},{"kind":"array","name":"count","items":[0,1,0,2],"scan":3}]},
         {"line":"count","vars":[["i",3],["a[i]",1],["count[1]",2]],"checks":4,"views":[{"kind":"array","name":"votes","items":[1,3,3,1],"ptrs":{"i":3},"scan":3},{"kind":"array","name":"count","items":[0,2,0,2],"scan":1}]},
         {"line":"best","vars":[["winner",3],["votes",2]],"checks":4,"views":[{"kind":"array","name":"votes","items":[1,3,3,1]},{"kind":"array","name":"count","items":[0,2,0,2],"found":3}]}
+      ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "Frequency and counting array",
+      "trace": [8,8],
+      "text": "Now the names. How often a value appears is its frequency. A list of counters, indexed by the value, is a counting array. In chapter 5 a dictionary does the same job for any values, not just small numbers.",
+      "frames": [
+        {"line":"best","vars":[["winner",2],["votes",3]],"checks":7,"views":[{"kind":"array","name":"votes","items":[2,0,3,2,1,2,3]},{"kind":"array","name":"count","items":[1,1,3,2],"found":2}]}
       ]
     }
   ],
