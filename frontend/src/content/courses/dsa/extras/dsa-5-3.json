@@ -1,0 +1,105 @@
+{
+  "lesson": "dsa-5-3",
+  "cheatSheet": {
+    "keyPoints": [
+      "A run ending here adds to k when an earlier running total equals total - k.",
+      "Keep a dictionary that counts each total seen; start it with total 0 seen once.",
+      "At each number, add how many times total - k was seen, then count this total.",
+      "One pass, O(n), and it works with negative numbers.",
+      "For yes or no only, a set of totals is enough."
+    ],
+    "syntax": [
+      {
+        "code": "def count_k(a, k):\n    seen = {0: 1}\n    total = 0\n    count = 0\n    for x in a:\n        total = total + x\n        count = count + seen.get(total - k, 0)\n        seen[total] = seen.get(total, 0) + 1\n    return count",
+        "note": "Count the runs that add to k.",
+        "langs": {
+          "javascript": "function countK(a, k) {\n  const seen = new Map([[0, 1]]);\n  let total = 0, count = 0;\n  for (const x of a) {\n    total = total + x;\n    count = count + (seen.get(total - k) || 0);\n    seen.set(total, (seen.get(total) || 0) + 1);\n  }\n  return count;\n}",
+          "java": "int countK(int[] a, int k) {\n    Map<Integer, Integer> seen = new HashMap<>();\n    seen.put(0, 1);\n    int total = 0, count = 0;\n    for (int x : a) {\n        total = total + x;\n        count = count + seen.getOrDefault(total - k, 0);\n        seen.put(total, seen.getOrDefault(total, 0) + 1);\n    }\n    return count;\n}",
+          "cpp": "int countK(vector<int> a, int k) {\n    unordered_map<int, int> seen;\n    seen[0] = 1;\n    int total = 0, count = 0;\n    for (int x : a) {\n        total = total + x;\n        if (seen.count(total - k)) count = count + seen[total - k];\n        seen[total] = seen[total] + 1;\n    }\n    return count;\n}"
+        }
+      },
+      {
+        "code": "print(count_k([3, 4, 7, 2, -3, 1], 7))",
+        "note": "3, 4 and 7 and 7, 2, -3, 1.",
+        "output": "3",
+        "langs": {
+          "javascript": "console.log(countK([3, 4, 7, 2, -3, 1], 7));"
+        }
+      },
+      {
+        "code": "first = {0: -1}",
+        "note": "For the longest run, store the first index of each total instead of a count.",
+        "langs": {
+          "javascript": "const first = new Map([[0, -1]]);"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Starting seen empty.",
+        "fix": "Runs that start at index 0 are missed. Start with total 0 seen once."
+      },
+      {
+        "mistake": "Storing the total before looking up total - k.",
+        "fix": "With k = 0 every number would match itself. Look up first, then store."
+      },
+      {
+        "mistake": "Using a sliding window when numbers can be negative.",
+        "fix": "Shrinking no longer lowers the sum. Prefix sums with a dictionary work for any numbers."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "The total is 14 and k is 7. Which earlier total do we look for?",
+      "options": [
+        "21",
+        "7",
+        "14"
+      ],
+      "answer": 1,
+      "explain": "A run ending here adds to 7 when an earlier total is 14 - 7 = 7."
+    },
+    {
+      "q": "Why does seen start with total 0 counted once?",
+      "options": [
+        "So runs from the first number are counted",
+        "To avoid negative numbers",
+        "It is not needed"
+      ],
+      "answer": 0,
+      "explain": "The 0 is the total before any number."
+    },
+    {
+      "q": "How many runs of [1, 1, 1] add to 2?",
+      "options": [
+        "1",
+        "2",
+        "3"
+      ],
+      "answer": 1,
+      "explain": "Indexes 0 to 1 and 1 to 2."
+    },
+    {
+      "q": "How many steps does this take for n numbers?",
+      "options": [
+        "n times n",
+        "About n",
+        "log n",
+        "k"
+      ],
+      "answer": 1,
+      "explain": "One add, one look-up and one store per number: O(n)."
+    },
+    {
+      "q": "Why not use a sliding window here?",
+      "options": [
+        "Windows are slower",
+        "Numbers may be negative, so shrinking may not lower the sum",
+        "Windows need sorted lists"
+      ],
+      "answer": 1,
+      "explain": "A sliding window needs positive numbers."
+    }
+  ]
+}

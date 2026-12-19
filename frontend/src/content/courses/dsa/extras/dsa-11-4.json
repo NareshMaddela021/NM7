@@ -1,0 +1,89 @@
+{
+  "lesson": "dsa-11-4",
+  "cheatSheet": {
+    "keyPoints": [
+      "Height here counts nodes: an empty spot is 0, a leaf is 1, and a node is 1 + the taller side.",
+      "Counting in edges instead gives one less.",
+      "The longest path that bends at a node has hl + hr edges.",
+      "The diameter is the biggest hl + hr over ALL nodes, not just the root.",
+      "One bottom-up walk finds both the height and the diameter: O(n)."
+    ],
+    "syntax": [
+      {
+        "code": "def height(node, best):\n    if node is None:\n        return 0\n    hl = height(node.left, best)\n    hr = height(node.right, best)\n    best[0] = max(best[0], hl + hr)\n    return 1 + max(hl, hr)",
+        "note": "Height and diameter in one walk. best = [0] is one box the calls can change.",
+        "langs": {
+          "javascript": "function height(node, best) {\n  if (node === null) return 0;\n  const hl = height(node.left, best);\n  const hr = height(node.right, best);\n  best[0] = Math.max(best[0], hl + hr);\n  return 1 + Math.max(hl, hr);\n}",
+          "java": "long height(Node node, long[] best) {\n    if (node == null) return 0;\n    long hl = height(node.left, best), hr = height(node.right, best);\n    best[0] = Math.max(best[0], hl + hr);\n    return 1 + Math.max(hl, hr);\n}",
+          "cpp": "long long height(Node* node, long long& best) {\n    if (!node) return 0;\n    long long hl = height(node->left, best), hr = height(node->right, best);\n    best = max(best, hl + hr);\n    return 1 + max(hl, hr);\n}"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Checking hl + hr only at the root.",
+        "fix": "The longest path can bend at any node. Update best at every node."
+      },
+      {
+        "mistake": "Forgetting the 1 for the node itself.",
+        "fix": "A node is 1 + the height of its taller side."
+      },
+      {
+        "mistake": "Mixing up nodes and edges.",
+        "fix": "Say which one you count. A path of k nodes has k - 1 edges."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "With height counted in nodes, what is the height of a single leaf?",
+      "options": [
+        "0",
+        "1",
+        "2"
+      ],
+      "answer": 1,
+      "explain": "Both sides are empty (0), so the leaf is 1 + 0 = 1."
+    },
+    {
+      "q": "A node has left height 3 and right height 1. What is its height?",
+      "options": [
+        "4",
+        "3",
+        "5"
+      ],
+      "answer": 0,
+      "explain": "1 + the taller side: 1 + 3 = 4."
+    },
+    {
+      "q": "A node has left height 2 and right height 2. How many edges does the longest path bending at it have?",
+      "options": [
+        "2",
+        "5",
+        "4"
+      ],
+      "answer": 2,
+      "explain": "2 edges down the left plus 2 down the right: 4."
+    },
+    {
+      "q": "Why must every node update best, not only the root?",
+      "options": [
+        "The longest path may not pass through the root",
+        "To make it faster",
+        "The root has no height"
+      ],
+      "answer": 0,
+      "explain": "The longest path can bend at any node, so every node checks hl + hr."
+    },
+    {
+      "q": "How many steps does the one-walk method take for n nodes?",
+      "options": [
+        "About n",
+        "About n times n",
+        "About log n"
+      ],
+      "answer": 0,
+      "explain": "Every node is visited once and does a fixed amount of work: O(n)."
+    }
+  ]
+}

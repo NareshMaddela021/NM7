@@ -21,11 +21,16 @@
 //     grid    { kind, name?, cells: [[v]], cur?: [r, c], marks?: {"r,c": mark}, rowLabels?, colLabels? }
 //     dp      { kind, name?, cells: [[v | null]], cur?: [r, c], from?: [[r, c]], rowLabels?, colLabels? }
 //     calls   { kind, frames: [{ call, note? }] (bottom first), pushed?, popped? }
+//     console { kind, name?, lines, cur?, error? } (the screen: chapter 1, recordersBasics.js)
 // Every recorder: run(input, variant) -> { trace, other }  (other: the simple way's count for the same input, the race
 // bar's second bar), cost(args) -> { mine, other } for a big input (the cost step's race: "about 20 checks for
 // 1,000,000"), keys: every code line key it uses, variants: the classic bugs it can play (common mistake steps).
 
 import { D3_RECORDERS } from './recordersD3.js';
+import { BASICS_RECORDERS } from './recordersBasics.js';
+import { RECURSION_RECORDERS } from './recordersRecursion.js';
+import { STRINGS_RECORDERS } from './recordersStrings.js';
+import { F_RECORDERS } from './recordersF.js';
 
 const LIMIT = 400; // no run records more than this (a buggy variant that loops forever is cut off: see binarySearch)
 
@@ -440,7 +445,7 @@ function anagram({ s, t, m = 5 }, variant) {
   const buckets = Array.from({ length: m }, () => []);
   const entry = (c) => { const b = bucketOf(c, m); let j = buckets[b].findIndex((e) => e[0] === c); if (j < 0) { buckets[b].push(variant === 'setCompare' ? [c] : [c, 0]); j = buckets[b].length - 1; } return [b, j]; };
   const views = (o = {}) => [arrayView(sa, { name: 's', scan: o.si }), arrayView(ta, { name: 't', scan: o.ti, marks: o.tm }), bucketsView(buckets, { name: variant === 'setCompare' ? 'letters' : 'counts', probe: o.probe, hit: o.hit })];
-  r.snap('start', [['len(s)', sa.length], ['len(t)', ta.length]], ...views());
+  r.snap('start', [['length of s', sa.length], ['length of t', ta.length]], ...views());
   const end = (ok, line) => { r.snap(line, [['answer', ok]], ...views()); return { trace: r.trace, other: sa.length * ta.length }; };
   if (variant === 'setCompare') {
     sa.forEach((c, i) => { const h = entry(c); r.checks += 1; r.snap('add', [['s[i]', c]], ...views({ si: i, probe: h[0], hit: h })); });
@@ -773,6 +778,29 @@ function listWalk({ values, find }, variant) {
   const lastId = nodes.length ? nodes[nodes.length - 1].id : null;
   if (variant === 'nextCheck' && lastId) r.snap('notfound', [['cur.val', nodes[nodes.length - 1].v], ['cur.next', 'null']], listView(nodes, head, { ptrs: { head, cur: lastId } }));
   else r.snap('notfound', [['cur', 'null']], listView(nodes, head, { ptrs: head ? { head } : undefined }));
+  return { trace: r.trace, other: values.length };
+}
+
+/** 12.2 Walk and length (PLAN DSA-BEGINNER): walk a linked list from the head, adding 1 to a counter for every node,
+ *  until cur falls off the end (null). Keys: start, count (one node counted), done. "nextCheck": the loop runs while
+ *  cur.next is not null, so it stops on the last node without counting it (one short). */
+function listLength({ values }, variant) {
+  nums(values, 'values');
+  const r = recorder();
+  const nodes = values.map((v, k) => ({ id: `n${k}`, v, next: k + 1 < values.length ? `n${k + 1}` : null }));
+  const head = nodes.length ? 'n0' : null;
+  const counted = {};
+  r.snap('start', [['length', 0]], listView(nodes, head, { ptrs: head ? { head, cur: head } : undefined }));
+  let length = 0;
+  for (const node of variant === 'nextCheck' ? nodes.slice(0, -1) : nodes) {
+    r.checks += 1;
+    length += 1;
+    counted[node.id] = 'ok';
+    r.snap('count', [['cur.val', node.v], ['length', length]], listView(nodes, head, { ptrs: { head, cur: node.id }, marks: counted }));
+  }
+  const lastId = nodes.length ? nodes[nodes.length - 1].id : null;
+  if (variant === 'nextCheck' && lastId) r.snap('done', [['cur.next', 'null'], ['length', length]], listView(nodes, head, { ptrs: { head, cur: lastId }, marks: counted }));
+  else r.snap('done', [['cur', 'null'], ['length', length]], listView(nodes, head, { ptrs: head ? { head } : undefined, marks: counted }));
   return { trace: r.trace, other: values.length };
 }
 
@@ -2123,6 +2151,10 @@ const pairsN = ({ n }) => (n * (n - 1)) / 2;
  *  each key it shows). */
 export const RECORDERS = {
   ...D3_RECORDERS, // chapters 12 to 16 (recordersD3.js)
+  ...BASICS_RECORDERS, // PLAN DSA-BEGINNER chapter 1, Coding basics in Python (recordersBasics.js)
+  ...RECURSION_RECORDERS, // PLAN DSA-BEGINNER chapter 8, the new recursion lessons 8.2 and 8.3 (recordersRecursion.js)
+  ...STRINGS_RECORDERS, // PLAN DSA-BEGINNER new lessons of chapters 4 and 5 (recordersStrings.js)
+  ...F_RECORDERS, // PLAN DSA-BEGINNER chapters 18 to 20 (recordersF.js)
   linearSearch: { run: linearSearch, cost: ({ n }) => ({ mine: n, other: n }), keys: ['start', 'check', 'found', 'notfound'], variants: ['noStop'] },
   binarySearch: { run: binarySearch, cost: ({ n }) => ({ mine: log2floor(n) + 1, other: n }), keys: ['start', 'mid', 'found', 'right', 'left', 'notfound', 'stuck'], variants: ['ltBug', 'highMid'] },
   halving: { run: halving, cost: ({ n }) => ({ mine: log2ceil(n), other: n }), keys: ['start', 'mid', 'right', 'left', 'done'], variants: ['toZero'] },
@@ -2151,6 +2183,7 @@ export const RECORDERS = {
   stackOps: { run: stackOps, cost: ({ n }) => ({ mine: n, other: pairsCount(n) }), keys: ['start', 'push', 'pop'], variants: ['fromBottom'] },
   queueOps: { run: queueOps, cost: ({ n }) => ({ mine: n, other: n }), keys: ['start', 'push', 'pop'], variants: [] },
   listWalk: { run: listWalk, cost: ({ n }) => ({ mine: n, other: n }), keys: ['start', 'check', 'found', 'notfound'], variants: ['nextCheck'] },
+  listLength: { run: listLength, cost: ({ n }) => ({ mine: n, other: n }), keys: ['start', 'count', 'done'], variants: ['nextCheck'] },
   treeBfs: { run: treeBfs, cost: ({ n }) => ({ mine: n, other: n }), keys: ['start', 'visit', 'done'], variants: [] },
   graphBfs: { run: graphBfs, cost: ({ n, e }) => ({ mine: n + e, other: n + e }), keys: ['start', 'visit', 'done'], variants: [] },
   gridFlood: { run: gridFlood, cost: ({ n }) => ({ mine: n, other: n }), keys: ['start', 'visit', 'done'], variants: [] },

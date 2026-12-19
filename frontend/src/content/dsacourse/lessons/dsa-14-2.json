@@ -1,0 +1,1222 @@
+{
+  "lesson": "dsa-14-2",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "Paying with the biggest coin that fits each time. With coins 1, 3 and 4, paying 6 greedily takes 4 + 1 + 1, but 3 + 3 uses fewer.",
+      "views": [
+        {
+          "kind": "array",
+          "name": "coins, biggest first",
+          "items": [
+            10,
+            5,
+            2,
+            1
+          ]
+        }
+      ]
+    },
+    "example": "A shopkeeper giving change in rupees: the biggest note first works for Indian money, but it can fail for strange coin sets.",
+    "name": "When greedy fails",
+    "definition": "The biggest-coin-first greedy is quick and works for normal money, but for some coin sets it does not give the fewest coins. Then you must try more choices (dynamic programming).",
+    "usedIn": "Giving change, cutting stock, and knowing when a quick rule is safe and when it is not."
+  },
+  "questions": [
+    {
+      "id": "dsa-14-2-q1",
+      "display": "17.3.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Greedy change",
+      "prompt": "Pay amount using the coins given (as many of each as you like), always taking the biggest coin that fits. A 1 coin is always in the list. Give back how many coins greedy uses. One line puts the coins in the wrong order. Change it.",
+      "type": "function",
+      "fn": "greedy_coins",
+      "params": [
+        {
+          "name": "coins",
+          "type": "long[]"
+        },
+        {
+          "name": "amount",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              5
+            ],
+            11
+          ],
+          3
+        ],
+        [
+          [
+            [
+              1,
+              5,
+              10,
+              25
+            ],
+            63
+          ],
+          6
+        ],
+        [
+          [
+            [
+              1,
+              3,
+              4
+            ],
+            6
+          ],
+          3
+        ],
+        [
+          [
+            [
+              1
+            ],
+            7
+          ],
+          7
+        ],
+        [
+          [
+            [
+              2,
+              1,
+              5,
+              10
+            ],
+            0
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "5 + 5 + 1: 3 coins."
+        },
+        {
+          "test": 1,
+          "why": "25 + 25 + 10 + 1 + 1 + 1: 6 coins."
+        },
+        {
+          "test": 2,
+          "why": "4 + 1 + 1: greedy uses 3 coins, even though 3 + 3 would use 2."
+        }
+      ],
+      "hints": {
+        "idea": "Greedy must try the BIGGEST coin first.",
+        "approach": "The sort puts the smallest coin first, so all the amount goes in 1 coins.",
+        "outline": "Sort with reverse=True (biggest first)."
+      },
+      "tutorial": {
+        "steps": [
+          "Sort the coins from biggest to smallest.",
+          "For each coin c, add amount // c to the count.",
+          "Set amount to amount % c, what is left.",
+          "Give back the count."
+        ],
+        "why": "This is fast: one step per coin. Example 3 shows it is not always the fewest."
+      },
+      "solution": {
+        "python": "def greedy_coins(coins, amount):\n    coins = sorted(coins, reverse=True)\n    count = 0\n    for c in coins:\n        count += amount // c\n        amount = amount % c\n    return count\n",
+        "javascript": "function greedyCoins(coins, amount) {\n  coins = coins.slice().sort((a, b) => b - a);\n  let count = 0;\n  for (const c of coins) {\n    count += Math.floor(amount / c);\n    amount = amount % c;\n  }\n  return count;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static long[] greedy(long[] coins, long amount) {\n        long[] s = coins.clone();\n        Arrays.sort(s);\n        long count = 0;\n        for (int i = s.length - 1; i >= 0; i--) {\n            count += amount / s[i];\n            amount %= s[i];\n        }\n        return new long[]{count, amount};\n    }\n\n    static long[] bestTable(long[] coins, int amount) {\n        long[] best = new long[amount + 1];\n        Arrays.fill(best, -1);\n        best[0] = 0;\n        for (int a = 1; a <= amount; a++)\n            for (long c : coins)\n                if (c <= a && best[a - (int) c] != -1 && (best[a] == -1 || best[a - (int) c] + 1 < best[a]))\n                    best[a] = best[a - (int) c] + 1;\n        return best;\n    }\n\n    public int greedyCoins(long[] coins, int amount) {\n        return (int) greedy(coins, amount)[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    static pair<long long, long long> greedy(vector<long long> coins, long long amount) {\n        sort(coins.rbegin(), coins.rend());\n        long long count = 0;\n        for (long long c : coins) {\n            count += amount / c;\n            amount %= c;\n        }\n        return {count, amount};\n    }\n\n    static vector<long long> bestTable(vector<long long>& coins, int amount) {\n        vector<long long> best(amount + 1, -1);\n        best[0] = 0;\n        for (int a = 1; a <= amount; a++)\n            for (long long c : coins)\n                if (c <= a && best[a - c] != -1 && (best[a] == -1 || best[a - c] + 1 < best[a]))\n                    best[a] = best[a - c] + 1;\n        return best;\n    }\n\n    int greedyCoins(vector<long long> coins, int amount) {\n        return greedy(coins, amount).first;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def greedy_coins(coins, amount):\n    coins = sorted(coins)\n    count = 0\n    for c in coins:\n        count += amount // c\n        amount = amount % c\n    return count\n",
+        "javascript": "function greedyCoins(coins, amount) {\n  coins = coins.slice().sort((a, b) => a - b);\n  let count = 0;\n  for (const c of coins) {\n    count += Math.floor(amount / c);\n    amount = amount % c;\n  }\n  return count;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-14-2-q2",
+      "display": "17.3.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "How many notes fit?",
+      "prompt": "Give back how many notes of value note fit into amount without going over. Fill the blank.",
+      "type": "function",
+      "fn": "notes_count",
+      "params": [
+        {
+          "name": "amount",
+          "type": "int"
+        },
+        {
+          "name": "note",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            1250,
+            500
+          ],
+          2
+        ],
+        [
+          [
+            380,
+            200
+          ],
+          1
+        ],
+        [
+          [
+            90,
+            100
+          ],
+          0
+        ],
+        [
+          [
+            0,
+            10
+          ],
+          0
+        ],
+        [
+          [
+            600,
+            200
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "500 fits twice into 1250 (1000), with 250 left."
+        },
+        {
+          "test": 1,
+          "why": "200 fits once into 380."
+        },
+        {
+          "test": 2,
+          "why": "100 is bigger than 90, so 0 notes fit."
+        }
+      ],
+      "hints": {
+        "idea": "Use whole-number division.",
+        "approach": "amount // note drops the part after the point.",
+        "outline": "The blank is the value of the note."
+      },
+      "tutorial": {
+        "steps": [
+          "Divide amount by note, keeping only the whole part.",
+          "Give it back."
+        ],
+        "why": "Greedy change does this once for every coin, biggest first."
+      },
+      "solution": {
+        "python": "def notes_count(amount, note):\n    return amount // note\n",
+        "javascript": "function notesCount(amount, note) {\n  return Math.floor(amount / note);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public int notesCount(int amount, int note) {\n        return amount / note;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int notesCount(int amount, int note) {\n        return amount / note;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def notes_count(amount, note):\n    return amount // ___\n",
+        "javascript": "function notesCount(amount, note) {\n  return Math.floor(amount / ___);\n}\n"
+      }
+    },
+    {
+      "id": "dsa-14-2-q3",
+      "display": "17.3.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Which coins does greedy use?",
+      "prompt": "Pay amount greedily (biggest coin that fits first). A 1 coin is always in the list. Give back every coin used, biggest first, one entry per coin.",
+      "type": "function",
+      "fn": "coins_used",
+      "params": [
+        {
+          "name": "coins",
+          "type": "long[]"
+        },
+        {
+          "name": "amount",
+          "type": "int"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              5
+            ],
+            11
+          ],
+          [
+            5,
+            5,
+            1
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              3,
+              4
+            ],
+            6
+          ],
+          [
+            4,
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              5,
+              10,
+              25
+            ],
+            41
+          ],
+          [
+            25,
+            10,
+            5,
+            1
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ],
+            0
+          ],
+          []
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "5, 5 and 1."
+        },
+        {
+          "test": 1,
+          "why": "4, then 1 and 1."
+        },
+        {
+          "test": 2,
+          "why": "25, 10, 5 and 1."
+        }
+      ],
+      "hints": {
+        "idea": "Same greedy, but write each coin down.",
+        "approach": "While the coin fits, add it and take it off the amount.",
+        "outline": "For each coin c, biggest first: while amount >= c, append c and subtract c."
+      },
+      "tutorial": {
+        "steps": [
+          "Sort the coins from biggest to smallest.",
+          "For each coin c, while c fits in amount, add c to the list and take c off amount.",
+          "Give back the list."
+        ],
+        "why": "Seeing the coins makes it easy to spot when greedy chose badly, like 4, 1, 1 for 6."
+      },
+      "solution": {
+        "python": "def coins_used(coins, amount):\n    coins = sorted(coins, reverse=True)\n    out = []\n    for c in coins:\n        while amount >= c:\n            out.append(c)\n            amount -= c\n    return out\n",
+        "javascript": "function coinsUsed(coins, amount) {\n  coins = coins.slice().sort((a, b) => b - a);\n  const out = [];\n  for (const c of coins) {\n    while (amount >= c) {\n      out.push(c);\n      amount -= c;\n    }\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] coinsUsed(long[] coins, int amount) {\n        long[] s = coins.clone();\n        Arrays.sort(s);\n        List<Long> out = new ArrayList<>();\n        for (int i = s.length - 1; i >= 0; i--)\n            while (amount >= s[i]) { out.add(s[i]); amount -= s[i]; }\n        long[] r = new long[out.size()];\n        for (int i = 0; i < r.length; i++) r[i] = out.get(i);\n        return r;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> coinsUsed(vector<long long> coins, int amount) {\n        sort(coins.rbegin(), coins.rend());\n        vector<long long> out;\n        for (long long c : coins)\n            while (amount >= c) { out.push_back(c); amount -= c; }\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-14-2-q4",
+      "display": "17.3.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Change at the shop",
+      "prompt": "A customer pays paid rupees for something costing price (paid is at least price). Using Indian notes and coins 500, 200, 100, 50, 20, 10, 5, 2 and 1, give back the fewest notes and coins for the change.",
+      "type": "function",
+      "fn": "change_back",
+      "params": [
+        {
+          "name": "price",
+          "type": "int"
+        },
+        {
+          "name": "paid",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            620,
+            1000
+          ],
+          5
+        ],
+        [
+          [
+            99,
+            100
+          ],
+          1
+        ],
+        [
+          [
+            500,
+            500
+          ],
+          0
+        ],
+        [
+          [
+            1,
+            2000
+          ],
+          11
+        ],
+        [
+          [
+            133,
+            500
+          ],
+          6
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Change is 380: 200 + 100 + 50 + 20 + 10 is 5 notes."
+        },
+        {
+          "test": 1,
+          "why": "Change is 1: one coin."
+        },
+        {
+          "test": 2,
+          "why": "No change: 0."
+        }
+      ],
+      "hints": {
+        "idea": "The change is paid - price.",
+        "approach": "Greedy is right for Indian money.",
+        "outline": "Run greedy change on paid - price with the list of notes."
+      },
+      "tutorial": {
+        "steps": [
+          "Work out the change: paid minus price.",
+          "For each note from 500 down to 1, take as many as fit.",
+          "Give back the number taken."
+        ],
+        "why": "Indian money is designed so the biggest-first rule always gives the fewest notes."
+      },
+      "solution": {
+        "python": "def change_back(price, paid):\n    amount = paid - price\n    count = 0\n    for c in [500, 200, 100, 50, 20, 10, 5, 2, 1]:\n        count += amount // c\n        amount = amount % c\n    return count\n",
+        "javascript": "function changeBack(price, paid) {\n  let amount = paid - price;\n  let count = 0;\n  for (const c of [500, 200, 100, 50, 20, 10, 5, 2, 1]) {\n    count += Math.floor(amount / c);\n    amount = amount % c;\n  }\n  return count;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public int changeBack(int price, int paid) {\n        int amount = paid - price, count = 0;\n        for (int c : new int[]{500, 200, 100, 50, 20, 10, 5, 2, 1}) {\n            count += amount / c;\n            amount %= c;\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int changeBack(int price, int paid) {\n        int amount = paid - price, count = 0;\n        for (int c : {500, 200, 100, 50, 20, 10, 5, 2, 1}) {\n            count += amount / c;\n            amount %= c;\n        }\n        return count;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-14-2-q5",
+      "display": "17.3.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Does greedy pay exactly?",
+      "prompt": "There may be no 1 coin now. Pay amount greedily (biggest coin that fits first). Give back true when greedy ends with nothing left to pay.",
+      "type": "function",
+      "fn": "greedy_can_pay",
+      "params": [
+        {
+          "name": "coins",
+          "type": "long[]"
+        },
+        {
+          "name": "amount",
+          "type": "int"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              5,
+              3
+            ],
+            9
+          ],
+          false
+        ],
+        [
+          [
+            [
+              5,
+              3
+            ],
+            8
+          ],
+          true
+        ],
+        [
+          [
+            [
+              2
+            ],
+            7
+          ],
+          false
+        ],
+        [
+          [
+            [
+              10,
+              5
+            ],
+            35
+          ],
+          true
+        ],
+        [
+          [
+            [
+              4,
+              3
+            ],
+            6
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Greedy takes 5, then 3, and 1 is left. It fails, even though 3 + 3 + 3 = 9."
+        },
+        {
+          "test": 1,
+          "why": "5 + 3 = 8 exactly."
+        },
+        {
+          "test": 4,
+          "why": "Greedy takes 4 and 2 is left. It fails, even though 3 + 3 = 6."
+        }
+      ],
+      "hints": {
+        "idea": "Run greedy and look at what is left.",
+        "approach": "After all coins, amount holds what could not be paid.",
+        "outline": "Give back amount == 0."
+      },
+      "tutorial": {
+        "steps": [
+          "Sort the coins from biggest to smallest.",
+          "Take as many of each as fit, keeping what is left.",
+          "Give back true when nothing is left."
+        ],
+        "why": "Greedy can even fail to pay at all when a payment is possible. Only trying other choices finds 3 + 3 + 3."
+      },
+      "solution": {
+        "python": "def greedy_can_pay(coins, amount):\n    coins = sorted(coins, reverse=True)\n    count = 0\n    for c in coins:\n        count += amount // c\n        amount = amount % c\n    return amount == 0\n",
+        "javascript": "function greedyCanPay(coins, amount) {\n  coins = coins.slice().sort((a, b) => b - a);\n  let count = 0;\n  for (const c of coins) {\n    count += Math.floor(amount / c);\n    amount = amount % c;\n  }\n  return amount === 0;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static long[] greedy(long[] coins, long amount) {\n        long[] s = coins.clone();\n        Arrays.sort(s);\n        long count = 0;\n        for (int i = s.length - 1; i >= 0; i--) {\n            count += amount / s[i];\n            amount %= s[i];\n        }\n        return new long[]{count, amount};\n    }\n\n    static long[] bestTable(long[] coins, int amount) {\n        long[] best = new long[amount + 1];\n        Arrays.fill(best, -1);\n        best[0] = 0;\n        for (int a = 1; a <= amount; a++)\n            for (long c : coins)\n                if (c <= a && best[a - (int) c] != -1 && (best[a] == -1 || best[a - (int) c] + 1 < best[a]))\n                    best[a] = best[a - (int) c] + 1;\n        return best;\n    }\n\n    public boolean greedyCanPay(long[] coins, int amount) {\n        return greedy(coins, amount)[1] == 0;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    static pair<long long, long long> greedy(vector<long long> coins, long long amount) {\n        sort(coins.rbegin(), coins.rend());\n        long long count = 0;\n        for (long long c : coins) {\n            count += amount / c;\n            amount %= c;\n        }\n        return {count, amount};\n    }\n\n    static vector<long long> bestTable(vector<long long>& coins, int amount) {\n        vector<long long> best(amount + 1, -1);\n        best[0] = 0;\n        for (int a = 1; a <= amount; a++)\n            for (long long c : coins)\n                if (c <= a && best[a - c] != -1 && (best[a] == -1 || best[a - c] + 1 < best[a]))\n                    best[a] = best[a - c] + 1;\n        return best;\n    }\n\n    bool greedyCanPay(vector<long long> coins, int amount) {\n        return greedy(coins, amount).second == 0;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-14-2-q6",
+      "display": "17.3.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "The true fewest coins",
+      "prompt": "Give back the fewest coins that pay amount exactly (any number of each coin), or -1 if it cannot be done. Work it out for every amount from 0 up to amount.",
+      "type": "function",
+      "fn": "best_coins",
+      "params": [
+        {
+          "name": "coins",
+          "type": "long[]"
+        },
+        {
+          "name": "amount",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              1,
+              3,
+              4
+            ],
+            6
+          ],
+          2
+        ],
+        [
+          [
+            [
+              5,
+              3
+            ],
+            9
+          ],
+          3
+        ],
+        [
+          [
+            [
+              2
+            ],
+            7
+          ],
+          -1
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              5
+            ],
+            11
+          ],
+          3
+        ],
+        [
+          [
+            [
+              7
+            ],
+            0
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "3 + 3: 2 coins, beating greedy (3 coins)."
+        },
+        {
+          "test": 1,
+          "why": "3 + 3 + 3: 3 coins, where greedy got stuck."
+        },
+        {
+          "test": 2,
+          "why": "Only 2 coins, so an odd amount like 7 cannot be paid: -1."
+        }
+      ],
+      "hints": {
+        "idea": "Build up answers for small amounts first.",
+        "approach": "best[a] = the fewest coins for amount a. best[0] = 0.",
+        "outline": "For each a from 1 up, for each coin c that fits, if best[a - c] works, best[a] can be best[a - c] + 1. Keep the smallest."
+      },
+      "tutorial": {
+        "steps": [
+          "Make best, a list of -1 for 0 to amount, with best[0] = 0.",
+          "For each a from 1 to amount, try every coin c with c <= a.",
+          "If best[a - c] is not -1, then best[a - c] + 1 is one way to pay a. Keep the smallest.",
+          "Give back best[amount]."
+        ],
+        "why": "This tries every last coin for every amount, so it cannot be fooled like greedy. It is a first look at dynamic programming (chapter 18)."
+      },
+      "solution": {
+        "python": "def best_coins(coins, amount):\n    best = [0] + [-1] * amount\n    for a in range(1, amount + 1):\n        for c in coins:\n            if c <= a and best[a - c] != -1:\n                if best[a] == -1 or best[a - c] + 1 < best[a]:\n                    best[a] = best[a - c] + 1\n    return best[amount]\n",
+        "javascript": "function bestCoins(coins, amount) {\n  const best = Array(amount + 1).fill(-1);\n  best[0] = 0;\n  for (let a = 1; a <= amount; a++) {\n    for (const c of coins) {\n      if (c <= a && best[a - c] !== -1) {\n        if (best[a] === -1 || best[a - c] + 1 < best[a]) best[a] = best[a - c] + 1;\n      }\n    }\n  }\n  return best[amount];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static long[] greedy(long[] coins, long amount) {\n        long[] s = coins.clone();\n        Arrays.sort(s);\n        long count = 0;\n        for (int i = s.length - 1; i >= 0; i--) {\n            count += amount / s[i];\n            amount %= s[i];\n        }\n        return new long[]{count, amount};\n    }\n\n    static long[] bestTable(long[] coins, int amount) {\n        long[] best = new long[amount + 1];\n        Arrays.fill(best, -1);\n        best[0] = 0;\n        for (int a = 1; a <= amount; a++)\n            for (long c : coins)\n                if (c <= a && best[a - (int) c] != -1 && (best[a] == -1 || best[a - (int) c] + 1 < best[a]))\n                    best[a] = best[a - (int) c] + 1;\n        return best;\n    }\n\n    public int bestCoins(long[] coins, int amount) {\n        return (int) bestTable(coins, amount)[amount];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    static pair<long long, long long> greedy(vector<long long> coins, long long amount) {\n        sort(coins.rbegin(), coins.rend());\n        long long count = 0;\n        for (long long c : coins) {\n            count += amount / c;\n            amount %= c;\n        }\n        return {count, amount};\n    }\n\n    static vector<long long> bestTable(vector<long long>& coins, int amount) {\n        vector<long long> best(amount + 1, -1);\n        best[0] = 0;\n        for (int a = 1; a <= amount; a++)\n            for (long long c : coins)\n                if (c <= a && best[a - c] != -1 && (best[a] == -1 || best[a - c] + 1 < best[a]))\n                    best[a] = best[a - c] + 1;\n        return best;\n    }\n\n    int bestCoins(vector<long long> coins, int amount) {\n        return bestTable(coins, amount)[amount];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-14-2-q7",
+      "display": "17.3.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Is greedy right this time?",
+      "prompt": "A 1 coin is always in the list. Give back true when greedy change uses exactly the fewest coins possible for amount.",
+      "type": "function",
+      "fn": "greedy_is_best",
+      "params": [
+        {
+          "name": "coins",
+          "type": "long[]"
+        },
+        {
+          "name": "amount",
+          "type": "int"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              1,
+              3,
+              4
+            ],
+            6
+          ],
+          false
+        ],
+        [
+          [
+            [
+              1,
+              3,
+              4
+            ],
+            8
+          ],
+          true
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              5
+            ],
+            11
+          ],
+          true
+        ],
+        [
+          [
+            [
+              1,
+              5,
+              6,
+              9
+            ],
+            11
+          ],
+          false
+        ],
+        [
+          [
+            [
+              1,
+              5,
+              6,
+              9
+            ],
+            15
+          ],
+          true
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Greedy uses 3 coins (4, 1, 1), but 2 is possible (3, 3): false."
+        },
+        {
+          "test": 1,
+          "why": "Greedy uses 4 + 4: 2 coins, the fewest: true."
+        },
+        {
+          "test": 3,
+          "why": "Greedy takes 9, 1, 1 (3 coins), but 5 + 6 uses 2: false."
+        }
+      ],
+      "hints": {
+        "idea": "Work out both answers and compare.",
+        "approach": "One is greedy change. The other is the true fewest from the table.",
+        "outline": "Give back greedy_count == best[amount]."
+      },
+      "tutorial": {
+        "steps": [
+          "Count the coins greedy uses.",
+          "Work out the true fewest with the table of best answers.",
+          "Give back true when they are the same."
+        ],
+        "why": "Checking greedy against the true answer is a good way to test whether a quick rule is safe."
+      },
+      "solution": {
+        "python": "def greedy_is_best(coins, amount):\n    best = [0] + [-1] * amount\n    for a in range(1, amount + 1):\n        for c in coins:\n            if c <= a and best[a - c] != -1:\n                if best[a] == -1 or best[a - c] + 1 < best[a]:\n                    best[a] = best[a - c] + 1\n    coins = sorted(coins, reverse=True)\n    count = 0\n    for c in coins:\n        count += amount // c\n        amount = amount % c\n    return count == best[-1]\n",
+        "javascript": "function greedyIsBest(coins, amount) {\n  const best = Array(amount + 1).fill(-1);\n  best[0] = 0;\n  for (let a = 1; a <= amount; a++) {\n    for (const c of coins) {\n      if (c <= a && best[a - c] !== -1) {\n        if (best[a] === -1 || best[a - c] + 1 < best[a]) best[a] = best[a - c] + 1;\n      }\n    }\n  }\n  coins = coins.slice().sort((a, b) => b - a);\n  let count = 0;\n  for (const c of coins) {\n    count += Math.floor(amount / c);\n    amount = amount % c;\n  }\n  return count === best[best.length - 1];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static long[] greedy(long[] coins, long amount) {\n        long[] s = coins.clone();\n        Arrays.sort(s);\n        long count = 0;\n        for (int i = s.length - 1; i >= 0; i--) {\n            count += amount / s[i];\n            amount %= s[i];\n        }\n        return new long[]{count, amount};\n    }\n\n    static long[] bestTable(long[] coins, int amount) {\n        long[] best = new long[amount + 1];\n        Arrays.fill(best, -1);\n        best[0] = 0;\n        for (int a = 1; a <= amount; a++)\n            for (long c : coins)\n                if (c <= a && best[a - (int) c] != -1 && (best[a] == -1 || best[a - (int) c] + 1 < best[a]))\n                    best[a] = best[a - (int) c] + 1;\n        return best;\n    }\n\n    public boolean greedyIsBest(long[] coins, int amount) {\n        return greedy(coins, amount)[0] == bestTable(coins, amount)[amount];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    static pair<long long, long long> greedy(vector<long long> coins, long long amount) {\n        sort(coins.rbegin(), coins.rend());\n        long long count = 0;\n        for (long long c : coins) {\n            count += amount / c;\n            amount %= c;\n        }\n        return {count, amount};\n    }\n\n    static vector<long long> bestTable(vector<long long>& coins, int amount) {\n        vector<long long> best(amount + 1, -1);\n        best[0] = 0;\n        for (int a = 1; a <= amount; a++)\n            for (long long c : coins)\n                if (c <= a && best[a - c] != -1 && (best[a] == -1 || best[a - c] + 1 < best[a]))\n                    best[a] = best[a - c] + 1;\n        return best;\n    }\n\n    bool greedyIsBest(vector<long long> coins, int amount) {\n        return greedy(coins, amount).first == bestTable(coins, amount)[amount];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-14-2-q8",
+      "display": "17.3.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Find where greedy first goes wrong",
+      "prompt": "A 1 coin is always in the list. Give back the smallest amount from 1 to limit where greedy change uses more coins than the fewest possible, or -1 if greedy is right for all of them.",
+      "type": "function",
+      "fn": "first_bad_amount",
+      "params": [
+        {
+          "name": "coins",
+          "type": "long[]"
+        },
+        {
+          "name": "limit",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              1,
+              3,
+              4
+            ],
+            10
+          ],
+          6
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              5,
+              10
+            ],
+            50
+          ],
+          -1
+        ],
+        [
+          [
+            [
+              1,
+              5,
+              6,
+              9
+            ],
+            20
+          ],
+          11
+        ],
+        [
+          [
+            [
+              1,
+              7,
+              10
+            ],
+            20
+          ],
+          14
+        ],
+        [
+          [
+            [
+              1,
+              3,
+              4
+            ],
+            5
+          ],
+          -1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Greedy is right up to 5. At 6 it uses 4, 1, 1, but 3, 3 is better: 6."
+        },
+        {
+          "test": 1,
+          "why": "For these coins greedy is always right: -1."
+        },
+        {
+          "test": 3,
+          "why": "At 14, greedy takes 10, 1, 1, 1, 1 (5 coins), but 7 + 7 uses 2."
+        }
+      ],
+      "hints": {
+        "idea": "Build the table of true fewest coins once, up to limit.",
+        "approach": "Then for each amount from 1, run greedy and compare.",
+        "outline": "Give back the first amount where greedy is bigger than best."
+      },
+      "tutorial": {
+        "steps": [
+          "Make the table best[a] of true fewest coins for every a up to limit.",
+          "For a from 1 to limit, count greedy coins for a.",
+          "If greedy uses more than best[a], give back a.",
+          "If none, give back -1."
+        ],
+        "why": "One table answers every amount, so checking many amounts is cheap."
+      },
+      "solution": {
+        "python": "def first_bad_amount(coins, limit):\n    amount = limit\n    best = [0] + [-1] * amount\n    for a in range(1, amount + 1):\n        for c in coins:\n            if c <= a and best[a - c] != -1:\n                if best[a] == -1 or best[a - c] + 1 < best[a]:\n                    best[a] = best[a - c] + 1\n    big_first = sorted(coins, reverse=True)\n    for a in range(1, limit + 1):\n        left = a\n        count = 0\n        for c in big_first:\n            count += left // c\n            left = left % c\n        if count > best[a]:\n            return a\n    return -1\n",
+        "javascript": "function firstBadAmount(coins, limit) {\n  const amount = limit;\n  const best = Array(amount + 1).fill(-1);\n  best[0] = 0;\n  for (let a = 1; a <= amount; a++) {\n    for (const c of coins) {\n      if (c <= a && best[a - c] !== -1) {\n        if (best[a] === -1 || best[a - c] + 1 < best[a]) best[a] = best[a - c] + 1;\n      }\n    }\n  }\n  const bigFirst = coins.slice().sort((a, b) => b - a);\n  for (let a = 1; a <= limit; a++) {\n    let left = a;\n    let count = 0;\n    for (const c of bigFirst) {\n      count += Math.floor(left / c);\n      left = left % c;\n    }\n    if (count > best[a]) return a;\n  }\n  return -1;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    static long[] greedy(long[] coins, long amount) {\n        long[] s = coins.clone();\n        Arrays.sort(s);\n        long count = 0;\n        for (int i = s.length - 1; i >= 0; i--) {\n            count += amount / s[i];\n            amount %= s[i];\n        }\n        return new long[]{count, amount};\n    }\n\n    static long[] bestTable(long[] coins, int amount) {\n        long[] best = new long[amount + 1];\n        Arrays.fill(best, -1);\n        best[0] = 0;\n        for (int a = 1; a <= amount; a++)\n            for (long c : coins)\n                if (c <= a && best[a - (int) c] != -1 && (best[a] == -1 || best[a - (int) c] + 1 < best[a]))\n                    best[a] = best[a - (int) c] + 1;\n        return best;\n    }\n\n    public int firstBadAmount(long[] coins, int limit) {\n        long[] best = bestTable(coins, limit);\n        for (int a = 1; a <= limit; a++) if (greedy(coins, a)[0] > best[a]) return a;\n        return -1;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    static pair<long long, long long> greedy(vector<long long> coins, long long amount) {\n        sort(coins.rbegin(), coins.rend());\n        long long count = 0;\n        for (long long c : coins) {\n            count += amount / c;\n            amount %= c;\n        }\n        return {count, amount};\n    }\n\n    static vector<long long> bestTable(vector<long long>& coins, int amount) {\n        vector<long long> best(amount + 1, -1);\n        best[0] = 0;\n        for (int a = 1; a <= amount; a++)\n            for (long long c : coins)\n                if (c <= a && best[a - c] != -1 && (best[a] == -1 || best[a - c] + 1 < best[a]))\n                    best[a] = best[a - c] + 1;\n        return best;\n    }\n\n    int firstBadAmount(vector<long long> coins, int limit) {\n        vector<long long> best = bestTable(coins, limit);\n        for (int a = 1; a <= limit; a++) if (greedy(coins, a).first > best[a]) return a;\n        return -1;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-14-2-q9",
+      "display": "17.3.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Fill a bag with spices",
+      "prompt": "Spice i has weights[i] kg in stock, worth values[i] rupees for all of it. You can take any part of a spice (half the weight gives half the value). Your bag holds cap kg. Give back the most value you can carry.",
+      "type": "function",
+      "fn": "best_load_value",
+      "params": [
+        {
+          "name": "weights",
+          "type": "long[]"
+        },
+        {
+          "name": "values",
+          "type": "long[]"
+        },
+        {
+          "name": "cap",
+          "type": "long"
+        }
+      ],
+      "returns": "double",
+      "tests": [
+        [
+          [
+            [
+              10,
+              20,
+              30
+            ],
+            [
+              60,
+              100,
+              120
+            ],
+            50
+          ],
+          240.0
+        ],
+        [
+          [
+            [
+              5
+            ],
+            [
+              50
+            ],
+            10
+          ],
+          50.0
+        ],
+        [
+          [
+            [
+              4,
+              2
+            ],
+            [
+              40,
+              30
+            ],
+            3
+          ],
+          40.0
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              10,
+              10,
+              10
+            ],
+            0
+          ],
+          0.0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Value per kg is 6, 5 and 4. Take all of the first two (30 kg, 160) and 20 of the 30 kg of the third (80): 240."
+        },
+        {
+          "test": 1,
+          "why": "All 5 kg fit, worth 50. The rest of the bag stays empty."
+        },
+        {
+          "test": 2,
+          "why": "The second spice is worth 15 per kg, the first 10. Take 2 kg of the second (30) and 1 kg of the first (10): 40."
+        }
+      ],
+      "hints": {
+        "idea": "Take the spice that is worth the most per kg first.",
+        "approach": "Sort the spices by value / weight, biggest first.",
+        "outline": "Take all of each while it fits. For the first that does not fit, take only the part that fills the bag, and stop."
+      },
+      "tutorial": {
+        "steps": [
+          "For each spice, work out its value per kg.",
+          "Sort the spices by value per kg, biggest first.",
+          "For each spice: if it all fits, take it and lower the room left.",
+          "Else take only room-left kg of it, worth room left times value per kg, and stop.",
+          "Give back the total value."
+        ],
+        "why": "Because parts are allowed, the richest spice is always the best use of each kg. Here greedy is always right. If only whole items were allowed, it could fail (chapter 18)."
+      },
+      "solution": {
+        "python": "def best_load_value(weights, values, cap):\n    items = []\n    for i in range(len(weights)):\n        items.append([values[i] / weights[i], weights[i]])\n    items.sort(reverse=True)\n    room = cap\n    total = 0.0\n    for item in items:\n        rate = item[0]\n        w = item[1]\n        if w <= room:\n            total += rate * w\n            room -= w\n        else:\n            total += rate * room\n            break\n    return total\n",
+        "javascript": "function bestLoadValue(weights, values, cap) {\n  const items = [];\n  for (let i = 0; i < weights.length; i++) items.push([values[i] / weights[i], weights[i]]);\n  items.sort((a, b) => b[0] - a[0]);\n  let room = cap;\n  let total = 0;\n  for (const [rate, w] of items) {\n    if (w <= room) {\n      total += rate * w;\n      room -= w;\n    } else {\n      total += rate * room;\n      break;\n    }\n  }\n  return total;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public double bestLoadValue(long[] weights, long[] values, long cap) {\n        int n = weights.length;\n        double[][] items = new double[n][];\n        for (int i = 0; i < n; i++) items[i] = new double[]{(double) values[i] / weights[i], weights[i]};\n        Arrays.sort(items, (a, b) -> Double.compare(b[0], a[0]));\n        double room = cap, total = 0;\n        for (double[] it : items) {\n            if (it[1] <= room) { total += it[0] * it[1]; room -= it[1]; }\n            else { total += it[0] * room; break; }\n        }\n        return total;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    double bestLoadValue(vector<long long> weights, vector<long long> values, long long cap) {\n        vector<pair<double, double>> items;\n        for (size_t i = 0; i < weights.size(); i++) items.push_back({(double) values[i] / weights[i], (double) weights[i]});\n        sort(items.begin(), items.end(), [](auto& a, auto& b) { return a.first > b.first; });\n        double room = cap, total = 0;\n        for (auto [rate, w] : items) {\n            if (w <= room) { total += rate * w; room -= w; }\n            else { total += rate * room; break; }\n        }\n        return total;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-14-2-q10",
+      "display": "17.3.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Fewest jumps across stones",
+      "prompt": "You stand on stone 0. From stone i you may jump forward up to nums[i] stones. Give back the fewest jumps to reach the last stone, or -1 if it cannot be reached.",
+      "type": "function",
+      "fn": "min_jumps",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              2,
+              3,
+              1,
+              1,
+              4
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              3,
+              2,
+              1,
+              0,
+              4
+            ]
+          ],
+          -1
+        ],
+        [
+          [
+            [
+              0
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              1,
+              1,
+              1,
+              1
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              2,
+              1,
+              2,
+              1,
+              0,
+              3
+            ]
+          ],
+          -1
+        ],
+        [
+          [
+            [
+              4,
+              1,
+              1,
+              1,
+              1
+            ]
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Jump from stone 0 to stone 1, then from stone 1 (which allows 3) to the last stone: 2 jumps."
+        },
+        {
+          "test": 1,
+          "why": "No stone lets you jump past stone 3, and stone 3 allows 0. The last stone cannot be reached: -1."
+        },
+        {
+          "test": 2,
+          "why": "You already stand on the last stone: 0 jumps."
+        }
+      ],
+      "hints": {
+        "idea": "Think in rounds, like BFS: the stones reachable with 1 jump, then with 2 jumps.",
+        "approach": "Keep end = the farthest stone reachable with the jumps so far, and far = the farthest reachable with one more jump.",
+        "outline": "Walk i from 0. far = max(far, i + nums[i]). When i reaches end, take a jump: end = far. If far does not move past i, give back -1."
+      },
+      "tutorial": {
+        "steps": [
+          "Set jumps = 0, end = 0 and far = 0.",
+          "For i from 0 to the second-last stone: if i is past far, give back -1.",
+          "far becomes the bigger of far and i + nums[i].",
+          "When i equals end, add 1 to jumps and set end = far.",
+          "At the end, give back jumps if far reaches the last stone, else -1."
+        ],
+        "why": "Each round looks at all stones reachable with the same number of jumps and greedily keeps only the farthest reach. It works like BFS without a queue."
+      },
+      "solution": {
+        "python": "def min_jumps(nums):\n    last = len(nums) - 1\n    jumps = 0\n    end = 0\n    far = 0\n    for i in range(last):\n        if i > far:\n            return -1\n        far = max(far, i + nums[i])\n        if i == end:\n            jumps += 1\n            end = far\n    if far < last:\n        return -1\n    return jumps\n",
+        "javascript": "function minJumps(nums) {\n  const last = nums.length - 1;\n  let jumps = 0;\n  let end = 0;\n  let far = 0;\n  for (let i = 0; i < last; i++) {\n    if (i > far) return -1;\n    far = Math.max(far, i + nums[i]);\n    if (i === end) {\n      jumps += 1;\n      end = far;\n    }\n  }\n  if (far < last) return -1;\n  return jumps;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public int minJumps(long[] nums) {\n        int last = nums.length - 1, jumps = 0;\n        long end = 0, far = 0;\n        for (int i = 0; i < last; i++) {\n            if (i > far) return -1;\n            far = Math.max(far, i + nums[i]);\n            if (i == end) { jumps++; end = far; }\n        }\n        return far < last ? -1 : jumps;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int minJumps(vector<long long> nums) {\n        int last = nums.size() - 1, jumps = 0;\n        long long end = 0, far = 0;\n        for (int i = 0; i < last; i++) {\n            if (i > far) return -1;\n            far = max(far, i + nums[i]);\n            if (i == end) { jumps++; end = far; }\n        }\n        return far < last ? -1 : jumps;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-14-2-q11",
+      "display": "Assignment 17.3",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "ATM withdrawal",
+      "prompt": "An ATM has 500, 200 and 100 rupee notes. Give back [how many 500s, how many 200s, how many 100s] for the fewest notes, or an empty list if amount cannot be paid with these notes.",
+      "type": "function",
+      "fn": "atm_notes",
+      "params": [
+        {
+          "name": "amount",
+          "type": "int"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            1800
+          ],
+          [
+            3,
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            600
+          ],
+          [
+            1,
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            50
+          ],
+          []
+        ],
+        [
+          [
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            2300
+          ],
+          [
+            4,
+            1,
+            1
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1800 = 3 x 500 + 1 x 200 + 1 x 100: [3, 1, 1]."
+        },
+        {
+          "test": 1,
+          "why": "600 = 500 + 100: [1, 0, 1]."
+        },
+        {
+          "test": 2,
+          "why": "50 is not a multiple of 100, so it cannot be paid: empty list."
+        }
+      ],
+      "hints": {
+        "idea": "With 100 in the list, any multiple of 100 can be paid.",
+        "approach": "Check amount % 100 first.",
+        "outline": "Then greedy: 500s first, then 200s, then 100s."
+      },
+      "tutorial": {
+        "steps": [
+          "If amount % 100 is not 0, give back an empty list.",
+          "Take as many 500s as fit, then 200s, then 100s.",
+          "Give back the three counts."
+        ],
+        "why": "For 500, 200 and 100, biggest first always gives the fewest notes, like the rest of Indian money."
+      },
+      "solution": {
+        "python": "def atm_notes(amount):\n    if amount % 100 != 0:\n        return []\n    out = []\n    for note in [500, 200, 100]:\n        out.append(amount // note)\n        amount = amount % note\n    return out\n",
+        "javascript": "function atmNotes(amount) {\n  if (amount % 100 !== 0) return [];\n  const out = [];\n  for (const note of [500, 200, 100]) {\n    out.push(Math.floor(amount / note));\n    amount = amount % note;\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] atmNotes(int amount) {\n        if (amount % 100 != 0) return new long[0];\n        long[] out = new long[3];\n        int[] notes = {500, 200, 100};\n        for (int i = 0; i < 3; i++) {\n            out[i] = amount / notes[i];\n            amount %= notes[i];\n        }\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> atmNotes(int amount) {\n        if (amount % 100 != 0) return {};\n        vector<long long> out;\n        for (int note : {500, 200, 100}) {\n            out.push_back(amount / note);\n            amount %= note;\n        }\n        return out;\n    }\n};\n"
+      }
+    }
+  ]
+}

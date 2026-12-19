@@ -1,0 +1,1065 @@
+{
+  "lesson": "dsa-15-1",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "A notebook with one box for each number of the Fibonacci row: 0, 1, 1, 2, 3, 5. Each box is filled once.",
+      "views": [
+        {
+          "kind": "dp",
+          "name": "memo",
+          "cells": [
+            [
+              0,
+              1,
+              1,
+              2,
+              3,
+              5
+            ]
+          ],
+          "colLabels": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        }
+      ]
+    },
+    "example": "Asha adds up her monthly bills. When she needs the March total again, she reads it from her notebook instead of adding every bill again.",
+    "name": "Dynamic programming (DP)",
+    "definition": "Work out each small answer once, save it in a memo or a table, and reuse it instead of working it out again.",
+    "usedIn": "Route planners, spell checkers, file compare tools and any app that caches the result of a slow calculation."
+  },
+  "questions": [
+    {
+      "id": "dsa-15-1-q1",
+      "display": "18.1.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Fix the first boxes",
+      "prompt": "fib_table(n) fills a table: box 0 is 0, box 1 is 1, and every next box is the sum of the two boxes before it. It gives back box n. One line is wrong: the first two boxes. Change that one line.",
+      "type": "function",
+      "fn": "fib_table",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            5
+          ],
+          5
+        ],
+        [
+          [
+            0
+          ],
+          0
+        ],
+        [
+          [
+            10
+          ],
+          55
+        ],
+        [
+          [
+            1
+          ],
+          1
+        ],
+        [
+          [
+            2
+          ],
+          1
+        ],
+        [
+          [
+            40
+          ],
+          102334155
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The row is 0, 1, 1, 2, 3, 5. Box 5 is 5."
+        },
+        {
+          "test": 1,
+          "why": "Box 0 is 0 by the rule."
+        },
+        {
+          "test": 2,
+          "why": "Keep adding: 8, 13, 21, 34, 55. Box 10 is 55."
+        }
+      ],
+      "hints": {
+        "idea": "The whole table depends on the first two boxes.",
+        "approach": "Check what box 0 and box 1 must hold.",
+        "outline": "Box 0 is 0 and box 1 is 1. Fix the line that makes the starting table."
+      },
+      "tutorial": {
+        "steps": [
+          "The starting table must be 0 and 1.",
+          "The loop adds the two boxes before each new box.",
+          "Give back box n."
+        ],
+        "why": "If the first boxes are wrong, every box after them is wrong too."
+      },
+      "solution": {
+        "python": "def fib_table(n):\n    table = [0, 1]\n    for i in range(2, n + 1):\n        table.append(table[i - 1] + table[i - 2])\n    return table[n]\n",
+        "javascript": "function fibTable(n) {\n  const table = [0, 1];\n  for (let i = 2; i <= n; i++) {\n    table.push(table[i - 1] + table[i - 2]);\n  }\n  return table[n];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long fibTable(long n) {\n        long[] table = new long[(int) Math.max(2, n + 1)];\n        table[0] = 0; table[1] = 1;\n        for (int i = 2; i <= n; i++) {\n            table[i] = table[i - 1] + table[i - 2];\n        }\n        return table[(int) n];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long fibTable(long long n) {\n        vector<long long> table(max(2LL, n + 1));\n        table[0] = 0; table[1] = 1;\n        for (int i = 2; i <= n; i++) {\n            table[i] = table[i - 1] + table[i - 2];\n        }\n        return table[n];\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def fib_table(n):\n    table = [1, 1]\n    for i in range(2, n + 1):\n        table.append(table[i - 1] + table[i - 2])\n    return table[n]\n",
+        "javascript": "function fibTable(n) {\n  const table = [1, 1];\n  for (let i = 2; i <= n; i++) {\n    table.push(table[i - 1] + table[i - 2]);\n  }\n  return table[n];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long fibTable(long n) {\n        long[] table = new long[(int) Math.max(2, n + 1)];\n        table[0] = 1; table[1] = 1;\n        for (int i = 2; i <= n; i++) {\n            table[i] = table[i - 1] + table[i - 2];\n        }\n        return table[(int) n];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long fibTable(long long n) {\n        vector<long long> table(max(2LL, n + 1));\n        table[0] = 1; table[1] = 1;\n        for (int i = 2; i <= n; i++) {\n            table[i] = table[i - 1] + table[i - 2];\n        }\n        return table[n];\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Starting the table with 1 and 1.",
+        "why": "Then every box is one place ahead: box 5 says 8 instead of 5."
+      }
+    },
+    {
+      "id": "dsa-15-1-q2",
+      "display": "18.1.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Fill the memo",
+      "prompt": "fib_memo(n) uses a memo (a dictionary). Before working out a box, it looks in the memo. Fill the blank (___) so a new answer is worked out from the two answers before it and saved.",
+      "type": "function",
+      "fn": "fib_memo",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            6
+          ],
+          8
+        ],
+        [
+          [
+            1
+          ],
+          1
+        ],
+        [
+          [
+            20
+          ],
+          6765
+        ],
+        [
+          [
+            0
+          ],
+          0
+        ],
+        [
+          [
+            50
+          ],
+          12586269025
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "0, 1, 1, 2, 3, 5, 8: box 6 is 8."
+        },
+        {
+          "test": 1,
+          "why": "Below 2, the answer is n itself."
+        },
+        {
+          "test": 2,
+          "why": "With the memo, even box 20 needs only about 40 calls."
+        }
+      ],
+      "hints": {
+        "idea": "A new answer is the sum of the two answers before it.",
+        "approach": "Call the helper for k - 1 and for k - 2.",
+        "outline": "Write go of k - 1 plus go of k - 2 in the blank."
+      },
+      "tutorial": {
+        "steps": [
+          "Base case: k below 2 gives k.",
+          "If k is not in the memo yet, work it out and save it.",
+          "Give back the saved answer."
+        ],
+        "why": "Every k is worked out once. The second time, it is read from the memo."
+      },
+      "solution": {
+        "python": "def fib_memo(n):\n    memo = {}\n\n    def go(k):\n        if k < 2:\n            return k\n        if k not in memo:\n            memo[k] = go(k - 1) + go(k - 2)\n        return memo[k]\n\n    return go(n)\n",
+        "javascript": "function fibMemo(n) {\n  const memo = new Map();\n  function go(k) {\n    if (k < 2) return k;\n    if (!memo.has(k)) {\n      memo.set(k, go(k - 1) + go(k - 2));\n    }\n    return memo.get(k);\n  }\n  return go(n);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    private Map<Long, Long> memo = new HashMap<>();\n\n    private long go(long k) {\n        if (k < 2) return k;\n        if (!memo.containsKey(k)) {\n            memo.put(k, go(k - 1) + go(k - 2));\n        }\n        return memo.get(k);\n    }\n\n    public long fibMemo(long n) {\n        memo.clear();\n        return go(n);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    map<long long, long long> memo;\n\n    long long go(long long k) {\n        if (k < 2) return k;\n        if (!memo.count(k)) {\n            memo[k] = go(k - 1) + go(k - 2);\n        }\n        return memo[k];\n    }\n\n    long long fibMemo(long long n) {\n        memo.clear();\n        return go(n);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def fib_memo(n):\n    memo = {}\n\n    def go(k):\n        if k < 2:\n            return k\n        if k not in memo:\n            memo[k] = ___\n        return memo[k]\n\n    return go(n)\n",
+        "javascript": "function fibMemo(n) {\n  const memo = new Map();\n  function go(k) {\n    if (k < 2) return k;\n    if (!memo.has(k)) {\n      memo.set(k, ___);\n    }\n    return memo.get(k);\n  }\n  return go(n);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    private Map<Long, Long> memo = new HashMap<>();\n\n    private long go(long k) {\n        if (k < 2) return k;\n        if (!memo.containsKey(k)) {\n            memo.put(k, ___);\n        }\n        return memo.get(k);\n    }\n\n    public long fibMemo(long n) {\n        memo.clear();\n        return go(n);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    map<long long, long long> memo;\n\n    long long go(long long k) {\n        if (k < 2) return k;\n        if (!memo.count(k)) {\n            memo[k] = ___;\n        }\n        return memo[k];\n    }\n\n    long long fibMemo(long long n) {\n        memo.clear();\n        return go(n);\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-1-q3",
+      "display": "18.1.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Tribonacci",
+      "prompt": "The tribonacci row starts 0, 1, 1. Every next number is the sum of the three numbers before it. Give back number n of the row (counting from 0). Use a table.",
+      "type": "function",
+      "fn": "tribonacci",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            4
+          ],
+          4
+        ],
+        [
+          [
+            0
+          ],
+          0
+        ],
+        [
+          [
+            7
+          ],
+          24
+        ],
+        [
+          [
+            2
+          ],
+          1
+        ],
+        [
+          [
+            10
+          ],
+          149
+        ],
+        [
+          [
+            30
+          ],
+          29249425
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "0, 1, 1, 2, 4: number 4 is 4."
+        },
+        {
+          "test": 1,
+          "why": "Number 0 is 0."
+        },
+        {
+          "test": 2,
+          "why": "0, 1, 1, 2, 4, 7, 13, 24: number 7 is 24."
+        }
+      ],
+      "hints": {
+        "idea": "Like Fibonacci, but add three boxes, not two.",
+        "approach": "Start the table with 0, 1, 1.",
+        "outline": "For i from 3 up to n, the new box is the sum of boxes i - 1, i - 2 and i - 3."
+      },
+      "tutorial": {
+        "steps": [
+          "Start the table with 0, 1, 1.",
+          "Fill boxes 3 to n, each the sum of the three before it.",
+          "Give back box n."
+        ],
+        "why": "Each box needs only earlier boxes, so filling from left to right always works."
+      },
+      "solution": {
+        "python": "def tribonacci(n):\n    table = [0, 1, 1]\n    for i in range(3, n + 1):\n        table.append(table[i - 1] + table[i - 2] + table[i - 3])\n    return table[n]\n",
+        "javascript": "function tribonacci(n) {\n  const table = [0, 1, 1];\n  for (let i = 3; i <= n; i++) {\n    table.push(table[i - 1] + table[i - 2] + table[i - 3]);\n  }\n  return table[n];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long tribonacci(long n) {\n        long[] table = new long[(int) Math.max(3, n + 1)];\n        table[0] = 0; table[1] = 1; table[2] = 1;\n        for (int i = 3; i <= n; i++) {\n            table[i] = table[i - 1] + table[i - 2] + table[i - 3];\n        }\n        return table[(int) n];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long tribonacci(long long n) {\n        vector<long long> table(max(3LL, n + 1));\n        table[0] = 0; table[1] = 1; table[2] = 1;\n        for (int i = 3; i <= n; i++) {\n            table[i] = table[i - 1] + table[i - 2] + table[i - 3];\n        }\n        return table[n];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-1-q4",
+      "display": "18.1.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "The first n numbers",
+      "prompt": "Give back a list of the first n numbers of the Fibonacci row (0, 1, 1, 2, 3, ...). For n = 0 give back an empty list.",
+      "type": "function",
+      "fn": "fib_list",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            5
+          ],
+          [
+            0,
+            1,
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            1
+          ],
+          [
+            0
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          []
+        ],
+        [
+          [
+            2
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            8
+          ],
+          [
+            0,
+            1,
+            1,
+            2,
+            3,
+            5,
+            8,
+            13
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Five numbers: 0, 1, 1, 2, 3."
+        },
+        {
+          "test": 1,
+          "why": "Only the first number, 0."
+        },
+        {
+          "test": 2,
+          "why": "No numbers at all: an empty list."
+        }
+      ],
+      "hints": {
+        "idea": "The table itself is the answer this time.",
+        "approach": "Build the table, then cut it to n numbers.",
+        "outline": "Start with 0 and 1, keep adding while the list is shorter than n, then give back the first n."
+      },
+      "tutorial": {
+        "steps": [
+          "Start the list with 0 and 1.",
+          "While it has fewer than n numbers, add the sum of the last two.",
+          "Give back the first n numbers (this handles n = 0 and n = 1)."
+        ],
+        "why": "Every number is made once from two numbers already in the list."
+      },
+      "solution": {
+        "python": "def fib_list(n):\n    row = [0, 1]\n    while len(row) < n:\n        row.append(row[-1] + row[-2])\n    return row[:n]\n",
+        "javascript": "function fibList(n) {\n  const row = [0, 1];\n  while (row.length < n) {\n    row.push(row[row.length - 1] + row[row.length - 2]);\n  }\n  return row.slice(0, n);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] fibList(long n) {\n        long[] row = new long[(int) n];\n        for (int i = 0; i < n; i++) {\n            row[i] = i < 2 ? i : row[i - 1] + row[i - 2];\n        }\n        return row;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> fibList(long long n) {\n        vector<long long> row(n);\n        for (int i = 0; i < n; i++) {\n            row[i] = i < 2 ? i : row[i - 1] + row[i - 2];\n        }\n        return row;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-1-q5",
+      "display": "18.1.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Count the plain calls",
+      "prompt": "Plain recursion for Fibonacci (no memo) makes 1 call for n = 0 or n = 1. For a bigger n it makes 1 call plus all the calls for n - 1 plus all the calls for n - 2. Give back how many calls it makes for n. Work it out with a memo or a table, not by making the calls.",
+      "type": "function",
+      "fn": "plain_calls",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            5
+          ],
+          15
+        ],
+        [
+          [
+            0
+          ],
+          1
+        ],
+        [
+          [
+            2
+          ],
+          3
+        ],
+        [
+          [
+            1
+          ],
+          1
+        ],
+        [
+          [
+            10
+          ],
+          177
+        ],
+        [
+          [
+            40
+          ],
+          331160281
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "This is the 15 calls the lesson counted for 5 without a memo."
+        },
+        {
+          "test": 1,
+          "why": "One call that stops at once."
+        },
+        {
+          "test": 2,
+          "why": "One call for 2, plus one for 1 and one for 0: 3."
+        }
+      ],
+      "hints": {
+        "idea": "The number of calls follows a rule like Fibonacci.",
+        "approach": "calls of n = 1 + calls of n - 1 + calls of n - 2.",
+        "outline": "Fill a table: boxes 0 and 1 are 1, then use the rule up to n."
+      },
+      "tutorial": {
+        "steps": [
+          "Boxes 0 and 1 hold 1.",
+          "Each next box is 1 + the two boxes before it.",
+          "Give back box n."
+        ],
+        "why": "The table counts the calls without making them: 40 needs 40 steps, while plain recursion would make 331 million calls."
+      },
+      "solution": {
+        "python": "def plain_calls(n):\n    calls = [1, 1]\n    for i in range(2, n + 1):\n        calls.append(1 + calls[i - 1] + calls[i - 2])\n    return calls[n]\n",
+        "javascript": "function plainCalls(n) {\n  const calls = [1, 1];\n  for (let i = 2; i <= n; i++) {\n    calls.push(1 + calls[i - 1] + calls[i - 2]);\n  }\n  return calls[n];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long plainCalls(long n) {\n        long[] calls = new long[(int) Math.max(2, n + 1)];\n        calls[0] = 1; calls[1] = 1;\n        for (int i = 2; i <= n; i++) {\n            calls[i] = 1 + calls[i - 1] + calls[i - 2];\n        }\n        return calls[(int) n];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long plainCalls(long long n) {\n        vector<long long> calls(max(2LL, n + 1));\n        calls[0] = 1; calls[1] = 1;\n        for (int i = 2; i <= n; i++) {\n            calls[i] = 1 + calls[i - 1] + calls[i - 2];\n        }\n        return calls[n];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-1-q6",
+      "display": "18.1.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Last digit only",
+      "prompt": "Give back the last digit of Fibonacci number n (0 to 1000). Keep only the last digit in every box, so the numbers stay small.",
+      "type": "function",
+      "fn": "fib_last_digit",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            10
+          ],
+          5
+        ],
+        [
+          [
+            0
+          ],
+          0
+        ],
+        [
+          [
+            14
+          ],
+          7
+        ],
+        [
+          [
+            7
+          ],
+          3
+        ],
+        [
+          [
+            100
+          ],
+          5
+        ],
+        [
+          [
+            1000
+          ],
+          5
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Number 10 is 55, so the last digit is 5."
+        },
+        {
+          "test": 1,
+          "why": "Number 0 is 0."
+        },
+        {
+          "test": 2,
+          "why": "Number 14 is 377, last digit 7."
+        }
+      ],
+      "hints": {
+        "idea": "The last digit of a sum depends only on the last digits of the two numbers.",
+        "approach": "Keep each box as a remainder after dividing by 10.",
+        "outline": "Fill the table with (box i - 1 + box i - 2) % 10 and give back box n."
+      },
+      "tutorial": {
+        "steps": [
+          "Start with 0 and 1.",
+          "Each new box is the sum of the two before it, % 10.",
+          "Give back box n."
+        ],
+        "why": "Number 1000 has 209 digits, but this table only ever holds digits 0 to 9."
+      },
+      "solution": {
+        "python": "def fib_last_digit(n):\n    table = [0, 1]\n    for i in range(2, n + 1):\n        table.append((table[i - 1] + table[i - 2]) % 10)\n    return table[n]\n",
+        "javascript": "function fibLastDigit(n) {\n  const table = [0, 1];\n  for (let i = 2; i <= n; i++) {\n    table.push((table[i - 1] + table[i - 2]) % 10);\n  }\n  return table[n];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long fibLastDigit(long n) {\n        long[] table = new long[(int) Math.max(2, n + 1)];\n        table[0] = 0; table[1] = 1;\n        for (int i = 2; i <= n; i++) {\n            table[i] = (table[i - 1] + table[i - 2]) % 10;\n        }\n        return table[(int) n];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long fibLastDigit(long long n) {\n        vector<long long> table(max(2LL, n + 1));\n        table[0] = 0; table[1] = 1;\n        for (int i = 2; i <= n; i++) {\n            table[i] = (table[i - 1] + table[i - 2]) % 10;\n        }\n        return table[n];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-1-q7",
+      "display": "18.1.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Padovan numbers",
+      "prompt": "The Padovan row starts 1, 1, 1. After that, number i is number i - 2 plus number i - 3 (it skips the box just before it). Give back number n (counting from 0).",
+      "type": "function",
+      "fn": "padovan",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            5
+          ],
+          3
+        ],
+        [
+          [
+            0
+          ],
+          1
+        ],
+        [
+          [
+            9
+          ],
+          9
+        ],
+        [
+          [
+            3
+          ],
+          2
+        ],
+        [
+          [
+            12
+          ],
+          21
+        ],
+        [
+          [
+            20
+          ],
+          200
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1, 1, 1, 2, 2, 3: number 5 is 3."
+        },
+        {
+          "test": 1,
+          "why": "Number 0 is 1."
+        },
+        {
+          "test": 2,
+          "why": "1, 1, 1, 2, 2, 3, 4, 5, 7, 9: number 9 is 9."
+        }
+      ],
+      "hints": {
+        "idea": "Same table idea; only the rule changes.",
+        "approach": "Box i looks back 2 and 3 boxes, not 1 and 2.",
+        "outline": "Start with 1, 1, 1, then box i = box i - 2 + box i - 3."
+      },
+      "tutorial": {
+        "steps": [
+          "Start the table with 1, 1, 1.",
+          "For i from 3 up to n add box i - 2 and box i - 3.",
+          "Give back box n."
+        ],
+        "why": "Whatever the rule, if it only looks back, a table filled from left to right has every box it needs."
+      },
+      "solution": {
+        "python": "def padovan(n):\n    table = [1, 1, 1]\n    for i in range(3, n + 1):\n        table.append(table[i - 2] + table[i - 3])\n    return table[n]\n",
+        "javascript": "function padovan(n) {\n  const table = [1, 1, 1];\n  for (let i = 3; i <= n; i++) {\n    table.push(table[i - 2] + table[i - 3]);\n  }\n  return table[n];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long padovan(long n) {\n        long[] table = new long[(int) Math.max(3, n + 1)];\n        table[0] = 1; table[1] = 1; table[2] = 1;\n        for (int i = 3; i <= n; i++) {\n            table[i] = table[i - 2] + table[i - 3];\n        }\n        return table[(int) n];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long padovan(long long n) {\n        vector<long long> table(max(3LL, n + 1));\n        table[0] = 1; table[1] = 1; table[2] = 1;\n        for (int i = 3; i <= n; i++) {\n            table[i] = table[i - 2] + table[i - 3];\n        }\n        return table[n];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-1-q8",
+      "display": "18.1.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Choose k from n",
+      "prompt": "In how many ways can you choose k students from a class of n? Use the rule: ways(n, k) = ways(n - 1, k - 1) + ways(n - 1, k), with ways(n, 0) = 1 and ways(n, n) = 1. Save each answer in a memo whose key is the pair (n, k).",
+      "type": "function",
+      "fn": "choose",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        },
+        {
+          "name": "k",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            5,
+            2
+          ],
+          10
+        ],
+        [
+          [
+            4,
+            0
+          ],
+          1
+        ],
+        [
+          [
+            6,
+            3
+          ],
+          20
+        ],
+        [
+          [
+            7,
+            7
+          ],
+          1
+        ],
+        [
+          [
+            10,
+            4
+          ],
+          210
+        ],
+        [
+          [
+            30,
+            15
+          ],
+          155117520
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "From 5 students, 10 different pairs."
+        },
+        {
+          "test": 1,
+          "why": "Choosing nobody: 1 way."
+        },
+        {
+          "test": 2,
+          "why": "6, 3 gives 20 groups of three."
+        }
+      ],
+      "hints": {
+        "idea": "Either the last student is chosen or not.",
+        "approach": "Chosen: pick k - 1 more from n - 1. Not chosen: pick all k from n - 1.",
+        "outline": "Base cases k = 0 or k = n give 1. Save each (n, k) answer in the memo before giving it back."
+      },
+      "tutorial": {
+        "steps": [
+          "If k is 0 or k is n, give back 1.",
+          "Look in the memo for the pair (n, k).",
+          "Else add the two smaller answers, save the sum, give it back."
+        ],
+        "why": "The memo key has two numbers now. Each pair is worked out once."
+      },
+      "solution": {
+        "python": "def choose(n, k):\n    memo = {}\n\n    def go(a, b):\n        if b == 0 or b == a:\n            return 1\n        if (a, b) not in memo:\n            memo[(a, b)] = go(a - 1, b - 1) + go(a - 1, b)\n        return memo[(a, b)]\n\n    return go(n, k)\n",
+        "javascript": "function choose(n, k) {\n  const memo = new Map();\n  function go(a, b) {\n    if (b === 0 || b === a) return 1;\n    const key = a + ',' + b;\n    if (!memo.has(key)) memo.set(key, go(a - 1, b - 1) + go(a - 1, b));\n    return memo.get(key);\n  }\n  return go(n, k);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    private Map<String, Long> memo = new HashMap<>();\n\n    private long go(long a, long b) {\n        if (b == 0 || b == a) return 1;\n        String key = a + \",\" + b;\n        if (!memo.containsKey(key)) memo.put(key, go(a - 1, b - 1) + go(a - 1, b));\n        return memo.get(key);\n    }\n\n    public long choose(long n, long k) {\n        memo.clear();\n        return go(n, k);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    map<pair<long long, long long>, long long> memo;\n\n    long long go(long long a, long long b) {\n        if (b == 0 || b == a) return 1;\n        if (!memo.count({a, b})) memo[{a, b}] = go(a - 1, b - 1) + go(a - 1, b);\n        return memo[{a, b}];\n    }\n\n    long long choose(long long n, long long k) {\n        memo.clear();\n        return go(n, k);\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-1-q9",
+      "display": "18.1.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "No two 1s together",
+      "prompt": "Count the strings of length n made of 0s and 1s that never have two 1s side by side. For n = 0 the empty string counts, so the answer is 1.",
+      "type": "function",
+      "fn": "no_two_ones",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            3
+          ],
+          5
+        ],
+        [
+          [
+            0
+          ],
+          1
+        ],
+        [
+          [
+            1
+          ],
+          2
+        ],
+        [
+          [
+            2
+          ],
+          3
+        ],
+        [
+          [
+            5
+          ],
+          13
+        ],
+        [
+          [
+            40
+          ],
+          267914296
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "000, 001, 010, 100, 101: five strings."
+        },
+        {
+          "test": 1,
+          "why": "Only the empty string."
+        },
+        {
+          "test": 2,
+          "why": "0 and 1: two strings."
+        }
+      ],
+      "hints": {
+        "idea": "Look at the last character of a good string.",
+        "approach": "If it ends in 0, the rest is any good string of length n - 1. If it ends in 1, the one before must be 0, and the rest is any good string of length n - 2.",
+        "outline": "count of n = count of n - 1 + count of n - 2, with counts 1 and 2 for lengths 0 and 1. Fill a table."
+      },
+      "tutorial": {
+        "steps": [
+          "Box 0 is 1 and box 1 is 2.",
+          "Each next box is the sum of the two before it.",
+          "Give back box n."
+        ],
+        "why": "Asking how the string ends splits the problem into two smaller ones, the same idea as Fibonacci."
+      },
+      "solution": {
+        "python": "def no_two_ones(n):\n    count = [1, 2]\n    for i in range(2, n + 1):\n        count.append(count[i - 1] + count[i - 2])\n    return count[n]\n",
+        "javascript": "function noTwoOnes(n) {\n  const count = [1, 2];\n  for (let i = 2; i <= n; i++) {\n    count.push(count[i - 1] + count[i - 2]);\n  }\n  return count[n];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long noTwoOnes(long n) {\n        long[] count = new long[(int) Math.max(2, n + 1)];\n        count[0] = 1; count[1] = 2;\n        for (int i = 2; i <= n; i++) {\n            count[i] = count[i - 1] + count[i - 2];\n        }\n        return count[(int) n];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long noTwoOnes(long long n) {\n        vector<long long> count(max(2LL, n + 1));\n        count[0] = 1; count[1] = 2;\n        for (int i = 2; i <= n; i++) {\n            count[i] = count[i - 1] + count[i - 2];\n        }\n        return count[n];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-1-q10",
+      "display": "18.1.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Decode a secret message",
+      "prompt": "A message of letters A to Z was turned into digits: A is 1, B is 2, up to Z is 26. Given the digits as text, count the ways to read them back as letters. A 0 cannot start a letter. If nothing works, give back 0.",
+      "type": "function",
+      "fn": "decode_ways",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            "12"
+          ],
+          2
+        ],
+        [
+          [
+            "226"
+          ],
+          3
+        ],
+        [
+          [
+            "06"
+          ],
+          0
+        ],
+        [
+          [
+            "1"
+          ],
+          1
+        ],
+        [
+          [
+            "10"
+          ],
+          1
+        ],
+        [
+          [
+            "11106"
+          ],
+          2
+        ],
+        [
+          [
+            "2626"
+          ],
+          4
+        ],
+        [
+          [
+            "100"
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "12 is AB (1, 2) or L (12): two ways."
+        },
+        {
+          "test": 1,
+          "why": "226 is 2 2 6, 22 6 or 2 26: three ways."
+        },
+        {
+          "test": 2,
+          "why": "A letter cannot start with 0, so there is no way."
+        }
+      ],
+      "hints": {
+        "idea": "Box i counts the ways to read the first i digits.",
+        "approach": "The last letter used one digit (not 0) or two digits (10 to 26).",
+        "outline": "ways[0] = 1. For each i: add ways[i - 1] if digit i - 1 is not 0; add ways[i - 2] if the two digits ending at i make 10 to 26."
+      },
+      "tutorial": {
+        "steps": [
+          "Make a table with one more box than there are digits; box 0 is 1.",
+          "For each position, add the ways that end with a one-digit letter.",
+          "Then add the ways that end with a two-digit letter from 10 to 26.",
+          "Give back the last box."
+        ],
+        "why": "Each box only looks one and two boxes back, like climbing 1 or 2 stairs, but some moves are not allowed."
+      },
+      "solution": {
+        "python": "def decode_ways(s):\n    ways = [0] * (len(s) + 1)\n    ways[0] = 1\n    for i in range(1, len(s) + 1):\n        if s[i - 1] != \"0\":\n            ways[i] += ways[i - 1]\n        if i >= 2 and 10 <= int(s[i - 2:i]) <= 26:\n            ways[i] += ways[i - 2]\n    return ways[len(s)]\n",
+        "javascript": "function decodeWays(s) {\n  const ways = new Array(s.length + 1).fill(0);\n  ways[0] = 1;\n  for (let i = 1; i <= s.length; i++) {\n    if (s[i - 1] !== '0') ways[i] += ways[i - 1];\n    if (i >= 2) {\n      const two = Number(s.slice(i - 2, i));\n      if (two >= 10 && two <= 26) ways[i] += ways[i - 2];\n    }\n  }\n  return ways[s.length];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long decodeWays(String s) {\n        long[] ways = new long[s.length() + 1];\n        ways[0] = 1;\n        for (int i = 1; i <= s.length(); i++) {\n            if (s.charAt(i - 1) != '0') ways[i] += ways[i - 1];\n            if (i >= 2) {\n                int two = Integer.parseInt(s.substring(i - 2, i));\n                if (two >= 10 && two <= 26) ways[i] += ways[i - 2];\n            }\n        }\n        return ways[s.length()];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long decodeWays(string s) {\n        vector<long long> ways(s.size() + 1, 0);\n        ways[0] = 1;\n        for (size_t i = 1; i <= s.size(); i++) {\n            if (s[i - 1] != '0') ways[i] += ways[i - 1];\n            if (i >= 2) {\n                int two = stoi(s.substr(i - 2, 2));\n                if (two >= 10 && two <= 26) ways[i] += ways[i - 2];\n            }\n        }\n        return ways[s.size()];\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Counting 06 as a two-digit letter.",
+        "why": "Two digits make a letter only from 10 to 26. 06 starts with 0, so it is not a letter."
+      }
+    },
+    {
+      "id": "dsa-15-1-q11",
+      "display": "Assignment 18.1",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Fewest steps to 1",
+      "prompt": "Start from a number n (1 or more). In one step you may subtract 1, or divide by 2 if it divides exactly, or divide by 3 if it divides exactly. Give back the fewest steps to reach 1.",
+      "type": "function",
+      "fn": "steps_to_one",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            10
+          ],
+          3
+        ],
+        [
+          [
+            1
+          ],
+          0
+        ],
+        [
+          [
+            6
+          ],
+          2
+        ],
+        [
+          [
+            7
+          ],
+          3
+        ],
+        [
+          [
+            15
+          ],
+          4
+        ],
+        [
+          [
+            100
+          ],
+          7
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "10, 9, 3, 1: three steps (subtract 1, then divide by 3 twice)."
+        },
+        {
+          "test": 1,
+          "why": "Already at 1: no steps."
+        },
+        {
+          "test": 2,
+          "why": "6, 2, 1 or 6, 3, 1: two steps."
+        }
+      ],
+      "hints": {
+        "idea": "Dividing as much as possible is not always best: 10 halved is 5, which needs 3 more steps.",
+        "approach": "Box x holds the fewest steps from x to 1. Work it out for 1, 2, 3 and so on up to n.",
+        "outline": "best[1] = 0. For each x: try best[x - 1] + 1, and if x divides by 2 or 3, best[x / 2] + 1 or best[x / 3] + 1. Keep the smallest."
+      },
+      "tutorial": {
+        "steps": [
+          "Make a table for 0 to n; box 1 is 0.",
+          "For x from 2 up, start with box x - 1 plus 1.",
+          "If x divides by 2 or by 3, try that move too and keep the smaller count.",
+          "Give back box n."
+        ],
+        "why": "Every move goes to a smaller number, so the table from 1 upward already has the answers it needs."
+      },
+      "solution": {
+        "python": "def steps_to_one(n):\n    best = [0] * (n + 1)\n    for x in range(2, n + 1):\n        best[x] = best[x - 1] + 1\n        if x % 2 == 0:\n            best[x] = min(best[x], best[x // 2] + 1)\n        if x % 3 == 0:\n            best[x] = min(best[x], best[x // 3] + 1)\n    return best[n]\n",
+        "javascript": "function stepsToOne(n) {\n  const best = new Array(n + 1).fill(0);\n  for (let x = 2; x <= n; x++) {\n    best[x] = best[x - 1] + 1;\n    if (x % 2 === 0) best[x] = Math.min(best[x], best[x / 2] + 1);\n    if (x % 3 === 0) best[x] = Math.min(best[x], best[x / 3] + 1);\n  }\n  return best[n];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long stepsToOne(long n) {\n        long[] best = new long[(int) n + 1];\n        for (int x = 2; x <= n; x++) {\n            best[x] = best[x - 1] + 1;\n            if (x % 2 == 0) best[x] = Math.min(best[x], best[x / 2] + 1);\n            if (x % 3 == 0) best[x] = Math.min(best[x], best[x / 3] + 1);\n        }\n        return best[(int) n];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long stepsToOne(long long n) {\n        vector<long long> best(n + 1, 0);\n        for (int x = 2; x <= n; x++) {\n            best[x] = best[x - 1] + 1;\n            if (x % 2 == 0) best[x] = min(best[x], best[x / 2] + 1);\n            if (x % 3 == 0) best[x] = min(best[x], best[x / 3] + 1);\n        }\n        return best[n];\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Always dividing when you can.",
+        "why": "For 10, halving first gives 10, 5, 4, 2, 1: four steps. Subtracting 1 first gives three."
+      }
+    }
+  ]
+}

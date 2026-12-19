@@ -1,0 +1,98 @@
+{
+  "lesson": "dsa-14-3",
+  "cheatSheet": {
+    "keyPoints": [
+      "An interval is a range [start, end].",
+      "Sort by START, so ranges that overlap sit next to each other.",
+      "If a range starts at or before the end of the last merged range, they overlap.",
+      "When they overlap, the merged end is the BIGGER of the two ends.",
+      "Otherwise start a new merged range. Sorting makes it O(n log n)."
+    ],
+    "syntax": [
+      {
+        "code": "out = []\nfor iv in sorted(intervals):\n    start = iv[0]\n    end = iv[1]\n    if len(out) > 0 and start <= out[-1][1]:\n        out[-1][1] = max(out[-1][1], end)\n    else:\n        out.append([start, end])",
+        "note": "Merge all overlapping ranges.",
+        "langs": {
+          "javascript": "const out = [];\nconst sorted = intervals.slice().sort((a, b) => a[0] - b[0]);\nfor (const [start, end] of sorted) {\n  if (out.length > 0 && start <= out[out.length - 1][1]) {\n    out[out.length - 1][1] = Math.max(out[out.length - 1][1], end);\n  } else {\n    out.push([start, end]);\n  }\n}",
+          "java": "Arrays.sort(s, (a, b) -> Long.compare(a[0], b[0]));\nfor (long[] iv : s) {\n    if (!out.isEmpty() && iv[0] <= last(out)[1])\n        last(out)[1] = Math.max(last(out)[1], iv[1]);\n    else\n        out.add(iv);\n}",
+          "cpp": "sort(intervals.begin(), intervals.end());\nfor (auto& iv : intervals) {\n    if (!out.empty() && iv[0] <= out.back()[1])\n        out.back()[1] = max(out.back()[1], iv[1]);\n    else\n        out.push_back(iv);\n}"
+        }
+      },
+      {
+        "code": "a[0] <= b[1] and b[0] <= a[1]",
+        "note": "Do ranges a and b overlap (touching counts)?",
+        "langs": {
+          "javascript": "a[0] <= b[1] && b[0] <= a[1]",
+          "java": "a[0] <= b[1] && b[0] <= a[1]",
+          "cpp": "a[0] <= b[1] && b[0] <= a[1]"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Setting the merged end to the new end.",
+        "fix": "A short range inside a long one would cut it. Use the BIGGER end."
+      },
+      {
+        "mistake": "Forgetting to sort by start first.",
+        "fix": "Without sorting, overlapping ranges may be far apart in the list."
+      },
+      {
+        "mistake": "Changing the input lists while merging.",
+        "fix": "Copy each range into the answer, and change only the copy."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Before merging, how are the ranges sorted?",
+      "options": [
+        "By end",
+        "By start",
+        "By length"
+      ],
+      "answer": 1,
+      "explain": "Sorting by start puts ranges that can overlap next to each other."
+    },
+    {
+      "q": "Merged so far: [1, 6]. Next range: [4, 5]. What happens?",
+      "options": [
+        "The merged range becomes [1, 5]",
+        "It stays [1, 6]",
+        "A new range [4, 5] is started"
+      ],
+      "answer": 1,
+      "explain": "The bigger end is 6, so [1, 6] stays."
+    },
+    {
+      "q": "Do [1, 4] and [4, 5] merge in this lesson?",
+      "options": [
+        "Yes, touching counts as overlap",
+        "No, they only touch",
+        "Only if one is inside the other"
+      ],
+      "answer": 0,
+      "explain": "Start 4 is at or before the end 4, so they merge into [1, 5]."
+    },
+    {
+      "q": "Ranges [1, 3], [2, 6], [8, 10]. What is the merged answer?",
+      "options": [
+        "[1, 10]",
+        "[1, 6] and [8, 10]",
+        "[1, 3], [2, 6] and [8, 10]"
+      ],
+      "answer": 1,
+      "explain": "[1, 3] and [2, 6] overlap into [1, 6]. [8, 10] starts after 6."
+    },
+    {
+      "q": "What is the time cost of merging n ranges?",
+      "options": [
+        "O(n)",
+        "O(n squared)",
+        "O(n log n), because of the sort"
+      ],
+      "answer": 2,
+      "explain": "The sort costs n log n, then one pass."
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "lesson": "dsa-16-3",
+  "cheatSheet": {
+    "keyPoints": [
+      "A trie stores words letter by letter: one node per letter, an end mark where a word stops.",
+      "Words with the same start share the same first nodes.",
+      "Insert: walk the letters, make a child when it is missing, then set the end mark.",
+      "Search a word: walk the letters and check the end mark. Check a prefix: the path is enough.",
+      "Insert and search take one step per letter, however many words are stored."
+    ],
+    "syntax": [
+      {
+        "code": "class Node:\n    def __init__(self):\n        self.kids = {}\n        self.end = False",
+        "note": "One trie node: its children by letter, and an end mark.",
+        "langs": {
+          "javascript": "const node = { kids: new Map(), end: false };",
+          "java": "class Node {\n    Map<Character, Node> kids = new HashMap<>();\n    boolean end = false;\n}",
+          "cpp": "struct Node {\n    map<char, Node*> kids;\n    bool end = false;\n};"
+        }
+      },
+      {
+        "code": "node = root\nfor ch in word:\n    if ch not in node.kids:\n        node.kids[ch] = Node()\n    node = node.kids[ch]\nnode.end = True",
+        "note": "Insert a word.",
+        "langs": {
+          "javascript": "let node = root;\nfor (const ch of word) {\n  if (!node.kids.has(ch)) node.kids.set(ch, { kids: new Map(), end: false });\n  node = node.kids.get(ch);\n}\nnode.end = true;",
+          "java": "Node node = root;\nfor (char ch : word.toCharArray()) {\n    node.kids.putIfAbsent(ch, new Node());\n    node = node.kids.get(ch);\n}\nnode.end = true;",
+          "cpp": "Node* node = root;\nfor (char ch : word) {\n    if (!node->kids.count(ch)) node->kids[ch] = new Node();\n    node = node->kids[ch];\n}\nnode->end = true;"
+        }
+      },
+      {
+        "code": "node = root\nfor ch in word:\n    if ch not in node.kids:\n        return False\n    node = node.kids[ch]\nreturn node.end",
+        "note": "Search for a whole word.",
+        "langs": {
+          "javascript": "let node = root;\nfor (const ch of word) {\n  if (!node.kids.has(ch)) return false;\n  node = node.kids.get(ch);\n}\nreturn node.end;",
+          "java": "Node node = root;\nfor (char ch : word.toCharArray()) {\n    node = node.kids.get(ch);\n    if (node == null) return false;\n}\nreturn node.end;",
+          "cpp": "Node* node = root;\nfor (char ch : word) {\n    if (!node->kids.count(ch)) return false;\n    node = node->kids[ch];\n}\nreturn node->end;"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Saying a word is found when every letter is found.",
+        "fix": "Also check the end mark, or every start of a word counts as a word."
+      },
+      {
+        "mistake": "Making a new child even when one is already there.",
+        "fix": "Check first; replacing the child throws away the words below it."
+      },
+      {
+        "mistake": "Forgetting to set the end mark after the last letter.",
+        "fix": "Set it on the node of the last letter, after the loop."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "A trie holds car, card and cat. How many letter nodes does it have?",
+      "options": [
+        "10",
+        "5",
+        "7",
+        "3"
+      ],
+      "answer": 1,
+      "explain": "c, a, r, d and t: the c and a are shared."
+    },
+    {
+      "q": "Why does search check the end mark?",
+      "options": [
+        "To tell a whole word from the start of a longer word",
+        "To make the search faster",
+        "To count the letters"
+      ],
+      "answer": 0,
+      "explain": "ca has a path in a trie with car, but it is not a word unless its last node has an end mark."
+    },
+    {
+      "q": "A trie holds 1,00,000 words. About how many steps does searching a 6-letter word take?",
+      "options": [
+        "1,00,000",
+        "About 17",
+        "6"
+      ],
+      "answer": 2,
+      "explain": "Search walks one node per letter, whatever the number of words."
+    },
+    {
+      "q": "Which job does a trie do better than a plain list of words?",
+      "options": [
+        "Adding two numbers",
+        "Finding every word that starts with ca",
+        "Sorting numbers"
+      ],
+      "answer": 1,
+      "explain": "Walk c then a, and every word below that node starts with ca."
+    },
+    {
+      "q": "While inserting, the letter already has a child. What should happen?",
+      "options": [
+        "Make a new child to replace it",
+        "Stop inserting",
+        "Walk into the existing child"
+      ],
+      "answer": 2,
+      "explain": "Reuse the child, so words with the same start share nodes."
+    }
+  ]
+}

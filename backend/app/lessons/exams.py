@@ -72,6 +72,7 @@ from app.core.db import (
     COURSE_QUIZZES,
     DB,
     GRAND_ASSIGNMENTS,
+    LESSON_STEPS,
     SETTINGS,
     USERS,
 )
@@ -212,7 +213,10 @@ def chapter_items(
     -> [(chapter, [{kind, id, chapter, path, title}])]."""
     base = f"/me/courses/{course}"
     chapters: dict[str, list[dict[str, Any]]] = {}
-    for lesson in C.LESSONS.get(course, ()):
+    # PLAN DSA-BEGINNER: the DSA course asks every planned lesson (one not written yet keeps its chapter open), so the
+    # exam opens only once the whole course is in and done; the other courses ask their live lessons
+    lessons = [x for ids in C.DSA_CHAPTERS.values() for x in ids] if course == "dsa" else C.LESSONS.get(course, ())
+    for lesson in lessons:
         ch = _chapter_of(course, lesson)
         items = chapters.setdefault(ch, [])
         if lesson not in hidden:
@@ -222,6 +226,10 @@ def chapter_items(
         g = grand_task(ch)
         if g and g.get("course") == course:
             items.append({"kind": "grand", "id": ch, "chapter": ch, "path": f"{base}/grand/{ch}", "title": g["title"]})
+        elif (
+            course == "dsa"
+        ):  # a DSA chapter's grand assignment (app/lessons/dsacourse.py), asked even before it is written
+            items.append({"kind": "grand", "id": ch, "chapter": ch, "path": f"{base}/grand/{ch}", "title": None})
         q = quizzes.get(ch)
         if q and C.quiz_key(q):
             items.append({"kind": "quiz", "id": q, "chapter": ch, "path": base, "title": None})
@@ -239,6 +247,13 @@ async def chapter_progress(db, uid: str, course: str) -> dict[str, Any]:
     lessons = set(await F.finished_map(db, uid))
     quizzes = {d["quiz"] async for d in db[COURSE_QUIZZES].find({"user_id": uid}) if d.get("passed")}
     grands = {d["chapter"] async for d in db[GRAND_ASSIGNMENTS].find({"user_id": uid}) if d.get("passed")}
+    if course == "dsa":  # PLAN DSA-BEGINNER: a passed quick check skips chapter 1, its grand assignment and quiz too
+        from app.lessons import dsacourse as D
+
+        if D.check_passed(await db[LESSON_STEPS].find_one({"_id": f"{uid}:{D.QUICK_CHECK}"})):
+            grands.add(D.PYTHON_CHAPTER)
+            if q := C.QUIZZES.get(course, {}).get(D.PYTHON_CHAPTER):
+                quizzes.add(q)
     have = {"lesson": lessons, "quiz": quizzes, "grand": grands}
     done, nxt = 0, None
     chapters = chapter_items(course, hidden)
@@ -476,6 +491,10 @@ async def my_grand(auth: CustomerAuth, db: DB, course: str = "") -> dict[str, An
             continue
         m = _mine(mine.get(ch))
         out[ch] = {"title": g["title"], "course": g["course"], "passed": m["passed"], "tries": m["tries"]}
+    if course in ("", "dsa"):  # PLAN DSA-BEGINNER: the DSA chapters' grand assignments (app/lessons/dsacourse.py)
+        for ch in C.dsa_keys().get("grand") or {}:
+            m = _mine(mine.get(ch))
+            out[ch] = {"title": None, "course": "dsa", "passed": m["passed"], "tries": m["tries"]}
     return {"chapters": out, "pointsPerTask": P.GRAND}
 
 

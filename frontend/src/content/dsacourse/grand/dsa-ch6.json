@@ -1,0 +1,122 @@
+{
+  "chapter": "dsa-ch6",
+  "finished": true,
+  "problem": {
+    "id": "dsa-ch6-grand",
+    "display": "Grand assignment 6",
+    "kind": "grand",
+    "level": "Hard",
+    "title": "Best window with no repeats",
+    "prompt": "Give back the biggest sum of k numbers in a row of a that are all different, or 0 if no such window exists (1 <= k).",
+    "type": "function",
+    "fn": "best_unique_window",
+    "params": [
+      {
+        "name": "a",
+        "type": "int[]"
+      },
+      {
+        "name": "k",
+        "type": "int"
+      }
+    ],
+    "returns": "int",
+    "tests": [
+      [
+        [
+          [
+            1,
+            5,
+            4,
+            2,
+            9,
+            9,
+            9
+          ],
+          3
+        ],
+        15
+      ],
+      [
+        [
+          [
+            4,
+            4,
+            4
+          ],
+          3
+        ],
+        0
+      ],
+      [
+        [
+          [
+            1,
+            2
+          ],
+          3
+        ],
+        0
+      ],
+      [
+        [
+          [
+            3,
+            1,
+            3,
+            2,
+            5
+          ],
+          2
+        ],
+        7
+      ],
+      [
+        [
+          [
+            7,
+            1,
+            7,
+            1
+          ],
+          1
+        ],
+        7
+      ]
+    ],
+    "examples": [
+      {
+        "test": 0,
+        "why": "5, 4, 2 is 11, but 4, 2, 9 is 15: the best."
+      },
+      {
+        "test": 1,
+        "why": "Every window has a repeat: 0."
+      },
+      {
+        "test": 2,
+        "why": "There is no window of 3: 0."
+      }
+    ],
+    "hints": {
+      "idea": "Slide a window of size k and keep a dictionary of counts for the numbers in it.",
+      "approach": "The window has no repeats when the dictionary has k keys.",
+      "outline": "Add a[right]; once the window has k numbers, check, then drop a[right - k + 1] and delete its key at 0."
+    },
+    "tutorial": {
+      "steps": [
+        "Grow the window: add a[right] to the sum and its count to the dictionary.",
+        "When the window holds k numbers, if the dictionary has k keys, keep the best sum.",
+        "Then drop the leftmost number from the sum and the counts.",
+        "Give back the best (0 if none)."
+      ],
+      "why": "The fixed window keeps the sum, and the counts dictionary tells in one step whether all numbers in it are different."
+    },
+    "solution": {
+      "python": "def best_unique_window(a, k):\n    count = {}\n    s = 0\n    best = 0\n    for right in range(len(a)):\n        x = a[right]\n        s = s + x\n        count[x] = count.get(x, 0) + 1\n        if right >= k - 1:\n            if len(count) == k:\n                best = max(best, s)\n            old = a[right - k + 1]\n            s = s - old\n            count[old] = count[old] - 1\n            if count[old] == 0:\n                del count[old]\n    return best\n",
+      "javascript": "function bestUniqueWindow(a, k) {\n  const count = new Map();\n  let s = 0;\n  let best = 0;\n  for (let right = 0; right < a.length; right++) {\n    const x = a[right];\n    s = s + x;\n    count.set(x, (count.get(x) || 0) + 1);\n    if (right >= k - 1) {\n      if (count.size === k) best = Math.max(best, s);\n      const old = a[right - k + 1];\n      s = s - old;\n      count.set(old, count.get(old) - 1);\n      if (count.get(old) === 0) count.delete(old);\n    }\n  }\n  return best;\n}\n",
+      "java": "class Solution {\n    public int bestUniqueWindow(int[] a, int k) {\n        Map<Integer, Integer> count = new HashMap<>();\n        int s = 0, best = 0;\n        for (int right = 0; right < a.length; right++) {\n            int x = a[right];\n            s = s + x;\n            count.put(x, count.getOrDefault(x, 0) + 1);\n            if (right >= k - 1) {\n                if (count.size() == k) best = Math.max(best, s);\n                int old = a[right - k + 1];\n                s = s - old;\n                count.put(old, count.get(old) - 1);\n                if (count.get(old) == 0) count.remove(old);\n            }\n        }\n        return best;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int bestUniqueWindow(vector<int> a, int k) {\n        unordered_map<int, int> count;\n        int s = 0, best = 0;\n        for (int right = 0; right < (int) a.size(); right++) {\n            int x = a[right];\n            s = s + x;\n            count[x] = count[x] + 1;\n            if (right >= k - 1) {\n                if ((int) count.size() == k) best = max(best, s);\n                int old = a[right - k + 1];\n                s = s - old;\n                count[old] = count[old] - 1;\n                if (count[old] == 0) count.erase(old);\n            }\n        }\n        return best;\n    }\n};\n"
+    }
+  }
+}

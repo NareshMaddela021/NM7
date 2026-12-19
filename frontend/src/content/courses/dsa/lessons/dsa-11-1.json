@@ -1,7 +1,7 @@
 {
   "id": "dsa-11-1",
   "course": "dsa",
-  "chapter": 11,
+  "chapter": 13,
   "n": 1,
   "title": "Tree words",
   "minutes": 5,
@@ -18,9 +18,9 @@
   "code": {
     "plain": [
       ["start","Start at the root, depth 0"],
-      [null,"For each node, from the root down:"],
+      [null,"For each node, from the root down"],
       ["leaf","    No left child and no right child: a leaf"],
-      ["inner","    One or two children: an inside node; its children are at depth + 1"],
+      ["inner","    One or two children: an inside node, its children are at depth + 1"],
       ["done","Height = the depth of the deepest leaf"]
     ],
     "python": [
@@ -69,19 +69,21 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
       "title": "A family tree, upside down",
       "trace": [0,0],
-      "text": "A tree is like a family tree drawn from the top. Each node has at most two children here (a binary tree): a left child and a right child. The node at the top, with no parent, is the root.",
+      "text": "This picture is like a family tree drawn from the top down. Each box holds a number and can have up to two boxes below it, one on the left and one on the right. The box at the very top has nobody above it.",
       "frames": [
         {"line":"start","vars":[["root",8],["nodes",6]],"checks":0,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":"t6"},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":6,"l":null,"r":null},{"id":"t6","v":14,"l":null,"r":null}],"root":"t0","cur":"t0"}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
-      "title": "Root, inside nodes, leaves",
+      "title": "Top, middle and bottom boxes",
       "trace": [1,4],
-      "text": "8 is the root, at depth 0. 3 is its left child and has two children of its own, so it is an inside node. 1 and 6 have no children: they are leaves, at depth 2.",
+      "text": "We walk from the top. 8 is the top box, 0 steps down. 3 is below it on the left and has two boxes below it, so it is a middle box. 1 and 6 have nothing below them: they are bottom boxes, 2 steps down from the top.",
       "frames": [
         {"line":"inner","vars":[["node",8],["depth",0],["children",2],["leaves",0]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":"t6"},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":6,"l":null,"r":null},{"id":"t6","v":14,"l":null,"r":null}],"root":"t0","cur":"t0"}]},
         {"line":"inner","vars":[["node",3],["depth",1],["children",2],["leaves",0]],"checks":2,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":"t6"},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":6,"l":null,"r":null},{"id":"t6","v":14,"l":null,"r":null}],"root":"t0","cur":"t1"}]},
@@ -90,17 +92,18 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "How tall is it?",
       "trace": [5,6],
       "reveal": [7,7],
-      "text": "10 has only a right child, 14, so 10 is an inside node, not a leaf. 14 is a leaf at depth 2.",
+      "text": "10 has only one box below it, 14 on the right, so 10 is a middle box. 14 has nothing below it, 2 steps down.",
       "guess": {
-        "question": "The deepest leaves are at depth 2. What is the height of the tree?",
+        "question": "The lowest boxes are 2 steps down from the top. How tall is the tree, in steps?",
         "options": ["2","3","6"],
         "answer": 0,
-        "right": "Yes. The height is the depth of the deepest node: 2 (counting edges from the root).",
-        "wrong": "Height counts the steps from the root down to the deepest node. Here that is 2.",
+        "right": "Yes. The tree is as tall as the number of steps from the top down to the lowest box: 2.",
+        "wrong": "Count the steps down from the top box to the lowest box: 8 to 3, then 3 to 1. That is 2.",
         "verify": {"var":"height"}
       },
       "frames": [
@@ -112,14 +115,15 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
-      "title": "Every node once",
+      "title": "Walking a tree in code",
       "trace": [7,7],
       "race": {"n":1000000,"mine":1000000,"other":1000000},
-      "text": "Walking the tree from the root visits each node once: O(n), just like reading a list. Trees shine when the numbers are arranged in order (a BST, later in this chapter): then a search only goes down one path, about log n nodes.",
+      "text": "Look at the code panel. A box in code has a value and two arrows, left and right. The walk is recursion (chapter 8): look at a box, then walk its left part and its right part, one step deeper. Each box is visited once: O(n), like reading a list.",
       "where": [
         "Folders inside folders on a computer",
-        "The family tree or the company org chart",
+        "A family tree or a company org chart",
         "How a web page is built (the HTML tree)"
       ],
       "frames": [
@@ -127,32 +131,43 @@
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
-      "title": "Where students slip: half a leaf test",
+      "title": "Where students slip: half a bottom-box test",
       "run": "trap",
       "trace": [4,7],
       "bug": {
         "key": "leaf",
         "text": {
-          "plain": "    No left child: a leaf",
-          "python": "        # leaf test was: if node.left is None",
-          "java": "        // leaf test was: if (node.left == null)",
-          "cpp": "        // leaf test was: if (node->left == nullptr)",
-          "javascript": "    // leaf test was: if (node.left === null)"
+          "plain": "    No left box below: a bottom box",
+          "python": "        # the test was only: if node.left is None",
+          "java": "        // the test was only: if (node.left == null)",
+          "cpp": "        // the test was only: if (node->left == nullptr)",
+          "javascript": "    // the test was only: if (node.left === null)"
         }
       },
-      "text": "A leaf has no children at all. If the code only checks the left child, 10 counts as a leaf because it has no left child, even though 14 hangs on its right. Here that gives 4 leaves instead of 3. Check both children.",
+      "text": "A bottom box has nothing below it on either side. Here the code only checks the left side, so 10 counts as a bottom box even though 14 hangs on its right. That gives 4 bottom boxes instead of 3. Check both sides.",
       "frames": [
         {"line":"leaf","vars":[["node",6],["depth",2],["children",0],["leaves",2]],"checks":4,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":"t6"},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":6,"l":null,"r":null},{"id":"t6","v":14,"l":null,"r":null}],"root":"t0","cur":"t4","marks":{"t3":"ok","t4":"ok"}}]},
         {"line":"leaf","vars":[["node",10],["depth",1],["children",1],["leaves",3]],"checks":5,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":"t6"},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":6,"l":null,"r":null},{"id":"t6","v":14,"l":null,"r":null}],"root":"t0","cur":"t2","marks":{"t3":"ok","t4":"ok","t2":"ok"}}]},
         {"line":"leaf","vars":[["node",14],["depth",2],["children",0],["leaves",4]],"checks":6,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":"t6"},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":6,"l":null,"r":null},{"id":"t6","v":14,"l":null,"r":null}],"root":"t0","cur":"t6","marks":{"t3":"ok","t4":"ok","t2":"ok","t6":"ok"}}]},
         {"line":"done","vars":[["leaves",4],["height",2]],"checks":6,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":"t6"},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":6,"l":null,"r":null},{"id":"t6","v":14,"l":null,"r":null}],"root":"t0","marks":{"t3":"ok","t4":"ok","t2":"ok","t6":"ok"}}]}
       ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "Root, leaf, depth and height",
+      "trace": [7,7],
+      "text": "Now the names. This is a binary tree: each node has at most two children, a left child and a right child. The node above a child is its parent. The top node is the root. A node with no children is a leaf. Depth is the number of steps down from the root. Height is the depth of the deepest node.",
+      "frames": [
+        {"line":"done","vars":[["leaves",3],["height",2]],"checks":6,"views":[{"kind":"tree","nodes":[{"id":"t0","v":8,"l":"t1","r":"t2"},{"id":"t1","v":3,"l":"t3","r":"t4"},{"id":"t2","v":10,"l":null,"r":"t6"},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":6,"l":null,"r":null},{"id":"t6","v":14,"l":null,"r":null}],"root":"t0","marks":{"t3":"ok","t4":"ok","t6":"ok"}}]}
+      ]
     }
   ],
   "recap": [
-    "The root is at the top; leaves have no children.",
-    "Depth: steps down from the root.",
+    "The root is at the top. A leaf has no children.",
+    "Depth is the steps down from the root. Height is the deepest depth.",
     "A leaf has no left and no right child."
   ],
   "keyPoints": [

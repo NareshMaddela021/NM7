@@ -1,0 +1,99 @@
+{
+  "lesson": "dsa-15-4",
+  "cheatSheet": {
+    "keyPoints": [
+      "Try every coin as the last coin: best[x] = the smallest best[x - c] + 1.",
+      "Box 0 is 0. Every other box starts bigger than any answer (amount + 1), never 0.",
+      "A box still big at the end cannot be made: give back -1.",
+      "Counting groups: coins in the outer loop. Counting orders: amounts in the outer loop.",
+      "Each coin at most once: walk the amounts from high to low."
+    ],
+    "syntax": [
+      {
+        "code": "best = [0] + [amount + 1] * amount\nfor x in range(1, amount + 1):\n    for c in coins:\n        if c <= x:\n            best[x] = min(best[x], best[x - c] + 1)",
+        "note": "Fewest coins for every amount.",
+        "langs": {
+          "javascript": "const best = new Array(amount + 1).fill(amount + 1);\nbest[0] = 0;\nfor (let x = 1; x <= amount; x++)\n  for (const c of coins) if (c <= x) best[x] = Math.min(best[x], best[x - c] + 1);",
+          "java": "long[] best = new long[amount + 1];\nArrays.fill(best, amount + 1);\nbest[0] = 0;\nfor (int x = 1; x <= amount; x++)\n    for (int c : coins) if (c <= x) best[x] = Math.min(best[x], best[x - c] + 1);",
+          "cpp": "vector<long long> best(amount + 1, amount + 1);\nbest[0] = 0;\nfor (int x = 1; x <= amount; x++)\n    for (int c : coins) if (c <= x) best[x] = min(best[x], best[x - c] + 1);"
+        }
+      },
+      {
+        "code": "ways = [1] + [0] * amount\nfor c in coins:\n    for x in range(c, amount + 1):\n        ways[x] += ways[x - c]",
+        "note": "Count the groups of coins (order does not matter).",
+        "langs": {
+          "javascript": "const ways = new Array(amount + 1).fill(0);\nways[0] = 1;\nfor (const c of coins)\n  for (let x = c; x <= amount; x++) ways[x] += ways[x - c];",
+          "java": "long[] ways = new long[amount + 1];\nways[0] = 1;\nfor (int c : coins)\n    for (int x = c; x <= amount; x++) ways[x] += ways[x - c];",
+          "cpp": "vector<long long> ways(amount + 1, 0);\nways[0] = 1;\nfor (int c : coins)\n    for (int x = c; x <= amount; x++) ways[x] += ways[x - c];"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Starting every box at 0.",
+        "fix": "Only box 0 is 0. The rest start at amount + 1, so the smaller choice can win."
+      },
+      {
+        "mistake": "Mixing up the loop order when counting.",
+        "fix": "Coins outside counts groups (1 + 2 once). Amounts outside counts orders (1 + 2 and 2 + 1)."
+      },
+      {
+        "mistake": "Forgetting -1 for amounts that cannot be made.",
+        "fix": "After the table, check whether the box is still big."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Coins are 1, 3 and 4. What is the fewest number of coins for 6?",
+      "options": [
+        "3",
+        "2",
+        "6"
+      ],
+      "answer": 1,
+      "explain": "3 + 3 uses two coins. Taking 4 first gives 4 + 1 + 1, three coins."
+    },
+    {
+      "q": "Why must the boxes (except box 0) start at a big number, not 0?",
+      "options": [
+        "So that the smaller choice can replace them",
+        "Because 0 is not allowed in a list",
+        "To make the loop faster"
+      ],
+      "answer": 0,
+      "explain": "With 0, the smaller of 0 and any real count is always 0, so nothing ever changes."
+    },
+    {
+      "q": "Coins are 2 and 4, amount 7. What should fewest_coins give back?",
+      "options": [
+        "2",
+        "-1",
+        "0",
+        "4"
+      ],
+      "answer": 1,
+      "explain": "Sums of 2s and 4s are always even, so 7 can never be made."
+    },
+    {
+      "q": "Coins 1 and 2, amount 3. How many groups are there if order does not matter?",
+      "options": [
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 0,
+      "explain": "1 + 1 + 1 and 1 + 2. (Counting orders would also count 2 + 1, giving 3.)"
+    },
+    {
+      "q": "How many steps does the fewest-coins table take?",
+      "options": [
+        "amount + coins",
+        "amount times coins",
+        "2 to the power amount"
+      ],
+      "answer": 1,
+      "explain": "Each amount tries each coin once."
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 {
   "id": "dsa-8-3",
   "course": "dsa",
-  "chapter": 8,
-  "n": 3,
+  "chapter": 11,
+  "n": 5,
   "title": "Next greater with a monotonic stack",
   "minutes": 5,
   "topic": "stack-queue",
@@ -17,9 +17,9 @@
   "race": {"mine":"Monotonic stack","simple":"Scan right from each","unit":"steps","other":15},
   "code": {
     "plain": [
-      ["start","answer = -1 for everyone; an empty stack of waiting boxes"],
-      [null,"For each box i:"],
-      ["look","    While the top box waiting has a smaller number than a[i]:"],
+      ["start","answer = -1 for everyone, an empty stack of waiting boxes"],
+      [null,"For each box i"],
+      ["look","    While the top box waiting has a smaller number than a[i]"],
       ["pop","        a[i] is its next greater: write it down, pop it"],
       ["push","    Push i: it waits for its own next greater"],
       ["done","Boxes still waiting have no bigger number: -1"]
@@ -75,20 +75,22 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
-      "title": "The next bigger one",
+      "title": "The next taller person",
       "trace": [0,0],
-      "text": "For each number we want the first bigger number to its right. For 5 that is 6. The simple way scans right from every number. A stack does it in one pass.",
+      "text": "Six friends stand in a row with heights 5, 4, 3, 2, 1 and 6. Each one looks to the right for the first friend who is taller. For the first friend that is 6. Checking to the right of every friend again and again is slow.",
       "frames": [
         {"line":"start","vars":[["n",6]],"checks":0,"views":[{"kind":"array","items":[5,4,3,2,1,6]},{"kind":"stack","name":"waiting (stack)","items":[]},{"kind":"array","name":"next greater","items":[-1,-1,-1,-1,-1,-1]}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
-      "title": "Waiting on the stack",
+      "title": "Waiting on a pile",
       "trace": [1,10],
       "speed": "fast",
-      "text": "5, 4, 3, 2, 1: each one is smaller than the one before, so nobody has found a bigger number yet. They all wait on the stack. The numbers on the stack only go down: that is why it is called a monotonic stack.",
+      "text": "5, 4, 3, 2, 1: each one is smaller than the one before it. Nobody has found a taller friend yet, so they all wait on a pile. Notice that the numbers on the pile only go down.",
       "frames": [
         {"line":"look","vars":[["i",0],["a[i]",5],["stack",[]]],"checks":0,"views":[{"kind":"array","items":[5,4,3,2,1,6],"ptrs":{"i":0},"scan":0},{"kind":"stack","name":"waiting (stack)","items":[]},{"kind":"array","name":"next greater","items":[-1,-1,-1,-1,-1,-1]}]},
         {"line":"push","vars":[["i",0],["pushed",5],["stack",[5]]],"checks":1,"views":[{"kind":"array","items":[5,4,3,2,1,6],"ptrs":{"i":0},"scan":0},{"kind":"stack","name":"waiting (stack)","items":[5],"pushed":true},{"kind":"array","name":"next greater","items":[-1,-1,-1,-1,-1,-1]}]},
@@ -103,17 +105,18 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "6 arrives",
       "trace": [11,11],
       "reveal": [12,17],
-      "text": "6 is bigger than the top, 1. So 6 is the answer for 1, and 1 is popped. Then 6 is compared with the new top.",
+      "text": "6 is bigger than the top of the pile, 1. So 6 is the answer for 1, and 1 leaves the pile. Then 6 is compared with the new top.",
       "guess": {
-        "question": "What is on the stack after 6 is pushed?",
+        "question": "What is on the pile after 6 joins it?",
         "options": ["[6]","[5, 6]","[1, 6]"],
         "answer": 0,
-        "right": "Yes. 6 is bigger than every waiting number, so it pops all of them (their answer is 6), then waits alone.",
-        "wrong": "While the top is smaller than 6 it is popped: 1, 2, 3, 4 and 5 all go, each with answer 6. Then 6 is pushed, alone.",
+        "right": "Yes. 6 is bigger than every waiting number, so it answers all of them, and then it waits alone.",
+        "wrong": "While the top is smaller than 6 it leaves: 1, 2, 3, 4 and 5 all go, each with answer 6. Then 6 waits alone.",
         "verify": {"var":"stack"}
       },
       "frames": [
@@ -129,57 +132,70 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Nobody bigger: -1",
       "trace": [18,18],
-      "text": "6 is still waiting at the end: nothing to its right is bigger, so its answer stays -1. Answers: 6 6 6 6 6 -1.",
+      "text": "6 is still waiting at the end. Nothing to its right is bigger, so its answer stays -1. The answers are 6 6 6 6 6 -1.",
       "frames": [
         {"line":"done","vars":[["answer",[6,6,6,6,6,-1]]],"checks":11,"views":[{"kind":"array","items":[5,4,3,2,1,6]},{"kind":"stack","name":"waiting (stack)","items":[6]},{"kind":"array","name":"next greater","items":[6,6,6,6,6,-1]}]}
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
       "title": "Each one in and out once",
       "trace": [18,18],
       "race": {"n":1000000,"mine":2000000,"other":499999500000},
-      "text": "Every box is pushed once and popped at most once, so all the work is at most 2n steps: O(n), even though there is a loop inside a loop. Scanning right from every number can take about n times n / 2.",
+      "text": "Look at the code panel. The pile keeps the index of each waiting number. Every number joins the pile once and leaves at most once, so all the work is at most 2n steps: O(n), even with a loop inside a loop. Checking to the right of every number can take about n times n / 2 steps.",
       "where": ["Days until a warmer day","Stock price spans","The biggest rectangle in a bar chart"],
       "frames": [
         {"line":"done","vars":[["answer",[6,6,6,6,6,-1]]],"checks":11,"views":[{"kind":"array","items":[5,4,3,2,1,6]},{"kind":"stack","name":"waiting (stack)","items":[6]},{"kind":"array","name":"next greater","items":[6,6,6,6,6,-1]}]}
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
-      "title": "Where students slip: if instead of while",
+      "title": "Where students slip: checking only once",
       "run": "trap",
       "trace": [11,13],
       "bug": {
         "key": "look",
         "text": {
-          "plain": "    If the top box waiting has a smaller number than a[i]:",
+          "plain": "    If the top box waiting has a smaller number than a[i]",
           "python": "        if stack and a[stack[-1]] < a[i]:",
           "java": "        if (!stack.isEmpty() && a[stack.peek()] < a[i]) {",
           "cpp": "        if (!st.empty() && a[st.back()] < a[i]) {",
           "javascript": "    if (stack.length && a[stack[stack.length - 1]] < a[i]) {"
         }
       },
-      "text": "With if, 6 pops only one waiting number, 1. Then 6 sits on top of 2, 3, 4 and 5, and they never get their answer: -1 -1 -1 -1 6 -1. One new number can answer many waiting ones, so keep popping with while.",
+      "text": "Here the code checks the top only once. So 6 answers only one waiting number, 1. Then 6 sits on top of 2, 3, 4 and 5, and they never get their answer: -1 -1 -1 -1 6 -1. One new number can answer many waiting ones, so keep checking while the top is smaller.",
       "frames": [
         {"line":"look","vars":[["i",5],["a[i]",6],["stack",[5,4,3,2,1]]],"checks":5,"views":[{"kind":"array","items":[5,4,3,2,1,6],"ptrs":{"i":5},"scan":5},{"kind":"stack","name":"waiting (stack)","items":[5,4,3,2,1]},{"kind":"array","name":"next greater","items":[-1,-1,-1,-1,-1,-1]}]},
         {"line":"pop","vars":[["i",5],["a[i]",6],["popped",1],["answer[4]",6]],"checks":6,"views":[{"kind":"array","items":[5,4,3,2,1,6],"ptrs":{"i":5},"scan":5,"marks":{"4":"ok"}},{"kind":"stack","name":"waiting (stack)","items":[5,4,3,2],"popped":1},{"kind":"array","name":"next greater","items":[-1,-1,-1,-1,6,-1],"scan":4}]},
         {"line":"push","vars":[["i",5],["pushed",6],["stack",[5,4,3,2,6]]],"checks":7,"views":[{"kind":"array","items":[5,4,3,2,1,6],"ptrs":{"i":5},"scan":5},{"kind":"stack","name":"waiting (stack)","items":[5,4,3,2,6],"pushed":true},{"kind":"array","name":"next greater","items":[-1,-1,-1,-1,6,-1]}]}
       ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "Monotonic stack",
+      "trace": [18,18],
+      "text": "Now the names. The answer for each number is called its next greater element. A stack whose numbers only go down, or only go up, is called a monotonic stack. Monotonic means always moving in one direction.",
+      "frames": [
+        {"line":"done","vars":[["answer",[6,6,6,6,6,-1]]],"checks":11,"views":[{"kind":"array","items":[5,4,3,2,1,6]},{"kind":"stack","name":"waiting (stack)","items":[6]},{"kind":"array","name":"next greater","items":[6,6,6,6,6,-1]}]}
+      ]
     }
   ],
   "recap": [
-    "The stack holds boxes still waiting for a bigger number.",
-    "A new number pops every smaller one: it is their answer.",
-    "Use while: one number can answer many."
+    "Waiting numbers sit on a stack that only goes down.",
+    "A bigger number pops every smaller one and is their answer.",
+    "Each number is pushed and popped once: O(n)."
   ],
   "keyPoints": [
-    "A monotonic stack keeps waiting boxes whose numbers only go down.",
+    "A monotonic stack keeps waiting numbers whose values only go down.",
     "A bigger number pops every smaller waiting one and is their next greater.",
-    "Each box is pushed and popped once: O(n). Use while, not if."
+    "Each number is pushed and popped once: O(n). Keep popping with while, not if."
   ],
   "tryIt": {
     "task": "Write next_greater(nums): for each number give back the first bigger number to its right, or -1 if there is none. The starter has a classic bug.",

@@ -1,0 +1,1385 @@
+{
+  "lesson": "dsa-8-6",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "A row of numbers with a window of 3 boxes around the first three.",
+      "views": [
+        {
+          "kind": "array",
+          "items": [
+            1,
+            3,
+            -1,
+            -3,
+            5,
+            3,
+            6,
+            7
+          ],
+          "win": [
+            0,
+            2
+          ]
+        }
+      ]
+    },
+    "example": "A shop owner looks at the highest daily sales in every week: Monday to Sunday, then Tuesday to Monday, and so on.",
+    "name": "Sliding window maximum (monotonic deque)",
+    "definition": "The biggest number in every window of k boxes in a row, found in one pass with a deque.",
+    "usedIn": "Stock charts, traffic monitoring and any report of the highest value in a moving time window."
+  },
+  "questions": [
+    {
+      "id": "dsa-8-6-q1",
+      "display": "11.6.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Drop the old box in time",
+      "prompt": "Give back the biggest number in every window of k numbers in a row, from left to right. The code keeps the front box one step too long. Change one line to fix it. k is between 1 and the length.",
+      "type": "function",
+      "fn": "window_max",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              3,
+              -1,
+              -3,
+              5,
+              3,
+              6,
+              7
+            ],
+            3
+          ],
+          [
+            3,
+            3,
+            5,
+            5,
+            6,
+            7
+          ]
+        ],
+        [
+          [
+            [
+              9,
+              1,
+              2,
+              3
+            ],
+            2
+          ],
+          [
+            9,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              4
+            ],
+            1
+          ],
+          [
+            4
+          ]
+        ],
+        [
+          [
+            [
+              5,
+              4,
+              3,
+              2
+            ],
+            2
+          ],
+          [
+            5,
+            4,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              2,
+              2,
+              2
+            ],
+            3
+          ],
+          [
+            2
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The six windows of 3 have these biggest numbers."
+        },
+        {
+          "test": 1,
+          "why": "9 leaves after the first window, so the second window 1, 2 has 2."
+        },
+        {
+          "test": 2,
+          "why": "One number, one window."
+        }
+      ],
+      "hints": {
+        "idea": "The window ending at i starts at i - k + 1.",
+        "approach": "Box i - k is already outside the window.",
+        "outline": "Drop the front when dq[0] <= i - k."
+      },
+      "tutorial": {
+        "steps": [
+          "Before adding box i, drop the front if it is i - k or less.",
+          "Drop smaller numbers from the back, then add i.",
+          "From i = k - 1 on, the front holds the biggest."
+        ],
+        "why": "With < the box i - k stays one step too long and can be reported for a window it is not in."
+      },
+      "solution": {
+        "python": "from collections import deque\n\n\ndef window_max(nums, k):\n    dq = deque()\n    out = []\n    for i in range(len(nums)):\n        if dq and dq[0] <= i - k:\n            dq.popleft()\n        while dq and nums[dq[-1]] <= nums[i]:\n            dq.pop()\n        dq.append(i)\n        if i >= k - 1:\n            out.append(nums[dq[0]])\n    return out\n",
+        "javascript": "function windowMax(nums, k) {\n  const dq = [];\n  const out = [];\n  for (let i = 0; i < nums.length; i++) {\n    if (dq.length > 0 && dq[0] <= i - k) dq.shift();\n    while (dq.length > 0 && nums[dq[dq.length - 1]] <= nums[i]) dq.pop();\n    dq.push(i);\n    if (i >= k - 1) out.push(nums[dq[0]]);\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] windowMax(long[] nums, long k) {\n        ArrayDeque<Integer> dq = new ArrayDeque<>();\n        List<Long> out = new ArrayList<>();\n        for (int i = 0; i < nums.length; i++) {\n            if (!dq.isEmpty() && dq.peekFirst() <= i - k) dq.pollFirst();\n            while (!dq.isEmpty() && nums[dq.peekLast()] <= nums[i]) dq.pollLast();\n            dq.addLast(i);\n            if (i >= k - 1) out.add(nums[dq.peekFirst()]);\n        }\n        return out.stream().mapToLong(Long::longValue).toArray();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> windowMax(vector<long long> nums, long long k) {\n        deque<int> dq;\n        vector<long long> out;\n        for (int i = 0; i < (int) nums.size(); i++) {\n            if (!dq.empty() && dq.front() <= i - k) dq.pop_front();\n            while (!dq.empty() && nums[dq.back()] <= nums[i]) dq.pop_back();\n            dq.push_back(i);\n            if (i >= k - 1) out.push_back(nums[dq.front()]);\n        }\n        return out;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "from collections import deque\n\n\ndef window_max(nums, k):\n    dq = deque()\n    out = []\n    for i in range(len(nums)):\n        if dq and dq[0] < i - k:\n            dq.popleft()\n        while dq and nums[dq[-1]] <= nums[i]:\n            dq.pop()\n        dq.append(i)\n        if i >= k - 1:\n            out.append(nums[dq[0]])\n    return out\n",
+        "javascript": "function windowMax(nums, k) {\n  const dq = [];\n  const out = [];\n  for (let i = 0; i < nums.length; i++) {\n    if (dq.length > 0 && dq[0] < i - k) dq.shift();\n    while (dq.length > 0 && nums[dq[dq.length - 1]] <= nums[i]) dq.pop();\n    dq.push(i);\n    if (i >= k - 1) out.push(nums[dq[0]]);\n  }\n  return out;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-8-6-q2",
+      "display": "11.6.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "When the first window is full",
+      "prompt": "Give back the biggest number of every window of k numbers. The answer is written only once the first window is full. Fill the blank: the index i of the last box of the first window.",
+      "type": "function",
+      "fn": "window_max_full",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              2,
+              5,
+              1,
+              4
+            ],
+            2
+          ],
+          [
+            5,
+            5,
+            4
+          ]
+        ],
+        [
+          [
+            [
+              3,
+              1
+            ],
+            2
+          ],
+          [
+            3
+          ]
+        ],
+        [
+          [
+            [
+              6,
+              7,
+              8
+            ],
+            1
+          ],
+          [
+            6,
+            7,
+            8
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            4
+          ],
+          [
+            4
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Windows 2 5, 5 1 and 1 4."
+        },
+        {
+          "test": 1,
+          "why": "One window of 2."
+        },
+        {
+          "test": 2,
+          "why": "Every number is its own window."
+        }
+      ],
+      "hints": {
+        "idea": "The first window is boxes 0 to k - 1.",
+        "approach": "Before that, no window is complete.",
+        "outline": "Write k - 1 in the blank."
+      },
+      "tutorial": {
+        "steps": [
+          "Boxes 0 to k - 1 make the first window.",
+          "Its last index is k - 1.",
+          "From there on, each new box ends a new window."
+        ],
+        "why": "Each window ends at some box i with i >= k - 1, so there are n - k + 1 windows."
+      },
+      "solution": {
+        "python": "from collections import deque\n\n\ndef window_max_full(nums, k):\n    dq = deque()\n    out = []\n    for i in range(len(nums)):\n        if dq and dq[0] <= i - k:\n            dq.popleft()\n        while dq and nums[dq[-1]] <= nums[i]:\n            dq.pop()\n        dq.append(i)\n        if i >= k - 1:\n            out.append(nums[dq[0]])\n    return out\n",
+        "javascript": "function windowMaxFull(nums, k) {\n  const dq = [];\n  const out = [];\n  for (let i = 0; i < nums.length; i++) {\n    if (dq.length > 0 && dq[0] <= i - k) dq.shift();\n    while (dq.length > 0 && nums[dq[dq.length - 1]] <= nums[i]) dq.pop();\n    dq.push(i);\n    if (i >= k - 1) out.push(nums[dq[0]]);\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] windowMaxFull(long[] nums, long k) {\n        ArrayDeque<Integer> dq = new ArrayDeque<>();\n        List<Long> out = new ArrayList<>();\n        for (int i = 0; i < nums.length; i++) {\n            if (!dq.isEmpty() && dq.peekFirst() <= i - k) dq.pollFirst();\n            while (!dq.isEmpty() && nums[dq.peekLast()] <= nums[i]) dq.pollLast();\n            dq.addLast(i);\n            if (i >= k - 1) out.add(nums[dq.peekFirst()]);\n        }\n        return out.stream().mapToLong(Long::longValue).toArray();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> windowMaxFull(vector<long long> nums, long long k) {\n        deque<int> dq;\n        vector<long long> out;\n        for (int i = 0; i < (int) nums.size(); i++) {\n            if (!dq.empty() && dq.front() <= i - k) dq.pop_front();\n            while (!dq.empty() && nums[dq.back()] <= nums[i]) dq.pop_back();\n            dq.push_back(i);\n            if (i >= k - 1) out.push_back(nums[dq.front()]);\n        }\n        return out;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "from collections import deque\n\n\ndef window_max_full(nums, k):\n    dq = deque()\n    out = []\n    for i in range(len(nums)):\n        if dq and dq[0] <= i - k:\n            dq.popleft()\n        while dq and nums[dq[-1]] <= nums[i]:\n            dq.pop()\n        dq.append(i)\n        if i >= ___:\n            out.append(nums[dq[0]])\n    return out\n",
+        "javascript": "function windowMaxFull(nums, k) {\n  const dq = [];\n  const out = [];\n  for (let i = 0; i < nums.length; i++) {\n    if (dq.length > 0 && dq[0] <= i - k) dq.shift();\n    while (dq.length > 0 && nums[dq[dq.length - 1]] <= nums[i]) dq.pop();\n    dq.push(i);\n    if (i >= ___) out.push(nums[dq[0]]);\n  }\n  return out;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-8-6-q3",
+      "display": "11.6.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "The slow way first",
+      "prompt": "Give back the biggest number of every window of k numbers in a row. Here, simply look at all k numbers of each window with max. (k is between 1 and the length.)",
+      "type": "function",
+      "fn": "window_max_slow",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              3,
+              -1,
+              -3,
+              5
+            ],
+            3
+          ],
+          [
+            3,
+            3,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              4,
+              2
+            ],
+            1
+          ],
+          [
+            4,
+            2
+          ]
+        ],
+        [
+          [
+            [
+              7
+            ],
+            1
+          ],
+          [
+            7
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              2,
+              1
+            ],
+            2
+          ],
+          [
+            2,
+            3,
+            3,
+            2
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Windows 1 3 -1, 3 -1 -3 and -1 -3 5."
+        },
+        {
+          "test": 1,
+          "why": "Windows of one number."
+        },
+        {
+          "test": 2,
+          "why": "One window."
+        }
+      ],
+      "hints": {
+        "idea": "There are n - k + 1 windows.",
+        "approach": "Window number i is nums[i:i + k].",
+        "outline": "Add max of each window to the answer."
+      },
+      "tutorial": {
+        "steps": [
+          "For i from 0 to n - k: take the slice nums[i:i + k].",
+          "Add its max to the answer.",
+          "Give back the answer."
+        ],
+        "why": "This is right but does k steps per window: O(n times k). The deque in 11.6.1 does O(n)."
+      },
+      "solution": {
+        "python": "def window_max_slow(nums, k):\n    out = []\n    for i in range(len(nums) - k + 1):\n        out.append(max(nums[i:i + k]))\n    return out\n",
+        "javascript": "function windowMaxSlow(nums, k) {\n  const out = [];\n  for (let i = 0; i + k <= nums.length; i++) out.push(Math.max(...nums.slice(i, i + k)));\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] windowMaxSlow(long[] nums, long k) {\n        long[] out = new long[(int) (nums.length - k + 1)];\n        for (int i = 0; i + k <= nums.length; i++) {\n            long best = nums[i];\n            for (int j = i; j < i + k; j++) best = Math.max(best, nums[j]);\n            out[i] = best;\n        }\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> windowMaxSlow(vector<long long> nums, long long k) {\n        vector<long long> out;\n        for (size_t i = 0; i + k <= nums.size(); i++) out.push_back(*max_element(nums.begin() + i, nums.begin() + i + k));\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-6-q4",
+      "display": "11.6.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Sum of every window",
+      "prompt": "Give back the sum of every window of k numbers in a row (as in chapter 6). k is between 1 and the length.",
+      "type": "function",
+      "fn": "window_sums",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            2
+          ],
+          [
+            3,
+            5,
+            7
+          ]
+        ],
+        [
+          [
+            [
+              5
+            ],
+            1
+          ],
+          [
+            5
+          ]
+        ],
+        [
+          [
+            [
+              2,
+              2,
+              2
+            ],
+            3
+          ],
+          [
+            6
+          ]
+        ],
+        [
+          [
+            [
+              3,
+              -1,
+              4,
+              1,
+              5
+            ],
+            3
+          ],
+          [
+            6,
+            4,
+            10
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1+2, 2+3, 3+4."
+        },
+        {
+          "test": 1,
+          "why": "One window."
+        },
+        {
+          "test": 2,
+          "why": "One window of all three."
+        }
+      ],
+      "hints": {
+        "idea": "Moving the window adds one number and removes one.",
+        "approach": "Start with the sum of the first k numbers.",
+        "outline": "Then for each next box: add nums[i], take away nums[i - k]."
+      },
+      "tutorial": {
+        "steps": [
+          "total = sum of nums[0:k]. out = [total].",
+          "For i from k to n - 1: total += nums[i] - nums[i - k]; add total.",
+          "Give back out."
+        ],
+        "why": "Sums can be updated in one step as the window slides. The biggest number cannot, which is why the max needs a deque."
+      },
+      "solution": {
+        "python": "def window_sums(nums, k):\n    total = sum(nums[:k])\n    out = [total]\n    for i in range(k, len(nums)):\n        total += nums[i] - nums[i - k]\n        out.append(total)\n    return out\n",
+        "javascript": "function windowSums(nums, k) {\n  let total = 0;\n  for (let i = 0; i < k; i++) total += nums[i];\n  const out = [total];\n  for (let i = k; i < nums.length; i++) {\n    total += nums[i] - nums[i - k];\n    out.push(total);\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] windowSums(long[] nums, long k) {\n        long total = 0;\n        for (int i = 0; i < k; i++) total += nums[i];\n        List<Long> out = new ArrayList<>();\n        out.add(total);\n        for (int i = (int) k; i < nums.length; i++) {\n            total += nums[i] - nums[i - (int) k];\n            out.add(total);\n        }\n        return out.stream().mapToLong(Long::longValue).toArray();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> windowSums(vector<long long> nums, long long k) {\n        long long total = 0;\n        for (long long i = 0; i < k; i++) total += nums[i];\n        vector<long long> out = {total};\n        for (size_t i = k; i < nums.size(); i++) {\n            total += nums[i] - nums[i - k];\n            out.push_back(total);\n        }\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-6-q5",
+      "display": "11.6.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "The smallest in each window",
+      "prompt": "Give back the smallest number of every window of k numbers in a row, in one pass with a deque. k is between 1 and the length.",
+      "type": "function",
+      "fn": "window_min",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              4,
+              2,
+              12,
+              3,
+              8
+            ],
+            3
+          ],
+          [
+            2,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              5,
+              6
+            ],
+            1
+          ],
+          [
+            5,
+            6
+          ]
+        ],
+        [
+          [
+            [
+              9
+            ],
+            1
+          ],
+          [
+            9
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              3,
+              2,
+              5,
+              4
+            ],
+            2
+          ],
+          [
+            1,
+            2,
+            2,
+            4
+          ]
+        ],
+        [
+          [
+            [
+              7,
+              7,
+              7
+            ],
+            2
+          ],
+          [
+            7,
+            7
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Windows 4 2 12, 2 12 3, 12 3 8."
+        },
+        {
+          "test": 1,
+          "why": "Windows of one number."
+        },
+        {
+          "test": 2,
+          "why": "One window."
+        }
+      ],
+      "hints": {
+        "idea": "Flip the idea of 11.6.1: keep numbers going UP from front to back.",
+        "approach": "A new number removes every bigger number from the back.",
+        "outline": "The front is the smallest of the window."
+      },
+      "tutorial": {
+        "steps": [
+          "Drop the front box if it is i - k or less.",
+          "While the back number >= nums[i], drop it.",
+          "Add i. From i = k - 1, add nums[front] to the answer."
+        ],
+        "why": "A bigger number that came earlier can never be the smallest while the new, smaller number is in the window."
+      },
+      "solution": {
+        "python": "from collections import deque\n\n\ndef window_min(nums, k):\n    dq = deque()\n    out = []\n    for i in range(len(nums)):\n        if dq and dq[0] <= i - k:\n            dq.popleft()\n        while dq and nums[dq[-1]] >= nums[i]:\n            dq.pop()\n        dq.append(i)\n        if i >= k - 1:\n            out.append(nums[dq[0]])\n    return out\n",
+        "javascript": "function windowMin(nums, k) {\n  const dq = [];\n  const out = [];\n  for (let i = 0; i < nums.length; i++) {\n    if (dq.length > 0 && dq[0] <= i - k) dq.shift();\n    while (dq.length > 0 && nums[dq[dq.length - 1]] >= nums[i]) dq.pop();\n    dq.push(i);\n    if (i >= k - 1) out.push(nums[dq[0]]);\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] windowMin(long[] nums, long k) {\n        ArrayDeque<Integer> dq = new ArrayDeque<>();\n        List<Long> out = new ArrayList<>();\n        for (int i = 0; i < nums.length; i++) {\n            if (!dq.isEmpty() && dq.peekFirst() <= i - k) dq.pollFirst();\n            while (!dq.isEmpty() && nums[dq.peekLast()] >= nums[i]) dq.pollLast();\n            dq.addLast(i);\n            if (i >= k - 1) out.add(nums[dq.peekFirst()]);\n        }\n        return out.stream().mapToLong(Long::longValue).toArray();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> windowMin(vector<long long> nums, long long k) {\n        deque<int> dq;\n        vector<long long> out;\n        for (int i = 0; i < (int) nums.size(); i++) {\n            if (!dq.empty() && dq.front() <= i - k) dq.pop_front();\n            while (!dq.empty() && nums[dq.back()] >= nums[i]) dq.pop_back();\n            dq.push_back(i);\n            if (i >= k - 1) out.push_back(nums[dq.front()]);\n        }\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-6-q6",
+      "display": "11.6.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "First minus number in each window",
+      "prompt": "For every window of k numbers in a row, give back the first negative number in it (the leftmost), or 0 if it has none.",
+      "type": "function",
+      "fn": "first_negative",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              -8,
+              2,
+              3,
+              -6,
+              10
+            ],
+            2
+          ],
+          [
+            -8,
+            0,
+            -6,
+            -6
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            2
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            [
+              -1
+            ],
+            1
+          ],
+          [
+            -1
+          ]
+        ],
+        [
+          [
+            [
+              4,
+              -2,
+              -3,
+              5
+            ],
+            3
+          ],
+          [
+            -2,
+            -2
+          ]
+        ],
+        [
+          [
+            [
+              -5,
+              -7,
+              1
+            ],
+            1
+          ],
+          [
+            -5,
+            -7,
+            0
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Windows -8 2, 2 3, 3 -6, -6 10."
+        },
+        {
+          "test": 1,
+          "why": "No negatives at all."
+        },
+        {
+          "test": 2,
+          "why": "One window with -1."
+        }
+      ],
+      "hints": {
+        "idea": "Keep only the indexes of negative numbers, in order, in a deque.",
+        "approach": "Drop the front when it leaves the window.",
+        "outline": "The answer is nums[front], or 0 if the deque is empty."
+      },
+      "tutorial": {
+        "steps": [
+          "For each i: if nums[i] < 0, append i.",
+          "If the front index is i - k or less, drop it.",
+          "From i = k - 1 on, add nums[front] or 0."
+        ],
+        "why": "Negative indexes join in order, so the front is always the leftmost negative still in the window."
+      },
+      "solution": {
+        "python": "from collections import deque\n\n\ndef first_negative(nums, k):\n    dq = deque()\n    out = []\n    for i in range(len(nums)):\n        if nums[i] < 0:\n            dq.append(i)\n        if dq and dq[0] <= i - k:\n            dq.popleft()\n        if i >= k - 1:\n            if dq:\n                out.append(nums[dq[0]])\n            else:\n                out.append(0)\n    return out\n",
+        "javascript": "function firstNegative(nums, k) {\n  const dq = [];\n  const out = [];\n  for (let i = 0; i < nums.length; i++) {\n    if (nums[i] < 0) dq.push(i);\n    if (dq.length > 0 && dq[0] <= i - k) dq.shift();\n    if (i >= k - 1) out.push(dq.length > 0 ? nums[dq[0]] : 0);\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] firstNegative(long[] nums, long k) {\n        ArrayDeque<Integer> dq = new ArrayDeque<>();\n        List<Long> out = new ArrayList<>();\n        for (int i = 0; i < nums.length; i++) {\n            if (nums[i] < 0) dq.addLast(i);\n            if (!dq.isEmpty() && dq.peekFirst() <= i - k) dq.pollFirst();\n            if (i >= k - 1) out.add(dq.isEmpty() ? 0L : nums[dq.peekFirst()]);\n        }\n        return out.stream().mapToLong(Long::longValue).toArray();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> firstNegative(vector<long long> nums, long long k) {\n        deque<int> dq;\n        vector<long long> out;\n        for (int i = 0; i < (int) nums.size(); i++) {\n            if (nums[i] < 0) dq.push_back(i);\n            if (!dq.empty() && dq.front() <= i - k) dq.pop_front();\n            if (i >= k - 1) out.push_back(dq.empty() ? 0 : nums[dq.front()]);\n        }\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-6-q7",
+      "display": "11.6.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Spread of each window",
+      "prompt": "For every window of k numbers in a row, give back the biggest number minus the smallest number in it. Use two deques: one for the biggest and one for the smallest.",
+      "type": "function",
+      "fn": "window_spread",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              5,
+              2,
+              8,
+              3
+            ],
+            3
+          ],
+          [
+            4,
+            6,
+            6
+          ]
+        ],
+        [
+          [
+            [
+              4,
+              4,
+              4
+            ],
+            2
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            [
+              7
+            ],
+            1
+          ],
+          [
+            0
+          ]
+        ],
+        [
+          [
+            [
+              10,
+              1,
+              10,
+              1
+            ],
+            2
+          ],
+          [
+            9,
+            9,
+            9
+          ]
+        ],
+        [
+          [
+            [
+              3,
+              1,
+              4,
+              1,
+              5,
+              9
+            ],
+            4
+          ],
+          [
+            3,
+            4,
+            8
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Windows 1 5 2 (5 - 1), 5 2 8 (8 - 2), 2 8 3 (8 - 2)."
+        },
+        {
+          "test": 1,
+          "why": "All the same: spread 0."
+        },
+        {
+          "test": 2,
+          "why": "One number: spread 0."
+        }
+      ],
+      "hints": {
+        "idea": "Run the window max and the window min side by side.",
+        "approach": "big keeps numbers going down; small keeps numbers going up.",
+        "outline": "Each window: nums[big front] - nums[small front]."
+      },
+      "tutorial": {
+        "steps": [
+          "Make two deques, big and small.",
+          "For each i: drop old fronts from both.",
+          "Drop smaller numbers from the back of big, bigger numbers from the back of small. Add i to both.",
+          "From i = k - 1: add nums[big[0]] - nums[small[0]]."
+        ],
+        "why": "Each deque does its own job in O(n), so both together are still O(n)."
+      },
+      "solution": {
+        "python": "from collections import deque\n\n\ndef window_spread(nums, k):\n    big = deque()\n    small = deque()\n    out = []\n    for i in range(len(nums)):\n        if big and big[0] <= i - k:\n            big.popleft()\n        if small and small[0] <= i - k:\n            small.popleft()\n        while big and nums[big[-1]] <= nums[i]:\n            big.pop()\n        while small and nums[small[-1]] >= nums[i]:\n            small.pop()\n        big.append(i)\n        small.append(i)\n        if i >= k - 1:\n            out.append(nums[big[0]] - nums[small[0]])\n    return out\n",
+        "javascript": "function windowSpread(nums, k) {\n  const big = [];\n  const small = [];\n  const out = [];\n  for (let i = 0; i < nums.length; i++) {\n    if (big.length > 0 && big[0] <= i - k) big.shift();\n    if (small.length > 0 && small[0] <= i - k) small.shift();\n    while (big.length > 0 && nums[big[big.length - 1]] <= nums[i]) big.pop();\n    while (small.length > 0 && nums[small[small.length - 1]] >= nums[i]) small.pop();\n    big.push(i);\n    small.push(i);\n    if (i >= k - 1) out.push(nums[big[0]] - nums[small[0]]);\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] windowSpread(long[] nums, long k) {\n        ArrayDeque<Integer> big = new ArrayDeque<>(), small = new ArrayDeque<>();\n        List<Long> out = new ArrayList<>();\n        for (int i = 0; i < nums.length; i++) {\n            if (!big.isEmpty() && big.peekFirst() <= i - k) big.pollFirst();\n            if (!small.isEmpty() && small.peekFirst() <= i - k) small.pollFirst();\n            while (!big.isEmpty() && nums[big.peekLast()] <= nums[i]) big.pollLast();\n            while (!small.isEmpty() && nums[small.peekLast()] >= nums[i]) small.pollLast();\n            big.addLast(i);\n            small.addLast(i);\n            if (i >= k - 1) out.add(nums[big.peekFirst()] - nums[small.peekFirst()]);\n        }\n        return out.stream().mapToLong(Long::longValue).toArray();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> windowSpread(vector<long long> nums, long long k) {\n        deque<int> big, small;\n        vector<long long> out;\n        for (int i = 0; i < (int) nums.size(); i++) {\n            if (!big.empty() && big.front() <= i - k) big.pop_front();\n            if (!small.empty() && small.front() <= i - k) small.pop_front();\n            while (!big.empty() && nums[big.back()] <= nums[i]) big.pop_back();\n            while (!small.empty() && nums[small.back()] >= nums[i]) small.pop_back();\n            big.push_back(i);\n            small.push_back(i);\n            if (i >= k - 1) out.push_back(nums[big.front()] - nums[small.front()]);\n        }\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-6-q8",
+      "display": "11.6.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Best day first",
+      "prompt": "Count the windows of k numbers in a row whose first number is the biggest in the window (ties count: the first number only has to be at least as big as all the others).",
+      "type": "function",
+      "fn": "first_is_biggest",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              5,
+              3,
+              4,
+              1,
+              2
+            ],
+            3
+          ],
+          2
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            2
+          ],
+          0
+        ],
+        [
+          [
+            [
+              4,
+              4,
+              4
+            ],
+            2
+          ],
+          2
+        ],
+        [
+          [
+            [
+              9
+            ],
+            1
+          ],
+          1
+        ],
+        [
+          [
+            [
+              3,
+              2,
+              1,
+              5
+            ],
+            2
+          ],
+          2
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "5 3 4 starts with its biggest, so does 4 1 2. 3 4 1 does not."
+        },
+        {
+          "test": 1,
+          "why": "Every window starts with its smaller number."
+        },
+        {
+          "test": 2,
+          "why": "Ties count, so both windows count."
+        }
+      ],
+      "hints": {
+        "idea": "Work out the window maximums first, as in 11.6.1.",
+        "approach": "Window number j starts at box j.",
+        "outline": "Count the j where nums[j] equals the maximum of window j."
+      },
+      "tutorial": {
+        "steps": [
+          "Find the maximum of every window with the deque.",
+          "For j from 0 to the number of windows - 1: if nums[j] equals maxes[j], count it.",
+          "Give back the count."
+        ],
+        "why": "The deque gives every window maximum in O(n), so the whole count is O(n)."
+      },
+      "solution": {
+        "python": "from collections import deque\n\n\ndef first_is_biggest(nums, k):\n    dq = deque()\n    maxes = []\n    for i in range(len(nums)):\n        if dq and dq[0] <= i - k:\n            dq.popleft()\n        while dq and nums[dq[-1]] <= nums[i]:\n            dq.pop()\n        dq.append(i)\n        if i >= k - 1:\n            maxes.append(nums[dq[0]])\n    count = 0\n    for j in range(len(maxes)):\n        if nums[j] == maxes[j]:\n            count += 1\n    return count\n",
+        "javascript": "function firstIsBiggest(nums, k) {\n  const dq = [];\n  const maxes = [];\n  for (let i = 0; i < nums.length; i++) {\n    if (dq.length > 0 && dq[0] <= i - k) dq.shift();\n    while (dq.length > 0 && nums[dq[dq.length - 1]] <= nums[i]) dq.pop();\n    dq.push(i);\n    if (i >= k - 1) maxes.push(nums[dq[0]]);\n  }\n  let count = 0;\n  for (let j = 0; j < maxes.length; j++) {\n    if (nums[j] === maxes[j]) count += 1;\n  }\n  return count;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long firstIsBiggest(long[] nums, long k) {\n        ArrayDeque<Integer> dq = new ArrayDeque<>();\n        List<Long> maxes = new ArrayList<>();\n        for (int i = 0; i < nums.length; i++) {\n            if (!dq.isEmpty() && dq.peekFirst() <= i - k) dq.pollFirst();\n            while (!dq.isEmpty() && nums[dq.peekLast()] <= nums[i]) dq.pollLast();\n            dq.addLast(i);\n            if (i >= k - 1) maxes.add(nums[dq.peekFirst()]);\n        }\n        long count = 0;\n        for (int j = 0; j < maxes.size(); j++) if (nums[j] == maxes.get(j)) count++;\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long firstIsBiggest(vector<long long> nums, long long k) {\n        deque<int> dq;\n        vector<long long> maxes;\n        for (int i = 0; i < (int) nums.size(); i++) {\n            if (!dq.empty() && dq.front() <= i - k) dq.pop_front();\n            while (!dq.empty() && nums[dq.back()] <= nums[i]) dq.pop_back();\n            dq.push_back(i);\n            if (i >= k - 1) maxes.push_back(nums[dq.front()]);\n        }\n        long long count = 0;\n        for (size_t j = 0; j < maxes.size(); j++) if (nums[j] == maxes[j]) count++;\n        return count;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-6-q9",
+      "display": "11.6.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Longest calm stretch",
+      "prompt": "Give back the length of the longest stretch of numbers side by side in which the biggest number minus the smallest number is at most limit.",
+      "type": "function",
+      "fn": "longest_calm",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        },
+        {
+          "name": "limit",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              8,
+              2,
+              4,
+              7
+            ],
+            4
+          ],
+          2
+        ],
+        [
+          [
+            [
+              10,
+              1,
+              2,
+              4,
+              7,
+              2
+            ],
+            5
+          ],
+          4
+        ],
+        [
+          [
+            [],
+            3
+          ],
+          0
+        ],
+        [
+          [
+            [
+              4,
+              4,
+              4
+            ],
+            0
+          ],
+          3
+        ],
+        [
+          [
+            [
+              1,
+              5,
+              6,
+              7,
+              8,
+              10,
+              6,
+              5,
+              6
+            ],
+            4
+          ],
+          5
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "2 4 has spread 2; 4 7 has spread 3. Any three in a row spread more than 4."
+        },
+        {
+          "test": 1,
+          "why": "2 4 7 2 has spread 5."
+        },
+        {
+          "test": 2,
+          "why": "No numbers."
+        }
+      ],
+      "hints": {
+        "idea": "Use a window that grows on the right and shrinks on the left (chapter 6), with two deques for its max and min.",
+        "approach": "Add box right to both deques. While max - min > limit, move left on and drop fronts that are now outside.",
+        "outline": "Keep the biggest right - left + 1."
+      },
+      "tutorial": {
+        "steps": [
+          "left = 0, best = 0, deques big and small.",
+          "For each right: add it to both deques (removing from the backs as in 11.6.7).",
+          "While nums[big[0]] - nums[small[0]] > limit: left += 1; drop fronts less than left.",
+          "best = max(best, right - left + 1)."
+        ],
+        "why": "The window only moves forward, and each box joins and leaves each deque once, so the whole search is O(n)."
+      },
+      "solution": {
+        "python": "from collections import deque\n\n\ndef longest_calm(nums, limit):\n    big = deque()\n    small = deque()\n    left = 0\n    best = 0\n    for right in range(len(nums)):\n        while big and nums[big[-1]] <= nums[right]:\n            big.pop()\n        while small and nums[small[-1]] >= nums[right]:\n            small.pop()\n        big.append(right)\n        small.append(right)\n        while nums[big[0]] - nums[small[0]] > limit:\n            left += 1\n            if big[0] < left:\n                big.popleft()\n            if small[0] < left:\n                small.popleft()\n        best = max(best, right - left + 1)\n    return best\n",
+        "javascript": "function longestCalm(nums, limit) {\n  const big = [];\n  const small = [];\n  let left = 0;\n  let best = 0;\n  for (let right = 0; right < nums.length; right++) {\n    while (big.length > 0 && nums[big[big.length - 1]] <= nums[right]) big.pop();\n    while (small.length > 0 && nums[small[small.length - 1]] >= nums[right]) small.pop();\n    big.push(right);\n    small.push(right);\n    while (nums[big[0]] - nums[small[0]] > limit) {\n      left += 1;\n      if (big[0] < left) big.shift();\n      if (small[0] < left) small.shift();\n    }\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long longestCalm(long[] nums, long limit) {\n        ArrayDeque<Integer> big = new ArrayDeque<>(), small = new ArrayDeque<>();\n        int left = 0;\n        long best = 0;\n        for (int right = 0; right < nums.length; right++) {\n            while (!big.isEmpty() && nums[big.peekLast()] <= nums[right]) big.pollLast();\n            while (!small.isEmpty() && nums[small.peekLast()] >= nums[right]) small.pollLast();\n            big.addLast(right);\n            small.addLast(right);\n            while (nums[big.peekFirst()] - nums[small.peekFirst()] > limit) {\n                left++;\n                if (big.peekFirst() < left) big.pollFirst();\n                if (small.peekFirst() < left) small.pollFirst();\n            }\n            best = Math.max(best, right - left + 1);\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long longestCalm(vector<long long> nums, long long limit) {\n        deque<int> big, small;\n        int left = 0;\n        long long best = 0;\n        for (int right = 0; right < (int) nums.size(); right++) {\n            while (!big.empty() && nums[big.back()] <= nums[right]) big.pop_back();\n            while (!small.empty() && nums[small.back()] >= nums[right]) small.pop_back();\n            big.push_back(right);\n            small.push_back(right);\n            while (nums[big.front()] - nums[small.front()] > limit) {\n                left++;\n                if (big.front() < left) big.pop_front();\n                if (small.front() < left) small.pop_front();\n            }\n            best = max(best, (long long) (right - left + 1));\n        }\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-6-q10",
+      "display": "11.6.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Hop the stones",
+      "prompt": "Stones lie in a row with points nums[i] (points can be negative). You start on stone 0 and must end on the last stone. From a stone you can hop forward 1 to k stones. You collect the points of every stone you stand on. Give back the biggest total you can collect. The row is never empty.",
+      "type": "function",
+      "fn": "best_hops",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              1,
+              -1,
+              -2,
+              4,
+              -7,
+              3
+            ],
+            2
+          ],
+          7
+        ],
+        [
+          [
+            [
+              10,
+              -5,
+              -2,
+              4,
+              0,
+              3
+            ],
+            3
+          ],
+          17
+        ],
+        [
+          [
+            [
+              5
+            ],
+            2
+          ],
+          5
+        ],
+        [
+          [
+            [
+              1,
+              -5,
+              -5,
+              1
+            ],
+            1
+          ],
+          -8
+        ],
+        [
+          [
+            [
+              2,
+              -1,
+              3
+            ],
+            2
+          ],
+          5
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Stand on 1, -1, 4, 3: total 7."
+        },
+        {
+          "test": 1,
+          "why": "Stand on 10, 4, 3: total 17."
+        },
+        {
+          "test": 2,
+          "why": "Only one stone."
+        }
+      ],
+      "hints": {
+        "idea": "best[i] = nums[i] + the biggest best among the k stones before i.",
+        "approach": "That biggest best is a window maximum over best values: use a deque of indexes.",
+        "outline": "Drop the front if it is more than k stones back; drop smaller best values from the back before adding i."
+      },
+      "tutorial": {
+        "steps": [
+          "best[0] = nums[0]; the deque holds index 0.",
+          "For i from 1: drop the front if it is less than i - k.",
+          "best[i] = nums[i] + best[front].",
+          "While the back has best <= best[i], drop it. Add i. Give back best[n - 1]."
+        ],
+        "why": "Each stone needs the biggest best in the window just behind it, which the deque gives in one step: O(n) in all."
+      },
+      "solution": {
+        "python": "from collections import deque\n\n\ndef best_hops(nums, k):\n    best = [0] * len(nums)\n    best[0] = nums[0]\n    dq = deque([0])\n    for i in range(1, len(nums)):\n        if dq[0] < i - k:\n            dq.popleft()\n        best[i] = nums[i] + best[dq[0]]\n        while dq and best[dq[-1]] <= best[i]:\n            dq.pop()\n        dq.append(i)\n    return best[-1]\n",
+        "javascript": "function bestHops(nums, k) {\n  const best = new Array(nums.length).fill(0);\n  best[0] = nums[0];\n  const dq = [0];\n  for (let i = 1; i < nums.length; i++) {\n    if (dq[0] < i - k) dq.shift();\n    best[i] = nums[i] + best[dq[0]];\n    while (dq.length > 0 && best[dq[dq.length - 1]] <= best[i]) dq.pop();\n    dq.push(i);\n  }\n  return best[nums.length - 1];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long bestHops(long[] nums, long k) {\n        long[] best = new long[nums.length];\n        best[0] = nums[0];\n        ArrayDeque<Integer> dq = new ArrayDeque<>();\n        dq.addLast(0);\n        for (int i = 1; i < nums.length; i++) {\n            if (dq.peekFirst() < i - k) dq.pollFirst();\n            best[i] = nums[i] + best[dq.peekFirst()];\n            while (!dq.isEmpty() && best[dq.peekLast()] <= best[i]) dq.pollLast();\n            dq.addLast(i);\n        }\n        return best[nums.length - 1];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long bestHops(vector<long long> nums, long long k) {\n        vector<long long> best(nums.size(), 0);\n        best[0] = nums[0];\n        deque<int> dq = {0};\n        for (int i = 1; i < (int) nums.size(); i++) {\n            if (dq.front() < i - k) dq.pop_front();\n            best[i] = nums[i] + best[dq.front()];\n            while (!dq.empty() && best[dq.back()] <= best[i]) dq.pop_back();\n            dq.push_back(i);\n        }\n        return best.back();\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-6-q11",
+      "display": "Assignment 11.6",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Highest price so far this week",
+      "prompt": "prices gives a price for each day. For every day, give back the highest price among that day and the k - 1 days before it (fewer at the start, when there are not that many days yet).",
+      "type": "function",
+      "fn": "recent_high",
+      "params": [
+        {
+          "name": "prices",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              3,
+              1,
+              4,
+              1,
+              5
+            ],
+            3
+          ],
+          [
+            3,
+            3,
+            4,
+            4,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              7,
+              6,
+              5
+            ],
+            2
+          ],
+          [
+            7,
+            7,
+            6
+          ]
+        ],
+        [
+          [
+            [],
+            4
+          ],
+          []
+        ],
+        [
+          [
+            [
+              2,
+              9
+            ],
+            5
+          ],
+          [
+            2,
+            9
+          ]
+        ],
+        [
+          [
+            [
+              8,
+              1,
+              1,
+              1
+            ],
+            1
+          ],
+          [
+            8,
+            1,
+            1,
+            1
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Day 3 sees 3 1 4: 4. Day 4 sees 1 4 1: 4."
+        },
+        {
+          "test": 1,
+          "why": "Each day looks at itself and the day before."
+        },
+        {
+          "test": 2,
+          "why": "No days."
+        }
+      ],
+      "hints": {
+        "idea": "This is the window maximum, but an answer is written for every day, even before the first window is full.",
+        "approach": "Use the same deque as 11.6.1.",
+        "outline": "Leave out the check i >= k - 1."
+      },
+      "tutorial": {
+        "steps": [
+          "For each day i: drop the front if it is i - k or less.",
+          "Drop smaller prices from the back, then add i.",
+          "Add prices[front] to the answer for every day."
+        ],
+        "why": "The deque already holds the best day of the last k days, so every day can read its answer at the front."
+      },
+      "solution": {
+        "python": "from collections import deque\n\n\ndef recent_high(prices, k):\n    dq = deque()\n    out = []\n    for i in range(len(prices)):\n        if dq and dq[0] <= i - k:\n            dq.popleft()\n        while dq and prices[dq[-1]] <= prices[i]:\n            dq.pop()\n        dq.append(i)\n        out.append(prices[dq[0]])\n    return out\n",
+        "javascript": "function recentHigh(prices, k) {\n  const dq = [];\n  const out = [];\n  for (let i = 0; i < prices.length; i++) {\n    if (dq.length > 0 && dq[0] <= i - k) dq.shift();\n    while (dq.length > 0 && prices[dq[dq.length - 1]] <= prices[i]) dq.pop();\n    dq.push(i);\n    out.push(prices[dq[0]]);\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] recentHigh(long[] prices, long k) {\n        ArrayDeque<Integer> dq = new ArrayDeque<>();\n        long[] out = new long[prices.length];\n        for (int i = 0; i < prices.length; i++) {\n            if (!dq.isEmpty() && dq.peekFirst() <= i - k) dq.pollFirst();\n            while (!dq.isEmpty() && prices[dq.peekLast()] <= prices[i]) dq.pollLast();\n            dq.addLast(i);\n            out[i] = prices[dq.peekFirst()];\n        }\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> recentHigh(vector<long long> prices, long long k) {\n        deque<int> dq;\n        vector<long long> out;\n        for (int i = 0; i < (int) prices.size(); i++) {\n            if (!dq.empty() && dq.front() <= i - k) dq.pop_front();\n            while (!dq.empty() && prices[dq.back()] <= prices[i]) dq.pop_back();\n            dq.push_back(i);\n            out.push_back(prices[dq.front()]);\n        }\n        return out;\n    }\n};\n"
+      }
+    }
+  ]
+}

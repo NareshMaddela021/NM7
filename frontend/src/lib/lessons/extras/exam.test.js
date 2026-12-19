@@ -70,7 +70,10 @@ describe.each(BANK_FILES)('exam bank %s', (_, course, x) => {
   });
   it('every practical question: each check passes on the solution, the starter fails one', () => {
     const prac = x.questions.filter((q) => q.type === 'practical');
-    expect(prac.length).toBeGreaterThan(0);
+    // a bank whose papers take practical questions has some; a multiple-choice-only bank (DSA: practical 0 in every
+    // mix rule, WRITING.md) has none
+    const takesPractical = x.settings.mix.some((r) => (r.practical ?? 0) > 0);
+    expect(prac.length > 0).toBe(takesPractical);
     for (const q of prac) verifyTask(q);
   });
 });
@@ -158,6 +161,18 @@ describe('the answers never reach the browser', () => {
     const src = fileURLToPath(new URL('../../../', import.meta.url));
     const files = readdirSync(src, { recursive: true }).filter((f) => /\.(js|jsx)$/.test(f) && !/\.test\.(js|jsx)$/.test(f));
     const loads = /(?:import\s*\(|glob\(|from\s+)\s*['"`[][^'"`\n]*(?:\/grand\/|exam\.json|sample-bank)/;
-    expect(files.filter((f) => loads.test(readFileSync(join(src, f), 'utf8')))).toEqual([]);
+    // PLAN DSA-BEGINNER: the one exception, the DSA grand assignments, which run in the browser: only their loader reads
+    // them, and every build takes the answer out of them (vite.config.js dsaGrandPlugin, checked below)
+    expect(files.filter((f) => loads.test(readFileSync(join(src, f), 'utf8')))).toEqual([join('lib', 'dsacourse', 'load.js')]);
+    expect(readFileSync(join(src, 'lib/dsacourse/load.js'), 'utf8').match(/glob\([^)]*\/grand\//g)).toEqual(["glob('../../content/dsacourse/grand/"]);
+  });
+
+  it('a build takes the answer out of a DSA grand assignment', async () => {
+    const { DSA_GRAND, withoutGrandAnswer, dsaGrandPlugin } = await import('../../../../vite.config.js');
+    expect(DSA_GRAND.test('/x/src/content/dsacourse/grand/dsa-ch1.json')).toBe(true);
+    expect(dsaGrandPlugin().apply).toBe('build');
+    const file = { chapter: 'dsa-ch1', finished: true, problem: { id: 'dsa-ch1-grand', prompt: 'p', tests: [{ in: '', out: 'x' }], hints: { idea: 'i' }, solution: { python: 'print("x")' }, tutorial: { steps: ['a'], why: 'w' } } };
+    const out = JSON.parse(withoutGrandAnswer(JSON.stringify(file)));
+    expect(out.problem).toEqual({ id: 'dsa-ch1-grand', prompt: 'p', tests: [{ in: '', out: 'x' }], hints: { idea: 'i' } });
   });
 });

@@ -1,0 +1,211 @@
+{
+  "id": "dsa-b19-1",
+  "course": "dsa",
+  "chapter": 19,
+  "n": 1,
+  "title": "Binary numbers basics",
+  "minutes": 5,
+  "topic": "dp-2d-bits-tries",
+  "goal": "See how a number is written with only 0 and 1, and turn any whole number into binary by dividing by 2 and reading the remainders from the last one back.",
+  "scene": "dsa",
+  "level": "beginner",
+  "video": null,
+  "runs": {
+    "main": {"algo":"toBinary","input":{"n":13}},
+    "trap": {"algo":"toBinary","input":{"n":13},"variant":"forwardOrder"}
+  },
+  "code": {
+    "plain": [
+      ["start","Start with an empty row of boxes for the remainders"],
+      [
+        "divide",
+        "While n is more than 0, divide n by 2, write the remainder (0 or 1) in the next box and keep the whole part as the new n"
+      ],
+      ["read","Read the boxes from the last one back to the first, writing each digit"],
+      ["done","Give back the digits, which is n written in binary"]
+    ],
+    "python": [
+      [null,"def to_binary(n):"],
+      ["start","    remainders = []"],
+      [null,"    while n > 0:"],
+      ["divide","        remainders.append(n % 2)"],
+      [null,"        n = n // 2"],
+      [null,"    answer = ''"],
+      [null,"    for k in range(len(remainders) - 1, -1, -1):"],
+      ["read","        answer = answer + str(remainders[k])"],
+      ["done","    return answer"]
+    ],
+    "javascript": [
+      [null,"function toBinary(n) {"],
+      ["start","  const remainders = [];"],
+      [null,"  while (n > 0) {"],
+      ["divide","    remainders.push(n % 2);"],
+      [null,"    n = Math.floor(n / 2);"],
+      [null,"  }"],
+      [null,"  let answer = '';"],
+      [null,"  for (let k = remainders.length - 1; k >= 0; k--) {"],
+      ["read","    answer = answer + String(remainders[k]);"],
+      [null,"  }"],
+      ["done","  return answer;"],
+      [null,"}"]
+    ],
+    "java": [
+      [null,"String toBinary(int n) {"],
+      ["start","    List<Integer> remainders = new ArrayList<>();"],
+      [null,"    while (n > 0) {"],
+      ["divide","        remainders.add(n % 2);"],
+      [null,"        n = n / 2;"],
+      [null,"    }"],
+      [null,"    String answer = \"\";"],
+      [null,"    for (int k = remainders.size() - 1; k >= 0; k--) {"],
+      ["read","        answer = answer + remainders.get(k);"],
+      [null,"    }"],
+      ["done","    return answer;"],
+      [null,"}"]
+    ],
+    "cpp": [
+      [null,"string toBinary(int n) {"],
+      ["start","    vector<int> remainders;"],
+      [null,"    while (n > 0) {"],
+      ["divide","        remainders.push_back(n % 2);"],
+      [null,"        n = n / 2;"],
+      [null,"    }"],
+      [null,"    string answer = \"\";"],
+      [null,"    for (int k = (int)remainders.size() - 1; k >= 0; k--) {"],
+      ["read","        answer = answer + to_string(remainders[k]);"],
+      [null,"    }"],
+      ["done","    return answer;"],
+      [null,"}"]
+    ]
+  },
+  "steps": [
+    {
+      "stage": "picture",
+      "label": "concept",
+      "title": "Only two digits",
+      "trace": [0,0],
+      "text": "We write 13 as 1 ten and 3 ones. Each place is worth 10 times the place on its right. A computer has only two digits, 0 and 1. Its places are worth 1, 2, 4, 8, 16 and so on: each place is worth 2 times the place on its right. 13 is 8 + 4 + 1, so it is written 1101: one 8, one 4, no 2 and one 1.",
+      "frames": [
+        {"line":"start","vars":[["n",13],["remainders",0]],"checks":0,"views":[{"kind":"array","name":"remainders","items":[]}]}
+      ]
+    },
+    {
+      "stage": "animation",
+      "label": "result",
+      "title": "Divide by 2 and keep the remainder",
+      "trace": [1,2],
+      "text": "To find the digits, divide by 2. 13 divided by 2 is 6 with remainder 1, so box 0 gets 1. Now n is 6. 6 divided by 2 is 3 with remainder 0, so box 1 gets 0.",
+      "frames": [
+        {"line":"divide","vars":[["n",6],["remainder",1]],"checks":1,"views":[{"kind":"array","name":"remainders","items":[1],"marks":{"0":"lit"}}]},
+        {"line":"divide","vars":[["n",3],["remainder",0]],"checks":2,"views":[{"kind":"array","name":"remainders","items":[1,0],"marks":{"1":"lit"}}]}
+      ]
+    },
+    {
+      "stage": "animation",
+      "label": "result",
+      "title": "Until nothing is left",
+      "trace": [3,4],
+      "text": "3 divided by 2 is 1 with remainder 1. Then 1 divided by 2 is 0 with remainder 1. Now n is 0, so we stop. The boxes hold 1, 0, 1, 1.",
+      "frames": [
+        {"line":"divide","vars":[["n",1],["remainder",1]],"checks":3,"views":[{"kind":"array","name":"remainders","items":[1,0,1],"marks":{"2":"lit"}}]},
+        {"line":"divide","vars":[["n",0],["remainder",1]],"checks":4,"views":[{"kind":"array","name":"remainders","items":[1,0,1,1],"marks":{"3":"lit"}}]}
+      ]
+    },
+    {
+      "stage": "animation",
+      "label": "guess",
+      "title": "Read from the back",
+      "trace": [5,7],
+      "reveal": [8,9],
+      "text": "The first remainder is the ones place, so it must be the last digit on the right. We read the boxes from the last one back: 1, then 1, then 0.",
+      "guess": {
+        "question": "What is 13 written in binary?",
+        "options": ["1011","1101","1110"],
+        "answer": 1,
+        "right": "Yes. Reading the boxes from the back gives 1101, which is 8 + 4 + 1 = 13.",
+        "wrong": "Read the boxes from the last one back: 1, 1, 0, 1. That is 1101, which is 8 + 4 + 1 = 13.",
+        "verify": {"var":"answer"}
+      },
+      "frames": [
+        {"line":"read","vars":[["reading box",3],["answer","1"]],"checks":4,"views":[{"kind":"array","name":"remainders","items":[1,0,1,1],"ptrs":{"read":3},"marks":{"3":"ok"}}]},
+        {"line":"read","vars":[["reading box",2],["answer","11"]],"checks":4,"views":[{"kind":"array","name":"remainders","items":[1,0,1,1],"ptrs":{"read":2},"marks":{"2":"ok","3":"ok"}}]},
+        {"line":"read","vars":[["reading box",1],["answer","110"]],"checks":4,"views":[{"kind":"array","name":"remainders","items":[1,0,1,1],"ptrs":{"read":1},"marks":{"1":"ok","2":"ok","3":"ok"}}]}
+      ],
+      "revealFrames": [
+        {"line":"read","vars":[["reading box",0],["answer","1101"]],"checks":4,"views":[{"kind":"array","name":"remainders","items":[1,0,1,1],"ptrs":{"read":0},"marks":{"0":"ok","1":"ok","2":"ok","3":"ok"}}]},
+        {"line":"done","vars":[["answer","1101"]],"checks":4,"views":[{"kind":"array","name":"remainders","items":[1,0,1,1],"marks":{"0":"ok","1":"ok","2":"ok","3":"ok"}}]}
+      ]
+    },
+    {
+      "stage": "code",
+      "label": "concept",
+      "title": "The same steps as code",
+      "trace": [0,9],
+      "text": "Look at the code panel. The first loop divides by 2 and saves each remainder until n is 0. The second loop walks the boxes from the last one to the first and joins the digits into text. Pick your language at the top of the panel.",
+      "frames": [
+        {"line":"start","vars":[["n",13],["remainders",0]],"checks":0,"views":[{"kind":"array","name":"remainders","items":[]}]},
+        {"line":"divide","vars":[["n",6],["remainder",1]],"checks":1,"views":[{"kind":"array","name":"remainders","items":[1],"marks":{"0":"lit"}}]},
+        {"line":"divide","vars":[["n",3],["remainder",0]],"checks":2,"views":[{"kind":"array","name":"remainders","items":[1,0],"marks":{"1":"lit"}}]},
+        {"line":"divide","vars":[["n",1],["remainder",1]],"checks":3,"views":[{"kind":"array","name":"remainders","items":[1,0,1],"marks":{"2":"lit"}}]},
+        {"line":"divide","vars":[["n",0],["remainder",1]],"checks":4,"views":[{"kind":"array","name":"remainders","items":[1,0,1,1],"marks":{"3":"lit"}}]},
+        {"line":"read","vars":[["reading box",3],["answer","1"]],"checks":4,"views":[{"kind":"array","name":"remainders","items":[1,0,1,1],"ptrs":{"read":3},"marks":{"3":"ok"}}]},
+        {"line":"read","vars":[["reading box",2],["answer","11"]],"checks":4,"views":[{"kind":"array","name":"remainders","items":[1,0,1,1],"ptrs":{"read":2},"marks":{"2":"ok","3":"ok"}}]},
+        {"line":"read","vars":[["reading box",1],["answer","110"]],"checks":4,"views":[{"kind":"array","name":"remainders","items":[1,0,1,1],"ptrs":{"read":1},"marks":{"1":"ok","2":"ok","3":"ok"}}]},
+        {"line":"read","vars":[["reading box",0],["answer","1101"]],"checks":4,"views":[{"kind":"array","name":"remainders","items":[1,0,1,1],"ptrs":{"read":0},"marks":{"0":"ok","1":"ok","2":"ok","3":"ok"}}]},
+        {"line":"done","vars":[["answer","1101"]],"checks":4,"views":[{"kind":"array","name":"remainders","items":[1,0,1,1],"marks":{"0":"ok","1":"ok","2":"ok","3":"ok"}}]}
+      ]
+    },
+    {
+      "stage": "code",
+      "label": "mistake",
+      "title": "Where students slip: reading in the wrong order",
+      "run": "trap",
+      "trace": [0,9],
+      "text": "Here the boxes are read from the first one to the last. The answer comes out as 1011, which is 8 + 2 + 1 = 11, not 13. The first remainder is the ones digit, so it must go at the right end.",
+      "bug": {
+        "key": "read",
+        "text": {
+          "plain": "Read the boxes from the first one to the last",
+          "python": "        answer = answer + str(remainders[len(remainders) - 1 - k])",
+          "java": "        answer = answer + remainders.get(remainders.size() - 1 - k);",
+          "cpp": "        answer = answer + to_string(remainders[remainders.size() - 1 - k]);",
+          "javascript": "    answer = answer + String(remainders[remainders.length - 1 - k]);"
+        }
+      },
+      "frames": [
+        {"line":"start","vars":[["n",13],["remainders",0]],"checks":0,"views":[{"kind":"array","name":"remainders","items":[]}]},
+        {"line":"divide","vars":[["n",6],["remainder",1]],"checks":1,"views":[{"kind":"array","name":"remainders","items":[1],"marks":{"0":"lit"}}]},
+        {"line":"divide","vars":[["n",3],["remainder",0]],"checks":2,"views":[{"kind":"array","name":"remainders","items":[1,0],"marks":{"1":"lit"}}]},
+        {"line":"divide","vars":[["n",1],["remainder",1]],"checks":3,"views":[{"kind":"array","name":"remainders","items":[1,0,1],"marks":{"2":"lit"}}]},
+        {"line":"divide","vars":[["n",0],["remainder",1]],"checks":4,"views":[{"kind":"array","name":"remainders","items":[1,0,1,1],"marks":{"3":"lit"}}]},
+        {"line":"read","vars":[["reading box",0],["answer","1"]],"checks":4,"views":[{"kind":"array","name":"remainders","items":[1,0,1,1],"ptrs":{"read":0},"marks":{"0":"ok"}}]},
+        {"line":"read","vars":[["reading box",1],["answer","10"]],"checks":4,"views":[{"kind":"array","name":"remainders","items":[1,0,1,1],"ptrs":{"read":1},"marks":{"0":"ok","1":"ok"}}]},
+        {"line":"read","vars":[["reading box",2],["answer","101"]],"checks":4,"views":[{"kind":"array","name":"remainders","items":[1,0,1,1],"ptrs":{"read":2},"marks":{"0":"ok","1":"ok","2":"ok"}}]},
+        {"line":"read","vars":[["reading box",3],["answer","1011"]],"checks":4,"views":[{"kind":"array","name":"remainders","items":[1,0,1,1],"ptrs":{"read":3},"marks":{"0":"ok","1":"ok","2":"ok","3":"ok"}}]},
+        {"line":"done","vars":[["answer","1011"]],"checks":4,"views":[{"kind":"array","name":"remainders","items":[1,0,1,1],"marks":{"0":"ok","1":"ok","2":"ok","3":"ok"}}]}
+      ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "Binary and bits",
+      "trace": [9,9],
+      "text": "Now the names. Writing numbers with only 0 and 1 is called binary, or base 2. Our usual way is decimal, or base 10. One binary digit is called a bit. Each division by 2 halves n, so 13 needs 4 divisions and 10,00,000 needs only 20. Every number, letter and photo in a computer is stored as bits.",
+      "frames": [
+        {"line":"done","vars":[["answer","1101"]],"checks":4,"views":[{"kind":"array","name":"remainders","items":[1,0,1,1],"marks":{"0":"ok","1":"ok","2":"ok","3":"ok"}}]}
+      ]
+    }
+  ],
+  "recap": [
+    "Binary places: 1, 2, 4, 8, 16, each 2 times the one before.",
+    "To convert, divide by 2 and keep the remainders until n is 0.",
+    "Read the remainders from the last one back."
+  ],
+  "keyPoints": [
+    "Binary uses only 0 and 1. The places are worth 1, 2, 4, 8, 16 and so on.",
+    "Divide by 2 again and again. Each remainder is one binary digit.",
+    "The first remainder is the last digit, so read the remainders from the back.",
+    "One binary digit is called a bit."
+  ],
+  "race": {"other":13}
+}

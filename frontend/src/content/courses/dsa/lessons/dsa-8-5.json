@@ -1,12 +1,12 @@
 {
   "id": "dsa-8-5",
   "course": "dsa",
-  "chapter": 8,
-  "n": 5,
+  "chapter": 11,
+  "n": 4,
   "title": "Deque",
   "minutes": 5,
   "topic": "stack-queue",
-  "goal": "Use a deque, a line open at both ends: add or remove at the front or the back in one step each.",
+  "goal": "Use a line that is open at both ends: add or remove at the front or at the back, in one step each.",
   "scene": "dsa",
   "level": "beginner",
   "video": null,
@@ -24,7 +24,7 @@
       ["start","Make a deque (open at both ends)"],
       ["push","Add at the back or at the front: one step each"],
       ["pop","Remove from the back or from the front: one step each"],
-      [null,"To rotate right by k: repeat k % n times:"],
+      [null,"To rotate right by k: repeat k % n times"],
       ["move","    Take the number at the back, put it at the front"],
       ["done","Give back the deque as a list"]
     ],
@@ -63,7 +63,7 @@
     ],
     "javascript": [
       [null,"function rotateRight(a, k) {"],
-      ["start","  const dq = [...a]; // (JavaScript has no built-in deque; this list works for small sizes)"],
+      ["start","  const dq = a.slice();   // JavaScript has no built-in deque; a list works for small sizes"],
       ["push","  // dq.push(x): back    dq.unshift(x): front"],
       ["pop","  // dq.pop(): back      dq.shift(): front"],
       [null,"  for (let s = 0; s < k % a.length; s++) {"],
@@ -75,46 +75,60 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
-      "title": "Open at both ends",
+      "title": "A bus with two doors",
       "run": "ops",
-      "trace": [0,3],
-      "text": "A deque (say \"deck\") is a double-ended queue. Here 1 and 2 join at the back, then 0 joins at the front. A queue could not do that last step.",
+      "trace": [0,0],
+      "text": "Picture a bus with a door at the front and a door at the back. People can get on or off at either door. Right now it is empty.",
       "frames": [
-        {"line":"start","vars":[["size",0]],"checks":0,"views":[{"kind":"queue","items":[],"deque":true}]},
+        {"line":"start","vars":[["size",0]],"checks":0,"views":[{"kind":"queue","items":[],"deque":true}]}
+      ]
+    },
+    {
+      "stage": "animation",
+      "label": "result",
+      "title": "Join at either end",
+      "run": "ops",
+      "trace": [1,3],
+      "text": "1 and 2 get on at the back. Then 0 gets on at the front. A plain queue could not do that last step.",
+      "frames": [
         {"line":"push","vars":[["size",1]],"checks":1,"views":[{"kind":"queue","items":[1],"deque":true,"in":"back"}]},
         {"line":"push","vars":[["size",2]],"checks":2,"views":[{"kind":"queue","items":[1,2],"deque":true,"in":"back"}]},
         {"line":"push","vars":[["size",3]],"checks":3,"views":[{"kind":"queue","items":[0,1,2],"deque":true,"in":"front"}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
-      "title": "Take from either end",
+      "title": "Leave from either end",
       "run": "ops",
       "trace": [4,5],
-      "text": "pop_back takes 2 from the back, pop_front takes 0 from the front. All four moves take one step each.",
+      "text": "Now one leaves from the back: 2. Then one leaves from the front: 0. Each of these four moves takes one step.",
       "frames": [
         {"line":"pop","vars":[["popped",2],["size",2]],"checks":4,"views":[{"kind":"queue","items":[0,1],"deque":true,"out":"back","popped":2}]},
         {"line":"pop","vars":[["popped",0],["size",1]],"checks":5,"views":[{"kind":"queue","items":[1],"deque":true,"out":"front","popped":0}]}
       ]
     },
     {
-      "label": "concept",
-      "title": "Rotate right by 2",
+      "stage": "animation",
+      "label": "result",
+      "title": "Turn a list right by 2",
       "trace": [0,0],
-      "text": "Now a job for a deque: turn 1 2 3 4 5 right by 2 places. Each step takes the number at the back and puts it at the front.",
+      "text": "Here is a job for it. Turn 1 2 3 4 5 right by 2 places. Each move takes the number at the back and puts it at the front.",
       "frames": [
         {"line":"start","vars":[["k",2],["k % n",2]],"checks":0,"views":[{"kind":"queue","items":[1,2,3,4,5],"deque":true}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "After two moves",
       "trace": [1,1],
       "reveal": [2,3],
-      "text": "Move 1: 5 goes from the back to the front: 5 1 2 3 4.",
+      "text": "Move 1: 5 goes from the back to the front. Now the line is 5 1 2 3 4.",
       "guess": {
-        "question": "What does the deque hold after move 2?",
+        "question": "What does the line hold after move 2?",
         "options": ["[4, 5, 1, 2, 3]","[3, 4, 5, 1, 2]","[5, 1, 2, 3, 4]"],
         "answer": 0,
         "right": "Yes. 4 is now at the back, and it moves to the front: 4 5 1 2 3.",
@@ -130,21 +144,23 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
-      "title": "Why a deque",
+      "title": "Why both ends matter",
       "trace": [3,3],
       "race": {"n":1000000,"k":1000,"mine":1000,"other":1000000000},
-      "text": "Putting a number at the front of a plain list shifts every other number. Rotating 1,000,000 numbers by 1,000 that way is about a billion moves; with a deque it is 1,000. Also, rotating by k is the same as by k % n: rotating 5 numbers by 7 is rotating by 2.",
+      "text": "Look at the code panel. Putting a number at the front of a plain list moves every other number. Turning 1,000,000 numbers by 1,000 places that way is about a billion moves. With both ends open it is 1,000. Also, turning by k is the same as turning by k % n: turning 5 numbers by 7 is turning by 2.",
       "where": [
-        "The sliding window maximum (next lesson)",
+        "The window maximum (11.6)",
         "Undo history that also forgets the oldest steps",
-        "Breadth-first search where some moves cost 0"
+        "Searches where some moves cost nothing"
       ],
       "frames": [
         {"line":"done","vars":[["answer",[4,5,1,2,3]]],"checks":2,"views":[{"kind":"queue","items":[4,5,1,2,3],"deque":true}]}
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
       "title": "Where students slip: the wrong end",
       "run": "trap",
@@ -159,24 +175,34 @@
           "javascript": "    dq.push(dq.shift());"
         }
       },
-      "text": "Taking from the front and putting at the back turns the list left, not right: 3 4 5 1 2 instead of 4 5 1 2 3. With a deque, decide which end each number leaves from and which end it joins.",
+      "text": "Here the code takes from the front and puts at the back. That turns the list left, not right: 3 4 5 1 2 instead of 4 5 1 2 3. Decide which end each number leaves from, and which end it joins.",
       "frames": [
         {"line":"start","vars":[["k",2],["k % n",2]],"checks":0,"views":[{"kind":"queue","items":[1,2,3,4,5],"deque":true}]},
         {"line":"move","vars":[["step",1],["moved",1]],"checks":1,"views":[{"kind":"queue","items":[2,3,4,5,1],"deque":true,"in":"back"}]},
         {"line":"move","vars":[["step",2],["moved",2]],"checks":2,"views":[{"kind":"queue","items":[3,4,5,1,2],"deque":true,"in":"back"}]},
         {"line":"done","vars":[["answer",[3,4,5,1,2]]],"checks":2,"views":[{"kind":"queue","items":[3,4,5,1,2],"deque":true}]}
       ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "The name: deque",
+      "trace": [3,3],
+      "text": "Now the name. A line open at both ends is called a deque, said like deck. It is short for double-ended queue. It can act as a stack or as a queue, and Python has one ready to use.",
+      "frames": [
+        {"line":"done","vars":[["answer",[4,5,1,2,3]]],"checks":2,"views":[{"kind":"queue","items":[4,5,1,2,3],"deque":true}]}
+      ]
     }
   ],
   "recap": [
     "A deque adds and removes at both ends in O(1).",
-    "Rotate right: back to front, k % n times.",
+    "Turning right: back to front, k % n times.",
     "Check which end you take from."
   ],
   "keyPoints": [
     "A deque adds and removes at both the front and the back, one step each.",
-    "Rotating right moves the back number to the front, k % n times.",
-    "A plain list shifts every item when you add at its front; a deque does not."
+    "Turning a list right moves the back number to the front, k % n times.",
+    "A plain list moves every item when you add at its front; a deque does not."
   ],
   "tryIt": {
     "task": "Write rotate_right(nums, k): turn the list right by k places with a deque (the last number comes to the front each step) and give back the list. The starter has a classic bug.",

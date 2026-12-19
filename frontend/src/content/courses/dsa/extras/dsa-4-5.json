@@ -1,0 +1,104 @@
+{
+  "lesson": "dsa-4-5",
+  "cheatSheet": {
+    "keyPoints": [
+      "A variable window grows on the right and shrinks from the left.",
+      "For the shortest window reaching a target: while the sum is enough, record the length and shrink.",
+      "For the longest window within a limit: while the sum is too big, shrink; then record the length.",
+      "Use a loop for shrinking, not a single check.",
+      "Both pointers only move forward: O(n), for positive numbers."
+    ],
+    "syntax": [
+      {
+        "code": "def shortest_window(a, target):\n    left = 0\n    s = 0\n    best = 0\n    for right in range(len(a)):\n        s = s + a[right]\n        while s >= target:\n            if best == 0 or right - left + 1 < best:\n                best = right - left + 1\n            s = s - a[left]\n            left = left + 1\n    return best",
+        "note": "Shortest run with sum at least target.",
+        "langs": {
+          "javascript": "function shortestWindow(a, target) {\n  let left = 0, s = 0, best = 0;\n  for (let right = 0; right < a.length; right++) {\n    s = s + a[right];\n    while (s >= target) {\n      if (best === 0 || right - left + 1 < best) best = right - left + 1;\n      s = s - a[left];\n      left++;\n    }\n  }\n  return best;\n}"
+        }
+      },
+      {
+        "code": "left = 0\ns = 0\nbest = 0\nfor right in range(len(a)):\n    s = s + a[right]\n    while s > budget:\n        s = s - a[left]\n        left = left + 1\n    best = max(best, right - left + 1)",
+        "note": "Longest run with sum at most budget.",
+        "langs": {
+          "javascript": "let left = 0, s = 0, best = 0;\nfor (let right = 0; right < a.length; right++) {\n  s = s + a[right];\n  while (s > budget) {\n    s = s - a[left];\n    left++;\n  }\n  best = Math.max(best, right - left + 1);\n}"
+        }
+      },
+      {
+        "code": "length = right - left + 1",
+        "note": "The number of boxes from left to right, both included.",
+        "langs": {
+          "javascript": "const length = right - left + 1;",
+          "java": "int length = right - left + 1;",
+          "cpp": "int length = right - left + 1;"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Shrinking with if instead of while.",
+        "fix": "One new number can allow many shrinks. With if, shorter windows are missed."
+      },
+      {
+        "mistake": "Forgetting the + 1 in right - left + 1.",
+        "fix": "A window with left equal to right still holds one box."
+      },
+      {
+        "mistake": "Using this window when numbers can be negative.",
+        "fix": "Dropping a negative number makes the sum bigger, so shrinking no longer works. Use prefix sums (chapter 7) instead."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "a = [2, 1, 5, 2, 3, 2], target 7. What is the shortest length?",
+      "options": [
+        "1",
+        "2",
+        "3"
+      ],
+      "answer": 1,
+      "explain": "5 + 2 = 7 is 2 numbers, and no single number reaches 7."
+    },
+    {
+      "q": "In the shortest-window code, when does the window shrink?",
+      "options": [
+        "While the sum is at least the target",
+        "When the sum is too small",
+        "Only at the end"
+      ],
+      "answer": 0,
+      "explain": "While the window is enough, record it and try a shorter one."
+    },
+    {
+      "q": "What is the length of the window from index 2 to index 5?",
+      "options": [
+        "3",
+        "4",
+        "5"
+      ],
+      "answer": 1,
+      "explain": "5 - 2 + 1 = 4 boxes: 2, 3, 4 and 5."
+    },
+    {
+      "q": "Why is this O(n) even with a loop inside a loop?",
+      "options": [
+        "left and right each move at most n times, never back",
+        "The inner loop runs once",
+        "The list is sorted"
+      ],
+      "answer": 0,
+      "explain": "All the shrinks together are at most n moves of left."
+    },
+    {
+      "q": "Longest run with sum at most 5 in [3, 1, 2, 1, 4]?",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "answer": 1,
+      "explain": "1 + 2 + 1 = 4 fits in 3 numbers; no 4 numbers in a row fit."
+    }
+  ]
+}

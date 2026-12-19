@@ -1,0 +1,1121 @@
+{
+ "lesson": "dsa-b8-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "The list 4, 2, 7. The sum is 4 plus the sum of 2, 7, which is 2 plus the sum of 7.",
+   "views": [
+    {
+     "kind": "array",
+     "name": "list",
+     "items": [
+      4,
+      2,
+      7
+     ],
+     "win": [
+      1,
+      2
+     ],
+     "out": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  "example": "Counting a pile of exam papers: take the top paper, then count the rest of the pile the same way. An empty pile has 0 papers.",
+  "name": "Factorial and sum of a list",
+  "definition": "n! is 1 times 2 times ... times n (0! is 1); the sum of a list is its first number plus the sum of the rest.",
+  "usedIn": "Counting arrangements, probability, and any job that splits off one item and repeats on the rest."
+ },
+ "questions": [
+  {
+   "id": "dsa-b8-3-q1",
+   "display": "8.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "warmup": "change",
+   "title": "Fix the sum",
+   "prompt": "total(nums) should add up the numbers of the list. Right now every answer is 1 too big. Change one line to fix it.",
+   "type": "function",
+   "fn": "total",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      [
+       4,
+       2,
+       7
+      ]
+     ],
+     13
+    ],
+    [
+     [
+      []
+     ],
+     0
+    ],
+    [
+     [
+      [
+       10
+      ]
+     ],
+     10
+    ],
+    [
+     [
+      [
+       1,
+       1,
+       1,
+       1
+      ]
+     ],
+     4
+    ],
+    [
+     [
+      [
+       -5,
+       5,
+       20
+      ]
+     ],
+     20
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "4 + 2 + 7 = 13."
+    },
+    {
+     "test": 1,
+     "why": "An empty list adds up to 0."
+    },
+    {
+     "test": 2,
+     "why": "Just 10."
+    }
+   ],
+   "hints": {
+    "idea": "Every sum ends by adding the answer of the empty list.",
+    "approach": "The empty list should add up to 0.",
+    "outline": "Change the base case to give back 0."
+   },
+   "tutorial": {
+    "steps": [
+     "Find the line under the empty list check.",
+     "It gives back 1, so every sum is 1 too big.",
+     "Make it give back 0."
+    ],
+    "why": "The sum of nothing is 0. Giving back 1 adds 1 to every answer."
+   },
+   "solution": {
+    "python": "def total(nums):\n    if len(nums) == 0:\n        return 0\n    return nums[0] + total(nums[1:])\n\n",
+    "javascript": "function total(nums) {\n  if (nums.length === 0) {\n    return 0;\n  }\n  return nums[0] + total(nums.slice(1));\n}\n\n",
+    "java": "class Solution {\n    public long total(long[] nums) {\n        return go(nums, 0);\n    }\n\n    long go(long[] nums, int i) {\n        if (i == nums.length) {\n            return 0;\n        }\n        return nums[i] + go(nums, i + 1);\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          long long go(vector<long long>& nums, int i) {\n              if (i == (int) nums.size()) {\n                  return 0;\n              }\n              return nums[i] + go(nums, i + 1);\n          }\n\n          long long total(vector<long long> nums) {\n              return go(nums, 0);\n          }\n      };\n      \n"
+   },
+   "starter": {
+    "python": "def total(nums):\n    if len(nums) == 0:\n        return 1\n    return nums[0] + total(nums[1:])\n\n",
+    "javascript": "function total(nums) {\n  if (nums.length === 0) {\n    return 1;\n  }\n  return nums[0] + total(nums.slice(1));\n}\n\n"
+   }
+  },
+  {
+   "id": "dsa-b8-3-q2",
+   "display": "8.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "warmup": "blank",
+   "title": "Fill in the factorial",
+   "prompt": "fact(n) gives back n! = 1 times 2 times ... times n, and 0! is 1. Fill the blank with the smaller problem to call.",
+   "type": "function",
+   "fn": "fact",
+   "params": [
+    {
+     "name": "n",
+     "type": "int"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      4
+     ],
+     24
+    ],
+    [
+     [
+      0
+     ],
+     1
+    ],
+    [
+     [
+      6
+     ],
+     720
+    ],
+    [
+     [
+      1
+     ],
+     1
+    ],
+    [
+     [
+      12
+     ],
+     479001600
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "4 times 3 times 2 times 1 = 24."
+    },
+    {
+     "test": 1,
+     "why": "0! is 1, the base case."
+    },
+    {
+     "test": 2,
+     "why": "6! = 720."
+    }
+   ],
+   "hints": {
+    "idea": "n! is n times (n - 1)!.",
+    "approach": "The blank is what fact is called with.",
+    "outline": "Write n - 1 in the blank."
+   },
+   "tutorial": {
+    "steps": [
+     "The base case is n == 0, giving 1.",
+     "Else multiply n by fact of the number just below n.",
+     "The blank is n - 1."
+    ],
+    "why": "Each call multiplies by its own n and asks for the factorial of n - 1, one step closer to 0."
+   },
+   "solution": {
+    "python": "def fact(n):\n    if n == 0:\n        return 1\n    return n * fact(n - 1)\n\n",
+    "javascript": "function fact(n) {\n  if (n === 0) {\n    return 1;\n  }\n  return n * fact(n - 1);\n}\n\n",
+    "java": "class Solution {\n    public long fact(int n) {\n        if (n == 0) {\n            return 1;\n        }\n        return n * fact(n - 1);\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          long long fact(int n) {\n              if (n == 0) {\n                  return 1;\n              }\n              return n * fact(n - 1);\n          }\n      };\n      \n"
+   },
+   "starter": {
+    "python": "def fact(n):\n    if n == 0:\n        return 1\n    return n * fact(___)\n\n",
+    "javascript": "function fact(n) {\n  if (n === 0) {\n    return 1;\n  }\n  return n * fact(___);\n}\n\n"
+   }
+  },
+  {
+   "id": "dsa-b8-3-q3",
+   "display": "8.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Multiply a list",
+   "prompt": "Write product(nums) with recursion: all the numbers of the list multiplied together. The product of an empty list is 1.",
+   "type": "function",
+   "fn": "product",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      [
+       2,
+       3,
+       4
+      ]
+     ],
+     24
+    ],
+    [
+     [
+      []
+     ],
+     1
+    ],
+    [
+     [
+      [
+       5
+      ]
+     ],
+     5
+    ],
+    [
+     [
+      [
+       1,
+       -2,
+       3
+      ]
+     ],
+     -6
+    ],
+    [
+     [
+      [
+       10,
+       0,
+       7
+      ]
+     ],
+     0
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "2 times 3 times 4 = 24."
+    },
+    {
+     "test": 1,
+     "why": "The empty list gives 1."
+    },
+    {
+     "test": 2,
+     "why": "Just 5."
+    }
+   ],
+   "hints": {
+    "idea": "Like the sum, but with times.",
+    "approach": "The base case is the empty list. Multiplying by 1 changes nothing, so it gives 1.",
+    "outline": "if empty give back 1, else nums[0] * product(nums[1:])."
+   },
+   "tutorial": {
+    "steps": [
+     "Base case: an empty list gives back 1.",
+     "Else take the first number.",
+     "Multiply it by product(nums[1:])."
+    ],
+    "why": "For a product the base case is 1, because multiplying by 1 changes nothing, just as adding 0 changes nothing."
+   },
+   "solution": {
+    "python": "def product(nums):\n    if len(nums) == 0:\n        return 1\n    return nums[0] * product(nums[1:])\n\n",
+    "javascript": "function product(nums) {\n  if (nums.length === 0) {\n    return 1;\n  }\n  return nums[0] * product(nums.slice(1));\n}\n\n",
+    "java": "class Solution {\n    public long product(long[] nums) {\n        return go(nums, 0);\n    }\n\n    long go(long[] nums, int i) {\n        if (i == nums.length) {\n            return 1;\n        }\n        return nums[i] * go(nums, i + 1);\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          long long go(vector<long long>& nums, int i) {\n              if (i == (int) nums.size()) {\n                  return 1;\n              }\n              return nums[i] * go(nums, i + 1);\n          }\n\n          long long product(vector<long long> nums) {\n              return go(nums, 0);\n          }\n      };\n      \n"
+   },
+   "mistake": {
+    "text": "Giving back 0 for the empty list.",
+    "why": "Then every product becomes 0, because anything times 0 is 0."
+   }
+  },
+  {
+   "id": "dsa-b8-3-q4",
+   "display": "8.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Count the items",
+   "prompt": "Write count_items(nums) with recursion: how many numbers the list has. Use len only to check if the list is empty.",
+   "type": "function",
+   "fn": "count_items",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       8,
+       8,
+       3
+      ]
+     ],
+     3
+    ],
+    [
+     [
+      []
+     ],
+     0
+    ],
+    [
+     [
+      [
+       42
+      ]
+     ],
+     1
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ]
+     ],
+     6
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Three numbers."
+    },
+    {
+     "test": 1,
+     "why": "No numbers: 0."
+    },
+    {
+     "test": 2,
+     "why": "One number."
+    }
+   ],
+   "hints": {
+    "idea": "Each number counts 1.",
+    "approach": "The empty list has 0 items.",
+    "outline": "if empty give back 0, else 1 + count_items(nums[1:])."
+   },
+   "tutorial": {
+    "steps": [
+     "Base case: an empty list gives back 0.",
+     "Else count 1 for the first number.",
+     "Add count_items(nums[1:])."
+    ],
+    "why": "Same shape as the sum, but each number adds 1 instead of its own value."
+   },
+   "solution": {
+    "python": "def count_items(nums):\n    if len(nums) == 0:\n        return 0\n    return 1 + count_items(nums[1:])\n\n",
+    "javascript": "function countItems(nums) {\n  if (nums.length === 0) {\n    return 0;\n  }\n  return 1 + countItems(nums.slice(1));\n}\n\n",
+    "java": "class Solution {\n    public int countItems(long[] nums) {\n        return go(nums, 0);\n    }\n\n    int go(long[] nums, int i) {\n        if (i == nums.length) {\n            return 0;\n        }\n        return 1 + go(nums, i + 1);\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          int go(vector<long long>& nums, int i) {\n              if (i == (int) nums.size()) {\n                  return 0;\n              }\n              return 1 + go(nums, i + 1);\n          }\n\n          int countItems(vector<long long> nums) {\n              return go(nums, 0);\n          }\n      };\n      \n"
+   }
+  },
+  {
+   "id": "dsa-b8-3-q5",
+   "display": "8.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Sum of the even numbers",
+   "prompt": "Write sum_evens(nums) with recursion: add up only the even numbers of the list.",
+   "type": "function",
+   "fn": "sum_evens",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4
+      ]
+     ],
+     6
+    ],
+    [
+     [
+      []
+     ],
+     0
+    ],
+    [
+     [
+      [
+       5,
+       7
+      ]
+     ],
+     0
+    ],
+    [
+     [
+      [
+       10,
+       -4,
+       3
+      ]
+     ],
+     6
+    ],
+    [
+     [
+      [
+       0,
+       6,
+       6
+      ]
+     ],
+     12
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "2 + 4 = 6."
+    },
+    {
+     "test": 1,
+     "why": "Empty list: 0."
+    },
+    {
+     "test": 2,
+     "why": "No even numbers: 0."
+    }
+   ],
+   "hints": {
+    "idea": "Work out the sum of the rest first.",
+    "approach": "Add the first number only when it is even.",
+    "outline": "rest = sum_evens(nums[1:]); add nums[0] if nums[0] % 2 == 0."
+   },
+   "tutorial": {
+    "steps": [
+     "Base case: an empty list gives back 0.",
+     "rest = sum_evens(nums[1:]).",
+     "If nums[0] % 2 == 0, give back nums[0] + rest, else just rest."
+    ],
+    "why": "The call always goes on to the rest; an if decides only whether the first number is added."
+   },
+   "solution": {
+    "python": "def sum_evens(nums):\n    if len(nums) == 0:\n        return 0\n    rest = sum_evens(nums[1:])\n    if nums[0] % 2 == 0:\n        return nums[0] + rest\n    return rest\n\n",
+    "javascript": "function sumEvens(nums) {\n  if (nums.length === 0) {\n    return 0;\n  }\n  const rest = sumEvens(nums.slice(1));\n  if (nums[0] % 2 === 0) {\n    return nums[0] + rest;\n  }\n  return rest;\n}\n\n",
+    "java": "class Solution {\n    public long sumEvens(long[] nums) {\n        return go(nums, 0);\n    }\n\n    long go(long[] nums, int i) {\n        if (i == nums.length) {\n            return 0;\n        }\n        long rest = go(nums, i + 1);\n        if (nums[i] % 2 == 0) {\n            return nums[i] + rest;\n        }\n        return rest;\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          long long go(vector<long long>& nums, int i) {\n              if (i == (int) nums.size()) {\n                  return 0;\n              }\n              long long rest = go(nums, i + 1);\n              if (nums[i] % 2 == 0) {\n                  return nums[i] + rest;\n              }\n              return rest;\n          }\n\n          long long sumEvens(vector<long long> nums) {\n              return go(nums, 0);\n          }\n      };\n      \n"
+   }
+  },
+  {
+   "id": "dsa-b8-3-q6",
+   "display": "8.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Biggest number",
+   "prompt": "Write biggest(nums) with recursion: the biggest number in the list. The list has at least one number.",
+   "type": "function",
+   "fn": "biggest",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      [
+       3,
+       9,
+       2
+      ]
+     ],
+     9
+    ],
+    [
+     [
+      [
+       5
+      ]
+     ],
+     5
+    ],
+    [
+     [
+      [
+       -4,
+       -1,
+       -7
+      ]
+     ],
+     -1
+    ],
+    [
+     [
+      [
+       8,
+       8,
+       1
+      ]
+     ],
+     8
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       100
+      ]
+     ],
+     100
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "9 is the biggest."
+    },
+    {
+     "test": 1,
+     "why": "One number: it is the biggest."
+    },
+    {
+     "test": 2,
+     "why": "-1 is the biggest of the three."
+    }
+   ],
+   "hints": {
+    "idea": "The list is never empty, so the base case is a list of one number.",
+    "approach": "The biggest is the bigger of the first number and the biggest of the rest.",
+    "outline": "if len(nums) == 1 give back nums[0], else compare nums[0] with biggest(nums[1:])."
+   },
+   "tutorial": {
+    "steps": [
+     "Base case: one number left, give it back.",
+     "best = biggest(nums[1:]).",
+     "Give back nums[0] if it is bigger than best, else best."
+    ],
+    "why": "An empty list has no biggest number, so the base case must be the one-number list."
+   },
+   "solution": {
+    "python": "def biggest(nums):\n    if len(nums) == 1:\n        return nums[0]\n    best = biggest(nums[1:])\n    if nums[0] > best:\n        return nums[0]\n    return best\n\n",
+    "javascript": "function biggest(nums) {\n  if (nums.length === 1) {\n    return nums[0];\n  }\n  const best = biggest(nums.slice(1));\n  if (nums[0] > best) {\n    return nums[0];\n  }\n  return best;\n}\n\n",
+    "java": "class Solution {\n    public long biggest(long[] nums) {\n        return go(nums, 0);\n    }\n\n    long go(long[] nums, int i) {\n        if (i == nums.length - 1) {\n            return nums[i];\n        }\n        long best = go(nums, i + 1);\n        if (nums[i] > best) {\n            return nums[i];\n        }\n        return best;\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          long long go(vector<long long>& nums, int i) {\n              if (i == (int) nums.size() - 1) {\n                  return nums[i];\n              }\n              long long best = go(nums, i + 1);\n              if (nums[i] > best) {\n                  return nums[i];\n              }\n              return best;\n          }\n\n          long long biggest(vector<long long> nums) {\n              return go(nums, 0);\n          }\n      };\n      \n"
+   },
+   "mistake": {
+    "text": "Giving back 0 for an empty list as the base case.",
+    "why": "For a list of only negative numbers, like -4, -1, -7, the answer would wrongly be 0."
+   }
+  },
+  {
+   "id": "dsa-b8-3-q7",
+   "display": "8.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "How many times",
+   "prompt": "Write count_of(nums, x) with recursion: how many times the number x is in the list.",
+   "type": "function",
+   "fn": "count_of",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "x",
+     "type": "long"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       1,
+       3,
+       1,
+       1
+      ],
+      1
+     ],
+     3
+    ],
+    [
+     [
+      [],
+      5
+     ],
+     0
+    ],
+    [
+     [
+      [
+       2,
+       4
+      ],
+      3
+     ],
+     0
+    ],
+    [
+     [
+      [
+       7,
+       7,
+       7
+      ],
+      7
+     ],
+     3
+    ],
+    [
+     [
+      [
+       0,
+       1,
+       0
+      ],
+      0
+     ],
+     2
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1 is there three times."
+    },
+    {
+     "test": 1,
+     "why": "Empty list: 0 times."
+    },
+    {
+     "test": 2,
+     "why": "3 is not in the list."
+    }
+   ],
+   "hints": {
+    "idea": "Check the first number, then count in the rest.",
+    "approach": "The empty list has x 0 times.",
+    "outline": "Add 1 when nums[0] == x, plus count_of(nums[1:], x)."
+   },
+   "tutorial": {
+    "steps": [
+     "Base case: an empty list gives back 0.",
+     "rest = count_of(nums[1:], x). x stays the same.",
+     "Give back rest + 1 if nums[0] == x, else rest."
+    ],
+    "why": "Only the list gets smaller; x is passed on unchanged to every call."
+   },
+   "solution": {
+    "python": "def count_of(nums, x):\n    if len(nums) == 0:\n        return 0\n    rest = count_of(nums[1:], x)\n    if nums[0] == x:\n        return rest + 1\n    return rest\n\n",
+    "javascript": "function countOf(nums, x) {\n  if (nums.length === 0) {\n    return 0;\n  }\n  const rest = countOf(nums.slice(1), x);\n  if (nums[0] === x) {\n    return rest + 1;\n  }\n  return rest;\n}\n\n",
+    "java": "class Solution {\n    public int countOf(long[] nums, long x) {\n        return go(nums, x, 0);\n    }\n\n    int go(long[] nums, long x, int i) {\n        if (i == nums.length) {\n            return 0;\n        }\n        int rest = go(nums, x, i + 1);\n        if (nums[i] == x) {\n            return rest + 1;\n        }\n        return rest;\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          int go(vector<long long>& nums, long long x, int i) {\n              if (i == (int) nums.size()) {\n                  return 0;\n              }\n              int rest = go(nums, x, i + 1);\n              if (nums[i] == x) {\n                  return rest + 1;\n              }\n              return rest;\n          }\n\n          int countOf(vector<long long> nums, long long x) {\n              return go(nums, x, 0);\n          }\n      };\n      \n"
+   }
+  },
+  {
+   "id": "dsa-b8-3-q8",
+   "display": "8.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Double every number",
+   "prompt": "Write double_all(nums) with recursion: a new list with every number doubled, in the same order.",
+   "type": "function",
+   "fn": "double_all",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     [
+      2,
+      4,
+      6
+     ]
+    ],
+    [
+     [
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       -5
+      ]
+     ],
+     [
+      -10
+     ]
+    ],
+    [
+     [
+      [
+       0,
+       10,
+       7
+      ]
+     ],
+     [
+      0,
+      20,
+      14
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "2, 4, 6."
+    },
+    {
+     "test": 1,
+     "why": "Nothing to double: the empty list."
+    },
+    {
+     "test": 2,
+     "why": "-5 doubled is -10."
+    }
+   ],
+   "hints": {
+    "idea": "The answer is a list, so the base case gives back a list too.",
+    "approach": "The empty list doubles to the empty list.",
+    "outline": "[2 * nums[0]] + double_all(nums[1:])."
+   },
+   "tutorial": {
+    "steps": [
+     "Base case: an empty list gives back [].",
+     "Double the first number and put it in a list of one.",
+     "Join it with double_all(nums[1:])."
+    ],
+    "why": "When the answer is a list, each call builds its part and joins it to the list from the smaller call."
+   },
+   "solution": {
+    "python": "def double_all(nums):\n    if len(nums) == 0:\n        return []\n    return [2 * nums[0]] + double_all(nums[1:])\n\n",
+    "javascript": "function doubleAll(nums) {\n  if (nums.length === 0) {\n    return [];\n  }\n  return [2 * nums[0]].concat(doubleAll(nums.slice(1)));\n}\n\n",
+    "java": "class Solution {\n    public long[] doubleAll(long[] nums) {\n        long[] out = new long[nums.length];\n        go(nums, out, 0);\n        return out;\n    }\n\n    void go(long[] nums, long[] out, int i) {\n        if (i == nums.length) {\n            return;\n        }\n        out[i] = 2 * nums[i];\n        go(nums, out, i + 1);\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          vector<long long> doubleAll(vector<long long> nums) {\n              if (nums.empty()) {\n                  return {};\n              }\n              vector<long long> rest(nums.begin() + 1, nums.end());\n              vector<long long> out = {2 * nums[0]};\n              vector<long long> more = doubleAll(rest);\n              out.insert(out.end(), more.begin(), more.end());\n              return out;\n          }\n      };\n      \n"
+   }
+  },
+  {
+   "id": "dsa-b8-3-q9",
+   "display": "8.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Sum of factorials",
+   "prompt": "Write fact_sum(nums) with recursion: the sum of the factorials of the numbers in the list. Each number is from 0 to 12. Write a fact helper too.",
+   "type": "function",
+   "fn": "fact_sum",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     9
+    ],
+    [
+     [
+      []
+     ],
+     0
+    ],
+    [
+     [
+      [
+       0
+      ]
+     ],
+     1
+    ],
+    [
+     [
+      [
+       5,
+       4
+      ]
+     ],
+     144
+    ],
+    [
+     [
+      [
+       12,
+       0,
+       1
+      ]
+     ],
+     479001602
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1! + 2! + 3! = 1 + 2 + 6 = 9."
+    },
+    {
+     "test": 1,
+     "why": "Empty list: 0."
+    },
+    {
+     "test": 2,
+     "why": "0! is 1."
+    }
+   ],
+   "hints": {
+    "idea": "Two recursive functions work together here.",
+    "approach": "fact(n) as in 8.3.2; fact_sum adds fact of the first number to fact_sum of the rest.",
+    "outline": "fact_sum: if empty give back 0, else fact(nums[0]) + fact_sum(nums[1:])."
+   },
+   "tutorial": {
+    "steps": [
+     "Write fact(n) with base case n == 0 giving 1.",
+     "Write fact_sum with base case: empty list gives 0.",
+     "Give back fact(nums[0]) + fact_sum(nums[1:])."
+    ],
+    "why": "Each function has its own base case. Do not mix them: the sum of nothing is 0, while 0! is 1."
+   },
+   "solution": {
+    "python": "def fact(n):\n    if n == 0:\n        return 1\n    return n * fact(n - 1)\n\ndef fact_sum(nums):\n    if len(nums) == 0:\n        return 0\n    return fact(nums[0]) + fact_sum(nums[1:])\n\n",
+    "javascript": "function fact(n) {\n  if (n === 0) {\n    return 1;\n  }\n  return n * fact(n - 1);\n}\n\nfunction factSum(nums) {\n  if (nums.length === 0) {\n    return 0;\n  }\n  return fact(nums[0]) + factSum(nums.slice(1));\n}\n\n",
+    "java": "class Solution {\n    long fact(long n) {\n        if (n == 0) {\n            return 1;\n        }\n        return n * fact(n - 1);\n    }\n\n    public long factSum(long[] nums) {\n        return go(nums, 0);\n    }\n\n    long go(long[] nums, int i) {\n        if (i == nums.length) {\n            return 0;\n        }\n        return fact(nums[i]) + go(nums, i + 1);\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          long long fact(long long n) {\n              if (n == 0) {\n                  return 1;\n              }\n              return n * fact(n - 1);\n          }\n\n          long long go(vector<long long>& nums, int i) {\n              if (i == (int) nums.size()) {\n                  return 0;\n              }\n              return fact(nums[i]) + go(nums, i + 1);\n          }\n\n          long long factSum(vector<long long> nums) {\n              return go(nums, 0);\n          }\n      };\n      \n"
+   }
+  },
+  {
+   "id": "dsa-b8-3-q10",
+   "display": "8.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Ways to choose",
+   "prompt": "In how many ways can you choose k students from n for a team? It is n! divided by (k! times (n - k)!). Write choose(n, k) using a recursive fact. 0 <= k <= n <= 15.",
+   "type": "function",
+   "fn": "choose",
+   "params": [
+    {
+     "name": "n",
+     "type": "int"
+    },
+    {
+     "name": "k",
+     "type": "int"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      5,
+      2
+     ],
+     10
+    ],
+    [
+     [
+      4,
+      0
+     ],
+     1
+    ],
+    [
+     [
+      6,
+      3
+     ],
+     20
+    ],
+    [
+     [
+      15,
+      7
+     ],
+     6435
+    ],
+    [
+     [
+      10,
+      10
+     ],
+     1
+    ],
+    [
+     [
+      1,
+      1
+     ],
+     1
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "5! is 120, 2! is 2 and 3! is 6: 120 divided by 12 is 10."
+    },
+    {
+     "test": 1,
+     "why": "Choosing nobody: just 1 way."
+    },
+    {
+     "test": 2,
+     "why": "720 divided by (6 times 6) = 20."
+    }
+   ],
+   "hints": {
+    "idea": "Use the formula with three factorials.",
+    "approach": "Write fact(n) with recursion first.",
+    "outline": "Give back fact(n) // (fact(k) * fact(n - k))."
+   },
+   "tutorial": {
+    "steps": [
+     "Write fact(n): base case n == 0 gives 1.",
+     "Work out fact(k) times fact(n - k).",
+     "Divide fact(n) by it with //, so the answer stays a whole number."
+    ],
+    "why": "The division is always exact, so whole-number division gives the right answer. 15! still fits in a long."
+   },
+   "solution": {
+    "python": "def fact(n):\n    if n == 0:\n        return 1\n    return n * fact(n - 1)\n\ndef choose(n, k):\n    return fact(n) // (fact(k) * fact(n - k))\n\n",
+    "javascript": "function fact(n) {\n  if (n === 0) {\n    return 1;\n  }\n  return n * fact(n - 1);\n}\n\nfunction choose(n, k) {\n  return Math.floor(fact(n) / (fact(k) * fact(n - k)));\n}\n\n",
+    "java": "class Solution {\n    long fact(long n) {\n        if (n == 0) {\n            return 1;\n        }\n        return n * fact(n - 1);\n    }\n\n    public long choose(int n, int k) {\n        return fact(n) / (fact(k) * fact(n - k));\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          long long fact(long long n) {\n              if (n == 0) {\n                  return 1;\n              }\n              return n * fact(n - 1);\n          }\n\n          long long choose(int n, int k) {\n              return fact(n) / (fact(k) * fact(n - k));\n          }\n      };\n      \n"
+   }
+  },
+  {
+   "id": "dsa-b8-3-q11",
+   "display": "Assignment 8.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Plus, minus, plus",
+   "prompt": "Write alt_sum(nums) with recursion: the first number minus the second plus the third minus the fourth, and so on. The empty list gives 0.",
+   "type": "function",
+   "fn": "alt_sum",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      [
+       5,
+       3,
+       2
+      ]
+     ],
+     4
+    ],
+    [
+     [
+      []
+     ],
+     0
+    ],
+    [
+     [
+      [
+       10,
+       4
+      ]
+     ],
+     6
+    ],
+    [
+     [
+      [
+       1,
+       1,
+       1,
+       1
+      ]
+     ],
+     0
+    ],
+    [
+     [
+      [
+       7
+      ]
+     ],
+     7
+    ],
+    [
+     [
+      [
+       2,
+       5,
+       9,
+       1,
+       3
+      ]
+     ],
+     8
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "5 - 3 + 2 = 4."
+    },
+    {
+     "test": 1,
+     "why": "Empty list: 0."
+    },
+    {
+     "test": 2,
+     "why": "10 - 4 = 6."
+    }
+   ],
+   "hints": {
+    "idea": "Look at 5 - 3 + 2 as 5 - (3 - 2).",
+    "approach": "So alt_sum of a list is its first number minus alt_sum of the rest.",
+    "outline": "if empty give back 0, else nums[0] - alt_sum(nums[1:])."
+   },
+   "tutorial": {
+    "steps": [
+     "Base case: an empty list gives back 0.",
+     "Work out alt_sum of the rest.",
+     "Give back nums[0] minus it. The minus flips the signs of the rest for you."
+    ],
+    "why": "Taking away the rest flips every sign inside it, so plus and minus take turns without any counter."
+   },
+   "solution": {
+    "python": "def alt_sum(nums):\n    if len(nums) == 0:\n        return 0\n    return nums[0] - alt_sum(nums[1:])\n\n",
+    "javascript": "function altSum(nums) {\n  if (nums.length === 0) {\n    return 0;\n  }\n  return nums[0] - altSum(nums.slice(1));\n}\n\n",
+    "java": "class Solution {\n    public long altSum(long[] nums) {\n        return go(nums, 0);\n    }\n\n    long go(long[] nums, int i) {\n        if (i == nums.length) {\n            return 0;\n        }\n        return nums[i] - go(nums, i + 1);\n    }\n}\n\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\n\n      class Solution {\n      public:\n          long long go(vector<long long>& nums, int i) {\n              if (i == (int) nums.size()) {\n                  return 0;\n              }\n              return nums[i] - go(nums, i + 1);\n          }\n\n          long long altSum(vector<long long> nums) {\n              return go(nums, 0);\n          }\n      };\n      \n"
+   }
+  }
+ ]
+}

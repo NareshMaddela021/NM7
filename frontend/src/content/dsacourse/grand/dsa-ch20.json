@@ -1,0 +1,165 @@
+{
+  "chapter": "dsa-ch20",
+  "finished": true,
+  "problem": {
+    "id": "dsa-ch20-grand",
+    "display": "Grand assignment 20",
+    "kind": "grand",
+    "level": "Hard",
+    "title": "Halls for the college fest",
+    "prompt": "Events at a college fest run from starts[i] to ends[i] (start included, end not). An event needs a hall to itself while it runs, and a hall can be reused as soon as an event ends. min_halls(starts, ends) gives the fewest halls needed. There can be up to 1,00,000 events.",
+    "type": "function",
+    "fn": "min_halls",
+    "params": [
+      {
+        "name": "starts",
+        "type": "long[]"
+      },
+      {
+        "name": "ends",
+        "type": "long[]"
+      }
+    ],
+    "returns": "long",
+    "tests": [
+      [
+        [
+          [
+            0,
+            5,
+            15
+          ],
+          [
+            30,
+            10,
+            20
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          [
+            7,
+            2
+          ],
+          [
+            10,
+            4
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [],
+          []
+        ],
+        0
+      ],
+      [
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            10,
+            10,
+            10
+          ]
+        ],
+        3
+      ],
+      [
+        [
+          [
+            1,
+            5
+          ],
+          [
+            5,
+            9
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            9,
+            1,
+            4,
+            6,
+            2
+          ],
+          [
+            12,
+            5,
+            7,
+            10,
+            3
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            2,
+            2,
+            2,
+            2
+          ]
+        ],
+        4
+      ]
+    ],
+    "examples": [
+      {
+        "test": 0,
+        "why": "The 0 to 30 event overlaps both others, which do not overlap each other."
+      },
+      {
+        "test": 3,
+        "why": "All three run at time 3."
+      },
+      {
+        "test": 4,
+        "why": "The hall is free at 5, just in time."
+      }
+    ],
+    "hints": {
+      "idea": "Clue: overlapping time ranges and the most at once. Sort, then sweep through time.",
+      "approach": "Sort the starts and the ends separately. Walk the starts in order; before each start, free every hall whose event has ended by then.",
+      "outline": "sort starts and ends; j = 0; in_use = 0; best = 0; for s in starts: while ends[j] <= s: in_use -= 1; j += 1. in_use += 1; best = max(best, in_use)."
+    },
+    "tutorial": {
+      "steps": [
+        "Sort the start times and the end times.",
+        "Walk the start times in order, with a pointer into the end times.",
+        "Before each start, every end time at or before it frees a hall.",
+        "Then this event takes a hall; keep the most halls in use at once.",
+        "Give back that most."
+      ],
+      "why": "The halls needed is the most events running at one moment, and that peak always happens at some start time. Sorting is O(n log n) and the sweep is O(n)."
+    },
+    "solution": {
+      "python": "def min_halls(starts, ends):\n    s = sorted(starts)\n    e = sorted(ends)\n    j = 0\n    in_use = 0\n    best = 0\n    for t in s:\n        while e[j] <= t:\n            in_use = in_use - 1\n            j = j + 1\n        in_use = in_use + 1\n        best = max(best, in_use)\n    return best\n",
+      "javascript": "function minHalls(starts, ends) {\n  const s = [...starts].sort((x, y) => x - y);\n  const e = [...ends].sort((x, y) => x - y);\n  let j = 0;\n  let inUse = 0;\n  let best = 0;\n  for (const t of s) {\n    while (e[j] <= t) {\n      inUse = inUse - 1;\n      j = j + 1;\n    }\n    inUse = inUse + 1;\n    best = Math.max(best, inUse);\n  }\n  return best;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public long minHalls(long[] starts, long[] ends) {\n        long[] s = starts.clone(), e = ends.clone();\n        Arrays.sort(s);\n        Arrays.sort(e);\n        int j = 0;\n        long inUse = 0, best = 0;\n        for (long t : s) {\n            while (e[j] <= t) {\n                inUse--;\n                j++;\n            }\n            inUse++;\n            best = Math.max(best, inUse);\n        }\n        return best;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long minHalls(vector<long long> starts, vector<long long> ends) {\n        sort(starts.begin(), starts.end());\n        sort(ends.begin(), ends.end());\n        size_t j = 0;\n        long long inUse = 0, best = 0;\n        for (long long t : starts) {\n            while (ends[j] <= t) {\n                inUse--;\n                j++;\n            }\n            inUse++;\n            best = max(best, inUse);\n        }\n        return best;\n    }\n};\n"
+    },
+    "mistake": {
+      "text": "Freeing a hall only when its end is before the start (not equal).",
+      "why": "An event ending at 5 frees its hall for an event starting at 5. Use end <= start."
+    }
+  }
+}

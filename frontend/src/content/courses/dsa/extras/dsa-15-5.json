@@ -1,0 +1,96 @@
+{
+  "lesson": "dsa-15-5",
+  "cheatSheet": {
+    "keyPoints": [
+      "Box i = the longest rising run that ends at number i.",
+      "Box i = 1 + the largest box j over earlier j with a smaller number.",
+      "The answer is the largest box, not the last one.",
+      "The table takes O(n squared) steps; with tails and binary search it is O(n log n).",
+      "Change the comparison to get falling runs, runs that allow equal numbers, or other rules."
+    ],
+    "syntax": [
+      {
+        "code": "length = [1] * len(a)\nfor i in range(len(a)):\n    for j in range(i):\n        if a[j] < a[i]:\n            length[i] = max(length[i], length[j] + 1)\nprint(max(length))",
+        "note": "The LIS table.",
+        "langs": {
+          "javascript": "const len = new Array(a.length).fill(1);\nfor (let i = 0; i < a.length; i++)\n  for (let j = 0; j < i; j++) if (a[j] < a[i]) len[i] = Math.max(len[i], len[j] + 1);\nconsole.log(Math.max(...len));",
+          "java": "long[] len = new long[n];\nArrays.fill(len, 1);\nfor (int i = 0; i < n; i++)\n    for (int j = 0; j < i; j++) if (a[j] < a[i]) len[i] = Math.max(len[i], len[j] + 1);",
+          "cpp": "vector<long long> len(n, 1);\nfor (int i = 0; i < n; i++)\n    for (int j = 0; j < i; j++) if (a[j] < a[i]) len[i] = max(len[i], len[j] + 1);"
+        }
+      },
+      {
+        "code": "from bisect import bisect_left\ntails = []\nfor x in a:\n    k = bisect_left(tails, x)\n    if k == len(tails):\n        tails.append(x)\n    else:\n        tails[k] = x\nprint(len(tails))",
+        "note": "The fast way: O(n log n).",
+        "langs": {
+          "cpp": "vector<long long> tails;\nfor (long long x : a) {\n    auto it = lower_bound(tails.begin(), tails.end(), x);\n    if (it == tails.end()) tails.push_back(x); else *it = x;\n}\ncout << tails.size();"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Giving back the last box.",
+        "fix": "The best run can end anywhere: give back the largest box."
+      },
+      {
+        "mistake": "Comparing with <= when the run must strictly rise.",
+        "fix": "Use < for strictly rising, <= only when equal numbers are allowed."
+      },
+      {
+        "mistake": "Thinking tails is the run itself in the fast way.",
+        "fix": "tails only gives the length; its numbers may come from different runs."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "What is the LIS length of 3, 1, 8, 2, 5, 9, 4?",
+      "options": [
+        "3",
+        "4",
+        "5"
+      ],
+      "answer": 1,
+      "explain": "1, 2, 5, 9 is a rising run of length 4."
+    },
+    {
+      "q": "What does box i hold in the LIS table?",
+      "options": [
+        "The longest rising run in the whole list",
+        "The longest rising run that ends at number i",
+        "How many numbers are smaller than number i"
+      ],
+      "answer": 1,
+      "explain": "Fixing where the run ends lets each number simply look back."
+    },
+    {
+      "q": "Why is the answer the largest box and not the last?",
+      "options": [
+        "The last box is always 1",
+        "The best run may end before the last number",
+        "The largest box is faster to read"
+      ],
+      "answer": 1,
+      "explain": "For 3, 1, 8, 2, 5, 9, 4 the best run ends at 9, not at 4."
+    },
+    {
+      "q": "How many steps does the table way take for n numbers?",
+      "options": [
+        "About n",
+        "About n squared",
+        "About 2 to the power n"
+      ],
+      "answer": 1,
+      "explain": "Each number looks back at every earlier number."
+    },
+    {
+      "q": "What is the LIS length of 2, 2, 2?",
+      "options": [
+        "3",
+        "0",
+        "1"
+      ],
+      "answer": 2,
+      "explain": "Strictly rising means bigger each time, so only one 2 can be used."
+    }
+  ]
+}

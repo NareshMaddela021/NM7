@@ -13,6 +13,9 @@
 //   - Practise: 3 existing nm7 Coding practice problems from the lesson's topic;
 //   - Key points: 2 to 4; no links out of nm7.
 // D2 and D3 add their lessons as files; this test picks them up with no change.
+// PLAN DSA-BEGINNER: the course is in a new order (content/dsacourse/order.json). A lesson written in the new format
+// (no tryIt: its practice is in content/dsacourse/lessons/<id>.json, checked by lib/dsacourse/content.test.js) has
+// the code languages of its chapter (Plain steps and Python in chapter 1) and no race bar when it has none.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -23,12 +26,13 @@ import { CODE_LANGS, showValue } from './play';
 import { RECORDERS } from './recorders';
 import { fillLesson, lessonText, linesUsed } from './steps';
 import { TRY_LANGS, dsaHint } from './tryit';
+import { lessonLangs, lessonsInOrder } from '../../dsacourse/order';
 
 const FILES = import.meta.glob('../../../content/courses/dsa/lessons/*.json', { eager: true, import: 'default' });
 const LESSONS = Object.entries(FILES).map(([path, lesson]) => ({ path, file: path.split('/').pop().replace(/\.json$/, ''), lesson }));
 const raw = (file) => readFileSync(fileURLToPath(new URL(`../../../content/courses/dsa/lessons/${file}.json`, import.meta.url)), 'utf8');
 const bank = (topic) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../../content/coding/problems/${topic}.json`, import.meta.url)), 'utf8'));
-const VIEW_KINDS = ['array', 'buckets', 'stack', 'queue', 'list', 'tree', 'graph', 'grid', 'dp', 'calls'];
+const VIEW_KINDS = ['array', 'buckets', 'stack', 'queue', 'list', 'tree', 'graph', 'grid', 'dp', 'calls', 'console'];
 const TYPES = /^(int|long|double|string|bool)(\?\[\]|\[\])*$/; // long?[]: a tree in level order (null: no node)
 const last = (a) => a[a.length - 1];
 
@@ -45,47 +49,42 @@ function runJs(lesson, code) {
 }
 
 describe('the DSA course', () => {
-  it('plans 83 lessons in 16 chapters, each with its quiz, and the certificate', () => {
+  it('plans 109 lessons in 20 chapters (PLAN DSA-BEGINNER: content/dsacourse/order.json), and the certificate', () => {
     expect(COURSE.id).toBe('dsa');
-    expect(COURSE.chapters).toHaveLength(16);
+    expect(COURSE.chapters).toHaveLength(20);
     const ids = COURSE.chapters.flatMap((ch) => ch.lessons.map((l) => l.id));
-    expect(ids).toHaveLength(83);
-    expect(new Set(ids).size).toBe(83);
+    expect(ids).toHaveLength(109);
+    expect(new Set(ids).size).toBe(109);
     COURSE.chapters.forEach((ch, c) => {
       expect(ch.id).toBe(`dsa-ch${c + 1}`);
-      expect(ch.quiz).toBe(`dsa-q${c + 1}`);
-      ch.lessons.forEach((l, n) => expect(l.id).toBe(`dsa-${c + 1}-${n + 1}`));
+      for (const l of ch.lessons) expect(l.id).toMatch(/^dsa-(b\d+-\d+|\d+-\d+)$/);
     });
-    expect(COURSE.certificate).toEqual({ title: 'DSA, visually', needs: 'every lesson and every chapter quiz' });
+    expect(COURSE.certificate).toEqual({ title: 'DSA, visually', needs: 'the course exam' });
   });
 
-  it('has a file for every one of the 83 planned lessons (D1 chapters 1 to 5, D2 6 to 11, D3 12 to 16), and only planned lessons', () => {
-    const want = COURSE.chapters.flatMap((ch) => ch.lessons.map((l) => l.id));
-    expect(want).toHaveLength(83);
-    expect(LESSONS).toHaveLength(83);
-    const have = new Set(LESSONS.map((x) => x.file));
-    for (const id of want) expect(have.has(id), id).toBe(true);
+  it('has a file for every reused lesson (82 kept from before) and only planned lessons', () => {
     const planned = new Set(COURSE.chapters.flatMap((ch) => ch.lessons.map((l) => l.id)));
+    // every reused slot keeps its old lesson's file, whether it is still in the old format (tryIt) or moved to the new
+    // one (its practice in content/dsacourse/lessons/<id>.json)
+    const reused = lessonsInOrder().filter((l) => l.reuses).map((l) => l.id);
+    expect(reused).toHaveLength(82);
+    const files = new Set(LESSONS.map((x) => x.file));
+    for (const id of reused) expect(files.has(id), id).toBe(true);
+    for (const x of LESSONS.filter((y) => y.lesson.tryIt)) expect(reused, x.file).toContain(x.file);
     for (const x of LESSONS) expect(planned.has(x.file), x.file).toBe(true);
   });
 });
 
-describe('D2: chapters 6 to 11', () => {
-  it('has every lesson of chapters 6 to 11 (35 lessons)', () => {
-    const want = COURSE.chapters.slice(5, 11).flatMap((ch) => ch.lessons.map((l) => l.id));
-    expect(want).toHaveLength(35);
-    const have = new Set(LESSONS.map((x) => x.file));
-    for (const id of want) expect(have.has(id), id).toBe(true);
-  });
-});
-
 describe.each(LESSONS.map((x) => [x.file, x]))('%s', (_, { file, lesson }) => {
+  const old = !!lesson.tryIt; // an old-format lesson (Try it, Practise and the race bar in the lesson file)
+  const langs = old ? CODE_LANGS : ['plain', ...lessonLangs(lesson.id)];
   it('sits in the course where course.json says, with 4 to 8 steps, a Guess and a Common mistake', () => {
     expect(lesson.id).toBe(file);
     expect(lesson.course).toBe('dsa');
     expect(lesson.scene).toBe('dsa');
     expect(['beginner', 'intermediate', 'advanced']).toContain(lesson.level);
     const ch = COURSE.chapters[lesson.chapter - 1];
+    expect(ch, `chapter ${lesson.chapter}`).toBeTruthy();
     expect(ch.lessons[lesson.n - 1].id).toBe(lesson.id);
     expect(ch.lessons[lesson.n - 1].title).toBe(lesson.title);
     expect(lesson.goal.length).toBeGreaterThan(20);
@@ -126,18 +125,18 @@ describe.each(LESSONS.map((x) => [x.file, x]))('%s', (_, { file, lesson }) => {
     }
   });
 
-  it('has the code panel in Plain steps and the 4 languages, with every line a step lights up', () => {
-    expect(Object.keys(lesson.code).sort()).toEqual([...CODE_LANGS].sort());
+  it('has the code panel in Plain steps and its languages, with every line a step lights up', () => {
+    expect(Object.keys(lesson.code).sort()).toEqual([...langs].sort());
     const used = linesUsed(lesson);
     expect(used.size).toBeGreaterThan(1);
-    for (const lang of CODE_LANGS) {
+    for (const lang of langs) {
       const keys = new Set(lesson.code[lang].map(([k]) => k).filter(Boolean));
       for (const k of used) expect(keys.has(k), `${lang} has no line "${k}"`).toBe(true);
       for (const [, text] of lesson.code[lang]) expect(typeof text).toBe('string');
     }
     for (const st of lesson.steps.filter((s) => s.bug)) {
       expect(labelOf(st.label)).toBe('mistake');
-      for (const lang of CODE_LANGS) expect(typeof st.bug.text[lang], `${st.title} ${lang}`).toBe('string');
+      for (const lang of langs) expect(typeof st.bug.text[lang], `${st.title} ${lang}`).toBe('string');
     }
   });
 
@@ -158,7 +157,7 @@ describe.each(LESSONS.map((x) => [x.file, x]))('%s', (_, { file, lesson }) => {
     }
   });
 
-  it('has the race bar and one cost step with a big input and Where it is used', () => {
+  it.runIf(old)('has the race bar and one cost step with a big input and Where it is used', () => {
     expect(lesson.race.mine.length).toBeGreaterThan(2);
     expect(lesson.race.simple.length).toBeGreaterThan(2);
     expect(lesson.race.unit.length).toBeGreaterThan(2);
@@ -166,8 +165,8 @@ describe.each(LESSONS.map((x) => [x.file, x]))('%s', (_, { file, lesson }) => {
     const cost = lesson.steps.filter((s) => s.race);
     expect(cost).toHaveLength(1);
     // a big input: 1,000 or more, except for the recursion and backtracking lessons, whose cost grows so fast (2^n,
-    // n!) that n = 8 to 30 is already big (D2, chapter 10)
-    expect(cost[0].race.n).toBeGreaterThanOrEqual(lesson.chapter === 10 ? 8 : 1000);
+    // n!) that n = 8 to 30 is already big (D2's chapter 10: dsa-10-*, now chapters 8 and 15)
+    expect(cost[0].race.n).toBeGreaterThanOrEqual(/^dsa-10-/.test(lesson.id) ? 8 : 1000);
     expect(Number.isFinite(cost[0].race.mine) && Number.isFinite(cost[0].race.other)).toBe(true);
     const where = lesson.steps.filter((s) => s.where);
     expect(where).toEqual(cost);
@@ -175,7 +174,7 @@ describe.each(LESSONS.map((x) => [x.file, x]))('%s', (_, { file, lesson }) => {
     expect(cost[0].where.length).toBeLessThanOrEqual(4);
   });
 
-  it('Try it: the solution passes, the starter has the classic bug and its hint, in every language', () => {
+  it.runIf(old)('Try it: the solution passes, the starter has the classic bug and its hint, in every language', () => {
     const t = lesson.tryIt;
     expect(t.task.length).toBeGreaterThan(20);
     expect(t.fn).toMatch(/^[a-z][a-z0-9_]*$/);
@@ -201,7 +200,7 @@ describe.each(LESSONS.map((x) => [x.file, x]))('%s', (_, { file, lesson }) => {
     expect(t.hint.length).toBeGreaterThan(10);
   });
 
-  it('Practise: 3 different nm7 Coding practice problems from the lesson topic', () => {
+  it.runIf(old)('Practise: 3 different nm7 Coding practice problems from the lesson topic', () => {
     expect(lesson.practice).toHaveLength(3);
     expect(new Set(lesson.practice).size).toBe(3);
     const ids = new Set(bank(lesson.topic).map((p) => p.id));

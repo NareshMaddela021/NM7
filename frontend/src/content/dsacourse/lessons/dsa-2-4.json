@@ -1,0 +1,1322 @@
+{
+  "lesson": "dsa-2-4",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "A row of boxes with a gap opening at index 1 as the later items slide one place right.",
+      "views": [
+        {
+          "kind": "array",
+          "items": [
+            10,
+            15,
+            20,
+            30
+          ],
+          "found": 1
+        }
+      ]
+    },
+    "example": "A row of students on a bench. To seat a new student in the second place, everyone from the second place onwards shifts one seat to the right.",
+    "name": "Shifting (insert and delete in an array)",
+    "definition": "Because array boxes sit side by side, inserting or deleting in the middle moves every later item by one place: O(n). At the end it is O(1).",
+    "usedIn": "Editing lists, insertion sort, and the reason linked lists (chapter 12) exist."
+  },
+  "questions": [
+    {
+      "id": "dsa-2-4-q1",
+      "display": "3.6.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Shift the right way",
+      "prompt": "insert_at(a, k, x) should put x at index k and move the later items one place right. The shift copies from the wrong neighbour. Change one line to fix it.",
+      "type": "function",
+      "fn": "insert_at",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        },
+        {
+          "name": "x",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              10,
+              20,
+              30
+            ],
+            1,
+            15
+          ],
+          [
+            10,
+            15,
+            20,
+            30
+          ]
+        ],
+        [
+          [
+            [
+              10,
+              20
+            ],
+            0,
+            5
+          ],
+          [
+            5,
+            10,
+            20
+          ]
+        ],
+        [
+          [
+            [
+              10,
+              20
+            ],
+            2,
+            25
+          ],
+          [
+            10,
+            20,
+            25
+          ]
+        ],
+        [
+          [
+            [],
+            0,
+            7
+          ],
+          [
+            7
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "15 goes into index 1; 20 and 30 move right."
+        },
+        {
+          "test": 1,
+          "why": "At index 0: everything moves."
+        },
+        {
+          "test": 2,
+          "why": "At the end: nothing moves."
+        }
+      ],
+      "hints": {
+        "idea": "Each box from the end down to k + 1 takes the value of the box before it.",
+        "approach": "Box i gets a[i - 1].",
+        "outline": "a[i] = a[i - 1]."
+      },
+      "tutorial": {
+        "steps": [
+          "Find the line inside the loop.",
+          "Copy from the box on the left, i - 1.",
+          "The loop walks from the back so nothing is overwritten too early."
+        ],
+        "why": "Inserting near the front moves almost every item: O(n) in the worst case."
+      },
+      "solution": {
+        "python": "def insert_at(a, k, x):\n    a.append(0)\n    for i in range(len(a) - 1, k, -1):\n        a[i] = a[i - 1]\n    a[k] = x\n    return a\n",
+        "javascript": "function insertAt(a, k, x) {\n  a.push(0);\n  for (let i = a.length - 1; i > k; i--) {\n    a[i] = a[i - 1];\n  }\n  a[k] = x;\n  return a;\n}\n",
+        "java": "class Solution {\n    public long[] insertAt(long[] a, int k, long x) {\n        long[] b = new long[a.length + 1];\n        for (int i = 0; i < k; i++) {\n            b[i] = a[i];\n        }\n        b[k] = x;\n        for (int i = k; i < a.length; i++) {\n            b[i + 1] = a[i];\n        }\n        return b;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> insertAt(vector<long long> a, int k, long long x) {\n        a.push_back(0);\n        for (int i = (int) a.size() - 1; i > k; i--) {\n            a[i] = a[i - 1];\n        }\n        a[k] = x;\n        return a;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def insert_at(a, k, x):\n    a.append(0)\n    for i in range(len(a) - 1, k, -1):\n        a[i] = a[i + 1]\n    a[k] = x\n    return a\n",
+        "javascript": "function insertAt(a, k, x) {\n  a.push(0);\n  for (let i = a.length - 1; i > k; i--) {\n    a[i] = a[i + 1];\n  }\n  a[k] = x;\n  return a;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-2-4-q2",
+      "display": "3.6.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Close the gap",
+      "prompt": "Fill the blank (___) so delete_at(a, k) removes the item at index k by moving every later item one place left, then dropping the last box.",
+      "type": "function",
+      "fn": "delete_at",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              10,
+              20,
+              30,
+              40
+            ],
+            1
+          ],
+          [
+            10,
+            30,
+            40
+          ]
+        ],
+        [
+          [
+            [
+              10
+            ],
+            0
+          ],
+          []
+        ],
+        [
+          [
+            [
+              10,
+              20,
+              30
+            ],
+            2
+          ],
+          [
+            10,
+            20
+          ]
+        ],
+        [
+          [
+            [
+              5,
+              6
+            ],
+            0
+          ],
+          [
+            6
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "20 goes; 30 and 40 move left."
+        },
+        {
+          "test": 1,
+          "why": "The only item goes: empty list."
+        },
+        {
+          "test": 2,
+          "why": "The last item goes: nothing moves."
+        }
+      ],
+      "hints": {
+        "idea": "Each box from k onwards takes the value of the box after it.",
+        "approach": "Box i gets a[i + 1].",
+        "outline": "Replace ___ with i + 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Find the blank.",
+          "Copy from the box on the right.",
+          "Then drop the last box."
+        ],
+        "why": "Deleting near the front moves almost every item left: O(n)."
+      },
+      "solution": {
+        "python": "def delete_at(a, k):\n    for i in range(k, len(a) - 1):\n        a[i] = a[i + 1]\n    a.pop()\n    return a\n",
+        "javascript": "function deleteAt(a, k) {\n  for (let i = k; i < a.length - 1; i++) {\n    a[i] = a[i + 1];\n  }\n  a.pop();\n  return a;\n}\n",
+        "java": "class Solution {\n    public long[] deleteAt(long[] a, int k) {\n        long[] b = new long[a.length - 1];\n        for (int i = 0; i < k; i++) {\n            b[i] = a[i];\n        }\n        for (int i = k + 1; i < a.length; i++) {\n            b[i - 1] = a[i];\n        }\n        return b;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> deleteAt(vector<long long> a, int k) {\n        for (int i = k; i < (int) a.size() - 1; i++) {\n            a[i] = a[i + 1];\n        }\n        a.pop_back();\n        return a;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def delete_at(a, k):\n    for i in range(k, len(a) - 1):\n        a[i] = a[___]\n    a.pop()\n    return a\n",
+        "javascript": "function deleteAt(a, k) {\n  for (let i = k; i < a.length - 1; i++) {\n    a[i] = a[___];\n  }\n  a.pop();\n  return a;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-2-4-q3",
+      "display": "3.6.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Add at the front",
+      "prompt": "Write insert_front(a, x) that puts x at index 0 by shifting every item one place right, and gives the list back.",
+      "type": "function",
+      "fn": "insert_front",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        },
+        {
+          "name": "x",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              2,
+              3
+            ],
+            1
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            [],
+            9
+          ],
+          [
+            9
+          ]
+        ],
+        [
+          [
+            [
+              5
+            ],
+            5
+          ],
+          [
+            5,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              4,
+              5,
+              6
+            ],
+            0
+          ],
+          [
+            0,
+            4,
+            5,
+            6
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1 goes in front: 1, 2, 3."
+        },
+        {
+          "test": 1,
+          "why": "Empty list: just 9."
+        },
+        {
+          "test": 2,
+          "why": "5, 5."
+        }
+      ],
+      "hints": {
+        "idea": "This is insert at index 0.",
+        "approach": "Make room at the end, shift everything right from the back, then write x into box 0.",
+        "outline": "append a spare box; for i from the end down to 1: a[i] = a[i - 1]; a[0] = x."
+      },
+      "tutorial": {
+        "steps": [
+          "Add a spare box at the end.",
+          "Shift every item one place right, from the back.",
+          "Put x in box 0.",
+          "Give back a."
+        ],
+        "why": "Adding at the front of a list always moves all n items: O(n). Adding at the end is O(1)."
+      },
+      "solution": {
+        "python": "def insert_front(a, x):\n    a.append(0)\n    for i in range(len(a) - 1, 0, -1):\n        a[i] = a[i - 1]\n    a[0] = x\n    return a\n",
+        "javascript": "function insertFront(a, x) {\n  a.push(0);\n  for (let i = a.length - 1; i > 0; i--) {\n    a[i] = a[i - 1];\n  }\n  a[0] = x;\n  return a;\n}\n",
+        "java": "class Solution {\n    public long[] insertFront(long[] a, long x) {\n        long[] b = new long[a.length + 1];\n        for (int i = 0; i < 0; i++) {\n            b[i] = a[i];\n        }\n        b[0] = x;\n        for (int i = 0; i < a.length; i++) {\n            b[i + 1] = a[i];\n        }\n        return b;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> insertFront(vector<long long> a, long long x) {\n        a.push_back(0);\n        for (int i = (int) a.size() - 1; i > 0; i--) {\n            a[i] = a[i - 1];\n        }\n        a[0] = x;\n        return a;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-2-4-q4",
+      "display": "3.6.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Remove the first",
+      "prompt": "Write delete_first(a) that removes the item at index 0 of a non-empty list by shifting every other item one place left, and gives the list back.",
+      "type": "function",
+      "fn": "delete_first",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              9
+            ]
+          ],
+          []
+        ],
+        [
+          [
+            [
+              4,
+              4
+            ]
+          ],
+          [
+            4
+          ]
+        ],
+        [
+          [
+            [
+              0,
+              7,
+              8,
+              9
+            ]
+          ],
+          [
+            7,
+            8,
+            9
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "2, 3."
+        },
+        {
+          "test": 1,
+          "why": "Empty list."
+        },
+        {
+          "test": 2,
+          "why": "One 4 left."
+        }
+      ],
+      "hints": {
+        "idea": "This is delete at index 0.",
+        "approach": "Every box from 0 takes the value of the box after it; then drop the last box.",
+        "outline": "for i in range(0, len(a) - 1): a[i] = a[i + 1]; then pop."
+      },
+      "tutorial": {
+        "steps": [
+          "Shift every item one place left.",
+          "Drop the last box.",
+          "Give back a."
+        ],
+        "why": "Removing from the front moves all the other items: O(n). Chapter 11 shows a queue that avoids this."
+      },
+      "solution": {
+        "python": "def delete_first(a):\n    for i in range(0, len(a) - 1):\n        a[i] = a[i + 1]\n    a.pop()\n    return a\n",
+        "javascript": "function deleteFirst(a) {\n  for (let i = 0; i < a.length - 1; i++) {\n    a[i] = a[i + 1];\n  }\n  a.pop();\n  return a;\n}\n",
+        "java": "class Solution {\n    public long[] deleteFirst(long[] a) {\n        long[] b = new long[a.length - 1];\n        for (int i = 0; i < 0; i++) {\n            b[i] = a[i];\n        }\n        for (int i = 0 + 1; i < a.length; i++) {\n            b[i - 1] = a[i];\n        }\n        return b;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> deleteFirst(vector<long long> a) {\n        for (int i = 0; i < (int) a.size() - 1; i++) {\n            a[i] = a[i + 1];\n        }\n        a.pop_back();\n        return a;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-2-4-q5",
+      "display": "3.6.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Insert and keep the order",
+      "prompt": "a is sorted from small to big. Write insert_sorted(a, x) that inserts x in the right place so a stays sorted, shifting the bigger items right.",
+      "type": "function",
+      "fn": "insert_sorted",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        },
+        {
+          "name": "x",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              3,
+              5,
+              7
+            ],
+            4
+          ],
+          [
+            1,
+            3,
+            4,
+            5,
+            7
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              3
+            ],
+            0
+          ],
+          [
+            0,
+            1,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              3
+            ],
+            9
+          ],
+          [
+            1,
+            3,
+            9
+          ]
+        ],
+        [
+          [
+            [],
+            2
+          ],
+          [
+            2
+          ]
+        ],
+        [
+          [
+            [
+              2,
+              2
+            ],
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "4 goes between 3 and 5."
+        },
+        {
+          "test": 1,
+          "why": "0 goes in front."
+        },
+        {
+          "test": 2,
+          "why": "9 goes at the end."
+        }
+      ],
+      "hints": {
+        "idea": "Start at the end and walk left while the box on the left is bigger than x.",
+        "approach": "Move each bigger item one place right as you go; the gap you leave is where x goes.",
+        "outline": "append x; i = last index; while i > 0 and a[i - 1] > x: a[i] = a[i - 1]; i = i - 1. Then a[i] = x."
+      },
+      "tutorial": {
+        "steps": [
+          "Add a spare box at the end.",
+          "Walk left from the end, shifting items bigger than x one place right.",
+          "Stop at a smaller or equal item, or at the front.",
+          "Put x in the gap."
+        ],
+        "why": "Finding the place and shifting happen together: O(n). Chapter 9 uses this exact step in insertion sort."
+      },
+      "solution": {
+        "python": "def insert_sorted(a, x):\n    a.append(x)\n    i = len(a) - 1\n    while i > 0 and a[i - 1] > x:\n        a[i] = a[i - 1]\n        i = i - 1\n    a[i] = x\n    return a\n",
+        "javascript": "function insertSorted(a, x) {\n  a.push(x);\n  let i = a.length - 1;\n  while (i > 0 && a[i - 1] > x) {\n    a[i] = a[i - 1];\n    i = i - 1;\n  }\n  a[i] = x;\n  return a;\n}\n",
+        "java": "class Solution {\n    public long[] insertSorted(long[] a, long x) {\n        long[] b = new long[a.length + 1];\n        int i = a.length;\n        while (i > 0 && a[i - 1] > x) {\n            b[i] = a[i - 1];\n            i = i - 1;\n        }\n        b[i] = x;\n        for (int j = 0; j < i; j++) {\n            b[j] = a[j];\n        }\n        return b;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> insertSorted(vector<long long> a, long long x) {\n        a.push_back(x);\n        int i = (int) a.size() - 1;\n        while (i > 0 && a[i - 1] > x) {\n            a[i] = a[i - 1];\n            i = i - 1;\n        }\n        a[i] = x;\n        return a;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-2-4-q6",
+      "display": "3.6.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Remove the first match",
+      "prompt": "Write remove_first(a, x) that deletes the first box holding x (if there is one) by shifting the later items left, and gives the list back.",
+      "type": "function",
+      "fn": "remove_first",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        },
+        {
+          "name": "x",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              3,
+              1,
+              3,
+              2
+            ],
+            3
+          ],
+          [
+            1,
+            3,
+            2
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ],
+            5
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            [],
+            1
+          ],
+          []
+        ],
+        [
+          [
+            [
+              7
+            ],
+            7
+          ],
+          []
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The first 3 goes: 1, 3, 2."
+        },
+        {
+          "test": 1,
+          "why": "5 is not there: no change."
+        },
+        {
+          "test": 2,
+          "why": "Empty stays empty."
+        }
+      ],
+      "hints": {
+        "idea": "First find the index (lesson 3.4), then delete at that index.",
+        "approach": "Search for k; when found, shift the later items left and drop the last box.",
+        "outline": "for k: if a[k] == x: shift from k left; pop; return a. If not found, return a unchanged."
+      },
+      "tutorial": {
+        "steps": [
+          "Search for the first k with a[k] == x.",
+          "Shift every item after k one place left.",
+          "Drop the last box and give back a.",
+          "If x is not there, give back a unchanged."
+        ],
+        "why": "Search plus shift together still visit each box at most once: O(n)."
+      },
+      "solution": {
+        "python": "def remove_first(a, x):\n    for k in range(len(a)):\n        if a[k] == x:\n            for i in range(k, len(a) - 1):\n                a[i] = a[i + 1]\n            a.pop()\n            return a\n    return a\n",
+        "javascript": "function removeFirst(a, x) {\n  for (let k = 0; k < a.length; k++) {\n    if (a[k] === x) {\n      for (let i = k; i < a.length - 1; i++) {\n        a[i] = a[i + 1];\n      }\n      a.pop();\n      return a;\n    }\n  }\n  return a;\n}\n",
+        "java": "class Solution {\n    public long[] removeFirst(long[] a, long x) {\n        for (int k = 0; k < a.length; k++) {\n            if (a[k] == x) {\n                long[] b = new long[a.length - 1];\n                for (int i = 0; i < k; i++) {\n                    b[i] = a[i];\n                }\n                for (int i = k + 1; i < a.length; i++) {\n                    b[i - 1] = a[i];\n                }\n                return b;\n            }\n        }\n        return a;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> removeFirst(vector<long long> a, long long x) {\n        for (int k = 0; k < (int) a.size(); k++) {\n            if (a[k] == x) {\n                for (int i = k; i < (int) a.size() - 1; i++) {\n                    a[i] = a[i + 1];\n                }\n                a.pop_back();\n                return a;\n            }\n        }\n        return a;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-2-4-q7",
+      "display": "3.6.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Move to the front",
+      "prompt": "Write move_to_front(a, k) that takes the item at index k and puts it at index 0, shifting the items before it one place right, in place.",
+      "type": "function",
+      "fn": "move_to_front",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            2
+          ],
+          [
+            3,
+            1,
+            2,
+            4
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            0
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              5,
+              6
+            ],
+            1
+          ],
+          [
+            6,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              9
+            ],
+            0
+          ],
+          [
+            9
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "3 moves to the front: 3, 1, 2, 4."
+        },
+        {
+          "test": 1,
+          "why": "Already in front: no change."
+        },
+        {
+          "test": 2,
+          "why": "6, 5."
+        }
+      ],
+      "hints": {
+        "idea": "Save the item first, because shifting will overwrite its box.",
+        "approach": "Shift boxes k - 1 down to 0 one place right, from the back.",
+        "outline": "x = a[k]; for i from k down to 1: a[i] = a[i - 1]; a[0] = x."
+      },
+      "tutorial": {
+        "steps": [
+          "Save a[k] in x.",
+          "Shift each box from k down to 1 to take the value on its left.",
+          "Put x in box 0.",
+          "Give back a."
+        ],
+        "why": "Only k + 1 boxes move: O(k). Recently used lists on phones work like this."
+      },
+      "solution": {
+        "python": "def move_to_front(a, k):\n    x = a[k]\n    for i in range(k, 0, -1):\n        a[i] = a[i - 1]\n    a[0] = x\n    return a\n",
+        "javascript": "function moveToFront(a, k) {\n  const x = a[k];\n  for (let i = k; i > 0; i--) {\n    a[i] = a[i - 1];\n  }\n  a[0] = x;\n  return a;\n}\n",
+        "java": "class Solution {\n    public long[] moveToFront(long[] a, int k) {\n        long x = a[k];\n        for (int i = k; i > 0; i--) {\n            a[i] = a[i - 1];\n        }\n        a[0] = x;\n        return a;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> moveToFront(vector<long long> a, int k) {\n        long long x = a[k];\n        for (int i = k; i > 0; i--) {\n            a[i] = a[i - 1];\n        }\n        a[0] = x;\n        return a;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-2-4-q8",
+      "display": "3.6.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Delete a stretch",
+      "prompt": "Write delete_range(a, i, j) that removes the boxes from index i to index j (both included, i <= j) by shifting the later items left once, and gives the list back.",
+      "type": "function",
+      "fn": "delete_range",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        },
+        {
+          "name": "i",
+          "type": "int"
+        },
+        {
+          "name": "j",
+          "type": "int"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            1,
+            3
+          ],
+          [
+            1,
+            5,
+            6
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            0,
+            2
+          ],
+          []
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            2,
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            [
+              7,
+              8,
+              9
+            ],
+            0,
+            0
+          ],
+          [
+            8,
+            9
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Boxes 1 to 3 go: 1, 5, 6."
+        },
+        {
+          "test": 1,
+          "why": "Everything goes: empty."
+        },
+        {
+          "test": 2,
+          "why": "Only the last box goes: 1, 2."
+        }
+      ],
+      "hints": {
+        "idea": "Deleting one box at a time would shift the tail again and again.",
+        "approach": "Shift each later item left by the whole gap, j - i + 1, in one go, then drop that many boxes from the end.",
+        "outline": "gap = j - i + 1; for k from j + 1: a[k - gap] = a[k]; pop gap times."
+      },
+      "tutorial": {
+        "steps": [
+          "Work out gap = j - i + 1.",
+          "Move each item after j left by gap.",
+          "Drop gap boxes from the end.",
+          "Give back a."
+        ],
+        "why": "One shift of the tail: O(n). Deleting the boxes one by one would be O(n times gap)."
+      },
+      "solution": {
+        "python": "def delete_range(a, i, j):\n    gap = j - i + 1\n    for k in range(j + 1, len(a)):\n        a[k - gap] = a[k]\n    for t in range(gap):\n        a.pop()\n    return a\n",
+        "javascript": "function deleteRange(a, i, j) {\n  const gap = j - i + 1;\n  for (let k = j + 1; k < a.length; k++) {\n    a[k - gap] = a[k];\n  }\n  for (let t = 0; t < gap; t++) {\n    a.pop();\n  }\n  return a;\n}\n",
+        "java": "class Solution {\n    public long[] deleteRange(long[] a, int i, int j) {\n        int gap = j - i + 1;\n        long[] b = new long[a.length - gap];\n        for (int k = 0; k < i; k++) {\n            b[k] = a[k];\n        }\n        for (int k = j + 1; k < a.length; k++) {\n            b[k - gap] = a[k];\n        }\n        return b;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> deleteRange(vector<long long> a, int i, int j) {\n        int gap = j - i + 1;\n        for (int k = j + 1; k < (int) a.size(); k++) {\n            a[k - gap] = a[k];\n        }\n        for (int t = 0; t < gap; t++) {\n            a.pop_back();\n        }\n        return a;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-2-4-q9",
+      "display": "3.6.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Merge into a sorted list",
+      "prompt": "a and b are both sorted from small to big. Write merge_in(a, b) that inserts every item of b into a, one at a time, keeping a sorted, and gives back a.",
+      "type": "function",
+      "fn": "merge_in",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        },
+        {
+          "name": "b",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              4,
+              9
+            ],
+            [
+              2,
+              5
+            ]
+          ],
+          [
+            1,
+            2,
+            4,
+            5,
+            9
+          ]
+        ],
+        [
+          [
+            [],
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            [
+              3
+            ],
+            []
+          ],
+          [
+            3
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            [
+              5,
+              6
+            ],
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          [
+            1,
+            2,
+            3,
+            5,
+            6
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1, 2, 4, 5, 9."
+        },
+        {
+          "test": 1,
+          "why": "a was empty: 1, 2."
+        },
+        {
+          "test": 2,
+          "why": "Nothing to add: 3."
+        }
+      ],
+      "hints": {
+        "idea": "Repeat the insert-and-keep-order step for every item of b.",
+        "approach": "For each x: add a spare box, walk left shifting bigger items right, and drop x into the gap.",
+        "outline": "for x in b: append x; i = last; while i > 0 and a[i - 1] > x: shift; a[i] = x."
+      },
+      "tutorial": {
+        "steps": [
+          "For each x in b:",
+          "Add a spare box at the end of a.",
+          "Shift bigger items right from the back.",
+          "Put x in the gap.",
+          "Give back a."
+        ],
+        "why": "Each insert can shift all of a: O(n times m). Chapter 9 merges two sorted lists in O(n + m) with two pointers."
+      },
+      "solution": {
+        "python": "def merge_in(a, b):\n    for x in b:\n        a.append(x)\n        i = len(a) - 1\n        while i > 0 and a[i - 1] > x:\n            a[i] = a[i - 1]\n            i = i - 1\n        a[i] = x\n    return a\n",
+        "javascript": "function mergeIn(a, b) {\n  for (const x of b) {\n    a.push(x);\n    let i = a.length - 1;\n    while (i > 0 && a[i - 1] > x) {\n      a[i] = a[i - 1];\n      i = i - 1;\n    }\n    a[i] = x;\n  }\n  return a;\n}\n",
+        "java": "class Solution {\n    public long[] mergeIn(long[] a, long[] b) {\n        long[] c = new long[a.length + b.length];\n        int n = a.length;\n        for (int k = 0; k < n; k++) {\n            c[k] = a[k];\n        }\n        for (long x : b) {\n            int i = n;\n            while (i > 0 && c[i - 1] > x) {\n                c[i] = c[i - 1];\n                i = i - 1;\n            }\n            c[i] = x;\n            n = n + 1;\n        }\n        return c;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> mergeIn(vector<long long> a, vector<long long> b) {\n        for (long long x : b) {\n            a.push_back(x);\n            int i = (int) a.size() - 1;\n            while (i > 0 && a[i - 1] > x) {\n                a[i] = a[i - 1];\n                i = i - 1;\n            }\n            a[i] = x;\n        }\n        return a;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-2-4-q10",
+      "display": "3.6.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Keep the top k",
+      "prompt": "Write top_k(scores, k) that goes through the scores in order and keeps a list of the k best so far, sorted from big to small: each new score is inserted in its place by shifting, and the list is cut back to k boxes. Give back the final list (shorter than k if there were fewer scores).",
+      "type": "function",
+      "fn": "top_k",
+      "params": [
+        {
+          "name": "scores",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              50,
+              80,
+              20,
+              90,
+              70
+            ],
+            3
+          ],
+          [
+            90,
+            80,
+            70
+          ]
+        ],
+        [
+          [
+            [
+              5,
+              1
+            ],
+            3
+          ],
+          [
+            5,
+            1
+          ]
+        ],
+        [
+          [
+            [],
+            2
+          ],
+          []
+        ],
+        [
+          [
+            [
+              3,
+              3,
+              3
+            ],
+            2
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            1
+          ],
+          [
+            4
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "After all scores, the best three are 90, 80, 70."
+        },
+        {
+          "test": 1,
+          "why": "Only two scores: 5, 1."
+        },
+        {
+          "test": 2,
+          "why": "No scores: empty list."
+        }
+      ],
+      "hints": {
+        "idea": "Keep a small list of at most k scores, biggest first.",
+        "approach": "Insert each score in place (the list goes big to small, so shift while the left box is smaller), then drop the last box if there are more than k.",
+        "outline": "for x: append; shift smaller items right; place x; if len(top) > k: pop."
+      },
+      "tutorial": {
+        "steps": [
+          "Make an empty list top.",
+          "For each score, insert it in its place, biggest first.",
+          "If top has more than k items, drop the last one.",
+          "Give back top."
+        ],
+        "why": "Each insert shifts at most k items: O(n times k), much better than sorting everything when k is small. Chapter 14 does it even faster with a heap."
+      },
+      "solution": {
+        "python": "def top_k(scores, k):\n    top = []\n    for x in scores:\n        top.append(x)\n        i = len(top) - 1\n        while i > 0 and top[i - 1] < x:\n            top[i] = top[i - 1]\n            i = i - 1\n        top[i] = x\n        if len(top) > k:\n            top.pop()\n    return top\n",
+        "javascript": "function topK(scores, k) {\n  const top = [];\n  for (const x of scores) {\n    top.push(x);\n    let i = top.length - 1;\n    while (i > 0 && top[i - 1] < x) {\n      top[i] = top[i - 1];\n      i = i - 1;\n    }\n    top[i] = x;\n    if (top.length > k) {\n      top.pop();\n    }\n  }\n  return top;\n}\n",
+        "java": "class Solution {\n    public long[] topK(long[] scores, int k) {\n        long[] top = new long[k + 1];\n        int n = 0;\n        for (long x : scores) {\n            int i = n;\n            while (i > 0 && top[i - 1] < x) {\n                top[i] = top[i - 1];\n                i = i - 1;\n            }\n            top[i] = x;\n            n = n + 1;\n            if (n > k) {\n                n = k;\n            }\n        }\n        long[] res = new long[n];\n        for (int i = 0; i < n; i++) {\n            res[i] = top[i];\n        }\n        return res;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> topK(vector<long long> scores, int k) {\n        vector<long long> top;\n        for (long long x : scores) {\n            top.push_back(x);\n            int i = (int) top.size() - 1;\n            while (i > 0 && top[i - 1] < x) {\n                top[i] = top[i - 1];\n                i = i - 1;\n            }\n            top[i] = x;\n            if ((int) top.size() > k) {\n                top.pop_back();\n            }\n        }\n        return top;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-2-4-q11",
+      "display": "Assignment 3.6",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Move an item",
+      "prompt": "Write move_item(a, i, j) that takes the item at index i out and puts it at index j, shifting the items in between by one place, in place.",
+      "type": "function",
+      "fn": "move_item",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        },
+        {
+          "name": "i",
+          "type": "int"
+        },
+        {
+          "name": "j",
+          "type": "int"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            1,
+            3
+          ],
+          [
+            1,
+            3,
+            4,
+            2,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            3,
+            0
+          ],
+          [
+            4,
+            1,
+            2,
+            3,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ],
+            0,
+            0
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            [
+              7,
+              8,
+              9
+            ],
+            2,
+            1
+          ],
+          [
+            7,
+            9,
+            8
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "2 moves to index 3: 1, 3, 4, 2, 5."
+        },
+        {
+          "test": 1,
+          "why": "4 moves to the front: 4, 1, 2, 3, 5."
+        },
+        {
+          "test": 2,
+          "why": "Same place: no change."
+        }
+      ],
+      "hints": {
+        "idea": "Save the item, then close its gap and open a new one at j.",
+        "approach": "Moving right: the items between shift left. Moving left: they shift right.",
+        "outline": "x = a[i]; if i < j: a[k] = a[k + 1] for k from i to j - 1; else a[k] = a[k - 1] for k from i down to j + 1; a[j] = x."
+      },
+      "tutorial": {
+        "steps": [
+          "Save a[i] in x.",
+          "If j is to the right, shift the boxes between one place left.",
+          "If j is to the left, shift them one place right, from i down.",
+          "Put x in box j."
+        ],
+        "why": "Only the boxes between i and j move: O(the distance), not O(n)."
+      },
+      "solution": {
+        "python": "def move_item(a, i, j):\n    x = a[i]\n    if i < j:\n        for k in range(i, j):\n            a[k] = a[k + 1]\n    else:\n        for k in range(i, j, -1):\n            a[k] = a[k - 1]\n    a[j] = x\n    return a\n",
+        "javascript": "function moveItem(a, i, j) {\n  const x = a[i];\n  if (i < j) {\n    for (let k = i; k < j; k++) {\n      a[k] = a[k + 1];\n    }\n  } else {\n    for (let k = i; k > j; k--) {\n      a[k] = a[k - 1];\n    }\n  }\n  a[j] = x;\n  return a;\n}\n",
+        "java": "class Solution {\n    public long[] moveItem(long[] a, int i, int j) {\n        long x = a[i];\n        if (i < j) {\n            for (int k = i; k < j; k++) {\n                a[k] = a[k + 1];\n            }\n        } else {\n            for (int k = i; k > j; k--) {\n                a[k] = a[k - 1];\n            }\n        }\n        a[j] = x;\n        return a;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> moveItem(vector<long long> a, int i, int j) {\n        long long x = a[i];\n        if (i < j) {\n            for (int k = i; k < j; k++) {\n                a[k] = a[k + 1];\n            }\n        } else {\n            for (int k = i; k > j; k--) {\n                a[k] = a[k - 1];\n            }\n        }\n        a[j] = x;\n        return a;\n    }\n};\n"
+      }
+    }
+  ]
+}

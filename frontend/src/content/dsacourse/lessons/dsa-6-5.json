@@ -1,0 +1,1429 @@
+{
+ "lesson": "dsa-6-5",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "The last number is the pivot. Smaller numbers are swapped to the left part; then the pivot is swapped into the gap, its final place.",
+   "views": [
+    {
+     "kind": "array",
+     "items": [
+      3,
+      1,
+      2,
+      4,
+      8,
+      7,
+      5
+     ],
+     "ptrs": {
+      "pivot": 3
+     }
+    }
+   ]
+  },
+  "example": "A teacher picks one student, says everyone shorter stand to the left and everyone else to the right. That student is now in the right place. Repeat in each group.",
+  "name": "Quick sort",
+  "definition": "Quick sort picks a pivot, moves smaller numbers to its left and the rest to its right, then sorts each side the same way.",
+  "usedIn": "Fast in-place sorting of big lists in memory, finding the k-th smallest number, and as the core of many built-in sorts."
+ },
+ "questions": [
+  {
+   "id": "dsa-6-5-q1",
+   "display": "9.6.1",
+   "kind": "practice",
+   "level": "Easy",
+   "warmup": "change",
+   "title": "Small ones go left",
+   "prompt": "quick_sort(nums) should sort smallest first. Right now the partition moves the bigger numbers to the left, so the list comes out biggest first. Change one line.",
+   "type": "function",
+   "fn": "quick_sort",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      [
+       7,
+       2,
+       1,
+       8,
+       6,
+       3,
+       5,
+       4
+      ]
+     ],
+     [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ]
+    ],
+    [
+     [
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       3,
+       3,
+       1
+      ]
+     ],
+     [
+      1,
+      3,
+      3
+     ]
+    ],
+    [
+     [
+      [
+       1
+      ]
+     ],
+     [
+      1
+     ]
+    ],
+    [
+     [
+      [
+       6,
+       5,
+       4,
+       3,
+       2,
+       1
+      ]
+     ],
+     [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    ],
+    [
+     [
+      [
+       -2,
+       7,
+       0,
+       -9,
+       7
+      ]
+     ],
+     [
+      -9,
+      -2,
+      0,
+      7,
+      7
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1, 2, 3, 4, 5, 6, 7, 8."
+    },
+    {
+     "test": 1,
+     "why": "Empty."
+    },
+    {
+     "test": 2,
+     "why": "1, 3, 3."
+    }
+   ],
+   "hints": {
+    "idea": "The numbers smaller than the pivot should go to the left part.",
+    "approach": "Look at the if inside the for loop.",
+    "outline": "It should test nums[j] < pivot."
+   },
+   "tutorial": {
+    "steps": [
+     "Find the if inside the partition loop.",
+     "It swaps a number left when it is bigger than the pivot.",
+     "Turn the compare round."
+    ],
+    "why": "The partition compare decides which side each number goes to, and so the order of the result."
+   },
+   "solution": {
+    "python": "def quick_sort(nums):\n    sort_part(nums, 0, len(nums) - 1)\n    return nums\n\ndef sort_part(nums, lo, hi):\n    if lo >= hi:\n        return\n    pivot = nums[hi]\n    i = lo\n    for j in range(lo, hi):\n        if nums[j] < pivot:\n            nums[i], nums[j] = nums[j], nums[i]\n            i += 1\n    nums[i], nums[hi] = nums[hi], nums[i]\n    sort_part(nums, lo, i - 1)\n    sort_part(nums, i + 1, hi)\n",
+    "javascript": "function quickSort(nums) {\n  sortPart(nums, 0, nums.length - 1);\n  return nums;\n}\n\nfunction sortPart(nums, lo, hi) {\n  if (lo >= hi) {\n    return;\n  }\n  const pivot = nums[hi];\n  let i = lo;\n  for (let j = lo; j < hi; j++) {\n    if (nums[j] < pivot) {\n      [nums[i], nums[j]] = [nums[j], nums[i]];\n      i += 1;\n    }\n  }\n  [nums[i], nums[hi]] = [nums[hi], nums[i]];\n  sortPart(nums, lo, i - 1);\n  sortPart(nums, i + 1, hi);\n}\n",
+    "java": "class Solution {\n    void sortPart(long[] nums, int lo, int hi) {\n        if (lo >= hi) {\n            return;\n        }\n        long pivot = nums[hi];\n        int i = lo;\n        for (int j = lo; j < hi; j++) {\n            if (nums[j] < pivot) {\n                long t = nums[i];\n                nums[i] = nums[j];\n                nums[j] = t;\n                i++;\n            }\n        }\n        long t = nums[i];\n        nums[i] = nums[hi];\n        nums[hi] = t;\n        sortPart(nums, lo, i - 1);\n        sortPart(nums, i + 1, hi);\n    }\n\n    public long[] quickSort(long[] nums) {\n        sortPart(nums, 0, nums.length - 1);\n        return nums;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    void sortPart(vector<long long>& nums, int lo, int hi) {\n        if (lo >= hi) {\n            return;\n        }\n        long long pivot = nums[hi];\n        int i = lo;\n        for (int j = lo; j < hi; j++) {\n            if (nums[j] < pivot) {\n                swap(nums[i], nums[j]);\n                i++;\n            }\n        }\n        swap(nums[i], nums[hi]);\n        sortPart(nums, lo, i - 1);\n        sortPart(nums, i + 1, hi);\n    }\n\n    vector<long long> quickSort(vector<long long> nums) {\n        sortPart(nums, 0, (int) nums.size() - 1);\n        return nums;\n    }\n};\n"
+   },
+   "starter": {
+    "python": "def quick_sort(nums):\n    sort_part(nums, 0, len(nums) - 1)\n    return nums\n\ndef sort_part(nums, lo, hi):\n    if lo >= hi:\n        return\n    pivot = nums[hi]\n    i = lo\n    for j in range(lo, hi):\n        if nums[j] > pivot:\n            nums[i], nums[j] = nums[j], nums[i]\n            i += 1\n    nums[i], nums[hi] = nums[hi], nums[i]\n    sort_part(nums, lo, i - 1)\n    sort_part(nums, i + 1, hi)\n",
+    "javascript": "function quickSort(nums) {\n  sortPart(nums, 0, nums.length - 1);\n  return nums;\n}\n\nfunction sortPart(nums, lo, hi) {\n  if (lo >= hi) {\n    return;\n  }\n  const pivot = nums[hi];\n  let i = lo;\n  for (let j = lo; j < hi; j++) {\n    if (nums[j] > pivot) {\n      [nums[i], nums[j]] = [nums[j], nums[i]];\n      i += 1;\n    }\n  }\n  [nums[i], nums[hi]] = [nums[hi], nums[i]];\n  sortPart(nums, lo, i - 1);\n  sortPart(nums, i + 1, hi);\n}\n"
+   }
+  },
+  {
+   "id": "dsa-6-5-q2",
+   "display": "9.6.2",
+   "kind": "practice",
+   "level": "Easy",
+   "warmup": "blank",
+   "title": "Where does the pivot land?",
+   "prompt": "pivot_place(nums) gives back the box where the last number lands after one partition: that is how many numbers are smaller than it. Fill the blank.",
+   "type": "function",
+   "fn": "pivot_place",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       7,
+       2,
+       1,
+       8,
+       6,
+       3,
+       5,
+       4
+      ]
+     ],
+     3
+    ],
+    [
+     [
+      [
+       9
+      ]
+     ],
+     0
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     2
+    ],
+    [
+     [
+      [
+       5,
+       6,
+       7,
+       1
+      ]
+     ],
+     0
+    ],
+    [
+     [
+      [
+       4,
+       4,
+       2,
+       4
+      ]
+     ],
+     1
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "2, 1 and 3 are smaller than 4: box 3."
+    },
+    {
+     "test": 1,
+     "why": "Only the pivot: box 0."
+    },
+    {
+     "test": 2,
+     "why": "1 and 2 are smaller than 3: box 2."
+    }
+   ],
+   "hints": {
+    "idea": "Count the numbers before the last one that are smaller than it.",
+    "approach": "The pivot is nums[len(nums) - 1].",
+    "outline": "The blank is pivot."
+   },
+   "tutorial": {
+    "steps": [
+     "pivot is the last number, count starts at 0.",
+     "For every other number, add 1 if it is smaller than the pivot.",
+     "Write pivot in the blank."
+    ],
+    "why": "Everything smaller sits to the pivot's left after a partition, so counting them gives its final box without sorting."
+   },
+   "solution": {
+    "python": "def pivot_place(nums):\n    pivot = nums[len(nums) - 1]\n    count = 0\n    for j in range(len(nums) - 1):\n        if nums[j] < pivot:\n            count += 1\n    return count\n\n",
+    "javascript": "function pivotPlace(nums) {\n  const pivot = nums[nums.length - 1];\n  let count = 0;\n  for (let j = 0; j < nums.length - 1; j++) {\n    if (nums[j] < pivot) {\n      count += 1;\n    }\n  }\n  return count;\n}\n\n",
+    "java": "class Solution {\n    public int pivotPlace(long[] nums) {\n        long pivot = nums[nums.length - 1];\n        int count = 0;\n        for (int j = 0; j < nums.length - 1; j++) {\n            if (nums[j] < pivot) {\n                count++;\n            }\n        }\n        return count;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int pivotPlace(vector<long long> nums) {\n        long long pivot = nums.back();\n        int count = 0;\n        for (int j = 0; j + 1 < (int) nums.size(); j++) {\n            if (nums[j] < pivot) {\n                count++;\n            }\n        }\n        return count;\n    }\n};\n"
+   },
+   "starter": {
+    "python": "def pivot_place(nums):\n    pivot = nums[len(nums) - 1]\n    count = 0\n    for j in range(len(nums) - 1):\n        if nums[j] < ___:\n            count += 1\n    return count\n\n",
+    "javascript": "function pivotPlace(nums) {\n  const pivot = nums[nums.length - 1];\n  let count = 0;\n  for (let j = 0; j < nums.length - 1; j++) {\n    if (nums[j] < ___) {\n      count += 1;\n    }\n  }\n  return count;\n}\n\n"
+   }
+  },
+  {
+   "id": "dsa-6-5-q3",
+   "display": "9.6.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "One partition",
+   "prompt": "Write partition_once(nums): do one partition with the last number as the pivot, exactly as in the lesson, and give back the list. Keep i where the next small number goes; swap each smaller number to box i; at the end swap the pivot into box i.",
+   "type": "function",
+   "fn": "partition_once",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      [
+       7,
+       2,
+       1,
+       8,
+       6,
+       3,
+       5,
+       4
+      ]
+     ],
+     [
+      2,
+      1,
+      3,
+      4,
+      6,
+      7,
+      5,
+      8
+     ]
+    ],
+    [
+     [
+      [
+       3
+      ]
+     ],
+     [
+      3
+     ]
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     [
+      1,
+      2,
+      3
+     ]
+    ],
+    [
+     [
+      [
+       3,
+       2,
+       1
+      ]
+     ],
+     [
+      1,
+      2,
+      3
+     ]
+    ],
+    [
+     [
+      [
+       5,
+       1,
+       5,
+       2,
+       5
+      ]
+     ],
+     [
+      1,
+      2,
+      5,
+      5,
+      5
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "2, 1, 3 move left, then 4 lands in box 3: 2, 1, 3, 4, 6, 7, 5, 8."
+    },
+    {
+     "test": 1,
+     "why": "One number: no change."
+    },
+    {
+     "test": 2,
+     "why": "All smaller than 3: nothing moves."
+    }
+   ],
+   "hints": {
+    "idea": "pivot = last number, i = 0.",
+    "approach": "For each j before the last box, if nums[j] < pivot, swap boxes i and j and move i right.",
+    "outline": "Finally swap the pivot into box i."
+   },
+   "tutorial": {
+    "steps": [
+     "Set pivot and i.",
+     "Loop j over 0 to len(nums) - 2 with the swap rule.",
+     "Swap nums[i] with the last box. Give back nums."
+    ],
+    "why": "After one partition the pivot is in its final place, smaller numbers are on its left and the rest on its right, in no special order."
+   },
+   "solution": {
+    "python": "def partition_once(nums):\n    hi = len(nums) - 1\n    pivot = nums[hi]\n    i = 0\n    for j in range(hi):\n        if nums[j] < pivot:\n            nums[i], nums[j] = nums[j], nums[i]\n            i += 1\n    nums[i], nums[hi] = nums[hi], nums[i]\n    return nums\n\n",
+    "javascript": "function partitionOnce(nums) {\n  const hi = nums.length - 1;\n  const pivot = nums[hi];\n  let i = 0;\n  for (let j = 0; j < hi; j++) {\n    if (nums[j] < pivot) {\n      [nums[i], nums[j]] = [nums[j], nums[i]];\n      i += 1;\n    }\n  }\n  [nums[i], nums[hi]] = [nums[hi], nums[i]];\n  return nums;\n}\n\n",
+    "java": "class Solution {\n    public long[] partitionOnce(long[] nums) {\n        int hi = nums.length - 1;\n        long pivot = nums[hi];\n        int i = 0;\n        for (int j = 0; j < hi; j++) {\n            if (nums[j] < pivot) {\n                long t = nums[i];\n                nums[i] = nums[j];\n                nums[j] = t;\n                i++;\n            }\n        }\n        long t = nums[i];\n        nums[i] = nums[hi];\n        nums[hi] = t;\n        return nums;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> partitionOnce(vector<long long> nums) {\n        int hi = (int) nums.size() - 1;\n        long long pivot = nums[hi];\n        int i = 0;\n        for (int j = 0; j < hi; j++) {\n            if (nums[j] < pivot) {\n                swap(nums[i], nums[j]);\n                i++;\n            }\n        }\n        swap(nums[i], nums[hi]);\n        return nums;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-6-5-q4",
+   "display": "9.6.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Quick sort",
+   "prompt": "Write quick_sort(nums): sort smallest first with quick sort. Use a helper sort_part(nums, lo, hi) that partitions boxes lo to hi around the last number and then sorts both sides.",
+   "type": "function",
+   "fn": "quick_sort",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      [
+       7,
+       2,
+       1,
+       8,
+       6,
+       3,
+       5,
+       4
+      ]
+     ],
+     [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ]
+    ],
+    [
+     [
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       3,
+       3,
+       1
+      ]
+     ],
+     [
+      1,
+      3,
+      3
+     ]
+    ],
+    [
+     [
+      [
+       1
+      ]
+     ],
+     [
+      1
+     ]
+    ],
+    [
+     [
+      [
+       6,
+       5,
+       4,
+       3,
+       2,
+       1
+      ]
+     ],
+     [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    ],
+    [
+     [
+      [
+       -2,
+       7,
+       0,
+       -9,
+       7
+      ]
+     ],
+     [
+      -9,
+      -2,
+      0,
+      7,
+      7
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1, 2, 3, 4, 5, 6, 7, 8."
+    },
+    {
+     "test": 1,
+     "why": "Empty."
+    },
+    {
+     "test": 2,
+     "why": "1, 3, 3."
+    }
+   ],
+   "hints": {
+    "idea": "Base case: a part with lo >= hi has at most one number.",
+    "approach": "Partition the part, the pivot lands in box i.",
+    "outline": "Sort lo to i - 1 and i + 1 to hi."
+   },
+   "tutorial": {
+    "steps": [
+     "sort_part: if lo >= hi, stop. pivot = nums[hi], i = lo.",
+     "For j from lo to hi - 1, swap smaller numbers to box i. Swap the pivot into box i.",
+     "Call sort_part on both sides. quick_sort calls sort_part(nums, 0, len(nums) - 1)."
+    ],
+    "why": "Each partition puts one number in its final place. With good pivots the parts halve, giving O(n log n)."
+   },
+   "solution": {
+    "python": "def quick_sort(nums):\n    sort_part(nums, 0, len(nums) - 1)\n    return nums\n\ndef sort_part(nums, lo, hi):\n    if lo >= hi:\n        return\n    pivot = nums[hi]\n    i = lo\n    for j in range(lo, hi):\n        if nums[j] < pivot:\n            nums[i], nums[j] = nums[j], nums[i]\n            i += 1\n    nums[i], nums[hi] = nums[hi], nums[i]\n    sort_part(nums, lo, i - 1)\n    sort_part(nums, i + 1, hi)\n",
+    "javascript": "function quickSort(nums) {\n  sortPart(nums, 0, nums.length - 1);\n  return nums;\n}\n\nfunction sortPart(nums, lo, hi) {\n  if (lo >= hi) {\n    return;\n  }\n  const pivot = nums[hi];\n  let i = lo;\n  for (let j = lo; j < hi; j++) {\n    if (nums[j] < pivot) {\n      [nums[i], nums[j]] = [nums[j], nums[i]];\n      i += 1;\n    }\n  }\n  [nums[i], nums[hi]] = [nums[hi], nums[i]];\n  sortPart(nums, lo, i - 1);\n  sortPart(nums, i + 1, hi);\n}\n",
+    "java": "class Solution {\n    void sortPart(long[] nums, int lo, int hi) {\n        if (lo >= hi) {\n            return;\n        }\n        long pivot = nums[hi];\n        int i = lo;\n        for (int j = lo; j < hi; j++) {\n            if (nums[j] < pivot) {\n                long t = nums[i];\n                nums[i] = nums[j];\n                nums[j] = t;\n                i++;\n            }\n        }\n        long t = nums[i];\n        nums[i] = nums[hi];\n        nums[hi] = t;\n        sortPart(nums, lo, i - 1);\n        sortPart(nums, i + 1, hi);\n    }\n\n    public long[] quickSort(long[] nums) {\n        sortPart(nums, 0, nums.length - 1);\n        return nums;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    void sortPart(vector<long long>& nums, int lo, int hi) {\n        if (lo >= hi) {\n            return;\n        }\n        long long pivot = nums[hi];\n        int i = lo;\n        for (int j = lo; j < hi; j++) {\n            if (nums[j] < pivot) {\n                swap(nums[i], nums[j]);\n                i++;\n            }\n        }\n        swap(nums[i], nums[hi]);\n        sortPart(nums, lo, i - 1);\n        sortPart(nums, i + 1, hi);\n    }\n\n    vector<long long> quickSort(vector<long long> nums) {\n        sortPart(nums, 0, (int) nums.size() - 1);\n        return nums;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-6-5-q5",
+   "display": "9.6.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Quick sort, biggest first",
+   "prompt": "Write quick_sort_desc(nums): sort biggest first with quick sort.",
+   "type": "function",
+   "fn": "quick_sort_desc",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      [
+       7,
+       2,
+       1,
+       8,
+       6,
+       3,
+       5,
+       4
+      ]
+     ],
+     [
+      8,
+      7,
+      6,
+      5,
+      4,
+      3,
+      2,
+      1
+     ]
+    ],
+    [
+     [
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     [
+      3,
+      2,
+      1
+     ]
+    ],
+    [
+     [
+      [
+       9
+      ]
+     ],
+     [
+      9
+     ]
+    ],
+    [
+     [
+      [
+       0,
+       -1,
+       5,
+       5
+      ]
+     ],
+     [
+      5,
+      5,
+      0,
+      -1
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "8, 7, 6, 5, 4, 3, 2, 1."
+    },
+    {
+     "test": 1,
+     "why": "Empty."
+    },
+    {
+     "test": 2,
+     "why": "3, 2, 1."
+    }
+   ],
+   "hints": {
+    "idea": "Same steps as quick sort.",
+    "approach": "Move numbers bigger than the pivot to the left part.",
+    "outline": "The partition test is nums[j] > pivot."
+   },
+   "tutorial": {
+    "steps": [
+     "Copy quick sort.",
+     "Change the partition test to nums[j] > pivot.",
+     "Give back nums."
+    ],
+    "why": "Bigger numbers to the left means the list ends biggest first."
+   },
+   "solution": {
+    "python": "def quick_sort_desc(nums):\n    sort_part(nums, 0, len(nums) - 1)\n    return nums\n\ndef sort_part(nums, lo, hi):\n    if lo >= hi:\n        return\n    pivot = nums[hi]\n    i = lo\n    for j in range(lo, hi):\n        if nums[j] > pivot:\n            nums[i], nums[j] = nums[j], nums[i]\n            i += 1\n    nums[i], nums[hi] = nums[hi], nums[i]\n    sort_part(nums, lo, i - 1)\n    sort_part(nums, i + 1, hi)\n",
+    "javascript": "function quickSortDesc(nums) {\n  sortPart(nums, 0, nums.length - 1);\n  return nums;\n}\n\nfunction sortPart(nums, lo, hi) {\n  if (lo >= hi) {\n    return;\n  }\n  const pivot = nums[hi];\n  let i = lo;\n  for (let j = lo; j < hi; j++) {\n    if (nums[j] > pivot) {\n      [nums[i], nums[j]] = [nums[j], nums[i]];\n      i += 1;\n    }\n  }\n  [nums[i], nums[hi]] = [nums[hi], nums[i]];\n  sortPart(nums, lo, i - 1);\n  sortPart(nums, i + 1, hi);\n}\n",
+    "java": "class Solution {\n    void sortPart(long[] nums, int lo, int hi) {\n        if (lo >= hi) {\n            return;\n        }\n        long pivot = nums[hi];\n        int i = lo;\n        for (int j = lo; j < hi; j++) {\n            if (nums[j] > pivot) {\n                long t = nums[i];\n                nums[i] = nums[j];\n                nums[j] = t;\n                i++;\n            }\n        }\n        long t = nums[i];\n        nums[i] = nums[hi];\n        nums[hi] = t;\n        sortPart(nums, lo, i - 1);\n        sortPart(nums, i + 1, hi);\n    }\n\n    public long[] quickSortDesc(long[] nums) {\n        sortPart(nums, 0, nums.length - 1);\n        return nums;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    void sortPart(vector<long long>& nums, int lo, int hi) {\n        if (lo >= hi) {\n            return;\n        }\n        long long pivot = nums[hi];\n        int i = lo;\n        for (int j = lo; j < hi; j++) {\n            if (nums[j] > pivot) {\n                swap(nums[i], nums[j]);\n                i++;\n            }\n        }\n        swap(nums[i], nums[hi]);\n        sortPart(nums, lo, i - 1);\n        sortPart(nums, i + 1, hi);\n    }\n\n    vector<long long> quickSortDesc(vector<long long> nums) {\n        sortPart(nums, 0, (int) nums.size() - 1);\n        return nums;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-6-5-q6",
+   "display": "9.6.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Count the partition compares",
+   "prompt": "Write quick_compares(nums): how many times quick sort (last number as pivot) compares a number with the pivot while sorting the list.",
+   "type": "function",
+   "fn": "quick_compares",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       3,
+       1,
+       2
+      ]
+     ],
+     2
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4
+      ]
+     ],
+     6
+    ],
+    [
+     [
+      []
+     ],
+     0
+    ],
+    [
+     [
+      [
+       2,
+       1
+      ]
+     ],
+     1
+    ],
+    [
+     [
+      [
+       7,
+       2,
+       1,
+       8,
+       6,
+       3,
+       5,
+       4
+      ]
+     ],
+     16
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Pivot 2: 2 compares, then parts of size 1: 2."
+    },
+    {
+     "test": 1,
+     "why": "Sorted: the pivot is always biggest, 3 + 2 + 1 = 6."
+    },
+    {
+     "test": 2,
+     "why": "Nothing to compare: 0."
+    }
+   ],
+   "hints": {
+    "idea": "Each partition of a part with m numbers makes m - 1 compares.",
+    "approach": "Add them up over every call.",
+    "outline": "Return the count from sort_part."
+   },
+   "tutorial": {
+    "steps": [
+     "sort_part gives back 0 if lo >= hi.",
+     "Else count = hi - lo for this partition, plus what both sides give back.",
+     "quick_compares gives back sort_part(nums, 0, len(nums) - 1)."
+    ],
+    "why": "A sorted list with the last number as pivot is the worst case: the parts shrink by one each time, so compares grow like n squared / 2."
+   },
+   "solution": {
+    "python": "def sort_part(nums, lo, hi):\n    if lo >= hi:\n        return 0\n    pivot = nums[hi]\n    i = lo\n    count = 0\n    for j in range(lo, hi):\n        count += 1\n        if nums[j] < pivot:\n            nums[i], nums[j] = nums[j], nums[i]\n            i += 1\n    nums[i], nums[hi] = nums[hi], nums[i]\n    return count + sort_part(nums, lo, i - 1) + sort_part(nums, i + 1, hi)\n\ndef quick_compares(nums):\n    return sort_part(nums, 0, len(nums) - 1)\n\n",
+    "javascript": "function sortPart(nums, lo, hi) {\n  if (lo >= hi) {\n    return 0;\n  }\n  const pivot = nums[hi];\n  let i = lo;\n  let count = 0;\n  for (let j = lo; j < hi; j++) {\n    count += 1;\n    if (nums[j] < pivot) {\n      [nums[i], nums[j]] = [nums[j], nums[i]];\n      i += 1;\n    }\n  }\n  [nums[i], nums[hi]] = [nums[hi], nums[i]];\n  return count + sortPart(nums, lo, i - 1) + sortPart(nums, i + 1, hi);\n}\n\nfunction quickCompares(nums) {\n  return sortPart(nums, 0, nums.length - 1);\n}\n\n",
+    "java": "class Solution {\n    int sortPart(long[] nums, int lo, int hi) {\n        if (lo >= hi) {\n            return 0;\n        }\n        long pivot = nums[hi];\n        int i = lo, count = 0;\n        for (int j = lo; j < hi; j++) {\n            count++;\n            if (nums[j] < pivot) {\n                long t = nums[i];\n                nums[i] = nums[j];\n                nums[j] = t;\n                i++;\n            }\n        }\n        long t = nums[i];\n        nums[i] = nums[hi];\n        nums[hi] = t;\n        return count + sortPart(nums, lo, i - 1) + sortPart(nums, i + 1, hi);\n    }\n\n    public int quickCompares(long[] nums) {\n        return sortPart(nums, 0, nums.length - 1);\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int sortPart(vector<long long>& nums, int lo, int hi) {\n        if (lo >= hi) {\n            return 0;\n        }\n        long long pivot = nums[hi];\n        int i = lo, count = 0;\n        for (int j = lo; j < hi; j++) {\n            count++;\n            if (nums[j] < pivot) {\n                swap(nums[i], nums[j]);\n                i++;\n            }\n        }\n        swap(nums[i], nums[hi]);\n        return count + sortPart(nums, lo, i - 1) + sortPart(nums, i + 1, hi);\n    }\n\n    int quickCompares(vector<long long> nums) {\n        return sortPart(nums, 0, (int) nums.size() - 1);\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-6-5-q7",
+   "display": "9.6.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Sort 0s, 1s and 2s",
+   "prompt": "nums holds only 0, 1 and 2. Write sort_012(nums): sort it in one pass with no counting. Keep three pointers: lo (next place for a 0), mid (the box being looked at) and hi (next place for a 2, from the end).",
+   "type": "function",
+   "fn": "sort_012",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      [
+       2,
+       0,
+       1,
+       2,
+       0,
+       1
+      ]
+     ],
+     [
+      0,
+      0,
+      1,
+      1,
+      2,
+      2
+     ]
+    ],
+    [
+     [
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       1,
+       1,
+       1
+      ]
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ],
+    [
+     [
+      [
+       2,
+       2,
+       0
+      ]
+     ],
+     [
+      0,
+      2,
+      2
+     ]
+    ],
+    [
+     [
+      [
+       0,
+       2,
+       1,
+       0,
+       2,
+       1,
+       0
+      ]
+     ],
+     [
+      0,
+      0,
+      0,
+      1,
+      1,
+      2,
+      2
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "0, 0, 1, 1, 2, 2."
+    },
+    {
+     "test": 1,
+     "why": "Empty."
+    },
+    {
+     "test": 2,
+     "why": "All 1s: no change."
+    }
+   ],
+   "hints": {
+    "idea": "This is a partition into three parts: less than 1, equal to 1, more than 1.",
+    "approach": "A 0 is swapped to lo, a 2 is swapped to hi, a 1 stays.",
+    "outline": "After swapping with hi, do not move mid: the number that came in is not checked yet."
+   },
+   "tutorial": {
+    "steps": [
+     "lo = 0, mid = 0, hi = len(nums) - 1.",
+     "While mid <= hi: 0, swap with lo and move both lo and mid on. 1, move mid. 2, swap with hi and move hi back.",
+     "Give back nums."
+    ],
+    "why": "This three-way partition sorts in one pass, O(n), and the same idea helps quick sort with many equal numbers."
+   },
+   "solution": {
+    "python": "def sort_012(nums):\n    lo = 0\n    mid = 0\n    hi = len(nums) - 1\n    while mid <= hi:\n        if nums[mid] == 0:\n            nums[lo], nums[mid] = nums[mid], nums[lo]\n            lo += 1\n            mid += 1\n        elif nums[mid] == 1:\n            mid += 1\n        else:\n            nums[mid], nums[hi] = nums[hi], nums[mid]\n            hi -= 1\n    return nums\n\n",
+    "javascript": "function sort012(nums) {\n  let lo = 0;\n  let mid = 0;\n  let hi = nums.length - 1;\n  while (mid <= hi) {\n    if (nums[mid] === 0) {\n      [nums[lo], nums[mid]] = [nums[mid], nums[lo]];\n      lo += 1;\n      mid += 1;\n    } else if (nums[mid] === 1) {\n      mid += 1;\n    } else {\n      [nums[mid], nums[hi]] = [nums[hi], nums[mid]];\n      hi -= 1;\n    }\n  }\n  return nums;\n}\n\n",
+    "java": "class Solution {\n    public long[] sort012(long[] nums) {\n        int lo = 0, mid = 0, hi = nums.length - 1;\n        while (mid <= hi) {\n            if (nums[mid] == 0) {\n                long t = nums[lo];\n                nums[lo] = nums[mid];\n                nums[mid] = t;\n                lo++;\n                mid++;\n            } else if (nums[mid] == 1) {\n                mid++;\n            } else {\n                long t = nums[mid];\n                nums[mid] = nums[hi];\n                nums[hi] = t;\n                hi--;\n            }\n        }\n        return nums;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> sort012(vector<long long> nums) {\n        int lo = 0, mid = 0, hi = (int) nums.size() - 1;\n        while (mid <= hi) {\n            if (nums[mid] == 0) {\n                swap(nums[lo], nums[mid]);\n                lo++;\n                mid++;\n            } else if (nums[mid] == 1) {\n                mid++;\n            } else {\n                swap(nums[mid], nums[hi]);\n                hi--;\n            }\n        }\n        return nums;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-6-5-q8",
+   "display": "9.6.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Split around a number, keeping order",
+   "prompt": "Write split_around(nums, x): a new list with every number smaller than x first, then every number equal to x, then the bigger ones. Inside each group, keep the order they had.",
+   "type": "function",
+   "fn": "split_around",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "x",
+     "type": "long"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      [
+       7,
+       2,
+       9,
+       4,
+       5,
+       1
+      ],
+      5
+     ],
+     [
+      2,
+      4,
+      1,
+      5,
+      7,
+      9
+     ]
+    ],
+    [
+     [
+      [],
+      3
+     ],
+     []
+    ],
+    [
+     [
+      [
+       3,
+       3,
+       1
+      ],
+      3
+     ],
+     [
+      1,
+      3,
+      3
+     ]
+    ],
+    [
+     [
+      [
+       8,
+       9
+      ],
+      1
+     ],
+     [
+      8,
+      9
+     ]
+    ],
+    [
+     [
+      [
+       4,
+       6,
+       4,
+       2,
+       6
+      ],
+      4
+     ],
+     [
+      2,
+      4,
+      4,
+      6,
+      6
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Smaller: 2, 4, 1. Equal: 5. Bigger: 7, 9."
+    },
+    {
+     "test": 1,
+     "why": "Empty."
+    },
+    {
+     "test": 2,
+     "why": "Smaller: 1. Equal: 3, 3."
+    }
+   ],
+   "hints": {
+    "idea": "Use three new lists: small, same and big.",
+    "approach": "Walk the list once and append each number to its group.",
+    "outline": "Join the three lists."
+   },
+   "tutorial": {
+    "steps": [
+     "small, same, big = [], [], [].",
+     "For each number, append it to the right list.",
+     "Give back small + same + big."
+    ],
+    "why": "With extra space, a partition can keep the order inside each group. The in-place partition of quick sort does not."
+   },
+   "solution": {
+    "python": "def split_around(nums, x):\n    small = []\n    same = []\n    big = []\n    for v in nums:\n        if v < x:\n            small.append(v)\n        elif v == x:\n            same.append(v)\n        else:\n            big.append(v)\n    return small + same + big\n\n",
+    "javascript": "function splitAround(nums, x) {\n  const small = [];\n  const same = [];\n  const big = [];\n  for (const v of nums) {\n    if (v < x) {\n      small.push(v);\n    } else if (v === x) {\n      same.push(v);\n    } else {\n      big.push(v);\n    }\n  }\n  return small.concat(same, big);\n}\n\n",
+    "java": "class Solution {\n    public long[] splitAround(long[] nums, long x) {\n        long[] out = new long[nums.length];\n        int k = 0;\n        for (long v : nums) if (v < x) out[k++] = v;\n        for (long v : nums) if (v == x) out[k++] = v;\n        for (long v : nums) if (v > x) out[k++] = v;\n        return out;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> splitAround(vector<long long> nums, long long x) {\n        vector<long long> out;\n        for (long long v : nums) if (v < x) out.push_back(v);\n        for (long long v : nums) if (v == x) out.push_back(v);\n        for (long long v : nums) if (v > x) out.push_back(v);\n        return out;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-6-5-q9",
+   "display": "9.6.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "The k-th smallest, quickly",
+   "prompt": "Write kth_smallest(nums, k): the k-th smallest number (k = 1 is the smallest), 1 <= k <= len(nums). Use partitions: after one partition the pivot is in its final box, so keep going only into the side that holds box k - 1.",
+   "type": "function",
+   "fn": "kth_smallest",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "k",
+     "type": "int"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      [
+       7,
+       2,
+       1,
+       8,
+       6,
+       3,
+       5,
+       4
+      ],
+      3
+     ],
+     3
+    ],
+    [
+     [
+      [
+       5
+      ],
+      1
+     ],
+     5
+    ],
+    [
+     [
+      [
+       3,
+       3,
+       1
+      ],
+      2
+     ],
+     3
+    ],
+    [
+     [
+      [
+       9,
+       8,
+       7,
+       6
+      ],
+      4
+     ],
+     9
+    ],
+    [
+     [
+      [
+       10,
+       -1,
+       4,
+       4,
+       0
+      ],
+      4
+     ],
+     4
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Sorted it would be 1, 2, 3, ...: the 3rd smallest is 3."
+    },
+    {
+     "test": 1,
+     "why": "Only 5."
+    },
+    {
+     "test": 2,
+     "why": "1, 3, 3: the 2nd smallest is 3."
+    }
+   ],
+   "hints": {
+    "idea": "The target box is k - 1 in the sorted list.",
+    "approach": "Partition lo to hi. If the pivot lands at the target, that is the answer.",
+    "outline": "Else move lo or hi to the side that holds the target and partition again."
+   },
+   "tutorial": {
+    "steps": [
+     "lo = 0, hi = len(nums) - 1, target = k - 1.",
+     "Loop: partition lo to hi around nums[hi]; pivot lands at p.",
+     "If p is target give back nums[p]; if p < target set lo = p + 1; else hi = p - 1."
+    ],
+    "why": "Only one side is followed each time, so the work is about n + n/2 + n/4 and so on, which is O(n) on average: faster than sorting everything."
+   },
+   "solution": {
+    "python": "def kth_smallest(nums, k):\n    lo = 0\n    hi = len(nums) - 1\n    target = k - 1\n    while True:\n        pivot = nums[hi]\n        i = lo\n        for j in range(lo, hi):\n            if nums[j] < pivot:\n                nums[i], nums[j] = nums[j], nums[i]\n                i += 1\n        nums[i], nums[hi] = nums[hi], nums[i]\n        if i == target:\n            return nums[i]\n        if i < target:\n            lo = i + 1\n        else:\n            hi = i - 1\n\n",
+    "javascript": "function kthSmallest(nums, k) {\n  let lo = 0;\n  let hi = nums.length - 1;\n  const target = k - 1;\n  while (true) {\n    const pivot = nums[hi];\n    let i = lo;\n    for (let j = lo; j < hi; j++) {\n      if (nums[j] < pivot) {\n        [nums[i], nums[j]] = [nums[j], nums[i]];\n        i += 1;\n      }\n    }\n    [nums[i], nums[hi]] = [nums[hi], nums[i]];\n    if (i === target) {\n      return nums[i];\n    }\n    if (i < target) {\n      lo = i + 1;\n    } else {\n      hi = i - 1;\n    }\n  }\n}\n\n",
+    "java": "class Solution {\n    public long kthSmallest(long[] nums, int k) {\n        int lo = 0, hi = nums.length - 1, target = k - 1;\n        while (true) {\n            long pivot = nums[hi];\n            int i = lo;\n            for (int j = lo; j < hi; j++) {\n                if (nums[j] < pivot) {\n                    long t = nums[i];\n                    nums[i] = nums[j];\n                    nums[j] = t;\n                    i++;\n                }\n            }\n            long t = nums[i];\n            nums[i] = nums[hi];\n            nums[hi] = t;\n            if (i == target) {\n                return nums[i];\n            }\n            if (i < target) {\n                lo = i + 1;\n            } else {\n                hi = i - 1;\n            }\n        }\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long kthSmallest(vector<long long> nums, int k) {\n        int lo = 0, hi = (int) nums.size() - 1, target = k - 1;\n        while (true) {\n            long long pivot = nums[hi];\n            int i = lo;\n            for (int j = lo; j < hi; j++) {\n                if (nums[j] < pivot) {\n                    swap(nums[i], nums[j]);\n                    i++;\n                }\n            }\n            swap(nums[i], nums[hi]);\n            if (i == target) {\n                return nums[i];\n            }\n            if (i < target) {\n                lo = i + 1;\n            } else {\n                hi = i - 1;\n            }\n        }\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-6-5-q10",
+   "display": "9.6.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Nearest shops first",
+   "prompt": "Shop i is at xs[i], ys[i] on a city map, and you are at 0, 0. Write nearest_order(xs, ys): the shop numbers ordered from nearest to farthest, using quick sort. Compare distances by x times x plus y times y. If two shops are equally far, the smaller shop number goes first.",
+   "type": "function",
+   "fn": "nearest_order",
+   "params": [
+    {
+     "name": "xs",
+     "type": "long[]"
+    },
+    {
+     "name": "ys",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      [
+       3,
+       1,
+       -2
+      ],
+      [
+       4,
+       1,
+       0
+      ]
+     ],
+     [
+      1,
+      2,
+      0
+     ]
+    ],
+    [
+     [
+      [],
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       1,
+       0,
+       -1
+      ],
+      [
+       0,
+       1,
+       0
+      ]
+     ],
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    [
+     [
+      [
+       5
+      ],
+      [
+       5
+      ]
+     ],
+     [
+      0
+     ]
+    ],
+    [
+     [
+      [
+       2,
+       -3,
+       0,
+       1,
+       4
+      ],
+      [
+       2,
+       0,
+       -1,
+       1,
+       -4
+      ]
+     ],
+     [
+      2,
+      3,
+      0,
+      1,
+      4
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Shop 0 is 25 away, shop 1 is 2, shop 2 is 4: 1, 2, 0."
+    },
+    {
+     "test": 1,
+     "why": "No shops."
+    },
+    {
+     "test": 2,
+     "why": "All three are 1 away: 0, 1, 2."
+    }
+   ],
+   "hints": {
+    "idea": "Sort a list of shop numbers 0, 1, 2 and so on, not the points.",
+    "approach": "Shop a goes before shop b when its distance is smaller, or equal and a < b.",
+    "outline": "Use that rule in the partition instead of <."
+   },
+   "tutorial": {
+    "steps": [
+     "order = list(range(n)); write d(i) = xs[i] * xs[i] + ys[i] * ys[i].",
+     "Quick sort order with before(a, b): d(a) < d(b), or equal and a < b.",
+     "Give back order."
+    ],
+    "why": "Sorting the shop numbers keeps xs and ys together, and the tie rule makes the answer the same every time."
+   },
+   "solution": {
+    "python": "def nearest_order(xs, ys):\n    order = list(range(len(xs)))\n\n    def before(a, b):\n        da = xs[a] * xs[a] + ys[a] * ys[a]\n        db = xs[b] * xs[b] + ys[b] * ys[b]\n        return da < db or (da == db and a < b)\n\n    def sort_part(lo, hi):\n        if lo >= hi:\n            return\n        pivot = order[hi]\n        i = lo\n        for j in range(lo, hi):\n            if before(order[j], pivot):\n                order[i], order[j] = order[j], order[i]\n                i += 1\n        order[i], order[hi] = order[hi], order[i]\n        sort_part(lo, i - 1)\n        sort_part(i + 1, hi)\n\n    sort_part(0, len(order) - 1)\n    return order\n\n",
+    "javascript": "function nearestOrder(xs, ys) {\n  const order = [];\n  for (let i = 0; i < xs.length; i++) {\n    order.push(i);\n  }\n  const before = (a, b) => {\n    const da = xs[a] * xs[a] + ys[a] * ys[a];\n    const db = xs[b] * xs[b] + ys[b] * ys[b];\n    return da < db || (da === db && a < b);\n  };\n  const sortPart = (lo, hi) => {\n    if (lo >= hi) {\n      return;\n    }\n    const pivot = order[hi];\n    let i = lo;\n    for (let j = lo; j < hi; j++) {\n      if (before(order[j], pivot)) {\n        [order[i], order[j]] = [order[j], order[i]];\n        i += 1;\n      }\n    }\n    [order[i], order[hi]] = [order[hi], order[i]];\n    sortPart(lo, i - 1);\n    sortPart(i + 1, hi);\n  };\n  sortPart(0, order.length - 1);\n  return order;\n}\n\n",
+    "java": "class Solution {\n    boolean before(long[] xs, long[] ys, int a, int b) {\n        long da = xs[a] * xs[a] + ys[a] * ys[a];\n        long db = xs[b] * xs[b] + ys[b] * ys[b];\n        return da < db || (da == db && a < b);\n    }\n\n    void sortPart(long[] order, long[] xs, long[] ys, int lo, int hi) {\n        if (lo >= hi) {\n            return;\n        }\n        long pivot = order[hi];\n        int i = lo;\n        for (int j = lo; j < hi; j++) {\n            if (before(xs, ys, (int) order[j], (int) pivot)) {\n                long t = order[i];\n                order[i] = order[j];\n                order[j] = t;\n                i++;\n            }\n        }\n        long t = order[i];\n        order[i] = order[hi];\n        order[hi] = t;\n        sortPart(order, xs, ys, lo, i - 1);\n        sortPart(order, xs, ys, i + 1, hi);\n    }\n\n    public long[] nearestOrder(long[] xs, long[] ys) {\n        long[] order = new long[xs.length];\n        for (int i = 0; i < xs.length; i++) order[i] = i;\n        sortPart(order, xs, ys, 0, order.length - 1);\n        return order;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool before(vector<long long>& xs, vector<long long>& ys, long long a, long long b) {\n        long long da = xs[a] * xs[a] + ys[a] * ys[a];\n        long long db = xs[b] * xs[b] + ys[b] * ys[b];\n        return da < db || (da == db && a < b);\n    }\n\n    void sortPart(vector<long long>& order, vector<long long>& xs, vector<long long>& ys, int lo, int hi) {\n        if (lo >= hi) {\n            return;\n        }\n        long long pivot = order[hi];\n        int i = lo;\n        for (int j = lo; j < hi; j++) {\n            if (before(xs, ys, order[j], pivot)) {\n                swap(order[i], order[j]);\n                i++;\n            }\n        }\n        swap(order[i], order[hi]);\n        sortPart(order, xs, ys, lo, i - 1);\n        sortPart(order, xs, ys, i + 1, hi);\n    }\n\n    vector<long long> nearestOrder(vector<long long> xs, vector<long long> ys) {\n        vector<long long> order(xs.size());\n        for (size_t i = 0; i < xs.size(); i++) order[i] = i;\n        sortPart(order, xs, ys, 0, (int) order.size() - 1);\n        return order;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-6-5-q11",
+   "display": "Assignment 9.6",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Evens first, each part sorted",
+   "prompt": "Write evens_then_odds(nums): the even numbers sorted smallest first, then the odd numbers sorted smallest first. First split evens and odds, then quick sort each part.",
+   "type": "function",
+   "fn": "evens_then_odds",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      [
+       5,
+       2,
+       9,
+       8,
+       1,
+       4
+      ]
+     ],
+     [
+      2,
+      4,
+      8,
+      1,
+      5,
+      9
+     ]
+    ],
+    [
+     [
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       3,
+       1
+      ]
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    [
+     [
+      [
+       6
+      ]
+     ],
+     [
+      6
+     ]
+    ],
+    [
+     [
+      [
+       -3,
+       10,
+       -4,
+       7,
+       0,
+       7
+      ]
+     ],
+     [
+      -4,
+      0,
+      10,
+      -3,
+      7,
+      7
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Evens 2, 4, 8, then odds 1, 5, 9."
+    },
+    {
+     "test": 1,
+     "why": "Empty."
+    },
+    {
+     "test": 2,
+     "why": "No evens: 1, 3."
+    }
+   ],
+   "hints": {
+    "idea": "A number is even when x % 2 is 0.",
+    "approach": "Put evens in one list and odds in another.",
+    "outline": "Quick sort each list, then join them."
+   },
+   "tutorial": {
+    "steps": [
+     "evens, odds = [], [].",
+     "Append each number to the right list, then quick sort both.",
+     "Give back evens + odds."
+    ],
+    "why": "Splitting first and sorting each part is the same idea as a partition followed by sorting both sides."
+   },
+   "solution": {
+    "python": "def quick_sort(nums):\n    sort_part(nums, 0, len(nums) - 1)\n    return nums\n\ndef sort_part(nums, lo, hi):\n    if lo >= hi:\n        return\n    pivot = nums[hi]\n    i = lo\n    for j in range(lo, hi):\n        if nums[j] < pivot:\n            nums[i], nums[j] = nums[j], nums[i]\n            i += 1\n    nums[i], nums[hi] = nums[hi], nums[i]\n    sort_part(nums, lo, i - 1)\n    sort_part(nums, i + 1, hi)\n\ndef evens_then_odds(nums):\n    evens = []\n    odds = []\n    for x in nums:\n        if x % 2 == 0:\n            evens.append(x)\n        else:\n            odds.append(x)\n    return quick_sort(evens) + quick_sort(odds)\n",
+    "javascript": "function quickSort(nums) {\n  sortPart(nums, 0, nums.length - 1);\n  return nums;\n}\n\nfunction sortPart(nums, lo, hi) {\n  if (lo >= hi) {\n    return;\n  }\n  const pivot = nums[hi];\n  let i = lo;\n  for (let j = lo; j < hi; j++) {\n    if (nums[j] < pivot) {\n      [nums[i], nums[j]] = [nums[j], nums[i]];\n      i += 1;\n    }\n  }\n  [nums[i], nums[hi]] = [nums[hi], nums[i]];\n  sortPart(nums, lo, i - 1);\n  sortPart(nums, i + 1, hi);\n}\n\nfunction evensThenOdds(nums) {\n  const evens = [];\n  const odds = [];\n  for (const x of nums) {\n    if (x % 2 === 0) {\n      evens.push(x);\n    } else {\n      odds.push(x);\n    }\n  }\n  return quickSort(evens).concat(quickSort(odds));\n}\n",
+    "java": "class Solution {\n    void sortPart(long[] nums, int lo, int hi) {\n        if (lo >= hi) {\n            return;\n        }\n        long pivot = nums[hi];\n        int i = lo;\n        for (int j = lo; j < hi; j++) {\n            if (nums[j] < pivot) {\n                long t = nums[i];\n                nums[i] = nums[j];\n                nums[j] = t;\n                i++;\n            }\n        }\n        long t = nums[i];\n        nums[i] = nums[hi];\n        nums[hi] = t;\n        sortPart(nums, lo, i - 1);\n        sortPart(nums, i + 1, hi);\n    }\n\n    public long[] evensThenOdds(long[] nums) {\n        int ne = 0;\n        for (long x : nums) if (x % 2 == 0) ne++;\n        long[] evens = new long[ne];\n        long[] odds = new long[nums.length - ne];\n        int a = 0, b = 0;\n        for (long x : nums) {\n            if (x % 2 == 0) evens[a++] = x;\n            else odds[b++] = x;\n        }\n        sortPart(evens, 0, evens.length - 1);\n        sortPart(odds, 0, odds.length - 1);\n        long[] out = new long[nums.length];\n        System.arraycopy(evens, 0, out, 0, ne);\n        System.arraycopy(odds, 0, out, ne, odds.length);\n        return out;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    void sortPart(vector<long long>& nums, int lo, int hi) {\n        if (lo >= hi) {\n            return;\n        }\n        long long pivot = nums[hi];\n        int i = lo;\n        for (int j = lo; j < hi; j++) {\n            if (nums[j] < pivot) {\n                swap(nums[i], nums[j]);\n                i++;\n            }\n        }\n        swap(nums[i], nums[hi]);\n        sortPart(nums, lo, i - 1);\n        sortPart(nums, i + 1, hi);\n    }\n\n    vector<long long> evensThenOdds(vector<long long> nums) {\n        vector<long long> evens, odds;\n        for (long long x : nums) {\n            if (x % 2 == 0) evens.push_back(x);\n            else odds.push_back(x);\n        }\n        sortPart(evens, 0, (int) evens.size() - 1);\n        sortPart(odds, 0, (int) odds.size() - 1);\n        evens.insert(evens.end(), odds.begin(), odds.end());\n        return evens;\n    }\n};\n"
+   }
+  }
+ ]
+}

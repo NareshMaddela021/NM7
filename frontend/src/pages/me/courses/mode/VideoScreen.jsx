@@ -241,13 +241,13 @@ function usePosterFit(boxRef, titleRef, text) {
 }
 
 /** B6: the title card over the player until the video first plays (and the card of a lesson with no video yet). */
-function TitleCard({ kicker, title, onPlay, soon }) {
+function TitleCard({ kicker, title, onPlay, soon, brand = 'SQL, step by step' }) {
   const box = useRef(null);
   const head = useRef(null);
   usePosterFit(box, head, `${kicker}|${title}|${soon}`);
   return (
     <div className="cm-poster" ref={box} data-testid={soon ? 'cm-video-soon' : 'cm-poster'} onClick={onPlay} role={onPlay ? 'presentation' : undefined}>
-      <span className="cm-poster-brand" aria-hidden="true">nm7 · SQL, step by step</span>
+      <span className="cm-poster-brand" aria-hidden="true">nm7 · {brand}</span>
       <span className="cm-poster-kicker">{kicker}</span>
       <strong className="cm-poster-title" ref={head} data-testid="cm-poster-title">{title}</strong>
       {soon
@@ -263,7 +263,7 @@ function TitleCard({ kicker, title, onPlay, soon }) {
 
 /** The player: the video (or the "Video coming soon" card), the title card until it first plays, and play, time,
  *  progress, speed and full screen. */
-function Player({ src, title, kicker, len, setLen, videoRef, boxRef, full, onFull, fallback, speed, onSpeed, maxW }) {
+function Player({ src, title, kicker, len, setLen, videoRef, boxRef, full, onFull, fallback, speed, onSpeed, maxW, brand }) {
   const [playing, setPlaying] = useState(false);
   const [started, setStarted] = useState(false);
   const [at, setAt] = useState(0);
@@ -282,7 +282,7 @@ function Player({ src, title, kicker, len, setLen, videoRef, boxRef, full, onFul
             onLoadedMetadata={(e) => { const d = e.currentTarget.duration; if (Number.isFinite(d) && d > 0) setLen(d); e.currentTarget.playbackRate = speed; }}
             data-testid="cm-video-el" />
         )}
-        {(!has || !started) && <TitleCard kicker={kicker} title={title} soon={!has} onPlay={has ? play : null} />}
+        {(!has || !started) && <TitleCard kicker={kicker} title={title} soon={!has} onPlay={has ? play : null} brand={brand} />}
         {has && (
           <div className="cm-controls" role="toolbar" aria-label="Video controls">
             <button type="button" className="cm-vb" onClick={toggle} aria-label={playing ? 'Pause' : 'Play'} data-testid="cm-play">{playing ? <IcPause size={13} /> : <IcPlay size={13} />}</button>
@@ -300,7 +300,9 @@ function Player({ src, title, kicker, len, setLen, videoRef, boxRef, full, onFul
   );
 }
 
-export default function VideoScreen({ item, lr, phone, vids, onMark }) {
+/** PLAN DSA-BEGINNER: another course (DSA) passes its own right panel (`side`, in place of the SQL playground, with its
+ *  label for the layout button), its points ("In this video") and its name (`brand`); left out, the SQL course's. */
+export default function VideoScreen({ item, lr, phone, vids, onMark, side = null, sideLabel = 'playground', points: givenPoints = null, brand = 'SQL, step by step' }) {
   const t = useStepT();
   const [pref, setPref] = useState(readPref);
   const set = (p) => setPref((x) => { const n = { ...x, ...p }; savePref(n); return n; });
@@ -350,23 +352,23 @@ export default function VideoScreen({ item, lr, phone, vids, onMark }) {
   const live = lr?.watchLive?.key === item.key ? lr.watchLive : null;
   const livePct = live ? live.pct : 0;
   useEffect(() => { if (ended && onMark && livePct >= WATCH_DONE) { setEnded(false); onMark(); } }, [ended, onMark, livePct]);
-  useEffect(() => { let on = true; if (isStart) loadDatabase('college').then((d) => on && setCollege(d?.sql || null)); return () => { on = false; }; }, [isStart]);
+  useEffect(() => { let on = true; if (isStart && !side) loadDatabase('college').then((d) => on && setCollege(d?.sql || null)); return () => { on = false; }; }, [isStart, side]);
   if (!ready) return <div className="cm-wait" aria-busy="true" />;
   if (!isStart && !lesson) return <div className="cm-card cm-reading" role="status" data-testid="cm-soon">This lesson is coming soon.</div>;
   const split = fitSplit(pref.split);
   const speed = SPEEDS.includes(pref.speed) ? pref.speed : 1;
-  const points = isStart ? START_VIDEO.points : [lesson.goal, ...(lesson.keyPoints || [])].filter(Boolean);
-  const setup = isStart ? college || START_VIDEO.setup : setupSql(lesson);
-  const starter = isStart ? START_VIDEO.starter : startSql(lesson);
+  const points = givenPoints || (isStart ? START_VIDEO.points : [lesson.goal, ...(lesson.keyPoints || [])].filter(Boolean));
+  const setup = side ? '' : isStart ? college || START_VIDEO.setup : setupSql(lesson);
+  const starter = side ? '' : isStart ? START_VIDEO.starter : startSql(lesson);
   // C8: the lesson's cheat sheet as a PDF (lib/lessons/extras/cheatPdf), only where the lesson has one
   const sheet = async () => {
     if (!extras?.cheatSheet) return;
     const { downloadCheatSheet } = await import('../../../../lib/lessons/extras/cheatPdf');
-    await downloadCheatSheet({ title: lesson.title, course: 'SQL, step by step', sheet: extras.cheatSheet,
+    await downloadCheatSheet({ title: lesson.title, course: brand, sheet: extras.cheatSheet,
       words: { cheat: t('ls.cheatH'), key: t('ls.cheatKey'), syntax: t('ls.cheatSyntax'), mistakes: t('ls.cheatMistakes'), fix: t('ls.cheatFix') } }, lesson.id).catch(() => {});
   };
   const nextSpeed = () => set({ speed: SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length] });
-  const tables = isStart ? 'students' : (lesson.tables || []).map((x) => x.name || x).filter((x) => typeof x === 'string').join(', ');
+  const tables = side ? '' : isStart ? 'students' : (lesson.tables || []).map((x) => x.name || x).filter((x) => typeof x === 'string').join(', ');
   const showPlayer = has || !isStart; // B7: Start here shows no player until its video is uploaded
   const kicker = isStart ? 'Start here' : `Lesson ${item.display || ''}`.trim();
   const title = isStart ? item.title : item.lessonTitle || lesson.title || item.title;
@@ -383,7 +385,7 @@ export default function VideoScreen({ item, lr, phone, vids, onMark }) {
         <div className="cm-panel cm-vleft" ref={left}>
           <div className="cm-layouts" role="group" aria-label="Layout">
             <span className="cm-mut cm-lay-label">Layout</span>
-            <button type="button" className="cm-ibtn" aria-pressed={layout === 'split' && !full} onClick={() => { if (full) toggleFull(); set({ layout: 'split' }); }} data-testid="cm-lay-split">Video + playground</button>
+            <button type="button" className="cm-ibtn" aria-pressed={layout === 'split' && !full} onClick={() => { if (full) toggleFull(); set({ layout: 'split' }); }} data-testid="cm-lay-split">Video + {sideLabel}</button>
             <button type="button" className="cm-ibtn" aria-pressed={layout === 'video' && !full} onClick={() => { if (full) toggleFull(); set({ layout: 'video' }); }} data-testid="cm-lay-video">Video only</button>
             {has && <button type="button" className="cm-ibtn" aria-pressed={full} onClick={toggleFull} data-testid="cm-lay-full">{full ? 'Exit full screen' : 'Full screen'}</button>}
           </div>
@@ -393,7 +395,7 @@ export default function VideoScreen({ item, lr, phone, vids, onMark }) {
           </div>
           {showPlayer && (
             <Player src={src} title={title} kicker={kicker} len={len} setLen={setMetaLen} videoRef={video} boxRef={box} full={full} fallback={fallback}
-              onFull={toggleFull} speed={speed} onSpeed={nextSpeed} maxW={maxW} />
+              onFull={toggleFull} speed={speed} onSpeed={nextSpeed} maxW={maxW} brand={brand} />
           )}
           {extras?.cheatSheet && (
             <div className="cm-vbar">
@@ -405,7 +407,8 @@ export default function VideoScreen({ item, lr, phone, vids, onMark }) {
         {layout === 'split' && !under && (
           <Divider value={split} min={VIDEO_SPLIT.min} max={VIDEO_SPLIT.max} def={VIDEO_SPLIT.def} step={VIDEO_SPLIT.step} set={(n) => set({ split: n })} boxRef={row} label="Resize the video" testid="cm-vdivider" />
         )}
-        {layout === 'split' && (
+        {layout === 'split' && side}
+        {layout === 'split' && !side && (
           <ModePlayground setup={setup} starter={starter} docKey={item.key} lessonId={lessonId} t={t} tables={tables} empty={isStart ? 'Press Run to see your first result.' : ''} />
         )}
         {under && <div className="cm-panel cm-vafter">{inThis}</div>}

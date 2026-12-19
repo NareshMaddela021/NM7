@@ -1,0 +1,99 @@
+{
+  "lesson": "dsa-10-4",
+  "cheatSheet": {
+    "keyPoints": [
+      "Backtracking: choose, explore deeper, then undo.",
+      "Write down a copy of the path at every call to get every subset.",
+      "Start the next choice after the current one, so each subset comes once.",
+      "n items have 2^n subsets, so this only works for small n.",
+      "Stop early (prune) when a path can no longer lead to an answer."
+    ],
+    "syntax": [
+      {
+        "code": "def go(start):\n    out.append(list(path))\n    for i in range(start, len(nums)):\n        path.append(nums[i])\n        go(i + 1)\n        path.pop()",
+        "note": "The subsets pattern: write down, then choose, explore and undo.",
+        "langs": {
+          "javascript": "function go(start) {\n  out.push([...path]);\n  for (let i = start; i < nums.length; i++) {\n    path.push(nums[i]);\n    go(i + 1);\n    path.pop();\n  }\n}",
+          "java": "void go(int start) {\n    out.add(new ArrayList<>(path));\n    for (int i = start; i < nums.length; i++) {\n        path.add(nums[i]);\n        go(i + 1);\n        path.remove(path.size() - 1);\n    }\n}",
+          "cpp": "void go(int start) {\n    out.push_back(path);\n    for (int i = start; i < (int) nums.size(); i++) {\n        path.push_back(nums[i]);\n        go(i + 1);\n        path.pop_back();\n    }\n}"
+        }
+      },
+      {
+        "code": "out.append(list(path))",
+        "note": "Save a COPY of the path. The path itself keeps changing.",
+        "langs": {
+          "javascript": "out.push([...path]);",
+          "java": "out.add(new ArrayList<>(path));",
+          "cpp": "out.push_back(path);  // push_back copies"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Forgetting to undo the choice.",
+        "fix": "After the deeper call returns, take the number back off the path."
+      },
+      {
+        "mistake": "Saving the path itself instead of a copy.",
+        "fix": "Every saved answer would change with the path. Save a copy."
+      },
+      {
+        "mistake": "Calling go(start + 1) instead of go(i + 1).",
+        "fix": "The next choice must start after the number just chosen, which is at box i."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "How many subsets do 4 different numbers have?",
+      "options": [
+        "8",
+        "16",
+        "24",
+        "4"
+      ],
+      "answer": 1,
+      "explain": "Each number is in or out, so 2 x 2 x 2 x 2 = 16."
+    },
+    {
+      "q": "What are the three steps of backtracking, in order?",
+      "options": [
+        "Undo, choose, explore",
+        "Choose, explore, undo",
+        "Explore, choose, undo"
+      ],
+      "answer": 1,
+      "explain": "We choose an item, explore everything that follows, then undo the choice before trying the next."
+    },
+    {
+      "q": "Why do we take the number back off the path?",
+      "options": [
+        "To save memory",
+        "So the next choice starts from the same path",
+        "To sort the path"
+      ],
+      "answer": 1,
+      "explain": "Without the undo, numbers pile up and the next answers are wrong."
+    },
+    {
+      "q": "For [1, 2, 3], which subset is written down right after [1, 2, 3]?",
+      "options": [
+        "[2]",
+        "[1, 3]",
+        "[3]"
+      ],
+      "answer": 1,
+      "explain": "We undo 3, then undo 2. From [1], the next choice is 3, giving [1, 3]."
+    },
+    {
+      "q": "Why does this method only work for small n?",
+      "options": [
+        "The number of subsets doubles with each new number",
+        "It needs a sorted list",
+        "Recursion is slow"
+      ],
+      "answer": 0,
+      "explain": "n numbers have 2^n subsets. For 30 numbers that is over a billion."
+    }
+  ]
+}

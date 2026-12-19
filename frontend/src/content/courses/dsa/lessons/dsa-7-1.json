@@ -1,7 +1,7 @@
 {
   "id": "dsa-7-1",
   "course": "dsa",
-  "chapter": 7,
+  "chapter": 10,
   "n": 1,
   "title": "Throw away half each time",
   "minutes": 5,
@@ -14,16 +14,15 @@
     "main": {"algo":"binarySearch","input":{"a":[3,8,12,15,21,26,30,37,41,45,52,58,63,70,77],"target":26}},
     "trap": {"algo":"binarySearch","input":{"a":[26],"target":26},"variant":"ltBug"}
   },
-  "race": {"mine":"Binary search","simple":"One by one","unit":"checks","other":6},
   "code": {
     "plain": [
-      ["start","low = first box, high = last box"],
-      ["loop","While low is not past high:"],
-      ["mid","    mid = the middle of low and high"],
-      ["found","    a[mid] is the target: found it, give back mid"],
-      ["right","    a[mid] too small: throw away the left half, low = mid + 1"],
-      ["left","    a[mid] too big: throw away the right half, high = mid - 1"],
-      ["notfound","low passed high: not in the list, give back -1"]
+      ["start","low is the first box, high is the last box"],
+      ["loop","While low is not past high"],
+      ["mid","    mid is the middle of low and high"],
+      ["found","    If a[mid] is the target, found it: give back mid"],
+      ["right","    If a[mid] is too small, throw away the left half: low becomes mid + 1"],
+      ["left","    If a[mid] is too big, throw away the right half: high becomes mid - 1"],
+      ["notfound","low passed high: it is not in the list, give back -1"]
     ],
     "python": [
       [null,"def binary_search(a, target):"],
@@ -92,15 +91,17 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
       "title": "Find 26 fast",
       "trace": [0,0],
-      "text": "This list of 15 numbers is sorted, smallest first. We want 26. Checking one by one from the left takes 6 checks. Because the list is sorted, we can do better. low is the first box (0) and high is the last box (14).",
+      "text": "These 15 numbers are sorted, smallest first. We want 26. Checking one by one from the left takes 6 checks. Because the list is sorted, we can do better. low marks the first box, 0, and high marks the last box, 14.",
       "frames": [
         {"line":"start","vars":[["low",0],["high",14]],"checks":0,"views":[{"kind":"array","items":[3,8,12,15,21,26,30,37,41,45,52,58,63,70,77],"ptrs":{"low":0,"high":14}}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Look at the middle",
       "trace": [1,1],
@@ -110,8 +111,9 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
-      "title": "Guess which half can go",
+      "title": "Which half can go?",
       "trace": [1,1],
       "reveal": [2,2],
       "text": "37 is bigger than 26. The list is sorted, so every number after box 7 is bigger still.",
@@ -131,108 +133,93 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
-      "title": "Throw away half",
+      "title": "Half is gone",
       "trace": [3,3],
-      "text": "Boxes 7 to 14 are greyed out: high is now 6. With one check we threw away 8 numbers. The new middle is (0 + 6) / 2 = 3, and box 3 holds 15.",
+      "text": "Boxes 7 to 14 turn grey: high is now 6. One check threw away 8 numbers. The new middle is (0 + 6) / 2 = 3, and box 3 holds 15.",
       "frames": [
         {"line":"mid","vars":[["low",0],["high",6],["mid",3],["a[mid]",15]],"checks":2,"views":[{"kind":"array","items":[3,8,12,15,21,26,30,37,41,45,52,58,63,70,77],"ptrs":{"low":0,"mid":3,"high":6},"out":[[7,14]],"scan":3}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Too small, go right",
-      "trace": [4,5],
-      "text": "15 is smaller than 26, so 26 must be on the right: low = mid + 1 = 4. Boxes 0 to 3 go grey. The new middle is (4 + 6) / 2 = 5.",
+      "trace": [4,6],
+      "text": "15 is smaller than 26, so 26 must be on the right: low becomes 4. Boxes 0 to 3 turn grey. The new middle is (4 + 6) / 2 = 5, and box 5 holds 26. Found in 3 checks. One by one took 6.",
       "frames": [
         {"line":"right","vars":[["low",4],["high",6],["mid",3],["a[mid]",15],["thrown away","left half"]],"checks":2,"views":[{"kind":"array","items":[3,8,12,15,21,26,30,37,41,45,52,58,63,70,77],"ptrs":{"low":4,"high":6},"out":[[7,14],[0,3]]}]},
-        {"line":"mid","vars":[["low",4],["high",6],["mid",5],["a[mid]",26]],"checks":3,"views":[{"kind":"array","items":[3,8,12,15,21,26,30,37,41,45,52,58,63,70,77],"ptrs":{"low":4,"mid":5,"high":6},"out":[[7,14],[0,3]],"scan":5}]}
-      ]
-    },
-    {
-      "label": "result",
-      "title": "Found it",
-      "trace": [6,6],
-      "text": "Box 5 holds 26. Found it in 3 checks. One by one took 6.",
-      "frames": [
+        {"line":"mid","vars":[["low",4],["high",6],["mid",5],["a[mid]",26]],"checks":3,"views":[{"kind":"array","items":[3,8,12,15,21,26,30,37,41,45,52,58,63,70,77],"ptrs":{"low":4,"mid":5,"high":6},"out":[[7,14],[0,3]],"scan":5}]},
         {"line":"found","vars":[["low",4],["high",6],["mid",5],["a[mid]",26],["answer",5]],"checks":3,"views":[{"kind":"array","items":[3,8,12,15,21,26,30,37,41,45,52,58,63,70,77],"ptrs":{"low":4,"mid":5,"high":6},"out":[[7,14],[0,3]],"found":5,"scan":5}]}
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
-      "title": "Why it is fast",
-      "trace": [6,6],
-      "race": {"n":1000000,"mine":20,"other":1000000},
-      "text": "Every check throws away half of what is left. 1,000,000 numbers become 500,000, then 250,000, and so on. After about 20 checks only one is left. That is O(log n). One by one could take 1,000,000 checks. The list must be sorted.",
-      "where": [
-        "Finding a word in a dictionary app",
-        "Looking up a roll number in a sorted list",
-        "Finding the first failing build (git bisect)",
-        "Built in: bisect in Python, Arrays.binarySearch in Java, lower_bound in C++"
-      ],
+      "title": "The same steps in code",
+      "trace": [0,6],
+      "text": "Look at the code panel. low and high start at the two ends. The loop runs while low is not past high. Each time it finds mid, checks a[mid], and moves low to mid + 1 or high to mid - 1. If low passes high, the number is not there and the answer is -1.",
       "frames": [
+        {"line":"start","vars":[["low",0],["high",14]],"checks":0,"views":[{"kind":"array","items":[3,8,12,15,21,26,30,37,41,45,52,58,63,70,77],"ptrs":{"low":0,"high":14}}]},
+        {"line":"mid","vars":[["low",0],["high",14],["mid",7],["a[mid]",37]],"checks":1,"views":[{"kind":"array","items":[3,8,12,15,21,26,30,37,41,45,52,58,63,70,77],"ptrs":{"low":0,"mid":7,"high":14},"scan":7}]},
+        {"line":"left","vars":[["low",0],["high",6],["mid",7],["a[mid]",37],["thrown away","right half"]],"checks":1,"views":[{"kind":"array","items":[3,8,12,15,21,26,30,37,41,45,52,58,63,70,77],"ptrs":{"low":0,"high":6},"out":[[7,14]]}]},
+        {"line":"mid","vars":[["low",0],["high",6],["mid",3],["a[mid]",15]],"checks":2,"views":[{"kind":"array","items":[3,8,12,15,21,26,30,37,41,45,52,58,63,70,77],"ptrs":{"low":0,"mid":3,"high":6},"out":[[7,14]],"scan":3}]},
+        {"line":"right","vars":[["low",4],["high",6],["mid",3],["a[mid]",15],["thrown away","left half"]],"checks":2,"views":[{"kind":"array","items":[3,8,12,15,21,26,30,37,41,45,52,58,63,70,77],"ptrs":{"low":4,"high":6},"out":[[7,14],[0,3]]}]},
+        {"line":"mid","vars":[["low",4],["high",6],["mid",5],["a[mid]",26]],"checks":3,"views":[{"kind":"array","items":[3,8,12,15,21,26,30,37,41,45,52,58,63,70,77],"ptrs":{"low":4,"mid":5,"high":6},"out":[[7,14],[0,3]],"scan":5}]},
         {"line":"found","vars":[["low",4],["high",6],["mid",5],["a[mid]",26],["answer",5]],"checks":3,"views":[{"kind":"array","items":[3,8,12,15,21,26,30,37,41,45,52,58,63,70,77],"ptrs":{"low":4,"mid":5,"high":6},"out":[[7,14],[0,3]],"found":5,"scan":5}]}
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
-      "title": "Where students slip",
+      "title": "Where students slip: while low is before high",
       "run": "trap",
       "trace": [0,1],
       "bug": {
         "key": "loop",
         "text": {
-          "plain": "While low is before high:",
+          "plain": "While low is before high",
           "python": "    while low < high:",
           "java": "    while (low < high) {",
           "cpp": "    while (low < high) {",
           "javascript": "  while (low < high) {"
         }
       },
-      "text": "With while low < high, a one-item list is never checked: low and high are both 0, so the loop does not run and 26 is \"not found\". Use low <= high. The other classic slip is high = mid instead of high = mid - 1: low and high can stop moving, and the loop runs forever.",
+      "text": "If the loop runs only while low is before high, a list with one number is never checked: low and high are both 0, so the loop does not run and 26 is not found. Run while low is not past high. The other slip is high becoming mid instead of mid - 1: then low and high can stop moving and the loop never ends.",
       "frames": [
         {"line":"start","vars":[["low",0],["high",0]],"checks":0,"views":[{"kind":"array","items":[26],"ptrs":{"low":0,"high":0}}]},
         {"line":"notfound","vars":[["low",0],["high",0],["answer",-1]],"checks":0,"views":[{"kind":"array","items":[26],"ptrs":{"low":0,"high":0}}]}
+      ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "Binary search",
+      "trace": [6,6],
+      "race": {"n":1000000,"mine":20,"other":1000000},
+      "where": [
+        "Finding a word in a dictionary app",
+        "Looking up a roll number in a sorted list",
+        "Finding the first failing build of a project",
+        "Every language has it ready-made, as you will see in this chapter"
+      ],
+      "text": "Now the name. This is binary search: binary means two, and each check splits what is left into two halves and keeps one. 1,000,000 numbers become 500,000, then 250,000, and after about 20 checks only one is left. One by one could take 1,000,000 checks. It only works on a sorted list.",
+      "frames": [
+        {"line":"found","vars":[["low",4],["high",6],["mid",5],["a[mid]",26],["answer",5]],"checks":3,"views":[{"kind":"array","items":[3,8,12,15,21,26,30,37,41,45,52,58,63,70,77],"ptrs":{"low":4,"mid":5,"high":6},"out":[[7,14],[0,3]],"found":5,"scan":5}]}
       ]
     }
   ],
   "recap": [
     "Look at the middle.",
     "Throw away the half that cannot hold the target.",
-    "Loop while low <= high; move to mid + 1 or mid - 1."
+    "Repeat while low is not past high; move to mid + 1 or mid - 1."
   ],
   "keyPoints": [
     "Binary search works only on a sorted list.",
-    "Look at the middle; throw away the half that cannot hold the target.",
-    "Each check halves what is left: about 20 checks for 1,000,000 numbers, O(log n).",
+    "Look at the middle and throw away the half that cannot hold the target.",
+    "Each check halves what is left: about 20 checks for 1,000,000 numbers.",
     "Loop while low <= high, and move to mid + 1 or mid - 1, never to mid."
   ],
-  "tryIt": {
-    "task": "Write binary_search(nums, target): nums is sorted. Give back the index of target, or -1 if it is not there. The starter has a classic bug.",
-    "fn": "binary_search",
-    "params": [{"name":"nums","type":"long[]"},{"name":"target","type":"long"}],
-    "returns": "long",
-    "tests": [[[[3,8,12,15,21,26,30,37,41,45,52,58,63,70,77],26],5],[[[1,3,5,7],7],3],[[[26],26],0]],
-    "hidden": [[[[],5],-1],[[[2,4,6],5],-1],[[[2,4,6],2],0],[[[5],3],-1],[[[1,2,3,4,5,6,7,8,9,10],10],9]],
-    "starter": {
-      "python": "def binary_search(nums, target):\n    low, high = 0, len(nums) - 1\n    while low < high:\n        mid = (low + high) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n",
-      "javascript": "function binarySearch(nums, target) {\n  let low = 0, high = nums.length - 1;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] === target) return mid;\n    if (nums[mid] < target) low = mid + 1;\n    else high = mid - 1;\n  }\n  return -1;\n}\n",
-      "java": "class Solution {\n    public long binarySearch(long[] nums, long target) {\n        int low = 0, high = nums.length - 1;\n        while (low < high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) return mid;\n            if (nums[mid] < target) low = mid + 1;\n            else high = mid - 1;\n        }\n        return -1;\n    }\n}\n",
-      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long binarySearch(vector<long long> nums, long long target) {\n        int low = 0, high = (int) nums.size() - 1;\n        while (low < high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) return mid;\n            if (nums[mid] < target) low = mid + 1;\n            else high = mid - 1;\n        }\n        return -1;\n    }\n};\n"
-    },
-    "solution": {
-      "python": "def binary_search(nums, target):\n    low, high = 0, len(nums) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n",
-      "javascript": "function binarySearch(nums, target) {\n  let low = 0, high = nums.length - 1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] === target) return mid;\n    if (nums[mid] < target) low = mid + 1;\n    else high = mid - 1;\n  }\n  return -1;\n}\n",
-      "java": "class Solution {\n    public long binarySearch(long[] nums, long target) {\n        int low = 0, high = nums.length - 1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) return mid;\n            if (nums[mid] < target) low = mid + 1;\n            else high = mid - 1;\n        }\n        return -1;\n    }\n}\n",
-      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long binarySearch(vector<long long> nums, long long target) {\n        int low = 0, high = (int) nums.size() - 1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) return mid;\n            if (nums[mid] < target) low = mid + 1;\n            else high = mid - 1;\n        }\n        return -1;\n    }\n};\n"
-    },
-    "hints": [
-      {
-        "when": {"code":"low\\s*<\\s*high"},
-        "text": "With low < high the loop stops while one box is still left, so a one-item list like [26] is never checked. Loop while low <= high."
-      }
-    ],
-    "hint": "Trace [26] with target 26 by hand: what are low and high, and does the loop run at all?"
-  },
-  "practice": ["binary-search-e1","binary-search-e14","binary-search-e16"]
+  "race": {"other":6}
 }

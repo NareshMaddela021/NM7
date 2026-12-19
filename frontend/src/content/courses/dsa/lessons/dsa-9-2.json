@@ -1,8 +1,8 @@
 {
   "id": "dsa-9-2",
   "course": "dsa",
-  "chapter": 9,
-  "n": 2,
+  "chapter": 12,
+  "n": 3,
   "title": "Insert and delete",
   "minutes": 5,
   "topic": "linked-list",
@@ -18,12 +18,12 @@
   "race": {"mine":"Linked list","simple":"Array (shift the rest)","unit":"moves","other":2},
   "code": {
     "plain": [
-      ["start","Put a dummy node in front of the head; prev = dummy"],
+      ["start","Put a dummy node in front of the head, prev = dummy"],
       ["walk","Walk prev forward pos times: prev is now just before the spot"],
-      [null,"Insert x:"],
+      [null,"Insert x"],
       ["link1","    The new node's arrow points to prev.next"],
       ["link2","    prev's arrow points to the new node"],
-      [null,"Delete:"],
+      [null,"Delete"],
       ["unlink","    prev's arrow skips the next node: prev.next = prev.next.next"],
       ["done","The list starts at dummy.next"]
     ],
@@ -87,35 +87,38 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
       "title": "A dummy in front",
       "trace": [0,0],
-      "text": "We want to put 4 at position 1, between 3 and 5. First we put an extra node, a dummy, in front of the head. Then every position, even 0, has a node just before it.",
+      "text": "We want to put 4 at position 1, between 3 and 5. To change the list we need the node just before the spot. Position 0 has no node before it, so we put an extra node, a dummy, in front of the head. Now every position has a node before it.",
       "frames": [
         {"line":"start","vars":[["op","insert"],["pos",1],["x",4]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"d","v":"dummy","next":"n0"},{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":5,"next":"n2"},{"id":"n2","v":8,"next":null}],"head":"d","ptrs":{"prev":"d"}}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Stop just before the spot",
       "trace": [1,1],
-      "text": "prev walks 1 step from the dummy and stops on 3: the node just before position 1.",
+      "text": "A pointer called prev starts on the dummy. It follows 1 arrow and stops on 3, the node just before position 1.",
       "frames": [
         {"line":"walk","vars":[["step",1],["prev",3]],"checks":1,"views":[{"kind":"list","nodes":[{"id":"d","v":"dummy","next":"n0"},{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":5,"next":"n2"},{"id":"n2","v":8,"next":null}],"head":"d","ptrs":{"prev":"n0"}}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "Two arrows",
       "trace": [2,2],
       "reveal": [3,3],
-      "text": "The new node 4 now points to 5, the node that was after 3. Nothing is broken yet.",
+      "text": "We make the new node 4 and point its arrow at 5, the node after 3. Nothing is broken yet: 3 still points to 5.",
       "guess": {
-        "question": "Now prev.next = node. Where does the arrow from 3 point?",
+        "question": "Now we point the arrow of 3 at the new node. Where does the arrow from 3 point?",
         "options": ["4","5","8"],
         "answer": 0,
-        "right": "Yes. 3 now points to 4, and 4 points to 5: 4 is in the list.",
-        "wrong": "prev is 3 and node is 4, so the arrow from 3 now points to 4. The list is 3, 4, 5, 8.",
+        "right": "Yes. 3 points to 4, and 4 points to 5. The list is 3, 4, 5, 8.",
+        "wrong": "We just changed the arrow of 3 to point at the new node, 4. The list is 3, 4, 5, 8.",
         "verify": {"var":"prev.next"}
       },
       "frames": [
@@ -126,11 +129,12 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Delete: skip one node",
       "run": "del",
       "trace": [1,4],
-      "text": "To delete position 2 (the 8), prev walks to 5, the node before it. Then prev.next = prev.next.next: 5 points past 8, to null. 8 is out of the list.",
+      "text": "To delete position 2, the 8, prev walks to 5, the node before it. Then the arrow of 5 is changed to skip 8 and point to what came after 8, which is null. 8 is out of the list.",
       "frames": [
         {"line":"walk","vars":[["step",1],["prev",3]],"checks":1,"views":[{"kind":"list","nodes":[{"id":"d","v":"dummy","next":"n0"},{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":5,"next":"n2"},{"id":"n2","v":8,"next":null}],"head":"d","ptrs":{"prev":"n0"}}]},
         {"line":"walk","vars":[["step",2],["prev",5]],"checks":2,"views":[{"kind":"list","nodes":[{"id":"d","v":"dummy","next":"n0"},{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":5,"next":"n2"},{"id":"n2","v":8,"next":null}],"head":"d","ptrs":{"prev":"n1"}}]},
@@ -139,11 +143,12 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
       "title": "No shifting",
       "trace": [4,4],
       "race": {"n":1000000,"mine":0,"other":1000000},
-      "text": "Once prev is in place, inserting or deleting changes one or two arrows: O(1). An array must shift every number after the spot. At the front of 1,000,000 items, that is 1,000,000 moves for an array and none for a list.",
+      "text": "Look at the code panel. Once prev is in place, adding or removing changes one or two arrows: O(1). A Python list must shift every item after the spot. At the front of 1,000,000 items that is 1,000,000 moves for the list of boxes and none for the linked list. Walking to the spot still takes up to n steps.",
       "where": [
         "Music playlists: add or drop a song anywhere",
         "Recently used lists (move an item to the front)",
@@ -154,6 +159,7 @@
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
       "title": "Where students slip: the head",
       "run": "trap",
@@ -161,23 +167,33 @@
       "bug": {
         "key": "start",
         "text": {
-          "plain": "prev = head (no dummy); walk pos - 1 times",
+          "plain": "prev = head (no dummy), walk pos - 1 times",
           "python": "    prev = head   # no dummy, walk pos - 1 times",
           "java": "    Node prev = head;   // no dummy, walk pos - 1 times",
           "cpp": "    Node* prev = head;   // no dummy, walk pos - 1 times",
           "javascript": "  let prev = head;   // no dummy, walk pos - 1 times"
         }
       },
-      "text": "Without the dummy, prev starts at the head and walks pos - 1 steps. For pos 0 there is no node before the head, so the code removes 5 (position 1) instead of 3. Use a dummy node, or handle the head on its own.",
+      "text": "Here there is no dummy. prev starts on the head and walks pos - 1 steps. To delete position 0 there is no node before the head, so the code removes 5 at position 1 instead of 3. Use a dummy node, or handle the head on its own.",
       "frames": [
         {"line":"start","vars":[["op","delete"],["pos",0]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":5,"next":"n2"},{"id":"n2","v":8,"next":null}],"head":"n0","ptrs":{"prev":"n0"}}]},
         {"line":"unlink","vars":[["prev",3],["removed",5]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n2"},{"id":"n1","v":5,"next":"n2"},{"id":"n2","v":8,"next":null}],"head":"n0","ptrs":{"prev":"n0"}}]},
         {"line":"done","vars":[["list",[3,8]]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n2"},{"id":"n1","v":5,"next":"n2"},{"id":"n2","v":8,"next":null}],"head":"n0","ptrs":{"head":"n0"}}]}
       ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "Insert, delete and the dummy node",
+      "trace": [4,4],
+      "text": "Now the names. Adding a node is insert and removing one is delete. The extra node in front of the head is called a dummy node, or a sentinel. At the end the real list starts at dummy.next.",
+      "frames": [
+        {"line":"done","vars":[["list",[3,4,5,8]]],"checks":1,"views":[{"kind":"list","nodes":[{"id":"d","v":"dummy","next":"n0"},{"id":"n0","v":3,"next":"new"},{"id":"n1","v":5,"next":"n2"},{"id":"n2","v":8,"next":null},{"id":"new","v":4,"next":"n1"}],"head":"n0","ptrs":{"head":"n0"}}]}
+      ]
     }
   ],
   "recap": [
-    "Walk prev to the node before the spot.",
+    "Walk prev to the node just before the spot.",
     "Insert: new.next = prev.next, then prev.next = new.",
     "A dummy node makes the head work like any other spot."
   ],

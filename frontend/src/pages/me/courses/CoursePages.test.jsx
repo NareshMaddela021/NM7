@@ -32,6 +32,7 @@ const { default: CoursePage } = await import('./CoursePage');
 const { default: LessonPage } = await import('./LessonPage');
 const { default: lesson11 } = await import('../../../content/courses/sql/lessons/sql-1-1.json');
 const { default: lesson33 } = await import('../../../content/courses/sql/lessons/sql-3-3.json');
+const { default: dsaCourse } = await import('../../../content/courses/dsa/course.json');
 const store = await import('../../../lib/lessons/store');
 
 let host; let root;
@@ -87,8 +88,8 @@ describe('Courses page', () => {
     expect(q('cx-continue').getAttribute('href')).toBe('/me/courses/sql/sql-1-1');
     const dsa = q('cx-card-dsa');
     expect(dsa.textContent).toContain('DSA, visually');
-    expect(dsa.textContent).toContain('0 of 83');
-    expect(dsa.querySelector('[data-testid="cx-continue"]').getAttribute('href')).toBe('/me/courses/dsa/dsa-1-1');
+    expect(dsa.textContent).toContain('0 of 109');
+    expect(dsa.querySelector('[data-testid="cx-continue"]').getAttribute('href')).toBe('/me/courses/dsa/dsa-b1-1');
     expect(dsa.querySelector('[data-testid="cx-continue"]').textContent).toContain('Start');
     expect(q('cx-card-python').querySelector('a')).toBeNull();
   });
@@ -120,12 +121,14 @@ describe('Course page', () => {
   });
   it('DSA: every chapter has its quiz, the certificate row, and Programming basics suggested (never forced) with no coding solves', async () => {
     await show('/me/courses/dsa');
-    expect(q('cx-quiz-16')).toBeTruthy();
-    expect(q('cx-quiz-16').tagName).toBe('BUTTON');
+    // PLAN DSA-BEGINNER: a chapter quiz opens once its file is written ("quiz" in course.json), else it says Coming soon
+    for (const ch of dsaCourse.chapters) {
+      expect(q(`cx-quiz-${Number(ch.id.replace('dsa-ch', ''))}`).tagName, ch.id).toBe(ch.quiz ? 'BUTTON' : 'SPAN');
+    }
     expect(q('cx-cert')).toBeTruthy();
     expect(q('cx-basics-first').textContent).toContain('Programming basics');
     expect(q('cx-basics-go')).toBeNull(); // PR L7: a note only, no course page sends students to Practice
-    expect(q('cx-continue').getAttribute('href')).toBe('/me/courses/dsa/dsa-1-1'); // the course still opens
+    expect(q('cx-continue').getAttribute('href')).toBe('/me/courses/dsa/dsa-b1-1'); // the course still opens
   });
   it('DSA: no Programming basics note once the student has solved a coding problem', async () => {
     coding.solved = ['arrays-e1'];

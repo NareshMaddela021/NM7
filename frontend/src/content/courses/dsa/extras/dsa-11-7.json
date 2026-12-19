@@ -1,0 +1,89 @@
+{
+  "lesson": "dsa-11-7",
+  "cheatSheet": {
+    "keyPoints": [
+      "The ancestors of a node are the nodes on its path from the root, the node itself included.",
+      "The LCA of p and q is the lowest node that is an ancestor of both.",
+      "In a BST: both smaller, go left. Both bigger, go right. Otherwise this node is the LCA.",
+      "Use strictly smaller and strictly bigger, or the walk can step past the answer.",
+      "In any tree: ask both sides; the node where p and q come up from different sides is the LCA."
+    ],
+    "syntax": [
+      {
+        "code": "node = root\nwhile node:\n    if p < node.val and q < node.val:\n        node = node.left\n    elif p > node.val and q > node.val:\n        node = node.right\n    else:\n        break   # node is the LCA",
+        "note": "LCA in a BST.",
+        "langs": {
+          "javascript": "let node = root;\nwhile (node) {\n  if (p < node.val && q < node.val) node = node.left;\n  else if (p > node.val && q > node.val) node = node.right;\n  else break;\n}",
+          "java": "Node node = root;\nwhile (node != null) {\n    if (p < node.val && q < node.val) node = node.left;\n    else if (p > node.val && q > node.val) node = node.right;\n    else break;\n}",
+          "cpp": "Node* node = root;\nwhile (node) {\n    if (p < node->val && q < node->val) node = node->left;\n    else if (p > node->val && q > node->val) node = node->right;\n    else break;\n}"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Using bigger or equal to go right.",
+        "fix": "When one value equals the node, the node itself is the answer. Use strict tests."
+      },
+      {
+        "mistake": "Using the BST walk on a tree that is not a BST.",
+        "fix": "The smaller-left rule only works in a BST. Ask both sides in any other tree."
+      },
+      {
+        "mistake": "Forgetting that a node is its own ancestor.",
+        "fix": "If p is above q, the LCA is p itself."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "In the BST with root 6 (left 2, right 8), 2 (left 0, right 4), 4 (left 3, right 5), what is the LCA of 3 and 5?",
+      "options": [
+        "2",
+        "4",
+        "6"
+      ],
+      "answer": 1,
+      "explain": "At 4 the paths split: 3 goes left and 5 goes right."
+    },
+    {
+      "q": "In the same tree, what is the LCA of 2 and 4?",
+      "options": [
+        "2",
+        "4",
+        "6"
+      ],
+      "answer": 0,
+      "explain": "2 is above 4, and a node is its own ancestor."
+    },
+    {
+      "q": "Both p and q are bigger than the node. Where do we go?",
+      "options": [
+        "Left",
+        "Right",
+        "We stop here"
+      ],
+      "answer": 1,
+      "explain": "Both values are on the right of the node."
+    },
+    {
+      "q": "How many checks does the BST LCA walk take in a balanced tree of 1,000,000 nodes?",
+      "options": [
+        "About 1,000,000",
+        "About 1,000",
+        "About 20"
+      ],
+      "answer": 2,
+      "explain": "It follows one path down, as tall as the tree: about log n."
+    },
+    {
+      "q": "The tree is not a BST. Can we still use the smaller-left, bigger-right walk?",
+      "options": [
+        "Yes",
+        "No, we must ask both sides of each node",
+        "Only for small trees"
+      ],
+      "answer": 1,
+      "explain": "Without the BST rule, a value can be on either side."
+    }
+  ]
+}
