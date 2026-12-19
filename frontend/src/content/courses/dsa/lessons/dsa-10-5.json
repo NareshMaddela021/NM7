@@ -6,7 +6,7 @@
   "title": "Permutations",
   "minutes": 5,
   "topic": "recursion-backtracking",
-  "goal": "List every order of some numbers with backtracking, marking a number as used while it is on the path.",
+  "goal": "List every order of some numbers by backtracking, marking a number as used while it is on the path.",
   "scene": "dsa",
   "level": "intermediate",
   "video": null,
@@ -17,13 +17,13 @@
   "race": {"mine":"Backtracking","simple":"Try every pick, even repeats","unit":"calls","other":27},
   "code": {
     "plain": [
-      ["start","path = empty, nothing used; go()"],
-      ["call","go():"],
-      ["record","    If path holds every number: record a copy, go back"],
-      [null,"    For each number that is not used:"],
-      ["choose","        Choose it: mark it used, add it to path, go()"],
-      ["undo","        Undo: take it off path and mark it unused again"],
-      ["done","All n! orders are recorded"]
+      ["start","The path is empty and nothing is used. Start the search"],
+      ["call","At each call"],
+      ["record","    The path holds every number? Write down a copy and go back"],
+      [null,"    Try each number that is not used yet"],
+      ["choose","        Choose it. Mark it used, add it to the path, and search on"],
+      ["undo","        Undo. Take it off the path and mark it not used again"],
+      ["done","All n! orders are written down"]
     ],
     "python": [
       [null,"def all_orders(a):"],
@@ -92,19 +92,21 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
       "title": "Every order",
       "trace": [0,0],
-      "text": "In how many orders can 3 friends stand in a queue? 1 2 3, 1 3 2, 2 1 3, ... Backtracking picks the first person, then the second from those left, and so on. A used list remembers who is already in the queue.",
+      "text": "In how many orders can 3 friends stand in a line? 1 2 3, 1 3 2, 2 1 3, and more. We pick the first person. Then we pick the second from those left, and so on. A used list remembers who is already in the line.",
       "frames": [
         {"line":"start","vars":[["n",3]],"checks":0,"views":[{"kind":"array","items":[1,2,3]},{"kind":"array","name":"orders","items":[]},{"kind":"calls","frames":[]}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "The first order",
       "trace": [1,7],
-      "text": "Choose 1, then 2 (1 is used), then 3. The path holds all three: record 1 2 3.",
+      "text": "Choose 1. Then choose 2, because 1 is used. Then choose 3. The path holds all three, so write down 1 2 3.",
       "frames": [
         {"line":"call","vars":[["path",[]],["calls",1]],"checks":1,"views":[{"kind":"array","items":[1,2,3]},{"kind":"array","name":"orders","items":[]},{"kind":"calls","frames":[{"call":"dfs([])"}],"pushed":true}]},
         {"line":"choose","vars":[["i",0],["path",[1]]],"checks":1,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":0},"marks":{"0":"dim"}},{"kind":"array","name":"orders","items":[]},{"kind":"calls","frames":[{"call":"dfs([])"}]}]},
@@ -116,17 +118,18 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "Back up one level",
       "trace": [8,9],
       "reveal": [10,13],
-      "text": "Undo 3, then undo 2: both are marked unused again. Path is [1]. Now the loop tries 3 in the second place.",
+      "text": "Take 3 off, then take 2 off. Both are marked not used again. The path is [1]. Now we try 3 in the second place.",
       "guess": {
-        "question": "Which order is recorded next?",
+        "question": "Which order is written down next?",
         "options": ["[1, 3, 2]","[1, 2, 3]","[3, 2, 1]"],
         "answer": 0,
-        "right": "Yes. After 1 and 3, the only unused number is 2: 1 3 2.",
-        "wrong": "Path is [1, 3]. The only number not used is 2, so the order is 1 3 2.",
+        "right": "Yes. After 1 and 3, the only number not used is 2. So the order is 1 3 2.",
+        "wrong": "The path is [1, 3]. The only number not used is 2, so the order is 1 3 2.",
         "verify": {"var":"path"}
       },
       "frames": [
@@ -141,11 +144,12 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Six orders",
       "trace": [14,47],
       "speed": "fast",
-      "text": "The same pattern starts with 2 and then with 3. 3 numbers give 3 * 2 * 1 = 6 orders. This is n! (n factorial).",
+      "text": "The same pattern starts with 2, and then with 3. 3 numbers give 3 x 2 x 1 = 6 orders.",
       "frames": [
         {"line":"undo","vars":[["i",1],["path",[1,3]],["used",[1,3]]],"checks":6,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":1},"marks":{"0":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([1])"},{"call":"dfs([1, 3])"}]}]},
         {"line":"undo","vars":[["i",2],["path",[1]],["used",[1]]],"checks":6,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":2},"marks":{"0":"dim"}},{"kind":"array","name":"orders","items":["1,2,3","1,3,2"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([1])"}]}]},
@@ -184,23 +188,25 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
-      "title": "n! grows very fast",
-      "trace": [47,47],
-      "race": {"n":10,"mine":9864101,"other":10000000000},
-      "text": "There are n! orders: 3,628,800 for 10 numbers, and backtracking makes about 9.9 million calls to build them all. Trying every pick, even ones already used, and throwing away bad orders would be 10^10, ten billion. The used list cuts those branches early.",
-      "where": [
-        "Trying seating plans",
-        "Making words from letter tiles",
-        "Checking every route for a few delivery stops"
-      ],
+      "title": "Read the code panel",
+      "trace": [1,7],
+      "text": "Look at the code panel. When the path holds every number, a copy is written down. Otherwise the search tries each number that is not used. It marks the number, adds it, and calls itself. Then it takes the number off and clears the mark.",
       "frames": [
-        {"line":"done","vars":[["orders",6]],"checks":16,"views":[{"kind":"array","items":[1,2,3]},{"kind":"array","name":"orders","items":["1,2,3","1,3,2","2,1,3","2,3,1","3,1,2","3,2,1"]},{"kind":"calls","frames":[]}]}
+        {"line":"call","vars":[["path",[]],["calls",1]],"checks":1,"views":[{"kind":"array","items":[1,2,3]},{"kind":"array","name":"orders","items":[]},{"kind":"calls","frames":[{"call":"dfs([])"}],"pushed":true}]},
+        {"line":"choose","vars":[["i",0],["path",[1]]],"checks":1,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":0},"marks":{"0":"dim"}},{"kind":"array","name":"orders","items":[]},{"kind":"calls","frames":[{"call":"dfs([])"}]}]},
+        {"line":"call","vars":[["path",[1]],["calls",2]],"checks":2,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"dim"}},{"kind":"array","name":"orders","items":[]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([1])"}],"pushed":true}]},
+        {"line":"choose","vars":[["i",1],["path",[1,2]]],"checks":2,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":1},"marks":{"0":"dim","1":"dim"}},{"kind":"array","name":"orders","items":[]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([1])"}]}]},
+        {"line":"call","vars":[["path",[1,2]],["calls",3]],"checks":3,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"dim","1":"dim"}},{"kind":"array","name":"orders","items":[]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([1])"},{"call":"dfs([1, 2])"}],"pushed":true}]},
+        {"line":"choose","vars":[["i",2],["path",[1,2,3]]],"checks":3,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":2},"marks":{"0":"dim","1":"dim","2":"dim"}},{"kind":"array","name":"orders","items":[]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([1])"},{"call":"dfs([1, 2])"}]}]},
+        {"line":"record","vars":[["path",[1,2,3]],["found",1]],"checks":4,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"dim","1":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3"],"scan":0},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([1])"},{"call":"dfs([1, 2])"},{"call":"dfs([1, 2, 3])"}],"pushed":true}]}
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
-      "title": "Where students slip: not unmarking",
+      "title": "Where students slip: not clearing the mark",
       "run": "trap",
       "trace": [7,11],
       "bug": {
@@ -213,7 +219,7 @@
           "javascript": "        path.pop();         // used[i] = false; is missing"
         }
       },
-      "text": "If a number is taken off the path but stays marked used, it can never be chosen again. After 1 2 3, everything is still \"used\", so no other order is ever built: only 1 out of 6. Undo both the path and the mark.",
+      "text": "Suppose a number is taken off the path but stays marked used. Then it can never be chosen again. After 1 2 3, every number is still marked. No other order is ever built. We get 1 order out of 6. Undo both the path and the mark.",
       "frames": [
         {"line":"record","vars":[["path",[1,2,3]],["found",1]],"checks":4,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"dim","1":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3"],"scan":0},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([1])"},{"call":"dfs([1, 2])"},{"call":"dfs([1, 2, 3])"}],"pushed":true}]},
         {"line":"undo","vars":[["i",2],["path",[1,2]],["used",[1,2,3]]],"checks":4,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":2},"marks":{"0":"dim","1":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3"]},{"kind":"calls","frames":[{"call":"dfs([])"},{"call":"dfs([1])"},{"call":"dfs([1, 2])"}]}]},
@@ -221,13 +227,33 @@
         {"line":"undo","vars":[["i",0],["path",[]],["used",[1,2,3]]],"checks":4,"views":[{"kind":"array","items":[1,2,3],"ptrs":{"i":0},"marks":{"0":"dim","1":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3"]},{"kind":"calls","frames":[{"call":"dfs([])"}]}]},
         {"line":"done","vars":[["orders",1]],"checks":4,"views":[{"kind":"array","items":[1,2,3],"marks":{"0":"dim","1":"dim","2":"dim"}},{"kind":"array","name":"orders","items":["1,2,3"]},{"kind":"calls","frames":[]}]}
       ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "The names: permutations and n!",
+      "trace": [47,47],
+      "race": {"n":10,"mine":9864101,"other":10000000000},
+      "text": "Now the names. Each order is called a permutation. The number of orders is n factorial, written n!. That is n x (n - 1) x ... x 1. For 10 numbers it is 3,628,800 orders. The used list stops a number from being picked twice, which cuts many wrong branches early.",
+      "where": [
+        "Trying seating plans",
+        "Making words from letter tiles",
+        "Checking every route for a few delivery stops"
+      ],
+      "frames": [
+        {"line":"done","vars":[["orders",6]],"checks":16,"views":[{"kind":"array","items":[1,2,3]},{"kind":"array","name":"orders","items":["1,2,3","1,3,2","2,1,3","2,3,1","3,1,2","3,2,1"]},{"kind":"calls","frames":[]}]}
+      ]
     }
   ],
-  "recap": ["Choose an unused number, go deeper.","Undo: off the path and unmark it.","n numbers have n! orders."],
+  "recap": [
+    "Choose a number that is not used, then go deeper.",
+    "Undo both: take it off the path and mark it not used.",
+    "n numbers have n! orders."
+  ],
   "keyPoints": [
-    "Permutations: at each place, try every number not used yet.",
-    "Undo both steps: take it off the path and mark it unused.",
-    "There are n! orders, so it only works for small n."
+    "At each place, try every number that is not used yet.",
+    "Undo both steps: take it off the path and mark it not used.",
+    "There are n! orders, so this only works for small n."
   ],
   "tryIt": {
     "task": "Write all_orders(nums): the numbers are all different. Give back every order with backtracking, trying the unused numbers from left to right at each place. For [1, 2] that is [1, 2], [2, 1]. The starter has a classic bug.",

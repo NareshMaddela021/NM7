@@ -9,6 +9,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const progress = { done: {}, quizzes: {}, reload: vi.fn() };
@@ -34,8 +36,15 @@ vi.mock('../MeLayout', () => ({ MeHead: ({ title }) => <header><h1>{title}</h1><
 const { default: LessonPage } = await import('./LessonPage');
 
 // course, lesson, what its Try it shows
+const CONTENT = join(process.cwd(), 'src/content');
+const readJson = (p) => JSON.parse(readFileSync(join(CONTENT, p), 'utf8'));
+const DSA_CHAPTERS = readJson('courses/dsa/course.json').chapters;
+const DSA_ORDER = DSA_CHAPTERS.flatMap((ch) => ch.lessons.map((l) => l.id));
+// The first DSA lesson still on the old Coding practice (Try it and 3 problems): the beginner lessons move to course mode chapter by chapter.
+const OLD_ID = DSA_ORDER.find((id) => !existsSync(join(CONTENT, `dsacourse/lessons/${id}.json`)) && existsSync(join(CONTENT, `courses/dsa/lessons/${id}.json`)) && readJson(`courses/dsa/lessons/${id}.json`).tryIt);
+// (none once every chapter is written: every DSA lesson is then in course mode, mode/dsa/DsaCourseMode.test.jsx)
 const ONE_PER_COURSE = [
-  ['sql', 'sql-1-1', 'tryit-mock'], ['dsa', 'dsa-1-1', 'codetry-mock'], ['excel', 'excel-1-1', 'xl-try'], ['web', 'web-0-1', 'wx-task'],
+  ['sql', 'sql-1-1', 'tryit-mock'], ...(OLD_ID ? [['dsa', OLD_ID, 'codetry-mock']] : []), ['excel', 'excel-1-1', 'xl-try'], ['web', 'web-0-1', 'wx-task'],
   ['aptitude', 'aptitude-0-1', 'ax-try'], ['ai', 'ai-1-1', 'ai-try'], ['git', 'git-1-1', 'gx-try'],
 ];
 
@@ -75,6 +84,10 @@ afterEach(() => {
 });
 
 describe('full screen on one lesson of every course', () => {
+  it('DSA: a lesson on the old Coding practice is in the list, else every lesson is in course mode', () => {
+    if (OLD_ID) expect(ONE_PER_COURSE.map((x) => x[1])).toContain(OLD_ID);
+    else expect(DSA_ORDER.every((id) => existsSync(join(CONTENT, `dsacourse/lessons/${id}.json`)))).toBe(true);
+  });
   it.each(ONE_PER_COURSE)('%s (%s): every step with Next, then the other steps from the switch', async (course, id, tryId) => {
     localStorage.setItem('nm7-lesson-steps-v1', JSON.stringify({ [id]: { watched: true, tried: true } })); // Try it and Practise open
     await act(async () => {

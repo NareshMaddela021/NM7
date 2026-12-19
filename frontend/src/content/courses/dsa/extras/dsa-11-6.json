@@ -1,0 +1,89 @@
+{
+  "lesson": "dsa-11-6",
+  "cheatSheet": {
+    "keyPoints": [
+      "A BST needs every node to fit between limits set by ALL the nodes above it.",
+      "Going left, the node value becomes the high limit. Going right, it becomes the low limit.",
+      "Checking a node only against its children is not enough.",
+      "Another test: the in-order of a BST goes strictly up.",
+      "Both checks visit each node once: O(n)."
+    ],
+    "syntax": [
+      {
+        "code": "def ok(node, low, high):\n    if node is None:\n        return True\n    if low is not None and node.val <= low:\n        return False\n    if high is not None and node.val >= high:\n        return False\n    return ok(node.left, low, node.val) and ok(node.right, node.val, high)",
+        "note": "Validate with limits. Start with ok(root, None, None).",
+        "langs": {
+          "javascript": "function ok(node, low, high) {\n  if (node === null) return true;\n  if (low !== null && node.val <= low) return false;\n  if (high !== null && node.val >= high) return false;\n  return ok(node.left, low, node.val) && ok(node.right, node.val, high);\n}",
+          "java": "boolean ok(Node node, Long low, Long high) {\n    if (node == null) return true;\n    if (low != null && node.val <= low) return false;\n    if (high != null && node.val >= high) return false;\n    return ok(node.left, low, node.val) && ok(node.right, node.val, high);\n}",
+          "cpp": "bool ok(Node* node, optional<long long> low, optional<long long> high) {\n    if (!node) return true;\n    if (low && node->val <= *low) return false;\n    if (high && node->val >= *high) return false;\n    return ok(node->left, low, node->val) && ok(node->right, node->val, high);\n}"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Comparing a node only with its own children.",
+        "fix": "A node deep down can still be on the wrong side of an older node. Pass the limits down."
+      },
+      {
+        "mistake": "Allowing a value equal to a limit.",
+        "fix": "With all values different, equal is not allowed: use <= low and >= high to fail."
+      },
+      {
+        "mistake": "Starting the limits at 0.",
+        "fix": "Values can be below 0. Start with no limit at all (None)."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "In the tree 8 (left 3, right 10), 3 (left 1, right 9), why is it not a BST?",
+      "options": [
+        "9 is on the left of 8 but bigger than 8",
+        "1 is smaller than 3",
+        "10 is bigger than 8"
+      ],
+      "answer": 0,
+      "explain": "Every value on the left of 8 must be smaller than 8."
+    },
+    {
+      "q": "Going from a node with value 5 to its LEFT child, what changes?",
+      "options": [
+        "The low limit becomes 5",
+        "The high limit becomes 5",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explain": "Everything on the left must be smaller than 5."
+    },
+    {
+      "q": "Does checking each node only against its children prove a BST?",
+      "options": [
+        "Yes, always",
+        "Only for small trees",
+        "No, a deeper node can still be on the wrong side"
+      ],
+      "answer": 2,
+      "explain": "The 9 under 3 passes the local test but breaks the rule for 8."
+    },
+    {
+      "q": "What must the in-order of a BST with different values look like?",
+      "options": [
+        "Strictly going up",
+        "Strictly going down",
+        "Any order"
+      ],
+      "answer": 0,
+      "explain": "Left part, node, right part gives the values in sorted order."
+    },
+    {
+      "q": "How many steps does validating with limits take for n nodes?",
+      "options": [
+        "About n times n",
+        "About n",
+        "About log n"
+      ],
+      "answer": 1,
+      "explain": "Each node is checked once against its two limits."
+    }
+  ]
+}

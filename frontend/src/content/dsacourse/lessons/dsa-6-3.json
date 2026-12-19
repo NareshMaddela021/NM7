@@ -1,0 +1,1425 @@
+{
+ "lesson": "dsa-6-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "The left part is already sorted. The next number, the key, slides left past every bigger number into its gap.",
+   "views": [
+    {
+     "kind": "array",
+     "items": [
+      2,
+      5,
+      9,
+      4,
+      7
+     ],
+     "ptrs": {
+      "i": 3,
+      "j": 2
+     }
+    }
+   ]
+  },
+  "example": "Sorting playing cards in your hand: pick up the next card and slide it left until it sits after a smaller card.",
+  "name": "Insertion sort",
+  "definition": "Insertion sort keeps the left part sorted and slides each next number left into its place, moving bigger numbers one box right.",
+  "usedIn": "Nearly sorted lists, small lists, adding new items to a list that is kept sorted, and inside faster built-in sorts for small parts."
+ },
+ "questions": [
+  {
+   "id": "dsa-6-3-q1",
+   "display": "9.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "warmup": "change",
+   "title": "Slide past the bigger ones",
+   "prompt": "insertion_sort(nums) should sort smallest first. Right now the key slides left past smaller numbers, so the list comes out biggest first. Change one line.",
+   "type": "function",
+   "fn": "insertion_sort",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      [
+       2,
+       5,
+       9,
+       4,
+       7
+      ]
+     ],
+     [
+      2,
+      4,
+      5,
+      7,
+      9
+     ]
+    ],
+    [
+     [
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       3,
+       3,
+       1
+      ]
+     ],
+     [
+      1,
+      3,
+      3
+     ]
+    ],
+    [
+     [
+      [
+       1
+      ]
+     ],
+     [
+      1
+     ]
+    ],
+    [
+     [
+      [
+       6,
+       5,
+       4,
+       3,
+       2,
+       1
+      ]
+     ],
+     [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    ],
+    [
+     [
+      [
+       -2,
+       7,
+       0,
+       -9,
+       7
+      ]
+     ],
+     [
+      -9,
+      -2,
+      0,
+      7,
+      7
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "2, 4, 5, 7, 9."
+    },
+    {
+     "test": 1,
+     "why": "Empty."
+    },
+    {
+     "test": 2,
+     "why": "1, 3, 3."
+    }
+   ],
+   "hints": {
+    "idea": "The key should move left while the number on its left is bigger.",
+    "approach": "Look at the while line.",
+    "outline": "It should test nums[j] > key."
+   },
+   "tutorial": {
+    "steps": [
+     "Find the while line.",
+     "It tests nums[j] < key, so the key slides past smaller numbers.",
+     "Turn the compare round."
+    ],
+    "why": "The test in the while line decides which numbers the key slides past, and so the order of the whole list."
+   },
+   "solution": {
+    "python": "def insertion_sort(nums):\n    for i in range(1, len(nums)):\n        key = nums[i]\n        j = i - 1\n        while j >= 0 and nums[j] > key:\n            nums[j + 1] = nums[j]\n            j -= 1\n        nums[j + 1] = key\n    return nums\n",
+    "javascript": "function insertionSort(nums) {\n  for (let i = 1; i < nums.length; i++) {\n    const key = nums[i];\n    let j = i - 1;\n    while (j >= 0 && nums[j] > key) {\n      nums[j + 1] = nums[j];\n      j -= 1;\n    }\n    nums[j + 1] = key;\n  }\n  return nums;\n}\n",
+    "java": "class Solution {\n    public long[] insertionSort(long[] nums) {\n        for (int i = 1; i < nums.length; i++) {\n            long key = nums[i];\n            int j = i - 1;\n            while (j >= 0 && nums[j] > key) {\n                nums[j + 1] = nums[j];\n                j--;\n            }\n            nums[j + 1] = key;\n        }\n        return nums;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> insertionSort(vector<long long> nums) {\n        for (int i = 1; i < (int) nums.size(); i++) {\n            long long key = nums[i];\n            int j = i - 1;\n            while (j >= 0 && nums[j] > key) {\n                nums[j + 1] = nums[j];\n                j--;\n            }\n            nums[j + 1] = key;\n        }\n        return nums;\n    }\n};\n"
+   },
+   "starter": {
+    "python": "def insertion_sort(nums):\n    for i in range(1, len(nums)):\n        key = nums[i]\n        j = i - 1\n        while j >= 0 and nums[j] < key:\n            nums[j + 1] = nums[j]\n            j -= 1\n        nums[j + 1] = key\n    return nums\n",
+    "javascript": "function insertionSort(nums) {\n  for (let i = 1; i < nums.length; i++) {\n    const key = nums[i];\n    let j = i - 1;\n    while (j >= 0 && nums[j] < key) {\n      nums[j + 1] = nums[j];\n      j -= 1;\n    }\n    nums[j + 1] = key;\n  }\n  return nums;\n}\n"
+   }
+  },
+  {
+   "id": "dsa-6-3-q2",
+   "display": "9.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "warmup": "blank",
+   "title": "Put one number in its place",
+   "prompt": "nums is sorted, smallest first. insert_into(nums, x) adds x at the end, then slides it left to its place, and gives back the list. Fill the blank in the while line.",
+   "type": "function",
+   "fn": "insert_into",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "x",
+     "type": "long"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      [
+       2,
+       5,
+       9
+      ],
+      4
+     ],
+     [
+      2,
+      4,
+      5,
+      9
+     ]
+    ],
+    [
+     [
+      [],
+      7
+     ],
+     [
+      7
+     ]
+    ],
+    [
+     [
+      [
+       1,
+       3
+      ],
+      8
+     ],
+     [
+      1,
+      3,
+      8
+     ]
+    ],
+    [
+     [
+      [
+       4,
+       6
+      ],
+      1
+     ],
+     [
+      1,
+      4,
+      6
+     ]
+    ],
+    [
+     [
+      [
+       2,
+       2
+      ],
+      2
+     ],
+     [
+      2,
+      2,
+      2
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "4 slides past 9 and 5: 2, 4, 5, 9."
+    },
+    {
+     "test": 1,
+     "why": "Empty list: just 7."
+    },
+    {
+     "test": 2,
+     "why": "8 is biggest and stays at the end."
+    }
+   ],
+   "hints": {
+    "idea": "Bigger numbers move one box right to make a gap.",
+    "approach": "The number being placed is x.",
+    "outline": "The blank is x."
+   },
+   "tutorial": {
+    "steps": [
+     "j starts at the box before x.",
+     "While nums[j] is bigger than x, move nums[j] right and move j left.",
+     "Write x in the blank."
+    ],
+    "why": "This one step, placing one new number into a sorted list, is the whole idea of insertion sort."
+   },
+   "solution": {
+    "python": "def insert_into(nums, x):\n    nums.append(x)\n    j = len(nums) - 2\n    while j >= 0 and nums[j] > x:\n        nums[j + 1] = nums[j]\n        j -= 1\n    nums[j + 1] = x\n    return nums\n\n",
+    "javascript": "function insertInto(nums, x) {\n  nums.push(x);\n  let j = nums.length - 2;\n  while (j >= 0 && nums[j] > x) {\n    nums[j + 1] = nums[j];\n    j -= 1;\n  }\n  nums[j + 1] = x;\n  return nums;\n}\n\n",
+    "java": "class Solution {\n    public long[] insertInto(long[] nums, long x) {\n        long[] a = java.util.Arrays.copyOf(nums, nums.length + 1);\n        int j = nums.length - 1;\n        while (j >= 0 && a[j] > x) {\n            a[j + 1] = a[j];\n            j--;\n        }\n        a[j + 1] = x;\n        return a;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> insertInto(vector<long long> nums, long long x) {\n        nums.push_back(x);\n        int j = (int) nums.size() - 2;\n        while (j >= 0 && nums[j] > x) {\n            nums[j + 1] = nums[j];\n            j--;\n        }\n        nums[j + 1] = x;\n        return nums;\n    }\n};\n"
+   },
+   "starter": {
+    "python": "def insert_into(nums, x):\n    nums.append(x)\n    j = len(nums) - 2\n    while j >= 0 and nums[j] > ___:\n        nums[j + 1] = nums[j]\n        j -= 1\n    nums[j + 1] = x\n    return nums\n\n",
+    "javascript": "function insertInto(nums, x) {\n  nums.push(x);\n  let j = nums.length - 2;\n  while (j >= 0 && nums[j] > ___) {\n    nums[j + 1] = nums[j];\n    j -= 1;\n  }\n  nums[j + 1] = x;\n  return nums;\n}\n\n"
+   }
+  },
+  {
+   "id": "dsa-6-3-q3",
+   "display": "9.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Insertion sort",
+   "prompt": "Write insertion_sort(nums): sort smallest first. For each box i from 1, take its number as the key and slide it left past every bigger number.",
+   "type": "function",
+   "fn": "insertion_sort",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      [
+       2,
+       5,
+       9,
+       4,
+       7
+      ]
+     ],
+     [
+      2,
+      4,
+      5,
+      7,
+      9
+     ]
+    ],
+    [
+     [
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       3,
+       3,
+       1
+      ]
+     ],
+     [
+      1,
+      3,
+      3
+     ]
+    ],
+    [
+     [
+      [
+       1
+      ]
+     ],
+     [
+      1
+     ]
+    ],
+    [
+     [
+      [
+       6,
+       5,
+       4,
+       3,
+       2,
+       1
+      ]
+     ],
+     [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    ],
+    [
+     [
+      [
+       -2,
+       7,
+       0,
+       -9,
+       7
+      ]
+     ],
+     [
+      -9,
+      -2,
+      0,
+      7,
+      7
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "2, 4, 5, 7, 9."
+    },
+    {
+     "test": 1,
+     "why": "Empty."
+    },
+    {
+     "test": 2,
+     "why": "1, 3, 3."
+    }
+   ],
+   "hints": {
+    "idea": "Boxes 0 to i - 1 are always sorted.",
+    "approach": "Take key = nums[i] and move bigger numbers on its left one box right.",
+    "outline": "Put key in the gap."
+   },
+   "tutorial": {
+    "steps": [
+     "for i in range(1, len(nums)): key = nums[i], j = i - 1.",
+     "while j >= 0 and nums[j] > key: nums[j + 1] = nums[j], j -= 1.",
+     "nums[j + 1] = key. Give back nums."
+    ],
+    "why": "Each round grows the sorted left part by one number. On a nearly sorted list the key barely moves, so it is fast."
+   },
+   "solution": {
+    "python": "def insertion_sort(nums):\n    for i in range(1, len(nums)):\n        key = nums[i]\n        j = i - 1\n        while j >= 0 and nums[j] > key:\n            nums[j + 1] = nums[j]\n            j -= 1\n        nums[j + 1] = key\n    return nums\n",
+    "javascript": "function insertionSort(nums) {\n  for (let i = 1; i < nums.length; i++) {\n    const key = nums[i];\n    let j = i - 1;\n    while (j >= 0 && nums[j] > key) {\n      nums[j + 1] = nums[j];\n      j -= 1;\n    }\n    nums[j + 1] = key;\n  }\n  return nums;\n}\n",
+    "java": "class Solution {\n    public long[] insertionSort(long[] nums) {\n        for (int i = 1; i < nums.length; i++) {\n            long key = nums[i];\n            int j = i - 1;\n            while (j >= 0 && nums[j] > key) {\n                nums[j + 1] = nums[j];\n                j--;\n            }\n            nums[j + 1] = key;\n        }\n        return nums;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> insertionSort(vector<long long> nums) {\n        for (int i = 1; i < (int) nums.size(); i++) {\n            long long key = nums[i];\n            int j = i - 1;\n            while (j >= 0 && nums[j] > key) {\n                nums[j + 1] = nums[j];\n                j--;\n            }\n            nums[j + 1] = key;\n        }\n        return nums;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-6-3-q4",
+   "display": "9.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Count the shifts",
+   "prompt": "Write count_shifts(nums): how many times insertion sort moves a number one box right while sorting smallest first.",
+   "type": "function",
+   "fn": "count_shifts",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       2,
+       5,
+       9,
+       4,
+       7
+      ]
+     ],
+     3
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     0
+    ],
+    [
+     [
+      [
+       3,
+       2,
+       1
+      ]
+     ],
+     3
+    ],
+    [
+     [
+      []
+     ],
+     0
+    ],
+    [
+     [
+      [
+       1,
+       3,
+       2,
+       2
+      ]
+     ],
+     2
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "4 shifts past 9 and 5 (2 shifts), then 7 shifts past 9 (1): 3."
+    },
+    {
+     "test": 1,
+     "why": "Already sorted: 0."
+    },
+    {
+     "test": 2,
+     "why": "2 shifts past 3, then 1 shifts past 3 and 2: 3."
+    }
+   ],
+   "hints": {
+    "idea": "Add 1 each time a number is moved one box right.",
+    "approach": "That happens inside the while loop.",
+    "outline": "Equal numbers are not moved."
+   },
+   "tutorial": {
+    "steps": [
+     "Copy insertion sort with shifts = 0.",
+     "Inside the while loop, add 1.",
+     "Give back shifts."
+    ],
+    "why": "The number of shifts tells how far the list is from sorted: 0 for a sorted list, the most for a reversed one."
+   },
+   "solution": {
+    "python": "def count_shifts(nums):\n    shifts = 0\n    for i in range(1, len(nums)):\n        key = nums[i]\n        j = i - 1\n        while j >= 0 and nums[j] > key:\n            nums[j + 1] = nums[j]\n            j -= 1\n            shifts += 1\n        nums[j + 1] = key\n    return shifts\n\n",
+    "javascript": "function countShifts(nums) {\n  let shifts = 0;\n  for (let i = 1; i < nums.length; i++) {\n    const key = nums[i];\n    let j = i - 1;\n    while (j >= 0 && nums[j] > key) {\n      nums[j + 1] = nums[j];\n      j -= 1;\n      shifts += 1;\n    }\n    nums[j + 1] = key;\n  }\n  return shifts;\n}\n\n",
+    "java": "class Solution {\n    public int countShifts(long[] nums) {\n        int shifts = 0;\n        for (int i = 1; i < nums.length; i++) {\n            long key = nums[i];\n            int j = i - 1;\n            while (j >= 0 && nums[j] > key) {\n                nums[j + 1] = nums[j];\n                j--;\n                shifts++;\n            }\n            nums[j + 1] = key;\n        }\n        return shifts;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int countShifts(vector<long long> nums) {\n        int shifts = 0;\n        for (int i = 1; i < (int) nums.size(); i++) {\n            long long key = nums[i];\n            int j = i - 1;\n            while (j >= 0 && nums[j] > key) {\n                nums[j + 1] = nums[j];\n                j--;\n                shifts++;\n            }\n            nums[j + 1] = key;\n        }\n        return shifts;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-6-3-q5",
+   "display": "9.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Biggest first",
+   "prompt": "Write insertion_desc(nums): sort biggest first with insertion sort.",
+   "type": "function",
+   "fn": "insertion_desc",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      [
+       2,
+       5,
+       9,
+       4,
+       7
+      ]
+     ],
+     [
+      9,
+      7,
+      5,
+      4,
+      2
+     ]
+    ],
+    [
+     [
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     [
+      3,
+      2,
+      1
+     ]
+    ],
+    [
+     [
+      [
+       8
+      ]
+     ],
+     [
+      8
+     ]
+    ],
+    [
+     [
+      [
+       0,
+       -1,
+       5,
+       5
+      ]
+     ],
+     [
+      5,
+      5,
+      0,
+      -1
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "9, 7, 5, 4, 2."
+    },
+    {
+     "test": 1,
+     "why": "Empty."
+    },
+    {
+     "test": 2,
+     "why": "3, 2, 1."
+    }
+   ],
+   "hints": {
+    "idea": "Same rounds as before.",
+    "approach": "Now the key slides left past smaller numbers.",
+    "outline": "The while test is nums[j] < key."
+   },
+   "tutorial": {
+    "steps": [
+     "Copy insertion sort.",
+     "Change the while test to nums[j] < key.",
+     "Give back nums."
+    ],
+    "why": "Turning the one compare round sorts the other way."
+   },
+   "solution": {
+    "python": "def insertion_desc(nums):\n    for i in range(1, len(nums)):\n        key = nums[i]\n        j = i - 1\n        while j >= 0 and nums[j] < key:\n            nums[j + 1] = nums[j]\n            j -= 1\n        nums[j + 1] = key\n    return nums\n",
+    "javascript": "function insertionDesc(nums) {\n  for (let i = 1; i < nums.length; i++) {\n    const key = nums[i];\n    let j = i - 1;\n    while (j >= 0 && nums[j] < key) {\n      nums[j + 1] = nums[j];\n      j -= 1;\n    }\n    nums[j + 1] = key;\n  }\n  return nums;\n}\n",
+    "java": "class Solution {\n    public long[] insertionDesc(long[] nums) {\n        for (int i = 1; i < nums.length; i++) {\n            long key = nums[i];\n            int j = i - 1;\n            while (j >= 0 && nums[j] < key) {\n                nums[j + 1] = nums[j];\n                j--;\n            }\n            nums[j + 1] = key;\n        }\n        return nums;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> insertionDesc(vector<long long> nums) {\n        for (int i = 1; i < (int) nums.size(); i++) {\n            long long key = nums[i];\n            int j = i - 1;\n            while (j >= 0 && nums[j] < key) {\n                nums[j + 1] = nums[j];\n                j--;\n            }\n            nums[j + 1] = key;\n        }\n        return nums;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-6-3-q6",
+   "display": "9.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "After k rounds",
+   "prompt": "Write insertion_after(nums, k): the list after the first k rounds of insertion sort (rounds for boxes 1 to k). k is at most len(nums) - 1.",
+   "type": "function",
+   "fn": "insertion_after",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "k",
+     "type": "int"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      [
+       2,
+       5,
+       9,
+       4,
+       7
+      ],
+      3
+     ],
+     [
+      2,
+      4,
+      5,
+      9,
+      7
+     ]
+    ],
+    [
+     [
+      [
+       2,
+       5,
+       9,
+       4,
+       7
+      ],
+      4
+     ],
+     [
+      2,
+      4,
+      5,
+      7,
+      9
+     ]
+    ],
+    [
+     [
+      [
+       3,
+       2,
+       1
+      ],
+      0
+     ],
+     [
+      3,
+      2,
+      1
+     ]
+    ],
+    [
+     [
+      [
+       4,
+       3,
+       2,
+       1
+      ],
+      2
+     ],
+     [
+      2,
+      3,
+      4,
+      1
+     ]
+    ],
+    [
+     [
+      [
+       5,
+       1,
+       4
+      ],
+      1
+     ],
+     [
+      1,
+      5,
+      4
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Rounds for boxes 1, 2 and 3: 2, 4, 5, 9, 7."
+    },
+    {
+     "test": 1,
+     "why": "One more round places 7: 2, 4, 5, 7, 9."
+    },
+    {
+     "test": 2,
+     "why": "No rounds: unchanged."
+    }
+   ],
+   "hints": {
+    "idea": "Run i only from 1 to k.",
+    "approach": "After k rounds, boxes 0 to k are sorted among themselves.",
+    "outline": "Use range(1, k + 1)."
+   },
+   "tutorial": {
+    "steps": [
+     "for i in range(1, k + 1).",
+     "Do the usual round: take the key and slide it left.",
+     "Give back nums."
+    ],
+    "why": "Unlike selection sort, after k rounds the left part is sorted but not final: a later small number can still slide in front."
+   },
+   "solution": {
+    "python": "def insertion_after(nums, k):\n    for i in range(1, k + 1):\n        key = nums[i]\n        j = i - 1\n        while j >= 0 and nums[j] > key:\n            nums[j + 1] = nums[j]\n            j -= 1\n        nums[j + 1] = key\n    return nums\n\n",
+    "javascript": "function insertionAfter(nums, k) {\n  for (let i = 1; i <= k; i++) {\n    const key = nums[i];\n    let j = i - 1;\n    while (j >= 0 && nums[j] > key) {\n      nums[j + 1] = nums[j];\n      j -= 1;\n    }\n    nums[j + 1] = key;\n  }\n  return nums;\n}\n\n",
+    "java": "class Solution {\n    public long[] insertionAfter(long[] nums, int k) {\n        for (int i = 1; i <= k; i++) {\n            long key = nums[i];\n            int j = i - 1;\n            while (j >= 0 && nums[j] > key) {\n                nums[j + 1] = nums[j];\n                j--;\n            }\n            nums[j + 1] = key;\n        }\n        return nums;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> insertionAfter(vector<long long> nums, int k) {\n        for (int i = 1; i <= k; i++) {\n            long long key = nums[i];\n            int j = i - 1;\n            while (j >= 0 && nums[j] > key) {\n                nums[j + 1] = nums[j];\n                j--;\n            }\n            nums[j + 1] = key;\n        }\n        return nums;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-6-3-q7",
+   "display": "9.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Count the compares",
+   "prompt": "Write count_compares(nums): how many times insertion sort compares a number on the left with the key while sorting smallest first. The compare that stops a round counts too, but no compare is made once j goes past box 0.",
+   "type": "function",
+   "fn": "count_compares",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4
+      ]
+     ],
+     3
+    ],
+    [
+     [
+      [
+       4,
+       3,
+       2,
+       1
+      ]
+     ],
+     6
+    ],
+    [
+     [
+      [
+       2,
+       5,
+       9,
+       4,
+       7
+      ]
+     ],
+     7
+    ],
+    [
+     [
+      []
+     ],
+     0
+    ],
+    [
+     [
+      [
+       3,
+       1,
+       2
+      ]
+     ],
+     3
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each round makes 1 compare and stops: 3."
+    },
+    {
+     "test": 1,
+     "why": "Round 1: 1, round 2: 2, round 3: 3. Total 6."
+    },
+    {
+     "test": 2,
+     "why": "Rounds make 1, 1, 3 and 2 compares: 7."
+    }
+   ],
+   "hints": {
+    "idea": "Every time nums[j] is checked against key, add 1.",
+    "approach": "Write the loop so the check is on its own line.",
+    "outline": "Stop the round when the check says the number is not bigger, or when j is below 0."
+   },
+   "tutorial": {
+    "steps": [
+     "compares = 0. In each round, while j >= 0: add 1, then if nums[j] <= key break.",
+     "Else shift and move j left.",
+     "Give back compares."
+    ],
+    "why": "A sorted list needs only n - 1 compares, which is why insertion sort is great for nearly sorted data."
+   },
+   "solution": {
+    "python": "def count_compares(nums):\n    compares = 0\n    for i in range(1, len(nums)):\n        key = nums[i]\n        j = i - 1\n        while j >= 0:\n            compares += 1\n            if nums[j] <= key:\n                break\n            nums[j + 1] = nums[j]\n            j -= 1\n        nums[j + 1] = key\n    return compares\n\n",
+    "javascript": "function countCompares(nums) {\n  let compares = 0;\n  for (let i = 1; i < nums.length; i++) {\n    const key = nums[i];\n    let j = i - 1;\n    while (j >= 0) {\n      compares += 1;\n      if (nums[j] <= key) {\n        break;\n      }\n      nums[j + 1] = nums[j];\n      j -= 1;\n    }\n    nums[j + 1] = key;\n  }\n  return compares;\n}\n\n",
+    "java": "class Solution {\n    public int countCompares(long[] nums) {\n        int compares = 0;\n        for (int i = 1; i < nums.length; i++) {\n            long key = nums[i];\n            int j = i - 1;\n            while (j >= 0) {\n                compares++;\n                if (nums[j] <= key) {\n                    break;\n                }\n                nums[j + 1] = nums[j];\n                j--;\n            }\n            nums[j + 1] = key;\n        }\n        return compares;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int countCompares(vector<long long> nums) {\n        int compares = 0;\n        for (int i = 1; i < (int) nums.size(); i++) {\n            long long key = nums[i];\n            int j = i - 1;\n            while (j >= 0) {\n                compares++;\n                if (nums[j] <= key) {\n                    break;\n                }\n                nums[j + 1] = nums[j];\n                j--;\n            }\n            nums[j + 1] = key;\n        }\n        return compares;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-6-3-q8",
+   "display": "9.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Names, ignoring capitals",
+   "prompt": "Write sort_names(names): sort the names in dictionary order with insertion sort, treating capital and small letters as the same. Names that are equal when compared this way keep their order.",
+   "type": "function",
+   "fn": "sort_names",
+   "params": [
+    {
+     "name": "names",
+     "type": "string[]"
+    }
+   ],
+   "returns": "string[]",
+   "tests": [
+    [
+     [
+      [
+       "ravi",
+       "Asha",
+       "priya"
+      ]
+     ],
+     [
+      "Asha",
+      "priya",
+      "ravi"
+     ]
+    ],
+    [
+     [
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       "anil",
+       "ANIL",
+       "Bala"
+      ]
+     ],
+     [
+      "anil",
+      "ANIL",
+      "Bala"
+     ]
+    ],
+    [
+     [
+      [
+       "Zoya"
+      ]
+     ],
+     [
+      "Zoya"
+     ]
+    ],
+    [
+     [
+      [
+       "kiran",
+       "Arjun",
+       "kavya",
+       "anu"
+      ]
+     ],
+     [
+      "anu",
+      "Arjun",
+      "kavya",
+      "kiran"
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "asha, priya, ravi: Asha, priya, ravi."
+    },
+    {
+     "test": 1,
+     "why": "No names."
+    },
+    {
+     "test": 2,
+     "why": "anil and ANIL are equal here, so they keep their order."
+    }
+   ],
+   "hints": {
+    "idea": "Compare the small-letter forms of the names.",
+    "approach": "name.lower() gives the small-letter form.",
+    "outline": "Slide the key left only while the left name is strictly bigger."
+   },
+   "tutorial": {
+    "steps": [
+     "Insertion sort on names.",
+     "The while test is names[j].lower() > key.lower().",
+     "Give back names."
+    ],
+    "why": "Insertion sort only moves a name past strictly bigger names, so equal names keep their order: it is stable."
+   },
+   "solution": {
+    "python": "def sort_names(names):\n    for i in range(1, len(names)):\n        key = names[i]\n        j = i - 1\n        while j >= 0 and names[j].lower() > key.lower():\n            names[j + 1] = names[j]\n            j -= 1\n        names[j + 1] = key\n    return names\n\n",
+    "javascript": "function sortNames(names) {\n  for (let i = 1; i < names.length; i++) {\n    const key = names[i];\n    let j = i - 1;\n    while (j >= 0 && names[j].toLowerCase() > key.toLowerCase()) {\n      names[j + 1] = names[j];\n      j -= 1;\n    }\n    names[j + 1] = key;\n  }\n  return names;\n}\n\n",
+    "java": "class Solution {\n    public String[] sortNames(String[] names) {\n        for (int i = 1; i < names.length; i++) {\n            String key = names[i];\n            int j = i - 1;\n            while (j >= 0 && names[j].toLowerCase().compareTo(key.toLowerCase()) > 0) {\n                names[j + 1] = names[j];\n                j--;\n            }\n            names[j + 1] = key;\n        }\n        return names;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    string low(string s) {\n        for (char &c : s) c = tolower(c);\n        return s;\n    }\n\n    vector<string> sortNames(vector<string> names) {\n        for (int i = 1; i < (int) names.size(); i++) {\n            string key = names[i];\n            int j = i - 1;\n            while (j >= 0 && low(names[j]) > low(key)) {\n                names[j + 1] = names[j];\n                j--;\n            }\n            names[j + 1] = key;\n        }\n        return names;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-6-3-q9",
+   "display": "9.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Rank as they come",
+   "prompt": "Numbers arrive one by one. Write arrival_ranks(nums): for each number, its place (1 is the smallest) among the numbers that have arrived so far, counting itself. An equal number that arrived earlier counts as smaller. Keep the numbers so far in a sorted list and insert each new one.",
+   "type": "function",
+   "fn": "arrival_ranks",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      [
+       50,
+       30,
+       40,
+       60
+      ]
+     ],
+     [
+      1,
+      1,
+      2,
+      4
+     ]
+    ],
+    [
+     [
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       5,
+       5,
+       5
+      ]
+     ],
+     [
+      1,
+      2,
+      3
+     ]
+    ],
+    [
+     [
+      [
+       3,
+       2,
+       1
+      ]
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ],
+    [
+     [
+      [
+       10,
+       20,
+       15,
+       5,
+       15
+      ]
+     ],
+     [
+      1,
+      2,
+      2,
+      1,
+      4
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "50 is 1st of 1, 30 is 1st, 40 is 2nd (after 30), 60 is 4th."
+    },
+    {
+     "test": 1,
+     "why": "No numbers."
+    },
+    {
+     "test": 2,
+     "why": "Each new 5 goes after the earlier 5s: 1, 2, 3."
+    }
+   ],
+   "hints": {
+    "idea": "Keep a sorted list of the numbers so far.",
+    "approach": "Insert each new number with one insertion round; it stops after equal numbers.",
+    "outline": "Its rank is the box it lands in, plus 1."
+   },
+   "tutorial": {
+    "steps": [
+     "seen = []. For each x: append x, slide it left while the left number is bigger.",
+     "It lands in box j + 1, so its rank is j + 2.",
+     "Collect the ranks and give them back."
+    ],
+    "why": "Each number costs one insertion round, so a stream of n numbers costs O(n squared) at worst, but nothing is ever sorted from scratch."
+   },
+   "solution": {
+    "python": "def arrival_ranks(nums):\n    seen = []\n    ranks = []\n    for x in nums:\n        seen.append(x)\n        j = len(seen) - 2\n        while j >= 0 and seen[j] > x:\n            seen[j + 1] = seen[j]\n            j -= 1\n        seen[j + 1] = x\n        ranks.append(j + 2)\n    return ranks\n\n",
+    "javascript": "function arrivalRanks(nums) {\n  const seen = [];\n  const ranks = [];\n  for (const x of nums) {\n    seen.push(x);\n    let j = seen.length - 2;\n    while (j >= 0 && seen[j] > x) {\n      seen[j + 1] = seen[j];\n      j -= 1;\n    }\n    seen[j + 1] = x;\n    ranks.push(j + 2);\n  }\n  return ranks;\n}\n\n",
+    "java": "class Solution {\n    public long[] arrivalRanks(long[] nums) {\n        long[] seen = new long[nums.length];\n        long[] ranks = new long[nums.length];\n        for (int n = 0; n < nums.length; n++) {\n            long x = nums[n];\n            int j = n - 1;\n            while (j >= 0 && seen[j] > x) {\n                seen[j + 1] = seen[j];\n                j--;\n            }\n            seen[j + 1] = x;\n            ranks[n] = j + 2;\n        }\n        return ranks;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> arrivalRanks(vector<long long> nums) {\n        vector<long long> seen, ranks;\n        for (long long x : nums) {\n            seen.push_back(x);\n            int j = (int) seen.size() - 2;\n            while (j >= 0 && seen[j] > x) {\n                seen[j + 1] = seen[j];\n                j--;\n            }\n            seen[j + 1] = x;\n            ranks.push_back(j + 2);\n        }\n        return ranks;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-6-3-q10",
+   "display": "9.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Every round, written down",
+   "prompt": "Write insertion_rounds(nums): a list holding a copy of the list after each round of insertion sort (rounds for boxes 1 to the last box). A list with fewer than 2 numbers has no rounds, so give back an empty list.",
+   "type": "function",
+   "fn": "insertion_rounds",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long[][]",
+   "tests": [
+    [
+     [
+      [
+       3,
+       1,
+       2
+      ]
+     ],
+     [
+      [
+       1,
+       3,
+       2
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       7
+      ]
+     ],
+     []
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       4,
+       3,
+       2,
+       1
+      ]
+     ],
+     [
+      [
+       3,
+       4,
+       2,
+       1
+      ],
+      [
+       2,
+       3,
+       4,
+       1
+      ],
+      [
+       1,
+       2,
+       3,
+       4
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       2,
+       5,
+       9,
+       4,
+       7
+      ]
+     ],
+     [
+      [
+       2,
+       5,
+       9,
+       4,
+       7
+      ],
+      [
+       2,
+       5,
+       9,
+       4,
+       7
+      ],
+      [
+       2,
+       4,
+       5,
+       9,
+       7
+      ],
+      [
+       2,
+       4,
+       5,
+       7,
+       9
+      ]
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "After round 1: 1, 3, 2. After round 2: 1, 2, 3."
+    },
+    {
+     "test": 1,
+     "why": "One number: no rounds."
+    },
+    {
+     "test": 2,
+     "why": "Sorted: each round leaves it as it is."
+    }
+   ],
+   "hints": {
+    "idea": "Do insertion sort as usual.",
+    "approach": "At the end of each round, save a copy of the whole list.",
+    "outline": "Use nums[:] to copy, so later rounds do not change saved copies."
+   },
+   "tutorial": {
+    "steps": [
+     "rounds = [].",
+     "After placing the key in each round, append nums[:] to rounds.",
+     "Give back rounds."
+    ],
+    "why": "Saving a copy matters: appending nums itself would save the same list many times, and all of them would end up sorted."
+   },
+   "solution": {
+    "python": "def insertion_rounds(nums):\n    rounds = []\n    for i in range(1, len(nums)):\n        key = nums[i]\n        j = i - 1\n        while j >= 0 and nums[j] > key:\n            nums[j + 1] = nums[j]\n            j -= 1\n        nums[j + 1] = key\n        rounds.append(nums[:])\n    return rounds\n\n",
+    "javascript": "function insertionRounds(nums) {\n  const rounds = [];\n  for (let i = 1; i < nums.length; i++) {\n    const key = nums[i];\n    let j = i - 1;\n    while (j >= 0 && nums[j] > key) {\n      nums[j + 1] = nums[j];\n      j -= 1;\n    }\n    nums[j + 1] = key;\n    rounds.push(nums.slice());\n  }\n  return rounds;\n}\n\n",
+    "java": "class Solution {\n    public long[][] insertionRounds(long[] nums) {\n        int n = nums.length;\n        long[][] rounds = new long[Math.max(n - 1, 0)][];\n        for (int i = 1; i < n; i++) {\n            long key = nums[i];\n            int j = i - 1;\n            while (j >= 0 && nums[j] > key) {\n                nums[j + 1] = nums[j];\n                j--;\n            }\n            nums[j + 1] = key;\n            rounds[i - 1] = nums.clone();\n        }\n        return rounds;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<long long>> insertionRounds(vector<long long> nums) {\n        vector<vector<long long>> rounds;\n        for (int i = 1; i < (int) nums.size(); i++) {\n            long long key = nums[i];\n            int j = i - 1;\n            while (j >= 0 && nums[j] > key) {\n                nums[j + 1] = nums[j];\n                j--;\n            }\n            nums[j + 1] = key;\n            rounds.push_back(nums);\n        }\n        return rounds;\n    }\n};\n"
+   },
+   "mistake": {
+    "text": "Appending nums instead of a copy of it.",
+    "why": "Every saved entry is then the same list, so they all show the final sorted list."
+   }
+  },
+  {
+   "id": "dsa-6-3-q11",
+   "display": "Assignment 9.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Sort by last digit",
+   "prompt": "Write by_last_digit(nums): sort the numbers (all 0 or more) by their last digit, smallest digit first, with insertion sort. Numbers with the same last digit keep their order.",
+   "type": "function",
+   "fn": "by_last_digit",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      [
+       25,
+       13,
+       40,
+       11
+      ]
+     ],
+     [
+      40,
+      11,
+      13,
+      25
+     ]
+    ],
+    [
+     [
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       21,
+       1,
+       31
+      ]
+     ],
+     [
+      21,
+      1,
+      31
+     ]
+    ],
+    [
+     [
+      [
+       9
+      ]
+     ],
+     [
+      9
+     ]
+    ],
+    [
+     [
+      [
+       19,
+       28,
+       7,
+       39,
+       100
+      ]
+     ],
+     [
+      100,
+      7,
+      28,
+      19,
+      39
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Last digits 5, 3, 0, 1: 40, 11, 13, 25."
+    },
+    {
+     "test": 1,
+     "why": "Empty."
+    },
+    {
+     "test": 2,
+     "why": "All end in 1: they keep their order."
+    }
+   ],
+   "hints": {
+    "idea": "The last digit of x is x % 10.",
+    "approach": "Slide the key left while the left number has a bigger last digit.",
+    "outline": "Equal last digits do not move past each other."
+   },
+   "tutorial": {
+    "steps": [
+     "Insertion sort.",
+     "while j >= 0 and nums[j] % 10 > key % 10: shift.",
+     "Give back nums."
+    ],
+    "why": "Insertion sort is stable, so numbers with the same last digit stay in the order they came."
+   },
+   "solution": {
+    "python": "def by_last_digit(nums):\n    for i in range(1, len(nums)):\n        key = nums[i]\n        j = i - 1\n        while j >= 0 and nums[j] % 10 > key % 10:\n            nums[j + 1] = nums[j]\n            j -= 1\n        nums[j + 1] = key\n    return nums\n",
+    "javascript": "function byLastDigit(nums) {\n  for (let i = 1; i < nums.length; i++) {\n    const key = nums[i];\n    let j = i - 1;\n    while (j >= 0 && nums[j] % 10 > key % 10) {\n      nums[j + 1] = nums[j];\n      j -= 1;\n    }\n    nums[j + 1] = key;\n  }\n  return nums;\n}\n",
+    "java": "class Solution {\n    public long[] byLastDigit(long[] nums) {\n        for (int i = 1; i < nums.length; i++) {\n            long key = nums[i];\n            int j = i - 1;\n            while (j >= 0 && nums[j] % 10 > key % 10) {\n                nums[j + 1] = nums[j];\n                j--;\n            }\n            nums[j + 1] = key;\n        }\n        return nums;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> byLastDigit(vector<long long> nums) {\n        for (int i = 1; i < (int) nums.size(); i++) {\n            long long key = nums[i];\n            int j = i - 1;\n            while (j >= 0 && nums[j] % 10 > key % 10) {\n                nums[j + 1] = nums[j];\n                j--;\n            }\n            nums[j + 1] = key;\n        }\n        return nums;\n    }\n};\n"
+   }
+  }
+ ]
+}

@@ -1,0 +1,1421 @@
+{
+ "lesson": "dsa-7-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A sorted list cut and turned round: 22 30 | 2 5 9 12 15 18. Around any mid, one half is still in order.",
+   "views": [
+    {
+     "kind": "array",
+     "items": [
+      22,
+      30,
+      2,
+      5,
+      9,
+      12,
+      15,
+      18
+     ],
+     "ptrs": {
+      "low": 0,
+      "mid": 3,
+      "high": 7
+     }
+    }
+   ]
+  },
+  "example": "A bus timetable printed from 10 pm onwards: 22:00, 23:00, then 05:00, 06:00 and so on. It is sorted, but starts in the middle.",
+  "name": "Search in a rotated sorted list",
+  "definition": "Binary search on a sorted list that was rotated: at each mid, find the half that is in order and check whether the target lies inside it.",
+  "usedIn": "Circular logs and buffers, timetables that wrap round, and a classic placement interview problem."
+ },
+ "questions": [
+  {
+   "id": "dsa-7-4-q1",
+   "display": "10.6.1",
+   "kind": "practice",
+   "level": "Easy",
+   "warmup": "change",
+   "title": "Equal counts as in order",
+   "prompt": "search_rotated(nums, target) gives the box of target in a rotated sorted list (no repeats), or -1. It fails when low and mid are the same box. Change one line.",
+   "type": "function",
+   "fn": "search_rotated",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "target",
+     "type": "long"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       22,
+       30,
+       2,
+       5,
+       9,
+       12,
+       15,
+       18
+      ],
+      9
+     ],
+     4
+    ],
+    [
+     [
+      [
+       3,
+       1
+      ],
+      1
+     ],
+     1
+    ],
+    [
+     [
+      [
+       4,
+       5,
+       6,
+       7,
+       0,
+       1,
+       2
+      ],
+      3
+     ],
+     -1
+    ],
+    [
+     [
+      [],
+      5
+     ],
+     -1
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      4
+     ],
+     3
+    ],
+    [
+     [
+      [
+       6,
+       7,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      7
+     ],
+     1
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "9 is in box 4."
+    },
+    {
+     "test": 1,
+     "why": "In 3 1, 1 is in box 1."
+    },
+    {
+     "test": 2,
+     "why": "3 is not there: -1."
+    }
+   ],
+   "hints": {
+    "idea": "When low equals mid, the left half is one number: it is in order.",
+    "approach": "The test for the left half being in order must allow equal.",
+    "outline": "Use nums[low] <= nums[mid]."
+   },
+   "tutorial": {
+    "steps": [
+     "Find the line that checks if the left half is in order.",
+     "It uses <, which says no when low and mid are the same box.",
+     "Change it to <=."
+    ],
+    "why": "A half of one number is always in order, so the test must say yes when nums[low] equals nums[mid]."
+   },
+   "solution": {
+    "python": "def search_rotated(nums, target):\n    low = 0\n    high = len(nums) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[low] <= nums[mid]:\n            if nums[low] <= target and target < nums[mid]:\n                high = mid - 1\n            else:\n                low = mid + 1\n        else:\n            if nums[mid] < target and target <= nums[high]:\n                low = mid + 1\n            else:\n                high = mid - 1\n    return -1\n",
+    "javascript": "function searchRotated(nums, target) {\n  let low = 0;\n  let high = nums.length - 1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] === target) {\n      return mid;\n    }\n    if (nums[low] <= nums[mid]) {\n      if (nums[low] <= target && target < nums[mid]) {\n        high = mid - 1;\n      } else {\n        low = mid + 1;\n      }\n    } else {\n      if (nums[mid] < target && target <= nums[high]) {\n        low = mid + 1;\n      } else {\n        high = mid - 1;\n      }\n    }\n  }\n  return -1;\n}\n",
+    "java": "class Solution {\n    public int searchRotated(long[] nums, long target) {\n        int low = 0, high = nums.length - 1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) {\n                return mid;\n            }\n            if (nums[low] <= nums[mid]) {\n                if (nums[low] <= target && target < nums[mid]) {\n                    high = mid - 1;\n                } else {\n                    low = mid + 1;\n                }\n            } else {\n                if (nums[mid] < target && target <= nums[high]) {\n                    low = mid + 1;\n                } else {\n                    high = mid - 1;\n                }\n            }\n        }\n        return -1;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int searchRotated(vector<long long> nums, long long target) {\n        int low = 0, high = (int) nums.size() - 1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) {\n                return mid;\n            }\n            if (nums[low] <= nums[mid]) {\n                if (nums[low] <= target && target < nums[mid]) {\n                    high = mid - 1;\n                } else {\n                    low = mid + 1;\n                }\n            } else {\n                if (nums[mid] < target && target <= nums[high]) {\n                    low = mid + 1;\n                } else {\n                    high = mid - 1;\n                }\n            }\n        }\n        return -1;\n    }\n};\n"
+   },
+   "starter": {
+    "python": "def search_rotated(nums, target):\n    low = 0\n    high = len(nums) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[low] < nums[mid]:\n            if nums[low] <= target and target < nums[mid]:\n                high = mid - 1\n            else:\n                low = mid + 1\n        else:\n            if nums[mid] < target and target <= nums[high]:\n                low = mid + 1\n            else:\n                high = mid - 1\n    return -1\n",
+    "javascript": "function searchRotated(nums, target) {\n  let low = 0;\n  let high = nums.length - 1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] === target) {\n      return mid;\n    }\n    if (nums[low] < nums[mid]) {\n      if (nums[low] <= target && target < nums[mid]) {\n        high = mid - 1;\n      } else {\n        low = mid + 1;\n      }\n    } else {\n      if (nums[mid] < target && target <= nums[high]) {\n        low = mid + 1;\n      } else {\n        high = mid - 1;\n      }\n    }\n  }\n  return -1;\n}\n"
+   }
+  },
+  {
+   "id": "dsa-7-4-q2",
+   "display": "10.6.2",
+   "kind": "practice",
+   "level": "Easy",
+   "warmup": "blank",
+   "title": "Where is the smallest?",
+   "prompt": "min_index(nums) gives the box of the smallest number in a rotated sorted list with no repeats. If nums[mid] is bigger than the last number of the range, the smallest is to the right of mid. Fill the blank.",
+   "type": "function",
+   "fn": "min_index",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       22,
+       30,
+       2,
+       5,
+       9,
+       12,
+       15,
+       18
+      ]
+     ],
+     2
+    ],
+    [
+     [
+      [
+       3,
+       1
+      ]
+     ],
+     1
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4
+      ]
+     ],
+     0
+    ],
+    [
+     [
+      [
+       7
+      ]
+     ],
+     0
+    ],
+    [
+     [
+      [
+       4,
+       5,
+       6,
+       7,
+       0,
+       1,
+       2
+      ]
+     ],
+     4
+    ],
+    [
+     [
+      [
+       2,
+       3,
+       4,
+       5,
+       1
+      ]
+     ],
+     4
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "2 in box 2 is the smallest."
+    },
+    {
+     "test": 1,
+     "why": "1 in box 1."
+    },
+    {
+     "test": 2,
+     "why": "Not rotated: box 0."
+    }
+   ],
+   "hints": {
+    "idea": "Compare nums[mid] with the number at the end of the range.",
+    "approach": "The end of the range is box high.",
+    "outline": "The blank is high."
+   },
+   "tutorial": {
+    "steps": [
+     "If nums[mid] > nums[high], the drop is after mid.",
+     "Else the smallest is mid or before it.",
+     "Write high."
+    ],
+    "why": "The drop from biggest to smallest is the only place where the order breaks; comparing with the end finds which side it is on."
+   },
+   "solution": {
+    "python": "def min_index(nums):\n    low = 0\n    high = len(nums) - 1\n    while low < high:\n        mid = (low + high) // 2\n        if nums[mid] > nums[high]:\n            low = mid + 1\n        else:\n            high = mid\n    return low\n",
+    "javascript": "function minIndex(nums) {\n  let low = 0;\n  let high = nums.length - 1;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] > nums[high]) {\n      low = mid + 1;\n    } else {\n      high = mid;\n    }\n  }\n  return low;\n}\n",
+    "java": "class Solution {\n    public int minIndex(long[] nums) {\n        int low = 0, high = nums.length - 1;\n        while (low < high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] > nums[high]) {\n                low = mid + 1;\n            } else {\n                high = mid;\n            }\n        }\n        return low;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int minIndex(vector<long long> nums) {\n        int low = 0, high = (int) nums.size() - 1;\n        while (low < high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] > nums[high]) {\n                low = mid + 1;\n            } else {\n                high = mid;\n            }\n        }\n        return low;\n    }\n};\n"
+   },
+   "starter": {
+    "python": "def min_index(nums):\n    low = 0\n    high = len(nums) - 1\n    while low < high:\n        mid = (low + high) // 2\n        if nums[mid] > nums[___]:\n            low = mid + 1\n        else:\n            high = mid\n    return low\n",
+    "javascript": "function minIndex(nums) {\n  let low = 0;\n  let high = nums.length - 1;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] > nums[___]) {\n      low = mid + 1;\n    } else {\n      high = mid;\n    }\n  }\n  return low;\n}\n"
+   }
+  },
+  {
+   "id": "dsa-7-4-q3",
+   "display": "10.6.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Smallest number",
+   "prompt": "Write find_min(nums): the smallest number in a rotated sorted list with no repeats (at least one number). Use binary search.",
+   "type": "function",
+   "fn": "find_min",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      [
+       22,
+       30,
+       2,
+       5,
+       9,
+       12,
+       15,
+       18
+      ]
+     ],
+     2
+    ],
+    [
+     [
+      [
+       3,
+       1
+      ]
+     ],
+     1
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4
+      ]
+     ],
+     1
+    ],
+    [
+     [
+      [
+       7
+      ]
+     ],
+     7
+    ],
+    [
+     [
+      [
+       4,
+       5,
+       6,
+       7,
+       0,
+       1,
+       2
+      ]
+     ],
+     0
+    ],
+    [
+     [
+      [
+       2,
+       3,
+       4,
+       5,
+       1
+      ]
+     ],
+     1
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "2 is the smallest."
+    },
+    {
+     "test": 1,
+     "why": "1."
+    },
+    {
+     "test": 2,
+     "why": "Not rotated: 1."
+    }
+   ],
+   "hints": {
+    "idea": "Find the box of the smallest with halving.",
+    "approach": "If nums[mid] > nums[high], low = mid + 1. Else high = mid.",
+    "outline": "Give back nums[low]."
+   },
+   "tutorial": {
+    "steps": [
+     "low, high = 0, len(nums) - 1.",
+     "while low < high: halve as above.",
+     "Give back nums[low]."
+    ],
+    "why": "Scanning finds the smallest in O(n); using the order finds it in O(log n)."
+   },
+   "solution": {
+    "python": "def min_index(nums):\n    low = 0\n    high = len(nums) - 1\n    while low < high:\n        mid = (low + high) // 2\n        if nums[mid] > nums[high]:\n            low = mid + 1\n        else:\n            high = mid\n    return low\n\ndef find_min(nums):\n    return nums[min_index(nums)]\n",
+    "javascript": "function minIndex(nums) {\n  let low = 0;\n  let high = nums.length - 1;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] > nums[high]) {\n      low = mid + 1;\n    } else {\n      high = mid;\n    }\n  }\n  return low;\n}\n\nfunction findMin(nums) {\n  return nums[minIndex(nums)];\n}\n",
+    "java": "class Solution {\n    int minIndex(long[] nums) {\n    int low = 0, high = nums.length - 1;\n    while (low < high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] > nums[high]) {\n            low = mid + 1;\n        } else {\n            high = mid;\n        }\n    }\n    return low;\n    }\n\n    public long findMin(long[] nums) {\n        return nums[minIndex(nums)];\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int minIndex(vector<long long>& nums) {\n    int low = 0, high = (int) nums.size() - 1;\n    while (low < high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] > nums[high]) {\n            low = mid + 1;\n        } else {\n            high = mid;\n        }\n    }\n    return low;\n    }\n\n    long long findMin(vector<long long> nums) {\n        return nums[minIndex(nums)];\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-4-q4",
+   "display": "10.6.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "How far was it turned?",
+   "prompt": "A sorted list with no repeats was turned so that its last r numbers moved to the front. Write turns(nums): r, which is the box of the smallest number (0 if it was not turned).",
+   "type": "function",
+   "fn": "turns",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       22,
+       30,
+       2,
+       5,
+       9,
+       12,
+       15,
+       18
+      ]
+     ],
+     2
+    ],
+    [
+     [
+      [
+       3,
+       1
+      ]
+     ],
+     1
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4
+      ]
+     ],
+     0
+    ],
+    [
+     [
+      [
+       7
+      ]
+     ],
+     0
+    ],
+    [
+     [
+      [
+       4,
+       5,
+       6,
+       7,
+       0,
+       1,
+       2
+      ]
+     ],
+     4
+    ],
+    [
+     [
+      [
+       2,
+       3,
+       4,
+       5,
+       1
+      ]
+     ],
+     4
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The smallest, 2, is in box 2: turned by 2."
+    },
+    {
+     "test": 1,
+     "why": "Box 1: turned by 1."
+    },
+    {
+     "test": 2,
+     "why": "Box 0: not turned."
+    }
+   ],
+   "hints": {
+    "idea": "The smallest number started in box 0.",
+    "approach": "After turning by r it sits in box r.",
+    "outline": "So r is the box of the smallest."
+   },
+   "tutorial": {
+    "steps": [
+     "Use min_index.",
+     "Give back its result.",
+     "O(log n)."
+    ],
+    "why": "The amount of turning and the box of the smallest are the same number."
+   },
+   "solution": {
+    "python": "def min_index(nums):\n    low = 0\n    high = len(nums) - 1\n    while low < high:\n        mid = (low + high) // 2\n        if nums[mid] > nums[high]:\n            low = mid + 1\n        else:\n            high = mid\n    return low\n\ndef turns(nums):\n    return min_index(nums)\n",
+    "javascript": "function minIndex(nums) {\n  let low = 0;\n  let high = nums.length - 1;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] > nums[high]) {\n      low = mid + 1;\n    } else {\n      high = mid;\n    }\n  }\n  return low;\n}\n\nfunction turns(nums) {\n  return minIndex(nums);\n}\n",
+    "java": "class Solution {\n    int minIndex(long[] nums) {\n    int low = 0, high = nums.length - 1;\n    while (low < high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] > nums[high]) {\n            low = mid + 1;\n        } else {\n            high = mid;\n        }\n    }\n    return low;\n    }\n\n    public int turns(long[] nums) {\n        return minIndex(nums);\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int minIndex(vector<long long>& nums) {\n    int low = 0, high = (int) nums.size() - 1;\n    while (low < high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] > nums[high]) {\n            low = mid + 1;\n        } else {\n            high = mid;\n        }\n    }\n    return low;\n    }\n\n    int turns(vector<long long> nums) {\n        return minIndex(nums);\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-4-q5",
+   "display": "10.6.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Search a turned list",
+   "prompt": "Write search_rotated(nums, target): the box of target in a rotated sorted list with no repeats, or -1. At each mid, find the half that is in order and check whether target lies inside it.",
+   "type": "function",
+   "fn": "search_rotated",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "target",
+     "type": "long"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       22,
+       30,
+       2,
+       5,
+       9,
+       12,
+       15,
+       18
+      ],
+      9
+     ],
+     4
+    ],
+    [
+     [
+      [
+       3,
+       1
+      ],
+      1
+     ],
+     1
+    ],
+    [
+     [
+      [
+       4,
+       5,
+       6,
+       7,
+       0,
+       1,
+       2
+      ],
+      3
+     ],
+     -1
+    ],
+    [
+     [
+      [],
+      5
+     ],
+     -1
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      4
+     ],
+     3
+    ],
+    [
+     [
+      [
+       6,
+       7,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      7
+     ],
+     1
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "9 is in box 4."
+    },
+    {
+     "test": 1,
+     "why": "1 is in box 1."
+    },
+    {
+     "test": 2,
+     "why": "3 is not there: -1."
+    }
+   ],
+   "hints": {
+    "idea": "If nums[low] <= nums[mid], the left half is in order; else the right half is.",
+    "approach": "If target is inside the half that is in order, keep that half.",
+    "outline": "Otherwise keep the other half."
+   },
+   "tutorial": {
+    "steps": [
+     "Usual loop while low <= high, with a match check.",
+     "Left in order: if nums[low] <= target < nums[mid], high = mid - 1, else low = mid + 1.",
+     "Right in order: if nums[mid] < target <= nums[high], low = mid + 1, else high = mid - 1."
+    ],
+    "why": "Every step still throws away half, so it is O(log n) even though the list is turned."
+   },
+   "solution": {
+    "python": "def search_rotated(nums, target):\n    low = 0\n    high = len(nums) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[low] <= nums[mid]:\n            if nums[low] <= target and target < nums[mid]:\n                high = mid - 1\n            else:\n                low = mid + 1\n        else:\n            if nums[mid] < target and target <= nums[high]:\n                low = mid + 1\n            else:\n                high = mid - 1\n    return -1\n",
+    "javascript": "function searchRotated(nums, target) {\n  let low = 0;\n  let high = nums.length - 1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] === target) {\n      return mid;\n    }\n    if (nums[low] <= nums[mid]) {\n      if (nums[low] <= target && target < nums[mid]) {\n        high = mid - 1;\n      } else {\n        low = mid + 1;\n      }\n    } else {\n      if (nums[mid] < target && target <= nums[high]) {\n        low = mid + 1;\n      } else {\n        high = mid - 1;\n      }\n    }\n  }\n  return -1;\n}\n",
+    "java": "class Solution {\n    public int searchRotated(long[] nums, long target) {\n        int low = 0, high = nums.length - 1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) {\n                return mid;\n            }\n            if (nums[low] <= nums[mid]) {\n                if (nums[low] <= target && target < nums[mid]) {\n                    high = mid - 1;\n                } else {\n                    low = mid + 1;\n                }\n            } else {\n                if (nums[mid] < target && target <= nums[high]) {\n                    low = mid + 1;\n                } else {\n                    high = mid - 1;\n                }\n            }\n        }\n        return -1;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int searchRotated(vector<long long> nums, long long target) {\n        int low = 0, high = (int) nums.size() - 1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) {\n                return mid;\n            }\n            if (nums[low] <= nums[mid]) {\n                if (nums[low] <= target && target < nums[mid]) {\n                    high = mid - 1;\n                } else {\n                    low = mid + 1;\n                }\n            } else {\n                if (nums[mid] < target && target <= nums[high]) {\n                    low = mid + 1;\n                } else {\n                    high = mid - 1;\n                }\n            }\n        }\n        return -1;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-4-q6",
+   "display": "10.6.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Is it a turned sorted list?",
+   "prompt": "Write is_turned_sorted(nums): True if nums is a sorted list (smallest first, no repeats) turned by any amount, including not turned at all. Count the places where a number is bigger than the next one, going round from the last box back to box 0.",
+   "type": "function",
+   "fn": "is_turned_sorted",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "bool",
+   "tests": [
+    [
+     [
+      [
+       22,
+       30,
+       2,
+       5,
+       9
+      ]
+     ],
+     true
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     true
+    ],
+    [
+     [
+      [
+       2,
+       1,
+       3
+      ]
+     ],
+     false
+    ],
+    [
+     [
+      []
+     ],
+     true
+    ],
+    [
+     [
+      [
+       5
+      ]
+     ],
+     true
+    ],
+    [
+     [
+      [
+       3,
+       4,
+       5,
+       1,
+       2
+      ]
+     ],
+     true
+    ],
+    [
+     [
+      [
+       3,
+       4,
+       1,
+       5,
+       2
+      ]
+     ],
+     false
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Only 30 to 2 drops, and 9 to 22 going round is a rise: True."
+    },
+    {
+     "test": 1,
+     "why": "Only the wrap from 3 to 1 drops: True."
+    },
+    {
+     "test": 2,
+     "why": "2 to 1 drops, and 3 to 2 going round drops: two drops, False."
+    }
+   ],
+   "hints": {
+    "idea": "A turned sorted list has at most one drop, counting the wrap from the end to the start.",
+    "approach": "Check each box i with box (i + 1) % n.",
+    "outline": "Give back True if the drops are at most 1."
+   },
+   "tutorial": {
+    "steps": [
+     "n = len(nums), drops = 0.",
+     "For each i: if nums[i] > nums[(i + 1) % n], drops += 1.",
+     "Give back drops <= 1."
+    ],
+    "why": "This check is O(n): it must look at every number, because one number out of place can hide anywhere."
+   },
+   "solution": {
+    "python": "def is_turned_sorted(nums):\n    n = len(nums)\n    drops = 0\n    for i in range(n):\n        if nums[i] > nums[(i + 1) % n]:\n            drops += 1\n    return drops <= 1\n\n",
+    "javascript": "function isTurnedSorted(nums) {\n  const n = nums.length;\n  let drops = 0;\n  for (let i = 0; i < n; i++) {\n    if (nums[i] > nums[(i + 1) % n]) {\n      drops += 1;\n    }\n  }\n  return drops <= 1;\n}\n\n",
+    "java": "class Solution {\n    public boolean isTurnedSorted(long[] nums) {\n        int n = nums.length, drops = 0;\n        for (int i = 0; i < n; i++) {\n            if (nums[i] > nums[(i + 1) % n]) {\n                drops++;\n            }\n        }\n        return drops <= 1;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool isTurnedSorted(vector<long long> nums) {\n        int n = nums.size(), drops = 0;\n        for (int i = 0; i < n; i++) {\n            if (nums[i] > nums[(i + 1) % n]) {\n                drops++;\n            }\n        }\n        return drops <= 1;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-4-q7",
+   "display": "10.6.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Biggest number",
+   "prompt": "Write find_max(nums): the biggest number in a rotated sorted list with no repeats (at least one number). It sits just before the smallest, going round.",
+   "type": "function",
+   "fn": "find_max",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      [
+       22,
+       30,
+       2,
+       5,
+       9,
+       12,
+       15,
+       18
+      ]
+     ],
+     30
+    ],
+    [
+     [
+      [
+       3,
+       1
+      ]
+     ],
+     3
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4
+      ]
+     ],
+     4
+    ],
+    [
+     [
+      [
+       7
+      ]
+     ],
+     7
+    ],
+    [
+     [
+      [
+       4,
+       5,
+       6,
+       7,
+       0,
+       1,
+       2
+      ]
+     ],
+     7
+    ],
+    [
+     [
+      [
+       2,
+       3,
+       4,
+       5,
+       1
+      ]
+     ],
+     5
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "30, just before 2."
+    },
+    {
+     "test": 1,
+     "why": "3, just before 1."
+    },
+    {
+     "test": 2,
+     "why": "Not turned: the last number, 4."
+    }
+   ],
+   "hints": {
+    "idea": "Find the box m of the smallest with binary search.",
+    "approach": "The biggest is in box m - 1, or the last box when m is 0.",
+    "outline": "Use (m - 1 + n) % n."
+   },
+   "tutorial": {
+    "steps": [
+     "m = min_index(nums), n = len(nums).",
+     "Give back nums[(m - 1 + n) % n].",
+     "O(log n)."
+    ],
+    "why": "Knowing where the order breaks gives both the smallest and the biggest."
+   },
+   "solution": {
+    "python": "def min_index(nums):\n    low = 0\n    high = len(nums) - 1\n    while low < high:\n        mid = (low + high) // 2\n        if nums[mid] > nums[high]:\n            low = mid + 1\n        else:\n            high = mid\n    return low\n\ndef find_max(nums):\n    n = len(nums)\n    m = min_index(nums)\n    return nums[(m - 1 + n) % n]\n",
+    "javascript": "function minIndex(nums) {\n  let low = 0;\n  let high = nums.length - 1;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] > nums[high]) {\n      low = mid + 1;\n    } else {\n      high = mid;\n    }\n  }\n  return low;\n}\n\nfunction findMax(nums) {\n  const n = nums.length;\n  const m = minIndex(nums);\n  return nums[(m - 1 + n) % n];\n}\n",
+    "java": "class Solution {\n    int minIndex(long[] nums) {\n    int low = 0, high = nums.length - 1;\n    while (low < high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] > nums[high]) {\n            low = mid + 1;\n        } else {\n            high = mid;\n        }\n    }\n    return low;\n    }\n\n    public long findMax(long[] nums) {\n        int n = nums.length;\n        int m = minIndex(nums);\n        return nums[(m - 1 + n) % n];\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int minIndex(vector<long long>& nums) {\n    int low = 0, high = (int) nums.size() - 1;\n    while (low < high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] > nums[high]) {\n            low = mid + 1;\n        } else {\n            high = mid;\n        }\n    }\n    return low;\n    }\n\n    long long findMax(vector<long long> nums) {\n        int n = nums.size();\n        int m = minIndex(nums);\n        return nums[(m - 1 + n) % n];\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-4-q8",
+   "display": "10.6.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Is it there?",
+   "prompt": "Write in_turned(nums, target): True if target is in the rotated sorted list (no repeats). Find the smallest box m first; then binary search only the part that can hold target: boxes m to the end, or boxes 0 to m - 1.",
+   "type": "function",
+   "fn": "in_turned",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "target",
+     "type": "long"
+    }
+   ],
+   "returns": "bool",
+   "tests": [
+    [
+     [
+      [
+       22,
+       30,
+       2,
+       5,
+       9,
+       12,
+       15,
+       18
+      ],
+      9
+     ],
+     true
+    ],
+    [
+     [
+      [
+       3,
+       1
+      ],
+      1
+     ],
+     true
+    ],
+    [
+     [
+      [
+       4,
+       5,
+       6,
+       7,
+       0,
+       1,
+       2
+      ],
+      3
+     ],
+     false
+    ],
+    [
+     [
+      [],
+      5
+     ],
+     false
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      4
+     ],
+     true
+    ],
+    [
+     [
+      [
+       6,
+       7,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      7
+     ],
+     true
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "9 is in the part 2 to 18: True."
+    },
+    {
+     "test": 1,
+     "why": "1 is there: True."
+    },
+    {
+     "test": 2,
+     "why": "3 is not there: False."
+    }
+   ],
+   "hints": {
+    "idea": "The part from m to the end is sorted, and so is the part from 0 to m - 1.",
+    "approach": "If target is between nums[m] and the last number, search the first; else the second.",
+    "outline": "Use plain binary search on that part."
+   },
+   "tutorial": {
+    "steps": [
+     "If empty give back False. m = min_index(nums).",
+     "If nums[m] <= target <= nums[n - 1]: low, high = m, n - 1. Else low, high = 0, m - 1.",
+     "Binary search between low and high."
+    ],
+    "why": "Two halvings in a row are still O(log n): one finds the break, one searches the right part."
+   },
+   "solution": {
+    "python": "def min_index(nums):\n    low = 0\n    high = len(nums) - 1\n    while low < high:\n        mid = (low + high) // 2\n        if nums[mid] > nums[high]:\n            low = mid + 1\n        else:\n            high = mid\n    return low\n\ndef in_turned(nums, target):\n    n = len(nums)\n    if n == 0:\n        return False\n    m = min_index(nums)\n    if nums[m] <= target and target <= nums[n - 1]:\n        low = m\n        high = n - 1\n    else:\n        low = 0\n        high = m - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] == target:\n            return True\n        if nums[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return False\n",
+    "javascript": "function minIndex(nums) {\n  let low = 0;\n  let high = nums.length - 1;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] > nums[high]) {\n      low = mid + 1;\n    } else {\n      high = mid;\n    }\n  }\n  return low;\n}\n\nfunction inTurned(nums, target) {\n  const n = nums.length;\n  if (n === 0) {\n    return false;\n  }\n  const m = minIndex(nums);\n  let low = 0;\n  let high = m - 1;\n  if (nums[m] <= target && target <= nums[n - 1]) {\n    low = m;\n    high = n - 1;\n  }\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] === target) {\n      return true;\n    }\n    if (nums[mid] < target) {\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return false;\n}\n",
+    "java": "class Solution {\n    int minIndex(long[] nums) {\n    int low = 0, high = nums.length - 1;\n    while (low < high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] > nums[high]) {\n            low = mid + 1;\n        } else {\n            high = mid;\n        }\n    }\n    return low;\n    }\n\n    public boolean inTurned(long[] nums, long target) {\n        int n = nums.length;\n        if (n == 0) {\n            return false;\n        }\n        int m = minIndex(nums);\n        int low = 0, high = m - 1;\n        if (nums[m] <= target && target <= nums[n - 1]) {\n            low = m;\n            high = n - 1;\n        }\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) {\n                return true;\n            }\n            if (nums[mid] < target) {\n                low = mid + 1;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return false;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int minIndex(vector<long long>& nums) {\n    int low = 0, high = (int) nums.size() - 1;\n    while (low < high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] > nums[high]) {\n            low = mid + 1;\n        } else {\n            high = mid;\n        }\n    }\n    return low;\n    }\n\n    bool inTurned(vector<long long> nums, long long target) {\n        int n = nums.size();\n        if (n == 0) {\n            return false;\n        }\n        int m = minIndex(nums);\n        int low = 0, high = m - 1;\n        if (nums[m] <= target && target <= nums[n - 1]) {\n            low = m;\n            high = n - 1;\n        }\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) {\n                return true;\n            }\n            if (nums[mid] < target) {\n                low = mid + 1;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return false;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-4-q9",
+   "display": "10.6.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Turned list with repeats",
+   "prompt": "nums is a sorted list turned by some amount, but now numbers may repeat. Write has_target(nums, target): True if target is in it. When nums[low], nums[mid] and nums[high] are all equal you cannot tell which half is in order: then just move low and high one step inward.",
+   "type": "function",
+   "fn": "has_target",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "target",
+     "type": "long"
+    }
+   ],
+   "returns": "bool",
+   "tests": [
+    [
+     [
+      [
+       2,
+       5,
+       6,
+       0,
+       0,
+       1,
+       2
+      ],
+      0
+     ],
+     true
+    ],
+    [
+     [
+      [
+       2,
+       5,
+       6,
+       0,
+       0,
+       1,
+       2
+      ],
+      3
+     ],
+     false
+    ],
+    [
+     [
+      [
+       1,
+       0,
+       1,
+       1,
+       1
+      ],
+      0
+     ],
+     true
+    ],
+    [
+     [
+      [],
+      1
+     ],
+     false
+    ],
+    [
+     [
+      [
+       1,
+       1,
+       1,
+       3,
+       1
+      ],
+      3
+     ],
+     true
+    ],
+    [
+     [
+      [
+       4,
+       4,
+       4
+      ],
+      4
+     ],
+     true
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "0 is there."
+    },
+    {
+     "test": 1,
+     "why": "3 is not there."
+    },
+    {
+     "test": 2,
+     "why": "Ends and middle are all 1, so shrink inward, and 0 is found."
+    }
+   ],
+   "hints": {
+    "idea": "Start from search_rotated.",
+    "approach": "If nums[low] == nums[mid] == nums[high], do low += 1 and high -= 1 and go round again.",
+    "outline": "Otherwise the usual which-half-is-in-order test works."
+   },
+   "tutorial": {
+    "steps": [
+     "Loop while low <= high; on a match give back True.",
+     "If all three are equal, shrink both ends and continue.",
+     "Else the same steps as search_rotated. After the loop give back False."
+    ],
+    "why": "With many repeats the shrinking can take O(n) in the worst case; that is the price of not knowing which half is in order."
+   },
+   "solution": {
+    "python": "def has_target(nums, target):\n    low = 0\n    high = len(nums) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] == target:\n            return True\n        if nums[low] == nums[mid] and nums[mid] == nums[high]:\n            low += 1\n            high -= 1\n        elif nums[low] <= nums[mid]:\n            if nums[low] <= target and target < nums[mid]:\n                high = mid - 1\n            else:\n                low = mid + 1\n        else:\n            if nums[mid] < target and target <= nums[high]:\n                low = mid + 1\n            else:\n                high = mid - 1\n    return False\n\n",
+    "javascript": "function hasTarget(nums, target) {\n  let low = 0;\n  let high = nums.length - 1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] === target) {\n      return true;\n    }\n    if (nums[low] === nums[mid] && nums[mid] === nums[high]) {\n      low += 1;\n      high -= 1;\n    } else if (nums[low] <= nums[mid]) {\n      if (nums[low] <= target && target < nums[mid]) {\n        high = mid - 1;\n      } else {\n        low = mid + 1;\n      }\n    } else {\n      if (nums[mid] < target && target <= nums[high]) {\n        low = mid + 1;\n      } else {\n        high = mid - 1;\n      }\n    }\n  }\n  return false;\n}\n\n",
+    "java": "class Solution {\n    public boolean hasTarget(long[] nums, long target) {\n        int low = 0, high = nums.length - 1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) {\n                return true;\n            }\n            if (nums[low] == nums[mid] && nums[mid] == nums[high]) {\n                low++;\n                high--;\n            } else if (nums[low] <= nums[mid]) {\n                if (nums[low] <= target && target < nums[mid]) {\n                    high = mid - 1;\n                } else {\n                    low = mid + 1;\n                }\n            } else {\n                if (nums[mid] < target && target <= nums[high]) {\n                    low = mid + 1;\n                } else {\n                    high = mid - 1;\n                }\n            }\n        }\n        return false;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool hasTarget(vector<long long> nums, long long target) {\n        int low = 0, high = (int) nums.size() - 1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) {\n                return true;\n            }\n            if (nums[low] == nums[mid] && nums[mid] == nums[high]) {\n                low++;\n                high--;\n            } else if (nums[low] <= nums[mid]) {\n                if (nums[low] <= target && target < nums[mid]) {\n                    high = mid - 1;\n                } else {\n                    low = mid + 1;\n                }\n            } else {\n                if (nums[mid] < target && target <= nums[high]) {\n                    low = mid + 1;\n                } else {\n                    high = mid - 1;\n                }\n            }\n        }\n        return false;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-4-q10",
+   "display": "10.6.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "How many are smaller?",
+   "prompt": "nums is a rotated sorted list with no repeats. Write count_smaller(nums, x): how many numbers are smaller than x, in O(log n). Find the smallest box m; both parts, m to the end and 0 to m - 1, are sorted, so use lower bound on each.",
+   "type": "function",
+   "fn": "count_smaller",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "x",
+     "type": "long"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       22,
+       30,
+       2,
+       5,
+       9,
+       12,
+       15,
+       18
+      ],
+      10
+     ],
+     3
+    ],
+    [
+     [
+      [],
+      5
+     ],
+     0
+    ],
+    [
+     [
+      [
+       3,
+       4,
+       5,
+       1,
+       2
+      ],
+      100
+     ],
+     5
+    ],
+    [
+     [
+      [
+       3,
+       4,
+       5,
+       1,
+       2
+      ],
+      0
+     ],
+     0
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ],
+      2
+     ],
+     1
+    ],
+    [
+     [
+      [
+       40,
+       50,
+       10,
+       20,
+       30
+      ],
+      45
+     ],
+     4
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "2, 5 and 9: 3."
+    },
+    {
+     "test": 1,
+     "why": "Empty: 0."
+    },
+    {
+     "test": 2,
+     "why": "All 5 are smaller."
+    }
+   ],
+   "hints": {
+    "idea": "Split at the smallest box m.",
+    "approach": "Count numbers below x in each sorted part with lower bound.",
+    "outline": "Add the two counts."
+   },
+   "tutorial": {
+    "steps": [
+     "m = min_index(nums) (0 if empty).",
+     "Write lower bound for a part from lo to hi: the first box with a number >= x, between lo and hi + 1.",
+     "Give back (lb(m, n - 1) - m) + (lb(0, m - 1) - 0)."
+    ],
+    "why": "Two sorted parts, each searched once: O(log n) without undoing the turn."
+   },
+   "solution": {
+    "python": "def min_index(nums):\n    low = 0\n    high = len(nums) - 1\n    while low < high:\n        mid = (low + high) // 2\n        if nums[mid] > nums[high]:\n            low = mid + 1\n        else:\n            high = mid\n    return low\n\ndef lb(nums, lo, hi, x):\n    low = lo\n    high = hi + 1\n    while low < high:\n        mid = (low + high) // 2\n        if nums[mid] < x:\n            low = mid + 1\n        else:\n            high = mid\n    return low\n\ndef count_smaller(nums, x):\n    n = len(nums)\n    if n == 0:\n        return 0\n    m = min_index(nums)\n    return (lb(nums, m, n - 1, x) - m) + lb(nums, 0, m - 1, x)\n",
+    "javascript": "function minIndex(nums) {\n  let low = 0;\n  let high = nums.length - 1;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] > nums[high]) {\n      low = mid + 1;\n    } else {\n      high = mid;\n    }\n  }\n  return low;\n}\n\nfunction lb(nums, lo, hi, x) {\n  let low = lo;\n  let high = hi + 1;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] < x) {\n      low = mid + 1;\n    } else {\n      high = mid;\n    }\n  }\n  return low;\n}\n\nfunction countSmaller(nums, x) {\n  const n = nums.length;\n  if (n === 0) {\n    return 0;\n  }\n  const m = minIndex(nums);\n  return (lb(nums, m, n - 1, x) - m) + lb(nums, 0, m - 1, x);\n}\n",
+    "java": "class Solution {\n    int minIndex(long[] nums) {\n    int low = 0, high = nums.length - 1;\n    while (low < high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] > nums[high]) {\n            low = mid + 1;\n        } else {\n            high = mid;\n        }\n    }\n    return low;\n    }\n\n    int lb(long[] nums, int lo, int hi, long x) {\n        int low = lo, high = hi + 1;\n        while (low < high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] < x) {\n                low = mid + 1;\n            } else {\n                high = mid;\n            }\n        }\n        return low;\n    }\n\n    public int countSmaller(long[] nums, long x) {\n        int n = nums.length;\n        if (n == 0) {\n            return 0;\n        }\n        int m = minIndex(nums);\n        return (lb(nums, m, n - 1, x) - m) + lb(nums, 0, m - 1, x);\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int minIndex(vector<long long>& nums) {\n    int low = 0, high = (int) nums.size() - 1;\n    while (low < high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] > nums[high]) {\n            low = mid + 1;\n        } else {\n            high = mid;\n        }\n    }\n    return low;\n    }\n\n    int lb(vector<long long>& nums, int lo, int hi, long long x) {\n        int low = lo, high = hi + 1;\n        while (low < high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] < x) {\n                low = mid + 1;\n            } else {\n                high = mid;\n            }\n        }\n        return low;\n    }\n\n    int countSmaller(vector<long long> nums, long long x) {\n        int n = nums.size();\n        if (n == 0) {\n            return 0;\n        }\n        int m = minIndex(nums);\n        return (lb(nums, m, n - 1, x) - m) + lb(nums, 0, m - 1, x);\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-4-q11",
+   "display": "Assignment 10.6",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "The k-th smallest in a turned list",
+   "prompt": "nums is a rotated sorted list with no repeats. Write kth_smallest(nums, k): the k-th smallest number (k = 1 is the smallest), 1 <= k <= len(nums), in O(log n).",
+   "type": "function",
+   "fn": "kth_smallest",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "k",
+     "type": "int"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      [
+       22,
+       30,
+       2,
+       5,
+       9,
+       12,
+       15,
+       18
+      ],
+      3
+     ],
+     9
+    ],
+    [
+     [
+      [
+       7
+      ],
+      1
+     ],
+     7
+    ],
+    [
+     [
+      [
+       3,
+       1
+      ],
+      2
+     ],
+     3
+    ],
+    [
+     [
+      [
+       4,
+       5,
+       6,
+       7,
+       0,
+       1,
+       2
+      ],
+      7
+     ],
+     7
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      2
+     ],
+     2
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Smallest 2 is in box 2, so the 3rd smallest is 2 boxes later: 9."
+    },
+    {
+     "test": 1,
+     "why": "Only 7."
+    },
+    {
+     "test": 2,
+     "why": "In 3 1, the 2nd smallest is 3."
+    }
+   ],
+   "hints": {
+    "idea": "Find m, the box of the smallest.",
+    "approach": "The k-th smallest is k - 1 boxes after m, going round.",
+    "outline": "Use (m + k - 1) % n."
+   },
+   "tutorial": {
+    "steps": [
+     "m = min_index(nums), n = len(nums).",
+     "Give back nums[(m + k - 1) % n].",
+     "One search, then one look."
+    ],
+    "why": "Once the break is found, the turned list is a sorted list read from box m, wrapping round with %."
+   },
+   "solution": {
+    "python": "def min_index(nums):\n    low = 0\n    high = len(nums) - 1\n    while low < high:\n        mid = (low + high) // 2\n        if nums[mid] > nums[high]:\n            low = mid + 1\n        else:\n            high = mid\n    return low\n\ndef kth_smallest(nums, k):\n    n = len(nums)\n    m = min_index(nums)\n    return nums[(m + k - 1) % n]\n",
+    "javascript": "function minIndex(nums) {\n  let low = 0;\n  let high = nums.length - 1;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] > nums[high]) {\n      low = mid + 1;\n    } else {\n      high = mid;\n    }\n  }\n  return low;\n}\n\nfunction kthSmallest(nums, k) {\n  const n = nums.length;\n  const m = minIndex(nums);\n  return nums[(m + k - 1) % n];\n}\n",
+    "java": "class Solution {\n    int minIndex(long[] nums) {\n    int low = 0, high = nums.length - 1;\n    while (low < high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] > nums[high]) {\n            low = mid + 1;\n        } else {\n            high = mid;\n        }\n    }\n    return low;\n    }\n\n    public long kthSmallest(long[] nums, int k) {\n        int n = nums.length;\n        int m = minIndex(nums);\n        return nums[(m + k - 1) % n];\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int minIndex(vector<long long>& nums) {\n    int low = 0, high = (int) nums.size() - 1;\n    while (low < high) {\n        int mid = (low + high) / 2;\n        if (nums[mid] > nums[high]) {\n            low = mid + 1;\n        } else {\n            high = mid;\n        }\n    }\n    return low;\n    }\n\n    long long kthSmallest(vector<long long> nums, int k) {\n        int n = nums.size();\n        int m = minIndex(nums);\n        return nums[(m + k - 1) % n];\n    }\n};\n"
+   }
+  }
+ ]
+}

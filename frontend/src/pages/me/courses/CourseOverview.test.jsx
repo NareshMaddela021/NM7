@@ -8,6 +8,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const progress = { done: {}, quizzes: {}, certificates: {}, steps: {}, loading: false, reload: vi.fn() };
@@ -129,11 +131,21 @@ describe('Download all cheat sheets', () => {
     expect(pdf.saveFile.mock.calls[1][1]).toBe('nm7-sql-chapter-3-cheat-sheets.pdf');
   });
 
-  it('a chapter without cheat sheets yet says Coming soon (DSA chapter 2 has none yet)', async () => {
+  it('a chapter without cheat sheets yet says Coming soon (a DSA chapter not written yet); a written one has its PDF', async () => {
+    const hasSheet = (id) => existsSync(join(process.cwd(), `src/content/courses/dsa/extras/${id}.json`));
+    const chapters = courseById('dsa').chapters.filter((ch) => /^dsa-ch\d+$/.test(ch.id));
+    const bare = chapters.find((ch) => ch.lessons.every((l) => !hasSheet(l.id)));
     await show('dsa');
-    expect(q('co-sheet-2').textContent).toContain('Coming soon');
-    expect(q('co-pdf-2')).toBeNull();
-    expect(q('co-sheet-2').dataset.soon).toBe('yes');
+    for (const ch of chapters.filter((c) => c.lessons.every((l) => hasSheet(l.id)))) {
+      const k = Number(ch.id.slice('dsa-ch'.length));
+      expect(q(`co-pdf-${k}`), ch.id).not.toBeNull();
+      expect(q(`co-sheet-${k}`).dataset.soon, ch.id).not.toBe('yes');
+    }
+    if (!bare) return; // every chapter is written
+    const n = Number(bare.id.slice('dsa-ch'.length));
+    expect(q(`co-sheet-${n}`).textContent).toContain('Coming soon');
+    expect(q(`co-pdf-${n}`)).toBeNull();
+    expect(q(`co-sheet-${n}`).dataset.soon).toBe('yes');
   });
 
   it('says so when the PDF cannot be made', async () => {

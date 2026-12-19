@@ -10,10 +10,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.core.db import CODING_PROGRESS, COLLECTIONS, LESSON_PROGRESS, POINTS_DAYS, POINTS_LEDGER
+from app.core.db import CODING_PROGRESS, COLLECTIONS, LESSON_PROGRESS, LESSON_STEPS, POINTS_DAYS, POINTS_LEDGER
 from app.core.errors import ApiError
 from app.core.time import IST
 from app.lessons import catalog as C
+from app.lessons import dsacourse as D
 from app.lessons import router as L
 from app.lessons import steps as S
 from app.seek import points
@@ -27,6 +28,23 @@ DAY = "2026-12-08"
 AUTH = SimpleNamespace(user=SimpleNamespace(id=UID))
 ROOT = Path(__file__).resolve().parents[2]
 CONTENT = ROOT / "frontend" / "src" / "content" / "courses"
+# PLAN DSA-BEGINNER: kept DSA lessons move to course questions chapter by chapter; these are still on the old rule
+OLD_DSA = [x for x in C.LESSONS["dsa"] if C.PRACTICE.get(x) and not S._course_questions(x)]
+# another old lesson that shares none of the first one's practice problems (some neighbours share one)
+OTHER_DSA = next((x for x in OLD_DSA[1:] if not set(C.PRACTICE[x]) & set(C.PRACTICE[OLD_DSA[0]])), None)
+
+
+def every_dsa_lesson_is_moved() -> bool:
+    """Once every chapter is written no DSA lesson is left on the old rule: then all 109 are live and each has its
+    course problems (10 practice and an assignment) and the course parts."""
+    if OLD_DSA:
+        return False
+    assert len(C.LESSONS["dsa"]) == C.PLANNED["dsa"] == 109
+    for x in C.LESSONS["dsa"]:
+        k = D.lesson_keys(x)
+        assert S._course_questions(x) and k and len(k["practice"]) == 10 and k["assignment"], x
+        assert {"understand", "practise", "assignment"} <= set(S.applicable(x)), x
+    return True
 
 
 def ist(day: str, hh: int = 10) -> datetime:
@@ -95,23 +113,26 @@ async def test_lesson_points_stay_inside_the_300_cap():
 async def test_finish_needs_one_practice_problem_solved():
     """PLAN DSA-BEGINNER: the DSA course uses the strict rule; a lesson kept from before (no course problems yet) still
     needs one of its 3 practice problems solved for its Practise part, and its step-through read."""
+    if every_dsa_lesson_is_moved():
+        return
     db = FakeDB()
+    OLD, OTHER = OLD_DSA[0], OTHER_DSA
     with pytest.raises(ApiError) as e:
-        await L.finish("dsa-2-2", L.DoneIn(), AUTH, db)
+        await L.finish(OLD, L.DoneIn(), AUTH, db)
     assert e.value.status == 409 and e.value.code == "steps_first"
     assert e.value.extra["missing"] == ["understand", "practise"]
-    await S.save_step("dsa-2-2", "understand", S.StepIn(), AUTH, db)
-    solve(db, C.PRACTICE["dsa-2-2"][0], solved=False)  # tried, not solved
-    solve(db, C.PRACTICE["dsa-2-3"][2])  # another lesson's problem
+    await S.save_step(OLD, "understand", S.StepIn(), AUTH, db)
+    solve(db, C.PRACTICE[OLD][0], solved=False)  # tried, not solved
+    solve(db, C.PRACTICE[OTHER][2])  # another lesson's problem
     with pytest.raises(ApiError) as e:
-        await S.save_step("dsa-2-2", "practise", S.StepIn(), AUTH, db)
+        await S.save_step(OLD, "practise", S.StepIn(), AUTH, db)
     assert e.value.code == "practice_first"
     with pytest.raises(ApiError):
-        await L.finish("dsa-2-2", L.DoneIn(), AUTH, db)
-    assert f"{UID}:dsa-2-2" not in db[LESSON_PROGRESS].docs and not db[POINTS_LEDGER].docs
-    solve(db, C.PRACTICE["dsa-2-2"][2])  # any one of the three is enough
-    await S.save_step("dsa-2-2", "practise", S.StepIn(), AUTH, db)
-    r = await L.finish("dsa-2-2", L.DoneIn(), AUTH, db)
+        await L.finish(OLD, L.DoneIn(), AUTH, db)
+    assert f"{UID}:{OLD}" not in db[LESSON_PROGRESS].docs and not db[POINTS_LEDGER].docs
+    solve(db, C.PRACTICE[OLD][2])  # any one of the three is enough
+    await S.save_step(OLD, "practise", S.StepIn(), AUTH, db)
+    r = await L.finish(OLD, L.DoneIn(), AUTH, db)
     assert r["first"] is True and r["points"] == 5
 
 
@@ -166,27 +187,57 @@ def test_dsa_practice_problems_are_coding_practice_problems_of_the_lesson_topic(
         assert set(C.PRACTICE[lid]) <= ids, lid
 
 
+async def finish_a_moved_dsa_lesson(db) -> tuple[dict, str]:
+    """A DSA lesson in the new format (a reused slot, so it once had Coding practice problems): finished only when its
+    read, cheat sheet, MCQ and every course problem are done; a Coding practice solve no longer stands in."""
+    lesson = next(x for x in C.LESSONS["dsa"] if C.PRACTICE.get(x))
+    assert C.course_of(lesson) == "dsa"
+    for pid in C.PRACTICE[lesson]:
+        solve(db, pid)
+    with pytest.raises(ApiError) as e:
+        await L.finish(lesson, L.DoneIn(), AUTH, db)
+    assert e.value.status == 409 and e.value.code == "steps_first"
+    x = S.extras_of(lesson)
+    for step in S.applicable(lesson):
+        if step in ("practise", "assignment"):
+            continue
+        await S.save_step(lesson, step, S.StepIn(answers=x["quiz"]) if step == "quiz" else S.StepIn(), AUTH, db)
+    with pytest.raises(ApiError) as e:  # the course problems are left
+        await L.finish(lesson, L.DoneIn(), AUTH, db)
+    assert e.value.code == "steps_first" and e.value.extra["missing"] == ["practise", "assignment"]
+    # every course problem solved, as app/lessons/dsacourse.py records it (like tests/lesson_helpers.py for SQL)
+    k = D.lesson_keys(lesson)
+    solved = {f"course_questions.{q}.solved": True for q in [*k["practice"], k["assignment"]]}
+    await db[LESSON_STEPS].update_one({"_id": f"{UID}:{C.stored_id(lesson)}"},
+                                      {"$set": {"steps.practise": 1, "steps.assignment": 1, **solved}})  # fmt: skip
+    return await L.finish(lesson, L.DoneIn(tries=1), AUTH, db), lesson
+
+
 async def test_dsa_lesson_needs_a_coding_practice_solve_and_counts_x_of_109():
     db = FakeDB()
-    assert C.course_of("dsa-1-1") == "dsa"
-    with pytest.raises(ApiError) as e:
-        await L.finish("dsa-1-1", L.DoneIn(), AUTH, db)
-    assert e.value.status == 409 and e.value.code == "steps_first"
-    await S.save_step("dsa-1-1", "understand", S.StepIn(), AUTH, db)
-    solve(db, C.PRACTICE["dsa-2-1"][0])  # arrays-e15: another lesson's problem
-    solve(db, C.PRACTICE["dsa-1-1"][1], solved=False)  # tried, not solved
-    with pytest.raises(ApiError):
-        await S.save_step("dsa-1-1", "practise", S.StepIn(), AUTH, db)
-    solve(db, C.PRACTICE["dsa-1-1"][0])  # arrays-e7, solved on Coding practice
-    await S.save_step("dsa-1-1", "practise", S.StepIn(), AUTH, db)
-    r = await L.finish("dsa-1-1", L.DoneIn(tries=1), AUTH, db)
+    if every_dsa_lesson_is_moved():
+        r, old = await finish_a_moved_dsa_lesson(db)
+    else:
+        old, other = OLD_DSA[0], OTHER_DSA
+        assert C.course_of(old) == "dsa"
+        with pytest.raises(ApiError) as e:
+            await L.finish(old, L.DoneIn(), AUTH, db)
+        assert e.value.status == 409 and e.value.code == "steps_first"
+        await S.save_step(old, "understand", S.StepIn(), AUTH, db)
+        solve(db, C.PRACTICE[other][0])  # another lesson's problem
+        solve(db, C.PRACTICE[old][1], solved=False)  # tried, not solved
+        with pytest.raises(ApiError):
+            await S.save_step(old, "practise", S.StepIn(), AUTH, db)
+        solve(db, C.PRACTICE[old][0])  # solved on Coding practice
+        await S.save_step(old, "practise", S.StepIn(), AUTH, db)
+        r = await L.finish(old, L.DoneIn(tries=1), AUTH, db)
     assert r["first"] is True and r["points"] == 5
     # PLAN DSA-BEGINNER: 109 planned lessons; the 82 kept from before and the new ones written so far are live
     live = len(C.LESSONS["dsa"])
     assert C.PLANNED["dsa"] == 109 and 83 <= live <= 109
     assert r["courses"]["dsa"] == {"done": 1, "live": live, "total": 109, "finished": False}
     assert r["courses"]["sql"]["done"] == 0
-    assert db[LESSON_PROGRESS].docs[f"{UID}:dsa-1-1"]["course"] == "dsa"
+    assert db[LESSON_PROGRESS].docs[f"{UID}:{old}"]["course"] == "dsa"
     with pytest.raises(ApiError) as e:
         await L.finish("dsa-21-1", L.DoneIn(), AUTH, db)  # no such lesson
     assert e.value.status == 404

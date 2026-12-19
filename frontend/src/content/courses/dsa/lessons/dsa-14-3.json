@@ -6,7 +6,7 @@
   "title": "Merge intervals",
   "minutes": 5,
   "topic": "greedy",
-  "goal": "Join overlapping time ranges into as few ranges as possible: sort by start, then stretch or start a new range in one pass.",
+  "goal": "Join overlapping time ranges into as few ranges as possible: sort by start, then stretch the last range or start a new one in one pass.",
   "scene": "dsa",
   "level": "intermediate",
   "video": null,
@@ -17,11 +17,14 @@
   "race": {"mine":"Sort, then one pass","simple":"Compare every pair","unit":"checks","other":36},
   "code": {
     "plain": [
-      ["sort","Sort the intervals by START"],
-      [null,"For each interval (start, end):"],
-      ["merge","    start <= the last merged end? Overlap: last end = the BIGGER of the two ends"],
-      ["new","    Else start a new merged interval"],
-      ["ret","Give back the merged intervals"]
+      ["sort","Sort the ranges by START"],
+      [null,"Look at each range (start, end) in turn"],
+      [
+        "merge",
+        "    start <= the last merged end? They overlap. The last end becomes the BIGGER of the two ends"
+      ],
+      ["new","    Else start a new merged range"],
+      ["ret","Give back the merged ranges"]
     ],
     "python": [
       [null,"def merge(intervals):"],
@@ -75,46 +78,50 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
       "title": "Sort first",
       "trace": [0,0],
-      "text": "Six busy times, in no order. Join the ones that overlap. Sorted by start, an interval can only overlap the one just before it (or the merged range it is part of), so one pass is enough.",
+      "text": "Here are six busy times, in no order. We want to join the ones that overlap. Once they are sorted by start, a range can only overlap the merged range just before it. So one pass is enough.",
       "frames": [
         {"line":"sort","vars":[["intervals",6]],"checks":0,"views":[{"kind":"array","name":"sorted by start","items":["1-3","2-6","8-10","9-12","15-18","16-17"]},{"kind":"array","name":"merged","items":[]}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Stretch or start new",
       "trace": [1,2],
-      "text": "1-3 starts the first range. 2-6 starts at 2, inside 1-3 (2 <= 3): they overlap, so the range stretches to end at 6: 1-6.",
+      "text": "1-3 starts the first range. 2-6 starts at 2, inside 1-3, because 2 <= 3. They overlap, so the range stretches to end at 6. It is now 1-6.",
       "frames": [
         {"line":"new","vars":[["next","1-3"],["merged",1]],"checks":1,"views":[{"kind":"array","name":"sorted by start","items":["1-3","2-6","8-10","9-12","15-18","16-17"],"scan":0},{"kind":"array","name":"merged","items":["1-3"],"scan":0}]},
         {"line":"merge","vars":[["next","2-6"],["merged into","1-6"]],"checks":2,"views":[{"kind":"array","name":"sorted by start","items":["1-3","2-6","8-10","9-12","15-18","16-17"],"out":[[0,0]],"scan":1},{"kind":"array","name":"merged","items":["1-6"],"scan":0}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "A gap starts a new range",
       "trace": [3,4],
-      "text": "8-10 starts at 8, after 6 ends: a new range. 9-12 overlaps it and stretches it to 8-12.",
+      "text": "8-10 starts at 8, after 6 ends. That is a new range. 9-12 overlaps it and stretches it to 8-12.",
       "frames": [
         {"line":"new","vars":[["next","8-10"],["merged",2]],"checks":3,"views":[{"kind":"array","name":"sorted by start","items":["1-3","2-6","8-10","9-12","15-18","16-17"],"out":[[0,1]],"scan":2},{"kind":"array","name":"merged","items":["1-6","8-10"],"scan":1}]},
         {"line":"merge","vars":[["next","9-12"],["merged into","8-12"]],"checks":4,"views":[{"kind":"array","name":"sorted by start","items":["1-3","2-6","8-10","9-12","15-18","16-17"],"out":[[0,2]],"scan":3},{"kind":"array","name":"merged","items":["1-6","8-12"],"scan":1}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "One inside another",
       "trace": [5,5],
       "reveal": [6,7],
-      "text": "15-18 starts a third range. The last interval, 16-17, lies completely inside it.",
+      "text": "15-18 starts a third range. The last one, 16-17, lies completely inside it.",
       "guess": {
-        "question": "What does merge give back?",
+        "question": "Which ranges are given back?",
         "options": ["[1-6, 8-12, 15-18]","[1-6, 8-12, 15-17]","[1-6, 8-12, 15-18, 16-17]"],
         "answer": 0,
-        "right": "Yes. The end stays the bigger of 18 and 17, so 15-18 is unchanged.",
-        "wrong": "16-17 overlaps 15-18, and the new end is max(18, 17) = 18: the range stays 15-18.",
+        "right": "Yes. The end stays the bigger of 18 and 17. So 15-18 does not change.",
+        "wrong": "16-17 overlaps 15-18. The new end is the bigger of 18 and 17, which is 18. The range stays 15-18.",
         "verify": {"var":"answer"}
       },
       "frames": [
@@ -126,26 +133,23 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
-      "title": "Sorting does the hard part",
-      "trace": [7,7],
-      "race": {"n":1000000,"mine":21000000,"other":1000000000000},
-      "text": "After sorting (about 20 million steps for 1,000,000 intervals), each interval is looked at once. Comparing every pair again and again costs about n squared: a million million.",
-      "where": [
-        "Calendars: showing your busy times as blocks",
-        "Joining time slots of a video that were watched",
-        "Combining overlapping ranges of seats, IP addresses or pages"
-      ],
+      "title": "Read the code panel",
+      "trace": [1,2],
+      "text": "Look at the code panel. It sorts the ranges by start. Then for each range, it checks the last merged range. If they overlap, the last end becomes the bigger end. If not, the range is added as a new merged range.",
       "frames": [
-        {"line":"ret","vars":[["answer",["1-6","8-12","15-18"]]],"checks":6,"views":[{"kind":"array","name":"sorted by start","items":["1-3","2-6","8-10","9-12","15-18","16-17"]},{"kind":"array","name":"merged","items":["1-6","8-12","15-18"],"scan":2}]}
+        {"line":"new","vars":[["next","1-3"],["merged",1]],"checks":1,"views":[{"kind":"array","name":"sorted by start","items":["1-3","2-6","8-10","9-12","15-18","16-17"],"scan":0},{"kind":"array","name":"merged","items":["1-3"],"scan":0}]},
+        {"line":"merge","vars":[["next","2-6"],["merged into","1-6"]],"checks":2,"views":[{"kind":"array","name":"sorted by start","items":["1-3","2-6","8-10","9-12","15-18","16-17"],"out":[[0,0]],"scan":1},{"kind":"array","name":"merged","items":["1-6"],"scan":0}]}
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
       "title": "Where students slip: the new end, not the bigger end",
       "run": "trap",
       "trace": [5,7],
-      "text": "If an overlap sets the end to the NEW interval's end, 16-17 cuts 15-18 down to 15-17, and time 17 to 18 is lost. An interval can sit inside the range; always keep the bigger end.",
+      "text": "Suppose an overlap sets the end to the NEW range end. Then 16-17 cuts 15-18 down to 15-17, and the time from 17 to 18 is lost. A range can sit inside another. Always keep the bigger end.",
       "bug": {
         "key": "merge",
         "text": {
@@ -161,17 +165,33 @@
         {"line":"merge","vars":[["next","16-17"],["merged into","15-17"]],"checks":6,"views":[{"kind":"array","name":"sorted by start","items":["1-3","2-6","8-10","9-12","15-18","16-17"],"out":[[0,4]],"scan":5},{"kind":"array","name":"merged","items":["1-6","8-12","15-17"],"scan":2}]},
         {"line":"ret","vars":[["answer",["1-6","8-12","15-17"]]],"checks":6,"views":[{"kind":"array","name":"sorted by start","items":["1-3","2-6","8-10","9-12","15-18","16-17"]},{"kind":"array","name":"merged","items":["1-6","8-12","15-17"],"scan":2}]}
       ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "The name: merge intervals",
+      "trace": [7,7],
+      "race": {"n":1000000,"mine":21000000,"other":1000000000000},
+      "text": "Now the name. A range with a start and an end is called an interval. Joining the ones that overlap is called merge intervals. Sorting does the hard part. After that, each interval is looked at once. Comparing every pair again and again would cost about n squared.",
+      "where": [
+        "Calendars: showing busy times as blocks",
+        "Joining the parts of a video that were watched",
+        "Joining overlapping ranges of seats or pages"
+      ],
+      "frames": [
+        {"line":"ret","vars":[["answer",["1-6","8-12","15-18"]]],"checks":6,"views":[{"kind":"array","name":"sorted by start","items":["1-3","2-6","8-10","9-12","15-18","16-17"]},{"kind":"array","name":"merged","items":["1-6","8-12","15-18"],"scan":2}]}
+      ]
     }
   ],
   "recap": [
-    "Sort by start; then each interval overlaps only the last range.",
+    "Sort by start. Then each range can only overlap the last merged range.",
     "Overlap: stretch the end to the bigger end.",
     "No overlap: start a new range."
   ],
   "keyPoints": [
-    "Sort the intervals by start time first.",
-    "An interval overlaps when its start is at most the last merged end.",
-    "On overlap, keep the BIGGER end: it may sit inside.",
+    "Sort the ranges by start time first.",
+    "A range overlaps when its start is at most the last merged end.",
+    "On overlap, keep the BIGGER end, because a range may sit inside.",
     "Time is O(n log n) for the sort plus one pass."
   ],
   "tryIt": {

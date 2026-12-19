@@ -1,0 +1,98 @@
+{
+  "lesson": "dsa-14-1",
+  "cheatSheet": {
+    "keyPoints": [
+      "Greedy: make the choice that looks best right now, and never undo it.",
+      "For the most meetings in one room, sort the meetings by END time.",
+      "Take a meeting when its start is at or after the end of the last one taken.",
+      "Ending early leaves the most time for the rest, so this choice is always safe.",
+      "Sorting takes O(n log n). The scan after it is O(n)."
+    ],
+    "syntax": [
+      {
+        "code": "meetings = sorted(meetings, key=lambda m: m[1])",
+        "note": "Sort by end time. key says what to sort by.",
+        "langs": {
+          "javascript": "meetings = meetings.slice().sort((a, b) => a[1] - b[1]);",
+          "java": "Arrays.sort(m, (a, b) -> Long.compare(a[1], b[1]));",
+          "cpp": "sort(m.begin(), m.end(), [](auto& a, auto& b) { return a[1] < b[1]; });"
+        }
+      },
+      {
+        "code": "last_end = -1\ntaken = 0\nfor m in meetings:\n    if m[0] >= last_end:\n        taken += 1\n        last_end = m[1]",
+        "note": "Take each meeting that fits after the last one.",
+        "langs": {
+          "javascript": "let lastEnd = -1;\nlet taken = 0;\nfor (const m of meetings) {\n  if (m[0] >= lastEnd) {\n    taken += 1;\n    lastEnd = m[1];\n  }\n}",
+          "java": "long lastEnd = -1;\nint taken = 0;\nfor (long[] x : m)\n    if (x[0] >= lastEnd) { taken++; lastEnd = x[1]; }",
+          "cpp": "long long lastEnd = -1;\nint taken = 0;\nfor (auto& x : m)\n    if (x[0] >= lastEnd) { taken++; lastEnd = x[1]; }"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Sorting by start time, or by shortest meeting.",
+        "fix": "Both can fail. Sort by END time."
+      },
+      {
+        "mistake": "Treating a meeting that starts exactly when the last ends as a clash.",
+        "fix": "Here start >= last end is fine. Read the problem: some ask for a gap."
+      },
+      {
+        "mistake": "Comparing with the end of the meeting just looked at, not the last one TAKEN.",
+        "fix": "Only update last_end when you take a meeting."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "What does a greedy method do at each step?",
+      "options": [
+        "Tries every choice and picks the best plan",
+        "Takes the best-looking choice now and never goes back",
+        "Picks at random"
+      ],
+      "answer": 1,
+      "explain": "Greedy commits to the choice that looks best right now."
+    },
+    {
+      "q": "For the most meetings in one room, sort by what?",
+      "options": [
+        "Start time",
+        "Length",
+        "End time"
+      ],
+      "answer": 2,
+      "explain": "Ending first leaves the most room for the rest."
+    },
+    {
+      "q": "Meetings 1 to 10, 2 to 3 and 4 to 5. How many can one room hold?",
+      "options": [
+        "1",
+        "2",
+        "3"
+      ],
+      "answer": 1,
+      "explain": "Sorted by end: 2 to 3, then 4 to 5. 1 to 10 clashes with both."
+    },
+    {
+      "q": "Last taken meeting ends at 5. The next starts at 5. Can it be taken here?",
+      "options": [
+        "Yes, start >= last end",
+        "No, it clashes",
+        "Only if it is short"
+      ],
+      "answer": 0,
+      "explain": "Starting exactly when the last ends does not overlap."
+    },
+    {
+      "q": "What is the time cost of activity selection on n meetings?",
+      "options": [
+        "O(n)",
+        "O(n log n), because of the sort",
+        "O(n squared)"
+      ],
+      "answer": 1,
+      "explain": "The sort costs n log n. The scan after it is only n."
+    }
+  ]
+}

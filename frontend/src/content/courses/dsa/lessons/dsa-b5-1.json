@@ -1,0 +1,208 @@
+{
+  "id": "dsa-b5-1",
+  "course": "dsa",
+  "chapter": 5,
+  "n": 1,
+  "title": "Dictionary basics",
+  "minutes": 5,
+  "topic": "hashing",
+  "goal": "Store marks by name and read them back by name: add a pair, replace a value, and check before reading a name that may be missing.",
+  "scene": "dsa",
+  "level": "beginner",
+  "video": null,
+  "runs": {
+    "main": {
+      "algo": "dictOps",
+      "input": {"ops":[["put","Asha",82],["put","Ravi",75],["get","Asha"],["put","Asha",90],["get","Priya"]]}
+    },
+    "trap": {
+      "algo": "dictOps",
+      "input": {"ops":[["put","Asha",82],["put","Ravi",75],["get","Asha"],["put","Asha",90],["get","Priya"]]},
+      "variant": "noCheck"
+    }
+  },
+  "code": {
+    "plain": [
+      ["start","book = empty, to hold name and mark pairs"],
+      [null,"names = Asha and Ravi, marks = 82 and 75"],
+      ["put","For each i, store marks[i] with the name names[i]"],
+      ["get","Read the mark stored with Asha"],
+      ["update","Store 90 with Asha, which replaces 82"],
+      ["error","Is Priya one of the names in book?"],
+      [null,"    Yes, read the mark of Priya"],
+      ["missing","    No, say not found"],
+      ["done","Show how many pairs book holds"]
+    ],
+    "python": [
+      ["start","book = {}"],
+      [null,"names = [\"Asha\", \"Ravi\"]"],
+      [null,"marks = [82, 75]"],
+      [null,"for i in range(len(names)):"],
+      ["put","    book[names[i]] = marks[i]"],
+      ["get","print(book[\"Asha\"])"],
+      ["update","book[\"Asha\"] = 90"],
+      ["error","if \"Priya\" in book:"],
+      [null,"    print(book[\"Priya\"])"],
+      [null,"else:"],
+      ["missing","    print(\"not found\")"],
+      ["done","print(len(book))"]
+    ],
+    "javascript": [
+      ["start","const book = new Map();"],
+      [null,"const names = [\"Asha\", \"Ravi\"];"],
+      [null,"const marks = [82, 75];"],
+      [null,"for (let i = 0; i < names.length; i++) {"],
+      ["put","  book.set(names[i], marks[i]);"],
+      [null,"}"],
+      ["get","console.log(book.get(\"Asha\"));"],
+      ["update","book.set(\"Asha\", 90);"],
+      ["error","if (book.has(\"Priya\")) {"],
+      [null,"  console.log(book.get(\"Priya\"));"],
+      [null,"} else {"],
+      ["missing","  console.log(\"not found\");"],
+      [null,"}"],
+      ["done","console.log(book.size);"]
+    ],
+    "java": [
+      ["start","Map<String, Integer> book = new HashMap<>();"],
+      [null,"String[] names = {\"Asha\", \"Ravi\"};"],
+      [null,"int[] marks = {82, 75};"],
+      [null,"for (int i = 0; i < names.length; i++) {"],
+      ["put","    book.put(names[i], marks[i]);"],
+      [null,"}"],
+      ["get","System.out.println(book.get(\"Asha\"));"],
+      ["update","book.put(\"Asha\", 90);"],
+      ["error","if (book.containsKey(\"Priya\")) {"],
+      [null,"    System.out.println(book.get(\"Priya\"));"],
+      [null,"} else {"],
+      ["missing","    System.out.println(\"not found\");"],
+      [null,"}"],
+      ["done","System.out.println(book.size());"]
+    ],
+    "cpp": [
+      ["start","unordered_map<string, int> book;"],
+      [null,"vector<string> names = {\"Asha\", \"Ravi\"};"],
+      [null,"vector<int> marks = {82, 75};"],
+      [null,"for (int i = 0; i < (int) names.size(); i++) {"],
+      ["put","    book[names[i]] = marks[i];"],
+      [null,"}"],
+      ["get","cout << book[\"Asha\"] << endl;"],
+      ["update","book[\"Asha\"] = 90;"],
+      ["error","if (book.count(\"Priya\")) {"],
+      [null,"    cout << book[\"Priya\"] << endl;"],
+      [null,"} else {"],
+      ["missing","    cout << \"not found\" << endl;"],
+      [null,"}"],
+      ["done","cout << book.size() << endl;"]
+    ]
+  },
+  "steps": [
+    {
+      "stage": "picture",
+      "label": "concept",
+      "title": "Names on top, marks below",
+      "trace": [0,0],
+      "text": "A teacher keeps marks by name. Picture two rows of boxes: the top row holds names and the bottom row holds the mark of each name, right under it. Both rows start empty.",
+      "frames": [
+        {"line":"start","vars":[["pairs",0]],"checks":0,"views":[{"kind":"array","name":"keys","items":[]},{"kind":"array","name":"values","items":[]}]}
+      ]
+    },
+    {
+      "stage": "animation",
+      "label": "result",
+      "title": "Store a name with its mark",
+      "trace": [1,2],
+      "text": "Asha with 82 goes in: Asha on top, 82 under it. Then Ravi with 75. A name together with its mark is one pair.",
+      "frames": [
+        {"line":"put","vars":[["key","Asha"],["value",82],["pairs",1]],"checks":1,"views":[{"kind":"array","name":"keys","items":["Asha"],"found":0},{"kind":"array","name":"values","items":[82],"found":0}]},
+        {"line":"put","vars":[["key","Ravi"],["value",75],["pairs",2]],"checks":2,"views":[{"kind":"array","name":"keys","items":["Asha","Ravi"],"found":1},{"kind":"array","name":"values","items":[82,75],"found":1}]}
+      ]
+    },
+    {
+      "stage": "animation",
+      "label": "result",
+      "title": "Read and replace by name",
+      "trace": [3,4],
+      "text": "To read the mark of Asha we look up the name Asha, not a box number, and get 82. Then Asha gets 90. Asha is already there, so 90 replaces 82. A name never appears twice.",
+      "frames": [
+        {"line":"get","vars":[["key","Asha"],["value",82]],"checks":3,"views":[{"kind":"array","name":"keys","items":["Asha","Ravi"],"found":0},{"kind":"array","name":"values","items":[82,75],"found":0}]},
+        {"line":"update","vars":[["key","Asha"],["value",90],["pairs",2]],"checks":4,"views":[{"kind":"array","name":"keys","items":["Asha","Ravi"],"found":0},{"kind":"array","name":"values","items":[90,75],"found":0}]}
+      ]
+    },
+    {
+      "stage": "animation",
+      "label": "guess",
+      "title": "A name that is not there",
+      "trace": [4,4],
+      "reveal": [5,5],
+      "text": "Now we look up Priya. Priya was never stored. The code checks first whether Priya is there.",
+      "guess": {
+        "question": "What do we get for Priya?",
+        "options": ["0","not found","75"],
+        "answer": 1,
+        "right": "Yes. Priya is not one of the names, so the check says not found instead of reading a mark.",
+        "wrong": "Priya was never stored, so there is no mark to read. The check finds that and says not found.",
+        "verify": {"var":"value"}
+      },
+      "frames": [
+        {"line":"update","vars":[["key","Asha"],["value",90],["pairs",2]],"checks":4,"views":[{"kind":"array","name":"keys","items":["Asha","Ravi"],"found":0},{"kind":"array","name":"values","items":[90,75],"found":0}]}
+      ],
+      "revealFrames": [
+        {"line":"missing","vars":[["key","Priya"],["value","not found"]],"checks":5,"views":[{"kind":"array","name":"keys","items":["Asha","Ravi"]},{"kind":"array","name":"values","items":[90,75]}]}
+      ]
+    },
+    {
+      "stage": "code",
+      "label": "concept",
+      "title": "Pairs as code",
+      "trace": [0,6],
+      "text": "Look at the code panel. book starts empty. The loop stores each mark with its name. Reading uses the name in square brackets. Storing with a name that is already there replaces its mark. Before reading Priya, the code checks if Priya is there.",
+      "frames": [
+        {"line":"start","vars":[["pairs",0]],"checks":0,"views":[{"kind":"array","name":"keys","items":[]},{"kind":"array","name":"values","items":[]}]},
+        {"line":"put","vars":[["key","Asha"],["value",82],["pairs",1]],"checks":1,"views":[{"kind":"array","name":"keys","items":["Asha"],"found":0},{"kind":"array","name":"values","items":[82],"found":0}]},
+        {"line":"put","vars":[["key","Ravi"],["value",75],["pairs",2]],"checks":2,"views":[{"kind":"array","name":"keys","items":["Asha","Ravi"],"found":1},{"kind":"array","name":"values","items":[82,75],"found":1}]},
+        {"line":"get","vars":[["key","Asha"],["value",82]],"checks":3,"views":[{"kind":"array","name":"keys","items":["Asha","Ravi"],"found":0},{"kind":"array","name":"values","items":[82,75],"found":0}]},
+        {"line":"update","vars":[["key","Asha"],["value",90],["pairs",2]],"checks":4,"views":[{"kind":"array","name":"keys","items":["Asha","Ravi"],"found":0},{"kind":"array","name":"values","items":[90,75],"found":0}]},
+        {"line":"missing","vars":[["key","Priya"],["value","not found"]],"checks":5,"views":[{"kind":"array","name":"keys","items":["Asha","Ravi"]},{"kind":"array","name":"values","items":[90,75]}]},
+        {"line":"done","vars":[["pairs",2]],"checks":5,"views":[{"kind":"array","name":"keys","items":["Asha","Ravi"]},{"kind":"array","name":"values","items":[90,75]}]}
+      ]
+    },
+    {
+      "stage": "code",
+      "label": "mistake",
+      "title": "Where students slip: reading a missing name",
+      "run": "trap",
+      "trace": [0,5],
+      "text": "Here the code reads the mark of Priya without checking first. Priya is not there, so the program stops with an error. Check first, or use a reading that gives a default value, shown in the cheat sheet.",
+      "frames": [
+        {"line":"start","vars":[["pairs",0]],"checks":0,"views":[{"kind":"array","name":"keys","items":[]},{"kind":"array","name":"values","items":[]}]},
+        {"line":"put","vars":[["key","Asha"],["value",82],["pairs",1]],"checks":1,"views":[{"kind":"array","name":"keys","items":["Asha"],"found":0},{"kind":"array","name":"values","items":[82],"found":0}]},
+        {"line":"put","vars":[["key","Ravi"],["value",75],["pairs",2]],"checks":2,"views":[{"kind":"array","name":"keys","items":["Asha","Ravi"],"found":1},{"kind":"array","name":"values","items":[82,75],"found":1}]},
+        {"line":"get","vars":[["key","Asha"],["value",82]],"checks":3,"views":[{"kind":"array","name":"keys","items":["Asha","Ravi"],"found":0},{"kind":"array","name":"values","items":[82,75],"found":0}]},
+        {"line":"update","vars":[["key","Asha"],["value",90],["pairs",2]],"checks":4,"views":[{"kind":"array","name":"keys","items":["Asha","Ravi"],"found":0},{"kind":"array","name":"values","items":[90,75],"found":0}]},
+        {"line":"error","vars":[["key","Priya"],["value","error: no such key"]],"checks":5,"views":[{"kind":"array","name":"keys","items":["Asha","Ravi"]},{"kind":"array","name":"values","items":[90,75]}]}
+      ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "Dictionary, key and value",
+      "trace": [6,6],
+      "text": "Now the names. A store of pairs like this is a dictionary in Python, a Map in JavaScript, a HashMap in Java and an unordered_map in C++. The name part is the key and the mark is the value. Keys never repeat. Finding a key takes about one step however many pairs there are: O(1). Lesson 5.6 shows how.",
+      "frames": [
+        {"line":"done","vars":[["pairs",2]],"checks":5,"views":[{"kind":"array","name":"keys","items":["Asha","Ravi"]},{"kind":"array","name":"values","items":[90,75]}]}
+      ]
+    }
+  ],
+  "recap": [
+    "A dictionary stores key and value pairs.",
+    "Storing with a key already there replaces its value.",
+    "Check that a key is there before reading it, or use a default."
+  ],
+  "keyPoints": [
+    "A dictionary stores pairs: a key, like a name, and its value, like a mark.",
+    "Keys never repeat: storing with an old key replaces its value.",
+    "Reading a missing key is an error, so check first or read with a default value."
+  ],
+  "race": {"other":5}
+}

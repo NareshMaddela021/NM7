@@ -1,0 +1,98 @@
+{
+  "lesson": "dsa-13-6",
+  "cheatSheet": {
+    "keyPoints": [
+      "Each road has a cost (time or length) of 0 or more.",
+      "dist[v] is the cheapest cost found so far. The start is 0, everything else is infinity.",
+      "A min-heap holds (cost, place). Pop the cheapest. If its cost is old (bigger than dist), skip it.",
+      "Relax each road u to v: if dist[u] + cost is less than dist[v], update dist[v] and push it.",
+      "It takes O((n + e) log n). It does NOT work with negative costs."
+    ],
+    "syntax": [
+      {
+        "code": "from heapq import heappush, heappop\ndist = [INF] * n\ndist[s] = 0\nheap = [(0, s)]",
+        "note": "Start: only the start place has cost 0.",
+        "langs": {
+          "javascript": "const dist = Array(n).fill(Infinity);\ndist[s] = 0;\nconst heap = [[0, s]];",
+          "java": "long[] dist = new long[n];\nArrays.fill(dist, Long.MAX_VALUE);\ndist[s] = 0;\nPriorityQueue<long[]> heap = new PriorityQueue<>((x, y) -> Long.compare(x[0], y[0]));\nheap.add(new long[]{0, s});",
+          "cpp": "vector<long long> dist(n, LLONG_MAX);\ndist[s] = 0;\npriority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<pair<long long, int>>> heap;\nheap.push({0, s});"
+        }
+      },
+      {
+        "code": "while len(heap) > 0:\n    d, u = heappop(heap)\n    if d > dist[u]:\n        continue\n    for v, w in adj[u]:\n        if d + w < dist[v]:\n            dist[v] = d + w\n            heappush(heap, (dist[v], v))",
+        "note": "Pop the nearest, skip old entries, relax its roads.",
+        "langs": {
+          "javascript": "while (heap.length > 0) {\n  const [d, u] = pairPop(heap);\n  if (d > dist[u]) continue;\n  for (const [v, w] of adj[u]) {\n    if (d + w < dist[v]) {\n      dist[v] = d + w;\n      pairPush(heap, [dist[v], v]);\n    }\n  }\n}",
+          "java": "while (!heap.isEmpty()) {\n    long[] top = heap.poll();\n    long d = top[0];\n    int u = (int) top[1];\n    if (d > dist[u]) continue;\n    for (int[] vw : adj.get(u)) {\n        int v = vw[0];\n        if (d + vw[1] < dist[v]) {\n            dist[v] = d + vw[1];\n            heap.add(new long[]{dist[v], v});\n        }\n    }\n}",
+          "cpp": "while (!heap.empty()) {\n    auto [d, u] = heap.top(); heap.pop();\n    if (d > dist[u]) continue;\n    for (auto [v, w] : adj[u]) {\n        if (d + w < dist[v]) {\n            dist[v] = d + w;\n            heap.push({dist[v], v});\n        }\n    }\n}"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Using a plain queue (BFS) when roads have different costs.",
+        "fix": "BFS counts roads. With costs, use a min-heap so the cheapest place comes out first."
+      },
+      {
+        "mistake": "Not skipping old heap entries.",
+        "fix": "If the popped cost is bigger than dist[u], a cheaper entry was already used: skip it."
+      },
+      {
+        "mistake": "Using Dijkstra when some costs are negative.",
+        "fix": "Dijkstra needs costs of 0 or more. Negative costs need other methods."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "What does the min-heap give Dijkstra each round?",
+      "options": [
+        "The place with the most roads",
+        "The place with the cheapest known cost",
+        "The next place in number order"
+      ],
+      "answer": 1,
+      "explain": "The cheapest place in the heap is final: no other way can make it cheaper."
+    },
+    {
+      "q": "dist[u] is 3 and a road u to v costs 4. dist[v] is 10. What happens?",
+      "options": [
+        "Nothing",
+        "dist[v] becomes 7",
+        "dist[v] becomes 4"
+      ],
+      "answer": 1,
+      "explain": "3 + 4 = 7 is less than 10, so the road gives a cheaper way."
+    },
+    {
+      "q": "A popped entry has cost 9, but dist[u] is already 5. What should happen?",
+      "options": [
+        "Skip it: it is an old entry",
+        "Set dist[u] to 9",
+        "Stop the search"
+      ],
+      "answer": 0,
+      "explain": "A cheaper way to u was already used, so this entry is out of date."
+    },
+    {
+      "q": "When does Dijkstra give wrong answers?",
+      "options": [
+        "When some roads are one-way",
+        "When some road costs are negative",
+        "When there are many places"
+      ],
+      "answer": 1,
+      "explain": "It assumes costs never go down along a path."
+    },
+    {
+      "q": "Every road costs the same. Which simpler search gives the same answer?",
+      "options": [
+        "DFS",
+        "Binary search",
+        "BFS"
+      ],
+      "answer": 2,
+      "explain": "With equal costs, the cheapest way is the one with the fewest roads."
+    }
+  ]
+}

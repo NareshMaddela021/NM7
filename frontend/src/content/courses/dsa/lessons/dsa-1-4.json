@@ -14,19 +14,18 @@
     "main": {"algo":"halving","input":{"n":16,"target":11}},
     "trap": {"algo":"halving","input":{"n":16,"target":11},"variant":"toZero"}
   },
-  "race": {"mine":"Halve each time","simple":"Ask 1, 2, 3 ...","unit":"questions","other":11},
   "code": {
     "plain": [
       ["start","The secret is between low and high"],
-      [null,"While more than one number is left:"],
+      ["loop","While more than one number is left"],
       ["mid","    Ask: is it more than the middle?"],
-      ["right","        Yes: low moves past the middle"],
+      ["right","        Yes: low moves just past the middle"],
       ["left","        No: high moves to the middle"],
       ["done","One number is left: that is the secret"]
     ],
     "python": [
       ["start","def find_secret(low, high):"],
-      [null,"    while low < high:"],
+      ["loop","    while low < high:"],
       [null,"        mid = (low + high) // 2"],
       ["mid","        if is_more_than(mid):"],
       ["right","            low = mid + 1"],
@@ -36,7 +35,7 @@
     ],
     "java": [
       ["start","long findSecret(long low, long high) {"],
-      [null,"    while (low < high) {"],
+      ["loop","    while (low < high) {"],
       [null,"        long mid = (low + high) / 2;"],
       ["mid","        if (isMoreThan(mid)) {"],
       ["right","            low = mid + 1;"],
@@ -49,7 +48,7 @@
     ],
     "cpp": [
       ["start","long long findSecret(long long low, long long high) {"],
-      [null,"    while (low < high) {"],
+      ["loop","    while (low < high) {"],
       [null,"        long long mid = (low + high) / 2;"],
       ["mid","        if (isMoreThan(mid)) {"],
       ["right","            low = mid + 1;"],
@@ -62,7 +61,7 @@
     ],
     "javascript": [
       ["start","function findSecret(low, high) {"],
-      [null,"  while (low < high) {"],
+      ["loop","  while (low < high) {"],
       [null,"    const mid = Math.floor((low + high) / 2);"],
       ["mid","    if (isMoreThan(mid)) {"],
       ["right","      low = mid + 1;"],
@@ -76,25 +75,28 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
       "title": "Guess my number",
       "trace": [0,0],
-      "text": "Your friend thinks of a number from 1 to 16. You may only ask: is it more than x? Asking is it 1, is it 2, is it 3 could take 16 questions. There is a much faster way.",
+      "text": "Your friend thinks of a number from 1 to 16. You may only ask: is it more than some number? Asking is it 1, is it 2, is it 3 could take 16 questions. There is a much faster way.",
       "frames": [
         {"line":"start","vars":[["low",1],["high",16],["left",16]],"checks":0,"views":[{"kind":"array","items":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"ptrs":{"low":0,"high":15}}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Ask about the middle",
       "trace": [1,2],
-      "text": "Ask: more than 8? Yes. So 1 to 8 can all go at once, greyed out. One question removed 8 numbers. 8 are left: 9 to 16.",
+      "text": "Ask: more than 8? Yes. So 1 to 8 all go at once and turn grey. One question removed 8 numbers. 8 are left: 9 to 16.",
       "frames": [
         {"line":"mid","vars":[["low",1],["high",16],["left",16],["ask","more than 8?"]],"checks":1,"views":[{"kind":"array","items":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"ptrs":{"low":0,"mid":7,"high":15},"scan":7}]},
         {"line":"right","vars":[["low",9],["high",16],["left",8]],"checks":1,"views":[{"kind":"array","items":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"ptrs":{"low":8,"high":15},"out":[[0,7]]}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "How many are left?",
       "trace": [3,3],
@@ -116,6 +118,7 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Down to one",
       "trace": [5,9],
@@ -129,30 +132,61 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
-      "title": "Why halving is so fast",
-      "trace": [9,9],
-      "race": {"n":1000000,"mine":20,"other":1000000},
-      "text": "16, 8, 4, 2, 1: each question halves what is left, so 16 numbers need 4 questions. For 10,00,000 numbers you need only about 20. When work grows this slowly we call it O(log n). Binary search, in chapter 7, uses exactly this idea on a sorted list.",
-      "where": [
-        "Finding a word in a dictionary",
-        "Looking up a roll number in a sorted list",
-        "Number guessing games and quiz shows"
-      ],
+      "title": "The same steps in code",
+      "trace": [0,9],
+      "text": "Look at the code panel. low and high hold the smallest and biggest numbers still possible. While more than one is left, ask about the middle: a yes moves low past it, a no moves high to it. When low and high meet, that is the secret. It is the binary search loop from the last lesson.",
       "frames": [
+        {"line":"start","vars":[["low",1],["high",16],["left",16]],"checks":0,"views":[{"kind":"array","items":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"ptrs":{"low":0,"high":15}}]},
+        {"line":"mid","vars":[["low",1],["high",16],["left",16],["ask","more than 8?"]],"checks":1,"views":[{"kind":"array","items":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"ptrs":{"low":0,"mid":7,"high":15},"scan":7}]},
+        {"line":"right","vars":[["low",9],["high",16],["left",8]],"checks":1,"views":[{"kind":"array","items":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"ptrs":{"low":8,"high":15},"out":[[0,7]]}]},
+        {"line":"mid","vars":[["low",9],["high",16],["left",8],["ask","more than 12?"]],"checks":2,"views":[{"kind":"array","items":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"ptrs":{"low":8,"mid":11,"high":15},"out":[[0,7]],"scan":11}]},
+        {"line":"left","vars":[["low",9],["high",12],["left",4]],"checks":2,"views":[{"kind":"array","items":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"ptrs":{"low":8,"high":11},"out":[[0,7],[12,15]]}]},
+        {"line":"mid","vars":[["low",9],["high",12],["left",4],["ask","more than 10?"]],"checks":3,"views":[{"kind":"array","items":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"ptrs":{"low":8,"mid":9,"high":11},"out":[[0,7],[12,15]],"scan":9}]},
+        {"line":"right","vars":[["low",11],["high",12],["left",2]],"checks":3,"views":[{"kind":"array","items":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"ptrs":{"low":10,"high":11},"out":[[0,7],[12,15],[8,9]]}]},
+        {"line":"mid","vars":[["low",11],["high",12],["left",2],["ask","more than 11?"]],"checks":4,"views":[{"kind":"array","items":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"ptrs":{"low":10,"mid":10,"high":11},"out":[[0,7],[12,15],[8,9]],"scan":10}]},
+        {"line":"left","vars":[["low",11],["high",11],["left",1]],"checks":4,"views":[{"kind":"array","items":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"ptrs":{"low":10,"high":10},"out":[[0,7],[12,15],[8,9],[11,11]]}]},
         {"line":"done","vars":[["low",11],["high",11],["left",1],["answer",11]],"checks":4,"views":[{"kind":"array","items":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"ptrs":{"low":10},"out":[[0,7],[12,15],[8,9],[11,11]],"found":10}]}
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
       "title": "Where students slip: one question too many",
       "run": "trap",
       "trace": [8,10],
-      "text": "When only one number is left, you already know the answer. Asking once more wastes a question: 5 instead of 4. In code this is a loop that runs while one or more are left, instead of while more than one is left.",
+      "bug": {
+        "key": "loop",
+        "text": {
+          "plain": "While one or more numbers are left",
+          "python": "    while low <= high:",
+          "java": "    while (low <= high) {",
+          "cpp": "    while (low <= high) {",
+          "javascript": "  while (low <= high) {"
+        }
+      },
+      "text": "When only one number is left, you already know the answer. Asking once more wastes a question: 5 instead of 4. In code, the loop must run only while more than one number is left. If it also runs when one is left, it asks again, and here high stays where it is, so it would keep asking forever.",
       "frames": [
         {"line":"left","vars":[["low",11],["high",11],["left",1]],"checks":4,"views":[{"kind":"array","items":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"ptrs":{"low":10,"high":10},"out":[[0,7],[12,15],[8,9],[11,11]]}]},
         {"line":"mid","vars":[["low",11],["high",11],["left",1],["ask","more than 11?"]],"checks":5,"views":[{"kind":"array","items":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"ptrs":{"low":10,"mid":10,"high":10},"out":[[0,7],[12,15],[8,9],[11,11]],"scan":10}]},
         {"line":"done","vars":[["low",11],["high",11],["left",1],["answer",11]],"checks":5,"views":[{"kind":"array","items":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"ptrs":{"low":10},"out":[[0,7],[12,15],[8,9],[11,11]],"found":10}]}
+      ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "O(log n)",
+      "trace": [9,9],
+      "race": {"n":1000000,"mine":20,"other":1000000},
+      "where": [
+        "Binary search in a sorted list",
+        "Finding a word in a dictionary",
+        "Number guessing games and quiz shows"
+      ],
+      "text": "Now the name. 16, 8, 4, 2, 1: each question halves what is left, so 16 numbers need 4 questions. 10,00,000 numbers need only about 20. Doubling the numbers adds just one question. Work that grows this slowly is called O(log n), said order log n. Log here means how many times you can halve n before 1 is left.",
+      "frames": [
+        {"line":"done","vars":[["low",11],["high",11],["left",1],["answer",11]],"checks":4,"views":[{"kind":"array","items":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"ptrs":{"low":10},"out":[[0,7],[12,15],[8,9],[11,11]],"found":10}]}
       ]
     }
   ],
@@ -162,36 +196,9 @@
     "Work that grows like this is O(log n)."
   ],
   "keyPoints": [
-    "Halving what is left each time needs about log2(n) steps: 4 for 16, about 20 for 10,00,000.",
+    "Halving what is left each time needs about log n steps: 4 for 16, about 20 for 10,00,000.",
     "O(log n) grows very slowly: doubling n adds just one more step.",
     "Stop when one number is left: asking again wastes a step."
   ],
-  "tryIt": {
-    "task": "Write halvings(n): how many times you can halve n (dropping any half, so 5 becomes 2) until it becomes 1. n is at least 1. The starter has a classic bug.",
-    "fn": "halvings",
-    "params": [{"name":"n","type":"long"}],
-    "returns": "long",
-    "tests": [[[16],4],[[10],3],[[1],0]],
-    "hidden": [[[2],1],[[3],1],[[7],2],[[1024],10],[[1000000],19]],
-    "starter": {
-      "python": "def halvings(n):\n    count = 0\n    while n > 0:\n        n = n // 2\n        count += 1\n    return count\n",
-      "javascript": "function halvings(n) {\n  let count = 0;\n  while (n > 0) {\n    n = Math.floor(n / 2);\n    count++;\n  }\n  return count;\n}\n",
-      "java": "class Solution {\n    public long halvings(long n) {\n        long count = 0;\n        while (n > 0) {\n            n = n / 2;\n            count++;\n        }\n        return count;\n    }\n}\n",
-      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long halvings(long long n) {\n        long long count = 0;\n        while (n > 0) {\n            n = n / 2;\n            count++;\n        }\n        return count;\n    }\n};\n"
-    },
-    "solution": {
-      "python": "def halvings(n):\n    count = 0\n    while n > 1:\n        n = n // 2\n        count += 1\n    return count\n",
-      "javascript": "function halvings(n) {\n  let count = 0;\n  while (n > 1) {\n    n = Math.floor(n / 2);\n    count++;\n  }\n  return count;\n}\n",
-      "java": "class Solution {\n    public long halvings(long n) {\n        long count = 0;\n        while (n > 1) {\n            n = n / 2;\n            count++;\n        }\n        return count;\n    }\n}\n",
-      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long halvings(long long n) {\n        long long count = 0;\n        while (n > 1) {\n            n = n / 2;\n            count++;\n        }\n        return count;\n    }\n};\n"
-    },
-    "hints": [
-      {
-        "when": {"code":"n\\s*>\\s*0|n\\s*>=\\s*1"},
-        "text": "Your loop also halves 1 into 0, one step too many. Stop as soon as n is 1."
-      }
-    ],
-    "hint": "Try n = 1 by hand: the answer is 0, because it is already 1."
-  },
-  "practice": ["binary-search-e8","binary-search-e1","binary-search-e2"]
+  "race": {"other":11}
 }

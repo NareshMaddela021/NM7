@@ -1,0 +1,99 @@
+{
+  "lesson": "dsa-13-3",
+  "cheatSheet": {
+    "keyPoints": [
+      "DFS goes as deep as it can, then comes back to try the next road.",
+      "Mark a place seen as soon as you enter it, so you never enter it twice.",
+      "With recursion, the call stack remembers the way back.",
+      "One DFS from a place visits its whole group (all places joined to it).",
+      "It takes O(n + e) time, like BFS. It does NOT find the fewest roads."
+    ],
+    "syntax": [
+      {
+        "code": "def go(u):\n    seen[u] = True\n    for w in adj[u]:\n        if not seen[w]:\n            go(w)",
+        "note": "DFS with recursion.",
+        "langs": {
+          "javascript": "function go(u) {\n  seen[u] = true;\n  for (const w of adj[u]) {\n    if (!seen[w]) go(w);\n  }\n}",
+          "java": "void go(int u) {\n    seen[u] = true;\n    for (int w : adj.get(u))\n        if (!seen[w]) go(w);\n}",
+          "cpp": "void go(int u) {\n    seen[u] = true;\n    for (int w : adj[u])\n        if (!seen[w]) go(w);\n}"
+        }
+      },
+      {
+        "code": "groups = 0\nfor u in range(n):\n    if not seen[u]:\n        groups += 1\n        go(u)",
+        "note": "Count the groups: each new DFS starts a new group.",
+        "langs": {
+          "javascript": "let groups = 0;\nfor (let u = 0; u < n; u++) {\n  if (!seen[u]) {\n    groups += 1;\n    go(u);\n  }\n}",
+          "java": "int groups = 0;\nfor (int u = 0; u < n; u++)\n    if (!seen[u]) { groups++; go(u); }",
+          "cpp": "int groups = 0;\nfor (int u = 0; u < n; u++)\n    if (!seen[u]) { groups++; go(u); }"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Forgetting to mark a place seen.",
+        "fix": "Mark it first thing inside go, or DFS can go round a loop forever."
+      },
+      {
+        "mistake": "Expecting DFS to find the fewest roads.",
+        "fix": "DFS finds A way. Use BFS for the fewest roads."
+      },
+      {
+        "mistake": "Calling DFS only from place 0 when the map has many groups.",
+        "fix": "Loop over every place and start a DFS from each one not yet seen."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "What does DFS do when it reaches a place with no new neighbours?",
+      "options": [
+        "It stops the whole search",
+        "It goes back to the last place that still has an untried road",
+        "It starts again from place 0"
+      ],
+      "answer": 1,
+      "explain": "DFS backtracks: it returns to the last fork and tries the next road."
+    },
+    {
+      "q": "With recursion, what remembers the way back in DFS?",
+      "options": [
+        "The call stack",
+        "A queue",
+        "A sorted list"
+      ],
+      "answer": 0,
+      "explain": "Each call waits on the call stack until its deeper calls finish, so returning walks back."
+    },
+    {
+      "q": "Roads 0 - 1, 1 - 2 and 3 - 4. How many groups are there?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "5"
+      ],
+      "answer": 1,
+      "explain": "0, 1 and 2 form one group, 3 and 4 form another."
+    },
+    {
+      "q": "Which search finds the fewest roads from s to t?",
+      "options": [
+        "DFS",
+        "Both always",
+        "BFS"
+      ],
+      "answer": 2,
+      "explain": "BFS goes ring by ring. DFS may reach t by a long way first."
+    },
+    {
+      "q": "Why must DFS mark places seen?",
+      "options": [
+        "To print them",
+        "So it never enters the same place twice and cannot loop forever",
+        "To sort them"
+      ],
+      "answer": 1,
+      "explain": "Without the mark, a loop of roads would make DFS go round and round."
+    }
+  ]
+}

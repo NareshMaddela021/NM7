@@ -1,0 +1,131 @@
+{
+  "chapter": "dsa-ch17",
+  "finished": true,
+  "problem": {
+    "id": "dsa-ch17-grand",
+    "display": "Grand assignment 17",
+    "kind": "grand",
+    "level": "Hard",
+    "title": "Platforms at a railway station",
+    "prompt": "Train i arrives at arrivals[i] and leaves at departures[i]. Times are 24-hour clock numbers, so 930 means 9:30. A platform is busy from a train's arrival to its departure, both included, so a train arriving at the same minute another leaves needs a different platform. Give back the fewest platforms so no train waits.",
+    "type": "function",
+    "fn": "min_platforms",
+    "params": [
+      {
+        "name": "arrivals",
+        "type": "long[]"
+      },
+      {
+        "name": "departures",
+        "type": "long[]"
+      }
+    ],
+    "returns": "int",
+    "tests": [
+      [
+        [
+          [
+            900,
+            940,
+            950,
+            1100,
+            1500,
+            1800
+          ],
+          [
+            910,
+            1200,
+            1120,
+            1130,
+            1900,
+            2000
+          ]
+        ],
+        3
+      ],
+      [
+        [
+          [
+            900,
+            1000
+          ],
+          [
+            930,
+            1030
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            900,
+            930
+          ],
+          [
+            930,
+            1000
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          [],
+          []
+        ],
+        0
+      ],
+      [
+        [
+          [
+            100,
+            100,
+            100
+          ],
+          [
+            200,
+            200,
+            200
+          ]
+        ],
+        3
+      ]
+    ],
+    "examples": [
+      {
+        "test": 0,
+        "why": "At 11:00 the trains of 9:40, 9:50 and 11:00 are all in: 3 platforms."
+      },
+      {
+        "test": 1,
+        "why": "The first train leaves before the second arrives: 1 platform."
+      },
+      {
+        "test": 2,
+        "why": "The second train arrives at 9:30, the same minute the first leaves. Both are on the station at 9:30: 2 platforms."
+      }
+    ],
+    "hints": {
+      "idea": "Only the order of events matters: arrivals add a train, departures remove one.",
+      "approach": "Sort the arrivals and the departures separately, then walk both with two pointers.",
+      "outline": "If the next arrival is at or before the next departure, a train comes in (add 1). Else one leaves (take 1 off). Keep the biggest count."
+    },
+    "tutorial": {
+      "steps": [
+        "Sort arrivals and departures, each on its own.",
+        "Set i = 0, j = 0, now = 0 and best = 0.",
+        "While i is inside arrivals: if arrivals[i] <= departures[j], add 1 to now and move i. Else take 1 off now and move j.",
+        "Keep best as the biggest now.",
+        "Give back best."
+      ],
+      "why": "This joins sorting, two pointers and the greedy idea of handling events in time order. The count of trains at any moment is the number of platforms needed then."
+    },
+    "solution": {
+      "python": "def min_platforms(arrivals, departures):\n    arr = sorted(arrivals)\n    dep = sorted(departures)\n    i = 0\n    j = 0\n    now = 0\n    best = 0\n    while i < len(arr):\n        if arr[i] <= dep[j]:\n            now += 1\n            i += 1\n        else:\n            now -= 1\n            j += 1\n        best = max(best, now)\n    return best\n",
+      "javascript": "function minPlatforms(arrivals, departures) {\n  const arr = arrivals.slice().sort((a, b) => a - b);\n  const dep = departures.slice().sort((a, b) => a - b);\n  let i = 0;\n  let j = 0;\n  let now = 0;\n  let best = 0;\n  while (i < arr.length) {\n    if (arr[i] <= dep[j]) {\n      now += 1;\n      i += 1;\n    } else {\n      now -= 1;\n      j += 1;\n    }\n    best = Math.max(best, now);\n  }\n  return best;\n}\n",
+      "java": "import java.util.*;\n\nclass Solution {\n    public int minPlatforms(long[] arrivals, long[] departures) {\n        long[] arr = arrivals.clone(), dep = departures.clone();\n        Arrays.sort(arr);\n        Arrays.sort(dep);\n        int i = 0, j = 0, now = 0, best = 0;\n        while (i < arr.length) {\n            if (arr[i] <= dep[j]) { now++; i++; }\n            else { now--; j++; }\n            best = Math.max(best, now);\n        }\n        return best;\n    }\n}\n",
+      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int minPlatforms(vector<long long> arrivals, vector<long long> departures) {\n        sort(arrivals.begin(), arrivals.end());\n        sort(departures.begin(), departures.end());\n        size_t i = 0, j = 0;\n        int now = 0, best = 0;\n        while (i < arrivals.size()) {\n            if (arrivals[i] <= departures[j]) { now++; i++; }\n            else { now--; j++; }\n            best = max(best, now);\n        }\n        return best;\n    }\n};\n"
+    }
+  }
+}

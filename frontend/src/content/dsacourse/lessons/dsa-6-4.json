@@ -1,0 +1,1484 @@
+{
+ "lesson": "dsa-6-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "The list splits in half again and again down to single numbers, then sorted halves are joined back by taking the smaller front number each time.",
+   "views": [
+    {
+     "kind": "array",
+     "name": "left",
+     "items": [
+      3,
+      8,
+      27,
+      38
+     ]
+    },
+    {
+     "kind": "array",
+     "name": "right",
+     "items": [
+      9,
+      10,
+      43,
+      82
+     ]
+    }
+   ]
+  },
+  "example": "Two class sections each have a merit list. To make one school list, look at the top of both lists and take the better one, again and again.",
+  "name": "Merge sort",
+  "definition": "Merge sort splits the list in half, sorts each half the same way, then merges the two sorted halves into one.",
+  "usedIn": "Sorting big lists in O(n log n), sorting linked lists, sorting data too big for memory, and stable sorts in many languages."
+ },
+ "questions": [
+  {
+   "id": "dsa-6-4-q1",
+   "display": "9.5.1",
+   "kind": "practice",
+   "level": "Easy",
+   "warmup": "change",
+   "title": "Take the smaller front",
+   "prompt": "merge(a, b) joins two lists that are each sorted smallest first into one sorted list. Right now it takes the bigger front number each time. Change one line.",
+   "type": "function",
+   "fn": "merge",
+   "params": [
+    {
+     "name": "a",
+     "type": "long[]"
+    },
+    {
+     "name": "b",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      [
+       3,
+       27,
+       38
+      ],
+      [
+       9,
+       10,
+       43,
+       82
+      ]
+     ],
+     [
+      3,
+      9,
+      10,
+      27,
+      38,
+      43,
+      82
+     ]
+    ],
+    [
+     [
+      [],
+      [
+       4
+      ]
+     ],
+     [
+      4
+     ]
+    ],
+    [
+     [
+      [
+       2,
+       2
+      ],
+      [
+       2
+      ]
+     ],
+     [
+      2,
+      2,
+      2
+     ]
+    ],
+    [
+     [
+      [
+       5
+      ],
+      []
+     ],
+     [
+      5
+     ]
+    ],
+    [
+     [
+      [
+       -4,
+       1,
+       9
+      ],
+      [
+       -6,
+       0,
+       9,
+       11
+      ]
+     ],
+     [
+      -6,
+      -4,
+      0,
+      1,
+      9,
+      9,
+      11
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "3, 9, 10, 27, 38, 43, 82."
+    },
+    {
+     "test": 1,
+     "why": "a is empty: 4."
+    },
+    {
+     "test": 2,
+     "why": "Three 2s."
+    }
+   ],
+   "hints": {
+    "idea": "Each step takes the smaller of the two front numbers.",
+    "approach": "Look at the if inside the loop.",
+    "outline": "It should test a[i] <= b[j]."
+   },
+   "tutorial": {
+    "steps": [
+     "Find the if that chooses between a[i] and b[j].",
+     "It takes a[i] when a[i] is bigger.",
+     "Turn the compare round to a[i] <= b[j]."
+    ],
+    "why": "The smaller front number is the smallest of everything left, so taking it each time keeps the result sorted."
+   },
+   "solution": {
+    "python": "def merge(a, b):\n    out = []\n    i = 0\n    j = 0\n    while i < len(a) and j < len(b):\n        if a[i] <= b[j]:\n            out.append(a[i])\n            i += 1\n        else:\n            out.append(b[j])\n            j += 1\n    return out + a[i:] + b[j:]\n",
+    "javascript": "function merge(a, b) {\n  const out = [];\n  let i = 0;\n  let j = 0;\n  while (i < a.length && j < b.length) {\n    if (a[i] <= b[j]) {\n      out.push(a[i]);\n      i += 1;\n    } else {\n      out.push(b[j]);\n      j += 1;\n    }\n  }\n  return out.concat(a.slice(i), b.slice(j));\n}\n",
+    "java": "class Solution {\n    public long[] merge(long[] a, long[] b) {\n        long[] out = new long[a.length + b.length];\n        int i = 0, j = 0, k = 0;\n        while (i < a.length && j < b.length) {\n            if (a[i] <= b[j]) {\n                out[k++] = a[i++];\n            } else {\n                out[k++] = b[j++];\n            }\n        }\n        while (i < a.length) out[k++] = a[i++];\n        while (j < b.length) out[k++] = b[j++];\n        return out;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> merge(vector<long long> a, vector<long long> b) {\n        vector<long long> out;\n        size_t i = 0, j = 0;\n        while (i < a.size() && j < b.size()) {\n            if (a[i] <= b[j]) {\n                out.push_back(a[i++]);\n            } else {\n                out.push_back(b[j++]);\n            }\n        }\n        while (i < a.size()) out.push_back(a[i++]);\n        while (j < b.size()) out.push_back(b[j++]);\n        return out;\n    }\n};\n"
+   },
+   "starter": {
+    "python": "def merge(a, b):\n    out = []\n    i = 0\n    j = 0\n    while i < len(a) and j < len(b):\n        if a[i] >= b[j]:\n            out.append(a[i])\n            i += 1\n        else:\n            out.append(b[j])\n            j += 1\n    return out + a[i:] + b[j:]\n",
+    "javascript": "function merge(a, b) {\n  const out = [];\n  let i = 0;\n  let j = 0;\n  while (i < a.length && j < b.length) {\n    if (a[i] >= b[j]) {\n      out.push(a[i]);\n      i += 1;\n    } else {\n      out.push(b[j]);\n      j += 1;\n    }\n  }\n  return out.concat(a.slice(i), b.slice(j));\n}\n"
+   }
+  },
+  {
+   "id": "dsa-6-4-q2",
+   "display": "9.5.2",
+   "kind": "practice",
+   "level": "Easy",
+   "warmup": "blank",
+   "title": "Copy the rest",
+   "prompt": "merge(a, b) joins two sorted lists. When one list runs out, the rest of the other list is added at the end. Fill the blank so the rest of b starts at the right box.",
+   "type": "function",
+   "fn": "merge",
+   "params": [
+    {
+     "name": "a",
+     "type": "long[]"
+    },
+    {
+     "name": "b",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      [
+       1,
+       2
+      ],
+      [
+       3,
+       4,
+       5
+      ]
+     ],
+     [
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    ],
+    [
+     [
+      [
+       6,
+       7
+      ],
+      [
+       1
+      ]
+     ],
+     [
+      1,
+      6,
+      7
+     ]
+    ],
+    [
+     [
+      [],
+      [
+       4,
+       8
+      ]
+     ],
+     [
+      4,
+      8
+     ]
+    ],
+    [
+     [
+      [
+       3
+      ],
+      [
+       3
+      ]
+     ],
+     [
+      3,
+      3
+     ]
+    ],
+    [
+     [
+      [
+       0,
+       10
+      ],
+      [
+       5,
+       6,
+       7
+      ]
+     ],
+     [
+      0,
+      5,
+      6,
+      7,
+      10
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "a runs out first, then 3, 4, 5 are added."
+    },
+    {
+     "test": 1,
+     "why": "1 is taken, b runs out, then 6, 7 are added."
+    },
+    {
+     "test": 2,
+     "why": "a is empty: all of b."
+    }
+   ],
+   "hints": {
+    "idea": "j is the first box of b not taken yet.",
+    "approach": "The rest of b is from box j to the end.",
+    "outline": "The blank is j."
+   },
+   "tutorial": {
+    "steps": [
+     "The loop stops when one list runs out.",
+     "The rest of a is a[i:] and the rest of b starts at j.",
+     "Write j."
+    ],
+    "why": "Whatever is left is already sorted and bigger than everything taken, so it can be added as it is."
+   },
+   "solution": {
+    "python": "def merge(a, b):\n    out = []\n    i = 0\n    j = 0\n    while i < len(a) and j < len(b):\n        if a[i] <= b[j]:\n            out.append(a[i])\n            i += 1\n        else:\n            out.append(b[j])\n            j += 1\n    return out + a[i:] + b[j:]\n",
+    "javascript": "function merge(a, b) {\n  const out = [];\n  let i = 0;\n  let j = 0;\n  while (i < a.length && j < b.length) {\n    if (a[i] <= b[j]) {\n      out.push(a[i]);\n      i += 1;\n    } else {\n      out.push(b[j]);\n      j += 1;\n    }\n  }\n  return out.concat(a.slice(i), b.slice(j));\n}\n",
+    "java": "class Solution {\n    public long[] merge(long[] a, long[] b) {\n        long[] out = new long[a.length + b.length];\n        int i = 0, j = 0, k = 0;\n        while (i < a.length && j < b.length) {\n            if (a[i] <= b[j]) {\n                out[k++] = a[i++];\n            } else {\n                out[k++] = b[j++];\n            }\n        }\n        while (i < a.length) out[k++] = a[i++];\n        while (j < b.length) out[k++] = b[j++];\n        return out;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> merge(vector<long long> a, vector<long long> b) {\n        vector<long long> out;\n        size_t i = 0, j = 0;\n        while (i < a.size() && j < b.size()) {\n            if (a[i] <= b[j]) {\n                out.push_back(a[i++]);\n            } else {\n                out.push_back(b[j++]);\n            }\n        }\n        while (i < a.size()) out.push_back(a[i++]);\n        while (j < b.size()) out.push_back(b[j++]);\n        return out;\n    }\n};\n"
+   },
+   "starter": {
+    "python": "def merge(a, b):\n    out = []\n    i = 0\n    j = 0\n    while i < len(a) and j < len(b):\n        if a[i] <= b[j]:\n            out.append(a[i])\n            i += 1\n        else:\n            out.append(b[j])\n            j += 1\n    return out + a[i:] + b[___:]\n",
+    "javascript": "function merge(a, b) {\n  const out = [];\n  let i = 0;\n  let j = 0;\n  while (i < a.length && j < b.length) {\n    if (a[i] <= b[j]) {\n      out.push(a[i]);\n      i += 1;\n    } else {\n      out.push(b[j]);\n      j += 1;\n    }\n  }\n  return out.concat(a.slice(i), b.slice(___));\n}\n"
+   }
+  },
+  {
+   "id": "dsa-6-4-q3",
+   "display": "9.5.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Merge, biggest first",
+   "prompt": "a and b are each sorted biggest first. Write merge_desc(a, b): one list with all the numbers, biggest first.",
+   "type": "function",
+   "fn": "merge_desc",
+   "params": [
+    {
+     "name": "a",
+     "type": "long[]"
+    },
+    {
+     "name": "b",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      [
+       38,
+       27,
+       3
+      ],
+      [
+       82,
+       43,
+       10,
+       9
+      ]
+     ],
+     [
+      82,
+      43,
+      38,
+      27,
+      10,
+      9,
+      3
+     ]
+    ],
+    [
+     [
+      [],
+      [
+       4
+      ]
+     ],
+     [
+      4
+     ]
+    ],
+    [
+     [
+      [
+       2,
+       2
+      ],
+      [
+       2
+      ]
+     ],
+     [
+      2,
+      2,
+      2
+     ]
+    ],
+    [
+     [
+      [
+       5
+      ],
+      []
+     ],
+     [
+      5
+     ]
+    ],
+    [
+     [
+      [
+       9,
+       1,
+       -4
+      ],
+      [
+       11,
+       9,
+       0,
+       -6
+      ]
+     ],
+     [
+      11,
+      9,
+      9,
+      1,
+      0,
+      -4,
+      -6
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "82, 43, 38, 27, 10, 9, 3."
+    },
+    {
+     "test": 1,
+     "why": "a is empty: 4."
+    },
+    {
+     "test": 2,
+     "why": "Three 2s."
+    }
+   ],
+   "hints": {
+    "idea": "Same idea, but take the bigger front number.",
+    "approach": "Test a[i] >= b[j].",
+    "outline": "Add the rest of each list at the end."
+   },
+   "tutorial": {
+    "steps": [
+     "i = 0, j = 0, out = [].",
+     "While both have numbers, append the bigger front number and move its pointer.",
+     "Give back out + a[i:] + b[j:]."
+    ],
+    "why": "Merging works in either order as long as both lists and the compare agree."
+   },
+   "solution": {
+    "python": "def merge_desc(a, b):\n    out = []\n    i = 0\n    j = 0\n    while i < len(a) and j < len(b):\n        if a[i] >= b[j]:\n            out.append(a[i])\n            i += 1\n        else:\n            out.append(b[j])\n            j += 1\n    return out + a[i:] + b[j:]\n\n",
+    "javascript": "function mergeDesc(a, b) {\n  const out = [];\n  let i = 0;\n  let j = 0;\n  while (i < a.length && j < b.length) {\n    if (a[i] >= b[j]) {\n      out.push(a[i]);\n      i += 1;\n    } else {\n      out.push(b[j]);\n      j += 1;\n    }\n  }\n  return out.concat(a.slice(i), b.slice(j));\n}\n",
+    "java": "class Solution {\n    public long[] mergeDesc(long[] a, long[] b) {\n        long[] out = new long[a.length + b.length];\n        int i = 0, j = 0, k = 0;\n        while (i < a.length && j < b.length) {\n            if (a[i] >= b[j]) {\n                out[k++] = a[i++];\n            } else {\n                out[k++] = b[j++];\n            }\n        }\n        while (i < a.length) out[k++] = a[i++];\n        while (j < b.length) out[k++] = b[j++];\n        return out;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> mergeDesc(vector<long long> a, vector<long long> b) {\n        vector<long long> out;\n        size_t i = 0, j = 0;\n        while (i < a.size() && j < b.size()) {\n            if (a[i] >= b[j]) {\n                out.push_back(a[i++]);\n            } else {\n                out.push_back(b[j++]);\n            }\n        }\n        while (i < a.size()) out.push_back(a[i++]);\n        while (j < b.size()) out.push_back(b[j++]);\n        return out;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-6-4-q4",
+   "display": "9.5.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Merge sort",
+   "prompt": "Write merge_sort(nums): sort smallest first with merge sort. A list of 0 or 1 numbers is already sorted. Otherwise split it in half, sort each half, and merge them. Write merge(a, b) as a helper.",
+   "type": "function",
+   "fn": "merge_sort",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      [
+       38,
+       27,
+       43,
+       3,
+       9,
+       82,
+       10
+      ]
+     ],
+     [
+      3,
+      9,
+      10,
+      27,
+      38,
+      43,
+      82
+     ]
+    ],
+    [
+     [
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       3,
+       3,
+       1
+      ]
+     ],
+     [
+      1,
+      3,
+      3
+     ]
+    ],
+    [
+     [
+      [
+       1
+      ]
+     ],
+     [
+      1
+     ]
+    ],
+    [
+     [
+      [
+       6,
+       5,
+       4,
+       3,
+       2,
+       1
+      ]
+     ],
+     [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    ],
+    [
+     [
+      [
+       -2,
+       7,
+       0,
+       -9,
+       7
+      ]
+     ],
+     [
+      -9,
+      -2,
+      0,
+      7,
+      7
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "3, 9, 10, 27, 38, 43, 82."
+    },
+    {
+     "test": 1,
+     "why": "Empty."
+    },
+    {
+     "test": 2,
+     "why": "1, 3, 3."
+    }
+   ],
+   "hints": {
+    "idea": "The base case is a list of 0 or 1 numbers.",
+    "approach": "Split at mid = len(nums) // 2 with slices.",
+    "outline": "Sort both halves with merge_sort, then merge them."
+   },
+   "tutorial": {
+    "steps": [
+     "If len(nums) <= 1, give back nums.",
+     "left = merge_sort(nums[:mid]), right = merge_sort(nums[mid:]).",
+     "Give back merge(left, right)."
+    ],
+    "why": "There are about log n levels of splitting and each level merges n numbers in all, so merge sort is O(n log n)."
+   },
+   "solution": {
+    "python": "def merge(a, b):\n    out = []\n    i = 0\n    j = 0\n    while i < len(a) and j < len(b):\n        if a[i] <= b[j]:\n            out.append(a[i])\n            i += 1\n        else:\n            out.append(b[j])\n            j += 1\n    return out + a[i:] + b[j:]\n\ndef merge_sort(nums):\n    if len(nums) <= 1:\n        return nums\n    mid = len(nums) // 2\n    left = merge_sort(nums[:mid])\n    right = merge_sort(nums[mid:])\n    return merge(left, right)\n",
+    "javascript": "function merge(a, b) {\n  const out = [];\n  let i = 0;\n  let j = 0;\n  while (i < a.length && j < b.length) {\n    if (a[i] <= b[j]) {\n      out.push(a[i]);\n      i += 1;\n    } else {\n      out.push(b[j]);\n      j += 1;\n    }\n  }\n  return out.concat(a.slice(i), b.slice(j));\n}\n\nfunction mergeSort(nums) {\n  if (nums.length <= 1) {\n    return nums;\n  }\n  const mid = Math.floor(nums.length / 2);\n  const left = mergeSort(nums.slice(0, mid));\n  const right = mergeSort(nums.slice(mid));\n  return merge(left, right);\n}\n",
+    "java": "class Solution {\n    long[] merge(long[] a, long[] b) {\n        long[] out = new long[a.length + b.length];\n        int i = 0, j = 0, k = 0;\n        while (i < a.length && j < b.length) {\n            if (a[i] <= b[j]) {\n                out[k++] = a[i++];\n            } else {\n                out[k++] = b[j++];\n            }\n        }\n        while (i < a.length) out[k++] = a[i++];\n        while (j < b.length) out[k++] = b[j++];\n        return out;\n    }\n\n    public long[] mergeSort(long[] nums) {\n        if (nums.length <= 1) {\n            return nums;\n        }\n        int mid = nums.length / 2;\n        long[] left = mergeSort(java.util.Arrays.copyOfRange(nums, 0, mid));\n        long[] right = mergeSort(java.util.Arrays.copyOfRange(nums, mid, nums.length));\n        return merge(left, right);\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> merge(vector<long long> a, vector<long long> b) {\n        vector<long long> out;\n        size_t i = 0, j = 0;\n        while (i < a.size() && j < b.size()) {\n            if (a[i] <= b[j]) {\n                out.push_back(a[i++]);\n            } else {\n                out.push_back(b[j++]);\n            }\n        }\n        while (i < a.size()) out.push_back(a[i++]);\n        while (j < b.size()) out.push_back(b[j++]);\n        return out;\n    }\n\n    vector<long long> mergeSort(vector<long long> nums) {\n        if (nums.size() <= 1) {\n            return nums;\n        }\n        size_t mid = nums.size() / 2;\n        vector<long long> left = mergeSort(vector<long long>(nums.begin(), nums.begin() + mid));\n        vector<long long> right = mergeSort(vector<long long>(nums.begin() + mid, nums.end()));\n        return merge(left, right);\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-6-4-q5",
+   "display": "9.5.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Join without repeats",
+   "prompt": "a and b are each sorted smallest first and may have repeats. Write merge_unique(a, b): one sorted list with every number that is in a or b, each just once.",
+   "type": "function",
+   "fn": "merge_unique",
+   "params": [
+    {
+     "name": "a",
+     "type": "long[]"
+    },
+    {
+     "name": "b",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      [
+       1,
+       3,
+       5
+      ],
+      [
+       3,
+       4,
+       5,
+       6
+      ]
+     ],
+     [
+      1,
+      3,
+      4,
+      5,
+      6
+     ]
+    ],
+    [
+     [
+      [],
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       2,
+       2,
+       2
+      ],
+      [
+       2
+      ]
+     ],
+     [
+      2
+     ]
+    ],
+    [
+     [
+      [
+       1,
+       2
+      ],
+      [
+       3,
+       4
+      ]
+     ],
+     [
+      1,
+      2,
+      3,
+      4
+     ]
+    ],
+    [
+     [
+      [
+       -1,
+       -1,
+       0
+      ],
+      [
+       0,
+       0,
+       7
+      ]
+     ],
+     [
+      -1,
+      0,
+      7
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1, 3, 4, 5, 6: 3 and 5 only once."
+    },
+    {
+     "test": 1,
+     "why": "Nothing."
+    },
+    {
+     "test": 2,
+     "why": "Just 2."
+    }
+   ],
+   "hints": {
+    "idea": "Merge as usual.",
+    "approach": "Before appending a number, check it is not the same as the last one appended.",
+    "outline": "Do the same check for the rest of each list."
+   },
+   "tutorial": {
+    "steps": [
+     "Write add(x): append x only if out is empty or its last number is not x.",
+     "Merge, calling add for each number taken.",
+     "Then call add for the rest of a and the rest of b."
+    ],
+    "why": "In a sorted output, a repeat can only be next to the number before it, so checking the last appended number is enough."
+   },
+   "solution": {
+    "python": "def merge_unique(a, b):\n    out = []\n    i = 0\n    j = 0\n    while i < len(a) or j < len(b):\n        if j == len(b) or (i < len(a) and a[i] <= b[j]):\n            x = a[i]\n            i += 1\n        else:\n            x = b[j]\n            j += 1\n        if len(out) == 0 or out[len(out) - 1] != x:\n            out.append(x)\n    return out\n\n",
+    "javascript": "function mergeUnique(a, b) {\n  const out = [];\n  let i = 0;\n  let j = 0;\n  while (i < a.length || j < b.length) {\n    let x;\n    if (j === b.length || (i < a.length && a[i] <= b[j])) {\n      x = a[i];\n      i += 1;\n    } else {\n      x = b[j];\n      j += 1;\n    }\n    if (out.length === 0 || out[out.length - 1] !== x) {\n      out.push(x);\n    }\n  }\n  return out;\n}\n\n",
+    "java": "class Solution {\n    public long[] mergeUnique(long[] a, long[] b) {\n        long[] out = new long[a.length + b.length];\n        int i = 0, j = 0, k = 0;\n        while (i < a.length || j < b.length) {\n            long x;\n            if (j == b.length || (i < a.length && a[i] <= b[j])) {\n                x = a[i++];\n            } else {\n                x = b[j++];\n            }\n            if (k == 0 || out[k - 1] != x) {\n                out[k++] = x;\n            }\n        }\n        return java.util.Arrays.copyOf(out, k);\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> mergeUnique(vector<long long> a, vector<long long> b) {\n        vector<long long> out;\n        size_t i = 0, j = 0;\n        while (i < a.size() || j < b.size()) {\n            long long x;\n            if (j == b.size() || (i < a.size() && a[i] <= b[j])) {\n                x = a[i++];\n            } else {\n                x = b[j++];\n            }\n            if (out.empty() || out.back() != x) {\n                out.push_back(x);\n            }\n        }\n        return out;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-6-4-q6",
+   "display": "9.5.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Count the merge compares",
+   "prompt": "Write merge_compares(a, b): how many times merge compares a front number of a with a front number of b while joining two sorted lists. Adding the rest at the end needs no compares.",
+   "type": "function",
+   "fn": "merge_compares",
+   "params": [
+    {
+     "name": "a",
+     "type": "long[]"
+    },
+    {
+     "name": "b",
+     "type": "long[]"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       4,
+       5,
+       6
+      ]
+     ],
+     3
+    ],
+    [
+     [
+      [
+       1,
+       4
+      ],
+      [
+       2,
+       3
+      ]
+     ],
+     3
+    ],
+    [
+     [
+      [],
+      [
+       1,
+       2
+      ]
+     ],
+     0
+    ],
+    [
+     [
+      [
+       1,
+       3,
+       5
+      ],
+      [
+       2,
+       4,
+       6
+      ]
+     ],
+     5
+    ],
+    [
+     [
+      [
+       5
+      ],
+      [
+       5
+      ]
+     ],
+     1
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "a runs out after 3 compares: 3."
+    },
+    {
+     "test": 1,
+     "why": "1, 2, 3 are each taken after a compare; b runs out: 3."
+    },
+    {
+     "test": 2,
+     "why": "No compares: 0."
+    }
+   ],
+   "hints": {
+    "idea": "Each pass of the while loop makes one compare.",
+    "approach": "Count the passes.",
+    "outline": "The rest is added with no compare."
+   },
+   "tutorial": {
+    "steps": [
+     "compares = 0.",
+     "Merge as usual, adding 1 each time round the loop.",
+     "Give back compares."
+    ],
+    "why": "Merging lists of sizes m and n takes at most m + n - 1 compares, which is why each merge level costs O(n)."
+   },
+   "solution": {
+    "python": "def merge_compares(a, b):\n    i = 0\n    j = 0\n    compares = 0\n    while i < len(a) and j < len(b):\n        compares += 1\n        if a[i] <= b[j]:\n            i += 1\n        else:\n            j += 1\n    return compares\n\n",
+    "javascript": "function mergeCompares(a, b) {\n  let i = 0;\n  let j = 0;\n  let compares = 0;\n  while (i < a.length && j < b.length) {\n    compares += 1;\n    if (a[i] <= b[j]) {\n      i += 1;\n    } else {\n      j += 1;\n    }\n  }\n  return compares;\n}\n\n",
+    "java": "class Solution {\n    public int mergeCompares(long[] a, long[] b) {\n        int i = 0, j = 0, compares = 0;\n        while (i < a.length && j < b.length) {\n            compares++;\n            if (a[i] <= b[j]) {\n                i++;\n            } else {\n                j++;\n            }\n        }\n        return compares;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int mergeCompares(vector<long long> a, vector<long long> b) {\n        size_t i = 0, j = 0;\n        int compares = 0;\n        while (i < a.size() && j < b.size()) {\n            compares++;\n            if (a[i] <= b[j]) {\n                i++;\n            } else {\n                j++;\n            }\n        }\n        return compares;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-6-4-q7",
+   "display": "9.5.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Merge sort, biggest first",
+   "prompt": "Write merge_sort_desc(nums): sort biggest first with merge sort.",
+   "type": "function",
+   "fn": "merge_sort_desc",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      [
+       38,
+       27,
+       43,
+       3,
+       9,
+       82,
+       10
+      ]
+     ],
+     [
+      82,
+      43,
+      38,
+      27,
+      10,
+      9,
+      3
+     ]
+    ],
+    [
+     [
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     [
+      3,
+      2,
+      1
+     ]
+    ],
+    [
+     [
+      [
+       4
+      ]
+     ],
+     [
+      4
+     ]
+    ],
+    [
+     [
+      [
+       0,
+       -1,
+       5,
+       5
+      ]
+     ],
+     [
+      5,
+      5,
+      0,
+      -1
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "82, 43, 38, 27, 10, 9, 3."
+    },
+    {
+     "test": 1,
+     "why": "Empty."
+    },
+    {
+     "test": 2,
+     "why": "3, 2, 1."
+    }
+   ],
+   "hints": {
+    "idea": "Same splitting as merge sort.",
+    "approach": "Merge by taking the bigger front number.",
+    "outline": "Both halves come back biggest first, so the merge agrees with them."
+   },
+   "tutorial": {
+    "steps": [
+     "Base case: 0 or 1 numbers.",
+     "Sort both halves with merge_sort_desc.",
+     "Merge them taking the bigger front number first."
+    ],
+    "why": "Only the merge step knows the order; the splitting is the same either way."
+   },
+   "solution": {
+    "python": "def merge_desc(a, b):\n    out = []\n    i = 0\n    j = 0\n    while i < len(a) and j < len(b):\n        if a[i] >= b[j]:\n            out.append(a[i])\n            i += 1\n        else:\n            out.append(b[j])\n            j += 1\n    return out + a[i:] + b[j:]\n\ndef merge_sort_desc(nums):\n    if len(nums) <= 1:\n        return nums\n    mid = len(nums) // 2\n    return merge_desc(merge_sort_desc(nums[:mid]), merge_sort_desc(nums[mid:]))\n\n",
+    "javascript": "function mergeDesc(a, b) {\n  const out = [];\n  let i = 0;\n  let j = 0;\n  while (i < a.length && j < b.length) {\n    if (a[i] >= b[j]) {\n      out.push(a[i]);\n      i += 1;\n    } else {\n      out.push(b[j]);\n      j += 1;\n    }\n  }\n  return out.concat(a.slice(i), b.slice(j));\n}\n\nfunction mergeSortDesc(nums) {\n  if (nums.length <= 1) {\n    return nums;\n  }\n  const mid = Math.floor(nums.length / 2);\n  return mergeDesc(mergeSortDesc(nums.slice(0, mid)), mergeSortDesc(nums.slice(mid)));\n}\n",
+    "java": "class Solution {\n    long[] mergeDesc(long[] a, long[] b) {\n        long[] out = new long[a.length + b.length];\n        int i = 0, j = 0, k = 0;\n        while (i < a.length && j < b.length) {\n            if (a[i] >= b[j]) {\n                out[k++] = a[i++];\n            } else {\n                out[k++] = b[j++];\n            }\n        }\n        while (i < a.length) out[k++] = a[i++];\n        while (j < b.length) out[k++] = b[j++];\n        return out;\n    }\n\n    public long[] mergeSortDesc(long[] nums) {\n        if (nums.length <= 1) {\n            return nums;\n        }\n        int mid = nums.length / 2;\n        return mergeDesc(mergeSortDesc(java.util.Arrays.copyOfRange(nums, 0, mid)),\n                mergeSortDesc(java.util.Arrays.copyOfRange(nums, mid, nums.length)));\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> mergeDesc(vector<long long> a, vector<long long> b) {\n        vector<long long> out;\n        size_t i = 0, j = 0;\n        while (i < a.size() && j < b.size()) {\n            if (a[i] >= b[j]) {\n                out.push_back(a[i++]);\n            } else {\n                out.push_back(b[j++]);\n            }\n        }\n        while (i < a.size()) out.push_back(a[i++]);\n        while (j < b.size()) out.push_back(b[j++]);\n        return out;\n    }\n\n    vector<long long> mergeSortDesc(vector<long long> nums) {\n        if (nums.size() <= 1) {\n            return nums;\n        }\n        size_t mid = nums.size() / 2;\n        return mergeDesc(mergeSortDesc(vector<long long>(nums.begin(), nums.begin() + mid)),\n                mergeSortDesc(vector<long long>(nums.begin() + mid, nums.end())));\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-6-4-q8",
+   "display": "9.5.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Merge sort the words",
+   "prompt": "Write sort_words(words): sort the words in dictionary order with merge sort. All words are in small letters.",
+   "type": "function",
+   "fn": "sort_words",
+   "params": [
+    {
+     "name": "words",
+     "type": "string[]"
+    }
+   ],
+   "returns": "string[]",
+   "tests": [
+    [
+     [
+      [
+       "mango",
+       "apple",
+       "kiwi",
+       "banana"
+      ]
+     ],
+     [
+      "apple",
+      "banana",
+      "kiwi",
+      "mango"
+     ]
+    ],
+    [
+     [
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       "b",
+       "a",
+       "b"
+      ]
+     ],
+     [
+      "a",
+      "b",
+      "b"
+     ]
+    ],
+    [
+     [
+      [
+       "one"
+      ]
+     ],
+     [
+      "one"
+     ]
+    ],
+    [
+     [
+      [
+       "tea",
+       "idli",
+       "dosa",
+       "vada",
+       "chai"
+      ]
+     ],
+     [
+      "chai",
+      "dosa",
+      "idli",
+      "tea",
+      "vada"
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "apple, banana, kiwi, mango."
+    },
+    {
+     "test": 1,
+     "why": "No words."
+    },
+    {
+     "test": 2,
+     "why": "a, b, b."
+    }
+   ],
+   "hints": {
+    "idea": "Merge sort only needs to compare two items.",
+    "approach": "Words compare with <= like numbers.",
+    "outline": "Use the same merge sort on the words."
+   },
+   "tutorial": {
+    "steps": [
+     "Base case: 0 or 1 words.",
+     "Split, sort both halves, merge by taking the smaller front word.",
+     "Give back the merged list."
+    ],
+    "why": "Merge sort works on anything that can be compared, so the same code sorts words."
+   },
+   "solution": {
+    "python": "def merge(a, b):\n    out = []\n    i = 0\n    j = 0\n    while i < len(a) and j < len(b):\n        if a[i] <= b[j]:\n            out.append(a[i])\n            i += 1\n        else:\n            out.append(b[j])\n            j += 1\n    return out + a[i:] + b[j:]\n\ndef sort_words(nums):\n    if len(nums) <= 1:\n        return nums\n    mid = len(nums) // 2\n    left = sort_words(nums[:mid])\n    right = sort_words(nums[mid:])\n    return merge(left, right)\n",
+    "javascript": "function merge(a, b) {\n  const out = [];\n  let i = 0;\n  let j = 0;\n  while (i < a.length && j < b.length) {\n    if (a[i] <= b[j]) {\n      out.push(a[i]);\n      i += 1;\n    } else {\n      out.push(b[j]);\n      j += 1;\n    }\n  }\n  return out.concat(a.slice(i), b.slice(j));\n}\n\nfunction sortWords(nums) {\n  if (nums.length <= 1) {\n    return nums;\n  }\n  const mid = Math.floor(nums.length / 2);\n  const left = sortWords(nums.slice(0, mid));\n  const right = sortWords(nums.slice(mid));\n  return merge(left, right);\n}\n",
+    "java": "class Solution {\n    public String[] sortWords(String[] words) {\n        if (words.length <= 1) {\n            return words;\n        }\n        int mid = words.length / 2;\n        String[] a = sortWords(java.util.Arrays.copyOfRange(words, 0, mid));\n        String[] b = sortWords(java.util.Arrays.copyOfRange(words, mid, words.length));\n        String[] out = new String[words.length];\n        int i = 0, j = 0, k = 0;\n        while (i < a.length && j < b.length) {\n            if (a[i].compareTo(b[j]) <= 0) {\n                out[k++] = a[i++];\n            } else {\n                out[k++] = b[j++];\n            }\n        }\n        while (i < a.length) out[k++] = a[i++];\n        while (j < b.length) out[k++] = b[j++];\n        return out;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<string> sortWords(vector<string> words) {\n        if (words.size() <= 1) {\n            return words;\n        }\n        size_t mid = words.size() / 2;\n        vector<string> a = sortWords(vector<string>(words.begin(), words.begin() + mid));\n        vector<string> b = sortWords(vector<string>(words.begin() + mid, words.end()));\n        vector<string> out;\n        size_t i = 0, j = 0;\n        while (i < a.size() && j < b.size()) {\n            if (a[i] <= b[j]) {\n                out.push_back(a[i++]);\n            } else {\n                out.push_back(b[j++]);\n            }\n        }\n        while (i < a.size()) out.push_back(a[i++]);\n        while (j < b.size()) out.push_back(b[j++]);\n        return out;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-6-4-q9",
+   "display": "9.5.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Count the wrong pairs",
+   "prompt": "A wrong pair is two boxes i < j with nums[i] > nums[j]. Write count_wrong_pairs(nums): how many wrong pairs the list has. Use merge sort so it stays fast for long lists: while merging, each time a number from the right half is taken, it makes a wrong pair with every number still left in the left half.",
+   "type": "function",
+   "fn": "count_wrong_pairs",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      [
+       2,
+       4,
+       1,
+       3,
+       5
+      ]
+     ],
+     3
+    ],
+    [
+     [
+      []
+     ],
+     0
+    ],
+    [
+     [
+      [
+       5,
+       4,
+       3,
+       2,
+       1
+      ]
+     ],
+     10
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     0
+    ],
+    [
+     [
+      [
+       3,
+       3,
+       1
+      ]
+     ],
+     2
+    ],
+    [
+     [
+      [
+       8,
+       2,
+       6,
+       4,
+       7,
+       1
+      ]
+     ],
+     10
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "(2, 1), (4, 1), (4, 3): 3 wrong pairs."
+    },
+    {
+     "test": 1,
+     "why": "No numbers: 0."
+    },
+    {
+     "test": 2,
+     "why": "Every pair is wrong: 10."
+    }
+   ],
+   "hints": {
+    "idea": "Wrong pairs = pairs inside the left half + inside the right half + pairs across.",
+    "approach": "While merging, when b[j] is taken before what is left of a, it is smaller than all of them.",
+    "outline": "So add len(a) - i at that moment."
+   },
+   "tutorial": {
+    "steps": [
+     "Write sort_count(nums) that gives back the sorted list and the count.",
+     "Split, call it on both halves, add their counts.",
+     "Merge; each time the right front is smaller, add len(a) - i. Give back the merged list and the total."
+    ],
+    "why": "Counting pairs one by one is O(n squared); counting them in groups while merging keeps it O(n log n)."
+   },
+   "solution": {
+    "python": "def sort_count(nums):\n    if len(nums) <= 1:\n        return nums, 0\n    mid = len(nums) // 2\n    a, left_count = sort_count(nums[:mid])\n    b, right_count = sort_count(nums[mid:])\n    count = left_count + right_count\n    out = []\n    i = 0\n    j = 0\n    while i < len(a) and j < len(b):\n        if a[i] <= b[j]:\n            out.append(a[i])\n            i += 1\n        else:\n            out.append(b[j])\n            j += 1\n            count += len(a) - i\n    return out + a[i:] + b[j:], count\n\ndef count_wrong_pairs(nums):\n    result = sort_count(nums)\n    return result[1]\n\n",
+    "javascript": "function sortCount(nums) {\n  if (nums.length <= 1) {\n    return [nums, 0];\n  }\n  const mid = Math.floor(nums.length / 2);\n  const [a, leftCount] = sortCount(nums.slice(0, mid));\n  const [b, rightCount] = sortCount(nums.slice(mid));\n  let count = leftCount + rightCount;\n  const out = [];\n  let i = 0;\n  let j = 0;\n  while (i < a.length && j < b.length) {\n    if (a[i] <= b[j]) {\n      out.push(a[i]);\n      i += 1;\n    } else {\n      out.push(b[j]);\n      j += 1;\n      count += a.length - i;\n    }\n  }\n  return [out.concat(a.slice(i), b.slice(j)), count];\n}\n\nfunction countWrongPairs(nums) {\n  return sortCount(nums)[1];\n}\n\n",
+    "java": "class Solution {\n    long sortCount(long[] a, int lo, int hi) {\n        if (lo >= hi) {\n            return 0;\n        }\n        int mid = (lo + hi) / 2;\n        long count = sortCount(a, lo, mid) + sortCount(a, mid + 1, hi);\n        long[] out = new long[hi - lo + 1];\n        int i = lo, j = mid + 1, k = 0;\n        while (i <= mid && j <= hi) {\n            if (a[i] <= a[j]) {\n                out[k++] = a[i++];\n            } else {\n                out[k++] = a[j++];\n                count += mid - i + 1;\n            }\n        }\n        while (i <= mid) out[k++] = a[i++];\n        while (j <= hi) out[k++] = a[j++];\n        System.arraycopy(out, 0, a, lo, out.length);\n        return count;\n    }\n\n    public long countWrongPairs(long[] nums) {\n        return sortCount(nums.clone(), 0, nums.length - 1);\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long sortCount(vector<long long>& a, int lo, int hi) {\n        if (lo >= hi) {\n            return 0;\n        }\n        int mid = (lo + hi) / 2;\n        long long count = sortCount(a, lo, mid) + sortCount(a, mid + 1, hi);\n        vector<long long> out;\n        int i = lo, j = mid + 1;\n        while (i <= mid && j <= hi) {\n            if (a[i] <= a[j]) {\n                out.push_back(a[i++]);\n            } else {\n                out.push_back(a[j++]);\n                count += mid - i + 1;\n            }\n        }\n        while (i <= mid) out.push_back(a[i++]);\n        while (j <= hi) out.push_back(a[j++]);\n        for (int k = 0; k < (int) out.size(); k++) a[lo + k] = out[k];\n        return count;\n    }\n\n    long long countWrongPairs(vector<long long> nums) {\n        return sortCount(nums, 0, (int) nums.size() - 1);\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-6-4-q10",
+   "display": "9.5.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Merge many lists",
+   "prompt": "lists holds several lists, each sorted smallest first. Write merge_all(lists): one sorted list with all their numbers. Merge them in pairs, round after round, until one list is left.",
+   "type": "function",
+   "fn": "merge_all",
+   "params": [
+    {
+     "name": "lists",
+     "type": "long[][]"
+    }
+   ],
+   "returns": "long[]",
+   "tests": [
+    [
+     [
+      [
+       [
+        1,
+        4,
+        7
+       ],
+       [
+        2,
+        5
+       ],
+       [
+        3,
+        6,
+        9
+       ]
+      ]
+     ],
+     [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9
+     ]
+    ],
+    [
+     [
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       [
+        5,
+        6
+       ]
+      ]
+     ],
+     [
+      5,
+      6
+     ]
+    ],
+    [
+     [
+      [
+       [],
+       [
+        1
+       ],
+       []
+      ]
+     ],
+     [
+      1
+     ]
+    ],
+    [
+     [
+      [
+       [
+        10,
+        20
+       ],
+       [
+        5,
+        15
+       ],
+       [
+        1,
+        30
+       ],
+       [
+        0
+       ]
+      ]
+     ],
+     [
+      0,
+      1,
+      5,
+      10,
+      15,
+      20,
+      30
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1, 2, 3, 4, 5, 6, 7, 9."
+    },
+    {
+     "test": 1,
+     "why": "No lists: the empty list."
+    },
+    {
+     "test": 2,
+     "why": "One list: itself."
+    }
+   ],
+   "hints": {
+    "idea": "Merging all lists one by one into a growing list repeats a lot of work.",
+    "approach": "Instead merge lists 0 and 1, 2 and 3, and so on, then repeat on the results.",
+    "outline": "Each round halves the number of lists, like the levels of merge sort."
+   },
+   "tutorial": {
+    "steps": [
+     "If there are no lists, give back [].",
+     "While more than one list is left, make a new round: merge each pair, and carry an odd last list over as it is.",
+     "Give back the only list left."
+    ],
+    "why": "With k lists and n numbers in all, merging in pairs costs O(n log k), the same idea as the levels of merge sort."
+   },
+   "solution": {
+    "python": "def merge(a, b):\n    out = []\n    i = 0\n    j = 0\n    while i < len(a) and j < len(b):\n        if a[i] <= b[j]:\n            out.append(a[i])\n            i += 1\n        else:\n            out.append(b[j])\n            j += 1\n    return out + a[i:] + b[j:]\n\ndef merge_all(lists):\n    if len(lists) == 0:\n        return []\n    while len(lists) > 1:\n        next_round = []\n        for i in range(0, len(lists), 2):\n            if i + 1 < len(lists):\n                next_round.append(merge(lists[i], lists[i + 1]))\n            else:\n                next_round.append(lists[i])\n        lists = next_round\n    return lists[0]\n",
+    "javascript": "function merge(a, b) {\n  const out = [];\n  let i = 0;\n  let j = 0;\n  while (i < a.length && j < b.length) {\n    if (a[i] <= b[j]) {\n      out.push(a[i]);\n      i += 1;\n    } else {\n      out.push(b[j]);\n      j += 1;\n    }\n  }\n  return out.concat(a.slice(i), b.slice(j));\n}\n\nfunction mergeAll(lists) {\n  if (lists.length === 0) {\n    return [];\n  }\n  while (lists.length > 1) {\n    const nextRound = [];\n    for (let i = 0; i < lists.length; i += 2) {\n      if (i + 1 < lists.length) {\n        nextRound.push(merge(lists[i], lists[i + 1]));\n      } else {\n        nextRound.push(lists[i]);\n      }\n    }\n    lists = nextRound;\n  }\n  return lists[0];\n}\n",
+    "java": "class Solution {\n    long[] merge(long[] a, long[] b) {\n        long[] out = new long[a.length + b.length];\n        int i = 0, j = 0, k = 0;\n        while (i < a.length && j < b.length) {\n            if (a[i] <= b[j]) {\n                out[k++] = a[i++];\n            } else {\n                out[k++] = b[j++];\n            }\n        }\n        while (i < a.length) out[k++] = a[i++];\n        while (j < b.length) out[k++] = b[j++];\n        return out;\n    }\n\n    public long[] mergeAll(long[][] lists) {\n        if (lists.length == 0) {\n            return new long[0];\n        }\n        while (lists.length > 1) {\n            long[][] next = new long[(lists.length + 1) / 2][];\n            for (int i = 0; i < lists.length; i += 2) {\n                next[i / 2] = i + 1 < lists.length ? merge(lists[i], lists[i + 1]) : lists[i];\n            }\n            lists = next;\n        }\n        return lists[0];\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> merge(vector<long long> a, vector<long long> b) {\n        vector<long long> out;\n        size_t i = 0, j = 0;\n        while (i < a.size() && j < b.size()) {\n            if (a[i] <= b[j]) {\n                out.push_back(a[i++]);\n            } else {\n                out.push_back(b[j++]);\n            }\n        }\n        while (i < a.size()) out.push_back(a[i++]);\n        while (j < b.size()) out.push_back(b[j++]);\n        return out;\n    }\n\n    vector<long long> mergeAll(vector<vector<long long>> lists) {\n        if (lists.empty()) {\n            return {};\n        }\n        while (lists.size() > 1) {\n            vector<vector<long long>> next;\n            for (size_t i = 0; i < lists.size(); i += 2) {\n                next.push_back(i + 1 < lists.size() ? merge(lists[i], lists[i + 1]) : lists[i]);\n            }\n            lists = next;\n        }\n        return lists[0];\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-6-4-q11",
+   "display": "Assignment 9.5",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Short words first, then A to Z",
+   "prompt": "Write sort_words(words): sort with merge sort so shorter words come first, and words of the same length are in dictionary order. All words are in small letters.",
+   "type": "function",
+   "fn": "sort_words",
+   "params": [
+    {
+     "name": "words",
+     "type": "string[]"
+    }
+   ],
+   "returns": "string[]",
+   "tests": [
+    [
+     [
+      [
+       "pear",
+       "fig",
+       "apple",
+       "kiwi"
+      ]
+     ],
+     [
+      "fig",
+      "kiwi",
+      "pear",
+      "apple"
+     ]
+    ],
+    [
+     [
+      []
+     ],
+     []
+    ],
+    [
+     [
+      [
+       "bb",
+       "a",
+       "aa"
+      ]
+     ],
+     [
+      "a",
+      "aa",
+      "bb"
+     ]
+    ],
+    [
+     [
+      [
+       "tea"
+      ]
+     ],
+     [
+      "tea"
+     ]
+    ],
+    [
+     [
+      [
+       "vada",
+       "idli",
+       "dosa",
+       "upma",
+       "pongal",
+       "poha"
+      ]
+     ],
+     [
+      "dosa",
+      "idli",
+      "poha",
+      "upma",
+      "vada",
+      "pongal"
+     ]
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "fig (3), then kiwi and pear (4, A to Z), then apple (5)."
+    },
+    {
+     "test": 1,
+     "why": "No words."
+    },
+    {
+     "test": 2,
+     "why": "a, then aa and bb."
+    }
+   ],
+   "hints": {
+    "idea": "Write before(x, y): True when x should come before or with y.",
+    "approach": "x goes first if it is shorter, or the same length and x <= y.",
+    "outline": "Use before in the merge instead of <=."
+   },
+   "tutorial": {
+    "steps": [
+     "before(x, y): if len(x) != len(y) give back len(x) < len(y), else give back x <= y.",
+     "Merge sort, and in merge take a[i] when before(a[i], b[j]).",
+     "Give back the merged list."
+    ],
+    "why": "A sort only needs one question: which of two items goes first. A small helper that answers it lets merge sort use any rule."
+   },
+   "solution": {
+    "python": "def before(x, y):\n    if len(x) != len(y):\n        return len(x) < len(y)\n    return x <= y\n\ndef sort_words(words):\n    if len(words) <= 1:\n        return words\n    mid = len(words) // 2\n    a = sort_words(words[:mid])\n    b = sort_words(words[mid:])\n    out = []\n    i = 0\n    j = 0\n    while i < len(a) and j < len(b):\n        if before(a[i], b[j]):\n            out.append(a[i])\n            i += 1\n        else:\n            out.append(b[j])\n            j += 1\n    return out + a[i:] + b[j:]\n\n",
+    "javascript": "function before(x, y) {\n  if (x.length !== y.length) {\n    return x.length < y.length;\n  }\n  return x <= y;\n}\n\nfunction sortWords(words) {\n  if (words.length <= 1) {\n    return words;\n  }\n  const mid = Math.floor(words.length / 2);\n  const a = sortWords(words.slice(0, mid));\n  const b = sortWords(words.slice(mid));\n  const out = [];\n  let i = 0;\n  let j = 0;\n  while (i < a.length && j < b.length) {\n    if (before(a[i], b[j])) {\n      out.push(a[i]);\n      i += 1;\n    } else {\n      out.push(b[j]);\n      j += 1;\n    }\n  }\n  return out.concat(a.slice(i), b.slice(j));\n}\n\n",
+    "java": "class Solution {\n    boolean before(String x, String y) {\n        if (x.length() != y.length()) {\n            return x.length() < y.length();\n        }\n        return x.compareTo(y) <= 0;\n    }\n\n    public String[] sortWords(String[] words) {\n        if (words.length <= 1) {\n            return words;\n        }\n        int mid = words.length / 2;\n        String[] a = sortWords(java.util.Arrays.copyOfRange(words, 0, mid));\n        String[] b = sortWords(java.util.Arrays.copyOfRange(words, mid, words.length));\n        String[] out = new String[words.length];\n        int i = 0, j = 0, k = 0;\n        while (i < a.length && j < b.length) {\n            if (before(a[i], b[j])) {\n                out[k++] = a[i++];\n            } else {\n                out[k++] = b[j++];\n            }\n        }\n        while (i < a.length) out[k++] = a[i++];\n        while (j < b.length) out[k++] = b[j++];\n        return out;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool before(const string& x, const string& y) {\n        if (x.size() != y.size()) {\n            return x.size() < y.size();\n        }\n        return x <= y;\n    }\n\n    vector<string> sortWords(vector<string> words) {\n        if (words.size() <= 1) {\n            return words;\n        }\n        size_t mid = words.size() / 2;\n        vector<string> a = sortWords(vector<string>(words.begin(), words.begin() + mid));\n        vector<string> b = sortWords(vector<string>(words.begin() + mid, words.end()));\n        vector<string> out;\n        size_t i = 0, j = 0;\n        while (i < a.size() && j < b.size()) {\n            if (before(a[i], b[j])) {\n                out.push_back(a[i++]);\n            } else {\n                out.push_back(b[j++]);\n            }\n        }\n        while (i < a.size()) out.push_back(a[i++]);\n        while (j < b.size()) out.push_back(b[j++]);\n        return out;\n    }\n};\n"
+   }
+  }
+ ]
+}

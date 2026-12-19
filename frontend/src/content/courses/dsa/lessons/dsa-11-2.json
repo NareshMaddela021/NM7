@@ -6,7 +6,7 @@
   "title": "DFS orders",
   "minutes": 5,
   "topic": "trees",
-  "goal": "Visit a tree depth first and write each node before, between or after its children: pre-order, in-order and post-order.",
+  "goal": "Visit a tree deep first and write each node before, between or after its two children: pre-order, in-order and post-order.",
   "scene": "dsa",
   "level": "beginner",
   "video": null,
@@ -17,13 +17,13 @@
   "race": {"mine":"Recursion","simple":"A loop with your own stack","unit":"nodes visited","other":5},
   "code": {
     "plain": [
-      ["start","dfs(node): if the node is empty, go back"],
+      ["start","Visit a node. If it is empty, go back"],
       ["pre","    Pre-order: write the node first"],
-      [null,"    dfs(left child)"],
+      [null,"    Visit the left child the same way"],
       ["in","    In-order: write the node between the two children"],
-      [null,"    dfs(right child)"],
+      [null,"    Visit the right child the same way"],
       ["post","    Post-order: write the node after both children"],
-      ["done","dfs(root) fills all three lists"]
+      ["done","Start at the root, which fills all three lists"]
     ],
     "python": [
       ["start","def dfs(node):"],
@@ -71,19 +71,21 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
       "title": "Deep first",
       "trace": [0,0],
-      "text": "Depth-first search (DFS) goes as deep as it can down the left side, then backs up and tries the right. Each node can be written down at three moments: before its children, between them, or after them.",
+      "text": "We want to visit every node of this tree. One way is to go as deep as we can down the left side first, then come back up and try the right side. Each node can be written down at three moments: before its children, between them, or after them.",
       "frames": [
         {"line":"start","vars":[["root",4]],"checks":0,"views":[{"kind":"tree","nodes":[{"id":"t0","v":4,"l":"t1","r":"t2"},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t2","v":6,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":3,"l":null,"r":null}],"root":"t0"},{"kind":"array","name":"pre-order","items":[]},{"kind":"array","name":"in-order","items":[]},{"kind":"array","name":"post-order","items":[]}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Down the left side",
       "trace": [1,6],
-      "text": "Pre-order writes 4, 2, 1 on the way down. 1 has no children, so it is written in in-order and post-order straight away. Back at 2, in-order writes 2: its left side is done.",
+      "text": "The first list writes a node before its children, so it gets 4, 2, 1 on the way down. 1 has no children, so it goes straight into the other two lists as well. Back at 2, the left side of 2 is done, so the middle list writes 2.",
       "frames": [
         {"line":"pre","vars":[["node",4],["pre-order",[4]]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"t0","v":4,"l":"t1","r":"t2"},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t2","v":6,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":3,"l":null,"r":null}],"root":"t0","cur":"t0"},{"kind":"array","name":"pre-order","items":[4],"scan":0},{"kind":"array","name":"in-order","items":[]},{"kind":"array","name":"post-order","items":[]}]},
         {"line":"pre","vars":[["node",2],["pre-order",[4,2]]],"checks":2,"views":[{"kind":"tree","nodes":[{"id":"t0","v":4,"l":"t1","r":"t2"},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t2","v":6,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":3,"l":null,"r":null}],"root":"t0","cur":"t1"},{"kind":"array","name":"pre-order","items":[4,2],"scan":1},{"kind":"array","name":"in-order","items":[]},{"kind":"array","name":"post-order","items":[]}]},
@@ -94,17 +96,18 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
-      "title": "In-order so far",
+      "title": "The middle list so far",
       "trace": [7,7],
       "reveal": [8,8],
-      "text": "DFS now goes to 3, the right child of 2. 3 has no left child.",
+      "text": "Now we go to 3, the right child of 2. 3 has no left child.",
       "guess": {
-        "question": "What is the in-order list after 3 is written?",
+        "question": "What is the middle list (between the children) after 3 is written?",
         "options": ["[1, 2, 3]","[1, 3, 2]","[4, 2, 1, 3]"],
         "answer": 0,
-        "right": "Yes. In-order is left, node, right: 1, 2, then 3.",
-        "wrong": "In-order writes a node after its left side and before its right side: 1, then 2, then 3.",
+        "right": "Yes. The middle list writes the left side, then the node, then the right side: 1, 2, then 3.",
+        "wrong": "The middle list writes a node after its left side and before its right side: 1, then 2, then 3.",
         "verify": {"var":"in-order"}
       },
       "frames": [
@@ -115,11 +118,12 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
-      "title": "All three orders",
+      "title": "All three lists",
       "trace": [9,16],
       "speed": "fast",
-      "text": "Pre-order: 4 2 1 3 6. In-order: 1 2 3 4 6, sorted, because this tree is a BST. Post-order: 1 3 2 6 4, every child before its parent.",
+      "text": "Before the children: 4 2 1 3 6. Between the children: 1 2 3 4 6. This tree keeps smaller numbers on the left, so that list comes out sorted. After the children: 1 3 2 6 4, every child before its parent.",
       "frames": [
         {"line":"post","vars":[["node",3],["post-order",[1,3]]],"checks":4,"views":[{"kind":"tree","nodes":[{"id":"t0","v":4,"l":"t1","r":"t2"},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t2","v":6,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":3,"l":null,"r":null}],"root":"t0","cur":"t4"},{"kind":"array","name":"pre-order","items":[4,2,1,3]},{"kind":"array","name":"in-order","items":[1,2,3]},{"kind":"array","name":"post-order","items":[1,3],"scan":1}]},
         {"line":"post","vars":[["node",2],["post-order",[1,3,2]]],"checks":4,"views":[{"kind":"tree","nodes":[{"id":"t0","v":4,"l":"t1","r":"t2"},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t2","v":6,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":3,"l":null,"r":null}],"root":"t0","cur":"t1"},{"kind":"array","name":"pre-order","items":[4,2,1,3]},{"kind":"array","name":"in-order","items":[1,2,3]},{"kind":"array","name":"post-order","items":[1,3,2],"scan":2}]},
@@ -132,21 +136,23 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
-      "title": "Each node once",
+      "title": "One function, three spots",
       "trace": [16,16],
       "race": {"n":1000000,"mine":1000000,"other":1000000},
-      "text": "DFS visits every node once: O(n), and the recursion is as deep as the tree is tall. A loop with your own stack does the same work; use it when a tree is so deep that recursion would overflow.",
+      "text": "Look at the code panel. One recursive function visits the left child and the right child. The only difference between the three lists is where the line that writes the node sits. Every node is visited once: O(n).",
       "where": [
-        "Copying or deleting folders (post-order)",
-        "Printing a BST in sorted order (in-order)",
-        "Saving a tree to a file and building it again (pre-order)"
+        "Copying or deleting folders: children first, then the folder",
+        "Printing ordered data in sorted order",
+        "Saving a tree to a file and building it again"
       ],
       "frames": [
         {"line":"done","vars":[["pre",[4,2,1,3,6]],["in",[1,2,3,4,6]],["post",[1,3,2,6,4]]],"checks":5,"views":[{"kind":"tree","nodes":[{"id":"t0","v":4,"l":"t1","r":"t2"},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t2","v":6,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":3,"l":null,"r":null}],"root":"t0"},{"kind":"array","name":"pre-order","items":[4,2,1,3,6]},{"kind":"array","name":"in-order","items":[1,2,3,4,6]},{"kind":"array","name":"post-order","items":[1,3,2,6,4]}]}
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
       "title": "Where students slip: writing too early",
       "run": "trap",
@@ -155,14 +161,14 @@
       "bug": {
         "key": "in",
         "text": {
-          "plain": "    In-order: write the node (before the left child, by mistake)",
+          "plain": "    Middle list: write the node (before the left child, by mistake)",
           "python": "    ino.append(node.val)       # moved above dfs(node.left)",
           "java": "    ino.add(node.val);         // moved above dfs(node.left)",
           "cpp": "    ino.push_back(node->val);  // moved above dfs(node->left)",
           "javascript": "  ino.push(node.val);        // moved above dfs(node.left)"
         }
       },
-      "text": "If the in-order line sits before dfs(node.left), the node is written before its left side. That is pre-order again: 4 2 1 3 6, not sorted. The position of one line decides the order.",
+      "text": "Here the line that fills the middle list sits before the visit of the left child. Then each node is written before its left side, which is the first list again: 4 2 1 3 6, not sorted. Where one line sits decides the order.",
       "frames": [
         {"line":"start","vars":[["root",4]],"checks":0,"views":[{"kind":"tree","nodes":[{"id":"t0","v":4,"l":"t1","r":"t2"},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t2","v":6,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":3,"l":null,"r":null}],"root":"t0"},{"kind":"array","name":"pre-order","items":[]},{"kind":"array","name":"in-order","items":[]},{"kind":"array","name":"post-order","items":[]}]},
         {"line":"pre","vars":[["node",4],["pre-order",[4]]],"checks":1,"views":[{"kind":"tree","nodes":[{"id":"t0","v":4,"l":"t1","r":"t2"},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t2","v":6,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":3,"l":null,"r":null}],"root":"t0","cur":"t0"},{"kind":"array","name":"pre-order","items":[4],"scan":0},{"kind":"array","name":"in-order","items":[]},{"kind":"array","name":"post-order","items":[]}]},
@@ -182,13 +188,23 @@
         {"line":"post","vars":[["node",4],["post-order",[1,3,2,6,4]]],"checks":5,"views":[{"kind":"tree","nodes":[{"id":"t0","v":4,"l":"t1","r":"t2"},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t2","v":6,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":3,"l":null,"r":null}],"root":"t0","cur":"t0"},{"kind":"array","name":"pre-order","items":[4,2,1,3,6]},{"kind":"array","name":"in-order","items":[4,2,1,3,6]},{"kind":"array","name":"post-order","items":[1,3,2,6,4],"scan":4}]},
         {"line":"done","vars":[["pre",[4,2,1,3,6]],["in",[4,2,1,3,6]],["post",[1,3,2,6,4]]],"checks":5,"views":[{"kind":"tree","nodes":[{"id":"t0","v":4,"l":"t1","r":"t2"},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t2","v":6,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":3,"l":null,"r":null}],"root":"t0"},{"kind":"array","name":"pre-order","items":[4,2,1,3,6]},{"kind":"array","name":"in-order","items":[4,2,1,3,6]},{"kind":"array","name":"post-order","items":[1,3,2,6,4]}]}
       ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "DFS: pre-order, in-order, post-order",
+      "trace": [16,16],
+      "text": "Now the names. Going deep first is called depth-first search, DFS. Writing the node before its children is pre-order. Writing it between them is in-order. Writing it after them is post-order.",
+      "frames": [
+        {"line":"done","vars":[["pre",[4,2,1,3,6]],["in",[1,2,3,4,6]],["post",[1,3,2,6,4]]],"checks":5,"views":[{"kind":"tree","nodes":[{"id":"t0","v":4,"l":"t1","r":"t2"},{"id":"t1","v":2,"l":"t3","r":"t4"},{"id":"t2","v":6,"l":null,"r":null},{"id":"t3","v":1,"l":null,"r":null},{"id":"t4","v":3,"l":null,"r":null}],"root":"t0"},{"kind":"array","name":"pre-order","items":[4,2,1,3,6]},{"kind":"array","name":"in-order","items":[1,2,3,4,6]},{"kind":"array","name":"post-order","items":[1,3,2,6,4]}]}
+      ]
     }
   ],
-  "recap": ["Pre: node, left, right.","In: left, node, right (sorted for a BST).","Post: left, right, node."],
+  "recap": ["Pre-order: node, left, right.","In-order: left, node, right.","Post-order: left, right, node."],
   "keyPoints": [
     "DFS goes deep first; where you write the node decides the order.",
     "Pre-order: node first. In-order: between the children. Post-order: last.",
-    "In-order of a binary search tree gives the numbers in sorted order."
+    "Every node is visited once: O(n). The recursion is as deep as the tree is tall."
   ],
   "tryIt": {
     "task": "Write inorder(tree): the tree is given level by level (null means no node) and built for you. Give back the values in in-order: left side, node, right side. The starter has a classic bug.",

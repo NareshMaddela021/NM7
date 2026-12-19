@@ -13,6 +13,7 @@ import { TEXT_PATH, applyText, courseById, lessonInfo, setOverrides, textFields,
 import DSA_COURSE from '../../content/courses/dsa/course.json';
 import CODING_TOPICS from '../../content/coding/topics.json';
 import DSA_LINKS from '../../content/courses/dsa/links.json';
+import { lessonsInOrder } from '../dsacourse/order';
 import { COURSE_BLOCKS, DSA_BLOCKS, DSA_TOPIC, EXCEL_BLOCKS, LESSON_TOPIC, MCQ_LESSON, codingReviewLesson, codingTopicLessons, continueCourse, courseTasks, dsaLessonIdsForText, dsaLessonsForText, lessonIdsForSql, lessonsForSql, liveLessons, mcqLesson, reviewLesson, topicLessons } from './links';
 
 const FILES = import.meta.glob('../../content/courses/sql/lessons/*.json', { eager: true, import: 'default' });
@@ -202,7 +203,13 @@ describe('DSA, visually: connections to Coding practice', () => {
   it('every Practise problem of every lesson reviews a lesson that lists it (the 82 lessons kept from before list 3)', () => {
     const byId = Object.fromEntries(DSA_LESSONS.map((l) => [l.id, l]));
     for (const [problem, id] of Object.entries(DSA_LINKS.review)) expect(byId[id]?.practice, problem).toContain(problem);
-    expect(DSA_LESSONS.filter((l) => l.practice)).toHaveLength(82);
+    // a lesson still in the old format lists 3; one moved to the new format has its practice in the course file
+    const reused = new Set(lessonsInOrder().filter((l) => l.reuses).map((l) => l.id));
+    expect(reused.size).toBe(82);
+    for (const l of DSA_LESSONS.filter((x) => x.practice)) {
+      expect(reused.has(l.id), l.id).toBe(true);
+      expect(l.practice).toHaveLength(3);
+    }
     for (const l of DSA_LESSONS) for (const p of l.practice || []) expect(DSA_LINKS.review[p], p).toBeTruthy();
   });
   it('a Coding practice topic lists its DSA lessons in order (See how it works), live ones linked inside nm7', () => {

@@ -17,12 +17,12 @@
   "race": {"mine":"Heap of k","simple":"Sort everything","unit":"compares","other":24},
   "code": {
     "plain": [
-      ["start","keep = an empty min-heap (it will hold the best k so far)"],
-      [null,"For each number x:"],
+      ["start","Keep an empty min-heap. It will hold the best k numbers so far"],
+      [null,"Look at each number x in turn"],
       ["add","    Fewer than k kept? Push x"],
-      ["compare","    Else compare x with the smallest kept (box 0)"],
-      ["replace","    x bigger? Replace box 0 with x and swap it down"],
-      ["skip","    Else x can't be in the top k: skip it"],
+      ["compare","    Else compare x with the smallest kept number, in box 0"],
+      ["replace","    x is bigger? Put x in place of box 0 and swap it down"],
+      ["skip","    Else x cannot be in the top k. Skip it"],
       ["ret","Give back the kept numbers, biggest first"]
     ],
     "python": [
@@ -79,15 +79,17 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
       "title": "The number to beat",
       "trace": [0,0],
-      "text": "Find the 3 biggest of 8 numbers. Keep a min-heap of at most 3: the best 3 so far. Its top (box 0) is the smallest of them, the one a new number must beat to get in.",
+      "text": "We want the 3 biggest of 8 numbers. We keep a small heap of at most 3 numbers: the best 3 so far. Its top, box 0, is the smallest of them. A new number must beat it to get in.",
       "frames": [
         {"line":"start","vars":[["k",3],["heap",[]]],"checks":0,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6]},{"kind":"tree","nodes":[],"root":null}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Fill the heap to k",
       "trace": [1,3],
@@ -99,10 +101,11 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "Beat the top to get in",
       "trace": [4,7],
-      "text": "7 beats the top (1), so 1 is thrown out and 7 swaps down to its place: now 4 is on top. 3 does not beat 4, so it is skipped with one compare.",
+      "text": "7 beats the top, 1. So 1 is thrown out, and 7 takes its place and swaps down. Now 4 is on top. 3 does not beat 4, so it is skipped with one compare.",
       "frames": [
         {"line":"compare","vars":[["x",7],["smallest kept",1]],"checks":3,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6],"out":[[0,2]],"scan":3},{"kind":"tree","nodes":[{"id":"h0","v":1,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":4,"l":null,"r":null}],"root":"h0","cur":"h0"}]},
         {"line":"replace","vars":[["x",7],["heap",[4,9,7]],["smallest kept",4]],"checks":4,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6],"out":[[0,2]],"scan":3},{"kind":"tree","nodes":[{"id":"h0","v":4,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":7,"l":null,"r":null}],"root":"h0","cur":"h0"}]},
@@ -111,17 +114,18 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "Who is left?",
       "trace": [8,11],
       "reveal": [12,14],
-      "text": "8 beats 4 and gets in; 7 is on top now. 2 cannot beat 7. The last number is 6.",
+      "text": "8 beats 4 and gets in. Now 7 is on top. 2 cannot beat 7. The last number is 6.",
       "guess": {
-        "question": "What does top_k give back?",
+        "question": "Which 3 numbers are kept at the end?",
         "options": ["[9, 8, 7]","[9, 8, 6]","[9, 7, 6]"],
         "answer": 0,
         "right": "Yes. 6 does not beat the top, 7, so it is skipped. The top 3 are 9, 8 and 7.",
-        "wrong": "6 has to beat the smallest kept number, 7, to get in. It cannot, so the answer stays 9, 8, 7.",
+        "wrong": "6 has to beat the smallest kept number, 7, to get in. It cannot. So the answer stays 9, 8, 7.",
         "verify": {"var":"answer"}
       },
       "frames": [
@@ -137,26 +141,25 @@
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
-      "title": "n log k, not n log n",
-      "trace": [14,14],
-      "race": {"n":1000000,"k":10,"mine":5000000,"other":20000000},
-      "text": "Each number costs one compare with the top, plus about log2(k) swaps when it gets in. For the top 10 of 1,000,000 that is about 5 million steps; sorting everything is about 20 million. The heap also needs only k boxes of memory.",
-      "where": [
-        "Trending lists: the 10 most played songs from millions of plays",
-        "Leaderboards: the top scores in a contest",
-        "Search engines: the k best results without sorting them all"
-      ],
+      "title": "Read the code panel",
+      "trace": [4,7],
+      "text": "Look at the code panel. While fewer than k numbers are kept, each number is pushed. After that, each number is compared with box 0. A bigger number replaces box 0. A smaller one is skipped. At the end the kept numbers are given back, biggest first.",
       "frames": [
-        {"line":"ret","vars":[["answer",[9,8,7]]],"checks":9,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6]},{"kind":"tree","nodes":[{"id":"h0","v":7,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":8,"l":null,"r":null}],"root":"h0"}]}
+        {"line":"compare","vars":[["x",7],["smallest kept",1]],"checks":3,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6],"out":[[0,2]],"scan":3},{"kind":"tree","nodes":[{"id":"h0","v":1,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":4,"l":null,"r":null}],"root":"h0","cur":"h0"}]},
+        {"line":"replace","vars":[["x",7],["heap",[4,9,7]],["smallest kept",4]],"checks":4,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6],"out":[[0,2]],"scan":3},{"kind":"tree","nodes":[{"id":"h0","v":4,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":7,"l":null,"r":null}],"root":"h0","cur":"h0"}]},
+        {"line":"compare","vars":[["x",3],["smallest kept",4]],"checks":5,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6],"out":[[0,3]],"scan":4},{"kind":"tree","nodes":[{"id":"h0","v":4,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":7,"l":null,"r":null}],"root":"h0","cur":"h0"}]},
+        {"line":"skip","vars":[["x",3],["smallest kept",4]],"checks":5,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6],"out":[[0,3]],"scan":4},{"kind":"tree","nodes":[{"id":"h0","v":4,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":7,"l":null,"r":null}],"root":"h0"}]}
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
       "title": "Where students slip: not comparing first",
       "run": "trap",
       "trace": [6,14],
-      "text": "If every new number replaces the top without a compare, small numbers push out big ones: 3 throws out 4, then 2 throws out 7. The answer becomes 9, 8, 6. A number gets in only when it beats the top.",
+      "text": "Suppose every new number replaces the top without a compare. Then small numbers push out big ones. 3 throws out 4. Later 2 throws out 7. The answer becomes 9, 8, 6. A number gets in only when it beats the top.",
       "bug": {
         "key": "compare",
         "text": {
@@ -178,18 +181,34 @@
         {"line":"replace","vars":[["x",6],["heap",[6,9,8]],["smallest kept",6]],"checks":12,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6],"out":[[0,6]],"scan":7},{"kind":"tree","nodes":[{"id":"h0","v":6,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":8,"l":null,"r":null}],"root":"h0","cur":"h0"}]},
         {"line":"ret","vars":[["answer",[9,8,6]]],"checks":12,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6]},{"kind":"tree","nodes":[{"id":"h0","v":6,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":8,"l":null,"r":null}],"root":"h0"}]}
       ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "The name: top K",
+      "trace": [14,14],
+      "race": {"n":1000000,"k":10,"mine":5000000,"other":20000000},
+      "text": "Now the name. This is the top K method. Each number costs one compare with the top. When it gets in, it costs about log k swaps. For the top 10 of 1,000,000 numbers that is about 5 million steps. Sorting everything is about 20 million. The heap also needs only k boxes of memory.",
+      "where": [
+        "Trending lists: the 10 most played songs from millions of plays",
+        "Leaderboards: the top scores in a contest",
+        "Search: the k best results without sorting them all"
+      ],
+      "frames": [
+        {"line":"ret","vars":[["answer",[9,8,7]]],"checks":9,"views":[{"kind":"array","name":"numbers","items":[4,9,1,7,3,8,2,6]},{"kind":"tree","nodes":[{"id":"h0","v":7,"l":"h1","r":"h2"},{"id":"h1","v":9,"l":null,"r":null},{"id":"h2","v":8,"l":null,"r":null}],"root":"h0"}]}
+      ]
     }
   ],
   "recap": [
-    "Keep a min-heap of the best k so far.",
+    "Keep a min-heap of the best k numbers so far.",
     "A new number gets in only when it beats the top, box 0.",
-    "About n log k steps and k boxes of memory."
+    "About n log k steps, and only k boxes of memory."
   ],
   "keyPoints": [
-    "For the k biggest, keep a MIN-heap of size k.",
+    "For the k biggest numbers, keep a MIN-heap of size k.",
     "Its top is the smallest of the best k: the number to beat.",
-    "Compare before replacing, or small numbers push big ones out.",
-    "Time about n log k; memory only k numbers."
+    "Compare before you replace, or small numbers push big ones out.",
+    "Time is about n log k. Memory is only k numbers."
   ],
   "tryIt": {
     "task": "Write top_k(nums, k): the k biggest numbers, biggest first (1 <= k <= len(nums)). Repeats count separately. Keep only k numbers as you go. The starter has a classic bug.",

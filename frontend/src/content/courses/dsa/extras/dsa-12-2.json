@@ -1,0 +1,109 @@
+{
+  "lesson": "dsa-12-2",
+  "cheatSheet": {
+    "keyPoints": [
+      "Push: put the new number at the end, then swap it up while its parent is bigger.",
+      "Pop: take box 0, move the last box to box 0, then swap it down with its smaller child.",
+      "Each push or pop walks one path, about log n steps.",
+      "Python has a ready heap: heapq. heappush adds, heappop takes the smallest.",
+      "For a max-heap with heapq, push the negative of each number."
+    ],
+    "syntax": [
+      {
+        "code": "import heapq\nheap = []\nheapq.heappush(heap, 5)\nheapq.heappush(heap, 2)\nprint(heap[0])",
+        "note": "Push numbers. The smallest is heap[0].",
+        "output": "2",
+        "langs": {
+          "javascript": "// JavaScript has no ready heap: write push and pop as in this lesson\nconst heap = [];\nheapPush(heap, 5);\nheapPush(heap, 2);\nconsole.log(heap[0]);",
+          "java": "PriorityQueue<Long> heap = new PriorityQueue<>();\nheap.add(5L);\nheap.add(2L);\nSystem.out.println(heap.peek());",
+          "cpp": "priority_queue<long long, vector<long long>, greater<long long>> heap;\nheap.push(5);\nheap.push(2);\ncout << heap.top() << endl;"
+        }
+      },
+      {
+        "code": "smallest = heapq.heappop(heap)",
+        "note": "Take the smallest out of the heap.",
+        "langs": {
+          "javascript": "const smallest = heapPop(heap);",
+          "java": "long smallest = heap.poll();",
+          "cpp": "long long smallest = heap.top();\nheap.pop();"
+        }
+      },
+      {
+        "code": "heapq.heappush(heap, -x)\nbiggest = -heapq.heappop(heap)",
+        "note": "A max-heap: store negatives, and turn them back when you take one out.",
+        "langs": {
+          "javascript": "heapPush(heap, -x);\nconst biggest = -heapPop(heap);",
+          "java": "PriorityQueue<Long> heap = new PriorityQueue<>(Collections.reverseOrder());",
+          "cpp": "priority_queue<long long> heap;  // biggest on top"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Swapping down with the left child every time.",
+        "fix": "Swap with the SMALLER child, or a bigger number can end up on top."
+      },
+      {
+        "mistake": "Popping from an empty heap.",
+        "fix": "Check that the heap is not empty before you pop."
+      },
+      {
+        "mistake": "Reading heap[-1] for the biggest number.",
+        "fix": "A heap is not sorted. Only box 0 is known: the smallest."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Where does push first put a new number?",
+      "options": [
+        "In box 0",
+        "At the end of the list",
+        "In the middle"
+      ],
+      "answer": 1,
+      "explain": "Push adds the number in the next free box, at the end, and then swaps it up."
+    },
+    {
+      "q": "When does a pushed number stop swapping up?",
+      "options": [
+        "When its parent is at most it, or it reaches box 0",
+        "After exactly one swap",
+        "When it reaches the last box"
+      ],
+      "answer": 0,
+      "explain": "It swaps while the parent is bigger. It stops when the parent is smaller or equal, or at the top."
+    },
+    {
+      "q": "After a pop, the last box moves to box 0. Which child does it swap with?",
+      "options": [
+        "The left child",
+        "The right child",
+        "The smaller child",
+        "The bigger child"
+      ],
+      "answer": 2,
+      "explain": "Swapping with the smaller child puts the smaller number on top, so the rule holds."
+    },
+    {
+      "q": "About how many swaps can one push need in a heap of 1,000,000 numbers?",
+      "options": [
+        "About 20",
+        "About 1,000",
+        "About 1,000,000"
+      ],
+      "answer": 0,
+      "explain": "A push walks one path from the bottom to the top. The tree has about log n, about 20, levels."
+    },
+    {
+      "q": "In Python, how do you make heapq act as a max-heap?",
+      "options": [
+        "Use heappush with reverse=True",
+        "Push the negative of each number",
+        "Sort the list first"
+      ],
+      "answer": 1,
+      "explain": "heapq always keeps the smallest on top. Pushing -x makes the biggest x the smallest, so it comes out first."
+    }
+  ]
+}

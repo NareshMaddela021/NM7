@@ -1,0 +1,1769 @@
+{
+  "lesson": "dsa-14-1",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "Meetings drawn as bars on a timeline. The one that ends first is picked, clashing bars fade, and the next earliest end is picked.",
+      "views": [
+        {
+          "kind": "array",
+          "name": "sorted by end",
+          "items": [
+            "1-4",
+            "3-5",
+            "0-6",
+            "5-7",
+            "3-9",
+            "5-9",
+            "6-10",
+            "8-11",
+            "8-12",
+            "2-14",
+            "12-16"
+          ]
+        }
+      ]
+    },
+    "example": "One seminar hall and many club events asking for it. To fit the most events, always pick the event that finishes earliest.",
+    "name": "Greedy choice: activity selection",
+    "definition": "A greedy method makes the best-looking choice now and never goes back. For the most meetings in one room, always take the meeting that ends first among those that still fit.",
+    "usedIn": "Booking rooms and halls, scheduling jobs on one machine, and planning a day of talks."
+  },
+  "questions": [
+    {
+      "id": "dsa-14-1-q1",
+      "display": "17.1.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Most meetings in one room",
+      "prompt": "Each meeting is [start, end]. One room can hold one meeting at a time, and a meeting may start exactly when another ends. Give back the most meetings the room can hold. One line sorts by the wrong thing. Change it.",
+      "type": "function",
+      "fn": "max_meetings",
+      "params": [
+        {
+          "name": "meetings",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              [
+                1,
+                4
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                0,
+                6
+              ],
+              [
+                5,
+                7
+              ],
+              [
+                3,
+                9
+              ],
+              [
+                5,
+                9
+              ],
+              [
+                6,
+                10
+              ],
+              [
+                8,
+                11
+              ],
+              [
+                8,
+                12
+              ],
+              [
+                2,
+                14
+              ],
+              [
+                12,
+                16
+              ]
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              [
+                9,
+                10
+              ],
+              [
+                10,
+                11
+              ],
+              [
+                11,
+                12
+              ]
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              [
+                1,
+                10
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                4,
+                5
+              ]
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              [
+                2,
+                5
+              ]
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              [
+                5,
+                6
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                1,
+                6
+              ]
+            ]
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Sorted by end, the room takes 1 to 4, 5 to 7, 8 to 11 and 12 to 16: 4 meetings."
+        },
+        {
+          "test": 2,
+          "why": "Sorted by end: 2 to 3 is taken, then 4 to 5. 1 to 10 clashes: 2 meetings."
+        },
+        {
+          "test": 4,
+          "why": "No meetings, so 0."
+        }
+      ],
+      "hints": {
+        "idea": "The meeting that ends first leaves the most time for the others.",
+        "approach": "The sort should use the end time, which is m[1].",
+        "outline": "Change the sort so it orders by m[1]."
+      },
+      "tutorial": {
+        "steps": [
+          "Sort the meetings by end time.",
+          "Set last_end = -1 and taken = 0.",
+          "For each meeting, if its start is at least last_end, take it: add 1 and set last_end to its end.",
+          "Give back taken."
+        ],
+        "why": "Sorting by start fails on example 3: the long meeting 1 to 10 starts first and blocks both short ones."
+      },
+      "solution": {
+        "python": "def max_meetings(meetings):\n    meetings = sorted(meetings, key=lambda m: m[1])\n    last_end = -1\n    taken = 0\n    for m in meetings:\n        if m[0] >= last_end:\n            taken += 1\n            last_end = m[1]\n    return taken\n",
+        "javascript": "function maxMeetings(meetings) {\n  meetings = meetings.slice().sort((a, b) => a[1] - b[1]);\n  let lastEnd = -1;\n  let taken = 0;\n  for (const m of meetings) {\n    if (m[0] >= lastEnd) {\n      taken += 1;\n      lastEnd = m[1];\n    }\n  }\n  return taken;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public int maxMeetings(long[][] meetings) {\n        long[][] m = meetings.clone();\n        Arrays.sort(m, (a, b) -> Long.compare(a[1], b[1]));\n        long lastEnd = -1;\n        int taken = 0;\n        for (long[] x : m) if (x[0] >= lastEnd) { taken++; lastEnd = x[1]; }\n        return taken;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int maxMeetings(vector<vector<long long>> meetings) {\n        stable_sort(meetings.begin(), meetings.end(), [](auto& a, auto& b) { return a[1] < b[1]; });\n        long long lastEnd = -1;\n        int taken = 0;\n        for (auto& x : meetings) if (x[0] >= lastEnd) { taken++; lastEnd = x[1]; }\n        return taken;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def max_meetings(meetings):\n    meetings = sorted(meetings, key=lambda m: m[0])\n    last_end = -1\n    taken = 0\n    for m in meetings:\n        if m[0] >= last_end:\n            taken += 1\n            last_end = m[1]\n    return taken\n",
+        "javascript": "function maxMeetings(meetings) {\n  meetings = meetings.slice().sort((a, b) => a[0] - b[0]);\n  let lastEnd = -1;\n  let taken = 0;\n  for (const m of meetings) {\n    if (m[0] >= lastEnd) {\n      taken += 1;\n      lastEnd = m[1];\n    }\n  }\n  return taken;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-14-1-q2",
+      "display": "17.1.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Does the next meeting fit?",
+      "prompt": "The last meeting in the room ends at last_end. Give back true when a meeting starting at start can be held next (it may start exactly at last_end). Fill the blank.",
+      "type": "function",
+      "fn": "can_follow",
+      "params": [
+        {
+          "name": "last_end",
+          "type": "long"
+        },
+        {
+          "name": "start",
+          "type": "long"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            5,
+            6
+          ],
+          true
+        ],
+        [
+          [
+            5,
+            5
+          ],
+          true
+        ],
+        [
+          [
+            5,
+            4
+          ],
+          false
+        ],
+        [
+          [
+            0,
+            0
+          ],
+          true
+        ],
+        [
+          [
+            10,
+            2
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "6 is after 5, so it fits."
+        },
+        {
+          "test": 1,
+          "why": "Starting exactly at 5 is fine."
+        },
+        {
+          "test": 2,
+          "why": "Starting at 4 overlaps the meeting that ends at 5."
+        }
+      ],
+      "hints": {
+        "idea": "The new meeting must not start before the room is free.",
+        "approach": "Compare start with the time the room becomes free.",
+        "outline": "The blank is last_end."
+      },
+      "tutorial": {
+        "steps": [
+          "Compare start with last_end.",
+          "Give back true when start is at least last_end."
+        ],
+        "why": "This one check is the heart of activity selection."
+      },
+      "solution": {
+        "python": "def can_follow(last_end, start):\n    return start >= last_end\n",
+        "javascript": "function canFollow(lastEnd, start) {\n  return start >= lastEnd;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public boolean canFollow(long lastEnd, long start) {\n        return start >= lastEnd;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool canFollow(long long lastEnd, long long start) {\n        return start >= lastEnd;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def can_follow(last_end, start):\n    return start >= ___\n",
+        "javascript": "function canFollow(lastEnd, start) {\n  return start >= ___;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-14-1-q3",
+      "display": "17.1.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Which meetings are chosen?",
+      "prompt": "Each meeting is [start, end], and no two meetings end at the same time. Using the end-time greedy, give back the meetings the room takes, in the order they are taken.",
+      "type": "function",
+      "fn": "chosen_meetings",
+      "params": [
+        {
+          "name": "meetings",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long[][]",
+      "tests": [
+        [
+          [
+            [
+              [
+                1,
+                4
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                0,
+                6
+              ],
+              [
+                5,
+                7
+              ],
+              [
+                3,
+                9
+              ],
+              [
+                5,
+                9
+              ],
+              [
+                6,
+                10
+              ],
+              [
+                8,
+                11
+              ],
+              [
+                8,
+                12
+              ],
+              [
+                2,
+                14
+              ],
+              [
+                12,
+                16
+              ]
+            ]
+          ],
+          [
+            [
+              1,
+              4
+            ],
+            [
+              5,
+              7
+            ],
+            [
+              8,
+              11
+            ],
+            [
+              12,
+              16
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              [
+                1,
+                10
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                4,
+                5
+              ]
+            ]
+          ],
+          [
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              [
+                9,
+                10
+              ],
+              [
+                10,
+                11
+              ],
+              [
+                11,
+                12
+              ]
+            ]
+          ],
+          [
+            [
+              9,
+              10
+            ],
+            [
+              10,
+              11
+            ],
+            [
+              11,
+              12
+            ]
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              [
+                4,
+                8
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                2,
+                5
+              ],
+              [
+                6,
+                7
+              ]
+            ]
+          ],
+          [
+            [
+              0,
+              3
+            ],
+            [
+              6,
+              7
+            ]
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The room takes 1 to 4, 5 to 7, 8 to 11 and 12 to 16."
+        },
+        {
+          "test": 1,
+          "why": "The room takes 2 to 3, then 4 to 5."
+        },
+        {
+          "test": 4,
+          "why": "Sorted by end: 0 to 3 is taken, 2 to 5 clashes, 6 to 7 is taken, 4 to 8 clashes."
+        }
+      ],
+      "hints": {
+        "idea": "Same greedy as before.",
+        "approach": "Instead of counting, save each meeting you take.",
+        "outline": "Append m to the answer whenever you take it."
+      },
+      "tutorial": {
+        "steps": [
+          "Sort the meetings by end time.",
+          "Set last_end = -1.",
+          "For each meeting that starts at or after last_end, add it to the answer and set last_end to its end.",
+          "Give back the answer."
+        ],
+        "why": "Keeping the chosen meetings shows the plan, not just its size."
+      },
+      "solution": {
+        "python": "def chosen_meetings(meetings):\n    meetings = sorted(meetings, key=lambda m: m[1])\n    last_end = -1\n    out = []\n    for m in meetings:\n        if m[0] >= last_end:\n            out.append(m)\n            last_end = m[1]\n    return out\n",
+        "javascript": "function chosenMeetings(meetings) {\n  meetings = meetings.slice().sort((a, b) => a[1] - b[1]);\n  let lastEnd = -1;\n  const out = [];\n  for (const m of meetings) {\n    if (m[0] >= lastEnd) {\n      out.push(m);\n      lastEnd = m[1];\n    }\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[][] chosenMeetings(long[][] meetings) {\n        long[][] m = meetings.clone();\n        Arrays.sort(m, (a, b) -> Long.compare(a[1], b[1]));\n        long lastEnd = -1;\n        List<long[]> out = new ArrayList<>();\n        for (long[] x : m) if (x[0] >= lastEnd) { out.add(x); lastEnd = x[1]; }\n        return toArray2(out);\n    }\n\n    static long[][] toArray2(List<long[]> a) {\n        return a.toArray(new long[0][]);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<long long>> chosenMeetings(vector<vector<long long>> meetings) {\n        stable_sort(meetings.begin(), meetings.end(), [](auto& a, auto& b) { return a[1] < b[1]; });\n        long long lastEnd = -1;\n        vector<vector<long long>> out;\n        for (auto& x : meetings) if (x[0] >= lastEnd) { out.push_back(x); lastEnd = x[1]; }\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-14-1-q4",
+      "display": "17.1.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "The first greedy pick",
+      "prompt": "Each meeting is [start, end], and there is at least one. Give back the meeting that ends first. On a tie, give back the one that comes first in the list.",
+      "type": "function",
+      "fn": "first_to_end",
+      "params": [
+        {
+          "name": "meetings",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              [
+                1,
+                4
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                0,
+                6
+              ],
+              [
+                5,
+                7
+              ],
+              [
+                3,
+                9
+              ],
+              [
+                5,
+                9
+              ],
+              [
+                6,
+                10
+              ],
+              [
+                8,
+                11
+              ],
+              [
+                8,
+                12
+              ],
+              [
+                2,
+                14
+              ],
+              [
+                12,
+                16
+              ]
+            ]
+          ],
+          [
+            1,
+            4
+          ]
+        ],
+        [
+          [
+            [
+              [
+                1,
+                10
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                4,
+                5
+              ]
+            ]
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              [
+                2,
+                5
+              ]
+            ]
+          ],
+          [
+            2,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              [
+                3,
+                9
+              ],
+              [
+                1,
+                9
+              ],
+              [
+                2,
+                8
+              ]
+            ]
+          ],
+          [
+            2,
+            8
+          ]
+        ],
+        [
+          [
+            [
+              [
+                5,
+                6
+              ],
+              [
+                1,
+                6
+              ]
+            ]
+          ],
+          [
+            5,
+            6
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1 to 4 ends at 4, earlier than any other."
+        },
+        {
+          "test": 1,
+          "why": "2 to 3 ends first."
+        },
+        {
+          "test": 4,
+          "why": "Both end at 6. The first in the list is 5 to 6."
+        }
+      ],
+      "hints": {
+        "idea": "No sort needed: just find the smallest end.",
+        "approach": "Walk through the list keeping the best so far.",
+        "outline": "Replace best only when an end is strictly smaller."
+      },
+      "tutorial": {
+        "steps": [
+          "Set best to the first meeting.",
+          "For each meeting, if its end is smaller than the end of best, set best to it.",
+          "Give back best."
+        ],
+        "why": "This is the very first choice the greedy makes. Using strictly smaller keeps the first one on a tie."
+      },
+      "solution": {
+        "python": "def first_to_end(meetings):\n    best = meetings[0]\n    for m in meetings:\n        if m[1] < best[1]:\n            best = m\n    return best\n",
+        "javascript": "function firstToEnd(meetings) {\n  let best = meetings[0];\n  for (const m of meetings) {\n    if (m[1] < best[1]) best = m;\n  }\n  return best;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] firstToEnd(long[][] meetings) {\n        long[] best = meetings[0];\n        for (long[] m : meetings) if (m[1] < best[1]) best = m;\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> firstToEnd(vector<vector<long long>> meetings) {\n        vector<long long> best = meetings[0];\n        for (auto& m : meetings) if (m[1] < best[1]) best = m;\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-14-1-q5",
+      "display": "17.1.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Fewest meetings to cancel",
+      "prompt": "Each meeting is [start, end], and a meeting may start exactly when another ends. Give back the fewest meetings to cancel so that none of the rest overlap.",
+      "type": "function",
+      "fn": "min_removals",
+      "params": [
+        {
+          "name": "meetings",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              [
+                1,
+                4
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                0,
+                6
+              ],
+              [
+                5,
+                7
+              ],
+              [
+                3,
+                9
+              ],
+              [
+                5,
+                9
+              ],
+              [
+                6,
+                10
+              ],
+              [
+                8,
+                11
+              ],
+              [
+                8,
+                12
+              ],
+              [
+                2,
+                14
+              ],
+              [
+                12,
+                16
+              ]
+            ]
+          ],
+          7
+        ],
+        [
+          [
+            [
+              [
+                1,
+                10
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                4,
+                5
+              ]
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              [
+                9,
+                10
+              ],
+              [
+                10,
+                11
+              ],
+              [
+                11,
+                12
+              ]
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              [
+                1,
+                3
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                1,
+                3
+              ]
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "11 meetings, and at most 4 can be kept. Cancel 7."
+        },
+        {
+          "test": 1,
+          "why": "At most 2 can be kept, so cancel 1: the meeting 1 to 10."
+        },
+        {
+          "test": 3,
+          "why": "Three copies of the same time: keep one, cancel 2."
+        }
+      ],
+      "hints": {
+        "idea": "Keeping the most means cancelling the fewest.",
+        "approach": "Find the most meetings that can be kept with the end-time greedy.",
+        "outline": "Give back the number of meetings minus that."
+      },
+      "tutorial": {
+        "steps": [
+          "Run the end-time greedy and count the meetings kept.",
+          "Give back the total minus the number kept."
+        ],
+        "why": "Turning a question around (fewest removed = most kept) often shows a method you already know."
+      },
+      "solution": {
+        "python": "def min_removals(meetings):\n    total = len(meetings)\n    meetings = sorted(meetings, key=lambda m: m[1])\n    last_end = -1\n    kept = 0\n    for m in meetings:\n        if m[0] >= last_end:\n            kept += 1\n            last_end = m[1]\n    return total - kept\n",
+        "javascript": "function minRemovals(meetings) {\n  const total = meetings.length;\n  meetings = meetings.slice().sort((a, b) => a[1] - b[1]);\n  let lastEnd = -1;\n  let kept = 0;\n  for (const m of meetings) {\n    if (m[0] >= lastEnd) {\n      kept += 1;\n      lastEnd = m[1];\n    }\n  }\n  return total - kept;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public int minRemovals(long[][] meetings) {\n        long[][] m = meetings.clone();\n        Arrays.sort(m, (a, b) -> Long.compare(a[1], b[1]));\n        long lastEnd = -1;\n        int kept = 0;\n        for (long[] x : m) if (x[0] >= lastEnd) { kept++; lastEnd = x[1]; }\n        return meetings.length - kept;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int minRemovals(vector<vector<long long>> meetings) {\n        stable_sort(meetings.begin(), meetings.end(), [](auto& a, auto& b) { return a[1] < b[1]; });\n        long long lastEnd = -1;\n        int kept = 0;\n        for (auto& x : meetings) if (x[0] >= lastEnd) { kept++; lastEnd = x[1]; }\n        return meetings.size() - kept;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-14-1-q6",
+      "display": "17.1.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Leave time to clean the room",
+      "prompt": "Each meeting is [start, end]. After each meeting the room needs gap minutes of cleaning before the next can start. Give back the most meetings the room can hold.",
+      "type": "function",
+      "fn": "meetings_with_gap",
+      "params": [
+        {
+          "name": "meetings",
+          "type": "long[][]"
+        },
+        {
+          "name": "gap",
+          "type": "long"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              [
+                1,
+                4
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                0,
+                6
+              ],
+              [
+                5,
+                7
+              ],
+              [
+                3,
+                9
+              ],
+              [
+                5,
+                9
+              ],
+              [
+                6,
+                10
+              ],
+              [
+                8,
+                11
+              ],
+              [
+                8,
+                12
+              ],
+              [
+                2,
+                14
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            1
+          ],
+          4
+        ],
+        [
+          [
+            [
+              [
+                9,
+                10
+              ],
+              [
+                10,
+                11
+              ],
+              [
+                11,
+                12
+              ]
+            ],
+            1
+          ],
+          2
+        ],
+        [
+          [
+            [
+              [
+                9,
+                10
+              ],
+              [
+                10,
+                11
+              ],
+              [
+                11,
+                12
+              ]
+            ],
+            0
+          ],
+          3
+        ],
+        [
+          [
+            [
+              [
+                1,
+                10
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                4,
+                5
+              ]
+            ],
+            2
+          ],
+          1
+        ],
+        [
+          [
+            [
+              [
+                0,
+                2
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                5,
+                6
+              ],
+              [
+                8,
+                9
+              ]
+            ],
+            2
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 1,
+          "why": "Each meeting starts exactly when the last ends, so with 1 minute of cleaning only every other one fits: 9 to 10 and 11 to 12."
+        },
+        {
+          "test": 2,
+          "why": "With no cleaning, all 3 fit."
+        },
+        {
+          "test": 4,
+          "why": "Take 0 to 2. 3 to 5 starts too soon. 5 to 6 fits (5 >= 2 + 2). 8 to 9 fits (8 >= 6 + 2). That is 3."
+        }
+      ],
+      "hints": {
+        "idea": "The end-time greedy still works.",
+        "approach": "The room is free at last_end + gap, not at last_end.",
+        "outline": "Take a meeting when start >= last_end + gap. Start with last_end very small so the first fits."
+      },
+      "tutorial": {
+        "steps": [
+          "Sort the meetings by end time.",
+          "Set free_at to a very small number, like -gap - 1, so any first meeting fits.",
+          "For each meeting, if its start is at least free_at, take it and set free_at to its end plus gap.",
+          "Give back the count."
+        ],
+        "why": "A fixed gap after every meeting does not change which meeting is safest to take first: the one ending earliest."
+      },
+      "solution": {
+        "python": "def meetings_with_gap(meetings, gap):\n    meetings = sorted(meetings, key=lambda m: m[1])\n    free_at = -gap - 1\n    taken = 0\n    for m in meetings:\n        if m[0] >= free_at:\n            taken += 1\n            free_at = m[1] + gap\n    return taken\n",
+        "javascript": "function meetingsWithGap(meetings, gap) {\n  meetings = meetings.slice().sort((a, b) => a[1] - b[1]);\n  let freeAt = -gap - 1;\n  let taken = 0;\n  for (const m of meetings) {\n    if (m[0] >= freeAt) {\n      taken += 1;\n      freeAt = m[1] + gap;\n    }\n  }\n  return taken;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public int meetingsWithGap(long[][] meetings, long gap) {\n        long[][] m = meetings.clone();\n        Arrays.sort(m, (a, b) -> Long.compare(a[1], b[1]));\n        long freeAt = -gap - 1;\n        int taken = 0;\n        for (long[] x : m) if (x[0] >= freeAt) { taken++; freeAt = x[1] + gap; }\n        return taken;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int meetingsWithGap(vector<vector<long long>> meetings, long long gap) {\n        stable_sort(meetings.begin(), meetings.end(), [](auto& a, auto& b) { return a[1] < b[1]; });\n        long long freeAt = -gap - 1;\n        int taken = 0;\n        for (auto& x : meetings) if (x[0] >= freeAt) { taken++; freeAt = x[1] + gap; }\n        return taken;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-14-1-q7",
+      "display": "17.1.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Burst the balloons",
+      "prompt": "Each balloon covers [start, end] on a line, ends included. One arrow shot at point x bursts every balloon with start <= x <= end. Give back the fewest arrows to burst them all.",
+      "type": "function",
+      "fn": "min_arrows",
+      "params": [
+        {
+          "name": "balloons",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              [
+                10,
+                16
+              ],
+              [
+                2,
+                8
+              ],
+              [
+                1,
+                6
+              ],
+              [
+                7,
+                12
+              ]
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                5,
+                6
+              ],
+              [
+                7,
+                8
+              ]
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                4,
+                5
+              ]
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              [
+                1,
+                10
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                4,
+                5
+              ]
+            ]
+          ],
+          2
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "An arrow at 6 bursts 1 to 6 and 2 to 8. An arrow at 12 bursts 7 to 12 and 10 to 16: 2 arrows."
+        },
+        {
+          "test": 1,
+          "why": "No two balloons share a point: 4 arrows."
+        },
+        {
+          "test": 2,
+          "why": "An arrow at 2 bursts the first two, one at 4 bursts the last two: 2 arrows."
+        }
+      ],
+      "hints": {
+        "idea": "Shoot as late as possible for the balloon that ends first.",
+        "approach": "Sort by end. Shoot at the end of the first balloon.",
+        "outline": "A balloon whose start is after the last arrow needs a new arrow at its own end."
+      },
+      "tutorial": {
+        "steps": [
+          "Sort the balloons by end.",
+          "Set arrows = 0 and last = a very small number.",
+          "For each balloon, if its start is bigger than last, shoot a new arrow at its end: add 1 and set last to its end.",
+          "Give back arrows."
+        ],
+        "why": "Shooting at the end of the first balloon hits it and as many later ones as possible. It is the same greedy as meetings, with > instead of >=."
+      },
+      "solution": {
+        "python": "def min_arrows(balloons):\n    balloons = sorted(balloons, key=lambda b: b[1])\n    arrows = 0\n    last = -1\n    for b in balloons:\n        if arrows == 0 or b[0] > last:\n            arrows += 1\n            last = b[1]\n    return arrows\n",
+        "javascript": "function minArrows(balloons) {\n  balloons = balloons.slice().sort((a, b) => a[1] - b[1]);\n  let arrows = 0;\n  let last = -1;\n  for (const b of balloons) {\n    if (arrows === 0 || b[0] > last) {\n      arrows += 1;\n      last = b[1];\n    }\n  }\n  return arrows;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public int minArrows(long[][] balloons) {\n        long[][] b = balloons.clone();\n        Arrays.sort(b, (x, y) -> Long.compare(x[1], y[1]));\n        int arrows = 0;\n        long last = -1;\n        for (long[] x : b) if (arrows == 0 || x[0] > last) { arrows++; last = x[1]; }\n        return arrows;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int minArrows(vector<vector<long long>> balloons) {\n        sort(balloons.begin(), balloons.end(), [](auto& a, auto& b) { return a[1] < b[1]; });\n        int arrows = 0;\n        long long last = -1;\n        for (auto& x : balloons) if (arrows == 0 || x[0] > last) { arrows++; last = x[1]; }\n        return arrows;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-14-1-q8",
+      "display": "17.1.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Can one person attend them all?",
+      "prompt": "Each meeting is [start, end], and a meeting may start exactly when another ends. Give back true when one person can attend every meeting.",
+      "type": "function",
+      "fn": "can_attend_all",
+      "params": [
+        {
+          "name": "meetings",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              [
+                9,
+                10
+              ],
+              [
+                10,
+                11
+              ],
+              [
+                11,
+                12
+              ]
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              [
+                1,
+                10
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                4,
+                5
+              ]
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            []
+          ],
+          true
+        ],
+        [
+          [
+            [
+              [
+                5,
+                8
+              ],
+              [
+                1,
+                5
+              ],
+              [
+                8,
+                9
+              ]
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              [
+                0,
+                30
+              ],
+              [
+                5,
+                10
+              ],
+              [
+                15,
+                20
+              ]
+            ]
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Each meeting starts when the last ends: true."
+        },
+        {
+          "test": 1,
+          "why": "1 to 10 overlaps the other two: false."
+        },
+        {
+          "test": 3,
+          "why": "In time order: 1 to 5, 5 to 8, 8 to 9. No overlap: true."
+        }
+      ],
+      "hints": {
+        "idea": "Put the meetings in time order.",
+        "approach": "Sort by start. Then only neighbours can overlap.",
+        "outline": "If any meeting starts before the one before it ends, give back false."
+      },
+      "tutorial": {
+        "steps": [
+          "Sort the meetings by start.",
+          "For each meeting after the first, compare its start with the end of the meeting before it.",
+          "If the start is smaller, they overlap: give back false.",
+          "Else give back true."
+        ],
+        "why": "After sorting by start, an overlap anywhere shows up between two neighbours."
+      },
+      "solution": {
+        "python": "def can_attend_all(meetings):\n    meetings = sorted(meetings)\n    for i in range(1, len(meetings)):\n        if meetings[i][0] < meetings[i - 1][1]:\n            return False\n    return True\n",
+        "javascript": "function canAttendAll(meetings) {\n  meetings = meetings.slice().sort((a, b) => a[0] - b[0]);\n  for (let i = 1; i < meetings.length; i++) {\n    if (meetings[i][0] < meetings[i - 1][1]) return false;\n  }\n  return true;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public boolean canAttendAll(long[][] meetings) {\n        long[][] m = meetings.clone();\n        Arrays.sort(m, (a, b) -> Long.compare(a[0], b[0]));\n        for (int i = 1; i < m.length; i++) if (m[i][0] < m[i - 1][1]) return false;\n        return true;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool canAttendAll(vector<vector<long long>> meetings) {\n        sort(meetings.begin(), meetings.end());\n        for (size_t i = 1; i < meetings.size(); i++) if (meetings[i][0] < meetings[i - 1][1]) return false;\n        return true;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-14-1-q9",
+      "display": "17.1.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "How many rooms are needed?",
+      "prompt": "Each meeting is [start, end], and a room is free again at the moment its meeting ends. Give back the fewest rooms needed to hold every meeting.",
+      "type": "function",
+      "fn": "min_rooms",
+      "params": [
+        {
+          "name": "meetings",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              [
+                0,
+                30
+              ],
+              [
+                5,
+                10
+              ],
+              [
+                15,
+                20
+              ]
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              [
+                9,
+                10
+              ],
+              [
+                10,
+                11
+              ],
+              [
+                11,
+                12
+              ]
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              [
+                1,
+                10
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                4,
+                5
+              ]
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              [
+                1,
+                5
+              ],
+              [
+                2,
+                6
+              ],
+              [
+                3,
+                7
+              ],
+              [
+                5,
+                8
+              ]
+            ]
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "0 to 30 needs a room. 5 to 10 needs a second. 15 to 20 can use the second room again: 2 rooms."
+        },
+        {
+          "test": 1,
+          "why": "Each meeting starts when the last ends, so 1 room is enough."
+        },
+        {
+          "test": 4,
+          "why": "1 to 5, 2 to 6 and 3 to 7 all run at minute 4: 3 rooms. 5 to 8 reuses the first room."
+        }
+      ],
+      "hints": {
+        "idea": "Go through the meetings in start order and reuse a room when one is free.",
+        "approach": "Keep the end times of the busy rooms in a min-heap (lesson 14.2).",
+        "outline": "For each meeting: if the smallest end in the heap is at most its start, pop it (that room is reused). Push its end. The answer is the biggest heap size."
+      },
+      "tutorial": {
+        "steps": [
+          "Sort the meetings by start.",
+          "Keep a min-heap of end times of rooms in use.",
+          "For each meeting, if the heap is not empty and its smallest end is at most the start, pop it.",
+          "Push the meeting end. Keep the biggest heap size.",
+          "Give back that size."
+        ],
+        "why": "The heap top is the room that frees up first. If even that room is busy, a new room is needed."
+      },
+      "solution": {
+        "python": "from heapq import heappush, heappop\n\ndef min_rooms(meetings):\n    meetings = sorted(meetings)\n    heap = []\n    best = 0\n    for m in meetings:\n        if len(heap) > 0 and heap[0] <= m[0]:\n            heappop(heap)\n        heappush(heap, m[1])\n        best = max(best, len(heap))\n    return best\n",
+        "javascript": "function minRooms(meetings) {\n  meetings = meetings.slice().sort((a, b) => a[0] - b[0]);\n  const heap = [];\n  let best = 0;\n  for (const m of meetings) {\n    if (heap.length > 0 && heap[0] <= m[0]) heapPop(heap);\n    heapPush(heap, m[1]);\n    best = Math.max(best, heap.length);\n  }\n  return best;\n}\n\nfunction heapPush(h, x) {\n  h.push(x);\n  let i = h.length - 1;\n  while (i > 0) {\n    const p = Math.floor((i - 1) / 2);\n    if (h[p] <= h[i]) break;\n    [h[p], h[i]] = [h[i], h[p]];\n    i = p;\n  }\n}\n\nfunction heapPop(h) {\n  const top = h[0];\n  const last = h.pop();\n  if (h.length > 0) {\n    h[0] = last;\n    let i = 0;\n    while (true) {\n      const l = 2 * i + 1;\n      const r = 2 * i + 2;\n      let c = i;\n      if (l < h.length && h[l] < h[c]) c = l;\n      if (r < h.length && h[r] < h[c]) c = r;\n      if (c === i) break;\n      [h[c], h[i]] = [h[i], h[c]];\n      i = c;\n    }\n  }\n  return top;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public int minRooms(long[][] meetings) {\n        long[][] m = meetings.clone();\n        Arrays.sort(m, (a, b) -> Long.compare(a[0], b[0]));\n        PriorityQueue<Long> heap = new PriorityQueue<>();\n        int best = 0;\n        for (long[] x : m) {\n            if (!heap.isEmpty() && heap.peek() <= x[0]) heap.poll();\n            heap.add(x[1]);\n            best = Math.max(best, heap.size());\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int minRooms(vector<vector<long long>> meetings) {\n        sort(meetings.begin(), meetings.end());\n        priority_queue<long long, vector<long long>, greater<long long>> heap;\n        int best = 0;\n        for (auto& x : meetings) {\n            if (!heap.empty() && heap.top() <= x[0]) heap.pop();\n            heap.push(x[1]);\n            best = max(best, (int) heap.size());\n        }\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-14-1-q10",
+      "display": "17.1.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Plan a day at a tech fest",
+      "prompt": "Each talk is written like \"09:30-10:15\" (24-hour clock). You can attend one talk at a time, and can walk into a talk that starts exactly when another ends. Give back the most talks you can attend fully.",
+      "type": "function",
+      "fn": "most_talks",
+      "params": [
+        {
+          "name": "talks",
+          "type": "string[]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              "09:00-10:00",
+              "09:30-10:30",
+              "10:00-11:00",
+              "11:00-11:45"
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              "10:00-12:00",
+              "10:30-11:00",
+              "11:00-11:30"
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              "14:00-15:00"
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              "09:00-09:50",
+              "09:50-10:40",
+              "09:45-10:00",
+              "10:40-11:00",
+              "10:00-10:40"
+            ]
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "9:00 to 10:00, then 10:00 to 11:00, then 11:00 to 11:45: 3 talks."
+        },
+        {
+          "test": 1,
+          "why": "The two short talks fit one after the other: 2 talks."
+        },
+        {
+          "test": 4,
+          "why": "Sorted by end: 09:00-09:50, then 09:50-10:40 (09:45-10:00 clashes, 10:00-10:40 clashes), then 10:40-11:00: 3 talks."
+        }
+      ],
+      "hints": {
+        "idea": "Turn each time into minutes after midnight, so times can be compared as numbers.",
+        "approach": "For \"09:30\", split at \":\" and work out 9 x 60 + 30.",
+        "outline": "Build [start, end] in minutes for each talk, then run the end-time greedy."
+      },
+      "tutorial": {
+        "steps": [
+          "For each talk, split it at \"-\" into a start and an end.",
+          "Turn each part into minutes: hours x 60 + minutes.",
+          "Sort the [start, end] pairs by end.",
+          "Run the greedy: take a talk when its start is at least the last end taken.",
+          "Give back the count."
+        ],
+        "why": "Most real problems need a little cleaning of the input first. After that, it is the same greedy."
+      },
+      "solution": {
+        "python": "def most_talks(talks):\n    def minutes(t):\n        parts = t.split(\":\")\n        return int(parts[0]) * 60 + int(parts[1])\n    pairs = []\n    for talk in talks:\n        ends = talk.split(\"-\")\n        pairs.append([minutes(ends[0]), minutes(ends[1])])\n    pairs = sorted(pairs, key=lambda p: p[1])\n    last_end = -1\n    taken = 0\n    for p in pairs:\n        if p[0] >= last_end:\n            taken += 1\n            last_end = p[1]\n    return taken\n",
+        "javascript": "function mostTalks(talks) {\n  function minutes(t) {\n    const parts = t.split(\":\");\n    return Number(parts[0]) * 60 + Number(parts[1]);\n  }\n  const pairs = [];\n  for (const talk of talks) {\n    const ends = talk.split(\"-\");\n    pairs.push([minutes(ends[0]), minutes(ends[1])]);\n  }\n  pairs.sort((a, b) => a[1] - b[1]);\n  let lastEnd = -1;\n  let taken = 0;\n  for (const p of pairs) {\n    if (p[0] >= lastEnd) {\n      taken += 1;\n      lastEnd = p[1];\n    }\n  }\n  return taken;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    int minutes(String t) {\n        String[] parts = t.split(\":\");\n        return Integer.parseInt(parts[0]) * 60 + Integer.parseInt(parts[1]);\n    }\n\n    public int mostTalks(String[] talks) {\n        List<int[]> pairs = new ArrayList<>();\n        for (String talk : talks) {\n            String[] ends = talk.split(\"-\");\n            pairs.add(new int[]{minutes(ends[0]), minutes(ends[1])});\n        }\n        pairs.sort((a, b) -> Integer.compare(a[1], b[1]));\n        int lastEnd = -1, taken = 0;\n        for (int[] p : pairs) if (p[0] >= lastEnd) { taken++; lastEnd = p[1]; }\n        return taken;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int minutes(const string& t) {\n        return stoi(t.substr(0, 2)) * 60 + stoi(t.substr(3, 2));\n    }\n\n    int mostTalks(vector<string> talks) {\n        vector<pair<int, int>> pairs;\n        for (auto& talk : talks) {\n            size_t dash = talk.find('-');\n            pairs.push_back({minutes(talk.substr(0, dash)), minutes(talk.substr(dash + 1))});\n        }\n        stable_sort(pairs.begin(), pairs.end(), [](auto& a, auto& b) { return a.second < b.second; });\n        int lastEnd = -1, taken = 0;\n        for (auto& p : pairs) if (p.first >= lastEnd) { taken++; lastEnd = p.second; }\n        return taken;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-14-1-q11",
+      "display": "Assignment 17.1",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Exam hall with a break",
+      "prompt": "Each exam is [start, end]. One hall holds one exam at a time, and the next exam must start strictly AFTER the last one ends (the hall needs a moment between exams). Give back the most exams the hall can hold.",
+      "type": "function",
+      "fn": "exams_with_break",
+      "params": [
+        {
+          "name": "exams",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              [
+                9,
+                10
+              ],
+              [
+                10,
+                11
+              ],
+              [
+                11,
+                12
+              ]
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              [
+                1,
+                4
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                0,
+                6
+              ],
+              [
+                5,
+                7
+              ],
+              [
+                3,
+                9
+              ],
+              [
+                5,
+                9
+              ],
+              [
+                6,
+                10
+              ],
+              [
+                8,
+                11
+              ],
+              [
+                8,
+                12
+              ],
+              [
+                2,
+                14
+              ],
+              [
+                12,
+                16
+              ]
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              [
+                1,
+                10
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                4,
+                5
+              ]
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                4,
+                6
+              ],
+              [
+                7,
+                8
+              ]
+            ]
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "10 to 11 starts exactly when 9 to 10 ends, which is not allowed. 9 to 10 and 11 to 12 fit: 2."
+        },
+        {
+          "test": 2,
+          "why": "2 to 3 and 4 to 5 fit, with a break between them: 2."
+        },
+        {
+          "test": 4,
+          "why": "1 to 2, 3 to 4, then 4 to 6 is too soon, then 7 to 8: 3."
+        }
+      ],
+      "hints": {
+        "idea": "The end-time greedy still works.",
+        "approach": "Only the check changes: start must be bigger than last_end, not equal.",
+        "outline": "Use start > last_end."
+      },
+      "tutorial": {
+        "steps": [
+          "Sort the exams by end time.",
+          "Set last_end to a very small number.",
+          "Take an exam when its start is bigger than last_end, and set last_end to its end.",
+          "Give back the count."
+        ],
+        "why": "Small changes to the rules often keep the same greedy idea with a slightly different check."
+      },
+      "solution": {
+        "python": "def exams_with_break(exams):\n    exams = sorted(exams, key=lambda m: m[1])\n    last_end = -1\n    taken = 0\n    for m in exams:\n        if m[0] > last_end:\n            taken += 1\n            last_end = m[1]\n    return taken\n",
+        "javascript": "function examsWithBreak(exams) {\n  exams = exams.slice().sort((a, b) => a[1] - b[1]);\n  let lastEnd = -1;\n  let taken = 0;\n  for (const m of exams) {\n    if (m[0] > lastEnd) {\n      taken += 1;\n      lastEnd = m[1];\n    }\n  }\n  return taken;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public int examsWithBreak(long[][] exams) {\n        long[][] m = exams.clone();\n        Arrays.sort(m, (a, b) -> Long.compare(a[1], b[1]));\n        long lastEnd = -1;\n        int taken = 0;\n        for (long[] x : m) if (x[0] > lastEnd) { taken++; lastEnd = x[1]; }\n        return taken;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int examsWithBreak(vector<vector<long long>> exams) {\n        sort(exams.begin(), exams.end(), [](auto& a, auto& b) { return a[1] < b[1]; });\n        long long lastEnd = -1;\n        int taken = 0;\n        for (auto& x : exams) if (x[0] > lastEnd) { taken++; lastEnd = x[1]; }\n        return taken;\n    }\n};\n"
+      }
+    }
+  ]
+}

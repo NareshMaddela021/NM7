@@ -1,0 +1,95 @@
+{
+ "lesson": "dsa-7-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "If small answers fail and big ones work, binary search the range of answers.",
+   "Write a check: does this answer work? Each try runs it once.",
+   "Smallest that works: if mid works, high = mid, else low = mid + 1.",
+   "Biggest that works: round mid up; if mid works, low = mid, else high = mid - 1.",
+   "Cost: the check times log of the range."
+  ],
+  "syntax": [
+   {
+    "code": "def days_needed(w, cap):\n    days = 1\n    load = 0\n    for x in w:\n        if load + x > cap:\n            days += 1\n            load = 0\n        load += x\n    return days\n\ndef smallest_capacity(w, days):\n    low = max(w)\n    high = sum(w)\n    while low < high:\n        mid = (low + high) // 2\n        if days_needed(w, mid) <= days:\n            high = mid\n        else:\n            low = mid + 1\n    return low",
+    "note": "Smallest capacity that fits in the days.",
+    "langs": {
+     "javascript": "function daysNeeded(w, cap) {\n  let days = 1;\n  let load = 0;\n  for (const x of w) {\n    if (load + x > cap) {\n      days += 1;\n      load = 0;\n    }\n    load += x;\n  }\n  return days;\n}\n\nfunction smallestCapacity(w, days) {\n  let low = Math.max(...w);\n  let high = w.reduce((s, x) => s + x, 0);\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (daysNeeded(w, mid) <= days) {\n      high = mid;\n    } else {\n      low = mid + 1;\n    }\n  }\n  return low;\n}"
+    }
+   },
+   {
+    "code": "print(smallest_capacity([4, 2, 6, 3, 5], 2))",
+    "note": "Capacity 12 fits in 2 days.",
+    "output": "12",
+    "langs": {
+     "javascript": "console.log(smallestCapacity([4, 2, 6, 3, 5], 2));"
+    }
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Setting high = mid - 1 when mid works.",
+    "fix": "mid might be the answer. Keep it: high = mid."
+   },
+   {
+    "mistake": "Rounding mid down when searching for the biggest answer with low = mid.",
+    "fix": "When low and high are next to each other, mid stays at low forever. Round mid up."
+   },
+   {
+    "mistake": "Picking a range that does not hold the answer.",
+    "fix": "low must be an answer that might work and high one that surely works, like max(w) and sum(w)."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "When can you binary search on the answer?",
+   "options": [
+    "When the input list is sorted",
+    "When small answers fail and big ones work",
+    "Only for capacities"
+   ],
+   "answer": 1,
+   "explain": "The answers then form a sorted row of fail, fail, work, work."
+  },
+  {
+   "q": "For parcels 4, 2, 6, 3, 5 in 2 days, what range of capacities is searched?",
+   "options": [
+    "0 to 5",
+    "6 to 20",
+    "2 to 6"
+   ],
+   "answer": 1,
+   "explain": "At least the heaviest parcel, 6; at most all together, 20."
+  },
+  {
+   "q": "Capacity mid works. What next, when looking for the smallest?",
+   "options": [
+    "high = mid",
+    "high = mid - 1",
+    "low = mid + 1"
+   ],
+   "answer": 0,
+   "explain": "mid could be the smallest that works, so keep it."
+  },
+  {
+   "q": "Each check costs O(n) and the range has 1,000,000 values. About how many checks run?",
+   "options": [
+    "20",
+    "1,000",
+    "1,000,000"
+   ],
+   "answer": 0,
+   "explain": "Halving 1,000,000 values takes about 20 tries."
+  },
+  {
+   "q": "Days needed with capacity 9 for parcels 4, 2, 6, 3, 5?",
+   "options": [
+    "2",
+    "3",
+    "4"
+   ],
+   "answer": 1,
+   "explain": "4 + 2, then 6 + 3, then 5: three days."
+  }
+ ]
+}

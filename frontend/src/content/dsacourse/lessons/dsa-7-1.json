@@ -1,0 +1,1344 @@
+{
+ "lesson": "dsa-7-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A sorted list with low, mid and high marked. The half that cannot hold the target turns grey.",
+   "views": [
+    {
+     "kind": "array",
+     "items": [
+      3,
+      8,
+      12,
+      15,
+      21,
+      26,
+      30,
+      37
+     ],
+     "ptrs": {
+      "low": 0,
+      "mid": 3,
+      "high": 7
+     }
+    }
+   ]
+  },
+  "example": "Finding a word in a paper dictionary: open it in the middle, see if the word is before or after, and never look at the other half again.",
+  "name": "Binary search",
+  "definition": "Binary search finds a target in a sorted list by checking the middle and throwing away the half that cannot hold it, until it is found or nothing is left.",
+  "usedIn": "Dictionary and contact search, looking up ids in sorted tables, database indexes, and finding the first failing build."
+ },
+ "questions": [
+  {
+   "id": "dsa-7-1-q1",
+   "display": "10.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "warmup": "change",
+   "title": "Do not skip the last box",
+   "prompt": "binary_search(nums, target) gives back the box of target in the sorted list nums, or -1 if it is not there. Right now it misses the target when only one box is left to check. Change one line.",
+   "type": "function",
+   "fn": "binary_search",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "target",
+     "type": "long"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       3,
+       8,
+       12,
+       15,
+       21,
+       26,
+       30
+      ],
+      26
+     ],
+     5
+    ],
+    [
+     [
+      [
+       5
+      ],
+      5
+     ],
+     0
+    ],
+    [
+     [
+      [
+       1,
+       3,
+       5,
+       7
+      ],
+      4
+     ],
+     -1
+    ],
+    [
+     [
+      [],
+      9
+     ],
+     -1
+    ],
+    [
+     [
+      [
+       2,
+       4,
+       6,
+       8,
+       10,
+       12
+      ],
+      2
+     ],
+     0
+    ],
+    [
+     [
+      [
+       2,
+       4,
+       6,
+       8,
+       10,
+       12
+      ],
+      12
+     ],
+     5
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "26 is in box 5."
+    },
+    {
+     "test": 1,
+     "why": "One box, and it holds 5: box 0."
+    },
+    {
+     "test": 2,
+     "why": "4 is not there: -1."
+    }
+   ],
+   "hints": {
+    "idea": "Look at the loop line.",
+    "approach": "When low and high are the same box, that box must still be checked.",
+    "outline": "The loop should run while low <= high."
+   },
+   "tutorial": {
+    "steps": [
+     "Find the while line.",
+     "It stops when low equals high, so the last box is never checked.",
+     "Change < to <=."
+    ],
+    "why": "The loop must keep going while at least one box is left, which is when low is not past high."
+   },
+   "solution": {
+    "python": "def binary_search(nums, target):\n    low = 0\n    high = len(nums) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n",
+    "javascript": "function binarySearch(nums, target) {\n  let low = 0;\n  let high = nums.length - 1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] === target) {\n      return mid;\n    }\n    if (nums[mid] < target) {\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return -1;\n}\n",
+    "java": "class Solution {\n    public int binarySearch(long[] nums, long target) {\n        int low = 0, high = nums.length - 1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) {\n                return mid;\n            }\n            if (nums[mid] < target) {\n                low = mid + 1;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return -1;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int binarySearch(vector<long long> nums, long long target) {\n        int low = 0, high = (int) nums.size() - 1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) {\n                return mid;\n            }\n            if (nums[mid] < target) {\n                low = mid + 1;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return -1;\n    }\n};\n"
+   },
+   "starter": {
+    "python": "def binary_search(nums, target):\n    low = 0\n    high = len(nums) - 1\n    while low < high:\n        mid = (low + high) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n",
+    "javascript": "function binarySearch(nums, target) {\n  let low = 0;\n  let high = nums.length - 1;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] === target) {\n      return mid;\n    }\n    if (nums[mid] < target) {\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return -1;\n}\n"
+   }
+  },
+  {
+   "id": "dsa-7-1-q2",
+   "display": "10.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "warmup": "blank",
+   "title": "Find the middle",
+   "prompt": "binary_search(nums, target) works except for one blank: the line that finds the middle box between low and high. Fill it in.",
+   "type": "function",
+   "fn": "binary_search",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "target",
+     "type": "long"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       1,
+       4,
+       9,
+       16,
+       25
+      ],
+      16
+     ],
+     3
+    ],
+    [
+     [
+      [
+       7
+      ],
+      7
+     ],
+     0
+    ],
+    [
+     [
+      [
+       2,
+       3
+      ],
+      1
+     ],
+     -1
+    ],
+    [
+     [
+      [
+       10,
+       20,
+       30,
+       40,
+       50,
+       60,
+       70
+      ],
+      60
+     ],
+     5
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "16 is in box 3."
+    },
+    {
+     "test": 1,
+     "why": "One box: box 0."
+    },
+    {
+     "test": 2,
+     "why": "1 is not there: -1."
+    }
+   ],
+   "hints": {
+    "idea": "The middle of low and high is their average.",
+    "approach": "Add them and divide by 2, dropping any half.",
+    "outline": "The blank is 2."
+   },
+   "tutorial": {
+    "steps": [
+     "mid is (low + high) divided by 2.",
+     "Whole-number division drops the .5.",
+     "Write 2."
+    ],
+    "why": "Dropping the half keeps mid a real box number between low and high."
+   },
+   "solution": {
+    "python": "def binary_search(nums, target):\n    low = 0\n    high = len(nums) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n",
+    "javascript": "function binarySearch(nums, target) {\n  let low = 0;\n  let high = nums.length - 1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] === target) {\n      return mid;\n    }\n    if (nums[mid] < target) {\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return -1;\n}\n",
+    "java": "class Solution {\n    public int binarySearch(long[] nums, long target) {\n        int low = 0, high = nums.length - 1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) {\n                return mid;\n            }\n            if (nums[mid] < target) {\n                low = mid + 1;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return -1;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int binarySearch(vector<long long> nums, long long target) {\n        int low = 0, high = (int) nums.size() - 1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) {\n                return mid;\n            }\n            if (nums[mid] < target) {\n                low = mid + 1;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return -1;\n    }\n};\n"
+   },
+   "starter": {
+    "python": "def binary_search(nums, target):\n    low = 0\n    high = len(nums) - 1\n    while low <= high:\n        mid = (low + high) // ___\n        if nums[mid] == target:\n            return mid\n        if nums[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n",
+    "javascript": "function binarySearch(nums, target) {\n  let low = 0;\n  let high = nums.length - 1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / ___);\n    if (nums[mid] === target) {\n      return mid;\n    }\n    if (nums[mid] < target) {\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return -1;\n}\n"
+   }
+  },
+  {
+   "id": "dsa-7-1-q3",
+   "display": "10.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Binary search",
+   "prompt": "Write binary_search(nums, target): nums is sorted smallest first. Give back the box that holds target, or -1 if it is not there. Use binary search.",
+   "type": "function",
+   "fn": "binary_search",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "target",
+     "type": "long"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       3,
+       8,
+       12,
+       15,
+       21,
+       26,
+       30
+      ],
+      26
+     ],
+     5
+    ],
+    [
+     [
+      [
+       5
+      ],
+      5
+     ],
+     0
+    ],
+    [
+     [
+      [
+       1,
+       3,
+       5,
+       7
+      ],
+      4
+     ],
+     -1
+    ],
+    [
+     [
+      [],
+      9
+     ],
+     -1
+    ],
+    [
+     [
+      [
+       2,
+       4,
+       6,
+       8,
+       10,
+       12
+      ],
+      2
+     ],
+     0
+    ],
+    [
+     [
+      [
+       2,
+       4,
+       6,
+       8,
+       10,
+       12
+      ],
+      12
+     ],
+     5
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "26 is in box 5."
+    },
+    {
+     "test": 1,
+     "why": "One box, and it holds 5: box 0."
+    },
+    {
+     "test": 2,
+     "why": "4 is not there: -1."
+    }
+   ],
+   "hints": {
+    "idea": "low is the first box, high the last box.",
+    "approach": "Look at mid. Equal: done. Too small: low = mid + 1. Too big: high = mid - 1.",
+    "outline": "If low passes high, give back -1."
+   },
+   "tutorial": {
+    "steps": [
+     "low, high = 0, len(nums) - 1.",
+     "while low <= high: mid = (low + high) // 2, then the three cases.",
+     "After the loop give back -1."
+    ],
+    "why": "Each check throws away half of what is left, so it needs about log n checks."
+   },
+   "solution": {
+    "python": "def binary_search(nums, target):\n    low = 0\n    high = len(nums) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n",
+    "javascript": "function binarySearch(nums, target) {\n  let low = 0;\n  let high = nums.length - 1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] === target) {\n      return mid;\n    }\n    if (nums[mid] < target) {\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return -1;\n}\n",
+    "java": "class Solution {\n    public int binarySearch(long[] nums, long target) {\n        int low = 0, high = nums.length - 1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) {\n                return mid;\n            }\n            if (nums[mid] < target) {\n                low = mid + 1;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return -1;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int binarySearch(vector<long long> nums, long long target) {\n        int low = 0, high = (int) nums.size() - 1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) {\n                return mid;\n            }\n            if (nums[mid] < target) {\n                low = mid + 1;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return -1;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-1-q4",
+   "display": "10.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Is it in the list?",
+   "prompt": "Write contains(nums, x): True if x is in the sorted list nums, else False. Use binary search.",
+   "type": "function",
+   "fn": "contains",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "x",
+     "type": "long"
+    }
+   ],
+   "returns": "bool",
+   "tests": [
+    [
+     [
+      [
+       10,
+       20,
+       30,
+       40
+      ],
+      30
+     ],
+     true
+    ],
+    [
+     [
+      [],
+      1
+     ],
+     false
+    ],
+    [
+     [
+      [
+       10,
+       20,
+       30,
+       40
+      ],
+      25
+     ],
+     false
+    ],
+    [
+     [
+      [
+       -5,
+       0,
+       5
+      ],
+      -5
+     ],
+     true
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      8
+     ],
+     true
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "30 is there."
+    },
+    {
+     "test": 1,
+     "why": "Empty list: False."
+    },
+    {
+     "test": 2,
+     "why": "25 is between 20 and 30, but not there."
+    }
+   ],
+   "hints": {
+    "idea": "Same binary search.",
+    "approach": "Give back True when found.",
+    "outline": "Give back False when low passes high."
+   },
+   "tutorial": {
+    "steps": [
+     "low, high = 0, len(nums) - 1.",
+     "Halve while low <= high; give back True on a match.",
+     "Give back False after the loop."
+    ],
+    "why": "A yes or no question needs the same search; only what it gives back changes."
+   },
+   "solution": {
+    "python": "def contains(nums, target):\n    low = 0\n    high = len(nums) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] == target:\n            return True\n        if nums[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return False\n",
+    "javascript": "function contains(nums, target) {\n  let low = 0;\n  let high = nums.length - 1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] === target) {\n      return true;\n    }\n    if (nums[mid] < target) {\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return false;\n}\n",
+    "java": "class Solution {\n    public boolean contains(long[] nums, long x) {\n        int low = 0, high = nums.length - 1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == x) {\n                return true;\n            }\n            if (nums[mid] < x) {\n                low = mid + 1;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return false;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool contains(vector<long long> nums, long long x) {\n        int low = 0, high = (int) nums.size() - 1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == x) {\n                return true;\n            }\n            if (nums[mid] < x) {\n                low = mid + 1;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return false;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-1-q5",
+   "display": "10.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Biggest first",
+   "prompt": "nums is sorted biggest first. Write search_desc(nums, target): the box of target, or -1. Use binary search.",
+   "type": "function",
+   "fn": "search_desc",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "target",
+     "type": "long"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       90,
+       75,
+       60,
+       42,
+       30,
+       11
+      ],
+      42
+     ],
+     3
+    ],
+    [
+     [
+      [
+       5
+      ],
+      5
+     ],
+     0
+    ],
+    [
+     [
+      [
+       9,
+       7,
+       5
+      ],
+      6
+     ],
+     -1
+    ],
+    [
+     [
+      [],
+      1
+     ],
+     -1
+    ],
+    [
+     [
+      [
+       100,
+       50,
+       25,
+       12,
+       6,
+       3
+      ],
+      100
+     ],
+     0
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "42 is in box 3."
+    },
+    {
+     "test": 1,
+     "why": "One box: box 0."
+    },
+    {
+     "test": 2,
+     "why": "6 is not there: -1."
+    }
+   ],
+   "hints": {
+    "idea": "The list goes down, so the directions flip.",
+    "approach": "If nums[mid] is bigger than target, the target is to the right.",
+    "outline": "Then low = mid + 1; else high = mid - 1."
+   },
+   "tutorial": {
+    "steps": [
+     "Same loop as binary search.",
+     "Change nums[mid] < target to nums[mid] > target.",
+     "Everything else stays."
+    ],
+    "why": "Binary search only needs order; for a list that goes down, flip which half you keep."
+   },
+   "solution": {
+    "python": "def search_desc(nums, target):\n    low = 0\n    high = len(nums) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[mid] > target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n",
+    "javascript": "function searchDesc(nums, target) {\n  let low = 0;\n  let high = nums.length - 1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] === target) {\n      return mid;\n    }\n    if (nums[mid] > target) {\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return -1;\n}\n",
+    "java": "class Solution {\n    public int searchDesc(long[] nums, long target) {\n        int low = 0, high = nums.length - 1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) {\n                return mid;\n            }\n            if (nums[mid] > target) {\n                low = mid + 1;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return -1;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int searchDesc(vector<long long> nums, long long target) {\n        int low = 0, high = (int) nums.size() - 1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == target) {\n                return mid;\n            }\n            if (nums[mid] > target) {\n                low = mid + 1;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return -1;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-1-q6",
+   "display": "10.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Count the checks",
+   "prompt": "Write count_checks(nums, target): how many middle boxes binary search looks at before it finds target or gives up. Use the same search as in the lesson.",
+   "type": "function",
+   "fn": "count_checks",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    },
+    {
+     "name": "target",
+     "type": "long"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       3,
+       8,
+       12,
+       15,
+       21,
+       26,
+       30,
+       37,
+       41,
+       45,
+       52,
+       58,
+       63,
+       70,
+       77
+      ],
+      26
+     ],
+     3
+    ],
+    [
+     [
+      [],
+      4
+     ],
+     0
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      4
+     ],
+     1
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      8
+     ],
+     3
+    ],
+    [
+     [
+      [
+       2,
+       4
+      ],
+      2
+     ],
+     1
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "37, then 15, then 26: 3 checks."
+    },
+    {
+     "test": 1,
+     "why": "Nothing to check: 0."
+    },
+    {
+     "test": 2,
+     "why": "4 is the first middle: 1 check."
+    }
+   ],
+   "hints": {
+    "idea": "Add 1 every time mid is worked out.",
+    "approach": "Stop counting when found or when low passes high.",
+    "outline": "Give back the count either way."
+   },
+   "tutorial": {
+    "steps": [
+     "checks = 0.",
+     "In the loop: checks += 1 right after mid is found. On a match, give back checks.",
+     "After the loop give back checks."
+    ],
+    "why": "Even when the target is missing, the checks stay near log n: 15 numbers need at most 4."
+   },
+   "solution": {
+    "python": "def count_checks(nums, target):\n    low = 0\n    high = len(nums) - 1\n    checks = 0\n    while low <= high:\n        mid = (low + high) // 2\n        checks += 1\n        if nums[mid] == target:\n            return checks\n        if nums[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return checks\n\n",
+    "javascript": "function countChecks(nums, target) {\n  let low = 0;\n  let high = nums.length - 1;\n  let checks = 0;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    checks += 1;\n    if (nums[mid] === target) {\n      return checks;\n    }\n    if (nums[mid] < target) {\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return checks;\n}\n\n",
+    "java": "class Solution {\n    public int countChecks(long[] nums, long target) {\n        int low = 0, high = nums.length - 1, checks = 0;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            checks++;\n            if (nums[mid] == target) {\n                return checks;\n            }\n            if (nums[mid] < target) {\n                low = mid + 1;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return checks;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int countChecks(vector<long long> nums, long long target) {\n        int low = 0, high = (int) nums.size() - 1, checks = 0;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            checks++;\n            if (nums[mid] == target) {\n                return checks;\n            }\n            if (nums[mid] < target) {\n                low = mid + 1;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return checks;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-1-q7",
+   "display": "10.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Find a word",
+   "prompt": "words is in dictionary order. Write find_word(words, w): the box of w, or -1. Use binary search.",
+   "type": "function",
+   "fn": "find_word",
+   "params": [
+    {
+     "name": "words",
+     "type": "string[]"
+    },
+    {
+     "name": "w",
+     "type": "string"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       "apple",
+       "banana",
+       "kiwi",
+       "mango",
+       "peach"
+      ],
+      "mango"
+     ],
+     3
+    ],
+    [
+     [
+      [],
+      "a"
+     ],
+     -1
+    ],
+    [
+     [
+      [
+       "cat",
+       "dog"
+      ],
+      "cow"
+     ],
+     -1
+    ],
+    [
+     [
+      [
+       "one"
+      ],
+      "one"
+     ],
+     0
+    ],
+    [
+     [
+      [
+       "agra",
+       "delhi",
+       "goa",
+       "pune",
+       "surat",
+       "vizag"
+      ],
+      "agra"
+     ],
+     0
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "mango is in box 3."
+    },
+    {
+     "test": 1,
+     "why": "No words: -1."
+    },
+    {
+     "test": 2,
+     "why": "cow would sit between cat and dog, but it is not there."
+    }
+   ],
+   "hints": {
+    "idea": "Words compare with < and > in dictionary order.",
+    "approach": "So binary search works on them the same way.",
+    "outline": "Use the same loop with words instead of numbers."
+   },
+   "tutorial": {
+    "steps": [
+     "low, high = 0, len(words) - 1.",
+     "Compare words[mid] with w and halve.",
+     "Give back mid on a match, else -1."
+    ],
+    "why": "Binary search needs only a sorted order and a compare, so it searches words like numbers."
+   },
+   "solution": {
+    "python": "def find_word(words, w):\n    low = 0\n    high = len(words) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if words[mid] == w:\n            return mid\n        if words[mid] < w:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n",
+    "javascript": "function findWord(words, w) {\n  let low = 0;\n  let high = words.length - 1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (words[mid] === w) {\n      return mid;\n    }\n    if (words[mid] < w) {\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return -1;\n}\n",
+    "java": "class Solution {\n    public int findWord(String[] words, String w) {\n        int low = 0, high = words.length - 1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            int c = words[mid].compareTo(w);\n            if (c == 0) {\n                return mid;\n            }\n            if (c < 0) {\n                low = mid + 1;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return -1;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int findWord(vector<string> words, string w) {\n        int low = 0, high = (int) words.size() - 1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (words[mid] == w) {\n                return mid;\n            }\n            if (words[mid] < w) {\n                low = mid + 1;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return -1;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-1-q8",
+   "display": "10.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Who has this roll number?",
+   "prompt": "rolls is sorted smallest first and names[i] belongs to rolls[i]. Write who(rolls, names, r): the name for roll number r, or \"absent\" if no one has it.",
+   "type": "function",
+   "fn": "who",
+   "params": [
+    {
+     "name": "rolls",
+     "type": "long[]"
+    },
+    {
+     "name": "names",
+     "type": "string[]"
+    },
+    {
+     "name": "r",
+     "type": "long"
+    }
+   ],
+   "returns": "string",
+   "tests": [
+    [
+     [
+      [
+       101,
+       104,
+       108,
+       115
+      ],
+      [
+       "Asha",
+       "Ravi",
+       "Priya",
+       "Dev"
+      ],
+      108
+     ],
+     "Priya"
+    ],
+    [
+     [
+      [],
+      [],
+      5
+     ],
+     "absent"
+    ],
+    [
+     [
+      [
+       101,
+       104
+      ],
+      [
+       "Asha",
+       "Ravi"
+      ],
+      102
+     ],
+     "absent"
+    ],
+    [
+     [
+      [
+       7
+      ],
+      [
+       "Zoya"
+      ],
+      7
+     ],
+     "Zoya"
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "108 is in box 2: Priya."
+    },
+    {
+     "test": 1,
+     "why": "No students: absent."
+    },
+    {
+     "test": 2,
+     "why": "No one has 102: absent."
+    }
+   ],
+   "hints": {
+    "idea": "Search the rolls with binary search.",
+    "approach": "The same box in names holds the name.",
+    "outline": "If the search fails, give back \"absent\"."
+   },
+   "tutorial": {
+    "steps": [
+     "Find i with binary search on rolls.",
+     "If found, give back names[i].",
+     "Else give back \"absent\"."
+    ],
+    "why": "Two lists that line up box by box can share one search: find the box in the sorted one and read the other."
+   },
+   "solution": {
+    "python": "def who(rolls, names, r):\n    low = 0\n    high = len(rolls) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if rolls[mid] == r:\n            return names[mid]\n        if rolls[mid] < r:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return \"absent\"\n\n",
+    "javascript": "function who(rolls, names, r) {\n  let low = 0;\n  let high = rolls.length - 1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (rolls[mid] === r) {\n      return names[mid];\n    }\n    if (rolls[mid] < r) {\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return \"absent\";\n}\n\n",
+    "java": "class Solution {\n    public String who(long[] rolls, String[] names, long r) {\n        int low = 0, high = rolls.length - 1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (rolls[mid] == r) {\n                return names[mid];\n            }\n            if (rolls[mid] < r) {\n                low = mid + 1;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return \"absent\";\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    string who(vector<long long> rolls, vector<string> names, long long r) {\n        int low = 0, high = (int) rolls.size() - 1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (rolls[mid] == r) {\n                return names[mid];\n            }\n            if (rolls[mid] < r) {\n                low = mid + 1;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return \"absent\";\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-1-q9",
+   "display": "10.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Search a sorted table",
+   "prompt": "grid is a table whose rows are each sorted smallest first, and the first number of each row is bigger than the last number of the row before. Write in_grid(grid, x): True if x is in the table. Treat the whole table as one long sorted list and binary search it.",
+   "type": "function",
+   "fn": "in_grid",
+   "params": [
+    {
+     "name": "grid",
+     "type": "long[][]"
+    },
+    {
+     "name": "x",
+     "type": "long"
+    }
+   ],
+   "returns": "bool",
+   "tests": [
+    [
+     [
+      [
+       [
+        1,
+        3,
+        5,
+        7
+       ],
+       [
+        10,
+        11,
+        16,
+        20
+       ],
+       [
+        23,
+        30,
+        34,
+        60
+       ]
+      ],
+      16
+     ],
+     true
+    ],
+    [
+     [
+      [
+       [
+        1,
+        3,
+        5,
+        7
+       ],
+       [
+        10,
+        11,
+        16,
+        20
+       ],
+       [
+        23,
+        30,
+        34,
+        60
+       ]
+      ],
+      13
+     ],
+     false
+    ],
+    [
+     [
+      [],
+      1
+     ],
+     false
+    ],
+    [
+     [
+      [
+       [
+        5
+       ]
+      ],
+      5
+     ],
+     true
+    ],
+    [
+     [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        5,
+        6
+       ]
+      ],
+      6
+     ],
+     true
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "16 is in row 1, column 2."
+    },
+    {
+     "test": 1,
+     "why": "13 would be between 11 and 16: not there."
+    },
+    {
+     "test": 2,
+     "why": "Empty table: False."
+    }
+   ],
+   "hints": {
+    "idea": "Number the boxes 0 to rows times cols - 1, row by row.",
+    "approach": "Box k is in row k // cols and column k % cols.",
+    "outline": "Binary search k from 0 to rows times cols - 1."
+   },
+   "tutorial": {
+    "steps": [
+     "If the table is empty, give back False. cols = len(grid[0]).",
+     "low = 0, high = len(grid) * cols - 1.",
+     "Each mid: value = grid[mid // cols][mid % cols]; halve as usual."
+    ],
+    "why": "Turning a box number into a row and column lets one search cover the whole table in about log of rows times cols checks."
+   },
+   "solution": {
+    "python": "def in_grid(grid, x):\n    if len(grid) == 0:\n        return False\n    cols = len(grid[0])\n    low = 0\n    high = len(grid) * cols - 1\n    while low <= high:\n        mid = (low + high) // 2\n        v = grid[mid // cols][mid % cols]\n        if v == x:\n            return True\n        if v < x:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return False\n\n",
+    "javascript": "function inGrid(grid, x) {\n  if (grid.length === 0) {\n    return false;\n  }\n  const cols = grid[0].length;\n  let low = 0;\n  let high = grid.length * cols - 1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    const v = grid[Math.floor(mid / cols)][mid % cols];\n    if (v === x) {\n      return true;\n    }\n    if (v < x) {\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return false;\n}\n\n",
+    "java": "class Solution {\n    public boolean inGrid(long[][] grid, long x) {\n        if (grid.length == 0) {\n            return false;\n        }\n        int cols = grid[0].length;\n        int low = 0, high = grid.length * cols - 1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            long v = grid[mid / cols][mid % cols];\n            if (v == x) {\n                return true;\n            }\n            if (v < x) {\n                low = mid + 1;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return false;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool inGrid(vector<vector<long long>> grid, long long x) {\n        if (grid.empty()) {\n            return false;\n        }\n        int cols = grid[0].size();\n        int low = 0, high = (int) grid.size() * cols - 1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            long long v = grid[mid / cols][mid % cols];\n            if (v == x) {\n                return true;\n            }\n            if (v < x) {\n                low = mid + 1;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return false;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-1-q10",
+   "display": "10.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Top of the hill",
+   "prompt": "heights goes strictly up and then strictly down, like a hill (it has at least one number). Write peak(heights): the box of the highest number. Use binary search: at mid, if the next number is higher, the top is to the right.",
+   "type": "function",
+   "fn": "peak",
+   "params": [
+    {
+     "name": "heights",
+     "type": "long[]"
+    }
+   ],
+   "returns": "int",
+   "tests": [
+    [
+     [
+      [
+       1,
+       3,
+       8,
+       12,
+       9,
+       4
+      ]
+     ],
+     3
+    ],
+    [
+     [
+      [
+       5
+      ]
+     ],
+     0
+    ],
+    [
+     [
+      [
+       2,
+       9,
+       7
+      ]
+     ],
+     1
+    ],
+    [
+     [
+      [
+       1,
+       2,
+       3,
+       4
+      ]
+     ],
+     3
+    ],
+    [
+     [
+      [
+       10,
+       6,
+       2
+      ]
+     ],
+     0
+    ],
+    [
+     [
+      [
+       0,
+       10,
+       20,
+       30,
+       25,
+       15,
+       5,
+       1
+      ]
+     ],
+     3
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "12 in box 3 is the top."
+    },
+    {
+     "test": 1,
+     "why": "One number: box 0."
+    },
+    {
+     "test": 2,
+     "why": "9 in box 1."
+    }
+   ],
+   "hints": {
+    "idea": "Compare heights[mid] with heights[mid + 1].",
+    "approach": "If the next is higher, you are going uphill: the top is after mid, low = mid + 1.",
+    "outline": "Else the top is mid or before it: high = mid. Stop when low meets high."
+   },
+   "tutorial": {
+    "steps": [
+     "low, high = 0, len(heights) - 1.",
+     "while low < high: mid = (low + high) // 2; if heights[mid] < heights[mid + 1], low = mid + 1, else high = mid.",
+     "Give back low."
+    ],
+    "why": "The list is not sorted, but the up-or-down slope at mid still tells which half holds the top, so halving works."
+   },
+   "solution": {
+    "python": "def peak(heights):\n    low = 0\n    high = len(heights) - 1\n    while low < high:\n        mid = (low + high) // 2\n        if heights[mid] < heights[mid + 1]:\n            low = mid + 1\n        else:\n            high = mid\n    return low\n\n",
+    "javascript": "function peak(heights) {\n  let low = 0;\n  let high = heights.length - 1;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (heights[mid] < heights[mid + 1]) {\n      low = mid + 1;\n    } else {\n      high = mid;\n    }\n  }\n  return low;\n}\n\n",
+    "java": "class Solution {\n    public int peak(long[] heights) {\n        int low = 0, high = heights.length - 1;\n        while (low < high) {\n            int mid = (low + high) / 2;\n            if (heights[mid] < heights[mid + 1]) {\n                low = mid + 1;\n            } else {\n                high = mid;\n            }\n        }\n        return low;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int peak(vector<long long> heights) {\n        int low = 0, high = (int) heights.size() - 1;\n        while (low < high) {\n            int mid = (low + high) / 2;\n            if (heights[mid] < heights[mid + 1]) {\n                low = mid + 1;\n            } else {\n                high = mid;\n            }\n        }\n        return low;\n    }\n};\n"
+   }
+  },
+  {
+   "id": "dsa-7-1-q11",
+   "display": "Assignment 10.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "The missing number",
+   "prompt": "nums holds the numbers 0 to n in order, with exactly one of them missing, so it has n numbers. Write missing(nums): the missing number. Use binary search: before the gap nums[i] equals i, after it nums[i] equals i + 1.",
+   "type": "function",
+   "fn": "missing",
+   "params": [
+    {
+     "name": "nums",
+     "type": "long[]"
+    }
+   ],
+   "returns": "long",
+   "tests": [
+    [
+     [
+      [
+       0,
+       1,
+       2,
+       4,
+       5
+      ]
+     ],
+     3
+    ],
+    [
+     [
+      [
+       1
+      ]
+     ],
+     0
+    ],
+    [
+     [
+      [
+       0
+      ]
+     ],
+     1
+    ],
+    [
+     [
+      [
+       0,
+       1,
+       2,
+       3
+      ]
+     ],
+     4
+    ],
+    [
+     [
+      [
+       0,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ]
+     ],
+     1
+    ]
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Box 3 holds 4: 3 is missing."
+    },
+    {
+     "test": 1,
+     "why": "Box 0 holds 1: 0 is missing."
+    },
+    {
+     "test": 2,
+     "why": "Only 0 is there: 1 is missing."
+    }
+   ],
+   "hints": {
+    "idea": "Find the first box i where nums[i] is not i.",
+    "approach": "If nums[mid] equals mid, the gap is after mid. Else it is at mid or before.",
+    "outline": "If no box is off, the missing number is n."
+   },
+   "tutorial": {
+    "steps": [
+     "low = 0, high = len(nums).",
+     "while low < high: mid; if nums[mid] == mid, low = mid + 1, else high = mid.",
+     "Give back low."
+    ],
+    "why": "Adding up would also work in O(n); halving finds the gap in O(log n) because the list is sorted."
+   },
+   "solution": {
+    "python": "def missing(nums):\n    low = 0\n    high = len(nums)\n    while low < high:\n        mid = (low + high) // 2\n        if nums[mid] == mid:\n            low = mid + 1\n        else:\n            high = mid\n    return low\n\n",
+    "javascript": "function missing(nums) {\n  let low = 0;\n  let high = nums.length;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (nums[mid] === mid) {\n      low = mid + 1;\n    } else {\n      high = mid;\n    }\n  }\n  return low;\n}\n\n",
+    "java": "class Solution {\n    public long missing(long[] nums) {\n        int low = 0, high = nums.length;\n        while (low < high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == mid) {\n                low = mid + 1;\n            } else {\n                high = mid;\n            }\n        }\n        return low;\n    }\n}\n",
+    "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long missing(vector<long long> nums) {\n        int low = 0, high = nums.size();\n        while (low < high) {\n            int mid = (low + high) / 2;\n            if (nums[mid] == mid) {\n                low = mid + 1;\n            } else {\n                high = mid;\n            }\n        }\n        return low;\n    }\n};\n"
+   }
+  }
+ ]
+}

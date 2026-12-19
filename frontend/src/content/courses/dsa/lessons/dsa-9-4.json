@@ -6,20 +6,20 @@
   "title": "Middle node and cycle detection",
   "minutes": 5,
   "topic": "linked-list",
-  "goal": "Find out if a linked list loops back on itself with two pointers, one slow and one fast, and no extra memory.",
+  "goal": "Use two pointers, slow and fast, to find the middle of a linked list in one walk and to find out if the list loops back on itself.",
   "scene": "dsa",
   "level": "intermediate",
   "video": null,
   "runs": {
     "main": {"algo":"floydCycle","input":{"values":[3,1,4,7,5,9],"pos":2}},
-    "none": {"algo":"floydCycle","input":{"values":[3,1,4,7],"pos":-1}},
+    "none": {"algo":"floydCycle","input":{"values":[3,1,4,7,5],"pos":-1}},
     "trap": {"algo":"floydCycle","input":{"values":[3,1,4,7],"pos":-1},"variant":"checkFirst"}
   },
   "race": {"mine":"Slow and fast pointers","simple":"Remember every node seen","unit":"extra boxes","other":6},
   "code": {
     "plain": [
       ["start","slow = head, fast = head"],
-      [null,"While fast and fast.next are not null:"],
+      [null,"While fast and fast.next are not null"],
       ["step","    slow moves 1 node, fast moves 2 nodes"],
       ["meet","    If slow and fast are on the same node: there is a loop"],
       ["end","fast reached null: no loop"]
@@ -72,35 +72,53 @@
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
-      "title": "A list that loops",
+      "title": "Two runners",
+      "run": "none",
       "trace": [0,0],
-      "text": "Here the last node, 9, points back to 4. Walking this list never reaches null: it goes round and round. How can a program notice that? Picture two runners on a track, one twice as fast as the other.",
+      "text": "Picture two runners on the same road. Both start at the head. At every step the slow runner moves one node and the fast runner moves two. The fast one covers twice the distance.",
       "frames": [
-        {"line":"start","vars":[["slow",3],["fast",3]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":1,"next":"n2"},{"id":"n2","v":4,"next":"n3"},{"id":"n3","v":7,"next":"n4"},{"id":"n4","v":5,"next":"n5"},{"id":"n5","v":9,"next":"n2"}],"head":"n0","ptrs":{"slow":"n0","fast":"n0"}}]}
+        {"line":"start","vars":[["slow",3],["fast",3]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":1,"next":"n2"},{"id":"n2","v":4,"next":"n3"},{"id":"n3","v":7,"next":"n4"},{"id":"n4","v":5,"next":null}],"head":"n0","ptrs":{"slow":"n0","fast":"n0"}}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
-      "title": "Slow 1, fast 2",
-      "trace": [1,2],
-      "text": "Each step slow moves one node and fast moves two. Fast goes ahead into the loop and starts going round.",
+      "title": "Slow ends in the middle",
+      "run": "none",
+      "trace": [1,3],
+      "text": "In the list 3, 1, 4, 7, 5, slow moves to 1 and then 4, while fast moves to 4 and then 5. Fast is on the last node and cannot move two more, so we stop. Slow went half as far, so it is on 4, the middle node. One walk, no counting.",
       "frames": [
+        {"line":"step","vars":[["step",1],["slow",1],["fast",4]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":1,"next":"n2"},{"id":"n2","v":4,"next":"n3"},{"id":"n3","v":7,"next":"n4"},{"id":"n4","v":5,"next":null}],"head":"n0","ptrs":{"slow":"n1","fast":"n2"}}]},
+        {"line":"step","vars":[["step",2],["slow",4],["fast",5]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":1,"next":"n2"},{"id":"n2","v":4,"next":"n3"},{"id":"n3","v":7,"next":"n4"},{"id":"n4","v":5,"next":null}],"head":"n0","ptrs":{"slow":"n2","fast":"n4"}}]},
+        {"line":"end","vars":[["fast","reached null"],["answer",false]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":1,"next":"n2"},{"id":"n2","v":4,"next":"n3"},{"id":"n3","v":7,"next":"n4"},{"id":"n4","v":5,"next":null}],"head":"n0","ptrs":{"slow":"n2","fast":"n4"}}]}
+      ]
+    },
+    {
+      "stage": "animation",
+      "label": "result",
+      "title": "A list that loops",
+      "trace": [0,2],
+      "text": "Now a different list. The last node, 9, points back to 4. Walking this list never reaches null: it goes round and round. Slow and fast start again at the head, and fast goes ahead into the loop.",
+      "frames": [
+        {"line":"start","vars":[["slow",3],["fast",3]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":1,"next":"n2"},{"id":"n2","v":4,"next":"n3"},{"id":"n3","v":7,"next":"n4"},{"id":"n4","v":5,"next":"n5"},{"id":"n5","v":9,"next":"n2"}],"head":"n0","ptrs":{"slow":"n0","fast":"n0"}}]},
         {"line":"step","vars":[["step",1],["slow",1],["fast",4]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":1,"next":"n2"},{"id":"n2","v":4,"next":"n3"},{"id":"n3","v":7,"next":"n4"},{"id":"n4","v":5,"next":"n5"},{"id":"n5","v":9,"next":"n2"}],"head":"n0","ptrs":{"slow":"n1","fast":"n2"}}]},
         {"line":"step","vars":[["step",2],["slow",4],["fast",5]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":1,"next":"n2"},{"id":"n2","v":4,"next":"n3"},{"id":"n3","v":7,"next":"n4"},{"id":"n4","v":5,"next":"n5"},{"id":"n5","v":9,"next":"n2"}],"head":"n0","ptrs":{"slow":"n2","fast":"n4"}}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
       "title": "Where is fast?",
       "trace": [2,2],
       "reveal": [3,3],
-      "text": "slow is on 4, fast is on 5. Fast moves two nodes: from 5 to 9, then along 9's arrow.",
+      "text": "Slow is on 4 and fast is on 5. Fast moves two nodes: from 5 to 9, then along the arrow of 9.",
       "guess": {
         "question": "Where is fast after this step?",
         "options": ["4","9","7"],
         "answer": 0,
-        "right": "Yes. 9 points back to 4, so fast lands on 4. It is now behind slow on the loop, and catching up.",
+        "right": "Yes. 9 points back to 4, so fast lands on 4. It is now behind slow on the loop and catching up.",
         "wrong": "From 5 fast goes to 9, and 9 points back to 4. So fast is on 4.",
         "verify": {"var":"fast"}
       },
@@ -112,34 +130,23 @@
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
       "title": "They meet",
       "trace": [4,5],
-      "text": "On the loop, fast gains one node on slow every step, so it must land on slow. They meet at 5: there is a loop.",
+      "text": "On the loop, fast gains one node on slow at every step, so it must land on slow. They meet at 5: there is a loop. In a list with no loop, fast reaches null instead.",
       "frames": [
         {"line":"step","vars":[["step",4],["slow",5],["fast",5]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":1,"next":"n2"},{"id":"n2","v":4,"next":"n3"},{"id":"n3","v":7,"next":"n4"},{"id":"n4","v":5,"next":"n5"},{"id":"n5","v":9,"next":"n2"}],"head":"n0","ptrs":{"slow":"n4","fast":"n4"}}]},
         {"line":"meet","vars":[["step",4],["slow",5],["fast",5],["answer",true]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":1,"next":"n2"},{"id":"n2","v":4,"next":"n3"},{"id":"n3","v":7,"next":"n4"},{"id":"n4","v":5,"next":"n5"},{"id":"n5","v":9,"next":"n2"}],"head":"n0","ptrs":{"slow":"n4","fast":"n4"},"marks":{"n4":"ok"}}]}
       ]
     },
     {
-      "label": "result",
-      "title": "No loop: fast hits null",
-      "run": "none",
-      "trace": [0,3],
-      "text": "In 3 -> 1 -> 4 -> 7 there is no loop. Fast runs off the end first, so the answer is false.",
-      "frames": [
-        {"line":"start","vars":[["slow",3],["fast",3]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":1,"next":"n2"},{"id":"n2","v":4,"next":"n3"},{"id":"n3","v":7,"next":null}],"head":"n0","ptrs":{"slow":"n0","fast":"n0"}}]},
-        {"line":"step","vars":[["step",1],["slow",1],["fast",4]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":1,"next":"n2"},{"id":"n2","v":4,"next":"n3"},{"id":"n3","v":7,"next":null}],"head":"n0","ptrs":{"slow":"n1","fast":"n2"}}]},
-        {"line":"step","vars":[["step",2],["slow",4],["fast","null"]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":1,"next":"n2"},{"id":"n2","v":4,"next":"n3"},{"id":"n3","v":7,"next":null}],"head":"n0","ptrs":{"slow":"n2"}}]},
-        {"line":"end","vars":[["fast","reached null"],["answer",false]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":1,"next":"n2"},{"id":"n2","v":4,"next":"n3"},{"id":"n3","v":7,"next":null}],"head":"n0","ptrs":{"slow":"n2"}}]}
-      ]
-    },
-    {
+      "stage": "code",
       "label": "concept",
       "title": "No extra memory",
       "trace": [5,5],
       "race": {"n":1000000,"mine":0,"other":1000000},
-      "text": "Slow and fast take O(n) steps and need just two pointers. The simple way puts every node it visits into a set and stops when it sees one again: that also works, but needs n extra boxes, 1,000,000 here.",
+      "text": "Look at the code panel. Slow and fast take O(n) steps and need just two pointers. The simple way puts every node it visits into a set and stops when it sees one again. That works too, but needs n extra boxes, 1,000,000 here.",
       "where": [
         "Spotting endless loops in a chain of web page redirects",
         "Finding a repeated number in some array puzzles",
@@ -150,6 +157,7 @@
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
       "title": "Where students slip: checking before moving",
       "run": "trap",
@@ -157,24 +165,38 @@
       "bug": {
         "key": "step",
         "text": {
-          "plain": "    If slow and fast are on the same node: loop. Then slow moves 1, fast moves 2",
+          "plain": "    If slow and fast are on the same node, loop. Then slow moves 1, fast moves 2",
           "python": "        if slow is fast: return True   # before moving",
           "java": "        if (slow == fast) return true;   // before moving",
           "cpp": "        if (slow == fast) return true;   // before moving",
           "javascript": "    if (slow === fast) return true;   // before moving"
         }
       },
-      "text": "Both pointers start on the head. If the code compares them before moving, they are equal at once and every list \"has a loop\", even this one with none. Move first, then compare.",
+      "text": "Both pointers start on the head. If the code compares them before moving, they are on the same node at once, so every list seems to have a loop, even this one with none. Move first, then compare.",
       "frames": [
         {"line":"start","vars":[["slow",3],["fast",3]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":1,"next":"n2"},{"id":"n2","v":4,"next":"n3"},{"id":"n3","v":7,"next":null}],"head":"n0","ptrs":{"slow":"n0","fast":"n0"}}]},
         {"line":"meet","vars":[["slow",3],["fast",3],["answer",true]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":1,"next":"n2"},{"id":"n2","v":4,"next":"n3"},{"id":"n3","v":7,"next":null}],"head":"n0","ptrs":{"slow":"n0","fast":"n0"},"marks":{"n0":"bad"}}]}
       ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "Fast and slow pointers",
+      "trace": [5,5],
+      "text": "Now the names. This is the fast and slow pointers method, also called the tortoise and the hare. A list whose arrows go round in a ring has a cycle. Finding the cycle this way is called Floyd cycle detection.",
+      "frames": [
+        {"line":"meet","vars":[["step",4],["slow",5],["fast",5],["answer",true]],"checks":0,"views":[{"kind":"list","nodes":[{"id":"n0","v":3,"next":"n1"},{"id":"n1","v":1,"next":"n2"},{"id":"n2","v":4,"next":"n3"},{"id":"n3","v":7,"next":"n4"},{"id":"n4","v":5,"next":"n5"},{"id":"n5","v":9,"next":"n2"}],"head":"n0","ptrs":{"slow":"n4","fast":"n4"},"marks":{"n4":"ok"}}]}
+      ]
     }
   ],
-  "recap": ["slow moves 1, fast moves 2.","They meet: loop. fast hits null: no loop.","Move first, then compare."],
+  "recap": [
+    "Slow moves 1, fast moves 2.",
+    "Fast at the end: slow is in the middle.",
+    "They meet: a cycle. Move first, then compare."
+  ],
   "keyPoints": [
-    "Slow moves one node and fast moves two; on a loop fast must catch slow.",
-    "If fast reaches null there is no loop.",
+    "Slow moves one node and fast moves two; when fast reaches the end, slow is in the middle.",
+    "On a cycle fast must catch slow. If fast reaches null there is no cycle.",
     "Both start at the head, so move them before comparing. O(n) time, O(1) memory."
   ],
   "tryIt": {

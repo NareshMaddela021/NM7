@@ -6,191 +6,172 @@
   "title": "Characters and index",
   "minutes": 5,
   "topic": "strings",
-  "goal": "Treat a string as a list of letters and check a palindrome with two pointers moving inwards.",
+  "goal": "See a string as letters in numbered boxes, starting at 0, and walk through it box by box to find a letter.",
   "scene": "dsa",
   "level": "beginner",
   "video": null,
   "runs": {
-    "main": {"algo":"palindrome","input":{"s":"racecar"}},
-    "trap": {"algo":"palindrome","input":{"s":"level"},"variant":"offByOne"}
+    "main": {"algo":"charWalk","input":{"s":"Chennai","find":"n"}},
+    "trap": {"algo":"charWalk","input":{"s":"Ravi","find":"z"},"variant":"pastEnd"}
   },
-  "race": {"mine":"Two ends inwards","simple":"Reverse and compare","unit":"checks","other":7},
   "code": {
     "plain": [
-      ["start","left = first letter, right = last letter"],
-      [null,"While left is before right:"],
-      ["compare","    Are the letters at left and right different?"],
-      ["no","        Yes: not a palindrome"],
-      [null,"    Move both one step inwards"],
-      ["yes","Every pair matched: it is a palindrome"]
+      [null,"To find a letter in s"],
+      ["start","last = the length of s minus 1, the index of the last letter"],
+      ["look","For each index i from 0 to last"],
+      ["error","    Is the letter at index i the one we want?"],
+      ["found","        Yes, give back i"],
+      ["notfound","No letter matched, so give back -1"]
     ],
     "python": [
-      [null,"def is_palindrome(s):"],
-      ["start","    left, right = 0, len(s) - 1"],
-      [null,"    while left < right:"],
-      ["compare","        if s[left] != s[right]:"],
-      ["no","            return False"],
-      [null,"        left += 1"],
-      [null,"        right -= 1"],
-      ["yes","    return True"]
+      [null,"def find_letter(s, find):"],
+      ["start","    last = len(s) - 1"],
+      ["look","    for i in range(last + 1):"],
+      ["error","        if s[i] == find:"],
+      ["found","            return i"],
+      ["notfound","    return -1"]
+    ],
+    "javascript": [
+      [null,"function findLetter(s, find) {"],
+      ["start","  const last = s.length - 1;"],
+      ["look","  for (let i = 0; i <= last; i++) {"],
+      ["error","    if (s[i] === find) {"],
+      ["found","      return i;"],
+      [null,"    }"],
+      [null,"  }"],
+      ["notfound","  return -1;"],
+      [null,"}"]
     ],
     "java": [
-      [null,"boolean isPalindrome(String s) {"],
-      ["start","    int left = 0, right = s.length() - 1;"],
-      [null,"    while (left < right) {"],
-      ["compare","        if (s.charAt(left) != s.charAt(right)) {"],
-      ["no","            return false;"],
+      [null,"int findLetter(String s, char find) {"],
+      ["start","    int last = s.length() - 1;"],
+      ["look","    for (int i = 0; i <= last; i++) {"],
+      ["error","        if (s.charAt(i) == find) {"],
+      ["found","            return i;"],
       [null,"        }"],
-      [null,"        left++;"],
-      [null,"        right--;"],
       [null,"    }"],
-      ["yes","    return true;"],
+      ["notfound","    return -1;"],
       [null,"}"]
     ],
     "cpp": [
-      [null,"bool isPalindrome(string s) {"],
-      ["start","    int left = 0, right = (int) s.size() - 1;"],
-      [null,"    while (left < right) {"],
-      ["compare","        if (s[left] != s[right]) {"],
-      ["no","            return false;"],
+      [null,"int findLetter(string s, char find) {"],
+      ["start","    int last = (int) s.size() - 1;"],
+      ["look","    for (int i = 0; i <= last; i++) {"],
+      ["error","        if (s[i] == find) {"],
+      ["found","            return i;"],
       [null,"        }"],
-      [null,"        left++;"],
-      [null,"        right--;"],
       [null,"    }"],
-      ["yes","    return true;"],
-      [null,"}"]
-    ],
-    "javascript": [
-      [null,"function isPalindrome(s) {"],
-      ["start","  let left = 0, right = s.length - 1;"],
-      [null,"  while (left < right) {"],
-      ["compare","    if (s[left] !== s[right]) {"],
-      ["no","      return false;"],
-      [null,"    }"],
-      [null,"    left++;"],
-      [null,"    right--;"],
-      [null,"  }"],
-      ["yes","  return true;"],
+      ["notfound","    return -1;"],
       [null,"}"]
     ]
   },
   "steps": [
     {
+      "stage": "picture",
       "label": "concept",
-      "title": "A string is a list of letters",
+      "title": "Letters in numbered boxes",
       "trace": [0,0],
-      "text": "A string is a list of letters, so everything you know about lists works: each letter has an index from 0. A palindrome reads the same both ways, like racecar or malayalam. left starts at the first letter, right at the last.",
+      "text": "Here is the word Chennai, one letter in each box. Every box has a number under it, and the numbers start at 0, not 1. C is in box 0 and h is in box 1. Chennai has 7 letters, so the last box is number 6.",
       "frames": [
-        {"line":"start","vars":[["left",0],["right",6]],"checks":0,"views":[{"kind":"array","items":["r","a","c","e","c","a","r"],"ptrs":{"left":0,"right":6}}]}
+        {"line":"start","vars":[["length",7],["last index",6]],"checks":0,"views":[{"kind":"array","name":"s","items":["C","h","e","n","n","a","i"]}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "result",
-      "title": "Compare the two ends",
-      "trace": [1,2],
-      "text": "r and r match, so move both inwards. a and a match too. Each pair we compare is one check.",
+      "title": "Look at one box at a time",
+      "trace": [1,3],
+      "text": "We want the first n. We look at box 0: it holds C, not n. Box 1 holds h and box 2 holds e. Each look is one check.",
       "frames": [
-        {"line":"compare","vars":[["left",0],["right",6],["s[left]","r"],["s[right]","r"]],"checks":1,"views":[{"kind":"array","items":["r","a","c","e","c","a","r"],"ptrs":{"left":0,"right":6},"marks":{"0":"ok","6":"ok"}}]},
-        {"line":"compare","vars":[["left",1],["right",5],["s[left]","a"],["s[right]","a"]],"checks":2,"views":[{"kind":"array","items":["r","a","c","e","c","a","r"],"ptrs":{"left":1,"right":5},"marks":{"1":"ok","5":"ok"}}]}
+        {"line":"look","vars":[["i",0],["s[i]","C"]],"checks":1,"views":[{"kind":"array","name":"s","items":["C","h","e","n","n","a","i"],"ptrs":{"i":0},"scan":0}]},
+        {"line":"look","vars":[["i",1],["s[i]","h"]],"checks":2,"views":[{"kind":"array","name":"s","items":["C","h","e","n","n","a","i"],"ptrs":{"i":1},"scan":1}]},
+        {"line":"look","vars":[["i",2],["s[i]","e"]],"checks":3,"views":[{"kind":"array","name":"s","items":["C","h","e","n","n","a","i"],"ptrs":{"i":2},"scan":2}]}
       ]
     },
     {
+      "stage": "animation",
       "label": "guess",
-      "title": "Palindrome or not?",
+      "title": "Where is the first n?",
       "trace": [3,3],
-      "reveal": [4,4],
-      "text": "c and c match. After moving inwards, left and right both point at e in the middle.",
+      "reveal": [4,5],
+      "text": "Now we look at the next box, box 3.",
       "guess": {
-        "question": "What does the check give back for racecar?",
-        "options": ["true","false"],
+        "question": "At which box number is the first n?",
+        "options": ["3","4","5"],
         "answer": 0,
-        "right": "Yes. Once left meets right, every pair has matched, so it is a palindrome.",
-        "wrong": "Every pair matched: r-r, a-a, c-c. The middle letter has no partner to check, so the answer is true.",
+        "right": "Yes. Box 3 holds n, so the walk stops there and gives back 3, after 4 checks.",
+        "wrong": "Count from 0: C is 0, h is 1, e is 2 and n is 3. The first n is in box 3.",
         "verify": {"var":"answer"}
       },
       "frames": [
-        {"line":"compare","vars":[["left",2],["right",4],["s[left]","c"],["s[right]","c"]],"checks":3,"views":[{"kind":"array","items":["r","a","c","e","c","a","r"],"ptrs":{"left":2,"right":4},"marks":{"2":"ok","4":"ok"}}]}
+        {"line":"look","vars":[["i",2],["s[i]","e"]],"checks":3,"views":[{"kind":"array","name":"s","items":["C","h","e","n","n","a","i"],"ptrs":{"i":2},"scan":2}]}
       ],
       "revealFrames": [
-        {"line":"yes","vars":[["left",3],["right",3],["answer",true]],"checks":3,"views":[{"kind":"array","items":["r","a","c","e","c","a","r"],"ptrs":{"left":3,"right":3}}]}
+        {"line":"look","vars":[["i",3],["s[i]","n"]],"checks":4,"views":[{"kind":"array","name":"s","items":["C","h","e","n","n","a","i"],"ptrs":{"i":3},"scan":3}]},
+        {"line":"found","vars":[["i",3],["s[i]","n"],["answer",3]],"checks":4,"views":[{"kind":"array","name":"s","items":["C","h","e","n","n","a","i"],"ptrs":{"i":3},"found":3}]}
       ]
     },
     {
+      "stage": "code",
       "label": "concept",
-      "title": "No copy needed",
-      "trace": [4,4],
-      "race": {"n":1000000,"mine":500000,"other":1000000},
-      "text": "Two pointers need at most n / 2 checks and no copy of the string. Making a reversed copy and comparing letter by letter takes n extra boxes and n checks.",
-      "where": [
-        "Palindrome questions in coding tests",
-        "Checking mirrored words and numbers",
-        "DNA strings in biology software"
-      ],
+      "title": "The same walk as code",
+      "trace": [0,5],
+      "text": "Look at the code panel. last is the length minus 1, the number of the last box. The loop gives i every box number from 0 to last. For each box it asks: is this the letter we want? If yes, it gives back i at once. If no box matches, it gives back -1, which is never a box number.",
       "frames": [
-        {"line":"yes","vars":[["left",3],["right",3],["answer",true]],"checks":3,"views":[{"kind":"array","items":["r","a","c","e","c","a","r"],"ptrs":{"left":3,"right":3}}]}
+        {"line":"start","vars":[["length",7],["last index",6]],"checks":0,"views":[{"kind":"array","name":"s","items":["C","h","e","n","n","a","i"]}]},
+        {"line":"look","vars":[["i",0],["s[i]","C"]],"checks":1,"views":[{"kind":"array","name":"s","items":["C","h","e","n","n","a","i"],"ptrs":{"i":0},"scan":0}]},
+        {"line":"look","vars":[["i",1],["s[i]","h"]],"checks":2,"views":[{"kind":"array","name":"s","items":["C","h","e","n","n","a","i"],"ptrs":{"i":1},"scan":1}]},
+        {"line":"look","vars":[["i",2],["s[i]","e"]],"checks":3,"views":[{"kind":"array","name":"s","items":["C","h","e","n","n","a","i"],"ptrs":{"i":2},"scan":2}]},
+        {"line":"look","vars":[["i",3],["s[i]","n"]],"checks":4,"views":[{"kind":"array","name":"s","items":["C","h","e","n","n","a","i"],"ptrs":{"i":3},"scan":3}]},
+        {"line":"found","vars":[["i",3],["s[i]","n"],["answer",3]],"checks":4,"views":[{"kind":"array","name":"s","items":["C","h","e","n","n","a","i"],"ptrs":{"i":3},"found":3}]}
       ]
     },
     {
+      "stage": "code",
       "label": "mistake",
-      "title": "Where students slip: right = len(s)",
+      "title": "Where students slip: one box too far",
       "run": "trap",
-      "trace": [0,2],
+      "trace": [0,5],
+      "text": "Here last is set to the length itself. Ravi has 4 letters in boxes 0 to 3, so the walk reaches box 4, which does not exist. The computer stops with an error. The last box is always the length minus 1.",
       "bug": {
         "key": "start",
         "text": {
-          "plain": "left = first letter, right = length of s",
-          "python": "    left, right = 0, len(s)",
-          "java": "    int left = 0, right = s.length();",
-          "cpp": "    int left = 0, right = (int) s.size();",
-          "javascript": "  let left = 0, right = s.length;"
+          "plain": "last = the length of s",
+          "python": "    last = len(s)",
+          "javascript": "  const last = s.length;",
+          "java": "    int last = s.length();",
+          "cpp": "    int last = (int) s.size();"
         }
       },
-      "text": "If right starts at len(s), it points one place past the last letter. Python and Java stop with an error there; here it shows as nothing, which never matches, so even level is called not a palindrome. The last index is len(s) - 1.",
       "frames": [
-        {"line":"start","vars":[["left",0],["right",5]],"checks":0,"views":[{"kind":"array","items":["l","e","v","e","l"],"ptrs":{"left":0,"right":5}}]},
-        {"line":"compare","vars":[["left",0],["right",5],["s[left]","l"],["s[right]","nothing"]],"checks":1,"views":[{"kind":"array","items":["l","e","v","e","l"],"ptrs":{"left":0,"right":5},"marks":{"0":"bad"}}]},
-        {"line":"no","vars":[["left",0],["right",5],["answer",false]],"checks":1,"views":[{"kind":"array","items":["l","e","v","e","l"],"ptrs":{"left":0,"right":5},"marks":{"0":"bad"}}]}
+        {"line":"start","vars":[["length",4],["last index",3]],"checks":0,"views":[{"kind":"array","name":"s","items":["R","a","v","i"]}]},
+        {"line":"look","vars":[["i",0],["s[i]","R"]],"checks":1,"views":[{"kind":"array","name":"s","items":["R","a","v","i"],"ptrs":{"i":0},"scan":0}]},
+        {"line":"look","vars":[["i",1],["s[i]","a"]],"checks":2,"views":[{"kind":"array","name":"s","items":["R","a","v","i"],"ptrs":{"i":1},"scan":1}]},
+        {"line":"look","vars":[["i",2],["s[i]","v"]],"checks":3,"views":[{"kind":"array","name":"s","items":["R","a","v","i"],"ptrs":{"i":2},"scan":2}]},
+        {"line":"look","vars":[["i",3],["s[i]","i"]],"checks":4,"views":[{"kind":"array","name":"s","items":["R","a","v","i"],"ptrs":{"i":3},"scan":3}]},
+        {"line":"error","vars":[["i",4],["s[i]","error: no box here"]],"checks":4,"views":[{"kind":"array","name":"s","items":["R","a","v","i"]}]}
+      ]
+    },
+    {
+      "stage": "name",
+      "label": "concept",
+      "title": "String, character and index",
+      "trace": [5,5],
+      "text": "Now the names. Text like Chennai is called a string. Each letter, space or digit in it is a character. The number of a box is its index, and indexes start at 0. Looking at the boxes one by one is called walking through the string. For a string of n characters it takes at most n checks: O(n).",
+      "frames": [
+        {"line":"found","vars":[["i",3],["s[i]","n"],["answer",3]],"checks":4,"views":[{"kind":"array","name":"s","items":["C","h","e","n","n","a","i"],"ptrs":{"i":3},"found":3}]}
       ]
     }
   ],
   "recap": [
-    "A string is a list of letters with indexes from 0.",
-    "Check a palindrome with two pointers moving inwards: at most n / 2 checks.",
-    "The last letter is at len(s) - 1."
+    "A string is characters in boxes numbered from 0.",
+    "The last index is the length minus 1.",
+    "Walking through a string looks at each index in order: at most n checks."
   ],
   "keyPoints": [
-    "A string is a list of letters, so list ideas like indexes and two pointers work on it.",
-    "A palindrome check compares the two ends and moves inwards: at most n / 2 checks, no copy.",
-    "The last letter is at index len(s) - 1, not len(s)."
+    "A string is a row of characters, and each one has an index that starts at 0.",
+    "The last character of a string of length n is at index n - 1.",
+    "Walking from index 0 to the last index looks at every character once: O(n)."
   ],
-  "tryIt": {
-    "task": "Write is_palindrome(s): true if s reads the same both ways. Use two pointers. The starter has a classic bug.",
-    "fn": "is_palindrome",
-    "params": [{"name":"s","type":"string"}],
-    "returns": "bool",
-    "tests": [[["racecar"],true],[["level"],true],[["ab"],false]],
-    "hidden": [[[""],true],[["a"],true],[["abca"],false],[["noon"],true],[["abcba"],true]],
-    "starter": {
-      "python": "def is_palindrome(s):\n    left, right = 0, len(s)\n    while left < right:\n        if s[left] != s[right]:\n            return False\n        left += 1\n        right -= 1\n    return True\n",
-      "javascript": "function isPalindrome(s) {\n  let left = 0, right = s.length;\n  while (left < right) {\n    if (s[left] !== s[right]) return false;\n    left++;\n    right--;\n  }\n  return true;\n}\n",
-      "java": "class Solution {\n    public boolean isPalindrome(String s) {\n        int left = 0, right = s.length();\n        while (left < right) {\n            if (s.charAt(left) != s.charAt(right)) return false;\n            left++;\n            right--;\n        }\n        return true;\n    }\n}\n",
-      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool isPalindrome(string s) {\n        int left = 0, right = (int) s.size();\n        while (left < right) {\n            if (s[left] != s[right]) return false;\n            left++;\n            right--;\n        }\n        return true;\n    }\n};\n"
-    },
-    "solution": {
-      "python": "def is_palindrome(s):\n    left, right = 0, len(s) - 1\n    while left < right:\n        if s[left] != s[right]:\n            return False\n        left += 1\n        right -= 1\n    return True\n",
-      "javascript": "function isPalindrome(s) {\n  let left = 0, right = s.length - 1;\n  while (left < right) {\n    if (s[left] !== s[right]) return false;\n    left++;\n    right--;\n  }\n  return true;\n}\n",
-      "java": "class Solution {\n    public boolean isPalindrome(String s) {\n        int left = 0, right = s.length() - 1;\n        while (left < right) {\n            if (s.charAt(left) != s.charAt(right)) return false;\n            left++;\n            right--;\n        }\n        return true;\n    }\n}\n",
-      "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool isPalindrome(string s) {\n        int left = 0, right = (int) s.size() - 1;\n        while (left < right) {\n            if (s[left] != s[right]) return false;\n            left++;\n            right--;\n        }\n        return true;\n    }\n};\n"
-    },
-    "hints": [
-      {
-        "when": {
-          "code": "right\\s*=\\s*(len\\(s\\)|s\\.length\\(\\)|s\\.length|\\(int\\)\\s*s\\.size\\(\\)|s\\.size\\(\\))\\s*;?\\s*$|0,\\s*len\\(s\\)\\s*$"
-        },
-        "text": "right starts one place past the last letter. The last index is the length minus 1."
-      }
-    ],
-    "hint": "Trace \"a\" by hand. Which indexes do left and right start at?"
-  },
-  "practice": ["strings-e1","strings-e3","strings-e8"]
+  "race": {"other":7}
 }
