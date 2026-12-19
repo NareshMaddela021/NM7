@@ -1,0 +1,89 @@
+{
+  "lesson": "dsa-11-3",
+  "cheatSheet": {
+    "keyPoints": [
+      "BFS visits a tree level by level, using a queue: take from the front, add children at the back.",
+      "Save the queue size before the inner loop: exactly that many nodes are this level.",
+      "Every node goes in and out of the queue once: O(n).",
+      "BFS meets nodes in order of depth, so it finds the nearest leaf first.",
+      "Many level questions (sums, side view, biggest per level) are BFS plus one line per level."
+    ],
+    "syntax": [
+      {
+        "code": "queue = deque([root])\nwhile queue:\n    size = len(queue)\n    for i in range(size):\n        node = queue.popleft()\n        if node.left:\n            queue.append(node.left)\n        if node.right:\n            queue.append(node.right)",
+        "note": "BFS level by level.",
+        "langs": {
+          "javascript": "let queue = [root];\nwhile (queue.length > 0) {\n  const next = [];\n  for (const node of queue) {\n    if (node.left) next.push(node.left);\n    if (node.right) next.push(node.right);\n  }\n  queue = next;\n}",
+          "java": "ArrayDeque<Node> queue = new ArrayDeque<>();\nqueue.add(root);\nwhile (!queue.isEmpty()) {\n    int size = queue.size();\n    for (int i = 0; i < size; i++) {\n        Node node = queue.poll();\n        if (node.left != null) queue.add(node.left);\n        if (node.right != null) queue.add(node.right);\n    }\n}",
+          "cpp": "queue<Node*> q;\nq.push(root);\nwhile (!q.empty()) {\n    int size = q.size();\n    for (int i = 0; i < size; i++) {\n        Node* node = q.front(); q.pop();\n        if (node->left) q.push(node->left);\n        if (node->right) q.push(node->right);\n    }\n}"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Checking the queue size again inside the loop.",
+        "fix": "It grows as children are added. Save it in size before the loop."
+      },
+      {
+        "mistake": "Using pop() instead of popleft().",
+        "fix": "pop() takes the newest node, which is a stack and goes deep. BFS takes from the front."
+      },
+      {
+        "mistake": "Adding None children to the queue by accident.",
+        "fix": "Check that each child exists before adding it."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Which structure does BFS use to keep the waiting nodes?",
+      "options": [
+        "A stack",
+        "A queue",
+        "A set"
+      ],
+      "answer": 1,
+      "explain": "A queue gives back the oldest node first, which goes level by level."
+    },
+    {
+      "q": "The queue holds 9 and 20 at the start of a level. How many nodes does this level have?",
+      "options": [
+        "1",
+        "2",
+        "It depends on their children"
+      ],
+      "answer": 1,
+      "explain": "The queue size at the start of a level is the number of nodes in it."
+    },
+    {
+      "q": "What is the level order of the tree 3 (children 9 and 20), 20 (children 15 and 7)?",
+      "options": [
+        "3 9 15 7 20",
+        "3 20 9 7 15",
+        "3 9 20 15 7"
+      ],
+      "answer": 2,
+      "explain": "Level by level from the left: 3, then 9 20, then 15 7."
+    },
+    {
+      "q": "Why must the size be saved before the inner loop?",
+      "options": [
+        "It changes while children are added",
+        "To save memory",
+        "Python needs it"
+      ],
+      "answer": 0,
+      "explain": "Children join the queue during the loop, so a live size would pull them into this level."
+    },
+    {
+      "q": "Which search finds the nearest leaf first?",
+      "options": [
+        "BFS",
+        "DFS",
+        "Both always"
+      ],
+      "answer": 0,
+      "explain": "BFS meets the nodes in order of depth, so the first leaf it meets is the nearest."
+    }
+  ]
+}

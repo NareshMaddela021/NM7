@@ -29,6 +29,8 @@ ROOT = Path(__file__).resolve().parents[2]
 CONTENT = ROOT / "frontend" / "src" / "content" / "courses"
 # PLAN DSA-BEGINNER: kept DSA lessons move to course questions chapter by chapter; these are still on the old rule
 OLD_DSA = [x for x in C.LESSONS["dsa"] if C.PRACTICE.get(x) and not S._course_questions(x)]
+# another old lesson that shares none of the first one's practice problems (some neighbours share one)
+OTHER_DSA = next(x for x in OLD_DSA[1:] if not set(C.PRACTICE[x]) & set(C.PRACTICE[OLD_DSA[0]]))
 
 
 def ist(day: str, hh: int = 10) -> datetime:
@@ -98,7 +100,7 @@ async def test_finish_needs_one_practice_problem_solved():
     """PLAN DSA-BEGINNER: the DSA course uses the strict rule; a lesson kept from before (no course problems yet) still
     needs one of its 3 practice problems solved for its Practise part, and its step-through read."""
     db = FakeDB()
-    OLD, OTHER = OLD_DSA[0], OLD_DSA[1]
+    OLD, OTHER = OLD_DSA[0], OTHER_DSA
     with pytest.raises(ApiError) as e:
         await L.finish(OLD, L.DoneIn(), AUTH, db)
     assert e.value.status == 409 and e.value.code == "steps_first"
@@ -171,7 +173,7 @@ def test_dsa_practice_problems_are_coding_practice_problems_of_the_lesson_topic(
 
 async def test_dsa_lesson_needs_a_coding_practice_solve_and_counts_x_of_109():
     db = FakeDB()
-    old, other = OLD_DSA[0], OLD_DSA[1]
+    old, other = OLD_DSA[0], OTHER_DSA
     assert C.course_of(old) == "dsa"
     with pytest.raises(ApiError) as e:
         await L.finish(old, L.DoneIn(), AUTH, db)

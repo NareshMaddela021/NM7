@@ -50,6 +50,7 @@ const SAMPLES = {
   stackOps: { ops: ['push 4', 'push 7', 'pop'] },
   queueOps: { ops: ['push_back 1', 'push_back 2', 'pop_front'] },
   listWalk: { values: [4, 7, 1], find: 1 },
+  listLength: { values: [4, 7, 1] },
   treeBfs: { values: [8, 3, 10, null, 6] },
   graphBfs: { nodes: [{ id: 'A', x: 0, y: 0 }, { id: 'B', x: 1, y: 0 }, { id: 'C', x: 0, y: 1 }, { id: 'D', x: 1, y: 1 }], edges: [['A', 'B'], ['A', 'C'], ['B', 'D']], start: 'A' },
   gridFlood: { grid: [[1, 1, 0], [0, 1, 0], [1, 0, 1]], start: [0, 0] },

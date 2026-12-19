@@ -780,6 +780,29 @@ function listWalk({ values, find }, variant) {
   return { trace: r.trace, other: values.length };
 }
 
+/** 12.2 Walk and length (PLAN DSA-BEGINNER): walk a linked list from the head, adding 1 to a counter for every node,
+ *  until cur falls off the end (null). Keys: start, count (one node counted), done. "nextCheck": the loop runs while
+ *  cur.next is not null, so it stops on the last node without counting it (one short). */
+function listLength({ values }, variant) {
+  nums(values, 'values');
+  const r = recorder();
+  const nodes = values.map((v, k) => ({ id: `n${k}`, v, next: k + 1 < values.length ? `n${k + 1}` : null }));
+  const head = nodes.length ? 'n0' : null;
+  const counted = {};
+  r.snap('start', [['length', 0]], listView(nodes, head, { ptrs: head ? { head, cur: head } : undefined }));
+  let length = 0;
+  for (const node of variant === 'nextCheck' ? nodes.slice(0, -1) : nodes) {
+    r.checks += 1;
+    length += 1;
+    counted[node.id] = 'ok';
+    r.snap('count', [['cur.val', node.v], ['length', length]], listView(nodes, head, { ptrs: { head, cur: node.id }, marks: counted }));
+  }
+  const lastId = nodes.length ? nodes[nodes.length - 1].id : null;
+  if (variant === 'nextCheck' && lastId) r.snap('done', [['cur.next', 'null'], ['length', length]], listView(nodes, head, { ptrs: { head, cur: lastId }, marks: counted }));
+  else r.snap('done', [['cur', 'null'], ['length', length]], listView(nodes, head, { ptrs: head ? { head } : undefined, marks: counted }));
+  return { trace: r.trace, other: values.length };
+}
+
 /** A tree from its level order ([8, 3, 10, null, 6]: null is no node), visited level by level (BFS) with a queue. */
 function treeBfs({ values }) {
   const r = recorder();
@@ -2158,6 +2181,7 @@ export const RECORDERS = {
   stackOps: { run: stackOps, cost: ({ n }) => ({ mine: n, other: pairsCount(n) }), keys: ['start', 'push', 'pop'], variants: ['fromBottom'] },
   queueOps: { run: queueOps, cost: ({ n }) => ({ mine: n, other: n }), keys: ['start', 'push', 'pop'], variants: [] },
   listWalk: { run: listWalk, cost: ({ n }) => ({ mine: n, other: n }), keys: ['start', 'check', 'found', 'notfound'], variants: ['nextCheck'] },
+  listLength: { run: listLength, cost: ({ n }) => ({ mine: n, other: n }), keys: ['start', 'count', 'done'], variants: ['nextCheck'] },
   treeBfs: { run: treeBfs, cost: ({ n }) => ({ mine: n, other: n }), keys: ['start', 'visit', 'done'], variants: [] },
   graphBfs: { run: graphBfs, cost: ({ n, e }) => ({ mine: n + e, other: n + e }), keys: ['start', 'visit', 'done'], variants: [] },
   gridFlood: { run: gridFlood, cost: ({ n }) => ({ mine: n, other: n }), keys: ['start', 'visit', 'done'], variants: [] },

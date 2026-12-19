@@ -1,0 +1,1501 @@
+{
+  "lesson": "dsa-9-5",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "Two sorted linked lists: 1, 4, 6 and 2, 3, 8, 9.",
+      "views": [
+        {
+          "kind": "list",
+          "nodes": [
+            {
+              "id": "a0",
+              "v": 1,
+              "next": "a1"
+            },
+            {
+              "id": "a1",
+              "v": 4,
+              "next": "a2"
+            },
+            {
+              "id": "a2",
+              "v": 6,
+              "next": null
+            }
+          ],
+          "head": "a0"
+        },
+        {
+          "kind": "list",
+          "nodes": [
+            {
+              "id": "b0",
+              "v": 2,
+              "next": "b1"
+            },
+            {
+              "id": "b1",
+              "v": 3,
+              "next": "b2"
+            },
+            {
+              "id": "b2",
+              "v": 8,
+              "next": "b3"
+            },
+            {
+              "id": "b3",
+              "v": 9,
+              "next": null
+            }
+          ],
+          "head": "b0"
+        }
+      ]
+    },
+    "example": "Two queues of students, each lined up by height, join into one line by height: the shorter of the two front students always steps forward next.",
+    "name": "Merge two sorted lists",
+    "definition": "Build one sorted list from two sorted lists by always attaching the smaller of the two front nodes, then the rest.",
+    "usedIn": "Merge sort, combining sorted files or logs, and merging many sorted lists."
+  },
+  "questions": [
+    {
+      "id": "dsa-9-5-q1",
+      "display": "12.6.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Merge two sorted lists",
+      "prompt": "Two sorted lists are built for you from a and b. Merge them into one sorted list and give it back. The code takes the wrong front node. Change one line.",
+      "type": "function",
+      "fn": "merge_lists",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        },
+        {
+          "name": "b",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              4,
+              6
+            ],
+            [
+              2,
+              3,
+              8,
+              9
+            ]
+          ],
+          [
+            1,
+            2,
+            3,
+            4,
+            6,
+            8,
+            9
+          ]
+        ],
+        [
+          [
+            [],
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            [
+              5
+            ],
+            []
+          ],
+          [
+            5
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            1,
+            1,
+            1,
+            2
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Always the smaller front."
+        },
+        {
+          "test": 1,
+          "why": "One list is empty: the answer is the other."
+        },
+        {
+          "test": 2,
+          "why": "The rest of a is attached."
+        }
+      ],
+      "hints": {
+        "idea": "The smaller front node must be attached first.",
+        "approach": "Take p when p.val is smaller or equal.",
+        "outline": "The test is p.val <= q.val."
+      },
+      "tutorial": {
+        "steps": [
+          "dummy, tail = dummy, p and q at the heads.",
+          "While p and q: attach the smaller front and move it on.",
+          "Attach the rest: p if p is not null, else q.",
+          "Give back to_list(dummy.next)."
+        ],
+        "why": "Taking the bigger front first breaks the order. Smaller or equal keeps equal values in their first order."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef merge_lists(a, b):\n    p = build(a)\n    q = build(b)\n    dummy = Node(0)\n    tail = dummy\n    while p and q:\n        if p.val <= q.val:\n            tail.next = p\n            p = p.next\n        else:\n            tail.next = q\n            q = q.next\n        tail = tail.next\n    tail.next = p if p else q\n    return to_list(dummy.next)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction mergeLists(a, b) {\n  let p = build(a);\n  let q = build(b);\n  const dummy = new Node(0);\n  let tail = dummy;\n  while (p && q) {\n    if (p.val <= q.val) {\n      tail.next = p;\n      p = p.next;\n    } else {\n      tail.next = q;\n      q = q.next;\n    }\n    tail = tail.next;\n  }\n  tail.next = p ? p : q;\n  return toList(dummy.next);\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] mergeLists(long[] a, long[] b) {\n        Node p = build(a), q = build(b);\n        Node dummy = new Node(0, null), tail = dummy;\n        while (p != null && q != null) {\n            if (p.val <= q.val) {\n                tail.next = p;\n                p = p.next;\n            } else {\n                tail.next = q;\n                q = q.next;\n            }\n            tail = tail.next;\n        }\n        tail.next = (p != null) ? p : q;\n        return toList(dummy.next);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> mergeLists(vector<long long> a, vector<long long> b) {\n        Node* p = build(a);\n        Node* q = build(b);\n        Node* dummy = new Node(0);\n        Node* tail = dummy;\n        while (p != nullptr && q != nullptr) {\n            if (p->val <= q->val) {\n                tail->next = p;\n                p = p->next;\n            } else {\n                tail->next = q;\n                q = q->next;\n            }\n            tail = tail->next;\n        }\n        tail->next = p ? p : q;\n        return toList(dummy->next);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef merge_lists(a, b):\n    p = build(a)\n    q = build(b)\n    dummy = Node(0)\n    tail = dummy\n    while p and q:\n        if p.val >= q.val:\n            tail.next = p\n            p = p.next\n        else:\n            tail.next = q\n            q = q.next\n        tail = tail.next\n    tail.next = p if p else q\n    return to_list(dummy.next)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction mergeLists(a, b) {\n  let p = build(a);\n  let q = build(b);\n  const dummy = new Node(0);\n  let tail = dummy;\n  while (p && q) {\n    if (p.val >= q.val) {\n      tail.next = p;\n      p = p.next;\n    } else {\n      tail.next = q;\n      q = q.next;\n    }\n    tail = tail.next;\n  }\n  tail.next = p ? p : q;\n  return toList(dummy.next);\n}\n"
+      }
+    },
+    {
+      "id": "dsa-9-5-q2",
+      "display": "12.6.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Attach the rest",
+      "prompt": "Two sorted lists are built for you from a and b. Merge them into one sorted list. Fill the blank: after the loop, if p is empty, what is attached?",
+      "type": "function",
+      "fn": "merge_rest",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        },
+        {
+          "name": "b",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              4,
+              6
+            ],
+            [
+              2,
+              3,
+              8,
+              9
+            ]
+          ],
+          [
+            1,
+            2,
+            3,
+            4,
+            6,
+            8,
+            9
+          ]
+        ],
+        [
+          [
+            [],
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              2,
+              5
+            ],
+            [
+              1
+            ]
+          ],
+          [
+            1,
+            2,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              7
+            ],
+            [
+              1,
+              9,
+              10
+            ]
+          ],
+          [
+            1,
+            7,
+            9,
+            10
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "8 and 9 are attached after the loop."
+        },
+        {
+          "test": 1,
+          "why": "Two empty lists."
+        },
+        {
+          "test": 2,
+          "why": "The rest of a, 2 and 5, is attached."
+        }
+      ],
+      "hints": {
+        "idea": "After the loop, at most one list has nodes left.",
+        "approach": "If p is null, the nodes left are in q.",
+        "outline": "The blank is q."
+      },
+      "tutorial": {
+        "steps": [
+          "Merge while both lists have nodes.",
+          "Attach p if it is not null, otherwise q.",
+          "Give back to_list(dummy.next)."
+        ],
+        "why": "The nodes left are already sorted and all bigger than the chain, so they are attached in one go."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef merge_rest(a, b):\n    p = build(a)\n    q = build(b)\n    dummy = Node(0)\n    tail = dummy\n    while p and q:\n        if p.val <= q.val:\n            tail.next = p\n            p = p.next\n        else:\n            tail.next = q\n            q = q.next\n        tail = tail.next\n    tail.next = p if p else q\n    return to_list(dummy.next)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction mergeRest(a, b) {\n  let p = build(a);\n  let q = build(b);\n  const dummy = new Node(0);\n  let tail = dummy;\n  while (p && q) {\n    if (p.val <= q.val) {\n      tail.next = p;\n      p = p.next;\n    } else {\n      tail.next = q;\n      q = q.next;\n    }\n    tail = tail.next;\n  }\n  tail.next = p ? p : q;\n  return toList(dummy.next);\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] mergeRest(long[] a, long[] b) {\n        Node p = build(a), q = build(b);\n        Node dummy = new Node(0, null), tail = dummy;\n        while (p != null && q != null) {\n            if (p.val <= q.val) {\n                tail.next = p;\n                p = p.next;\n            } else {\n                tail.next = q;\n                q = q.next;\n            }\n            tail = tail.next;\n        }\n        tail.next = (p != null) ? p : q;\n        return toList(dummy.next);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> mergeRest(vector<long long> a, vector<long long> b) {\n        Node* p = build(a);\n        Node* q = build(b);\n        Node* dummy = new Node(0);\n        Node* tail = dummy;\n        while (p != nullptr && q != nullptr) {\n            if (p->val <= q->val) {\n                tail->next = p;\n                p = p->next;\n            } else {\n                tail->next = q;\n                q = q->next;\n            }\n            tail = tail->next;\n        }\n        tail->next = p ? p : q;\n        return toList(dummy->next);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef merge_rest(a, b):\n    p = build(a)\n    q = build(b)\n    dummy = Node(0)\n    tail = dummy\n    while p and q:\n        if p.val <= q.val:\n            tail.next = p\n            p = p.next\n        else:\n            tail.next = q\n            q = q.next\n        tail = tail.next\n    tail.next = p if p else ___\n    return to_list(dummy.next)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction mergeRest(a, b) {\n  let p = build(a);\n  let q = build(b);\n  const dummy = new Node(0);\n  let tail = dummy;\n  while (p && q) {\n    if (p.val <= q.val) {\n      tail.next = p;\n      p = p.next;\n    } else {\n      tail.next = q;\n      q = q.next;\n    }\n    tail = tail.next;\n  }\n  tail.next = p ? p : ___;\n  return toList(dummy.next);\n}\n"
+      }
+    },
+    {
+      "id": "dsa-9-5-q3",
+      "display": "12.6.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Merge two sorted Python lists",
+      "prompt": "Merge two sorted lists of numbers (plain lists this time, not linked lists) into one sorted list, using two indexes i and j and the same idea: always take the smaller front.",
+      "type": "function",
+      "fn": "merge_arrays",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        },
+        {
+          "name": "b",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              4,
+              6
+            ],
+            [
+              2,
+              3,
+              8,
+              9
+            ]
+          ],
+          [
+            1,
+            2,
+            3,
+            4,
+            6,
+            8,
+            9
+          ]
+        ],
+        [
+          [
+            [],
+            [
+              3
+            ]
+          ],
+          [
+            3
+          ]
+        ],
+        [
+          [
+            [
+              2,
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ],
+        [
+          [
+            [
+              5,
+              6
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            1,
+            2,
+            5,
+            6
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The same merge with indexes."
+        },
+        {
+          "test": 1,
+          "why": "One list is empty."
+        },
+        {
+          "test": 2,
+          "why": "Equal values all stay."
+        }
+      ],
+      "hints": {
+        "idea": "i walks a and j walks b.",
+        "approach": "While both have items, append the smaller front and move its index.",
+        "outline": "Then append what is left of a and of b."
+      },
+      "tutorial": {
+        "steps": [
+          "i = j = 0, out = [].",
+          "While i < len(a) and j < len(b): append the smaller of a[i] and b[j], move that index.",
+          "Append a[i:] and b[j:].",
+          "Give back out."
+        ],
+        "why": "The idea is the same as with nodes. Here we copy values into a new list instead of changing arrows."
+      },
+      "solution": {
+        "python": "def merge_arrays(a, b):\n    i = 0\n    j = 0\n    out = []\n    while i < len(a) and j < len(b):\n        if a[i] <= b[j]:\n            out.append(a[i])\n            i += 1\n        else:\n            out.append(b[j])\n            j += 1\n    out += a[i:]\n    out += b[j:]\n    return out\n",
+        "javascript": "function mergeArrays(a, b) {\n  let i = 0;\n  let j = 0;\n  const out = [];\n  while (i < a.length && j < b.length) {\n    if (a[i] <= b[j]) out.push(a[i++]);\n    else out.push(b[j++]);\n  }\n  while (i < a.length) out.push(a[i++]);\n  while (j < b.length) out.push(b[j++]);\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] mergeArrays(long[] a, long[] b) {\n        long[] out = new long[a.length + b.length];\n        int i = 0, j = 0, k = 0;\n        while (i < a.length && j < b.length) out[k++] = a[i] <= b[j] ? a[i++] : b[j++];\n        while (i < a.length) out[k++] = a[i++];\n        while (j < b.length) out[k++] = b[j++];\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> mergeArrays(vector<long long> a, vector<long long> b) {\n        vector<long long> out;\n        size_t i = 0, j = 0;\n        while (i < a.size() && j < b.size()) out.push_back(a[i] <= b[j] ? a[i++] : b[j++]);\n        while (i < a.size()) out.push_back(a[i++]);\n        while (j < b.size()) out.push_back(b[j++]);\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-9-5-q4",
+      "display": "12.6.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Join one list after another",
+      "prompt": "Two linked lists are built for you from a and b. Join list b after the last node of list a (no sorting) and give back the joined list.",
+      "type": "function",
+      "fn": "append_lists",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        },
+        {
+          "name": "b",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              4
+            ],
+            [
+              9,
+              2
+            ]
+          ],
+          [
+            1,
+            4,
+            9,
+            2
+          ]
+        ],
+        [
+          [
+            [],
+            [
+              3
+            ]
+          ],
+          [
+            3
+          ]
+        ],
+        [
+          [
+            [
+              5
+            ],
+            []
+          ],
+          [
+            5
+          ]
+        ],
+        [
+          [
+            [],
+            []
+          ],
+          []
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "b goes after 4."
+        },
+        {
+          "test": 1,
+          "why": "a is empty: the answer is b."
+        },
+        {
+          "test": 2,
+          "why": "b is empty: the answer is a."
+        }
+      ],
+      "hints": {
+        "idea": "Walk to the last node of a.",
+        "approach": "Point its arrow at the head of b.",
+        "outline": "If a is empty, the answer is just b."
+      },
+      "tutorial": {
+        "steps": [
+          "ha = build(a), hb = build(b).",
+          "If ha is null give back to_list(hb).",
+          "Walk cur to the last node of a. cur.next = hb.",
+          "Give back to_list(ha)."
+        ],
+        "why": "Joining needs only one arrow change once we are on the last node of a."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef append_lists(a, b):\n    ha = build(a)\n    hb = build(b)\n    if ha is None:\n        return to_list(hb)\n    cur = ha\n    while cur.next:\n        cur = cur.next\n    cur.next = hb\n    return to_list(ha)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction appendLists(a, b) {\n  const ha = build(a);\n  const hb = build(b);\n  if (ha === null) return toList(hb);\n  let cur = ha;\n  while (cur.next) cur = cur.next;\n  cur.next = hb;\n  return toList(ha);\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] appendLists(long[] a, long[] b) {\n        Node ha = build(a), hb = build(b);\n        if (ha == null) return toList(hb);\n        Node cur = ha;\n        while (cur.next != null) cur = cur.next;\n        cur.next = hb;\n        return toList(ha);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> appendLists(vector<long long> a, vector<long long> b) {\n        Node* ha = build(a);\n        Node* hb = build(b);\n        if (ha == nullptr) return toList(hb);\n        Node* cur = ha;\n        while (cur->next != nullptr) cur = cur->next;\n        cur->next = hb;\n        return toList(ha);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef append_lists(a, b):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction appendLists(a, b) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] appendLists(long[] a, long[] b) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> appendLists(vector<long long> a, vector<long long> b) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-9-5-q5",
+      "display": "12.6.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Merge, biggest first",
+      "prompt": "Two sorted lists (smallest first) are built for you from a and b. Give back all their values in one list sorted from biggest to smallest. Merge them, then reverse the result (12.4).",
+      "type": "function",
+      "fn": "merge_descending",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        },
+        {
+          "name": "b",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              4,
+              6
+            ],
+            [
+              2,
+              3,
+              8
+            ]
+          ],
+          [
+            8,
+            6,
+            4,
+            3,
+            2,
+            1
+          ]
+        ],
+        [
+          [
+            [],
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        [
+          [
+            [],
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              5,
+              5
+            ],
+            [
+              5
+            ]
+          ],
+          [
+            5,
+            5,
+            5
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Merged 1 2 3 4 6 8, then reversed."
+        },
+        {
+          "test": 1,
+          "why": "Only b."
+        },
+        {
+          "test": 2,
+          "why": "Nothing."
+        }
+      ],
+      "hints": {
+        "idea": "First merge as in 12.6.1.",
+        "approach": "Then reverse the merged list with prev, cur and next.",
+        "outline": "Give back the reversed list."
+      },
+      "tutorial": {
+        "steps": [
+          "head = merge(p, q).",
+          "Reverse head with prev, cur and nxt.",
+          "Give back to_list(prev)."
+        ],
+        "why": "Two O(n) passes are still O(n). No new nodes are made."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef merge(p, q):\n    dummy = Node(0)\n    tail = dummy\n    while p and q:\n        if p.val <= q.val:\n            tail.next = p\n            p = p.next\n        else:\n            tail.next = q\n            q = q.next\n        tail = tail.next\n    tail.next = p if p else q\n    return dummy.next\n\ndef merge_descending(a, b):\n    cur = merge(build(a), build(b))\n    prev = None\n    while cur:\n        nxt = cur.next\n        cur.next = prev\n        prev = cur\n        cur = nxt\n    return to_list(prev)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction merge(p, q) {\n  const dummy = new Node(0);\n  let tail = dummy;\n  while (p && q) {\n    if (p.val <= q.val) {\n      tail.next = p;\n      p = p.next;\n    } else {\n      tail.next = q;\n      q = q.next;\n    }\n    tail = tail.next;\n  }\n  tail.next = p ? p : q;\n  return dummy.next;\n}\n\nfunction mergeDescending(a, b) {\n  let cur = merge(build(a), build(b));\n  let prev = null;\n  while (cur) {\n    const nxt = cur.next;\n    cur.next = prev;\n    prev = cur;\n    cur = nxt;\n  }\n  return toList(prev);\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    Node merge(Node p, Node q) {\n        Node dummy = new Node(0, null), tail = dummy;\n        while (p != null && q != null) {\n            if (p.val <= q.val) {\n                tail.next = p;\n                p = p.next;\n            } else {\n                tail.next = q;\n                q = q.next;\n            }\n            tail = tail.next;\n        }\n        tail.next = (p != null) ? p : q;\n        return dummy.next;\n    }\n\n    public long[] mergeDescending(long[] a, long[] b) {\n        Node cur = merge(build(a), build(b)), prev = null;\n        while (cur != null) {\n            Node nxt = cur.next;\n            cur.next = prev;\n            prev = cur;\n            cur = nxt;\n        }\n        return toList(prev);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    Node* merge(Node* p, Node* q) {\n        Node* dummy = new Node(0);\n        Node* tail = dummy;\n        while (p != nullptr && q != nullptr) {\n            if (p->val <= q->val) {\n                tail->next = p;\n                p = p->next;\n            } else {\n                tail->next = q;\n                q = q->next;\n            }\n            tail = tail->next;\n        }\n        tail->next = p ? p : q;\n        return dummy->next;\n    }\n\n    vector<long long> mergeDescending(vector<long long> a, vector<long long> b) {\n        Node* cur = merge(build(a), build(b));\n        Node* prev = nullptr;\n        while (cur != nullptr) {\n            Node* nxt = cur->next;\n            cur->next = prev;\n            prev = cur;\n            cur = nxt;\n        }\n        return toList(prev);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef merge_descending(a, b):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction mergeDescending(a, b) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] mergeDescending(long[] a, long[] b) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> mergeDescending(vector<long long> a, vector<long long> b) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-9-5-q6",
+      "display": "12.6.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Take turns",
+      "prompt": "Two linked lists are built for you from a and b (not sorted). Make one list that takes a node from a, then one from b, then from a again, and so on. When one list runs out, attach the rest of the other. Give back the list.",
+      "type": "function",
+      "fn": "weave_lists",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        },
+        {
+          "name": "b",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              7,
+              8,
+              9
+            ]
+          ],
+          [
+            1,
+            7,
+            2,
+            8,
+            3,
+            9
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            [
+              7
+            ]
+          ],
+          [
+            1,
+            7,
+            2,
+            3,
+            4
+          ]
+        ],
+        [
+          [
+            [],
+            [
+              5,
+              6
+            ]
+          ],
+          [
+            5,
+            6
+          ]
+        ],
+        [
+          [
+            [
+              4
+            ],
+            []
+          ],
+          [
+            4
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "a and b take turns."
+        },
+        {
+          "test": 1,
+          "why": "After 7, b is empty: the rest of a follows."
+        },
+        {
+          "test": 2,
+          "why": "a is empty."
+        }
+      ],
+      "hints": {
+        "idea": "Use a dummy node and a tail, as in the merge.",
+        "approach": "A switch says whose turn it is; flip it after each attach.",
+        "outline": "When one list is empty, attach the other."
+      },
+      "tutorial": {
+        "steps": [
+          "dummy, tail = dummy, p and q at the heads, turn = a.",
+          "While p and q: attach from the list whose turn it is, move it on, flip the turn.",
+          "Attach the rest: p if p is not null, else q.",
+          "Give back to_list(dummy.next)."
+        ],
+        "why": "The shape is the merge; only the rule for which front to take changes."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef weave_lists(a, b):\n    p = build(a)\n    q = build(b)\n    dummy = Node(0)\n    tail = dummy\n    take_a = True\n    while p and q:\n        if take_a:\n            tail.next = p\n            p = p.next\n        else:\n            tail.next = q\n            q = q.next\n        tail = tail.next\n        take_a = not take_a\n    tail.next = p if p else q\n    return to_list(dummy.next)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction weaveLists(a, b) {\n  let p = build(a);\n  let q = build(b);\n  const dummy = new Node(0);\n  let tail = dummy;\n  let takeA = true;\n  while (p && q) {\n    if (takeA) {\n      tail.next = p;\n      p = p.next;\n    } else {\n      tail.next = q;\n      q = q.next;\n    }\n    tail = tail.next;\n    takeA = !takeA;\n  }\n  tail.next = p ? p : q;\n  return toList(dummy.next);\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] weaveLists(long[] a, long[] b) {\n        Node p = build(a), q = build(b);\n        Node dummy = new Node(0, null), tail = dummy;\n        boolean takeA = true;\n        while (p != null && q != null) {\n            if (takeA) {\n                tail.next = p;\n                p = p.next;\n            } else {\n                tail.next = q;\n                q = q.next;\n            }\n            tail = tail.next;\n            takeA = !takeA;\n        }\n        tail.next = (p != null) ? p : q;\n        return toList(dummy.next);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> weaveLists(vector<long long> a, vector<long long> b) {\n        Node* p = build(a);\n        Node* q = build(b);\n        Node* dummy = new Node(0);\n        Node* tail = dummy;\n        bool takeA = true;\n        while (p != nullptr && q != nullptr) {\n            if (takeA) {\n                tail->next = p;\n                p = p->next;\n            } else {\n                tail->next = q;\n                q = q->next;\n            }\n            tail = tail->next;\n            takeA = !takeA;\n        }\n        tail->next = p ? p : q;\n        return toList(dummy->next);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef weave_lists(a, b):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction weaveLists(a, b) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] weaveLists(long[] a, long[] b) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> weaveLists(vector<long long> a, vector<long long> b) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-9-5-q7",
+      "display": "12.6.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Merge without repeats",
+      "prompt": "Two sorted lists are built for you from a and b. Give back one sorted list of the values that are in either list, each value once.",
+      "type": "function",
+      "fn": "merge_union",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        },
+        {
+          "name": "b",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              3,
+              5
+            ],
+            [
+              3,
+              4,
+              5
+            ]
+          ],
+          [
+            1,
+            3,
+            4,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              1,
+              2
+            ],
+            []
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            [],
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              2
+            ],
+            [
+              1,
+              2,
+              2,
+              7
+            ]
+          ],
+          [
+            1,
+            2,
+            7
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "3 and 5 are in both lists but appear once."
+        },
+        {
+          "test": 1,
+          "why": "Repeats inside one list go too."
+        },
+        {
+          "test": 2,
+          "why": "Nothing."
+        }
+      ],
+      "hints": {
+        "idea": "Merge as usual.",
+        "approach": "Before attaching a value, compare it with the value at the tail.",
+        "outline": "Attach only if it is different (or the chain is empty)."
+      },
+      "tutorial": {
+        "steps": [
+          "Merge the two lists into one sorted list.",
+          "Walk it; skip a node whose value equals the one before it (12.3.8).",
+          "Give back the list."
+        ],
+        "why": "After the merge, equal values sit next to each other, so removing repeats is one more walk."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef merge(p, q):\n    dummy = Node(0)\n    tail = dummy\n    while p and q:\n        if p.val <= q.val:\n            tail.next = p\n            p = p.next\n        else:\n            tail.next = q\n            q = q.next\n        tail = tail.next\n    tail.next = p if p else q\n    return dummy.next\n\ndef merge_union(a, b):\n    head = merge(build(a), build(b))\n    cur = head\n    while cur and cur.next:\n        if cur.next.val == cur.val:\n            cur.next = cur.next.next\n        else:\n            cur = cur.next\n    return to_list(head)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction merge(p, q) {\n  const dummy = new Node(0);\n  let tail = dummy;\n  while (p && q) {\n    if (p.val <= q.val) {\n      tail.next = p;\n      p = p.next;\n    } else {\n      tail.next = q;\n      q = q.next;\n    }\n    tail = tail.next;\n  }\n  tail.next = p ? p : q;\n  return dummy.next;\n}\n\nfunction mergeUnion(a, b) {\n  const head = merge(build(a), build(b));\n  let cur = head;\n  while (cur && cur.next) {\n    if (cur.next.val === cur.val) cur.next = cur.next.next;\n    else cur = cur.next;\n  }\n  return toList(head);\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    Node merge(Node p, Node q) {\n        Node dummy = new Node(0, null), tail = dummy;\n        while (p != null && q != null) {\n            if (p.val <= q.val) {\n                tail.next = p;\n                p = p.next;\n            } else {\n                tail.next = q;\n                q = q.next;\n            }\n            tail = tail.next;\n        }\n        tail.next = (p != null) ? p : q;\n        return dummy.next;\n    }\n\n    public long[] mergeUnion(long[] a, long[] b) {\n        Node head = merge(build(a), build(b)), cur = head;\n        while (cur != null && cur.next != null) {\n            if (cur.next.val == cur.val) cur.next = cur.next.next;\n            else cur = cur.next;\n        }\n        return toList(head);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    Node* merge(Node* p, Node* q) {\n        Node* dummy = new Node(0);\n        Node* tail = dummy;\n        while (p != nullptr && q != nullptr) {\n            if (p->val <= q->val) {\n                tail->next = p;\n                p = p->next;\n            } else {\n                tail->next = q;\n                q = q->next;\n            }\n            tail = tail->next;\n        }\n        tail->next = p ? p : q;\n        return dummy->next;\n    }\n\n    vector<long long> mergeUnion(vector<long long> a, vector<long long> b) {\n        Node* head = merge(build(a), build(b));\n        Node* cur = head;\n        while (cur != nullptr && cur->next != nullptr) {\n            if (cur->next->val == cur->val) cur->next = cur->next->next;\n            else cur = cur->next;\n        }\n        return toList(head);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef merge_union(a, b):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction mergeUnion(a, b) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] mergeUnion(long[] a, long[] b) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> mergeUnion(vector<long long> a, vector<long long> b) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-9-5-q8",
+      "display": "12.6.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Swap a part for another list",
+      "prompt": "Two linked lists are built for you from a and b. Remove the nodes of a from position left to position right (0 is the head, both included) and put all of list b in their place. 0 <= left <= right < length of a. Give back the list.",
+      "type": "function",
+      "fn": "splice_in",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        },
+        {
+          "name": "left",
+          "type": "long"
+        },
+        {
+          "name": "right",
+          "type": "long"
+        },
+        {
+          "name": "b",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            3,
+            4,
+            [
+              9,
+              9,
+              9
+            ]
+          ],
+          [
+            0,
+            1,
+            2,
+            9,
+            9,
+            9,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            0,
+            0,
+            [
+              7
+            ]
+          ],
+          [
+            7,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            0,
+            2,
+            [
+              5,
+              6
+            ]
+          ],
+          [
+            5,
+            6
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            1,
+            1,
+            []
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              4,
+              5
+            ],
+            1,
+            1,
+            [
+              8
+            ]
+          ],
+          [
+            4,
+            8
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "3 and 4 are replaced by 9, 9, 9."
+        },
+        {
+          "test": 1,
+          "why": "The head is replaced."
+        },
+        {
+          "test": 2,
+          "why": "The whole list is replaced."
+        }
+      ],
+      "hints": {
+        "idea": "Use a dummy node so that left = 0 works.",
+        "approach": "Find before, the node just before position left, and after, the node just after position right.",
+        "outline": "Join before to the head of b and the last node of b to after."
+      },
+      "tutorial": {
+        "steps": [
+          "dummy = Node(0, build(a)). before = dummy moved left steps.",
+          "after = before moved right - left + 2 steps.",
+          "If b is empty: before.next = after.",
+          "Else before.next = head of b, walk to the last node of b, point it at after.",
+          "Give back to_list(dummy.next)."
+        ],
+        "why": "Only two arrows change: into b and out of b. The removed nodes are simply skipped."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef splice_in(a, left, right, b):\n    dummy = Node(0, build(a))\n    before = dummy\n    for i in range(left):\n        before = before.next\n    after = before\n    for i in range(right - left + 2):\n        after = after.next\n    hb = build(b)\n    if hb is None:\n        before.next = after\n        return to_list(dummy.next)\n    before.next = hb\n    last = hb\n    while last.next:\n        last = last.next\n    last.next = after\n    return to_list(dummy.next)\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction spliceIn(a, left, right, b) {\n  const dummy = new Node(0, build(a));\n  let before = dummy;\n  for (let i = 0; i < left; i++) before = before.next;\n  let after = before;\n  for (let i = 0; i < right - left + 2; i++) after = after.next;\n  const hb = build(b);\n  if (hb === null) {\n    before.next = after;\n    return toList(dummy.next);\n  }\n  before.next = hb;\n  let last = hb;\n  while (last.next) last = last.next;\n  last.next = after;\n  return toList(dummy.next);\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] spliceIn(long[] a, long left, long right, long[] b) {\n        Node dummy = new Node(0, build(a));\n        Node before = dummy;\n        for (long i = 0; i < left; i++) before = before.next;\n        Node after = before;\n        for (long i = 0; i < right - left + 2; i++) after = after.next;\n        Node hb = build(b);\n        if (hb == null) {\n            before.next = after;\n            return toList(dummy.next);\n        }\n        before.next = hb;\n        Node last = hb;\n        while (last.next != null) last = last.next;\n        last.next = after;\n        return toList(dummy.next);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> spliceIn(vector<long long> a, long long left, long long right, vector<long long> b) {\n        Node* dummy = new Node(0, build(a));\n        Node* before = dummy;\n        for (long long i = 0; i < left; i++) before = before->next;\n        Node* after = before;\n        for (long long i = 0; i < right - left + 2; i++) after = after->next;\n        Node* hb = build(b);\n        if (hb == nullptr) {\n            before->next = after;\n            return toList(dummy->next);\n        }\n        before->next = hb;\n        Node* last = hb;\n        while (last->next != nullptr) last = last->next;\n        last->next = after;\n        return toList(dummy->next);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef splice_in(a, left, right, b):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction spliceIn(a, left, right, b) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] spliceIn(long[] a, long left, long right, long[] b) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> spliceIn(vector<long long> a, long long left, long long right, vector<long long> b) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-9-5-q9",
+      "display": "12.6.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Merge sort a linked list",
+      "prompt": "The numbers are built into a linked list for you. Sort it from small to big with merge sort: split the list into two halves, sort each half the same way (recursion, chapter 8), and merge the two sorted halves. Give back the sorted list.",
+      "type": "function",
+      "fn": "sort_list",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              4,
+              2,
+              1,
+              3
+            ]
+          ],
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              5
+            ]
+          ],
+          [
+            5
+          ]
+        ],
+        [
+          [
+            [
+              -1,
+              5,
+              3,
+              4,
+              0
+            ]
+          ],
+          [
+            -1,
+            0,
+            3,
+            4,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              2,
+              2,
+              1,
+              1
+            ]
+          ],
+          [
+            1,
+            1,
+            2,
+            2
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Split into 4, 2 and 1, 3. Sort each: 2, 4 and 1, 3. Merge."
+        },
+        {
+          "test": 1,
+          "why": "An empty list is sorted."
+        },
+        {
+          "test": 2,
+          "why": "One node is sorted: this is the base case."
+        }
+      ],
+      "hints": {
+        "idea": "Base case: a list of 0 or 1 node is already sorted.",
+        "approach": "Split with slow and fast (12.5): start fast one node ahead so slow stops at the end of the first half, then cut after slow.",
+        "outline": "Sort both halves with the same function, then merge them (12.6.1)."
+      },
+      "tutorial": {
+        "steps": [
+          "If head is null or head.next is null, give back head.",
+          "slow = head, fast = head.next. Move until fast stops.",
+          "second = slow.next, slow.next = null.",
+          "Give back merge(sort(head), sort(second))."
+        ],
+        "why": "Each level of splitting does O(n) merging work, and there are about log n levels: O(n log n). Only arrows change."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef merge(p, q):\n    dummy = Node(0)\n    tail = dummy\n    while p and q:\n        if p.val <= q.val:\n            tail.next = p\n            p = p.next\n        else:\n            tail.next = q\n            q = q.next\n        tail = tail.next\n    tail.next = p if p else q\n    return dummy.next\n\ndef msort(head):\n    if head is None or head.next is None:\n        return head\n    slow = head\n    fast = head.next\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next.next\n    second = slow.next\n    slow.next = None\n    return merge(msort(head), msort(second))\n\n\ndef sort_list(values):\n    return to_list(msort(build(values)))\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction merge(p, q) {\n  const dummy = new Node(0);\n  let tail = dummy;\n  while (p && q) {\n    if (p.val <= q.val) {\n      tail.next = p;\n      p = p.next;\n    } else {\n      tail.next = q;\n      q = q.next;\n    }\n    tail = tail.next;\n  }\n  tail.next = p ? p : q;\n  return dummy.next;\n}\n\nfunction msort(head) {\n  if (head === null || head.next === null) return head;\n  let slow = head;\n  let fast = head.next;\n  while (fast && fast.next) {\n    slow = slow.next;\n    fast = fast.next.next;\n  }\n  const second = slow.next;\n  slow.next = null;\n  return merge(msort(head), msort(second));\n}\n\nfunction sortList(values) {\n  return toList(msort(build(values)));\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    Node merge(Node p, Node q) {\n        Node dummy = new Node(0, null), tail = dummy;\n        while (p != null && q != null) {\n            if (p.val <= q.val) {\n                tail.next = p;\n                p = p.next;\n            } else {\n                tail.next = q;\n                q = q.next;\n            }\n            tail = tail.next;\n        }\n        tail.next = (p != null) ? p : q;\n        return dummy.next;\n    }\n\n    Node msort(Node head) {\n        if (head == null || head.next == null) return head;\n        Node slow = head, fast = head.next;\n        while (fast != null && fast.next != null) {\n            slow = slow.next;\n            fast = fast.next.next;\n        }\n        Node second = slow.next;\n        slow.next = null;\n        return merge(msort(head), msort(second));\n    }\n\n    public long[] sortList(long[] values) {\n        return toList(msort(build(values)));\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    Node* merge(Node* p, Node* q) {\n        Node* dummy = new Node(0);\n        Node* tail = dummy;\n        while (p != nullptr && q != nullptr) {\n            if (p->val <= q->val) {\n                tail->next = p;\n                p = p->next;\n            } else {\n                tail->next = q;\n                q = q->next;\n            }\n            tail = tail->next;\n        }\n        tail->next = p ? p : q;\n        return dummy->next;\n    }\n\n    Node* msort(Node* head) {\n        if (head == nullptr || head->next == nullptr) return head;\n        Node* slow = head;\n        Node* fast = head->next;\n        while (fast != nullptr && fast->next != nullptr) {\n            slow = slow->next;\n            fast = fast->next->next;\n        }\n        Node* second = slow->next;\n        slow->next = nullptr;\n        return merge(msort(head), msort(second));\n    }\n\n    vector<long long> sortList(vector<long long> values) {\n        return toList(msort(build(values)));\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef sort_list(values):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction sortList(values) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] sortList(long[] values) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> sortList(vector<long long> values) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-9-5-q10",
+      "display": "12.6.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Merge many sorted lists",
+      "prompt": "lists holds several sorted lists of numbers. Build each into a linked list and merge them all into one sorted list. Merge them in pairs: list 0 with 1, 2 with 3, and so on, then merge the results in pairs again, until one list is left.",
+      "type": "function",
+      "fn": "merge_many",
+      "params": [
+        {
+          "name": "lists",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              [
+                1,
+                4,
+                5
+              ],
+              [
+                1,
+                3,
+                4
+              ],
+              [
+                2,
+                6
+              ]
+            ]
+          ],
+          [
+            1,
+            1,
+            2,
+            3,
+            4,
+            4,
+            5,
+            6
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              []
+            ]
+          ],
+          []
+        ],
+        [
+          [
+            [
+              [
+                5
+              ],
+              [],
+              [
+                1,
+                9
+              ]
+            ]
+          ],
+          [
+            1,
+            5,
+            9
+          ]
+        ],
+        [
+          [
+            [
+              [
+                3
+              ],
+              [
+                2
+              ],
+              [
+                1
+              ],
+              [
+                0
+              ]
+            ]
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Three lists become one."
+        },
+        {
+          "test": 1,
+          "why": "No lists at all."
+        },
+        {
+          "test": 2,
+          "why": "One empty list."
+        }
+      ],
+      "hints": {
+        "idea": "Merging lists one after another into a growing result is slow when there are many lists.",
+        "approach": "Merging in pairs halves the number of lists each round.",
+        "outline": "Repeat rounds until one list is left; use the merge from 12.6.1."
+      },
+      "tutorial": {
+        "steps": [
+          "heads = the linked list of each list. If there are none, give back [].",
+          "While more than one head: merge heads 0 and 1, 2 and 3, and so on, into a new list of heads.",
+          "An odd last head goes into the new list as it is.",
+          "Give back to_list(heads[0])."
+        ],
+        "why": "With k lists and n nodes in all, each round touches every node once and there are about log k rounds: O(n log k)."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef merge(p, q):\n    dummy = Node(0)\n    tail = dummy\n    while p and q:\n        if p.val <= q.val:\n            tail.next = p\n            p = p.next\n        else:\n            tail.next = q\n            q = q.next\n        tail = tail.next\n    tail.next = p if p else q\n    return dummy.next\n\ndef merge_many(lists):\n    heads = []\n    for x in lists:\n        heads.append(build(x))\n    if len(heads) == 0:\n        return []\n    while len(heads) > 1:\n        nxt = []\n        for i in range(0, len(heads), 2):\n            if i + 1 < len(heads):\n                nxt.append(merge(heads[i], heads[i + 1]))\n            else:\n                nxt.append(heads[i])\n        heads = nxt\n    return to_list(heads[0])\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction merge(p, q) {\n  const dummy = new Node(0);\n  let tail = dummy;\n  while (p && q) {\n    if (p.val <= q.val) {\n      tail.next = p;\n      p = p.next;\n    } else {\n      tail.next = q;\n      q = q.next;\n    }\n    tail = tail.next;\n  }\n  tail.next = p ? p : q;\n  return dummy.next;\n}\n\nfunction mergeMany(lists) {\n  let heads = lists.map((x) => build(x));\n  if (heads.length === 0) return [];\n  while (heads.length > 1) {\n    const nxt = [];\n    for (let i = 0; i < heads.length; i += 2) {\n      if (i + 1 < heads.length) nxt.push(merge(heads[i], heads[i + 1]));\n      else nxt.push(heads[i]);\n    }\n    heads = nxt;\n  }\n  return toList(heads[0]);\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    Node merge(Node p, Node q) {\n        Node dummy = new Node(0, null), tail = dummy;\n        while (p != null && q != null) {\n            if (p.val <= q.val) {\n                tail.next = p;\n                p = p.next;\n            } else {\n                tail.next = q;\n                q = q.next;\n            }\n            tail = tail.next;\n        }\n        tail.next = (p != null) ? p : q;\n        return dummy.next;\n    }\n\n    public long[] mergeMany(long[][] lists) {\n        List<Node> heads = new ArrayList<>();\n        for (long[] x : lists) heads.add(build(x));\n        if (heads.isEmpty()) return new long[0];\n        while (heads.size() > 1) {\n            List<Node> nxt = new ArrayList<>();\n            for (int i = 0; i < heads.size(); i += 2) {\n                if (i + 1 < heads.size()) nxt.add(merge(heads.get(i), heads.get(i + 1)));\n                else nxt.add(heads.get(i));\n            }\n            heads = nxt;\n        }\n        return toList(heads.get(0));\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    Node* merge(Node* p, Node* q) {\n        Node* dummy = new Node(0);\n        Node* tail = dummy;\n        while (p != nullptr && q != nullptr) {\n            if (p->val <= q->val) {\n                tail->next = p;\n                p = p->next;\n            } else {\n                tail->next = q;\n                q = q->next;\n            }\n            tail = tail->next;\n        }\n        tail->next = p ? p : q;\n        return dummy->next;\n    }\n\n    vector<long long> mergeMany(vector<vector<long long>> lists) {\n        vector<Node*> heads;\n        for (auto& x : lists) heads.push_back(build(x));\n        if (heads.empty()) return {};\n        while (heads.size() > 1) {\n            vector<Node*> nxt;\n            for (size_t i = 0; i < heads.size(); i += 2) {\n                if (i + 1 < heads.size()) nxt.push_back(merge(heads[i], heads[i + 1]));\n                else nxt.push_back(heads[i]);\n            }\n            heads = nxt;\n        }\n        return toList(heads[0]);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef merge_many(lists):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction mergeMany(lists) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long[] mergeMany(long[][] lists) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    vector<long long> mergeMany(vector<vector<long long>> lists) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-9-5-q11",
+      "display": "Assignment 12.6",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "The k-th smallest of two lists",
+      "prompt": "Two sorted lists are built for you from a and b. Give back the k-th smallest value of all their values together (k = 1 is the smallest), or -1 if there are fewer than k values. Do not build the whole merged list: walk the merge for k steps.",
+      "type": "function",
+      "fn": "kth_smallest_two",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        },
+        {
+          "name": "b",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              1,
+              4,
+              6
+            ],
+            [
+              2,
+              3,
+              8
+            ],
+            4
+          ],
+          4
+        ],
+        [
+          [
+            [
+              1,
+              4,
+              6
+            ],
+            [
+              2,
+              3,
+              8
+            ],
+            1
+          ],
+          1
+        ],
+        [
+          [
+            [],
+            [
+              5,
+              7
+            ],
+            2
+          ],
+          7
+        ],
+        [
+          [
+            [
+              1
+            ],
+            [
+              2
+            ],
+            3
+          ],
+          -1
+        ],
+        [
+          [
+            [
+              2,
+              2
+            ],
+            [
+              2
+            ],
+            3
+          ],
+          2
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Merged: 1 2 3 4 6 8. The 4th is 4."
+        },
+        {
+          "test": 1,
+          "why": "The smallest is 1."
+        },
+        {
+          "test": 2,
+          "why": "Only b: the 2nd is 7."
+        }
+      ],
+      "hints": {
+        "idea": "Walk p and q as in a merge, but do not attach anything.",
+        "approach": "Each step takes the smaller front and counts it.",
+        "outline": "When the count reaches k, that front value is the answer."
+      },
+      "tutorial": {
+        "steps": [
+          "p, q at the heads, count = 0.",
+          "While p or q: take the smaller front (or the only one left), move it on, count += 1.",
+          "If count == k, give back the value taken.",
+          "Give back -1."
+        ],
+        "why": "Stopping after k takes means only k steps, O(k), instead of merging everything."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef kth_smallest_two(a, b, k):\n    p = build(a)\n    q = build(b)\n    count = 0\n    while p or q:\n        if q is None or (p and p.val <= q.val):\n            val = p.val\n            p = p.next\n        else:\n            val = q.val\n            q = q.next\n        count += 1\n        if count == k:\n            return val\n    return -1\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction kthSmallestTwo(a, b, k) {\n  let p = build(a);\n  let q = build(b);\n  let count = 0;\n  while (p || q) {\n    let val;\n    if (q === null || (p && p.val <= q.val)) {\n      val = p.val;\n      p = p.next;\n    } else {\n      val = q.val;\n      q = q.next;\n    }\n    count += 1;\n    if (count === k) return val;\n  }\n  return -1;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long kthSmallestTwo(long[] a, long[] b, long k) {\n        Node p = build(a), q = build(b);\n        long count = 0;\n        while (p != null || q != null) {\n            long val;\n            if (q == null || (p != null && p.val <= q.val)) {\n                val = p.val;\n                p = p.next;\n            } else {\n                val = q.val;\n                q = q.next;\n            }\n            count++;\n            if (count == k) return val;\n        }\n        return -1;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    long long kthSmallestTwo(vector<long long> a, vector<long long> b, long long k) {\n        Node* p = build(a);\n        Node* q = build(b);\n        long long count = 0;\n        while (p != nullptr || q != nullptr) {\n            long long val;\n            if (q == nullptr || (p != nullptr && p->val <= q->val)) {\n                val = p->val;\n                p = p->next;\n            } else {\n                val = q->val;\n                q = q->next;\n            }\n            count++;\n            if (count == k) return val;\n        }\n        return -1;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        head = Node(values[i], head)\n    return head\n\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef kth_smallest_two(a, b, k):\n    # Write your code here\n    return 0\n",
+        "javascript": "class Node {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction build(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n  return head;\n}\n\nfunction toList(head) {\n  const out = [];\n  while (head) {\n    out.push(head.val);\n    head = head.next;\n  }\n  return out;\n}\n\nfunction kthSmallestTwo(a, b, k) {\n  // Write your code here\n  return 0;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node next;\n    Node(long val, Node next) { this.val = val; this.next = next; }\n}\n\nclass Solution {\n    Node build(long[] values) {\n        Node head = null;\n        for (int i = values.length - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    long[] toList(Node head) {\n        List<Long> out = new ArrayList<>();\n        for (Node cur = head; cur != null; cur = cur.next) out.add(cur.val);\n        long[] res = new long[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n        return res;\n    }\n\n    public long kthSmallestTwo(long[] a, long[] b, long k) {\n        // Write your code here\n        return 0;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    Node(long long v, Node* n = nullptr) : val(v), next(n) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<long long>& values) {\n        Node* head = nullptr;\n        for (int i = (int) values.size() - 1; i >= 0; i--) head = new Node(values[i], head);\n        return head;\n    }\n\n    vector<long long> toList(Node* head) {\n        vector<long long> out;\n        for (Node* cur = head; cur != nullptr; cur = cur->next) out.push_back(cur->val);\n        return out;\n    }\n\n    long long kthSmallestTwo(vector<long long> a, vector<long long> b, long long k) {\n        // Write your code here\n        return 0;\n    }\n};\n"
+      }
+    }
+  ]
+}

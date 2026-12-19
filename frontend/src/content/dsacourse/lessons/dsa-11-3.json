@@ -1,0 +1,1367 @@
+{
+  "lesson": "dsa-11-3",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "A tree with levels 3, then 9 and 20, then 15 and 7.",
+      "views": [
+        {
+          "kind": "tree",
+          "nodes": [
+            {
+              "id": "t0",
+              "v": 3,
+              "l": "t1",
+              "r": "t2"
+            },
+            {
+              "id": "t1",
+              "v": 9,
+              "l": null,
+              "r": null
+            },
+            {
+              "id": "t2",
+              "v": 20,
+              "l": "t5",
+              "r": "t6"
+            },
+            {
+              "id": "t5",
+              "v": 15,
+              "l": null,
+              "r": null
+            },
+            {
+              "id": "t6",
+              "v": 7,
+              "l": null,
+              "r": null
+            }
+          ],
+          "root": "t0"
+        }
+      ]
+    },
+    "example": "A school assembly read out row by row: first the front row from left to right, then the second row, and so on.",
+    "name": "Breadth-first search (level order)",
+    "definition": "BFS visits a tree one level at a time with a queue; the queue size at the start of a level tells how many nodes it has.",
+    "usedIn": "Side views of trees, shortest routes in maps and games, and anything that spreads step by step."
+  },
+  "questions": [
+    {
+      "id": "dsa-11-3-q1",
+      "display": "13.3.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Level order",
+      "prompt": "The tree is built for you. Give back its values in level order: level by level from the top, each level from left to right. The code checks the wrong child before adding the right child. Change one line.",
+      "type": "function",
+      "fn": "level_order",
+      "params": [
+        {
+          "name": "values",
+          "type": "long?[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              3,
+              9,
+              20,
+              null,
+              null,
+              15,
+              7
+            ]
+          ],
+          [
+            3,
+            9,
+            20,
+            15,
+            7
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              5
+            ]
+          ],
+          [
+            5
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              null,
+              6
+            ]
+          ],
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              null,
+              2
+            ]
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Level by level: 3, then 9 20, then 15 7."
+        },
+        {
+          "test": 1,
+          "why": "An empty tree."
+        },
+        {
+          "test": 2,
+          "why": "One node."
+        }
+      ],
+      "hints": {
+        "idea": "Take a node from the front, add its children at the back.",
+        "approach": "Each child must be checked before it is added.",
+        "outline": "The right child is added when node.right exists."
+      },
+      "tutorial": {
+        "steps": [
+          "queue = [root] if there is a root.",
+          "While queue: node = take from the front, write node.val.",
+          "If node.left: add it. If node.right: add it.",
+          "Give back the list."
+        ],
+        "why": "Adding node.right when only node.left exists puts None into the queue, and the code breaks on it."
+      },
+      "solution": {
+        "python": "from collections import deque\n\n\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build(values):\n    if len(values) == 0 or values[0] is None:\n        return None\n    root = Node(values[0])\n    queue = deque([root])\n    i = 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if values[i] is not None:\n            node.left = Node(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = Node(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\n\ndef level_order(values):\n    root = build(values)\n    out = []\n    queue = deque()\n    if root:\n        queue.append(root)\n    while queue:\n        node = queue.popleft()\n        out.append(node.val)\n        if node.left:\n            queue.append(node.left)\n        if node.right:\n            queue.append(node.right)\n    return out\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction build(values) {\n  if (values.length === 0 || values[0] === null) return null;\n  const root = new Node(values[0]);\n  const queue = [root];\n  let front = 0;\n  let i = 1;\n  while (front < queue.length && i < values.length) {\n    const node = queue[front];\n    front += 1;\n    if (values[i] !== null) {\n      node.left = new Node(values[i]);\n      queue.push(node.left);\n    }\n    i += 1;\n    if (i < values.length && values[i] !== null) {\n      node.right = new Node(values[i]);\n      queue.push(node.right);\n    }\n    i += 1;\n  }\n  return root;\n}\n\nfunction levelOrder(values) {\n  const root = build(values);\n  const out = [];\n  const queue = [];\n  if (root) queue.push(root);\n  let front = 0;\n  while (front < queue.length) {\n    const node = queue[front];\n    front += 1;\n    out.push(node.val);\n    if (node.left) queue.push(node.left);\n    if (node.right) queue.push(node.right);\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node build(Long[] values) {\n        if (values.length == 0 || values[0] == null) return null;\n        Node root = new Node(values[0]);\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        queue.add(root);\n        int i = 1;\n        while (!queue.isEmpty() && i < values.length) {\n            Node node = queue.poll();\n            if (values[i] != null) { node.left = new Node(values[i]); queue.add(node.left); }\n            i++;\n            if (i < values.length && values[i] != null) { node.right = new Node(values[i]); queue.add(node.right); }\n            i++;\n        }\n        return root;\n    }\n\n    public long[] levelOrder(Long[] values) {\n        Node root = build(values);\n        List<Long> out = new ArrayList<>();\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        if (root != null) queue.add(root);\n        while (!queue.isEmpty()) {\n            Node node = queue.poll();\n            out.add(node.val);\n            if (node.left != null) queue.add(node.left);\n            if (node.right != null) queue.add(node.right);\n        }\n        return out.stream().mapToLong(Long::longValue).toArray();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<optional<long long>>& values) {\n        if (values.empty() || !values[0]) return nullptr;\n        Node* root = new Node(*values[0]);\n        queue<Node*> q;\n        q.push(root);\n        size_t i = 1;\n        while (!q.empty() && i < values.size()) {\n            Node* node = q.front();\n            q.pop();\n            if (values[i]) { node->left = new Node(*values[i]); q.push(node->left); }\n            i++;\n            if (i < values.size() && values[i]) { node->right = new Node(*values[i]); q.push(node->right); }\n            i++;\n        }\n        return root;\n    }\n\n    vector<long long> levelOrder(vector<optional<long long>> values) {\n        Node* root = build(values);\n        vector<long long> out;\n        queue<Node*> q;\n        if (root) q.push(root);\n        while (!q.empty()) {\n            Node* node = q.front();\n            q.pop();\n            out.push_back(node->val);\n            if (node->left) q.push(node->left);\n            if (node->right) q.push(node->right);\n        }\n        return out;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "from collections import deque\n\n\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build(values):\n    if len(values) == 0 or values[0] is None:\n        return None\n    root = Node(values[0])\n    queue = deque([root])\n    i = 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if values[i] is not None:\n            node.left = Node(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = Node(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\n\ndef level_order(values):\n    root = build(values)\n    out = []\n    queue = deque()\n    if root:\n        queue.append(root)\n    while queue:\n        node = queue.popleft()\n        out.append(node.val)\n        if node.left:\n            queue.append(node.left)\n        if node.left:\n            queue.append(node.right)\n    return out\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction build(values) {\n  if (values.length === 0 || values[0] === null) return null;\n  const root = new Node(values[0]);\n  const queue = [root];\n  let front = 0;\n  let i = 1;\n  while (front < queue.length && i < values.length) {\n    const node = queue[front];\n    front += 1;\n    if (values[i] !== null) {\n      node.left = new Node(values[i]);\n      queue.push(node.left);\n    }\n    i += 1;\n    if (i < values.length && values[i] !== null) {\n      node.right = new Node(values[i]);\n      queue.push(node.right);\n    }\n    i += 1;\n  }\n  return root;\n}\n\nfunction levelOrder(values) {\n  const root = build(values);\n  const out = [];\n  const queue = [];\n  if (root) queue.push(root);\n  let front = 0;\n  while (front < queue.length) {\n    const node = queue[front];\n    front += 1;\n    out.push(node.val);\n    if (node.left) queue.push(node.left);\n    if (node.left) queue.push(node.right);\n  }\n  return out;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-11-3-q2",
+      "display": "13.3.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "One list per level",
+      "prompt": "The tree is built for you. Give back a list for each level, from the top. Fill the blank: how many nodes are in this level?",
+      "type": "function",
+      "fn": "levels",
+      "params": [
+        {
+          "name": "values",
+          "type": "long?[]"
+        }
+      ],
+      "returns": "long[][]",
+      "tests": [
+        [
+          [
+            [
+              3,
+              9,
+              20,
+              null,
+              null,
+              15,
+              7
+            ]
+          ],
+          [
+            [
+              3
+            ],
+            [
+              9,
+              20
+            ],
+            [
+              15,
+              7
+            ]
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              5
+            ]
+          ],
+          [
+            [
+              5
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              null,
+              6
+            ]
+          ],
+          [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Three levels."
+        },
+        {
+          "test": 1,
+          "why": "No levels."
+        },
+        {
+          "test": 2,
+          "why": "One level."
+        }
+      ],
+      "hints": {
+        "idea": "At the start of a level, the queue holds exactly that level.",
+        "approach": "Save how many nodes it holds.",
+        "outline": "The blank is queue."
+      },
+      "tutorial": {
+        "steps": [
+          "While queue: size = how many nodes the queue holds.",
+          "Take size nodes, add their values to level and their children to the queue.",
+          "Add level to the answer."
+        ],
+        "why": "The size is saved before the children are added, so it counts only this level."
+      },
+      "solution": {
+        "python": "from collections import deque\n\n\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build(values):\n    if len(values) == 0 or values[0] is None:\n        return None\n    root = Node(values[0])\n    queue = deque([root])\n    i = 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if values[i] is not None:\n            node.left = Node(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = Node(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\n\ndef levels(values):\n    root = build(values)\n    out = []\n    queue = deque()\n    if root:\n        queue.append(root)\n    while queue:\n        size = len(queue)\n        level = []\n        for i in range(size):\n            node = queue.popleft()\n            level.append(node.val)\n            if node.left:\n                queue.append(node.left)\n            if node.right:\n                queue.append(node.right)\n        out.append(level)\n    return out\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction build(values) {\n  if (values.length === 0 || values[0] === null) return null;\n  const root = new Node(values[0]);\n  const queue = [root];\n  let front = 0;\n  let i = 1;\n  while (front < queue.length && i < values.length) {\n    const node = queue[front];\n    front += 1;\n    if (values[i] !== null) {\n      node.left = new Node(values[i]);\n      queue.push(node.left);\n    }\n    i += 1;\n    if (i < values.length && values[i] !== null) {\n      node.right = new Node(values[i]);\n      queue.push(node.right);\n    }\n    i += 1;\n  }\n  return root;\n}\n\nfunction levels(values) {\n  const root = build(values);\n  const out = [];\n  let queue = root ? [root] : [];\n  while (queue.length > 0) {\n    const size = queue.length;\n    const level = [];\n    const next = [];\n    for (let i = 0; i < size; i++) {\n      const node = queue[i];\n      level.push(node.val);\n      if (node.left) next.push(node.left);\n      if (node.right) next.push(node.right);\n    }\n    queue = next;\n    out.push(level);\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node build(Long[] values) {\n        if (values.length == 0 || values[0] == null) return null;\n        Node root = new Node(values[0]);\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        queue.add(root);\n        int i = 1;\n        while (!queue.isEmpty() && i < values.length) {\n            Node node = queue.poll();\n            if (values[i] != null) { node.left = new Node(values[i]); queue.add(node.left); }\n            i++;\n            if (i < values.length && values[i] != null) { node.right = new Node(values[i]); queue.add(node.right); }\n            i++;\n        }\n        return root;\n    }\n\n    public long[][] levels(Long[] values) {\n        Node root = build(values);\n        List<long[]> out = new ArrayList<>();\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        if (root != null) queue.add(root);\n        while (!queue.isEmpty()) {\n            int size = queue.size();\n            List<Long> level = new ArrayList<>();\n            for (int i = 0; i < size; i++) {\n                Node node = queue.poll();\n                level.add(node.val);\n                if (node.left != null) queue.add(node.left);\n                if (node.right != null) queue.add(node.right);\n            }\n            out.add(level.stream().mapToLong(Long::longValue).toArray());\n        }\n        return out.toArray(new long[0][]);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<optional<long long>>& values) {\n        if (values.empty() || !values[0]) return nullptr;\n        Node* root = new Node(*values[0]);\n        queue<Node*> q;\n        q.push(root);\n        size_t i = 1;\n        while (!q.empty() && i < values.size()) {\n            Node* node = q.front();\n            q.pop();\n            if (values[i]) { node->left = new Node(*values[i]); q.push(node->left); }\n            i++;\n            if (i < values.size() && values[i]) { node->right = new Node(*values[i]); q.push(node->right); }\n            i++;\n        }\n        return root;\n    }\n\n    vector<vector<long long>> levels(vector<optional<long long>> values) {\n        Node* root = build(values);\n        vector<vector<long long>> out;\n        queue<Node*> q;\n        if (root) q.push(root);\n        while (!q.empty()) {\n            int size = (int) q.size();\n            vector<long long> level;\n            for (int i = 0; i < size; i++) {\n                Node* node = q.front();\n                q.pop();\n                level.push_back(node->val);\n                if (node->left) q.push(node->left);\n                if (node->right) q.push(node->right);\n            }\n            out.push_back(level);\n        }\n        return out;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "from collections import deque\n\n\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build(values):\n    if len(values) == 0 or values[0] is None:\n        return None\n    root = Node(values[0])\n    queue = deque([root])\n    i = 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if values[i] is not None:\n            node.left = Node(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = Node(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\n\ndef levels(values):\n    root = build(values)\n    out = []\n    queue = deque()\n    if root:\n        queue.append(root)\n    while queue:\n        size = len(___)\n        level = []\n        for i in range(size):\n            node = queue.popleft()\n            level.append(node.val)\n            if node.left:\n                queue.append(node.left)\n            if node.right:\n                queue.append(node.right)\n        out.append(level)\n    return out\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction build(values) {\n  if (values.length === 0 || values[0] === null) return null;\n  const root = new Node(values[0]);\n  const queue = [root];\n  let front = 0;\n  let i = 1;\n  while (front < queue.length && i < values.length) {\n    const node = queue[front];\n    front += 1;\n    if (values[i] !== null) {\n      node.left = new Node(values[i]);\n      queue.push(node.left);\n    }\n    i += 1;\n    if (i < values.length && values[i] !== null) {\n      node.right = new Node(values[i]);\n      queue.push(node.right);\n    }\n    i += 1;\n  }\n  return root;\n}\n\nfunction levels(values) {\n  const root = build(values);\n  const out = [];\n  let queue = root ? [root] : [];\n  while (queue.length > 0) {\n    const size = ___.length;\n    const level = [];\n    const next = [];\n    for (let i = 0; i < size; i++) {\n      const node = queue[i];\n      level.push(node.val);\n      if (node.left) next.push(node.left);\n      if (node.right) next.push(node.right);\n    }\n    queue = next;\n    out.push(level);\n  }\n  return out;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-11-3-q3",
+      "display": "13.3.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "How many levels?",
+      "prompt": "The tree is built for you. Give back how many levels it has, using BFS.",
+      "type": "function",
+      "fn": "count_levels",
+      "params": [
+        {
+          "name": "values",
+          "type": "long?[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              3,
+              9,
+              20,
+              null,
+              null,
+              15,
+              7
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              5
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              null,
+              3,
+              null,
+              4
+            ]
+          ],
+          4
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Three levels."
+        },
+        {
+          "test": 1,
+          "why": "An empty tree has no levels."
+        },
+        {
+          "test": 2,
+          "why": "One level."
+        }
+      ],
+      "hints": {
+        "idea": "Do the level by level BFS.",
+        "approach": "Add 1 to a count after each level.",
+        "outline": "Give back the count."
+      },
+      "tutorial": {
+        "steps": [
+          "count = 0.",
+          "BFS level by level. After each level, count += 1.",
+          "Give back count."
+        ],
+        "why": "Each round of the outer loop is exactly one level."
+      },
+      "solution": {
+        "python": "from collections import deque\n\n\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build(values):\n    if len(values) == 0 or values[0] is None:\n        return None\n    root = Node(values[0])\n    queue = deque([root])\n    i = 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if values[i] is not None:\n            node.left = Node(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = Node(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\n\ndef count_levels(values):\n    root = build(values)\n    count = 0\n    queue = deque()\n    if root:\n        queue.append(root)\n    while queue:\n        size = len(queue)\n        level = []\n        for i in range(size):\n            node = queue.popleft()\n            level.append(node.val)\n            if node.left:\n                queue.append(node.left)\n            if node.right:\n                queue.append(node.right)\n        count += 1\n    return count\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction build(values) {\n  if (values.length === 0 || values[0] === null) return null;\n  const root = new Node(values[0]);\n  const queue = [root];\n  let front = 0;\n  let i = 1;\n  while (front < queue.length && i < values.length) {\n    const node = queue[front];\n    front += 1;\n    if (values[i] !== null) {\n      node.left = new Node(values[i]);\n      queue.push(node.left);\n    }\n    i += 1;\n    if (i < values.length && values[i] !== null) {\n      node.right = new Node(values[i]);\n      queue.push(node.right);\n    }\n    i += 1;\n  }\n  return root;\n}\n\nfunction countLevels(values) {\n  const root = build(values);\n  let count = 0;\n  let queue = root ? [root] : [];\n  while (queue.length > 0) {\n    const size = queue.length;\n    const level = [];\n    const next = [];\n    for (let i = 0; i < size; i++) {\n      const node = queue[i];\n      level.push(node.val);\n      if (node.left) next.push(node.left);\n      if (node.right) next.push(node.right);\n    }\n    queue = next;\n    count += 1;\n  }\n  return count;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node build(Long[] values) {\n        if (values.length == 0 || values[0] == null) return null;\n        Node root = new Node(values[0]);\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        queue.add(root);\n        int i = 1;\n        while (!queue.isEmpty() && i < values.length) {\n            Node node = queue.poll();\n            if (values[i] != null) { node.left = new Node(values[i]); queue.add(node.left); }\n            i++;\n            if (i < values.length && values[i] != null) { node.right = new Node(values[i]); queue.add(node.right); }\n            i++;\n        }\n        return root;\n    }\n\n    public long countLevels(Long[] values) {\n        Node root = build(values);\n        long count = 0;\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        if (root != null) queue.add(root);\n        while (!queue.isEmpty()) {\n            int size = queue.size();\n            List<Long> level = new ArrayList<>();\n            for (int i = 0; i < size; i++) {\n                Node node = queue.poll();\n                level.add(node.val);\n                if (node.left != null) queue.add(node.left);\n                if (node.right != null) queue.add(node.right);\n            }\n            count++;\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<optional<long long>>& values) {\n        if (values.empty() || !values[0]) return nullptr;\n        Node* root = new Node(*values[0]);\n        queue<Node*> q;\n        q.push(root);\n        size_t i = 1;\n        while (!q.empty() && i < values.size()) {\n            Node* node = q.front();\n            q.pop();\n            if (values[i]) { node->left = new Node(*values[i]); q.push(node->left); }\n            i++;\n            if (i < values.size() && values[i]) { node->right = new Node(*values[i]); q.push(node->right); }\n            i++;\n        }\n        return root;\n    }\n\n    long long countLevels(vector<optional<long long>> values) {\n        Node* root = build(values);\n        long long count = 0;\n        queue<Node*> q;\n        if (root) q.push(root);\n        while (!q.empty()) {\n            int size = (int) q.size();\n            vector<long long> level;\n            for (int i = 0; i < size; i++) {\n                Node* node = q.front();\n                q.pop();\n                level.push_back(node->val);\n                if (node->left) q.push(node->left);\n                if (node->right) q.push(node->right);\n            }\n            count++;\n        }\n        return count;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "from collections import deque\n\n\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build(values):\n    if len(values) == 0 or values[0] is None:\n        return None\n    root = Node(values[0])\n    queue = deque([root])\n    i = 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if values[i] is not None:\n            node.left = Node(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = Node(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\n\ndef count_levels(values):\n    # Write your code here\n    return 0\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction build(values) {\n  if (values.length === 0 || values[0] === null) return null;\n  const root = new Node(values[0]);\n  const queue = [root];\n  let front = 0;\n  let i = 1;\n  while (front < queue.length && i < values.length) {\n    const node = queue[front];\n    front += 1;\n    if (values[i] !== null) {\n      node.left = new Node(values[i]);\n      queue.push(node.left);\n    }\n    i += 1;\n    if (i < values.length && values[i] !== null) {\n      node.right = new Node(values[i]);\n      queue.push(node.right);\n    }\n    i += 1;\n  }\n  return root;\n}\n\nfunction countLevels(values) {\n  // Write your code here\n  return 0;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node build(Long[] values) {\n        if (values.length == 0 || values[0] == null) return null;\n        Node root = new Node(values[0]);\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        queue.add(root);\n        int i = 1;\n        while (!queue.isEmpty() && i < values.length) {\n            Node node = queue.poll();\n            if (values[i] != null) { node.left = new Node(values[i]); queue.add(node.left); }\n            i++;\n            if (i < values.length && values[i] != null) { node.right = new Node(values[i]); queue.add(node.right); }\n            i++;\n        }\n        return root;\n    }\n\n    public long countLevels(Long[] values) {\n        // Write your code here\n        return 0;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<optional<long long>>& values) {\n        if (values.empty() || !values[0]) return nullptr;\n        Node* root = new Node(*values[0]);\n        queue<Node*> q;\n        q.push(root);\n        size_t i = 1;\n        while (!q.empty() && i < values.size()) {\n            Node* node = q.front();\n            q.pop();\n            if (values[i]) { node->left = new Node(*values[i]); q.push(node->left); }\n            i++;\n            if (i < values.size() && values[i]) { node->right = new Node(*values[i]); q.push(node->right); }\n            i++;\n        }\n        return root;\n    }\n\n    long long countLevels(vector<optional<long long>> values) {\n        // Write your code here\n        return 0;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-11-3-q4",
+      "display": "13.3.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Sum of each level",
+      "prompt": "The tree is built for you. Give back the sum of the values on each level, from the top.",
+      "type": "function",
+      "fn": "level_sums",
+      "params": [
+        {
+          "name": "values",
+          "type": "long?[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              3,
+              9,
+              20,
+              null,
+              null,
+              15,
+              7
+            ]
+          ],
+          [
+            3,
+            29,
+            22
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              -5
+            ]
+          ],
+          [
+            -5
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              null,
+              6
+            ]
+          ],
+          [
+            1,
+            5,
+            15
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "3, then 9 + 20, then 15 + 7."
+        },
+        {
+          "test": 1,
+          "why": "No levels."
+        },
+        {
+          "test": 2,
+          "why": "One level."
+        }
+      ],
+      "hints": {
+        "idea": "Do the level by level BFS.",
+        "approach": "After each level, add up its values.",
+        "outline": "Add that sum to the answer."
+      },
+      "tutorial": {
+        "steps": [
+          "BFS level by level.",
+          "After each level, append sum(level).",
+          "Give back the list."
+        ],
+        "why": "Each level is collected once, so this is O(n)."
+      },
+      "solution": {
+        "python": "from collections import deque\n\n\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build(values):\n    if len(values) == 0 or values[0] is None:\n        return None\n    root = Node(values[0])\n    queue = deque([root])\n    i = 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if values[i] is not None:\n            node.left = Node(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = Node(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\n\ndef level_sums(values):\n    root = build(values)\n    out = []\n    queue = deque()\n    if root:\n        queue.append(root)\n    while queue:\n        size = len(queue)\n        level = []\n        for i in range(size):\n            node = queue.popleft()\n            level.append(node.val)\n            if node.left:\n                queue.append(node.left)\n            if node.right:\n                queue.append(node.right)\n        out.append(sum(level))\n    return out\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction build(values) {\n  if (values.length === 0 || values[0] === null) return null;\n  const root = new Node(values[0]);\n  const queue = [root];\n  let front = 0;\n  let i = 1;\n  while (front < queue.length && i < values.length) {\n    const node = queue[front];\n    front += 1;\n    if (values[i] !== null) {\n      node.left = new Node(values[i]);\n      queue.push(node.left);\n    }\n    i += 1;\n    if (i < values.length && values[i] !== null) {\n      node.right = new Node(values[i]);\n      queue.push(node.right);\n    }\n    i += 1;\n  }\n  return root;\n}\n\nfunction levelSums(values) {\n  const root = build(values);\n  const out = [];\n  let queue = root ? [root] : [];\n  while (queue.length > 0) {\n    const size = queue.length;\n    const level = [];\n    const next = [];\n    for (let i = 0; i < size; i++) {\n      const node = queue[i];\n      level.push(node.val);\n      if (node.left) next.push(node.left);\n      if (node.right) next.push(node.right);\n    }\n    queue = next;\n    out.push(level.reduce((a, b) => a + b, 0));\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node build(Long[] values) {\n        if (values.length == 0 || values[0] == null) return null;\n        Node root = new Node(values[0]);\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        queue.add(root);\n        int i = 1;\n        while (!queue.isEmpty() && i < values.length) {\n            Node node = queue.poll();\n            if (values[i] != null) { node.left = new Node(values[i]); queue.add(node.left); }\n            i++;\n            if (i < values.length && values[i] != null) { node.right = new Node(values[i]); queue.add(node.right); }\n            i++;\n        }\n        return root;\n    }\n\n    public long[] levelSums(Long[] values) {\n        Node root = build(values);\n        List<Long> out = new ArrayList<>();\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        if (root != null) queue.add(root);\n        while (!queue.isEmpty()) {\n            int size = queue.size();\n            List<Long> level = new ArrayList<>();\n            for (int i = 0; i < size; i++) {\n                Node node = queue.poll();\n                level.add(node.val);\n                if (node.left != null) queue.add(node.left);\n                if (node.right != null) queue.add(node.right);\n            }\n            long s = 0;\n            for (long v : level) s += v;\n            out.add(s);\n        }\n        return out.stream().mapToLong(Long::longValue).toArray();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<optional<long long>>& values) {\n        if (values.empty() || !values[0]) return nullptr;\n        Node* root = new Node(*values[0]);\n        queue<Node*> q;\n        q.push(root);\n        size_t i = 1;\n        while (!q.empty() && i < values.size()) {\n            Node* node = q.front();\n            q.pop();\n            if (values[i]) { node->left = new Node(*values[i]); q.push(node->left); }\n            i++;\n            if (i < values.size() && values[i]) { node->right = new Node(*values[i]); q.push(node->right); }\n            i++;\n        }\n        return root;\n    }\n\n    vector<long long> levelSums(vector<optional<long long>> values) {\n        Node* root = build(values);\n        vector<long long> out;\n        queue<Node*> q;\n        if (root) q.push(root);\n        while (!q.empty()) {\n            int size = (int) q.size();\n            vector<long long> level;\n            for (int i = 0; i < size; i++) {\n                Node* node = q.front();\n                q.pop();\n                level.push_back(node->val);\n                if (node->left) q.push(node->left);\n                if (node->right) q.push(node->right);\n            }\n            long long s = 0;\n            for (long long v : level) s += v;\n            out.push_back(s);\n        }\n        return out;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "from collections import deque\n\n\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build(values):\n    if len(values) == 0 or values[0] is None:\n        return None\n    root = Node(values[0])\n    queue = deque([root])\n    i = 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if values[i] is not None:\n            node.left = Node(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = Node(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\n\ndef level_sums(values):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction build(values) {\n  if (values.length === 0 || values[0] === null) return null;\n  const root = new Node(values[0]);\n  const queue = [root];\n  let front = 0;\n  let i = 1;\n  while (front < queue.length && i < values.length) {\n    const node = queue[front];\n    front += 1;\n    if (values[i] !== null) {\n      node.left = new Node(values[i]);\n      queue.push(node.left);\n    }\n    i += 1;\n    if (i < values.length && values[i] !== null) {\n      node.right = new Node(values[i]);\n      queue.push(node.right);\n    }\n    i += 1;\n  }\n  return root;\n}\n\nfunction levelSums(values) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node build(Long[] values) {\n        if (values.length == 0 || values[0] == null) return null;\n        Node root = new Node(values[0]);\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        queue.add(root);\n        int i = 1;\n        while (!queue.isEmpty() && i < values.length) {\n            Node node = queue.poll();\n            if (values[i] != null) { node.left = new Node(values[i]); queue.add(node.left); }\n            i++;\n            if (i < values.length && values[i] != null) { node.right = new Node(values[i]); queue.add(node.right); }\n            i++;\n        }\n        return root;\n    }\n\n    public long[] levelSums(Long[] values) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<optional<long long>>& values) {\n        if (values.empty() || !values[0]) return nullptr;\n        Node* root = new Node(*values[0]);\n        queue<Node*> q;\n        q.push(root);\n        size_t i = 1;\n        while (!q.empty() && i < values.size()) {\n            Node* node = q.front();\n            q.pop();\n            if (values[i]) { node->left = new Node(*values[i]); q.push(node->left); }\n            i++;\n            if (i < values.size() && values[i]) { node->right = new Node(*values[i]); q.push(node->right); }\n            i++;\n        }\n        return root;\n    }\n\n    vector<long long> levelSums(vector<optional<long long>> values) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-11-3-q5",
+      "display": "13.3.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "The view from the right",
+      "prompt": "The tree is built for you. Standing on its right side, you see the last node of each level. Give back those values, from the top.",
+      "type": "function",
+      "fn": "right_view",
+      "params": [
+        {
+          "name": "values",
+          "type": "long?[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              3,
+              9,
+              20,
+              null,
+              null,
+              15,
+              7
+            ]
+          ],
+          [
+            3,
+            20,
+            7
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ]
+          ],
+          [
+            1,
+            3,
+            4
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              null,
+              6
+            ]
+          ],
+          [
+            1,
+            3,
+            6
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The last of each level."
+        },
+        {
+          "test": 1,
+          "why": "Nothing to see."
+        },
+        {
+          "test": 2,
+          "why": "4 is on the left, but it is the only node of its level."
+        }
+      ],
+      "hints": {
+        "idea": "Do the level by level BFS.",
+        "approach": "The last value of each level is the one you see.",
+        "outline": "Append level[-1] after each level."
+      },
+      "tutorial": {
+        "steps": [
+          "BFS level by level.",
+          "After each level, append its last value.",
+          "Give back the list."
+        ],
+        "why": "A left node can be seen if nothing is to its right on that level, so we must look at whole levels."
+      },
+      "solution": {
+        "python": "from collections import deque\n\n\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build(values):\n    if len(values) == 0 or values[0] is None:\n        return None\n    root = Node(values[0])\n    queue = deque([root])\n    i = 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if values[i] is not None:\n            node.left = Node(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = Node(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\n\ndef right_view(values):\n    root = build(values)\n    out = []\n    queue = deque()\n    if root:\n        queue.append(root)\n    while queue:\n        size = len(queue)\n        level = []\n        for i in range(size):\n            node = queue.popleft()\n            level.append(node.val)\n            if node.left:\n                queue.append(node.left)\n            if node.right:\n                queue.append(node.right)\n        out.append(level[-1])\n    return out\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction build(values) {\n  if (values.length === 0 || values[0] === null) return null;\n  const root = new Node(values[0]);\n  const queue = [root];\n  let front = 0;\n  let i = 1;\n  while (front < queue.length && i < values.length) {\n    const node = queue[front];\n    front += 1;\n    if (values[i] !== null) {\n      node.left = new Node(values[i]);\n      queue.push(node.left);\n    }\n    i += 1;\n    if (i < values.length && values[i] !== null) {\n      node.right = new Node(values[i]);\n      queue.push(node.right);\n    }\n    i += 1;\n  }\n  return root;\n}\n\nfunction rightView(values) {\n  const root = build(values);\n  const out = [];\n  let queue = root ? [root] : [];\n  while (queue.length > 0) {\n    const size = queue.length;\n    const level = [];\n    const next = [];\n    for (let i = 0; i < size; i++) {\n      const node = queue[i];\n      level.push(node.val);\n      if (node.left) next.push(node.left);\n      if (node.right) next.push(node.right);\n    }\n    queue = next;\n    out.push(level[level.length - 1]);\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node build(Long[] values) {\n        if (values.length == 0 || values[0] == null) return null;\n        Node root = new Node(values[0]);\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        queue.add(root);\n        int i = 1;\n        while (!queue.isEmpty() && i < values.length) {\n            Node node = queue.poll();\n            if (values[i] != null) { node.left = new Node(values[i]); queue.add(node.left); }\n            i++;\n            if (i < values.length && values[i] != null) { node.right = new Node(values[i]); queue.add(node.right); }\n            i++;\n        }\n        return root;\n    }\n\n    public long[] rightView(Long[] values) {\n        Node root = build(values);\n        List<Long> out = new ArrayList<>();\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        if (root != null) queue.add(root);\n        while (!queue.isEmpty()) {\n            int size = queue.size();\n            List<Long> level = new ArrayList<>();\n            for (int i = 0; i < size; i++) {\n                Node node = queue.poll();\n                level.add(node.val);\n                if (node.left != null) queue.add(node.left);\n                if (node.right != null) queue.add(node.right);\n            }\n            out.add(level.get(level.size() - 1));\n        }\n        return out.stream().mapToLong(Long::longValue).toArray();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<optional<long long>>& values) {\n        if (values.empty() || !values[0]) return nullptr;\n        Node* root = new Node(*values[0]);\n        queue<Node*> q;\n        q.push(root);\n        size_t i = 1;\n        while (!q.empty() && i < values.size()) {\n            Node* node = q.front();\n            q.pop();\n            if (values[i]) { node->left = new Node(*values[i]); q.push(node->left); }\n            i++;\n            if (i < values.size() && values[i]) { node->right = new Node(*values[i]); q.push(node->right); }\n            i++;\n        }\n        return root;\n    }\n\n    vector<long long> rightView(vector<optional<long long>> values) {\n        Node* root = build(values);\n        vector<long long> out;\n        queue<Node*> q;\n        if (root) q.push(root);\n        while (!q.empty()) {\n            int size = (int) q.size();\n            vector<long long> level;\n            for (int i = 0; i < size; i++) {\n                Node* node = q.front();\n                q.pop();\n                level.push_back(node->val);\n                if (node->left) q.push(node->left);\n                if (node->right) q.push(node->right);\n            }\n            out.push_back(level.back());\n        }\n        return out;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "from collections import deque\n\n\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build(values):\n    if len(values) == 0 or values[0] is None:\n        return None\n    root = Node(values[0])\n    queue = deque([root])\n    i = 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if values[i] is not None:\n            node.left = Node(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = Node(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\n\ndef right_view(values):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction build(values) {\n  if (values.length === 0 || values[0] === null) return null;\n  const root = new Node(values[0]);\n  const queue = [root];\n  let front = 0;\n  let i = 1;\n  while (front < queue.length && i < values.length) {\n    const node = queue[front];\n    front += 1;\n    if (values[i] !== null) {\n      node.left = new Node(values[i]);\n      queue.push(node.left);\n    }\n    i += 1;\n    if (i < values.length && values[i] !== null) {\n      node.right = new Node(values[i]);\n      queue.push(node.right);\n    }\n    i += 1;\n  }\n  return root;\n}\n\nfunction rightView(values) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node build(Long[] values) {\n        if (values.length == 0 || values[0] == null) return null;\n        Node root = new Node(values[0]);\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        queue.add(root);\n        int i = 1;\n        while (!queue.isEmpty() && i < values.length) {\n            Node node = queue.poll();\n            if (values[i] != null) { node.left = new Node(values[i]); queue.add(node.left); }\n            i++;\n            if (i < values.length && values[i] != null) { node.right = new Node(values[i]); queue.add(node.right); }\n            i++;\n        }\n        return root;\n    }\n\n    public long[] rightView(Long[] values) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<optional<long long>>& values) {\n        if (values.empty() || !values[0]) return nullptr;\n        Node* root = new Node(*values[0]);\n        queue<Node*> q;\n        q.push(root);\n        size_t i = 1;\n        while (!q.empty() && i < values.size()) {\n            Node* node = q.front();\n            q.pop();\n            if (values[i]) { node->left = new Node(*values[i]); q.push(node->left); }\n            i++;\n            if (i < values.size() && values[i]) { node->right = new Node(*values[i]); q.push(node->right); }\n            i++;\n        }\n        return root;\n    }\n\n    vector<long long> rightView(vector<optional<long long>> values) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-11-3-q6",
+      "display": "13.3.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Biggest on each level",
+      "prompt": "The tree is built for you. Give back the biggest value of each level, from the top.",
+      "type": "function",
+      "fn": "level_max",
+      "params": [
+        {
+          "name": "values",
+          "type": "long?[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              3,
+              9,
+              20,
+              null,
+              null,
+              15,
+              7
+            ]
+          ],
+          [
+            3,
+            20,
+            15
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              -1,
+              -5,
+              -3
+            ]
+          ],
+          [
+            -1,
+            -3
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              null,
+              6
+            ]
+          ],
+          [
+            1,
+            3,
+            6
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "3, then 20, then 15."
+        },
+        {
+          "test": 1,
+          "why": "No levels."
+        },
+        {
+          "test": 2,
+          "why": "With values below 0, start from a value of the level, not 0."
+        }
+      ],
+      "hints": {
+        "idea": "Do the level by level BFS.",
+        "approach": "After each level, take its biggest value.",
+        "outline": "Use max(level)."
+      },
+      "tutorial": {
+        "steps": [
+          "BFS level by level.",
+          "After each level, append max(level).",
+          "Give back the list."
+        ],
+        "why": "Every node is seen once in its level. O(n)."
+      },
+      "solution": {
+        "python": "from collections import deque\n\n\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build(values):\n    if len(values) == 0 or values[0] is None:\n        return None\n    root = Node(values[0])\n    queue = deque([root])\n    i = 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if values[i] is not None:\n            node.left = Node(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = Node(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\n\ndef level_max(values):\n    root = build(values)\n    out = []\n    queue = deque()\n    if root:\n        queue.append(root)\n    while queue:\n        size = len(queue)\n        level = []\n        for i in range(size):\n            node = queue.popleft()\n            level.append(node.val)\n            if node.left:\n                queue.append(node.left)\n            if node.right:\n                queue.append(node.right)\n        out.append(max(level))\n    return out\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction build(values) {\n  if (values.length === 0 || values[0] === null) return null;\n  const root = new Node(values[0]);\n  const queue = [root];\n  let front = 0;\n  let i = 1;\n  while (front < queue.length && i < values.length) {\n    const node = queue[front];\n    front += 1;\n    if (values[i] !== null) {\n      node.left = new Node(values[i]);\n      queue.push(node.left);\n    }\n    i += 1;\n    if (i < values.length && values[i] !== null) {\n      node.right = new Node(values[i]);\n      queue.push(node.right);\n    }\n    i += 1;\n  }\n  return root;\n}\n\nfunction levelMax(values) {\n  const root = build(values);\n  const out = [];\n  let queue = root ? [root] : [];\n  while (queue.length > 0) {\n    const size = queue.length;\n    const level = [];\n    const next = [];\n    for (let i = 0; i < size; i++) {\n      const node = queue[i];\n      level.push(node.val);\n      if (node.left) next.push(node.left);\n      if (node.right) next.push(node.right);\n    }\n    queue = next;\n    out.push(Math.max(...level));\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node build(Long[] values) {\n        if (values.length == 0 || values[0] == null) return null;\n        Node root = new Node(values[0]);\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        queue.add(root);\n        int i = 1;\n        while (!queue.isEmpty() && i < values.length) {\n            Node node = queue.poll();\n            if (values[i] != null) { node.left = new Node(values[i]); queue.add(node.left); }\n            i++;\n            if (i < values.length && values[i] != null) { node.right = new Node(values[i]); queue.add(node.right); }\n            i++;\n        }\n        return root;\n    }\n\n    public long[] levelMax(Long[] values) {\n        Node root = build(values);\n        List<Long> out = new ArrayList<>();\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        if (root != null) queue.add(root);\n        while (!queue.isEmpty()) {\n            int size = queue.size();\n            List<Long> level = new ArrayList<>();\n            for (int i = 0; i < size; i++) {\n                Node node = queue.poll();\n                level.add(node.val);\n                if (node.left != null) queue.add(node.left);\n                if (node.right != null) queue.add(node.right);\n            }\n            out.add(Collections.max(level));\n        }\n        return out.stream().mapToLong(Long::longValue).toArray();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<optional<long long>>& values) {\n        if (values.empty() || !values[0]) return nullptr;\n        Node* root = new Node(*values[0]);\n        queue<Node*> q;\n        q.push(root);\n        size_t i = 1;\n        while (!q.empty() && i < values.size()) {\n            Node* node = q.front();\n            q.pop();\n            if (values[i]) { node->left = new Node(*values[i]); q.push(node->left); }\n            i++;\n            if (i < values.size() && values[i]) { node->right = new Node(*values[i]); q.push(node->right); }\n            i++;\n        }\n        return root;\n    }\n\n    vector<long long> levelMax(vector<optional<long long>> values) {\n        Node* root = build(values);\n        vector<long long> out;\n        queue<Node*> q;\n        if (root) q.push(root);\n        while (!q.empty()) {\n            int size = (int) q.size();\n            vector<long long> level;\n            for (int i = 0; i < size; i++) {\n                Node* node = q.front();\n                q.pop();\n                level.push_back(node->val);\n                if (node->left) q.push(node->left);\n                if (node->right) q.push(node->right);\n            }\n            out.push_back(*max_element(level.begin(), level.end()));\n        }\n        return out;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "from collections import deque\n\n\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build(values):\n    if len(values) == 0 or values[0] is None:\n        return None\n    root = Node(values[0])\n    queue = deque([root])\n    i = 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if values[i] is not None:\n            node.left = Node(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = Node(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\n\ndef level_max(values):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction build(values) {\n  if (values.length === 0 || values[0] === null) return null;\n  const root = new Node(values[0]);\n  const queue = [root];\n  let front = 0;\n  let i = 1;\n  while (front < queue.length && i < values.length) {\n    const node = queue[front];\n    front += 1;\n    if (values[i] !== null) {\n      node.left = new Node(values[i]);\n      queue.push(node.left);\n    }\n    i += 1;\n    if (i < values.length && values[i] !== null) {\n      node.right = new Node(values[i]);\n      queue.push(node.right);\n    }\n    i += 1;\n  }\n  return root;\n}\n\nfunction levelMax(values) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node build(Long[] values) {\n        if (values.length == 0 || values[0] == null) return null;\n        Node root = new Node(values[0]);\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        queue.add(root);\n        int i = 1;\n        while (!queue.isEmpty() && i < values.length) {\n            Node node = queue.poll();\n            if (values[i] != null) { node.left = new Node(values[i]); queue.add(node.left); }\n            i++;\n            if (i < values.length && values[i] != null) { node.right = new Node(values[i]); queue.add(node.right); }\n            i++;\n        }\n        return root;\n    }\n\n    public long[] levelMax(Long[] values) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<optional<long long>>& values) {\n        if (values.empty() || !values[0]) return nullptr;\n        Node* root = new Node(*values[0]);\n        queue<Node*> q;\n        q.push(root);\n        size_t i = 1;\n        while (!q.empty() && i < values.size()) {\n            Node* node = q.front();\n            q.pop();\n            if (values[i]) { node->left = new Node(*values[i]); q.push(node->left); }\n            i++;\n            if (i < values.size() && values[i]) { node->right = new Node(*values[i]); q.push(node->right); }\n            i++;\n        }\n        return root;\n    }\n\n    vector<long long> levelMax(vector<optional<long long>> values) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-11-3-q7",
+      "display": "13.3.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Zigzag levels",
+      "prompt": "The tree is built for you. Give back a list for each level, but read every second level from right to left: level 0 left to right, level 1 right to left, level 2 left to right, and so on.",
+      "type": "function",
+      "fn": "zigzag",
+      "params": [
+        {
+          "name": "values",
+          "type": "long?[]"
+        }
+      ],
+      "returns": "long[][]",
+      "tests": [
+        [
+          [
+            [
+              3,
+              9,
+              20,
+              null,
+              null,
+              15,
+              7
+            ]
+          ],
+          [
+            [
+              3
+            ],
+            [
+              20,
+              9
+            ],
+            [
+              15,
+              7
+            ]
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              null,
+              6
+            ]
+          ],
+          [
+            [
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          ],
+          [
+            [
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              5,
+              6,
+              7
+            ],
+            [
+              8
+            ]
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Level 1 is read backwards."
+        },
+        {
+          "test": 1,
+          "why": "No levels."
+        },
+        {
+          "test": 2,
+          "why": "Only level 1 is turned round."
+        }
+      ],
+      "hints": {
+        "idea": "Do the usual BFS by levels; do not change the order the queue is filled.",
+        "approach": "Keep a count of levels.",
+        "outline": "For odd levels, reverse the level list before adding it."
+      },
+      "tutorial": {
+        "steps": [
+          "d = 0.",
+          "BFS level by level. If d is odd, reverse level.",
+          "Append level, then d += 1.",
+          "Give back the list."
+        ],
+        "why": "Reversing the finished level list is simpler and safer than changing how the queue is filled."
+      },
+      "solution": {
+        "python": "from collections import deque\n\n\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build(values):\n    if len(values) == 0 or values[0] is None:\n        return None\n    root = Node(values[0])\n    queue = deque([root])\n    i = 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if values[i] is not None:\n            node.left = Node(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = Node(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\n\ndef zigzag(values):\n    root = build(values)\n    out = []\n    queue = deque()\n    if root:\n        queue.append(root)\n    while queue:\n        size = len(queue)\n        level = []\n        for i in range(size):\n            node = queue.popleft()\n            level.append(node.val)\n            if node.left:\n                queue.append(node.left)\n            if node.right:\n                queue.append(node.right)\n        if len(out) % 2 == 1:\n            level.reverse()\n        out.append(level)\n    return out\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction build(values) {\n  if (values.length === 0 || values[0] === null) return null;\n  const root = new Node(values[0]);\n  const queue = [root];\n  let front = 0;\n  let i = 1;\n  while (front < queue.length && i < values.length) {\n    const node = queue[front];\n    front += 1;\n    if (values[i] !== null) {\n      node.left = new Node(values[i]);\n      queue.push(node.left);\n    }\n    i += 1;\n    if (i < values.length && values[i] !== null) {\n      node.right = new Node(values[i]);\n      queue.push(node.right);\n    }\n    i += 1;\n  }\n  return root;\n}\n\nfunction zigzag(values) {\n  const root = build(values);\n  const out = [];\n  let queue = root ? [root] : [];\n  while (queue.length > 0) {\n    const size = queue.length;\n    const level = [];\n    const next = [];\n    for (let i = 0; i < size; i++) {\n      const node = queue[i];\n      level.push(node.val);\n      if (node.left) next.push(node.left);\n      if (node.right) next.push(node.right);\n    }\n    queue = next;\n    if (out.length % 2 === 1) level.reverse();\n    out.push(level);\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node build(Long[] values) {\n        if (values.length == 0 || values[0] == null) return null;\n        Node root = new Node(values[0]);\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        queue.add(root);\n        int i = 1;\n        while (!queue.isEmpty() && i < values.length) {\n            Node node = queue.poll();\n            if (values[i] != null) { node.left = new Node(values[i]); queue.add(node.left); }\n            i++;\n            if (i < values.length && values[i] != null) { node.right = new Node(values[i]); queue.add(node.right); }\n            i++;\n        }\n        return root;\n    }\n\n    public long[][] zigzag(Long[] values) {\n        Node root = build(values);\n        List<long[]> out = new ArrayList<>();\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        if (root != null) queue.add(root);\n        while (!queue.isEmpty()) {\n            int size = queue.size();\n            List<Long> level = new ArrayList<>();\n            for (int i = 0; i < size; i++) {\n                Node node = queue.poll();\n                level.add(node.val);\n                if (node.left != null) queue.add(node.left);\n                if (node.right != null) queue.add(node.right);\n            }\n            if (out.size() % 2 == 1) Collections.reverse(level);\n            out.add(level.stream().mapToLong(Long::longValue).toArray());\n        }\n        return out.toArray(new long[0][]);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<optional<long long>>& values) {\n        if (values.empty() || !values[0]) return nullptr;\n        Node* root = new Node(*values[0]);\n        queue<Node*> q;\n        q.push(root);\n        size_t i = 1;\n        while (!q.empty() && i < values.size()) {\n            Node* node = q.front();\n            q.pop();\n            if (values[i]) { node->left = new Node(*values[i]); q.push(node->left); }\n            i++;\n            if (i < values.size() && values[i]) { node->right = new Node(*values[i]); q.push(node->right); }\n            i++;\n        }\n        return root;\n    }\n\n    vector<vector<long long>> zigzag(vector<optional<long long>> values) {\n        Node* root = build(values);\n        vector<vector<long long>> out;\n        queue<Node*> q;\n        if (root) q.push(root);\n        while (!q.empty()) {\n            int size = (int) q.size();\n            vector<long long> level;\n            for (int i = 0; i < size; i++) {\n                Node* node = q.front();\n                q.pop();\n                level.push_back(node->val);\n                if (node->left) q.push(node->left);\n                if (node->right) q.push(node->right);\n            }\n            if (out.size() % 2 == 1) reverse(level.begin(), level.end());\n            out.push_back(level);\n        }\n        return out;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "from collections import deque\n\n\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build(values):\n    if len(values) == 0 or values[0] is None:\n        return None\n    root = Node(values[0])\n    queue = deque([root])\n    i = 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if values[i] is not None:\n            node.left = Node(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = Node(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\n\ndef zigzag(values):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction build(values) {\n  if (values.length === 0 || values[0] === null) return null;\n  const root = new Node(values[0]);\n  const queue = [root];\n  let front = 0;\n  let i = 1;\n  while (front < queue.length && i < values.length) {\n    const node = queue[front];\n    front += 1;\n    if (values[i] !== null) {\n      node.left = new Node(values[i]);\n      queue.push(node.left);\n    }\n    i += 1;\n    if (i < values.length && values[i] !== null) {\n      node.right = new Node(values[i]);\n      queue.push(node.right);\n    }\n    i += 1;\n  }\n  return root;\n}\n\nfunction zigzag(values) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node build(Long[] values) {\n        if (values.length == 0 || values[0] == null) return null;\n        Node root = new Node(values[0]);\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        queue.add(root);\n        int i = 1;\n        while (!queue.isEmpty() && i < values.length) {\n            Node node = queue.poll();\n            if (values[i] != null) { node.left = new Node(values[i]); queue.add(node.left); }\n            i++;\n            if (i < values.length && values[i] != null) { node.right = new Node(values[i]); queue.add(node.right); }\n            i++;\n        }\n        return root;\n    }\n\n    public long[][] zigzag(Long[] values) {\n        // Write your code here\n        return new long[][0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<optional<long long>>& values) {\n        if (values.empty() || !values[0]) return nullptr;\n        Node* root = new Node(*values[0]);\n        queue<Node*> q;\n        q.push(root);\n        size_t i = 1;\n        while (!q.empty() && i < values.size()) {\n            Node* node = q.front();\n            q.pop();\n            if (values[i]) { node->left = new Node(*values[i]); q.push(node->left); }\n            i++;\n            if (i < values.size() && values[i]) { node->right = new Node(*values[i]); q.push(node->right); }\n            i++;\n        }\n        return root;\n    }\n\n    vector<vector<long long>> zigzag(vector<optional<long long>> values) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-11-3-q8",
+      "display": "13.3.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "The widest level",
+      "prompt": "The tree is built for you. Give back the largest number of nodes on any one level.",
+      "type": "function",
+      "fn": "widest_level",
+      "params": [
+        {
+          "name": "values",
+          "type": "long?[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              3,
+              9,
+              20,
+              null,
+              null,
+              15,
+              7
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              null,
+              6
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          ],
+          4
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Levels have 1, 2 and 2 nodes."
+        },
+        {
+          "test": 1,
+          "why": "No nodes."
+        },
+        {
+          "test": 2,
+          "why": "The last level has 3 nodes."
+        }
+      ],
+      "hints": {
+        "idea": "Do the BFS by levels.",
+        "approach": "The size of each level is the queue size at its start.",
+        "outline": "Keep the biggest size."
+      },
+      "tutorial": {
+        "steps": [
+          "best = 0.",
+          "BFS level by level; best = max(best, size).",
+          "Give back best."
+        ],
+        "why": "The size saved at the start of each level is exactly its number of nodes."
+      },
+      "solution": {
+        "python": "from collections import deque\n\n\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build(values):\n    if len(values) == 0 or values[0] is None:\n        return None\n    root = Node(values[0])\n    queue = deque([root])\n    i = 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if values[i] is not None:\n            node.left = Node(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = Node(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\n\ndef widest_level(values):\n    root = build(values)\n    best = 0\n    queue = deque()\n    if root:\n        queue.append(root)\n    while queue:\n        size = len(queue)\n        level = []\n        for i in range(size):\n            node = queue.popleft()\n            level.append(node.val)\n            if node.left:\n                queue.append(node.left)\n            if node.right:\n                queue.append(node.right)\n        best = max(best, len(level))\n    return best\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction build(values) {\n  if (values.length === 0 || values[0] === null) return null;\n  const root = new Node(values[0]);\n  const queue = [root];\n  let front = 0;\n  let i = 1;\n  while (front < queue.length && i < values.length) {\n    const node = queue[front];\n    front += 1;\n    if (values[i] !== null) {\n      node.left = new Node(values[i]);\n      queue.push(node.left);\n    }\n    i += 1;\n    if (i < values.length && values[i] !== null) {\n      node.right = new Node(values[i]);\n      queue.push(node.right);\n    }\n    i += 1;\n  }\n  return root;\n}\n\nfunction widestLevel(values) {\n  const root = build(values);\n  let best = 0;\n  let queue = root ? [root] : [];\n  while (queue.length > 0) {\n    const size = queue.length;\n    const level = [];\n    const next = [];\n    for (let i = 0; i < size; i++) {\n      const node = queue[i];\n      level.push(node.val);\n      if (node.left) next.push(node.left);\n      if (node.right) next.push(node.right);\n    }\n    queue = next;\n    best = Math.max(best, level.length);\n  }\n  return best;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node build(Long[] values) {\n        if (values.length == 0 || values[0] == null) return null;\n        Node root = new Node(values[0]);\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        queue.add(root);\n        int i = 1;\n        while (!queue.isEmpty() && i < values.length) {\n            Node node = queue.poll();\n            if (values[i] != null) { node.left = new Node(values[i]); queue.add(node.left); }\n            i++;\n            if (i < values.length && values[i] != null) { node.right = new Node(values[i]); queue.add(node.right); }\n            i++;\n        }\n        return root;\n    }\n\n    public long widestLevel(Long[] values) {\n        Node root = build(values);\n        long best = 0;\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        if (root != null) queue.add(root);\n        while (!queue.isEmpty()) {\n            int size = queue.size();\n            List<Long> level = new ArrayList<>();\n            for (int i = 0; i < size; i++) {\n                Node node = queue.poll();\n                level.add(node.val);\n                if (node.left != null) queue.add(node.left);\n                if (node.right != null) queue.add(node.right);\n            }\n            best = Math.max(best, level.size());\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<optional<long long>>& values) {\n        if (values.empty() || !values[0]) return nullptr;\n        Node* root = new Node(*values[0]);\n        queue<Node*> q;\n        q.push(root);\n        size_t i = 1;\n        while (!q.empty() && i < values.size()) {\n            Node* node = q.front();\n            q.pop();\n            if (values[i]) { node->left = new Node(*values[i]); q.push(node->left); }\n            i++;\n            if (i < values.size() && values[i]) { node->right = new Node(*values[i]); q.push(node->right); }\n            i++;\n        }\n        return root;\n    }\n\n    long long widestLevel(vector<optional<long long>> values) {\n        Node* root = build(values);\n        long long best = 0;\n        queue<Node*> q;\n        if (root) q.push(root);\n        while (!q.empty()) {\n            int size = (int) q.size();\n            vector<long long> level;\n            for (int i = 0; i < size; i++) {\n                Node* node = q.front();\n                q.pop();\n                level.push_back(node->val);\n                if (node->left) q.push(node->left);\n                if (node->right) q.push(node->right);\n            }\n            best = max(best, (long long) level.size());\n        }\n        return best;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "from collections import deque\n\n\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build(values):\n    if len(values) == 0 or values[0] is None:\n        return None\n    root = Node(values[0])\n    queue = deque([root])\n    i = 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if values[i] is not None:\n            node.left = Node(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = Node(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\n\ndef widest_level(values):\n    # Write your code here\n    return 0\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction build(values) {\n  if (values.length === 0 || values[0] === null) return null;\n  const root = new Node(values[0]);\n  const queue = [root];\n  let front = 0;\n  let i = 1;\n  while (front < queue.length && i < values.length) {\n    const node = queue[front];\n    front += 1;\n    if (values[i] !== null) {\n      node.left = new Node(values[i]);\n      queue.push(node.left);\n    }\n    i += 1;\n    if (i < values.length && values[i] !== null) {\n      node.right = new Node(values[i]);\n      queue.push(node.right);\n    }\n    i += 1;\n  }\n  return root;\n}\n\nfunction widestLevel(values) {\n  // Write your code here\n  return 0;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node build(Long[] values) {\n        if (values.length == 0 || values[0] == null) return null;\n        Node root = new Node(values[0]);\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        queue.add(root);\n        int i = 1;\n        while (!queue.isEmpty() && i < values.length) {\n            Node node = queue.poll();\n            if (values[i] != null) { node.left = new Node(values[i]); queue.add(node.left); }\n            i++;\n            if (i < values.length && values[i] != null) { node.right = new Node(values[i]); queue.add(node.right); }\n            i++;\n        }\n        return root;\n    }\n\n    public long widestLevel(Long[] values) {\n        // Write your code here\n        return 0;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<optional<long long>>& values) {\n        if (values.empty() || !values[0]) return nullptr;\n        Node* root = new Node(*values[0]);\n        queue<Node*> q;\n        q.push(root);\n        size_t i = 1;\n        while (!q.empty() && i < values.size()) {\n            Node* node = q.front();\n            q.pop();\n            if (values[i]) { node->left = new Node(*values[i]); q.push(node->left); }\n            i++;\n            if (i < values.size() && values[i]) { node->right = new Node(*values[i]); q.push(node->right); }\n            i++;\n        }\n        return root;\n    }\n\n    long long widestLevel(vector<optional<long long>> values) {\n        // Write your code here\n        return 0;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-11-3-q9",
+      "display": "13.3.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Is the tree complete?",
+      "prompt": "The tree is built for you. A tree is complete when every level is full, except maybe the last, and the last level has its nodes as far left as possible. Give back true if the tree is complete.",
+      "type": "function",
+      "fn": "is_complete",
+      "params": [
+        {
+          "name": "values",
+          "type": "long?[]"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              null,
+              7
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            []
+          ],
+          true
+        ],
+        [
+          [
+            [
+              1,
+              null,
+              2
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              null,
+              4
+            ]
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The last level is 4, 5, 6 from the left."
+        },
+        {
+          "test": 1,
+          "why": "There is a gap before 7."
+        },
+        {
+          "test": 2,
+          "why": "An empty tree is complete."
+        }
+      ],
+      "hints": {
+        "idea": "Do a BFS that also puts the missing children (None) into the queue.",
+        "approach": "Once you take out a None, every later item must be None too.",
+        "outline": "If a real node comes after a None, the tree is not complete."
+      },
+      "tutorial": {
+        "steps": [
+          "queue = [root], seen_gap = false.",
+          "Take an item. If it is None, seen_gap = true.",
+          "Else: if seen_gap give back false. Add both children, even if they are None.",
+          "Give back true."
+        ],
+        "why": "In level order a complete tree has all its nodes first and all its gaps at the end. One gap followed by a node breaks that."
+      },
+      "solution": {
+        "python": "from collections import deque\n\n\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build(values):\n    if len(values) == 0 or values[0] is None:\n        return None\n    root = Node(values[0])\n    queue = deque([root])\n    i = 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if values[i] is not None:\n            node.left = Node(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = Node(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\n\ndef is_complete(values):\n    root = build(values)\n    queue = deque([root])\n    seen_gap = False\n    while queue:\n        node = queue.popleft()\n        if node is None:\n            seen_gap = True\n        else:\n            if seen_gap:\n                return False\n            queue.append(node.left)\n            queue.append(node.right)\n    return True\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction build(values) {\n  if (values.length === 0 || values[0] === null) return null;\n  const root = new Node(values[0]);\n  const queue = [root];\n  let front = 0;\n  let i = 1;\n  while (front < queue.length && i < values.length) {\n    const node = queue[front];\n    front += 1;\n    if (values[i] !== null) {\n      node.left = new Node(values[i]);\n      queue.push(node.left);\n    }\n    i += 1;\n    if (i < values.length && values[i] !== null) {\n      node.right = new Node(values[i]);\n      queue.push(node.right);\n    }\n    i += 1;\n  }\n  return root;\n}\n\nfunction isComplete(values) {\n  const root = build(values);\n  const queue = [root];\n  let front = 0;\n  let seenGap = false;\n  while (front < queue.length) {\n    const node = queue[front];\n    front += 1;\n    if (node === null) seenGap = true;\n    else {\n      if (seenGap) return false;\n      queue.push(node.left);\n      queue.push(node.right);\n    }\n  }\n  return true;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node build(Long[] values) {\n        if (values.length == 0 || values[0] == null) return null;\n        Node root = new Node(values[0]);\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        queue.add(root);\n        int i = 1;\n        while (!queue.isEmpty() && i < values.length) {\n            Node node = queue.poll();\n            if (values[i] != null) { node.left = new Node(values[i]); queue.add(node.left); }\n            i++;\n            if (i < values.length && values[i] != null) { node.right = new Node(values[i]); queue.add(node.right); }\n            i++;\n        }\n        return root;\n    }\n\n    public boolean isComplete(Long[] values) {\n        LinkedList<Node> queue = new LinkedList<>();\n        queue.add(build(values));\n        boolean seenGap = false;\n        while (!queue.isEmpty()) {\n            Node node = queue.poll();\n            if (node == null) seenGap = true;\n            else {\n                if (seenGap) return false;\n                queue.add(node.left);\n                queue.add(node.right);\n            }\n        }\n        return true;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<optional<long long>>& values) {\n        if (values.empty() || !values[0]) return nullptr;\n        Node* root = new Node(*values[0]);\n        queue<Node*> q;\n        q.push(root);\n        size_t i = 1;\n        while (!q.empty() && i < values.size()) {\n            Node* node = q.front();\n            q.pop();\n            if (values[i]) { node->left = new Node(*values[i]); q.push(node->left); }\n            i++;\n            if (i < values.size() && values[i]) { node->right = new Node(*values[i]); q.push(node->right); }\n            i++;\n        }\n        return root;\n    }\n\n    bool isComplete(vector<optional<long long>> values) {\n        queue<Node*> q;\n        q.push(build(values));\n        bool seenGap = false;\n        while (!q.empty()) {\n            Node* node = q.front();\n            q.pop();\n            if (node == nullptr) seenGap = true;\n            else {\n                if (seenGap) return false;\n                q.push(node->left);\n                q.push(node->right);\n            }\n        }\n        return true;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "from collections import deque\n\n\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build(values):\n    if len(values) == 0 or values[0] is None:\n        return None\n    root = Node(values[0])\n    queue = deque([root])\n    i = 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if values[i] is not None:\n            node.left = Node(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = Node(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\n\ndef is_complete(values):\n    # Write your code here\n    return False\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction build(values) {\n  if (values.length === 0 || values[0] === null) return null;\n  const root = new Node(values[0]);\n  const queue = [root];\n  let front = 0;\n  let i = 1;\n  while (front < queue.length && i < values.length) {\n    const node = queue[front];\n    front += 1;\n    if (values[i] !== null) {\n      node.left = new Node(values[i]);\n      queue.push(node.left);\n    }\n    i += 1;\n    if (i < values.length && values[i] !== null) {\n      node.right = new Node(values[i]);\n      queue.push(node.right);\n    }\n    i += 1;\n  }\n  return root;\n}\n\nfunction isComplete(values) {\n  // Write your code here\n  return false;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node build(Long[] values) {\n        if (values.length == 0 || values[0] == null) return null;\n        Node root = new Node(values[0]);\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        queue.add(root);\n        int i = 1;\n        while (!queue.isEmpty() && i < values.length) {\n            Node node = queue.poll();\n            if (values[i] != null) { node.left = new Node(values[i]); queue.add(node.left); }\n            i++;\n            if (i < values.length && values[i] != null) { node.right = new Node(values[i]); queue.add(node.right); }\n            i++;\n        }\n        return root;\n    }\n\n    public boolean isComplete(Long[] values) {\n        // Write your code here\n        return false;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<optional<long long>>& values) {\n        if (values.empty() || !values[0]) return nullptr;\n        Node* root = new Node(*values[0]);\n        queue<Node*> q;\n        q.push(root);\n        size_t i = 1;\n        while (!q.empty() && i < values.size()) {\n            Node* node = q.front();\n            q.pop();\n            if (values[i]) { node->left = new Node(*values[i]); q.push(node->left); }\n            i++;\n            if (i < values.size() && values[i]) { node->right = new Node(*values[i]); q.push(node->right); }\n            i++;\n        }\n        return root;\n    }\n\n    bool isComplete(vector<optional<long long>> values) {\n        // Write your code here\n        return false;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-11-3-q10",
+      "display": "13.3.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Width with the gaps",
+      "prompt": "The tree is built for you. Number the places on each level as if the level were full: the root is place 0, and the children of place p are places 2p and 2p + 1. The width of a level is (last place - first place + 1), counting the gaps between its nodes. Give back the biggest width.",
+      "type": "function",
+      "fn": "max_width",
+      "params": [
+        {
+          "name": "values",
+          "type": "long?[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              1,
+              3,
+              2,
+              5,
+              3,
+              null,
+              9
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              1,
+              3,
+              2,
+              5
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              1
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              1,
+              3,
+              2,
+              5,
+              null,
+              null,
+              9,
+              6,
+              null,
+              7
+            ]
+          ],
+          7
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "On the last level 5 is at place 0 and 9 at place 3: width 4."
+        },
+        {
+          "test": 1,
+          "why": "Level 1 has two nodes, width 2."
+        },
+        {
+          "test": 2,
+          "why": "An empty tree."
+        }
+      ],
+      "hints": {
+        "idea": "Put pairs of (node, place) into the queue.",
+        "approach": "For each level, the width is the last place minus the first place, plus 1.",
+        "outline": "To keep the numbers small, subtract the first place of the level from every place in it."
+      },
+      "tutorial": {
+        "steps": [
+          "queue = [(root, 0)], best = 0.",
+          "For each level: first = place of the front item. Take size items.",
+          "For each: p = place - first. Add children with 2p and 2p + 1.",
+          "best = max(best, last p + 1).",
+          "Give back best."
+        ],
+        "why": "Numbering as if the level were full counts the gaps. Starting each level from 0 stops the numbers from doubling out of range on deep trees."
+      },
+      "solution": {
+        "python": "from collections import deque\n\n\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build(values):\n    if len(values) == 0 or values[0] is None:\n        return None\n    root = Node(values[0])\n    queue = deque([root])\n    i = 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if values[i] is not None:\n            node.left = Node(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = Node(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\n\ndef max_width(values):\n    root = build(values)\n    if root is None:\n        return 0\n    queue = deque([(root, 0)])\n    best = 0\n    while queue:\n        size = len(queue)\n        first = queue[0][1]\n        last = 0\n        for i in range(size):\n            node, place = queue.popleft()\n            p = place - first\n            last = p\n            if node.left:\n                queue.append((node.left, 2 * p))\n            if node.right:\n                queue.append((node.right, 2 * p + 1))\n        best = max(best, last + 1)\n    return best\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction build(values) {\n  if (values.length === 0 || values[0] === null) return null;\n  const root = new Node(values[0]);\n  const queue = [root];\n  let front = 0;\n  let i = 1;\n  while (front < queue.length && i < values.length) {\n    const node = queue[front];\n    front += 1;\n    if (values[i] !== null) {\n      node.left = new Node(values[i]);\n      queue.push(node.left);\n    }\n    i += 1;\n    if (i < values.length && values[i] !== null) {\n      node.right = new Node(values[i]);\n      queue.push(node.right);\n    }\n    i += 1;\n  }\n  return root;\n}\n\nfunction maxWidth(values) {\n  const root = build(values);\n  if (root === null) return 0;\n  let queue = [[root, 0]];\n  let best = 0;\n  while (queue.length > 0) {\n    const first = queue[0][1];\n    const next = [];\n    let last = 0;\n    for (const [node, place] of queue) {\n      const p = place - first;\n      last = p;\n      if (node.left) next.push([node.left, 2 * p]);\n      if (node.right) next.push([node.right, 2 * p + 1]);\n    }\n    best = Math.max(best, last + 1);\n    queue = next;\n  }\n  return best;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node build(Long[] values) {\n        if (values.length == 0 || values[0] == null) return null;\n        Node root = new Node(values[0]);\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        queue.add(root);\n        int i = 1;\n        while (!queue.isEmpty() && i < values.length) {\n            Node node = queue.poll();\n            if (values[i] != null) { node.left = new Node(values[i]); queue.add(node.left); }\n            i++;\n            if (i < values.length && values[i] != null) { node.right = new Node(values[i]); queue.add(node.right); }\n            i++;\n        }\n        return root;\n    }\n\n    public long maxWidth(Long[] values) {\n        Node root = build(values);\n        if (root == null) return 0;\n        ArrayDeque<Node> nodes = new ArrayDeque<>();\n        ArrayDeque<Long> places = new ArrayDeque<>();\n        nodes.add(root);\n        places.add(0L);\n        long best = 0;\n        while (!nodes.isEmpty()) {\n            int size = nodes.size();\n            long first = places.peek(), last = 0;\n            for (int i = 0; i < size; i++) {\n                Node node = nodes.poll();\n                long p = places.poll() - first;\n                last = p;\n                if (node.left != null) { nodes.add(node.left); places.add(2 * p); }\n                if (node.right != null) { nodes.add(node.right); places.add(2 * p + 1); }\n            }\n            best = Math.max(best, last + 1);\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<optional<long long>>& values) {\n        if (values.empty() || !values[0]) return nullptr;\n        Node* root = new Node(*values[0]);\n        queue<Node*> q;\n        q.push(root);\n        size_t i = 1;\n        while (!q.empty() && i < values.size()) {\n            Node* node = q.front();\n            q.pop();\n            if (values[i]) { node->left = new Node(*values[i]); q.push(node->left); }\n            i++;\n            if (i < values.size() && values[i]) { node->right = new Node(*values[i]); q.push(node->right); }\n            i++;\n        }\n        return root;\n    }\n\n    long long maxWidth(vector<optional<long long>> values) {\n        Node* root = build(values);\n        if (!root) return 0;\n        queue<pair<Node*, long long>> q;\n        q.push({root, 0});\n        long long best = 0;\n        while (!q.empty()) {\n            int size = (int) q.size();\n            long long first = q.front().second, last = 0;\n            for (int i = 0; i < size; i++) {\n                auto [node, place] = q.front();\n                q.pop();\n                long long p = place - first;\n                last = p;\n                if (node->left) q.push({node->left, 2 * p});\n                if (node->right) q.push({node->right, 2 * p + 1});\n            }\n            best = max(best, last + 1);\n        }\n        return best;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "from collections import deque\n\n\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build(values):\n    if len(values) == 0 or values[0] is None:\n        return None\n    root = Node(values[0])\n    queue = deque([root])\n    i = 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if values[i] is not None:\n            node.left = Node(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = Node(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\n\ndef max_width(values):\n    # Write your code here\n    return 0\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction build(values) {\n  if (values.length === 0 || values[0] === null) return null;\n  const root = new Node(values[0]);\n  const queue = [root];\n  let front = 0;\n  let i = 1;\n  while (front < queue.length && i < values.length) {\n    const node = queue[front];\n    front += 1;\n    if (values[i] !== null) {\n      node.left = new Node(values[i]);\n      queue.push(node.left);\n    }\n    i += 1;\n    if (i < values.length && values[i] !== null) {\n      node.right = new Node(values[i]);\n      queue.push(node.right);\n    }\n    i += 1;\n  }\n  return root;\n}\n\nfunction maxWidth(values) {\n  // Write your code here\n  return 0;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node build(Long[] values) {\n        if (values.length == 0 || values[0] == null) return null;\n        Node root = new Node(values[0]);\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        queue.add(root);\n        int i = 1;\n        while (!queue.isEmpty() && i < values.length) {\n            Node node = queue.poll();\n            if (values[i] != null) { node.left = new Node(values[i]); queue.add(node.left); }\n            i++;\n            if (i < values.length && values[i] != null) { node.right = new Node(values[i]); queue.add(node.right); }\n            i++;\n        }\n        return root;\n    }\n\n    public long maxWidth(Long[] values) {\n        // Write your code here\n        return 0;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<optional<long long>>& values) {\n        if (values.empty() || !values[0]) return nullptr;\n        Node* root = new Node(*values[0]);\n        queue<Node*> q;\n        q.push(root);\n        size_t i = 1;\n        while (!q.empty() && i < values.size()) {\n            Node* node = q.front();\n            q.pop();\n            if (values[i]) { node->left = new Node(*values[i]); q.push(node->left); }\n            i++;\n            if (i < values.size() && values[i]) { node->right = new Node(*values[i]); q.push(node->right); }\n            i++;\n        }\n        return root;\n    }\n\n    long long maxWidth(vector<optional<long long>> values) {\n        // Write your code here\n        return 0;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-11-3-q11",
+      "display": "Assignment 13.3",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "The nearest leaf",
+      "prompt": "The tree is built for you. Give back the number of nodes on the shortest path from the root down to a leaf. An empty tree gives 0. Use BFS: the first leaf you meet is the nearest.",
+      "type": "function",
+      "fn": "min_depth",
+      "params": [
+        {
+          "name": "values",
+          "type": "long?[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              3,
+              9,
+              20,
+              null,
+              null,
+              15,
+              7
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              5
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              2,
+              null,
+              3,
+              null,
+              4,
+              null,
+              5
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              null,
+              6
+            ]
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "9 is a leaf on level 1: 2 nodes on the path."
+        },
+        {
+          "test": 1,
+          "why": "An empty tree."
+        },
+        {
+          "test": 2,
+          "why": "The root is a leaf."
+        }
+      ],
+      "hints": {
+        "idea": "Do the BFS by levels and count the levels.",
+        "approach": "As soon as you take out a node with no children, the answer is the level count.",
+        "outline": "A node with one child is not a leaf, so keep going."
+      },
+      "tutorial": {
+        "steps": [
+          "If root is None give back 0. d = 1, queue = [root].",
+          "For each level: take size nodes. If one is a leaf, give back d.",
+          "Add the children, then d += 1."
+        ],
+        "why": "BFS meets nodes in order of depth, so the first leaf it meets is the nearest. It can stop early."
+      },
+      "solution": {
+        "python": "from collections import deque\n\n\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build(values):\n    if len(values) == 0 or values[0] is None:\n        return None\n    root = Node(values[0])\n    queue = deque([root])\n    i = 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if values[i] is not None:\n            node.left = Node(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = Node(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\n\ndef min_depth(values):\n    root = build(values)\n    if root is None:\n        return 0\n    queue = deque([root])\n    d = 1\n    while queue:\n        size = len(queue)\n        for i in range(size):\n            node = queue.popleft()\n            if node.left is None and node.right is None:\n                return d\n            if node.left:\n                queue.append(node.left)\n            if node.right:\n                queue.append(node.right)\n        d += 1\n    return d\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction build(values) {\n  if (values.length === 0 || values[0] === null) return null;\n  const root = new Node(values[0]);\n  const queue = [root];\n  let front = 0;\n  let i = 1;\n  while (front < queue.length && i < values.length) {\n    const node = queue[front];\n    front += 1;\n    if (values[i] !== null) {\n      node.left = new Node(values[i]);\n      queue.push(node.left);\n    }\n    i += 1;\n    if (i < values.length && values[i] !== null) {\n      node.right = new Node(values[i]);\n      queue.push(node.right);\n    }\n    i += 1;\n  }\n  return root;\n}\n\nfunction minDepth(values) {\n  const root = build(values);\n  if (root === null) return 0;\n  let queue = [root];\n  let d = 1;\n  while (queue.length > 0) {\n    const next = [];\n    for (const node of queue) {\n      if (node.left === null && node.right === null) return d;\n      if (node.left) next.push(node.left);\n      if (node.right) next.push(node.right);\n    }\n    queue = next;\n    d += 1;\n  }\n  return d;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node build(Long[] values) {\n        if (values.length == 0 || values[0] == null) return null;\n        Node root = new Node(values[0]);\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        queue.add(root);\n        int i = 1;\n        while (!queue.isEmpty() && i < values.length) {\n            Node node = queue.poll();\n            if (values[i] != null) { node.left = new Node(values[i]); queue.add(node.left); }\n            i++;\n            if (i < values.length && values[i] != null) { node.right = new Node(values[i]); queue.add(node.right); }\n            i++;\n        }\n        return root;\n    }\n\n    public long minDepth(Long[] values) {\n        Node root = build(values);\n        if (root == null) return 0;\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        queue.add(root);\n        long d = 1;\n        while (!queue.isEmpty()) {\n            int size = queue.size();\n            for (int i = 0; i < size; i++) {\n                Node node = queue.poll();\n                if (node.left == null && node.right == null) return d;\n                if (node.left != null) queue.add(node.left);\n                if (node.right != null) queue.add(node.right);\n            }\n            d++;\n        }\n        return d;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<optional<long long>>& values) {\n        if (values.empty() || !values[0]) return nullptr;\n        Node* root = new Node(*values[0]);\n        queue<Node*> q;\n        q.push(root);\n        size_t i = 1;\n        while (!q.empty() && i < values.size()) {\n            Node* node = q.front();\n            q.pop();\n            if (values[i]) { node->left = new Node(*values[i]); q.push(node->left); }\n            i++;\n            if (i < values.size() && values[i]) { node->right = new Node(*values[i]); q.push(node->right); }\n            i++;\n        }\n        return root;\n    }\n\n    long long minDepth(vector<optional<long long>> values) {\n        Node* root = build(values);\n        if (!root) return 0;\n        queue<Node*> q;\n        q.push(root);\n        long long d = 1;\n        while (!q.empty()) {\n            int size = (int) q.size();\n            for (int i = 0; i < size; i++) {\n                Node* node = q.front();\n                q.pop();\n                if (!node->left && !node->right) return d;\n                if (node->left) q.push(node->left);\n                if (node->right) q.push(node->right);\n            }\n            d++;\n        }\n        return d;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "from collections import deque\n\n\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build(values):\n    if len(values) == 0 or values[0] is None:\n        return None\n    root = Node(values[0])\n    queue = deque([root])\n    i = 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if values[i] is not None:\n            node.left = Node(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = Node(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\n\ndef min_depth(values):\n    # Write your code here\n    return 0\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction build(values) {\n  if (values.length === 0 || values[0] === null) return null;\n  const root = new Node(values[0]);\n  const queue = [root];\n  let front = 0;\n  let i = 1;\n  while (front < queue.length && i < values.length) {\n    const node = queue[front];\n    front += 1;\n    if (values[i] !== null) {\n      node.left = new Node(values[i]);\n      queue.push(node.left);\n    }\n    i += 1;\n    if (i < values.length && values[i] !== null) {\n      node.right = new Node(values[i]);\n      queue.push(node.right);\n    }\n    i += 1;\n  }\n  return root;\n}\n\nfunction minDepth(values) {\n  // Write your code here\n  return 0;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node build(Long[] values) {\n        if (values.length == 0 || values[0] == null) return null;\n        Node root = new Node(values[0]);\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        queue.add(root);\n        int i = 1;\n        while (!queue.isEmpty() && i < values.length) {\n            Node node = queue.poll();\n            if (values[i] != null) { node.left = new Node(values[i]); queue.add(node.left); }\n            i++;\n            if (i < values.length && values[i] != null) { node.right = new Node(values[i]); queue.add(node.right); }\n            i++;\n        }\n        return root;\n    }\n\n    public long minDepth(Long[] values) {\n        // Write your code here\n        return 0;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* build(const vector<optional<long long>>& values) {\n        if (values.empty() || !values[0]) return nullptr;\n        Node* root = new Node(*values[0]);\n        queue<Node*> q;\n        q.push(root);\n        size_t i = 1;\n        while (!q.empty() && i < values.size()) {\n            Node* node = q.front();\n            q.pop();\n            if (values[i]) { node->left = new Node(*values[i]); q.push(node->left); }\n            i++;\n            if (i < values.size() && values[i]) { node->right = new Node(*values[i]); q.push(node->right); }\n            i++;\n        }\n        return root;\n    }\n\n    long long minDepth(vector<optional<long long>> values) {\n        // Write your code here\n        return 0;\n    }\n};\n"
+      }
+    }
+  ]
+}

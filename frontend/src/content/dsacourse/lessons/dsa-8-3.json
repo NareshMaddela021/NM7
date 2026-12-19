@@ -1,0 +1,1314 @@
+{
+  "lesson": "dsa-8-3",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "Numbers 5, 4, 3 waiting on a stack for a bigger number to come.",
+      "views": [
+        {
+          "kind": "stack",
+          "items": [
+            5,
+            4,
+            3
+          ]
+        }
+      ]
+    },
+    "example": "People stand in a row. Each one wants to know who is the first taller person standing to their right.",
+    "name": "Next greater element (monotonic stack)",
+    "definition": "For each number, the first bigger number to its right. A stack that only goes down finds them all in one pass.",
+    "usedIn": "Weather apps (days until a warmer day), stock charts (price spans) and bar chart problems."
+  },
+  "questions": [
+    {
+      "id": "dsa-8-3-q1",
+      "display": "11.5.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Keep popping",
+      "prompt": "For each number, give back the first bigger number to its right, or -1 if there is none. The code checks the top of the stack only once. Change one line so it keeps going while the top is smaller.",
+      "type": "function",
+      "fn": "next_greater",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              5,
+              4,
+              3,
+              2,
+              1,
+              6
+            ]
+          ],
+          [
+            6,
+            6,
+            6,
+            6,
+            6,
+            -1
+          ]
+        ],
+        [
+          [
+            [
+              2,
+              7,
+              3
+            ]
+          ],
+          [
+            7,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              1,
+              3,
+              2,
+              4
+            ]
+          ],
+          [
+            3,
+            4,
+            4,
+            -1
+          ]
+        ],
+        [
+          [
+            [
+              4,
+              4
+            ]
+          ],
+          [
+            -1,
+            -1
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "6 answers every number before it."
+        },
+        {
+          "test": 1,
+          "why": "7 is bigger than 2. Nothing bigger comes after 7 or 3."
+        },
+        {
+          "test": 2,
+          "why": "No numbers."
+        }
+      ],
+      "hints": {
+        "idea": "One new number can answer many waiting numbers.",
+        "approach": "The check must repeat until the top is not smaller.",
+        "outline": "Use while instead of if."
+      },
+      "tutorial": {
+        "steps": [
+          "Keep a stack of indexes waiting for an answer.",
+          "For each i: while the top number is smaller than nums[i], pop it and write nums[i] as its answer.",
+          "Push i.",
+          "Indexes left on the stack keep -1."
+        ],
+        "why": "Each number is pushed once and popped at most once, so the loop inside the loop still does only O(n) work."
+      },
+      "solution": {
+        "python": "def next_greater(nums):\n    answer = [-1] * len(nums)\n    stack = []\n    for i in range(len(nums)):\n        while stack and nums[stack[-1]] < nums[i]:\n            answer[stack.pop()] = nums[i]\n        stack.append(i)\n    return answer\n",
+        "javascript": "function nextGreater(nums) {\n  const answer = new Array(nums.length).fill(-1);\n  const stack = [];\n  for (let i = 0; i < nums.length; i++) {\n    while (stack.length > 0 && nums[stack[stack.length - 1]] < nums[i]) {\n      answer[stack.pop()] = nums[i];\n    }\n    stack.push(i);\n  }\n  return answer;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] nextGreater(long[] nums) {\n        long[] answer = new long[nums.length];\n        Arrays.fill(answer, -1);\n        ArrayDeque<Integer> stack = new ArrayDeque<>();\n        for (int i = 0; i < nums.length; i++) {\n            while (!stack.isEmpty() && nums[stack.peek()] < nums[i]) answer[stack.pop()] = nums[i];\n            stack.push(i);\n        }\n        return answer;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> nextGreater(vector<long long> nums) {\n        vector<long long> answer(nums.size(), -1);\n        vector<int> st;\n        for (int i = 0; i < (int) nums.size(); i++) {\n            while (!st.empty() && nums[st.back()] < nums[i]) {\n                answer[st.back()] = nums[i];\n                st.pop_back();\n            }\n            st.push_back(i);\n        }\n        return answer;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def next_greater(nums):\n    answer = [-1] * len(nums)\n    stack = []\n    for i in range(len(nums)):\n        if stack and nums[stack[-1]] < nums[i]:\n            answer[stack.pop()] = nums[i]\n        stack.append(i)\n    return answer\n",
+        "javascript": "function nextGreater(nums) {\n  const answer = new Array(nums.length).fill(-1);\n  const stack = [];\n  for (let i = 0; i < nums.length; i++) {\n    if (stack.length > 0 && nums[stack[stack.length - 1]] < nums[i]) {\n      answer[stack.pop()] = nums[i];\n    }\n    stack.push(i);\n  }\n  return answer;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-8-3-q2",
+      "display": "11.5.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Zero when none",
+      "prompt": "For each number, give back the first bigger number to its right, or 0 if there is none. Fill the blank so a number that never finds a bigger one keeps the answer 0.",
+      "type": "function",
+      "fn": "next_greater_or_zero",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              2,
+              1,
+              5
+            ]
+          ],
+          [
+            5,
+            5,
+            0
+          ]
+        ],
+        [
+          [
+            [
+              9
+            ]
+          ],
+          [
+            0
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              3,
+              8,
+              1,
+              2
+            ]
+          ],
+          [
+            8,
+            0,
+            2,
+            0
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "5 is the next bigger number for 2 and for 1."
+        },
+        {
+          "test": 1,
+          "why": "Nothing to the right of 9."
+        },
+        {
+          "test": 2,
+          "why": "No numbers."
+        }
+      ],
+      "hints": {
+        "idea": "Every answer starts as the value for \"none\".",
+        "approach": "Here none is 0, not -1.",
+        "outline": "Write 0 in the blank."
+      },
+      "tutorial": {
+        "steps": [
+          "Start every answer at 0.",
+          "Run the monotonic stack as in 11.5.1.",
+          "Numbers never popped keep 0."
+        ],
+        "why": "Answers are only written when a bigger number pops a waiting one, so the starting value is the answer for none."
+      },
+      "solution": {
+        "python": "def next_greater_or_zero(nums):\n    answer = [0] * len(nums)\n    stack = []\n    for i in range(len(nums)):\n        while stack and nums[stack[-1]] < nums[i]:\n            answer[stack.pop()] = nums[i]\n        stack.append(i)\n    return answer\n",
+        "javascript": "function nextGreaterOrZero(nums) {\n  const answer = new Array(nums.length).fill(0);\n  const stack = [];\n  for (let i = 0; i < nums.length; i++) {\n    while (stack.length > 0 && nums[stack[stack.length - 1]] < nums[i]) {\n      answer[stack.pop()] = nums[i];\n    }\n    stack.push(i);\n  }\n  return answer;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] nextGreaterOrZero(long[] nums) {\n        long[] answer = new long[nums.length];\n        ArrayDeque<Integer> stack = new ArrayDeque<>();\n        for (int i = 0; i < nums.length; i++) {\n            while (!stack.isEmpty() && nums[stack.peek()] < nums[i]) answer[stack.pop()] = nums[i];\n            stack.push(i);\n        }\n        return answer;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> nextGreaterOrZero(vector<long long> nums) {\n        vector<long long> answer(nums.size(), 0);\n        vector<int> st;\n        for (int i = 0; i < (int) nums.size(); i++) {\n            while (!st.empty() && nums[st.back()] < nums[i]) {\n                answer[st.back()] = nums[i];\n                st.pop_back();\n            }\n            st.push_back(i);\n        }\n        return answer;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def next_greater_or_zero(nums):\n    answer = [___] * len(nums)\n    stack = []\n    for i in range(len(nums)):\n        while stack and nums[stack[-1]] < nums[i]:\n            answer[stack.pop()] = nums[i]\n        stack.append(i)\n    return answer\n",
+        "javascript": "function nextGreaterOrZero(nums) {\n  const answer = new Array(nums.length).fill(___);\n  const stack = [];\n  for (let i = 0; i < nums.length; i++) {\n    while (stack.length > 0 && nums[stack[stack.length - 1]] < nums[i]) {\n      answer[stack.pop()] = nums[i];\n    }\n    stack.push(i);\n  }\n  return answer;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-8-3-q3",
+      "display": "11.5.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Next bigger for one friend",
+      "prompt": "Give back the first number to the right of index i that is bigger than nums[i], or -1 if there is none. (For one index a simple walk is enough.)",
+      "type": "function",
+      "fn": "next_bigger_at",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        },
+        {
+          "name": "i",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              5,
+              4,
+              3,
+              2,
+              1,
+              6
+            ],
+            1
+          ],
+          6
+        ],
+        [
+          [
+            [
+              2,
+              7,
+              3
+            ],
+            1
+          ],
+          -1
+        ],
+        [
+          [
+            [
+              1,
+              3,
+              2,
+              4
+            ],
+            2
+          ],
+          4
+        ],
+        [
+          [
+            [
+              9
+            ],
+            0
+          ],
+          -1
+        ],
+        [
+          [
+            [
+              4,
+              4,
+              5
+            ],
+            0
+          ],
+          5
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "After 4 the first bigger number is 6."
+        },
+        {
+          "test": 1,
+          "why": "Nothing after 7 is bigger."
+        },
+        {
+          "test": 2,
+          "why": "After 2 comes 4."
+        }
+      ],
+      "hints": {
+        "idea": "Walk to the right from i + 1.",
+        "approach": "Stop at the first number bigger than nums[i].",
+        "outline": "If the walk ends, give back -1."
+      },
+      "tutorial": {
+        "steps": [
+          "For j from i + 1 to the end: if nums[j] > nums[i], give back nums[j].",
+          "After the loop give back -1."
+        ],
+        "why": "For one index this walk is O(n). Doing it for every index is O(n squared), which is why the stack is better for all of them."
+      },
+      "solution": {
+        "python": "def next_bigger_at(nums, i):\n    for j in range(i + 1, len(nums)):\n        if nums[j] > nums[i]:\n            return nums[j]\n    return -1\n",
+        "javascript": "function nextBiggerAt(nums, i) {\n  for (let j = i + 1; j < nums.length; j++) {\n    if (nums[j] > nums[i]) return nums[j];\n  }\n  return -1;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long nextBiggerAt(long[] nums, long i) {\n        for (int j = (int) i + 1; j < nums.length; j++) {\n            if (nums[j] > nums[(int) i]) return nums[j];\n        }\n        return -1;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long nextBiggerAt(vector<long long> nums, long long i) {\n        for (size_t j = i + 1; j < nums.size(); j++) {\n            if (nums[j] > nums[i]) return nums[j];\n        }\n        return -1;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-3-q4",
+      "display": "11.5.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Still waiting at the end",
+      "prompt": "Run the next greater stack over nums. Give back how many numbers never find a bigger number to their right.",
+      "type": "function",
+      "fn": "never_answered",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              5,
+              4,
+              3,
+              2,
+              1,
+              6
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              3,
+              2,
+              1
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              2,
+              2
+            ]
+          ],
+          2
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Only 6 is left waiting."
+        },
+        {
+          "test": 1,
+          "why": "Only 3, the last, has nothing bigger after it."
+        },
+        {
+          "test": 2,
+          "why": "The numbers only go down: all three wait."
+        }
+      ],
+      "hints": {
+        "idea": "Numbers that never find a bigger one stay on the stack.",
+        "approach": "Run the same loop as 11.5.1.",
+        "outline": "At the end give back the size of the stack."
+      },
+      "tutorial": {
+        "steps": [
+          "Keep a stack of indexes.",
+          "Pop while the top is smaller than the new number.",
+          "Push the new index.",
+          "Give back the size of the stack."
+        ],
+        "why": "A number leaves the stack exactly when it finds its next greater, so the ones left never found one."
+      },
+      "solution": {
+        "python": "def never_answered(nums):\n    stack = []\n    for i in range(len(nums)):\n        while stack and nums[stack[-1]] < nums[i]:\n            stack.pop()\n        stack.append(i)\n    return len(stack)\n",
+        "javascript": "function neverAnswered(nums) {\n  const stack = [];\n  for (let i = 0; i < nums.length; i++) {\n    while (stack.length > 0 && nums[stack[stack.length - 1]] < nums[i]) stack.pop();\n    stack.push(i);\n  }\n  return stack.length;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long neverAnswered(long[] nums) {\n        ArrayDeque<Integer> stack = new ArrayDeque<>();\n        for (int i = 0; i < nums.length; i++) {\n            while (!stack.isEmpty() && nums[stack.peek()] < nums[i]) stack.pop();\n            stack.push(i);\n        }\n        return stack.size();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long neverAnswered(vector<long long> nums) {\n        vector<int> st;\n        for (int i = 0; i < (int) nums.size(); i++) {\n            while (!st.empty() && nums[st.back()] < nums[i]) st.pop_back();\n            st.push_back(i);\n        }\n        return (long long) st.size();\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-3-q5",
+      "display": "11.5.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Days until a warmer day",
+      "prompt": "temps gives the temperature of each day. For each day, give back how many days you must wait for a warmer day, or 0 if no warmer day comes.",
+      "type": "function",
+      "fn": "days_to_warmer",
+      "params": [
+        {
+          "name": "temps",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              30,
+              32,
+              31,
+              35
+            ]
+          ],
+          [
+            1,
+            2,
+            1,
+            0
+          ]
+        ],
+        [
+          [
+            [
+              40,
+              39,
+              38
+            ]
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              25,
+              25,
+              26
+            ]
+          ],
+          [
+            2,
+            1,
+            0
+          ]
+        ],
+        [
+          [
+            [
+              33,
+              30,
+              31,
+              29,
+              34
+            ]
+          ],
+          [
+            4,
+            1,
+            2,
+            1,
+            0
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "32 is one day after 30. 35 is two days after 32."
+        },
+        {
+          "test": 1,
+          "why": "It only gets colder."
+        },
+        {
+          "test": 2,
+          "why": "No days."
+        }
+      ],
+      "hints": {
+        "idea": "This is next greater, but the answer is a distance.",
+        "approach": "Keep indexes on the stack. When day i pops day j, the wait is i - j.",
+        "outline": "Days left on the stack keep 0."
+      },
+      "tutorial": {
+        "steps": [
+          "answer = [0] for each day, stack = [].",
+          "For each day i: while the top day is colder than day i, pop j and set answer[j] = i - j.",
+          "Push i.",
+          "Give back answer."
+        ],
+        "why": "The stack holds days still waiting for warmth, coldest on top, so each new day answers them in one pass."
+      },
+      "solution": {
+        "python": "def days_to_warmer(temps):\n    answer = [0] * len(temps)\n    stack = []\n    for i in range(len(temps)):\n        while stack and temps[stack[-1]] < temps[i]:\n            j = stack.pop()\n            answer[j] = i - j\n        stack.append(i)\n    return answer\n",
+        "javascript": "function daysToWarmer(temps) {\n  const answer = new Array(temps.length).fill(0);\n  const stack = [];\n  for (let i = 0; i < temps.length; i++) {\n    while (stack.length > 0 && temps[stack[stack.length - 1]] < temps[i]) {\n      const j = stack.pop();\n      answer[j] = i - j;\n    }\n    stack.push(i);\n  }\n  return answer;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] daysToWarmer(long[] temps) {\n        long[] answer = new long[temps.length];\n        ArrayDeque<Integer> stack = new ArrayDeque<>();\n        for (int i = 0; i < temps.length; i++) {\n            while (!stack.isEmpty() && temps[stack.peek()] < temps[i]) {\n                int j = stack.pop();\n                answer[j] = i - j;\n            }\n            stack.push(i);\n        }\n        return answer;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> daysToWarmer(vector<long long> temps) {\n        vector<long long> answer(temps.size(), 0);\n        vector<int> st;\n        for (int i = 0; i < (int) temps.size(); i++) {\n            while (!st.empty() && temps[st.back()] < temps[i]) {\n                int j = st.back();\n                st.pop_back();\n                answer[j] = i - j;\n            }\n            st.push_back(i);\n        }\n        return answer;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-3-q6",
+      "display": "11.5.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Next smaller",
+      "prompt": "For each number, give back the first smaller number to its right, or -1 if there is none.",
+      "type": "function",
+      "fn": "next_smaller",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              4,
+              8,
+              5,
+              2,
+              9
+            ]
+          ],
+          [
+            2,
+            5,
+            2,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          [
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              3,
+              1,
+              2
+            ]
+          ],
+          [
+            1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            [
+              5,
+              5,
+              4
+            ]
+          ],
+          [
+            4,
+            4,
+            -1
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "After 4 the first smaller is 2; after 8 it is 5."
+        },
+        {
+          "test": 1,
+          "why": "The numbers only go up."
+        },
+        {
+          "test": 2,
+          "why": "No numbers."
+        }
+      ],
+      "hints": {
+        "idea": "Flip the test: now a smaller number answers the waiting ones.",
+        "approach": "The stack now only goes up.",
+        "outline": "Pop while the top number is bigger than nums[i]."
+      },
+      "tutorial": {
+        "steps": [
+          "answer = [-1] for each, stack = [].",
+          "For each i: while the top number is bigger than nums[i], pop it and answer it with nums[i].",
+          "Push i.",
+          "Give back answer."
+        ],
+        "why": "Changing < to > turns the stack round: it keeps numbers going up, and each smaller newcomer answers them."
+      },
+      "solution": {
+        "python": "def next_smaller(nums):\n    answer = [-1] * len(nums)\n    stack = []\n    for i in range(len(nums)):\n        while stack and nums[stack[-1]] > nums[i]:\n            answer[stack.pop()] = nums[i]\n        stack.append(i)\n    return answer\n",
+        "javascript": "function nextSmaller(nums) {\n  const answer = new Array(nums.length).fill(-1);\n  const stack = [];\n  for (let i = 0; i < nums.length; i++) {\n    while (stack.length > 0 && nums[stack[stack.length - 1]] > nums[i]) answer[stack.pop()] = nums[i];\n    stack.push(i);\n  }\n  return answer;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] nextSmaller(long[] nums) {\n        long[] answer = new long[nums.length];\n        Arrays.fill(answer, -1);\n        ArrayDeque<Integer> stack = new ArrayDeque<>();\n        for (int i = 0; i < nums.length; i++) {\n            while (!stack.isEmpty() && nums[stack.peek()] > nums[i]) answer[stack.pop()] = nums[i];\n            stack.push(i);\n        }\n        return answer;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> nextSmaller(vector<long long> nums) {\n        vector<long long> answer(nums.size(), -1);\n        vector<int> st;\n        for (int i = 0; i < (int) nums.size(); i++) {\n            while (!st.empty() && nums[st.back()] > nums[i]) {\n                answer[st.back()] = nums[i];\n                st.pop_back();\n            }\n            st.push_back(i);\n        }\n        return answer;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-3-q7",
+      "display": "11.5.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Taller one behind",
+      "prompt": "For each number, give back the nearest number to its LEFT that is bigger than it, or -1 if there is none.",
+      "type": "function",
+      "fn": "previous_greater",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              6,
+              2,
+              5,
+              1,
+              7
+            ]
+          ],
+          [
+            -1,
+            6,
+            6,
+            5,
+            -1
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          [
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              3,
+              3,
+              1
+            ]
+          ],
+          [
+            -1,
+            -1,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              9,
+              4,
+              4,
+              8
+            ]
+          ],
+          [
+            -1,
+            9,
+            9,
+            9
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Before 2 the nearest bigger is 6; before 1 it is 5."
+        },
+        {
+          "test": 1,
+          "why": "Each number is bigger than all before it."
+        },
+        {
+          "test": 2,
+          "why": "No numbers."
+        }
+      ],
+      "hints": {
+        "idea": "Now the answer comes from numbers already seen, on the stack.",
+        "approach": "For each new number, first pop every top that is not bigger than it (they can never answer anyone after it).",
+        "outline": "Then the top, if any, is its answer. Push the number."
+      },
+      "tutorial": {
+        "steps": [
+          "stack = [] (numbers), answer = [].",
+          "For each x: while the top <= x, pop.",
+          "answer gets the top, or -1 if the stack is empty.",
+          "Push x."
+        ],
+        "why": "A number that is not bigger than x is hidden behind x for everyone to the right, so it can be thrown away. The stack goes down from bottom to top."
+      },
+      "solution": {
+        "python": "def previous_greater(nums):\n    answer = []\n    stack = []\n    for x in nums:\n        while stack and stack[-1] <= x:\n            stack.pop()\n        if stack:\n            answer.append(stack[-1])\n        else:\n            answer.append(-1)\n        stack.append(x)\n    return answer\n",
+        "javascript": "function previousGreater(nums) {\n  const answer = [];\n  const stack = [];\n  for (const x of nums) {\n    while (stack.length > 0 && stack[stack.length - 1] <= x) stack.pop();\n    answer.push(stack.length > 0 ? stack[stack.length - 1] : -1);\n    stack.push(x);\n  }\n  return answer;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] previousGreater(long[] nums) {\n        long[] answer = new long[nums.length];\n        ArrayDeque<Long> stack = new ArrayDeque<>();\n        for (int i = 0; i < nums.length; i++) {\n            long x = nums[i];\n            while (!stack.isEmpty() && stack.peek() <= x) stack.pop();\n            answer[i] = stack.isEmpty() ? -1 : stack.peek();\n            stack.push(x);\n        }\n        return answer;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> previousGreater(vector<long long> nums) {\n        vector<long long> answer, st;\n        for (long long x : nums) {\n            while (!st.empty() && st.back() <= x) st.pop_back();\n            answer.push_back(st.empty() ? -1 : st.back());\n            st.push_back(x);\n        }\n        return answer;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-3-q8",
+      "display": "11.5.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Stock price span",
+      "prompt": "prices gives a share price for each day. The span of a day is how many days in a row, ending today, had a price less than or equal to today. Give back the span of every day.",
+      "type": "function",
+      "fn": "price_span",
+      "params": [
+        {
+          "name": "prices",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              100,
+              80,
+              60,
+              70,
+              60,
+              75,
+              85
+            ]
+          ],
+          [
+            1,
+            1,
+            1,
+            2,
+            1,
+            4,
+            6
+          ]
+        ],
+        [
+          [
+            [
+              10,
+              20,
+              30
+            ]
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              50,
+              40,
+              30
+            ]
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            [
+              5,
+              5,
+              5
+            ]
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "75 covers 60, 70, 60 and itself: 4. 85 covers 6 days."
+        },
+        {
+          "test": 1,
+          "why": "Each day is the highest so far."
+        },
+        {
+          "test": 2,
+          "why": "No days."
+        }
+      ],
+      "hints": {
+        "idea": "The span reaches back to the previous day with a higher price.",
+        "approach": "Keep indexes on a stack. Pop every day with price <= today.",
+        "outline": "span = i - (the index on top), or i + 1 if the stack is empty."
+      },
+      "tutorial": {
+        "steps": [
+          "stack = [] (indexes), answer = [].",
+          "For each day i: while the top price <= prices[i], pop.",
+          "span = i + 1 if empty, else i - top. Add it.",
+          "Push i."
+        ],
+        "why": "This is the previous greater idea with distances: the first higher day to the left ends the span."
+      },
+      "solution": {
+        "python": "def price_span(prices):\n    answer = []\n    stack = []\n    for i in range(len(prices)):\n        while stack and prices[stack[-1]] <= prices[i]:\n            stack.pop()\n        if stack:\n            answer.append(i - stack[-1])\n        else:\n            answer.append(i + 1)\n        stack.append(i)\n    return answer\n",
+        "javascript": "function priceSpan(prices) {\n  const answer = [];\n  const stack = [];\n  for (let i = 0; i < prices.length; i++) {\n    while (stack.length > 0 && prices[stack[stack.length - 1]] <= prices[i]) stack.pop();\n    answer.push(stack.length > 0 ? i - stack[stack.length - 1] : i + 1);\n    stack.push(i);\n  }\n  return answer;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] priceSpan(long[] prices) {\n        long[] answer = new long[prices.length];\n        ArrayDeque<Integer> stack = new ArrayDeque<>();\n        for (int i = 0; i < prices.length; i++) {\n            while (!stack.isEmpty() && prices[stack.peek()] <= prices[i]) stack.pop();\n            answer[i] = stack.isEmpty() ? i + 1 : i - stack.peek();\n            stack.push(i);\n        }\n        return answer;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> priceSpan(vector<long long> prices) {\n        vector<long long> answer;\n        vector<int> st;\n        for (int i = 0; i < (int) prices.size(); i++) {\n            while (!st.empty() && prices[st.back()] <= prices[i]) st.pop_back();\n            answer.push_back(st.empty() ? i + 1 : i - st.back());\n            st.push_back(i);\n        }\n        return answer;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-3-q9",
+      "display": "11.5.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Next greater in a circle",
+      "prompt": "The numbers sit in a circle: after the last number comes the first again. For each number, give back the first bigger number going round to the right, or -1 if there is none.",
+      "type": "function",
+      "fn": "next_greater_circle",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              1
+            ]
+          ],
+          [
+            2,
+            -1,
+            2
+          ]
+        ],
+        [
+          [
+            [
+              5,
+              4,
+              3
+            ]
+          ],
+          [
+            -1,
+            5,
+            5
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              3,
+              8,
+              4,
+              1,
+              2
+            ]
+          ],
+          [
+            8,
+            -1,
+            8,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              7,
+              7
+            ]
+          ],
+          [
+            -1,
+            -1
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The last 1 goes round to 2."
+        },
+        {
+          "test": 1,
+          "why": "4 and 3 go round to 5."
+        },
+        {
+          "test": 2,
+          "why": "No numbers."
+        }
+      ],
+      "hints": {
+        "idea": "Going round once more is like reading the list twice.",
+        "approach": "Loop i from 0 to 2n - 1 and use nums[i % n].",
+        "outline": "Only push indexes during the first round; the second round only answers."
+      },
+      "tutorial": {
+        "steps": [
+          "answer = [-1] * n, stack = [].",
+          "For i from 0 to 2n - 1: x = nums[i % n].",
+          "While the top number is smaller than x, pop it and answer it with x.",
+          "If i < n, push i."
+        ],
+        "why": "The second pass lets numbers near the end see the numbers at the start, and the stack still does O(n) work."
+      },
+      "solution": {
+        "python": "def next_greater_circle(nums):\n    n = len(nums)\n    answer = [-1] * n\n    stack = []\n    for i in range(2 * n):\n        x = nums[i % n]\n        while stack and nums[stack[-1]] < x:\n            answer[stack.pop()] = x\n        if i < n:\n            stack.append(i)\n    return answer\n",
+        "javascript": "function nextGreaterCircle(nums) {\n  const n = nums.length;\n  const answer = new Array(n).fill(-1);\n  const stack = [];\n  for (let i = 0; i < 2 * n; i++) {\n    const x = nums[i % n];\n    while (stack.length > 0 && nums[stack[stack.length - 1]] < x) answer[stack.pop()] = x;\n    if (i < n) stack.push(i);\n  }\n  return answer;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] nextGreaterCircle(long[] nums) {\n        int n = nums.length;\n        long[] answer = new long[n];\n        Arrays.fill(answer, -1);\n        ArrayDeque<Integer> stack = new ArrayDeque<>();\n        for (int i = 0; i < 2 * n; i++) {\n            long x = nums[i % n];\n            while (!stack.isEmpty() && nums[stack.peek()] < x) answer[stack.pop()] = x;\n            if (i < n) stack.push(i);\n        }\n        return answer;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> nextGreaterCircle(vector<long long> nums) {\n        int n = nums.size();\n        vector<long long> answer(n, -1);\n        vector<int> st;\n        for (int i = 0; i < 2 * n; i++) {\n            long long x = nums[i % n];\n            while (!st.empty() && nums[st.back()] < x) {\n                answer[st.back()] = x;\n                st.pop_back();\n            }\n            if (i < n) st.push_back(i);\n        }\n        return answer;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-3-q10",
+      "display": "11.5.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Biggest rectangle in a bar chart",
+      "prompt": "heights gives bars of width 1 standing side by side. Give back the area of the biggest rectangle that fits inside the bars.",
+      "type": "function",
+      "fn": "largest_rectangle",
+      "params": [
+        {
+          "name": "heights",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              2,
+              1,
+              5,
+              6,
+              2,
+              3
+            ]
+          ],
+          10
+        ],
+        [
+          [
+            [
+              2,
+              4
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              3,
+              3,
+              3
+            ]
+          ],
+          9
+        ],
+        [
+          [
+            [
+              6,
+              2,
+              5,
+              4,
+              5,
+              1,
+              6
+            ]
+          ],
+          12
+        ],
+        [
+          [
+            [
+              1
+            ]
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Bars 5 and 6 give height 5, width 2: area 10."
+        },
+        {
+          "test": 1,
+          "why": "The bar 4 alone, or 2 across both: 4."
+        },
+        {
+          "test": 2,
+          "why": "No bars."
+        }
+      ],
+      "hints": {
+        "idea": "For each bar, the widest rectangle of its height stretches until a lower bar on each side.",
+        "approach": "Keep a stack of bars going up. When a lower bar comes, pop: the popped bar cannot stretch further right.",
+        "outline": "Its width runs from just after the new top to just before i. Add a bar of height 0 at the end to pop everything."
+      },
+      "tutorial": {
+        "steps": [
+          "stack = [] (indexes), best = 0.",
+          "For i from 0 to n (height 0 at i = n):",
+          "While the top bar is higher than the bar at i: pop h; width = i if the stack is empty, else i - top - 1; best = max(best, h * width).",
+          "Push i. Give back best."
+        ],
+        "why": "Each bar is the height of exactly one widest rectangle, found when it is popped. Every bar is pushed and popped once: O(n)."
+      },
+      "solution": {
+        "python": "def largest_rectangle(heights):\n    stack = []\n    best = 0\n    for i in range(len(heights) + 1):\n        h = 0\n        if i < len(heights):\n            h = heights[i]\n        while stack and heights[stack[-1]] > h:\n            top = stack.pop()\n            if stack:\n                width = i - stack[-1] - 1\n            else:\n                width = i\n            best = max(best, heights[top] * width)\n        stack.append(i)\n    return best\n",
+        "javascript": "function largestRectangle(heights) {\n  const stack = [];\n  let best = 0;\n  for (let i = 0; i <= heights.length; i++) {\n    const h = i < heights.length ? heights[i] : 0;\n    while (stack.length > 0 && heights[stack[stack.length - 1]] > h) {\n      const top = stack.pop();\n      const width = stack.length > 0 ? i - stack[stack.length - 1] - 1 : i;\n      best = Math.max(best, heights[top] * width);\n    }\n    stack.push(i);\n  }\n  return best;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long largestRectangle(long[] heights) {\n        ArrayDeque<Integer> stack = new ArrayDeque<>();\n        long best = 0;\n        for (int i = 0; i <= heights.length; i++) {\n            long h = i < heights.length ? heights[i] : 0;\n            while (!stack.isEmpty() && heights[stack.peek()] > h) {\n                int top = stack.pop();\n                long width = stack.isEmpty() ? i : i - stack.peek() - 1;\n                best = Math.max(best, heights[top] * width);\n            }\n            stack.push(i);\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long largestRectangle(vector<long long> heights) {\n        vector<int> st;\n        long long best = 0;\n        int n = heights.size();\n        for (int i = 0; i <= n; i++) {\n            long long h = i < n ? heights[i] : 0;\n            while (!st.empty() && heights[st.back()] > h) {\n                int top = st.back();\n                st.pop_back();\n                long long width = st.empty() ? i : i - st.back() - 1;\n                best = max(best, heights[top] * width);\n            }\n            st.push_back(i);\n        }\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-3-q11",
+      "display": "Assignment 11.5",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Next greater from a bigger list",
+      "prompt": "nums2 holds different numbers, and every number of nums1 is also in nums2. For each number of nums1, find it in nums2 and give back the first bigger number to its right in nums2, or -1.",
+      "type": "function",
+      "fn": "next_greater_lookup",
+      "params": [
+        {
+          "name": "nums1",
+          "type": "long[]"
+        },
+        {
+          "name": "nums2",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              4,
+              1,
+              2
+            ],
+            [
+              1,
+              3,
+              4,
+              2
+            ]
+          ],
+          [
+            -1,
+            3,
+            -1
+          ]
+        ],
+        [
+          [
+            [
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              3,
+              4
+            ]
+          ],
+          [
+            3,
+            -1
+          ]
+        ],
+        [
+          [
+            [],
+            [
+              5,
+              6
+            ]
+          ],
+          []
+        ],
+        [
+          [
+            [
+              6,
+              5
+            ],
+            [
+              5,
+              6
+            ]
+          ],
+          [
+            -1,
+            6
+          ]
+        ],
+        [
+          [
+            [
+              7
+            ],
+            [
+              7
+            ]
+          ],
+          [
+            -1
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "In nums2, nothing after 4 is bigger; after 1 comes 3; nothing after 2."
+        },
+        {
+          "test": 1,
+          "why": "After 2 comes 3; nothing after 4."
+        },
+        {
+          "test": 2,
+          "why": "Nothing to look up."
+        }
+      ],
+      "hints": {
+        "idea": "Work out the next greater of every number of nums2 once.",
+        "approach": "Store each answer in a dictionary: number to its next greater.",
+        "outline": "Then read the answer for each number of nums1."
+      },
+      "tutorial": {
+        "steps": [
+          "Run the monotonic stack over nums2.",
+          "When x pops y, store nxt[y] = x.",
+          "For each number of nums1 give back nxt.get(number, -1)."
+        ],
+        "why": "The stack answers every number of nums2 in one pass, and the dictionary answers each lookup in one step."
+      },
+      "solution": {
+        "python": "def next_greater_lookup(nums1, nums2):\n    nxt = {}\n    stack = []\n    for x in nums2:\n        while stack and stack[-1] < x:\n            nxt[stack.pop()] = x\n        stack.append(x)\n    out = []\n    for y in nums1:\n        out.append(nxt.get(y, -1))\n    return out\n",
+        "javascript": "function nextGreaterLookup(nums1, nums2) {\n  const nxt = new Map();\n  const stack = [];\n  for (const x of nums2) {\n    while (stack.length > 0 && stack[stack.length - 1] < x) nxt.set(stack.pop(), x);\n    stack.push(x);\n  }\n  return nums1.map((y) => (nxt.has(y) ? nxt.get(y) : -1));\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] nextGreaterLookup(long[] nums1, long[] nums2) {\n        Map<Long, Long> nxt = new HashMap<>();\n        ArrayDeque<Long> stack = new ArrayDeque<>();\n        for (long x : nums2) {\n            while (!stack.isEmpty() && stack.peek() < x) nxt.put(stack.pop(), x);\n            stack.push(x);\n        }\n        long[] out = new long[nums1.length];\n        for (int i = 0; i < nums1.length; i++) out[i] = nxt.getOrDefault(nums1[i], -1L);\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> nextGreaterLookup(vector<long long> nums1, vector<long long> nums2) {\n        map<long long, long long> nxt;\n        vector<long long> st, out;\n        for (long long x : nums2) {\n            while (!st.empty() && st.back() < x) {\n                nxt[st.back()] = x;\n                st.pop_back();\n            }\n            st.push_back(x);\n        }\n        for (long long y : nums1) out.push_back(nxt.count(y) ? nxt[y] : -1);\n        return out;\n    }\n};\n"
+      }
+    }
+  ]
+}

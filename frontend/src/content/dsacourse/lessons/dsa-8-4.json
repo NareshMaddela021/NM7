@@ -1,0 +1,1261 @@
+{
+  "lesson": "dsa-8-4",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "A queue: Asha at the front, then Ravi, then Priya at the back.",
+      "views": [
+        {
+          "kind": "queue",
+          "items": [
+            "Asha",
+            "Ravi",
+            "Priya"
+          ]
+        }
+      ]
+    },
+    "example": "At a railway ticket counter the first person in the line buys a ticket first. Anyone who comes later joins at the back of the line.",
+    "name": "Queue (enqueue and dequeue)",
+    "definition": "A queue is a line where items join at the back and leave from the front: first in, first out.",
+    "usedIn": "Ticket counters, printers, computers sharing time between programs, and visiting trees and graphs level by level."
+  },
+  "questions": [
+    {
+      "id": "dsa-8-4-q1",
+      "display": "11.3.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Who is served?",
+      "prompt": "The names join a queue in the given order. The counter serves k people, one by one. Give back the names in the order they are served. The code serves from the back of the line. Change one line so it serves from the front. k is never more than the number of names.",
+      "type": "function",
+      "fn": "served_first",
+      "params": [
+        {
+          "name": "names",
+          "type": "string[]"
+        },
+        {
+          "name": "k",
+          "type": "long"
+        }
+      ],
+      "returns": "string[]",
+      "tests": [
+        [
+          [
+            [
+              "Asha",
+              "Ravi",
+              "Priya"
+            ],
+            2
+          ],
+          [
+            "Asha",
+            "Ravi"
+          ]
+        ],
+        [
+          [
+            [
+              "Kiran"
+            ],
+            1
+          ],
+          [
+            "Kiran"
+          ]
+        ],
+        [
+          [
+            [
+              "Asha",
+              "Ravi"
+            ],
+            0
+          ],
+          []
+        ],
+        [
+          [
+            [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            3
+          ],
+          [
+            "A",
+            "B",
+            "C"
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Asha came first, then Ravi."
+        },
+        {
+          "test": 1,
+          "why": "Only Kiran is in the line."
+        },
+        {
+          "test": 2,
+          "why": "Nobody is served."
+        }
+      ],
+      "hints": {
+        "idea": "The front of the queue is the person who came first.",
+        "approach": "front starts at 0 and moves on by one after each person.",
+        "outline": "Serve queue[front], not the last item."
+      },
+      "tutorial": {
+        "steps": [
+          "Put every name in the list.",
+          "k times: add queue[front] to out, then move front on.",
+          "Give back out."
+        ],
+        "why": "A queue serves the oldest person first, and the oldest is at the front."
+      },
+      "solution": {
+        "python": "def served_first(names, k):\n    queue = []\n    for name in names:\n        queue.append(name)\n    out = []\n    front = 0\n    for i in range(k):\n        out.append(queue[front])\n        front += 1\n    return out\n",
+        "javascript": "function servedFirst(names, k) {\n  const queue = [];\n  for (const name of names) queue.push(name);\n  const out = [];\n  let front = 0;\n  for (let i = 0; i < k; i++) {\n    out.push(queue[front]);\n    front += 1;\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public String[] servedFirst(String[] names, long k) {\n        ArrayDeque<String> queue = new ArrayDeque<>();\n        for (String name : names) queue.add(name);\n        String[] out = new String[(int) k];\n        for (int i = 0; i < k; i++) out[i] = queue.poll();\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<string> servedFirst(vector<string> names, long long k) {\n        queue<string> q;\n        for (const string& name : names) q.push(name);\n        vector<string> out;\n        for (long long i = 0; i < k; i++) {\n            out.push_back(q.front());\n            q.pop();\n        }\n        return out;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def served_first(names, k):\n    queue = []\n    for name in names:\n        queue.append(name)\n    out = []\n    front = 0\n    for i in range(k):\n        out.append(queue[-1])\n        front += 1\n    return out\n",
+        "javascript": "function servedFirst(names, k) {\n  const queue = [];\n  for (const name of names) queue.push(name);\n  const out = [];\n  let front = 0;\n  for (let i = 0; i < k; i++) {\n    out.push(queue[queue.length - 1]);\n    front += 1;\n  }\n  return out;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-8-4-q2",
+      "display": "11.3.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Still waiting",
+      "prompt": "The names join a queue in order, then k people are served from the front. Give back the names still waiting, from the front to the back. Fill the blank: the waiting part of the list starts at front.",
+      "type": "function",
+      "fn": "still_waiting",
+      "params": [
+        {
+          "name": "names",
+          "type": "string[]"
+        },
+        {
+          "name": "k",
+          "type": "long"
+        }
+      ],
+      "returns": "string[]",
+      "tests": [
+        [
+          [
+            [
+              "Asha",
+              "Ravi",
+              "Priya"
+            ],
+            1
+          ],
+          [
+            "Ravi",
+            "Priya"
+          ]
+        ],
+        [
+          [
+            [
+              "Asha",
+              "Ravi"
+            ],
+            2
+          ],
+          []
+        ],
+        [
+          [
+            [
+              "Kiran",
+              "Meena"
+            ],
+            0
+          ],
+          [
+            "Kiran",
+            "Meena"
+          ]
+        ],
+        [
+          [
+            [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            2
+          ],
+          [
+            "C",
+            "D"
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Asha is served; Ravi and Priya wait."
+        },
+        {
+          "test": 1,
+          "why": "Both are served."
+        },
+        {
+          "test": 2,
+          "why": "Nobody is served yet."
+        }
+      ],
+      "hints": {
+        "idea": "After k people are served, front is k.",
+        "approach": "The people waiting are from index front to the end.",
+        "outline": "Write front in the blank."
+      },
+      "tutorial": {
+        "steps": [
+          "Serving moves front on, k times.",
+          "Everyone from front to the end is still waiting.",
+          "Give back the slice from front."
+        ],
+        "why": "Served people are never removed from the list; front simply moves past them."
+      },
+      "solution": {
+        "python": "def still_waiting(names, k):\n    queue = []\n    for name in names:\n        queue.append(name)\n    front = 0\n    for i in range(k):\n        front += 1\n    return queue[front:]\n",
+        "javascript": "function stillWaiting(names, k) {\n  const queue = [];\n  for (const name of names) queue.push(name);\n  let front = 0;\n  for (let i = 0; i < k; i++) front += 1;\n  return queue.slice(front);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public String[] stillWaiting(String[] names, long k) {\n        ArrayDeque<String> queue = new ArrayDeque<>();\n        for (String name : names) queue.add(name);\n        for (int i = 0; i < k; i++) queue.poll();\n        return queue.toArray(new String[0]);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<string> stillWaiting(vector<string> names, long long k) {\n        queue<string> q;\n        for (const string& name : names) q.push(name);\n        for (long long i = 0; i < k; i++) q.pop();\n        vector<string> out;\n        while (!q.empty()) {\n            out.push_back(q.front());\n            q.pop();\n        }\n        return out;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def still_waiting(names, k):\n    queue = []\n    for name in names:\n        queue.append(name)\n    front = 0\n    for i in range(k):\n        front += 1\n    return queue[___:]\n",
+        "javascript": "function stillWaiting(names, k) {\n  const queue = [];\n  for (const name of names) queue.push(name);\n  let front = 0;\n  for (let i = 0; i < k; i++) front += 1;\n  return queue.slice(___);\n}\n"
+      }
+    },
+    {
+      "id": "dsa-8-4-q3",
+      "display": "11.3.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Join and serve",
+      "prompt": "Each operation is \"join x\" (x joins the back) or \"serve\" (the front person leaves). Give back the numbers in the order they were served. A serve on an empty queue gives -1.",
+      "type": "function",
+      "fn": "queue_ops",
+      "params": [
+        {
+          "name": "ops",
+          "type": "string[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              "join 3",
+              "join 8",
+              "serve",
+              "join 5",
+              "serve"
+            ]
+          ],
+          [
+            3,
+            8
+          ]
+        ],
+        [
+          [
+            [
+              "serve"
+            ]
+          ],
+          [
+            -1
+          ]
+        ],
+        [
+          [
+            [
+              "join 1",
+              "serve",
+              "serve"
+            ]
+          ],
+          [
+            1,
+            -1
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              "join 4",
+              "join 6",
+              "join 9",
+              "serve",
+              "serve",
+              "serve"
+            ]
+          ],
+          [
+            4,
+            6,
+            9
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "3 joined first, so 3 is served first, then 8."
+        },
+        {
+          "test": 1,
+          "why": "Nobody is waiting: -1."
+        },
+        {
+          "test": 2,
+          "why": "1 is served, then the line is empty."
+        }
+      ],
+      "hints": {
+        "idea": "The queue is empty when front has reached the end of the list.",
+        "approach": "join: append. serve: if front < len(queue), take queue[front] and move front on.",
+        "outline": "Otherwise the serve gives -1."
+      },
+      "tutorial": {
+        "steps": [
+          "Keep a list and front = 0.",
+          "join x: append x.",
+          "serve: if someone waits, add queue[front] to out and move front on; else add -1.",
+          "Give back out."
+        ],
+        "why": "The number of people waiting is len(queue) - front, so the queue is empty when front reaches the end."
+      },
+      "solution": {
+        "python": "def queue_ops(ops):\n    queue = []\n    front = 0\n    out = []\n    for op in ops:\n        parts = op.split()\n        if parts[0] == \"join\":\n            queue.append(int(parts[1]))\n        elif front < len(queue):\n            out.append(queue[front])\n            front += 1\n        else:\n            out.append(-1)\n    return out\n",
+        "javascript": "function queueOps(ops) {\n  const queue = [];\n  let front = 0;\n  const out = [];\n  for (const op of ops) {\n    const parts = op.split(\" \");\n    if (parts[0] === \"join\") queue.push(Number(parts[1]));\n    else if (front < queue.length) {\n      out.push(queue[front]);\n      front += 1;\n    } else out.push(-1);\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] queueOps(String[] ops) {\n        ArrayDeque<Long> queue = new ArrayDeque<>();\n        List<Long> out = new ArrayList<>();\n        for (String op : ops) {\n            String[] parts = op.split(\" \");\n            if (parts[0].equals(\"join\")) queue.add(Long.parseLong(parts[1]));\n            else if (!queue.isEmpty()) out.add(queue.poll());\n            else out.add(-1L);\n        }\n        return out.stream().mapToLong(Long::longValue).toArray();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> queueOps(vector<string> ops) {\n        queue<long long> q;\n        vector<long long> out;\n        for (const string& op : ops) {\n            if (op.rfind(\"join\", 0) == 0) q.push(stoll(op.substr(5)));\n            else if (!q.empty()) { out.push_back(q.front()); q.pop(); }\n            else out.push_back(-1);\n        }\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-4-q4",
+      "display": "11.3.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "How long is the line?",
+      "prompt": "Each operation is \"join x\" or \"serve\" (a serve on an empty queue does nothing). Give back how many people are waiting at the end.",
+      "type": "function",
+      "fn": "line_length",
+      "params": [
+        {
+          "name": "ops",
+          "type": "string[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              "join 3",
+              "join 8",
+              "serve"
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              "serve",
+              "join 2"
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              "join 1",
+              "join 2",
+              "join 3"
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              "join 5",
+              "serve",
+              "serve"
+            ]
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Two joined and one was served."
+        },
+        {
+          "test": 1,
+          "why": "The first serve does nothing."
+        },
+        {
+          "test": 2,
+          "why": "Nobody came."
+        }
+      ],
+      "hints": {
+        "idea": "Waiting people are from front to the end of the list.",
+        "approach": "Do the operations as in 11.3.3, but only move front when someone waits.",
+        "outline": "Give back len(queue) - front."
+      },
+      "tutorial": {
+        "steps": [
+          "Keep a list and front = 0.",
+          "join: append. serve: move front on only if front < len(queue).",
+          "Give back len(queue) - front."
+        ],
+        "why": "Everyone before front has left, so the rest of the list is the line."
+      },
+      "solution": {
+        "python": "def line_length(ops):\n    queue = []\n    front = 0\n    for op in ops:\n        parts = op.split()\n        if parts[0] == \"join\":\n            queue.append(int(parts[1]))\n        elif front < len(queue):\n            front += 1\n    return len(queue) - front\n",
+        "javascript": "function lineLength(ops) {\n  const queue = [];\n  let front = 0;\n  for (const op of ops) {\n    const parts = op.split(\" \");\n    if (parts[0] === \"join\") queue.push(Number(parts[1]));\n    else if (front < queue.length) front += 1;\n  }\n  return queue.length - front;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long lineLength(String[] ops) {\n        ArrayDeque<Long> queue = new ArrayDeque<>();\n        for (String op : ops) {\n            String[] parts = op.split(\" \");\n            if (parts[0].equals(\"join\")) queue.add(Long.parseLong(parts[1]));\n            else if (!queue.isEmpty()) queue.poll();\n        }\n        return queue.size();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long lineLength(vector<string> ops) {\n        queue<long long> q;\n        for (const string& op : ops) {\n            if (op.rfind(\"join\", 0) == 0) q.push(stoll(op.substr(5)));\n            else if (!q.empty()) q.pop();\n        }\n        return (long long) q.size();\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-4-q5",
+      "display": "11.3.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Turns at the counter",
+      "prompt": "Person k needs turns[k] turns. They stand in a queue in order 0, 1, 2 and so on. The front person gets one turn. If they need more turns they join the back, else they leave. Give back the people in the order they finish.",
+      "type": "function",
+      "fn": "finish_order",
+      "params": [
+        {
+          "name": "turns",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              2,
+              1,
+              3
+            ]
+          ],
+          [
+            1,
+            0,
+            2
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            [
+              3
+            ]
+          ],
+          [
+            0
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              2,
+              2
+            ]
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            [
+              4,
+              1,
+              2,
+              1
+            ]
+          ],
+          [
+            1,
+            3,
+            2,
+            0
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Person 1 needs one turn, then person 0 finishes, then person 2."
+        },
+        {
+          "test": 1,
+          "why": "Everyone needs one turn: they finish in line order."
+        },
+        {
+          "test": 2,
+          "why": "One person takes all 3 turns."
+        }
+      ],
+      "hints": {
+        "idea": "Each turn: take the front person, give one turn.",
+        "approach": "Keep a list of turns left. If someone still needs turns, append them at the back.",
+        "outline": "Otherwise add them to the finish order."
+      },
+      "tutorial": {
+        "steps": [
+          "Put 0 to n - 1 in the queue; copy turns into left.",
+          "While someone waits: p = queue[front], move front on, left[p] -= 1.",
+          "If left[p] > 0 append p, else add p to order.",
+          "Give back order."
+        ],
+        "why": "People who need more turns go to the back, so everyone gets a fair turn in line order."
+      },
+      "solution": {
+        "python": "def finish_order(turns):\n    queue = []\n    for k in range(len(turns)):\n        queue.append(k)\n    left = list(turns)\n    order = []\n    front = 0\n    while front < len(queue):\n        p = queue[front]\n        front += 1\n        left[p] -= 1\n        if left[p] > 0:\n            queue.append(p)\n        else:\n            order.append(p)\n    return order\n",
+        "javascript": "function finishOrder(turns) {\n  const queue = [];\n  for (let k = 0; k < turns.length; k++) queue.push(k);\n  const left = turns.slice();\n  const order = [];\n  let front = 0;\n  while (front < queue.length) {\n    const p = queue[front];\n    front += 1;\n    left[p] -= 1;\n    if (left[p] > 0) queue.push(p);\n    else order.push(p);\n  }\n  return order;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] finishOrder(long[] turns) {\n        ArrayDeque<Integer> queue = new ArrayDeque<>();\n        for (int k = 0; k < turns.length; k++) queue.add(k);\n        long[] left = turns.clone();\n        List<Long> order = new ArrayList<>();\n        while (!queue.isEmpty()) {\n            int p = queue.poll();\n            left[p]--;\n            if (left[p] > 0) queue.add(p);\n            else order.add((long) p);\n        }\n        return order.stream().mapToLong(Long::longValue).toArray();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> finishOrder(vector<long long> turns) {\n        queue<int> q;\n        for (int k = 0; k < (int) turns.size(); k++) q.push(k);\n        vector<long long> left = turns, order;\n        while (!q.empty()) {\n            int p = q.front();\n            q.pop();\n            left[p]--;\n            if (left[p] > 0) q.push(p);\n            else order.push_back(p);\n        }\n        return order;\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Putting a person back at the front of the line.",
+        "why": "Then they get every turn until they finish, which is not a queue."
+      }
+    },
+    {
+      "id": "dsa-8-4-q6",
+      "display": "11.3.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Pass the parcel",
+      "prompt": "Friends sit in a circle in the given order, with names[0] holding a parcel. The parcel is passed so that it moves k places; then the person holding it is out. Passing goes on from the next person. Give back the names in the order they go out. Use a queue: passing once moves the front person to the back. k is at least 1.",
+      "type": "function",
+      "fn": "parcel_out",
+      "params": [
+        {
+          "name": "names",
+          "type": "string[]"
+        },
+        {
+          "name": "k",
+          "type": "long"
+        }
+      ],
+      "returns": "string[]",
+      "tests": [
+        [
+          [
+            [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            2
+          ],
+          [
+            "C",
+            "B",
+            "D",
+            "A"
+          ]
+        ],
+        [
+          [
+            [
+              "Asha",
+              "Ravi"
+            ],
+            1
+          ],
+          [
+            "Ravi",
+            "Asha"
+          ]
+        ],
+        [
+          [
+            [
+              "X"
+            ],
+            3
+          ],
+          [
+            "X"
+          ]
+        ],
+        [
+          [
+            [
+              "A",
+              "B",
+              "C"
+            ],
+            3
+          ],
+          [
+            "A",
+            "C",
+            "B"
+          ]
+        ],
+        [
+          [
+            [],
+            2
+          ],
+          []
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Two passes: A and B go to the back, C is out. Then D and A move, B is out, and so on."
+        },
+        {
+          "test": 1,
+          "why": "One pass moves Asha back; Ravi is out, then Asha."
+        },
+        {
+          "test": 2,
+          "why": "Only X is left."
+        }
+      ],
+      "hints": {
+        "idea": "Passing the parcel once = the front person moves to the back.",
+        "approach": "Do k passes, then the front person is out.",
+        "outline": "Repeat until the queue is empty."
+      },
+      "tutorial": {
+        "steps": [
+          "Put every name in the queue.",
+          "While someone is left: k times, move the front person to the back.",
+          "Then the front person is out: add them to the answer and move front on.",
+          "Give back the answer."
+        ],
+        "why": "A queue turns the circle into a line: moving the front to the back is one step round the circle."
+      },
+      "solution": {
+        "python": "def parcel_out(names, k):\n    queue = []\n    for name in names:\n        queue.append(name)\n    front = 0\n    out = []\n    while front < len(queue):\n        for i in range(k):\n            queue.append(queue[front])\n            front += 1\n        out.append(queue[front])\n        front += 1\n    return out\n",
+        "javascript": "function parcelOut(names, k) {\n  const queue = [];\n  for (const name of names) queue.push(name);\n  let front = 0;\n  const out = [];\n  while (front < queue.length) {\n    for (let i = 0; i < k; i++) {\n      queue.push(queue[front]);\n      front += 1;\n    }\n    out.push(queue[front]);\n    front += 1;\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public String[] parcelOut(String[] names, long k) {\n        ArrayDeque<String> queue = new ArrayDeque<>();\n        for (String name : names) queue.add(name);\n        List<String> out = new ArrayList<>();\n        while (!queue.isEmpty()) {\n            for (int i = 0; i < k; i++) queue.add(queue.poll());\n            out.add(queue.poll());\n        }\n        return out.toArray(new String[0]);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<string> parcelOut(vector<string> names, long long k) {\n        queue<string> q;\n        for (const string& name : names) q.push(name);\n        vector<string> out;\n        while (!q.empty()) {\n            for (long long i = 0; i < k; i++) {\n                q.push(q.front());\n                q.pop();\n            }\n            out.push_back(q.front());\n            q.pop();\n        }\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-4-q7",
+      "display": "11.3.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Calls in the last minute",
+      "prompt": "A call centre gets calls at the given times, in seconds, in increasing order. For each call, count the calls (including this one) that came in the last 60 seconds: at a time from t - 60 to t. Give back the counts.",
+      "type": "function",
+      "fn": "recent_calls",
+      "params": [
+        {
+          "name": "times",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              30,
+              61,
+              100
+            ]
+          ],
+          [
+            1,
+            2,
+            3,
+            2
+          ]
+        ],
+        [
+          [
+            [
+              5
+            ]
+          ],
+          [
+            1
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              0,
+              60,
+              61,
+              121
+            ]
+          ],
+          [
+            1,
+            2,
+            2,
+            2
+          ]
+        ],
+        [
+          [
+            [
+              10,
+              20,
+              200,
+              205
+            ]
+          ],
+          [
+            1,
+            2,
+            1,
+            2
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "At 61 all three calls are within 60 seconds. At 100 only 61 and 100 are: 30 is 70 seconds old."
+        },
+        {
+          "test": 1,
+          "why": "One call."
+        },
+        {
+          "test": 2,
+          "why": "No calls."
+        }
+      ],
+      "hints": {
+        "idea": "Old calls leave from the front; new calls join at the back.",
+        "approach": "For each new time t: append t, then move front on while queue[front] < t - 60.",
+        "outline": "The count is len(queue) - front."
+      },
+      "tutorial": {
+        "steps": [
+          "Keep a queue of times and front = 0.",
+          "For each t: append t.",
+          "While the front time is older than t - 60, move front on.",
+          "Add len(queue) - front to the answer."
+        ],
+        "why": "Times come in order, so the oldest call is always at the front, and each call joins and leaves the queue once: O(n)."
+      },
+      "solution": {
+        "python": "def recent_calls(times):\n    queue = []\n    front = 0\n    out = []\n    for t in times:\n        queue.append(t)\n        while queue[front] < t - 60:\n            front += 1\n        out.append(len(queue) - front)\n    return out\n",
+        "javascript": "function recentCalls(times) {\n  const queue = [];\n  let front = 0;\n  const out = [];\n  for (const t of times) {\n    queue.push(t);\n    while (queue[front] < t - 60) front += 1;\n    out.push(queue.length - front);\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] recentCalls(long[] times) {\n        ArrayDeque<Long> queue = new ArrayDeque<>();\n        long[] out = new long[times.length];\n        for (int i = 0; i < times.length; i++) {\n            long t = times[i];\n            queue.add(t);\n            while (queue.peek() < t - 60) queue.poll();\n            out[i] = queue.size();\n        }\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> recentCalls(vector<long long> times) {\n        queue<long long> q;\n        vector<long long> out;\n        for (long long t : times) {\n            q.push(t);\n            while (q.front() < t - 60) q.pop();\n            out.push_back((long long) q.size());\n        }\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-4-q8",
+      "display": "11.3.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "First letter seen once",
+      "prompt": "Letters of s arrive one by one. After each letter, find the first letter (in arrival order) that has so far come exactly once. Give back a text with one answer per letter, using # when there is none.",
+      "type": "function",
+      "fn": "first_once",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        }
+      ],
+      "returns": "string",
+      "tests": [
+        [
+          [
+            "aabc"
+          ],
+          "a#bb"
+        ],
+        [
+          [
+            "abab"
+          ],
+          "aab#"
+        ],
+        [
+          [
+            "z"
+          ],
+          "z"
+        ],
+        [
+          [
+            ""
+          ],
+          ""
+        ],
+        [
+          [
+            "aabbcc"
+          ],
+          "a#b#c#"
+        ],
+        [
+          [
+            "abcabd"
+          ],
+          "aaabcc"
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "After a: a. After aa: none. Then b, and b is still first after c."
+        },
+        {
+          "test": 1,
+          "why": "a, then a, then b once a repeats, then none."
+        },
+        {
+          "test": 2,
+          "why": "One letter, seen once."
+        }
+      ],
+      "hints": {
+        "idea": "Count each letter with a dictionary (chapter 5).",
+        "approach": "Keep the letters in a queue in arrival order. The answer is the front, once letters seen more than once leave the front.",
+        "outline": "After each letter: while the front letter has a count above 1, move front on."
+      },
+      "tutorial": {
+        "steps": [
+          "Keep counts in a dictionary, a queue of letters and front = 0.",
+          "For each letter: add 1 to its count and append it.",
+          "While front < len(queue) and the front letter has count above 1, move front on.",
+          "Add the front letter, or # if the queue is empty, to the answer."
+        ],
+        "why": "A letter that repeats can never be the answer again, so it leaves the front for good. Each letter joins and leaves once: O(n)."
+      },
+      "solution": {
+        "python": "def first_once(s):\n    count = {}\n    queue = []\n    front = 0\n    out = \"\"\n    for ch in s:\n        count[ch] = count.get(ch, 0) + 1\n        queue.append(ch)\n        while front < len(queue) and count[queue[front]] > 1:\n            front += 1\n        if front < len(queue):\n            out = out + queue[front]\n        else:\n            out = out + \"#\"\n    return out\n",
+        "javascript": "function firstOnce(s) {\n  const count = new Map();\n  const queue = [];\n  let front = 0;\n  let out = \"\";\n  for (const ch of s) {\n    count.set(ch, (count.get(ch) || 0) + 1);\n    queue.push(ch);\n    while (front < queue.length && count.get(queue[front]) > 1) front += 1;\n    out = out + (front < queue.length ? queue[front] : \"#\");\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public String firstOnce(String s) {\n        Map<Character, Integer> count = new HashMap<>();\n        ArrayDeque<Character> queue = new ArrayDeque<>();\n        StringBuilder out = new StringBuilder();\n        for (char ch : s.toCharArray()) {\n            count.merge(ch, 1, Integer::sum);\n            queue.add(ch);\n            while (!queue.isEmpty() && count.get(queue.peek()) > 1) queue.poll();\n            out.append(queue.isEmpty() ? '#' : queue.peek());\n        }\n        return out.toString();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    string firstOnce(string s) {\n        map<char, int> count;\n        queue<char> q;\n        string out;\n        for (char ch : s) {\n            count[ch]++;\n            q.push(ch);\n            while (!q.empty() && count[q.front()] > 1) q.pop();\n            out += q.empty() ? '#' : q.front();\n        }\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-4-q9",
+      "display": "11.3.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "A stack made of a queue",
+      "prompt": "Build a stack using only a queue. Each operation is \"push x\" or \"pop\" (pop gives -1 when empty). Give back what the pops give. Trick: after x joins the back, move every older item from the front to the back, so x comes to the front.",
+      "type": "function",
+      "fn": "stack_from_queue",
+      "params": [
+        {
+          "name": "ops",
+          "type": "string[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              "push 1",
+              "push 2",
+              "pop",
+              "push 3",
+              "pop",
+              "pop"
+            ]
+          ],
+          [
+            2,
+            3,
+            1
+          ]
+        ],
+        [
+          [
+            [
+              "pop"
+            ]
+          ],
+          [
+            -1
+          ]
+        ],
+        [
+          [
+            [
+              "push 5",
+              "pop",
+              "pop"
+            ]
+          ],
+          [
+            5,
+            -1
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              "push 4",
+              "push 7",
+              "push 9",
+              "pop",
+              "pop",
+              "pop"
+            ]
+          ],
+          [
+            9,
+            7,
+            4
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "A stack gives the newest first: 2, then 3, then 1."
+        },
+        {
+          "test": 1,
+          "why": "Nothing to pop."
+        },
+        {
+          "test": 2,
+          "why": "5 comes off, then the stack is empty."
+        }
+      ],
+      "hints": {
+        "idea": "After the trick, the front of the queue is always the newest item.",
+        "approach": "push x: append x, then size - 1 times move the front item to the back.",
+        "outline": "pop: the front of the queue is the top of the stack."
+      },
+      "tutorial": {
+        "steps": [
+          "Keep a queue (list and front).",
+          "push x: append x. Then move len(queue) - front - 1 items from the front to the back.",
+          "pop: if the queue is empty give -1, else take the front.",
+          "Give back what the pops gave."
+        ],
+        "why": "Rotating the older items behind x makes the queue hold the items newest first, so taking the front acts like a stack pop."
+      },
+      "solution": {
+        "python": "def stack_from_queue(ops):\n    queue = []\n    front = 0\n    out = []\n    for op in ops:\n        parts = op.split()\n        if parts[0] == \"push\":\n            queue.append(int(parts[1]))\n            for i in range(len(queue) - front - 1):\n                queue.append(queue[front])\n                front += 1\n        elif front < len(queue):\n            out.append(queue[front])\n            front += 1\n        else:\n            out.append(-1)\n    return out\n",
+        "javascript": "function stackFromQueue(ops) {\n  const queue = [];\n  let front = 0;\n  const out = [];\n  for (const op of ops) {\n    const parts = op.split(\" \");\n    if (parts[0] === \"push\") {\n      queue.push(Number(parts[1]));\n      const older = queue.length - front - 1;\n      for (let i = 0; i < older; i++) {\n        queue.push(queue[front]);\n        front += 1;\n      }\n    } else if (front < queue.length) {\n      out.push(queue[front]);\n      front += 1;\n    } else out.push(-1);\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] stackFromQueue(String[] ops) {\n        ArrayDeque<Long> queue = new ArrayDeque<>();\n        List<Long> out = new ArrayList<>();\n        for (String op : ops) {\n            String[] parts = op.split(\" \");\n            if (parts[0].equals(\"push\")) {\n                queue.add(Long.parseLong(parts[1]));\n                for (int i = 0; i < queue.size() - 1; i++) queue.add(queue.poll());\n            } else if (!queue.isEmpty()) out.add(queue.poll());\n            else out.add(-1L);\n        }\n        return out.stream().mapToLong(Long::longValue).toArray();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> stackFromQueue(vector<string> ops) {\n        queue<long long> q;\n        vector<long long> out;\n        for (const string& op : ops) {\n            if (op.rfind(\"push\", 0) == 0) {\n                q.push(stoll(op.substr(5)));\n                for (size_t i = 0; i + 1 < q.size(); i++) {\n                    q.push(q.front());\n                    q.pop();\n                }\n            } else if (!q.empty()) { out.push_back(q.front()); q.pop(); }\n            else out.push_back(-1);\n        }\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-4-q10",
+      "display": "11.3.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "A queue made of two stacks",
+      "prompt": "Build a queue using only two stacks, inbox and outbox. Each operation is \"join x\" or \"serve\" (serve gives -1 when empty). Give back what the serves give. join pushes onto inbox. serve pops from outbox; when outbox is empty, first pop everything from inbox onto outbox.",
+      "type": "function",
+      "fn": "queue_from_stacks",
+      "params": [
+        {
+          "name": "ops",
+          "type": "string[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              "join 1",
+              "join 2",
+              "serve",
+              "join 3",
+              "serve",
+              "serve"
+            ]
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              "serve"
+            ]
+          ],
+          [
+            -1
+          ]
+        ],
+        [
+          [
+            [
+              "join 7",
+              "serve",
+              "serve"
+            ]
+          ],
+          [
+            7,
+            -1
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              "join 4",
+              "join 5",
+              "serve",
+              "join 6",
+              "join 8",
+              "serve",
+              "serve",
+              "serve"
+            ]
+          ],
+          [
+            4,
+            5,
+            6,
+            8
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "A queue serves the oldest first: 1, 2, 3."
+        },
+        {
+          "test": 1,
+          "why": "Nothing to serve."
+        },
+        {
+          "test": 2,
+          "why": "7 is served, then the queue is empty."
+        }
+      ],
+      "hints": {
+        "idea": "Pouring one stack into another turns the order round: the oldest item ends on the top.",
+        "approach": "Only pour when outbox is empty, or the order gets mixed.",
+        "outline": "serve: if outbox is empty, pop all of inbox onto outbox. Then pop outbox, or give -1 if it is still empty."
+      },
+      "tutorial": {
+        "steps": [
+          "Keep two lists: inbox and outbox.",
+          "join x: push x onto inbox.",
+          "serve: if outbox is empty, move every item from inbox onto outbox (pop, then push).",
+          "Then pop outbox, or give -1 if it is empty."
+        ],
+        "why": "Each item is pushed and popped at most twice, so all the operations together take O(n) steps, even though one serve may move many items."
+      },
+      "solution": {
+        "python": "def queue_from_stacks(ops):\n    inbox = []\n    outbox = []\n    out = []\n    for op in ops:\n        parts = op.split()\n        if parts[0] == \"join\":\n            inbox.append(int(parts[1]))\n        else:\n            if not outbox:\n                while inbox:\n                    outbox.append(inbox.pop())\n            if outbox:\n                out.append(outbox.pop())\n            else:\n                out.append(-1)\n    return out\n",
+        "javascript": "function queueFromStacks(ops) {\n  const inbox = [];\n  const outbox = [];\n  const out = [];\n  for (const op of ops) {\n    const parts = op.split(\" \");\n    if (parts[0] === \"join\") inbox.push(Number(parts[1]));\n    else {\n      if (outbox.length === 0) {\n        while (inbox.length > 0) outbox.push(inbox.pop());\n      }\n      out.push(outbox.length > 0 ? outbox.pop() : -1);\n    }\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] queueFromStacks(String[] ops) {\n        List<Long> inbox = new ArrayList<>();\n        List<Long> outbox = new ArrayList<>();\n        List<Long> out = new ArrayList<>();\n        for (String op : ops) {\n            String[] parts = op.split(\" \");\n            if (parts[0].equals(\"join\")) inbox.add(Long.parseLong(parts[1]));\n            else {\n                if (outbox.isEmpty()) {\n                    while (!inbox.isEmpty()) outbox.add(inbox.remove(inbox.size() - 1));\n                }\n                out.add(outbox.isEmpty() ? -1L : outbox.remove(outbox.size() - 1));\n            }\n        }\n        return out.stream().mapToLong(Long::longValue).toArray();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> queueFromStacks(vector<string> ops) {\n        vector<long long> inbox, outbox, out;\n        for (const string& op : ops) {\n            if (op.rfind(\"join\", 0) == 0) inbox.push_back(stoll(op.substr(5)));\n            else {\n                if (outbox.empty()) {\n                    while (!inbox.empty()) { outbox.push_back(inbox.back()); inbox.pop_back(); }\n                }\n                if (outbox.empty()) out.push_back(-1);\n                else { out.push_back(outbox.back()); outbox.pop_back(); }\n            }\n        }\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-8-4-q11",
+      "display": "Assignment 11.3",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "When does Ravi get his tickets?",
+      "prompt": "People stand in a ticket line. Person i wants tickets[i] tickets. Buying one ticket takes 1 second. After buying one, a person who wants more joins the back; a person who is done leaves. Give back after how many seconds person k has all their tickets.",
+      "type": "function",
+      "fn": "ticket_time",
+      "params": [
+        {
+          "name": "tickets",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              2,
+              3,
+              2
+            ],
+            2
+          ],
+          6
+        ],
+        [
+          [
+            [
+              5,
+              1,
+              1,
+              1
+            ],
+            0
+          ],
+          8
+        ],
+        [
+          [
+            [
+              1
+            ],
+            0
+          ],
+          1
+        ],
+        [
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            1
+          ],
+          2
+        ],
+        [
+          [
+            [
+              3,
+              2
+            ],
+            1
+          ],
+          4
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Seconds 1 to 3: everyone buys one. 4, 5: persons 0 and 1. Second 6: person 2 is done."
+        },
+        {
+          "test": 1,
+          "why": "Person 0 buys at seconds 1, 5, 6, 7 and 8."
+        },
+        {
+          "test": 2,
+          "why": "One ticket, one second."
+        }
+      ],
+      "hints": {
+        "idea": "Simulate the queue, one second per ticket.",
+        "approach": "Keep a clock. Each time the front person buys, add 1 to the clock.",
+        "outline": "When person k buys their last ticket, give back the clock."
+      },
+      "tutorial": {
+        "steps": [
+          "Put 0 to n - 1 in a queue; copy tickets into left; time = 0.",
+          "Take the front person p; time += 1; left[p] -= 1.",
+          "If left[p] is 0 and p is k, give back time.",
+          "If left[p] > 0, p joins the back."
+        ],
+        "why": "The queue gives every person their turn in the same order as the real line, so the clock shows when k finishes."
+      },
+      "solution": {
+        "python": "def ticket_time(tickets, k):\n    queue = []\n    for i in range(len(tickets)):\n        queue.append(i)\n    left = list(tickets)\n    front = 0\n    time = 0\n    while front < len(queue):\n        p = queue[front]\n        front += 1\n        time += 1\n        left[p] -= 1\n        if left[p] == 0 and p == k:\n            return time\n        if left[p] > 0:\n            queue.append(p)\n    return time\n",
+        "javascript": "function ticketTime(tickets, k) {\n  const queue = [];\n  for (let i = 0; i < tickets.length; i++) queue.push(i);\n  const left = tickets.slice();\n  let front = 0;\n  let time = 0;\n  while (front < queue.length) {\n    const p = queue[front];\n    front += 1;\n    time += 1;\n    left[p] -= 1;\n    if (left[p] === 0 && p === k) return time;\n    if (left[p] > 0) queue.push(p);\n  }\n  return time;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long ticketTime(long[] tickets, long k) {\n        ArrayDeque<Integer> queue = new ArrayDeque<>();\n        for (int i = 0; i < tickets.length; i++) queue.add(i);\n        long[] left = tickets.clone();\n        long time = 0;\n        while (!queue.isEmpty()) {\n            int p = queue.poll();\n            time++;\n            left[p]--;\n            if (left[p] == 0 && p == k) return time;\n            if (left[p] > 0) queue.add(p);\n        }\n        return time;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long ticketTime(vector<long long> tickets, long long k) {\n        queue<int> q;\n        for (int i = 0; i < (int) tickets.size(); i++) q.push(i);\n        vector<long long> left = tickets;\n        long long time = 0;\n        while (!q.empty()) {\n            int p = q.front();\n            q.pop();\n            time++;\n            left[p]--;\n            if (left[p] == 0 && p == k) return time;\n            if (left[p] > 0) q.push(p);\n        }\n        return time;\n    }\n};\n"
+      }
+    }
+  ]
+}
