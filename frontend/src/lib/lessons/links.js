@@ -9,6 +9,7 @@
 // (Home, Daily practice, Learning paths' Git steps; its Job Profile and Projects page nudges: lib/lessons/git/links.js).
 import LINKS from '../../content/courses/sql/links.json';
 import DSA_LINKS from '../../content/courses/dsa/links.json';
+import DSA_COURSE_FILE from '../../content/courses/dsa/course.json';
 import EXCEL_LINKS from '../../content/courses/excel/links.json';
 import WEB_LINKS from '../../content/courses/web/links.json';
 import APT_LINKS from '../../content/courses/aptitude/links.json';
@@ -25,8 +26,10 @@ export const GIT = 'git';
 const HOME_COURSES = [SQL, DSA, EXCEL, WEB, APTITUDE, AI, GIT];
 /** lesson id -> its SQL practice topic (content/sql/topics.json), for all 64 planned lessons. */
 export const LESSON_TOPIC = LINKS.topic;
-/** DSA lesson id -> its Coding practice topic (content/coding/topics.json), for all 83 planned lessons. */
-export const DSA_TOPIC = DSA_LINKS.topic;
+/** DSA lesson id -> its Coding practice topic (content/coding/topics.json), for every planned lesson: its chapter's
+ *  topic (links.json chapterTopic) unless links.json topic names another for that lesson (kept small: it is in every
+ *  course page's download). */
+export const DSA_TOPIC = Object.fromEntries((DSA_COURSE_FILE.chapters || []).flatMap((ch) => ch.lessons.map((l) => [l.id, DSA_LINKS.topic?.[l.id] || DSA_LINKS.chapterTopic?.[ch.id]])));
 /** Aptitude lesson id -> its Placement aptitude topic (content/aptitude/topics.json or a course-only set), all 46. */
 export const APT_TOPIC = APT_LINKS.topic;
 const TOPIC_OF = { [SQL]: LESSON_TOPIC, [DSA]: DSA_TOPIC, [APTITUDE]: APT_TOPIC };

@@ -173,8 +173,31 @@ export const dsaGrandPlugin = () => ({
   transform(code, id) { return DSA_GRAND.test(id.split('?')[0]) ? { code: withoutGrandAnswer(code), map: null } : null; },
 });
 
+// The content files' `_note` (a few lines for the people who write them) never needs to reach a student: every build
+// leaves it out of the JSON under src/content, so the course pages carry only what they show (the notes stay in the
+// files, the tests and the validators read them as before).
+export const CONTENT_JSON = /\/src\/content\/.+\.json$/;
+export function withoutNote(code) {
+  if (!code.includes('"_note"')) return null;
+  let x;
+  try { x = JSON.parse(code); } catch { return null; }
+  if (!x || typeof x !== 'object' || Array.isArray(x) || !('_note' in x)) return null;
+  const { _note: _n, ...rest } = x;
+  return JSON.stringify(rest);
+}
+export const contentNotePlugin = () => ({
+  name: 'nm7-content-note',
+  apply: 'build',
+  enforce: 'pre',
+  transform(code, id) {
+    if (id.includes('?') || !CONTENT_JSON.test(id)) return null;
+    const out = withoutNote(code);
+    return out === null ? null : { code: out, map: null };
+  },
+});
+
 export default defineConfig({
-  plugins: [enStrings(), quizKeyPlugin(), dsaGrandPlugin(), react(), siteJsonLdPlugin(), robotsPlugin(), siteFonts(), ...(single ? [viteSingleFile()] : [afterBuild()])],
+  plugins: [enStrings(), contentNotePlugin(), quizKeyPlugin(), dsaGrandPlugin(), react(), siteJsonLdPlugin(), robotsPlugin(), siteFonts(), ...(single ? [viteSingleFile()] : [afterBuild()])],
   base: single ? './' : '/',
   define: { __NM7_LESSON_FILES__: JSON.stringify(LESSON_FILES), __NM7_LESSON_META__: JSON.stringify(LESSON_META) },
   build: { outDir: single ? 'dist-preview' : 'dist' },

@@ -137,4 +137,13 @@ describe('E16: the MCQ reveals answers only after a pass or 3 attempts', () => {
     expect(JSON.stringify(check.quiz)).not.toMatch(/"(answer|explain)"/);
     expect(check.pass).toBe(7);
   });
+
+  it('a build leaves the writers\' notes (_note) out of the content files', async () => {
+    const { CONTENT_JSON, withoutNote, contentNotePlugin } = await import('../../../../../vite.config.js');
+    expect(contentNotePlugin().apply).toBe('build');
+    expect(CONTENT_JSON.test('/x/src/content/courses/dsa/course.json')).toBe(true);
+    expect(JSON.parse(withoutNote('{"_note": "for writers", "id": "dsa", "chapters": [{"_note": "kept"}]}'))).toEqual({ id: 'dsa', chapters: [{ _note: 'kept' }] });
+    expect(withoutNote('{"id": "dsa"}')).toBe(null);
+    expect(withoutNote('[{"_note": 1}]')).toBe(null);
+  });
 });
