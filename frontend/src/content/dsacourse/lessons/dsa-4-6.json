@@ -1,0 +1,1025 @@
+{
+  "lesson": "dsa-4-6",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "The letters a, b, c, a, b, d with a frame over b, c, a: three letters, none repeated.",
+      "views": [
+        {
+          "kind": "array",
+          "name": "s",
+          "items": [
+            "a",
+            "b",
+            "c",
+            "a",
+            "b",
+            "d"
+          ],
+          "win": [
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    "example": "A music app plays songs. You want the longest stretch of the playlist where no song repeats. When a song comes back, the stretch must start after its last play.",
+    "name": "Window with a last-seen dictionary",
+    "definition": "Grow a window letter by letter and remember where each letter was last seen. On a repeat inside the window, jump the left edge past it.",
+    "usedIn": "Longest unique stretch in text or logs, playlist shuffles, password checks and a classic coding test question."
+  },
+  "questions": [
+    {
+      "id": "dsa-4-6-q1",
+      "display": "6.6.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Longest without repeats",
+      "prompt": "Give back the length of the longest part of s (letters in a row) with no repeated character. The code lets left jump backwards. Change one line so left never moves back.",
+      "type": "function",
+      "fn": "longest_unique",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            "abcabd"
+          ],
+          4
+        ],
+        [
+          [
+            "abba"
+          ],
+          2
+        ],
+        [
+          [
+            "bbbb"
+          ],
+          1
+        ],
+        [
+          [
+            ""
+          ],
+          0
+        ],
+        [
+          [
+            "pwwkew"
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "cabd is 4 letters with no repeat."
+        },
+        {
+          "test": 1,
+          "why": "At the last a, its old place 0 is behind left (2): left must stay at 2, so the best is ab or ba: 2."
+        },
+        {
+          "test": 2,
+          "why": "Only one b at a time: 1."
+        }
+      ],
+      "hints": {
+        "idea": "A letter last seen before the window does not matter.",
+        "approach": "left should become the bigger of left and last[c] + 1.",
+        "outline": "left = max(left, last[c] + 1)."
+      },
+      "tutorial": {
+        "steps": [
+          "Find the line that moves left.",
+          "It sets left to last[c] + 1 even when that is behind left.",
+          "Take the bigger of the two."
+        ],
+        "why": "If left jumps back, old repeats come back into the window. In abba, left would jump from 2 back to 1 and count bba as 3."
+      },
+      "solution": {
+        "python": "def longest_unique(s):\n    last = {}\n    left = 0\n    best = 0\n    for right in range(len(s)):\n        c = s[right]\n        if c in last:\n            left = max(left, last[c] + 1)\n        last[c] = right\n        best = max(best, right - left + 1)\n    return best\n",
+        "javascript": "function longestUnique(s) {\n  const last = new Map();\n  let left = 0;\n  let best = 0;\n  for (let right = 0; right < s.length; right++) {\n    const c = s[right];\n    if (last.has(c)) left = Math.max(left, last.get(c) + 1);\n    last.set(c, right);\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\n",
+        "java": "class Solution {\n    public int longestUnique(String s) {\n        Map<Character, Integer> last = new HashMap<>();\n        int left = 0, best = 0;\n        for (int right = 0; right < s.length(); right++) {\n            char c = s.charAt(right);\n            if (last.containsKey(c)) left = Math.max(left, last.get(c) + 1);\n            last.put(c, right);\n            best = Math.max(best, right - left + 1);\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int longestUnique(string s) {\n        unordered_map<char, int> last;\n        int left = 0, best = 0;\n        for (int right = 0; right < (int) s.size(); right++) {\n            char c = s[right];\n            if (last.count(c)) left = max(left, last[c] + 1);\n            last[c] = right;\n            best = max(best, right - left + 1);\n        }\n        return best;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def longest_unique(s):\n    last = {}\n    left = 0\n    best = 0\n    for right in range(len(s)):\n        c = s[right]\n        if c in last:\n            left = last[c] + 1\n        last[c] = right\n        best = max(best, right - left + 1)\n    return best\n",
+        "javascript": "function longestUnique(s) {\n  const last = new Map();\n  let left = 0;\n  let best = 0;\n  for (let right = 0; right < s.length; right++) {\n    const c = s[right];\n    if (last.has(c)) left = last.get(c) + 1;\n    last.set(c, right);\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-4-6-q2",
+      "display": "6.6.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Window length",
+      "prompt": "Same task: the longest part with no repeated character. Fill the blank so the length of the window from left to right is right - left + 1.",
+      "type": "function",
+      "fn": "longest_unique_len",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            "abcabcbb"
+          ],
+          3
+        ],
+        [
+          [
+            "a"
+          ],
+          1
+        ],
+        [
+          [
+            "dvdf"
+          ],
+          3
+        ],
+        [
+          [
+            "au"
+          ],
+          2
+        ],
+        [
+          [
+            "tmmzuxt"
+          ],
+          5
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "abc is the longest: 3."
+        },
+        {
+          "test": 1,
+          "why": "One letter: 1."
+        },
+        {
+          "test": 2,
+          "why": "vdf: 3."
+        }
+      ],
+      "hints": {
+        "idea": "A window from index left to index right holds right - left + 1 letters.",
+        "approach": "For left = 2 and right = 4, that is 3 letters: 2, 3 and 4.",
+        "outline": "The blank is 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Update left on a repeat.",
+          "Store the place of the letter.",
+          "Measure the window: right - left + 1."
+        ],
+        "why": "Forgetting the + 1 counts one letter too few; a window with left equal to right still holds one letter."
+      },
+      "solution": {
+        "python": "def longest_unique_len(s):\n    last = {}\n    left = 0\n    best = 0\n    for right in range(len(s)):\n        c = s[right]\n        if c in last:\n            left = max(left, last[c] + 1)\n        last[c] = right\n        best = max(best, right - left + 1)\n    return best\n",
+        "javascript": "function longestUniqueLen(s) {\n  const last = new Map();\n  let left = 0;\n  let best = 0;\n  for (let right = 0; right < s.length; right++) {\n    const c = s[right];\n    if (last.has(c)) left = Math.max(left, last.get(c) + 1);\n    last.set(c, right);\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\n",
+        "java": "class Solution {\n    public int longestUniqueLen(String s) {\n        Map<Character, Integer> last = new HashMap<>();\n        int left = 0, best = 0;\n        for (int right = 0; right < s.length(); right++) {\n            char c = s.charAt(right);\n            if (last.containsKey(c)) left = Math.max(left, last.get(c) + 1);\n            last.put(c, right);\n            best = Math.max(best, right - left + 1);\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int longestUniqueLen(string s) {\n        unordered_map<char, int> last;\n        int left = 0, best = 0;\n        for (int right = 0; right < (int) s.size(); right++) {\n            char c = s[right];\n            if (last.count(c)) left = max(left, last[c] + 1);\n            last[c] = right;\n            best = max(best, right - left + 1);\n        }\n        return best;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def longest_unique_len(s):\n    last = {}\n    left = 0\n    best = 0\n    for right in range(len(s)):\n        c = s[right]\n        if c in last:\n            left = max(left, last[c] + 1)\n        last[c] = right\n        best = max(best, right - left + ___)\n    return best\n",
+        "javascript": "function longestUniqueLen(s) {\n  const last = new Map();\n  let left = 0;\n  let best = 0;\n  for (let right = 0; right < s.length; right++) {\n    const c = s[right];\n    if (last.has(c)) left = Math.max(left, last.get(c) + 1);\n    last.set(c, right);\n    best = Math.max(best, right - left + ___);\n  }\n  return best;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-4-6-q3",
+      "display": "6.6.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "All different?",
+      "prompt": "Give back True if no character of s appears twice.",
+      "type": "function",
+      "fn": "all_different",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            "abcd"
+          ],
+          true
+        ],
+        [
+          [
+            "hello"
+          ],
+          false
+        ],
+        [
+          [
+            ""
+          ],
+          true
+        ],
+        [
+          [
+            "Aa"
+          ],
+          true
+        ],
+        [
+          [
+            "xyzx"
+          ],
+          false
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Four different letters: True."
+        },
+        {
+          "test": 1,
+          "why": "l appears twice: False."
+        },
+        {
+          "test": 2,
+          "why": "Nothing repeats in an empty string: True."
+        }
+      ],
+      "hints": {
+        "idea": "A set of characters seen so far finds a repeat at once.",
+        "approach": "Check before adding.",
+        "outline": "If c in seen: False; else add c. At the end: True."
+      },
+      "tutorial": {
+        "steps": [
+          "Start an empty set.",
+          "For each character, check the set, then add it.",
+          "Give back False on a repeat, True at the end."
+        ],
+        "why": "The whole string is one window here; the next problems slide the window instead."
+      },
+      "solution": {
+        "python": "def all_different(s):\n    seen = set()\n    for c in s:\n        if c in seen:\n            return False\n        seen.add(c)\n    return True\n",
+        "javascript": "function allDifferent(s) {\n  const seen = new Set();\n  for (const c of s) {\n    if (seen.has(c)) return false;\n    seen.add(c);\n  }\n  return true;\n}\n",
+        "java": "class Solution {\n    public boolean allDifferent(String s) {\n        Set<Character> seen = new HashSet<>();\n        for (char c : s.toCharArray()) {\n            if (seen.contains(c)) return false;\n            seen.add(c);\n        }\n        return true;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool allDifferent(string s) {\n        unordered_set<char> seen;\n        for (char c : s) {\n            if (seen.count(c)) return false;\n            seen.insert(c);\n        }\n        return true;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-6-q4",
+      "display": "6.6.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Where is the first repeat?",
+      "prompt": "Give back the index of the first character of s that is the same as some character before it, or -1.",
+      "type": "function",
+      "fn": "first_repeat_at",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            "abcabd"
+          ],
+          3
+        ],
+        [
+          [
+            "abcd"
+          ],
+          -1
+        ],
+        [
+          [
+            "aa"
+          ],
+          1
+        ],
+        [
+          [
+            ""
+          ],
+          -1
+        ],
+        [
+          [
+            "Pune pune"
+          ],
+          6
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "a at index 3 repeats the a at 0: 3."
+        },
+        {
+          "test": 1,
+          "why": "No repeats: -1."
+        },
+        {
+          "test": 2,
+          "why": "The second a, at index 1."
+        }
+      ],
+      "hints": {
+        "idea": "Walk with a set of characters seen.",
+        "approach": "The first time a character is already in the set, give back its index.",
+        "outline": "For i: if s[i] in seen give back i; add s[i]. At the end -1."
+      },
+      "tutorial": {
+        "steps": [
+          "Start an empty set.",
+          "Walk the indexes.",
+          "Give back i when s[i] is already in the set.",
+          "Give back -1 at the end."
+        ],
+        "why": "This is the moment the longest-unique window would have to move its left edge for the first time."
+      },
+      "solution": {
+        "python": "def first_repeat_at(s):\n    seen = set()\n    for i in range(len(s)):\n        if s[i] in seen:\n            return i\n        seen.add(s[i])\n    return -1\n",
+        "javascript": "function firstRepeatAt(s) {\n  const seen = new Set();\n  for (let i = 0; i < s.length; i++) {\n    if (seen.has(s[i])) return i;\n    seen.add(s[i]);\n  }\n  return -1;\n}\n",
+        "java": "class Solution {\n    public int firstRepeatAt(String s) {\n        Set<Character> seen = new HashSet<>();\n        for (int i = 0; i < s.length(); i++) {\n            if (seen.contains(s.charAt(i))) return i;\n            seen.add(s.charAt(i));\n        }\n        return -1;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int firstRepeatAt(string s) {\n        unordered_set<char> seen;\n        for (int i = 0; i < (int) s.size(); i++) {\n            if (seen.count(s[i])) return i;\n            seen.insert(s[i]);\n        }\n        return -1;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-6-q5",
+      "display": "6.6.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "No repeated numbers",
+      "prompt": "Give back the length of the longest run of numbers in a row in a with no number repeated.",
+      "type": "function",
+      "fn": "longest_unique_nums",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              1,
+              4,
+              5
+            ]
+          ],
+          5
+        ],
+        [
+          [
+            [
+              7,
+              7,
+              7
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              1,
+              2
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              5,
+              1,
+              2,
+              3,
+              4
+            ]
+          ],
+          5
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "2, 3, 1, 4, 5 has no repeat: 5."
+        },
+        {
+          "test": 1,
+          "why": "Only one 7 at a time: 1."
+        },
+        {
+          "test": 2,
+          "why": "Nothing: 0."
+        }
+      ],
+      "hints": {
+        "idea": "The same last-seen idea works on numbers.",
+        "approach": "Keep a dictionary from number to its last index.",
+        "outline": "On a repeat, left = max(left, last[x] + 1)."
+      },
+      "tutorial": {
+        "steps": [
+          "Walk right over the indexes.",
+          "On a repeat inside the window, move left past its old place.",
+          "Store the new place and measure the window.",
+          "Give back the best."
+        ],
+        "why": "Text or numbers, the window only needs to know where each value was last seen."
+      },
+      "solution": {
+        "python": "def longest_unique_nums(a):\n    last = {}\n    left = 0\n    best = 0\n    for right in range(len(a)):\n        x = a[right]\n        if x in last:\n            left = max(left, last[x] + 1)\n        last[x] = right\n        best = max(best, right - left + 1)\n    return best\n",
+        "javascript": "function longestUniqueNums(a) {\n  const last = new Map();\n  let left = 0;\n  let best = 0;\n  for (let right = 0; right < a.length; right++) {\n    const x = a[right];\n    if (last.has(x)) left = Math.max(left, last.get(x) + 1);\n    last.set(x, right);\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\n",
+        "java": "class Solution {\n    public int longestUniqueNums(int[] a) {\n        Map<Integer, Integer> last = new HashMap<>();\n        int left = 0, best = 0;\n        for (int right = 0; right < a.length; right++) {\n            int x = a[right];\n            if (last.containsKey(x)) left = Math.max(left, last.get(x) + 1);\n            last.put(x, right);\n            best = Math.max(best, right - left + 1);\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int longestUniqueNums(vector<int> a) {\n        unordered_map<int, int> last;\n        int left = 0, best = 0;\n        for (int right = 0; right < (int) a.size(); right++) {\n            int x = a[right];\n            if (last.count(x)) left = max(left, last[x] + 1);\n            last[x] = right;\n            best = max(best, right - left + 1);\n        }\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-6-q6",
+      "display": "6.6.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "The longest part itself",
+      "prompt": "Give back the longest part of s with no repeated character. If there are several, give back the first one.",
+      "type": "function",
+      "fn": "longest_unique_text",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        }
+      ],
+      "returns": "string",
+      "tests": [
+        [
+          [
+            "abcabd"
+          ],
+          "cabd"
+        ],
+        [
+          [
+            "bbbb"
+          ],
+          "b"
+        ],
+        [
+          [
+            ""
+          ],
+          ""
+        ],
+        [
+          [
+            "pwwkew"
+          ],
+          "wke"
+        ],
+        [
+          [
+            "abcdef"
+          ],
+          "abcdef"
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "cabd starts at index 2."
+        },
+        {
+          "test": 1,
+          "why": "b."
+        },
+        {
+          "test": 2,
+          "why": "Nothing: an empty string."
+        }
+      ],
+      "hints": {
+        "idea": "Run the last-seen window and remember where the best window starts.",
+        "approach": "When a window is longer than the best, save its left and length.",
+        "outline": "At the end give back s[start:start + best]."
+      },
+      "tutorial": {
+        "steps": [
+          "Run the window as before.",
+          "When right - left + 1 beats best, save best and start = left.",
+          "Slice the answer out of s."
+        ],
+        "why": "Saving only on a longer window (not equal) keeps the first longest part."
+      },
+      "solution": {
+        "python": "def longest_unique_text(s):\n    last = {}\n    left = 0\n    best = 0\n    start = 0\n    for right in range(len(s)):\n        c = s[right]\n        if c in last:\n            left = max(left, last[c] + 1)\n        last[c] = right\n        if right - left + 1 > best:\n            best = right - left + 1\n            start = left\n    return s[start:start + best]\n",
+        "javascript": "function longestUniqueText(s) {\n  const last = new Map();\n  let left = 0;\n  let best = 0;\n  let start = 0;\n  for (let right = 0; right < s.length; right++) {\n    const c = s[right];\n    if (last.has(c)) left = Math.max(left, last.get(c) + 1);\n    last.set(c, right);\n    if (right - left + 1 > best) {\n      best = right - left + 1;\n      start = left;\n    }\n  }\n  return s.slice(start, start + best);\n}\n",
+        "java": "class Solution {\n    public String longestUniqueText(String s) {\n        Map<Character, Integer> last = new HashMap<>();\n        int left = 0, best = 0, start = 0;\n        for (int right = 0; right < s.length(); right++) {\n            char c = s.charAt(right);\n            if (last.containsKey(c)) left = Math.max(left, last.get(c) + 1);\n            last.put(c, right);\n            if (right - left + 1 > best) {\n                best = right - left + 1;\n                start = left;\n            }\n        }\n        return s.substring(start, start + best);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    string longestUniqueText(string s) {\n        unordered_map<char, int> last;\n        int left = 0, best = 0, start = 0;\n        for (int right = 0; right < (int) s.size(); right++) {\n            char c = s[right];\n            if (last.count(c)) left = max(left, last[c] + 1);\n            last[c] = right;\n            if (right - left + 1 > best) {\n                best = right - left + 1;\n                start = left;\n            }\n        }\n        return s.substr(start, best);\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-6-q7",
+      "display": "6.6.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Unique windows of size k",
+      "prompt": "Give back how many windows of k letters in a row of s have no repeated letter (1 <= k).",
+      "type": "function",
+      "fn": "unique_windows",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            "havefunonleetcode",
+            5
+          ],
+          6
+        ],
+        [
+          [
+            "home",
+            5
+          ],
+          0
+        ],
+        [
+          [
+            "aaaa",
+            1
+          ],
+          4
+        ],
+        [
+          [
+            "abcabc",
+            3
+          ],
+          4
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "havef, avefu, vefun, efuno, etcod, tcode: 6."
+        },
+        {
+          "test": 1,
+          "why": "s is shorter than 5: 0."
+        },
+        {
+          "test": 2,
+          "why": "Every single letter is a window with no repeat: 4."
+        }
+      ],
+      "hints": {
+        "idea": "Use the last-seen window; whenever it holds at least k letters, the last k letters have no repeat.",
+        "approach": "Count every right where right - left + 1 >= k.",
+        "outline": "count + 1 when the window length is k or more."
+      },
+      "tutorial": {
+        "steps": [
+          "Run the last-seen window.",
+          "After updating, check whether the window has at least k letters.",
+          "If yes, the k letters ending at right are all different: count them.",
+          "Give back the count."
+        ],
+        "why": "Any k letters inside a window with no repeats also have no repeats, so this counts each good window once, at its right end."
+      },
+      "solution": {
+        "python": "def unique_windows(s, k):\n    last = {}\n    left = 0\n    count = 0\n    for right in range(len(s)):\n        c = s[right]\n        if c in last:\n            left = max(left, last[c] + 1)\n        last[c] = right\n        if right - left + 1 >= k:\n            count = count + 1\n    return count\n",
+        "javascript": "function uniqueWindows(s, k) {\n  const last = new Map();\n  let left = 0;\n  let count = 0;\n  for (let right = 0; right < s.length; right++) {\n    const c = s[right];\n    if (last.has(c)) left = Math.max(left, last.get(c) + 1);\n    last.set(c, right);\n    if (right - left + 1 >= k) count = count + 1;\n  }\n  return count;\n}\n",
+        "java": "class Solution {\n    public int uniqueWindows(String s, int k) {\n        Map<Character, Integer> last = new HashMap<>();\n        int left = 0, count = 0;\n        for (int right = 0; right < s.length(); right++) {\n            char c = s.charAt(right);\n            if (last.containsKey(c)) left = Math.max(left, last.get(c) + 1);\n            last.put(c, right);\n            if (right - left + 1 >= k) count = count + 1;\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int uniqueWindows(string s, int k) {\n        unordered_map<char, int> last;\n        int left = 0, count = 0;\n        for (int right = 0; right < (int) s.size(); right++) {\n            char c = s[right];\n            if (last.count(c)) left = max(left, last[c] + 1);\n            last[c] = right;\n            if (right - left + 1 >= k) count = count + 1;\n        }\n        return count;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-6-q8",
+      "display": "6.6.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "At most k different letters",
+      "prompt": "Give back the length of the longest part of s that uses at most k different characters (k is 1 or more).",
+      "type": "function",
+      "fn": "longest_k_distinct",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            "eceba",
+            2
+          ],
+          3
+        ],
+        [
+          [
+            "aa",
+            1
+          ],
+          2
+        ],
+        [
+          [
+            "abc",
+            3
+          ],
+          3
+        ],
+        [
+          [
+            "",
+            2
+          ],
+          0
+        ],
+        [
+          [
+            "aabbcc",
+            1
+          ],
+          2
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "ece uses e and c: 3."
+        },
+        {
+          "test": 1,
+          "why": "aa uses one letter: 2."
+        },
+        {
+          "test": 2,
+          "why": "abc uses 3 letters, allowed: 3."
+        }
+      ],
+      "hints": {
+        "idea": "Count the letters in the window in a dictionary.",
+        "approach": "While it has more than k keys, shrink from the left and delete keys that reach 0.",
+        "outline": "Measure after shrinking."
+      },
+      "tutorial": {
+        "steps": [
+          "Grow the window and count the letter coming in.",
+          "While there are more than k different letters, drop s[left].",
+          "Keep the longest window."
+        ],
+        "why": "Same shape as two kinds of fruit, with k instead of 2."
+      },
+      "solution": {
+        "python": "def longest_k_distinct(s, k):\n    count = {}\n    left = 0\n    best = 0\n    for right in range(len(s)):\n        c = s[right]\n        count[c] = count.get(c, 0) + 1\n        while len(count) > k:\n            old = s[left]\n            count[old] = count[old] - 1\n            if count[old] == 0:\n                del count[old]\n            left = left + 1\n        best = max(best, right - left + 1)\n    return best\n",
+        "javascript": "function longestKDistinct(s, k) {\n  const count = new Map();\n  let left = 0;\n  let best = 0;\n  for (let right = 0; right < s.length; right++) {\n    const c = s[right];\n    count.set(c, (count.get(c) || 0) + 1);\n    while (count.size > k) {\n      const old = s[left];\n      count.set(old, count.get(old) - 1);\n      if (count.get(old) === 0) count.delete(old);\n      left = left + 1;\n    }\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\n",
+        "java": "class Solution {\n    public int longestKDistinct(String s, int k) {\n        Map<Character, Integer> count = new HashMap<>();\n        int left = 0, best = 0;\n        for (int right = 0; right < s.length(); right++) {\n            char c = s.charAt(right);\n            count.put(c, count.getOrDefault(c, 0) + 1);\n            while (count.size() > k) {\n                char old = s.charAt(left);\n                count.put(old, count.get(old) - 1);\n                if (count.get(old) == 0) count.remove(old);\n                left = left + 1;\n            }\n            best = Math.max(best, right - left + 1);\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int longestKDistinct(string s, int k) {\n        unordered_map<char, int> count;\n        int left = 0, best = 0;\n        for (int right = 0; right < (int) s.size(); right++) {\n            char c = s[right];\n            count[c] = count[c] + 1;\n            while ((int) count.size() > k) {\n                char old = s[left];\n                count[old] = count[old] - 1;\n                if (count[old] == 0) count.erase(old);\n                left = left + 1;\n            }\n            best = max(best, right - left + 1);\n        }\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-6-q9",
+      "display": "6.6.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Best unique sum",
+      "prompt": "All numbers of a are positive. Give back the biggest sum of a run of numbers in a row with no repeated number.",
+      "type": "function",
+      "fn": "best_unique_sum",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              4,
+              2,
+              4,
+              5,
+              6
+            ]
+          ],
+          17
+        ],
+        [
+          [
+            [
+              5,
+              2,
+              1,
+              2,
+              5,
+              2,
+              1,
+              2,
+              5
+            ]
+          ],
+          8
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              3
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "2, 4, 5, 6 has no repeat and adds to 17."
+        },
+        {
+          "test": 1,
+          "why": "5, 2, 1 or 1, 2, 5 add to 8."
+        },
+        {
+          "test": 2,
+          "why": "Nothing: 0."
+        }
+      ],
+      "hints": {
+        "idea": "Keep the sum of the window as well as the last-seen places.",
+        "approach": "When left jumps, take away every number that leaves.",
+        "outline": "On a repeat at x: while left <= last[x], s - a[left], left + 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Walk right and add a[right] to the sum.",
+          "If a[right] was seen inside the window, drop numbers from the left up to and including its old place.",
+          "Store the new place and keep the best sum.",
+          "Give back best."
+        ],
+        "why": "Here the window moves left step by step instead of jumping, because each leaving number must come out of the sum."
+      },
+      "solution": {
+        "python": "def best_unique_sum(a):\n    last = {}\n    left = 0\n    s = 0\n    best = 0\n    for right in range(len(a)):\n        x = a[right]\n        if x in last and last[x] >= left:\n            while left <= last[x]:\n                s = s - a[left]\n                left = left + 1\n        last[x] = right\n        s = s + x\n        best = max(best, s)\n    return best\n",
+        "javascript": "function bestUniqueSum(a) {\n  const last = new Map();\n  let left = 0;\n  let s = 0;\n  let best = 0;\n  for (let right = 0; right < a.length; right++) {\n    const x = a[right];\n    if (last.has(x) && last.get(x) >= left) {\n      const stop = last.get(x);\n      while (left <= stop) {\n        s = s - a[left];\n        left = left + 1;\n      }\n    }\n    last.set(x, right);\n    s = s + x;\n    best = Math.max(best, s);\n  }\n  return best;\n}\n",
+        "java": "class Solution {\n    public int bestUniqueSum(int[] a) {\n        Map<Integer, Integer> last = new HashMap<>();\n        int left = 0, s = 0, best = 0;\n        for (int right = 0; right < a.length; right++) {\n            int x = a[right];\n            if (last.containsKey(x) && last.get(x) >= left) {\n                int stop = last.get(x);\n                while (left <= stop) {\n                    s = s - a[left];\n                    left = left + 1;\n                }\n            }\n            last.put(x, right);\n            s = s + x;\n            best = Math.max(best, s);\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int bestUniqueSum(vector<int> a) {\n        unordered_map<int, int> last;\n        int left = 0, s = 0, best = 0;\n        for (int right = 0; right < (int) a.size(); right++) {\n            int x = a[right];\n            if (last.count(x) && last[x] >= left) {\n                int stop = last[x];\n                while (left <= stop) {\n                    s = s - a[left];\n                    left = left + 1;\n                }\n            }\n            last[x] = right;\n            s = s + x;\n            best = max(best, s);\n        }\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-6-q10",
+      "display": "6.6.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Count unique parts",
+      "prompt": "Give back how many parts of s (letters in a row, at least one letter) have no repeated character.",
+      "type": "function",
+      "fn": "count_unique_parts",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            "abc"
+          ],
+          6
+        ],
+        [
+          [
+            "aaa"
+          ],
+          3
+        ],
+        [
+          [
+            ""
+          ],
+          0
+        ],
+        [
+          [
+            "abca"
+          ],
+          9
+        ],
+        [
+          [
+            "abab"
+          ],
+          7
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "a, b, c, ab, bc, abc: 6."
+        },
+        {
+          "test": 1,
+          "why": "Only the single letters: 3."
+        },
+        {
+          "test": 2,
+          "why": "Nothing: 0."
+        }
+      ],
+      "hints": {
+        "idea": "For each right end, every part from left to right has no repeat.",
+        "approach": "That is right - left + 1 parts ending at right.",
+        "outline": "Run the last-seen window and add right - left + 1 at every step."
+      },
+      "tutorial": {
+        "steps": [
+          "Run the last-seen window.",
+          "After moving left, add right - left + 1 to the count.",
+          "Give back the count."
+        ],
+        "why": "Counting all good parts that end at right in one step is the same trick as counting small runs."
+      },
+      "solution": {
+        "python": "def count_unique_parts(s):\n    last = {}\n    left = 0\n    count = 0\n    for right in range(len(s)):\n        c = s[right]\n        if c in last:\n            left = max(left, last[c] + 1)\n        last[c] = right\n        count = count + right - left + 1\n    return count\n",
+        "javascript": "function countUniqueParts(s) {\n  const last = new Map();\n  let left = 0;\n  let count = 0;\n  for (let right = 0; right < s.length; right++) {\n    const c = s[right];\n    if (last.has(c)) left = Math.max(left, last.get(c) + 1);\n    last.set(c, right);\n    count = count + right - left + 1;\n  }\n  return count;\n}\n",
+        "java": "class Solution {\n    public int countUniqueParts(String s) {\n        Map<Character, Integer> last = new HashMap<>();\n        int left = 0, count = 0;\n        for (int right = 0; right < s.length(); right++) {\n            char c = s.charAt(right);\n            if (last.containsKey(c)) left = Math.max(left, last.get(c) + 1);\n            last.put(c, right);\n            count = count + right - left + 1;\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int countUniqueParts(string s) {\n        unordered_map<char, int> last;\n        int left = 0, count = 0;\n        for (int right = 0; right < (int) s.size(); right++) {\n            char c = s[right];\n            if (last.count(c)) left = max(left, last[c] + 1);\n            last[c] = right;\n            count = count + right - left + 1;\n        }\n        return count;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-4-6-q11",
+      "display": "Assignment 6.6",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Fresh playlist",
+      "prompt": "songs lists the songs played in order. Give back the longest stretch of songs in a row with no song played twice.",
+      "type": "function",
+      "fn": "fresh_playlist",
+      "params": [
+        {
+          "name": "songs",
+          "type": "string[]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              "Kesariya",
+              "Naatu",
+              "Kesariya",
+              "Jhoome",
+              "Srivalli"
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              "a",
+              "a"
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              "x",
+              "y",
+              "z"
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              "a",
+              "b",
+              "c",
+              "b",
+              "a",
+              "d"
+            ]
+          ],
+          4
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Naatu, Kesariya, Jhoome, Srivalli: 4 songs."
+        },
+        {
+          "test": 1,
+          "why": "The same song twice: 1."
+        },
+        {
+          "test": 2,
+          "why": "No songs: 0."
+        }
+      ],
+      "hints": {
+        "idea": "This is the longest part without repeats, with songs instead of letters.",
+        "approach": "Keep a dictionary from song to its last place.",
+        "outline": "left = max(left, last[song] + 1) on a repeat."
+      },
+      "tutorial": {
+        "steps": [
+          "Walk the songs with right.",
+          "On a repeat, move left past its last place (never backwards).",
+          "Store the place and keep the longest window.",
+          "Give back it."
+        ],
+        "why": "Dictionaries work with any keys, so the same window handles names of songs as easily as letters."
+      },
+      "solution": {
+        "python": "def fresh_playlist(songs):\n    last = {}\n    left = 0\n    best = 0\n    for right in range(len(songs)):\n        x = songs[right]\n        if x in last:\n            left = max(left, last[x] + 1)\n        last[x] = right\n        best = max(best, right - left + 1)\n    return best\n",
+        "javascript": "function freshPlaylist(songs) {\n  const last = new Map();\n  let left = 0;\n  let best = 0;\n  for (let right = 0; right < songs.length; right++) {\n    const x = songs[right];\n    if (last.has(x)) left = Math.max(left, last.get(x) + 1);\n    last.set(x, right);\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\n",
+        "java": "class Solution {\n    public int freshPlaylist(String[] songs) {\n        Map<String, Integer> last = new HashMap<>();\n        int left = 0, best = 0;\n        for (int right = 0; right < songs.length; right++) {\n            String x = songs[right];\n            if (last.containsKey(x)) left = Math.max(left, last.get(x) + 1);\n            last.put(x, right);\n            best = Math.max(best, right - left + 1);\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int freshPlaylist(vector<string> songs) {\n        unordered_map<string, int> last;\n        int left = 0, best = 0;\n        for (int right = 0; right < (int) songs.size(); right++) {\n            string x = songs[right];\n            if (last.count(x)) left = max(left, last[x] + 1);\n            last[x] = right;\n            best = max(best, right - left + 1);\n        }\n        return best;\n    }\n};\n"
+      }
+    }
+  ]
+}

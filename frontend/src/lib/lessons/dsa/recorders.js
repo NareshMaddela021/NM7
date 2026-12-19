@@ -28,6 +28,7 @@
 
 import { D3_RECORDERS } from './recordersD3.js';
 import { BASICS_RECORDERS } from './recordersBasics.js';
+import { STRINGS_RECORDERS } from './recordersStrings.js';
 
 const LIMIT = 400; // no run records more than this (a buggy variant that loops forever is cut off: see binarySearch)
 
@@ -2126,6 +2127,7 @@ const pairsN = ({ n }) => (n * (n - 1)) / 2;
 export const RECORDERS = {
   ...D3_RECORDERS, // chapters 12 to 16 (recordersD3.js)
   ...BASICS_RECORDERS, // PLAN DSA-BEGINNER chapter 1, Coding basics in Python (recordersBasics.js)
+  ...STRINGS_RECORDERS, // PLAN DSA-BEGINNER new lessons of chapters 4 and 5 (recordersStrings.js)
   linearSearch: { run: linearSearch, cost: ({ n }) => ({ mine: n, other: n }), keys: ['start', 'check', 'found', 'notfound'], variants: ['noStop'] },
   binarySearch: { run: binarySearch, cost: ({ n }) => ({ mine: log2floor(n) + 1, other: n }), keys: ['start', 'mid', 'found', 'right', 'left', 'notfound', 'stuck'], variants: ['ltBug', 'highMid'] },
   halving: { run: halving, cost: ({ n }) => ({ mine: log2ceil(n), other: n }), keys: ['start', 'mid', 'right', 'left', 'done'], variants: ['toZero'] },
