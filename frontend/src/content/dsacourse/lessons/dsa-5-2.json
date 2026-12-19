@@ -1,0 +1,1450 @@
+{
+  "lesson": "dsa-5-2",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "Sales 5, 3, 8, 2, 6 with running totals 0, 5, 8, 16, 18, 24. The sum from index 1 to 3 is 18 - 5 = 13.",
+      "views": [
+        {
+          "kind": "array",
+          "name": "a",
+          "items": [
+            5,
+            3,
+            8,
+            2,
+            6
+          ],
+          "win": [
+            1,
+            3
+          ]
+        },
+        {
+          "kind": "array",
+          "name": "pre",
+          "items": [
+            0,
+            5,
+            8,
+            16,
+            18,
+            24
+          ]
+        }
+      ]
+    },
+    "example": "If you know the total pages read by Friday and by Tuesday, pages read from Wednesday to Friday is one subtraction: Friday total minus Tuesday total.",
+    "name": "Range sum with prefix sums",
+    "definition": "The sum from index l to index r is pre[r + 1] - pre[l]: everything up to r, minus everything before l. Each question costs one step.",
+    "usedIn": "Sales between two dates, marks in a range of tests, data reports and many coding test questions with many queries."
+  },
+  "questions": [
+    {
+      "id": "dsa-5-2-q1",
+      "display": "7.2.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Sum from l to r",
+      "prompt": "Give back the sum of a[l] to a[r], both included (0 <= l <= r < length of a). The code leaves out a[r]. Change one line.",
+      "type": "function",
+      "fn": "range_sum",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "l",
+          "type": "int"
+        },
+        {
+          "name": "r",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              5,
+              3,
+              8,
+              2,
+              6
+            ],
+            1,
+            3
+          ],
+          13
+        ],
+        [
+          [
+            [
+              5,
+              3,
+              8,
+              2,
+              6
+            ],
+            0,
+            4
+          ],
+          24
+        ],
+        [
+          [
+            [
+              5,
+              3,
+              8,
+              2,
+              6
+            ],
+            2,
+            2
+          ],
+          8
+        ],
+        [
+          [
+            [
+              1,
+              -1,
+              4
+            ],
+            0,
+            1
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "3 + 8 + 2 = 13: pre[4] - pre[1] = 18 - 5."
+        },
+        {
+          "test": 1,
+          "why": "The whole list: 24."
+        },
+        {
+          "test": 2,
+          "why": "Just a[2]: 8."
+        }
+      ],
+      "hints": {
+        "idea": "pre[r] is the total of the numbers before index r.",
+        "approach": "To include a[r] you need pre[r + 1].",
+        "outline": "Change pre[r] - pre[l] to pre[r + 1] - pre[l]."
+      },
+      "tutorial": {
+        "steps": [
+          "Find the line that gives back the answer.",
+          "pre[r] stops before a[r].",
+          "Use pre[r + 1]."
+        ],
+        "why": "Off by one: pre has one more place than a, so the end of a range is r + 1 in pre."
+      },
+      "solution": {
+        "python": "def range_sum(a, l, r):\n    total = 0\n    pre = [0]\n    for x in a:\n        total = total + x\n        pre.append(total)\n    return pre[r + 1] - pre[l]\n",
+        "javascript": "function rangeSum(a, l, r) {\n  let total = 0;\n  const pre = [0];\n  for (const x of a) {\n    total = total + x;\n    pre.push(total);\n  }\n  return pre[r + 1] - pre[l];\n}\n",
+        "java": "class Solution {\n    public int rangeSum(int[] a, int l, int r) {\n        int[] pre = new int[a.length + 1];\n        for (int i = 0; i < a.length; i++) pre[i + 1] = pre[i] + a[i];\n        return pre[r + 1] - pre[l];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int rangeSum(vector<int> a, int l, int r) {\n        vector<int> pre(a.size() + 1, 0);\n        for (int i = 0; i < (int) a.size(); i++) pre[i + 1] = pre[i] + a[i];\n        return pre[r + 1] - pre[l];\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def range_sum(a, l, r):\n    total = 0\n    pre = [0]\n    for x in a:\n        total = total + x\n        pre.append(total)\n    return pre[r] - pre[l]\n",
+        "javascript": "function rangeSum(a, l, r) {\n  let total = 0;\n  const pre = [0];\n  for (const x of a) {\n    total = total + x;\n    pre.push(total);\n  }\n  return pre[r] - pre[l];\n}\n"
+      }
+    },
+    {
+      "id": "dsa-5-2-q2",
+      "display": "7.2.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Many questions",
+      "prompt": "queries is a list of [l, r] pairs. Give back the sum of a[l] to a[r] for each pair. Fill the blank.",
+      "type": "function",
+      "fn": "range_sums",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "queries",
+          "type": "int[][]"
+        }
+      ],
+      "returns": "int[]",
+      "tests": [
+        [
+          [
+            [
+              5,
+              3,
+              8,
+              2,
+              6
+            ],
+            [
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                2,
+                2
+              ]
+            ]
+          ],
+          [
+            13,
+            24,
+            8
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              4,
+              4
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          [
+            4,
+            8
+          ]
+        ],
+        [
+          [
+            [
+              -2,
+              5,
+              1
+            ],
+            [
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          [
+            6,
+            3
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "13, 24 and 8."
+        },
+        {
+          "test": 1,
+          "why": "No questions, no answers."
+        },
+        {
+          "test": 2,
+          "why": "4, then 8."
+        }
+      ],
+      "hints": {
+        "idea": "Build pre once, then answer each question with one subtraction.",
+        "approach": "The answer for [l, r] is pre[r + 1] - pre[l].",
+        "outline": "The blank is l."
+      },
+      "tutorial": {
+        "steps": [
+          "Build the running totals once.",
+          "For each pair, take l and r.",
+          "Put pre[r + 1] - pre[l] in the answers.",
+          "Give back the answers."
+        ],
+        "why": "Building costs n steps and each question 1, so q questions cost n + q steps."
+      },
+      "solution": {
+        "python": "def range_sums(a, queries):\n    total = 0\n    pre = [0]\n    for x in a:\n        total = total + x\n        pre.append(total)\n    out = []\n    for q in queries:\n        l = q[0]\n        r = q[1]\n        out.append(pre[r + 1] - pre[l])\n    return out\n",
+        "javascript": "function rangeSums(a, queries) {\n  let total = 0;\n  const pre = [0];\n  for (const x of a) {\n    total = total + x;\n    pre.push(total);\n  }\n  const out = [];\n  for (const q of queries) {\n    const l = q[0];\n    const r = q[1];\n    out.push(pre[r + 1] - pre[l]);\n  }\n  return out;\n}\n",
+        "java": "class Solution {\n    public int[] rangeSums(int[] a, int[][] queries) {\n        int[] pre = new int[a.length + 1];\n        for (int i = 0; i < a.length; i++) pre[i + 1] = pre[i] + a[i];\n        int[] out = new int[queries.length];\n        for (int i = 0; i < queries.length; i++) out[i] = pre[queries[i][1] + 1] - pre[queries[i][0]];\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> rangeSums(vector<int> a, vector<vector<int>> queries) {\n        vector<int> pre(a.size() + 1, 0);\n        for (int i = 0; i < (int) a.size(); i++) pre[i + 1] = pre[i] + a[i];\n        vector<int> out;\n        for (auto& q : queries) out.push_back(pre[q[1] + 1] - pre[q[0]]);\n        return out;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def range_sums(a, queries):\n    total = 0\n    pre = [0]\n    for x in a:\n        total = total + x\n        pre.append(total)\n    out = []\n    for q in queries:\n        l = q[0]\n        r = q[1]\n        out.append(pre[r + 1] - pre[___])\n    return out\n",
+        "javascript": "function rangeSums(a, queries) {\n  let total = 0;\n  const pre = [0];\n  for (const x of a) {\n    total = total + x;\n    pre.push(total);\n  }\n  const out = [];\n  for (const q of queries) {\n    const l = q[0];\n    const r = q[1];\n    out.push(pre[r + 1] - pre[___]);\n  }\n  return out;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-5-2-q3",
+      "display": "7.2.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Sales between days",
+      "prompt": "a lists sales per day; day 1 is a[0]. Give back the total sales from day first to day last, both included (1 <= first <= last <= number of days).",
+      "type": "function",
+      "fn": "sales_between",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "first",
+          "type": "int"
+        },
+        {
+          "name": "last",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              100,
+              200,
+              50,
+              300
+            ],
+            2,
+            3
+          ],
+          250
+        ],
+        [
+          [
+            [
+              100,
+              200,
+              50,
+              300
+            ],
+            1,
+            4
+          ],
+          650
+        ],
+        [
+          [
+            [
+              7
+            ],
+            1,
+            1
+          ],
+          7
+        ],
+        [
+          [
+            [
+              10,
+              20,
+              30
+            ],
+            3,
+            3
+          ],
+          30
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Days 2 and 3: 200 + 50 = 250."
+        },
+        {
+          "test": 1,
+          "why": "All four days: 650."
+        },
+        {
+          "test": 2,
+          "why": "One day: 7."
+        }
+      ],
+      "hints": {
+        "idea": "Day d is index d - 1.",
+        "approach": "So the range is index first - 1 to last - 1.",
+        "outline": "pre[last] - pre[first - 1]."
+      },
+      "tutorial": {
+        "steps": [
+          "Build the running totals.",
+          "Turn days into indexes by taking away 1.",
+          "Give back pre[last] - pre[first - 1]."
+        ],
+        "why": "With days counted from 1, pre[d] is exactly the total up to day d, which makes the formula neat."
+      },
+      "solution": {
+        "python": "def sales_between(a, first, last):\n    total = 0\n    pre = [0]\n    for x in a:\n        total = total + x\n        pre.append(total)\n    return pre[last] - pre[first - 1]\n",
+        "javascript": "function salesBetween(a, first, last) {\n  let total = 0;\n  const pre = [0];\n  for (const x of a) {\n    total = total + x;\n    pre.push(total);\n  }\n  return pre[last] - pre[first - 1];\n}\n",
+        "java": "class Solution {\n    public int salesBetween(int[] a, int first, int last) {\n        int[] pre = new int[a.length + 1];\n        for (int i = 0; i < a.length; i++) pre[i + 1] = pre[i] + a[i];\n        return pre[last] - pre[first - 1];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int salesBetween(vector<int> a, int first, int last) {\n        vector<int> pre(a.size() + 1, 0);\n        for (int i = 0; i < (int) a.size(); i++) pre[i + 1] = pre[i] + a[i];\n        return pre[last] - pre[first - 1];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-5-2-q4",
+      "display": "7.2.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Total of all answers",
+      "prompt": "queries is a list of [l, r] pairs. Give back the sum of all their range sums added together.",
+      "type": "function",
+      "fn": "all_queries_total",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "queries",
+          "type": "int[][]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              5,
+              3,
+              8,
+              2,
+              6
+            ],
+            [
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                2
+              ]
+            ]
+          ],
+          21
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ],
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                2
+              ]
+            ]
+          ],
+          6
+        ],
+        [
+          [
+            [
+              4,
+              -1
+            ],
+            [
+              [
+                1,
+                1
+              ]
+            ]
+          ],
+          -1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "13 + 8 = 21."
+        },
+        {
+          "test": 1,
+          "why": "No questions: 0."
+        },
+        {
+          "test": 2,
+          "why": "3 + 3 = 6."
+        }
+      ],
+      "hints": {
+        "idea": "Answer each question with pre and add the answers.",
+        "approach": "Keep a running total of the answers.",
+        "outline": "total = total + pre[r + 1] - pre[l]."
+      },
+      "tutorial": {
+        "steps": [
+          "Build pre.",
+          "For each pair, find its range sum.",
+          "Add it to a total.",
+          "Give back the total."
+        ],
+        "why": "Each question is still one step, so many questions stay cheap."
+      },
+      "solution": {
+        "python": "def all_queries_total(a, queries):\n    total = 0\n    pre = [0]\n    for x in a:\n        total = total + x\n        pre.append(total)\n    ans = 0\n    for q in queries:\n        ans = ans + pre[q[1] + 1] - pre[q[0]]\n    return ans\n",
+        "javascript": "function allQueriesTotal(a, queries) {\n  let total = 0;\n  const pre = [0];\n  for (const x of a) {\n    total = total + x;\n    pre.push(total);\n  }\n  let ans = 0;\n  for (const q of queries) ans = ans + pre[q[1] + 1] - pre[q[0]];\n  return ans;\n}\n",
+        "java": "class Solution {\n    public int allQueriesTotal(int[] a, int[][] queries) {\n        int[] pre = new int[a.length + 1];\n        for (int i = 0; i < a.length; i++) pre[i + 1] = pre[i] + a[i];\n        int ans = 0;\n        for (int[] q : queries) ans = ans + pre[q[1] + 1] - pre[q[0]];\n        return ans;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int allQueriesTotal(vector<int> a, vector<vector<int>> queries) {\n        vector<int> pre(a.size() + 1, 0);\n        for (int i = 0; i < (int) a.size(); i++) pre[i + 1] = pre[i] + a[i];\n        int ans = 0;\n        for (auto& q : queries) ans = ans + pre[q[1] + 1] - pre[q[0]];\n        return ans;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-5-2-q5",
+      "display": "7.2.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Ranges that reach a target",
+      "prompt": "queries is a list of [l, r] pairs. Count how many of the ranges have a sum of at least target.",
+      "type": "function",
+      "fn": "ranges_reaching",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "queries",
+          "type": "int[][]"
+        },
+        {
+          "name": "target",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              5,
+              3,
+              8,
+              2,
+              6
+            ],
+            [
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            10
+          ],
+          1
+        ],
+        [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              [
+                0,
+                1
+              ]
+            ],
+            5
+          ],
+          0
+        ],
+        [
+          [
+            [
+              9
+            ],
+            [],
+            1
+          ],
+          0
+        ],
+        [
+          [
+            [
+              2,
+              2,
+              2
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ]
+            ],
+            4
+          ],
+          2
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "13 reaches 10; 8 and 8 do not: 1."
+        },
+        {
+          "test": 1,
+          "why": "2 is less than 5: 0."
+        },
+        {
+          "test": 2,
+          "why": "No ranges: 0."
+        }
+      ],
+      "hints": {
+        "idea": "Find each range sum with pre.",
+        "approach": "Compare it with target.",
+        "outline": "if pre[r + 1] - pre[l] >= target: count + 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Build pre.",
+          "For each pair, find the range sum in one step.",
+          "Count the ones that reach target."
+        ],
+        "why": "The work for each range is the same one subtraction, whatever its length."
+      },
+      "solution": {
+        "python": "def ranges_reaching(a, queries, target):\n    total = 0\n    pre = [0]\n    for x in a:\n        total = total + x\n        pre.append(total)\n    count = 0\n    for q in queries:\n        if pre[q[1] + 1] - pre[q[0]] >= target:\n            count = count + 1\n    return count\n",
+        "javascript": "function rangesReaching(a, queries, target) {\n  let total = 0;\n  const pre = [0];\n  for (const x of a) {\n    total = total + x;\n    pre.push(total);\n  }\n  let count = 0;\n  for (const q of queries) {\n    if (pre[q[1] + 1] - pre[q[0]] >= target) count = count + 1;\n  }\n  return count;\n}\n",
+        "java": "class Solution {\n    public int rangesReaching(int[] a, int[][] queries, int target) {\n        int[] pre = new int[a.length + 1];\n        for (int i = 0; i < a.length; i++) pre[i + 1] = pre[i] + a[i];\n        int count = 0;\n        for (int[] q : queries) {\n            if (pre[q[1] + 1] - pre[q[0]] >= target) count = count + 1;\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int rangesReaching(vector<int> a, vector<vector<int>> queries, int target) {\n        vector<int> pre(a.size() + 1, 0);\n        for (int i = 0; i < (int) a.size(); i++) pre[i + 1] = pre[i] + a[i];\n        int count = 0;\n        for (auto& q : queries) {\n            if (pre[q[1] + 1] - pre[q[0]] >= target) count = count + 1;\n        }\n        return count;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-5-2-q6",
+      "display": "7.2.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Best question",
+      "prompt": "queries is a non-empty list of [l, r] pairs. Give back the position (from 0) of the pair with the biggest range sum; on a tie, the first one.",
+      "type": "function",
+      "fn": "best_query",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "queries",
+          "type": "int[][]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              5,
+              3,
+              8,
+              2,
+              6
+            ],
+            [
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                2,
+                2
+              ]
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              4,
+              4
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              -3,
+              1,
+              -2
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ]
+            ]
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "13, 24, 8: the second pair, position 1."
+        },
+        {
+          "test": 1,
+          "why": "Only one pair: 0."
+        },
+        {
+          "test": 2,
+          "why": "Both give 4: the first, 0."
+        }
+      ],
+      "hints": {
+        "idea": "Find each range sum with pre and keep the best.",
+        "approach": "Remember the best sum and its position.",
+        "outline": "Update only when a sum is strictly bigger."
+      },
+      "tutorial": {
+        "steps": [
+          "Build pre.",
+          "Find the sum of the first pair as the best.",
+          "For each other pair, update the best when its sum is bigger.",
+          "Give back the best position."
+        ],
+        "why": "Using strictly bigger keeps the first pair on a tie."
+      },
+      "solution": {
+        "python": "def best_query(a, queries):\n    total = 0\n    pre = [0]\n    for x in a:\n        total = total + x\n        pre.append(total)\n    best = 0\n    best_sum = pre[queries[0][1] + 1] - pre[queries[0][0]]\n    for i in range(len(queries)):\n        s = pre[queries[i][1] + 1] - pre[queries[i][0]]\n        if s > best_sum:\n            best_sum = s\n            best = i\n    return best\n",
+        "javascript": "function bestQuery(a, queries) {\n  let total = 0;\n  const pre = [0];\n  for (const x of a) {\n    total = total + x;\n    pre.push(total);\n  }\n  let best = 0;\n  let bestSum = pre[queries[0][1] + 1] - pre[queries[0][0]];\n  for (let i = 0; i < queries.length; i++) {\n    const s = pre[queries[i][1] + 1] - pre[queries[i][0]];\n    if (s > bestSum) {\n      bestSum = s;\n      best = i;\n    }\n  }\n  return best;\n}\n",
+        "java": "class Solution {\n    public int bestQuery(int[] a, int[][] queries) {\n        int[] pre = new int[a.length + 1];\n        for (int i = 0; i < a.length; i++) pre[i + 1] = pre[i] + a[i];\n        int best = 0;\n        int bestSum = pre[queries[0][1] + 1] - pre[queries[0][0]];\n        for (int i = 0; i < queries.length; i++) {\n            int s = pre[queries[i][1] + 1] - pre[queries[i][0]];\n            if (s > bestSum) {\n                bestSum = s;\n                best = i;\n            }\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int bestQuery(vector<int> a, vector<vector<int>> queries) {\n        vector<int> pre(a.size() + 1, 0);\n        for (int i = 0; i < (int) a.size(); i++) pre[i + 1] = pre[i] + a[i];\n        int best = 0;\n        int bestSum = pre[queries[0][1] + 1] - pre[queries[0][0]];\n        for (int i = 0; i < (int) queries.size(); i++) {\n            int s = pre[queries[i][1] + 1] - pre[queries[i][0]];\n            if (s > bestSum) {\n                bestSum = s;\n                best = i;\n            }\n        }\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-5-2-q7",
+      "display": "7.2.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Even numbers in a range",
+      "prompt": "queries is a list of [l, r] pairs. For each pair, give back how many even numbers are in a[l] to a[r].",
+      "type": "function",
+      "fn": "evens_in_ranges",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "queries",
+          "type": "int[][]"
+        }
+      ],
+      "returns": "int[]",
+      "tests": [
+        [
+          [
+            [
+              2,
+              3,
+              4,
+              7,
+              8
+            ],
+            [
+              [
+                0,
+                4
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                3,
+                3
+              ]
+            ]
+          ],
+          [
+            3,
+            1,
+            0
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              3
+            ],
+            [
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          [
+            0
+          ]
+        ],
+        [
+          [
+            [
+              6
+            ],
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              0,
+              2,
+              4
+            ],
+            [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          ],
+          [
+            3,
+            1
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "2, 4, 8: 3. Only 4: 1. 7 is odd: 0."
+        },
+        {
+          "test": 1,
+          "why": "No even numbers: 0."
+        },
+        {
+          "test": 2,
+          "why": "No questions."
+        }
+      ],
+      "hints": {
+        "idea": "Running totals can count too: add 1 for an even number and 0 for an odd one.",
+        "approach": "Build cnt where cnt[i] is the number of evens among the first i numbers.",
+        "outline": "Answer cnt[r + 1] - cnt[l]."
+      },
+      "tutorial": {
+        "steps": [
+          "Build cnt starting with 0: add 1 when x % 2 == 0.",
+          "For each pair, give back cnt[r + 1] - cnt[l]."
+        ],
+        "why": "Any yes or no question about each number can be counted in a range this way."
+      },
+      "solution": {
+        "python": "def evens_in_ranges(a, queries):\n    cnt = [0]\n    total = 0\n    for x in a:\n        if x % 2 == 0:\n            total = total + 1\n        cnt.append(total)\n    out = []\n    for q in queries:\n        out.append(cnt[q[1] + 1] - cnt[q[0]])\n    return out\n",
+        "javascript": "function evensInRanges(a, queries) {\n  const cnt = [0];\n  let total = 0;\n  for (const x of a) {\n    if (x % 2 === 0) total = total + 1;\n    cnt.push(total);\n  }\n  const out = [];\n  for (const q of queries) out.push(cnt[q[1] + 1] - cnt[q[0]]);\n  return out;\n}\n",
+        "java": "class Solution {\n    public int[] evensInRanges(int[] a, int[][] queries) {\n        int[] cnt = new int[a.length + 1];\n        for (int i = 0; i < a.length; i++) cnt[i + 1] = cnt[i] + (a[i] % 2 == 0 ? 1 : 0);\n        int[] out = new int[queries.length];\n        for (int i = 0; i < queries.length; i++) out[i] = cnt[queries[i][1] + 1] - cnt[queries[i][0]];\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> evensInRanges(vector<int> a, vector<vector<int>> queries) {\n        vector<int> cnt(a.size() + 1, 0);\n        for (int i = 0; i < (int) a.size(); i++) cnt[i + 1] = cnt[i] + (a[i] % 2 == 0 ? 1 : 0);\n        vector<int> out;\n        for (auto& q : queries) out.push_back(cnt[q[1] + 1] - cnt[q[0]]);\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-5-2-q8",
+      "display": "7.2.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Left and right difference",
+      "prompt": "For each index i, give back the difference between the sum of the numbers before i and the sum of the numbers after i, without a minus sign (always 0 or more).",
+      "type": "function",
+      "fn": "left_right_gap",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int[]",
+      "tests": [
+        [
+          [
+            [
+              10,
+              4,
+              8,
+              3
+            ]
+          ],
+          [
+            15,
+            1,
+            11,
+            22
+          ]
+        ],
+        [
+          [
+            [
+              1
+            ]
+          ],
+          [
+            0
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              2,
+              2,
+              2
+            ]
+          ],
+          [
+            4,
+            0,
+            4
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Index 0: 0 and 15, so 15. Then 10 and 11 is 1, 14 and 3 is 11, 22 and 0 is 22."
+        },
+        {
+          "test": 1,
+          "why": "Both sides are empty: 0."
+        },
+        {
+          "test": 2,
+          "why": "Nothing."
+        }
+      ],
+      "hints": {
+        "idea": "Left is pre[i]; right is total - pre[i + 1].",
+        "approach": "Build pre once.",
+        "outline": "gap = left - right; if gap < 0: gap = -gap."
+      },
+      "tutorial": {
+        "steps": [
+          "Build pre.",
+          "For each i, left = pre[i] and right = pre[n] - pre[i + 1].",
+          "Take the difference without its minus sign.",
+          "Give back the list."
+        ],
+        "why": "Both sides of every place come from the same pre in one step each."
+      },
+      "solution": {
+        "python": "def left_right_gap(a):\n    total = 0\n    pre = [0]\n    for x in a:\n        total = total + x\n        pre.append(total)\n    n = len(a)\n    out = []\n    for i in range(n):\n        gap = pre[i] - (pre[n] - pre[i + 1])\n        if gap < 0:\n            gap = -gap\n        out.append(gap)\n    return out\n",
+        "javascript": "function leftRightGap(a) {\n  let total = 0;\n  const pre = [0];\n  for (const x of a) {\n    total = total + x;\n    pre.push(total);\n  }\n  const n = a.length;\n  const out = [];\n  for (let i = 0; i < n; i++) {\n    let gap = pre[i] - (pre[n] - pre[i + 1]);\n    if (gap < 0) gap = -gap;\n    out.push(gap);\n  }\n  return out;\n}\n",
+        "java": "class Solution {\n    public int[] leftRightGap(int[] a) {\n        int[] pre = new int[a.length + 1];\n        for (int i = 0; i < a.length; i++) pre[i + 1] = pre[i] + a[i];\n        int n = a.length;\n        int[] out = new int[n];\n        for (int i = 0; i < n; i++) out[i] = Math.abs(pre[i] - (pre[n] - pre[i + 1]));\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> leftRightGap(vector<int> a) {\n        vector<int> pre(a.size() + 1, 0);\n        for (int i = 0; i < (int) a.size(); i++) pre[i + 1] = pre[i] + a[i];\n        int n = a.size();\n        vector<int> out;\n        for (int i = 0; i < n; i++) out.push_back(abs(pre[i] - (pre[n] - pre[i + 1])));\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-5-2-q9",
+      "display": "7.2.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Vowel words in a range",
+      "prompt": "words is a list of small-letter words. queries is a list of [l, r] pairs. For each pair, count the words from words[l] to words[r] that start and end with a vowel (a, e, i, o, u).",
+      "type": "function",
+      "fn": "vowel_words",
+      "params": [
+        {
+          "name": "words",
+          "type": "string[]"
+        },
+        {
+          "name": "queries",
+          "type": "int[][]"
+        }
+      ],
+      "returns": "int[]",
+      "tests": [
+        [
+          [
+            [
+              "aba",
+              "bcb",
+              "ece",
+              "aa",
+              "e"
+            ],
+            [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                4
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          ],
+          [
+            2,
+            3,
+            0
+          ]
+        ],
+        [
+          [
+            [
+              "a",
+              "e",
+              "i"
+            ],
+            [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        [
+          [
+            [
+              "xyz"
+            ],
+            [
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          [
+            0
+          ]
+        ],
+        [
+          [
+            [
+              "oreo",
+              "idli"
+            ],
+            []
+          ],
+          []
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "aba and ece: 2. ece, aa, e: 3. bcb: 0."
+        },
+        {
+          "test": 1,
+          "why": "All are vowels: 3 and 1."
+        },
+        {
+          "test": 2,
+          "why": "xyz: 0."
+        }
+      ],
+      "hints": {
+        "idea": "Mark each word 1 if it starts and ends with a vowel, else 0.",
+        "approach": "Build running totals of the marks.",
+        "outline": "Each answer is cnt[r + 1] - cnt[l]."
+      },
+      "tutorial": {
+        "steps": [
+          "Check each word: first and last letter both vowels.",
+          "Build running counts with a 0 in front.",
+          "Answer each pair with one subtraction."
+        ],
+        "why": "The test on each word is done once while building, not once per question."
+      },
+      "solution": {
+        "python": "def vowel_words(words, queries):\n    cnt = [0]\n    total = 0\n    for w in words:\n        if w[0] in \"aeiou\" and w[len(w) - 1] in \"aeiou\":\n            total = total + 1\n        cnt.append(total)\n    out = []\n    for q in queries:\n        out.append(cnt[q[1] + 1] - cnt[q[0]])\n    return out\n",
+        "javascript": "function vowelWords(words, queries) {\n  const v = \"aeiou\";\n  const cnt = [0];\n  let total = 0;\n  for (const w of words) {\n    if (v.indexOf(w[0]) >= 0 && v.indexOf(w[w.length - 1]) >= 0) total = total + 1;\n    cnt.push(total);\n  }\n  const out = [];\n  for (const q of queries) out.push(cnt[q[1] + 1] - cnt[q[0]]);\n  return out;\n}\n",
+        "java": "class Solution {\n    public int[] vowelWords(String[] words, int[][] queries) {\n        String v = \"aeiou\";\n        int[] cnt = new int[words.length + 1];\n        for (int i = 0; i < words.length; i++) {\n            String w = words[i];\n            boolean ok = v.indexOf(w.charAt(0)) >= 0 && v.indexOf(w.charAt(w.length() - 1)) >= 0;\n            cnt[i + 1] = cnt[i] + (ok ? 1 : 0);\n        }\n        int[] out = new int[queries.length];\n        for (int i = 0; i < queries.length; i++) out[i] = cnt[queries[i][1] + 1] - cnt[queries[i][0]];\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> vowelWords(vector<string> words, vector<vector<int>> queries) {\n        string v = \"aeiou\";\n        vector<int> cnt(words.size() + 1, 0);\n        for (int i = 0; i < (int) words.size(); i++) {\n            string w = words[i];\n            bool ok = v.find(w[0]) != string::npos && v.find(w.back()) != string::npos;\n            cnt[i + 1] = cnt[i] + (ok ? 1 : 0);\n        }\n        vector<int> out;\n        for (auto& q : queries) out.push_back(cnt[q[1] + 1] - cnt[q[0]]);\n        return out;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-5-2-q10",
+      "display": "7.2.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Sum of a box in a grid",
+      "prompt": "grid is a table of numbers (a list of rows, at least one row). Give back the sum of the box from row r1, column c1 to row r2, column c2, all included.",
+      "type": "function",
+      "fn": "box_sum",
+      "params": [
+        {
+          "name": "grid",
+          "type": "int[][]"
+        },
+        {
+          "name": "r1",
+          "type": "int"
+        },
+        {
+          "name": "c1",
+          "type": "int"
+        },
+        {
+          "name": "r2",
+          "type": "int"
+        },
+        {
+          "name": "c2",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              [
+                3,
+                0,
+                1
+              ],
+              [
+                5,
+                6,
+                3
+              ],
+              [
+                1,
+                2,
+                0
+              ]
+            ],
+            1,
+            1,
+            2,
+            2
+          ],
+          11
+        ],
+        [
+          [
+            [
+              [
+                3,
+                0,
+                1
+              ],
+              [
+                5,
+                6,
+                3
+              ],
+              [
+                1,
+                2,
+                0
+              ]
+            ],
+            0,
+            0,
+            2,
+            2
+          ],
+          21
+        ],
+        [
+          [
+            [
+              [
+                7
+              ]
+            ],
+            0,
+            0,
+            0,
+            0
+          ],
+          7
+        ],
+        [
+          [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            0,
+            1,
+            1,
+            1
+          ],
+          6
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "6 + 3 + 2 + 0 = 11."
+        },
+        {
+          "test": 1,
+          "why": "The whole grid: 21."
+        },
+        {
+          "test": 2,
+          "why": "One box: 7."
+        }
+      ],
+      "hints": {
+        "idea": "Build a running-total table: P[i][j] is the sum of the box above and left of row i, column j.",
+        "approach": "P[i + 1][j + 1] = grid[i][j] + P[i][j + 1] + P[i + 1][j] - P[i][j].",
+        "outline": "Answer = P[r2 + 1][c2 + 1] - P[r1][c2 + 1] - P[r2 + 1][c1] + P[r1][c1]."
+      },
+      "tutorial": {
+        "steps": [
+          "Make a table P one row and one column bigger, full of 0.",
+          "Fill it with the rule: this cell, plus above, plus left, minus the corner counted twice.",
+          "Take the big box, cut off the strip above and the strip on the left, and add back the corner cut twice."
+        ],
+        "why": "This is range sums in two directions: the corner is taken away twice, so it is added back once."
+      },
+      "solution": {
+        "python": "def box_sum(grid, r1, c1, r2, c2):\n    rows = len(grid)\n    cols = len(grid[0])\n    p = []\n    for i in range(rows + 1):\n        p.append([0] * (cols + 1))\n    for i in range(rows):\n        for j in range(cols):\n            p[i + 1][j + 1] = grid[i][j] + p[i][j + 1] + p[i + 1][j] - p[i][j]\n    return p[r2 + 1][c2 + 1] - p[r1][c2 + 1] - p[r2 + 1][c1] + p[r1][c1]\n",
+        "javascript": "function boxSum(grid, r1, c1, r2, c2) {\n  const rows = grid.length;\n  const cols = grid[0].length;\n  const p = [];\n  for (let i = 0; i <= rows; i++) {\n    const row = [];\n    for (let j = 0; j <= cols; j++) row.push(0);\n    p.push(row);\n  }\n  for (let i = 0; i < rows; i++) {\n    for (let j = 0; j < cols; j++) {\n      p[i + 1][j + 1] = grid[i][j] + p[i][j + 1] + p[i + 1][j] - p[i][j];\n    }\n  }\n  return p[r2 + 1][c2 + 1] - p[r1][c2 + 1] - p[r2 + 1][c1] + p[r1][c1];\n}\n",
+        "java": "class Solution {\n    public int boxSum(int[][] grid, int r1, int c1, int r2, int c2) {\n        int rows = grid.length, cols = grid[0].length;\n        int[][] p = new int[rows + 1][cols + 1];\n        for (int i = 0; i < rows; i++) {\n            for (int j = 0; j < cols; j++) {\n                p[i + 1][j + 1] = grid[i][j] + p[i][j + 1] + p[i + 1][j] - p[i][j];\n            }\n        }\n        return p[r2 + 1][c2 + 1] - p[r1][c2 + 1] - p[r2 + 1][c1] + p[r1][c1];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int boxSum(vector<vector<int>> grid, int r1, int c1, int r2, int c2) {\n        int rows = grid.size(), cols = grid[0].size();\n        vector<vector<int>> p(rows + 1, vector<int>(cols + 1, 0));\n        for (int i = 0; i < rows; i++) {\n            for (int j = 0; j < cols; j++) {\n                p[i + 1][j + 1] = grid[i][j] + p[i][j + 1] + p[i + 1][j] - p[i][j];\n            }\n        }\n        return p[r2 + 1][c2 + 1] - p[r1][c2 + 1] - p[r2 + 1][c1] + p[r1][c1];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-5-2-q11",
+      "display": "Assignment 7.2",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Best week of sales",
+      "prompt": "a lists daily sales and k is a number of days (1 <= k <= number of days). Using running totals, give back the biggest total of any k days in a row.",
+      "type": "function",
+      "fn": "best_k_days",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              5,
+              3,
+              8,
+              2,
+              6
+            ],
+            2
+          ],
+          11
+        ],
+        [
+          [
+            [
+              5,
+              3,
+              8,
+              2,
+              6
+            ],
+            5
+          ],
+          24
+        ],
+        [
+          [
+            [
+              4,
+              -1,
+              9
+            ],
+            1
+          ],
+          9
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            3
+          ],
+          9
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "3 + 8 = 11 is the best pair."
+        },
+        {
+          "test": 1,
+          "why": "All five days: 24."
+        },
+        {
+          "test": 2,
+          "why": "The best single day: 9."
+        }
+      ],
+      "hints": {
+        "idea": "The k days starting at i add up to pre[i + k] - pre[i].",
+        "approach": "Try every start i from 0 to n - k.",
+        "outline": "best = max(best, pre[i + k] - pre[i])."
+      },
+      "tutorial": {
+        "steps": [
+          "Build pre.",
+          "For every start, find the k-day total with one subtraction.",
+          "Keep the biggest.",
+          "Give back it."
+        ],
+        "why": "This gives the same answer as the fixed sliding window, using range sums instead of add and drop."
+      },
+      "solution": {
+        "python": "def best_k_days(a, k):\n    total = 0\n    pre = [0]\n    for x in a:\n        total = total + x\n        pre.append(total)\n    best = pre[k] - pre[0]\n    for i in range(len(a) - k + 1):\n        best = max(best, pre[i + k] - pre[i])\n    return best\n",
+        "javascript": "function bestKDays(a, k) {\n  let total = 0;\n  const pre = [0];\n  for (const x of a) {\n    total = total + x;\n    pre.push(total);\n  }\n  let best = pre[k] - pre[0];\n  for (let i = 0; i + k <= a.length; i++) best = Math.max(best, pre[i + k] - pre[i]);\n  return best;\n}\n",
+        "java": "class Solution {\n    public int bestKDays(int[] a, int k) {\n        int[] pre = new int[a.length + 1];\n        for (int i = 0; i < a.length; i++) pre[i + 1] = pre[i] + a[i];\n        int best = pre[k] - pre[0];\n        for (int i = 0; i + k <= a.length; i++) best = Math.max(best, pre[i + k] - pre[i]);\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int bestKDays(vector<int> a, int k) {\n        vector<int> pre(a.size() + 1, 0);\n        for (int i = 0; i < (int) a.size(); i++) pre[i + 1] = pre[i] + a[i];\n        int best = pre[k] - pre[0];\n        for (int i = 0; i + k <= (int) a.size(); i++) best = max(best, pre[i + k] - pre[i]);\n        return best;\n    }\n};\n"
+      }
+    }
+  ]
+}

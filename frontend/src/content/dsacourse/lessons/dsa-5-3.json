@@ -1,0 +1,1171 @@
+{
+  "lesson": "dsa-5-3",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "Numbers 3, 4, 7, 2, -3, 1 with running totals 3, 7, 14, 16, 13, 14. A run adds to 7 when an earlier total is 7 less than this one.",
+      "views": [
+        {
+          "kind": "array",
+          "name": "a",
+          "items": [
+            3,
+            4,
+            7,
+            2,
+            -3,
+            1
+          ]
+        },
+        {
+          "kind": "array",
+          "name": "total",
+          "items": [
+            3,
+            7,
+            14,
+            16,
+            13,
+            14
+          ]
+        }
+      ]
+    },
+    "example": "Your phone shows the total steps since morning at each hour. To find hours in a row with exactly 7000 steps, look for an earlier reading exactly 7000 less than now.",
+    "name": "Prefix sums with a dictionary",
+    "definition": "Count the runs that add to k in one pass: keep how often each running total was seen; at each place add how many times total - k was seen. Start with total 0 seen once.",
+    "usedIn": "Spending that adds to a budget exactly, balanced stretches in data, and a very common coding test question."
+  },
+  "questions": [
+    {
+      "id": "dsa-5-3-q1",
+      "display": "7.3.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Count runs that add to k",
+      "prompt": "Give back how many runs of numbers in a row add up to exactly k. Numbers may be negative. The code forgets the total before any number. Change one line.",
+      "type": "function",
+      "fn": "count_runs",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              3,
+              4,
+              7,
+              2,
+              -3,
+              1
+            ],
+            7
+          ],
+          3
+        ],
+        [
+          [
+            [
+              3,
+              4,
+              7
+            ],
+            7
+          ],
+          2
+        ],
+        [
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            2
+          ],
+          2
+        ],
+        [
+          [
+            [
+              1,
+              -1,
+              0
+            ],
+            0
+          ],
+          3
+        ],
+        [
+          [
+            [
+              5
+            ],
+            5
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "3, 4, then 7 alone, then 7, 2, -3, 1: 3 runs."
+        },
+        {
+          "test": 1,
+          "why": "3, 4 and 7: 2."
+        },
+        {
+          "test": 2,
+          "why": "1, 1 twice: 2."
+        }
+      ],
+      "hints": {
+        "idea": "A run starting at index 0 needs an earlier total of 0.",
+        "approach": "The total before any number is 0, seen once.",
+        "outline": "Change seen = {} to seen = {0: 1}."
+      },
+      "tutorial": {
+        "steps": [
+          "Find where seen starts.",
+          "It starts empty, so runs from the start are missed.",
+          "Start it as {0: 1}."
+        ],
+        "why": "Without the starting 0, any run that begins at the first number is never counted."
+      },
+      "solution": {
+        "python": "def count_runs(a, k):\n    seen = {0: 1}\n    total = 0\n    count = 0\n    for x in a:\n        total = total + x\n        need = total - k\n        count = count + seen.get(need, 0)\n        seen[total] = seen.get(total, 0) + 1\n    return count\n",
+        "javascript": "function countRuns(a, k) {\n  const seen = new Map();\n  seen.set(0, 1);\n  let total = 0;\n  let count = 0;\n  for (const x of a) {\n    total = total + x;\n    const need = total - k;\n    count = count + (seen.get(need) || 0);\n    seen.set(total, (seen.get(total) || 0) + 1);\n  }\n  return count;\n}\n",
+        "java": "class Solution {\n    public int countRuns(int[] a, int k) {\n        Map<Integer, Integer> seen = new HashMap<>();\n        seen.put(0, 1);\n        int total = 0, count = 0;\n        for (int x : a) {\n            total = total + x;\n            count = count + seen.getOrDefault(total - k, 0);\n            seen.put(total, seen.getOrDefault(total, 0) + 1);\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int countRuns(vector<int> a, int k) {\n        unordered_map<int, int> seen;\n        seen[0] = 1;\n        int total = 0, count = 0;\n        for (int x : a) {\n            total = total + x;\n            if (seen.count(total - k)) count = count + seen[total - k];\n            seen[total] = seen[total] + 1;\n        }\n        return count;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def count_runs(a, k):\n    seen = {}\n    total = 0\n    count = 0\n    for x in a:\n        total = total + x\n        need = total - k\n        count = count + seen.get(need, 0)\n        seen[total] = seen.get(total, 0) + 1\n    return count\n",
+        "javascript": "function countRuns(a, k) {\n  const seen = new Map();\n  seen.set(0, 0);\n  let total = 0;\n  let count = 0;\n  for (const x of a) {\n    total = total + x;\n    const need = total - k;\n    count = count + (seen.get(need) || 0);\n    seen.set(total, (seen.get(total) || 0) + 1);\n  }\n  return count;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-5-3-q2",
+      "display": "7.3.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Missing totals count as zero",
+      "prompt": "Same task: count the runs that add up to exactly k. Fill the blank: how many times was a total seen if it was never seen?",
+      "type": "function",
+      "fn": "count_runs_k",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            3
+          ],
+          2
+        ],
+        [
+          [
+            [
+              2,
+              2,
+              2
+            ],
+            4
+          ],
+          2
+        ],
+        [
+          [
+            [
+              0,
+              0
+            ],
+            0
+          ],
+          3
+        ],
+        [
+          [
+            [
+              4
+            ],
+            1
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1, 2 and 3: 2 runs."
+        },
+        {
+          "test": 1,
+          "why": "2, 2 twice: 2."
+        },
+        {
+          "test": 2,
+          "why": "0, 0 and each 0 alone: 3."
+        }
+      ],
+      "hints": {
+        "idea": "A total that was never seen was seen 0 times.",
+        "approach": "The look-up gives a default for a missing key.",
+        "outline": "The blank is 0."
+      },
+      "tutorial": {
+        "steps": [
+          "Add x to the total.",
+          "Look up how many times total - k was seen, 0 if never.",
+          "Add that to count, then store the total."
+        ],
+        "why": "Without a default the look-up of a missing total fails or gives an empty value."
+      },
+      "solution": {
+        "python": "def count_runs_k(a, k):\n    seen = {0: 1}\n    total = 0\n    count = 0\n    for x in a:\n        total = total + x\n        need = total - k\n        count = count + seen.get(need, 0)\n        seen[total] = seen.get(total, 0) + 1\n    return count\n",
+        "javascript": "function countRunsK(a, k) {\n  const seen = new Map();\n  seen.set(0, 1);\n  let total = 0;\n  let count = 0;\n  for (const x of a) {\n    total = total + x;\n    const need = total - k;\n    count = count + (seen.get(need) || 0);\n    seen.set(total, (seen.get(total) || 0) + 1);\n  }\n  return count;\n}\n",
+        "java": "class Solution {\n    public int countRunsK(int[] a, int k) {\n        Map<Integer, Integer> seen = new HashMap<>();\n        seen.put(0, 1);\n        int total = 0, count = 0;\n        for (int x : a) {\n            total = total + x;\n            count = count + seen.getOrDefault(total - k, 0);\n            seen.put(total, seen.getOrDefault(total, 0) + 1);\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int countRunsK(vector<int> a, int k) {\n        unordered_map<int, int> seen;\n        seen[0] = 1;\n        int total = 0, count = 0;\n        for (int x : a) {\n            total = total + x;\n            if (seen.count(total - k)) count = count + seen[total - k];\n            seen[total] = seen[total] + 1;\n        }\n        return count;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def count_runs_k(a, k):\n    seen = {0: 1}\n    total = 0\n    count = 0\n    for x in a:\n        total = total + x\n        need = total - k\n        count = count + seen.get(need, ___)\n        seen[total] = seen.get(total, 0) + 1\n    return count\n",
+        "javascript": "function countRunsK(a, k) {\n  const seen = new Map();\n  seen.set(0, 1);\n  let total = 0;\n  let count = 0;\n  for (const x of a) {\n    total = total + x;\n    const need = total - k;\n    count = count + (seen.get(need) || ___);\n    seen.set(total, (seen.get(total) || 0) + 1);\n  }\n  return count;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-5-3-q3",
+      "display": "7.3.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Check every run",
+      "prompt": "Count the runs of numbers in a row that add up to exactly k by trying every start and every end. This is the slow way, about n times n steps.",
+      "type": "function",
+      "fn": "count_runs_slow",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              3,
+              4,
+              7
+            ],
+            7
+          ],
+          2
+        ],
+        [
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            2
+          ],
+          2
+        ],
+        [
+          [
+            [],
+            0
+          ],
+          0
+        ],
+        [
+          [
+            [
+              -1,
+              1,
+              5
+            ],
+            5
+          ],
+          2
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "3, 4 and 7: 2."
+        },
+        {
+          "test": 1,
+          "why": "Two runs of 1, 1."
+        },
+        {
+          "test": 2,
+          "why": "No runs: 0."
+        }
+      ],
+      "hints": {
+        "idea": "Fix a start i, then grow the end j and keep a sum.",
+        "approach": "Each time the sum is k, count it.",
+        "outline": "Two loops: for i, s = 0, for j from i: s + a[j]; if s == k: count + 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Pick each start.",
+          "Grow the run to the right, adding one number at a time.",
+          "Count every time the sum equals k."
+        ],
+        "why": "This is a good check for the fast method: both must give the same count."
+      },
+      "solution": {
+        "python": "def count_runs_slow(a, k):\n    count = 0\n    for i in range(len(a)):\n        s = 0\n        for j in range(i, len(a)):\n            s = s + a[j]\n            if s == k:\n                count = count + 1\n    return count\n",
+        "javascript": "function countRunsSlow(a, k) {\n  let count = 0;\n  for (let i = 0; i < a.length; i++) {\n    let s = 0;\n    for (let j = i; j < a.length; j++) {\n      s = s + a[j];\n      if (s === k) count = count + 1;\n    }\n  }\n  return count;\n}\n",
+        "java": "class Solution {\n    public int countRunsSlow(int[] a, int k) {\n        int count = 0;\n        for (int i = 0; i < a.length; i++) {\n            int s = 0;\n            for (int j = i; j < a.length; j++) {\n                s = s + a[j];\n                if (s == k) count = count + 1;\n            }\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int countRunsSlow(vector<int> a, int k) {\n        int count = 0;\n        for (int i = 0; i < (int) a.size(); i++) {\n            int s = 0;\n            for (int j = i; j < (int) a.size(); j++) {\n                s = s + a[j];\n                if (s == k) count = count + 1;\n            }\n        }\n        return count;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-5-3-q4",
+      "display": "7.3.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Is there a run?",
+      "prompt": "Give back True if some run of numbers in a row adds up to exactly k. Numbers may be negative.",
+      "type": "function",
+      "fn": "has_run",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              2,
+              -1,
+              3
+            ],
+            2
+          ],
+          true
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ],
+            4
+          ],
+          false
+        ],
+        [
+          [
+            [],
+            0
+          ],
+          false
+        ],
+        [
+          [
+            [
+              5,
+              -5,
+              4
+            ],
+            4
+          ],
+          true
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "2 alone works: True."
+        },
+        {
+          "test": 1,
+          "why": "Runs give 1, 2 and 3: False."
+        },
+        {
+          "test": 2,
+          "why": "No runs at all: False."
+        }
+      ],
+      "hints": {
+        "idea": "A run ending here adds to k when total - k was an earlier total.",
+        "approach": "Keep a set of totals seen, starting with 0.",
+        "outline": "If total - k is in seen: True; add total."
+      },
+      "tutorial": {
+        "steps": [
+          "Start a set with 0.",
+          "Add each number to the total.",
+          "If total - k is in the set, give back True.",
+          "Add the total to the set; False at the end."
+        ],
+        "why": "When only yes or no is needed, a set of totals is enough; counting needs a dictionary."
+      },
+      "solution": {
+        "python": "def has_run(a, k):\n    seen = set()\n    seen.add(0)\n    total = 0\n    for x in a:\n        total = total + x\n        if total - k in seen:\n            return True\n        seen.add(total)\n    return False\n",
+        "javascript": "function hasRun(a, k) {\n  const seen = new Set();\n  seen.add(0);\n  let total = 0;\n  for (const x of a) {\n    total = total + x;\n    if (seen.has(total - k)) return true;\n    seen.add(total);\n  }\n  return false;\n}\n",
+        "java": "class Solution {\n    public boolean hasRun(int[] a, int k) {\n        Set<Integer> seen = new HashSet<>();\n        seen.add(0);\n        int total = 0;\n        for (int x : a) {\n            total = total + x;\n            if (seen.contains(total - k)) return true;\n            seen.add(total);\n        }\n        return false;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool hasRun(vector<int> a, int k) {\n        unordered_set<int> seen;\n        seen.insert(0);\n        int total = 0;\n        for (int x : a) {\n            total = total + x;\n            if (seen.count(total - k)) return true;\n            seen.insert(total);\n        }\n        return false;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-5-3-q5",
+      "display": "7.3.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Longest run that adds to k",
+      "prompt": "Give back the length of the longest run of numbers in a row that adds up to exactly k, or 0 if there is none.",
+      "type": "function",
+      "fn": "longest_run_k",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              1,
+              -1,
+              5,
+              -2,
+              3
+            ],
+            3
+          ],
+          4
+        ],
+        [
+          [
+            [
+              -2,
+              -1,
+              2,
+              1
+            ],
+            1
+          ],
+          2
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ],
+            7
+          ],
+          0
+        ],
+        [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            0
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1, -1, 5, -2 adds to 3: 4 numbers."
+        },
+        {
+          "test": 1,
+          "why": "-1, 2 adds to 1: 2."
+        },
+        {
+          "test": 2,
+          "why": "No run: 0."
+        }
+      ],
+      "hints": {
+        "idea": "For the longest run, you want the earliest place each total appeared.",
+        "approach": "Store each total with its first index only; total 0 is at index -1.",
+        "outline": "If total - k was seen at j: length i - j."
+      },
+      "tutorial": {
+        "steps": [
+          "Start with first = {0: -1}.",
+          "Walk the numbers with a running total.",
+          "If total - k is in first, the run from first[total - k] + 1 to i adds to k.",
+          "Store the total only if it is new; keep the longest."
+        ],
+        "why": "Keeping only the first place of each total makes every run as long as it can be."
+      },
+      "solution": {
+        "python": "def longest_run_k(a, k):\n    first = {0: -1}\n    total = 0\n    best = 0\n    for i in range(len(a)):\n        total = total + a[i]\n        if total - k in first:\n            best = max(best, i - first[total - k])\n        if total not in first:\n            first[total] = i\n    return best\n",
+        "javascript": "function longestRunK(a, k) {\n  const first = new Map();\n  first.set(0, -1);\n  let total = 0;\n  let best = 0;\n  for (let i = 0; i < a.length; i++) {\n    total = total + a[i];\n    if (first.has(total - k)) best = Math.max(best, i - first.get(total - k));\n    if (!first.has(total)) first.set(total, i);\n  }\n  return best;\n}\n",
+        "java": "class Solution {\n    public int longestRunK(int[] a, int k) {\n        Map<Integer, Integer> first = new HashMap<>();\n        first.put(0, -1);\n        int total = 0, best = 0;\n        for (int i = 0; i < a.length; i++) {\n            total = total + a[i];\n            if (first.containsKey(total - k)) best = Math.max(best, i - first.get(total - k));\n            if (!first.containsKey(total)) first.put(total, i);\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int longestRunK(vector<int> a, int k) {\n        unordered_map<int, int> first;\n        first[0] = -1;\n        int total = 0, best = 0;\n        for (int i = 0; i < (int) a.size(); i++) {\n            total = total + a[i];\n            if (first.count(total - k)) best = max(best, i - first[total - k]);\n            if (!first.count(total)) first[total] = i;\n        }\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-5-3-q6",
+      "display": "7.3.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Zero-sum runs",
+      "prompt": "Count the runs of numbers in a row that add up to exactly 0.",
+      "type": "function",
+      "fn": "count_zero_runs",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              1,
+              -1,
+              1,
+              -1
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              0,
+              0
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              2,
+              -2,
+              3,
+              0
+            ]
+          ],
+          2
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1, -1 twice, -1, 1 once and all four numbers: 4."
+        },
+        {
+          "test": 1,
+          "why": "No run adds to 0."
+        },
+        {
+          "test": 2,
+          "why": "0, 0 and each 0 alone: 3."
+        }
+      ],
+      "hints": {
+        "idea": "A run adds to 0 when the same total appears twice.",
+        "approach": "Count each total; when a total comes again, every earlier time makes one run.",
+        "outline": "count + seen.get(total, 0); then seen[total] + 1. Start with seen = {0: 1}."
+      },
+      "tutorial": {
+        "steps": [
+          "Start with total 0 seen once.",
+          "For each number, update the total.",
+          "Add how many times this total was seen before.",
+          "Count this total too."
+        ],
+        "why": "This is count runs that add to k with k = 0: need is just the total itself."
+      },
+      "solution": {
+        "python": "def count_zero_runs(a):\n    seen = {0: 1}\n    total = 0\n    count = 0\n    for x in a:\n        total = total + x\n        count = count + seen.get(total, 0)\n        seen[total] = seen.get(total, 0) + 1\n    return count\n",
+        "javascript": "function countZeroRuns(a) {\n  const seen = new Map();\n  seen.set(0, 1);\n  let total = 0;\n  let count = 0;\n  for (const x of a) {\n    total = total + x;\n    count = count + (seen.get(total) || 0);\n    seen.set(total, (seen.get(total) || 0) + 1);\n  }\n  return count;\n}\n",
+        "java": "class Solution {\n    public int countZeroRuns(int[] a) {\n        Map<Integer, Integer> seen = new HashMap<>();\n        seen.put(0, 1);\n        int total = 0, count = 0;\n        for (int x : a) {\n            total = total + x;\n            count = count + seen.getOrDefault(total, 0);\n            seen.put(total, seen.getOrDefault(total, 0) + 1);\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int countZeroRuns(vector<int> a) {\n        unordered_map<int, int> seen;\n        seen[0] = 1;\n        int total = 0, count = 0;\n        for (int x : a) {\n            total = total + x;\n            count = count + seen[total];\n            seen[total] = seen[total] + 1;\n        }\n        return count;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-5-3-q7",
+      "display": "7.3.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Equal zeros and ones",
+      "prompt": "a holds only 0s and 1s. Give back the length of the longest run with as many 0s as 1s.",
+      "type": "function",
+      "fn": "equal_zeros_ones",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              0,
+              0,
+              1,
+              1,
+              1
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              1,
+              1
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              0,
+              1,
+              1,
+              0,
+              1,
+              1
+            ]
+          ],
+          4
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "0, 1 or 1, 0: 2."
+        },
+        {
+          "test": 1,
+          "why": "0, 0, 1, 1: 4."
+        },
+        {
+          "test": 2,
+          "why": "No 0s: 0."
+        }
+      ],
+      "hints": {
+        "idea": "Count a 1 as +1 and a 0 as -1; an equal run adds to 0.",
+        "approach": "Use the longest-run idea with k = 0.",
+        "outline": "first = {0: -1}; if total in first: best = max(best, i - first[total]); else store i."
+      },
+      "tutorial": {
+        "steps": [
+          "Turn each 0 into -1 while adding to the total.",
+          "Keep the first index of each total, with 0 at -1.",
+          "When a total comes again, the run between adds to 0.",
+          "Keep the longest."
+        ],
+        "why": "Changing 0 to -1 turns a counting question into a sum question that prefix sums can answer."
+      },
+      "solution": {
+        "python": "def equal_zeros_ones(a):\n    first = {0: -1}\n    total = 0\n    best = 0\n    for i in range(len(a)):\n        if a[i] == 1:\n            total = total + 1\n        else:\n            total = total - 1\n        if total in first:\n            best = max(best, i - first[total])\n        else:\n            first[total] = i\n    return best\n",
+        "javascript": "function equalZerosOnes(a) {\n  const first = new Map();\n  first.set(0, -1);\n  let total = 0;\n  let best = 0;\n  for (let i = 0; i < a.length; i++) {\n    total = total + (a[i] === 1 ? 1 : -1);\n    if (first.has(total)) best = Math.max(best, i - first.get(total));\n    else first.set(total, i);\n  }\n  return best;\n}\n",
+        "java": "class Solution {\n    public int equalZerosOnes(int[] a) {\n        Map<Integer, Integer> first = new HashMap<>();\n        first.put(0, -1);\n        int total = 0, best = 0;\n        for (int i = 0; i < a.length; i++) {\n            total = total + (a[i] == 1 ? 1 : -1);\n            if (first.containsKey(total)) best = Math.max(best, i - first.get(total));\n            else first.put(total, i);\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int equalZerosOnes(vector<int> a) {\n        unordered_map<int, int> first;\n        first[0] = -1;\n        int total = 0, best = 0;\n        for (int i = 0; i < (int) a.size(); i++) {\n            total = total + (a[i] == 1 ? 1 : -1);\n            if (first.count(total)) best = max(best, i - first[total]);\n            else first[total] = i;\n        }\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-5-3-q8",
+      "display": "7.3.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Zero-sum run exists",
+      "prompt": "Give back True if some run of numbers in a row (at least one number) adds up to 0.",
+      "type": "function",
+      "fn": "has_zero_run",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              4,
+              2,
+              -3,
+              1,
+              6
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            [
+              0
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            []
+          ],
+          false
+        ],
+        [
+          [
+            [
+              5,
+              -5
+            ]
+          ],
+          true
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "2, -3, 1 adds to 0: True."
+        },
+        {
+          "test": 1,
+          "why": "Totals 1, 3, 6 never repeat: False."
+        },
+        {
+          "test": 2,
+          "why": "0 alone: True."
+        }
+      ],
+      "hints": {
+        "idea": "A run adds to 0 exactly when a running total repeats (0 counts as seen at the start).",
+        "approach": "Keep a set of totals.",
+        "outline": "If total is in seen: True; else add it."
+      },
+      "tutorial": {
+        "steps": [
+          "Start a set with 0.",
+          "Add each number to the total.",
+          "If the total is already in the set, give back True.",
+          "Add it; False at the end."
+        ],
+        "why": "Same total twice means the numbers between them add to nothing."
+      },
+      "solution": {
+        "python": "def has_zero_run(a):\n    seen = set()\n    seen.add(0)\n    total = 0\n    for x in a:\n        total = total + x\n        if total in seen:\n            return True\n        seen.add(total)\n    return False\n",
+        "javascript": "function hasZeroRun(a) {\n  const seen = new Set();\n  seen.add(0);\n  let total = 0;\n  for (const x of a) {\n    total = total + x;\n    if (seen.has(total)) return true;\n    seen.add(total);\n  }\n  return false;\n}\n",
+        "java": "class Solution {\n    public boolean hasZeroRun(int[] a) {\n        Set<Integer> seen = new HashSet<>();\n        seen.add(0);\n        int total = 0;\n        for (int x : a) {\n            total = total + x;\n            if (seen.contains(total)) return true;\n            seen.add(total);\n        }\n        return false;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool hasZeroRun(vector<int> a) {\n        unordered_set<int> seen;\n        seen.insert(0);\n        int total = 0;\n        for (int x : a) {\n            total = total + x;\n            if (seen.count(total)) return true;\n            seen.insert(total);\n        }\n        return false;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-5-3-q9",
+      "display": "7.3.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Runs that divide by k",
+      "prompt": "k is 1 or more. Count the runs of numbers in a row whose sum divides exactly by k. Numbers may be negative.",
+      "type": "function",
+      "fn": "count_divisible",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            [
+              4,
+              5,
+              0,
+              -2,
+              -3,
+              1
+            ],
+            5
+          ],
+          7
+        ],
+        [
+          [
+            [
+              5
+            ],
+            9
+          ],
+          0
+        ],
+        [
+          [
+            [
+              3,
+              3
+            ],
+            3
+          ],
+          3
+        ],
+        [
+          [
+            [
+              -1,
+              2,
+              9
+            ],
+            2
+          ],
+          2
+        ],
+        [
+          [
+            [],
+            4
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "7 runs, for example 5 alone, 5, 0, 0 alone and -2, -3."
+        },
+        {
+          "test": 1,
+          "why": "5 does not divide by 9: 0."
+        },
+        {
+          "test": 2,
+          "why": "3, 3 and 3, 3 together: 3."
+        }
+      ],
+      "hints": {
+        "idea": "Two totals with the same remainder after dividing by k have a run between them that divides by k.",
+        "approach": "Count remainders instead of totals; start with remainder 0 seen once.",
+        "outline": "r = total % k (made 0 or more); count + seen[r]; seen[r] + 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Start with remainder 0 seen once.",
+          "Add each number to the total and find its remainder, made positive.",
+          "Add how many times this remainder was seen before.",
+          "Count this remainder too."
+        ],
+        "why": "With negative numbers some languages give a negative remainder, so add k and take the remainder again to keep it between 0 and k - 1."
+      },
+      "solution": {
+        "python": "def count_divisible(a, k):\n    seen = {0: 1}\n    total = 0\n    count = 0\n    for x in a:\n        total = total + x\n        r = total % k\n        count = count + seen.get(r, 0)\n        seen[r] = seen.get(r, 0) + 1\n    return count\n",
+        "javascript": "function countDivisible(a, k) {\n  const seen = new Map();\n  seen.set(0, 1);\n  let total = 0;\n  let count = 0;\n  for (const x of a) {\n    total = total + x;\n    const r = ((total % k) + k) % k;\n    count = count + (seen.get(r) || 0);\n    seen.set(r, (seen.get(r) || 0) + 1);\n  }\n  return count;\n}\n",
+        "java": "class Solution {\n    public int countDivisible(int[] a, int k) {\n        Map<Integer, Integer> seen = new HashMap<>();\n        seen.put(0, 1);\n        int total = 0, count = 0;\n        for (int x : a) {\n            total = total + x;\n            int r = ((total % k) + k) % k;\n            count = count + seen.getOrDefault(r, 0);\n            seen.put(r, seen.getOrDefault(r, 0) + 1);\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int countDivisible(vector<int> a, int k) {\n        unordered_map<int, int> seen;\n        seen[0] = 1;\n        int total = 0, count = 0;\n        for (int x : a) {\n            total = total + x;\n            int r = ((total % k) + k) % k;\n            count = count + seen[r];\n            seen[r] = seen[r] + 1;\n        }\n        return count;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-5-3-q10",
+      "display": "7.3.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Find the first run",
+      "prompt": "Give back [start, end] of the run that adds up to exactly k and ends earliest (if several end at the same place, the longest one). Give back [-1, -1] if there is none.",
+      "type": "function",
+      "fn": "first_run",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ],
+      "returns": "int[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              4,
+              20,
+              3,
+              10,
+              5
+            ],
+            33
+          ],
+          [
+            2,
+            4
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ],
+            5
+          ],
+          [
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            [
+              3,
+              -3,
+              3
+            ],
+            3
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            [
+              2,
+              2
+            ],
+            2
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            [],
+            1
+          ],
+          [
+            -1,
+            -1
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "20 + 3 + 10 = 33: indexes 2 to 4."
+        },
+        {
+          "test": 1,
+          "why": "No run: [-1, -1]."
+        },
+        {
+          "test": 2,
+          "why": "3 at index 0 ends first: [0, 0]."
+        }
+      ],
+      "hints": {
+        "idea": "Walk with a running total; the first time total - k was seen gives the earliest start.",
+        "approach": "Store each total with its first index; total 0 at -1.",
+        "outline": "If total - k in first: give back [first[total - k] + 1, i]."
+      },
+      "tutorial": {
+        "steps": [
+          "Start with first = {0: -1}.",
+          "Add each number to the total.",
+          "If total - k was seen, give back the run from just after that place to i.",
+          "Store the total if it is new; give back [-1, -1] at the end."
+        ],
+        "why": "Stopping at the first match gives the earliest end; keeping first places gives the longest run with that end."
+      },
+      "solution": {
+        "python": "def first_run(a, k):\n    first = {0: -1}\n    total = 0\n    for i in range(len(a)):\n        total = total + a[i]\n        if total - k in first:\n            return [first[total - k] + 1, i]\n        if total not in first:\n            first[total] = i\n    return [-1, -1]\n",
+        "javascript": "function firstRun(a, k) {\n  const first = new Map();\n  first.set(0, -1);\n  let total = 0;\n  for (let i = 0; i < a.length; i++) {\n    total = total + a[i];\n    if (first.has(total - k)) return [first.get(total - k) + 1, i];\n    if (!first.has(total)) first.set(total, i);\n  }\n  return [-1, -1];\n}\n",
+        "java": "class Solution {\n    public int[] firstRun(int[] a, int k) {\n        Map<Integer, Integer> first = new HashMap<>();\n        first.put(0, -1);\n        int total = 0;\n        for (int i = 0; i < a.length; i++) {\n            total = total + a[i];\n            if (first.containsKey(total - k)) return new int[]{first.get(total - k) + 1, i};\n            if (!first.containsKey(total)) first.put(total, i);\n        }\n        return new int[]{-1, -1};\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> firstRun(vector<int> a, int k) {\n        unordered_map<int, int> first;\n        first[0] = -1;\n        int total = 0;\n        for (int i = 0; i < (int) a.size(); i++) {\n            total = total + a[i];\n            if (first.count(total - k)) return {first[total - k] + 1, i};\n            if (!first.count(total)) first[total] = i;\n        }\n        return {-1, -1};\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-5-3-q11",
+      "display": "Assignment 7.3",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Balanced attendance",
+      "prompt": "s is a string of P (present) and A (absent), one letter per day. Count the stretches of days in a row with as many P as A.",
+      "type": "function",
+      "fn": "balanced_stretches",
+      "params": [
+        {
+          "name": "s",
+          "type": "string"
+        }
+      ],
+      "returns": "int",
+      "tests": [
+        [
+          [
+            "PAPA"
+          ],
+          4
+        ],
+        [
+          [
+            "PPP"
+          ],
+          0
+        ],
+        [
+          [
+            ""
+          ],
+          0
+        ],
+        [
+          [
+            "PA"
+          ],
+          1
+        ],
+        [
+          [
+            "AAPP"
+          ],
+          2
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "PA, AP, PA and PAPA: 4."
+        },
+        {
+          "test": 1,
+          "why": "No A at all: 0."
+        },
+        {
+          "test": 2,
+          "why": "No days: 0."
+        }
+      ],
+      "hints": {
+        "idea": "Count P as +1 and A as -1; a balanced stretch adds to 0.",
+        "approach": "Count runs that add to 0 with a dictionary of totals.",
+        "outline": "seen = {0: 1}; count + seen.get(total, 0); seen[total] + 1."
+      },
+      "tutorial": {
+        "steps": [
+          "Turn each day into +1 or -1 and keep a running total.",
+          "Add how many times this total was seen before.",
+          "Count this total.",
+          "Give back the count."
+        ],
+        "why": "The same total twice means the days between have as many P as A."
+      },
+      "solution": {
+        "python": "def balanced_stretches(s):\n    seen = {0: 1}\n    total = 0\n    count = 0\n    for c in s:\n        if c == \"P\":\n            total = total + 1\n        else:\n            total = total - 1\n        count = count + seen.get(total, 0)\n        seen[total] = seen.get(total, 0) + 1\n    return count\n",
+        "javascript": "function balancedStretches(s) {\n  const seen = new Map();\n  seen.set(0, 1);\n  let total = 0;\n  let count = 0;\n  for (const c of s) {\n    total = total + (c === \"P\" ? 1 : -1);\n    count = count + (seen.get(total) || 0);\n    seen.set(total, (seen.get(total) || 0) + 1);\n  }\n  return count;\n}\n",
+        "java": "class Solution {\n    public int balancedStretches(String s) {\n        Map<Integer, Integer> seen = new HashMap<>();\n        seen.put(0, 1);\n        int total = 0, count = 0;\n        for (char c : s.toCharArray()) {\n            total = total + (c == 'P' ? 1 : -1);\n            count = count + seen.getOrDefault(total, 0);\n            seen.put(total, seen.getOrDefault(total, 0) + 1);\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int balancedStretches(string s) {\n        unordered_map<int, int> seen;\n        seen[0] = 1;\n        int total = 0, count = 0;\n        for (char c : s) {\n            total = total + (c == 'P' ? 1 : -1);\n            count = count + seen[total];\n            seen[total] = seen[total] + 1;\n        }\n        return count;\n    }\n};\n"
+      }
+    }
+  ]
+}

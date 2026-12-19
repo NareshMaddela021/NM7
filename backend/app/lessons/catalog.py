@@ -208,21 +208,7 @@ PRACTICE.update(
         "dsa-2-2": ("arrays-e1", "arrays-e12", "arrays-e3"),
         "dsa-2-3": ("arrays-e4", "arrays-e10", "arrays-m1"),
         "dsa-2-4": ("arrays-e9", "arrays-e10", "arrays-e20"),
-        "dsa-2-5": ("strings-e1", "strings-e3", "strings-e8"),
         "dsa-2-6": ("arrays-m5", "arrays-e2", "arrays-e14"),
-        "dsa-3-1": ("hashing-e6", "hashing-e2", "hashing-e10"),
-        "dsa-3-2": ("hashing-e8", "hashing-e4", "hashing-m11"),
-        "dsa-3-3": ("hashing-e9", "hashing-e11", "hashing-m1"),
-        "dsa-3-4": ("hashing-e1", "hashing-e3", "hashing-e17"),
-        "dsa-4-1": ("two-pointers-e1", "two-pointers-e18", "two-pointers-m16"),
-        "dsa-4-2": ("two-pointers-e12", "two-pointers-e2", "two-pointers-m19"),
-        "dsa-4-3": ("two-pointers-e4", "two-pointers-e10", "two-pointers-m4"),
-        "dsa-4-4": ("sliding-window-e1", "sliding-window-e2", "sliding-window-e4"),
-        "dsa-4-5": ("sliding-window-m1", "sliding-window-m4", "sliding-window-e13"),
-        "dsa-4-6": ("sliding-window-m3", "sliding-window-m6", "sliding-window-e6"),
-        "dsa-5-1": ("prefix-sums-e1", "prefix-sums-e4", "prefix-sums-e6"),
-        "dsa-5-2": ("prefix-sums-e2", "prefix-sums-e3", "prefix-sums-e12"),
-        "dsa-5-3": ("prefix-sums-m4", "prefix-sums-m5", "prefix-sums-m6"),
     }
 )  # fmt: skip
 # ---- end D1 ----
